@@ -485,11 +485,13 @@ class Room {
   }
 
   // ── 計時器 ──
-  setTimer(ms, kind) {
+  // startAt：畫面上的倒數從什麼時候開始（有原曲片段時，從片段開始播算起）
+  setTimer(ms, kind, startAt) {
     this.clearTimer();
     const seq = this.timerSeq;
     this.timerKind = kind;
     this.timerEndsAt = this.now() + ms;
+    this.timerStartsAt = startAt || this.now();
     this.timer = this.schedule(ms, () => {
       if (seq !== this.timerSeq) return;
       this.timer = null;
@@ -504,6 +506,7 @@ class Room {
     this.timer = null;
     this.timerSeq++;
     this.timerEndsAt = null;
+    this.timerStartsAt = null;
     this.timerKind = null;
   }
   // 計時器到時的處理（用名稱分派，房主交接後才能重新排程）
@@ -522,7 +525,7 @@ class Room {
   rearm() {
     if (this.timerKind && this.timerEndsAt) {
       const kind = this.timerKind;
-      this.setTimer(Math.max(0, this.timerEndsAt - this.now()), kind);
+      this.setTimer(Math.max(0, this.timerEndsAt - this.now()), kind, this.timerStartsAt);
     }
   }
 
@@ -545,7 +548,7 @@ class Room {
     }
     this.addLog(this.player(singerId).name + (this.mode === "relay" ? " 開始接唱" : " 開始唱〈" + song.title + "〉"));
     const sec = PHASES[this.phase].answerSec + SING_GRACE_SEC;
-    this.setTimer(sec * 1000 + extra, "sing");
+    this.setTimer(sec * 1000 + extra, "sing", pd.sing.clip ? pd.sing.clip.at : null);
   }
 
   beginVote() {
@@ -861,7 +864,7 @@ class Room {
     this.nextQuestion();
   }
   relayPhaseUpdate() {
-    const r = this.qIdx / Math.max(1, this.qTotal);
+    const r = (this.qIdx - 1) / Math.max(1, this.qTotal); // 第一題一定是暖身期
     const target = r > 0.6 ? "final" : r > 0.3 ? "heat" : "warm";
     if (PHASES[target].rank > PHASES[this.phase].rank) {
       this.phase = target;
@@ -886,7 +889,7 @@ class Room {
     if (clip) clip.at = this.now() + 3000;
     this.pending = { kind: "relay", step: "listen", song, clip, tried: [] };
     this.addLog("第 " + this.qIdx + " 題");
-    this.setTimer(clip ? 3000 + (clip.to - clip.from) * 1000 : 4000, "listen");
+    this.setTimer(clip ? 3000 + (clip.to - clip.from) * 1000 : 4000, "listen", clip ? clip.at : null);
   }
   openGrab(sec) {
     const pd = this.pending;
@@ -972,7 +975,7 @@ class Room {
     const at = clip ? clip.at : this.now() + 2500;
     this.pending = { kind: "guess", step: "answer", song, clip, options: this.guessOptions(song, G.opts), openAt: at, window: G.answer * 1000, answers: {} };
     this.addLog("第 " + this.qIdx + " 題");
-    this.setTimer(at - this.now() + G.answer * 1000, "gtime");
+    this.setTimer(at - this.now() + G.answer * 1000, "gtime", at);
   }
   guessAnswer(pid, optId) {
     const pd = this.pending;
@@ -1015,7 +1018,7 @@ class Room {
       banner: this.banner, lastResult: this.lastResult, deck: this.deck, discardPile: this.discardPile,
       turnIdx: this.turnIdx, round: this.round, phase: this.phase, stage: this.stage, pending: this.pending,
       usedSongIds: Array.from(this.usedSongIds), winnerId: this.winnerId, scores: this.scores, streak: this.streak,
-      qIdx: this.qIdx, qTotal: this.qTotal, timerKind: this.timerKind, timerEndsAt: this.timerEndsAt,
+      qIdx: this.qIdx, qTotal: this.qTotal, timerKind: this.timerKind, timerEndsAt: this.timerEndsAt, timerStartsAt: this.timerStartsAt,
     };
   }
   restore(snap, songs) {
@@ -1033,6 +1036,7 @@ class Room {
     this.songs = songs || [];
     this.timerKind = snap.timerKind || null;
     this.timerEndsAt = snap.timerEndsAt || null;
+    this.timerStartsAt = snap.timerStartsAt || null;
     this.rearm();
   }
 
@@ -1118,6 +1122,7 @@ class Room {
       hand: me ? me.hand : [],
       pending,
       timerEndsAt: this.timerEndsAt,
+      timerStartsAt: this.timerStartsAt,
       now: this.now(),
       log: this.log.slice(-15),
       winnerId: this.winnerId,

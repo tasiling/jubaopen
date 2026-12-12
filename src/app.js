@@ -388,8 +388,8 @@
 
   function timerBar() {
     if (!S.timerEndsAt) return "";
-    var total = Math.max(1, S.timerEndsAt - S.now);
-    return '<div class="timer"><i data-ends="' + S.timerEndsAt + '" data-total="' + total + '"></i></div><div class="timer-t" data-ends-t="' + S.timerEndsAt + '"></div>';
+    var start = S.timerStartsAt || S.now, total = Math.max(1, S.timerEndsAt - start);
+    return '<div class="timer"><i data-ends="' + S.timerEndsAt + '" data-total="' + total + '"></i></div><div class="timer-t" data-ends-t="' + S.timerEndsAt + '" data-start="' + start + '"></div>';
   }
   function diffTag(d) { return '<span class="diff d' + d + '">' + DIFF[d] + "</span>"; }
   function optBtn(s, action, enabled, used) {
@@ -593,7 +593,8 @@
       el.style.width = Math.max(0, Math.min(100, ((ends - now) / total) * 100)) + "%";
     });
     document.querySelectorAll("[data-ends-t]").forEach(function (el) {
-      el.textContent = "剩 " + Math.max(0, Math.ceil((+el.getAttribute("data-ends-t") - now) / 1000)) + " 秒";
+      var st = +el.getAttribute("data-start") || 0;
+      el.textContent = now < st ? "音樂播放後開始倒數" : "剩 " + Math.max(0, Math.ceil((+el.getAttribute("data-ends-t") - now) / 1000)) + " 秒";
     });
   }
   setInterval(tick, 250);

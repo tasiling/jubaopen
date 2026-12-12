@@ -385,6 +385,7 @@ function relaySetup(n = 3) {
   const pd = r.pending;
   ok(r.status === "playing" && pd.kind === "guess" && pd.options.length === 4, "猜歌開局，暖身期四選一");
   ok(pd.options.some((o) => o.id === pd.song.id), "選項裡有正確答案");
+  ok(r.view(a.id).timerStartsAt === pd.openAt && r.view(a.id).timerEndsAt - pd.openAt === 16000, "倒數從片段開始播算起");
   ok(new Set(pd.options.map((o) => o.title)).size === 4, "選項歌名不重複");
   ok(!JSON.stringify(r.view(b.id).pending).includes('"correctId"'), "作答時看不到答案");
   expectErr(() => r.act(a.id, "answer", { optId: pd.song.id }), "片段還沒開始播就作答");
