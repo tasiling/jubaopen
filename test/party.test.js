@@ -197,6 +197,22 @@ ok(new Set(KW_WORDS).size === KW_WORDS.length && KW_WORDS.length >= 100, "關鍵
   while (r.status === "playing" && guard++ < 100) fire();
   ok(r.status === "ended" && ms.done === ms.total && ms.total === 6, "每人哼兩次，共六題後結束");
 }
+{
+  // 公布答案時放原曲；哼的人哼歌時也能再聽；隨機注音
+  const songs = yearSongs().map((x, i) => ({ ...x, preview: "https://example.com/" + i + ".m4a", stopAt: 15 }));
+  const { r, ps } = room("hum", 3, songs);
+  r.settings.humStyle = "zhuyin";
+  const ms = r.ms;
+  ok(!ms.syl, "預設是用哼的，沒有注音");
+  ms.zhuyin = true; Room.modes.hum.next(r);
+  const h = ms.hummer, o = ps.find((p) => p.id !== h);
+  ok(r.view(o.id).party.syl && r.view(h).party.syl.zy === r.view(o.id).party.syl.zy, "隨機注音：大家都看得到這次要用的音（" + r.view(h).party.syl.zy + "）");
+  r.act(h, "go");
+  ok(r.view(h).party.preview && !r.view(o.id).party.preview, "哼的時候哼的人可以再聽一次原曲，別人不行");
+  r.act(h, "giveup");
+  const c = r.view(o.id).party.clip;
+  ok(ms.step === "reveal" && c && c.url && c.to > c.from, "公布答案時大家都會播原曲");
+}
 
 // ── 關鍵字接唱 ──
 {

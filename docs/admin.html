@@ -1322,8 +1322,15 @@ class Room {
     this.nextQuestion();
   }
   relayPhaseUpdate() {
-    const r = (this.qIdx - 1) / Math.max(1, this.qTotal); // 第一題一定是暖身期
-    const target = r > 0.6 ? "final" : r > 0.3 ? "heat" : "warm";
+    let target;
+    if (this.mode === "guess") {
+      // 猜歌：前三首是暖身期，剩下的前一半升溫期、後一半決戰期
+      const warmN = 3, heatN = Math.ceil(Math.max(0, this.qTotal - warmN) / 2);
+      target = this.qIdx > warmN + heatN ? "final" : this.qIdx > warmN ? "heat" : "warm";
+    } else {
+      const r = (this.qIdx - 1) / Math.max(1, this.qTotal); // 第一題一定是暖身期
+      target = r > 0.6 ? "final" : r > 0.3 ? "heat" : "warm";
+    }
     if (PHASES[target].rank > PHASES[this.phase].rank) {
       this.phase = target;
       const sub = this.mode === "guess" ? GUESS[target].sub : target === "final" ? "旋律和歌詞兩項都要過關" : "比對門檻提高，作答時間縮短";
@@ -1574,6 +1581,7 @@ class Room {
       mode: this.mode,
       qTotalSetting: Number(this.settings.questions) || 10,
       drawSource: this.settings.drawSource || "words",
+      humStyle: this.settings.humStyle || "hum",
       qIdx: this.qIdx,
       qTotal: this.qTotal,
       scores: this.mode !== "kill" ? this.players.map((p) => ({ id: p.id, score: this.scores[p.id] || 0, streak: this.streak[p.id] || 0 })) : null,

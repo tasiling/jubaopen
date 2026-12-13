@@ -510,7 +510,12 @@
   };
 
   // ═════════ 哼唱猜歌（參考 Humdinger）═════════
-  var HUM = { prep: 25, hum: 30, reveal: 6 };
+  var HUM = { prep: 30, hum: 45, reveal: 12 };
+  // 隨機注音：整首旋律只能用這個音唱（括號是同音的字，方便看）
+  var HUM_SYL = [["ㄌㄚ", "啦"], ["ㄇㄧㄠ", "喵"], ["ㄉㄨ", "嘟"], ["ㄅㄛ", "啵"], ["ㄆㄚ", "啪"], ["ㄏㄚ", "哈"], ["ㄍㄨㄚ", "呱"],
+    ["ㄋㄧㄡ", "妞"], ["ㄇㄚ", "媽"], ["ㄉㄚ", "噠"], ["ㄨㄤ", "汪"], ["ㄅㄧ", "逼"], ["ㄉㄧ", "滴"], ["ㄌㄨ", "嚕"], ["ㄉㄨㄥ", "咚"],
+    ["ㄑㄧㄚ", "恰"], ["ㄌㄧ", "哩"], ["ㄒㄧ", "嘻"], ["ㄏㄟ", "嘿"], ["ㄧㄚ", "呀"], ["ㄨㄚ", "哇"], ["ㄆㄨ", "噗"], ["ㄍㄨ", "咕"],
+    ["ㄐㄧ", "嘰"], ["ㄓ", "吱"], ["ㄇㄧㄝ", "咩"], ["ㄆㄤ", "乓"], ["ㄅㄨ", "不"], ["ㄋㄚ", "那"], ["ㄏㄡ", "吼"]];
   Room.modes.hum = {
     name: "哼唱猜歌", minPlayers: 2, needsSongs: true,
     start: function (room) {
@@ -522,8 +527,9 @@
       ms.used = {};
       shuffle(room.players);
       room.players.forEach(function (p, i) { p.seat = i; });
-      room.addLog("哼唱猜歌開始！每人哼 " + per + " 次，只能用哼的，不能唱歌詞");
-      bannerOf(room, "哼唱猜歌", "輪到的人用哼的，其他人從選項裡猜");
+      ms.zhuyin = room.settings.humStyle === "zhuyin";
+      room.addLog("哼唱猜歌開始！每人哼 " + per + " 次，" + (ms.zhuyin ? "每次抽一個注音，整首只能用那個音唱" : "只能用哼的，不能唱歌詞"));
+      bannerOf(room, "哼唱猜歌", ms.zhuyin ? "輪到的人用抽到的注音唱出旋律，其他人猜" : "輪到的人用哼的，其他人從選項裡猜");
       this.next(room);
     },
     next: function (room) {
@@ -539,10 +545,12 @@
       ms.songId = song.id;
       ms.options = titleOptions(room, song, 4);
       ms.answers = {};
+      ms.clip = null;
+      ms.syl = ms.zhuyin ? pick(HUM_SYL) : null;
       ms.step = "prep";
       ms.done++;
       room.qIdx = ms.done;
-      room.addLog("輪到 " + name(room, ms.hummer) + " 哼歌，先偷偷聽一下原曲");
+      room.addLog("輪到 " + name(room, ms.hummer) + (ms.syl ? " 用「" + ms.syl[0] + "」唱" : " 哼歌") + "，先偷偷聽一下原曲");
       room.setTimer(HUM.prep * 1000, "p_prep");
     },
     startHum: function (room) {
@@ -585,6 +593,7 @@
       ms.results = results;
       ms.hummerPts = hp;
       ms.step = "reveal";
+      ms.clip = clipOf(room, s, 8, 2, 1200);
       room.addLog("答案是〈" + s.title + "〉，" + right + " 人猜對" + (hp ? "，" + name(room, ms.hummer) + " 得 " + hp + " 分" : ""));
       room.setTimer(HUM.reveal * 1000, "p_next");
     },
@@ -599,7 +608,9 @@
       return {
         kind: "hum", step: ms.step, hummer: ms.hummer, done: ms.done, total: ms.total,
         song: me || rev ? { title: s.title, artist: s.artist, art: s.art || "", id: s.id } : null,
-        preview: me && ms.step === "prep" && s.preview ? { url: s.preview, from: Math.max(0, (Number(s.stopAt) || 15) - 10), to: Math.min(29.5, (Number(s.stopAt) || 15) + 5) } : null,
+        preview: me && (ms.step === "prep" || ms.step === "hum") && s.preview ? { url: s.preview, from: Math.max(0, (Number(s.stopAt) || 15) - 12), to: Math.min(29.5, (Number(s.stopAt) || 15) + 6) } : null,
+        syl: ms.syl ? { zy: ms.syl[0], ch: ms.syl[1] } : null,
+        clip: ms.step === "reveal" ? ms.clip : null,
         options: me && !rev ? null : ms.options, openAt: ms.openAt || null,
         answered: Object.keys(ms.answers || {}), mine: (ms.answers || {})[pid] ? ms.answers[pid].opt : null,
         reveal: rev ? { correctId: s.id, results: ms.results || [], hummerPts: ms.hummerPts || 0 } : null,

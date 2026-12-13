@@ -405,6 +405,18 @@ function relaySetup(n = 3) {
   fire(); fire(); fire(); fire();
   ok(r.status === "ended" && r.winnerId === a.id, "題目出完後排名");
 }
+// 猜歌：前三首暖身期，10 題時第 4–7 題升溫期、第 8–10 題決戰期
+{
+  timers = [];
+  const songs = demoSongs().map((s, i) => ({ ...s, preview: "https://example.com/" + i + ".m4a", stopAt: 15 }));
+  const r = new Room("7779", { ...opts(false), mode: "guess" });
+  const a = r.addPlayer("甲");
+  r.settings.questions = 10;
+  r.start(a.id, songs);
+  const seen = {};
+  for (let i = 0; i < 60 && r.status === "playing"; i++) { seen[r.qIdx] = r.phase; fire(); }
+  ok(seen[3] === "warm" && seen[4] === "heat" && seen[7] === "heat" && seen[8] === "final", "猜歌暖身期三首：" + JSON.stringify(seen));
+}
 // 猜歌決戰期：六選一、多是同歌手
 {
   timers = [];

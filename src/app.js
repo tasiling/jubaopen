@@ -22,7 +22,7 @@
     dice: { name: "吹牛骰", group: "word", min: 2, songs: false, counts: [3, 4, 5], label: "每人骰子數", unit: " 顆", desc: "每人幾顆骰子只看得到自己的，輪流喊「幾個幾」，不信就開！一點萬用，輸的人少一顆骰子。" },
     guess: { name: "猜歌", group: "listen", min: 1, songs: true, counts: [5, 10, 15, 20], label: "題數", unit: " 題", desc: "聽一小段原曲，從選項裡猜出是哪首歌，越快答對分數越高。" },
     timeline: { name: "年代排排站", group: "listen", min: 1, songs: true, counts: [5, 8, 10], label: "排滿幾首獲勝", unit: " 首", desc: "聽歌判斷年代，把歌排進自己的時間軸；排錯的話別人可以花代幣搶走。" },
-    hum: { name: "哼唱猜歌", group: "listen", min: 2, songs: true, counts: [1, 2, 3], label: "每人哼幾次", unit: " 次", desc: "輪到的人只能用哼的，其他人從選項裡猜是哪首歌。" },
+    hum: { name: "哼唱猜歌", group: "listen", min: 2, songs: true, counts: [1, 2, 3], label: "每人哼幾次", unit: " 次", desc: "輪到的人只能用哼的（或用抽到的注音唱），其他人從選項裡猜是哪首歌，公布答案時會放原曲。" },
     draw: { name: "你畫我猜", group: "draw", min: 2, songs: "maybe", counts: [1, 2, 3], label: "每人畫幾次", unit: " 次", desc: "輪到的人在手機上畫，其他人即時看到筆畫，打字搶答。" },
     telephone: { name: "傳情畫意", group: "draw", min: 3, songs: "maybe", desc: "畫圖、猜字輪流傳下去，最後一起看題目怎麼變得面目全非。" },
     undercover: { name: "誰是臥底", group: "word", min: 3, songs: false, counts: [3, 5, 7], label: "局數", unit: " 局", desc: "大家拿到同一個詞，只有臥底不一樣。輪流描述、投票把臥底找出來。" },
@@ -127,6 +127,7 @@
     var pd = S && S.pending;
     if (S && S.party && S.party.kind === "timeline" && S.party.step === "place") return S.party.clip;
     if (S && S.party && S.party.kind === "cards" && S.party.step === "reveal") return S.party.clip;
+    if (S && S.party && S.party.kind === "hum" && S.party.step === "reveal") return S.party.clip;
     if (!pd) return null;
     if (pd.relay && pd.step === "listen") return pd.relay.clip;
     if (pd.guess && pd.step === "answer") return pd.guess.clip;
@@ -352,22 +353,64 @@
   }
 
   // ── 畫面 ──
+  // ── 畫面更新：只改有變的地方 ──
+  // 整頁重畫會把正在打字的輸入框換掉，手機鍵盤會收起來、注音選字也會被打斷；
+  // 改成逐一比對，輸入框、圖片、展開的紀錄都留在原地。
+  function mkKey(n) { return n.nodeType === 1 ? n.id || n.getAttribute("data-mk") || null : null; }
+  function mkMarkPath(root, el) {
+    for (var d = 1, n = el && el.parentNode; n && n !== root; n = n.parentNode, d++) n.setAttribute("data-mk", "f" + d);
+  }
+  function morphNode(from, to) {
+    if (from.nodeType !== 1) { if (from.nodeValue !== to.nodeValue) from.nodeValue = to.nodeValue; return; }
+    var fa = from.attributes, ta = to.attributes, i, focused = from === document.activeElement, det = from.nodeName === "DETAILS";
+    for (i = fa.length - 1; i >= 0; i--) {
+      var rn = fa[i].name;
+      if (det && rn === "open") continue;
+      if (!to.hasAttribute(rn)) from.removeAttribute(rn);
+    }
+    for (i = 0; i < ta.length; i++) {
+      var n = ta[i].name;
+      if ((focused && n === "value") || (det && n === "open")) continue;
+      if (from.getAttribute(n) !== ta[i].value) from.setAttribute(n, ta[i].value);
+    }
+    if (from.nodeName === "INPUT" || from.nodeName === "TEXTAREA" || from.nodeName === "SELECT" || from.id === "padHost") return;
+    morphChildren(from, to);
+  }
+  function morphChildren(fp, tp) {
+    var f = fp.firstChild, t = tp.firstChild;
+    while (t) {
+      var tn = t.nextSibling, k = mkKey(t), m = null;
+      if (k) { for (var x = f; x; x = x.nextSibling) if (mkKey(x) === k && x.nodeName === t.nodeName) { m = x; break; } }
+      else if (f && !mkKey(f) && f.nodeType === t.nodeType && f.nodeName === t.nodeName) m = f;
+      if (m) {
+        while (f && f !== m) { var d = f; f = f.nextSibling; fp.removeChild(d); }
+        morphNode(m, t);
+        f = m.nextSibling;
+      } else fp.insertBefore(t, f);
+      t = tn;
+    }
+    while (f) { var d2 = f; f = f.nextSibling; fp.removeChild(d2); }
+  }
   function render() {
     if (pad && pad.drawing) { pendingRender = true; return; }
     var app = document.getElementById("app");
-    var keep = {}, active = document.activeElement && document.activeElement.id;
+    var keep = {}, activeEl = document.activeElement, active = activeEl && app.contains(activeEl) && activeEl.id;
     app.querySelectorAll("input[id]").forEach(function (el) { keep[el.id] = el.type === "checkbox" ? el.checked : el.value; });
     var html;
     if (!session || !S) html = homeView();
     else if (S.status === "lobby") html = lobbyView();
     else html = gameView();
-    app.innerHTML = html;
+    var next = document.createElement("div");
+    next.innerHTML = html;
+    app.querySelectorAll("[data-mk]").forEach(function (el) { el.removeAttribute("data-mk"); });
+    if (active) { mkMarkPath(app, activeEl); mkMarkPath(next, next.querySelector("#" + CSS.escape(active))); }
+    morphChildren(app, next);
     Object.keys(keep).forEach(function (id) {
       var el = document.getElementById(id);
-      if (!el) return;
-      if (el.type === "checkbox") el.checked = keep[id]; else el.value = keep[id];
+      if (!el || el === document.activeElement) return;
+      if (el.type === "checkbox") el.checked = keep[id]; else if (el.value !== keep[id]) el.value = keep[id];
     });
-    if (active) { var a = document.getElementById(active); if (a) a.focus(); }
+    if (active) { var a = document.getElementById(active); if (a && a !== document.activeElement) a.focus(); }
     mountPad();
     tick();
   }
@@ -404,6 +447,7 @@
       if (MD.counts) {
         h += '<div class="muted small-t">' + MD.label + '</div><div class="seg">' + MD.counts.map(function (n) { return '<button data-a="setQ" data-v="' + n + '" class="' + (S.qTotalSetting === n ? "on" : "") + '">' + n + MD.unit + "</button>"; }).join("") + "</div>";
       }
+      if (S.mode === "hum") h += '<div class="muted small-t">怎麼唱</div><div class="seg"><button data-a="setHumStyle" data-v="hum" class="' + (S.humStyle === "zhuyin" ? "" : "on") + '">用哼的</button><button data-a="setHumStyle" data-v="zhuyin" class="' + (S.humStyle === "zhuyin" ? "on" : "") + '">隨機注音</button></div>';
       if (MD.songs === "maybe") h += '<div class="muted small-t">題目</div><div class="seg"><button data-a="setDrawSrc" data-v="words" class="' + (S.drawSource === "songs" ? "" : "on") + '">一般詞語</button><button data-a="setDrawSrc" data-v="songs" class="' + (S.drawSource === "songs" ? "on" : "") + '">歌名</button></div>';
       if (modeUsesSongs(S.mode, { drawSource: S.drawSource })) h += '<div class="muted small-t">曲庫</div><div class="seg"><button data-a="setDemo" data-v="0" class="' + (S.useDemo ? "" : "on") + '">內建歌單</button><button data-a="setDemo" data-v="1" class="' + (S.useDemo ? "on" : "") + '">示範曲庫</button></div>';
       if (modeUsesSongs(S.mode, { drawSource: S.drawSource }) && !S.useDemo) {
@@ -412,10 +456,10 @@
         h += '<div class="muted small-t">語言（可複選）</div><div class="seg wrap">' + CATS.map(function (c) { return '<button data-a="setCat" data-v="' + c[0] + '" class="' + (cs.indexOf(c[0]) >= 0 ? "on" : "") + '">' + c[1] + "</button>"; }).join("") + "</div>";
         h += '<div class="muted small-t">主題（可複選，括號是符合所選語言的歌數）</div><div class="seg wrap">' + THEMES.map(function (c) { return '<button data-a="setTheme" data-v="' + c[0] + '" class="' + (ths.indexOf(c[0]) >= 0 ? "on" : "") + '">' + c[1] + (tc[c[0]] != null ? "（" + tc[c[0]] + "）" : "") + "</button>"; }).join("") + "</div>";
       }
-    } else h += '<div class="muted small-t">玩法：' + MODE_NAME[S.mode] + (MODES[S.mode].counts ? "，" + MODES[S.mode].label + " " + S.qTotalSetting + MODES[S.mode].unit : "") + "</div><div class=\"muted small-t\">" + MODE_DESC[S.mode] + "</div>";
+    } else h += '<div class="muted small-t">玩法：' + MODE_NAME[S.mode] + (MODES[S.mode].counts ? "，" + MODES[S.mode].label + " " + S.qTotalSetting + MODES[S.mode].unit : "") + (S.mode === "hum" ? "，" + (S.humStyle === "zhuyin" ? "隨機注音" : "用哼的") : "") + "</div><div class=\"muted small-t\">" + MODE_DESC[S.mode] + "</div>";
     function nameOf(list, k) { return (list.filter(function (x) { return x[0] === k; })[0] || [k, k])[1]; }
     var lib = S.lib || {}, thNames = (lib.cats || ["zh"]).map(function (c) { return nameOf(CATS, c); }).join("、") + "的" + (lib.themes || ["hot"]).map(function (t) { return nameOf(THEMES, t); }).join("、");
-    if (modeUsesSongs(S.mode, { drawSource: S.drawSource })) h += '<div class="muted small-t">' + (S.useDemo ? "這局使用示範曲庫（歌名與歌詞都是示範文字，沒有原曲片段）。" : "這局的歌：" + esc(thNames) + (lib.count != null ? "，共 " + lib.count + " 首" + (lib.mine ? "，含你自己加的 " + lib.mine + " 首" : "") : "，讀取中…") + "。" + (lib.pending ? "另外有 " + lib.pending + " 首新歌正在查原曲片段，查到就會加進來（第一次大約需要 " + Math.ceil(lib.pending * 3.5 / 60) + " 分鐘，之後就不用再等）。" : "") + (lib.look && lib.look.err ? "有 " + lib.look.err + " 首連不上 Apple 查片段（" + esc(lib.look.lastErr || "") + "），下次開房會再試。" : "")) + "</div>";
+    if (modeUsesSongs(S.mode, { drawSource: S.drawSource })) h += '<div class="muted small-t">' + (S.useDemo ? "這局使用示範曲庫（歌名與歌詞都是示範文字，沒有原曲片段）。" : "這局的歌：" + esc(thNames) + (lib.count != null ? "，共 " + lib.count + " 首" + (lib.mine ? "，含你自己加的 " + lib.mine + " 首" : "") : "，讀取中…") + "。" + (lib.pending ? "另外有 " + lib.pending + " 首新歌正在查原曲片段，查到就會加進來（第一次大約需要 " + Math.ceil(lib.pending * 3.5 / 60) + " 分鐘，之後就不用再等）。" : "") + (lib.look && lib.look.err ? "有 " + lib.look.err + " 首查片段時連線失敗（" + esc(lib.look.lastErr || "") + "），下次開房會再試。" : "")) + "</div>";
     h += "</div>";
     h += '<div class="card"><h2>聲音</h2>' + volControl() + (soundHelp ? soundHelpBox() : '<div class="muted small-t">按「測試聲音」會響兩聲。聽不到的話，<a href="#" data-a="soundHelp">看檢查方法</a>。</div>') + "</div>";
     if (MODES[S.mode].group === "sing") h += '<div class="card"><h2>麥克風測試</h2><div class="muted small-t">按下後唱六秒，確認系統聽得到旋律和歌詞。</div>';
@@ -693,7 +737,7 @@
     if (!pad) pad = createPad();
     var key = host.getAttribute("data-key"), mode = host.getAttribute("data-mode");
     if (pad.key !== key || pad.mode !== mode) pad.load(key, mode);
-    host.appendChild(pad.el);
+    if (pad.el.parentNode !== host) host.appendChild(pad.el);
   }
 
   // ── 你畫我猜 ──
@@ -1036,10 +1080,12 @@
   // ── 哼唱猜歌 ──
   function humView(P) {
     var me = S.me, hummer = P.hummer === me, h = "";
-    h += '<div class="head">' + (hummer ? "輪到你哼歌" : N(P.hummer) + " 要哼歌") + "</div>";
+    var act = P.syl ? "唱歌" : "哼歌";
+    h += '<div class="head">' + (hummer ? "輪到你" + act : N(P.hummer) + " 要" + act) + "</div>";
     if (P.reveal) {
       var rv = P.reveal;
       h += coverImg(P.song.art) + '<div class="reveal-title">〈' + esc(P.song.title) + '〉</div><div class="desc">' + esc(P.song.artist) + "</div>";
+      if (P.clip) h += '<p style="text-align:center"><button class="btn small" data-a="humReplay">🔁 再聽一次原曲</button></p>';
       h += '<div class="ranklist">' + rv.results.slice().sort(function (x, y) { return y.pts - x.pts; }).map(function (r) {
         return "<div><span>" + N(r.pid) + "</span><b>" + (r.ok ? "+" + r.pts + "（" + r.sec + " 秒）" : "猜錯") + "</b></div>";
       }).join("") + "<div><span>" + N(P.hummer) + "（哼的人）</span><b>+" + rv.hummerPts + "</b></div></div>";
@@ -1047,25 +1093,32 @@
     }
     if (P.step === "prep") {
       if (hummer) {
-        h += '<div class="word-card"><small>你要哼的歌</small><b>' + esc(P.song.title) + "</b><small>" + esc(P.song.artist) + "</small></div>";
-        h += '<div class="desc">可以先戴耳機偷聽原曲。準備好就按開始，只能用哼的，不能唱出歌詞、不能說話比手畫腳。</div>' + timerBar();
+        h += '<div class="word-card"><small>你要' + (P.syl ? "唱" : "哼") + "的歌</small><b>" + esc(P.song.title) + "</b><small>" + esc(P.song.artist) + "</small></div>";
+        h += humSyl(P);
+        h += '<div class="desc">可以先戴耳機偷聽原曲。準備好就按開始，' + (P.syl ? "整首只能用「" + esc(P.syl.zy) + "」這個音唱" : "只能用哼的") + "，不能唱出歌詞、不能說話比手畫腳。</div>" + timerBar();
         h += '<div class="row">' + (P.preview ? '<button class="btn" data-a="humPreview">🎧 偷聽原曲</button>' : "") + '<button class="btn primary" data-a="humGo">開始哼</button></div>';
-      } else h += '<div class="desc">' + N(P.hummer) + " 正在偷聽原曲準備…</div>" + timerBar();
+      } else h += humSyl(P) + '<div class="desc">' + N(P.hummer) + " 正在偷聽原曲準備…</div>" + timerBar();
       return h;
     }
     var open = fb.now() >= (P.openAt || 0);
     if (hummer) {
-      h += '<div class="word-card"><small>正在哼</small><b>' + esc(P.song.title) + "</b></div>" + timerBar();
-      h += '<div class="desc">已經有 ' + P.answered.length + " 人作答</div><p><button class=\"btn ghost small\" data-a=\"humGiveup\">哼不下去了，公布答案</button></p>";
+      h += '<div class="word-card"><small>正在' + (P.syl ? "唱" : "哼") + "</small><b>" + esc(P.song.title) + "</b></div>" + humSyl(P) + timerBar();
+      h += '<div class="desc">已經有 ' + P.answered.length + " 人作答</div>";
+      if (P.preview) h += '<div class="row"><button class="btn small" data-a="humPreview">🎧 再聽一次原曲</button></div><div class="muted small-t">請戴耳機聽，不然通話裡的人也會聽到。</div>';
+      h += '<p><button class="btn ghost small" data-a="humGiveup">' + (P.syl ? "唱" : "哼") + "不下去了，公布答案</button></p>";
       return h;
     }
-    h += '<div class="desc">' + (open ? "🎵 這是哪首歌？" : "準備…") + "</div>" + timerBar();
+    h += humSyl(P) + '<div class="desc">' + (open ? "🎵 這是哪首歌？" : "準備…") + "</div>" + timerBar();
     h += '<div class="opts">' + P.options.map(function (o) {
       var can = open && !P.mine;
       return '<button class="opt' + (P.mine === o.id ? " picked" : "") + '" ' + (can ? 'data-a="humAns" data-id="' + esc(o.id) + '"' : "disabled") + '><span><div class="ti">' + esc(o.title) + '</div><div class="ar">' + esc(o.artist) + "</div></span></button>";
     }).join("") + "</div>";
     if (!open) setTimeout(function () { if (S && S.party && S.party.kind === "hum" && S.party.step === "hum") render(); }, Math.max(50, P.openAt - fb.now() + 30));
     return h;
+  }
+
+  function humSyl(P) {
+    return P.syl ? '<div class="word-card"><small>這次只能用這個音唱</small><b>' + esc(P.syl.zy) + "</b><small>（" + esc(P.syl.ch) + "）</small></div>" : "";
   }
 
   // ── 關鍵字接唱 ──
@@ -1321,6 +1374,7 @@
     if (a === "joSkip") return send({ t: "act", a: "skip" });
     if (a === "joFix") return send({ t: "act", a: "fix" });
     if (a === "humPreview") { var pv = S.party && S.party.preview; if (pv) playLocal(pv.url, pv.from, pv.to); return; }
+    if (a === "humReplay") { var hc = S.party && S.party.clip; if (hc) playLocal(hc.url, hc.from, hc.to, hc.url + "|" + hc.at); return; }
     if (a === "humGo") { stopClip(); return send({ t: "act", a: "go" }); }
     if (a === "humGiveup") return send({ t: "act", a: "giveup" });
     if (a === "humAns") { document.querySelectorAll('[data-a="humAns"]').forEach(function (x) { x.disabled = true; }); b.classList.add("picked"); return send({ t: "act", a: "answer", optId: id }); }
@@ -1360,6 +1414,7 @@
     if (a === "padUndo") { if (pad) pad.undo(); return; }
     if (a === "padClear") { if (pad) pad.clear(); return; }
     if (a === "setDrawSrc") return send({ t: "settings", drawSource: v });
+    if (a === "setHumStyle") return send({ t: "settings", humStyle: v });
     if (a === "drPick") return send({ t: "act", a: "pick", i: Number(v) });
     if (a === "drSkip") return send({ t: "act", a: "skipdraw" });
     if (a === "drGuess") { var dg = document.getElementById("drGuess"); var dv = (dg.value || "").trim(); if (!dv) return; dg.value = ""; return send({ t: "act", a: "guess", text: dv }); }
@@ -1381,7 +1436,7 @@
     if (e.target && e.target.id === "volRange") setVol(Number(e.target.value) / 100);
   });
   document.addEventListener("keydown", function (e) {
-    if (e.key !== "Enter") return;
+    if (e.key !== "Enter" || e.isComposing || e.keyCode === 229) return;
     if (e.target.id === "songTitle") { var b = document.querySelector('[data-a="sname"]'); if (b) b.click(); }
     if (e.target.id === "room") { var j = document.querySelector('[data-a="join"]'); if (j) j.click(); }
     var enterMap = { ucText: "ucDesc", ucGuess: "ucGuess", jo0: "joClue", jo1: "joClue", joGuess: "joGuess", drGuess: "drGuess", tpText: "tpText" };
