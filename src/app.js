@@ -428,6 +428,11 @@
     return h;
   }
 
+  var GUESS_LV = [["auto", "漸進"], ["easy", "簡單"], ["normal", "普通"], ["hard", "困難"]];
+  function guessLvName(v) { return (GUESS_LV.filter(function (x) { return x[0] === (v || "auto"); })[0] || GUESS_LV[0])[1]; }
+  function guessLvDesc(v) {
+    return { easy: "整局四選一、聽 10 秒", normal: "整局四選一、聽 7 秒，錯的選項會有同歌手的歌", hard: "整局六選一、只聽 5 秒，選項大多是同一位歌手的歌" }[v] || "前三首四選一聽 10 秒，接著越來越難，最後六選一只聽 5 秒";
+  }
   function lobbyView() {
     var isHost = S.hostId === S.me;
     var h = '<div class="topbar"><span class="pill">等待室</span><span class="pill">' + MODE_NAME[S.mode] + "</span></div>";
@@ -447,6 +452,10 @@
       if (MD.counts) {
         h += '<div class="muted small-t">' + MD.label + '</div><div class="seg">' + MD.counts.map(function (n) { return '<button data-a="setQ" data-v="' + n + '" class="' + (S.qTotalSetting === n ? "on" : "") + '">' + n + MD.unit + "</button>"; }).join("") + "</div>";
       }
+      if (S.mode === "guess") {
+        h += '<div class="muted small-t">難度</div><div class="seg wrap">' + GUESS_LV.map(function (x) { return '<button data-a="setGuessLv" data-v="' + x[0] + '" class="' + ((S.guessLevel || "auto") === x[0] ? "on" : "") + '">' + x[1] + "</button>"; }).join("") + "</div>";
+        h += '<div class="muted small-t">' + guessLvDesc(S.guessLevel) + "</div>";
+      }
       if (S.mode === "hum") h += '<div class="muted small-t">怎麼唱</div><div class="seg"><button data-a="setHumStyle" data-v="hum" class="' + (S.humStyle === "zhuyin" ? "" : "on") + '">用哼的</button><button data-a="setHumStyle" data-v="zhuyin" class="' + (S.humStyle === "zhuyin" ? "on" : "") + '">隨機注音</button></div>';
       if (MD.songs === "maybe") h += '<div class="muted small-t">題目</div><div class="seg"><button data-a="setDrawSrc" data-v="words" class="' + (S.drawSource === "songs" ? "" : "on") + '">一般詞語</button><button data-a="setDrawSrc" data-v="songs" class="' + (S.drawSource === "songs" ? "on" : "") + '">歌名</button></div>';
       if (modeUsesSongs(S.mode, { drawSource: S.drawSource })) h += '<div class="muted small-t">曲庫</div><div class="seg"><button data-a="setDemo" data-v="0" class="' + (S.useDemo ? "" : "on") + '">內建歌單</button><button data-a="setDemo" data-v="1" class="' + (S.useDemo ? "on" : "") + '">示範曲庫</button></div>';
@@ -456,7 +465,7 @@
         h += '<div class="muted small-t">語言（可複選）</div><div class="seg wrap">' + CATS.map(function (c) { return '<button data-a="setCat" data-v="' + c[0] + '" class="' + (cs.indexOf(c[0]) >= 0 ? "on" : "") + '">' + c[1] + "</button>"; }).join("") + "</div>";
         h += '<div class="muted small-t">主題（可複選，括號是符合所選語言的歌數）</div><div class="seg wrap">' + THEMES.map(function (c) { return '<button data-a="setTheme" data-v="' + c[0] + '" class="' + (ths.indexOf(c[0]) >= 0 ? "on" : "") + '">' + c[1] + (tc[c[0]] != null ? "（" + tc[c[0]] + "）" : "") + "</button>"; }).join("") + "</div>";
       }
-    } else h += '<div class="muted small-t">玩法：' + MODE_NAME[S.mode] + (MODES[S.mode].counts ? "，" + MODES[S.mode].label + " " + S.qTotalSetting + MODES[S.mode].unit : "") + (S.mode === "hum" ? "，" + (S.humStyle === "zhuyin" ? "隨機注音" : "用哼的") : "") + "</div><div class=\"muted small-t\">" + MODE_DESC[S.mode] + "</div>";
+    } else h += '<div class="muted small-t">玩法：' + MODE_NAME[S.mode] + (MODES[S.mode].counts ? "，" + MODES[S.mode].label + " " + S.qTotalSetting + MODES[S.mode].unit : "") + (S.mode === "hum" ? "，" + (S.humStyle === "zhuyin" ? "隨機注音" : "用哼的") : "") + (S.mode === "guess" ? "，難度：" + guessLvName(S.guessLevel) + "（" + guessLvDesc(S.guessLevel) + "）" : "") + "</div><div class=\"muted small-t\">" + MODE_DESC[S.mode] + "</div>";
     function nameOf(list, k) { return (list.filter(function (x) { return x[0] === k; })[0] || [k, k])[1]; }
     var lib = S.lib || {}, thNames = (lib.cats || ["zh"]).map(function (c) { return nameOf(CATS, c); }).join("、") + "的" + (lib.themes || ["hot"]).map(function (t) { return nameOf(THEMES, t); }).join("、");
     if (modeUsesSongs(S.mode, { drawSource: S.drawSource })) h += '<div class="muted small-t">' + (S.useDemo ? "這局使用示範曲庫（歌名與歌詞都是示範文字，沒有原曲片段）。" : "這局的歌：" + esc(thNames) + (lib.count != null ? "，共 " + lib.count + " 首" + (lib.mine ? "，含你自己加的 " + lib.mine + " 首" : "") : "，讀取中…") + "。" + (lib.pending ? "另外有 " + lib.pending + " 首新歌正在查原曲片段，查到就會加進來（第一次大約需要 " + Math.ceil(lib.pending * 3.5 / 60) + " 分鐘，之後就不用再等）。" : "") + (lib.look && lib.look.err ? "有 " + lib.look.err + " 首查片段時連線失敗（" + esc(lib.look.lastErr || "") + "），下次開房會再試。" : "")) + "</div>";
@@ -1415,6 +1424,7 @@
     if (a === "padClear") { if (pad) pad.clear(); return; }
     if (a === "setDrawSrc") return send({ t: "settings", drawSource: v });
     if (a === "setHumStyle") return send({ t: "settings", humStyle: v });
+    if (a === "setGuessLv") return send({ t: "settings", guessLevel: v });
     if (a === "drPick") return send({ t: "act", a: "pick", i: Number(v) });
     if (a === "drSkip") return send({ t: "act", a: "skipdraw" });
     if (a === "drGuess") { var dg = document.getElementById("drGuess"); var dv = (dg.value || "").trim(); if (!dv) return; dg.value = ""; return send({ t: "act", a: "guess", text: dv }); }

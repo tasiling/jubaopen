@@ -401,6 +401,7 @@ MKHost.prototype.handle = function (a) {
         }
         if (typeof a.demo === "boolean") { room.useDemo = a.demo; self.updateLibInfo(); }
         if (a.humStyle === "hum" || a.humStyle === "zhuyin") room.settings.humStyle = a.humStyle;
+        if (["auto", "easy", "normal", "hard"].indexOf(a.guessLevel) >= 0) room.settings.guessLevel = a.guessLevel;
         if (a.drawSource === "words" || a.drawSource === "songs") { room.settings.drawSource = a.drawSource; if (a.drawSource === "songs") self.updateLibInfo(); }
         if (typeof a.themes === "string") {
           var th = a.themes.split(",").filter(function (t) { return MK_THEMES[t]; });

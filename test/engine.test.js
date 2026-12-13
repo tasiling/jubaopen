@@ -417,6 +417,24 @@ function relaySetup(n = 3) {
   for (let i = 0; i < 60 && r.status === "playing"; i++) { seen[r.qIdx] = r.phase; fire(); }
   ok(seen[3] === "warm" && seen[4] === "heat" && seen[7] === "heat" && seen[8] === "final", "猜歌暖身期三首：" + JSON.stringify(seen));
 }
+// 猜歌直接選困難：第一題就是六選一、只聽 5 秒，整局不變
+{
+  timers = [];
+  const songs = demoSongs().map((s, i) => ({ ...s, preview: "https://example.com/" + i + ".m4a", stopAt: 15 }));
+  const r = new Room("7780", { ...opts(false), mode: "guess" });
+  const a = r.addPlayer("甲");
+  r.settings.questions = 5;
+  r.settings.guessLevel = "hard";
+  r.start(a.id, songs);
+  const phases = new Set();
+  let first = null;
+  for (let i = 0; i < 40 && r.status === "playing"; i++) {
+    phases.add(r.phase);
+    if (!first && r.pending && r.pending.options) first = r.pending;
+    fire();
+  }
+  ok(phases.size === 1 && phases.has("final") && first && first.options.length === 6 && r.banner.text === "困難模式", "困難模式整局都是決戰期、六選一");
+}
 // 猜歌決戰期：六選一、多是同歌手
 {
   timers = [];

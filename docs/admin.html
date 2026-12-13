@@ -429,6 +429,11 @@ const GUESS = {
   heat: { opts: 4, clip: 7, answer: 12, sub: "片段縮短成 7 秒，錯的選項會出現同歌手的歌" },
   final: { opts: 6, clip: 5, answer: 10, sub: "六選一、只聽 5 秒，大多是同一位歌手的歌" },
 };
+const GUESS_LEVELS = {
+  easy: { name: "簡單模式", phase: "warm" },
+  normal: { name: "普通模式", phase: "heat" },
+  hard: { name: "困難模式", phase: "final" },
+};
 const PHASES = {
   warm: { name: "暖身期", rank: 0, answerSec: 20, diffs: [1, 1, 1, 2] },
   heat: { name: "升溫期", rank: 1, answerSec: 15, diffs: [1, 2, 2, 3] },
@@ -1317,12 +1322,16 @@ class Room {
     this.status = "playing";
     this.log = [];
     const guess = this.mode === "guess";
-    this.addLog((guess ? "猜歌" : "接歌") + "開始！共 " + this.qTotal + " 題");
-    this.banner = { seq: (this.banner ? this.banner.seq : 0) + 1, text: "暖身期", sub: guess ? GUESS.warm.sub : "旋律或歌詞任一項過關就算唱對" };
+    // 猜歌可以直接選難度：簡單＝整局暖身期、普通＝整局升溫期、困難＝整局決戰期；漸進＝由簡單到困難
+    const lv = guess ? GUESS_LEVELS[this.settings.guessLevel] : null;
+    this.phase = lv ? lv.phase : "warm";
+    this.addLog((guess ? "猜歌" : "接歌") + "開始！共 " + this.qTotal + " 題" + (lv ? "（" + lv.name + "）" : ""));
+    this.banner = { seq: (this.banner ? this.banner.seq : 0) + 1, text: lv ? lv.name : "暖身期", sub: guess ? GUESS[this.phase].sub : "旋律或歌詞任一項過關就算唱對" };
     this.nextQuestion();
   }
   relayPhaseUpdate() {
     let target;
+    if (this.mode === "guess" && GUESS_LEVELS[this.settings.guessLevel]) return; // 固定難度，整局不變
     if (this.mode === "guess") {
       // 猜歌：前三首是暖身期，剩下的前一半升溫期、後一半決戰期
       const warmN = 3, heatN = Math.ceil(Math.max(0, this.qTotal - warmN) / 2);
@@ -1582,6 +1591,7 @@ class Room {
       qTotalSetting: Number(this.settings.questions) || 10,
       drawSource: this.settings.drawSource || "words",
       humStyle: this.settings.humStyle || "hum",
+      guessLevel: this.settings.guessLevel || "auto",
       qIdx: this.qIdx,
       qTotal: this.qTotal,
       scores: this.mode !== "kill" ? this.players.map((p) => ({ id: p.id, score: this.scores[p.id] || 0, streak: this.streak[p.id] || 0 })) : null,
