@@ -16,7 +16,7 @@ function MKHost(fb, code, me) {
   this.stopped = false;
 }
 
-var MK_COUNT_DEFAULT = { relay: 10, guess: 10, timeline: 8, undercover: 3, justone: 13, hum: 2, keyword: 10, draw: 2 };
+var MK_COUNT_DEFAULT = { relay: 10, guess: 10, timeline: 8, undercover: 3, justone: 13, hum: 2, keyword: 10, draw: 2, dice: 5, cards: 8, kwchain: 5 };
 var MK_CATS = ["zh", "tw", "yue", "en", "kr", "jp", "ot"];
 
 // 主題：每首歌依標籤（g）、出處（s）、年份判斷屬於哪些主題
@@ -58,6 +58,12 @@ MKHost.prototype.loadBank = function () {
     ]).then(function (res) {
       var b = res[0], cached = res[1] || {};
       var pu = cfg.previewBase || b.pre.u, pa = b.pre.a;
+      // 每位歌手在歌單裡最早的年份、有幾首歌（給歌卡比大小用）
+      var first = {}, cnt = {};
+      b.songs.forEach(function (x) {
+        cnt[x.a] = (cnt[x.a] || 0) + 1;
+        if (x.y > 1900 && (!first[x.a] || x.y < first[x.a])) first[x.a] = x.y;
+      });
       return b.songs.map(function (x) {
         var h = parseInt(x.k.slice(1), 16) || 0;
         var tags = (x.g || "").split(",").filter(Boolean);
@@ -67,7 +73,8 @@ MKHost.prototype.loadBank = function () {
           id: x.k, title: x.t, alts: x.x || [], artist: x.a, year: x.y, cat: x.c, difficulty: diff,
           tags: tags, src: x.s || "",
           prompt: "", answer: "", preview: x.p ? pu + x.p : "", art: x.r ? pa + x.r + "/200x200bb.jpg" : "",
-          stopAt: 12 + (h % 121) / 10
+          stopAt: 12 + (h % 121) / 10,
+          artistFirst: first[x.a] || 0, artistCount: cnt[x.a] || 0
         };
         if (!x.p) {
           s.search = { kw: x.q || "" };
@@ -389,7 +396,13 @@ MKHost.prototype.fetchLyrics = function (s) {
 };
 // 有人要唱之前（選項出現、題目出現）先把可能會唱的歌的歌詞查好
 MKHost.prototype.prefetchLyrics = function () {
-  var pd = this.room && this.room.pending, self = this;
+  var pd = this.room && this.room.pending, self = this, ms = this.room && this.room.ms;
+  // 歌卡比大小：手牌上的歌先查歌詞，比「歌詞最多」時才有資料
+  if (ms && ms.hands && this.room.songs) {
+    var byId = {};
+    this.room.songs.forEach(function (s) { byId[s.id] = s; });
+    Object.keys(ms.hands).forEach(function (k) { ms.hands[k].forEach(function (id) { if (byId[id]) self.fetchLyrics(byId[id]); }); });
+  }
   if (!pd || this.room.useDemo) return;
   var list = [];
   if (pd.song) list.push(pd.song);

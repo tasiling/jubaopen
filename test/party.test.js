@@ -14,7 +14,7 @@ function fire() { const live = timers.filter((t) => !t.done); timers = []; for (
 let passed = 0;
 function ok(cond, msg) { if (!cond) throw new Error("失敗：" + msg); passed++; }
 function expectErr(fn, msg) { let e = null; try { fn(); } catch (x) { e = x; } ok(e && e.name !== "TypeError" && e.name !== "ReferenceError", msg + "（應該要報錯）" + (e ? "：" + e.message : "")); }
-const DEFAULTS = { timeline: 8, undercover: 3, justone: 13, hum: 2, keyword: 10, draw: 2, telephone: 0 };
+const DEFAULTS = { timeline: 8, undercover: 3, justone: 13, hum: 2, keyword: 10, draw: 2, telephone: 0, dice: 5, cards: 5, kwchain: 3 };
 function room(mode, n, songs) {
   timers = [];
   const r = new Room("1234", opts(mode));
@@ -302,5 +302,96 @@ ok(new Set(KW_WORDS).size === KW_WORDS.length && KW_WORDS.length >= 100, "關鍵
 {
   const { r } = room("telephone", 4);
   ok(r.ms.rounds === 8, "四人時每本傳八棒");
+}
+
+// ── 吹牛骰 ──
+{
+  const { r, ps } = room("dice", 3);
+  const ms = r.ms;
+  ok(ms.step === "bid" && r.view(ps[0].id).party.myDice.length === 5 && !r.view(ps[0].id).party.allDice, "每人五顆骰子，只看得到自己的");
+  const first = ms.turn, second = Room.modes.dice.next(ms, first);
+  expectErr(() => r.act(second, "bid", { qty: 3, face: 4 }), "還沒輪到就喊");
+  expectErr(() => r.act(first, "bid", { qty: 2, face: 4 }), "第一個人喊太少（三人至少喊 3 個）");
+  r.act(first, "bid", { qty: 3, face: 4 });
+  expectErr(() => r.act(second, "bid", { qty: 3, face: 3 }), "沒有喊得更大");
+  r.act(second, "bid", { qty: 3, face: 5 });
+  // 設定骰子，確認一點萬用的計算
+  const third = ms.turn;
+  ms.dice[ps[0].id] = [1, 5, 5, 2, 3]; ms.dice[ps[1].id] = [6, 6, 6, 2, 2]; ms.dice[ps[2].id] = [4, 4, 4, 3, 3];
+  r.act(third, "open");
+  ok(ms.step === "reveal" && ms.result.count === 3 && ms.result.wild && ms.result.loser === third, "開了「3 個 5」：兩個 5 加一個萬用的一點剛好 3 個，開的人輸");
+  ok(ms.count[third] === 4 && r.view(ps[0].id).party.allDice, "輸的人少一顆，公布全部骰子");
+  fire();
+  ok(ms.step === "bid" && ms.turn === third && ms.dice[third].length === 4, "輸的人先喊下一輪");
+  r.act(third, "bid", { qty: 3, face: 1 });
+  ok(ms.onesCalled, "有人喊一點之後，一點就不再萬用");
+  // 時間到：自動開
+  fire();
+  ok(ms.step === "reveal", "時間到自動開");
+  let guard = 0;
+  while (r.status === "playing" && guard++ < 400) fire();
+  ok(r.status === "ended" && Room.modes.dice.alive(ms).length === 1 && r.winnerId === Room.modes.dice.alive(ms)[0], "骰子用完就出局，最後留下的人獲勝");
+}
+
+// ── 歌卡比大小 ──
+{
+  const songs = yearSongs().map((s, i) => ({ ...s, artistFirst: 1970 + (i % 7), artistCount: 1 + (i % 5) }));
+  const { r, ps } = room("cards", 3, songs);
+  const ms = r.ms;
+  ok(ms.step === "pick" && r.view(ps[0].id).party.hand.length === 5 && !("year" in r.view(ps[0].id).party.hand[0]), "每人五張歌卡，看不到年份");
+  ms.topicId = "yearNew";
+  const hands = ps.map((p) => ms.hands[p.id].slice());
+  const newest = ps.map((p, i) => hands[i].map((id) => songs.find((s) => s.id === id)).sort((a, b) => b.year - a.year)[0]);
+  ps.forEach((p, i) => r.act(p.id, "play", { card: newest[i].id }));
+  ok(ms.step === "reveal", "大家都出牌就公布");
+  const best = Math.max(...newest.map((s) => s.year));
+  const winIdx = newest.findIndex((s) => s.year === best);
+  ok(r.scores[ps[winIdx].id] === 1 && r.view(ps[1].id).party.played.find((c) => c.by === ps[winIdx].id).win, "年代最新的人得一分");
+  ok(ms.hands[ps[0].id].length === 5 && ms.hands[ps[0].id].indexOf(newest[0].id) < 0, "出過的牌丟掉，補一張新的");
+  ok(r.view(ps[0].id).party.clip, "公布時播放贏家那首歌");
+  fire();
+  // 投票題
+  ms.topicId = "v_summer";
+  ps.forEach((p) => r.act(p.id, "play", { card: ms.hands[p.id][0] }));
+  ok(ms.step === "vote", "主觀題要投票");
+  expectErr(() => r.act(ps[0].id, "vote", { target: ps[0].id }), "投自己的歌");
+  r.act(ps[0].id, "vote", { target: ps[1].id });
+  r.act(ps[1].id, "vote", { target: ps[2].id });
+  r.act(ps[2].id, "vote", { target: ps[1].id });
+  ok(ms.step === "reveal" && ms.result.winners.length === 1 && ms.result.winners[0] === ps[1].id, "票數最多的人贏");
+  fire();
+  // 歌詞題：查不到歌詞的牌不能贏
+  ms.topicId = "lyricLong";
+  const songObj = (id) => r.songs.find((s) => s.id === id);
+  songObj(ms.hands[ps[0].id][0]).lyricsAll = "很長很長的歌詞".repeat(10);
+  songObj(ms.hands[ps[1].id][0]).lyricsAll = "短歌詞";
+  ps.forEach((p) => r.act(p.id, "play", { card: ms.hands[p.id][0] }));
+  ok(ms.result.winners[0] === ps[0].id && ms.result.vals[ps[2].id] === null, "歌詞最多的人贏，查不到歌詞的牌不算");
+  let guard = 0;
+  while (r.status === "playing" && guard++ < 50) fire();
+  ok(r.status === "ended" && ms.round === 5, "題目出完後結束");
+}
+
+// ── 關鍵字接唱（接力）──
+{
+  const { r, ps } = room("kwchain", 3);
+  const ms = r.ms;
+  const [a, b, c] = ms.alive.map((id) => r.player(id));
+  ok(ms.step === "turn" && ms.turn === a.id && ms.word, "輪到第一位");
+  expectErr(() => r.act(b.id, "sing", { title: "某首歌", stt: false }), "沒輪到就唱");
+  r.act(a.id, "sing", { title: "第一首歌", stt: true, transcript: "這裡有" + ms.word + "的歌詞啊" });
+  ok(ms.turn === b.id && ms.used.length === 1, "唱到關鍵字自動過關，換下一位");
+  expectErr(() => r.act(b.id, "sing", { title: "第 一 首歌", stt: false }), "歌名和別人重複");
+  r.act(b.id, "sing", { title: "第二首歌", stt: false });
+  ok(ms.step === "vote", "聽不到就投票");
+  r.act(a.id, "vote", { ok: false }); r.act(c.id, "vote", { ok: false });
+  ok(ms.out.indexOf(b.id) >= 0 && ms.turn === c.id, "投票沒過就出局");
+  fire(); // c 時間到出局
+  ok(ms.step === "reveal" && ms.winner === a.id && r.scores[a.id] === 100, "只剩一人時他贏這輪");
+  fire();
+  ok(ms.round === 2 && ms.turn === b.id, "下一輪換人先唱");
+  let guard = 0;
+  while (r.status === "playing" && guard++ < 100) fire();
+  ok(r.status === "ended", "三輪後結束");
 }
 console.log("全部通過：" + passed + " 項檢查");

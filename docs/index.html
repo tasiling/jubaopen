@@ -159,6 +159,19 @@
   .vol-row input[type=range] { flex: 1; accent-color: var(--accent); }
   .vol-row b { min-width: 42px; text-align: right; font-variant-numeric: tabular-nums; }
   .pill-btn { cursor: pointer; font: inherit; color: inherit; }
+  .dice-mine { text-align: center; margin: 10px 0; }
+  .dice-mine small { color: var(--mute); }
+  .dice-mine div, .dice-all b { font-size: 44px; letter-spacing: 4px; line-height: 1.1; }
+  .dice-mine i, .dice-all i { font-style: normal; }
+  .dice-all > div { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); padding: 4px 0; }
+  .dice-all b { font-size: 30px; font-weight: 400; }
+  .dice-all i { opacity: .35; } .dice-all i.hit { opacity: 1; color: var(--warn); }
+  .dice-bid { background: rgba(0,0,0,.2); border-radius: 14px; padding: 10px; margin: 10px 0; }
+  .dice-bid .dq { font-size: 26px; min-width: 80px; text-align: center; }
+  .dice-faces { display: flex; justify-content: center; gap: 6px; margin: 10px 0; }
+  .dice-faces button { font-size: 34px; width: 48px; height: 52px; border-radius: 10px; border: 2px solid var(--line); background: var(--panel2); color: inherit; padding: 0; line-height: 1; }
+  .dice-faces button.on { border-color: var(--accent); background: rgba(255,93,143,.2); }
+  .topic { font-size: 24px !important; letter-spacing: 0 !important; }
   .seg button.on { background: var(--accent); border-color: var(--accent); color: #1a0f16; font-weight: 700; }
   .reveal-title { font-size: 24px; font-weight: 900; margin: 6px 0; }
   .gain { color: var(--good); font-weight: 700; }
@@ -2648,7 +2661,393 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
     },
   };
 
-  if (typeof module !== "undefined") module.exports = { UC_WORDS: UC_WORDS, JO_WORDS: JO_WORDS, KW_WORDS: KW_WORDS, DRAW_EXTRA: DRAW_EXTRA };
+
+  // ═════════ 吹牛骰 ═════════
+  // 台灣常見玩法：每人五顆骰子只看得到自己的；輪流喊「幾個幾」，一點可以當任何點數（有人喊過一點就不算萬用）
+  // 下一位要喊得更大，或是「開」。開了之後數全場的骰子，不足就是喊的人輸，夠了就是開的人輸；輸的人少一顆骰子
+  var DICE = { turn: 40, reveal: 7 };
+  Room.modes.dice = {
+    name: "吹牛骰", minPlayers: 2, needsSongs: false,
+    start: function (room) {
+      var ms = room.ms;
+      ms.count = {};
+      ms.order = shuffle(room.players.map(function (p) { return p.id; }));
+      var n = Math.max(3, Math.min(6, Number(room.settings.questions) || 5));
+      ms.order.forEach(function (id) { ms.count[id] = n; room.scores[id] = n; });
+      ms.round = 0;
+      ms.starter = ms.order[0];
+      ms.out = [];
+      room.addLog("吹牛骰開始！每人 " + n + " 顆骰子，一點可以當任何點數");
+      bannerOf(room, "吹牛骰", "喊「幾個幾」，不信就開！一點是萬用的");
+      this.newRound(room);
+    },
+    alive: function (ms) { return ms.order.filter(function (id) { return ms.count[id] > 0; }); },
+    newRound: function (room) {
+      var ms = room.ms;
+      ms.round++;
+      room.qIdx = ms.round;
+      ms.dice = {};
+      this.alive(ms).forEach(function (id) {
+        var d = [];
+        for (var i = 0; i < ms.count[id]; i++) d.push(1 + Math.floor(Math.random() * 6));
+        ms.dice[id] = d.sort();
+      });
+      ms.bid = null;
+      ms.onesCalled = false;
+      ms.history = [];
+      ms.turn = ms.starter;
+      ms.step = "bid";
+      ms.result = null;
+      room.setTimer(DICE.turn * 1000, "p_turn");
+    },
+    total: function (ms) { var t = 0; for (var k in ms.dice) t += ms.dice[k].length; return t; },
+    minQty: function (room) { return Math.max(1, this.alive(room.ms).length); },
+    next: function (ms, id) { var a = this.alive(ms), i = a.indexOf(id); return a[(i + 1) % a.length]; },
+    validBid: function (room, qty, face) {
+      var ms = room.ms, b = ms.bid;
+      if (!(face >= 1 && face <= 6) || !(qty >= 1)) return "請選數量和點數";
+      if (qty > this.total(ms)) return "場上只有 " + this.total(ms) + " 顆骰子";
+      if (!b) return qty < this.minQty(room) ? "第一個人至少要喊 " + this.minQty(room) + " 個" : null;
+      if (qty > b.qty || (qty === b.qty && face > b.face)) return null;
+      return "要喊得比「" + b.qty + " 個 " + b.face + "」更大：數量更多，或數量一樣但點數更大";
+    },
+    act: function (room, pid, a, d) {
+      var ms = room.ms;
+      if (ms.step !== "bid") fail("現在不能喊");
+      if (pid !== ms.turn) fail("還沒輪到你");
+      if (a === "bid") {
+        var qty = Math.floor(Number(d.qty)), face = Math.floor(Number(d.face));
+        var err = this.validBid(room, qty, face);
+        if (err) fail(err);
+        ms.bid = { qty: qty, face: face, by: pid };
+        if (face === 1) ms.onesCalled = true;
+        ms.history.push({ by: pid, qty: qty, face: face });
+        ms.turn = this.next(ms, pid);
+        return room.setTimer(DICE.turn * 1000, "p_turn");
+      }
+      if (a === "open") {
+        if (!ms.bid) fail("還沒有人喊，不能開");
+        return this.open(room, pid);
+      }
+      fail("無效的動作");
+    },
+    open: function (room, pid) {
+      var ms = room.ms, b = ms.bid, wild = !ms.onesCalled && b.face !== 1, cnt = 0;
+      for (var k in ms.dice) ms.dice[k].forEach(function (v) { if (v === b.face || (wild && v === 1)) cnt++; });
+      var loser = cnt >= b.qty ? pid : b.by;
+      ms.count[loser]--;
+      room.scores[loser] = ms.count[loser];
+      ms.result = { opener: pid, bid: b, count: cnt, wild: wild, loser: loser };
+      ms.step = "reveal";
+      room.addLog(name(room, pid) + " 開了「" + b.qty + " 個 " + b.face + "」！場上有 " + cnt + " 個" + (wild ? "（含萬用的一點）" : "") + "，" + name(room, loser) + " 少一顆骰子");
+      if (ms.count[loser] === 0) { ms.out.push(loser); room.addLog(name(room, loser) + " 的骰子用完了，出局！"); }
+      ms.starter = ms.count[loser] > 0 ? loser : this.next(ms, loser);
+      var alive = this.alive(ms);
+      if (alive.length <= 1) { room.clearTimer(); return finish(room, name(room, alive[0]) + " 撐到最後，獲勝！"); }
+      room.setTimer(DICE.reveal * 1000, "p_next");
+    },
+    timer: function (room, kind) {
+      var ms = room.ms;
+      if (kind === "p_turn" && ms.step === "bid") {
+        if (ms.bid) { room.addLog(name(room, ms.turn) + " 時間到，自動開"); return this.open(room, ms.turn); }
+        var q = this.minQty(room);
+        ms.bid = { qty: q, face: 2, by: ms.turn };
+        ms.history.push({ by: ms.turn, qty: q, face: 2, auto: true });
+        room.addLog(name(room, ms.turn) + " 時間到，自動喊「" + q + " 個 2」");
+        ms.turn = this.next(ms, ms.turn);
+        return room.setTimer(DICE.turn * 1000, "p_turn");
+      }
+      if (kind === "p_next" && ms.step === "reveal") return this.newRound(room);
+    },
+    view: function (room, pid) {
+      var ms = room.ms, rev = ms.step === "reveal" || room.status === "ended";
+      var counts = {};
+      ms.order.forEach(function (id) { counts[id] = ms.count[id]; });
+      return {
+        kind: "dice", step: ms.step, round: ms.round, turn: ms.turn, bid: ms.bid, history: ms.history,
+        myDice: ms.dice[pid] || [], counts: counts, total: this.total(ms), minQty: this.minQty(room),
+        wild: !ms.onesCalled, allDice: rev ? ms.dice : null, result: rev ? ms.result : null, order: ms.order,
+        progress: "第 " + ms.round + " 輪・場上 " + this.total(ms) + " 顆",
+      };
+    },
+  };
+
+  // ═════════ 歌卡比大小 ═════════
+  // 每人五張歌卡（只看得到歌名和歌手），每輪一個題目，大家同時出一張。客觀題比數據，主觀題大家投票
+  var CARD_TOPICS = [
+    { id: "yearNew", text: "哪首歌最新？", kind: "max", get: function (s) { return s.year || null; }, unit: "年" },
+    { id: "yearOld", text: "哪首歌最老？", kind: "min", get: function (s) { return s.year || null; }, unit: "年" },
+    { id: "titleLong", text: "哪首歌的歌名最長？", kind: "max", get: function (s) { return Array.from(norm(s.title)).length; }, unit: "字" },
+    { id: "titleShort", text: "哪首歌的歌名最短？", kind: "min", get: function (s) { return Array.from(norm(s.title)).length; }, unit: "字" },
+    { id: "lyricLong", text: "哪首歌的歌詞最多？", kind: "max", get: function (s) { return s.lyricsAll ? Array.from(lyricNorm(s.lyricsAll)).length : null; }, unit: "字", lyrics: true },
+    { id: "debutOld", text: "哪首歌的歌手出道最早？", note: "以歌單裡這位歌手最早的一首歌為準", kind: "min", get: function (s) { return s.artistFirst || s.year || null; }, unit: "年" },
+    { id: "debutNew", text: "哪首歌的歌手出道最晚？", note: "以歌單裡這位歌手最早的一首歌為準", kind: "max", get: function (s) { return s.artistFirst || s.year || null; }, unit: "年" },
+    { id: "artistHot", text: "哪首歌的歌手在歌單裡最多首歌？", kind: "max", get: function (s) { return s.artistCount || null; }, unit: "首" },
+    { id: "v_breakup", text: "最適合分手的時候唱？", kind: "vote" },
+    { id: "v_wedding", text: "最適合在婚禮上播？", kind: "vote" },
+    { id: "v_ktv", text: "最適合當 KTV 的第一首？", kind: "vote" },
+    { id: "v_summer", text: "最有夏天的感覺？", kind: "vote" },
+    { id: "v_night", text: "最適合失眠的深夜聽？", kind: "vote" },
+    { id: "v_chorus", text: "最適合大家一起大合唱？", kind: "vote" },
+    { id: "v_child", text: "最能代表我們的童年？", kind: "vote" },
+    { id: "v_mom", text: "最適合唱給媽媽聽？", kind: "vote" },
+    { id: "v_drive", text: "最適合開車兜風時聽？", kind: "vote" },
+    { id: "v_cry", text: "最容易讓人聽到哭？", kind: "vote" },
+  ];
+  var CARDS = { pick: 40, vote: 30, reveal: 10, hand: 5 };
+  Room.modes.cards = {
+    name: "歌卡比大小", minPlayers: 2, needsSongs: true,
+    start: function (room) {
+      var ms = room.ms;
+      var pool = shuffle(room.songs.filter(function (s) { return s.year > 1900; }));
+      var need = room.players.length * CARDS.hand + 30;
+      if (pool.length < need) fail("歌太少了，請在等待室多選一些主題或語言");
+      ms.deck = pool.map(function (s) { return s.id; });
+      ms.hands = {};
+      room.players.forEach(function (p) { ms.hands[p.id] = ms.deck.splice(0, CARDS.hand); room.scores[p.id] = 0; });
+      ms.total = Math.max(3, Math.min(15, Number(room.settings.questions) || 8));
+      ms.round = 0;
+      ms.usedTopics = {};
+      room.addLog("歌卡比大小開始！每人 " + CARDS.hand + " 張歌卡，共 " + ms.total + " 題");
+      bannerOf(room, "歌卡比大小", "看題目，從手牌挑一張最符合的歌");
+      this.next(room);
+    },
+    topic: function (room) {
+      var ms = room.ms, n = room.players.length;
+      var list = CARD_TOPICS.filter(function (t) { return !ms.usedTopics[t.id] && (t.kind !== "vote" || n >= 3); });
+      if (!list.length) { ms.usedTopics = {}; list = CARD_TOPICS.filter(function (t) { return t.kind !== "vote" || n >= 3; }); }
+      var objective = list.filter(function (t) { return t.kind !== "vote"; }), votes = list.filter(function (t) { return t.kind === "vote"; });
+      var t = votes.length && (Math.random() < 0.4 || !objective.length) ? pick(votes) : pick(objective);
+      ms.usedTopics[t.id] = 1;
+      return t;
+    },
+    next: function (room) {
+      var ms = room.ms;
+      if (ms.round >= ms.total) return finish(room, "全部 " + ms.total + " 題比完了！");
+      ms.round++;
+      room.qIdx = ms.round;
+      var t = this.topic(room);
+      ms.topicId = t.id;
+      ms.played = {};
+      ms.votes = {};
+      ms.result = null;
+      ms.step = "pick";
+      room.setTimer(CARDS.pick * 1000, "p_pick");
+    },
+    topicOf: function (ms) { return CARD_TOPICS.filter(function (t) { return t.id === ms.topicId; })[0]; },
+    act: function (room, pid, a, d) {
+      var ms = room.ms;
+      if (a === "play") {
+        if (ms.step !== "pick") fail("現在不能出牌");
+        if (ms.played[pid]) fail("你已經出牌了");
+        var id = String(d.card || "");
+        if (ms.hands[pid].indexOf(id) < 0) fail("你手上沒有這張歌卡");
+        ms.played[pid] = id;
+        var left = room.players.filter(function (p) { return p.connected !== false && !ms.played[p.id]; });
+        if (!left.length) this.afterPick(room);
+        return;
+      }
+      if (a === "vote") {
+        if (ms.step !== "vote") fail("現在不是投票時間");
+        if (!ms.played[pid]) fail("這輪你沒有出牌，不能投票");
+        if (ms.votes[pid]) fail("你已經投過了");
+        if (!ms.played[d.target] || d.target === pid) fail("請投給別人出的歌");
+        ms.votes[pid] = d.target;
+        var waiting = room.players.filter(function (p) { return p.connected !== false && ms.played[p.id] && !ms.votes[p.id]; });
+        if (!waiting.length) this.reveal(room);
+        return;
+      }
+      fail("無效的動作");
+    },
+    afterPick: function (room) {
+      var ms = room.ms;
+      // 沒出牌的人，系統幫他隨便出一張
+      room.players.forEach(function (p) { if (!ms.played[p.id] && ms.hands[p.id].length && p.connected !== false) ms.played[p.id] = pick(ms.hands[p.id]); });
+      var t = this.topicOf(ms);
+      if (t.kind === "vote" && Object.keys(ms.played).length >= 3) {
+        ms.step = "vote";
+        return room.setTimer(CARDS.vote * 1000, "p_vote");
+      }
+      this.reveal(room);
+    },
+    reveal: function (room) {
+      var ms = room.ms, t = this.topicOf(ms), vals = {}, winners = [];
+      var ids = Object.keys(ms.played);
+      if (t.kind === "vote") {
+        ids.forEach(function (id) { vals[id] = 0; });
+        for (var v in ms.votes) vals[ms.votes[v]] = (vals[ms.votes[v]] || 0) + 1;
+        var mx = Math.max.apply(null, ids.map(function (id) { return vals[id]; }));
+        if (mx > 0) winners = ids.filter(function (id) { return vals[id] === mx; });
+      } else {
+        ids.forEach(function (id) { vals[id] = t.get(songById(room, ms.played[id]) || {}); });
+        var known = ids.filter(function (id) { return vals[id] != null; });
+        if (known.length) {
+          var best = t.kind === "max" ? Math.max.apply(null, known.map(function (id) { return vals[id]; })) : Math.min.apply(null, known.map(function (id) { return vals[id]; }));
+          winners = known.filter(function (id) { return vals[id] === best; });
+        }
+      }
+      winners.forEach(function (id) { addScore(room, id, 1); });
+      ms.result = { vals: vals, winners: winners, votes: ms.votes };
+      // 出過的牌丟掉，補一張新的
+      ids.forEach(function (id) {
+        var h = ms.hands[id], i = h.indexOf(ms.played[id]);
+        if (i >= 0) h.splice(i, 1);
+        var nc = ms.deck.shift();
+        if (nc) h.push(nc);
+      });
+      // 播放贏家那首歌的片段
+      var ws = winners.length ? songById(room, ms.played[winners[0]]) : null;
+      ms.clip = ws ? clipOf(room, ws, 8, 2, 1200) : null;
+      ms.step = "reveal";
+      room.addLog("「" + t.text + "」" + (winners.length ? winners.map(function (id) { return name(room, id); }).join("、") + " 贏了這題" : "這題沒有人得分"));
+      room.setTimer(CARDS.reveal * 1000, "p_next");
+    },
+    timer: function (room, kind) {
+      var ms = room.ms;
+      if (kind === "p_pick" && ms.step === "pick") return this.afterPick(room);
+      if (kind === "p_vote" && ms.step === "vote") return this.reveal(room);
+      if (kind === "p_next" && ms.step === "reveal") return this.next(room);
+    },
+    view: function (room, pid) {
+      var ms = room.ms, t = this.topicOf(ms) || {}, rev = ms.step === "reveal" || room.status === "ended";
+      function card(id) { var s = songById(room, id) || {}; return { id: id, title: s.title, artist: s.artist, art: rev ? s.art || "" : "" }; }
+      var played = null;
+      if (ms.step === "vote" || rev) {
+        played = Object.keys(ms.played).map(function (p) {
+          var c = card(ms.played[p]);
+          c.by = p;
+          if (rev && ms.result) { c.val = ms.result.vals[p]; c.win = ms.result.winners.indexOf(p) >= 0; }
+          return c;
+        });
+      }
+      return {
+        kind: "cards", step: ms.step, round: ms.round, total: ms.total,
+        topic: { text: t.text, note: t.note || null, vote: t.kind === "vote", unit: t.unit || "", lyrics: !!t.lyrics },
+        hand: (ms.hands[pid] || []).map(card), myPlay: ms.played[pid] || null,
+        playedCount: Object.keys(ms.played || {}).length, played: played,
+        myVote: (ms.votes || {})[pid] || null, votedCount: Object.keys(ms.votes || {}).length,
+        clip: rev ? ms.clip : null,
+        progress: "第 " + ms.round + " / " + ms.total + " 題",
+      };
+    },
+  };
+
+
+  // ═════════ 關鍵字接唱（輪流接力版）═════════
+  // 每輪一個字，大家輪流：先說歌名，再唱出含有這個字的歌詞；同一輪的歌不能重複，接不下去就出局，最後留下的人得分
+  var KC = { turn: 35, vote: 12, reveal: 6 };
+  Room.modes.kwchain = {
+    name: "關鍵字接唱（接力）", minPlayers: 2, needsSongs: false,
+    start: function (room) {
+      var ms = room.ms;
+      ms.total = Math.max(1, Math.min(15, Number(room.settings.questions) || 5));
+      ms.deck = shuffle(KW_WORDS.slice());
+      ms.round = 0;
+      ms.order = shuffle(room.players.map(function (p) { return p.id; }));
+      room.addLog("關鍵字接唱（接力）開始！共 " + ms.total + " 輪");
+      bannerOf(room, "接力接唱", "輪流唱出含有這個字的歌，歌不能重複，接不下去就出局");
+      this.newRound(room);
+    },
+    newRound: function (room) {
+      var ms = room.ms;
+      if (ms.round >= ms.total) return finish(room, "全部 " + ms.total + " 輪結束！");
+      ms.round++;
+      room.qIdx = ms.round;
+      ms.word = ms.deck.shift() || pick(KW_WORDS);
+      var k = (ms.round - 1) % ms.order.length;
+      ms.alive = ms.order.slice(k).concat(ms.order.slice(0, k)).filter(function (id) { return room.player(id); });
+      ms.used = [];
+      ms.out = [];
+      ms.turn = ms.alive[0];
+      ms.sung = null;
+      ms.votes = {};
+      ms.winner = null;
+      ms.step = "turn";
+      room.setTimer(KC.turn * 1000, "p_turn");
+    },
+    act: function (room, pid, a, d) {
+      var ms = room.ms;
+      if (a === "sing") {
+        if (ms.step !== "turn" || pid !== ms.turn) fail("還沒輪到你");
+        var title = cleanText(d.title, 30);
+        if (!title) fail("請先輸入歌名");
+        if (ms.used.some(function (u) { return sameWord(u.title, title); })) fail("〈" + title + "〉這輪已經有人唱過了，換一首");
+        var tr = d.stt && typeof d.transcript === "string" ? d.transcript.slice(0, 200) : null;
+        ms.sung = { by: pid, title: title, transcript: tr };
+        if (tr != null && lyricNorm(tr).indexOf(lyricNorm(ms.word)) >= 0 && Array.from(lyricNorm(tr)).length >= 4) return this.pass(room, "auto");
+        var voters = room.players.filter(function (p) { return p.id !== pid && p.connected !== false; });
+        if (!voters.length) return this.pass(room, "solo");
+        ms.step = "vote";
+        ms.votes = {};
+        return room.setTimer(KC.vote * 1000, "p_vote");
+      }
+      if (a === "vote") {
+        if (ms.step !== "vote") fail("現在不是投票時間");
+        if (pid === ms.turn) fail("唱的人不用投票");
+        if (pid in ms.votes) fail("你已經投過了");
+        ms.votes[pid] = !!d.ok;
+        var left = room.players.filter(function (p) { return p.id !== ms.turn && p.connected !== false && !(p.id in ms.votes); });
+        if (!left.length) this.tally(room);
+        return;
+      }
+      if (a === "giveup") {
+        if (ms.step !== "turn" || pid !== ms.turn) fail("還沒輪到你");
+        return this.eliminate(room, "放棄了");
+      }
+      fail("無效的動作");
+    },
+    tally: function (room) {
+      var ms = room.ms, yes = 0, no = 0;
+      for (var k in ms.votes) ms.votes[k] ? yes++ : no++;
+      if (yes >= no && yes > 0) return this.pass(room, "vote");
+      this.eliminate(room, "唱的沒有過關");
+    },
+    pass: function (room, by) {
+      var ms = room.ms;
+      ms.used.push({ by: ms.turn, title: ms.sung.title });
+      room.addLog(name(room, ms.turn) + " 唱了〈" + ms.sung.title + "〉，過關" + (by === "auto" ? "（系統聽到了）" : by === "vote" ? "（大家投票通過）" : ""));
+      this.advance(room, false);
+    },
+    eliminate: function (room, why) {
+      var ms = room.ms;
+      room.addLog(name(room, ms.turn) + " " + why + "，這輪出局");
+      ms.out.push(ms.turn);
+      this.advance(room, true);
+    },
+    advance: function (room, removed) {
+      var ms = room.ms, i = ms.alive.indexOf(ms.turn);
+      if (removed) ms.alive.splice(i, 1); else i++;
+      ms.sung = null;
+      ms.votes = {};
+      if (ms.alive.length <= 1) {
+        ms.winner = ms.alive[0] || null;
+        if (ms.winner) { addScore(room, ms.winner, 100); room.addLog(name(room, ms.winner) + " 撐到最後，這輪 +100！"); }
+        ms.step = "reveal";
+        return room.setTimer(KC.reveal * 1000, "p_next");
+      }
+      ms.turn = ms.alive[i % ms.alive.length];
+      ms.step = "turn";
+      room.setTimer(KC.turn * 1000, "p_turn");
+    },
+    timer: function (room, kind) {
+      var ms = room.ms;
+      if (kind === "p_turn" && ms.step === "turn") return this.eliminate(room, "時間到");
+      if (kind === "p_vote" && ms.step === "vote") return this.tally(room);
+      if (kind === "p_next" && ms.step === "reveal") return this.newRound(room);
+    },
+    view: function (room, pid) {
+      var ms = room.ms;
+      return {
+        kind: "kwchain", step: ms.step, word: ms.word, round: ms.round, total: ms.total,
+        turn: ms.turn, alive: ms.alive, out: ms.out, used: ms.used,
+        sung: ms.sung, voted: Object.keys(ms.votes || {}), myVote: pid in (ms.votes || {}) ? ms.votes[pid] : null,
+        winner: ms.winner,
+        progress: "第 " + ms.round + " / " + ms.total + " 輪",
+      };
+    },
+  };
+
+  if (typeof module !== "undefined") module.exports = { UC_WORDS: UC_WORDS, JO_WORDS: JO_WORDS, KW_WORDS: KW_WORDS, DRAW_EXTRA: DRAW_EXTRA, CARD_TOPICS: CARD_TOPICS };
 })(typeof Room !== "undefined" ? { Room: Room, shuffle: shuffle, pick: pick, fail: fail, norm: norm, lyricNorm: lyricNorm, lcsLen: lcsLen } : require("./engine.js"));
 
 ;
@@ -2670,7 +3069,7 @@ function MKHost(fb, code, me) {
   this.stopped = false;
 }
 
-var MK_COUNT_DEFAULT = { relay: 10, guess: 10, timeline: 8, undercover: 3, justone: 13, hum: 2, keyword: 10, draw: 2 };
+var MK_COUNT_DEFAULT = { relay: 10, guess: 10, timeline: 8, undercover: 3, justone: 13, hum: 2, keyword: 10, draw: 2, dice: 5, cards: 8, kwchain: 5 };
 var MK_CATS = ["zh", "tw", "yue", "en", "kr", "jp", "ot"];
 
 // 主題：每首歌依標籤（g）、出處（s）、年份判斷屬於哪些主題
@@ -2712,6 +3111,12 @@ MKHost.prototype.loadBank = function () {
     ]).then(function (res) {
       var b = res[0], cached = res[1] || {};
       var pu = cfg.previewBase || b.pre.u, pa = b.pre.a;
+      // 每位歌手在歌單裡最早的年份、有幾首歌（給歌卡比大小用）
+      var first = {}, cnt = {};
+      b.songs.forEach(function (x) {
+        cnt[x.a] = (cnt[x.a] || 0) + 1;
+        if (x.y > 1900 && (!first[x.a] || x.y < first[x.a])) first[x.a] = x.y;
+      });
       return b.songs.map(function (x) {
         var h = parseInt(x.k.slice(1), 16) || 0;
         var tags = (x.g || "").split(",").filter(Boolean);
@@ -2721,7 +3126,8 @@ MKHost.prototype.loadBank = function () {
           id: x.k, title: x.t, alts: x.x || [], artist: x.a, year: x.y, cat: x.c, difficulty: diff,
           tags: tags, src: x.s || "",
           prompt: "", answer: "", preview: x.p ? pu + x.p : "", art: x.r ? pa + x.r + "/200x200bb.jpg" : "",
-          stopAt: 12 + (h % 121) / 10
+          stopAt: 12 + (h % 121) / 10,
+          artistFirst: first[x.a] || 0, artistCount: cnt[x.a] || 0
         };
         if (!x.p) {
           s.search = { kw: x.q || "" };
@@ -3043,7 +3449,13 @@ MKHost.prototype.fetchLyrics = function (s) {
 };
 // 有人要唱之前（選項出現、題目出現）先把可能會唱的歌的歌詞查好
 MKHost.prototype.prefetchLyrics = function () {
-  var pd = this.room && this.room.pending, self = this;
+  var pd = this.room && this.room.pending, self = this, ms = this.room && this.room.ms;
+  // 歌卡比大小：手牌上的歌先查歌詞，比「歌詞最多」時才有資料
+  if (ms && ms.hands && this.room.songs) {
+    var byId = {};
+    this.room.songs.forEach(function (s) { byId[s.id] = s; });
+    Object.keys(ms.hands).forEach(function (k) { ms.hands[k].forEach(function (id) { if (byId[id]) self.fetchLyrics(byId[id]); }); });
+  }
   if (!pd || this.room.useDemo) return;
   var list = [];
   if (pd.song) list.push(pd.song);
@@ -3094,7 +3506,10 @@ MKHost.prototype.flush = function () {
   var MODES = {
     kill: { name: "音樂殺", group: "sing", min: 2, songs: true, desc: "卡牌對戰：出音樂卡指定對手唱歌，唱錯扣血。" },
     relay: { name: "接歌", group: "sing", min: 1, songs: true, counts: [5, 10, 15, 20], label: "題數", unit: " 題", desc: "大家一起聽一段原曲，片段停下後搶唱下一句，唱對得分。" },
-    keyword: { name: "關鍵字接唱", group: "sing", min: 1, songs: false, counts: [5, 10, 15], label: "題數", unit: " 題", desc: "畫面出現一個字，搶著唱出含有這個字的歌，系統聽到就過關。" },
+    keyword: { name: "關鍵字接唱", group: "sing", min: 1, songs: false, counts: [5, 10, 15], label: "題數", unit: " 題", variant: "race", desc: "搶答版：畫面出現一個字，搶著唱出含有這個字的歌，系統聽到就過關。" },
+    kwchain: { name: "關鍵字接唱", group: "sing", min: 2, songs: false, counts: [3, 5, 7], label: "輪數", unit: " 輪", variant: "chain", hidden: true, desc: "接力版：每輪一個字，大家輪流說歌名、唱出含這個字的歌詞；同一輪不能唱重複的歌，接不下去就出局，最後留下的人得分。" },
+    cards: { name: "歌卡比大小", group: "listen", min: 2, songs: true, counts: [5, 8, 10], label: "題數", unit: " 題", desc: "每人五張歌卡，看題目（哪首最新、歌名最長、最適合分手時唱…）出一張最符合的，比數據或大家投票。" },
+    dice: { name: "吹牛骰", group: "word", min: 2, songs: false, counts: [3, 4, 5], label: "每人骰子數", unit: " 顆", desc: "每人幾顆骰子只看得到自己的，輪流喊「幾個幾」，不信就開！一點萬用，輸的人少一顆骰子。" },
     guess: { name: "猜歌", group: "listen", min: 1, songs: true, counts: [5, 10, 15, 20], label: "題數", unit: " 題", desc: "聽一小段原曲，從選項裡猜出是哪首歌，越快答對分數越高。" },
     timeline: { name: "年代排排站", group: "listen", min: 1, songs: true, counts: [5, 8, 10], label: "排滿幾首獲勝", unit: " 首", desc: "聽歌判斷年代，把歌排進自己的時間軸；排錯的話別人可以花代幣搶走。" },
     hum: { name: "哼唱猜歌", group: "listen", min: 2, songs: true, counts: [1, 2, 3], label: "每人哼幾次", unit: " 次", desc: "輪到的人只能用哼的，其他人從選項裡猜是哪首歌。" },
@@ -3105,12 +3520,13 @@ MKHost.prototype.flush = function () {
   };
   var MODE_NAME = {}, MODE_DESC = {};
   Object.keys(MODES).forEach(function (k) { MODE_NAME[k] = MODES[k].name; MODE_DESC[k] = MODES[k].desc; });
-  var GROUPS = [["sing", "要唱歌"], ["listen", "聽歌、不用唱"], ["draw", "畫圖"], ["word", "文字派對（不用歌）"]];
+  var GROUPS = [["sing", "要唱歌"], ["listen", "聽歌、不用唱"], ["draw", "畫圖"], ["word", "派對桌遊（不用歌）"]];
   function modeUsesSongs(m, st) { var s = MODES[m].songs; return s === "maybe" ? !!(st && st.drawSource === "songs") : !!s; }
   function modeSeg(action, cur) {
     return GROUPS.map(function (g) {
-      return '<div class="muted small-t">' + g[1] + '</div><div class="seg wrap">' + Object.keys(MODES).filter(function (m) { return MODES[m].group === g[0]; }).map(function (m) {
-        return '<button data-a="' + action + '" data-v="' + m + '" class="' + (cur === m ? "on" : "") + '">' + MODES[m].name + "</button>";
+      return '<div class="muted small-t">' + g[1] + '</div><div class="seg wrap">' + Object.keys(MODES).filter(function (m) { return MODES[m].group === g[0] && !MODES[m].hidden; }).map(function (m) {
+        var on = cur === m || (m === "keyword" && cur === "kwchain");
+        return '<button data-a="' + action + '" data-v="' + m + '" class="' + (on ? "on" : "") + '">' + MODES[m].name + "</button>";
       }).join("") + "</div>";
     }).join("");
   }
@@ -3200,6 +3616,7 @@ MKHost.prototype.flush = function () {
   function currentClip() {
     var pd = S && S.pending;
     if (S && S.party && S.party.kind === "timeline" && S.party.step === "place") return S.party.clip;
+    if (S && S.party && S.party.kind === "cards" && S.party.step === "reveal") return S.party.clip;
     if (!pd) return null;
     if (pd.relay && pd.step === "listen") return pd.relay.clip;
     if (pd.guess && pd.step === "answer") return pd.guess.clip;
@@ -3370,6 +3787,7 @@ MKHost.prototype.flush = function () {
   function syncRecording() {
     if (rec && rec.key !== singKey()) { if (rec.ctrl && !rec.sending) rec.ctrl.stop(); rec = null; }
     if (kwRec && !kwRec.sending && kwRec.key !== kwKey()) { if (kwRec.ctrl) kwRec.ctrl.stop(); kwRec = null; }
+    if (kcRec && !kcRec.sending && kcRec.key !== kcKey()) { if (kcRec.ctrl) kcRec.ctrl.stop(); kcRec = null; }
   }
   function recStart() {
     var key = singKey();
@@ -3464,6 +3882,7 @@ MKHost.prototype.flush = function () {
     if (isHost) {
       h += modeSeg("setMode", S.mode) + '<div class="muted small-t">' + MODE_DESC[S.mode] + "</div>";
       var MD = MODES[S.mode];
+      if (MD.variant) h += '<div class="muted small-t">關鍵字接唱的玩法</div><div class="seg"><button data-a="setMode" data-v="keyword" class="' + (S.mode === "keyword" ? "on" : "") + '">搶答</button><button data-a="setMode" data-v="kwchain" class="' + (S.mode === "kwchain" ? "on" : "") + '">輪流接力</button></div>';
       if (MD.counts) {
         h += '<div class="muted small-t">' + MD.label + '</div><div class="seg">' + MD.counts.map(function (n) { return '<button data-a="setQ" data-v="' + n + '" class="' + (S.qTotalSetting === n ? "on" : "") + '">' + n + MD.unit + "</button>"; }).join("") + "</div>";
       }
@@ -3507,7 +3926,9 @@ MKHost.prototype.flush = function () {
       if (pickable) cls += " pickable";
       h += "<" + (pickable ? 'button data-a="target" data-id="' + p.id + '"' : "div") + ' class="' + cls + '">';
       h += '<div class="nm">' + esc(p.name) + (p.id === S.me ? ' <span class="tag me">你</span>' : "") + "</div>";
-      if (S.mode === "telephone") h += '<div class="hp" style="color:var(--warn)">' + (S.party && S.party.step === "show" ? "看作品" : "傳話中") + "</div>";
+      if (S.mode === "dice" && S.party) h += '<div class="hp" style="color:var(--warn)">' + (S.party.counts[p.id] > 0 ? "🎲 " + S.party.counts[p.id] + " 顆" : "出局") + "</div>";
+      else if (S.mode === "kwchain" && S.party) h += '<div class="hp" style="color:var(--warn)">' + scoreOf(p.id) + " 分" + (S.party.out.indexOf(p.id) >= 0 ? "・這輪出局" : "") + "</div>";
+      else if (S.mode === "telephone") h += '<div class="hp" style="color:var(--warn)">' + (S.party && S.party.step === "show" ? "看作品" : "傳話中") + "</div>";
       else if (S.mode === "justone") h += '<div class="hp" style="color:var(--warn)">' + (S.party && S.party.guesser === p.id ? "猜的人" : "給提示") + "</div>";
       else if (S.mode === "timeline" && S.party) h += '<div class="hp" style="color:var(--warn)">' + ((S.party.lines[p.id] || []).length) + " 首・代幣 " + (S.party.tokens[p.id] || 0) + "</div>";
       else if (relay) h += '<div class="hp" style="color:var(--warn)">' + scoreOf(p.id) + " 分" + (S.mode === "undercover" && S.party && S.party.alive.indexOf(p.id) < 0 ? "・出局" : "") + "</div>";
@@ -3536,7 +3957,7 @@ MKHost.prototype.flush = function () {
       h += '<div class="overlay"><div class="big warm">' + (tie ? tops.map(function (p) { return esc(p.name); }).join("、") : N(S.winnerId)) + '</div><div class="small">' + (tie ? "平手！" : "獲勝！") + "</div>";
       if (relay) {
         var rank = S.players.slice().sort(function (a, b) { return scoreOf(b.id) - scoreOf(a.id); });
-        h += '<div class="ranklist">' + rank.map(function (p, i) { return "<div><span>" + (i + 1) + ". " + esc(p.name) + "</span><b>" + scoreOf(p.id) + " 分</b></div>"; }).join("") + "</div>";
+        h += '<div class="ranklist">' + rank.map(function (p, i) { return "<div><span>" + (i + 1) + ". " + esc(p.name) + "</span><b>" + scoreOf(p.id) + (S.mode === "dice" ? " 顆骰子" : " 分") + "</b></div>"; }).join("") + "</div>";
       }
       if (S.hostId === S.me) h += '<p><button class="btn primary" data-a="restart">回到等待室再來一局</button></p>';
       else h += '<p class="muted">等待房主開下一局</p>';
@@ -3816,6 +4237,122 @@ MKHost.prototype.flush = function () {
     return h;
   }
 
+  // ── 吹牛骰 ──
+  var DIE = ["", "⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+  var diceSel = null;
+  function diceDefault(P) {
+    if (!P.bid) return { qty: P.minQty, face: 2 };
+    return P.bid.face < 6 ? { qty: P.bid.qty, face: P.bid.face + 1 } : { qty: P.bid.qty + 1, face: 2 };
+  }
+  function diceView(P) {
+    var me = S.me, mine = P.turn === me && P.step === "bid", h = "";
+    h += '<div class="head">' + (P.step === "bid" ? (mine ? "輪到你喊" : N(P.turn) + " 正在想…") : "開骰！") + "</div>";
+    h += '<div class="desc">場上共 ' + P.total + " 顆骰子・" + (P.wild ? "一點萬用（可以當任何點數）" : "已經有人喊過一點，一點不萬用") + "</div>";
+    if (P.result) {
+      var r = P.result;
+      h += '<div class="word-card"><small>' + N(r.opener) + " 開了 " + N(r.bid.by) + " 喊的</small><b>" + r.bid.qty + " 個 " + DIE[r.bid.face] + "</b><small>場上實際有 " + r.count + " 個" + (r.wild ? "（含萬用的一點）" : "") + "</small></div>";
+      h += '<div class="gain">' + N(r.loser) + " 輸了，少一顆骰子</div>";
+      h += '<div class="dice-all">' + P.order.filter(function (id) { return P.allDice[id]; }).map(function (id) {
+        return "<div><span>" + N(id) + "</span><b>" + P.allDice[id].map(function (v) { var hit = v === r.bid.face || (r.wild && v === 1); return '<i class="' + (hit ? "hit" : "") + '">' + DIE[v] + "</i>"; }).join("") + "</b></div>";
+      }).join("") + "</div>";
+      return h + timerBar();
+    }
+    h += '<div class="dice-mine"><small>你的骰子（只有你看得到）</small><div>' + (P.myDice.length ? P.myDice.map(function (v) { return "<i>" + DIE[v] + "</i>"; }).join("") : "你已經出局了") + "</div></div>";
+    h += P.bid ? '<div class="word-card"><small>' + N(P.bid.by) + " 喊</small><b>" + P.bid.qty + " 個 " + DIE[P.bid.face] + "</b></div>" : '<div class="desc">還沒有人喊，第一個人至少要喊 ' + P.minQty + " 個</div>";
+    h += timerBar();
+    if (mine) {
+      if (!diceSel || diceSel.round !== P.round || diceSel.hist !== P.history.length) { var dd = diceDefault(P); diceSel = { round: P.round, hist: P.history.length, qty: dd.qty, face: dd.face }; }
+      h += '<div class="dice-bid"><div class="row" style="justify-content:center"><button class="btn" data-a="dQty" data-v="-1">－</button><b class="dq">' + diceSel.qty + ' 個</b><button class="btn" data-a="dQty" data-v="1">＋</button></div>';
+      h += '<div class="dice-faces">' + [1, 2, 3, 4, 5, 6].map(function (f) { return '<button class="' + (diceSel.face === f ? "on" : "") + '" data-a="dFace" data-v="' + f + '">' + DIE[f] + "</button>"; }).join("") + "</div>";
+      h += '<div class="row" style="justify-content:center"><button class="btn primary" data-a="dBid">喊「' + diceSel.qty + " 個 " + DIE[diceSel.face] + "」</button>" + (P.bid ? '<button class="btn bad" data-a="dOpen">開！</button>' : "") + "</div></div>";
+    }
+    if (P.history.length) h += '<div class="feed">' + P.history.slice().reverse().map(function (x) { return "<div>" + N(x.by) + "：" + x.qty + " 個 " + DIE[x.face] + (x.auto ? "（時間到自動喊）" : "") + "</div>"; }).join("") + "</div>";
+    return h;
+  }
+
+  // ── 歌卡比大小 ──
+  function cardsView(P) {
+    var me = S.me, h = "", t = P.topic;
+    h += '<div class="word-card"><small>第 ' + P.round + " / " + P.total + " 題" + (t.vote ? "・大家投票決定" : "") + "</small><b class=\"topic\">" + esc(t.text) + "</b>" + (t.note ? "<small>" + esc(t.note) + "</small>" : "") + "</div>";
+    if (P.step === "pick") {
+      h += timerBar();
+      if (!P.myPlay) h += '<div class="desc">從手牌挑一張你覺得最符合的歌：</div>';
+      else h += '<div class="desc">已出牌，等其他人（' + P.playedCount + " 人出了）…</div>";
+      h += '<div class="opts">' + P.hand.map(function (c) {
+        var on = P.myPlay === c.id;
+        return '<button class="opt' + (on ? " picked" : "") + '" ' + (!P.myPlay ? 'data-a="cPlay" data-id="' + esc(c.id) + '"' : "disabled") + '><span><div class="ti">' + esc(c.title) + '</div><div class="ar">' + esc(c.artist) + "</div></span>" + (on ? "<span>出這張</span>" : "") + "</button>";
+      }).join("") + "</div>";
+      return h;
+    }
+    if (P.step === "vote") {
+      h += timerBar() + '<div class="desc">' + (P.myVote ? "已投票，等其他人（" + P.votedCount + "）…" : "投給你覺得最符合的一首（不能投自己的）：") + "</div>";
+      h += '<div class="opts">' + P.played.map(function (c) {
+        var own = c.by === me, can = !P.myVote && !own && P.myPlay;
+        return '<button class="opt' + (P.myVote === c.by ? " picked" : "") + '" ' + (can ? 'data-a="cVote" data-id="' + esc(c.by) + '"' : "disabled") + '><span><div class="ti">' + esc(c.title) + '</div><div class="ar">' + esc(c.artist) + "</div></span>" + (own ? "<span>你出的</span>" : "") + "</button>";
+      }).join("") + "</div>";
+      return h;
+    }
+    h += '<div class="opts">' + P.played.slice().sort(function (x, y) { return (y.win ? 1 : 0) - (x.win ? 1 : 0); }).map(function (c) {
+      var val = t.vote ? (c.val || 0) + " 票" : c.val == null ? (t.lyrics ? "查不到歌詞" : "沒有資料") : c.val + " " + t.unit;
+      return '<div class="opt' + (c.win ? " right" : "") + '"><span><div class="ti">' + esc(c.title) + '</div><div class="ar">' + esc(c.artist) + "・" + N(c.by) + "</div></span><b>" + val + (c.win ? " 🏆" : "") + "</b></div>";
+    }).join("") + "</div>";
+    return h + timerBar();
+  }
+
+  // ── 關鍵字接唱（接力）──
+  var kcRec = null;
+  function kcKey() { var P = S && S.party; return P && P.kind === "kwchain" && P.step === "turn" && P.turn === S.me ? P.round + "|" + P.used.length + "|" + S.timerEndsAt : null; }
+  function kcStart() {
+    var ti = document.getElementById("kcTitle"), title = ti ? (ti.value || "").trim() : "";
+    if (!title) return toast("先輸入你要唱的歌名");
+    if (kcRec || !kcKey()) return;
+    stopClip();
+    kcRec = { key: kcKey(), text: "", sending: false, title: title };
+    kcRec.ctrl = MKAudio.start({
+      lang: "zh-TW",
+      onLevel: function (rms) { var m = document.getElementById("recLevel"); if (m) m.style.width = Math.min(100, rms * 600) + "%"; },
+      onText: function (t) { if (kcRec) kcRec.text = t; var el = document.getElementById("recText"); if (el) el.textContent = t; },
+      onError: function (m) { toast(m); }
+    });
+    kcRec.ctrl.ready.catch(function () { micFailed = true; kcRec = null; render(); });
+    render();
+  }
+  function kcStop() {
+    var ti = document.getElementById("kcTitle"), title = kcRec ? kcRec.title : ti ? (ti.value || "").trim() : "";
+    if (!title) return toast("先輸入你要唱的歌名");
+    if (!kcRec) return send({ t: "act", a: "sing", title: title, stt: false });
+    if (kcRec.sending) return;
+    kcRec.sending = true;
+    render();
+    kcRec.ctrl.stop().then(function (res) {
+      kcRec = null;
+      send({ t: "act", a: "sing", title: title, stt: !!res.stt, transcript: res.transcript || "" });
+    });
+  }
+  function kwchainView(P) {
+    var me = S.me, h = "";
+    h += '<div class="head">輪流接唱這個字</div><div class="word-card"><b>' + esc(P.word) + "</b><small>先說歌名，再唱出含有這個字的歌詞；這輪唱過的歌不能再唱</small></div>";
+    h += '<div class="desc">' + P.alive.map(function (id) { return (id === P.turn && P.step !== "reveal" ? "👉 " : "") + N(id); }).join("　") + (P.out.length ? '<br><span class="muted">出局：' + P.out.map(N).join("、") + "</span>" : "") + "</div>";
+    if (P.step === "reveal") h += '<div class="gain">' + (P.winner ? N(P.winner) + " 撐到最後，+100！" : "這輪沒有人留下來") + "</div>" + timerBar();
+    else if (P.step === "turn") {
+      h += timerBar();
+      if (P.turn === me) {
+        if (!kcRec) h += '<div class="row"><input id="kcTitle" class="field grow" style="margin:0" maxlength="30" placeholder="你要唱的歌名" autocomplete="off"></div>';
+        else h += '<div class="desc">〈' + esc(kcRec.title) + "〉</div>";
+        if (!MKAudio.supported() || micFailed) h += '<div class="desc">這個瀏覽器不能錄音，唱完由大家投票。</div><div class="row"><button class="btn primary" data-a="kcStop">唱完了</button><button class="btn ghost" data-a="kcGiveup">接不下去</button></div>';
+        else if (!kcRec) h += '<div class="row"><button class="btn primary" data-a="kcStart">🎙 開始唱</button><button class="btn ghost" data-a="kcGiveup">接不下去</button></div>';
+        else if (kcRec.sending) h += '<div class="desc">分析中…</div>';
+        else h += '<div class="desc"><span class="rec-dot"></span>錄音中…</div><div class="meter"><i id="recLevel"></i></div><div class="heard" id="recText">' + esc(kcRec.text) + '</div><div class="row"><button class="btn primary" data-a="kcStop">唱完了</button><button class="btn ghost" data-a="kcGiveup">接不下去</button></div>';
+      } else h += '<div class="desc">🎤 輪到 ' + N(P.turn) + "</div>";
+    } else if (P.step === "vote") {
+      h += '<div class="desc">' + N(P.turn) + " 唱了〈" + esc(P.sung.title) + "〉。" + (P.sung.transcript ? "系統聽到：「" + esc(P.sung.transcript) + "」" : "系統沒辦法自動判定") + "</div>" + timerBar();
+      if (P.turn !== me && P.myVote === null) h += '<div class="vote-row"><button class="btn good" data-a="kcVote" data-v="1">有唱到這個字</button><button class="btn bad" data-a="kcVote" data-v="0">沒唱到</button></div>';
+      else h += '<div class="desc">等待投票（' + P.voted.length + "）</div>";
+    }
+    if (P.used.length) h += '<div class="feed">' + P.used.slice().reverse().map(function (u) { return "<div>" + N(u.by) + "：〈" + esc(u.title) + "〉</div>"; }).join("") + "</div>";
+    return h;
+  }
+
   // ═════════ 派對玩法的畫面 ═════════
   var tlOpt = null, kwRec = null;
   function playLocal(url, from, to, forKey) {
@@ -3835,7 +4372,7 @@ MKHost.prototype.flush = function () {
   function partyView() {
     var P = S.party;
     if (!P) return '<div class="head">準備中…</div>';
-    return { timeline: timelineView, undercover: undercoverView, justone: justoneView, hum: humView, keyword: keywordView, draw: drawView, telephone: telephoneView }[P.kind](P);
+    return { timeline: timelineView, undercover: undercoverView, justone: justoneView, hum: humView, keyword: keywordView, draw: drawView, telephone: telephoneView, dice: diceView, cards: cardsView, kwchain: kwchainView }[P.kind](P);
   }
 
   // ── 年代排排站 ──
@@ -4188,6 +4725,7 @@ MKHost.prototype.flush = function () {
     var now = fb.now();
     if (rec && !rec.sending && S && S.timerEndsAt && now > S.timerEndsAt - 1500) recStop();
     if (kwRec && !kwRec.sending && S && S.timerEndsAt && now > S.timerEndsAt - 1500) kwStop();
+    if (kcRec && !kcRec.sending && S && S.timerEndsAt && now > S.timerEndsAt - 1500) kcStop();
     document.querySelectorAll("[data-ends]").forEach(function (el) {
       var ends = +el.getAttribute("data-ends"), total = +el.getAttribute("data-total") || 1;
       el.style.width = Math.max(0, Math.min(100, ((ends - now) / total) * 100)) + "%";
@@ -4270,6 +4808,16 @@ MKHost.prototype.flush = function () {
     if (a === "kwGiveup") { if (kwRec && kwRec.ctrl && !kwRec.sending) kwRec.ctrl.stop(); kwRec = null; return send({ t: "act", a: "giveup" }); }
     if (a === "kwVote") return send({ t: "act", a: "vote", ok: v === "1" });
     if (a === "noop") return;
+    if (a === "dQty") { diceSel.qty = Math.max(1, Math.min(S.party.total, diceSel.qty + Number(v))); return render(); }
+    if (a === "dFace") { diceSel.face = Number(v); return render(); }
+    if (a === "dBid") return send({ t: "act", a: "bid", qty: diceSel.qty, face: diceSel.face });
+    if (a === "dOpen") return send({ t: "act", a: "open" });
+    if (a === "cPlay") { document.querySelectorAll('[data-a="cPlay"]').forEach(function (x) { x.disabled = true; }); b.classList.add("picked"); return send({ t: "act", a: "play", card: id }); }
+    if (a === "cVote") return send({ t: "act", a: "vote", target: id });
+    if (a === "kcStart") return kcStart();
+    if (a === "kcStop") return kcStop();
+    if (a === "kcGiveup") { if (kcRec && kcRec.ctrl && !kcRec.sending) kcRec.ctrl.stop(); kcRec = null; return send({ t: "act", a: "giveup" }); }
+    if (a === "kcVote") return send({ t: "act", a: "vote", ok: v === "1" });
     if (a === "volToggle") { volOpen = !volOpen; return render(); }
     if (a === "soundTest") return testTone();
     if (a === "soundHelp") { e.preventDefault(); soundHelp = true; return render(); }
