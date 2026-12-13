@@ -3133,11 +3133,12 @@ MKHost.prototype.loadBank = function () {
         if (!x.p) {
           s.search = { kw: x.q || "" };
           if (x.st) s.store = x.st;
-          var c = cached["v2_" + x.k];
+          var c = cached["v3_" + x.k];
+          if (typeof c !== "string" && typeof cached["v2_" + x.k] === "string" && cached["v2_" + x.k] !== "nf2") c = cached["v2_" + x.k];
           if (typeof c !== "string" && typeof cached[x.k] === "string" && cached[x.k] !== "none") c = cached[x.k];
           if (typeof c === "string") {
-            if (c === "nf2") s.search.failed = true;
-            else { try { c = JSON.parse(c); s.preview = c.u; s.art = c.a || ""; } catch (e) {} }
+            if (c === "nf3") s.search.failed = true;
+            else { try { c = JSON.parse(c); s.preview = c.dz ? "dz:" + c.dz : c.u; s.art = c.a || ""; } catch (e) {} }
           }
         }
         return s;
@@ -3210,6 +3211,46 @@ function mkJsonp(url, ms) {
 function mkLoose(s) { return String(s || "").toLowerCase().replace(/[\s\-_.,，。！!？?、'’"()（）\[\]【】《》〈〉~～♪℃…:：]/g, ""); }
 var mkT2S = null;
 function mkLoadT2S() { return mkT2S || (mkT2S = mkLoadCC().then(function (c) { return c && c.t2s; })); }
+// ── Deezer（Apple 找不到時的備援）：試聽連結會過期，存的是歌曲編號，播放前再換成新連結 ──
+function mkDzBase() { return (window.MK_CONFIG && window.MK_CONFIG.deezerBase) || "https://api.deezer.com"; }
+function mkDeezerFind(q, t2s, score) {
+  var qs = [q];
+  if (t2s && t2s(q) !== q) qs.push(t2s(q));
+  var j = 0, errs = 0, lastErr = "", weak = null;
+  function one() {
+    if (j >= qs.length) return { weak: weak, err: errs === qs.length ? lastErr || "連線失敗" : "" };
+    var term = qs[j++];
+    return mkJsonp(mkDzBase() + "/search?q=" + encodeURIComponent(term) + "&limit=20&output=jsonp").then(function (d) {
+      if (d && d.error) throw new Error((d.error.message || "錯誤") + "");
+      return d;
+    }).then(function (d) {
+      var best = null;
+      ((d && d.data) || []).forEach(function (t) {
+        if (!t || !t.preview || !t.id) return;
+        var r = { trackName: t.title, artistName: t.artist && t.artist.name, collectionName: t.album && t.album.title };
+        var hit = { dz: String(t.id), a: (t.album && (t.album.cover_medium || t.album.cover)) || "" };
+        var sc = score(r);
+        if (sc === 2 && !best) best = hit; else if (sc === 1 && !weak) weak = hit;
+      });
+      if (best) return { best: best };
+      return new Promise(function (ok) { setTimeout(ok, 400); }).then(one);
+    }, function (e) { errs++; lastErr = e.message; return new Promise(function (ok) { setTimeout(ok, 400); }).then(one); });
+  }
+  return one();
+}
+var mkDzCache = {};
+function mkResolveAudio(url) {
+  if (!url || String(url).indexOf("dz:") !== 0) return Promise.resolve(url);
+  var id = String(url).slice(3), c = mkDzCache[id], now = Date.now();
+  if (c && c.exp - now > 90000) return Promise.resolve(c.url);
+  return mkJsonp(mkDzBase() + "/track/" + encodeURIComponent(id) + "?output=jsonp").then(function (d) {
+    var u = d && !d.error && d.preview;
+    if (!u) throw new Error("這首在你這裡沒有試聽");
+    var m = /exp=(\d+)/.exec(u);
+    mkDzCache[id] = { url: u, exp: m ? Number(m[1]) * 1000 : now + 10 * 60000 };
+    return u;
+  });
+}
 var MK_STORES = { zh: ["TW", "CN"], tw: ["TW"], yue: ["HK", "TW"], jp: ["TW", "JP"], kr: ["TW", "KR"], en: ["TW", "US"], ot: ["TW", "US"] };
 MKHost.prototype.findPreview = function (s) {
   var cfg = window.MK_CONFIG || {}, base = cfg.itunesBase || "https://itunes.apple.com";
@@ -3233,11 +3274,20 @@ MKHost.prototype.findPreview = function (s) {
       return core.length >= 2 && want.indexOf(core) >= 0 ? 1 : 0;
     }
     var i = 0, errs = 0, lastErr = "", weak = null;
-    function next() {
-      if (i >= stores.length) {
+    function finish() {
+      return mkDeezerFind(q, s.cat === "zh" || s.cat === "tw" ? t2s : null, score).then(function (dz) {
+        if (dz.best) return dz.best;
         if (weak) return weak;
-        return errs === stores.length ? { err: lastErr || "連線失敗" } : null;
-      }
+        if (dz.weak) return dz.weak;
+        var appleErr = errs === stores.length;
+        // 有一邊連不上就先不算「找不到」，下次再查
+        if (appleErr && dz.err) return { err: "Apple 和 Deezer 都連不上：" + (lastErr || dz.err) };
+        if (appleErr || dz.err) return { err: appleErr ? "Apple：" + (lastErr || "連線失敗") : "Deezer：" + dz.err };
+        return null;
+      });
+    }
+    function next() {
+      if (i >= stores.length) return finish();
       var st = stores[i++];
       var term = st === "CN" ? t2s(q) : q;
       return mkJsonp(base + "/search?term=" + encodeURIComponent(term) + "&country=" + st + "&media=music&entity=song&limit=20").then(function (d) {
@@ -3261,20 +3311,21 @@ MKHost.prototype.resolvePreviews = function (list) {
     var s = self.resolveQueue.shift();
     var st = self.lookStats || (self.lookStats = { ok: 0, nf: 0, err: 0 });
     self.findPreview(s).then(function (found) {
-      if (found && found.u) {
-        s.preview = found.u; s.art = found.a; st.ok++;
-        self.fb.put("previews/v2_" + s.id, JSON.stringify({ u: found.u, a: found.a })).catch(function () {});
+      if (found && (found.u || found.dz)) {
+        s.preview = found.dz ? "dz:" + found.dz : found.u; s.art = found.a; st.ok++;
+        if (found.dz) st.dz = (st.dz || 0) + 1;
+        self.fb.put("previews/v3_" + s.id, JSON.stringify(found.dz ? { dz: found.dz, a: found.a } : { u: found.u, a: found.a })).catch(function () {});
       } else if (found && found.err) {
         // 連不上 Apple：這次先跳過，不記成「找不到」，下次開房再試
         s.search.failed = true; st.err++; st.lastErr = found.err;
       } else {
         s.search.failed = true; st.nf++;
-        self.fb.put("previews/v2_" + s.id, "nf2").catch(function () {});
+        self.fb.put("previews/v3_" + s.id, "nf3").catch(function () {});
       }
       var info = self.room && self.room.libInfo;
       if (info) {
         info.look = st;
-        if (s.search.sel && info.pending > 0) { info.pending--; if (found && found.u) info.count++; }
+        if (s.search.sel && info.pending > 0) { info.pending--; if (found && (found.u || found.dz)) info.count++; }
         self.flush();
       }
     }, function () { s.search.failed = true; }).then(function () { setTimeout(step, mkGap()); });
@@ -3673,8 +3724,13 @@ MKHost.prototype.flush = function () {
     if (!c) return;
     var dur = (c.to - c.from) * 1000, startIn = c.at - fb.now();
     if (startIn + dur < 300) return;
-    audio.src = c.url;
-    try { audio.load(); } catch (e) {}
+    // Deezer 的歌存的是編號（dz:…），播放前才換成新的試聽連結
+    var srcReady = mkResolveAudio(c.url).then(function (u) {
+      if (clipKey !== key) throw 0;
+      audio.src = u;
+      try { audio.load(); } catch (e) {}
+    });
+    srcReady.catch(function (e) { if (e !== 0 && clipKey === key) toast("這首的原曲片段暫時放不出來"); });
     function go() {
       if (clipKey !== key) return;
       var late = Math.max(0, fb.now() - c.at) / 1000;
@@ -3684,7 +3740,10 @@ MKHost.prototype.flush = function () {
       clipTimers.push(setTimeout(function () { try { audio.pause(); } catch (e) {} blocked = null; }, Math.max(0, dur - late * 1000)));
     }
     clipTimers.push(setTimeout(function () {
-      if (audio.readyState >= 1) go(); else audio.addEventListener("loadedmetadata", go, { once: true });
+      srcReady.then(function () {
+        if (clipKey !== key) return;
+        if (audio.readyState >= 1) go(); else audio.addEventListener("loadedmetadata", go, { once: true });
+      }, function () {});
     }, Math.max(0, startIn)));
   }
 
@@ -4397,16 +4456,20 @@ MKHost.prototype.flush = function () {
   var tlOpt = null, kwRec = null;
   function playLocal(url, from, to, forKey) {
     stopClip();
-    clipKey = "local:" + (forKey || "");
-    audio.src = url;
-    try { audio.load(); } catch (e) {}
+    var myKey = clipKey = "local:" + (forKey || "");
+    mkResolveAudio(url).then(function (u) {
+      if (clipKey !== myKey) return;
+      audio.src = u;
+      try { audio.load(); } catch (e) {}
+      if (audio.readyState >= 1) go(); else audio.addEventListener("loadedmetadata", go, { once: true });
+    }, function () { toast("這首的原曲片段暫時放不出來"); });
     function go() {
+      if (clipKey !== myKey) return;
       try { audio.currentTime = from; } catch (e) {}
       var p = audio.play();
       if (p && p.catch) p.catch(function () { toast("瀏覽器擋住了播放，請再按一次"); });
       clipTimers.push(setTimeout(function () { try { audio.pause(); } catch (e) {} }, (to - from) * 1000));
     }
-    if (audio.readyState >= 1) go(); else audio.addEventListener("loadedmetadata", go, { once: true });
   }
   function coverImg(src) { return src ? '<img class="cover" src="' + esc(src) + '" alt="" onerror="this.remove()">' : ""; }
   function partyView() {

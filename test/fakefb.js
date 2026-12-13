@@ -122,6 +122,18 @@ Bun.serve({
       const f = Bun.file(AUDIO);
       return new Response(f, { headers: { ...CORS, "content-type": "audio/mp4", "accept-ranges": "bytes" } });
     }
+    // ── Deezer（JSONP）──
+    if (u.pathname.startsWith("/deezer/track/")) {
+      const cb = u.searchParams.get("callback"), id = u.pathname.split("/").pop();
+      stats.dzTrack = (stats.dzTrack || 0) + 1;
+      const exp = Math.floor(Date.now() / 1000) + 600;
+      return new Response(cb + "(" + JSON.stringify({ id: Number(id), preview: u.origin + "/preview/dz" + id + ".m4a?hdnea=exp=" + exp }) + ");", { headers: { "content-type": "text/javascript" } });
+    }
+    if (u.pathname === "/deezer/search") {
+      const cb = u.searchParams.get("callback"), q = u.searchParams.get("q") || "";
+      const data = /DZ/.test(q) ? [{ id: 555, title: q.split(" ")[0], artist: { name: q.split(" ")[1] || "" }, album: { title: "", cover_medium: "" }, preview: u.origin + "/preview/x.m4a" }] : [];
+      return new Response(cb + "(" + JSON.stringify({ data, total: data.length }) + ");", { headers: { "content-type": "text/javascript" } });
+    }
     if (u.pathname === "/_stats") return json({ ...stats, streams: streams.size, size: JSON.stringify(root || {}).length });
     if (u.pathname === "/_reset") { root = null; return json(true); }
 

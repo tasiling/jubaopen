@@ -16,6 +16,7 @@ ap.add_argument("--key", default="", help="Firebase 網頁 API 金鑰")
 ap.add_argument("--auth-base", default="", help="測試用：替換登入服務網址")
 ap.add_argument("--token-base", default="", help="測試用：替換換發權杖網址")
 ap.add_argument("--itunes-base", default="", help="測試用：替換 Apple 搜尋網址")
+ap.add_argument("--deezer-base", default="", help="測試用：替換 Deezer 網址")
 ap.add_argument("--preview-base", default="", help="測試用：替換內建歌單的試聽網址開頭")
 ap.add_argument("--resolve-gap", type=int, default=0, help="測試用：查試聽的間隔毫秒")
 ap.add_argument("--lrclib-base", default="", help="測試用：替換歌詞庫網址")
@@ -40,7 +41,7 @@ common = ["net.js", "audio.js", "engine.js"]
 (out / "admin.html").write_text(bundle("admin.html", common + ["admin.js"]), encoding="utf-8")
 
 cfg = {"firebaseUrl": args.url.rstrip("/"), "apiKey": args.key}
-for k, v in (("authBase", args.auth_base), ("tokenBase", args.token_base), ("itunesBase", args.itunes_base), ("previewBase", args.preview_base)):
+for k, v in (("authBase", args.auth_base), ("tokenBase", args.token_base), ("itunesBase", args.itunes_base), ("deezerBase", args.deezer_base), ("previewBase", args.preview_base)):
     if v:
         cfg[k] = v if k == "previewBase" else v.rstrip("/")
 if args.lrclib_base:

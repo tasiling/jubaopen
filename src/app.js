@@ -143,8 +143,13 @@
     if (!c) return;
     var dur = (c.to - c.from) * 1000, startIn = c.at - fb.now();
     if (startIn + dur < 300) return;
-    audio.src = c.url;
-    try { audio.load(); } catch (e) {}
+    // Deezer 的歌存的是編號（dz:…），播放前才換成新的試聽連結
+    var srcReady = mkResolveAudio(c.url).then(function (u) {
+      if (clipKey !== key) throw 0;
+      audio.src = u;
+      try { audio.load(); } catch (e) {}
+    });
+    srcReady.catch(function (e) { if (e !== 0 && clipKey === key) toast("這首的原曲片段暫時放不出來"); });
     function go() {
       if (clipKey !== key) return;
       var late = Math.max(0, fb.now() - c.at) / 1000;
@@ -154,7 +159,10 @@
       clipTimers.push(setTimeout(function () { try { audio.pause(); } catch (e) {} blocked = null; }, Math.max(0, dur - late * 1000)));
     }
     clipTimers.push(setTimeout(function () {
-      if (audio.readyState >= 1) go(); else audio.addEventListener("loadedmetadata", go, { once: true });
+      srcReady.then(function () {
+        if (clipKey !== key) return;
+        if (audio.readyState >= 1) go(); else audio.addEventListener("loadedmetadata", go, { once: true });
+      }, function () {});
     }, Math.max(0, startIn)));
   }
 
@@ -867,16 +875,20 @@
   var tlOpt = null, kwRec = null;
   function playLocal(url, from, to, forKey) {
     stopClip();
-    clipKey = "local:" + (forKey || "");
-    audio.src = url;
-    try { audio.load(); } catch (e) {}
+    var myKey = clipKey = "local:" + (forKey || "");
+    mkResolveAudio(url).then(function (u) {
+      if (clipKey !== myKey) return;
+      audio.src = u;
+      try { audio.load(); } catch (e) {}
+      if (audio.readyState >= 1) go(); else audio.addEventListener("loadedmetadata", go, { once: true });
+    }, function () { toast("這首的原曲片段暫時放不出來"); });
     function go() {
+      if (clipKey !== myKey) return;
       try { audio.currentTime = from; } catch (e) {}
       var p = audio.play();
       if (p && p.catch) p.catch(function () { toast("瀏覽器擋住了播放，請再按一次"); });
       clipTimers.push(setTimeout(function () { try { audio.pause(); } catch (e) {} }, (to - from) * 1000));
     }
-    if (audio.readyState >= 1) go(); else audio.addEventListener("loadedmetadata", go, { once: true });
   }
   function coverImg(src) { return src ? '<img class="cover" src="' + esc(src) + '" alt="" onerror="this.remove()">' : ""; }
   function partyView() {

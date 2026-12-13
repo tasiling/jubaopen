@@ -38,6 +38,25 @@ async () => {
   // 有回應但沒有這首：找不到
   reply = () => ({ results: [{ trackName: "別首歌", artistName: "任然", previewUrl: "x" }] });
   out.nf = { r: await h.findPreview(song("飛鳥和蟬", "任然", "zh")) };
+  // Apple 沒有、Deezer 有：存 Deezer 的歌曲編號
+  const isDz = (u) => u.pathname.indexOf("/deezer") >= 0;
+  calls.length = 0;
+  reply = (u) => isDz(u) ? { data: [{ id: 42, title: "七彩的微風", artist: { name: "真珠美人魚" }, album: { title: "真珠美人魚 中文版", cover_medium: "c" }, preview: "p" }] } : { results: [] };
+  out.dz = { r: await h.findPreview(song("七彩的微風", "真珠美人魚", "zh", { search: { kw: "真珠美人魚" } })), calls: calls.slice() };
+  // Apple 有就不用 Deezer
+  reply = (u) => isDz(u) ? { data: [{ id: 43, title: "飛鳥和蟬", artist: { name: "任然" }, album: {}, preview: "p" }] } : { results: [{ trackName: "飛鳥和蟬", artistName: "任然", previewUrl: "u-apple" }] };
+  out.applefirst = { r: await h.findPreview(song("飛鳥和蟬", "任然", "zh")) };
+  // Apple 連不上、Deezer 找不到：先不算找不到
+  reply = (u) => isDz(u) ? { data: [] } : new Error("連線被拒");
+  out.halferr = { r: await h.findPreview(song("飛鳥和蟬", "任然", "zh")) };
+  // Apple 和 Deezer 都說沒有：找不到
+  reply = (u) => isDz(u) ? { data: [] } : { results: [] };
+  out.bothnf = { r: await h.findPreview(song("飛鳥和蟬", "任然", "zh")) };
+  // 播放前換成新連結；快過期才重抓
+  let n = 0;
+  reply = (u) => { n++; return { preview: "https://x/p.mp3?hdnea=exp=" + (Math.floor(Date.now() / 1000) + 600) }; };
+  const u1 = await mkResolveAudio("dz:42"), u2 = await mkResolveAudio("dz:42");
+  out.resolve = { u1, same: u1 === u2, n, plain: await mkResolveAudio("https://a/b.m4a") };
   return out;
 }
 """
@@ -62,7 +81,14 @@ check(o["fallback"]["r"] and o["fallback"]["calls"] == ["TW:飛鳥和蟬 任然"
 check(o["weak"]["r"] and o["weak"]["r"]["u"] == "u-weak", "歌手是英文名時，歌名一樣也接受")
 check(o["short"]["r"] is None, "一個字的歌名不靠歌名猜")
 check(o["kids"]["r"] and o["kids"]["r"]["u"] == "u-kids", "兒歌只從兒歌專輯找")
-check(o["err"]["r"] and o["err"]["r"].get("err") == "連線被拒", "連不上 Apple 時回報原因")
+check(o["err"]["r"] and "連線被拒" in o["err"]["r"].get("err", ""), "連不上 Apple 時回報原因")
 check(o["nf"]["r"] is None, "沒有這首歌就是找不到")
+check(o["dz"]["r"] and o["dz"]["r"].get("dz") == "42", "Apple 沒有的歌改從 Deezer 找到")
+check(len(o["dz"]["calls"]) == 3 and o["dz"]["calls"][-1].startswith("null"), "Apple 兩個商店找完才查 Deezer")
+check(o["applefirst"]["r"] and o["applefirst"]["r"].get("u") == "u-apple", "Apple 有的歌優先用 Apple")
+check(o["halferr"]["r"] and o["halferr"]["r"].get("err", "").startswith("Apple"), "有一邊連不上時下次再查")
+check(o["bothnf"]["r"] is None, "兩邊都沒有才算找不到")
+check(o["resolve"]["u1"].startswith("https://x/p.mp3") and o["resolve"]["same"] and o["resolve"]["n"] == 1, "Deezer 連結會暫存、不重複抓")
+check(o["resolve"]["plain"] == "https://a/b.m4a", "一般的試聽連結照原樣播放")
 print("頁面錯誤：", errs or "沒有")
 sys.exit(1 if fails or errs else 0)
