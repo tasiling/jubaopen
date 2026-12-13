@@ -112,6 +112,12 @@ Bun.serve({
       if (!results.length && !/測試/.test(term)) results.push({ trackName: term, artistName: term, collectionName: term, trackId: 900, previewUrl: u.origin + "/preview/x.m4a", artworkUrl100: "" });
       return new Response(cb + "(" + JSON.stringify({ resultCount: results.length, results }) + ");", { headers: { "content-type": "text/javascript" } });
     }
+    // ── 歌詞庫（LRCLIB 的搜尋）──
+    if (u.pathname === "/lrclib/api/search") {
+      const t = u.searchParams.get("track_name") || u.searchParams.get("q") || "";
+      const a = u.searchParams.get("artist_name") || t;
+      return json([{ id: 1, trackName: t, artistName: a, instrumental: false, plainLyrics: "作詞：某人\n" + t + "的第一句歌詞\n" + t + "的第二句歌詞" }]);
+    }
     if (u.pathname.startsWith("/preview/")) {
       const f = Bun.file(AUDIO);
       return new Response(f, { headers: { ...CORS, "content-type": "audio/mp4", "accept-ranges": "bytes" } });

@@ -318,13 +318,79 @@ MKHost.prototype.handle = function (a) {
   });
 };
 
+// ── 歌詞：遊戲進行時才到 LRCLIB（公開的歌詞資料庫）查，只放在房主的瀏覽器裡用來比對，不存進資料庫 ──
+var mkS2T = null;
+function mkLoadS2T() {
+  if (!mkS2T) {
+    var cfg = window.MK_CONFIG || {};
+    mkS2T = new Promise(function (resolve) {
+      if (window.OpenCC) return resolve(window.OpenCC.Converter({ from: "cn", to: "tw" }));
+      var sc = document.createElement("script");
+      sc.src = cfg.openccUrl || "https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/dist/umd/cn2t.js";
+      sc.onload = function () { try { resolve(window.OpenCC.Converter({ from: "cn", to: "tw" })); } catch (e) { resolve(null); } };
+      sc.onerror = function () { resolve(null); };
+      document.head.appendChild(sc);
+    });
+  }
+  return mkS2T;
+}
+function mkLrcText(rec) {
+  var txt = rec.plainLyrics || (rec.syncedLyrics || "").replace(/\[[^\]]*\]/g, "");
+  return txt.split(/\n/).map(function (l) { return l.trim(); }).filter(function (l) {
+    return l && !/^(作詞|作曲|編曲|製作|監製|词|曲|编曲|制作|lyrics|composer|written)\s*[:：]/i.test(l);
+  }).join("\n");
+}
+MKHost.prototype.fetchLyrics = function (s) {
+  if (!s || s.answer || s.lyricsAll || s.lyricsTried || /^demo/.test(String(s.id))) return;
+  s.lyricsTried = true;
+  var cfg = window.MK_CONFIG || {}, base = cfg.lrclibBase || "https://lrclib.net";
+  var titles = [s.title].concat(s.alts || []), artist = s.artist.split(/[、&,]/)[0];
+  var want = titles.map(mkLoose), who = mkLoose(artist);
+  var urls = [];
+  titles.forEach(function (t) { urls.push(base + "/api/search?track_name=" + encodeURIComponent(t) + "&artist_name=" + encodeURIComponent(artist)); });
+  urls.push(base + "/api/search?q=" + encodeURIComponent(titles[0] + " " + artist));
+  function pickRec(list) {
+    return (list || []).filter(function (r) {
+      if (r.instrumental || !(r.plainLyrics || r.syncedLyrics)) return false;
+      var tn = mkLoose(r.trackName), an = mkLoose(r.artistName);
+      return want.some(function (w) { return w && (tn.indexOf(w) >= 0 || w.indexOf(tn) >= 0); }) && (!who || an.indexOf(who) >= 0 || who.indexOf(an) >= 0);
+    })[0];
+  }
+  var i = 0;
+  function next() {
+    if (i >= urls.length) return Promise.resolve(null);
+    return fetch(urls[i++]).then(function (r) { return r.ok ? r.json() : []; }).then(function (list) {
+      var rec = pickRec(list);
+      return rec ? rec : next();
+    }, next);
+  }
+  next().then(function (rec) {
+    if (!rec) return;
+    var txt = mkLrcText(rec);
+    if (!txt) return;
+    if (["zh", "tw", "yue"].indexOf(s.cat) < 0 && s.cat) { s.lyricsAll = txt; return; }
+    return mkLoadS2T().then(function (conv) { s.lyricsAll = conv ? conv(txt) : txt; });
+  }).catch(function () {});
+};
+// 有人要唱之前（選項出現、題目出現）先把可能會唱的歌的歌詞查好
+MKHost.prototype.prefetchLyrics = function () {
+  var pd = this.room && this.room.pending, self = this;
+  if (!pd || this.room.useDemo) return;
+  var list = [];
+  if (pd.song) list.push(pd.song);
+  if (pd.sing && pd.sing.song) list.push(pd.sing.song);
+  if (pd.kind !== "guess" && Array.isArray(pd.options)) list = list.concat(pd.options);
+  list.forEach(function (s) { self.fetchLyrics(s); });
+};
+
 MKHost.prototype.flush = function () {
   var self = this;
   if (this.flushing || this.stopped) return this.flushing || Promise.resolve();
   this.flushing = Promise.resolve().then(function () {
     self.flushing = false;
     if (self.stopped) return;
-    var room = self.room, patch = { engine: JSON.stringify(room.snapshot()), "meta/hb": FB.SV };
+    var room = self.room, patch = { engine: JSON.stringify(room.snapshot(), function (k, v) { return k === "lyricsAll" ? undefined : v; }), "meta/hb": FB.SV };
+    self.prefetchLyrics();
     room.players.forEach(function (p) {
       var v = room.view(p.id);
       v.notice = self.notices[p.id] || null;

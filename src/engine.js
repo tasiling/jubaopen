@@ -90,6 +90,22 @@ function lyricCoverage(transcript, refText) {
   return lcsLen(t, r) / t.length;
 }
 
+// 沒有指定「答案歌詞」，只有整首歌詞時：玩家唱的字，有多少比例依序出現在歌詞的某一段裡
+function lyricWithin(transcript, lyrics) {
+  const t = Array.from(lyricNorm(transcript)).slice(0, 200);
+  if (t.length < 4) return null;
+  const L = Array.from(lyricNorm(lyrics)).slice(0, 4000);
+  if (!L.length) return null;
+  const w = Math.ceil(t.length * 1.5), step = Math.max(1, Math.floor(t.length / 3));
+  let best = 0;
+  for (let i = 0; i < L.length; i += step) {
+    best = Math.max(best, lcsLen(t, L.slice(i, i + w)));
+    if (i + w >= L.length) break;
+  }
+  return best / t.length;
+}
+const STT_LANG = { en: "en-US", jp: "ja-JP", kr: "ko-KR", yue: "zh-HK" };
+
 // 旋律曲線前處理：去掉無聲框、以中位數對齊調性、限制長度
 function melodyPrep(contour, maxLen = 90) {
   if (!Array.isArray(contour)) return null;
@@ -598,7 +614,10 @@ class Room {
     const singerKind = pd.kind === "singer";
     let lyric = null, melody = null;
     if (transcript !== null) {
-      if (singerKind) {
+      if (!song.answer && song.lyricsAll) {
+        const lw = lyricWithin(transcript, song.lyricsAll);
+        lyric = lw == null ? null : Math.round(lw * 100) / 100;
+      } else if (singerKind) {
         const ref = this.songs.filter((s) => s.artist === song.artist && norm(s.title) === norm(song.title)).map((s) => s.prompt + s.answer).join("");
         lyric = ref ? Math.round(lyricCoverage(transcript, ref) * 100) / 100 : null;
       } else {
@@ -1063,7 +1082,8 @@ class Room {
           answer: isSinger || pd.sing.noPrompt || (pd.kind === "relay" && pd.step !== "vote") ? null : s.answer,
           noPrompt: pd.sing.noPrompt,
           hasMelody: !!s.melody,
-          hasLyrics: !!s.answer,
+          hasLyrics: !!(s.answer || s.lyricsAll),
+          lang: STT_LANG[s.cat] || "zh-TW",
           hideTitle: pd.kind === "relay",
           clip: pd.sing.clip || null,
         };
@@ -1134,4 +1154,4 @@ class Room {
 }
 
 
-if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs, norm, PHASES, CARD_COUNTS, JUDGE, melodySim, melodyRef, lyricSim, verdict };
+if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs, norm, PHASES, CARD_COUNTS, JUDGE, melodySim, melodyRef, lyricSim, lyricWithin, verdict };

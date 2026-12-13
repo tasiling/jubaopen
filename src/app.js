@@ -240,7 +240,9 @@
     if (!key || rec) return;
     stopClip();
     rec = { key: key, text: "", sending: false };
+    var sgNow = S.pending && S.pending.sing;
     rec.ctrl = MKAudio.start({
+      lang: (sgNow && sgNow.lang) || "zh-TW",
       onLevel: function (rms) { var m = document.getElementById("recLevel"); if (m) m.style.width = Math.min(100, rms * 600) + "%"; },
       onText: function (t) { if (rec) rec.text = t; var el = document.getElementById("recText"); if (el) el.textContent = t; },
       onError: function (m) { toast(m); }
@@ -411,6 +413,7 @@
     var J = S.judge, rule;
     if (!sg.noPrompt && !sg.hasLyrics && !sg.hasMelody) rule = "這首還沒有歌詞和參考旋律，唱完由大家投票；判定唱對後會記下旋律，下次就能自動比對。";
     else if (!sg.noPrompt && !sg.hasLyrics) rule = "這首用旋律比對。";
+    else if (!sg.prompt && sg.hasLyrics) rule = "唱出的歌詞會和整首歌的歌詞比對" + (sg.hasMelody ? "，也會比對旋律。" : "；這首還沒有參考旋律。");
     else rule = (J.mode === "all" ? "旋律和歌詞兩項都要過關" : "旋律或歌詞任一項過關") + (sg.noPrompt || sg.hasMelody ? "" : "（這題還沒有參考旋律，只比對歌詞）");
     if (pd.step === "sing") {
       if (singing) {

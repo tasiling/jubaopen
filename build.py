@@ -18,6 +18,7 @@ ap.add_argument("--token-base", default="", help="測試用：替換換發權杖
 ap.add_argument("--itunes-base", default="", help="測試用：替換 Apple 搜尋網址")
 ap.add_argument("--preview-base", default="", help="測試用：替換內建歌單的試聽網址開頭")
 ap.add_argument("--resolve-gap", type=int, default=0, help="測試用：查試聽的間隔毫秒")
+ap.add_argument("--lrclib-base", default="", help="測試用：替換歌詞庫網址")
 ap.add_argument("--out", default=str(DIST))
 args = ap.parse_args()
 out = pathlib.Path(args.out)
@@ -42,6 +43,9 @@ cfg = {"firebaseUrl": args.url.rstrip("/"), "apiKey": args.key}
 for k, v in (("authBase", args.auth_base), ("tokenBase", args.token_base), ("itunesBase", args.itunes_base), ("previewBase", args.preview_base)):
     if v:
         cfg[k] = v if k == "previewBase" else v.rstrip("/")
+if args.lrclib_base:
+    cfg["lrclibBase"] = args.lrclib_base.rstrip("/")
+    cfg["openccUrl"] = args.lrclib_base.rstrip("/") + "/no-opencc.js"
 if args.resolve_gap:
     cfg["resolveGapMs"] = args.resolve_gap
 (out / "config.js").write_text(

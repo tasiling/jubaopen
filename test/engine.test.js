@@ -419,4 +419,21 @@ function relaySetup(n = 3) {
   const same = pd.options.filter((o) => o.artist === pd.song.artist).length;
   ok(r.phase === "final" && pd.options.length === 6 && same >= 5, "決戰期六選一，大多是同歌手（" + same + " 首）");
 }
+// 只有整首歌詞（內建歌單從歌詞庫查到的）：唱的字要依序出現在歌詞某一段
+{
+  const { lyricWithin } = require("../src/engine.js");
+  const lyr = "天空好想下雨\n我好想住你隔壁\n傻站在你家樓下\n抬起頭數烏雲";
+  ok(lyricWithin("我好想住你隔壁傻站在你家樓下", lyr) > 0.9, "唱出歌詞裡的句子，分數高");
+  ok(lyricWithin("今天天氣很好我們去公園散步", lyr) < 0.4, "唱別首歌，分數低");
+  ok(lyricWithin("好想", lyr) === null, "字太少不判定");
+  timers = [];
+  const songs = demoSongs().map((s) => ({ ...s, prompt: "", answer: "", lyricsAll: lyr, preview: "u", stopAt: 15 }));
+  const r = new Room("8888", { ...opts(false), mode: "relay" });
+  const a = r.addPlayer("甲"), b = r.addPlayer("乙");
+  r.start(a.id, songs);
+  fire(); r.act(a.id, "grab");
+  ok(r.view(a.id).pending.sing.hasLyrics, "有整首歌詞時算有歌詞");
+  r.act(a.id, "done", { analysis: { contour: [], transcript: "我好想住你隔壁傻站在你家樓下", stt: true } });
+  ok(r.pending.step === "reveal" && r.scores[a.id] > 0, "接歌：唱出整首歌詞裡的句子，自動判定唱對");
+}
 console.log("全部通過：" + passed + " 項檢查");

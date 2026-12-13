@@ -506,6 +506,22 @@ function lyricCoverage(transcript, refText) {
   return lcsLen(t, r) / t.length;
 }
 
+// 沒有指定「答案歌詞」，只有整首歌詞時：玩家唱的字，有多少比例依序出現在歌詞的某一段裡
+function lyricWithin(transcript, lyrics) {
+  const t = Array.from(lyricNorm(transcript)).slice(0, 200);
+  if (t.length < 4) return null;
+  const L = Array.from(lyricNorm(lyrics)).slice(0, 4000);
+  if (!L.length) return null;
+  const w = Math.ceil(t.length * 1.5), step = Math.max(1, Math.floor(t.length / 3));
+  let best = 0;
+  for (let i = 0; i < L.length; i += step) {
+    best = Math.max(best, lcsLen(t, L.slice(i, i + w)));
+    if (i + w >= L.length) break;
+  }
+  return best / t.length;
+}
+const STT_LANG = { en: "en-US", jp: "ja-JP", kr: "ko-KR", yue: "zh-HK" };
+
 // 旋律曲線前處理：去掉無聲框、以中位數對齊調性、限制長度
 function melodyPrep(contour, maxLen = 90) {
   if (!Array.isArray(contour)) return null;
@@ -1014,7 +1030,10 @@ class Room {
     const singerKind = pd.kind === "singer";
     let lyric = null, melody = null;
     if (transcript !== null) {
-      if (singerKind) {
+      if (!song.answer && song.lyricsAll) {
+        const lw = lyricWithin(transcript, song.lyricsAll);
+        lyric = lw == null ? null : Math.round(lw * 100) / 100;
+      } else if (singerKind) {
         const ref = this.songs.filter((s) => s.artist === song.artist && norm(s.title) === norm(song.title)).map((s) => s.prompt + s.answer).join("");
         lyric = ref ? Math.round(lyricCoverage(transcript, ref) * 100) / 100 : null;
       } else {
@@ -1479,7 +1498,8 @@ class Room {
           answer: isSinger || pd.sing.noPrompt || (pd.kind === "relay" && pd.step !== "vote") ? null : s.answer,
           noPrompt: pd.sing.noPrompt,
           hasMelody: !!s.melody,
-          hasLyrics: !!s.answer,
+          hasLyrics: !!(s.answer || s.lyricsAll),
+          lang: STT_LANG[s.cat] || "zh-TW",
           hideTitle: pd.kind === "relay",
           clip: pd.sing.clip || null,
         };
@@ -1550,7 +1570,7 @@ class Room {
 }
 
 
-if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs, norm, PHASES, CARD_COUNTS, JUDGE, melodySim, melodyRef, lyricSim, verdict };
+if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs, norm, PHASES, CARD_COUNTS, JUDGE, melodySim, melodyRef, lyricSim, lyricWithin, verdict };
 
 ;
 // 房主：在房主的瀏覽器裡執行遊戲引擎，處理大家送來的動作，再把每個人的畫面寫回資料庫
@@ -1873,13 +1893,79 @@ MKHost.prototype.handle = function (a) {
   });
 };
 
+// ── 歌詞：遊戲進行時才到 LRCLIB（公開的歌詞資料庫）查，只放在房主的瀏覽器裡用來比對，不存進資料庫 ──
+var mkS2T = null;
+function mkLoadS2T() {
+  if (!mkS2T) {
+    var cfg = window.MK_CONFIG || {};
+    mkS2T = new Promise(function (resolve) {
+      if (window.OpenCC) return resolve(window.OpenCC.Converter({ from: "cn", to: "tw" }));
+      var sc = document.createElement("script");
+      sc.src = cfg.openccUrl || "https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/dist/umd/cn2t.js";
+      sc.onload = function () { try { resolve(window.OpenCC.Converter({ from: "cn", to: "tw" })); } catch (e) { resolve(null); } };
+      sc.onerror = function () { resolve(null); };
+      document.head.appendChild(sc);
+    });
+  }
+  return mkS2T;
+}
+function mkLrcText(rec) {
+  var txt = rec.plainLyrics || (rec.syncedLyrics || "").replace(/\[[^\]]*\]/g, "");
+  return txt.split(/\n/).map(function (l) { return l.trim(); }).filter(function (l) {
+    return l && !/^(作詞|作曲|編曲|製作|監製|词|曲|编曲|制作|lyrics|composer|written)\s*[:：]/i.test(l);
+  }).join("\n");
+}
+MKHost.prototype.fetchLyrics = function (s) {
+  if (!s || s.answer || s.lyricsAll || s.lyricsTried || /^demo/.test(String(s.id))) return;
+  s.lyricsTried = true;
+  var cfg = window.MK_CONFIG || {}, base = cfg.lrclibBase || "https://lrclib.net";
+  var titles = [s.title].concat(s.alts || []), artist = s.artist.split(/[、&,]/)[0];
+  var want = titles.map(mkLoose), who = mkLoose(artist);
+  var urls = [];
+  titles.forEach(function (t) { urls.push(base + "/api/search?track_name=" + encodeURIComponent(t) + "&artist_name=" + encodeURIComponent(artist)); });
+  urls.push(base + "/api/search?q=" + encodeURIComponent(titles[0] + " " + artist));
+  function pickRec(list) {
+    return (list || []).filter(function (r) {
+      if (r.instrumental || !(r.plainLyrics || r.syncedLyrics)) return false;
+      var tn = mkLoose(r.trackName), an = mkLoose(r.artistName);
+      return want.some(function (w) { return w && (tn.indexOf(w) >= 0 || w.indexOf(tn) >= 0); }) && (!who || an.indexOf(who) >= 0 || who.indexOf(an) >= 0);
+    })[0];
+  }
+  var i = 0;
+  function next() {
+    if (i >= urls.length) return Promise.resolve(null);
+    return fetch(urls[i++]).then(function (r) { return r.ok ? r.json() : []; }).then(function (list) {
+      var rec = pickRec(list);
+      return rec ? rec : next();
+    }, next);
+  }
+  next().then(function (rec) {
+    if (!rec) return;
+    var txt = mkLrcText(rec);
+    if (!txt) return;
+    if (["zh", "tw", "yue"].indexOf(s.cat) < 0 && s.cat) { s.lyricsAll = txt; return; }
+    return mkLoadS2T().then(function (conv) { s.lyricsAll = conv ? conv(txt) : txt; });
+  }).catch(function () {});
+};
+// 有人要唱之前（選項出現、題目出現）先把可能會唱的歌的歌詞查好
+MKHost.prototype.prefetchLyrics = function () {
+  var pd = this.room && this.room.pending, self = this;
+  if (!pd || this.room.useDemo) return;
+  var list = [];
+  if (pd.song) list.push(pd.song);
+  if (pd.sing && pd.sing.song) list.push(pd.sing.song);
+  if (pd.kind !== "guess" && Array.isArray(pd.options)) list = list.concat(pd.options);
+  list.forEach(function (s) { self.fetchLyrics(s); });
+};
+
 MKHost.prototype.flush = function () {
   var self = this;
   if (this.flushing || this.stopped) return this.flushing || Promise.resolve();
   this.flushing = Promise.resolve().then(function () {
     self.flushing = false;
     if (self.stopped) return;
-    var room = self.room, patch = { engine: JSON.stringify(room.snapshot()), "meta/hb": FB.SV };
+    var room = self.room, patch = { engine: JSON.stringify(room.snapshot(), function (k, v) { return k === "lyricsAll" ? undefined : v; }), "meta/hb": FB.SV };
+    self.prefetchLyrics();
     room.players.forEach(function (p) {
       var v = room.view(p.id);
       v.notice = self.notices[p.id] || null;
@@ -2136,7 +2222,9 @@ MKHost.prototype.flush = function () {
     if (!key || rec) return;
     stopClip();
     rec = { key: key, text: "", sending: false };
+    var sgNow = S.pending && S.pending.sing;
     rec.ctrl = MKAudio.start({
+      lang: (sgNow && sgNow.lang) || "zh-TW",
       onLevel: function (rms) { var m = document.getElementById("recLevel"); if (m) m.style.width = Math.min(100, rms * 600) + "%"; },
       onText: function (t) { if (rec) rec.text = t; var el = document.getElementById("recText"); if (el) el.textContent = t; },
       onError: function (m) { toast(m); }
@@ -2307,6 +2395,7 @@ MKHost.prototype.flush = function () {
     var J = S.judge, rule;
     if (!sg.noPrompt && !sg.hasLyrics && !sg.hasMelody) rule = "這首還沒有歌詞和參考旋律，唱完由大家投票；判定唱對後會記下旋律，下次就能自動比對。";
     else if (!sg.noPrompt && !sg.hasLyrics) rule = "這首用旋律比對。";
+    else if (!sg.prompt && sg.hasLyrics) rule = "唱出的歌詞會和整首歌的歌詞比對" + (sg.hasMelody ? "，也會比對旋律。" : "；這首還沒有參考旋律。");
     else rule = (J.mode === "all" ? "旋律和歌詞兩項都要過關" : "旋律或歌詞任一項過關") + (sg.noPrompt || sg.hasMelody ? "" : "（這題還沒有參考旋律，只比對歌詞）");
     if (pd.step === "sing") {
       if (singing) {
