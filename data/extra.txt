@@ -264,3 +264,334 @@ It's Me|ILLIT|2026|new
 太陽の楽園～Promised Land～|神戸みゆき|2004|anime,x|動畫:真珠美人魚|マーメイドメロディー
 Legend of Mermaid|中田あすみ|2003|anime,x|動畫:真珠美人魚|マーメイドメロディー
 七色のコンパス|中田あすみ|2004|anime,x|動畫:真珠美人魚|マーメイドメロディー
+
+@kr
+# ---- 韓國團體（女團）----
+So Hot|Wonder Girls|2008|
+2 Different Tears|Wonder Girls|2010|
+Be My Baby|Wonder Girls|2011|
+Oh!|少女時代|2010|
+The Boys|少女時代|2011|
+I Got a Boy|少女時代|2013|
+Mr.Mr.|少女時代|2014|
+PARTY|少女時代|2015|
+FOREVER 1|少女時代|2022|
+Pretty Girl|KARA|2008|
+Lupin|KARA|2010|
+STEP|KARA|2011|
+I Don't Care|2NE1|2009|
+Can't Nobody|2NE1|2010|
+Ugly|2NE1|2011|
+I Love You|2NE1|2012|
+Come Back Home|2NE1|2014|
+Lovey-Dovey|T-ara|2012|
+Number 9|T-ara|2013|
+Hush|miss A|2013|
+Electric Shock|f(x)|2012|
+Rum Pum Pum Pum|f(x)|2013|
+4 Walls|f(x)|2015|
+So Cool|SISTAR|2011|
+Touch My Body|SISTAR|2014|
+Shake It|SISTAR|2015|
+Miniskirt|AOA|2014|
+Heart Attack|AOA|2015|
+Up & Down|EXID|2014|
+NoNoNo|Apink|2013|
+LUV|Apink|2014|
+Me Gustas Tu|GFRIEND|2015|
+Rough|GFRIEND|2016|
+Navillera|GFRIEND|2016|
+Very Very Very|I.O.I|2016|
+Um Oh Ah Yeh|MAMAMOO|2015|
+Starry Night|MAMAMOO|2018|
+Egotistic|MAMAMOO|2018|
+HIP|MAMAMOO|2019|
+Ice Cream Cake|Red Velvet|2015|
+Dumb Dumb|Red Velvet|2015|
+Russian Roulette|Red Velvet|2016|
+Peek-A-Boo|Red Velvet|2017|
+Power Up|Red Velvet|2018|
+Feel My Rhythm|Red Velvet|2022|
+Rollin'|Brave Girls|2017|
+La Vie en Rose|IZ*ONE|2018|
+Violeta|IZ*ONE|2019|
+Panorama|IZ*ONE|2020|
+DALLA DALLA|ITZY|2019|
+ICY|ITZY|2019|
+WANNABE|ITZY|2020|
+Not Shy|ITZY|2020|
+LOCO|ITZY|2021|
+SNEAKERS|ITZY|2022|
+CAKE|ITZY|2023|
+LATATA|(G)I-DLE|2018|
+HANN|(G)I-DLE|2018|
+Senorita|(G)I-DLE|2019|
+Oh my god|(G)I-DLE|2020|
+Super Lady|(G)I-DLE|2024|
+Dolphin|OH MY GIRL|2020|
+Nonstop|OH MY GIRL|2020|
+ONE SPARK|TWICE|2024|
+THIS IS FOR|TWICE|2025|
+Black Mamba|aespa|2020|
+Savage|aespa|2021|
+Dreams Come True|aespa|2021|
+Girls|aespa|2022|
+Armageddon|aespa|2024|
+Dirty Work|aespa|2025|
+Rich Man|aespa|2025|
+Cookie|NewJeans|2022|
+ETA|NewJeans|2023|
+Bubble Gum|NewJeans|2024|
+Supernatural|NewJeans|2024|
+Baddie|IVE|2023|
+HEYA|IVE|2024|
+ATTITUDE|IVE|2025|
+REBEL HEART|IVE|2025|
+BANG BANG|IVE|2026|new
+UNFORGIVEN|LE SSERAFIM|2023|
+Perfect Night|LE SSERAFIM|2023|
+EASY|LE SSERAFIM|2024|
+CRAZY|LE SSERAFIM|2024|
+SPAGHETTI|LE SSERAFIM|2025|
+O.O|NMIXX|2022|
+Love Me Like This|NMIXX|2023|
+DASH|NMIXX|2024|
+WA DA DA|Kep1er|2022|
+ASAP|STAYC|2021|
+RUN2U|STAYC|2022|
+Teddy Bear|STAYC|2023|
+Cherish (My Love)|ILLIT|2024|
+Tick-Tack|ILLIT|2024|
+SHEESH|BABYMONSTER|2024|
+DRIP|BABYMONSTER|2024|
+FOREVER|BABYMONSTER|2024|
+Midas Touch|KISS OF LIFE|2024|
+LOVE ATTACK|RESCENE|2024|
+I DO ME|KiiiKiii|2025|
+404 (New Era)|KiiiKiii|2026|new
+FAMOUS|ALLDAY PROJECT|2025|
+Suddenly|I.O.I|2026|new
+GO|BLACKPINK|2026|new
+toxic till the end|ROSÉ|2025|
+Mantra|JENNIE|2024|
+# ---- 韓國團體（男團）----
+Hug|東方神起|2004|
+Something|東方神起|2014|
+Sexy, Free & Single|Super Junior|2012|
+Last Farewell|BIGBANG|2007|
+Replay|SHINee|2008|
+Sherlock|SHINee|2012|
+Everybody|SHINee|2013|
+View|SHINee|2015|
+Again & Again|2PM|2009|
+Heartbeat|2PM|2009|
+My House|2PM|2015|
+The Chaser|INFINITE|2012|
+Wolf|EXO|2013|
+Miracles in December|EXO|2013|
+Overdose|EXO|2014|
+Lotto|EXO|2016|
+Ko Ko Bop|EXO|2017|
+Tempo|EXO|2018|
+Mikrokosmos|BTS|2019|
+Make It Right|BTS|2019|
+Take Two|BTS|2023|
+Don't Wanna Cry|SEVENTEEN|2017|
+Clap|SEVENTEEN|2017|
+HOME|SEVENTEEN|2019|
+Left & Right|SEVENTEEN|2020|
+Ready to love|SEVENTEEN|2021|
+MAESTRO|SEVENTEEN|2024|
+God's Menu|Stray Kids|2020|
+Back Door|Stray Kids|2020|
+MANIAC|Stray Kids|2022|
+S-Class|Stray Kids|2023|
+LALALALA|Stray Kids|2023|
+Chk Chk Boom|Stray Kids|2024|
+Cherry Bomb|NCT 127|2017|
+Kick It|NCT 127|2020|
+Sticker|NCT 127|2021|
+2 Baddies|NCT 127|2022|
+Hot Sauce|NCT DREAM|2021|
+Candy|NCT DREAM|2022|
+Smoothie|NCT DREAM|2024|
+Crown|TOMORROW X TOGETHER|2019||TXT
+0X1=LOVESONG|TOMORROW X TOGETHER|2021||TXT
+Sugar Rush Ride|TOMORROW X TOGETHER|2023||TXT
+Drunk-Dazed|ENHYPEN|2021|
+Bite Me|ENHYPEN|2023|
+XO (Only If You Say Yes)|ENHYPEN|2024|
+WONDERLAND|ATEEZ|2019|
+Guerrilla|ATEEZ|2022|
+BOUNCY|ATEEZ|2023|
+REALLY REALLY|WINNER|2017|
+EVERYDAY|WINNER|2018|
+Killing Me|iKON|2018|
+Missing You|BTOB|2017|
+Energetic|Wanna One|2017|
+In Bloom|ZEROBASEONE|2023|
+Get A Guitar|RIIZE|2023|
+Boom Boom Bass|RIIZE|2024|
+Earth, Wind & Fire|BOYNEXTDOOR|2024|
+plot twist|TWS|2024|
+REDRED|CORTIS|2026|new
+Time of Our Life|DAY6|2019|
+Zombie|DAY6|2020|
+HAPPY|DAY6|2024|
+Drowning|WOODZ|2023|
+HOME SWEET HOME|G-DRAGON|2024|
+POWER|G-DRAGON|2024|
+Eyes, Nose, Lips|太陽|2014||TAEYANG
+Like Crazy|Jimin|2023|
+Fine|Taeyeon|2017|
+Four Seasons|Taeyeon|2019|
+No.1|BoA|2002|
+Gentleman|PSY|2013|
+Gotta Go|CHUNG HA|2019|
+Heroine|SUNMI|2018|
+# ---- KPop 獵魔女團（動畫電影）----
+Golden|HUNTR/X|2025||動畫電影:KPop 獵魔女團|HUNTR
+Soda Pop|Saja Boys|2025||動畫電影:KPop 獵魔女團|Saja Boys
+Your Idol|Saja Boys|2025||動畫電影:KPop 獵魔女團|Saja Boys
+
+@jp
+# ---- J-POP ----
+ハルジオン|YOASOBI|2020|
+たぶん|YOASOBI|2020|
+三原色|YOASOBI|2021|
+ノーダウト|Official髭男dism|2019|
+115万キロのフィルム|Official髭男dism|2018|
+Laughter|Official髭男dism|2020|
+Teenager Forever|King Gnu|2019|
+雨燦々|King Gnu|2023|ost
+アイネクライネ|米津玄師|2014|
+LOSER|米津玄師|2016|
+Flamingo|米津玄師|2018|
+馬と鹿|米津玄師|2019|ost
+感電|米津玄師|2020|ost
+M八七|米津玄師|2022|ost
+パプリカ|Foorin|2018|
+君はロックを聴かない|あいみょん|2017|
+愛を伝えたいだとか|あいみょん|2017|
+裸の心|あいみょん|2020|ost
+点描の唄|Mrs. GREEN APPLE|2018|
+Soranji|Mrs. GREEN APPLE|2022|ost
+ダンスホール|Mrs. GREEN APPLE|2022|
+Magic|Mrs. GREEN APPLE|2024|
+ダーリン|Mrs. GREEN APPLE|2025|
+ビターバカンス|Mrs. GREEN APPLE|2025|
+きらり|藤井風|2021|
+満ちてゆく|藤井風|2024|
+不可幸力|Vaundy|2020|
+踊り子|Vaundy|2021|
+高嶺の花子さん|back number|2013|
+クリスマスソング|back number|2015|ost
+ハッピーエンド|back number|2016|
+水平線|back number|2020|
+蝶々結び|Aimer|2016|
+言って。|ヨルシカ|2017|
+だから僕は音楽を辞めた|ヨルシカ|2019|
+春泥棒|ヨルシカ|2021|
+ベテルギウス|優里|2021|
+踊|Ado|2021|
+ギラギラ|Ado|2021|
+のびしろ|Creepy Nuts|2021|
+NIGHT DANCER|imase|2022|
+GOAT|Number_i|2024|
+はいよろこんで|こっちのけんと|2024|
+traveling|宇多田ヒカル|2001|
+BADモード|宇多田ヒカル|2022|
+RPG|SEKAI NO OWARI|2013|
+Dragon Night|SEKAI NO OWARI|2014|
+YELL|いきものがかり|2009|
+揺れる想い|ZARD|1993|
+CAN YOU CELEBRATE?|安室奈美恵|1997|ost
+Hero|安室奈美恵|2016|
+HONEY|L'Arc~en~Ciel|1998|
+HOWEVER|GLAY|1997|
+空も飛べるはず|スピッツ|1994|
+ロビンソン|スピッツ|1995|
+夜空ノムコウ|SMAP|1998|
+世界に一つだけの花|SMAP|2003|
+SUN|星野源|2015|ost
+アイデア|星野源|2018|ost
+愛をこめて花束を|Superfly|2008|
+会いたくて 会いたくて|西野カナ|2010|
+トリセツ|西野カナ|2015|
+サイレントマジョリティー|欅坂46|2016|
+インフルエンサー|乃木坂46|2017|
+ポリリズム|Perfume|2007|
+チョコレイト・ディスコ|Perfume|2007|
+PONPONPON|きゃりーぱみゅぱみゅ|2011|
+つけまつける|きゃりーぱみゅぱみゅ|2012|
+赤いスイートピー|松田聖子|1982|
+DESIRE -情熱-|中森明菜|1986|
+真夜中のドア〜stay with me|松原みき|1979|
+オトナブルー|新しい学校のリーダーズ|2020|
+W/X/Y|Tani Yuuki|2021|
+Mela!|緑黄色社会|2020|
+シンデレラボーイ|Saucy Dog|2021|
+秒針を噛む|ずっと真夜中でいいのに。|2018|
+本能|椎名林檎|2000|
+逢いたくていま|MISIA|2009|ost
+蕾|コブクロ|2007|ost
+家族になろうよ|福山雅治|2011|
+さくら|ケツメイシ|2005|
+innocent world|Mr.Children|1994|
+いとしのエリー|サザンオールスターズ|1979|
+真夏の果実|サザンオールスターズ|1990|
+LOVE PHANTOM|B'z|1995|
+未来予想図II|DREAMS COME TRUE|1989|
+ROSE|HANA|2025|
+Blue Jeans|HANA|2025|
+新宝島|サカナクション|2015|
+幾億光年|Omoinotake|2024|ost
+かわいいだけじゃだめですか?|CUTIE STREET|2024|
+# ---- 日本動漫歌 ----
+優しい彗星|YOASOBI|2020|anime|動畫:BEASTARS
+Same Blue|Official髭男dism|2024|anime|動畫:青之箱
+地球儀|米津玄師|2023|anime|動畫:蒼鷺與少年（電影）
+Plazma|米津玄師|2025|anime|動畫:機動戰士鋼彈 GQuuuuuuX
+BOW AND ARROW|米津玄師|2025|anime|動畫:金牌得主
+IRIS OUT|米津玄師|2025|anime|動畫:鏈鋸人 蕾潔篇（電影）
+ハルノヒ|あいみょん|2019|anime|動畫:蠟筆小新（電影）
+インフェルノ|Mrs. GREEN APPLE|2019|anime|動畫:炎炎消防隊
+クスシキ|Mrs. GREEN APPLE|2025|anime|動畫:藥師少女的獨語
+Brave Shine|Aimer|2015|anime|動畫:Fate/stay night
+私は最強|Ado|2022|anime|動畫:航海王 紅髮歌姬（電影）
+クラクラ|Ado|2023|anime|動畫:SPY×FAMILY
+One Last Kiss|宇多田ヒカル|2021|anime|動畫:新世紀福音戰士（電影）
+怪獣|サカナクション|2025|anime|動畫:地。關於地球的運動
+夢幻|MY FIRST STORY、HYDE|2024|anime|動畫:鬼滅之刃
+VIVID VICE|Who-ya Extended|2021|anime|動畫:咒術迴戰
+Red Swan|YOSHIKI、HYDE|2018|anime|動畫:進擊的巨人
+SOUVENIR|BUMP OF CHICKEN|2022|anime|動畫:SPY×FAMILY
+ファタール|GEMN|2024|anime|動畫:我推的孩子
+FLY HIGH!!|BURNOUT SYNDROMES|2016|anime|動畫:排球少年
+悲しみをやさしさに|little by little|2003|anime|動畫:火影忍者
+Diver|NICO Touches the Walls|2011|anime|動畫:火影忍者
+ココロのちず|BOYSTYLE|2003|anime|動畫:航海王
+Believe|Folder5|2000|anime|動畫:航海王
+Hope|安室奈美恵|2017|anime|動畫:航海王
+胸がドキドキ|THE HIGH-LOWS|1996|anime|動畫:名偵探柯南
+WE GOTTA POWER|影山ヒロノブ|1993|anime|動畫:七龍珠Z
+DAN DAN 心魅かれてく|FIELD OF VIEW|1996|anime|動畫:七龍珠GT
+扉をあけて|ANZA|1998|anime|動畫:庫洛魔法使
+CLEAR|坂本真綾|2018|anime|動畫:庫洛魔法使
+ゴールデンタイムラバー|スキマスイッチ|2010|anime|動畫:鋼之鍊金術師
+O2|ORANGE RANGE|2008|anime,x|動畫:Code Geass
+to the beginning|Kalafina|2012|anime,x|動畫:Fate/Zero
+Catch the Moment|LiSA|2017|anime|動畫:刀劍神域（電影）
+ジョジョ～その血の運命～|富永TOMMY弘明|2012|anime,x|動畫:JoJo的奇妙冒險
+THE HERO!!〜怒れる拳に火をつけろ〜|JAM Project|2015|anime|動畫:一拳超人
+恋愛サーキュレーション|花澤香菜|2009|anime,x|動畫:化物語
+ハレ晴レユカイ|平野綾、茅原実里、後藤邑子|2006|anime,x|動畫:涼宮春日的憂鬱
+Cagayake!GIRLS|桜高軽音部|2009|anime,x|動畫:K-ON!輕音部
+ギターと孤独と蒼い惑星|結束バンド|2022|anime,x|動畫:孤獨搖滾
+僕らは今のなかで|μ's|2013|anime,x|動畫:LoveLive!
+CAT'S EYE|杏里|1983|anime|動畫:貓眼三姊妹
+あなただけ見つめてる|大黒摩季|1993|anime|動畫:灌籃高手
+LOVE ROCKETS|The Birthday|2022|anime|動畫:灌籃高手（電影）
+Brave heart|宮崎歩|1999|anime,x|動畫:數碼寶貝
+LEVEL5 -judgelight-|fripSide|2010|anime,x|動畫:科學超電磁砲
+Paradisus-Paradoxum|MYTH & ROID|2016|anime,x|動畫:Re:從零開始的異世界生活
