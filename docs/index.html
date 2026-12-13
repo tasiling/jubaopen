@@ -496,15 +496,17 @@ class GameError extends Error {}
 function fail(msg) { throw new GameError(msg); }
 
 // ───────── 自動判定：歌詞比對與旋律比對 ─────────
+// 門檻依模擬測試調整：亂唱的旋律分數大多落在 0.5 上下，所以旋律門檻和投票範圍都收緊
 const JUDGE = {
   warm: { mode: "any", lyric: 0.5, melody: 0.6 },
-  heat: { mode: "any", lyric: 0.6, melody: 0.66 },
-  final: { mode: "all", lyric: 0.65, melody: 0.72 },
-  margin: 0.15, // 低於門檻但在這個範圍內，交給投票
+  heat: { mode: "any", lyric: 0.58, melody: 0.63 },
+  final: { mode: "all", lyric: 0.62, melody: 0.66 },
+  margin: 0.12, // 歌詞低於門檻但在這個範圍內，交給投票
+  marginMelody: 0.08, // 旋律的投票範圍（比歌詞窄，避免亂唱也進投票）
   minVoiced: 10, // 旋律至少要偵測到的有聲音框數（每框 0.05 秒）
   keySearch: 4, // 對齊調性後再嘗試上下幾個半音
   scale: 1.8, // 平均每個音框差幾個半音算零分
-  warpCost: 0.35, // 拉長或壓縮時間的額外成本
+  warpCost: 0.7, // 拉長或壓縮時間的額外成本（提高可以避免亂唱靠拉伸湊到）
 };
 
 function lyricNorm(s) { return String(s || "").toLowerCase().replace(/[\s\p{P}\p{S}]/gu, ""); }
@@ -536,7 +538,9 @@ function lyricCoverage(transcript, refText) {
   return lcsLen(t, r) / t.length;
 }
 
-// 沒有指定「答案歌詞」，只有整首歌詞時：玩家唱的字，有多少比例依序出現在歌詞的某一段裡
+// 沒有指定「答案歌詞」，只有整首歌詞時：在歌詞裡找最像的一段，比對
+//   單字依序對上的比例（容許辨識錯字）和「連續兩個字」對上的比例（亂唱很難湊到）
+//   兩者加權平均，連續兩字佔三分之二。只看單字的話，「我、你、愛、的」這種常用字會讓亂唱也拿到高分
 function lyricWithin(transcript, lyrics) {
   const t = Array.from(lyricNorm(transcript)).slice(0, 200);
   if (t.length < 4) return null;
@@ -545,10 +549,16 @@ function lyricWithin(transcript, lyrics) {
   const w = Math.ceil(t.length * 1.5), step = Math.max(1, Math.floor(t.length / 3));
   let best = 0;
   for (let i = 0; i < L.length; i += step) {
-    best = Math.max(best, lcsLen(t, L.slice(i, i + w)));
+    const seg = L.slice(i, i + w);
+    const uni = lcsLen(t, seg) / t.length;
+    const pairs = new Set();
+    for (let k = 0; k + 1 < seg.length; k++) pairs.add(seg[k] + seg[k + 1]);
+    let hit = 0;
+    for (let k = 0; k + 1 < t.length; k++) if (pairs.has(t[k] + t[k + 1])) hit++;
+    best = Math.max(best, (uni + (2 * hit) / (t.length - 1)) / 3);
     if (i + w >= L.length) break;
   }
-  return best / t.length;
+  return best;
 }
 const STT_LANG = { en: "en-US", jp: "ja-JP", kr: "ko-KR", yue: "zh-HK" };
 
@@ -631,11 +641,11 @@ function melodySim(userContour, ref) {
 function verdict(phase, scores) {
   const cfg = JUDGE[phase];
   const items = [];
-  if (scores.lyric != null) items.push([scores.lyric, cfg.lyric]);
-  if (scores.melody != null) items.push([scores.melody, cfg.melody]);
+  if (scores.lyric != null) items.push([scores.lyric, cfg.lyric, JUDGE.margin]);
+  if (scores.melody != null) items.push([scores.melody, cfg.melody, JUDGE.marginMelody]);
   if (!items.length) return "vote";
   const pass = items.map(([s, t]) => s >= t);
-  const near = items.map(([s, t]) => s >= t - JUDGE.margin);
+  const near = items.map(([s, t, m]) => s >= t - m);
   if (cfg.mode === "any") {
     if (pass.some(Boolean)) return "pass";
     return near.some(Boolean) ? "vote" : "fail";
@@ -1593,7 +1603,7 @@ class Room {
       hostId: this.hostId,
       me: pid,
       useDemo: this.useDemo,
-      lib: { cats: this.settings.cats || ["zh"], themes: this.settings.themes || ["hot"], count: this.libInfo ? this.libInfo.count : null, mine: this.libInfo ? this.libInfo.mine : null, pending: this.libInfo ? this.libInfo.pending || 0 : 0 },
+      lib: { cats: this.settings.cats || ["zh"], themes: this.settings.themes || ["hot"], count: this.libInfo ? this.libInfo.count : null, mine: this.libInfo ? this.libInfo.mine : null, pending: this.libInfo ? this.libInfo.pending || 0 : 0, themeCounts: this.libInfo ? this.libInfo.themeCounts || null : null },
       phase: this.phase,
       phaseName: PHASES[this.phase].name,
       answerSec: PHASES[this.phase].answerSec,
@@ -2674,13 +2684,13 @@ var MK_THEMES = {
   kids: function (s) { return s.tags.indexOf("kids") >= 0; },
   folk: function (s) { return s.tags.indexOf("folk") >= 0; }
 };
+// 語言和主題要同時符合：例如選「華語」＋「新歌排行」，就只出華語的新歌
 function mkThemeOk(s, themes, cats) {
   if (s.tags.indexOf("score") >= 0) return false; // 純配樂不能唱
+  if (cats.indexOf(s.cat) < 0) return false;
   for (var i = 0; i < themes.length; i++) {
-    var t = themes[i], f = MK_THEMES[t];
-    if (!f || !f(s)) continue;
-    if (t === "hot" && cats.indexOf(s.cat) < 0) continue; // 語言只篩「熱門金曲」
-    return true;
+    var f = MK_THEMES[themes[i]];
+    if (f && f(s)) return true;
   }
   return false;
 }
@@ -2753,8 +2763,12 @@ MKHost.prototype.library = function (room) {
 
 MKHost.prototype.updateLibInfo = function () {
   var self = this, room = this.room;
-  return this.library(room).then(function (songs) {
-    room.libInfo = { count: songs.length, mine: songs.mineCount || 0, pending: songs.pending ? songs.pending.length : 0 };
+  return Promise.all([this.library(room), this.loadBank().catch(function () { return []; })]).then(function (res) {
+    var songs = res[0], cats = (room.settings && room.settings.cats) || ["zh"], themeCounts = {};
+    Object.keys(MK_THEMES).forEach(function (t) {
+      themeCounts[t] = res[1].filter(function (s) { return (s.preview || (s.search && !s.search.failed)) && mkThemeOk(s, [t], cats); }).length;
+    });
+    room.libInfo = { count: songs.length, mine: songs.mineCount || 0, pending: songs.pending ? songs.pending.length : 0, themeCounts: themeCounts };
     self.flush();
     if (songs.pending && songs.pending.length) self.resolvePreviews(songs.pending);
   }).catch(function () {});
@@ -3412,16 +3426,14 @@ MKHost.prototype.flush = function () {
       if (MD.songs === "maybe") h += '<div class="muted small-t">題目</div><div class="seg"><button data-a="setDrawSrc" data-v="words" class="' + (S.drawSource === "songs" ? "" : "on") + '">一般詞語</button><button data-a="setDrawSrc" data-v="songs" class="' + (S.drawSource === "songs" ? "on" : "") + '">歌名</button></div>';
       if (modeUsesSongs(S.mode, { drawSource: S.drawSource })) h += '<div class="muted small-t">曲庫</div><div class="seg"><button data-a="setDemo" data-v="0" class="' + (S.useDemo ? "" : "on") + '">內建歌單</button><button data-a="setDemo" data-v="1" class="' + (S.useDemo ? "on" : "") + '">示範曲庫</button></div>';
       if (modeUsesSongs(S.mode, { drawSource: S.drawSource }) && !S.useDemo) {
-        var ths = (S.lib && S.lib.themes) || ["hot"];
-        h += '<div class="muted small-t">主題（可複選）</div><div class="seg wrap">' + THEMES.map(function (c) { return '<button data-a="setTheme" data-v="' + c[0] + '" class="' + (ths.indexOf(c[0]) >= 0 ? "on" : "") + '">' + c[1] + "</button>"; }).join("") + "</div>";
-        if (ths.indexOf("hot") >= 0) {
-          var cs = (S.lib && S.lib.cats) || ["zh"];
-          h += '<div class="muted small-t">熱門金曲的語言（可複選）</div><div class="seg wrap">' + CATS.map(function (c) { return '<button data-a="setCat" data-v="' + c[0] + '" class="' + (cs.indexOf(c[0]) >= 0 ? "on" : "") + '">' + c[1] + "</button>"; }).join("") + "</div>";
-        }
+        var ths = (S.lib && S.lib.themes) || ["hot"], tc = (S.lib && S.lib.themeCounts) || {};
+        var cs = (S.lib && S.lib.cats) || ["zh"];
+        h += '<div class="muted small-t">語言（可複選）</div><div class="seg wrap">' + CATS.map(function (c) { return '<button data-a="setCat" data-v="' + c[0] + '" class="' + (cs.indexOf(c[0]) >= 0 ? "on" : "") + '">' + c[1] + "</button>"; }).join("") + "</div>";
+        h += '<div class="muted small-t">主題（可複選，括號是符合所選語言的歌數）</div><div class="seg wrap">' + THEMES.map(function (c) { return '<button data-a="setTheme" data-v="' + c[0] + '" class="' + (ths.indexOf(c[0]) >= 0 ? "on" : "") + '">' + c[1] + (tc[c[0]] != null ? "（" + tc[c[0]] + "）" : "") + "</button>"; }).join("") + "</div>";
       }
     } else h += '<div class="muted small-t">玩法：' + MODE_NAME[S.mode] + (MODES[S.mode].counts ? "，" + MODES[S.mode].label + " " + S.qTotalSetting + MODES[S.mode].unit : "") + "</div><div class=\"muted small-t\">" + MODE_DESC[S.mode] + "</div>";
     function nameOf(list, k) { return (list.filter(function (x) { return x[0] === k; })[0] || [k, k])[1]; }
-    var lib = S.lib || {}, thNames = (lib.themes || ["hot"]).map(function (t) { return t === "hot" ? "熱門金曲（" + (lib.cats || ["zh"]).map(function (c) { return nameOf(CATS, c); }).join("、") + "）" : nameOf(THEMES, t); }).join("、");
+    var lib = S.lib || {}, thNames = (lib.cats || ["zh"]).map(function (c) { return nameOf(CATS, c); }).join("、") + "的" + (lib.themes || ["hot"]).map(function (t) { return nameOf(THEMES, t); }).join("、");
     if (modeUsesSongs(S.mode, { drawSource: S.drawSource })) h += '<div class="muted small-t">' + (S.useDemo ? "這局使用示範曲庫（歌名與歌詞都是示範文字，沒有原曲片段）。" : "這局的歌：" + esc(thNames) + (lib.count != null ? "，共 " + lib.count + " 首" + (lib.mine ? "，含你自己加的 " + lib.mine + " 首" : "") : "，讀取中…") + "。" + (lib.pending ? "另外有 " + lib.pending + " 首新歌正在查原曲片段，查到就會加進來（第一次大約需要 " + Math.ceil(lib.pending * 3.5 / 60) + " 分鐘，之後就不用再等）。" : "")) + "</div>";
     h += "</div>";
     if (MODES[S.mode].group === "sing") h += '<div class="card"><h2>麥克風測試</h2><div class="muted small-t">按下後唱六秒，確認系統聽得到旋律和歌詞。</div>';

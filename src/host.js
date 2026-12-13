@@ -34,13 +34,13 @@ var MK_THEMES = {
   kids: function (s) { return s.tags.indexOf("kids") >= 0; },
   folk: function (s) { return s.tags.indexOf("folk") >= 0; }
 };
+// 語言和主題要同時符合：例如選「華語」＋「新歌排行」，就只出華語的新歌
 function mkThemeOk(s, themes, cats) {
   if (s.tags.indexOf("score") >= 0) return false; // 純配樂不能唱
+  if (cats.indexOf(s.cat) < 0) return false;
   for (var i = 0; i < themes.length; i++) {
-    var t = themes[i], f = MK_THEMES[t];
-    if (!f || !f(s)) continue;
-    if (t === "hot" && cats.indexOf(s.cat) < 0) continue; // 語言只篩「熱門金曲」
-    return true;
+    var f = MK_THEMES[themes[i]];
+    if (f && f(s)) return true;
   }
   return false;
 }
@@ -113,8 +113,12 @@ MKHost.prototype.library = function (room) {
 
 MKHost.prototype.updateLibInfo = function () {
   var self = this, room = this.room;
-  return this.library(room).then(function (songs) {
-    room.libInfo = { count: songs.length, mine: songs.mineCount || 0, pending: songs.pending ? songs.pending.length : 0 };
+  return Promise.all([this.library(room), this.loadBank().catch(function () { return []; })]).then(function (res) {
+    var songs = res[0], cats = (room.settings && room.settings.cats) || ["zh"], themeCounts = {};
+    Object.keys(MK_THEMES).forEach(function (t) {
+      themeCounts[t] = res[1].filter(function (s) { return (s.preview || (s.search && !s.search.failed)) && mkThemeOk(s, [t], cats); }).length;
+    });
+    room.libInfo = { count: songs.length, mine: songs.mineCount || 0, pending: songs.pending ? songs.pending.length : 0, themeCounts: themeCounts };
     self.flush();
     if (songs.pending && songs.pending.length) self.resolvePreviews(songs.pending);
   }).catch(function () {});
