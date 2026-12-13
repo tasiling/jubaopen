@@ -311,7 +311,7 @@ class Room {
     const M = Room.modes[this.mode];
     const minP = M ? M.minPlayers : this.mode === "kill" ? 2 : 1;
     if (this.players.length < minP) fail("這個玩法至少需要 " + minP + " 位玩家");
-    if (M && !M.needsSongs) {
+    if (M && !(typeof M.needsSongs === "function" ? M.needsSongs(this) : M.needsSongs)) {
       this.resetGame();
       this.status = "playing";
       this.log = [];
@@ -1155,6 +1155,7 @@ class Room {
       turnId: this.status === "playing" && this.mode === "kill" ? this.current().id : null,
       mode: this.mode,
       qTotalSetting: Number(this.settings.questions) || 10,
+      drawSource: this.settings.drawSource || "words",
       qIdx: this.qIdx,
       qTotal: this.qTotal,
       scores: this.mode !== "kill" ? this.players.map((p) => ({ id: p.id, score: this.scores[p.id] || 0, streak: this.streak[p.id] || 0 })) : null,

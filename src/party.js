@@ -726,5 +726,283 @@
     },
   };
 
-  if (typeof module !== "undefined") module.exports = { UC_WORDS: UC_WORDS, JO_WORDS: JO_WORDS, KW_WORDS: KW_WORDS };
-})(typeof Room !== "undefined" ? { Room: Room, shuffle: shuffle, pick: pick, fail: fail, norm: norm, lyricNorm: lyricNorm } : require("./engine.js"));
+
+  // ═════════ 畫圖題庫 ═════════
+  var DRAW_EXTRA = ("跳繩 溜冰 刷牙 洗澡 打哈欠 打電動 自拍 放風箏 堆雪人 吹泡泡 盪鞦韆 搭帳篷 烤肉 包水餃 吃麵 喝珍奶 " +
+    "滑手機 開車 搭捷運 排隊 迷路 打瞌睡 打掃 晾衣服 澆花 遛狗 餵貓 釣蝦 夾娃娃 抽籤 拜拜 放鞭炮 舞獅 划龍舟 賞月 " +
+    "珍珠奶茶 臭豆腐 鹽酥雞 蚵仔煎 刈包 滷肉飯 小籠包 芒果冰 豆花 雞排 茶葉蛋 地瓜球 " +
+    "台北101 夜市攤位 廟口 機車騎士 安全帽 便當盒 保溫杯 吸管 衛生紙 牙膏 梳子 指甲剪 電鍋 熱水瓶 " +
+    "望遠鏡 顯微鏡 放大鏡 指南針 地圖 寶藏 金幣 王冠 魔杖 掃把 南瓜燈 雪花 冰塊 溫度計 體重計 " +
+    "長頸鹿 河馬 袋鼠 樹懶 刺蝟 松鼠 海星 水母 獨角獸 美人魚 雪人 稻草人 外送員 交通警察 太空人").split(" ").filter(Boolean);
+  function drawPool(room) {
+    var seen = {}, out = [];
+    JO_WORDS.concat(DRAW_EXTRA).forEach(function (w) { if (!seen[w]) { seen[w] = 1; out.push({ word: w, alts: [] }); } });
+    return out;
+  }
+  function songPool(room) {
+    var list = room.songs.filter(function (s) { return Array.from(norm(s.title)).length <= 8; });
+    var easy = list.filter(function (s) { return Number(s.difficulty) === 1 && (s.cat === "zh" || s.cat === "tw" || !s.cat); });
+    return (easy.length >= 20 ? easy : list).map(function (s) { return { word: s.title, alts: s.alts || [], artist: s.artist }; });
+  }
+  function pickWords(room, ms, n) {
+    var pool = ms.pool.filter(function (x) { return !ms.used[x.word]; });
+    if (pool.length < n) { ms.used = {}; pool = ms.pool.slice(); }
+    var out = shuffle(pool).slice(0, n);
+    out.forEach(function (x) { ms.used[x.word] = 1; });
+    return out;
+  }
+  function matchWord(t, item) { return [item.word].concat(item.alts || []).some(function (w) { return sameWord(t, w); }); }
+  function closeTo(t, word) {
+    var a = Array.from(norm(t)), b = Array.from(norm(word));
+    if (a.length < 2 || !b.length) return false;
+    return E.lcsLen(a, b) / Math.max(a.length, b.length) >= 0.6;
+  }
+  function canvasKey(prefix) { return prefix + Math.random().toString(36).slice(2, 8); }
+  function drawNeedsSongs(room) { return (room.settings && room.settings.drawSource) === "songs"; }
+  // 額外的計時（例如提示字），不影響主要倒數；交接後不會重新排程，沒關係
+  function aux(room, ms, fn) { return function () { fn(); room.onChange(room); }; }
+
+  // ═════════ 你畫我猜 ═════════
+  var DR = { choose: 15, draw: 80, reveal: 6 };
+  Room.modes.draw = {
+    name: "你畫我猜", minPlayers: 2, needsSongs: drawNeedsSongs,
+    start: function (room) {
+      var ms = room.ms;
+      var per = Math.max(1, Math.min(4, Number(room.settings.questions) || 2));
+      ms.total = per * room.players.length;
+      ms.done = 0;
+      ms.turn = -1;
+      ms.used = {};
+      ms.gc = [];
+      ms.songs = drawNeedsSongs(room);
+      ms.pool = ms.songs ? songPool(room) : drawPool(room);
+      if (ms.pool.length < 6) fail("歌名太少，請在等待室多選一些主題");
+      shuffle(room.players);
+      room.players.forEach(function (p, i) { p.seat = i; });
+      room.addLog("你畫我猜開始！每人畫 " + per + " 次" + (ms.songs ? "，題目是歌名" : ""));
+      bannerOf(room, "你畫我猜", ms.songs ? "把歌名畫出來，不能寫字" : "畫出題目，不能寫字");
+      this.next(room);
+    },
+    next: function (room) {
+      var ms = room.ms;
+      if (ms.canvas) ms.gc.push(ms.canvas);
+      if (ms.done >= ms.total) return finish(room, "全部畫完了！");
+      ms.turn = (ms.turn + 1) % room.players.length;
+      ms.drawer = room.players[ms.turn].id;
+      ms.done++;
+      room.qIdx = ms.done;
+      ms.options = pickWords(room, ms, 3);
+      ms.item = null;
+      ms.canvas = null;
+      ms.solved = {};
+      ms.feed = [];
+      ms.close = {};
+      ms.hint = 0;
+      ms.reveal = [];
+      ms.step = "choose";
+      room.addLog("輪到 " + name(room, ms.drawer) + " 畫");
+      room.setTimer(DR.choose * 1000, "p_choose");
+    },
+    begin: function (room, i) {
+      var ms = room.ms;
+      ms.item = ms.options[i] || ms.options[0];
+      ms.canvas = canvasKey("d");
+      ms.step = "draw";
+      ms.drawStart = room.now();
+      var chars = Array.from(ms.item.word).map(function (c, k) { return /[\s\-_.,，。！!？?、'’"()（）·・~～]/.test(c) ? -1 : k; }).filter(function (k) { return k >= 0; });
+      ms.reveal = [];
+      var order = shuffle(chars);
+      ms.hintOrder = order;
+      room.setTimer(DR.draw * 1000, "p_draw");
+      var self = this, seq = ms.done;
+      [0.45, 0.75].forEach(function (f, lvl) {
+        room.schedule(DR.draw * 1000 * f, aux(room, ms, function () {
+          if (room.ms !== ms || ms.done !== seq || ms.step !== "draw") return;
+          var maxReveal = order.length <= 1 ? 0 : order.length === 2 ? lvl : lvl + 1;
+          ms.reveal = order.slice(0, Math.min(maxReveal, order.length - 1));
+          ms.hint = lvl + 1;
+        }));
+      });
+    },
+    act: function (room, pid, a, d) {
+      var ms = room.ms;
+      if (a === "pick") {
+        if (ms.step !== "choose" || pid !== ms.drawer) fail("現在不是你選題目");
+        return this.begin(room, Number(d.i) || 0);
+      }
+      if (a === "guess") {
+        if (ms.step !== "draw") fail("現在不能猜");
+        if (pid === ms.drawer) fail("畫的人不能猜");
+        if (ms.solved[pid]) fail("你已經猜對了");
+        var t = cleanText(d.text, 20);
+        if (!t) fail("請輸入答案");
+        if (matchWord(t, ms.item)) {
+          var left = Math.max(0, ms.drawStart + DR.draw * 1000 - room.now());
+          var pts = Math.max(50, Math.round(50 + 250 * left / (DR.draw * 1000)));
+          ms.solved[pid] = pts;
+          addScore(room, pid, pts);
+          addScore(room, ms.drawer, 100);
+          ms.feed.push({ pid: pid, ok: true });
+          room.addLog(name(room, pid) + " 猜對了！+" + pts);
+          var waiting = room.players.filter(function (p) { return p.id !== ms.drawer && p.connected !== false && !ms.solved[p.id]; });
+          if (!waiting.length) this.finishTurn(room);
+          return;
+        }
+        var near = closeTo(t, ms.item.word);
+        if (near) ms.close[pid] = t;
+        ms.feed.push({ pid: pid, text: t, near: near });
+        if (ms.feed.length > 40) ms.feed.shift();
+        return;
+      }
+      if (a === "skipdraw") {
+        if (ms.step !== "draw" || pid !== ms.drawer) fail("現在不能放棄");
+        return this.finishTurn(room);
+      }
+      fail("無效的動作");
+    },
+    finishTurn: function (room) {
+      var ms = room.ms;
+      ms.step = "reveal";
+      var n = Object.keys(ms.solved).length;
+      room.addLog("答案是「" + ms.item.word + "」，" + n + " 人猜對");
+      room.setTimer(DR.reveal * 1000, "p_next");
+    },
+    timer: function (room, kind) {
+      var ms = room.ms;
+      if (kind === "p_choose" && ms.step === "choose") return this.begin(room, 0);
+      if (kind === "p_draw" && ms.step === "draw") return this.finishTurn(room);
+      if (kind === "p_next" && ms.step === "reveal") return this.next(room);
+    },
+    view: function (room, pid) {
+      var ms = room.ms, drawer = pid === ms.drawer, rev = ms.step === "reveal" || room.status === "ended";
+      var word = ms.item ? ms.item.word : "";
+      var pattern = ms.item ? Array.from(word).map(function (c, k) { return /[\s\-_.,，。！!？?、'’"()（）·・~～]/.test(c) || ms.reveal.indexOf(k) >= 0 ? c : "＿"; }).join("") : "";
+      return {
+        kind: "draw", step: ms.step, drawer: ms.drawer, done: ms.done, total: ms.total, songs: ms.songs,
+        options: drawer && ms.step === "choose" ? ms.options.map(function (o) { return o.word; }) : null,
+        word: drawer || rev || ms.solved[pid] ? word : null, artist: rev && ms.item ? ms.item.artist || null : null,
+        pattern: pattern, hint: ms.hint, canvas: ms.canvas,
+        solved: Object.keys(ms.solved), myPts: ms.solved[pid] || null,
+        feed: ms.feed.slice(-20).map(function (f) { return { pid: f.pid, ok: !!f.ok, near: !!f.near, text: f.ok ? null : f.near && f.pid !== pid ? null : f.text }; }),
+        myClose: ms.close[pid] || null,
+        progress: "第 " + ms.done + " / " + ms.total + " 題",
+      };
+    },
+  };
+
+  // ═════════ 傳情畫意（傳話版）═════════
+  var TP = { draw: 75, guess: 35 };
+  Room.modes.telephone = {
+    name: "傳情畫意", minPlayers: 3, needsSongs: drawNeedsSongs,
+    start: function (room) {
+      var ms = room.ms, n = room.players.length;
+      ms.songs = drawNeedsSongs(room);
+      ms.pool = ms.songs ? songPool(room) : drawPool(room);
+      ms.used = {};
+      if (ms.pool.length < n) fail("歌名太少，請在等待室多選一些主題");
+      shuffle(room.players);
+      room.players.forEach(function (p, i) { p.seat = i; });
+      ms.order = room.players.map(function (p) { return p.id; });
+      ms.n = n;
+      ms.rounds = n <= 4 ? n * 2 : n;
+      ms.tag = Math.random().toString(36).slice(2, 6);
+      var words = pickWords(room, ms, n);
+      ms.books = ms.order.map(function (id, i) { return { owner: id, word: words[i].word, pages: [] }; });
+      ms.round = -1;
+      ms.gc = [];
+      room.addLog("傳情畫意開始！每本傳 " + ms.rounds + " 頁：畫圖、猜字輪流交替");
+      bannerOf(room, "傳情畫意", "第一棒畫自己的題目，下一棒看圖猜字，再下一棒照著字畫");
+      this.nextRound(room);
+    },
+    bookOf: function (ms, seat, r) { return ((seat - r) % ms.n + ms.n) % ms.n; },
+    nextRound: function (room) {
+      var ms = room.ms;
+      ms.round++;
+      room.qIdx = ms.round + 1;
+      if (ms.round >= ms.rounds) return this.toShow(room);
+      var type = ms.round % 2 === 0 ? "draw" : "text";
+      var self = this;
+      ms.order.forEach(function (pid, seat) {
+        var b = ms.books[self.bookOf(ms, seat, ms.round)];
+        b.pages[ms.round] = type === "draw" ? { by: pid, type: "draw", canvas: "t" + ms.tag + "_" + self.bookOf(ms, seat, ms.round) + "_" + ms.round } : { by: pid, type: "text", text: null };
+      });
+      ms.done = {};
+      ms.step = type === "draw" ? "draw" : "guess";
+      room.setTimer((type === "draw" ? TP.draw : TP.guess) * 1000, "p_round");
+    },
+    act: function (room, pid, a, d) {
+      var ms = room.ms, seat = ms.order.indexOf(pid);
+      if (seat < 0) fail("你不在這局裡");
+      if (a === "done" || a === "text") {
+        if (ms.step !== "draw" && ms.step !== "guess") fail("現在不是作答時間");
+        if (ms.done[pid]) fail("你已經交了");
+        var page = ms.books[this.bookOf(ms, seat, ms.round)].pages[ms.round];
+        if (ms.step === "guess") {
+          var t = cleanText(d.text, 24);
+          if (!t) fail("請輸入你看到的是什麼");
+          page.text = t;
+        } else if (a !== "done") fail("請按「畫好了」");
+        ms.done[pid] = true;
+        var waiting = ms.order.filter(function (id) { var p = room.player(id); return p && p.connected !== false && !ms.done[id]; });
+        if (!waiting.length) this.nextRound(room);
+        return;
+      }
+      if (a === "showNext" || a === "showPrev") {
+        if (ms.step !== "show") fail("還沒到播放時間");
+        var b = ms.books[ms.showBook];
+        if (a === "showPrev") {
+          if (ms.showPage > -1) ms.showPage--;
+          else if (ms.showBook > 0) { ms.showBook--; ms.showPage = ms.books[ms.showBook].pages.length - 1; }
+          return;
+        }
+        if (ms.showPage < b.pages.length - 1) ms.showPage++;
+        else if (ms.showBook < ms.books.length - 1) { ms.showBook++; ms.showPage = -1; }
+        else { room.players.forEach(function (p) { room.scores[p.id] = 0; }); finish(room, "全部的本子都看完了！"); room.winnerId = null; }
+        return;
+      }
+      fail("無效的動作");
+    },
+    toShow: function (room) {
+      var ms = room.ms;
+      ms.books.forEach(function (b) { b.pages.forEach(function (p) { if (p.type === "text" && !p.text) p.text = "（沒有作答）"; }); });
+      ms.step = "show";
+      ms.showBook = 0;
+      ms.showPage = -1;
+      room.clearTimer();
+      room.addLog("全部傳完了！一起來看每一本怎麼變的");
+    },
+    timer: function (room, kind) {
+      var ms = room.ms;
+      if (kind === "p_round" && (ms.step === "draw" || ms.step === "guess")) {
+        if (ms.step === "guess") ms.books.forEach(function (b) { var p = b.pages[ms.round]; if (p && !p.text) p.text = "（沒有作答）"; });
+        return this.nextRound(room);
+      }
+    },
+    view: function (room, pid) {
+      var ms = room.ms, seat = ms.order.indexOf(pid), task = null;
+      if ((ms.step === "draw" || ms.step === "guess") && seat >= 0) {
+        var b = ms.books[this.bookOf(ms, seat, ms.round)], prev = ms.round > 0 ? b.pages[ms.round - 1] : null;
+        task = {
+          type: ms.step, done: !!ms.done[pid],
+          prompt: ms.step === "draw" ? (ms.round === 0 ? b.word : prev.text) : null,
+          firstPage: ms.round === 0,
+          viewCanvas: ms.step === "guess" ? prev.canvas : null,
+          canvas: ms.step === "draw" ? b.pages[ms.round].canvas : null,
+          mine: ms.step === "guess" ? b.pages[ms.round].text : null,
+        };
+      }
+      var show = null;
+      if (ms.step === "show" || room.status === "ended") {
+        var sb = ms.books[ms.showBook || 0];
+        show = { book: ms.showBook, books: ms.books.length, owner: sb.owner, word: sb.word, page: ms.showPage, pages: sb.pages.length, cur: ms.showPage >= 0 ? sb.pages[ms.showPage] : null, prevText: ms.showPage > 0 && sb.pages[ms.showPage - 1].type === "text" ? sb.pages[ms.showPage - 1].text : null };
+      }
+      return {
+        kind: "telephone", step: ms.step, round: ms.round, rounds: ms.rounds, songs: ms.songs,
+        task: task, doneCount: Object.keys(ms.done || {}).length, show: show,
+        progress: ms.step === "show" ? "播放第 " + ((ms.showBook || 0) + 1) + " / " + ms.books.length + " 本" : "第 " + (ms.round + 1) + " / " + ms.rounds + " 棒",
+      };
+    },
+  };
+
+  if (typeof module !== "undefined") module.exports = { UC_WORDS: UC_WORDS, JO_WORDS: JO_WORDS, KW_WORDS: KW_WORDS, DRAW_EXTRA: DRAW_EXTRA };
+})(typeof Room !== "undefined" ? { Room: Room, shuffle: shuffle, pick: pick, fail: fail, norm: norm, lyricNorm: lyricNorm, lcsLen: lcsLen } : require("./engine.js"));

@@ -14,7 +14,7 @@ function fire() { const live = timers.filter((t) => !t.done); timers = []; for (
 let passed = 0;
 function ok(cond, msg) { if (!cond) throw new Error("失敗：" + msg); passed++; }
 function expectErr(fn, msg) { let e = null; try { fn(); } catch (x) { e = x; } ok(e && e.name !== "TypeError" && e.name !== "ReferenceError", msg + "（應該要報錯）" + (e ? "：" + e.message : "")); }
-const DEFAULTS = { timeline: 8, undercover: 3, justone: 13, hum: 2, keyword: 10 };
+const DEFAULTS = { timeline: 8, undercover: 3, justone: 13, hum: 2, keyword: 10, draw: 2, telephone: 0 };
 function room(mode, n, songs) {
   timers = [];
   const r = new Room("1234", opts(mode));
@@ -228,4 +228,79 @@ ok(new Set(KW_WORDS).size === KW_WORDS.length && KW_WORDS.length >= 100, "關鍵
   ok(r.status === "ended" && r.winnerId === a.id, "題目出完後排名");
 }
 
+
+// ── 你畫我猜 ──
+{
+  const { r, ps } = room("draw", 3);
+  const ms = r.ms;
+  const d = ms.drawer, others = ps.filter((p) => p.id !== d);
+  ok(ms.step === "choose" && r.view(d).party.options.length === 3 && !r.view(others[0].id).party.options, "畫的人從三個題目裡選");
+  expectErr(() => r.act(others[0].id, "pick", { i: 0 }), "別人幫他選題");
+  r.act(d, "pick", { i: 1 });
+  ok(ms.step === "draw" && ms.item.word === r.view(d).party.word && r.view(others[0].id).party.word === null, "開始畫，只有畫的人看得到題目");
+  ok(r.view(others[0].id).party.pattern.indexOf("＿") >= 0 && r.view(others[0].id).party.canvas === ms.canvas, "猜的人看到字數和同一張畫布");
+  expectErr(() => r.act(d, "guess", { text: ms.item.word }), "畫的人自己猜");
+  r.act(others[0].id, "guess", { text: "完全不像的答案" });
+  ok(r.view(others[1].id).party.feed.some((f) => f.text === "完全不像的答案"), "猜錯的答案大家看得到");
+  const w = ms.item.word;
+  if (Array.from(w).length >= 3) {
+    r.act(others[1].id, "guess", { text: w.slice(0, -1) + "X" });
+    ok(r.view(others[1].id).party.myClose && r.view(others[0].id).party.feed.slice(-1)[0].text === null, "很接近的答案只提示自己，別人看不到內容");
+  }
+  T += 20000;
+  r.act(others[0].id, "guess", { text: w });
+  ok(r.scores[others[0].id] > 50 && r.scores[d] === 100 && r.view(others[0].id).party.word === w, "猜對依剩餘時間得分，畫的人 +100，猜對的人看得到答案");
+  expectErr(() => r.act(others[0].id, "guess", { text: w }), "猜對後再猜");
+  r.act(others[1].id, "guess", { text: w });
+  ok(ms.step === "reveal" && r.scores[d] === 200, "全部猜對就提早公布");
+  const oldCanvas = ms.canvas;
+  fire();
+  ok(ms.step === "choose" && ms.drawer !== d && ms.gc.indexOf(oldCanvas) >= 0, "換下一位畫，舊畫布排進清除清單");
+  let guard = 0;
+  while (r.status === "playing" && guard++ < 100) fire();
+  ok(r.status === "ended" && ms.done === 6, "每人畫兩次後結束");
+}
+{
+  timers = [];
+  const r = new Room("9", opts("draw"));
+  r.settings.questions = 1; r.settings.drawSource = "songs";
+  const a = r.addPlayer("甲"); r.addPlayer("乙");
+  r.start(a.id, yearSongs());
+  ok(r.ms.songs && r.ms.options.every((w) => /^歌\d+$/.test(w.word)), "畫歌名模式從曲庫抽歌名");
+}
+
+// ── 傳情畫意 ──
+{
+  const { r, ps } = room("telephone", 3);
+  const ms = r.ms;
+  ok(ms.rounds === 6 && ms.step === "draw" && ms.books.length === 3, "三人時每本傳六棒，第一棒畫圖");
+  const v0 = r.view(ps[0].id).party.task;
+  ok(v0.type === "draw" && v0.firstPage && v0.prompt === ms.books.find((b) => b.owner === ps[0].id).word && v0.canvas, "第一棒畫自己本子的題目");
+  ps.forEach((p) => r.act(p.id, "done"));
+  ok(ms.step === "guess" && ms.round === 1, "大家畫好就換猜字");
+  const t1 = r.view(ps[0].id).party.task;
+  ok(t1.type === "guess" && t1.viewCanvas && t1.viewCanvas !== v0.canvas, "第二棒看的是別人的圖");
+  ps.forEach((p, i) => r.act(p.id, "text", { text: "我猜是" + i }));
+  ok(ms.step === "draw", "猜完再換畫");
+  const t2 = r.view(ps[0].id).party.task;
+  ok(t2.prompt && t2.prompt.indexOf("我猜是") === 0, "第三棒照著上一棒的文字畫");
+  fire(); // 時間到
+  ok(ms.step === "guess" && ms.round === 3, "時間到也會傳下去");
+  fire();
+  ok(ms.books.every((b) => b.pages[3].text === "（沒有作答）"), "沒作答的頁面會標註");
+  fire(); fire();
+  ok(ms.step === "show" && ms.showBook === 0 && ms.showPage === -1, "六棒傳完進入播放");
+  const sv = r.view(ps[1].id).party.show;
+  ok(sv.word && sv.cur === null && sv.pages === 6, "播放從題目開始");
+  for (let i = 0; i < 3 * 7 - 1; i++) r.act(ps[i % 3].id, "showNext");
+  ok(r.status === "playing" && ms.showBook === 2 && ms.showPage === 5, "大家都可以翻頁");
+  r.act(ps[0].id, "showPrev");
+  ok(ms.showPage === 4, "可以翻回上一頁");
+  r.act(ps[0].id, "showNext"); r.act(ps[0].id, "showNext");
+  ok(r.status === "ended" && r.winnerId === null, "全部看完就結束");
+}
+{
+  const { r } = room("telephone", 4);
+  ok(r.ms.rounds === 8, "四人時每本傳八棒");
+}
 console.log("全部通過：" + passed + " 項檢查");

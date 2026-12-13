@@ -16,7 +16,7 @@ function MKHost(fb, code, me) {
   this.stopped = false;
 }
 
-var MK_COUNT_DEFAULT = { relay: 10, guess: 10, timeline: 8, undercover: 3, justone: 13, hum: 2, keyword: 10 };
+var MK_COUNT_DEFAULT = { relay: 10, guess: 10, timeline: 8, undercover: 3, justone: 13, hum: 2, keyword: 10, draw: 2 };
 var MK_CATS = ["zh", "tw", "yue", "en", "kr", "jp", "ot"];
 
 // 主題：每首歌依標籤（g）、出處（s）、年份判斷屬於哪些主題
@@ -205,7 +205,8 @@ MKHost.prototype.init = function (fresh, snap) {
   if (snap) {
     this.room = this.makeRoom({ mode: snap.mode, demo: snap.useDemo });
     var probe = { useDemo: snap.useDemo, settings: snap.settings };
-    var noSongs = Room.modes[snap.mode] && !Room.modes[snap.mode].needsSongs;
+    var SM = Room.modes[snap.mode];
+    var noSongs = SM && !(typeof SM.needsSongs === "function" ? SM.needsSongs({ settings: snap.settings || {} }) : SM.needsSongs);
     ready = (snap.status === "lobby" || noSongs ? Promise.resolve([]) : this.library(probe).catch(function () { return []; })).then(function (songs) {
       self.room.restore(snap, songs);
       self.room.hostId = self.me;
@@ -284,13 +285,15 @@ MKHost.prototype.handle = function (a) {
     switch (a.t) {
       case "start":
         if (room.hostId !== pid) fail("只有房主可以開始遊戲");
-        if (Room.modes[room.mode] && !Room.modes[room.mode].needsSongs) return room.start(pid, []);
+        self.fb.del(self.base + "/canvas").catch(function () {});
+        var MM = Room.modes[room.mode];
+        if (MM && !(typeof MM.needsSongs === "function" ? MM.needsSongs(room) : MM.needsSongs)) return room.start(pid, []);
         return self.library(room).then(function (songs) { room.start(pid, songs); });
       case "play": return room.play(pid, a.cardId, a.target);
       case "endPlay": return room.endPlay(pid);
       case "discard": return room.discard(pid, Array.isArray(a.ids) ? a.ids : Object.values(a.ids || {}));
       case "act": return room.act(pid, a.a, a);
-      case "restart": return room.restart(pid);
+      case "restart": self.fb.del(self.base + "/canvas").catch(function () {}); return room.restart(pid);
       case "kick": return room.removePlayer(pid, a.target);
       case "leave": if (room.status === "lobby") room.removePlayer(pid, pid); return;
       case "settings":
@@ -301,6 +304,7 @@ MKHost.prototype.handle = function (a) {
           if (MK_COUNT_DEFAULT[a.mode]) room.settings.questions = MK_COUNT_DEFAULT[a.mode];
         }
         if (typeof a.demo === "boolean") { room.useDemo = a.demo; self.updateLibInfo(); }
+        if (a.drawSource === "words" || a.drawSource === "songs") { room.settings.drawSource = a.drawSource; if (a.drawSource === "songs") self.updateLibInfo(); }
         if (typeof a.themes === "string") {
           var th = a.themes.split(",").filter(function (t) { return MK_THEMES[t]; });
           if (!th.length) fail("至少要選一個主題");
@@ -398,6 +402,8 @@ MKHost.prototype.flush = function () {
     if (self.stopped) return;
     var room = self.room, patch = { engine: JSON.stringify(room.snapshot(), function (k, v) { return k === "lyricsAll" ? undefined : v; }), "meta/hb": FB.SV };
     self.prefetchLyrics();
+    var gc = room.ms && room.ms.gc;
+    if (gc && gc.length) gc.splice(0).forEach(function (k) { self.fb.del(self.base + "/canvas/" + k).catch(function () {}); });
     room.players.forEach(function (p) {
       var v = room.view(p.id);
       v.notice = self.notices[p.id] || null;

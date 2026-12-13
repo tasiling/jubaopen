@@ -20,12 +20,15 @@
     guess: { name: "猜歌", group: "listen", min: 1, songs: true, counts: [5, 10, 15, 20], label: "題數", unit: " 題", desc: "聽一小段原曲，從選項裡猜出是哪首歌，越快答對分數越高。" },
     timeline: { name: "年代排排站", group: "listen", min: 1, songs: true, counts: [5, 8, 10], label: "排滿幾首獲勝", unit: " 首", desc: "聽歌判斷年代，把歌排進自己的時間軸；排錯的話別人可以花代幣搶走。" },
     hum: { name: "哼唱猜歌", group: "listen", min: 2, songs: true, counts: [1, 2, 3], label: "每人哼幾次", unit: " 次", desc: "輪到的人只能用哼的，其他人從選項裡猜是哪首歌。" },
+    draw: { name: "你畫我猜", group: "draw", min: 2, songs: "maybe", counts: [1, 2, 3], label: "每人畫幾次", unit: " 次", desc: "輪到的人在手機上畫，其他人即時看到筆畫，打字搶答。" },
+    telephone: { name: "傳情畫意", group: "draw", min: 3, songs: "maybe", desc: "畫圖、猜字輪流傳下去，最後一起看題目怎麼變得面目全非。" },
     undercover: { name: "誰是臥底", group: "word", min: 3, songs: false, counts: [3, 5, 7], label: "局數", unit: " 局", desc: "大家拿到同一個詞，只有臥底不一樣。輪流描述、投票把臥底找出來。" },
     justone: { name: "一字提示", group: "word", min: 3, songs: false, counts: [7, 10, 13], label: "卡片張數", unit: " 張", desc: "大家同一隊，各寫一個詞當提示讓一個人猜；和別人重複的提示會被抵消。" }
   };
   var MODE_NAME = {}, MODE_DESC = {};
   Object.keys(MODES).forEach(function (k) { MODE_NAME[k] = MODES[k].name; MODE_DESC[k] = MODES[k].desc; });
-  var GROUPS = [["sing", "要唱歌"], ["listen", "聽歌、不用唱"], ["word", "文字派對（不用歌）"]];
+  var GROUPS = [["sing", "要唱歌"], ["listen", "聽歌、不用唱"], ["draw", "畫圖"], ["word", "文字派對（不用歌）"]];
+  function modeUsesSongs(m, st) { var s = MODES[m].songs; return s === "maybe" ? !!(st && st.drawSource === "songs") : !!s; }
   function modeSeg(action, cur) {
     return GROUPS.map(function (g) {
       return '<div class="muted small-t">' + g[1] + '</div><div class="seg wrap">' + Object.keys(MODES).filter(function (m) { return MODES[m].group === g[0]; }).map(function (m) {
@@ -296,6 +299,7 @@
 
   // ── 畫面 ──
   function render() {
+    if (pad && pad.drawing) { pendingRender = true; return; }
     var app = document.getElementById("app");
     var keep = {}, active = document.activeElement && document.activeElement.id;
     app.querySelectorAll("input[id]").forEach(function (el) { keep[el.id] = el.type === "checkbox" ? el.checked : el.value; });
@@ -310,6 +314,7 @@
       if (el.type === "checkbox") el.checked = keep[id]; else el.value = keep[id];
     });
     if (active) { var a = document.getElementById(active); if (a) a.focus(); }
+    mountPad();
     tick();
   }
 
@@ -344,8 +349,9 @@
       if (MD.counts) {
         h += '<div class="muted small-t">' + MD.label + '</div><div class="seg">' + MD.counts.map(function (n) { return '<button data-a="setQ" data-v="' + n + '" class="' + (S.qTotalSetting === n ? "on" : "") + '">' + n + MD.unit + "</button>"; }).join("") + "</div>";
       }
-      if (MD.songs) h += '<div class="muted small-t">曲庫</div><div class="seg"><button data-a="setDemo" data-v="0" class="' + (S.useDemo ? "" : "on") + '">內建歌單</button><button data-a="setDemo" data-v="1" class="' + (S.useDemo ? "on" : "") + '">示範曲庫</button></div>';
-      if (MD.songs && !S.useDemo) {
+      if (MD.songs === "maybe") h += '<div class="muted small-t">題目</div><div class="seg"><button data-a="setDrawSrc" data-v="words" class="' + (S.drawSource === "songs" ? "" : "on") + '">一般詞語</button><button data-a="setDrawSrc" data-v="songs" class="' + (S.drawSource === "songs" ? "on" : "") + '">歌名</button></div>';
+      if (modeUsesSongs(S.mode, { drawSource: S.drawSource })) h += '<div class="muted small-t">曲庫</div><div class="seg"><button data-a="setDemo" data-v="0" class="' + (S.useDemo ? "" : "on") + '">內建歌單</button><button data-a="setDemo" data-v="1" class="' + (S.useDemo ? "on" : "") + '">示範曲庫</button></div>';
+      if (modeUsesSongs(S.mode, { drawSource: S.drawSource }) && !S.useDemo) {
         var ths = (S.lib && S.lib.themes) || ["hot"];
         h += '<div class="muted small-t">主題（可複選）</div><div class="seg wrap">' + THEMES.map(function (c) { return '<button data-a="setTheme" data-v="' + c[0] + '" class="' + (ths.indexOf(c[0]) >= 0 ? "on" : "") + '">' + c[1] + "</button>"; }).join("") + "</div>";
         if (ths.indexOf("hot") >= 0) {
@@ -356,7 +362,7 @@
     } else h += '<div class="muted small-t">玩法：' + MODE_NAME[S.mode] + (MODES[S.mode].counts ? "，" + MODES[S.mode].label + " " + S.qTotalSetting + MODES[S.mode].unit : "") + "</div><div class=\"muted small-t\">" + MODE_DESC[S.mode] + "</div>";
     function nameOf(list, k) { return (list.filter(function (x) { return x[0] === k; })[0] || [k, k])[1]; }
     var lib = S.lib || {}, thNames = (lib.themes || ["hot"]).map(function (t) { return t === "hot" ? "熱門金曲（" + (lib.cats || ["zh"]).map(function (c) { return nameOf(CATS, c); }).join("、") + "）" : nameOf(THEMES, t); }).join("、");
-    if (MODES[S.mode].songs) h += '<div class="muted small-t">' + (S.useDemo ? "這局使用示範曲庫（歌名與歌詞都是示範文字，沒有原曲片段）。" : "這局的歌：" + esc(thNames) + (lib.count != null ? "，共 " + lib.count + " 首" + (lib.mine ? "，含你自己加的 " + lib.mine + " 首" : "") : "，讀取中…") + "。" + (lib.pending ? "另外有 " + lib.pending + " 首新歌正在查原曲片段，查到就會加進來（第一次大約需要 " + Math.ceil(lib.pending * 3.5 / 60) + " 分鐘，之後就不用再等）。" : "")) + "</div>";
+    if (modeUsesSongs(S.mode, { drawSource: S.drawSource })) h += '<div class="muted small-t">' + (S.useDemo ? "這局使用示範曲庫（歌名與歌詞都是示範文字，沒有原曲片段）。" : "這局的歌：" + esc(thNames) + (lib.count != null ? "，共 " + lib.count + " 首" + (lib.mine ? "，含你自己加的 " + lib.mine + " 首" : "") : "，讀取中…") + "。" + (lib.pending ? "另外有 " + lib.pending + " 首新歌正在查原曲片段，查到就會加進來（第一次大約需要 " + Math.ceil(lib.pending * 3.5 / 60) + " 分鐘，之後就不用再等）。" : "")) + "</div>";
     h += "</div>";
     if (MODES[S.mode].group === "sing") h += '<div class="card"><h2>麥克風測試</h2><div class="muted small-t">按下後唱六秒，確認系統聽得到旋律和歌詞。</div>';
     if (micTest && micTest.running) h += '<div class="meter"><i id="testLevel"></i></div><div class="heard" id="testText"></div><div class="muted small-t"><span class="rec-dot"></span>錄音中…</div>';
@@ -382,7 +388,8 @@
       if (pickable) cls += " pickable";
       h += "<" + (pickable ? 'button data-a="target" data-id="' + p.id + '"' : "div") + ' class="' + cls + '">';
       h += '<div class="nm">' + esc(p.name) + (p.id === S.me ? ' <span class="tag me">你</span>' : "") + "</div>";
-      if (S.mode === "justone") h += '<div class="hp" style="color:var(--warn)">' + (S.party && S.party.guesser === p.id ? "猜的人" : "給提示") + "</div>";
+      if (S.mode === "telephone") h += '<div class="hp" style="color:var(--warn)">' + (S.party && S.party.step === "show" ? "看作品" : "傳話中") + "</div>";
+      else if (S.mode === "justone") h += '<div class="hp" style="color:var(--warn)">' + (S.party && S.party.guesser === p.id ? "猜的人" : "給提示") + "</div>";
       else if (S.mode === "timeline" && S.party) h += '<div class="hp" style="color:var(--warn)">' + ((S.party.lines[p.id] || []).length) + " 首・代幣 " + (S.party.tokens[p.id] || 0) + "</div>";
       else if (relay) h += '<div class="hp" style="color:var(--warn)">' + scoreOf(p.id) + " 分" + (S.mode === "undercover" && S.party && S.party.alive.indexOf(p.id) < 0 ? "・出局" : "") + "</div>";
       else h += '<div class="hp">' + (p.alive ? hearts(p) : "淘汰") + "</div>";
@@ -395,7 +402,11 @@
     if (!relay) h += handView();
     h += '<details class="card"><summary>對局紀錄</summary><div class="log">' + S.log.slice().reverse().map(function (l) { return "<div>" + esc(l.text) + "</div>"; }).join("") + "</div></details>";
     h += '<p><button class="btn ghost small" data-a="leave">離開房間</button></p>';
-    if (S.status === "ended" && S.mode === "justone" && S.party) {
+    if (S.status === "ended" && S.mode === "telephone") {
+      h += '<div class="overlay"><div class="big warm">傳情畫意</div><div class="small">全部看完了！</div>';
+      h += S.hostId === S.me ? '<p><button class="btn primary" data-a="restart">回到等待室再來一局</button></p>' : '<p class="muted">等待房主開下一局</p>';
+      h += "</div>";
+    } else if (S.status === "ended" && S.mode === "justone" && S.party) {
       var sc = S.party.score, rate = JO_RATING.filter(function (r) { return sc >= Math.round(r[0] * S.party.total / 13); })[0];
       h += '<div class="overlay"><div class="big warm">' + sc + " / " + S.party.total + '</div><div class="small">' + (rate ? rate[1] : "") + "</div>";
       h += S.hostId === S.me ? '<p><button class="btn primary" data-a="restart">回到等待室再來一局</button></p>' : '<p class="muted">等待房主開下一局</p>';
@@ -495,6 +506,197 @@
     return h;
   }
 
+  // ═════════ 共用畫布：筆畫即時寫進資料庫，其他人即時畫出來 ═════════
+  // 一筆畫會切成好幾段送出，每段格式：「筆畫代號|顏色|粗細|x,y x,y …」，座標換算成 0–1000
+  var pad = null, pendingRender = false;
+  var PAD_COLORS = ["#222222", "#e53935", "#1e88e5", "#43a047", "#fdd835", "#fb8c00", "#8e24aa", "#6d4c41"];
+  var PAD_SIZES = [[5, "細"], [12, "中"], [28, "粗"]];
+  function padPath(key) { return "rooms/" + session.room + "/canvas/" + key; }
+  function createPad() {
+    var el = document.createElement("div");
+    el.className = "pad";
+    var cv = document.createElement("canvas");
+    cv.width = 800; cv.height = 800;
+    el.appendChild(cv);
+    var P = { el: el, cv: cv, ctx: cv.getContext("2d"), key: null, mode: null, recs: {}, listener: null, drawing: false, color: PAD_COLORS[0], size: 12, eraser: false, sid: null, pts: [], sentFrom: 0, flushTimer: null, tmp: 0, posted: {} };
+    P.render = function () {
+      var c = P.ctx;
+      c.fillStyle = "#ffffff"; c.fillRect(0, 0, 800, 800);
+      c.lineCap = "round"; c.lineJoin = "round";
+      Object.keys(P.recs).sort().forEach(function (k) { drawRec(c, P.recs[k]); });
+      if (P.drawing && P.pts.length - P.sentFrom >= 1) drawRec(c, segStr(P.pts.slice(Math.max(0, P.sentFrom - 1))));
+    };
+    function segStr(pts) { return P.sid + "|" + (P.eraser ? "#ffffff" : P.color) + "|" + (P.eraser ? 40 : P.size) + "|" + pts.map(function (p) { return p[0] + "," + p[1]; }).join(" "); }
+    function drawRec(c, str) {
+      if (typeof str !== "string") return;
+      var f = str.split("|");
+      if (f.length < 4) return;
+      var pts = f[3].split(" ").map(function (q) { var a = q.split(","); return [+a[0] * 0.8, +a[1] * 0.8]; });
+      if (!pts.length) return;
+      c.strokeStyle = f[1]; c.fillStyle = f[1]; c.lineWidth = +f[2] * 0.8;
+      if (pts.length === 1 || (pts.length === 2 && pts[0][0] === pts[1][0] && pts[0][1] === pts[1][1])) {
+        c.beginPath(); c.arc(pts[0][0], pts[0][1], c.lineWidth / 2, 0, Math.PI * 2); c.fill(); return;
+      }
+      c.beginPath(); c.moveTo(pts[0][0], pts[0][1]);
+      for (var i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
+      c.stroke();
+    }
+    function point(e) {
+      var r = cv.getBoundingClientRect();
+      return [Math.max(0, Math.min(1000, Math.round((e.clientX - r.left) / r.width * 1000))), Math.max(0, Math.min(1000, Math.round((e.clientY - r.top) / r.height * 1000)))];
+    }
+    function flush(final) {
+      if (!P.sid) return;
+      var seg = P.pts.slice(Math.max(0, P.sentFrom - 1));
+      if (seg.length < (final ? 1 : 2) || (P.sentFrom >= P.pts.length && !final)) return;
+      if (P.sentFrom >= P.pts.length && final && P.sentFrom > 0) return;
+      if (seg.length === 1) seg.push(seg[0]);
+      var str = segStr(seg), tk = "~" + (++P.tmp + 1000000), key = P.key;
+      P.recs[tk] = str;
+      P.sentFrom = P.pts.length;
+      fb.post(padPath(key), str).then(function (name) {
+        if (P.key !== key) return;
+        delete P.recs[tk];
+        P.recs[name] = str;
+        P.render();
+      }).catch(function () { delete P.recs[tk]; P.render(); toast("有一筆沒有存到，請再畫一次"); });
+    }
+    cv.addEventListener("pointerdown", function (e) {
+      if (P.mode !== "draw") return;
+      e.preventDefault();
+      try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+      P.drawing = true;
+      P.sid = Math.random().toString(36).slice(2, 7);
+      P.pts = [point(e)];
+      P.sentFrom = 0;
+      clearInterval(P.flushTimer);
+      P.flushTimer = setInterval(function () { flush(false); }, 150);
+      P.render();
+    });
+    cv.addEventListener("pointermove", function (e) {
+      if (!P.drawing) return;
+      e.preventDefault();
+      var p = point(e), last = P.pts[P.pts.length - 1];
+      if (Math.abs(p[0] - last[0]) + Math.abs(p[1] - last[1]) < 4) return;
+      P.pts.push(p);
+      P.render();
+    });
+    function end() {
+      if (!P.drawing) return;
+      clearInterval(P.flushTimer);
+      flush(true);
+      P.drawing = false;
+      P.sid = null; P.pts = []; P.sentFrom = 0;
+      P.render();
+      if (pendingRender) { pendingRender = false; render(); }
+    }
+    cv.addEventListener("pointerup", end);
+    cv.addEventListener("pointercancel", end);
+    cv.addEventListener("pointerleave", function (e) { if (P.drawing && e.pointerType === "mouse") end(); });
+    P.load = function (key, mode) {
+      if (P.listener) { P.listener.close(); P.listener = null; }
+      P.key = key; P.mode = mode; P.recs = {};
+      P.render();
+      if (mode === "draw") {
+        fb.get(padPath(key)).then(function (d) { if (P.key === key) { for (var k in d || {}) P.recs[k] = d[k]; P.render(); } }).catch(function () {});
+      } else {
+        P.listener = fb.listen(padPath(key), function (d) { if (P.key !== key) return; P.recs = d || {}; P.render(); });
+      }
+    };
+    P.unload = function () { if (P.listener) { P.listener.close(); P.listener = null; } P.key = null; P.mode = null; };
+    P.undo = function () {
+      var keys = Object.keys(P.recs).sort();
+      if (!keys.length) return;
+      var sid = String(P.recs[keys[keys.length - 1]]).split("|")[0];
+      keys.forEach(function (k) {
+        if (String(P.recs[k]).split("|")[0] !== sid) return;
+        delete P.recs[k];
+        if (k.charAt(0) !== "~") fb.del(padPath(P.key) + "/" + k).catch(function () {});
+      });
+      P.render();
+    };
+    P.clear = function () { P.recs = {}; P.render(); fb.del(padPath(P.key)).catch(function () {}); };
+    return P;
+  }
+  // 畫面裡放一個 <div id="padHost">，render 完把同一個畫布搬進去（畫到一半不會被重繪打斷）
+  function padSlot(key, mode) {
+    var h = '<div id="padHost" data-key="' + esc(key) + '" data-mode="' + mode + '"></div>';
+    if (mode === "draw") {
+      var cur = pad || { color: PAD_COLORS[0], size: 12, eraser: false };
+      h += '<div class="pad-tools">' + PAD_COLORS.map(function (c) { return '<button class="sw' + (!cur.eraser && cur.color === c ? " on" : "") + '" style="background:' + c + '" data-a="padColor" data-v="' + c + '" aria-label="顏色"></button>'; }).join("") + "</div>";
+      h += '<div class="pad-tools">' + PAD_SIZES.map(function (s) { return '<button class="btn small tl-btn' + (!cur.eraser && cur.size === s[0] ? " on" : "") + '" data-a="padSize" data-v="' + s[0] + '">' + s[1] + "</button>"; }).join("") +
+        '<button class="btn small tl-btn' + (cur.eraser ? " on" : "") + '" data-a="padErase">橡皮擦</button><button class="btn small tl-btn" data-a="padUndo">復原</button><button class="btn small tl-btn" data-a="padClear">清除</button></div>';
+    }
+    return h;
+  }
+  function mountPad() {
+    var host = document.getElementById("padHost");
+    if (!host) { if (pad && pad.key) pad.unload(); return; }
+    if (!pad) pad = createPad();
+    var key = host.getAttribute("data-key"), mode = host.getAttribute("data-mode");
+    if (pad.key !== key || pad.mode !== mode) pad.load(key, mode);
+    host.appendChild(pad.el);
+  }
+
+  // ── 你畫我猜 ──
+  function drawView(P) {
+    var me = S.me, drawer = P.drawer === me, h = "";
+    h += '<div class="head">' + (drawer ? "輪到你畫" : N(P.drawer) + " 正在畫") + "</div>";
+    if (P.step === "choose") {
+      if (drawer) {
+        h += '<div class="desc">選一個題目來畫' + (P.songs ? "（都是歌名）" : "") + "：</div>" + timerBar();
+        h += '<div class="opts">' + P.options.map(function (w, i) { return '<button class="opt" data-a="drPick" data-v="' + i + '"><span><div class="ti">' + esc(w) + "</div></span></button>"; }).join("") + "</div>";
+      } else h += '<div class="desc">' + N(P.drawer) + " 正在選題目…</div>" + timerBar();
+      return h;
+    }
+    var rev = P.step === "reveal";
+    if (drawer && !rev) h += '<div class="word-card"><small>你要畫的' + (P.songs ? "歌名" : "題目") + "</small><b>" + esc(P.word) + "</b><small>不能寫字、不能寫注音或英文</small></div>";
+    else if (rev) h += '<div class="word-card"><small>答案</small><b>' + esc(P.word) + "</b>" + (P.artist ? "<small>" + esc(P.artist) + "</small>" : "") + "</div>";
+    else if (P.word) h += '<div class="word-card"><small>你猜對了！+' + P.myPts + "</small><b>" + esc(P.word) + "</b></div>";
+    else h += '<div class="word-card"><small>' + (P.songs ? "猜歌名" : "猜題目") + "・" + Array.from(P.pattern).length + " 個字" + (P.hint ? "・提示 " + P.hint : "") + '</small><b class="pattern">' + esc(P.pattern) + "</b></div>";
+    h += timerBar();
+    h += padSlot(P.canvas, drawer && !rev ? "draw" : "view");
+    if (drawer && !rev) h += '<p><button class="btn ghost small" data-a="drSkip">畫不出來，直接公布</button></p>';
+    if (!drawer && !rev && !P.word) {
+      h += '<div class="row"><input id="drGuess" class="field grow" style="margin:0" maxlength="20" placeholder="輸入你的答案" autocomplete="off"><button class="btn primary" data-a="drGuess">猜</button></div>';
+      if (P.myClose) h += '<div class="desc" style="color:var(--warn)">「' + esc(P.myClose) + "」很接近了！</div>";
+    }
+    h += '<div class="feed">' + P.feed.slice().reverse().map(function (f) {
+      return "<div>" + (f.ok ? '<b style="color:var(--good)">' + N(f.pid) + " 猜對了！</b>" : f.near && f.text === null ? N(f.pid) + "：<i>很接近了</i>" : N(f.pid) + "：" + esc(f.text) + (f.near ? " <i>（很接近）</i>" : "")) + "</div>";
+    }).join("") + "</div>";
+    return h;
+  }
+
+  // ── 傳情畫意 ──
+  function telephoneView(P) {
+    var h = "";
+    if (P.show) {
+      var s = P.show;
+      h += '<div class="head">' + N(s.owner) + " 的本子（第 " + (s.book + 1) + " / " + s.books + " 本）</div>";
+      if (s.page < 0) h += '<div class="word-card"><small>最一開始的題目</small><b>' + esc(s.word) + "</b></div>";
+      else {
+        var c = s.cur;
+        h += '<div class="desc">第 ' + (s.page + 1) + " / " + s.pages + " 頁・" + N(c.by) + (c.type === "draw" ? " 畫的" : " 猜的") + "</div>";
+        if (c.type === "draw") h += (s.prevText || s.page === 0 ? '<div class="muted small-t">他看到的是：「' + esc(s.page === 0 ? s.word : s.prevText) + "」</div>" : "") + padSlot(c.canvas, "view");
+        else h += '<div class="word-card"><small>他覺得這張圖是</small><b>' + esc(c.text) + "</b></div>";
+      }
+      if (S.status !== "ended") h += '<div class="row"><button class="btn ghost" data-a="tpPrev">上一頁</button><button class="btn primary" data-a="tpNext">下一頁</button></div><div class="muted small-t">每個人都可以翻頁，大家看到的畫面會一起換。</div>';
+      return h;
+    }
+    var t = P.task;
+    if (!t) return '<div class="head">傳情畫意進行中…</div>';
+    if (t.type === "draw") {
+      h += '<div class="head">' + (t.firstPage ? "畫出你的題目" : "照著這段文字畫出來") + '</div><div class="word-card"><small>' + (t.firstPage ? "題目" : "上一棒寫的是") + "</small><b>" + esc(t.prompt) + "</b><small>不能寫字</small></div>" + timerBar();
+      if (t.done) h += padSlot(t.canvas, "view") + '<div class="desc">已經交了，等其他人（' + P.doneCount + " 人完成）…</div>";
+      else h += padSlot(t.canvas, "draw") + '<p><button class="btn primary" data-a="tpDone">畫好了，交出去</button></p>';
+    } else {
+      h += '<div class="head">這張圖畫的是什麼？</div>' + timerBar() + padSlot(t.viewCanvas, "view");
+      if (t.done) h += '<div class="desc">你寫了「' + esc(t.mine) + "」，等其他人（" + P.doneCount + " 人完成）…</div>";
+      else h += '<div class="row"><input id="tpText" class="field grow" style="margin:0" maxlength="24" placeholder="寫下你看到的" autocomplete="off"><button class="btn primary" data-a="tpText">交出去</button></div>';
+    }
+    return h;
+  }
+
   // ═════════ 派對玩法的畫面 ═════════
   var tlOpt = null, kwRec = null;
   function playLocal(url, from, to, forKey) {
@@ -514,7 +716,7 @@
   function partyView() {
     var P = S.party;
     if (!P) return '<div class="head">準備中…</div>';
-    return { timeline: timelineView, undercover: undercoverView, justone: justoneView, hum: humView, keyword: keywordView }[P.kind](P);
+    return { timeline: timelineView, undercover: undercoverView, justone: justoneView, hum: humView, keyword: keywordView, draw: drawView, telephone: telephoneView }[P.kind](P);
   }
 
   // ── 年代排排站 ──
@@ -949,6 +1151,19 @@
     if (a === "kwGiveup") { if (kwRec && kwRec.ctrl && !kwRec.sending) kwRec.ctrl.stop(); kwRec = null; return send({ t: "act", a: "giveup" }); }
     if (a === "kwVote") return send({ t: "act", a: "vote", ok: v === "1" });
     if (a === "noop") return;
+    if (a === "padColor") { if (pad) { pad.color = v; pad.eraser = false; } return render(); }
+    if (a === "padSize") { if (pad) { pad.size = Number(v); pad.eraser = false; } return render(); }
+    if (a === "padErase") { if (pad) pad.eraser = !pad.eraser; return render(); }
+    if (a === "padUndo") { if (pad) pad.undo(); return; }
+    if (a === "padClear") { if (pad) pad.clear(); return; }
+    if (a === "setDrawSrc") return send({ t: "settings", drawSource: v });
+    if (a === "drPick") return send({ t: "act", a: "pick", i: Number(v) });
+    if (a === "drSkip") return send({ t: "act", a: "skipdraw" });
+    if (a === "drGuess") { var dg = document.getElementById("drGuess"); var dv = (dg.value || "").trim(); if (!dv) return; dg.value = ""; return send({ t: "act", a: "guess", text: dv }); }
+    if (a === "tpDone") return send({ t: "act", a: "done" });
+    if (a === "tpText") { var tt = (document.getElementById("tpText").value || "").trim(); if (!tt) return toast("請寫下你看到的"); return send({ t: "act", a: "text", text: tt }); }
+    if (a === "tpNext") return send({ t: "act", a: "showNext" });
+    if (a === "tpPrev") return send({ t: "act", a: "showPrev" });
     if (a === "relayGrab") { b.disabled = true; return send({ t: "act", a: "grab" }); }
     if (a === "choose" || a === "pick" || a === "grab") return send({ t: "act", a: a, songId: id });
     if (a === "sname") {
@@ -963,7 +1178,7 @@
     if (e.key !== "Enter") return;
     if (e.target.id === "songTitle") { var b = document.querySelector('[data-a="sname"]'); if (b) b.click(); }
     if (e.target.id === "room") { var j = document.querySelector('[data-a="join"]'); if (j) j.click(); }
-    var enterMap = { ucText: "ucDesc", ucGuess: "ucGuess", jo0: "joClue", jo1: "joClue", joGuess: "joGuess" };
+    var enterMap = { ucText: "ucDesc", ucGuess: "ucGuess", jo0: "joClue", jo1: "joClue", joGuess: "joGuess", drGuess: "drGuess", tpText: "tpText" };
     if (enterMap[e.target.id]) { var eb = document.querySelector('[data-a="' + enterMap[e.target.id] + '"]'); if (eb) eb.click(); }
   });
 
