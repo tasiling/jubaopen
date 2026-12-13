@@ -234,7 +234,7 @@ class Room {
     this.cancel = opts.cancel || ((h) => clearTimeout(h));
     this.onChange = opts.onChange || (() => {});
     this.now = opts.now || (() => Date.now());
-    this.mode = opts.mode === "relay" || opts.mode === "guess" ? opts.mode : "kill";
+    this.mode = opts.mode === "relay" || opts.mode === "guess" || Room.modes[opts.mode] ? opts.mode : "kill";
     this.settings = { questions: 10 };
     this.timerKind = null;
     this.onLearn = opts.onLearn || null;
@@ -267,6 +267,7 @@ class Room {
     this.streak = {};
     this.qIdx = 0;
     this.qTotal = 0;
+    this.ms = null; // 派對玩法自己的狀態
     this.clearTimer();
   }
 
@@ -307,11 +308,26 @@ class Room {
   start(byId, librarySongs) {
     if (this.status !== "lobby") fail("遊戲已經開始");
     if (byId !== this.hostId) fail("只有房主可以開始遊戲");
-    if (this.players.length < (this.mode === "kill" ? 2 : 1)) fail("至少需要兩位玩家");
+    const M = Room.modes[this.mode];
+    const minP = M ? M.minPlayers : this.mode === "kill" ? 2 : 1;
+    if (this.players.length < minP) fail("這個玩法至少需要 " + minP + " 位玩家");
+    if (M && !M.needsSongs) {
+      this.resetGame();
+      this.status = "playing";
+      this.log = [];
+      this.ms = {};
+      return M.start(this);
+    }
     const songs = this.useDemo ? demoSongs() : (librarySongs || []).map((s) => ({ ...s, id: String(s.id) }));
     if (songs.length < 5) fail("曲庫至少需要五首歌（目前 " + songs.length + " 首）。可以先勾選示範曲庫試玩");
     this.resetGame();
     this.songs = songs;
+    if (M) {
+      this.status = "playing";
+      this.log = [];
+      this.ms = {};
+      return M.start(this);
+    }
     if (this.mode !== "kill") return this.startRelay();
     const deck = [];
     let n = 1;
@@ -527,6 +543,7 @@ class Room {
   }
   // 計時器到時的處理（用名稱分派，房主交接後才能重新排程）
   fireTimer(kind) {
+    if (Room.modes[this.mode]) { if (this.status === "playing") Room.modes[this.mode].timer(this, kind); return; }
     const pd = this.pending;
     if (kind === "grab") {
       if (pd && pd.kind === "grab" && pd.step === "grab") { this.addLog("沒有人搶歌，搶歌結束"); this.endInteraction(null); }
@@ -735,6 +752,10 @@ class Room {
   // ── 互動動作 ──
   act(pid, a, data = {}) {
     if (this.status !== "playing") fail("遊戲尚未開始");
+    if (Room.modes[this.mode]) {
+      if (!this.player(pid)) fail("找不到玩家");
+      return Room.modes[this.mode].act(this, pid, a, data || {});
+    }
     const pd = this.pending;
     if (!pd) fail("目前沒有需要回應的互動");
     const me = this.player(pid);
@@ -1038,11 +1059,12 @@ class Room {
       turnIdx: this.turnIdx, round: this.round, phase: this.phase, stage: this.stage, pending: this.pending,
       usedSongIds: Array.from(this.usedSongIds), winnerId: this.winnerId, scores: this.scores, streak: this.streak,
       qIdx: this.qIdx, qTotal: this.qTotal, timerKind: this.timerKind, timerEndsAt: this.timerEndsAt, timerStartsAt: this.timerStartsAt,
+      ms: this.ms,
     };
   }
   restore(snap, songs) {
     const keys = ["mode", "settings", "useDemo", "players", "hostId", "status", "log", "logSeq", "banner", "lastResult", "deck", "discardPile",
-      "turnIdx", "round", "phase", "stage", "pending", "winnerId", "scores", "streak", "qIdx", "qTotal"];
+      "turnIdx", "round", "phase", "stage", "pending", "winnerId", "scores", "streak", "qIdx", "qTotal", "ms"];
     for (const k of keys) if (snap[k] !== undefined) this[k] = snap[k];
     this.players = this.players || [];
     this.log = this.log || [];
@@ -1149,9 +1171,11 @@ class Room {
       banner: this.banner,
       judge: JUDGE[this.phase],
       lastResult: this.lastResult,
+      party: Room.modes[this.mode] && this.status !== "lobby" && this.ms ? Room.modes[this.mode].view(this, pid) : null,
     };
   }
 }
 
 
-if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs, norm, PHASES, CARD_COUNTS, JUDGE, melodySim, melodyRef, lyricSim, lyricWithin, verdict };
+Room.modes = {}; // 派對玩法（party.js 會註冊進來）
+if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs, norm, PHASES, CARD_COUNTS, JUDGE, melodySim, melodyRef, lyricSim, lyricWithin, verdict, shuffle, pick, fail, lyricNorm, lcsLen, STT_LANG };

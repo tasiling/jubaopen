@@ -125,6 +125,26 @@
   .opt.picked { border-color: var(--accent); background: rgba(255,93,143,.15); }
   .opt.right { border-color: var(--good); background: rgba(61,220,151,.15); }
   .opt.wrong { border-color: var(--bad); background: rgba(255,107,107,.12); }
+  .word-card { text-align: center; background: rgba(0,0,0,.25); border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin: 10px 0; }
+  .word-card b { display: block; font-size: 34px; letter-spacing: 2px; margin: 4px 0; }
+  .word-card small { display: block; color: var(--mute); font-size: 13px; }
+  .tl { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
+  .tl-card { display: grid; grid-template-columns: 64px 1fr; grid-template-rows: auto auto; column-gap: 10px; background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; text-align: left; }
+  .tl-card b { grid-row: span 2; font-size: 22px; color: var(--warn); align-self: center; }
+  .tl-card small { color: var(--mute); }
+  .tl-slot { border: 1px dashed var(--accent); background: transparent; color: var(--accent); border-radius: 10px; padding: 6px; font-weight: 700; }
+  .tl-slot.on { background: rgba(255,93,143,.2); }
+  .tl-slot:disabled { border-color: var(--line); color: var(--mute); }
+  .tl-row { padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .tl-mini { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .tl-mini span { font-size: 12px; background: var(--panel2); border-radius: 99px; padding: 2px 8px; color: var(--mute); }
+  .clues { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; justify-content: center; }
+  .clue { display: flex; flex-direction: column; align-items: center; background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 8px 14px; color: inherit; font: inherit; }
+  .clue b { font-size: 20px; }
+  .clue small { color: var(--mute); font-size: 12px; }
+  .clue.off { border-color: var(--bad); opacity: .55; text-decoration: line-through; }
+  .uc-round { padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .uc-round b { display: block; color: var(--mute); font-size: 12px; }
   .seg button.on { background: var(--accent); border-color: var(--accent); color: #1a0f16; font-weight: 700; }
   .reveal-title { font-size: 24px; font-weight: 900; margin: 6px 0; }
   .gain { color: var(--good); font-weight: 700; }

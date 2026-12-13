@@ -36,7 +36,7 @@ if out.exists():
     shutil.rmtree(out)
 out.mkdir(parents=True)
 common = ["net.js", "audio.js", "engine.js"]
-(out / "index.html").write_text(bundle("index.html", common + ["host.js", "app.js"]), encoding="utf-8")
+(out / "index.html").write_text(bundle("index.html", common + ["party.js", "host.js", "app.js"]), encoding="utf-8")
 (out / "admin.html").write_text(bundle("admin.html", common + ["admin.js"]), encoding="utf-8")
 
 cfg = {"firebaseUrl": args.url.rstrip("/"), "apiKey": args.key}

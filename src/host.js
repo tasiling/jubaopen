@@ -16,6 +16,7 @@ function MKHost(fb, code, me) {
   this.stopped = false;
 }
 
+var MK_COUNT_DEFAULT = { relay: 10, guess: 10, timeline: 8, undercover: 3, justone: 13, hum: 2, keyword: 10 };
 var MK_CATS = ["zh", "tw", "yue", "en", "kr", "jp", "ot"];
 
 // 主題：每首歌依標籤（g）、出處（s）、年份判斷屬於哪些主題
@@ -204,7 +205,8 @@ MKHost.prototype.init = function (fresh, snap) {
   if (snap) {
     this.room = this.makeRoom({ mode: snap.mode, demo: snap.useDemo });
     var probe = { useDemo: snap.useDemo, settings: snap.settings };
-    ready = (snap.status === "lobby" ? Promise.resolve([]) : this.library(probe).catch(function () { return []; })).then(function (songs) {
+    var noSongs = Room.modes[snap.mode] && !Room.modes[snap.mode].needsSongs;
+    ready = (snap.status === "lobby" || noSongs ? Promise.resolve([]) : this.library(probe).catch(function () { return []; })).then(function (songs) {
       self.room.restore(snap, songs);
       self.room.hostId = self.me;
       self.room.addLog("房主換成 " + ((self.room.player(self.me) || {}).name || "新房主"));
@@ -214,6 +216,7 @@ MKHost.prototype.init = function (fresh, snap) {
     this.room.addPlayer(fresh.name, this.me);
     this.room.settings.cats = ["zh"];
     this.room.settings.themes = ["hot"];
+    if (MK_COUNT_DEFAULT[this.room.mode]) this.room.settings.questions = MK_COUNT_DEFAULT[this.room.mode];
     ready = Promise.resolve();
   }
   return ready.then(function () {
@@ -281,6 +284,7 @@ MKHost.prototype.handle = function (a) {
     switch (a.t) {
       case "start":
         if (room.hostId !== pid) fail("只有房主可以開始遊戲");
+        if (Room.modes[room.mode] && !Room.modes[room.mode].needsSongs) return room.start(pid, []);
         return self.library(room).then(function (songs) { room.start(pid, songs); });
       case "play": return room.play(pid, a.cardId, a.target);
       case "endPlay": return room.endPlay(pid);
@@ -292,7 +296,10 @@ MKHost.prototype.handle = function (a) {
       case "settings":
         if (room.hostId !== pid) fail("只有房主可以改設定");
         if (room.status !== "lobby") fail("遊戲已經開始");
-        if (a.mode === "kill" || a.mode === "relay" || a.mode === "guess") room.mode = a.mode;
+        if (a.mode && (a.mode === "kill" || a.mode === "relay" || a.mode === "guess" || Room.modes[a.mode]) && a.mode !== room.mode) {
+          room.mode = a.mode;
+          if (MK_COUNT_DEFAULT[a.mode]) room.settings.questions = MK_COUNT_DEFAULT[a.mode];
+        }
         if (typeof a.demo === "boolean") { room.useDemo = a.demo; self.updateLibInfo(); }
         if (typeof a.themes === "string") {
           var th = a.themes.split(",").filter(function (t) { return MK_THEMES[t]; });
@@ -306,7 +313,7 @@ MKHost.prototype.handle = function (a) {
           room.settings.cats = cats;
           self.updateLibInfo();
         }
-        if (a.questions) room.settings.questions = Math.max(3, Math.min(30, Number(a.questions) || 10));
+        if (a.questions) room.settings.questions = Math.max(1, Math.min(30, Number(a.questions) || 10));
         return;
     }
   });
