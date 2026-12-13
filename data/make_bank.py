@@ -49,19 +49,22 @@ def build():
             by_title.setdefault(t, []).append(x)
     extra = D / "extra.txt"
     if extra.exists():
-        cat = None
+        cat, store = None, ""
         for line in extra.read_text(encoding="utf-8").splitlines():
             line = line.strip()
             if not line or line.startswith("#"):
                 continue
             if line.startswith("@"):
-                cat = line[1:].split()[0]
+                parts = line[1:].split()
+                cat = parts[0]
+                store = parts[1].upper() if len(parts) > 1 else ""
                 continue
             f = [c.strip() for c in line.split("|")]
             titles = [t.strip() for t in f[0].split("/") if t.strip()]
             artist = f[1]
             tags = [t for t in (f[3].split(",") if len(f) > 3 else []) if t]
-            hits = [x for t in titles for x in by_title.get(t, [])]
+            # 同語言、同歌名才算同一首（避免台語兒歌「天黑黑」併到孫燕姿的〈天黑黑〉）
+            hits = [x for t in titles for x in by_title.get(t, []) if x["c"] == cat]
             if hits:
                 x = hits[0]
                 have = [t for t in x.get("g", "").split(",") if t]
@@ -74,6 +77,7 @@ def build():
                 **({"g": ",".join(tags)} if tags else {}),
                 **({"s": f[4]} if len(f) > 4 and f[4] else {}),
                 "q": f[5] if len(f) > 5 else "",
+                **({"st": store} if store else {}),
                 "k": "b" + format(h, "x"),
             })
     return {"pre": prefix, "songs": out}, missing

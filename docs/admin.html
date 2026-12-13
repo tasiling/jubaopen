@@ -1565,7 +1565,7 @@ class Room {
       hostId: this.hostId,
       me: pid,
       useDemo: this.useDemo,
-      lib: { cats: this.settings.cats || ["zh"], themes: this.settings.themes || ["hot"], count: this.libInfo ? this.libInfo.count : null, mine: this.libInfo ? this.libInfo.mine : null, pending: this.libInfo ? this.libInfo.pending || 0 : 0, themeCounts: this.libInfo ? this.libInfo.themeCounts || null : null },
+      lib: { cats: this.settings.cats || ["zh"], themes: this.settings.themes || ["hot"], count: this.libInfo ? this.libInfo.count : null, mine: this.libInfo ? this.libInfo.mine : null, pending: this.libInfo ? this.libInfo.pending || 0 : 0, themeCounts: this.libInfo ? this.libInfo.themeCounts || null : null, look: this.libInfo && this.libInfo.look ? { err: this.libInfo.look.err || 0, lastErr: this.libInfo.look.lastErr || "" } : null },
       phase: this.phase,
       phaseName: PHASES[this.phase].name,
       answerSec: PHASES[this.phase].answerSec,

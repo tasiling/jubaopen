@@ -24,6 +24,7 @@ var MK_THEMES = {
   hot: function (s) { return s.tags.indexOf("x") < 0 && s.tags.indexOf("kids") < 0; },
   ktv: function (s) { return s.tags.indexOf("ktv") >= 0; },
   "new": function (s) { return s.tags.indexOf("new") >= 0 || s.year >= 2024; },
+  douyin: function (s) { return s.tags.indexOf("dy") >= 0; },
   drama: function (s) { return /^(偶像劇|台劇)/.test(s.src); },
   cdrama: function (s) { return /^(古裝劇|陸劇|港劇)/.test(s.src); },
   movie: function (s) { return /^電影/.test(s.src); },
@@ -78,9 +79,11 @@ MKHost.prototype.loadBank = function () {
         };
         if (!x.p) {
           s.search = { kw: x.q || "" };
-          var c = cached[x.k];
+          if (x.st) s.store = x.st;
+          var c = cached["v2_" + x.k];
+          if (typeof c !== "string" && typeof cached[x.k] === "string" && cached[x.k] !== "none") c = cached[x.k];
           if (typeof c === "string") {
-            if (c === "none") s.search.failed = true;
+            if (c === "nf2") s.search.failed = true;
             else { try { c = JSON.parse(c); s.preview = c.u; s.art = c.a || ""; } catch (e) {} }
           }
         }
@@ -125,9 +128,14 @@ MKHost.prototype.updateLibInfo = function () {
     Object.keys(MK_THEMES).forEach(function (t) {
       themeCounts[t] = res[1].filter(function (s) { return (s.preview || (s.search && !s.search.failed)) && mkThemeOk(s, [t], cats); }).length;
     });
-    room.libInfo = { count: songs.length, mine: songs.mineCount || 0, pending: songs.pending ? songs.pending.length : 0, themeCounts: themeCounts };
+    var look = self.lookStats || (self.lookStats = { ok: 0, nf: 0, err: 0 });
+    room.libInfo = { count: songs.length, mine: songs.mineCount || 0, pending: songs.pending ? songs.pending.length : 0, themeCounts: themeCounts, look: look };
     self.flush();
+    (songs.pending || []).forEach(function (s) { s.search.sel = true; });
     if (songs.pending && songs.pending.length) self.resolvePreviews(songs.pending);
+    // 其他主題、語言還沒查過的新歌，也在背景慢慢查好存起來，之後選到就不用等
+    var rest = res[1].filter(function (s) { return !s.preview && s.search && !s.search.failed; });
+    if (rest.length) self.resolvePreviews(rest);
   }).catch(function () {});
 };
 
@@ -136,45 +144,58 @@ var mkJsonpN = 0;
 function mkGap() { return (window.MK_CONFIG && window.MK_CONFIG.resolveGapMs) || 3200; }
 function mkJsonp(url, ms) {
   return new Promise(function (resolve, reject) {
-    var cb = "__mkhp" + (++mkJsonpN), sc = document.createElement("script"), done = false;
-    var t = setTimeout(function () { finish(); reject(new Error("timeout")); }, ms || 8000);
-    function finish() { done = true; clearTimeout(t); delete window[cb]; sc.remove(); }
+    var cb = "mkhp" + (++mkJsonpN) + "x" + Math.floor(Math.random() * 1e6), sc = document.createElement("script"), done = false;
+    var t = setTimeout(function () { if (done) return; finish(); reject(new Error("逾時")); }, ms || 9000);
+    function finish() { done = true; clearTimeout(t); setTimeout(function () { delete window[cb]; }, 30000); sc.remove(); }
     window[cb] = function (d) { if (done) return; finish(); resolve(d); };
-    sc.onerror = function () { if (done) return; finish(); reject(new Error("error")); };
+    sc.onerror = function () { if (done) return; finish(); reject(new Error("連線被拒")); };
+    sc.onload = function () { setTimeout(function () { if (done) return; finish(); reject(new Error("沒有回應資料")); }, 300); };
     sc.src = url + "&callback=" + cb;
     document.head.appendChild(sc);
   });
 }
 function mkLoose(s) { return String(s || "").toLowerCase().replace(/[\s\-_.,，。！!？?、'’"()（）\[\]【】《》〈〉~～♪℃…:：]/g, ""); }
+var mkT2S = null;
+function mkLoadT2S() { return mkT2S || (mkT2S = mkLoadCC().then(function (c) { return c && c.t2s; })); }
+var MK_STORES = { zh: ["TW", "CN"], tw: ["TW"], yue: ["HK", "TW"], jp: ["TW", "JP"], kr: ["TW", "KR"], en: ["TW", "US"], ot: ["TW", "US"] };
 MKHost.prototype.findPreview = function (s) {
   var cfg = window.MK_CONFIG || {}, base = cfg.itunesBase || "https://itunes.apple.com";
-  var store = { jp: "JP", kr: "KR", en: "US" }[s.cat];
-  var titles = [s.title].concat(s.alts || []);
-  var tries = [];
-  titles.forEach(function (t) {
-    var term = t + " " + (s.search.kw || s.artist);
-    tries.push([term, "TW"]);
-    if (store) tries.push([term, store]);
+  return Promise.all([mkLoadS2T(), mkLoadT2S()]).then(function (cv) {
+    var s2t = cv[0] || function (x) { return x; }, t2s = cv[1] || function (x) { return x; };
+    function L(x) { return mkLoose(s2t(String(x || ""))); }
+    var want = [s.title].concat(s.alts || []).map(L).filter(Boolean);
+    var artists = String(s.artist).split(/[、&,，\/]/).map(L).filter(Boolean);
+    var kw = L(s.search.kw);
+    var stores = s.store ? [s.store] : [];
+    (MK_STORES[s.cat] || ["TW"]).forEach(function (st) { if (stores.indexOf(st) < 0) stores.push(st); });
+    stores = stores.slice(0, 2);
+    var q = s.title + " " + (s.search.kw || String(s.artist).split(/[、&,]/)[0]);
+    function score(r) {
+      var tn = L(r.trackName);
+      if (!want.some(function (w) { return tn.indexOf(w) >= 0 || (tn.length >= 2 && w.indexOf(tn) >= 0); })) return 0;
+      var who = L(r.artistName) + "|" + L(r.collectionName);
+      if (kw) return who.indexOf(kw) >= 0 ? 2 : 0;
+      if (artists.some(function (a) { return who.indexOf(a) >= 0; })) return 2;
+      var core = L(String(r.trackName || "").replace(/\s*[（(\[【].*$/, "").replace(/\s+-\s+.*$/, ""));
+      return core.length >= 2 && want.indexOf(core) >= 0 ? 1 : 0;
+    }
+    var i = 0, errs = 0, lastErr = "", weak = null;
+    function next() {
+      if (i >= stores.length) {
+        if (weak) return weak;
+        return errs === stores.length ? { err: lastErr || "連線失敗" } : null;
+      }
+      var st = stores[i++];
+      var term = st === "CN" ? t2s(q) : q;
+      return mkJsonp(base + "/search?term=" + encodeURIComponent(term) + "&country=" + st + "&media=music&entity=song&limit=20").then(function (d) {
+        var list = (d.results || []).filter(function (r) { return r.previewUrl; }), best = null;
+        list.forEach(function (r) { var sc = score(r); if (sc === 2 && !best) best = r; else if (sc === 1 && !weak) weak = { u: r.previewUrl, a: (r.artworkUrl100 || "").replace("100x100", "200x200") }; });
+        if (best) return { u: best.previewUrl, a: (best.artworkUrl100 || "").replace("100x100", "200x200") };
+        return new Promise(function (ok) { setTimeout(ok, mkGap()); }).then(next);
+      }, function (e) { errs++; lastErr = e.message; return new Promise(function (ok) { setTimeout(ok, mkGap() * 3); }).then(next); });
+    }
+    return next();
   });
-  var want = titles.map(mkLoose), artist = mkLoose(s.artist), kw = mkLoose(s.search.kw);
-  function match(r) {
-    var tn = mkLoose(r.trackName);
-    if (!want.some(function (w) { return w && (tn.indexOf(w) >= 0 || (tn.length >= 2 && w.indexOf(tn) >= 0)); })) return false;
-    var who = mkLoose(r.artistName) + "|" + mkLoose(r.collectionName);
-    if (kw) return who.indexOf(kw) >= 0;
-    return artist.split(/[、&,]/).some(function (a) { return a && (who.indexOf(a) >= 0 || mkLoose(r.artistName).indexOf(a) >= 0); });
-  }
-  var i = 0;
-  function next() {
-    if (i >= tries.length) return Promise.resolve(null);
-    var tr = tries[i++];
-    return mkJsonp(base + "/search?term=" + encodeURIComponent(tr[0]) + "&country=" + tr[1] + "&media=music&entity=song&limit=15").then(function (d) {
-      var hit = (d.results || []).filter(function (r) { return r.previewUrl && match(r); })[0];
-      if (hit) return { u: hit.previewUrl, a: (hit.artworkUrl100 || "").replace("100x100", "200x200") };
-      return new Promise(function (ok) { setTimeout(ok, mkGap()); }).then(next);
-    }, function () { return new Promise(function (ok) { setTimeout(ok, mkGap()); }).then(next); });
-  }
-  return next();
 };
 MKHost.prototype.resolvePreviews = function (list) {
   var self = this;
@@ -185,12 +206,25 @@ MKHost.prototype.resolvePreviews = function (list) {
   (function step() {
     if (self.stopped || !self.resolveQueue.length) { self.resolving = false; return; }
     var s = self.resolveQueue.shift();
+    var st = self.lookStats || (self.lookStats = { ok: 0, nf: 0, err: 0 });
     self.findPreview(s).then(function (found) {
-      if (found) { s.preview = found.u; s.art = found.a; } else s.search.failed = true;
-      self.fb.put("previews/" + s.id, found ? JSON.stringify(found) : "none").catch(function () {});
+      if (found && found.u) {
+        s.preview = found.u; s.art = found.a; st.ok++;
+        self.fb.put("previews/v2_" + s.id, JSON.stringify({ u: found.u, a: found.a })).catch(function () {});
+      } else if (found && found.err) {
+        // 連不上 Apple：這次先跳過，不記成「找不到」，下次開房再試
+        s.search.failed = true; st.err++; st.lastErr = found.err;
+      } else {
+        s.search.failed = true; st.nf++;
+        self.fb.put("previews/v2_" + s.id, "nf2").catch(function () {});
+      }
       var info = self.room && self.room.libInfo;
-      if (info && info.pending > 0) { info.pending--; if (found) info.count++; self.flush(); }
-    }).then(function () { setTimeout(step, mkGap()); });
+      if (info) {
+        info.look = st;
+        if (s.search.sel && info.pending > 0) { info.pending--; if (found && found.u) info.count++; }
+        self.flush();
+      }
+    }, function () { s.search.failed = true; }).then(function () { setTimeout(step, mkGap()); });
   })();
 };
 
@@ -342,20 +376,26 @@ MKHost.prototype.handle = function (a) {
 
 // ── 歌詞：遊戲進行時才到 LRCLIB（公開的歌詞資料庫）查，只放在房主的瀏覽器裡用來比對，不存進資料庫 ──
 var mkS2T = null;
-function mkLoadS2T() {
-  if (!mkS2T) {
+// 簡繁轉換（opencc-js 完整版，一次載入兩個方向）
+var mkCC = null;
+function mkLoadCC() {
+  if (!mkCC) {
     var cfg = window.MK_CONFIG || {};
-    mkS2T = new Promise(function (resolve) {
-      if (window.OpenCC) return resolve(window.OpenCC.Converter({ from: "cn", to: "tw" }));
+    mkCC = new Promise(function (resolve) {
+      function make() {
+        try { return { s2t: window.OpenCC.Converter({ from: "cn", to: "tw" }), t2s: window.OpenCC.Converter({ from: "tw", to: "cn" }) }; } catch (e) { return null; }
+      }
+      if (window.OpenCC) return resolve(make());
       var sc = document.createElement("script");
-      sc.src = cfg.openccUrl || "https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/dist/umd/cn2t.js";
-      sc.onload = function () { try { resolve(window.OpenCC.Converter({ from: "cn", to: "tw" })); } catch (e) { resolve(null); } };
+      sc.src = cfg.openccUrl || "https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/dist/umd/full.js";
+      sc.onload = function () { resolve(make()); };
       sc.onerror = function () { resolve(null); };
       document.head.appendChild(sc);
     });
   }
-  return mkS2T;
+  return mkCC;
 }
+function mkLoadS2T() { return mkS2T || (mkS2T = mkLoadCC().then(function (c) { return c && c.s2t; })); }
 function mkLrcText(rec) {
   var txt = rec.plainLyrics || (rec.syncedLyrics || "").replace(/\[[^\]]*\]/g, "");
   return txt.split(/\n/).map(function (l) { return l.trim(); }).filter(function (l) {
