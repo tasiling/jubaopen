@@ -78,7 +78,47 @@
     audioUnlocked = true;
     try { audio.src = SILENT; var p = audio.play(); if (p && p.then) p.then(function () { audio.pause(); }).catch(function () {}); } catch (e) {}
   }
-  function stopClip() { clipTimers.forEach(clearTimeout); clipTimers = []; try { audio.pause(); } catch (e) {} }
+  function stopClip() { clipTimers.forEach(clearTimeout); clipTimers = []; blocked = null; try { audio.pause(); } catch (e) {} }
+
+  // ── 音量、聲音測試、被瀏覽器擋住時的補救 ──
+  var IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var vol = 0.7, volOpen = false, blocked = null, toneUrl = null;
+  try { var sv = parseFloat(localStorage.getItem("mk_vol")); if (sv >= 0 && sv <= 1) vol = sv; } catch (e) {}
+  audio.volume = vol;
+  audio.addEventListener("error", function () { if (audio.src && audio.src.indexOf("data:") !== 0 && audio.src.indexOf("blob:") !== 0) toast("原曲載入失敗，可能是網路不穩"); });
+  function setVol(v) {
+    vol = Math.max(0, Math.min(1, v));
+    audio.volume = vol;
+    try { localStorage.setItem("mk_vol", String(vol)); } catch (e) {}
+    document.querySelectorAll("[data-vol-label]").forEach(function (el) { el.textContent = Math.round(vol * 100) + "%"; });
+  }
+  function volControl() {
+    return '<div class="vol-row"><span>🔊</span><input type="range" id="volRange" min="0" max="100" step="5" value="' + Math.round(vol * 100) + '"><b data-vol-label>' + Math.round(vol * 100) + "%</b>" +
+      '<button class="btn small" data-a="soundTest">測試聲音</button></div>' +
+      (IS_IOS ? '<div class="muted small-t">iPhone／iPad 的瀏覽器不讓網頁調整音量，請用手機側邊的音量鍵。</div>' : "");
+  }
+  function testTone() {
+    if (!toneUrl) {
+      var rate = 16000, n = Math.floor(rate * 0.8), buf = new ArrayBuffer(44 + n * 2), dv = new DataView(buf);
+      function w(o, str) { for (var i = 0; i < str.length; i++) dv.setUint8(o + i, str.charCodeAt(i)); }
+      w(0, "RIFF"); dv.setUint32(4, 36 + n * 2, true); w(8, "WAVE"); w(12, "fmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+      dv.setUint32(24, rate, true); dv.setUint32(28, rate * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); w(36, "data"); dv.setUint32(40, n * 2, true);
+      for (var i = 0; i < n; i++) {
+        var t = i / rate, f = t < 0.4 ? 523.25 : 659.25, env = Math.min(1, (0.4 - (t % 0.4)) * 20, (t % 0.4) * 40);
+        dv.setInt16(44 + i * 2, Math.round(Math.sin(2 * Math.PI * f * t) * 0.5 * env * 32767), true);
+      }
+      toneUrl = URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+    }
+    stopClip();
+    clipKey = "local:test";
+    audio.src = toneUrl;
+    var p = audio.play();
+    if (p && p.then) p.then(function () { toast("有聽到「叮咚」就代表聲音正常"); }).catch(function () { toast("瀏覽器不讓網頁出聲音，請看下方的檢查方法"); soundHelp = true; render(); });
+  }
+  var soundHelp = false;
+  function soundHelpBox() {
+    return '<div class="heard">聽不到聲音時，請檢查：<br>・手機的靜音開關和媒體音量。<br>・Chrome 網址列左邊的圖示 →「網站設定」→「音效」要允許。<br>・同一支手機在用 Discord 通話時，有些手機會把其他 App 的聲音壓得很小，可以把 Discord 的通話音量調低，或改用耳機。<br>・電腦版 Chrome 的分頁沒有被設成靜音（分頁上的喇叭圖示）。</div>';
+  }
   function currentClip() {
     var pd = S && S.pending;
     if (S && S.party && S.party.kind === "timeline" && S.party.step === "place") return S.party.clip;
@@ -105,8 +145,8 @@
       var late = Math.max(0, fb.now() - c.at) / 1000;
       try { audio.currentTime = c.from + late; } catch (e) {}
       var p = audio.play();
-      if (p && p.catch) p.catch(function () { toast("瀏覽器擋住了播放，點一下畫面再試"); });
-      clipTimers.push(setTimeout(function () { try { audio.pause(); } catch (e) {} }, Math.max(0, dur - late * 1000)));
+      if (p && p.catch) p.catch(function () { blocked = { c: c, key: key }; render(); });
+      clipTimers.push(setTimeout(function () { try { audio.pause(); } catch (e) {} blocked = null; }, Math.max(0, dur - late * 1000)));
     }
     clipTimers.push(setTimeout(function () {
       if (audio.readyState >= 1) go(); else audio.addEventListener("loadedmetadata", go, { once: true });
@@ -362,6 +402,7 @@
     var lib = S.lib || {}, thNames = (lib.cats || ["zh"]).map(function (c) { return nameOf(CATS, c); }).join("、") + "的" + (lib.themes || ["hot"]).map(function (t) { return nameOf(THEMES, t); }).join("、");
     if (modeUsesSongs(S.mode, { drawSource: S.drawSource })) h += '<div class="muted small-t">' + (S.useDemo ? "這局使用示範曲庫（歌名與歌詞都是示範文字，沒有原曲片段）。" : "這局的歌：" + esc(thNames) + (lib.count != null ? "，共 " + lib.count + " 首" + (lib.mine ? "，含你自己加的 " + lib.mine + " 首" : "") : "，讀取中…") + "。" + (lib.pending ? "另外有 " + lib.pending + " 首新歌正在查原曲片段，查到就會加進來（第一次大約需要 " + Math.ceil(lib.pending * 3.5 / 60) + " 分鐘，之後就不用再等）。" : "")) + "</div>";
     h += "</div>";
+    h += '<div class="card"><h2>聲音</h2>' + volControl() + (soundHelp ? soundHelpBox() : '<div class="muted small-t">按「測試聲音」會響兩聲。聽不到的話，<a href="#" data-a="soundHelp">看檢查方法</a>。</div>') + "</div>";
     if (MODES[S.mode].group === "sing") h += '<div class="card"><h2>麥克風測試</h2><div class="muted small-t">按下後唱六秒，確認系統聽得到旋律和歌詞。</div>';
     if (micTest && micTest.running) h += '<div class="meter"><i id="testLevel"></i></div><div class="heard" id="testText"></div><div class="muted small-t"><span class="rec-dot"></span>錄音中…</div>';
     else if (MODES[S.mode].group === "sing") h += '<p><button class="btn small" data-a="micTest">開始測試</button></p>' + (micTest && micTest.result ? '<div class="heard">' + esc(micTest.result) + "</div>" : "");
@@ -375,9 +416,11 @@
 
   function gameView() {
     var relay = S.mode !== "kill", party = !!S.party;
-    var h = '<div class="topbar"><span class="pill">房號 ' + esc(S.code) + "</span>";
+    var h = '<div class="topbar"><button class="pill pill-btn" data-a="volToggle">🔊 <span data-vol-label>' + Math.round(vol * 100) + '%</span></button><span class="pill">房號 ' + esc(S.code) + "</span>";
     if (party) h += '<span class="pill">' + esc(MODE_NAME[S.mode]) + '</span><span class="pill">' + esc(S.party.progress || "") + "</span></div>";
     else h += (relay ? '<span class="pill">第 ' + S.qIdx + " / " + S.qTotal + " 題</span>" : '<span class="pill">第 ' + S.round + " 輪</span>") + '<span class="pill ' + S.phase + '">' + esc(S.phaseName) + "</span>" + (relay ? "" : '<span class="pill">牌堆 ' + S.deckCount + "</span>") + "</div>";
+    if (volOpen) h += '<div class="card">' + volControl() + (soundHelp ? soundHelpBox() : "") + "</div>";
+    if (blocked) h += '<button class="bigbtn" data-a="playBlocked">🔊 瀏覽器擋住了原曲，點這裡播放</button>';
     var targetMode = !relay && !!sel && S.turnId === S.me && !S.pending;
     h += '<div class="players">';
     S.players.forEach(function (p) {
@@ -705,7 +748,7 @@
     function go() {
       try { audio.currentTime = from; } catch (e) {}
       var p = audio.play();
-      if (p && p.catch) p.catch(function () { toast("瀏覽器擋住了播放，點一下畫面再試"); });
+      if (p && p.catch) p.catch(function () { toast("瀏覽器擋住了播放，請再按一次"); });
       clipTimers.push(setTimeout(function () { try { audio.pause(); } catch (e) {} }, (to - from) * 1000));
     }
     if (audio.readyState >= 1) go(); else audio.addEventListener("loadedmetadata", go, { once: true });
@@ -1149,6 +1192,20 @@
     if (a === "kwGiveup") { if (kwRec && kwRec.ctrl && !kwRec.sending) kwRec.ctrl.stop(); kwRec = null; return send({ t: "act", a: "giveup" }); }
     if (a === "kwVote") return send({ t: "act", a: "vote", ok: v === "1" });
     if (a === "noop") return;
+    if (a === "volToggle") { volOpen = !volOpen; return render(); }
+    if (a === "soundTest") return testTone();
+    if (a === "soundHelp") { e.preventDefault(); soundHelp = true; return render(); }
+    if (a === "playBlocked") {
+      var bk = blocked; blocked = null;
+      if (bk && clipKey === bk.key) {
+        var late = Math.max(0, fb.now() - bk.c.at) / 1000, left = (bk.c.to - bk.c.from) - late;
+        if (left > 0.5) {
+          try { audio.currentTime = bk.c.from + late; } catch (x) {}
+          audio.play().catch(function () { toast("還是播不出來，請看聲音設定的檢查方法"); soundHelp = true; volOpen = true; render(); });
+        } else playLocal(bk.c.url, bk.c.from, bk.c.to, bk.c.url + "|" + bk.c.at);
+      }
+      return render();
+    }
     if (a === "padColor") { if (pad) { pad.color = v; pad.eraser = false; } return render(); }
     if (a === "padSize") { if (pad) { pad.size = Number(v); pad.eraser = false; } return render(); }
     if (a === "padErase") { if (pad) pad.eraser = !pad.eraser; return render(); }
@@ -1171,6 +1228,9 @@
     }
     if (a === "target") { var cid = sel; sel = null; return send({ t: "play", cardId: cid, target: id }); }
     if (a === "card") return onCard(id);
+  });
+  document.addEventListener("input", function (e) {
+    if (e.target && e.target.id === "volRange") setVol(Number(e.target.value) / 100);
   });
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Enter") return;
