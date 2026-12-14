@@ -23,6 +23,10 @@
     quiz: { name: "音樂快問快答", group: "listen", min: 1, songs: true, counts: [10, 15, 20], label: "題數", unit: " 題", desc: "從曲庫自動出四選一的題目：誰唱的、哪一年、哪部劇的歌、聽片段猜歌手、這句歌詞出自哪首。越快答對分數越高。" },
     fill: { name: "歌詞填空", group: "listen", min: 1, songs: true, counts: [10, 15], label: "題數", unit: " 題", desc: "真正的歌詞挖掉幾個字，打出缺的字；越後面挖越多。只出華語和英文歌。" },
     bingo: { name: "音樂賓果", group: "listen", min: 1, songs: true, counts: [1, 2, 10], countLabels: { 1: "一條線", 2: "兩條線", 10: "全滿" }, label: "勝利條件", unit: "", desc: "每人一張 4×4 的歌名賓果卡，放歌時不顯示歌名，聽出來而且卡上有就點；點錯會鎖住一首歌的時間。" },
+    muffin: { name: "吸爆鬆餅", group: "word", min: 2, songs: false, desc: "Muffin Time 網路版：每人 3 張，輪到你可以先蓋陷阱，再抽一張或出行動牌；別人出牌時可以用反制牌擋。手上剛好 10 張就是鬆餅時間，撐到你的下一回合就贏。" },
+    nimmt: { name: "誰是牛頭王", group: "word", min: 2, songs: false, counts: [1, 3, 66], countLabels: { 1: "打 1 局", 3: "打 3 局", 66: "到 66 頭牛" }, label: "局數", unit: "", desc: "大家同時出一張數字牌，照大小排進四列，放到第六張的人要把整列收走；比每列都小的牌要自己挑一列收。牛頭最少的人贏。" },
+    roach: { name: "蟑螂撲克", group: "word", min: 2, songs: false, desc: "把一張動物牌蓋著交給別人，說它是什麼。收到的人猜真假，或偷看後再傳給別人。同一種動物收到 4 張的人輸。" },
+    letter: { name: "情書", group: "word", min: 2, songs: false, counts: [2, 3, 4], label: "要拿到幾個信物", unit: " 個", desc: "每人手上只有一張牌，輪到時抽一張再出一張：衛兵猜牌、神父偷看、男爵比大小、侍女保護、王子重抽、國王換牌。活到最後或手牌最大的人拿信物。2～4 人。" },
     liarbar: { name: "騙子酒吧", group: "word", min: 2, songs: false, desc: "每輪一張桌牌（K、Q 或 A），蓋牌說「這些都是桌牌」，下一位可以喊騙子翻牌。說謊被抓或抓錯的人要對自己開槍，六發只有一發子彈，最後活下來的人贏。" },
     uno: { name: "UNO", group: "word", min: 2, songs: false, counts: [1, 3, 5], label: "局數", unit: " 局", desc: "同顏色、同數字或同符號就能出，有禁止、迴轉、+2、萬用 +4；剩一張要按「UNO!」，被抓到罰抽兩張。" },
     halli: { name: "德國心臟病", group: "word", min: 2, songs: false, counts: [3, 5, 8], label: "遊戲時間", unit: " 分鐘", desc: "輪流翻水果牌，桌上同一種水果剛好 5 個就搶按鈴，最快的人收走桌上的牌；按錯要給大家一張。比的是看到牌之後的反應速度。" },
@@ -525,7 +529,11 @@
       if (pickable) cls += " pickable";
       h += "<" + (pickable ? 'button data-a="target" data-id="' + p.id + '"' : "div") + ' class="' + cls + '">';
       h += '<div class="nm">' + esc(p.name) + (p.id === S.me ? ' <span class="tag me">你</span>' : "") + "</div>";
-      if (S.mode === "liarbar" && S.party) h += '<div class="hp" style="color:var(--warn)">' + (S.party.alive.indexOf(p.id) < 0 ? "💀 出局" : "🔫 " + S.party.pulls[p.id] + " / 6") + "</div>";
+      if (S.mode === "nimmt" && S.party) h += '<div class="hp" style="color:var(--warn)">🐮 ' + (S.party.heads[p.id] || 0) + " 頭</div>";
+      else if (S.mode === "roach" && S.party) h += '<div class="hp" style="color:var(--warn)">最多同種 ' + Math.max.apply(null, S.party.front[p.id] || [0]) + " / 4</div>";
+      else if (S.mode === "letter" && S.party) h += '<div class="hp" style="color:var(--warn)">💌 ' + (S.party.tokens[p.id] || 0) + " / " + S.party.goal + (S.party.out[p.id] ? "・出局" : "") + "</div>";
+      else if (S.mode === "muffin" && S.party) h += '<div class="hp" style="color:var(--warn)">' + S.party.counts[p.id] + " 張" + (S.party.muffin[p.id] ? " 🧁" : "") + "</div>";
+      else if (S.mode === "liarbar" && S.party) h += '<div class="hp" style="color:var(--warn)">' + (S.party.alive.indexOf(p.id) < 0 ? "💀 出局" : "🔫 " + S.party.pulls[p.id] + " / 6") + "</div>";
       else if (S.mode === "bingo" && S.party && S.party.prog[p.id]) h += '<div class="hp" style="color:var(--warn)">圈 ' + S.party.prog[p.id].marked + " 格・" + S.party.prog[p.id].lines + " 線</div>";
       else if (S.mode === "halli" && S.party) h += '<div class="hp" style="color:var(--warn)">' + (S.party.out.indexOf(p.id) >= 0 ? "出局" : "🃏 " + scoreOf(p.id) + " 張") + "</div>";
       else if (S.mode === "uno" && S.party) h += '<div class="hp" style="color:var(--warn)">' + S.party.counts[p.id] + " 張手牌・" + scoreOf(p.id) + " 分</div>";
@@ -1228,6 +1236,157 @@
     return h;
   }
 
+  // ── 誰是牛頭王 ──
+  function nmCard(c, attrs, cls) {
+    var heads = c.b >= 7 ? "🐮×7" : c.b >= 5 ? "🐮×5" : new Array(c.b + 1).join("🐮");
+    return "<" + (attrs ? "button " + attrs : "div") + ' class="nm-card b' + c.b + (cls ? " " + cls : "") + '"><b>' + c.n + "</b><i>" + heads + "</i></" + (attrs ? "button" : "div") + ">";
+  }
+  function nimmtView(P) {
+    var me = S.me, h = "";
+    var rowHeads = function (row) { return row.reduce(function (t, c) { return t + c.b; }, 0); };
+    var choosing = P.step === "choose" && P.chooser === me;
+    h += '<div class="head">' + (P.step === "pick" ? "選一張牌（大家同時出）" : P.step === "choose" ? (choosing ? "你的牌比每一列都小，選一列收走" : N(P.chooser) + " 正在選要收哪一列") : "放牌中…") + "</div>";
+    h += '<div class="nm-rows">' + P.rows.map(function (row, i) {
+      return '<div class="nm-row"><span class="nm-rn">' + (i + 1) + "</span>" + row.map(function (c) { return nmCard(c); }).join("") + (row.length >= 5 ? '<span class="nm-warn">下一張收走！</span>' : "") +
+        (choosing ? '<button class="btn small bad" data-a="nmRow" data-v="' + i + '">收走（' + rowHeads(row) + " 頭）</button>" : "") + "</div>";
+    }).join("") + "</div>";
+    if (P.shown) h += '<div class="muted small-t">這一手大家出的牌（由小到大放）</div><div class="nm-shown">' + P.shown.map(function (x) { return "<div>" + nmCard(x) + "<small>" + N(x.pid) + "</small></div>"; }).join("") + "</div>";
+    if (P.took && P.took.length) h += P.took.map(function (t) { return '<div class="desc" style="color:var(--bad)">' + N(t.pid) + " 收走 " + t.n + " 個牛頭</div>"; }).join("");
+    h += timerBar();
+    if (P.step === "pick") h += '<div class="desc">' + (P.myPick != null ? "你出了 " + P.myPick + "，等其他人（" + P.picked.length + "）…" : "") + "</div>";
+    h += '<div class="muted small-t">你的手牌</div><div class="nm-hand">' + P.hand.map(function (c) {
+      var can = P.step === "pick" && P.myPick == null && S.status === "playing";
+      return nmCard(c, can ? 'data-a="nmPick" data-v="' + c.n + '"' : "disabled", P.myPick === c.n ? "sel" : "");
+    }).join("") + "</div>";
+    return h;
+  }
+
+  // ── 蟑螂撲克 ──
+  var ckSel = { card: null, claim: null, to: null }, ckKey = null;
+  function ckIcon(P, a) { return P.animals[a].e; }
+  function roachView(P) {
+    var me = S.me, h = "", ch = P.chain;
+    var key = P.step + "|" + P.active + "|" + (ch ? ch.to + ch.passes : "");
+    if (key !== ckKey) { ckSel = { card: null, claim: null, to: null }; ckKey = key; }
+    var A = P.animals;
+    h += '<div class="ck-fronts">' + P.order.map(function (id) {
+      var f = P.front[id], items = f.map(function (n, a) { return n ? '<span class="' + (n >= 3 ? "hot" : "") + '">' + A[a].e + "×" + n + "</span>" : ""; }).join("");
+      return '<div class="ck-front' + ((P.step === "give" && id === P.active) || (ch && ch.to === id) ? " turn" : "") + '"><b>' + N(id) + '</b><small>手牌 ' + P.counts[id] + "</small><div>" + (items || '<span class="muted">（還沒收到）</span>') + "</div></div>";
+    }).join("") + "</div>";
+    if (P.last && (P.step === "reveal" || S.status === "ended")) {
+      var L = P.last;
+      h += '<div class="ck-reveal">' + A[L.card].e + '</div><div class="desc">' + N(L.by) + " 猜「" + (L.sayTrue ? "是" : "不是") + A[L.claim].n + "」，翻開是" + A[L.card].n + "</div>";
+      h += '<div class="gain" style="color:' + (L.right ? "var(--good)" : "var(--bad)") + '">' + (L.right ? "猜對了！" : "猜錯了！") + N(L.loser) + " 收下這張</div>";
+      return h + timerBar();
+    }
+    if (P.step === "give") {
+      if (P.active !== me) return h + '<div class="desc">' + N(P.active) + " 正在挑一張牌交給別人…</div>" + timerBar();
+      h += '<div class="head">輪到你：挑一張牌，說它是什麼，交給一個人</div>' + timerBar();
+      var cnt = {};
+      P.hand.forEach(function (a) { cnt[a] = (cnt[a] || 0) + 1; });
+      h += '<div class="muted small-t">挑一張牌</div><div class="ck-pick">' + Object.keys(cnt).map(function (a) { return '<button class="ck-btn' + (String(ckSel.card) === a ? " on" : "") + '" data-a="ckCard" data-v="' + a + '">' + A[a].e + "<small>" + A[a].n + "×" + cnt[a] + "</small></button>"; }).join("") + "</div>";
+    } else if (ch && ch.to === me) {
+      h += '<div class="head">' + N(ch.from) + " 交給你一張牌：「這是" + A[ch.claim].e + A[ch.claim].n + "」</div>" + timerBar();
+      if (!ch.peeked) {
+        h += '<div class="row" style="justify-content:center"><button class="btn good" data-a="ckGuess" data-v="1">是' + A[ch.claim].n + '</button><button class="btn bad" data-a="ckGuess" data-v="0">不是' + A[ch.claim].n + "</button></div>";
+        if (P.canPass) h += '<p style="text-align:center"><button class="btn ghost small" data-a="ckPeek">偷看，再傳給別人</button></p>';
+        return h;
+      }
+      h += '<div class="ck-reveal">' + (ch.card != null ? A[ch.card].e : "？") + '</div><div class="desc">偷看了！這張其實是' + (ch.card != null ? A[ch.card].n : "？") + "。要傳給誰、說它是什麼？</div>";
+    } else {
+      h += '<div class="desc">' + N(ch.from) + " 把一張牌交給 " + N(ch.to) + "：「這是" + A[ch.claim].e + A[ch.claim].n + "」" + (ch.card != null ? "（你看過：其實是" + A[ch.card].e + A[ch.card].n + "）" : "") + "</div>";
+      return h + timerBar();
+    }
+    var targets = P.step === "give" ? P.order.filter(function (id) { return id !== me; }) : P.passTo;
+    h += '<div class="muted small-t">說它是</div><div class="ck-pick">' + A.map(function (x, a) { return '<button class="ck-btn' + (ckSel.claim === a ? " on" : "") + '" data-a="ckClaim" data-v="' + a + '">' + x.e + "<small>" + x.n + "</small></button>"; }).join("") + "</div>";
+    h += '<div class="muted small-t">交給</div><div class="seg wrap">' + targets.map(function (id) { return '<button data-a="ckTo" data-id="' + id + '" class="' + (ckSel.to === id ? "on" : "") + '">' + N(id) + "</button>"; }).join("") + "</div>";
+    var ready = (P.step !== "give" || ckSel.card != null) && ckSel.claim != null && ckSel.to;
+    h += '<div class="row" style="justify-content:center;margin-top:10px"><button class="btn primary" data-a="ckSend"' + (ready ? "" : " disabled") + ">" + (P.step === "give" ? "交出去" : "傳出去") + "</button></div>";
+    return h;
+  }
+
+  // ── 情書 ──
+  var llSel = { card: null, target: null, guess: null }, llKey = null;
+  function llCard(P, v, attrs, cls) {
+    var c = P.cards[v];
+    return "<" + (attrs ? "button " + attrs : "div") + ' class="ll-card' + (cls ? " " + cls : "") + '"><b>' + v + "</b><span>" + c.n + "</span><small>" + c.d + "</small></" + (attrs ? "button" : "div") + ">";
+  }
+  function letterView(P) {
+    var me = S.me, mine = P.step === "play" && P.turn === me, h = "";
+    var key = P.round + "|" + P.turn + "|" + P.deckCount;
+    if (key !== llKey) { llSel = { card: null, target: null, guess: null }; llKey = key; }
+    h += '<div class="head">' + (P.step === "roundEnd" || S.status === "ended" ? "這輪結束" : mine ? "輪到你：選一張出" : "輪到 " + N(P.turn)) + "</div>";
+    h += '<div class="ll-seats">' + P.order.map(function (id) {
+      var st = P.out[id] ? "💀 出局" : P.safe[id] ? "🛡️ 受保護" : "";
+      return '<div class="ll-seat' + (id === P.turn && P.step === "play" ? " turn" : "") + (P.out[id] ? " out" : "") + '"><b>' + N(id) + "</b> 💌" + P.tokens[id] + "/" + P.goal + (st ? "<small>" + st + "</small>" : "") + '<div class="ll-played">' + (P.played[id] || []).map(function (v) { return "<i>" + v + P.cards[v].n + "</i>"; }).join("") + "</div></div>";
+    }).join("") + "</div>";
+    if (P.faceUp && P.faceUp.length) h += '<div class="muted small-t">兩人局先移除的牌：' + P.faceUp.map(function (v) { return P.cards[v].n; }).join("、") + "</div>";
+    if (P.last) h += '<div class="desc">' + esc(P.last.text) + "</div>";
+    if (P.secret) h += '<div class="heard">🤫 只有你看得到：' + esc(P.secret) + "</div>";
+    if (P.roundWin) {
+      h += '<div class="gain">' + esc(P.roundWin.why) + "，" + P.roundWin.pids.map(N).join("、") + " 拿到信物 💌</div>";
+      h += '<div class="feed">' + Object.keys(P.roundWin.hands).map(function (id) { return "<div>" + N(id) + " 手上是 " + P.cards[P.roundWin.hands[id]].n + "（" + P.roundWin.hands[id] + "）</div>"; }).join("") + "</div>";
+      return h + timerBar();
+    }
+    h += timerBar();
+    h += '<div class="muted small-t">你的手牌（牌堆剩 ' + P.deckCount + " 張）</div>";
+    h += '<div class="ll-hand">' + (P.hand.length ? P.hand.map(function (v, i) { return llCard(P, v, mine ? 'data-a="llCard" data-v="' + v + '"' : "disabled", llSel.card === v ? "sel" : ""); }).join("") : '<div class="muted">你已經出局，這輪看大家玩</div>') + "</div>";
+    if (!mine || llSel.card == null) return h;
+    var c = llSel.card, needT = c === 1 || c === 2 || c === 3 || c === 5 || c === 6;
+    var tg = P.targets.slice();
+    if (c === 5) tg = tg.concat([me]);
+    if (needT && tg.length) h += '<div class="muted small-t">指定誰</div><div class="seg wrap">' + tg.map(function (id) { return '<button data-a="llTarget" data-id="' + id + '" class="' + (llSel.target === id ? "on" : "") + '">' + (id === me ? "自己" : N(id)) + "</button>"; }).join("") + "</div>";
+    else if (needT) h += '<div class="desc">大家都受保護，這張出了沒有效果</div>';
+    if (c === 1 && tg.length) h += '<div class="muted small-t">猜他手上是</div><div class="seg wrap">' + [2, 3, 4, 5, 6, 7, 8].map(function (v) { return '<button data-a="llGuess" data-v="' + v + '" class="' + (llSel.guess === v ? "on" : "") + '">' + v + P.cards[v].n + "</button>"; }).join("") + "</div>";
+    var ready = (!needT || !tg.length || llSel.target) && (c !== 1 || !tg.length || llSel.guess);
+    h += '<div class="row" style="justify-content:center;margin-top:10px"><button class="btn primary" data-a="llPlay"' + (ready ? "" : " disabled") + ">出" + P.cards[c].n + "</button></div>";
+    return h;
+  }
+
+  // ── 吸爆鬆餅 ──
+  var mfSel = null, mfTarget = null, mfKey = null;
+  function mfCard(c, attrs, cls) {
+    return "<" + (attrs ? "button " + attrs : "div") + ' class="mf-card t-' + c.type + (cls ? " " + cls : "") + '"><b>' + esc(c.n) + "</b><small>" + esc(c.d.replace(/^(陷阱|反制)：/, "")) + "</small></" + (attrs ? "button" : "div") + ">";
+  }
+  function muffinView(P) {
+    var me = S.me, mine = P.step === "turn" && P.turn === me, h = "";
+    var key = P.turn + "|" + P.step + "|" + P.hand.length;
+    if (key !== mfKey) { mfSel = null; mfTarget = null; mfKey = key; }
+    h += '<div class="head">' + (P.step === "counter" ? "⏱️ 要不要擋？" : P.step === "rps" ? "✊ 猜拳對決" : P.step === "peek" ? "👀 偷看口袋" : mine ? "輪到你" : "輪到 " + N(P.turn)) + "</div>";
+    h += '<div class="mf-seats">' + P.order.map(function (id) {
+      return '<div class="mf-seat' + (id === P.turn ? " turn" : "") + (P.muffin[id] ? " muffin" : "") + '"><b>' + N(id) + (P.muffin[id] ? " 🧁" : "") + "</b><div>" + P.counts[id] + " 張" + (P.traps[id] ? "・🪤" + P.traps[id] : "") + (P.sleep[id] ? "・💤" : "") + "</div></div>";
+    }).join("") + '</div><div class="muted small-t" style="text-align:center">' + (P.dir === 1 ? "↻ 順時針" : "↺ 逆時針") + "・牌堆 " + P.deckCount + " 張・剛好 10 張撐過一輪就贏</div>";
+    if (P.last) h += '<div class="desc">' + esc(P.last.text) + "</div>";
+    if (P.step === "counter" && P.stack) {
+      h += '<div class="mf-stack">' + P.stack.map(function (it) {
+        return "<div>" + (it.kind === "counter" ? "🛡️ " : it.kind === "trap" ? "🪤 " : "⚡ ") + N(it.by) + "「" + esc(it.card.n) + "」" + (it.target ? " → " + N(it.target) : "") + "</div>";
+      }).join("") + "</div>" + timerBar();
+      h += P.myCounters.length ? '<div class="row" style="justify-content:center">' + P.hand.filter(function (c) { return P.myCounters.indexOf(c.id) >= 0; }).map(function (c) { return '<button class="btn bad" data-a="mfCounter" data-id="' + c.id + '">擋下來：' + esc(c.n) + "</button>"; }).join("") + "</div>" : '<div class="muted small-t" style="text-align:center">你沒有可以用的反制牌</div>';
+    } else if (P.step === "rps" && P.rps) {
+      h += '<div class="desc">' + N(P.rps.a) + " 對 " + N(P.rps.b) + "，贏的人拿走對方 2 張</div>" + timerBar();
+      if (P.rps.inIt && !P.rps.mine) h += '<div class="row" style="justify-content:center"><button class="btn rps" data-a="mfRps" data-v="r">✊ 石頭</button><button class="btn rps" data-a="mfRps" data-v="s">✌️ 剪刀</button><button class="btn rps" data-a="mfRps" data-v="p">✋ 布</button></div>';
+      else h += '<div class="desc">' + (P.rps.inIt ? "已出拳，等對方…" : "看他們猜拳…") + "</div>";
+    } else if (P.step === "peek" && P.peek) {
+      h += timerBar();
+      if (P.peek.cards) h += '<div class="desc">' + N(P.peek.target) + " 的手牌，挑一張拿走：</div><div class=\"mf-hand\">" + P.peek.cards.map(function (c) { return mfCard(c, 'data-a="mfPeek" data-id="' + c.id + '"'); }).join("") + "</div>";
+      else h += '<div class="desc">' + N(P.peek.by) + " 正在偷看 " + N(P.peek.target) + " 的手牌…</div>";
+    } else h += timerBar();
+    if (P.myTraps.length) h += '<div class="muted small-t">你蓋著的陷阱（別人看不到）</div><div class="mf-hand">' + P.myTraps.map(function (c) { return mfCard(c, null, "small"); }).join("") + "</div>";
+    h += '<div class="muted small-t">你的手牌（' + P.hand.length + " 張）" + (mine ? "：點一張牌看可以做什麼" : "") + "</div>";
+    h += '<div class="mf-hand">' + P.hand.map(function (c) { return mfCard(c, mine ? 'data-a="mfSel" data-id="' + c.id + '"' : "disabled", mfSel === c.id ? "sel" : ""); }).join("") + "</div>";
+    if (!mine) return h;
+    var sel = P.hand.filter(function (c) { return c.id === mfSel; })[0], btns = "";
+    if (sel && sel.type === "trap") btns += P.trapSet ? '<span class="muted">這回合已經蓋過陷阱了</span>' : '<button class="btn" data-a="mfTrap">🪤 蓋成陷阱</button>';
+    if (sel && sel.type === "counter") btns += '<span class="muted">反制牌要在別人出牌時用</span>';
+    if (sel && sel.type === "action") {
+      if (sel.tgt) h += '<div class="muted small-t">指定誰</div><div class="seg wrap">' + P.order.filter(function (id) { return id !== me; }).map(function (id) { return '<button data-a="mfTarget" data-id="' + id + '" class="' + (mfTarget === id ? "on" : "") + '">' + N(id) + "</button>"; }).join("") + "</div>";
+      btns += '<button class="btn primary" data-a="mfPlay"' + (sel.tgt && !mfTarget ? " disabled" : "") + ">出「" + esc(sel.n) + "」</button>";
+    }
+    btns += '<button class="btn" data-a="mfDraw">抽一張</button>';
+    h += '<div class="row" style="justify-content:center;margin-top:10px;flex-wrap:wrap;gap:8px">' + btns + "</div>";
+    return h;
+  }
+
   // ═════════ 派對玩法的畫面 ═════════
   var tlOpt = null, kwRec = null;
   function playLocal(url, from, to, forKey) {
@@ -1251,7 +1410,7 @@
   function partyView() {
     var P = S.party;
     if (!P) return '<div class="head">準備中…</div>';
-    var html = { timeline: timelineView, undercover: undercoverView, justone: justoneView, hum: humView, keyword: keywordView, draw: drawView, telephone: telephoneView, dice: diceView, cards: cardsView, kwchain: kwchainView, halli: halliView, uno: unoView, emoji: emojiView, quiz: quizView, fill: fillView, bingo: bingoView, liarbar: liarbarView }[P.kind](P);
+    var html = { timeline: timelineView, undercover: undercoverView, justone: justoneView, hum: humView, keyword: keywordView, draw: drawView, telephone: telephoneView, dice: diceView, cards: cardsView, kwchain: kwchainView, halli: halliView, uno: unoView, emoji: emojiView, quiz: quizView, fill: fillView, bingo: bingoView, liarbar: liarbarView, nimmt: nimmtView, roach: roachView, letter: letterView, muffin: muffinView }[P.kind](P);
     var pc = partyAnsClip() || (P.kind === "cards" && P.step === "reveal" ? P.clip : null);
     return html + (pc ? ansReplayBtn(pc) : "");
   }
@@ -1701,6 +1860,26 @@
     if (a === "kwVote") return send({ t: "act", a: "vote", ok: v === "1" });
     if (a === "noop") return;
     if (a === "hgFlip") return send({ t: "act", a: "flip" });
+    if (a === "nmPick") return send({ t: "act", a: "pick", card: Number(v) });
+    if (a === "nmRow") return send({ t: "act", a: "row", row: Number(v) });
+    if (a === "ckCard") { ckSel.card = Number(v); return render(); }
+    if (a === "ckClaim") { ckSel.claim = Number(v); return render(); }
+    if (a === "ckTo") { ckSel.to = id; return render(); }
+    if (a === "ckPeek") return send({ t: "act", a: "peek" });
+    if (a === "ckGuess") return send({ t: "act", a: "guess", yes: v === "1" ? 1 : 0 });
+    if (a === "ckSend") { var CP = S.party; if (CP.step === "give") return send({ t: "act", a: "give", card: ckSel.card, claim: ckSel.claim, to: ckSel.to }); return send({ t: "act", a: "pass", claim: ckSel.claim, to: ckSel.to }); }
+    if (a === "llCard") { llSel = { card: Number(v), target: null, guess: null }; return render(); }
+    if (a === "llTarget") { llSel.target = id; return render(); }
+    if (a === "llGuess") { llSel.guess = Number(v); return render(); }
+    if (a === "llPlay") return send({ t: "act", a: "play", card: llSel.card, target: llSel.target || "", guess: llSel.guess || 0 });
+    if (a === "mfSel") { mfSel = mfSel === id ? null : id; mfTarget = null; return render(); }
+    if (a === "mfTarget") { mfTarget = id; return render(); }
+    if (a === "mfTrap") return send({ t: "act", a: "trap", card: mfSel });
+    if (a === "mfPlay") return send({ t: "act", a: "play", card: mfSel, target: mfTarget || "" });
+    if (a === "mfDraw") return send({ t: "act", a: "draw" });
+    if (a === "mfCounter") return send({ t: "act", a: "counter", card: id });
+    if (a === "mfRps") return send({ t: "act", a: "rps", v: v });
+    if (a === "mfPeek") return send({ t: "act", a: "peek", card: id });
     if (a === "lbSel") {
       if (lbSel[id]) delete lbSel[id];
       else { if (Object.keys(lbSel).length >= 3) return toast("一次最多出 3 張"); lbSel[id] = true; }

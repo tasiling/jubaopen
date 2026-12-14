@@ -16,7 +16,7 @@ function MKHost(fb, code, me) {
   this.stopped = false;
 }
 
-var MK_COUNT_DEFAULT = { relay: 10, guess: 10, timeline: 8, undercover: 3, justone: 13, hum: 2, keyword: 10, draw: 2, dice: 5, cards: 8, kwchain: 5, halli: 5, uno: 1, emoji: 1, quiz: 10, fill: 10, bingo: 1 };
+var MK_COUNT_DEFAULT = { relay: 10, guess: 10, timeline: 8, undercover: 3, justone: 13, hum: 2, keyword: 10, draw: 2, dice: 5, cards: 8, kwchain: 5, halli: 5, uno: 1, emoji: 1, quiz: 10, fill: 10, bingo: 1, nimmt: 1, letter: 3 };
 var MK_CATS = ["zh", "tw", "yue", "en", "kr", "jp", "ot"];
 
 // 主題：每首歌依標籤（g）、出處（s）、年份判斷屬於哪些主題
@@ -416,7 +416,7 @@ MKHost.prototype.handle = function (a) {
           room.settings.cats = cats;
           self.updateLibInfo();
         }
-        if (a.questions) room.settings.questions = Math.max(1, Math.min(30, Number(a.questions) || 10));
+        if (a.questions) room.settings.questions = Math.max(1, Math.min(99, Number(a.questions) || 10));
         return;
     }
   });

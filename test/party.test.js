@@ -14,7 +14,7 @@ function fire() { const live = timers.filter((t) => !t.done); timers = []; for (
 let passed = 0;
 function ok(cond, msg) { if (!cond) throw new Error("失敗：" + msg); passed++; }
 function expectErr(fn, msg) { let e = null; try { fn(); } catch (x) { e = x; } ok(e && e.name !== "TypeError" && e.name !== "ReferenceError", msg + "（應該要報錯）" + (e ? "：" + e.message : "")); }
-const DEFAULTS = { timeline: 8, undercover: 3, justone: 13, hum: 2, keyword: 10, draw: 2, telephone: 0, dice: 5, cards: 5, kwchain: 3, halli: 5, uno: 1, emoji: 1, quiz: 10, fill: 10, bingo: 1, liarbar: 0 };
+const DEFAULTS = { timeline: 8, undercover: 3, justone: 13, hum: 2, keyword: 10, draw: 2, telephone: 0, dice: 5, cards: 5, kwchain: 3, halli: 5, uno: 1, emoji: 1, quiz: 10, fill: 10, bingo: 1, liarbar: 0, nimmt: 1, roach: 0, letter: 3, muffin: 0 };
 function room(mode, n, songs) {
   timers = [];
   const r = new Room("1234", opts(mode));
@@ -309,6 +309,181 @@ const yearSongs = () => {
   r.act(a, "play", { cards: "a1" });
   ok(ms.turn === b && r.view(b).party.mustCall, "騙子酒吧：只剩一個人有牌，他只能喊騙子");
   expectErr(() => r.act(b, "play", { cards: ms.hands[b][0].id }), "騙子酒吧：一定要喊時不能出牌");
+}
+
+// ── 誰是牛頭王 ──
+{
+  const { r, ps } = room("nimmt", 3);
+  const ms = r.ms, N = Room.modes.nimmt;
+  ok(ps.every((p) => ms.hands[p.id].length === 10) && ms.rows.length === 4, "牛頭王：每人 10 張、桌上 4 列");
+  // 安排桌面：第一列已經 5 張，最後是 50
+  ms.rows = [[10, 20, 30, 40, 50], [60], [70], [80]];
+  ms.hands[ps[0].id][0] = 55; ms.hands[ps[1].id][0] = 5; ms.hands[ps[2].id][0] = 61;
+  r.act(ps[0].id, "pick", { card: 55 });
+  ok(!r.view(ps[1].id).party.shown, "牛頭王：大家出完之前看不到別人的牌");
+  r.act(ps[2].id, "pick", { card: 61 });
+  r.act(ps[1].id, "pick", { card: 5 });
+  ok(ms.step === "choose" && ms.chooser === ps[1].id, "牛頭王：5 比每一列都小，要自己選一列收走");
+  r.act(ps[1].id, "row", { row: 1 });
+  ok(ms.heads[ps[1].id] === 3 && ms.rows[1][0] === 5, "牛頭王：收走那列的牛頭（60 有 3 個），自己的牌變成新的開頭");
+  ok(ms.heads[ps[0].id] === 15 && ms.rows[0][0] === 55, "牛頭王：55 是第六張，收走 5 張（15 個牛頭）");
+  ok(ms.rows[0].join() === "55,61", "牛頭王：61 接在最接近的 55 後面");
+  ok(N.view(r, ps[0].id).rows.length === 4 && bullsOk(), "牛頭王：牛頭數規則");
+  function bullsOk() { const b = (n) => N.view(r, ps[0].id) && (n === 55 ? 7 : n % 11 === 0 ? 5 : n % 10 === 0 ? 3 : n % 5 === 0 ? 2 : 1); return b(55) === 7 && b(44) === 5 && b(30) === 3 && b(15) === 2 && b(7) === 1; }
+  for (let k = 0; k < 200 && r.status === "playing"; k++) fire();
+  ok(r.status === "ended" && r.winnerId, "牛頭王：10 手打完就結束，牛頭最少的人贏");
+}
+// ── 蟑螂撲克 ──
+{
+  const { r, ps } = room("roach", 3);
+  const ms = r.ms, a = ms.active, others = ms.order.filter((id) => id !== a);
+  ok(ms.order.reduce((t, id) => t + ms.hands[id].length, 0) === 64, "蟑螂撲克：64 張全部發完");
+  const card = ms.hands[a][0], lie = (card + 1) % 8;
+  r.act(a, "give", { card, claim: lie, to: others[0] });
+  ok(ms.step === "decide" && r.view(others[0]).party.chain.card === null, "蟑螂撲克：收到的人看不到牌");
+  r.act(others[0], "pass", { claim: lie, to: others[1] });
+  ok(r.view(others[0]).party.chain.card === card && r.view(others[1]).party.chain.card === null, "蟑螂撲克：偷看的人知道是什麼，下一個人不知道");
+  ok(!r.view(others[1]).party.canPass, "蟑螂撲克：大家都看過了，最後一個人只能猜");
+  r.act(others[1], "guess", { yes: 0 });
+  ok(ms.last.right && ms.front[others[0]][card] === 1 && ms.active === others[0], "蟑螂撲克：猜「不是」猜對，傳給他的人收下、換他交牌");
+  ms.front[a][3] = 3;
+  fire();
+  ms.hands[others[0]][0] = 3;
+  r.act(others[0], "give", { card: 3, claim: 3, to: a });
+  r.act(a, "guess", { yes: 0 });
+  ok(r.status === "ended" && ms.last.loser === a, "蟑螂撲克：猜錯的人收下，同一種收到 4 張就輸");
+}
+// ── 情書 ──
+{
+  const { r, ps } = room("letter", 3);
+  const ms = r.ms, L = Room.modes.letter, p = ms.turn;
+  ok(ms.hands[p].length === 2 && ms.order.filter((id) => id !== p).every((id) => ms.hands[id].length === 1), "情書：輪到的人有兩張，其他人一張");
+  const t1 = ms.order.find((id) => id !== p);
+  ms.hands[p] = [1, 4]; ms.hands[t1] = [6];
+  expectErr(() => r.act(p, "play", { card: 1, target: t1, guess: 1 }), "情書：衛兵不能猜衛兵");
+  r.act(p, "play", { card: 1, target: t1, guess: 6 });
+  ok(ms.out[t1], "情書：衛兵猜中，對方出局");
+  const q = ms.turn, t2 = L.alive(ms).find((id) => id !== q);
+  ms.hands[q] = [7, 5];
+  expectErr(() => r.act(q, "play", { card: 5, target: t2 }), "情書：有伯爵夫人和王子時，一定要出伯爵夫人");
+  r.act(q, "play", { card: 7 });
+  const w = ms.turn;
+  ms.hands[w] = [3, 8]; ms.hands[q] = [2];
+  r.act(w, "play", { card: 3, target: q });
+  ok(ms.out[q] && /公主/.test(r.view(w).party.secret), "情書：男爵比輸的人出局，自己看得到比較結果");
+  ok(ms.step === "roundEnd" && ms.tokens[w] === 1, "情書：只剩一個人就拿到信物");
+}
+{
+  // 侍女保護、王子讓公主出局
+  const { r } = room("letter", 2);
+  const ms = r.ms, p = ms.turn, o = ms.order.find((id) => id !== p);
+  ms.hands[p] = [4, 2];
+  r.act(p, "play", { card: 4 });
+  ms.hands[o] = [5, 3];
+  ok(r.view(o).party.targets.length === 0, "情書：侍女保護時不能指定他");
+  r.act(o, "play", { card: 3 });
+  ok(/沒有效果/.test(ms.last.text) && !ms.out[p] && !ms.out[o], "情書：沒有人可以指定時，出牌沒有效果");
+  ms.hands[p] = [5, 2];
+  r.act(p, "play", { card: 5, target: p });
+  ok(!ms.out[p] && ms.hands[p].length === 1, "情書：王子可以指定自己重抽");
+}
+
+// ── 蟑螂撲克：偷看 ──
+{
+  const { r } = room("roach", 3);
+  const ms = r.ms, a = ms.active, b = ms.order.find((x) => x !== a), c = ms.order.find((x) => x !== a && x !== b);
+  const card = ms.hands[a][0];
+  r.act(a, "give", { card, claim: (card + 1) % 8, to: b });
+  ok(r.view(b).party.chain.card === null, "蟑螂撲克：收到的人一開始看不到");
+  r.act(b, "peek", {});
+  ok(r.view(b).party.chain.card === card && r.view(c).party.chain.card === null, "蟑螂撲克：偷看後只有自己看得到");
+  expectErr(() => r.act(b, "guess", { yes: 1 }), "蟑螂撲克：偷看過就不能猜");
+  r.act(b, "pass", { claim: card, to: c });
+  ok(ms.chain.to === c && !ms.chain.peeked, "蟑螂撲克：傳給下一個人");
+  expectErr(() => r.act(c, "peek", {}), "蟑螂撲克：大家都看過就不能再偷看");
+}
+
+// ── 吸爆鬆餅 ──
+{
+  const { r, ps } = room("muffin", 3);
+  const ms = r.ms, M = Room.modes.muffin;
+  const C = (k, i) => ({ id: k + (i || ""), k });
+  ok(ms.order.every((id) => ms.hands[id].length === 3), "吸爆鬆餅：每人 3 張");
+  const a = ms.turn, n = ms.order.length, b = ms.order[(ms.order.indexOf(a) + 1) % n], c = ms.order[(ms.order.indexOf(a) + 2) % n];
+  ms.hands[a] = [C("revenge"), C("steal1"), C("draw2")];
+  r.act(a, "trap", { card: "revenge" });
+  expectErr(() => r.act(a, "trap", { card: "steal1" }), "吸爆鬆餅：不是陷阱牌不能蓋");
+  ok(ms.traps[a].length === 1 && ms.turn === a, "吸爆鬆餅：蓋陷阱後還要抽牌或出牌");
+  ms.hands[b] = [C("nope", 1), C("x", 1), C("x", 2)];
+  ms.hands[b][1].k = "draw2"; ms.hands[b][2].k = "draw2";
+  r.act(a, "play", { card: "steal1", target: b });
+  ok(ms.step === "counter" && r.view(b).party.myCounters.length === 1, "吸爆鬆餅：出行動牌後有反制時間，b 可以擋");
+  r.act(b, "counter", { card: "nope1" });
+  ms.hands[c] = [C("nope", 2)];
+  r.act(c, "counter", { card: "nope2" });
+  fire();
+  ok(ms.hands[a].length === 2 && ms.hands[b].length === 1, "吸爆鬆餅：反制被反制，偷牌照樣生效（a 偷到 1 張）");
+  ok(ms.step === "turn" && ms.turn === b, "吸爆鬆餅：被偷的 b 沒有陷阱，直接換下一位");
+}
+{
+  // 以牙還牙、照妖鏡、這是我的、鬆餅時間
+  const { r } = room("muffin", 2);
+  const ms = r.ms, M = Room.modes.muffin, a = ms.turn, b = ms.order.find((x) => x !== a);
+  const C = (k, i) => ({ id: k + (i || ""), k });
+  ms.hands[a] = [C("steal1"), C("draw2", 1), C("draw2", 2)];
+  ms.traps[b] = [C("revenge")];
+  ms.hands[b] = [C("draw2", 3), C("draw2", 4)];
+  r.act(a, "play", { card: "steal1", target: b });
+  fire();
+  ok(ms.step === "counter" && ms.stack[0].card.k === "revenge", "吸爆鬆餅：被偷時「以牙還牙」觸發");
+  fire();
+  ok(ms.hands[b].length === 3 && ms.hands[a].length === 1, "吸爆鬆餅：以牙還牙偷回 2 張");
+  ok(ms.turn === b, "吸爆鬆餅：處理完換下一位");
+  ms.traps[a] = [C("mirror")];
+  ms.hands[b] = [C("discard2"), C("mine")];
+  ms.hands[a] = [C("x1"), C("x2"), C("x3")].map((c) => ({ ...c, k: "draw2" }));
+  r.act(b, "play", { card: "discard2", target: a });
+  ok(ms.stack.length === 2 && ms.stack[1].card.k === "mirror", "吸爆鬆餅：被指定時「照妖鏡」翻開");
+  fire();
+  ok(ms.hands[a].length === 3 && ms.hands[b].length === 0, "吸爆鬆餅：照妖鏡讓掃把星作用在出牌的人身上");
+  // 這是我的
+  const p = ms.turn, q = ms.order.find((x) => x !== p);
+  ms.hands[p] = [C("give2"), C("y1")].map((c, i) => (i ? { ...c, k: "draw2" } : c));
+  ms.hands[q] = [C("mine", 9)];
+  r.act(p, "play", { card: "give2", target: q });
+  r.act(q, "counter", { card: "mine9" });
+  fire();
+  ok(ms.hands[q].length === 1 && ms.hands[q][0].k === "give2", "吸爆鬆餅：「這是我的」擋下並收走那張牌");
+  // 鬆餅時間
+  const w = ms.turn;
+  ms.hands[w] = Array.from({ length: 9 }, (_, i) => ({ id: "f" + i, k: "draw2" }));
+  ms.traps[ms.order.find((x) => x !== w)] = [];
+  r.act(w, "draw");
+  ok(ms.muffin[w] && ms.hands[w].length === 10, "吸爆鬆餅：剛好 10 張自動宣布鬆餅時間");
+  const o = ms.turn;
+  ms.hands[o] = [{ id: "z", k: "alldraw" }];
+  r.act(o, "play", { card: "z" });
+  fire();
+  ok(!ms.muffin[w] && ms.hands[w].length === 11, "吸爆鬆餅：多一張就不是鬆餅時間了");
+  ms.hands[w].pop(); M.checkMuffin(r);
+  ok(ms.muffin[w], "吸爆鬆餅：回到 10 張又宣布");
+  const o2 = ms.order.find((x) => x !== w);
+  ms.turn = o2; ms.step = "turn";
+  r.act(o2, "draw");
+  ok(r.status === "ended" && r.winnerId === w, "吸爆鬆餅：輪到他時還是 10 張就贏");
+}
+{
+  // 猜拳對決
+  const { r } = room("muffin", 2);
+  const ms = r.ms, a = ms.turn, b = ms.order.find((x) => x !== a);
+  ms.hands[a] = [{ id: "r1", k: "rps" }];
+  ms.hands[b] = [{ id: "b1", k: "draw2" }, { id: "b2", k: "draw2" }, { id: "b3", k: "draw2" }];
+  r.act(a, "play", { card: "r1", target: b });
+  fire();
+  ok(ms.step === "rps" && r.view(b).party.rps.inIt, "吸爆鬆餅：猜拳對決開始");
+  r.act(a, "rps", { v: "r" });
+  r.act(b, "rps", { v: "s" });
+  ok(ms.hands[a].length === 2 && ms.hands[b].length === 1, "吸爆鬆餅：石頭贏剪刀，拿走 2 張");
 }
 
 // ── 詞庫 ──
