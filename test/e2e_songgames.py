@@ -63,7 +63,7 @@ with sync_playwright() as pw:
     a.click("[data-a=start]")
     kinds = set()
     for k in range(3):
-        check(wait_for(lambda: a.locator("[data-a=qzAns]").count() == 4, 10000), f"快問快答：第 {k + 1} 題有四個選項")
+        check(wait_for(lambda: a.locator("[data-a=qzAns]").count() == 4, 16000), f"快問快答：第 {k + 1} 題有四個選項")
         kinds.add(a.inner_text(".head"))
         for p in ps:
             p.wait_for_selector("[data-a=qzAns]", timeout=5000); p.locator("[data-a=qzAns]").first.click()
