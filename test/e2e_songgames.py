@@ -80,7 +80,7 @@ with sync_playwright() as pw:
     shown = a.inner_text(".fill-line").strip()
     full = None
     for cand in (title + "的第二句歌詞", title + "的第一句歌詞"):
-        if len(cand) == len(shown) and all(x == "＿" or x == y for x, y in zip(shown, cand)): full = cand
+        if len(cand) == len(shown) and all(x == "＿" or x == y for x, y in zip(shown, cand)): full = cand; break
     ans = "".join(y for x, y in zip(shown, full or "")) if full else ""
     ans = "".join(y for x, y in zip(shown, full) if x == "＿") if full else ""
     a.fill("#flAns", "錯字"); a.press("#flAns", "Enter")
