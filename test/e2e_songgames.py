@@ -21,7 +21,7 @@ with sync_playwright() as pw:
     def setup(mode, names):
         ps = [page() for _ in names]
         a = ps[0]
-        a.fill("#name", names[0]); a.click(f"[data-a=homeMode][data-v={mode}]"); a.click("[data-a=create]")
+        a.fill("#name", names[0]); a.evaluate("m => localStorage.setItem('mk_lastMode', m)", mode); a.click("[data-a=create]")
         a.wait_for_selector(".lobby-code", timeout=8000)
         code = a.inner_text(".lobby-code").strip()
         for p, n in zip(ps[1:], names[1:]):
@@ -68,6 +68,7 @@ with sync_playwright() as pw:
         for p in ps:
             p.wait_for_selector("[data-a=qzAns]", timeout=5000); p.locator("[data-a=qzAns]").first.click()
         check(wait_for(lambda: a.locator(".opt.right").count() == 1, 5000), f"快問快答：第 {k + 1} 題公布正確答案")
+        if k == 0: check(a.locator(".opt .who i").count() == 2 and "妹妹" in a.inner_text(".opts"), "快問快答：公布答案時看得到每個人選了哪個")
         if k == 0: a.screenshot(path=SHOTS + "qz_reveal.png", full_page=True)
     for p in ps: p.close()
 

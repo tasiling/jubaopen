@@ -29,7 +29,7 @@ with sync_playwright() as pw:
     names = ("全零", "弟弟", "妹妹")
     ps = [page() for _ in names]
     a = ps[0]
-    a.fill("#name", names[0]); a.click("[data-a=homeMode][data-v=liarbar]"); a.click("[data-a=create]")
+    a.fill("#name", names[0]); a.evaluate("localStorage.setItem(\'mk_lastMode\', \'liarbar\')"); a.click("[data-a=create]")
     a.wait_for_selector(".lobby-code", timeout=8000)
     code = a.inner_text(".lobby-code").strip()
     for p, n in zip(ps[1:], names[1:]):

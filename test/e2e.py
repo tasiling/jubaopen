@@ -136,7 +136,7 @@ with sync_playwright() as pw:
     # ───── 猜歌 ─────
     a, b = page(), page()
     for p in (a, b): p.goto(BASE)
-    a.fill("#name", "全零"); a.click("[data-a=homeMode][data-v=guess]"); a.click("[data-a=create]")
+    a.fill("#name", "全零"); a.evaluate("localStorage.setItem(\'mk_lastMode\', \'guess\')"); a.click("[data-a=create]")
     a.wait_for_selector(".lobby-code", timeout=8000)
     code = a.inner_text(".lobby-code").strip()
     b.fill("#name", "弟弟"); b.fill("#room", code); b.click("[data-a=join]"); b.wait_for_selector(".lobby-code", timeout=8000)
@@ -151,6 +151,7 @@ with sync_playwright() as pw:
     b.wait_for_selector("button.opt[data-a=guess]", timeout=6000); b.locator("button.opt[data-a=guess]").nth(1).click()
     a.wait_for_selector(".reveal-title", timeout=6000)
     check(a.locator(".opt.right").count() == 1, "猜歌：兩人都答完立刻公布，標出正確答案")
+    check(a.locator(".opt .who i").count() == 2 and "你" in a.inner_text(".opts") and "弟弟" in a.inner_text(".opts"), "猜歌：公布答案時，每個選項旁邊列出選了它的人")
     a.screenshot(path=SHOTS + "v3_guess_reveal.png", full_page=True)
     t0 = time.time()
     while time.time() - t0 < 150 and not a.locator(".overlay .ranklist").count():
@@ -165,7 +166,7 @@ with sync_playwright() as pw:
     # ───── 接歌 ─────
     a, b, c = page(), page(), page()
     for p in (a, b, c): p.goto(BASE)
-    a.fill("#name", "全零"); a.click("[data-a=homeMode][data-v=relay]"); a.click("[data-a=create]")
+    a.fill("#name", "全零"); a.evaluate("localStorage.setItem(\'mk_lastMode\', \'relay\')"); a.click("[data-a=create]")
     a.wait_for_selector(".lobby-code", timeout=8000)
     code = a.inner_text(".lobby-code").strip()
     for p, n in ((b, "弟弟"), (c, "妹妹")):

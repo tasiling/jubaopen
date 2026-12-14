@@ -26,7 +26,7 @@ with sync_playwright() as pw:
         p.goto(BASE)
         return p
     a, b = page("a"), page("b")
-    a.fill("#name", "全零"); a.click("[data-a=homeMode][data-v=guess]"); a.click("[data-a=create]")
+    a.fill("#name", "全零"); a.evaluate("localStorage.setItem(\'mk_lastMode\', \'guess\')"); a.click("[data-a=create]")
     a.wait_for_selector(".lobby-code", timeout=8000)
     code = a.inner_text(".lobby-code").strip()
     b.fill("#name", "弟弟"); b.fill("#room", code); b.click("[data-a=join]"); b.wait_for_selector(".lobby-code", timeout=8000)

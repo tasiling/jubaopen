@@ -360,6 +360,14 @@ class Room {
     this.startTurn();
   }
 
+  // 等待室裡，非房主可以對遊戲櫃裡的遊戲「許願」，房主看得到
+  wish(pid, mode) {
+    if (this.status !== "lobby") fail("遊戲進行中不能許願");
+    const w = Object.assign({}, this.settings.wishes || {});
+    if (w[pid] === mode || !mode) delete w[pid]; else w[pid] = mode;
+    this.settings.wishes = w;
+  }
+
   restart(byId) {
     if (byId !== this.hostId) fail("只有房主可以重新開局");
     if (this.status !== "ended") fail("遊戲還沒結束");
@@ -1204,6 +1212,7 @@ class Room {
       liarDevil: this.settings.liarDevil || "off",
       unoStack: this.settings.unoStack || "on",
       guessLevel: this.settings.guessLevel || "auto",
+      wishes: this.settings.wishes || {},
       qIdx: this.qIdx,
       qTotal: this.qTotal,
       scores: this.mode !== "kill" ? this.players.map((p) => ({ id: p.id, score: this.scores[p.id] || 0, streak: this.streak[p.id] || 0 })) : null,

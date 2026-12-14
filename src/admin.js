@@ -1,4 +1,4 @@
-// 音樂殺：曲庫管理（Firebase 帳號登入，資料存在 /songs）
+// 娛樂聚寶盆：曲庫管理（Firebase 帳號登入，資料存在 /songs）
 (function () {
   var CFG = window.MK_CONFIG || {};
   var fb = new FB(CFG.firebaseUrl, CFG.apiKey);
@@ -340,9 +340,9 @@
     var blob = new Blob(["﻿" + text], { type: "text/tab-separated-values;charset=utf-8" });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "音樂殺曲庫.tsv";
+    a.download = "娛樂聚寶盆曲庫.tsv";
     document.body.appendChild(a); a.click(); a.remove();
     if (navigator.clipboard) navigator.clipboard.writeText(text).catch(function () {});
-    msg("bulkMsg", "已下載「音樂殺曲庫.tsv」，內容也複製到剪貼簿了，可以直接貼進 Numbers 或試算表存到 iCloud", true);
+    msg("bulkMsg", "已下載「娛樂聚寶盆曲庫.tsv」，內容也複製到剪貼簿了，可以直接貼進 Numbers 或試算表存到 iCloud", true);
   };
 })();

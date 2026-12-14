@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>音樂殺｜曲庫管理</title>
+<title>娛樂聚寶盆｜曲庫管理</title>
+<meta name="theme-color" content="#0a0614">
 <style>
-  :root { --bg: #14121f; --panel: #1f1c30; --panel2: #2a2640; --line: #3b3657; --ink: #f4f1ff; --mute: #a59fc4; --accent: #ff5d8f; --good: #3ddc97; --bad: #ff6b6b; --warn: #ffc857; }
+  :root { --bg: #0a0614; --panel: rgba(23,15,46,.88); --panel2: #241a4a; --line: #3d2d73; --ink: #f7f1ff; --mute: #b1a5dc; --accent: #ff4fd8; --good: #3dffa8; --bad: #ff5577; --warn: #ffd84d; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font-family: -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+  body { margin: 0; background: radial-gradient(ellipse 90% 50% at 50% -8%, rgba(164,107,255,.35), transparent 70%), var(--bg); background-attachment: fixed; color: var(--ink); font-family: -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
   .wrap { max-width: 900px; margin: 0 auto; padding: 16px; }
-  h1 { font-size: 26px; margin: 16px 0; } h1 span { color: var(--accent); }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+  h1 { font-size: 26px; margin: 16px 0; letter-spacing: 2px; } h1 span { color: #fff0fb; text-shadow: 0 0 3px #fff, 0 0 10px #ff4fd8, 0 0 22px #ff4fd8; } h1 em { font-style: normal; color: #effeff; text-shadow: 0 0 3px #fff, 0 0 10px #3ef2ff, 0 0 22px #3ef2ff; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: 0 0 22px rgba(164,107,255,.10); }
   .card h2 { font-size: 16px; margin: 0 0 12px; color: var(--mute); }
   label { display: block; font-size: 13px; color: var(--mute); margin: 8px 0 4px; }
   input, select, textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel2); color: var(--ink); font: inherit; font-size: 15px; }
@@ -18,14 +19,14 @@
   .grid { display: grid; grid-template-columns: 1fr 1fr 120px; gap: 10px; }
   @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
   button { font: inherit; color: inherit; border: 1px solid var(--line); background: var(--panel2); border-radius: 10px; padding: 10px 16px; cursor: pointer; font-weight: 600; }
-  button.primary { background: var(--accent); border-color: var(--accent); color: #1a0f16; }
+  button.primary { background: linear-gradient(180deg, #ff7ae4, #ff2fc4); border-color: #ff9be9; color: #2a0022; box-shadow: 0 0 6px rgba(255,79,216,.7), 0 0 18px rgba(255,79,216,.45); }
   button.small { padding: 5px 10px; font-size: 13px; }
   button:disabled { opacity: .4; }
   .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
   .muted { color: var(--mute); font-size: 13px; }
   .msg { padding: 10px 12px; border-radius: 10px; margin-top: 10px; font-size: 14px; white-space: pre-wrap; }
   .msg.ok { background: #1d3b33; color: var(--good); } .msg.err { background: #3d1820; color: var(--bad); }
-  a { color: #2ed1c4; }
+  a { color: #3ef2ff; }
   .stats { display: flex; gap: 14px; flex-wrap: wrap; }
   .stat b { font-size: 22px; display: block; }
   .song { display: grid; grid-template-columns: 52px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
@@ -52,7 +53,7 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>音樂<span>殺</span>｜曲庫管理</h1>
+  <h1><em>娛樂</em><span>聚寶盆</span>｜曲庫管理</h1>
   <p class="muted"><a href="./">← 回到遊戲</a></p>
 
   <div class="card" id="login">
@@ -766,6 +767,14 @@ class Room {
     this.banner = { seq: (this.banner ? this.banner.seq : 0) + 1, text: "暖身期", sub: "旋律或歌詞任一項過關就算唱對" };
     this.turnIdx = 0;
     this.startTurn();
+  }
+
+  // 等待室裡，非房主可以對遊戲櫃裡的遊戲「許願」，房主看得到
+  wish(pid, mode) {
+    if (this.status !== "lobby") fail("遊戲進行中不能許願");
+    const w = Object.assign({}, this.settings.wishes || {});
+    if (w[pid] === mode || !mode) delete w[pid]; else w[pid] = mode;
+    this.settings.wishes = w;
   }
 
   restart(byId) {
@@ -1612,6 +1621,7 @@ class Room {
       liarDevil: this.settings.liarDevil || "off",
       unoStack: this.settings.unoStack || "on",
       guessLevel: this.settings.guessLevel || "auto",
+      wishes: this.settings.wishes || {},
       qIdx: this.qIdx,
       qTotal: this.qTotal,
       scores: this.mode !== "kill" ? this.players.map((p) => ({ id: p.id, score: this.scores[p.id] || 0, streak: this.streak[p.id] || 0 })) : null,
@@ -1639,7 +1649,7 @@ Room.modes = {}; // 派對玩法（party.js 會註冊進來）
 if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs, norm, PHASES, CARD_COUNTS, JUDGE, melodySim, melodyRef, lyricSim, lyricWithin, verdict, shuffle, pick, fail, lyricNorm, lcsLen, STT_LANG };
 
 ;
-// 音樂殺：曲庫管理（Firebase 帳號登入，資料存在 /songs）
+// 娛樂聚寶盆：曲庫管理（Firebase 帳號登入，資料存在 /songs）
 (function () {
   var CFG = window.MK_CONFIG || {};
   var fb = new FB(CFG.firebaseUrl, CFG.apiKey);
@@ -1981,10 +1991,10 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
     var blob = new Blob(["﻿" + text], { type: "text/tab-separated-values;charset=utf-8" });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "音樂殺曲庫.tsv";
+    a.download = "娛樂聚寶盆曲庫.tsv";
     document.body.appendChild(a); a.click(); a.remove();
     if (navigator.clipboard) navigator.clipboard.writeText(text).catch(function () {});
-    msg("bulkMsg", "已下載「音樂殺曲庫.tsv」，內容也複製到剪貼簿了，可以直接貼進 Numbers 或試算表存到 iCloud", true);
+    msg("bulkMsg", "已下載「娛樂聚寶盆曲庫.tsv」，內容也複製到剪貼簿了，可以直接貼進 Numbers 或試算表存到 iCloud", true);
   };
 })();
 

@@ -1,4 +1,4 @@
-// 音樂殺 × 接歌：遊戲畫面
+// 娛樂聚寶盆：遊戲畫面
 (function () {
   var CFG = window.MK_CONFIG || {};
   var fb = new FB(CFG.firebaseUrl, CFG.apiKey);
@@ -23,25 +23,28 @@
     quiz: { name: "音樂快問快答", group: "listen", min: 1, songs: true, counts: [10, 15, 20], label: "題數", unit: " 題", desc: "從曲庫自動出四選一的題目：誰唱的、哪一年、哪部劇的歌、聽片段猜歌手、這句歌詞出自哪首。越快答對分數越高。" },
     fill: { name: "歌詞填空", group: "listen", min: 1, songs: true, counts: [10, 15], label: "題數", unit: " 題", desc: "真正的歌詞挖掉幾個字，打出缺的字；越後面挖越多。只出華語和英文歌。" },
     bingo: { name: "音樂賓果", group: "listen", min: 1, songs: true, counts: [1, 2, 10], countLabels: { 1: "一條線", 2: "兩條線", 10: "全滿" }, label: "勝利條件", unit: "", desc: "每人一張 4×4 的歌名賓果卡，放歌時不顯示歌名，聽出來而且卡上有就點；點錯會鎖住一首歌的時間。" },
-    muffin: { name: "吸爆鬆餅", group: "word", min: 2, songs: false, desc: "Muffin Time 網路版：每人 3 張，輪到你可以先蓋陷阱，再抽一張或出行動牌；別人出牌時可以用反制牌擋。手上剛好 10 張就是鬆餅時間，撐到你的下一回合就贏。" },
-    nimmt: { name: "誰是牛頭王", group: "word", min: 2, songs: false, counts: [1, 3, 66], countLabels: { 1: "打 1 局", 3: "打 3 局", 66: "到 66 頭牛" }, label: "局數", unit: "", desc: "大家同時出一張數字牌，照大小排進四列，放到第六張的人要把整列收走；比每列都小的牌要自己挑一列收。牛頭最少的人贏。" },
-    roach: { name: "蟑螂撲克", group: "word", min: 2, songs: false, desc: "把一張動物牌蓋著交給別人，說它是什麼。收到的人猜真假，或偷看後再傳給別人。同一種動物收到 4 張的人輸。" },
-    letter: { name: "情書", group: "word", min: 2, songs: false, counts: [2, 3, 4], label: "要拿到幾個信物", unit: " 個", desc: "每人手上只有一張牌，輪到時抽一張再出一張：衛兵猜牌、神父偷看、男爵比大小、侍女保護、王子重抽、國王換牌。活到最後或手牌最大的人拿信物。2～4 人。" },
-    liarbar: { name: "騙子酒吧", group: "word", min: 2, songs: false, desc: "每輪一張桌牌（K、Q 或 A），蓋牌說「這些都是桌牌」，下一位可以喊騙子翻牌。說謊被抓或抓錯的人要對自己開槍，六發只有一發子彈，最後活下來的人贏。" },
-    uno: { name: "UNO", group: "word", min: 2, songs: false, counts: [1, 3, 5], label: "局數", unit: " 局", desc: "同顏色、同數字或同符號就能出，有禁止、迴轉、+2、萬用 +4（可以選要不要疊加）；剩一張要按「UNO!」，被抓到罰抽兩張。" },
-    halli: { name: "德國心臟病", group: "word", min: 2, songs: false, counts: [3, 5, 8], label: "遊戲時間", unit: " 分鐘", desc: "輪流翻水果牌，桌上同一種水果剛好 5 個就搶按鈴，最快的人收走桌上的牌；按錯要給大家一張。比的是看到牌之後的反應速度。" },
-    dice: { name: "吹牛骰", group: "word", min: 2, songs: false, counts: [3, 4, 5], label: "每人骰子數", unit: " 顆", desc: "每人幾顆骰子只看得到自己的，輪流喊「幾個幾」，不信就開！一點萬用，輸的人少一顆骰子。" },
+    muffin: { name: "吸爆鬆餅", group: "cards", min: 2, max: 6, songs: false, desc: "Muffin Time 網路版：每人 3 張，輪到你可以先蓋陷阱，再抽一張或出行動牌；別人出牌時可以用反制牌擋。手上剛好 10 張就是鬆餅時間，撐到你的下一回合就贏。" },
+    nimmt: { name: "誰是牛頭王", group: "cards", min: 2, songs: false, counts: [1, 3, 66], countLabels: { 1: "打 1 局", 3: "打 3 局", 66: "到 66 頭牛" }, label: "局數", unit: "", desc: "大家同時出一張數字牌，照大小排進四列，放到第六張的人要把整列收走；比每列都小的牌要自己挑一列收。牛頭最少的人贏。" },
+    roach: { name: "蟑螂撲克", group: "talk", min: 2, songs: false, desc: "把一張動物牌蓋著交給別人，說它是什麼。收到的人猜真假，或偷看後再傳給別人。同一種動物收到 4 張的人輸。" },
+    letter: { name: "情書", group: "cards", min: 2, max: 4, songs: false, counts: [2, 3, 4], label: "要拿到幾個信物", unit: " 個", desc: "每人手上只有一張牌，輪到時抽一張再出一張：衛兵猜牌、神父偷看、男爵比大小、侍女保護、王子重抽、國王換牌。活到最後或手牌最大的人拿信物。2～4 人。" },
+    liarbar: { name: "騙子酒吧", group: "talk", min: 2, songs: false, desc: "每輪一張桌牌（K、Q 或 A），蓋牌說「這些都是桌牌」，下一位可以喊騙子翻牌。說謊被抓或抓錯的人要對自己開槍，六發只有一發子彈，最後活下來的人贏。" },
+    uno: { name: "UNO", group: "cards", min: 2, songs: false, counts: [1, 3, 5], label: "局數", unit: " 局", desc: "同顏色、同數字或同符號就能出，有禁止、迴轉、+2、萬用 +4（可以選要不要疊加）；剩一張要按「UNO!」，被抓到罰抽兩張。" },
+    halli: { name: "德國心臟病", group: "cards", min: 2, songs: false, counts: [3, 5, 8], label: "遊戲時間", unit: " 分鐘", desc: "輪流翻水果牌，桌上同一種水果剛好 5 個就搶按鈴，最快的人收走桌上的牌；按錯要給大家一張。比的是看到牌之後的反應速度。" },
+    dice: { name: "吹牛骰", group: "talk", min: 2, songs: false, counts: [3, 4, 5], label: "每人骰子數", unit: " 顆", desc: "每人幾顆骰子只看得到自己的，輪流喊「幾個幾」，不信就開！一點萬用，輸的人少一顆骰子。" },
     guess: { name: "猜歌", group: "listen", min: 1, songs: true, counts: [5, 10, 15, 20], label: "題數", unit: " 題", desc: "聽一小段原曲，從選項裡猜出是哪首歌，越快答對分數越高。" },
     timeline: { name: "年代排排站", group: "listen", min: 1, songs: true, counts: [5, 8, 10], label: "排滿幾首獲勝", unit: " 首", desc: "聽歌判斷年代，把歌排進自己的時間軸；排錯的話別人可以花代幣搶走。" },
     hum: { name: "哼唱猜歌", group: "listen", min: 2, songs: true, counts: [1, 2, 3], label: "每人哼幾次", unit: " 次", desc: "輪到的人只能用哼的（或用抽到的注音唱），其他人從選項裡猜是哪首歌，公布答案時會放原曲。" },
     draw: { name: "你畫我猜", group: "draw", min: 2, songs: "maybe", counts: [1, 2, 3], label: "每人畫幾次", unit: " 次", desc: "輪到的人在手機上畫，其他人即時看到筆畫，打字搶答。" },
     telephone: { name: "傳情畫意", group: "draw", min: 3, songs: "maybe", desc: "畫圖、猜字輪流傳下去，最後一起看題目怎麼變得面目全非。" },
-    undercover: { name: "誰是臥底", group: "word", min: 3, songs: false, counts: [3, 5, 7], label: "局數", unit: " 局", desc: "大家拿到同一個詞，只有臥底不一樣。輪流描述、投票把臥底找出來。" },
-    justone: { name: "一字提示", group: "word", min: 3, songs: false, counts: [7, 10, 13], label: "卡片張數", unit: " 張", desc: "大家同一隊，各寫一個詞當提示讓一個人猜；和別人重複的提示會被抵消。" }
+    undercover: { name: "誰是臥底", group: "talk", min: 3, songs: false, counts: [3, 5, 7], label: "局數", unit: " 局", desc: "大家拿到同一個詞，只有臥底不一樣。輪流描述、投票把臥底找出來。" },
+    justone: { name: "一字提示", group: "talk", min: 3, songs: false, counts: [7, 10, 13], label: "卡片張數", unit: " 張", desc: "大家同一隊，各寫一個詞當提示讓一個人猜；和別人重複的提示會被抵消。" }
   };
   var MODE_NAME = {}, MODE_DESC = {};
   Object.keys(MODES).forEach(function (k) { MODE_NAME[k] = MODES[k].name; MODE_DESC[k] = MODES[k].desc; });
-  var GROUPS = [["sing", "要唱歌"], ["listen", "猜歌、不用唱"], ["draw", "畫圖"], ["word", "派對桌遊（不用歌）"]];
+  var GROUPS = [["sing", "開口唱", "🎤"], ["listen", "聽歌猜歌", "🎧"], ["draw", "畫畫", "🎨"], ["talk", "推理嘴砲", "🕵️"], ["cards", "卡牌桌遊", "🃏"]];
+  var ICONS = { kill: "⚔️", relay: "🎶", keyword: "🔤", kwchain: "🔤", guess: "🎧", timeline: "📅", hum: "🎵", cards: "🎴", emoji: "😜", quiz: "⚡", fill: "✏️", bingo: "🎱",
+    draw: "🎨", telephone: "📞", undercover: "🕵️", justone: "💡", dice: "🎲", liarbar: "🍺", roach: "🪳", uno: "🌈", halli: "🔔", nimmt: "🐮", letter: "💌", muffin: "🧁" };
+  var GAME_COUNT = Object.keys(MODES).filter(function (m) { return !MODES[m].hidden; }).length;
   function modeUsesSongs(m, st) { var s = MODES[m].songs; return s === "maybe" ? !!(st && st.drawSource === "songs") : !!s; }
   function modeSeg(action, cur) {
     return GROUPS.map(function (g) {
@@ -322,7 +325,7 @@
     if (seq > bannerSeq && b) {
       bannerSeq = seq;
       var el = document.getElementById("banner");
-      el.innerHTML = '<div class="big ' + S.phase + '">' + esc(b.text) + '</div><div class="small">' + esc(b.sub || "") + "</div>";
+      el.innerHTML = '<div class="big ' + S.phase + (String(b.text || "").length > 5 ? " long" : "") + '">' + esc(b.text) + '</div><div class="small">' + esc(b.sub || "") + "</div>";
       el.style.display = "flex";
       setTimeout(function () { el.style.display = "none"; }, 2600);
     }
@@ -446,16 +449,25 @@
     tick();
   }
 
-  var homeMode = "kill";
+  function lastMode() { try { var m = localStorage.getItem("mk_lastMode"); return MODES[m] ? m : "kill"; } catch (e) { return "kill"; } }
+  var LOGO_SVG = '<svg class="logo-bowl" viewBox="0 0 120 96" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round">' +
+    '<circle cx="34" cy="34" r="9" class="ln-y"/><circle cx="86" cy="30" r="8" class="ln-y"/><path d="M34 30v8M86 26v8" class="ln-y"/>' +
+    '<path d="M38 46 Q46 52 60 52 Q74 52 82 46 Q80 38 72 40 Q68 26 60 26 Q52 26 48 40 Q40 38 38 46 Z" class="ln-y"/>' +
+    '<path d="M10 56 H110" class="ln-p"/><path d="M14 56 Q18 86 60 88 Q102 86 106 56" class="ln-p"/><path d="M46 88 L42 94 H78 L74 88" class="ln-p"/>' +
+    '<path d="M16 18 l3 3 m0 -3 l-3 3 M104 12 l4 4 m0 -4 l-4 4 M60 8 v6 m-3 -3 h6" class="ln-c"/></g></svg>';
+  function logoBig() {
+    return '<div class="logo">' + LOGO_SVG + '<h1 class="logo-t"><span class="neon-c">娛樂</span><span class="neon-p">聚<i class="flick">寶</i>盆</span></h1></div>';
+  }
+  function logoMini() { return '<span class="brand-mini"><span class="neon-c">娛樂</span><span class="neon-p">聚寶盆</span></span>'; }
   function homeView() {
-    var h = '<h1>音樂<span>殺</span></h1><p class="sub">出牌、搶唱、接歌。唱錯扣血，最後留下來的人獲勝。</p>';
+    var h = logoBig() + '<p class="sub">開一間房，把家人朋友找進來，' + GAME_COUNT + ' 款遊戲隨時換著玩。</p>';
+    var mq = GROUPS.map(function (g) { return "<span>" + g[2] + " " + g[1] + "</span>"; }).join("") + Object.keys(MODES).filter(function (m) { return !MODES[m].hidden; }).map(function (m) { return "<span>" + ICONS[m] + " " + MODES[m].name + "</span>"; }).join("");
+    h += '<div class="marquee" aria-hidden="true"><div>' + mq + mq + "</div></div>";
     if (session && !S) h += '<div class="card">正在連回房間 ' + esc(session.room) + '…<p><button class="btn small ghost" data-a="forget">不連了，回首頁</button></p></div>';
     h += '<div class="card"><h2>你的暱稱</h2><input id="name" class="field" maxlength="12" placeholder="例如：全零" value="' + esc(lastName()) + '"></div>';
-    h += '<div class="card"><h2>加入房間</h2><input id="room" class="field" inputmode="numeric" maxlength="4" placeholder="輸入四位數房號"><button class="btn primary full" data-a="join" ' + (busy ? "disabled" : "") + '>加入房間</button></div>';
-    h += '<div class="card"><h2>建立新房間</h2>' + modeSeg("homeMode", homeMode);
-    h += '<div class="muted small-t">' + MODE_DESC[homeMode] + "</div>";
-    h += '<button class="btn full" data-a="create" ' + (busy ? "disabled" : "") + ">建立房間</button></div>";
-    h += '<p class="muted small-t">曲庫在 <a href="admin.html">曲庫管理</a> 頁面新增。</p>';
+    h += '<div class="card ticket"><h2>🎟️ 開新房間</h2><div class="muted small-t">你當房主，進房後再挑要玩哪一款，玩完可以直接換下一款。</div><button class="btn primary full" data-a="create" ' + (busy ? "disabled" : "") + ">開新房間</button></div>";
+    h += '<div class="card"><h2>🔑 加入房間</h2><div class="row"><input id="room" class="field grow code-field" inputmode="numeric" maxlength="4" placeholder="四位數房號"><button class="btn cyan" data-a="join" ' + (busy ? "disabled" : "") + ">加入</button></div></div>";
+    h += '<p class="muted small-t" style="text-align:center">想加歌到曲庫？到 <a href="admin.html">曲庫管理</a></p>';
     return h;
   }
 
@@ -464,21 +476,35 @@
   function guessLvDesc(v) {
     return { easy: "整局四選一、聽 10 秒", normal: "整局四選一、聽 7 秒，錯的選項會有同歌手的歌", hard: "整局六選一、只聽 5 秒，選項大多是同一位歌手的歌" }[v] || "前三首四選一聽 10 秒，接著越來越難，最後六選一只聽 5 秒";
   }
+  var lobbyTab = null;
+  function gameTags(m) {
+    var M = MODES[m], t = [];
+    t.push(M.max ? M.min + "～" + M.max + " 人" : M.min > 1 ? M.min + " 人以上" : "1 人也能玩");
+    if (M.group === "sing") t.push("🎤 要唱歌");
+    else if (M.songs === true) t.push("🎵 用曲庫");
+    return t;
+  }
   function lobbyView() {
-    var isHost = S.hostId === S.me;
-    var h = '<div class="topbar"><span class="pill">等待室</span><span class="pill">' + MODE_NAME[S.mode] + "</span></div>";
-    h += '<div class="card" style="text-align:center"><div class="muted">房號</div><div class="lobby-code">' + esc(S.code) + '</div><div class="muted small-t">請大家打開同一個網址，輸入這個房號</div></div>';
-    h += '<div class="card"><h2>玩家（' + S.players.length + " / 8）</h2>";
+    var isHost = S.hostId === S.me, MD = MODES[S.mode], wishes = S.wishes || {};
+    var shown = S.mode === "kwchain" ? "keyword" : S.mode;
+    if (!lobbyTab) lobbyTab = MD.group;
+    var h = '<div class="topbar lobby-top">' + logoMini() + '<button class="pill pill-btn" data-a="volToggle">🔊 <span data-vol-label>' + Math.round(vol * 100) + "%</span></button></div>";
+    if (volOpen) h += '<div class="card">' + volControl() + (soundHelp ? soundHelpBox() : '<div class="muted small-t">按「測試聲音」會響兩聲。聽不到的話，<a href="#" data-a="soundHelp">看檢查方法</a>。</div>') + "</div>";
+    h += '<div class="room-sign"><div class="muted small-t">房號</div><div class="lobby-code">' + esc(S.code) + '</div><div class="muted small-t">把網址和房號傳給大家，就能一起進來</div></div>';
+    h += '<div class="card"><h2>房裡的人（' + S.players.length + ' / 8）</h2><div class="pl-chips">';
     S.players.forEach(function (p) {
-      h += '<div class="list-pl"><div class="row"><b>' + esc(p.name) + "</b>" + (p.id === S.hostId ? '<span class="tag host">房主</span>' : "") + (p.id === S.me ? '<span class="tag me">你</span>' : "") + (p.connected ? "" : '<span class="tag">離線</span>') + "</div>";
+      var w = wishes[p.id];
+      h += '<div class="list-pl' + (p.connected ? "" : " off") + '"><span class="av">' + esc(p.name.slice(0, 1)) + '</span><div class="grow"><b>' + esc(p.name) + "</b>" + (p.id === S.hostId ? '<span class="tag host">👑 房主</span>' : "") + (p.id === S.me ? '<span class="tag me">你</span>' : "") + (p.connected ? "" : '<span class="tag">離線</span>') +
+        (w && MODES[w] ? '<div class="wish-t">🙋 想玩' + MODES[w].name + "</div>" : "") + "</div>";
       if (isHost && p.id !== S.me) h += '<button class="btn small ghost" data-a="kick" data-id="' + p.id + '">移除</button>';
       h += "</div>";
     });
-    h += "</div>";
-    h += '<div class="card"><h2>遊戲設定</h2>';
+    h += "</div></div>";
+
+    // 現在要玩
+    h += '<div class="card now g-' + MD.group + '"><div class="now-head"><span class="gicon">' + ICONS[S.mode] + '</span><div><div class="muted small-t">現在要玩</div><div class="now-name">' + esc(MD.name) + '</div><div class="gtags">' + gameTags(S.mode).map(function (x) { return "<span>" + x + "</span>"; }).join("") + "</div></div></div>";
+    h += '<div class="now-desc">' + MODE_DESC[S.mode] + "</div>";
     if (isHost) {
-      h += modeSeg("setMode", S.mode) + '<div class="muted small-t">' + MODE_DESC[S.mode] + "</div>";
-      var MD = MODES[S.mode];
       if (MD.variant) h += '<div class="muted small-t">關鍵字接唱的玩法</div><div class="seg"><button data-a="setMode" data-v="keyword" class="' + (S.mode === "keyword" ? "on" : "") + '">搶答</button><button data-a="setMode" data-v="kwchain" class="' + (S.mode === "kwchain" ? "on" : "") + '">輪流接力</button></div>';
       if (MD.counts) {
         h += '<div class="muted small-t">' + MD.label + '</div><div class="seg">' + MD.counts.map(function (n) { return '<button data-a="setQ" data-v="' + n + '" class="' + (S.qTotalSetting === n ? "on" : "") + '">' + (MD.countLabels ? MD.countLabels[n] : n + MD.unit) + "</button>"; }).join("") + "</div>";
@@ -498,28 +524,44 @@
         h += '<div class="muted small-t">語言（可複選）</div><div class="seg wrap">' + CATS.map(function (c) { return '<button data-a="setCat" data-v="' + c[0] + '" class="' + (cs.indexOf(c[0]) >= 0 ? "on" : "") + '">' + c[1] + "</button>"; }).join("") + "</div>";
         h += '<div class="muted small-t">主題（可複選，括號是符合所選語言的歌數）</div><div class="seg wrap">' + THEMES.map(function (c) { return '<button data-a="setTheme" data-v="' + c[0] + '" class="' + (ths.indexOf(c[0]) >= 0 ? "on" : "") + '">' + c[1] + (tc[c[0]] != null ? "（" + tc[c[0]] + "）" : "") + "</button>"; }).join("") + "</div>";
       }
-    } else h += '<div class="muted small-t">玩法：' + MODE_NAME[S.mode] + (MODES[S.mode].counts ? "，" + MODES[S.mode].label + " " + (MODES[S.mode].countLabels ? MODES[S.mode].countLabels[S.qTotalSetting] || S.qTotalSetting : S.qTotalSetting + MODES[S.mode].unit) : "") + (S.mode === "hum" ? "，" + (S.humStyle === "zhuyin" ? "隨機注音" : "用哼的") : "") + (S.mode === "liarbar" ? (S.liarDevil === "on" ? "，有惡魔牌" : "，沒有惡魔牌") : "") + (S.mode === "uno" ? (S.unoStack === "off" ? "，+2／+4 不疊加" : "，+2／+4 可以疊加") : "") + (S.mode === "guess" ? "，難度：" + guessLvName(S.guessLevel) + "（" + guessLvDesc(S.guessLevel) + "）" : "") + "</div><div class=\"muted small-t\">" + MODE_DESC[S.mode] + "</div>";
+    }
+    else { var extra = ((MODES[S.mode].counts ? "，" + MODES[S.mode].label + " " + (MODES[S.mode].countLabels ? MODES[S.mode].countLabels[S.qTotalSetting] || S.qTotalSetting : S.qTotalSetting + MODES[S.mode].unit) : "") + (S.mode === "hum" ? "，" + (S.humStyle === "zhuyin" ? "隨機注音" : "用哼的") : "") + (S.mode === "liarbar" ? (S.liarDevil === "on" ? "，有惡魔牌" : "，沒有惡魔牌") : "") + (S.mode === "uno" ? (S.unoStack === "off" ? "，+2／+4 不疊加" : "，+2／+4 可以疊加") : "") + (S.mode === "guess" ? "，難度：" + guessLvName(S.guessLevel) + "（" + guessLvDesc(S.guessLevel) + "）" : "")); if (extra) h += '<div class="setting-sum">房主的設定：' + extra.replace(/^，/, "") + "</div>"; }
     function nameOf(list, k) { return (list.filter(function (x) { return x[0] === k; })[0] || [k, k])[1]; }
     var lib = S.lib || {}, thNames = (lib.cats || ["zh"]).map(function (c) { return nameOf(CATS, c); }).join("、") + "的" + (lib.themes || ["hot"]).map(function (t) { return nameOf(THEMES, t); }).join("、");
     if (modeUsesSongs(S.mode, { drawSource: S.drawSource })) h += '<div class="muted small-t">' + (S.useDemo ? "這局使用示範曲庫（歌名與歌詞都是示範文字，沒有原曲片段）。" : "這局的歌：" + esc(thNames) + (lib.count != null ? "，共 " + lib.count + " 首" + (lib.mine ? "，含你自己加的 " + lib.mine + " 首" : "") : "，讀取中…") + "。" + (lib.pending ? "另外有 " + lib.pending + " 首新歌正在查原曲片段，查到就會加進來（第一次大約需要 " + Math.ceil(lib.pending * 3.5 / 60) + " 分鐘，之後就不用再等）。" : "") + (lib.look && lib.look.err ? "有 " + lib.look.err + " 首查片段時連線失敗（" + esc(lib.look.lastErr || "") + "），下次開房會再試。" : "")) + "</div>";
+    var minP = MD.min, maxP = MD.max || 99;
+    if (MD.group === "sing") {
+      h += '<details class="mic"' + (micTest ? " open" : "") + '><summary>🎤 麥克風測試</summary><div class="muted small-t">按下後唱六秒，確認系統聽得到旋律和歌詞。</div>';
+      if (micTest && micTest.running) h += '<div class="meter"><i id="testLevel"></i></div><div class="heard" id="testText"></div><div class="muted small-t"><span class="rec-dot"></span>錄音中…</div>';
+      else h += '<p><button class="btn small" data-a="micTest">開始測試</button></p>' + (micTest && micTest.result ? '<div class="heard">' + esc(micTest.result) + "</div>" : "");
+      h += "</details>";
+    }
+    if (isHost) h += '<button class="btn primary full go" data-a="start" ' + (S.players.length < minP || S.players.length > maxP ? "disabled" : "") + ">" + (S.players.length < minP ? "這款至少需要 " + minP + " 位玩家" : S.players.length > maxP ? "這款最多 " + maxP + " 位玩家" : "▶ 開始" + esc(MD.name)) + "</button>";
+    else h += '<div class="waiting">等房主按開始…</div>';
     h += "</div>";
-    h += '<div class="card"><h2>聲音</h2>' + volControl() + (soundHelp ? soundHelpBox() : '<div class="muted small-t">按「測試聲音」會響兩聲。聽不到的話，<a href="#" data-a="soundHelp">看檢查方法</a>。</div>') + "</div>";
-    if (MODES[S.mode].group === "sing") h += '<div class="card"><h2>麥克風測試</h2><div class="muted small-t">按下後唱六秒，確認系統聽得到旋律和歌詞。</div>';
-    if (micTest && micTest.running) h += '<div class="meter"><i id="testLevel"></i></div><div class="heard" id="testText"></div><div class="muted small-t"><span class="rec-dot"></span>錄音中…</div>';
-    else if (MODES[S.mode].group === "sing") h += '<p><button class="btn small" data-a="micTest">開始測試</button></p>' + (micTest && micTest.result ? '<div class="heard">' + esc(micTest.result) + "</div>" : "");
-    if (MODES[S.mode].group === "sing") h += "</div>";
-    var minP = MODES[S.mode].min;
-    if (isHost) h += '<button class="btn primary full" data-a="start" ' + (S.players.length < minP ? "disabled" : "") + ">" + (S.players.length < minP ? "這個玩法至少需要 " + minP + " 位玩家" : "開始遊戲") + "</button>";
-    else h += '<div class="card muted" style="text-align:center">等待房主開始遊戲…</div>';
+
+    // 遊戲櫃
+    h += '<div class="card"><h2>🎪 遊戲櫃（' + GAME_COUNT + " 款）" + (isHost ? "：點一下就換" : "：點一下跟房主許願") + "</h2>";
+    h += '<div class="tabs">' + GROUPS.map(function (g) { return '<button data-a="lobbyTab" data-v="' + g[0] + '" class="tab g-' + g[0] + (lobbyTab === g[0] ? " on" : "") + '">' + g[2] + " " + g[1] + "</button>"; }).join("") + "</div>";
+    h += '<div class="games">' + Object.keys(MODES).filter(function (m) { return MODES[m].group === lobbyTab && !MODES[m].hidden; }).map(function (m) {
+      var who = Object.keys(wishes).filter(function (pid) { return wishes[pid] === m && P(pid); });
+      var mine = wishes[S.me] === m;
+      return '<button class="gcard g-' + MODES[m].group + (m === shown ? " on" : "") + (mine ? " wished" : "") + (who.length ? " has-wish" : "") + '" data-a="pickGame" data-v="' + m + '"><span class="gicon">' + ICONS[m] + '</span><b>' + MODES[m].name + "</b><small>" + gameTags(m).join("・") + "</small>" +
+        (m === shown ? '<i class="now-badge">現在</i>' : "") + (who.length ? '<i class="wish-badge">🙋' + who.map(function (pid) { return P(pid).name; }).map(esc).join("、") + "</i>" : "") + "</button>";
+    }).join("") + "</div></div>";
     h += '<p><button class="btn ghost small" data-a="leave">離開房間</button></p>';
     return h;
   }
 
+  function endButtons() {
+    if (S.hostId !== S.me) return '<p class="muted">等房主決定：再玩一次，或回房間換一款</p>';
+    return '<div class="end-btns"><button class="btn primary" data-a="again">🔁 再玩一次' + esc(MODE_NAME[S.mode]) + '</button><button class="btn cyan" data-a="restart">🎪 回房間換遊戲</button></div>';
+  }
   function gameView() {
     var relay = S.mode !== "kill", party = !!S.party;
-    var h = '<div class="topbar"><button class="pill pill-btn" data-a="volToggle">🔊 <span data-vol-label>' + Math.round(vol * 100) + '%</span></button><span class="pill">房號 ' + esc(S.code) + "</span>";
-    if (party) h += '<span class="pill">' + esc(MODE_NAME[S.mode]) + '</span><span class="pill">' + esc(S.party.progress || "") + "</span></div>";
-    else h += (relay ? '<span class="pill">第 ' + S.qIdx + " / " + S.qTotal + " 題</span>" : '<span class="pill">第 ' + S.round + " 輪</span>") + '<span class="pill ' + S.phase + '">' + esc(S.phaseName) + "</span>" + (relay ? "" : '<span class="pill">牌堆 ' + S.deckCount + "</span>") + "</div>";
+    var h = '<div class="topbar">' + logoMini() + '<button class="pill pill-btn" data-a="volToggle">🔊 <span data-vol-label>' + Math.round(vol * 100) + '%</span></button><span class="pill">房號 ' + esc(S.code) + "</span>";
+    if (party) h += '<span class="pill game-pill">' + ICONS[S.mode] + " " + esc(MODE_NAME[S.mode]) + '</span><span class="pill">' + esc(S.party.progress || "") + "</span></div>";
+    else h += '<span class="pill game-pill">' + ICONS[S.mode] + " " + esc(MODE_NAME[S.mode]) + "</span>" + (relay ? '<span class="pill">第 ' + S.qIdx + " / " + S.qTotal + " 題</span>" : '<span class="pill">第 ' + S.round + " 輪</span>") + '<span class="pill ' + S.phase + '">' + esc(S.phaseName) + "</span>" + (relay ? "" : '<span class="pill">牌堆 ' + S.deckCount + "</span>") + "</div>";
     if (volOpen) h += '<div class="card">' + volControl() + (soundHelp ? soundHelpBox() : "") + "</div>";
     if (blocked) h += '<button class="bigbtn" data-a="playBlocked">🔊 瀏覽器擋住了原曲，點這裡播放</button>';
     var targetMode = !relay && !!sel && S.turnId === S.me && !S.pending;
@@ -555,24 +597,24 @@
     h += '<details class="card"><summary>對局紀錄</summary><div class="log">' + S.log.slice().reverse().map(function (l) { return "<div>" + esc(l.text) + "</div>"; }).join("") + "</div></details>";
     h += '<p><button class="btn ghost small" data-a="leave">離開房間</button></p>';
     if (S.status === "ended" && S.mode === "telephone") {
-      h += '<div class="overlay"><div class="big warm">傳情畫意</div><div class="small">全部看完了！</div>';
-      h += S.hostId === S.me ? '<p><button class="btn primary" data-a="restart">回到等待室再來一局</button></p>' : '<p class="muted">等待房主開下一局</p>';
+      h += '<div class="overlay"><div class="big warm">📞 傳情畫意</div><div class="small">全部看完了！</div>';
+      h += endButtons();
       h += "</div>";
     } else if (S.status === "ended" && S.mode === "justone" && S.party) {
       var sc = S.party.score, rate = JO_RATING.filter(function (r) { return sc >= Math.round(r[0] * S.party.total / 13); })[0];
       h += '<div class="overlay"><div class="big warm">' + sc + " / " + S.party.total + '</div><div class="small">' + (rate ? rate[1] : "") + "</div>";
-      h += S.hostId === S.me ? '<p><button class="btn primary" data-a="restart">回到等待室再來一局</button></p>' : '<p class="muted">等待房主開下一局</p>';
+      h += endButtons();
       h += "</div>";
     } else if (S.status === "ended") {
       var tops = relay ? S.players.filter(function (p) { return scoreOf(p.id) === Math.max.apply(null, S.players.map(function (q) { return scoreOf(q.id); })); }) : [];
       var tie = relay && tops.length > 1;
-      h += '<div class="overlay"><div class="big warm">' + (tie ? tops.map(function (p) { return esc(p.name); }).join("、") : N(S.winnerId)) + '</div><div class="small">' + (tie ? "平手！" : "獲勝！") + "</div>";
+      var winText = tie ? tops.map(function (p) { return p.name; }).join("、") : (P(S.winnerId) || { name: "?" }).name;
+      h += '<div class="overlay"><div class="trophy">🏆</div><div class="big warm' + (winText.length > 5 ? " long" : "") + '">' + esc(winText) + '</div><div class="small">' + (tie ? "平手！" : "獲勝！") + "</div>";
       if (relay) {
         var rank = S.players.slice().sort(function (a, b) { return scoreOf(b.id) - scoreOf(a.id); });
         h += '<div class="ranklist">' + rank.map(function (p, i) { return "<div><span>" + (i + 1) + ". " + esc(p.name) + "</span><b>" + scoreOf(p.id) + (S.mode === "dice" ? " 顆骰子" : " 分") + "</b></div>"; }).join("") + "</div>";
       }
-      if (S.hostId === S.me) h += '<p><button class="btn primary" data-a="restart">回到等待室再來一局</button></p>';
-      else h += '<p class="muted">等待房主開下一局</p>';
+      h += endButtons();
       h += "</div>";
     }
     return h;
@@ -630,6 +672,11 @@
     return h;
   }
 
+  // 公布答案時，在每個選項旁邊列出選了它的人
+  function whoPicked(pids) {
+    if (!pids.length) return "";
+    return '<span class="who">' + pids.map(function (id) { return '<i class="' + (id === S.me ? "me" : "") + '">' + (id === S.me ? "你" : N(id)) + "</i>"; }).join("") + "</span>";
+  }
   function guessView() {
     var pd = S.pending, me = S.me, h = "";
     if (S.status === "ended") return '<div class="head">猜歌結束</div>';
@@ -645,7 +692,8 @@
       h += ansReplayBtn(S.answerClip);
       h += '<div class="opts">' + g.options.map(function (o) {
         var cls = o.id === rv.correctId ? " right" : o.id === g.mine ? " wrong" : "";
-        return '<div class="opt' + cls + '"><span><div class="ti">' + esc(o.title) + '</div><div class="ar">' + esc(o.artist) + "</div></span>" + (o.id === g.mine ? "<span>你選的</span>" : "") + "</div>";
+        var who = rv.results.filter(function (r) { return r.opt === o.id; }).map(function (r) { return r.pid; });
+        return '<div class="opt' + cls + '"><span><div class="ti">' + (o.id === rv.correctId ? "✅ " : "") + esc(o.title) + '</div><div class="ar">' + esc(o.artist) + "</div></span>" + whoPicked(who) + "</div>";
       }).join("") + "</div>";
       return h + timerBar();
     }
@@ -1113,7 +1161,8 @@
       else if (rev && P.mine === i) cls += " wrong";
       else if (P.mine === i) cls += " picked";
       var can = !rev && open && P.mine === null;
-      return '<button class="' + cls + '" ' + (can ? 'data-a="qzAns" data-v="' + i + '"' : "disabled") + "><span>" + esc(o) + "</span></button>";
+      var who = rev ? (P.results || []).filter(function (r) { return r.i === i; }).map(function (r) { return r.pid; }) : [];
+      return '<button class="' + cls + '" ' + (can ? 'data-a="qzAns" data-v="' + i + '"' : "disabled") + "><span>" + (rev && i === P.answer ? "✅ " : "") + esc(o) + "</span>" + whoPicked(who) + "</button>";
     }).join("") + "</div>";
     if (!rev) {
       if (P.mine !== null) h += '<div class="desc">已作答，等其他人（' + P.answered + "）…</div>";
@@ -1565,6 +1614,11 @@
       h += '<div class="ranklist">' + rv.results.slice().sort(function (x, y) { return y.pts - x.pts; }).map(function (r) {
         return "<div><span>" + N(r.pid) + "</span><b>" + (r.ok ? "+" + r.pts + "（" + r.sec + " 秒）" : "猜錯") + "</b></div>";
       }).join("") + "<div><span>" + N(P.hummer) + "（哼的人）</span><b>+" + rv.hummerPts + "</b></div></div>";
+      if (P.options) h += '<div class="opts">' + P.options.map(function (o) {
+        var who = rv.results.filter(function (r) { return r.opt === o.id; }).map(function (r) { return r.pid; });
+        var cls = o.id === rv.correctId ? " right" : who.indexOf(S.me) >= 0 ? " wrong" : "";
+        return '<div class="opt' + cls + '"><span><div class="ti">' + (o.id === rv.correctId ? "✅ " : "") + esc(o.title) + '</div><div class="ar">' + esc(o.artist) + "</div></span>" + whoPicked(who) + "</div>";
+      }).join("") + "</div>";
       return h + timerBar();
     }
     if (P.step === "prep") {
@@ -1805,18 +1859,23 @@
       if (i >= 0) { if (cur.length === 1) return toast("至少要選一種語言"); cur.splice(i, 1); } else cur.push(v);
       return send({ t: "settings", cats: cur.join(",") });
     }
-    if (a === "homeMode") { homeMode = v; return render(); }
+    if (a === "lobbyTab") { lobbyTab = v; return render(); }
+    if (a === "pickGame") {
+      if (S.hostId === S.me) return send({ t: "settings", mode: v });
+      return send({ t: "wish", mode: (S.wishes || {})[S.me] === v ? "" : v });
+    }
+    if (a === "again") { libCount = null; return send({ t: "again" }); }
     if (a === "forget") { clearSession(); S = null; return render(); }
     if (a === "create" || a === "join") {
       var name = (document.getElementById("name").value || "").trim();
       if (!name) return toast("請先輸入暱稱");
       try { localStorage.setItem("mk_name", name); } catch (x) {}
-      if (a === "create") return createRoom(name, homeMode, false);
+      if (a === "create") return createRoom(name, lastMode(), false);
       var room = (document.getElementById("room").value || "").trim();
       if (!/^\d{4}$/.test(room)) return toast("房號是四位數字");
       return joinRoom(room, name);
     }
-    if (a === "start") return send({ t: "start" });
+    if (a === "start") { try { localStorage.setItem("mk_lastMode", S.mode); } catch (x) {} return send({ t: "start" }); }
     if (a === "setMode") return send({ t: "settings", mode: v });
     if (a === "setQ") return send({ t: "settings", questions: Number(v) });
     if (a === "recStart") return recStart();
@@ -1998,6 +2057,14 @@
     }
   }
 
+  // 只在本機測試環境：直接結束目前這局（測「再玩一次」「回房間換遊戲」用）
+  window.MK_TEST_END = function () {
+    if (!host || !/localhost/.test(CFG.firebaseUrl || "")) return false;
+    var r = host.room;
+    r.clearTimer(); r.status = "ended"; r.winnerId = r.players[0].id; r.addLog("測試：直接結束");
+    host.flush();
+    return true;
+  };
   window.MK_DEBUG = function () { return { host: host ? { stopped: host.stopped, timers: host.timers.length, kind: host.room && host.room.timerKind } : null, hostStarting: hostStarting, meta: meta, pid: session && session.pid }; };
   render();
   if (session) joinRoom(session.room, session.name, true);

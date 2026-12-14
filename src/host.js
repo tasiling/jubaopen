@@ -379,8 +379,12 @@ MKHost.prototype.handle = function (a) {
     }
     if (!room.player(pid)) return;
     switch (a.t) {
+      case "again":
+        room.restart(pid);
+        /* falls through */
       case "start":
         if (room.hostId !== pid) fail("只有房主可以開始遊戲");
+        if (room.settings.wishes) Object.keys(room.settings.wishes).forEach(function (k) { if (room.settings.wishes[k] === room.mode || (room.mode === "kwchain" && room.settings.wishes[k] === "keyword")) delete room.settings.wishes[k]; });
         self.fb.del(self.base + "/canvas").catch(function () {});
         var MM = Room.modes[room.mode];
         if (MM && !(typeof MM.needsSongs === "function" ? MM.needsSongs(room) : MM.needsSongs)) return room.start(pid, []);
@@ -391,6 +395,7 @@ MKHost.prototype.handle = function (a) {
       case "act": return room.act(pid, a.a, a);
       case "restart": self.fb.del(self.base + "/canvas").catch(function () {}); return room.restart(pid);
       case "kick": return room.removePlayer(pid, a.target);
+      case "wish": return room.wish(pid, typeof a.mode === "string" && (a.mode === "kill" || a.mode === "relay" || a.mode === "guess" || Room.modes[a.mode]) ? a.mode : "");
       case "leave": if (room.status === "lobby") room.removePlayer(pid, pid); return;
       case "settings":
         if (room.hostId !== pid) fail("只有房主可以改設定");

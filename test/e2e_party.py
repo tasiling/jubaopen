@@ -32,7 +32,7 @@ with sync_playwright() as pw:
     def setup(mode, names=("全零", "弟弟", "妹妹")):
         ps = [page() for _ in names]
         a = ps[0]
-        a.fill("#name", names[0]); a.click(f"[data-a=homeMode][data-v={mode}]"); a.click("[data-a=create]")
+        a.fill("#name", names[0]); a.evaluate("m => localStorage.setItem('mk_lastMode', m)", mode); a.click("[data-a=create]")
         a.wait_for_selector(".lobby-code", timeout=8000)
         code = a.inner_text(".lobby-code").strip()
         for p, n in zip(ps[1:], names[1:]):
@@ -136,6 +136,7 @@ with sync_playwright() as pw:
     gs.screenshot(path=SHOTS + "p_hum_guess.png", full_page=True)
     gs.locator("button.opt[data-a=humAns]").first.click()
     check(wait_text(hm, "哼的人"), "哼唱猜歌：作答後公布答案和得分")
+    check(hm.locator(".opt.right").count() == 1 and ("弟弟" if gs is b else "全零") in hm.inner_text(".opts"), "哼唱猜歌：公布答案時看得到每個人選了哪個")
     for p in ps: p.close()
 
     # ───── 關鍵字接唱 ─────
