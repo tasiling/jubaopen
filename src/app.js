@@ -42,8 +42,7 @@
   var MODE_NAME = {}, MODE_DESC = {};
   Object.keys(MODES).forEach(function (k) { MODE_NAME[k] = MODES[k].name; MODE_DESC[k] = MODES[k].desc; });
   var GROUPS = [["sing", "開口唱", "🎤"], ["listen", "聽歌猜歌", "🎧"], ["draw", "畫畫", "🎨"], ["talk", "推理嘴砲", "🕵️"], ["cards", "卡牌桌遊", "🃏"]];
-  var ICONS = { kill: "⚔️", relay: "🎶", keyword: "🔤", kwchain: "🔤", guess: "🎧", timeline: "📅", hum: "🎵", cards: "🎴", emoji: "😜", quiz: "⚡", fill: "✏️", bingo: "🎱",
-    draw: "🎨", telephone: "📞", undercover: "🕵️", justone: "💡", dice: "🎲", liarbar: "🍺", roach: "🪳", uno: "🌈", halli: "🔔", nimmt: "🐮", letter: "💌", muffin: "🧁" };
+  function GI(m, cls) { return window.MK_ICON ? window.MK_ICON(m, cls) : ""; } // 自製立體圖示（icons.js）
   var GAME_COUNT = Object.keys(MODES).filter(function (m) { return !MODES[m].hidden; }).length;
   function modeUsesSongs(m, st) { var s = MODES[m].songs; return s === "maybe" ? !!(st && st.drawSource === "songs") : !!s; }
   function modeSeg(action, cur) {
@@ -461,7 +460,7 @@
   function logoMini() { return '<span class="brand-mini"><span class="neon-c">娛樂</span><span class="neon-p">聚寶盆</span></span>'; }
   function homeView() {
     var h = logoBig() + '<p class="sub">開一間房，把家人朋友找進來，' + GAME_COUNT + ' 款遊戲隨時換著玩。</p>';
-    var mq = GROUPS.map(function (g) { return "<span>" + g[2] + " " + g[1] + "</span>"; }).join("") + Object.keys(MODES).filter(function (m) { return !MODES[m].hidden; }).map(function (m) { return "<span>" + ICONS[m] + " " + MODES[m].name + "</span>"; }).join("");
+    var mq = GROUPS.map(function (g) { return "<span>" + GI("cat-" + g[0]) + g[1] + "</span>"; }).join("") + Object.keys(MODES).filter(function (m) { return !MODES[m].hidden; }).map(function (m) { return "<span>" + GI(m) + MODES[m].name + "</span>"; }).join("");
     h += '<div class="marquee" aria-hidden="true"><div>' + mq + mq + "</div></div>";
     if (session && !S) h += '<div class="card">正在連回房間 ' + esc(session.room) + '…<p><button class="btn small ghost" data-a="forget">不連了，回首頁</button></p></div>';
     h += '<div class="card"><h2>你的暱稱</h2><input id="name" class="field" maxlength="12" placeholder="例如：全零" value="' + esc(lastName()) + '"></div>';
@@ -502,7 +501,7 @@
     h += "</div></div>";
 
     // 現在要玩
-    h += '<div class="card now g-' + MD.group + '"><div class="now-head"><span class="gicon">' + ICONS[S.mode] + '</span><div><div class="muted small-t">現在要玩</div><div class="now-name">' + esc(MD.name) + '</div><div class="gtags">' + gameTags(S.mode).map(function (x) { return "<span>" + x + "</span>"; }).join("") + "</div></div></div>";
+    h += '<div class="card now g-' + MD.group + '"><div class="now-head"><span class="gicon">' + GI(S.mode) + '</span><div><div class="muted small-t">現在要玩</div><div class="now-name">' + esc(MD.name) + '</div><div class="gtags">' + gameTags(S.mode).map(function (x) { return "<span>" + x + "</span>"; }).join("") + "</div></div></div>";
     h += '<div class="now-desc">' + MODE_DESC[S.mode] + "</div>";
     if (isHost) {
       if (MD.variant) h += '<div class="muted small-t">關鍵字接唱的玩法</div><div class="seg"><button data-a="setMode" data-v="keyword" class="' + (S.mode === "keyword" ? "on" : "") + '">搶答</button><button data-a="setMode" data-v="kwchain" class="' + (S.mode === "kwchain" ? "on" : "") + '">輪流接力</button></div>';
@@ -542,11 +541,11 @@
 
     // 遊戲櫃
     h += '<div class="card"><h2>🎪 遊戲櫃（' + GAME_COUNT + " 款）" + (isHost ? "：點一下就換" : "：點一下跟房主許願") + "</h2>";
-    h += '<div class="tabs">' + GROUPS.map(function (g) { return '<button data-a="lobbyTab" data-v="' + g[0] + '" class="tab g-' + g[0] + (lobbyTab === g[0] ? " on" : "") + '">' + g[2] + " " + g[1] + "</button>"; }).join("") + "</div>";
+    h += '<div class="tabs">' + GROUPS.map(function (g) { return '<button data-a="lobbyTab" data-v="' + g[0] + '" class="tab g-' + g[0] + (lobbyTab === g[0] ? " on" : "") + '">' + GI("cat-" + g[0]) + g[1] + "</button>"; }).join("") + "</div>";
     h += '<div class="games">' + Object.keys(MODES).filter(function (m) { return MODES[m].group === lobbyTab && !MODES[m].hidden; }).map(function (m) {
       var who = Object.keys(wishes).filter(function (pid) { return wishes[pid] === m && P(pid); });
       var mine = wishes[S.me] === m;
-      return '<button class="gcard g-' + MODES[m].group + (m === shown ? " on" : "") + (mine ? " wished" : "") + (who.length ? " has-wish" : "") + '" data-a="pickGame" data-v="' + m + '"><span class="gicon">' + ICONS[m] + '</span><b>' + MODES[m].name + "</b><small>" + gameTags(m).join("・") + "</small>" +
+      return '<button class="gcard g-' + MODES[m].group + (m === shown ? " on" : "") + (mine ? " wished" : "") + (who.length ? " has-wish" : "") + '" data-a="pickGame" data-v="' + m + '"><span class="gicon">' + GI(m) + '</span><b>' + MODES[m].name + "</b><small>" + gameTags(m).join("・") + "</small>" +
         (m === shown ? '<i class="now-badge">現在</i>' : "") + (who.length ? '<i class="wish-badge">🙋' + who.map(function (pid) { return P(pid).name; }).map(esc).join("、") + "</i>" : "") + "</button>";
     }).join("") + "</div></div>";
     h += '<p><button class="btn ghost small" data-a="leave">離開房間</button></p>';
@@ -560,8 +559,8 @@
   function gameView() {
     var relay = S.mode !== "kill", party = !!S.party;
     var h = '<div class="topbar">' + logoMini() + '<button class="pill pill-btn" data-a="volToggle">🔊 <span data-vol-label>' + Math.round(vol * 100) + '%</span></button><span class="pill">房號 ' + esc(S.code) + "</span>";
-    if (party) h += '<span class="pill game-pill">' + ICONS[S.mode] + " " + esc(MODE_NAME[S.mode]) + '</span><span class="pill">' + esc(S.party.progress || "") + "</span></div>";
-    else h += '<span class="pill game-pill">' + ICONS[S.mode] + " " + esc(MODE_NAME[S.mode]) + "</span>" + (relay ? '<span class="pill">第 ' + S.qIdx + " / " + S.qTotal + " 題</span>" : '<span class="pill">第 ' + S.round + " 輪</span>") + '<span class="pill ' + S.phase + '">' + esc(S.phaseName) + "</span>" + (relay ? "" : '<span class="pill">牌堆 ' + S.deckCount + "</span>") + "</div>";
+    if (party) h += '<span class="pill game-pill">' + GI(S.mode) + esc(MODE_NAME[S.mode]) + '</span><span class="pill">' + esc(S.party.progress || "") + "</span></div>";
+    else h += '<span class="pill game-pill">' + GI(S.mode) + esc(MODE_NAME[S.mode]) + "</span>" + (relay ? '<span class="pill">第 ' + S.qIdx + " / " + S.qTotal + " 題</span>" : '<span class="pill">第 ' + S.round + " 輪</span>") + '<span class="pill ' + S.phase + '">' + esc(S.phaseName) + "</span>" + (relay ? "" : '<span class="pill">牌堆 ' + S.deckCount + "</span>") + "</div>";
     if (volOpen) h += '<div class="card">' + volControl() + (soundHelp ? soundHelpBox() : "") + "</div>";
     if (blocked) h += '<button class="bigbtn" data-a="playBlocked">🔊 瀏覽器擋住了原曲，點這裡播放</button>';
     var targetMode = !relay && !!sel && S.turnId === S.me && !S.pending;
