@@ -19,6 +19,10 @@
     keyword: { name: "關鍵字接唱", group: "sing", min: 1, songs: false, counts: [5, 10, 15], label: "題數", unit: " 題", variant: "race", desc: "搶答版：畫面出現一個字，搶著唱出含有這個字的歌，系統聽到就過關。" },
     kwchain: { name: "關鍵字接唱", group: "sing", min: 2, songs: false, counts: [3, 5, 7], label: "輪數", unit: " 輪", variant: "chain", hidden: true, desc: "接力版：每輪一個字，大家輪流說歌名、唱出含這個字的歌詞；同一輪不能唱重複的歌，接不下去就出局，最後留下的人得分。" },
     cards: { name: "歌卡比大小", group: "listen", min: 2, songs: true, counts: [5, 8, 10], label: "題數", unit: " 題", desc: "每人五張歌卡，看題目（哪首最新、歌名最長、最適合分手時唱…）出一張最符合的，比數據或大家投票。" },
+    emoji: { name: "Emoji 猜歌", group: "listen", min: 2, songs: true, counts: [1, 2, 3], label: "每人出題幾次", unit: " 次", desc: "出題的人只能用表情符號形容歌名，其他人打歌名猜；40 秒後猜不到的人可以改用四選一（分數減半）。" },
+    quiz: { name: "音樂快問快答", group: "listen", min: 1, songs: true, counts: [10, 15, 20], label: "題數", unit: " 題", desc: "從曲庫自動出四選一的題目：誰唱的、哪一年、哪部劇的歌、聽片段猜歌手、這句歌詞出自哪首。越快答對分數越高。" },
+    fill: { name: "歌詞填空", group: "listen", min: 1, songs: true, counts: [10, 15], label: "題數", unit: " 題", desc: "真正的歌詞挖掉幾個字，打出缺的字；越後面挖越多。只出華語和英文歌。" },
+    bingo: { name: "音樂賓果", group: "listen", min: 1, songs: true, counts: [1, 2, 10], countLabels: { 1: "一條線", 2: "兩條線", 10: "全滿" }, label: "勝利條件", unit: "", desc: "每人一張 4×4 的歌名賓果卡，放歌時不顯示歌名，聽出來而且卡上有就點；點錯會鎖住一首歌的時間。" },
     uno: { name: "UNO", group: "word", min: 2, songs: false, counts: [1, 3, 5], label: "局數", unit: " 局", desc: "同顏色、同數字或同符號就能出，有禁止、迴轉、+2、萬用 +4；剩一張要按「UNO!」，被抓到罰抽兩張。" },
     halli: { name: "德國心臟病", group: "word", min: 2, songs: false, counts: [3, 5, 8], label: "遊戲時間", unit: " 分鐘", desc: "輪流翻水果牌，桌上同一種水果剛好 5 個就搶按鈴，最快的人收走桌上的牌；按錯要給大家一張。比的是看到牌之後的反應速度。" },
     dice: { name: "吹牛骰", group: "word", min: 2, songs: false, counts: [3, 4, 5], label: "每人骰子數", unit: " 顆", desc: "每人幾顆骰子只看得到自己的，輪流喊「幾個幾」，不信就開！一點萬用，輸的人少一顆骰子。" },
@@ -32,7 +36,7 @@
   };
   var MODE_NAME = {}, MODE_DESC = {};
   Object.keys(MODES).forEach(function (k) { MODE_NAME[k] = MODES[k].name; MODE_DESC[k] = MODES[k].desc; });
-  var GROUPS = [["sing", "要唱歌"], ["listen", "聽歌、不用唱"], ["draw", "畫圖"], ["word", "派對桌遊（不用歌）"]];
+  var GROUPS = [["sing", "要唱歌"], ["listen", "猜歌、不用唱"], ["draw", "畫圖"], ["word", "派對桌遊（不用歌）"]];
   function modeUsesSongs(m, st) { var s = MODES[m].songs; return s === "maybe" ? !!(st && st.drawSource === "songs") : !!s; }
   function modeSeg(action, cur) {
     return GROUPS.map(function (g) {
@@ -132,6 +136,7 @@
     if (S && S.party && S.party.kind === "hum" && S.party.step === "reveal") return S.party.clip;
     var pa = partyAnsClip();
     if (pa) return pa;
+    if (S && S.party && S.party.playClip) return S.party.playClip;
     if (pd && pd.relay && pd.step === "listen") return pd.relay.clip;
     if (pd && pd.guess && pd.step === "answer") return pd.guess.clip;
     if (pd && pd.sing && pd.step === "sing") return pd.sing.clip;
@@ -471,7 +476,7 @@
       var MD = MODES[S.mode];
       if (MD.variant) h += '<div class="muted small-t">關鍵字接唱的玩法</div><div class="seg"><button data-a="setMode" data-v="keyword" class="' + (S.mode === "keyword" ? "on" : "") + '">搶答</button><button data-a="setMode" data-v="kwchain" class="' + (S.mode === "kwchain" ? "on" : "") + '">輪流接力</button></div>';
       if (MD.counts) {
-        h += '<div class="muted small-t">' + MD.label + '</div><div class="seg">' + MD.counts.map(function (n) { return '<button data-a="setQ" data-v="' + n + '" class="' + (S.qTotalSetting === n ? "on" : "") + '">' + n + MD.unit + "</button>"; }).join("") + "</div>";
+        h += '<div class="muted small-t">' + MD.label + '</div><div class="seg">' + MD.counts.map(function (n) { return '<button data-a="setQ" data-v="' + n + '" class="' + (S.qTotalSetting === n ? "on" : "") + '">' + (MD.countLabels ? MD.countLabels[n] : n + MD.unit) + "</button>"; }).join("") + "</div>";
       }
       if (S.mode === "guess") {
         h += '<div class="muted small-t">難度</div><div class="seg wrap">' + GUESS_LV.map(function (x) { return '<button data-a="setGuessLv" data-v="' + x[0] + '" class="' + ((S.guessLevel || "auto") === x[0] ? "on" : "") + '">' + x[1] + "</button>"; }).join("") + "</div>";
@@ -486,7 +491,7 @@
         h += '<div class="muted small-t">語言（可複選）</div><div class="seg wrap">' + CATS.map(function (c) { return '<button data-a="setCat" data-v="' + c[0] + '" class="' + (cs.indexOf(c[0]) >= 0 ? "on" : "") + '">' + c[1] + "</button>"; }).join("") + "</div>";
         h += '<div class="muted small-t">主題（可複選，括號是符合所選語言的歌數）</div><div class="seg wrap">' + THEMES.map(function (c) { return '<button data-a="setTheme" data-v="' + c[0] + '" class="' + (ths.indexOf(c[0]) >= 0 ? "on" : "") + '">' + c[1] + (tc[c[0]] != null ? "（" + tc[c[0]] + "）" : "") + "</button>"; }).join("") + "</div>";
       }
-    } else h += '<div class="muted small-t">玩法：' + MODE_NAME[S.mode] + (MODES[S.mode].counts ? "，" + MODES[S.mode].label + " " + S.qTotalSetting + MODES[S.mode].unit : "") + (S.mode === "hum" ? "，" + (S.humStyle === "zhuyin" ? "隨機注音" : "用哼的") : "") + (S.mode === "guess" ? "，難度：" + guessLvName(S.guessLevel) + "（" + guessLvDesc(S.guessLevel) + "）" : "") + "</div><div class=\"muted small-t\">" + MODE_DESC[S.mode] + "</div>";
+    } else h += '<div class="muted small-t">玩法：' + MODE_NAME[S.mode] + (MODES[S.mode].counts ? "，" + MODES[S.mode].label + " " + (MODES[S.mode].countLabels ? MODES[S.mode].countLabels[S.qTotalSetting] || S.qTotalSetting : S.qTotalSetting + MODES[S.mode].unit) : "") + (S.mode === "hum" ? "，" + (S.humStyle === "zhuyin" ? "隨機注音" : "用哼的") : "") + (S.mode === "guess" ? "，難度：" + guessLvName(S.guessLevel) + "（" + guessLvDesc(S.guessLevel) + "）" : "") + "</div><div class=\"muted small-t\">" + MODE_DESC[S.mode] + "</div>";
     function nameOf(list, k) { return (list.filter(function (x) { return x[0] === k; })[0] || [k, k])[1]; }
     var lib = S.lib || {}, thNames = (lib.cats || ["zh"]).map(function (c) { return nameOf(CATS, c); }).join("、") + "的" + (lib.themes || ["hot"]).map(function (t) { return nameOf(THEMES, t); }).join("、");
     if (modeUsesSongs(S.mode, { drawSource: S.drawSource })) h += '<div class="muted small-t">' + (S.useDemo ? "這局使用示範曲庫（歌名與歌詞都是示範文字，沒有原曲片段）。" : "這局的歌：" + esc(thNames) + (lib.count != null ? "，共 " + lib.count + " 首" + (lib.mine ? "，含你自己加的 " + lib.mine + " 首" : "") : "，讀取中…") + "。" + (lib.pending ? "另外有 " + lib.pending + " 首新歌正在查原曲片段，查到就會加進來（第一次大約需要 " + Math.ceil(lib.pending * 3.5 / 60) + " 分鐘，之後就不用再等）。" : "") + (lib.look && lib.look.err ? "有 " + lib.look.err + " 首查片段時連線失敗（" + esc(lib.look.lastErr || "") + "），下次開房會再試。" : "")) + "</div>";
@@ -518,7 +523,8 @@
       if (pickable) cls += " pickable";
       h += "<" + (pickable ? 'button data-a="target" data-id="' + p.id + '"' : "div") + ' class="' + cls + '">';
       h += '<div class="nm">' + esc(p.name) + (p.id === S.me ? ' <span class="tag me">你</span>' : "") + "</div>";
-      if (S.mode === "halli" && S.party) h += '<div class="hp" style="color:var(--warn)">' + (S.party.out.indexOf(p.id) >= 0 ? "出局" : "🃏 " + scoreOf(p.id) + " 張") + "</div>";
+      if (S.mode === "bingo" && S.party && S.party.prog[p.id]) h += '<div class="hp" style="color:var(--warn)">圈 ' + S.party.prog[p.id].marked + " 格・" + S.party.prog[p.id].lines + " 線</div>";
+      else if (S.mode === "halli" && S.party) h += '<div class="hp" style="color:var(--warn)">' + (S.party.out.indexOf(p.id) >= 0 ? "出局" : "🃏 " + scoreOf(p.id) + " 張") + "</div>";
       else if (S.mode === "uno" && S.party) h += '<div class="hp" style="color:var(--warn)">' + S.party.counts[p.id] + " 張手牌・" + scoreOf(p.id) + " 分</div>";
       else if (S.mode === "dice" && S.party) h += '<div class="hp" style="color:var(--warn)">' + (S.party.counts[p.id] > 0 ? "🎲 " + S.party.counts[p.id] + " 顆" : "出局") + "</div>";
       else if (S.mode === "kwchain" && S.party) h += '<div class="hp" style="color:var(--warn)">' + scoreOf(p.id) + " 分" + (S.party.out.indexOf(p.id) >= 0 ? "・這輪出局" : "") + "</div>";
@@ -1042,6 +1048,113 @@
     return h;
   }
 
+  // ── Emoji 猜歌 ──
+  function guessFeed(feed) {
+    return '<div class="feed">' + feed.slice().reverse().map(function (f) {
+      return "<div>" + (f.ok ? '<b style="color:var(--good)">' + N(f.pid) + " 猜對了！</b>" : f.near && f.text === null ? N(f.pid) + "：<i>很接近了</i>" : N(f.pid) + "：" + esc(f.text) + (f.near ? " <i>（很接近）</i>" : "")) + "</div>";
+    }).join("") + "</div>";
+  }
+  function emojiView(P) {
+    var me = S.me, giver = P.giver === me, rev = P.step === "reveal" || S.status === "ended", h = "";
+    h += '<div class="head">' + (giver ? "輪到你出題" : N(P.giver) + " 出題") + "</div>";
+    if (P.step === "choose") {
+      if (giver) h += '<div class="desc">選一首歌，等一下只能用表情符號形容它：</div><div class="opts">' + P.options.map(function (o, i) { return '<button class="opt" data-a="emPick" data-v="' + i + '"><span><div class="ti">' + esc(o.title) + '</div><div class="ar">' + esc(o.artist) + "</div></span></button>"; }).join("") + "</div>";
+      else h += '<div class="desc">' + N(P.giver) + " 正在選歌…</div>";
+      return h + timerBar();
+    }
+    if (P.step === "clue") {
+      if (giver) {
+        h += '<div class="word-card"><small>你要形容的歌</small><b>' + esc(P.song.title) + "</b><small>" + esc(P.song.artist) + "</small></div>";
+        h += '<div class="desc">只能用表情符號（最多 8 個），不能打字、不能用數字。用手機鍵盤的 😀 切換到表情符號。</div>';
+        h += '<div class="row"><input id="emClue" class="field grow emoji-in" style="margin:0" placeholder="😀🎵…" autocomplete="off"><button class="btn primary" data-a="emClue">送出提示</button></div>';
+        h += '<p><button class="btn ghost small" data-a="emSkip">想不到，直接公布</button></p>';
+      } else h += '<div class="desc">' + N(P.giver) + " 正在想表情符號…</div>";
+      return h + timerBar();
+    }
+    h += '<div class="emoji-clue">' + esc(P.clue || "（沒有提示）") + "</div>";
+    if (rev) h += '<div class="word-card"><small>答案</small><b>' + esc(P.song ? P.song.title : "") + "</b>" + (P.song ? "<small>" + esc(P.song.artist) + "</small>" : "") + "</div>";
+    else if (P.song && !giver) h += '<div class="word-card"><small>你猜對了！+' + P.myPts + "</small><b>" + esc(P.song.title) + "</b></div>";
+    else if (giver) h += '<div class="word-card"><small>答案（只有你看得到）</small><b>' + esc(P.song.title) + "</b></div>";
+    h += timerBar();
+    if (!rev && giver) h += '<p><button class="btn ghost small" data-a="emSkip">他們猜不到，直接公布</button></p>';
+    if (!rev && !giver && !P.song) {
+      h += '<div class="row"><input id="emGuess" class="field grow" style="margin:0" maxlength="40" placeholder="輸入歌名" autocomplete="off"><button class="btn primary" data-a="emGuess">猜</button></div>';
+      if (P.myClose) h += '<div class="desc" style="color:var(--warn)">「' + esc(P.myClose) + "」很接近了！</div>";
+      if (P.rescue) h += '<div class="desc">還沒猜到？從四個選項挑一個（答對分數減半，只能選一次）：</div><div class="opts">' + P.rescue.map(function (o) { return '<button class="opt" data-a="emOpt" data-id="' + esc(o.id) + '"><span><div class="ti">' + esc(o.title) + '</div><div class="ar">' + esc(o.artist) + "</div></span></button>"; }).join("") + "</div>";
+      else if (P.optWrong) h += '<div class="desc" style="color:var(--bad)">選錯了，還可以繼續打歌名猜</div>';
+      else if (P.rescueAt && fb.now() < P.rescueAt) h += '<div class="muted small-t">猜不到的話，' + Math.ceil((P.rescueAt - fb.now()) / 1000) + " 秒後會出現選項</div>";
+    }
+    return h + guessFeed(P.feed);
+  }
+
+  // ── 音樂快問快答 ──
+  function quizView(P) {
+    var me = S.me, rev = P.step === "reveal" || S.status === "ended", h = "";
+    var open = fb.now() >= P.openAt;
+    h += '<div class="head">' + esc(P.text || "") + "</div>";
+    if (P.type === "listen" && !rev) h += '<div class="desc">' + (open ? "🔊 正在播放，選出歌手" : "🔊 準備播放…") + "</div>";
+    h += timerBar();
+    h += '<div class="opts">' + (P.options || []).map(function (o, i) {
+      var cls = "opt";
+      if (rev && i === P.answer) cls += " right";
+      else if (rev && P.mine === i) cls += " wrong";
+      else if (P.mine === i) cls += " picked";
+      var can = !rev && open && P.mine === null;
+      return '<button class="' + cls + '" ' + (can ? 'data-a="qzAns" data-v="' + i + '"' : "disabled") + "><span>" + esc(o) + "</span></button>";
+    }).join("") + "</div>";
+    if (!rev) {
+      if (P.mine !== null) h += '<div class="desc">已作答，等其他人（' + P.answered + "）…</div>";
+      if (!open) setTimeout(function () { if (S && S.party && S.party.kind === "quiz" && S.party.step === "answer") render(); }, Math.max(50, P.openAt - fb.now() + 30));
+      return h;
+    }
+    if (P.song) h += '<div class="desc">〈' + esc(P.song.title) + "〉" + esc(P.song.artist) + (P.song.year ? "・" + P.song.year : "") + "</div>";
+    h += '<div class="ranklist">' + (P.results || []).slice().sort(function (x, y) { return y.pts - x.pts; }).map(function (r) {
+      return "<div><span>" + N(r.pid) + "</span><b>" + (r.ok ? "+" + r.pts + "（" + r.sec + " 秒）" : r.i !== null ? "答錯" : "沒作答") + "</b></div>";
+    }).join("") + "</div>";
+    return h;
+  }
+
+  // ── 歌詞填空 ──
+  function fillView(P) {
+    var rev = P.step === "reveal" || S.status === "ended", h = "";
+    if (P.step === "loading") return '<div class="head">正在準備歌詞…</div><div class="desc">第一次查歌詞要幾秒鐘</div>';
+    h += '<div class="head">〈' + esc(P.title) + "〉" + esc(P.artist) + "</div>";
+    if (P.prev) h += '<div class="lyric"><span class="lb">上一句</span>' + esc(P.prev) + "</div>";
+    if (rev && P.line) {
+      var i = P.line.indexOf(P.answer);
+      var full = i >= 0 ? esc(P.line.slice(0, i)) + '<b class="fill-ans">' + esc(P.answer) + "</b>" + esc(P.line.slice(i + P.answer.length)) : esc(P.line);
+      h += '<div class="lyric answer fill-line">' + full + "</div>";
+    } else h += '<div class="lyric fill-line">' + esc(P.shown) + "</div>";
+    h += '<div class="desc">' + (P.en ? "缺 " + P.n + " 個英文單字" : "缺 " + P.n + " 個字") + (P.hint && !rev ? "・提示：第一個字是「" + esc(P.hint) + "」" : "") + "</div>";
+    h += timerBar();
+    if (!rev) {
+      if (P.myPts) h += '<div class="gain">答對了！+' + P.myPts + "</div>";
+      else {
+        h += '<div class="row"><input id="flAns" class="field grow" style="margin:0" maxlength="40" placeholder="' + (P.en ? "缺的英文單字" : "缺的字") + '" autocomplete="off"><button class="btn primary" data-a="flAns">送出</button></div>';
+        if (P.myTries) h += '<div class="desc" style="color:var(--bad)">不對，再試試（已經猜了 ' + P.myTries + " 次）</div>";
+      }
+      if (P.solved.length) h += '<div class="desc">已經答對：' + P.solved.map(N).join("、") + "</div>";
+    }
+    return h;
+  }
+
+  // ── 音樂賓果 ──
+  function bingoView(P) {
+    var rev = P.step === "reveal", h = "";
+    var goal = P.need === 10 ? "整張圈滿" : "連成 " + P.need + " 條線";
+    h += '<div class="head">' + (rev ? "剛剛是〈" + esc(P.last.title) + "〉" : "🔊 聽出是哪首歌，卡上有就點它") + "</div>";
+    h += '<div class="desc">' + (rev ? esc(P.last.artist) + (P.last.onCard ? "・你的卡上有這首" : "・你的卡上沒有這首") : "先" + goal + "的人贏") + "</div>";
+    if (P.wrongNow && !rev) h += '<div class="desc" style="color:var(--bad)">點錯了！那一格鎖住到下一首歌結束</div>';
+    h += timerBar();
+    h += '<div class="bingo-card">' + P.card.map(function (c, i) {
+      var cls = "bingo-cell" + (c.on ? " on" : "") + (c.lock ? " lock" : "");
+      var can = !rev && !c.on && !c.lock && S.status === "playing";
+      return '<button class="' + cls + '" ' + (can ? 'data-a="bgMark" data-v="' + i + '"' : "disabled") + '><span class="t">' + esc(c.title) + '</span><span class="a">' + esc(c.artist) + "</span>" + (c.on ? '<i class="ck">✓</i>' : c.lock ? '<i class="ck">🔒</i>' : "") + "</button>";
+    }).join("") + "</div>";
+    h += '<div class="uno-seats">' + Object.keys(P.prog).map(function (id) { return "<span>" + N(id) + " 圈 " + P.prog[id].marked + " 格・" + P.prog[id].lines + " 線</span>"; }).join("") + "</div>";
+    return h;
+  }
+
   // ═════════ 派對玩法的畫面 ═════════
   var tlOpt = null, kwRec = null;
   function playLocal(url, from, to, forKey) {
@@ -1065,7 +1178,7 @@
   function partyView() {
     var P = S.party;
     if (!P) return '<div class="head">準備中…</div>';
-    var html = { timeline: timelineView, undercover: undercoverView, justone: justoneView, hum: humView, keyword: keywordView, draw: drawView, telephone: telephoneView, dice: diceView, cards: cardsView, kwchain: kwchainView, halli: halliView, uno: unoView }[P.kind](P);
+    var html = { timeline: timelineView, undercover: undercoverView, justone: justoneView, hum: humView, keyword: keywordView, draw: drawView, telephone: telephoneView, dice: diceView, cards: cardsView, kwchain: kwchainView, halli: halliView, uno: unoView, emoji: emojiView, quiz: quizView, fill: fillView, bingo: bingoView }[P.kind](P);
     var pc = partyAnsClip() || (P.kind === "cards" && P.step === "reveal" ? P.clip : null);
     return html + (pc ? ansReplayBtn(pc) : "");
   }
@@ -1515,6 +1628,14 @@
     if (a === "kwVote") return send({ t: "act", a: "vote", ok: v === "1" });
     if (a === "noop") return;
     if (a === "hgFlip") return send({ t: "act", a: "flip" });
+    if (a === "emPick") return send({ t: "act", a: "pick", i: Number(v) });
+    if (a === "emClue") { var ec = document.getElementById("emClue"), et = ec ? (ec.value || "").trim() : ""; if (!et) return toast("先輸入表情符號"); return send({ t: "act", a: "clue", text: et }); }
+    if (a === "emSkip") return send({ t: "act", a: "skip" });
+    if (a === "emGuess") { var eg = document.getElementById("emGuess"), egv = (eg.value || "").trim(); if (!egv) return; eg.value = ""; return send({ t: "act", a: "guess", text: egv }); }
+    if (a === "emOpt") return send({ t: "act", a: "opt", id: id });
+    if (a === "qzAns") { document.querySelectorAll('[data-a="qzAns"]').forEach(function (x) { x.disabled = true; }); b.classList.add("picked"); return send({ t: "act", a: "ans", i: Number(v) }); }
+    if (a === "flAns") { var fa = document.getElementById("flAns"), fv = (fa.value || "").trim(); if (!fv) return; fa.value = ""; return send({ t: "act", a: "fill", text: fv }); }
+    if (a === "bgMark") { b.disabled = true; return send({ t: "act", a: "mark", i: Number(v) }); }
     if (a === "hgRing") {
       var HP = S.party;
       if (!HP || hgRang[HP.seq]) return;
@@ -1590,7 +1711,7 @@
     if (e.key !== "Enter" || e.isComposing || e.keyCode === 229) return;
     if (e.target.id === "songTitle") { var b = document.querySelector('[data-a="sname"]'); if (b) b.click(); }
     if (e.target.id === "room") { var j = document.querySelector('[data-a="join"]'); if (j) j.click(); }
-    var enterMap = { ucText: "ucDesc", ucGuess: "ucGuess", jo0: "joClue", jo1: "joClue", joGuess: "joGuess", drGuess: "drGuess", tpText: "tpText" };
+    var enterMap = { ucText: "ucDesc", ucGuess: "ucGuess", jo0: "joClue", jo1: "joClue", joGuess: "joGuess", drGuess: "drGuess", tpText: "tpText", emClue: "emClue", emGuess: "emGuess", flAns: "flAns" };
     if (enterMap[e.target.id]) { var eb = document.querySelector('[data-a="' + enterMap[e.target.id] + '"]'); if (eb) eb.click(); }
   });
 

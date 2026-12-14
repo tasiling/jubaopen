@@ -16,7 +16,7 @@ function MKHost(fb, code, me) {
   this.stopped = false;
 }
 
-var MK_COUNT_DEFAULT = { relay: 10, guess: 10, timeline: 8, undercover: 3, justone: 13, hum: 2, keyword: 10, draw: 2, dice: 5, cards: 8, kwchain: 5, halli: 5, uno: 1 };
+var MK_COUNT_DEFAULT = { relay: 10, guess: 10, timeline: 8, undercover: 3, justone: 13, hum: 2, keyword: 10, draw: 2, dice: 5, cards: 8, kwchain: 5, halli: 5, uno: 1, emoji: 1, quiz: 10, fill: 10, bingo: 1 };
 var MK_CATS = ["zh", "tw", "yue", "en", "kr", "jp", "ot"];
 
 // 主題：每首歌依標籤（g）、出處（s）、年份判斷屬於哪些主題
@@ -436,7 +436,11 @@ function mkLoadCC() {
     var cfg = window.MK_CONFIG || {};
     mkCC = new Promise(function (resolve) {
       function make() {
-        try { return { s2t: window.OpenCC.Converter({ from: "cn", to: "tw" }), t2s: window.OpenCC.Converter({ from: "tw", to: "cn" }) }; } catch (e) { return null; }
+        try {
+          var c = { s2t: window.OpenCC.Converter({ from: "cn", to: "tw" }), t2s: window.OpenCC.Converter({ from: "tw", to: "cn" }) };
+          window.MK_S2T = c.s2t; // 歌詞填空比對玩家打的字（簡體也算對）
+          return c;
+        } catch (e) { return null; }
       }
       if (window.OpenCC) return resolve(make());
       var sc = document.createElement("script");
@@ -491,10 +495,12 @@ MKHost.prototype.fetchLyrics = function (s) {
 MKHost.prototype.prefetchLyrics = function () {
   var pd = this.room && this.room.pending, self = this, ms = this.room && this.room.ms;
   // 歌卡比大小：手牌上的歌先查歌詞，比「歌詞最多」時才有資料
-  if (ms && ms.hands && this.room.songs) {
+  if (ms && (ms.hands || ms.lyricWant) && this.room.songs) {
     var byId = {};
     this.room.songs.forEach(function (s) { byId[s.id] = s; });
-    Object.keys(ms.hands).forEach(function (k) { ms.hands[k].forEach(function (id) { if (byId[id]) self.fetchLyrics(byId[id]); }); });
+    if (ms.hands) Object.keys(ms.hands).forEach(function (k) { ms.hands[k].forEach(function (id) { if (typeof id === "string" && byId[id]) self.fetchLyrics(byId[id]); }); });
+    // 歌詞填空、快問快答：先把可能出題的歌的歌詞查好
+    if (ms.lyricWant) { mkLoadCC(); ms.lyricWant.forEach(function (id) { if (byId[id]) self.fetchLyrics(byId[id]); }); }
   }
   if (!pd || this.room.useDemo) return;
   var list = [];

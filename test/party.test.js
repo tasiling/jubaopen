@@ -14,7 +14,7 @@ function fire() { const live = timers.filter((t) => !t.done); timers = []; for (
 let passed = 0;
 function ok(cond, msg) { if (!cond) throw new Error("失敗：" + msg); passed++; }
 function expectErr(fn, msg) { let e = null; try { fn(); } catch (x) { e = x; } ok(e && e.name !== "TypeError" && e.name !== "ReferenceError", msg + "（應該要報錯）" + (e ? "：" + e.message : "")); }
-const DEFAULTS = { timeline: 8, undercover: 3, justone: 13, hum: 2, keyword: 10, draw: 2, telephone: 0, dice: 5, cards: 5, kwchain: 3, halli: 5, uno: 1 };
+const DEFAULTS = { timeline: 8, undercover: 3, justone: 13, hum: 2, keyword: 10, draw: 2, telephone: 0, dice: 5, cards: 5, kwchain: 3, halli: 5, uno: 1, emoji: 1, quiz: 10, fill: 10, bingo: 1 };
 function room(mode, n, songs) {
   timers = [];
   const r = new Room("1234", opts(mode));
@@ -169,6 +169,89 @@ const yearSongs = () => {
   ms.hands[q].push({ id: "rv", c: ms.color, v: "rev" });
   r.act(q, "play", { card: "rv" });
   ok(ms.turn === q, "UNO：兩個人玩時迴轉等於跳過，又輪到自己");
+}
+
+// ── Emoji 猜歌 ──
+{
+  const { r, ps } = room("emoji", 3, yearSongs());
+  const ms = r.ms, g = ms.giver, others = ps.filter((p) => p.id !== g);
+  ok(r.view(g).party.options.length === 3 && !r.view(others[0].id).party.options, "Emoji 猜歌：只有出題的人看到三首歌");
+  r.act(g, "pick", { i: 1 });
+  const s = r.songs.find((x) => x.id === ms.song);
+  expectErr(() => r.act(g, "clue", { text: "下雨☔" }), "Emoji 猜歌：提示不能有文字");
+  expectErr(() => r.act(g, "clue", { text: "1️⃣2️⃣3️⃣4️⃣5️⃣6️⃣7️⃣8️⃣9️⃣" }), "Emoji 猜歌：最多 8 個表情符號");
+  r.act(g, "clue", { text: "🌧️ 👩‍❤️‍👨 🇹🇼" });
+  ok(ms.step === "guess" && ms.clue === "🌧️👩‍❤️‍👨🇹🇼", "Emoji 猜歌：組合表情符號和國旗都算一個");
+  ok(!r.view(others[0].id).party.song, "Emoji 猜歌：猜的人看不到答案");
+  r.act(others[0].id, "guess", { text: "不對的歌" });
+  expectErr(() => r.act(others[1].id, "opt", { id: s.id }), "Emoji 猜歌：40 秒前不能用選項");
+  r.act(others[0].id, "guess", { text: " " + s.title + " " });
+  ok(ms.solved[others[0].id] > 0 && r.scores[g] === 60, "Emoji 猜歌：打對歌名得分，出題者也加分");
+  ms.rescueOpen = true;
+  const rv = r.view(others[1].id).party.rescue;
+  ok(rv && rv.length === 4 && rv.some((o) => o.id === s.id), "Emoji 猜歌：40 秒後出現四選一");
+  r.act(others[1].id, "opt", { id: s.id });
+  ok(ms.step === "reveal" && r.view(others[1].id).party.ansClip, "Emoji 猜歌：都猜對就公布答案、播原曲");
+  ok(ms.solved[others[1].id] < ms.solved[others[0].id], "Emoji 猜歌：用選項答對分數比較少");
+}
+// ── 音樂快問快答 ──
+{
+  const songs = yearSongs().map((s, i) => ({ ...s, src: i % 5 === 0 ? "偶像劇:劇" + i : "", lyricsAll: i % 3 === 0 ? "第一句歌詞在這裡唱\n我們一起走過漫長的歲月\n你的笑容是我永遠的依靠" : "" }));
+  const { r, ps } = room("quiz", 2, songs);
+  const ms = r.ms, types = {};
+  for (let k = 0; k < 10 && r.status === "playing"; k++) {
+    const v = r.view(ps[0].id).party;
+    types[v.type] = 1;
+    ok(v.options.length === 4 && new Set(v.options).size === 4, "快問快答：四個不同的選項（" + v.type + "）");
+    if (v.type === "year") ok(v.options.map(Number).every((y, i, a) => i === 0 || y > a[i - 1]), "快問快答：年份選項由小到大");
+    ms.openAt = 0;
+    ps.forEach((p) => r.act(p.id, "ans", { i: ms.q.answer }));
+    ok(ms.step === "reveal" && ms.results.every((x) => x.ok), "快問快答：大家都答完就公布");
+    fire();
+  }
+  ok(Object.keys(types).length >= 4, "快問快答：題型有變化（" + Object.keys(types).join("、") + "）");
+}
+// ── 歌詞填空 ──
+{
+  const songs = yearSongs().map((s, i) => ({ ...s, lyricsAll: i < 20 ? "前奏的那一句歌詞\n我們的愛過了就不再回來\n直到現在我還默默的等待" : "" }));
+  const { r, ps } = room("fill", 2, songs);
+  const ms = r.ms;
+  ok(ms.step === "loading", "歌詞填空：先準備歌詞");
+  fire();
+  ok(ms.step === "answer" && ms.q.n === 2 && /＿＿/.test(r.view(ps[0].id).party.shown), "歌詞填空：第一題挖 2 個字（" + ms.q.shown + "）");
+  ok(!r.view(ps[0].id).party.hint, "歌詞填空：一開始沒有提示");
+  r.act(ps[0].id, "fill", { text: "錯錯" });
+  ok(r.view(ps[0].id).party.myTries === 1, "歌詞填空：答錯可以再試");
+  r.act(ps[0].id, "fill", { text: ms.q.answer });
+  r.act(ps[1].id, "fill", { text: ms.q.answer });
+  ok(ms.step === "reveal" && ms.solved[ps[0].id] > ms.solved[ps[1].id] && r.view(ps[1].id).party.line, "歌詞填空：第一個答對的分數比較高，公布整句");
+  for (let k = 0; k < 40 && r.status === "playing"; k++) fire();
+  ok(r.status === "ended", "歌詞填空：題目做完就結束");
+}
+{
+  const songs = yearSongs().map((s) => ({ ...s, cat: "jp" }));
+  timers = [];
+  const r = new Room("1234", opts("fill"));
+  const a = r.addPlayer("甲");
+  expectErr(() => r.start(a.id, songs), "歌詞填空：沒有華語或英文歌就不能開始");
+}
+// ── 音樂賓果 ──
+{
+  const { r, ps } = room("bingo", 2, yearSongs());
+  const ms = r.ms, p = ps[0].id;
+  ok(ms.cards[p].length === 16 && new Set(ms.cards[p]).size === 16 && ms.pool.length === 30, "音樂賓果：每人 16 首不重複，這局共 30 首");
+  ok(!r.view(p).party.last && r.view(p).party.playClip, "音樂賓果：播放時不顯示歌名");
+  // 做出一條線：讓接下來四首剛好是第一列
+  ms.calls = ms.cards[p].slice(0, 4).concat(ms.calls.filter((id) => ms.cards[p].indexOf(id) > 3));
+  ms.ci = -1; Room.modes.bingo.next(r);
+  const wrongIdx = 5;
+  r.act(p, "mark", { i: wrongIdx });
+  expectErr(() => r.act(p, "mark", { i: wrongIdx }), "音樂賓果：點錯的格子會被鎖住");
+  for (let k = 0; k < 4; k++) {
+    r.act(p, "mark", { i: k });
+    if (r.status === "playing") { fire(); fire(); }
+  }
+  ok(r.status === "ended" && r.winnerId === p, "音樂賓果：連成一條線就贏");
 }
 
 // ── 詞庫 ──
