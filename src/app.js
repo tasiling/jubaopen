@@ -19,6 +19,8 @@
     keyword: { name: "關鍵字接唱", group: "sing", min: 1, songs: false, counts: [5, 10, 15], label: "題數", unit: " 題", variant: "race", desc: "搶答版：畫面出現一個字，搶著唱出含有這個字的歌，系統聽到就過關。" },
     kwchain: { name: "關鍵字接唱", group: "sing", min: 2, songs: false, counts: [3, 5, 7], label: "輪數", unit: " 輪", variant: "chain", hidden: true, desc: "接力版：每輪一個字，大家輪流說歌名、唱出含這個字的歌詞；同一輪不能唱重複的歌，接不下去就出局，最後留下的人得分。" },
     cards: { name: "歌卡比大小", group: "listen", min: 2, songs: true, counts: [5, 8, 10], label: "題數", unit: " 題", desc: "每人五張歌卡，看題目（哪首最新、歌名最長、最適合分手時唱…）出一張最符合的，比數據或大家投票。" },
+    uno: { name: "UNO", group: "word", min: 2, songs: false, counts: [1, 3, 5], label: "局數", unit: " 局", desc: "同顏色、同數字或同符號就能出，有禁止、迴轉、+2、萬用 +4；剩一張要按「UNO!」，被抓到罰抽兩張。" },
+    halli: { name: "德國心臟病", group: "word", min: 2, songs: false, counts: [3, 5, 8], label: "遊戲時間", unit: " 分鐘", desc: "輪流翻水果牌，桌上同一種水果剛好 5 個就搶按鈴，最快的人收走桌上的牌；按錯要給大家一張。比的是看到牌之後的反應速度。" },
     dice: { name: "吹牛骰", group: "word", min: 2, songs: false, counts: [3, 4, 5], label: "每人骰子數", unit: " 顆", desc: "每人幾顆骰子只看得到自己的，輪流喊「幾個幾」，不信就開！一點萬用，輸的人少一顆骰子。" },
     guess: { name: "猜歌", group: "listen", min: 1, songs: true, counts: [5, 10, 15, 20], label: "題數", unit: " 題", desc: "聽一小段原曲，從選項裡猜出是哪首歌，越快答對分數越高。" },
     timeline: { name: "年代排排站", group: "listen", min: 1, songs: true, counts: [5, 8, 10], label: "排滿幾首獲勝", unit: " 首", desc: "聽歌判斷年代，把歌排進自己的時間軸；排錯的話別人可以花代幣搶走。" },
@@ -516,7 +518,9 @@
       if (pickable) cls += " pickable";
       h += "<" + (pickable ? 'button data-a="target" data-id="' + p.id + '"' : "div") + ' class="' + cls + '">';
       h += '<div class="nm">' + esc(p.name) + (p.id === S.me ? ' <span class="tag me">你</span>' : "") + "</div>";
-      if (S.mode === "dice" && S.party) h += '<div class="hp" style="color:var(--warn)">' + (S.party.counts[p.id] > 0 ? "🎲 " + S.party.counts[p.id] + " 顆" : "出局") + "</div>";
+      if (S.mode === "halli" && S.party) h += '<div class="hp" style="color:var(--warn)">' + (S.party.out.indexOf(p.id) >= 0 ? "出局" : "🃏 " + scoreOf(p.id) + " 張") + "</div>";
+      else if (S.mode === "uno" && S.party) h += '<div class="hp" style="color:var(--warn)">' + S.party.counts[p.id] + " 張手牌・" + scoreOf(p.id) + " 分</div>";
+      else if (S.mode === "dice" && S.party) h += '<div class="hp" style="color:var(--warn)">' + (S.party.counts[p.id] > 0 ? "🎲 " + S.party.counts[p.id] + " 顆" : "出局") + "</div>";
       else if (S.mode === "kwchain" && S.party) h += '<div class="hp" style="color:var(--warn)">' + scoreOf(p.id) + " 分" + (S.party.out.indexOf(p.id) >= 0 ? "・這輪出局" : "") + "</div>";
       else if (S.mode === "telephone") h += '<div class="hp" style="color:var(--warn)">' + (S.party && S.party.step === "show" ? "看作品" : "傳話中") + "</div>";
       else if (S.mode === "justone") h += '<div class="hp" style="color:var(--warn)">' + (S.party && S.party.guesser === p.id ? "猜的人" : "給提示") + "</div>";
@@ -945,6 +949,99 @@
     return h;
   }
 
+  // ── 德國心臟病 ──
+  var hgSeen = {}, hgRang = {}, bellUrl = null, bellAudio = null;
+  function bellSound() {
+    try {
+      if (!bellUrl) {
+        var rate = 22050, n = Math.floor(rate * 0.9), buf = new ArrayBuffer(44 + n * 2), dv = new DataView(buf);
+        function w(o, str) { for (var i = 0; i < str.length; i++) dv.setUint8(o + i, str.charCodeAt(i)); }
+        w(0, "RIFF"); dv.setUint32(4, 36 + n * 2, true); w(8, "WAVE"); w(12, "fmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+        dv.setUint32(24, rate, true); dv.setUint32(28, rate * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); w(36, "data"); dv.setUint32(40, n * 2, true);
+        for (var i = 0; i < n; i++) {
+          var t = i / rate, env = Math.exp(-t * 5) * Math.min(1, t * 400);
+          var v = Math.sin(2 * Math.PI * 1568 * t) * 0.6 + Math.sin(2 * Math.PI * 2350 * t) * 0.3 + Math.sin(2 * Math.PI * 3136 * t) * 0.15;
+          dv.setInt16(44 + i * 2, Math.round(v * 0.45 * env * 32767), true);
+        }
+        bellUrl = URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+        bellAudio = new Audio(bellUrl);
+      }
+      bellAudio.volume = vol;
+      bellAudio.currentTime = 0;
+      var pr = bellAudio.play();
+      if (pr && pr.catch) pr.catch(function () {});
+    } catch (e) {}
+  }
+  function hgCard(c, P) {
+    if (!c) return '<div class="hg-card empty">－</div>';
+    var f = P.fruits[c.f], icons = "";
+    for (var i = 0; i < c.n; i++) icons += "<i>" + f.e + "</i>";
+    return '<div class="hg-card f' + c.f + ' n' + c.n + '">' + icons + "</div>";
+  }
+  function halliView(P) {
+    var me = S.me, h = "";
+    if (hgSeen[P.seq] == null) hgSeen[P.seq] = fb.now();
+    var left = Math.max(0, Math.ceil((P.endsAt - fb.now()) / 1000));
+    h += '<div class="head">' + (P.step === "pause" ? "結算中…" : P.turn === me ? "輪到你翻牌" : "輪到 " + N(P.turn) + " 翻牌") + '</div><div class="desc">同一種水果剛好 5 個就按鈴！剩 ' + Math.floor(left / 60) + " 分 " + (left % 60) + " 秒</div>";
+    if (P.last) {
+      var L = P.last;
+      if (P.step === "pause") {
+        if (L.win) h += '<div class="gain">' + N(L.win) + " 最快按鈴（" + L.rt + " 秒），收走 " + L.n + " 張！</div>";
+        L.wrong.forEach(function (x) { h += '<div class="gain" style="color:var(--bad)">' + N(x.pid) + " 按錯了，給大家 " + x.gave + " 張</div>"; });
+      }
+    }
+    h += '<div class="hg-table">' + P.order.map(function (id) {
+      var out = P.out.indexOf(id) >= 0;
+      return '<div class="hg-seat' + (id === P.turn && P.step === "play" ? " turn" : "") + (out ? " out" : "") + '"><div class="hg-name">' + N(id) + (id === me ? "（你）" : "") + "</div>" + hgCard(P.tops[id], P) + '<div class="muted small-t">手上 ' + P.deck[id] + " 張・桌上 " + P.up[id] + " 張</div></div>";
+    }).join("") + "</div>";
+    if (S.status !== "playing") return h;
+    var rang = hgRang[P.seq];
+    h += '<button class="bigbtn hg-bell" data-a="hgRing"' + (P.step !== "play" || rang ? " disabled" : "") + ">" + (rang ? "🔔 已按鈴" : "🔔 叮！") + "</button>";
+    if (P.turn === me && P.step === "play") h += '<div class="row" style="justify-content:center;margin-top:10px"><button class="btn primary" data-a="hgFlip">🂠 翻牌</button></div>';
+    return h + timerBar();
+  }
+
+  // ── UNO ──
+  var unoWild = null;
+  var UNO_SYM = { skip: "⊘", rev: "⇄", d2: "+2", wild: "🌈", w4: "+4" };
+  function unoCard(c, attrs, cls) {
+    var v = UNO_SYM[c.v] || c.v;
+    return "<" + (attrs ? "button " + attrs : "div") + ' class="uno-card c-' + c.c + (cls ? " " + cls : "") + '"><span>' + v + "</span></" + (attrs ? "button" : "div") + ">";
+  }
+  function unoView(P) {
+    var me = S.me, mine = P.turn === me && P.step === "play", h = "";
+    var CN = { r: "紅", y: "黃", g: "綠", b: "藍" };
+    h += '<div class="head">' + (P.step === "roundEnd" || S.status === "ended" ? (P.roundWin ? N(P.roundWin.pid) + " 出完牌了！+" + P.roundWin.pts + " 分" : "這局結束") : mine ? "輪到你出牌" : "輪到 " + N(P.turn)) + "</div>";
+    h += '<div class="uno-table"><div class="uno-pile">' + unoCard(P.top, null, "big") + '<div class="uno-color c-' + P.color + '">現在是' + CN[P.color] + "色</div></div>";
+    h += '<div class="uno-info"><div>' + (P.dir === 1 ? "↻ 順時針" : "↺ 逆時針") + "</div><div>牌堆剩 " + P.deckCount + " 張</div></div></div>";
+    h += '<div class="uno-seats">' + P.order.map(function (id) {
+      return '<span class="' + (id === P.turn ? "turn" : "") + '">' + N(id) + " " + P.counts[id] + " 張" + (P.counts[id] === 1 ? " ⚠️" : "") + "</span>";
+    }).join("") + "</div>";
+    if (P.last) h += '<div class="desc">' + esc(P.last.text) + "</div>";
+    if (P.risk && P.risk !== me) h += '<div class="row" style="justify-content:center"><button class="btn bad" data-a="unoCatch">🫵 抓！' + N(P.risk) + " 沒喊 UNO</button></div>";
+    if (P.step === "roundEnd" || S.status === "ended") {
+      if (P.hands) h += '<div class="feed">' + P.order.filter(function (id) { return P.hands[id].length; }).map(function (id) { return "<div>" + N(id) + "：" + P.hands[id].map(function (c) { return (c.c === "w" ? "" : CN[c.c]) + (UNO_SYM[c.v] || c.v); }).join("、") + "</div>"; }).join("") + "</div>";
+      return h + timerBar();
+    }
+    h += timerBar();
+    if (mine && unoWild) {
+      h += '<div class="desc">選一個顏色</div><div class="uno-pick">' + ["r", "y", "g", "b"].map(function (c) { return '<button class="uno-card c-' + c + '" data-a="unoColor" data-v="' + c + '"><span>' + CN[c] + "</span></button>"; }).join("") + '</div><p style="text-align:center"><button class="btn ghost small" data-a="unoColor" data-v="">取消</button></p>';
+    }
+    var can = {};
+    P.canPlay.forEach(function (id) { can[id] = 1; });
+    h += '<div class="muted small-t">你的手牌（' + P.hand.length + " 張）" + (mine ? "：亮的牌可以出" : "") + "</div>";
+    h += '<div class="uno-hand">' + P.hand.map(function (c) {
+      var ok = mine && can[c.id];
+      return unoCard(c, ok ? 'data-a="unoPlay" data-id="' + esc(c.id) + '"' : "disabled", ok ? "can" : mine ? "dim" : "") ;
+    }).join("") + "</div>";
+    var btns = "";
+    if (mine && !P.drawn) btns += '<button class="btn" data-a="unoDraw">抽一張</button>';
+    if (mine && P.drawn) btns += '<button class="btn" data-a="unoPass">不出</button>';
+    if (P.hand.length <= 2 && !P.saidUno) btns += '<button class="btn primary" data-a="unoSay">UNO!</button>';
+    if (btns) h += '<div class="row" style="justify-content:center;margin-top:10px">' + btns + "</div>";
+    return h;
+  }
+
   // ═════════ 派對玩法的畫面 ═════════
   var tlOpt = null, kwRec = null;
   function playLocal(url, from, to, forKey) {
@@ -968,7 +1065,7 @@
   function partyView() {
     var P = S.party;
     if (!P) return '<div class="head">準備中…</div>';
-    var html = { timeline: timelineView, undercover: undercoverView, justone: justoneView, hum: humView, keyword: keywordView, draw: drawView, telephone: telephoneView, dice: diceView, cards: cardsView, kwchain: kwchainView }[P.kind](P);
+    var html = { timeline: timelineView, undercover: undercoverView, justone: justoneView, hum: humView, keyword: keywordView, draw: drawView, telephone: telephoneView, dice: diceView, cards: cardsView, kwchain: kwchainView, halli: halliView, uno: unoView }[P.kind](P);
     var pc = partyAnsClip() || (P.kind === "cards" && P.step === "reveal" ? P.clip : null);
     return html + (pc ? ansReplayBtn(pc) : "");
   }
@@ -1417,6 +1514,26 @@
     if (a === "kwGiveup") { if (kwRec && kwRec.ctrl && !kwRec.sending) kwRec.ctrl.stop(); kwRec = null; return send({ t: "act", a: "giveup" }); }
     if (a === "kwVote") return send({ t: "act", a: "vote", ok: v === "1" });
     if (a === "noop") return;
+    if (a === "hgFlip") return send({ t: "act", a: "flip" });
+    if (a === "hgRing") {
+      var HP = S.party;
+      if (!HP || hgRang[HP.seq]) return;
+      hgRang[HP.seq] = true;
+      bellSound();
+      if (navigator.vibrate) try { navigator.vibrate(40); } catch (e) {}
+      send({ t: "act", a: "ring", seq: HP.seq, rt: Math.max(0, fb.now() - (hgSeen[HP.seq] || fb.now())) });
+      return render();
+    }
+    if (a === "unoPlay") {
+      var card = (S.party.hand || []).filter(function (c) { return c.id === id; })[0];
+      if (card && card.c === "w") { unoWild = id; return render(); }
+      return send({ t: "act", a: "play", card: id });
+    }
+    if (a === "unoColor") { var wid = unoWild; unoWild = null; if (!v) return render(); render(); return send({ t: "act", a: "play", card: wid, color: v }); }
+    if (a === "unoDraw") return send({ t: "act", a: "draw" });
+    if (a === "unoPass") return send({ t: "act", a: "pass" });
+    if (a === "unoSay") return send({ t: "act", a: "uno" });
+    if (a === "unoCatch") return send({ t: "act", a: "catch" });
     if (a === "dQty") { diceSel.qty = Math.max(1, Math.min(S.party.total, diceSel.qty + Number(v))); return render(); }
     if (a === "dFace") { diceSel.face = Number(v); return render(); }
     if (a === "dBid") return send({ t: "act", a: "bid", qty: diceSel.qty, face: diceSel.face });

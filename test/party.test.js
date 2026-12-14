@@ -14,7 +14,7 @@ function fire() { const live = timers.filter((t) => !t.done); timers = []; for (
 let passed = 0;
 function ok(cond, msg) { if (!cond) throw new Error("失敗：" + msg); passed++; }
 function expectErr(fn, msg) { let e = null; try { fn(); } catch (x) { e = x; } ok(e && e.name !== "TypeError" && e.name !== "ReferenceError", msg + "（應該要報錯）" + (e ? "：" + e.message : "")); }
-const DEFAULTS = { timeline: 8, undercover: 3, justone: 13, hum: 2, keyword: 10, draw: 2, telephone: 0, dice: 5, cards: 5, kwchain: 3 };
+const DEFAULTS = { timeline: 8, undercover: 3, justone: 13, hum: 2, keyword: 10, draw: 2, telephone: 0, dice: 5, cards: 5, kwchain: 3, halli: 5, uno: 1 };
 function room(mode, n, songs) {
   timers = [];
   const r = new Room("1234", opts(mode));
@@ -79,6 +79,96 @@ const yearSongs = () => {
   ok(r.view(ps[1].id).party.show.ansClip, "傳情畫意：翻到最後一頁（公布題目）時播原曲");
   r.act(ps[0].id, "showNext");
   ok(!r.view(ps[0].id).party.show.ansClip, "傳情畫意：換下一本就停");
+}
+
+// ── 德國心臟病 ──
+{
+  const { r, ps } = room("halli", 3);
+  const ms = r.ms;
+  ok(Object.values(ms.deck).reduce((a, d) => a + d.length, 0) === 56, "德國心臟病：56 張牌全部發完");
+  const first = ms.turn;
+  expectErr(() => r.act(ps.find((p) => p.id !== first).id, "flip"), "還沒輪到就不能翻牌");
+  // 做一個剛好五個草莓的桌面
+  ms.order.forEach((id) => { ms.up[id] = []; });
+  ms.deck[first].unshift({ f: 0, n: 2 });
+  ms.up[ms.order[1]] = [{ f: 0, n: 3 }];
+  r.act(first, "flip");
+  const seq = ms.seq;
+  ok(Room.modes.halli.fiveOf(ms.boards[seq]) === 0, "德國心臟病：2＋3 個草莓剛好五個");
+  const a = ms.order[1], b = ms.order[2];
+  const before = Room.modes.halli.total(ms, b);
+  r.act(a, "ring", { seq, rt: 900 });
+  r.act(b, "ring", { seq, rt: 400 });
+  r.act(b, "ring", { seq, rt: 100 });  // 同一張牌按第二次不算
+  timers.filter((t) => !t.done && t.ms === 700).forEach((t) => { t.done = true; t.fn(); });
+  ok(ms.last && ms.last.win === b && ms.step === "pause", "德國心臟病：比反應時間，反應比較快的人搶到");
+  ok(Room.modes.halli.total(ms, b) === before + 2 && ms.last.n === 2 && ms.order.every((id) => ms.up[id].length === 0), "德國心臟病：桌上翻開的牌都被收走（" + (Room.modes.halli.total(ms, b) - before) + " 張）");
+  // 按錯：給其他人每人一張
+  fire(); // 繼續
+  ok(ms.step === "play", "德國心臟病：暫停後繼續翻牌");
+  ms.order.forEach((id) => { ms.up[id] = []; });
+  ms.deck[ms.turn].unshift({ f: 1, n: 1 });
+  r.act(ms.turn, "flip");
+  const loser = ms.order[0], d0 = ms.deck[loser].length;
+  r.act(loser, "ring", { seq: ms.seq, rt: 300 });
+  timers.filter((t) => !t.done && t.ms === 700).forEach((t) => { t.done = true; t.fn(); });
+  ok(ms.last.wrong.length === 1 && ms.deck[loser].length === d0 - 2, "德國心臟病：按錯要給另外兩個人各一張");
+}
+// ── UNO ──
+{
+  const { r, ps } = room("uno", 3);
+  const ms = r.ms, U = Room.modes.uno;
+  ok(Object.values(ms.hands).every((h) => h.length === 7) && /^\d$/.test(U.top(ms).v), "UNO：每人 7 張，起始牌是數字牌");
+  ok(ms.deck.length + ms.pile.length + 21 === 108, "UNO：總共 108 張");
+  const p0 = ms.turn;
+  // 指定手牌來測規則
+  ms.pile = [{ id: "t", c: "r", v: "5" }]; ms.color = "r";
+  ms.hands[p0] = [{ id: "a1", c: "b", v: "7" }, { id: "a2", c: "g", v: "5" }, { id: "a3", c: "w", v: "w4" }, { id: "a4", c: "r", v: "skip" }];
+  expectErr(() => r.act(p0, "play", { card: "a1" }), "UNO：顏色和數字都不同不能出");
+  r.act(p0, "play", { card: "a2" });
+  ok(ms.color === "g" && ms.turn !== p0, "UNO：同數字可以出，顏色換成綠色");
+  const p1 = ms.turn, p2 = U.nth(ms, p1, 1);
+  ms.hands[p1] = [{ id: "b1", c: "g", v: "d2" }, { id: "b2", c: "y", v: "1" }, { id: "b3", c: "y", v: "2" }];
+  const n2 = ms.hands[p2].length;
+  r.act(p1, "play", { card: "b1" });
+  ok(ms.hands[p2].length === n2 + 2 && ms.turn === U.nth(ms, p2, 1), "UNO：+2 讓下一位抽兩張並跳過");
+  // 剩一張沒喊 UNO 被抓
+  const p3 = ms.turn;
+  ms.hands[p3] = [{ id: "c1", c: "g", v: "3" }, { id: "c2", c: "b", v: "9" }];
+  r.act(p3, "play", { card: "c1" });
+  ok(ms.risk === p3, "UNO：剩一張沒喊，可以被抓");
+  r.act(ps.find((p) => p.id !== p3).id, "catch");
+  ok(ms.hands[p3].length === 3 && !ms.risk, "UNO：被抓到罰抽兩張");
+  // 萬用 +4 指定顏色
+  const p4 = ms.turn;
+  ms.hands[p4] = [{ id: "d1", c: "w", v: "w4" }, { id: "d2", c: "r", v: "1" }];
+  r.act(p4, "uno");
+  expectErr(() => r.act(p4, "play", { card: "d1" }), "UNO：萬用牌要選顏色");
+  r.act(p4, "play", { card: "d1", color: "b" });
+  ok(ms.color === "b" && !ms.risk, "UNO：萬用 +4 指定藍色；有喊 UNO 就不會被抓");
+  // 出完牌贏
+  const p5 = ms.turn;
+  ms.hands[p5] = [{ id: "e1", c: "b", v: "4" }];
+  ms.uno[p5] = true;
+  r.act(p5, "play", { card: "e1" });
+  ok(r.status === "ended" && r.winnerId === p5 && r.scores[p5] > 0, "UNO：先出完的人贏，得分是別人手上的點數（" + r.scores[p5] + "）");
+}
+{
+  // 抽到不能出就換人；抽到能出可以出
+  const { r } = room("uno", 2);
+  const ms = r.ms, U = Room.modes.uno, p = ms.turn;
+  ms.pile = [{ id: "t", c: "r", v: "5" }]; ms.color = "r";
+  ms.hands[p] = [{ id: "x", c: "b", v: "7" }];
+  ms.deck.push({ id: "top", c: "r", v: "9" });
+  r.act(p, "draw");
+  ok(ms.drawn === "top" && ms.turn === p, "UNO：抽到能出的牌，可以選擇出");
+  expectErr(() => r.act(p, "play", { card: "x" }), "UNO：抽牌後只能出剛抽到的那張");
+  r.act(p, "pass");
+  ok(ms.turn !== p, "UNO：不出就換下一位");
+  const q = ms.turn;
+  ms.hands[q].push({ id: "rv", c: ms.color, v: "rev" });
+  r.act(q, "play", { card: "rv" });
+  ok(ms.turn === q, "UNO：兩個人玩時迴轉等於跳過，又輪到自己");
 }
 
 // ── 詞庫 ──
