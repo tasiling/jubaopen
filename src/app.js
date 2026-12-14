@@ -88,12 +88,12 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function toast(m) {
     var t = document.getElementById("toast");
-    t.textContent = m; t.style.display = "block";
+    t.innerHTML = emo(esc(m)); t.style.display = "block";
     clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.style.display = "none"; }, 2800);
   }
   function P(id) { if (!S || !S.players) return null; for (var i = 0; i < S.players.length; i++) if (S.players[i].id === id) return S.players[i]; return null; }
   function N(id) { var p = P(id); if (p) return esc(p.name); var nm = S && S.party && S.party.names && S.party.names[id]; return nm ? esc(nm) : "?"; }
-  function hearts(p) { var s = ""; for (var i = 0; i < p.maxHp; i++) s += i < p.hp ? "♥" : "♡"; return s; }
+  function hearts(p) { var s = ""; for (var i = 0; i < p.maxHp; i++) s += GI(i < p.hp ? "e-heart" : "e-heartx", "e"); return s; }
   function myCount(type) { var n = 0; (S.hand || []).forEach(function (c) { if (c.type === type) n++; }); return n; }
   function scoreOf(id) { var r = (S.scores || []).filter(function (x) { return x.id === id; })[0]; return r ? r.score : 0; }
   function roomPath(x) { return "rooms/" + session.room + (x ? "/" + x : ""); }
@@ -340,7 +340,7 @@
     if (seq > bannerSeq && b) {
       bannerSeq = seq;
       var el = document.getElementById("banner");
-      el.innerHTML = '<div class="big ' + S.phase + (String(b.text || "").length > 5 ? " long" : "") + '">' + esc(b.text) + '</div><div class="small">' + esc(b.sub || "") + "</div>";
+      el.innerHTML = emo('<div class="big ' + S.phase + (String(b.text || "").length > 5 ? " long" : "") + '">' + esc(b.text) + '</div><div class="small">' + esc(b.sub || "") + "</div>");
       el.style.display = "flex";
       setTimeout(function () { el.style.display = "none"; }, 2600);
     }
@@ -456,6 +456,42 @@
     }
     while (f) { var d2 = f; f = f.nextSibling; fp.removeChild(d2); }
   }
+  // ── 把畫面上的 emoji 換成自製圖示 ──
+  // 表情符號猜歌的提示（emoji-clue）和標了 ke 的地方保留原本的 emoji；撲克牌花色 ♠♥♦♣ 不換
+  var EMO_MAP = {
+    "🐦‍⬛": "raven", "🧙‍♀": "witch", "🔊": "speaker", "🎤": "mic", "🎙": "mic", "🎧": "headphones", "🎵": "note", "🎟": "ticket", "🔑": "key",
+    "👑": "crown", "🙋": "raise", "✋": "palm", "✊": "fist", "✌": "victory", "☝": "fingerup", "👉": "point", "🫵": "point", "🤖": "robot", "▶": "play",
+    "💰": "coin", "🪙": "coin", "🐮": "cow", "💌": "letter", "🧁": "cupcake", "💀": "skull", "🔫": "gun", "🃏": "joker", "🎲": "dice",
+    "⚀": "d1", "⚁": "d2", "⚂": "d3", "⚃": "d4", "⚄": "d5", "⚅": "d6", "📞": "phone", "✅": "check", "❌": "cross", "❓": "question", "🔔": "bell",
+    "🂠": "cardback", "🌈": "rainbow", "⚠": "warn", "🔒": "lock", "🛡": "shield", "🤫": "shush", "😈": "devil", "😀": "smile", "⏱": "timer",
+    "👀": "eyes", "👁": "eye", "💤": "zzz", "⚡": "bolt", "🪤": "trap", "⚖": "scales", "📣": "megaphone", "🔴": "dotr", "⚪": "dotw", "🟢": "dotg",
+    "📖": "book", "📒": "notebook", "🦉": "owl", "📍": "pin", "🧑": "person", "🗡": "dagger", "🔍": "magnifier", "🕵": "detective", "💪": "muscle",
+    "🍒": "cherry", "🎃": "pumpkin", "🕷": "spider", "🍄": "mushroom", "🌱": "sprout", "🌿": "herb", "👻": "ghost", "🔮": "crystal", "💥": "boom",
+    "⭐": "star", "💎": "gem", "💧": "drop", "🐀": "rat", "🧪": "flask", "🫕": "pot", "☀": "sun", "🌙": "moon", "✨": "sparkles", "🔘": "dealer",
+    "🎩": "tophat", "🖤": "blackheart", "🍓": "strawberry", "🍌": "banana", "🍇": "grape", "🍊": "orange", "🪳": "cockroach", "🪰": "fly", "🐸": "frog",
+    "🦂": "scorpion", "🐞": "ladybug", "🦇": "bat", "👸": "princess", "⛪": "church", "🦝": "raccoon", "🧙": "witch", "🎭": "theater", "🌾": "wheat",
+    "🔄": "=again", "🔁": "=again", "🏆": "=trophy", "🎪": "=tent",
+  };
+  var EMO_RE = new RegExp("(?:" + Object.keys(EMO_MAP).sort(function (a, b) { return b.length - a.length; }).map(function (k) { return k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join("|") + ")️?", "g");
+  function emoIcon(m) {
+    var k = EMO_MAP[m.replace(/️/g, "")];
+    if (!k) return m;
+    return GI(k.charAt(0) === "=" ? k.slice(1) : "e-" + k, "e") || m;
+  }
+  function emoText(t) { return t.replace(EMO_RE, emoIcon); }
+  var EMO_KEEP = /^<(option|textarea|title|script|style)\b|class="[^"]*\b(emoji-clue|ke)\b/;
+  function emo(html) {
+    if (!window.MK_ICON) return html;
+    var parts = String(html).split(/(<[^>]*>)/), prev = "";
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i];
+      if (!p) continue;
+      if (p.charAt(0) === "<") { prev = p; continue; }
+      if (EMO_KEEP.test(prev)) continue;
+      parts[i] = emoText(p);
+    }
+    return parts.join("");
+  }
   function render() {
     if (pad && pad.drawing) { pendingRender = true; return; }
     var app = document.getElementById("app");
@@ -466,7 +502,7 @@
     else if (S.status === "lobby") html = lobbyView();
     else html = gameView();
     var next = document.createElement("div");
-    next.innerHTML = html;
+    next.innerHTML = emo(html);
     app.querySelectorAll("[data-mk]").forEach(function (el) { el.removeAttribute("data-mk"); });
     if (active) { mkMarkPath(app, activeEl); mkMarkPath(next, next.querySelector("#" + CSS.escape(active))); }
     morphChildren(app, next);
@@ -1171,7 +1207,7 @@
     if (P.step === "clue") {
       if (giver) {
         h += '<div class="word-card"><small>你要形容的歌</small><b>' + esc(P.song.title) + "</b><small>" + esc(P.song.artist) + "</small></div>";
-        h += '<div class="desc">只能用表情符號（最多 8 個），不能打字、不能用數字。用手機鍵盤的 😀 切換到表情符號。</div>';
+        h += '<div class="desc">只能用表情符號（最多 8 個），不能打字、不能用數字。用手機鍵盤的 <span class="ke">😀</span> 切換到表情符號。</div>';
         h += '<div class="row"><input id="emClue" class="field grow emoji-in" style="margin:0" placeholder="😀🎵…" autocomplete="off"><button class="btn primary" data-a="emClue">送出提示</button></div>';
         h += '<p><button class="btn ghost small" data-a="emSkip">想不到，直接公布</button></p>';
       } else h += '<div class="desc">' + N(P.giver) + " 正在想表情符號…</div>";
@@ -1546,7 +1582,7 @@
   var wbSel = [], wbCount = { r: 0, w: 0, g: 0 }, wbKey = null;
   var WB_DOT = { r: "🔴", w: "⚪", g: "🟢" };
   function wbCost(c) { return ["r", "w", "g"].map(function (k) { return c[k] ? '<span class="wb-ing ' + k + '">' + c[k] + "</span>" : ""; }).join(""); }
-  function wbRes(R) { return '<span class="wb-ing r">' + R.r + '</span><span class="wb-ing w">' + R.w + '</span><span class="wb-ing g">' + R.g + '</span><span class="wb-gold">' + R.gold + '</span><span class="wb-vial">' + R.vial + "</span>"; }
+  function wbRes(R) { return '<span class="wb-ing r">' + R.r + '</span><span class="wb-ing w">' + R.w + '</span><span class="wb-ing g">' + R.g + '</span><span class="wb-gold">🪙' + R.gold + '</span><span class="wb-vial">🧪' + R.vial + "</span>"; }
   function wbRole(P, k, attrs, cls) {
     var r = P.roles[k];
     return "<" + (attrs ? "button " + attrs : "div") + ' class="wb-role c-' + r.c + (cls ? " " + cls : "") + '"><b>' + r.n + '</b><small>我才是：' + r.full + "</small><small>就這樣吧：" + r.fav + "</small></" + (attrs ? "button" : "div") + ">";
@@ -1617,7 +1653,7 @@
   }
 
   // ═════════ 新桌遊：出包魔法師、13道線索、詐賭巫師、郎中闖江湖、幽靈筆跡 ═════════
-  function hp(n, max) { var s = ""; for (var i = 0; i < max; i++) s += i < n ? "♥" : "♡"; return s; }
+  function hp(n, max) { var s = ""; for (var i = 0; i < max; i++) s += GI(i < n ? "e-heart" : "e-heartx", "e"); return s; }
   // ── 出包魔法師 ──
   function abracaView(P) {
     var me = S.me, mine = P.step === "turn" && P.turn === me, h = "", ov = P.step === "roundEnd";

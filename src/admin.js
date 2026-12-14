@@ -177,7 +177,7 @@
     }).then(function (list) {
       $("pvState").textContent = list.length ? "選一個正確的版本：" : "Apple 查不到這首，可以改一下歌名或歌手再查";
       $("results").innerHTML = list.map(function (r, i) {
-        return '<div class="res"><img src="' + esc(r.art) + '" alt=""><div><b>' + esc(r.title) + '</b><div class="muted">' + esc(r.artist) + '</div></div><div class="row" style="margin:0"><button class="small" data-pv="' + i + '">▶</button><button class="small primary" data-pick="' + i + '">選這首</button></div></div>';
+        return '<div class="res"><img src="' + esc(r.art) + '" alt=""><div><b>' + esc(r.title) + '</b><div class="muted">' + esc(r.artist) + '</div></div><div class="row" style="margin:0"><button class="small" data-pv="' + i + '">▶\uFE0E</button><button class="small primary" data-pick="' + i + '">選這首</button></div></div>';
       }).join("");
       $("results").onclick = function (e) {
         var pv = e.target.getAttribute("data-pv"), pk = e.target.getAttribute("data-pick");
@@ -215,7 +215,7 @@
   function drawCur() {
     $("tlCur").style.left = (audio.currentTime / dur()) * 100 + "%";
     $("curT").textContent = audio.currentTime.toFixed(1);
-    $("playBtn").textContent = audio.paused ? "▶ 播放" : "⏸ 暫停";
+    $("playBtn").textContent = audio.paused ? "▶\uFE0E 播放" : "⏸\uFE0E 暫停";
   }
   function drawStop() {
     $("stopT").textContent = stopAt ? stopAt.toFixed(1) + " 秒" : "未設定";
