@@ -423,6 +423,7 @@ const CLIP_LEAD_MS = 1500; // 大家一起開始播放前的緩衝
 const RELAY_GRAB_SEC = 10;
 const RELAY_REGRAB_SEC = 8;
 const RELAY_REVEAL_SEC = 5;
+const ANSWER_REVEAL_SEC = 10; // 公布答案時要播原曲，停久一點
 // 猜歌：每個階段的選項數、片段長度、作答時間（從片段開始播算起）
 const GUESS = {
   warm: { opts: 4, clip: 10, answer: 16, sub: "四選一，聽 10 秒，越快答對分數越高" },
@@ -985,6 +986,18 @@ class Room {
     }
   }
 
+  // ── 公布答案時播原曲 ──
+  // how = "after"：從提示停下的地方接著播（接歌、音樂殺）；"around"：播剛剛那段再多一點（猜歌）
+  playAnswer(song, how) {
+    if (!song || !song.preview || !(Number(song.stopAt) > 0)) return false;
+    const s = Number(song.stopAt);
+    let from, to;
+    if (how === "after") { from = Math.min(s, 21.5); to = Math.min(29.5, from + 8); }
+    else { to = Math.min(29.5, s + 3); from = Math.max(0, to - 9); }
+    this.answerClip = { at: this.now() + 800, from, to, url: song.preview, sid: song.id, seq: ((this.answerClip && this.answerClip.seq) || 0) + 1 };
+    return true;
+  }
+
   // ── 演唱與投票 ──
   clipFor(song) {
     if (!song || !song.preview || song.stopAt == null || !(Number(song.stopAt) > 0)) return null;
@@ -1013,6 +1026,8 @@ class Room {
     pd.step = "vote";
     pd.votes = {};
     pd.sawAnswer = true;
+    // 投票時播出原曲接下去的那段，大家比較好判斷
+    if (!pd.ansPlayed && pd.sing) { pd.ansPlayed = true; this.playAnswer(pd.sing.song, "after"); }
     pd.voters = this.alive().filter((p) => p.id !== pd.sing.singerId && p.connected !== false).map((p) => p.id);
     if (!pd.voters.length) return this.tally();
     this.setTimer(VOTE_SEC * 1000, "vote");
@@ -1033,6 +1048,7 @@ class Room {
 
   setResult(v, by) {
     const pd = this.pending;
+    if (!pd.ansPlayed && pd.sing) { pd.ansPlayed = true; this.playAnswer(pd.sing.song, "after"); }
     const sc = pd.scores || {};
     this.lastResult = {
       seq: (this.lastResult ? this.lastResult.seq : 0) + 1,
@@ -1411,7 +1427,9 @@ class Room {
     const pd = this.pending;
     pd.step = "reveal";
     delete pd.sing; delete pd.contour;
-    this.setTimer(RELAY_REVEAL_SEC * 1000, "reveal");
+    let fresh = false;
+    if (!pd.ansPlayed && pd.song) { pd.ansPlayed = true; fresh = this.playAnswer(pd.song, pd.kind === "guess" ? "around" : "after"); }
+    this.setTimer((fresh ? ANSWER_REVEAL_SEC : RELAY_REVEAL_SEC) * 1000, "reveal");
   }
   endRelay() {
     this.clearTimer();
@@ -1608,6 +1626,7 @@ class Room {
       banner: this.banner,
       judge: JUDGE[this.phase],
       lastResult: this.lastResult,
+      answerClip: this.answerClip || null,
       party: Room.modes[this.mode] && this.status !== "lobby" && this.ms ? Room.modes[this.mode].view(this, pid) : null,
     };
   }

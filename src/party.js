@@ -22,6 +22,7 @@
     return x.some(function (c) { return y.indexOf(c) >= 0; });
   }
   function songBrief(s) { return { id: s.id, title: s.title, artist: s.artist, year: s.year || 0, art: s.art || "" }; }
+  var ANS_SEC = 11; // 公布答案、播原曲時停留的秒數
   function clipOf(room, s, before, after, lead) {
     if (!s.preview) return null;
     var stop = Number(s.stopAt) || 15;
@@ -77,6 +78,7 @@
       if (!id) return finish(room, "歌都用完了！");
       var s = songById(room, id);
       ms.cur = { songId: id, active: p.id, clip: clipOf(room, s, 10, 5), options: titleOptions(room, s, 4), place: null, opt: null, steals: {}, passed: {}, out: null };
+      ms.ansClip = null;
       ms.step = "place";
       room.qIdx++;
       room.addLog("輪到 " + p.name + "（時間軸 " + ms.lines[p.id].length + " 首）");
@@ -142,8 +144,9 @@
       if (out.titleOk) ms.tokens[cur.active] = Math.min(TL.maxTokens, ms.tokens[cur.active] + 1);
       cur.out = out;
       ms.step = "reveal";
+      ms.ansClip = clipOf(room, s, 3, 7, 800);
       room.addLog("〈" + s.title + "〉是 " + card.year + " 年的歌，" + (out.winner ? name(room, out.winner) + (out.by === "steal" ? " 搶到了！" : " 排對了！") : "沒有人排對") + (out.titleOk ? "（猜中歌名，代幣 +1）" : ""));
-      room.setTimer(TL.reveal * 1000, "p_next");
+      room.setTimer((ms.ansClip ? ANS_SEC : TL.reveal) * 1000, "p_next");
       if (out.winner && ms.lines[out.winner].length >= ms.goal) {
         room.clearTimer();
         ms.step = "reveal";
@@ -160,7 +163,7 @@
       var ms = room.ms, cur = ms.cur || {}, rev = ms.step === "reveal" || room.status === "ended";
       var s = cur.songId ? songById(room, cur.songId) : null;
       return {
-        kind: "timeline", step: ms.step, goal: ms.goal, lines: ms.lines, tokens: ms.tokens,
+        kind: "timeline", step: ms.step, goal: ms.goal, lines: ms.lines, tokens: ms.tokens, ansClip: ms.step === "reveal" ? ms.ansClip || null : null,
         active: cur.active, clip: cur.clip, options: cur.options, place: cur.place,
         myOpt: pid === cur.active ? cur.opt : null,
         steals: cur.steals, passed: Object.keys(cur.passed || {}),
@@ -753,7 +756,7 @@
   function songPool(room) {
     var list = room.songs.filter(function (s) { return Array.from(norm(s.title)).length <= 8; });
     var easy = list.filter(function (s) { return Number(s.difficulty) === 1 && (s.cat === "zh" || s.cat === "tw" || !s.cat); });
-    return (easy.length >= 20 ? easy : list).map(function (s) { return { word: s.title, alts: s.alts || [], artist: s.artist }; });
+    return (easy.length >= 20 ? easy : list).map(function (s) { return { word: s.title, alts: s.alts || [], artist: s.artist, id: s.id }; });
   }
   function pickWords(room, ms, n) {
     var pool = ms.pool.filter(function (x) { return !ms.used[x.word]; });
@@ -797,6 +800,7 @@
     next: function (room) {
       var ms = room.ms;
       if (ms.canvas) ms.gc.push(ms.canvas);
+      ms.ansClip = null;
       if (ms.done >= ms.total) return finish(room, "全部畫完了！");
       ms.turn = (ms.turn + 1) % room.players.length;
       ms.drawer = room.players[ms.turn].id;
@@ -875,8 +879,10 @@
       var ms = room.ms;
       ms.step = "reveal";
       var n = Object.keys(ms.solved).length;
+      var song = ms.item && ms.item.id ? songById(room, ms.item.id) : null;
+      ms.ansClip = song ? clipOf(room, song, 7, 3, 800) : null;
       room.addLog("答案是「" + ms.item.word + "」，" + n + " 人猜對");
-      room.setTimer(DR.reveal * 1000, "p_next");
+      room.setTimer((ms.ansClip ? ANS_SEC : DR.reveal) * 1000, "p_next");
     },
     timer: function (room, kind) {
       var ms = room.ms;
@@ -889,7 +895,7 @@
       var word = ms.item ? ms.item.word : "";
       var pattern = ms.item ? Array.from(word).map(function (c, k) { return /[\s\-_.,，。！!？?、'’"()（）·・~～]/.test(c) || ms.reveal.indexOf(k) >= 0 ? c : "＿"; }).join("") : "";
       return {
-        kind: "draw", step: ms.step, drawer: ms.drawer, done: ms.done, total: ms.total, songs: ms.songs,
+        kind: "draw", step: ms.step, drawer: ms.drawer, done: ms.done, total: ms.total, songs: ms.songs, ansClip: rev ? ms.ansClip || null : null,
         options: drawer && ms.step === "choose" ? ms.options.map(function (o) { return o.word; }) : null,
         word: drawer || rev || ms.solved[pid] ? word : null, artist: rev && ms.item ? ms.item.artist || null : null,
         pattern: pattern, hint: ms.hint, canvas: ms.canvas,
@@ -918,7 +924,7 @@
       ms.rounds = n <= 4 ? n * 2 : n;
       ms.tag = Math.random().toString(36).slice(2, 6);
       var words = pickWords(room, ms, n);
-      ms.books = ms.order.map(function (id, i) { return { owner: id, word: words[i].word, pages: [] }; });
+      ms.books = ms.order.map(function (id, i) { return { owner: id, word: words[i].word, songId: words[i].id || null, pages: [] }; });
       ms.round = -1;
       ms.gc = [];
       room.addLog("傳情畫意開始！每本傳 " + ms.rounds + " 頁：畫圖、猜字輪流交替");
@@ -966,8 +972,12 @@
           else if (ms.showBook > 0) { ms.showBook--; ms.showPage = ms.books[ms.showBook].pages.length - 1; }
           return;
         }
-        if (ms.showPage < b.pages.length - 1) ms.showPage++;
-        else if (ms.showBook < ms.books.length - 1) { ms.showBook++; ms.showPage = -1; }
+        if (ms.showPage < b.pages.length - 1) {
+          ms.showPage++;
+          // 翻到最後一頁＝公布原本的題目，題目是歌名的話播原曲
+          if (ms.showPage === b.pages.length - 1 && b.songId) { var bs = songById(room, b.songId); ms.ansClip = bs ? clipOf(room, bs, 7, 3, 600) : null; }
+        }
+        else if (ms.showBook < ms.books.length - 1) { ms.showBook++; ms.showPage = -1; ms.ansClip = null; }
         else { room.players.forEach(function (p) { room.scores[p.id] = 0; }); finish(room, "全部的本子都看完了！"); room.winnerId = null; }
         return;
       }
@@ -1005,7 +1015,7 @@
       var show = null;
       if (ms.step === "show" || room.status === "ended") {
         var sb = ms.books[ms.showBook || 0];
-        show = { book: ms.showBook, books: ms.books.length, owner: sb.owner, word: sb.word, page: ms.showPage, pages: sb.pages.length, cur: ms.showPage >= 0 ? sb.pages[ms.showPage] : null, prevText: ms.showPage > 0 && sb.pages[ms.showPage - 1].type === "text" ? sb.pages[ms.showPage - 1].text : null };
+        show = { book: ms.showBook, books: ms.books.length, owner: sb.owner, word: sb.word, ansClip: ms.ansClip || null, page: ms.showPage, pages: sb.pages.length, cur: ms.showPage >= 0 ? sb.pages[ms.showPage] : null, prevText: ms.showPage > 0 && sb.pages[ms.showPage - 1].type === "text" ? sb.pages[ms.showPage - 1].text : null };
       }
       return {
         kind: "telephone", step: ms.step, round: ms.round, rounds: ms.rounds, songs: ms.songs,

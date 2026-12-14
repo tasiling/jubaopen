@@ -128,11 +128,30 @@
     if (S && S.party && S.party.kind === "timeline" && S.party.step === "place") return S.party.clip;
     if (S && S.party && S.party.kind === "cards" && S.party.step === "reveal") return S.party.clip;
     if (S && S.party && S.party.kind === "hum" && S.party.step === "reveal") return S.party.clip;
-    if (!pd) return null;
-    if (pd.relay && pd.step === "listen") return pd.relay.clip;
-    if (pd.guess && pd.step === "answer") return pd.guess.clip;
-    if (pd.sing && pd.step === "sing") return pd.sing.clip;
+    var pa = partyAnsClip();
+    if (pa) return pa;
+    if (pd && pd.relay && pd.step === "listen") return pd.relay.clip;
+    if (pd && pd.guess && pd.step === "answer") return pd.guess.clip;
+    if (pd && pd.sing && pd.step === "sing") return pd.sing.clip;
+    // 公布答案時的原曲（猜歌、接歌、音樂殺）：還在播放時間內才播
+    var ac = S && S.answerClip;
+    if (ac && ac.at + (ac.to - ac.from) * 1000 > fb.now()) return ac;
     return null;
+  }
+  function partyAnsClip() {
+    var P = S && S.party;
+    if (!P) return null;
+    return P.ansClip || (P.show && P.show.ansClip) || null;
+  }
+  // 「再聽一次原曲」按鈕：公布答案的畫面都有
+  function ansReplayBtn(c) {
+    return c ? '<p style="text-align:center"><button class="btn small" data-a="ansReplay">🔁 再聽一次原曲</button></p>' : "";
+  }
+  function replayableClip() {
+    var P = S && S.party;
+    if (P && P.kind === "hum" && P.step === "reveal") return P.clip;
+    if (P && P.kind === "cards" && P.step === "reveal") return P.clip;
+    return partyAnsClip() || (S && S.answerClip) || null;
   }
   function syncClip() {
     var c = currentClip();
@@ -556,6 +575,7 @@
     if (sg.clip && pd.step === "sing" && fb.now() < sg.clip.at + (sg.clip.to - sg.clip.from) * 1000) h += '<div class="desc">🔊 先播一段原曲，播完接著唱</div>';
     if (sg.prompt) h += '<div class="lyric"><span class="lb">提示歌詞</span>' + esc(sg.prompt) + "</div>";
     if (sg.answer) h += '<div class="lyric answer"><span class="lb">答案歌詞（給評審看）</span>' + esc(sg.answer) + "</div>";
+    if (pd.step === "vote" && S.answerClip) h += '<div class="desc">🔊 正在播原曲接下去的那段，幫你判斷</div>' + ansReplayBtn(S.answerClip);
     else if (singing && sg.prompt && pd.step === "sing") h += '<div class="desc">請接著提示歌詞唱下去！</div>';
     else if (!sg.prompt && !sg.noPrompt && pd.step === "sing") h += '<div class="desc">' + (singing ? "原曲停下的地方，接著唱下去！" : "聽原曲停在哪裡，看他接不接得下去") + "</div>";
     h += timerBar();
@@ -600,6 +620,7 @@
       h += '<div class="ranklist">' + rv.results.slice().sort(function (x, y) { return y.pts - x.pts; }).map(function (r) {
         return "<div><span>" + N(r.pid) + "</span><b>" + (r.ok ? "+" + r.pts + "（" + r.sec + " 秒）" : r.opt ? "答錯" : "沒作答") + "</b></div>";
       }).join("") + "</div>";
+      h += ansReplayBtn(S.answerClip);
       h += '<div class="opts">' + g.options.map(function (o) {
         var cls = o.id === rv.correctId ? " right" : o.id === g.mine ? " wrong" : "";
         return '<div class="opt' + cls + '"><span><div class="ti">' + esc(o.title) + '</div><div class="ar">' + esc(o.artist) + "</div></span>" + (o.id === g.mine ? "<span>你選的</span>" : "") + "</div>";
@@ -947,7 +968,9 @@
   function partyView() {
     var P = S.party;
     if (!P) return '<div class="head">準備中…</div>';
-    return { timeline: timelineView, undercover: undercoverView, justone: justoneView, hum: humView, keyword: keywordView, draw: drawView, telephone: telephoneView, dice: diceView, cards: cardsView, kwchain: kwchainView }[P.kind](P);
+    var html = { timeline: timelineView, undercover: undercoverView, justone: justoneView, hum: humView, keyword: keywordView, draw: drawView, telephone: telephoneView, dice: diceView, cards: cardsView, kwchain: kwchainView }[P.kind](P);
+    var pc = partyAnsClip() || (P.kind === "cards" && P.step === "reveal" ? P.clip : null);
+    return html + (pc ? ansReplayBtn(pc) : "");
   }
 
   // ── 年代排排站 ──
@@ -1202,7 +1225,7 @@
       if (r.prompt) h += '<div class="lyric"><span class="lb">提示歌詞</span>' + esc(r.prompt) + "</div>";
       if (rv.answer) h += '<div class="lyric answer"><span class="lb">下一句</span>' + esc(rv.answer) + "</div>";
       h += rv.gain ? '<div class="gain">' + N(rv.gain.pid) + " 接對了，+" + rv.gain.pts + " 分</div>" : '<div class="desc">這題沒有人接對</div>';
-      return h + timerBar();
+      return h + ansReplayBtn(S.answerClip) + timerBar();
     }
     if (r.prompt) h += '<div class="lyric"><span class="lb">提示歌詞</span>' + esc(r.prompt) + "</div>";
     if (pd.step === "listen") {
@@ -1383,6 +1406,7 @@
     if (a === "joSkip") return send({ t: "act", a: "skip" });
     if (a === "joFix") return send({ t: "act", a: "fix" });
     if (a === "humPreview") { var pv = S.party && S.party.preview; if (pv) playLocal(pv.url, pv.from, pv.to); return; }
+    if (a === "ansReplay") { var rc = replayableClip(); if (rc) playLocal(rc.url, rc.from, rc.to, rc.url + "|" + rc.at); return; }
     if (a === "humReplay") { var hc = S.party && S.party.clip; if (hc) playLocal(hc.url, hc.from, hc.to, hc.url + "|" + hc.at); return; }
     if (a === "humGo") { stopClip(); return send({ t: "act", a: "go" }); }
     if (a === "humGiveup") return send({ t: "act", a: "giveup" });

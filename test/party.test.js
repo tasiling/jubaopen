@@ -30,6 +30,57 @@ const yearSongs = () => {
   return out;
 };
 
+// ── 公布答案時播原曲 ──
+{
+  // 年代排排站
+  const { r, ps } = room("timeline", 2, yearSongs());
+  const act = r.ms.cur.active;
+  r.act(act, "place", { slot: 0 });
+  if (r.ms.step === "steal") r.act(ps.find((p) => p.id !== act).id, "pass");
+  const v = r.view(act).party;
+  ok(r.ms.step === "reveal" && v.ansClip && v.ansClip.url && v.ansClip.to > v.ansClip.from, "年代排排站：公布年份時播原曲");
+}
+{
+  // 你畫我猜（歌名題目）
+  timers = [];
+  const r = new Room("1234", opts("draw"));
+  r.settings.questions = 1; r.settings.drawSource = "songs";
+  const a = r.addPlayer("甲"), b = r.addPlayer("乙");
+  r.start(a.id, yearSongs());
+  const dr = r.ms.drawer;
+  r.act(dr, "pick", { i: 0 });
+  r.act(dr, "skipdraw");
+  ok(r.ms.step === "reveal" && r.view(a.id).party.ansClip && r.view(b.id).party.ansClip.url, "你畫我猜：題目是歌名時，公布答案會播原曲");
+}
+{
+  // 你畫我猜（一般詞語）沒有歌
+  timers = [];
+  const r = new Room("1234", opts("draw"));
+  r.settings.questions = 1;
+  const a = r.addPlayer("甲"); r.addPlayer("乙");
+  r.start(a.id, []);
+  r.act(r.ms.drawer, "pick", { i: 0 });
+  r.act(r.ms.drawer, "skipdraw");
+  ok(r.ms.step === "reveal" && !r.view(a.id).party.ansClip, "你畫我猜：一般詞語沒有原曲可播");
+}
+{
+  // 傳情畫意（歌名題目）：翻到最後一頁才播
+  timers = [];
+  const r = new Room("1234", opts("telephone"));
+  r.settings.drawSource = "songs";
+  const ps = ["甲", "乙", "丙"].map((n) => r.addPlayer(n));
+  r.start(ps[0].id, yearSongs());
+  for (let i = 0; i < 20 && r.ms.step !== "show"; i++) fire();
+  ok(r.ms.step === "show", "傳情畫意：時間到會一路傳到播放");
+  const pages = r.ms.books[0].pages.length;
+  for (let i = 0; i < pages - 1; i++) r.act(ps[0].id, "showNext");
+  ok(!r.view(ps[0].id).party.show.ansClip, "傳情畫意：還沒翻到最後一頁不播");
+  r.act(ps[0].id, "showNext");
+  ok(r.view(ps[1].id).party.show.ansClip, "傳情畫意：翻到最後一頁（公布題目）時播原曲");
+  r.act(ps[0].id, "showNext");
+  ok(!r.view(ps[0].id).party.show.ansClip, "傳情畫意：換下一本就停");
+}
+
 // ── 詞庫 ──
 ok(UC_WORDS.length >= 100 && UC_WORDS.every((w) => w.split("|").length === 2), "臥底詞庫至少 100 組，每組兩個詞");
 ok(new Set(JO_WORDS).size === JO_WORDS.length && JO_WORDS.length >= 300, "一字提示詞庫至少 300 個且不重複（" + JO_WORDS.length + "）");

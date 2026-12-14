@@ -435,6 +435,32 @@ function relaySetup(n = 3) {
   }
   ok(phases.size === 1 && phases.has("final") && first && first.options.length === 6 && r.banner.text === "困難模式", "困難模式整局都是決戰期、六選一");
 }
+// 公布答案時播原曲：猜歌
+{
+  timers = [];
+  const songs = demoSongs().map((s, i) => ({ ...s, preview: "https://example.com/" + i + ".m4a", stopAt: 15 }));
+  const r = new Room("7781", { ...opts(false), mode: "guess" });
+  const a = r.addPlayer("甲");
+  r.settings.questions = 3;
+  r.start(a.id, songs);
+  const pd = r.pending;
+  fire(); // 作答時間到
+  const c = r.view(a.id).answerClip;
+  ok(r.pending.step === "reveal" && c && c.sid === pd.song.id && c.to - c.from >= 8, "猜歌：公布答案時播原曲");
+}
+// 公布答案時播原曲：接歌（沒人搶唱就公布）
+{
+  timers = [];
+  const songs = demoSongs().map((s, i) => ({ ...s, preview: "https://example.com/" + i + ".m4a", stopAt: 15 }));
+  const r = new Room("7782", { ...opts(false), mode: "relay" });
+  const a = r.addPlayer("甲");
+  r.settings.questions = 3;
+  r.start(a.id, songs);
+  const song = r.pending.song;
+  fire(); fire();
+  const c = r.view(a.id).answerClip;
+  ok(r.pending.step === "reveal" && c && c.sid === song.id && c.from === 15, "接歌：公布答案時從停下的地方接著播");
+}
 // 猜歌決戰期：六選一、多是同歌手
 {
   timers = [];

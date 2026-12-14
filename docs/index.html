@@ -478,6 +478,7 @@ const CLIP_LEAD_MS = 1500; // 大家一起開始播放前的緩衝
 const RELAY_GRAB_SEC = 10;
 const RELAY_REGRAB_SEC = 8;
 const RELAY_REVEAL_SEC = 5;
+const ANSWER_REVEAL_SEC = 10; // 公布答案時要播原曲，停久一點
 // 猜歌：每個階段的選項數、片段長度、作答時間（從片段開始播算起）
 const GUESS = {
   warm: { opts: 4, clip: 10, answer: 16, sub: "四選一，聽 10 秒，越快答對分數越高" },
@@ -1040,6 +1041,18 @@ class Room {
     }
   }
 
+  // ── 公布答案時播原曲 ──
+  // how = "after"：從提示停下的地方接著播（接歌、音樂殺）；"around"：播剛剛那段再多一點（猜歌）
+  playAnswer(song, how) {
+    if (!song || !song.preview || !(Number(song.stopAt) > 0)) return false;
+    const s = Number(song.stopAt);
+    let from, to;
+    if (how === "after") { from = Math.min(s, 21.5); to = Math.min(29.5, from + 8); }
+    else { to = Math.min(29.5, s + 3); from = Math.max(0, to - 9); }
+    this.answerClip = { at: this.now() + 800, from, to, url: song.preview, sid: song.id, seq: ((this.answerClip && this.answerClip.seq) || 0) + 1 };
+    return true;
+  }
+
   // ── 演唱與投票 ──
   clipFor(song) {
     if (!song || !song.preview || song.stopAt == null || !(Number(song.stopAt) > 0)) return null;
@@ -1068,6 +1081,8 @@ class Room {
     pd.step = "vote";
     pd.votes = {};
     pd.sawAnswer = true;
+    // 投票時播出原曲接下去的那段，大家比較好判斷
+    if (!pd.ansPlayed && pd.sing) { pd.ansPlayed = true; this.playAnswer(pd.sing.song, "after"); }
     pd.voters = this.alive().filter((p) => p.id !== pd.sing.singerId && p.connected !== false).map((p) => p.id);
     if (!pd.voters.length) return this.tally();
     this.setTimer(VOTE_SEC * 1000, "vote");
@@ -1088,6 +1103,7 @@ class Room {
 
   setResult(v, by) {
     const pd = this.pending;
+    if (!pd.ansPlayed && pd.sing) { pd.ansPlayed = true; this.playAnswer(pd.sing.song, "after"); }
     const sc = pd.scores || {};
     this.lastResult = {
       seq: (this.lastResult ? this.lastResult.seq : 0) + 1,
@@ -1466,7 +1482,9 @@ class Room {
     const pd = this.pending;
     pd.step = "reveal";
     delete pd.sing; delete pd.contour;
-    this.setTimer(RELAY_REVEAL_SEC * 1000, "reveal");
+    let fresh = false;
+    if (!pd.ansPlayed && pd.song) { pd.ansPlayed = true; fresh = this.playAnswer(pd.song, pd.kind === "guess" ? "around" : "after"); }
+    this.setTimer((fresh ? ANSWER_REVEAL_SEC : RELAY_REVEAL_SEC) * 1000, "reveal");
   }
   endRelay() {
     this.clearTimer();
@@ -1663,6 +1681,7 @@ class Room {
       banner: this.banner,
       judge: JUDGE[this.phase],
       lastResult: this.lastResult,
+      answerClip: this.answerClip || null,
       party: Room.modes[this.mode] && this.status !== "lobby" && this.ms ? Room.modes[this.mode].view(this, pid) : null,
     };
   }
@@ -1697,6 +1716,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
     return x.some(function (c) { return y.indexOf(c) >= 0; });
   }
   function songBrief(s) { return { id: s.id, title: s.title, artist: s.artist, year: s.year || 0, art: s.art || "" }; }
+  var ANS_SEC = 11; // 公布答案、播原曲時停留的秒數
   function clipOf(room, s, before, after, lead) {
     if (!s.preview) return null;
     var stop = Number(s.stopAt) || 15;
@@ -1752,6 +1772,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       if (!id) return finish(room, "歌都用完了！");
       var s = songById(room, id);
       ms.cur = { songId: id, active: p.id, clip: clipOf(room, s, 10, 5), options: titleOptions(room, s, 4), place: null, opt: null, steals: {}, passed: {}, out: null };
+      ms.ansClip = null;
       ms.step = "place";
       room.qIdx++;
       room.addLog("輪到 " + p.name + "（時間軸 " + ms.lines[p.id].length + " 首）");
@@ -1817,8 +1838,9 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       if (out.titleOk) ms.tokens[cur.active] = Math.min(TL.maxTokens, ms.tokens[cur.active] + 1);
       cur.out = out;
       ms.step = "reveal";
+      ms.ansClip = clipOf(room, s, 3, 7, 800);
       room.addLog("〈" + s.title + "〉是 " + card.year + " 年的歌，" + (out.winner ? name(room, out.winner) + (out.by === "steal" ? " 搶到了！" : " 排對了！") : "沒有人排對") + (out.titleOk ? "（猜中歌名，代幣 +1）" : ""));
-      room.setTimer(TL.reveal * 1000, "p_next");
+      room.setTimer((ms.ansClip ? ANS_SEC : TL.reveal) * 1000, "p_next");
       if (out.winner && ms.lines[out.winner].length >= ms.goal) {
         room.clearTimer();
         ms.step = "reveal";
@@ -1835,7 +1857,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       var ms = room.ms, cur = ms.cur || {}, rev = ms.step === "reveal" || room.status === "ended";
       var s = cur.songId ? songById(room, cur.songId) : null;
       return {
-        kind: "timeline", step: ms.step, goal: ms.goal, lines: ms.lines, tokens: ms.tokens,
+        kind: "timeline", step: ms.step, goal: ms.goal, lines: ms.lines, tokens: ms.tokens, ansClip: ms.step === "reveal" ? ms.ansClip || null : null,
         active: cur.active, clip: cur.clip, options: cur.options, place: cur.place,
         myOpt: pid === cur.active ? cur.opt : null,
         steals: cur.steals, passed: Object.keys(cur.passed || {}),
@@ -2428,7 +2450,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
   function songPool(room) {
     var list = room.songs.filter(function (s) { return Array.from(norm(s.title)).length <= 8; });
     var easy = list.filter(function (s) { return Number(s.difficulty) === 1 && (s.cat === "zh" || s.cat === "tw" || !s.cat); });
-    return (easy.length >= 20 ? easy : list).map(function (s) { return { word: s.title, alts: s.alts || [], artist: s.artist }; });
+    return (easy.length >= 20 ? easy : list).map(function (s) { return { word: s.title, alts: s.alts || [], artist: s.artist, id: s.id }; });
   }
   function pickWords(room, ms, n) {
     var pool = ms.pool.filter(function (x) { return !ms.used[x.word]; });
@@ -2472,6 +2494,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
     next: function (room) {
       var ms = room.ms;
       if (ms.canvas) ms.gc.push(ms.canvas);
+      ms.ansClip = null;
       if (ms.done >= ms.total) return finish(room, "全部畫完了！");
       ms.turn = (ms.turn + 1) % room.players.length;
       ms.drawer = room.players[ms.turn].id;
@@ -2550,8 +2573,10 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       var ms = room.ms;
       ms.step = "reveal";
       var n = Object.keys(ms.solved).length;
+      var song = ms.item && ms.item.id ? songById(room, ms.item.id) : null;
+      ms.ansClip = song ? clipOf(room, song, 7, 3, 800) : null;
       room.addLog("答案是「" + ms.item.word + "」，" + n + " 人猜對");
-      room.setTimer(DR.reveal * 1000, "p_next");
+      room.setTimer((ms.ansClip ? ANS_SEC : DR.reveal) * 1000, "p_next");
     },
     timer: function (room, kind) {
       var ms = room.ms;
@@ -2564,7 +2589,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       var word = ms.item ? ms.item.word : "";
       var pattern = ms.item ? Array.from(word).map(function (c, k) { return /[\s\-_.,，。！!？?、'’"()（）·・~～]/.test(c) || ms.reveal.indexOf(k) >= 0 ? c : "＿"; }).join("") : "";
       return {
-        kind: "draw", step: ms.step, drawer: ms.drawer, done: ms.done, total: ms.total, songs: ms.songs,
+        kind: "draw", step: ms.step, drawer: ms.drawer, done: ms.done, total: ms.total, songs: ms.songs, ansClip: rev ? ms.ansClip || null : null,
         options: drawer && ms.step === "choose" ? ms.options.map(function (o) { return o.word; }) : null,
         word: drawer || rev || ms.solved[pid] ? word : null, artist: rev && ms.item ? ms.item.artist || null : null,
         pattern: pattern, hint: ms.hint, canvas: ms.canvas,
@@ -2593,7 +2618,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       ms.rounds = n <= 4 ? n * 2 : n;
       ms.tag = Math.random().toString(36).slice(2, 6);
       var words = pickWords(room, ms, n);
-      ms.books = ms.order.map(function (id, i) { return { owner: id, word: words[i].word, pages: [] }; });
+      ms.books = ms.order.map(function (id, i) { return { owner: id, word: words[i].word, songId: words[i].id || null, pages: [] }; });
       ms.round = -1;
       ms.gc = [];
       room.addLog("傳情畫意開始！每本傳 " + ms.rounds + " 頁：畫圖、猜字輪流交替");
@@ -2641,8 +2666,12 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
           else if (ms.showBook > 0) { ms.showBook--; ms.showPage = ms.books[ms.showBook].pages.length - 1; }
           return;
         }
-        if (ms.showPage < b.pages.length - 1) ms.showPage++;
-        else if (ms.showBook < ms.books.length - 1) { ms.showBook++; ms.showPage = -1; }
+        if (ms.showPage < b.pages.length - 1) {
+          ms.showPage++;
+          // 翻到最後一頁＝公布原本的題目，題目是歌名的話播原曲
+          if (ms.showPage === b.pages.length - 1 && b.songId) { var bs = songById(room, b.songId); ms.ansClip = bs ? clipOf(room, bs, 7, 3, 600) : null; }
+        }
+        else if (ms.showBook < ms.books.length - 1) { ms.showBook++; ms.showPage = -1; ms.ansClip = null; }
         else { room.players.forEach(function (p) { room.scores[p.id] = 0; }); finish(room, "全部的本子都看完了！"); room.winnerId = null; }
         return;
       }
@@ -2680,7 +2709,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       var show = null;
       if (ms.step === "show" || room.status === "ended") {
         var sb = ms.books[ms.showBook || 0];
-        show = { book: ms.showBook, books: ms.books.length, owner: sb.owner, word: sb.word, page: ms.showPage, pages: sb.pages.length, cur: ms.showPage >= 0 ? sb.pages[ms.showPage] : null, prevText: ms.showPage > 0 && sb.pages[ms.showPage - 1].type === "text" ? sb.pages[ms.showPage - 1].text : null };
+        show = { book: ms.showBook, books: ms.books.length, owner: sb.owner, word: sb.word, ansClip: ms.ansClip || null, page: ms.showPage, pages: sb.pages.length, cur: ms.showPage >= 0 ? sb.pages[ms.showPage] : null, prevText: ms.showPage > 0 && sb.pages[ms.showPage - 1].type === "text" ? sb.pages[ms.showPage - 1].text : null };
       }
       return {
         kind: "telephone", step: ms.step, round: ms.round, rounds: ms.rounds, songs: ms.songs,
@@ -3740,11 +3769,30 @@ MKHost.prototype.flush = function () {
     if (S && S.party && S.party.kind === "timeline" && S.party.step === "place") return S.party.clip;
     if (S && S.party && S.party.kind === "cards" && S.party.step === "reveal") return S.party.clip;
     if (S && S.party && S.party.kind === "hum" && S.party.step === "reveal") return S.party.clip;
-    if (!pd) return null;
-    if (pd.relay && pd.step === "listen") return pd.relay.clip;
-    if (pd.guess && pd.step === "answer") return pd.guess.clip;
-    if (pd.sing && pd.step === "sing") return pd.sing.clip;
+    var pa = partyAnsClip();
+    if (pa) return pa;
+    if (pd && pd.relay && pd.step === "listen") return pd.relay.clip;
+    if (pd && pd.guess && pd.step === "answer") return pd.guess.clip;
+    if (pd && pd.sing && pd.step === "sing") return pd.sing.clip;
+    // 公布答案時的原曲（猜歌、接歌、音樂殺）：還在播放時間內才播
+    var ac = S && S.answerClip;
+    if (ac && ac.at + (ac.to - ac.from) * 1000 > fb.now()) return ac;
     return null;
+  }
+  function partyAnsClip() {
+    var P = S && S.party;
+    if (!P) return null;
+    return P.ansClip || (P.show && P.show.ansClip) || null;
+  }
+  // 「再聽一次原曲」按鈕：公布答案的畫面都有
+  function ansReplayBtn(c) {
+    return c ? '<p style="text-align:center"><button class="btn small" data-a="ansReplay">🔁 再聽一次原曲</button></p>' : "";
+  }
+  function replayableClip() {
+    var P = S && S.party;
+    if (P && P.kind === "hum" && P.step === "reveal") return P.clip;
+    if (P && P.kind === "cards" && P.step === "reveal") return P.clip;
+    return partyAnsClip() || (S && S.answerClip) || null;
   }
   function syncClip() {
     var c = currentClip();
@@ -4168,6 +4216,7 @@ MKHost.prototype.flush = function () {
     if (sg.clip && pd.step === "sing" && fb.now() < sg.clip.at + (sg.clip.to - sg.clip.from) * 1000) h += '<div class="desc">🔊 先播一段原曲，播完接著唱</div>';
     if (sg.prompt) h += '<div class="lyric"><span class="lb">提示歌詞</span>' + esc(sg.prompt) + "</div>";
     if (sg.answer) h += '<div class="lyric answer"><span class="lb">答案歌詞（給評審看）</span>' + esc(sg.answer) + "</div>";
+    if (pd.step === "vote" && S.answerClip) h += '<div class="desc">🔊 正在播原曲接下去的那段，幫你判斷</div>' + ansReplayBtn(S.answerClip);
     else if (singing && sg.prompt && pd.step === "sing") h += '<div class="desc">請接著提示歌詞唱下去！</div>';
     else if (!sg.prompt && !sg.noPrompt && pd.step === "sing") h += '<div class="desc">' + (singing ? "原曲停下的地方，接著唱下去！" : "聽原曲停在哪裡，看他接不接得下去") + "</div>";
     h += timerBar();
@@ -4212,6 +4261,7 @@ MKHost.prototype.flush = function () {
       h += '<div class="ranklist">' + rv.results.slice().sort(function (x, y) { return y.pts - x.pts; }).map(function (r) {
         return "<div><span>" + N(r.pid) + "</span><b>" + (r.ok ? "+" + r.pts + "（" + r.sec + " 秒）" : r.opt ? "答錯" : "沒作答") + "</b></div>";
       }).join("") + "</div>";
+      h += ansReplayBtn(S.answerClip);
       h += '<div class="opts">' + g.options.map(function (o) {
         var cls = o.id === rv.correctId ? " right" : o.id === g.mine ? " wrong" : "";
         return '<div class="opt' + cls + '"><span><div class="ti">' + esc(o.title) + '</div><div class="ar">' + esc(o.artist) + "</div></span>" + (o.id === g.mine ? "<span>你選的</span>" : "") + "</div>";
@@ -4559,7 +4609,9 @@ MKHost.prototype.flush = function () {
   function partyView() {
     var P = S.party;
     if (!P) return '<div class="head">準備中…</div>';
-    return { timeline: timelineView, undercover: undercoverView, justone: justoneView, hum: humView, keyword: keywordView, draw: drawView, telephone: telephoneView, dice: diceView, cards: cardsView, kwchain: kwchainView }[P.kind](P);
+    var html = { timeline: timelineView, undercover: undercoverView, justone: justoneView, hum: humView, keyword: keywordView, draw: drawView, telephone: telephoneView, dice: diceView, cards: cardsView, kwchain: kwchainView }[P.kind](P);
+    var pc = partyAnsClip() || (P.kind === "cards" && P.step === "reveal" ? P.clip : null);
+    return html + (pc ? ansReplayBtn(pc) : "");
   }
 
   // ── 年代排排站 ──
@@ -4814,7 +4866,7 @@ MKHost.prototype.flush = function () {
       if (r.prompt) h += '<div class="lyric"><span class="lb">提示歌詞</span>' + esc(r.prompt) + "</div>";
       if (rv.answer) h += '<div class="lyric answer"><span class="lb">下一句</span>' + esc(rv.answer) + "</div>";
       h += rv.gain ? '<div class="gain">' + N(rv.gain.pid) + " 接對了，+" + rv.gain.pts + " 分</div>" : '<div class="desc">這題沒有人接對</div>';
-      return h + timerBar();
+      return h + ansReplayBtn(S.answerClip) + timerBar();
     }
     if (r.prompt) h += '<div class="lyric"><span class="lb">提示歌詞</span>' + esc(r.prompt) + "</div>";
     if (pd.step === "listen") {
@@ -4995,6 +5047,7 @@ MKHost.prototype.flush = function () {
     if (a === "joSkip") return send({ t: "act", a: "skip" });
     if (a === "joFix") return send({ t: "act", a: "fix" });
     if (a === "humPreview") { var pv = S.party && S.party.preview; if (pv) playLocal(pv.url, pv.from, pv.to); return; }
+    if (a === "ansReplay") { var rc = replayableClip(); if (rc) playLocal(rc.url, rc.from, rc.to, rc.url + "|" + rc.at); return; }
     if (a === "humReplay") { var hc = S.party && S.party.clip; if (hc) playLocal(hc.url, hc.from, hc.to, hc.url + "|" + hc.at); return; }
     if (a === "humGo") { stopClip(); return send({ t: "act", a: "go" }); }
     if (a === "humGiveup") return send({ t: "act", a: "giveup" });
