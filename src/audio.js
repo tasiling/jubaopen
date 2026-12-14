@@ -44,7 +44,7 @@ var MKAudio = (function () {
   function start(opts) {
     opts = opts || {};
     var ctx = null, stream = null, timer = null, contour = [], rec = null;
-    var finalText = "", interim = "", sttOn = !!SR && opts.stt !== false, sttErr = false, recEnded = true, stopped = false;
+    var finalText = "", interim = "", sttOn = !!SR && opts.stt !== false, sttErr = false, sttWhy = SR ? "" : "none", recEnded = true, stopped = false;
 
     var ready = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: true } }).then(function (s) {
       stream = s;
@@ -86,7 +86,7 @@ var MKAudio = (function () {
           if (opts.onText) opts.onText(finalText + interim);
         };
         rec.onerror = function (e) {
-          if (e.error === "not-allowed" || e.error === "service-not-allowed" || e.error === "network" || e.error === "audio-capture" || e.error === "language-not-supported") sttErr = true;
+          if (e.error === "not-allowed" || e.error === "service-not-allowed" || e.error === "network" || e.error === "audio-capture" || e.error === "language-not-supported") { sttErr = true; sttWhy = e.error; }
         };
         rec.onend = function () {
           recEnded = true;
@@ -94,7 +94,7 @@ var MKAudio = (function () {
         };
         rec.start();
         recEnded = false;
-      } catch (x) { sttOn = false; }
+      } catch (x) { sttOn = false; sttWhy = "start-failed"; }
     }
 
     function stop() {
@@ -109,7 +109,7 @@ var MKAudio = (function () {
             if (done) return;
             done = true;
             var ok = sttOn && !sttErr;
-            resolve({ contour: contour, transcript: ok ? finalText + interim : null, stt: ok });
+            resolve({ contour: contour, transcript: ok ? finalText + interim : null, stt: ok, sttWhy: ok ? "" : sttWhy || "unknown" });
           }
           if (rec && !recEnded) {
             rec.onend = function () { recEnded = true; finish(); };

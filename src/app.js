@@ -382,6 +382,21 @@
       send({ t: "act", a: "done", analysis: res });
     });
   }
+  // 語音辨識不能用時，依情況告訴玩家怎麼辦
+  function sttAdvice(why) {
+    var ua = navigator.userAgent || "", ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    var inApp = /Line\/|FBAN|FBAV|Instagram|MicroMessenger|Messenger|Discord/i.test(ua), iosOther = ios && /CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(ua);
+    var good = ios ? "Safari" : "Chrome";
+    if (inApp) return "你是在 LINE、FB、IG 之類的 App 裡直接打開的，這種內建瀏覽器不能語音辨識。請按右上角的選單，選「用" + good + "開啟」。";
+    if (iosOther) return "iPhone／iPad 上只有 Safari 能用語音辨識（Chrome、Edge 都不行），請把網址貼到 Safari 開。";
+    if (why === "none") return ios ? "請改用 Safari 開這個網址。" : "這個瀏覽器沒有語音辨識（例如 Firefox），請改用 Chrome 開。";
+    if (why === "service-not-allowed") return ios ? "iPhone 要打開 Siri 或聽寫才能用：到「設定 → 一般 → 鍵盤」打開「啟用聽寫」（或到「設定 → Siri」打開 Siri），再回來重新整理。" : "瀏覽器的語音辨識服務被關掉了，請改用 Chrome 試試。";
+    if (why === "not-allowed") return "語音辨識的權限被拒絕了：請在瀏覽器的網站設定裡允許麥克風" + (ios ? "（iPhone：「設定 → Safari → 麥克風」選允許，「設定 → 隱私權與安全性 → 語音辨識」打開 Safari）" : "") + "，再重新整理。";
+    if (why === "network") return "連不到語音辨識服務，請確認網路後再試一次。";
+    if (why === "language-not-supported") return "這個瀏覽器不支援中文語音辨識，請改用 " + good + "。";
+    if (why === "audio-capture") return "麥克風被別的 App 占用了（例如通話中），請關掉再試。";
+    return "請改用 " + good + " 開這個網址再試一次。";
+  }
   function runMicTest() {
     if (micTest && micTest.running) return;
     if (!MKAudio.supported()) { micTest = { result: "這個瀏覽器不能錄音，遊戲中會改用投票判定。" }; return render(); }
@@ -395,7 +410,8 @@
     setTimeout(function () {
       ctrl.stop().then(function (res) {
         var voiced = res.contour.filter(function (x) { return x != null; }).length;
-        micTest = { result: "偵測到旋律 " + (voiced / 20).toFixed(1) + " 秒；語音辨識：" + (res.stt ? "可以使用，聽到「" + (res.transcript || "（沒有聽到內容）") + "」" : "這個瀏覽器不支援，只會比對旋律") };
+        var sec = voiced / 20;
+        micTest = { result: "偵測到旋律 " + sec.toFixed(1) + " 秒" + (sec < 3 ? "（有點少：測試時大聲唱滿 5 秒，手機靠近嘴巴一點）" : "") + "；語音辨識：" + (res.stt ? "可以使用，聽到「" + (res.transcript || "（沒有聽到內容）") + "」" : "不能用。" + sttAdvice(res.sttWhy)) };
         render();
       });
     }, 6000);
