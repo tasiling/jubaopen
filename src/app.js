@@ -542,7 +542,7 @@
   }
 
   // ── 指定歌手：房主的瀏覽器從歌單整理出歌手名單（搜尋、熱門、隨機用）──
-  var artistIdx = null, artistIdxLoading = false, artistQ = "", artistLang = "", artistMore = false;
+  var artistIdx = null, artistIdxLoading = false, artistQ = "", artistLang = "", artistMore = false, amFind = null;
   var ARTIST_SKIP = { "童謠": 1 };
   function splitArtists(name) { return String(name || "").split("、").map(function (x) { return x.trim(); }).filter(Boolean); }
   function loadArtistIdx() {
@@ -572,22 +572,46 @@
     var k = String(name).toLowerCase();
     return (artistIdx || []).filter(function (e) { return e.name.toLowerCase() === k; })[0] || null;
   }
-  function artistChip(name, act, chosen) {
-    var info = artistInfo(name);
-    return '<button class="ar-chip' + (chosen ? " on" : "") + '" data-a="' + act + '" data-v="' + esc(name) + '"><span>' + esc(name) + "</span>" + (info ? "<small>" + info.n + " 首</small>" : "") + (chosen ? '<i class="ar-x">×</i>' : "") + "</button>";
+  function artistChip(name, act, chosen, tag) {
+    var info = artistInfo(name), lib = S.lib || {}, n = info ? info.n : null;
+    if (chosen && lib.artistCounts && lib.artistCounts[name] != null) n = lib.artistCounts[name];
+    var am = chosen && lib.amState && lib.amState[name];
+    var label = am && am.st === "loading" ? "找歌中…" : n != null ? n + " 首" : tag || "";
+    return '<button class="ar-chip' + (chosen ? " on" : "") + (tag ? " am" : "") + '" data-a="' + act + '" data-v="' + esc(name) + '"><span>' + esc(name) + "</span>" + (label ? "<small>" + label + "</small>" : "") + (chosen ? '<i class="ar-x">×</i>' : "") + "</button>";
+  }
+  function amStatus(lib) {
+    var st = lib.amState || {}, names = lib.artists || [];
+    var loading = names.filter(function (n) { return st[n] && st[n].st === "loading"; });
+    var failed = names.filter(function (n) { return st[n] && st[n].st === "fail"; });
+    var h = "";
+    if (loading.length) h += '<div class="ar-status busy"><span class="ar-spin"></span>正在到 Apple Music 找 ' + esc(loading.join("、")) + " 更多的歌…</div>";
+    else if (lib.amCount) h += '<div class="ar-status ok">✓ 從 Apple Music 多補了 ' + lib.amCount + " 首歌單裡沒有的歌</div>";
+    if (failed.length) h += '<div class="ar-status bad">⚠ Apple Music 連不上，' + esc(failed.join("、")) + " 先只用歌單裡的歌</div>";
+    return h;
   }
   function artistPicker(lib) {
     loadArtistIdx();
     var chosen = lib.artists || [], low = chosen.map(function (x) { return x.toLowerCase(); });
     var h = '<div class="ar-pick">';
     h += '<div class="ar-chosen">' + (chosen.length ? chosen.map(function (n) { return artistChip(n, "arDel", true); }).join("") : '<span class="ar-empty">還沒選歌手：用下面搜尋，或點熱門歌手加進來（最多 12 位）</span>') + "</div>";
+    if (chosen.length) h += amStatus(lib);
     h += '<div class="ar-search"><input id="arQ" type="search" placeholder="搜尋歌手，例如：五月天、Taylor" autocomplete="off" enterkeyhint="search"></div>';
     if (!artistIdx) return h + '<div class="muted small-t">正在整理歌手名單…</div></div>';
     var q = artistQ.toLowerCase().replace(/\s+/g, "");
     if (q) {
       var hits = artistIdx.filter(function (e) { return e.key.indexOf(q) >= 0 && low.indexOf(e.name.toLowerCase()) < 0; });
       hits.sort(function (x, y) { return (y.key.indexOf(q) === 0) - (x.key.indexOf(q) === 0) || y.n - x.n; });
-      h += '<div class="ar-results">' + (hits.length ? hits.slice(0, 12).map(function (e) { return artistChip(e.name, "arAdd", false); }).join("") : '<span class="ar-empty">歌單裡找不到「' + esc(artistQ) + "」</span>") + "</div>";
+      h += '<div class="ar-results">' + (hits.length ? hits.slice(0, 12).map(function (e) { return artistChip(e.name, "arAdd", false); }).join("") : '<span class="ar-empty">歌單裡找不到「' + esc(artistQ) + "」</span>");
+      var hitKeys = hits.map(function (e) { return e.name.toLowerCase(); });
+      if (amFind && amFind.q === artistQ.trim()) {
+        if (amFind.st === "loading") h += '<div class="ar-amrow"><span class="ar-spin"></span>正在 Apple Music 搜尋…</div>';
+        else if (amFind.st === "fail") h += '<div class="ar-amrow">Apple Music 連不上，等一下再試</div>';
+        else {
+          var more = amFind.list.filter(function (x) { return hitKeys.indexOf(x.name.toLowerCase()) < 0 && low.indexOf(x.name.toLowerCase()) < 0; });
+          h += '<div class="ar-amrow"><b>Apple Music</b>' + (more.length ? "" : "：沒有找到其他歌手") + "</div>" + more.map(function (x) { return artistChip(x.name, "arAdd", false, "Apple Music"); }).join("");
+        }
+      } else h += '<button class="ar-amq" data-a="arAMQ">🔍 到 Apple Music 找「' + esc(artistQ.trim()) + "」</button>";
+      h += "</div>";
     }
     var langs = CATS.filter(function (c) { return artistIdx.some(function (e) { return e.cat === c[0] && e.n >= 3 && !ARTIST_SKIP[e.name]; }); });
     if (!artistLang || !langs.some(function (c) { return c[0] === artistLang; })) artistLang = (langs[0] || ["zh"])[0];
@@ -2698,6 +2722,14 @@
     }
     if (a === "arLang") { artistLang = v; artistMore = false; return render(); }
     if (a === "arMore") { artistMore = !artistMore; return render(); }
+    if (a === "arAMQ") {
+      var qq = artistQ.trim();
+      if (!qq || !host || !host.searchArtistsAM) return;
+      amFind = { q: qq, st: "loading", list: [] }; render();
+      host.searchArtistsAM(qq).then(function (list) { if (amFind && amFind.q === qq) { amFind = { q: qq, st: "ok", list: list }; render(); } },
+        function () { if (amFind && amFind.q === qq) { amFind = { q: qq, st: "fail", list: [] }; render(); } });
+      return;
+    }
     if (a === "lobbyTab") { lobbyTab = v; return render(); }
     if (a === "pickGame") {
       if (S.hostId === S.me) return send({ t: "settings", mode: v });
@@ -2998,7 +3030,7 @@
     host.flush();
     return true;
   };
-  window.MK_DEBUG = function () { return { host: host ? { stopped: host.stopped, timers: host.timers.length, kind: host.room && host.room.timerKind, songArtists: host.room && host.room.songs ? host.room.songs.map(function (x) { return x.artist; }) : null } : null, hostStarting: hostStarting, meta: meta, pid: session && session.pid }; };
+  window.MK_DEBUG = function () { return { host: host ? { stopped: host.stopped, timers: host.timers.length, kind: host.room && host.room.timerKind, songArtists: host.room && host.room.songs ? host.room.songs.map(function (x) { return x.artist; }) : null, songList: host.room && host.room.songs ? host.room.songs.map(function (x) { return x.artist + "|" + x.title + "|" + (x.year || 0); }) : null } : null, hostStarting: hostStarting, meta: meta, pid: session && session.pid }; };
   render();
   if (session) joinRoom(session.room, session.name, true);
 })();

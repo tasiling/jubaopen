@@ -115,11 +115,15 @@ MKHost.prototype.library = function (room) {
   if (room.useDemo) return Promise.resolve(demoSongs());
   var fb = this.fb, st = room.settings || {}, cats = st.cats || ["zh"], themes = st.themes || ["hot"];
   var byArtist = st.pickBy === "artist" ? mkArtistList(st) : null;
+  var self = this;
   return Promise.all([
     this.loadBank().catch(function () { return []; }),
     fb.loadSongs().catch(function () { return []; }),
     fb.get("melodies").catch(function () { return null; })
   ]).then(function (r) {
+    if (!byArtist || !byArtist.length) return r.concat([[]]);
+    return self.artistExtras(byArtist, r[0]).catch(function () { return []; }).then(function (x) { return r.concat([x]); });
+  }).then(function (r) {
     var mel = r[2] || {}, pending = [];
     var bank = [];
     r[0].forEach(function (s) {
@@ -130,7 +134,30 @@ MKHost.prototype.library = function (room) {
       bank.push(s);
     });
     var mine = byArtist ? r[1].filter(function (s) { return mkArtistOk(s, byArtist); }) : r[1];
-    var all = bank.concat(mine);
+    // 歌單外補抓的歌：和歌單（含還在查試聽的）、自己加的歌同名就不重複
+    var have = {}, extra = [];
+    function mark(s) { mkSplitArtists(s.artist).forEach(function (a) { [s.title].concat(s.alts || []).forEach(function (t) { have[a.toLowerCase() + "|" + mkLoose(t)] = 1; }); }); }
+    bank.forEach(mark); pending.forEach(mark); mine.forEach(mark);
+    var firstY = {}, cntA = {};
+    (r[3] || []).forEach(function (x) {
+      var key = x.name.toLowerCase() + "|" + mkLoose(x.song.title), id = x.song.id;
+      if (have[key] || have["#" + id]) return;
+      have[key] = 1; have["#" + id] = 1;
+      var y = x.song.year || 0, h = parseInt(String(id).replace(/\D/g, "").slice(-6), 10) || 0;
+      var s = {
+        id: id, title: x.song.title, alts: x.song.alts || [], artist: x.name, year: y, cat: x.cat || "zh",
+        difficulty: y >= 2000 && y <= 2015 ? 1 : (y >= 1990 && y < 2020) || !y ? 2 : 3,
+        tags: ["am"], src: "", prompt: "", answer: "", preview: x.song.preview, art: x.song.art || "", stopAt: 12 + (h % 121) / 10
+      };
+      var m = mel[id + "_v2"];
+      if (typeof m === "string") { try { s.melody = JSON.parse(m); } catch (e) {} }
+      cntA[x.name] = (cntA[x.name] || 0) + 1;
+      if (y > 1900 && (!firstY[x.name] || y < firstY[x.name])) firstY[x.name] = y;
+      extra.push(s);
+    });
+    extra.forEach(function (s) { s.artistFirst = firstY[s.artist] || 0; s.artistCount = cntA[s.artist] || 0; });
+    var all = bank.concat(extra).concat(mine);
+    all.amCount = extra.length;
     all.mineCount = mine.length;
     all.pending = pending;
     return all;
@@ -146,6 +173,13 @@ MKHost.prototype.updateLibInfo = function () {
     });
     var look = self.lookStats || (self.lookStats = { ok: 0, nf: 0, err: 0 });
     room.libInfo = { count: songs.length, mine: songs.mineCount || 0, pending: songs.pending ? songs.pending.length : 0, themeCounts: themeCounts, look: look };
+    if (room.settings && room.settings.pickBy === "artist") {
+      var per = {};
+      mkArtistList(room.settings).forEach(function (n) { per[n] = songs.filter(function (s) { return mkArtistOk(s, [n]); }).length; });
+      room.libInfo.artistCounts = per;
+      room.libInfo.amCount = songs.amCount || 0;
+      room.libInfo.amState = self.amState || {};
+    }
     self.flush();
     (songs.pending || []).forEach(function (s) { s.search.sel = true; });
     if (songs.pending && songs.pending.length) self.resolvePreviews(songs.pending);
@@ -292,6 +326,151 @@ MKHost.prototype.resolvePreviews = function (list) {
       }
     }, function () { s.search.failed = true; }).then(function () { setTimeout(step, mkGap()); });
   })();
+};
+
+// ── 指定歌手：到 Apple Music 補抓這位歌手更多的歌（只在房主的瀏覽器查，結果存在這台裝置 7 天）──
+// 括號、破折號後面的補充說明裡有這些字，就是現場版、伴奏、混音、別的語言版本……整首不要
+var MK_AM_SKIP = /live|現場|演唱會|音樂會|伴奏|伴唱|instrumental|\binst\b|karaoke|卡拉|remix|\bmix\b|demo|acoustic|a ?cappella|純音樂|鋼琴|piano|sped|slowed|reverb|cover|翻唱|\bdj\b|medley|串燒|ver\.|version|版|\bedit\b|tv size|off vocal|伴唱帶/i;
+var MK_AM_KEEP = /remaster|taylor's version/i;
+// 歌名本身就是伴奏、卡拉 OK
+var MK_AM_SKIP_TITLE = /伴奏|伴唱|karaoke|instrumental|純音樂|off vocal/i;
+var MK_AM_TTL = 7 * 24 * 3600 * 1000;
+function mkAmClean(name) {
+  // 拿掉括號、破折號後面的補充說明；說明裡是現場版、伴奏、混音這類版本就整首不要
+  var t = String(name || ""), extra = [];
+  t = t.replace(/\s*[（(\[【〔][^）)\]】〕]*[）)\]】〕]/g, function (m) { extra.push(m); return ""; });
+  t = t.replace(/\s+[-–—]\s+.*$/, function (m) { extra.push(m); return ""; });
+  t = t.replace(/\s+/g, " ").trim();
+  if (!t || MK_AM_SKIP_TITLE.test(t) || extra.some(function (x) { return MK_AM_SKIP.test(x) && !MK_AM_KEEP.test(x); })) return null;
+  return t;
+}
+function mkAmCatOf(name, genres) {
+  var g = (genres || []).join("|");
+  if (/粵語|cantopop|廣東/i.test(g)) return "yue";
+  if (/台語|閩南|taiwanese/i.test(g)) return "tw";
+  if (/k-?pop|韓/i.test(g)) return "kr";
+  if (/j-?pop|日本|anime|動畫|アニメ|演歌|enka|japanese/i.test(g)) return "jp";
+  if (/華語|國語|mandopop|c-?pop|chinese/i.test(g)) return "zh";
+  if (/[가-힯]/.test(name)) return "kr";
+  if (/[぀-ヿ]/.test(name)) return "jp";
+  if (/[一-鿿]/.test(name)) return "zh";
+  return "en";
+}
+function mkAmKey(name) { return "mk_am_" + String(name).toLowerCase(); }
+function mkAmLoadCache(name) {
+  try {
+    var c = JSON.parse(localStorage.getItem(mkAmKey(name)) || "null");
+    if (c && c.v === 1 && Date.now() - c.t < MK_AM_TTL) return c;
+  } catch (e) {}
+  return null;
+}
+function mkAmSaveCache(name, data) {
+  var v = JSON.stringify(data);
+  try { localStorage.setItem(mkAmKey(name), v); return; } catch (e) {}
+  // 空間不夠：清掉最舊的歌手快取再存一次
+  try {
+    var keys = [];
+    for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf("mk_am_") === 0) keys.push(k); }
+    keys.map(function (k) { var t = 0; try { t = JSON.parse(localStorage.getItem(k)).t || 0; } catch (e) {} return [k, t]; })
+      .sort(function (x, y) { return x[1] - y[1]; }).slice(0, Math.ceil(keys.length / 2) + 1).forEach(function (x) { localStorage.removeItem(x[0]); });
+    localStorage.setItem(mkAmKey(name), v);
+  } catch (e) {}
+}
+// 查一位歌手的歌：回傳 { cat, songs: [{ id, title, alts, year, preview, art }] }
+MKHost.prototype.fetchArtistAM = function (name, cat) {
+  var cfg = window.MK_CONFIG || {}, base = cfg.itunesBase || "https://itunes.apple.com";
+  return Promise.all([mkLoadS2T(), mkLoadT2S()]).then(function (cv) {
+    var s2t = cv[0] || function (x) { return x; }, t2s = cv[1] || function (x) { return x; };
+    function L(x) { return mkLoose(s2t(String(x || ""))); }
+    var want = L(name), stores = (MK_STORES[cat || mkAmCatOf(name)] || ["TW", "US"]).slice(0, 2);
+    var byTitle = {}, order = [], genres = [], i = 0, errs = 0, lastErr = "";
+    var cjk = /[\u4e00-\u9fff\uac00-\ud7af\u3040-\u30ff]/.test(want);
+    function same(p) {
+      var x = L(p);
+      // 中日韓的名字後面接英文名（例如「周杰倫 Jay Chou」）也算同一位
+      return x === want || (cjk && x.indexOf(want) === 0 && /^[a-z0-9]+$/.test(x.slice(want.length)));
+    }
+    function mine(r) {
+      return same(r.artistName) || String(r.artistName || "").split(/\s*(?:&|,|，|、|\/|\sx\s|\bfeat\.?|\bft\.|\bwith\b)\s*/i).some(same);
+    }
+    function take(d, st) {
+      (d.results || []).forEach(function (r) {
+        if (r.kind !== "song" || !r.previewUrl || !mine(r)) return;
+        if (r.trackTimeMillis && r.trackTimeMillis < 90000) return;
+        var raw = st === "CN" ? s2t(r.trackName) : String(r.trackName || ""), title = mkAmClean(raw);
+        if (!title) return;
+        var k = L(title), y = parseInt(String(r.releaseDate || "").slice(0, 4), 10) || 0;
+        if (r.primaryGenreName) genres.push(r.primaryGenreName);
+        var e = byTitle[k];
+        if (e) { if (y && (!e.year || y < e.year)) e.year = y; return; }
+        byTitle[k] = { id: "am" + r.trackId, title: title, alts: raw !== title ? [raw] : [], year: y, preview: r.previewUrl, art: (r.artworkUrl100 || "").replace("100x100", "200x200") };
+        order.push(k);
+      });
+    }
+    function next() {
+      if (i >= stores.length || order.length >= 40) {
+        if (!order.length && errs) throw new Error(lastErr || "連不上 Apple Music");
+        return { cat: cat || mkAmCatOf(name, genres), songs: order.slice(0, 60).map(function (k) { return byTitle[k]; }) };
+      }
+      var st = stores[i++], term = st === "CN" ? t2s(name) : name;
+      return mkJsonp(base + "/search?term=" + encodeURIComponent(term) + "&country=" + st + "&media=music&entity=song&attribute=artistTerm&limit=200", 12000)
+        .then(function (d) { take(d, st); }, function (e) { errs++; lastErr = e.message; })
+        .then(function () { return new Promise(function (ok) { setTimeout(ok, Math.min(mkGap(), 1200)); }); }).then(next);
+    }
+    return next();
+  });
+};
+// 找歌手名字（歌單裡沒有的歌手）：回傳 [{ name, cat }]
+MKHost.prototype.searchArtistsAM = function (q) {
+  var cfg = window.MK_CONFIG || {}, base = cfg.itunesBase || "https://itunes.apple.com";
+  return mkJsonp(base + "/search?term=" + encodeURIComponent(q) + "&country=TW&media=music&entity=musicArtist&limit=12", 10000).then(function (d) {
+    var seen = {}, out = [];
+    (d.results || []).forEach(function (r) {
+      var n = String(r.artistName || "").trim(), k = mkLoose(n);
+      if (!n || seen[k]) return;
+      seen[k] = 1; out.push({ name: n, cat: mkAmCatOf(n, [r.primaryGenreName]) });
+    });
+    return out;
+  });
+};
+// 選到的歌手：歌單外補抓的歌（有快取就用快取；同一位歌手同時只查一次）
+MKHost.prototype.artistExtras = function (names, bankSongs) {
+  var self = this;
+  this.amMem = this.amMem || {}; this.amBusy = this.amBusy || {};
+  var info = this.amState || (this.amState = {});
+  var catOf = {};
+  (bankSongs || []).forEach(function (s) {
+    mkSplitArtists(s.artist).forEach(function (a) { var k = a.toLowerCase(), c = catOf[k] || (catOf[k] = {}); c[s.cat] = (c[s.cat] || 0) + 1; });
+  });
+  function bankCat(n) {
+    var c = catOf[n.toLowerCase()];
+    if (!c) return null;
+    return Object.keys(c).sort(function (x, y) { return c[y] - c[x]; })[0];
+  }
+  var chain = Promise.resolve(), out = [];
+  names.forEach(function (n) {
+    var k = n.toLowerCase();
+    chain = chain.then(function () {
+      if (self.amMem[k]) return self.amMem[k];
+      var cached = mkAmLoadCache(n);
+      if (cached) { self.amMem[k] = cached; info[n] = { st: "ok", n: cached.s.length }; return cached; }
+      if (!self.amBusy[k]) {
+        info[n] = { st: "loading" };
+        if (self.room && self.room.libInfo) { self.room.libInfo.amState = info; self.flush(); }
+        self.amBusy[k] = self.fetchArtistAM(n, bankCat(n)).then(function (r) {
+          var data = { v: 1, t: Date.now(), c: r.cat, s: r.songs };
+          mkAmSaveCache(n, data);
+          self.amMem[k] = data; info[n] = { st: "ok", n: r.songs.length };
+          return data;
+        }, function (e) { info[n] = { st: "fail", err: e.message }; return null; }).then(function (d) { delete self.amBusy[k]; return d; });
+      }
+      return self.amBusy[k];
+    }).then(function (d) {
+      if (!d) return;
+      d.s.forEach(function (x) { out.push({ name: n, cat: bankCat(n) || d.c, song: x }); });
+    });
+  });
+  return chain.then(function () { return out; });
 };
 
 MKHost.prototype.makeRoom = function (opts) {

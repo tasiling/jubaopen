@@ -106,6 +106,30 @@ Bun.serve({
     if (u.pathname === "/itunes/search") {
       const cb = u.searchParams.get("callback");
       const term = u.searchParams.get("term") || "";
+      const jsonp = (results) => new Response(cb + "(" + JSON.stringify({ resultCount: results.length, results }) + ");", { headers: { "content-type": "text/javascript" } });
+      // 找歌手名字
+      if (u.searchParams.get("entity") === "musicArtist") {
+        stats.amArtist = (stats.amArtist || 0) + 1;
+        if (/連不上/.test(term)) return new Response("down", { status: 500 });
+        return jsonp([{ wrapperType: "artist", artistName: term + "樂團", primaryGenreName: "華語流行" }, { wrapperType: "artist", artistName: term, primaryGenreName: "華語流行" }]);
+      }
+      // 某位歌手的歌（Apple Music 補抓）
+      if (u.searchParams.get("attribute") === "artistTerm") {
+        stats.amSongs = (stats.amSongs || 0) + 1;
+        stats.amTerms = (stats.amTerms || []).concat([term]);
+        if (/連不上/.test(term)) return new Response("down", { status: 500 });
+        const mk = (i, name, extra) => ({ kind: "song", trackId: 7000 + i + term.length * 100, trackName: name, artistName: term, collectionName: term + " 專輯", releaseDate: (2001 + (i % 20)) + "-05-01T07:00:00Z", previewUrl: u.origin + "/preview/am" + i + ".m4a", artworkUrl100: u.origin + "/art/100x100bb.jpg", trackTimeMillis: 210000, primaryGenreName: "華語流行", ...(extra || {}) });
+        const list = [];
+        for (let i = 1; i <= 25; i++) list.push(mk(i, term + "的歌" + i));
+        list.push(mk(30, term + "的歌1 (Live)"));                 // 現場版：不要
+        list.push(mk(31, term + "的歌2 (伴奏版)"));               // 伴奏：不要
+        list.push(mk(32, term + "的歌3 - Remastered 2011", { releaseDate: "1999-01-01T00:00:00Z" })); // 同一首，年份取最早
+        list.push(mk(33, "Intro", { trackTimeMillis: 50000 }));   // 太短：不要
+        list.push(mk(34, "別人的歌", { artistName: "別人" }));     // 不是這位歌手：不要
+        list.push(mk(35, term + "合唱曲 (feat. 某人)", { artistName: term + " & 某人" })); // 合唱：要，拿掉 feat
+        if (term === "五月天") list.push(mk(36, "倔強"));          // 歌單已經有：不重複
+        return jsonp(list);
+      }
       const results = fakeSongs.map((s) => ({ ...s, previewUrl: u.origin + "/preview/" + s.trackId + ".m4a", artworkUrl100: "" }))
         .filter((s) => term.split(/\s+/).some((w) => w && (s.trackName + s.artistName).includes(w)));
       // 補充歌單的歌：回一筆同名的結果（歌名和歌手都是搜尋字），讓測試能查到

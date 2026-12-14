@@ -37,6 +37,21 @@ with sync_playwright() as pw:
     a.click(".ar-results [data-v='五月天']")
     check(wait_for(lambda: a.locator(".ar-chosen [data-v='五月天']").count() == 1), "五月天加進已選")
     check(a.input_value("#arQ") == "" and a.locator(".ar-results").count() == 0, "加完清空搜尋")
+    # Apple Music 補抓
+    check(wait_for(lambda: "從 Apple Music 多補了" in a.inner_text(".ar-pick"), 15000), "五月天：從 Apple Music 補抓更多歌")
+    n5 = int(a.inner_text(".ar-chosen [data-v='五月天'] small").replace("首", "").strip() or 0)
+    check(n5 >= 50, "五月天的歌數加上補抓的（%d 首）" % n5)
+    check(a.evaluate("!!localStorage.getItem('mk_am_五月天')"), "補抓結果存在這台裝置")
+    a.click("#arQ"); a.keyboard.type("冷門歌手")
+    check(wait_for(lambda: "歌單裡找不到" in a.inner_text(".ar-results")), "歌單裡沒有的歌手：顯示找不到")
+    a.click("[data-a=arAMQ]")
+    check(wait_for(lambda: a.locator(".ar-results .ar-chip.am[data-v='冷門歌手樂團']").count() == 1), "到 Apple Music 找到歌手")
+    a.locator(".ar-pick").screenshot(path="/tmp/rshots/ar_am.png")
+    a.click(".ar-results [data-v='冷門歌手樂團']")
+    check(wait_for(lambda: a.locator(".ar-chosen [data-v='冷門歌手樂團']").count() == 1), "Apple Music 的歌手加進已選")
+    check(wait_for(lambda: a.inner_text(".ar-chosen [data-v='冷門歌手樂團'] small").strip() == "26 首", 15000), "濾掉現場版、伴奏、太短、別人的歌，同一首不重複：26 首")
+    a.click(".ar-chosen [data-v='冷門歌手樂團']")
+    a.locator(".ar-pick").screenshot(path="/tmp/rshots/ar_am_done.png")
     a.fill("#arQ", "taylor")
     check(wait_for(lambda: a.locator(".ar-results [data-v='Taylor Swift']").count() == 1), "英文不分大小寫：taylor 找到 Taylor Swift")
     a.fill("#arQ", "")
@@ -61,6 +76,11 @@ with sync_playwright() as pw:
     arts = a.evaluate("window.MK_DEBUG().host.songArtists") or []
     ok = all(any(c in x.split("、") for c in chosen) for x in arts)
     check(len(arts) >= 5 and ok, "這局只出已選歌手的歌（%d 首）" % len(arts))
+    sl = a.evaluate("window.MK_DEBUG().host.songList") or []
+    am = [x for x in sl if "的歌" in x]
+    check(len(am) >= 20 and not any("Live" in x or "伴奏" in x for x in am), "這局有 Apple Music 補抓的歌，而且沒有現場版、伴奏")
+    check(any(x.startswith("五月天|五月天的歌3|1999") for x in sl), "同一首歌的年份取最早的")
+    check(sum(1 for x in sl if x.split("|")[1] == "倔強") <= 1, "歌單已經有的歌不重複")
     # 新房間：上次選的歌手會記住
     a.evaluate("window.MK_TEST_END && window.MK_TEST_END()"); time.sleep(1)
     c = page(); c.fill("#name", "妹妹"); c.click("[data-a=create]"); c.wait_for_selector(".lobby-code")
@@ -71,10 +91,17 @@ with sync_playwright() as pw:
     ok2 = wait_for(lambda: c.locator(".ar-chosen .ar-chip").count() == 2)
     if not ok2: print(c.inner_text(".now")[:400]); c.screenshot(path="/tmp/rshots/ar_dbg.png")
     check(ok2, "切到指定歌手時，帶入上次選的歌手")
+    for n in ["周杰倫", "S.H.E"]:
+        c.click(".ar-chosen [data-v='%s']" % n); time.sleep(0.3)
+    c.click("[data-a=setPickBy][data-v=theme]")
+    # 連不上 Apple Music：提醒先只用歌單裡的歌
+    c.evaluate("localStorage.setItem('mk_artists', '連不上|周杰倫')")
+    c.click("[data-a=setPickBy][data-v=artist]")
+    check(wait_for(lambda: "Apple Music 連不上" in c.inner_text(".ar-pick"), 15000), "Apple Music 連不上時有提醒")
     c.click("[data-a=setPickBy][data-v=theme]")
     c.evaluate("localStorage.removeItem('mk_artists')")
     c.click("[data-a=setPickBy][data-v=artist]")
-    for n in ["周杰倫", "S.H.E"]:
+    for n in ["連不上", "周杰倫"]:
         c.click(".ar-chosen [data-v='%s']" % n); time.sleep(0.3)
     c.click("[data-a=start]")
     check(wait_for(lambda: "請先選至少一位歌手" in c.inner_text("body")), "沒選歌手就開始：提醒先選歌手")
