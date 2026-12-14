@@ -1202,6 +1202,7 @@ class Room {
       drawSource: this.settings.drawSource || "words",
       humStyle: this.settings.humStyle || "hum",
       liarDevil: this.settings.liarDevil || "off",
+      unoStack: this.settings.unoStack || "on",
       guessLevel: this.settings.guessLevel || "auto",
       qIdx: this.qIdx,
       qTotal: this.qTotal,

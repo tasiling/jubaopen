@@ -1571,8 +1571,9 @@
       ms.order = shuffle(room.players.map(function (p) { return p.id; }));
       ms.rounds = Math.max(1, Math.min(10, Number(room.settings.questions) || 1));
       ms.round = 0;
+      ms.stack = room.settings.unoStack !== "off";
       ms.order.forEach(function (id) { room.scores[id] = 0; });
-      room.addLog("UNO 開始！共 " + ms.rounds + " 局，每人 " + UNO.hand + " 張牌");
+      room.addLog("UNO 開始！共 " + ms.rounds + " 局，每人 " + UNO.hand + " 張牌" + (ms.stack ? "，+2／+4 可以疊加" : ""));
       bannerOf(room, "UNO", "同顏色、同數字或同符號就能出，剩一張記得按「UNO!」");
       this.newRound(room);
     },
@@ -1598,13 +1599,17 @@
       ms.color = ms.pile[0].c;
       ms.dir = 1;
       ms.turn = ms.order[(ms.round - 1) % ms.order.length];
-      ms.drawn = null; ms.uno = {}; ms.risk = null; ms.last = null; ms.roundWin = null;
+      ms.drawn = null; ms.uno = {}; ms.risk = null; ms.last = null; ms.roundWin = null; ms.pending = 0;
       ms.step = "play";
       if (ms.round > 1) room.addLog("第 " + ms.round + " 局開始");
       room.setTimer(UNO.turn * 1000, "p_turn");
     },
     top: function (ms) { return ms.pile[ms.pile.length - 1]; },
-    playable: function (ms, c) { var t = this.top(ms); return c.c === "w" || c.c === ms.color || c.v === t.v; },
+    playable: function (ms, c) {
+      var t = this.top(ms);
+      if (ms.pending) return c.v === "w4" || (c.v === "d2" && t.v === "d2"); // 疊加中：+2 只能疊在 +2 上，+4 兩種都能疊
+      return c.c === "w" || c.c === ms.color || c.v === t.v;
+    },
     draw: function (ms, id, n) {
       var got = [];
       for (var k = 0; k < n; k++) {
@@ -1660,7 +1665,7 @@
         if (idx < 0) fail("你沒有這張牌");
         var c = hand[idx];
         if (ms.drawn && c.id !== ms.drawn) fail("抽牌之後只能出剛抽到的那張，或按「不出」");
-        if (!this.playable(ms, c)) fail("這張不能出：要同顏色、同數字或同符號");
+        if (!this.playable(ms, c)) fail(ms.pending ? (this.top(ms).v === "w4" ? "上一張是 +4，只能再疊 +4，不然就抽 " + ms.pending + " 張" : "只能疊 +2 或 +4，不然就抽 " + ms.pending + " 張") : "這張不能出：要同顏色、同數字或同符號");
         if (c.c === "w" && !UNO_COLORS[d.color]) fail("請選一個顏色");
         hand.splice(idx, 1);
         ms.pile.push(c);
@@ -1671,7 +1676,10 @@
         var skip = 1, n = ms.order.length;
         if (c.v === "rev") { ms.dir *= -1; if (n === 2) skip = 2; }
         if (c.v === "skip") skip = 2;
-        if (c.v === "d2" || c.v === "w4") {
+        if ((c.v === "d2" || c.v === "w4") && ms.stack) {
+          ms.pending += c.v === "d2" ? 2 : 4;
+          text += "，" + name(room, this.nth(ms, pid, 1)) + " 要抽 " + ms.pending + " 張，或再疊上去";
+        } else if (c.v === "d2" || c.v === "w4") {
           var victim = this.nth(ms, pid, 1), k = c.v === "d2" ? 2 : 4;
           this.draw(ms, victim, k);
           text += "，" + name(room, victim) + " 抽 " + k + " 張、跳過";
@@ -1682,6 +1690,7 @@
         room.addLog(text);
         return this.advance(room, pid, skip);
       }
+      if (a === "draw" && ms.pending) return this.takePending(room, pid, "");
       if (a === "draw") {
         if (ms.drawn) fail("已經抽過了，出剛抽到的牌或按「不出」");
         var got = this.draw(ms, pid, 1)[0];
@@ -1698,6 +1707,13 @@
       }
       fail("無效的動作");
     },
+    takePending: function (room, pid, why) {
+      var ms = room.ms, n = ms.pending, got = this.draw(ms, pid, n).length;
+      ms.pending = 0;
+      ms.last = { by: pid, text: name(room, pid) + why + " 抽了 " + got + " 張，跳過這回合" };
+      room.addLog(ms.last.text);
+      return this.advance(room, pid, 1);
+    },
     points: function (c) { return /^\d$/.test(c.v) ? Number(c.v) : c.c === "w" ? 50 : 20; },
     roundOver: function (room, pid, text) {
       var ms = room.ms, self = this, pts = 0;
@@ -1713,6 +1729,7 @@
     },
     timer: function (room, kind) {
       var ms = room.ms;
+      if (kind === "p_turn" && ms.step === "play" && ms.pending) return this.takePending(room, ms.turn, " 時間到，");
       if (kind === "p_turn" && ms.step === "play") {
         var p = ms.turn;
         if (!ms.drawn) this.draw(ms, p, 1);
@@ -1733,7 +1750,7 @@
         kind: "uno", step: ms.step, order: ms.order, turn: ms.turn, dir: ms.dir, top: this.top(ms), color: ms.color,
         hand: hand, counts: counts, deckCount: ms.deck.length, round: ms.round, rounds: ms.rounds,
         canPlay: mine ? hand.filter(function (c) { return (!ms.drawn || c.id === ms.drawn) && self.playable(ms, c); }).map(function (c) { return c.id; }) : [],
-        drawn: mine ? ms.drawn : null, risk: ms.risk, saidUno: !!ms.uno[pid], last: ms.last, roundWin: ms.roundWin,
+        drawn: mine ? ms.drawn : null, pending: ms.pending || 0, stack: !!ms.stack, risk: ms.risk, saidUno: !!ms.uno[pid], last: ms.last, roundWin: ms.roundWin,
         hands: rev ? ms.hands : null,
         progress: "第 " + ms.round + " / " + ms.rounds + " 局",
       };

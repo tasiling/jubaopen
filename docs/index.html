@@ -1758,6 +1758,7 @@ class Room {
       drawSource: this.settings.drawSource || "words",
       humStyle: this.settings.humStyle || "hum",
       liarDevil: this.settings.liarDevil || "off",
+      unoStack: this.settings.unoStack || "on",
       guessLevel: this.settings.guessLevel || "auto",
       qIdx: this.qIdx,
       qTotal: this.qTotal,
@@ -3359,8 +3360,9 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       ms.order = shuffle(room.players.map(function (p) { return p.id; }));
       ms.rounds = Math.max(1, Math.min(10, Number(room.settings.questions) || 1));
       ms.round = 0;
+      ms.stack = room.settings.unoStack !== "off";
       ms.order.forEach(function (id) { room.scores[id] = 0; });
-      room.addLog("UNO 開始！共 " + ms.rounds + " 局，每人 " + UNO.hand + " 張牌");
+      room.addLog("UNO 開始！共 " + ms.rounds + " 局，每人 " + UNO.hand + " 張牌" + (ms.stack ? "，+2／+4 可以疊加" : ""));
       bannerOf(room, "UNO", "同顏色、同數字或同符號就能出，剩一張記得按「UNO!」");
       this.newRound(room);
     },
@@ -3386,13 +3388,17 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       ms.color = ms.pile[0].c;
       ms.dir = 1;
       ms.turn = ms.order[(ms.round - 1) % ms.order.length];
-      ms.drawn = null; ms.uno = {}; ms.risk = null; ms.last = null; ms.roundWin = null;
+      ms.drawn = null; ms.uno = {}; ms.risk = null; ms.last = null; ms.roundWin = null; ms.pending = 0;
       ms.step = "play";
       if (ms.round > 1) room.addLog("第 " + ms.round + " 局開始");
       room.setTimer(UNO.turn * 1000, "p_turn");
     },
     top: function (ms) { return ms.pile[ms.pile.length - 1]; },
-    playable: function (ms, c) { var t = this.top(ms); return c.c === "w" || c.c === ms.color || c.v === t.v; },
+    playable: function (ms, c) {
+      var t = this.top(ms);
+      if (ms.pending) return c.v === "w4" || (c.v === "d2" && t.v === "d2"); // 疊加中：+2 只能疊在 +2 上，+4 兩種都能疊
+      return c.c === "w" || c.c === ms.color || c.v === t.v;
+    },
     draw: function (ms, id, n) {
       var got = [];
       for (var k = 0; k < n; k++) {
@@ -3448,7 +3454,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
         if (idx < 0) fail("你沒有這張牌");
         var c = hand[idx];
         if (ms.drawn && c.id !== ms.drawn) fail("抽牌之後只能出剛抽到的那張，或按「不出」");
-        if (!this.playable(ms, c)) fail("這張不能出：要同顏色、同數字或同符號");
+        if (!this.playable(ms, c)) fail(ms.pending ? (this.top(ms).v === "w4" ? "上一張是 +4，只能再疊 +4，不然就抽 " + ms.pending + " 張" : "只能疊 +2 或 +4，不然就抽 " + ms.pending + " 張") : "這張不能出：要同顏色、同數字或同符號");
         if (c.c === "w" && !UNO_COLORS[d.color]) fail("請選一個顏色");
         hand.splice(idx, 1);
         ms.pile.push(c);
@@ -3459,7 +3465,10 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
         var skip = 1, n = ms.order.length;
         if (c.v === "rev") { ms.dir *= -1; if (n === 2) skip = 2; }
         if (c.v === "skip") skip = 2;
-        if (c.v === "d2" || c.v === "w4") {
+        if ((c.v === "d2" || c.v === "w4") && ms.stack) {
+          ms.pending += c.v === "d2" ? 2 : 4;
+          text += "，" + name(room, this.nth(ms, pid, 1)) + " 要抽 " + ms.pending + " 張，或再疊上去";
+        } else if (c.v === "d2" || c.v === "w4") {
           var victim = this.nth(ms, pid, 1), k = c.v === "d2" ? 2 : 4;
           this.draw(ms, victim, k);
           text += "，" + name(room, victim) + " 抽 " + k + " 張、跳過";
@@ -3470,6 +3479,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
         room.addLog(text);
         return this.advance(room, pid, skip);
       }
+      if (a === "draw" && ms.pending) return this.takePending(room, pid, "");
       if (a === "draw") {
         if (ms.drawn) fail("已經抽過了，出剛抽到的牌或按「不出」");
         var got = this.draw(ms, pid, 1)[0];
@@ -3486,6 +3496,13 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       }
       fail("無效的動作");
     },
+    takePending: function (room, pid, why) {
+      var ms = room.ms, n = ms.pending, got = this.draw(ms, pid, n).length;
+      ms.pending = 0;
+      ms.last = { by: pid, text: name(room, pid) + why + " 抽了 " + got + " 張，跳過這回合" };
+      room.addLog(ms.last.text);
+      return this.advance(room, pid, 1);
+    },
     points: function (c) { return /^\d$/.test(c.v) ? Number(c.v) : c.c === "w" ? 50 : 20; },
     roundOver: function (room, pid, text) {
       var ms = room.ms, self = this, pts = 0;
@@ -3501,6 +3518,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
     },
     timer: function (room, kind) {
       var ms = room.ms;
+      if (kind === "p_turn" && ms.step === "play" && ms.pending) return this.takePending(room, ms.turn, " 時間到，");
       if (kind === "p_turn" && ms.step === "play") {
         var p = ms.turn;
         if (!ms.drawn) this.draw(ms, p, 1);
@@ -3521,7 +3539,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
         kind: "uno", step: ms.step, order: ms.order, turn: ms.turn, dir: ms.dir, top: this.top(ms), color: ms.color,
         hand: hand, counts: counts, deckCount: ms.deck.length, round: ms.round, rounds: ms.rounds,
         canPlay: mine ? hand.filter(function (c) { return (!ms.drawn || c.id === ms.drawn) && self.playable(ms, c); }).map(function (c) { return c.id; }) : [],
-        drawn: mine ? ms.drawn : null, risk: ms.risk, saidUno: !!ms.uno[pid], last: ms.last, roundWin: ms.roundWin,
+        drawn: mine ? ms.drawn : null, pending: ms.pending || 0, stack: !!ms.stack, risk: ms.risk, saidUno: !!ms.uno[pid], last: ms.last, roundWin: ms.roundWin,
         hands: rev ? ms.hands : null,
         progress: "第 " + ms.round + " / " + ms.rounds + " 局",
       };
@@ -5396,6 +5414,7 @@ MKHost.prototype.handle = function (a) {
         if (typeof a.demo === "boolean") { room.useDemo = a.demo; self.updateLibInfo(); }
         if (a.humStyle === "hum" || a.humStyle === "zhuyin") room.settings.humStyle = a.humStyle;
         if (a.liarDevil === "on" || a.liarDevil === "off") room.settings.liarDevil = a.liarDevil;
+        if (a.unoStack === "on" || a.unoStack === "off") room.settings.unoStack = a.unoStack;
         if (["auto", "easy", "normal", "hard"].indexOf(a.guessLevel) >= 0) room.settings.guessLevel = a.guessLevel;
         if (a.drawSource === "words" || a.drawSource === "songs") { room.settings.drawSource = a.drawSource; if (a.drawSource === "songs") self.updateLibInfo(); }
         if (typeof a.themes === "string") {
@@ -5559,7 +5578,7 @@ MKHost.prototype.flush = function () {
     roach: { name: "蟑螂撲克", group: "word", min: 2, songs: false, desc: "把一張動物牌蓋著交給別人，說它是什麼。收到的人猜真假，或偷看後再傳給別人。同一種動物收到 4 張的人輸。" },
     letter: { name: "情書", group: "word", min: 2, songs: false, counts: [2, 3, 4], label: "要拿到幾個信物", unit: " 個", desc: "每人手上只有一張牌，輪到時抽一張再出一張：衛兵猜牌、神父偷看、男爵比大小、侍女保護、王子重抽、國王換牌。活到最後或手牌最大的人拿信物。2～4 人。" },
     liarbar: { name: "騙子酒吧", group: "word", min: 2, songs: false, desc: "每輪一張桌牌（K、Q 或 A），蓋牌說「這些都是桌牌」，下一位可以喊騙子翻牌。說謊被抓或抓錯的人要對自己開槍，六發只有一發子彈，最後活下來的人贏。" },
-    uno: { name: "UNO", group: "word", min: 2, songs: false, counts: [1, 3, 5], label: "局數", unit: " 局", desc: "同顏色、同數字或同符號就能出，有禁止、迴轉、+2、萬用 +4；剩一張要按「UNO!」，被抓到罰抽兩張。" },
+    uno: { name: "UNO", group: "word", min: 2, songs: false, counts: [1, 3, 5], label: "局數", unit: " 局", desc: "同顏色、同數字或同符號就能出，有禁止、迴轉、+2、萬用 +4（可以選要不要疊加）；剩一張要按「UNO!」，被抓到罰抽兩張。" },
     halli: { name: "德國心臟病", group: "word", min: 2, songs: false, counts: [3, 5, 8], label: "遊戲時間", unit: " 分鐘", desc: "輪流翻水果牌，桌上同一種水果剛好 5 個就搶按鈴，最快的人收走桌上的牌；按錯要給大家一張。比的是看到牌之後的反應速度。" },
     dice: { name: "吹牛骰", group: "word", min: 2, songs: false, counts: [3, 4, 5], label: "每人骰子數", unit: " 顆", desc: "每人幾顆骰子只看得到自己的，輪流喊「幾個幾」，不信就開！一點萬用，輸的人少一顆骰子。" },
     guess: { name: "猜歌", group: "listen", min: 1, songs: true, counts: [5, 10, 15, 20], label: "題數", unit: " 題", desc: "聽一小段原曲，從選項裡猜出是哪首歌，越快答對分數越高。" },
@@ -6018,6 +6037,7 @@ MKHost.prototype.flush = function () {
         h += '<div class="muted small-t">難度</div><div class="seg wrap">' + GUESS_LV.map(function (x) { return '<button data-a="setGuessLv" data-v="' + x[0] + '" class="' + ((S.guessLevel || "auto") === x[0] ? "on" : "") + '">' + x[1] + "</button>"; }).join("") + "</div>";
         h += '<div class="muted small-t">' + guessLvDesc(S.guessLevel) + "</div>";
       }
+      if (S.mode === "uno") h += '<div class="muted small-t">+2／+4 疊加</div><div class="seg"><button data-a="setUnoStack" data-v="on" class="' + (S.unoStack === "off" ? "" : "on") + '">可以疊加</button><button data-a="setUnoStack" data-v="off" class="' + (S.unoStack === "off" ? "on" : "") + '">不疊加</button></div><div class="muted small-t">' + (S.unoStack === "off" ? "被 +2／+4 的人直接抽牌、跳過。" : "被 +2 的人可以再出 +2 或 +4 丟給下一位，被 +4 的人只能再疊 +4；接不下去的人把累積的張數全部抽走。") + "</div>";
       if (S.mode === "liarbar") h += '<div class="muted small-t">惡魔牌</div><div class="seg"><button data-a="setDevil" data-v="off" class="' + (S.liarDevil === "on" ? "" : "on") + '">不加</button><button data-a="setDevil" data-v="on" class="' + (S.liarDevil === "on" ? "on" : "") + '">加入惡魔牌</button></div><div class="muted small-t">惡魔牌只能單獨出；被翻出來時，除了出牌的人，喊騙子的人和其他還有牌的人都要開槍（三人以上才有）。</div>';
       if (S.mode === "hum") h += '<div class="muted small-t">怎麼唱</div><div class="seg"><button data-a="setHumStyle" data-v="hum" class="' + (S.humStyle === "zhuyin" ? "" : "on") + '">用哼的</button><button data-a="setHumStyle" data-v="zhuyin" class="' + (S.humStyle === "zhuyin" ? "on" : "") + '">隨機注音</button></div>';
       if (MD.songs === "maybe") h += '<div class="muted small-t">題目</div><div class="seg"><button data-a="setDrawSrc" data-v="words" class="' + (S.drawSource === "songs" ? "" : "on") + '">一般詞語</button><button data-a="setDrawSrc" data-v="songs" class="' + (S.drawSource === "songs" ? "on" : "") + '">歌名</button></div>';
@@ -6028,7 +6048,7 @@ MKHost.prototype.flush = function () {
         h += '<div class="muted small-t">語言（可複選）</div><div class="seg wrap">' + CATS.map(function (c) { return '<button data-a="setCat" data-v="' + c[0] + '" class="' + (cs.indexOf(c[0]) >= 0 ? "on" : "") + '">' + c[1] + "</button>"; }).join("") + "</div>";
         h += '<div class="muted small-t">主題（可複選，括號是符合所選語言的歌數）</div><div class="seg wrap">' + THEMES.map(function (c) { return '<button data-a="setTheme" data-v="' + c[0] + '" class="' + (ths.indexOf(c[0]) >= 0 ? "on" : "") + '">' + c[1] + (tc[c[0]] != null ? "（" + tc[c[0]] + "）" : "") + "</button>"; }).join("") + "</div>";
       }
-    } else h += '<div class="muted small-t">玩法：' + MODE_NAME[S.mode] + (MODES[S.mode].counts ? "，" + MODES[S.mode].label + " " + (MODES[S.mode].countLabels ? MODES[S.mode].countLabels[S.qTotalSetting] || S.qTotalSetting : S.qTotalSetting + MODES[S.mode].unit) : "") + (S.mode === "hum" ? "，" + (S.humStyle === "zhuyin" ? "隨機注音" : "用哼的") : "") + (S.mode === "liarbar" ? (S.liarDevil === "on" ? "，有惡魔牌" : "，沒有惡魔牌") : "") + (S.mode === "guess" ? "，難度：" + guessLvName(S.guessLevel) + "（" + guessLvDesc(S.guessLevel) + "）" : "") + "</div><div class=\"muted small-t\">" + MODE_DESC[S.mode] + "</div>";
+    } else h += '<div class="muted small-t">玩法：' + MODE_NAME[S.mode] + (MODES[S.mode].counts ? "，" + MODES[S.mode].label + " " + (MODES[S.mode].countLabels ? MODES[S.mode].countLabels[S.qTotalSetting] || S.qTotalSetting : S.qTotalSetting + MODES[S.mode].unit) : "") + (S.mode === "hum" ? "，" + (S.humStyle === "zhuyin" ? "隨機注音" : "用哼的") : "") + (S.mode === "liarbar" ? (S.liarDevil === "on" ? "，有惡魔牌" : "，沒有惡魔牌") : "") + (S.mode === "uno" ? (S.unoStack === "off" ? "，+2／+4 不疊加" : "，+2／+4 可以疊加") : "") + (S.mode === "guess" ? "，難度：" + guessLvName(S.guessLevel) + "（" + guessLvDesc(S.guessLevel) + "）" : "") + "</div><div class=\"muted small-t\">" + MODE_DESC[S.mode] + "</div>";
     function nameOf(list, k) { return (list.filter(function (x) { return x[0] === k; })[0] || [k, k])[1]; }
     var lib = S.lib || {}, thNames = (lib.cats || ["zh"]).map(function (c) { return nameOf(CATS, c); }).join("、") + "的" + (lib.themes || ["hot"]).map(function (t) { return nameOf(THEMES, t); }).join("、");
     if (modeUsesSongs(S.mode, { drawSource: S.drawSource })) h += '<div class="muted small-t">' + (S.useDemo ? "這局使用示範曲庫（歌名與歌詞都是示範文字，沒有原曲片段）。" : "這局的歌：" + esc(thNames) + (lib.count != null ? "，共 " + lib.count + " 首" + (lib.mine ? "，含你自己加的 " + lib.mine + " 首" : "") : "，讀取中…") + "。" + (lib.pending ? "另外有 " + lib.pending + " 首新歌正在查原曲片段，查到就會加進來（第一次大約需要 " + Math.ceil(lib.pending * 3.5 / 60) + " 分鐘，之後就不用再等）。" : "") + (lib.look && lib.look.err ? "有 " + lib.look.err + " 首查片段時連線失敗（" + esc(lib.look.lastErr || "") + "），下次開房會再試。" : "")) + "</div>";
@@ -6559,7 +6579,7 @@ MKHost.prototype.flush = function () {
   function unoView(P) {
     var me = S.me, mine = P.turn === me && P.step === "play", h = "";
     var CN = { r: "紅", y: "黃", g: "綠", b: "藍" };
-    h += '<div class="head">' + (P.step === "roundEnd" || S.status === "ended" ? (P.roundWin ? N(P.roundWin.pid) + " 出完牌了！+" + P.roundWin.pts + " 分" : "這局結束") : mine ? "輪到你出牌" : "輪到 " + N(P.turn)) + "</div>";
+    h += '<div class="head">' + (P.step === "roundEnd" || S.status === "ended" ? (P.roundWin ? N(P.roundWin.pid) + " 出完牌了！+" + P.roundWin.pts + " 分" : "這局結束") : mine && P.pending ? "累積 +" + P.pending + "！疊上去，或抽 " + P.pending + " 張" : mine ? "輪到你出牌" : "輪到 " + N(P.turn) + (P.pending ? "（累積 +" + P.pending + "）" : "")) + "</div>";
     h += '<div class="uno-table"><div class="uno-pile">' + unoCard(P.top, null, "big") + '<div class="uno-color c-' + P.color + '">現在是' + CN[P.color] + "色</div></div>";
     h += '<div class="uno-info"><div>' + (P.dir === 1 ? "↻ 順時針" : "↺ 逆時針") + "</div><div>牌堆剩 " + P.deckCount + " 張</div></div></div>";
     h += '<div class="uno-seats">' + P.order.map(function (id) {
@@ -6577,13 +6597,14 @@ MKHost.prototype.flush = function () {
     }
     var can = {};
     P.canPlay.forEach(function (id) { can[id] = 1; });
-    h += '<div class="muted small-t">你的手牌（' + P.hand.length + " 張）" + (mine ? "：亮的牌可以出" : "") + "</div>";
+    h += '<div class="muted small-t">你的手牌（' + P.hand.length + " 張）" + (mine ? (P.pending ? "：亮的牌可以疊上去" : "：亮的牌可以出") : "") + "</div>";
     h += '<div class="uno-hand">' + P.hand.map(function (c) {
       var ok = mine && can[c.id];
       return unoCard(c, ok ? 'data-a="unoPlay" data-id="' + esc(c.id) + '"' : "disabled", ok ? "can" : mine ? "dim" : "") ;
     }).join("") + "</div>";
     var btns = "";
-    if (mine && !P.drawn) btns += '<button class="btn" data-a="unoDraw">抽一張</button>';
+    if (mine && P.pending) btns += '<button class="btn bad" data-a="unoDraw">抽 ' + P.pending + " 張</button>";
+    else if (mine && !P.drawn) btns += '<button class="btn" data-a="unoDraw">抽一張</button>';
     if (mine && P.drawn) btns += '<button class="btn" data-a="unoPass">不出</button>';
     if (P.hand.length <= 2 && !P.saidUno) btns += '<button class="btn primary" data-a="unoSay">UNO!</button>';
     if (btns) h += '<div class="row" style="justify-content:center;margin-top:10px">' + btns + "</div>";
@@ -7477,6 +7498,7 @@ MKHost.prototype.flush = function () {
     if (a === "setDrawSrc") return send({ t: "settings", drawSource: v });
     if (a === "setHumStyle") return send({ t: "settings", humStyle: v });
     if (a === "setDevil") return send({ t: "settings", liarDevil: v });
+    if (a === "setUnoStack") return send({ t: "settings", unoStack: v });
     if (a === "setGuessLv") return send({ t: "settings", guessLevel: v });
     if (a === "drPick") return send({ t: "act", a: "pick", i: Number(v) });
     if (a === "drSkip") return send({ t: "act", a: "skipdraw" });

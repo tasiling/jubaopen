@@ -118,6 +118,8 @@ const yearSongs = () => {
 {
   const { r, ps } = room("uno", 3);
   const ms = r.ms, U = Room.modes.uno;
+  ok(ms.stack === true, "UNO：預設可以疊加");
+  ms.stack = false; // 這一段測不疊加的規則
   ok(Object.values(ms.hands).every((h) => h.length === 7) && /^\d$/.test(U.top(ms).v), "UNO：每人 7 張，起始牌是數字牌");
   ok(ms.deck.length + ms.pile.length + 21 === 108, "UNO：總共 108 張");
   const p0 = ms.turn;
@@ -152,6 +154,36 @@ const yearSongs = () => {
   ms.uno[p5] = true;
   r.act(p5, "play", { card: "e1" });
   ok(r.status === "ended" && r.winnerId === p5 && r.scores[p5] > 0, "UNO：先出完的人贏，得分是別人手上的點數（" + r.scores[p5] + "）");
+}
+{
+  // +2／+4 疊加
+  const { r } = room("uno", 3);
+  const ms = r.ms, U = Room.modes.uno;
+  const a = ms.turn, b = U.nth(ms, a, 1), c = U.nth(ms, b, 1);
+  ms.pile = [{ id: "t", c: "r", v: "5" }]; ms.color = "r";
+  ms.hands[a] = [{ id: "a1", c: "r", v: "d2" }, { id: "a2", c: "y", v: "1" }];
+  ms.hands[b] = [{ id: "b1", c: "b", v: "d2" }, { id: "b2", c: "b", v: "3" }, { id: "b3", c: "g", v: "7" }];
+  ms.hands[c] = [{ id: "c1", c: "g", v: "d2" }, { id: "c2", c: "w", v: "w4" }, { id: "c3", c: "y", v: "9" }];
+  const nb = ms.hands[b].length;
+  r.act(a, "play", { card: "a1" });
+  ok(ms.pending === 2 && ms.turn === b && ms.hands[b].length === nb, "UNO 疊加：+2 先不抽，輪到下一位");
+  ok(r.view(b).party.canPlay.join() === "b1", "UNO 疊加：只亮可以疊的牌");
+  expectErr(() => r.act(b, "play", { card: "b2" }), "UNO 疊加：累積中不能出一般牌");
+  r.act(b, "play", { card: "b1" });
+  ok(ms.pending === 4 && ms.turn === c, "UNO 疊加：不同顏色的 +2 也能疊，累積 4 張");
+  r.act(c, "play", { card: "c2", color: "y" });
+  ok(ms.pending === 8 && ms.turn === a && ms.color === "y", "UNO 疊加：+4 疊在 +2 上，累積 8 張");
+  ms.hands[a].push({ id: "a3", c: "y", v: "d2" });
+  expectErr(() => r.act(a, "play", { card: "a3" }), "UNO 疊加：+2 不能疊在 +4 上");
+  const na = ms.hands[a].length;
+  r.act(a, "draw");
+  ok(ms.hands[a].length === na + 8 && ms.pending === 0 && ms.turn === b, "UNO 疊加：接不下去就抽走累積的 8 張並跳過");
+  // 時間到自動抽
+  const p = ms.turn;
+  ms.pile.push({ id: "t2", c: "y", v: "d2" }); ms.pending = 2;
+  const np = ms.hands[p].length;
+  fire();
+  ok(ms.hands[p].length === np + 2 && ms.pending === 0 && ms.turn !== p, "UNO 疊加：時間到自動抽走累積的牌");
 }
 {
   // 抽到不能出就換人；抽到能出可以出

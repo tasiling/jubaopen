@@ -60,20 +60,34 @@ with sync_playwright() as pw:
     ps = setup("uno", ("全零", "弟弟", "妹妹"))
     a = ps[0]
     check("局數" in a.inner_text("#app"), "UNO：等待室可以選局數")
+    check("可以疊加" in ps[1].inner_text("#app"), "UNO：等待室有 +2／+4 疊加選項，預設可以疊加")
+    a.click("[data-a=setUnoStack][data-v=off]")
+    check(wait_for(lambda: "+2／+4 不疊加" in ps[1].inner_text("#app")), "UNO：改成不疊加，其他人看得到")
+    a.click("[data-a=setUnoStack][data-v=on]")
+    check(wait_for(lambda: "+2／+4 可以疊加" in ps[2].inner_text("#app")), "UNO：改回可以疊加")
     a.click("[data-a=start]")
     for p in ps: p.wait_for_selector(".uno-hand", timeout=8000)
     check(all(p.locator(".uno-hand .uno-card").count() == 7 for p in ps), "UNO：每人 7 張手牌")
-    for i in range(4):
-        t = [p for p in ps if "輪到你出牌" in p.inner_text(".head")][0]
-        before = t.locator(".uno-hand .uno-card").count()
-        if t.locator("[data-a=unoPlay]").count():
-            t.locator("[data-a=unoPlay]").first.click()
+    seen_stack = False
+    for i in range(10):
+        if not wait_for(lambda: any(p.locator("[data-a=unoDraw], [data-a=unoPass]").count() for p in ps), 5000): break
+        t = [p for p in ps if p.locator("[data-a=unoDraw], [data-a=unoPass]").count()][0]
+        before = t.inner_text(".uno-hand")
+        if "累積" in t.inner_text(".head"):
+            seen_stack = True
+            check("抽 " in t.inner_text("[data-a=unoDraw]") and "亮的牌可以疊上去" in t.inner_text("#app"), "UNO：被 +2 時出現「抽 N 張」按鈕")
+            t.screenshot(path=SHOTS + "uno_stack.png", full_page=True)
+        plays = t.locator("[data-a=unoPlay]")
+        if plays.count():
+            pick = [k for k in range(plays.count()) if "+" in plays.nth(k).inner_text()]
+            plays.nth(pick[0] if pick else 0).click()
             if t.locator("[data-a=unoColor]").count(): t.locator("[data-a=unoColor][data-v=r]").click()
         else:
             t.click("[data-a=unoDraw]")
             if t.locator("[data-a=unoPass]").count(): t.click("[data-a=unoPass]")
-        check(wait_for(lambda: "輪到你出牌" not in t.inner_text(".head") or t.locator(".uno-hand .uno-card").count() != before, 5000), f"UNO：第 {i + 1} 手出牌或抽牌後換人")
+        check(wait_for(lambda: not t.locator("[data-a=unoDraw], [data-a=unoPass]").count() or t.inner_text(".uno-hand") != before, 5000), f"UNO：第 {i + 1} 手出牌或抽牌後換人")
         time.sleep(0.4)
+    print("（這次對局" + ("有" if seen_stack else "沒有") + "出現疊加）")
     a.screenshot(path=SHOTS + "uno_table.png", full_page=True)
     for p in ps: p.close()
     br.close()
