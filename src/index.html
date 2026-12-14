@@ -501,6 +501,41 @@
   .now-head .gicon { width: 72px; height: 72px; flex: none; }
   .now-name { font-size: 26px; font-weight: 900; letter-spacing: 2px; }
   .now-desc { color: #ddd3ff; font-size: 14px; line-height: 1.55; margin: 4px 0 10px; }
+  /* 遊戲簡介 */
+  .gi-intro { position: relative; margin: 10px 0 6px; padding: 12px 16px 12px 18px; font-size: 16px; line-height: 1.75; letter-spacing: .4px; color: #f6f1ff; font-weight: 500;
+    border-radius: 4px 16px 16px 4px; border-left: 3px solid var(--gc, #a46bff);
+    background: linear-gradient(100deg, color-mix(in srgb, var(--gc, #a46bff) 16%, transparent), rgba(255,255,255,.02) 70%); }
+  .rules-jump { display: inline-block; margin: 2px 0 8px 2px; font-size: 13px; color: var(--gc, #a46bff); text-decoration: none; font-weight: 700; letter-spacing: 1px; }
+  /* 遊戲規則 */
+  .rules-card { border-color: color-mix(in srgb, var(--gc) 45%, transparent); scroll-margin-top: 12px; }
+  .rules-head { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; margin-bottom: 4px; border-bottom: 1px solid rgba(255,255,255,.08); }
+  .rules-head .gicon { width: 46px; height: 46px; flex: none; }
+  .rules-kicker { font-size: 12px; letter-spacing: 4px; color: var(--gc); font-weight: 800; }
+  .rules-title { font-size: 20px; font-weight: 900; letter-spacing: 2px; color: #fff; }
+  .rules-title small { font-size: 12px; font-weight: 700; margin-left: 8px; padding: 1px 8px; border-radius: 99px; background: rgba(255,255,255,.08); color: var(--mute); letter-spacing: 1px; vertical-align: 3px; }
+  .rs { margin-top: 18px; }
+  .rs h4 { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 15px; font-weight: 900; letter-spacing: 3px; color: #fff; }
+  .rs h4 svg.ic.e { width: 22px; height: 22px; margin: 0; }
+  .rs h4::after { content: ""; flex: 1; height: 1px; margin-left: 4px; background: linear-gradient(90deg, color-mix(in srgb, var(--gc) 55%, transparent), transparent); }
+  .rs ol, .rs ul { list-style: none; margin: 0; padding: 0; }
+  .steps { counter-reset: st; }
+  .steps li { counter-increment: st; position: relative; padding: 2px 0 14px 42px; font-size: 15px; line-height: 1.75; color: #ece6ff; }
+  .steps li:last-child { padding-bottom: 2px; }
+  .steps li::before { content: counter(st); position: absolute; left: 0; top: 2px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+    font-size: 14px; font-weight: 900; color: #160a2c; background: radial-gradient(circle at 35% 30%, #fff, var(--gc) 60%); box-shadow: 0 0 10px color-mix(in srgb, var(--gc) 60%, transparent); }
+  .steps li:not(:last-child)::after { content: ""; position: absolute; left: 13.5px; top: 34px; bottom: 4px; width: 1px; background: linear-gradient(var(--gc), transparent); opacity: .45; }
+  .rtable { margin: 0; display: grid; gap: 6px; }
+  .rtable div { display: grid; grid-template-columns: var(--dtw, 5em) 1fr; gap: 12px; align-items: baseline; padding: 9px 12px; border-radius: 12px; background: rgba(10,6,20,.45); border: 1px solid rgba(255,255,255,.06); }
+  .rtable dt { font-weight: 900; color: var(--gc); font-size: 14px; letter-spacing: 1px; white-space: nowrap; }
+  .rtable dd { margin: 0; font-size: 14px; line-height: 1.6; color: #ddd3ff; }
+  .wins li { position: relative; padding: 11px 14px 11px 16px; margin-bottom: 8px; border-radius: 14px; font-size: 15px; line-height: 1.7; color: #fff6d6;
+    background: linear-gradient(100deg, rgba(255,216,77,.14), rgba(255,216,77,.03)); border: 1px solid rgba(255,216,77,.32); }
+  .wins li:last-child { margin-bottom: 0; }
+  .tips li { position: relative; padding: 0 0 8px 20px; font-size: 14px; line-height: 1.7; color: #cfc6ec; }
+  .tips li:last-child { padding-bottom: 0; }
+  .tips li::before { content: ""; position: absolute; left: 4px; top: .72em; width: 7px; height: 7px; border-radius: 2px; transform: rotate(45deg); background: var(--gc); opacity: .8; }
+  .rs-plain { font-size: 15px; line-height: 1.75; color: #ece6ff; }
+  .game-pill .rules-q { font-style: normal; font-size: 11px; font-weight: 800; margin-left: 6px; padding: 1px 7px; border-radius: 99px; background: rgba(255,255,255,.14); color: #fff; letter-spacing: 1px; }
   .gtags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
   .gtags span { font-size: 12px; padding: 2px 8px; border-radius: 99px; background: rgba(255,255,255,.08); color: var(--mute); }
   .setting-sum { font-size: 14px; color: #dffcff; background: rgba(62,242,255,.08); border: 1px solid rgba(62,242,255,.3); border-radius: 12px; padding: 8px 12px; margin: 6px 0; }

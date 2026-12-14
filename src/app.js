@@ -465,7 +465,7 @@
     "⚀": "d1", "⚁": "d2", "⚂": "d3", "⚃": "d4", "⚄": "d5", "⚅": "d6", "📞": "phone", "✅": "check", "❌": "cross", "❓": "question", "🔔": "bell",
     "🂠": "cardback", "🌈": "rainbow", "⚠": "warn", "🔒": "lock", "🛡": "shield", "🤫": "shush", "😈": "devil", "😀": "smile", "⏱": "timer",
     "👀": "eyes", "👁": "eye", "💤": "zzz", "⚡": "bolt", "🪤": "trap", "⚖": "scales", "📣": "megaphone", "🔴": "dotr", "⚪": "dotw", "🟢": "dotg",
-    "📖": "book", "📒": "notebook", "🦉": "owl", "📍": "pin", "🧑": "person", "🗡": "dagger", "🔍": "magnifier", "🕵": "detective", "💪": "muscle",
+    "📖": "book", "💡": "bulb", "📒": "notebook", "🦉": "owl", "📍": "pin", "🧑": "person", "🗡": "dagger", "🔍": "magnifier", "🕵": "detective", "💪": "muscle",
     "🍒": "cherry", "🎃": "pumpkin", "🕷": "spider", "🍄": "mushroom", "🌱": "sprout", "🌿": "herb", "👻": "ghost", "🔮": "crystal", "💥": "boom",
     "⭐": "star", "💎": "gem", "💧": "drop", "🐀": "rat", "🧪": "flask", "🫕": "pot", "☀": "sun", "🌙": "moon", "✨": "sparkles", "🔘": "dealer",
     "🎩": "tophat", "🖤": "blackheart", "🍓": "strawberry", "🍌": "banana", "🍇": "grape", "🍊": "orange", "🪳": "cockroach", "🪰": "fly", "🐸": "frog",
@@ -514,6 +514,31 @@
     if (active) { var a = document.getElementById(active); if (a && a !== document.activeElement) a.focus(); }
     mountPad();
     tick();
+  }
+
+  // 遊戲簡介與規則（資料在 rules.js）
+  var RULES = window.MK_RULES || {};
+  var rulesOpen = false;
+  function introOf(m) { return (RULES[m] && RULES[m].intro) || MODE_DESC[m] || ""; }
+  function rulesHtml(m) {
+    var R = RULES[m];
+    if (!R) return '<p class="rs-plain">' + esc(MODE_DESC[m] || "") + "</p>";
+    var h = "";
+    var li = function (x) { return "<li>" + esc(x) + "</li>"; };
+    if (R.how) h += '<section class="rs rs-how"><h4>📖 怎麼玩</h4><ol class="steps">' + R.how.map(li).join("") + "</ol></section>";
+    if (R.extra) {
+      var dtw = Math.min(8, Math.max(2, Math.max.apply(null, R.extra[1].map(function (r) { return Array.from(r[0]).reduce(function (n, ch) { return n + (/[\x20-\x7e]/.test(ch) ? 0.55 : 1); }, 0); }))));
+      h += '<section class="rs rs-extra"><h4>' + (R.extra[2] || "🃏") + " " + esc(R.extra[0]) + '</h4><dl class="rtable" style="--dtw:' + (dtw + 0.3).toFixed(2) + 'em">' + R.extra[1].map(function (r) { return "<div><dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd></div>"; }).join("") + "</dl></section>";
+    }
+    if (R.win) h += '<section class="rs rs-win"><h4>🏆 怎麼贏</h4><ul class="wins">' + R.win.map(li).join("") + "</ul></section>";
+    if (R.tips) h += '<section class="rs rs-tips"><h4>💡 小提醒</h4><ul class="tips">' + R.tips.map(li).join("") + "</ul></section>";
+    return h;
+  }
+  function rulesCard(m, closable) {
+    var MD = MODES[m] || {};
+    return '<div class="card rules-card g-' + (MD.group || "sing") + '"><div class="rules-head"><span class="gicon">' + GI(m) + '</span><div class="grow"><div class="rules-kicker">遊戲規則</div><div class="rules-title">' + esc(MD.name || "") +
+      (MD.variant ? '<small>' + (m === "kwchain" ? "接力版" : "搶答版") + "</small>" : "") + "</div></div>" +
+      (closable ? '<button class="btn small ghost" data-a="rulesToggle">收起</button>' : "") + "</div>" + rulesHtml(m) + "</div>";
   }
 
   function lastMode() { try { var m = localStorage.getItem("mk_lastMode"); return MODES[m] ? m : "kill"; } catch (e) { return "kill"; } }
@@ -570,7 +595,7 @@
 
     // 現在要玩
     h += '<div class="card now g-' + MD.group + '"><div class="now-head"><span class="gicon">' + GI(S.mode) + '</span><div><div class="muted small-t">現在要玩</div><div class="now-name">' + esc(MD.name) + '</div><div class="gtags">' + gameTags(S.mode).map(function (x) { return "<span>" + x + "</span>"; }).join("") + "</div></div></div>";
-    h += '<div class="now-desc">' + MODE_DESC[S.mode] + "</div>";
+    h += '<p class="gi-intro">' + esc(introOf(S.mode)) + '</p><a class="rules-jump" href="#rules" data-a="rulesJump">看遊戲規則 ↓</a>';
     if (isHost) {
       if (MD.variant) h += '<div class="muted small-t">關鍵字接唱的玩法</div><div class="seg"><button data-a="setMode" data-v="keyword" class="' + (S.mode === "keyword" ? "on" : "") + '">搶答</button><button data-a="setMode" data-v="kwchain" class="' + (S.mode === "kwchain" ? "on" : "") + '">輪流接力</button></div>';
       if (MD.counts) {
@@ -615,6 +640,9 @@
     else h += '<div class="waiting">等房主按開始…</div>';
     h += "</div>";
 
+    // 遊戲規則
+    h += '<div id="rules">' + rulesCard(S.mode, false) + "</div>";
+
     // 遊戲櫃
     h += '<div class="card"><h2>' + GI("tent", "hi") + '遊戲櫃（' + GAME_COUNT + " 款）" + (isHost ? "：點一下就換" : "：點一下跟房主許願") + "</h2>";
     h += '<div class="tabs">' + GROUPS.map(function (g) { return '<button data-a="lobbyTab" data-v="' + g[0] + '" class="tab g-' + g[0] + (lobbyTab === g[0] ? " on" : "") + '">' + GI("cat-" + g[0]) + g[1] + "</button>"; }).join("") + "</div>";
@@ -635,9 +663,11 @@
   function gameView() {
     var relay = S.mode !== "kill", party = !!S.party;
     var h = '<div class="topbar">' + logoMini() + '<button class="pill pill-btn" data-a="volToggle">🔊 <span data-vol-label>' + Math.round(vol * 100) + '%</span></button><span class="pill">房號 ' + esc(S.code) + "</span>";
-    if (party) h += '<span class="pill game-pill">' + GI(S.mode) + esc(MODE_NAME[S.mode]) + '</span><span class="pill">' + esc(S.party.progress || "") + "</span></div>";
-    else h += '<span class="pill game-pill">' + GI(S.mode) + esc(MODE_NAME[S.mode]) + "</span>" + (relay ? '<span class="pill">第 ' + S.qIdx + " / " + S.qTotal + " 題</span>" : '<span class="pill">第 ' + S.round + " 輪</span>") + '<span class="pill ' + S.phase + '">' + esc(S.phaseName) + "</span>" + (relay ? "" : '<span class="pill">牌堆 ' + S.deckCount + "</span>") + "</div>";
+    var gpill = '<button class="pill pill-btn game-pill" data-a="rulesToggle">' + GI(S.mode) + esc(MODE_NAME[S.mode]) + '<i class="rules-q">規則</i></button>';
+    if (party) h += gpill + '<span class="pill">' + esc(S.party.progress || "") + "</span></div>";
+    else h += gpill + (relay ? '<span class="pill">第 ' + S.qIdx + " / " + S.qTotal + " 題</span>" : '<span class="pill">第 ' + S.round + " 輪</span>") + '<span class="pill ' + S.phase + '">' + esc(S.phaseName) + "</span>" + (relay ? "" : '<span class="pill">牌堆 ' + S.deckCount + "</span>") + "</div>";
     if (volOpen) h += '<div class="card">' + volControl() + (soundHelp ? soundHelpBox() : "") + "</div>";
+    if (rulesOpen) h += rulesCard(S.mode, true);
     if (blocked) h += '<button class="bigbtn" data-a="playBlocked">🔊 瀏覽器擋住了原曲，點這裡播放</button>';
     var targetMode = !relay && !!sel && S.turnId === S.me && !S.pending;
     h += '<div class="players">';
@@ -2705,6 +2735,8 @@
     if (a === "kcGiveup") { if (kcRec && kcRec.ctrl && !kcRec.sending) kcRec.ctrl.stop(); kcRec = null; return send({ t: "act", a: "giveup" }); }
     if (a === "kcVote") return send({ t: "act", a: "vote", ok: v === "1" });
     if (a === "volToggle") { volOpen = !volOpen; return render(); }
+    if (a === "rulesToggle") { rulesOpen = !rulesOpen; render(); if (rulesOpen) { var rc = document.querySelector(".rules-card"); if (rc) rc.scrollIntoView({ behavior: "smooth", block: "start" }); } return; }
+    if (a === "rulesJump") { if (e && e.preventDefault) e.preventDefault(); var rj = document.getElementById("rules"); if (rj) rj.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
     if (a === "soundTest") return testTone();
     if (a === "soundHelp") { e.preventDefault(); soundHelp = true; return render(); }
     if (a === "playBlocked") {
