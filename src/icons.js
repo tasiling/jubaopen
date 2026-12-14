@@ -429,6 +429,38 @@
     return '<g ' + SH + '>' + mjtile(8, 14, -14, "中", "#d61f3c") + mjtile(30, 12, 10, "發", "#138a3c") + "</g>";
   })();
 
+  // ── 新桌遊 ──
+  I.abraca = (function () {
+    var hat = lin("ab-h", "d", PURP), st = function (cx, cy, c1, c2, n) { return '<circle cx="' + cx + '" cy="' + cy + '" r="9" fill="' + rad("ab-s" + n, ".35", ".3", ".8", [[0, c1], [1, c2]]) + '" stroke="#fff" stroke-width="1.2"/><text x="' + cx + '" y="' + (cy + 4) + '" font-family="Arial Black,Arial" font-weight="900" font-size="11" fill="#fff" text-anchor="middle">' + n + "</text>"; };
+    return '<g ' + SH + '><path d="M32 4 L46 36 H18 Z" fill="' + hat + '"/><ellipse cx="32" cy="37" rx="22" ry="5" fill="' + hat + '"/><circle cx="34" cy="16" r="2" fill="#ffd84d"/><circle cx="28" cy="26" r="1.6" fill="#ffd84d"/>' +
+      st(14, 50, "#ffb38a", "#e8432b", 1) + st(32, 54, "#a6ffd0", "#2fbf71", 8) + st(50, 50, "#a9c8ff", "#3d6bff", 5) + "</g>";
+  })();
+  I.clues13 = (function () {
+    var glass = lin("c13-g", "d", GOLD), lens = rad("c13-l", ".35", ".3", ".8", [[0, "#ffffff"], [0.6, "#bff6ff"], [1, "#4fc3e8"]]);
+    return '<g ' + SH + '>' + card(10, 10, 22, 30, lin("c13-c1", "d", [[0, "#ffd6d6"], [1, "#ff4d5e"]]), -12, "") + card(26, 12, 22, 30, lin("c13-c2", "d", [[0, "#d6e6ff"], [1, "#3d8bff"]]), 8, "") +
+      '<circle cx="36" cy="38" r="12" fill="' + lens + '" stroke="' + glass + '" stroke-width="4"/><path d="M45 47 L56 58" stroke="' + glass + '" stroke-width="6" stroke-linecap="round"/>' + shine(32, 34, 4, 2.4, -30, 0.8) +
+      '<text x="36" y="43" font-family="Arial Black,Arial" font-weight="900" font-size="12" fill="#1f2a5c" text-anchor="middle">13</text></g>';
+  })();
+  I.cheaty = (function () {
+    var coin = rad("cm-c", ".35", ".3", ".8", GOLD), wand = lin("cm-w", "h", [[0, "#5b3a1e"], [1, "#a8743c"]]);
+    return '<g ' + SH + '><rect x="10" y="10" width="26" height="36" rx="4" fill="' + lin("cm-k", "d", PURP) + '" stroke="#fff" stroke-width="1.4" transform="rotate(-10 23 28)"/>' +
+      '<text x="23" y="34" font-family="serif" font-weight="900" font-size="16" fill="#fff" text-anchor="middle" transform="rotate(-10 23 28)">?</text>' +
+      '<circle cx="44" cy="44" r="11" fill="' + coin + '" stroke="#c78a00" stroke-width="1.5"/><text x="44" y="48.5" font-family="Arial Black,Arial" font-weight="900" font-size="12" fill="#8a5a00" text-anchor="middle">$</text>' +
+      '<path d="M30 56 L52 14" stroke="' + wand + '" stroke-width="4" stroke-linecap="round"/><path d="M52 14 l2 -6 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2 z" fill="#fff3a8"/></g>';
+  })();
+  I.quacks = (function () {
+    var pot = rad("qk-p", ".4", ".3", ".8", [[0, "#7a7f96"], [0.6, "#3a3d52"], [1, "#16182a"]]), brew = rad("qk-b", ".5", ".4", ".7", [[0, "#c2ffb0"], [1, "#2fbf71"]]);
+    return '<g ' + SH + '><ellipse cx="32" cy="40" rx="22" ry="17" fill="' + pot + '"/><ellipse cx="32" cy="28" rx="20" ry="6" fill="' + brew + '"/>' +
+      '<circle cx="24" cy="18" r="5" fill="#f4f4f8" stroke="#c9cfe6"/><circle cx="38" cy="12" r="5.5" fill="#ff9a3d"/><circle cx="44" cy="22" r="4" fill="#5aa0ff"/>' +
+      '<circle cx="26" cy="27" r="2" fill="#fff" opacity=".8"/><circle cx="38" cy="29" r="1.5" fill="#fff" opacity=".7"/>' + shine(22, 38, 5, 3, -25, 0.35) + "</g>";
+  })();
+  I.phantom = (function () {
+    var ghost = lin("ph-g", "v", [[0, "#ffffff"], [1, "#cfd6ff"]]), paper = lin("ph-p", "v", [[0, "#fff8e6"], [1, "#e6d6b0"]]);
+    return '<g ' + SH + '><rect x="6" y="30" width="40" height="28" rx="3" fill="' + paper + '" transform="rotate(-6 26 44)"/><path d="M12 44 q4 -6 8 0 t8 0 t8 0" fill="none" stroke="#3a2a7a" stroke-width="2.2" stroke-linecap="round" transform="rotate(-6 26 44)"/>' +
+      '<path d="M38 8 C50 8 56 18 56 30 V46 l-4 -4 l-4 4 l-4 -4 l-4 4 l-4 -4 V30 C30 18 32 8 38 8 Z" fill="' + ghost + '" stroke="#a9b3ee" stroke-width="1"/>' +
+      '<ellipse cx="40" cy="24" rx="2.4" ry="3.4" fill="#3a2a7a"/><ellipse cx="49" cy="24" rx="2.4" ry="3.4" fill="#3a2a7a"/><ellipse cx="44.5" cy="32" rx="2.6" ry="2" fill="#3a2a7a"/></g>';
+  })();
+
   // ── 分類（分頁上的小圖示）──
   I["cat-sing"] = (function () {
     var head = rad("cs-h", ".35", ".3", ".8", [[0, "#ffffff"], [0.45, "#c9cfe6"], [1, "#5d6488"]]), hand = lin("cs-hd", "h", [[0, "#a5106d"], [0.45, "#ff5cc8"], [1, "#8a0d5c"]]);

@@ -32,6 +32,11 @@
     mjtw: { name: "台灣麻將", group: "mahjong", min: 1, max: 4, seats: [4, 4], songs: false, counts: [1, 2, 4], countLabels: { 1: "一圈", 2: "兩圈", 4: "四圈" }, label: "圈數", unit: "", desc: "台灣十六張：湊成五組加一對就胡。可以吃（只能吃上家的牌）、碰、槓，摸到花牌要補花。胡牌照台數算：底 50、每台 20，莊家和連莊另外加台；流局莊家連莊。不夠 4 個人就加電腦補位。" },
     mjjp: { name: "日本麻將", group: "mahjong", min: 1, max: 4, seats: [3, 4], songs: false, counts: [1, 2], countLabels: { 1: "東風戰", 2: "半莊戰" }, label: "長度", unit: "", desc: "日本立直麻將：四組加一對，而且至少要有一個「役」才能胡（門清聽牌可以喊立直）。有寶牌、裏寶牌、一發，打過的牌不能榮和（振聽）。每人 25000 點，照翻數和符數算點。三個位子時是三麻：拿掉二到八萬、不能吃，每人 35000 點。" },
     tenhalf: { name: "10 點半", group: "poker", min: 1, max: 7, songs: false, counts: [5, 8, 12], label: "局數", unit: " 局", desc: "跟莊家比誰接近十點半，J/Q/K 算半點，超過就爆。第一張是暗牌。十點半贏 2 倍、五小（五張沒爆）3 倍、人五小 5 倍，平手算莊家贏。莊家可以是電腦，或大家輪流當。" },
+    abraca: { name: "出包魔法師", group: "cards", min: 2, max: 5, songs: false, desc: "每人面前 5 顆咒語石，大家都看得到你的，只有你自己看不到。輪到你就喊一個咒語（1～8 號），有就施放成功，可以繼續喊同號或更大的號碼；喊錯了扣 1 點生命（喊錯古代巨龍要擲骰扣血）。打倒別人得 3 分、其他活著的人得 1 分；一口氣把石頭用完也得 3 分。先到 8 分的人贏。" },
+    clues13: { name: "13道線索", group: "cards", min: 2, max: 6, songs: false, desc: "每人挑人物、地點、武器各一張交給下一位當案件，你看得到別人的案件，卻看不到自己的。用放大鏡問別人「你看到幾張紅色？」「幾個女性？」、偷看線人牌，推理出自己的三張，第一個指控正確的人贏。被問越多的人，下回合行動越多。" },
+    cheaty: { name: "詐賭巫師", group: "cards", min: 3, max: 6, songs: false, desc: "五隻鬥士上擂台，先偷偷押注（押 1 隻拿 2 倍獎金、2 隻拿 1 倍、3 隻拿一半），再輪流把法術蓋在鬥士身上幫自己押的贏、讓別人押的輸。小心裁判：鬥士身上的魔力超過上限，法術會被驅散或鬥士直接出場。打 3 輪，錢最多的人贏。" },
+    quacks: { name: "郎中闖江湖", group: "cards", min: 2, max: 4, songs: false, desc: "大家同時從自己的袋子一顆一顆抽材料放進鍋裡，越煮越遠拿越多金幣和分數；但白色櫻桃炸彈加起來超過 7 就爆鍋。回合結束用金幣買更好的材料放進袋子，紅寶石可以讓起點前進或裝滿藥瓶。9 回合後分數最高的人贏。" },
+    phantom: { name: "幽靈筆跡", group: "cards", min: 2, max: 8, songs: false, desc: "幽靈心裡想著一個物品，靈媒交 2 張題目卡（例如「如果它是動物，會是什麼？」），幽靈選一題，答案一個字一個字寫出來，靈媒覺得懂了就喊停——寫太多對手也看得到！4 人以上分兩隊搶答，2～3 人是合作模式。8 回合內猜中物品就贏。" },
     masq: { name: "化妝舞會", group: "talk", min: 3, max: 8, songs: false, desc: "每人 6 金幣、一張面具。開場先看清楚大家的面具，然後蓋起來換來換去。輪到你可以交換（或假裝交換）面具、偷看自己，或宣告「我是國王」來用能力；有人喊「我才是！」就全部翻開，說謊的人罰 1 金幣。先到 13 金幣的人贏。" },
     brew: { name: "魔女的佳釀", group: "cards", min: 3, max: 5, songs: false, desc: "每組從 12 張角色裡挑 5 張。帶頭的人出一張說「我是女巫」，有同一張的人一定要出：喊「我才是女巫！」搶走角色，或說「就這樣吧」拿小好處。收集狼血、蛇毒、藥草汁買鍋子釀藥得分，桌上出現 4 張烏鴉牌時結算。" },
     muffin: { name: "吸爆鬆餅", group: "cards", min: 2, max: 6, songs: false, desc: "Muffin Time 網路版：每人 3 張，輪到你可以先蓋陷阱，再抽一張或出行動牌；別人出牌時可以用反制牌擋。手上剛好 10 張就是鬆餅時間，撐到你的下一回合就贏。" },
@@ -1595,6 +1600,239 @@
     return h;
   }
 
+  // ═════════ 新桌遊：出包魔法師、13道線索、詐賭巫師、郎中闖江湖、幽靈筆跡 ═════════
+  function hp(n, max) { var s = ""; for (var i = 0; i < max; i++) s += i < n ? "♥" : "♡"; return s; }
+  // ── 出包魔法師 ──
+  function abracaView(P) {
+    var me = S.me, mine = P.step === "turn" && P.turn === me, h = "", ov = P.step === "roundEnd";
+    h += '<div class="head">' + (ov ? "這一輪結束！" : mine ? (P.casts ? "繼續施法，或收手" : "輪到你：喊一個咒語") : "輪到 " + N(P.turn)) + "</div>";
+    h += '<div class="ab-info">第 ' + P.roundNo + " 輪・先到 " + P.goal + " 分獲勝・石堆剩 " + P.pile + " 顆・秘密石 " + P.secret + " 顆" + (P.roll ? "・🎲 擲出 " + P.roll : "") + "</div>";
+    if (P.last) h += '<div class="desc">' + esc(P.last.text) + "</div>";
+    h += timerBar();
+    // 每種咒語：總數、用掉、看得到的
+    var seenN = {}; for (var k = 1; k <= 8; k++) seenN[k] = 0;
+    P.order.forEach(function (id) { if (id !== me) P.racks[id].forEach(function (x) { if (x) seenN[x]++; }); });
+    (P.myOwls || []).forEach(function (x) { seenN[x]++; });
+    h += '<div class="ab-seats">' + P.order.map(function (id) {
+      var rack = P.racks[id].map(function (x) { return '<span class="ab-st' + (x ? " s" + x : " hid") + '">' + (x || "?") + "</span>"; }).join("");
+      return '<div class="ab-seat' + (P.turn === id && !ov ? " turn" : "") + (id === me ? " me" : "") + '"><div class="ab-who"><b>' + N(id) + (id === me ? "（你）" : "") + '</b><span class="ab-hp">' + hp(P.life[id], 6) + "</span><small>" + P.pts[id] + " 分" + (P.owlN[id] ? "・🦉" + P.owlN[id] : "") + '</small></div><div class="ab-rack">' + rack + "</div>" +
+        (ov && P.result && P.result.gain[id] ? '<div class="ab-gain">+' + P.result.gain[id] + " 分</div>" : "") + "</div>";
+    }).join("") + "</div>";
+    if ((P.myOwls || []).length) h += '<div class="heard">🦉 你偷看的秘密石：' + P.myOwls.map(function (x) { return x + " 號"; }).join("、") + "</div>";
+    h += '<div class="ab-book">' + P.spells.map(function (s, i) {
+      var k = i + 1, left = k - P.used[k] - seenN[k], can = mine && k >= P.chain;
+      return '<button class="ab-sp s' + k + (can ? "" : " off") + '"' + (can ? ' data-a="abCast" data-v="' + k + '"' : " disabled") + '><span class="no">' + k + '</span><b>' + esc(s.n) + "</b><small>" + esc(s.d) + '</small><i>共 ' + k + "・用掉 " + P.used[k] + "・你看不到的 " + Math.max(0, left) + "</i></button>";
+    }).join("") + "</div>";
+    if (mine && P.casts) h += '<div class="row" style="justify-content:center"><button class="btn" data-a="abStop">收手，換下一位</button></div>';
+    if (mine && P.chain) h += '<div class="muted small-t" style="text-align:center">接下來只能喊 ' + P.chain + " 號以上</div>";
+    return h;
+  }
+
+  // ── 13道線索 ──
+  var c13Sel = [], c13Key = null, c13Mode = null, c13To = null, c13Side = "L";
+  function c13Card(P, id, attrs, cls) {
+    var t = id.charAt(0), i = Number(id.slice(1)), d = P.cards[t][i], col = P.colors[i] || ["?", "#888"];
+    var icon = { P: "🧑", L: "📍", W: "🗡️" }[t], cat = { M: "男", F: "女", I: "室內", O: "室外", C: "近戰", R: "遠程" }[d[1]];
+    var tag = attrs ? "button" : "span";
+    return "<" + tag + ' class="c13 ' + (cls || "") + '" style="--cc:' + col[1] + '"' + (attrs ? " " + attrs : "") + '><i>' + icon + "</i><b>" + esc(d[0]) + "</b><small>" + col[0] + "・" + cat + "</small></" + tag + ">";
+  }
+  function clues13View(P) {
+    var me = S.me, mine = P.step === "turn" && P.turn === me, h = "";
+    if (P.step === "pick") {
+      if (P.picked) return '<div class="head">等其他人挑好案件…</div>' + timerBar();
+      h += '<div class="head">幫 ' + N(P.order[(P.order.indexOf(me) + 1) % P.order.length]) + " 挑案件</div>";
+      h += '<div class="muted small-t" style="text-align:center">從你的 5 張牌挑人物、地點、武器各一張，交給下一位當他要破的案子（他自己看不到）。剩下 2 張留在你手上。</div>' + timerBar();
+      h += '<div class="c13-row">' + (P.deal || []).map(function (c) { return c13Card(P, c, 'data-a="c13Pick" data-v="' + c + '"', c13Sel.indexOf(c) >= 0 ? "sel" : ""); }).join("") + "</div>";
+      h += '<div class="row" style="justify-content:center"><button class="btn primary" data-a="c13PickGo"' + (c13Sel.length === 3 ? "" : " disabled") + ">交出這 3 張</button></div>";
+      return h;
+    }
+    var key = P.turn + "|" + P.log.length + "|" + P.wrong.length + "|" + P.acts;
+    if (key !== c13Key) { c13Key = key; c13Mode = null; c13Sel = []; c13To = null; }
+    h += '<div class="head">' + (P.step === "over" ? (P.solved ? N(P.solved) + " 破案了！" : "遊戲結束") : mine ? "輪到你：還有 " + P.acts + " 次行動" : "輪到 " + N(P.turn)) + "</div>";
+    if (!P.two) h += '<div class="c13-info">🔍 放大鏡：' + P.order.map(function (id) { return N(id) + " " + P.glass[id]; }).join("・") + "・中間 " + P.supply + (P.took ? "（" + N(P.turn) + " 從 " + N(P.took) + " 那裡拿了一個）" : "") + "</div>";
+    if (P.last) h += '<div class="desc">' + esc(P.last.text) + "</div>";
+    h += timerBar();
+    // 案件
+    h += '<div class="c13-cases">' + P.order.map(function (id) {
+      var cs = P.cases[id];
+      return '<div class="c13-case' + (P.turn === id ? " turn" : "") + '"><b>' + N(id) + (id === me ? "（你）的案件" : " 的案件") + '</b><div class="c13-row">' + (cs ? cs.map(function (c) { return c13Card(P, c, null, "sm"); }).join("") : '<span class="c13 back sm">？</span><span class="c13 back sm">？</span><span class="c13 back sm">？</span>') + "</div></div>";
+    }).join("") + "</div>";
+    if (P.hand) h += '<div class="muted small-t">你手上的牌（只有你看得到）</div><div class="c13-row">' + P.hand.map(function (c, i) { return c13Card(P, c, null, "sm") + (P.two ? '<small class="c13-side">' + (i ? "右" : "左") + "</small>" : ""); }).join("") + "</div>";
+    if (P.informant) h += '<div class="muted small-t">線人牌</div><div class="c13-row">' + Array.from({ length: P.informant }).map(function (_, i) { var k = P.known.filter(function (x) { return x.i === i; })[0]; return k ? c13Card(P, k.card, null, "sm") : '<span class="c13 back sm">' + String.fromCharCode(65 + i) + "</span>"; }).join("") + "</div>";
+    // 筆記：看得到的自動劃掉
+    var vis = []; P.order.forEach(function (id) { if (id !== me && P.cases[id]) vis = vis.concat(P.cases[id]); }); vis = vis.concat(P.hand || []); P.known.forEach(function (k) { vis.push(k.card); });
+    h += '<details class="c13-note"' + (mine ? " open" : "") + '><summary>📒 推理筆記（看得到的牌已劃掉）</summary>' + ["P", "L", "W"].map(function (t) {
+      return '<div class="c13-row">' + P.inPlay.filter(function (c) { return c.charAt(0) === t; }).map(function (c) { return c13Card(P, c, null, "xs" + (vis.indexOf(c) >= 0 ? " out" : "")); }).join("") + "</div>";
+    }).join("") + "</details>";
+    if (P.log.length) h += '<div class="feed c13-log">' + P.log.slice().reverse().slice(0, 12).map(function (x) {
+      var qt = /^\d+$/.test(x.q) ? P.colors[Number(x.q)][0] + "色" : { M: "男性", F: "女性", I: "室內", O: "室外", C: "近戰", R: "遠程" }[x.q];
+      return "<div>" + N(x.by) + " → " + N(x.to) + "：" + qt + (x.side ? "（含" + (x.side === "L" ? "左" : "右") + "手牌）" : "") + " <b>" + x.ans + "</b></div>";
+    }).join("") + "</div>";
+    if (P.wrong.length) h += '<div class="feed">' + P.wrong.map(function (w) { return "<div>❌ " + N(w.by) + " 指控錯誤：" + w.cards.map(function (c) { var d = P.cards[c.charAt(0)][Number(c.slice(1))]; return P.colors[Number(c.slice(1))][0] + d[0]; }).join("、") + "</div>"; }).join("") + "</div>";
+    if (!mine) return h;
+    if (!c13Mode) {
+      h += '<div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn primary" data-a="c13Mode" data-v="ask">❓ 問問題</button>' + (P.informant ? '<button class="btn" data-a="c13Mode" data-v="inform">🕵️ 看線人牌</button>' : "") + '<button class="btn cyan" data-a="c13Mode" data-v="accuse">☝️ 指控</button>' + (P.two ? "" : '<button class="btn ghost small" data-a="c13Pass">結束回合</button>') + "</div>";
+    } else if (c13Mode === "ask") {
+      var others = P.order.filter(function (id) { return id !== me; });
+      if (!c13To && others.length === 1) c13To = others[0];
+      h += '<div class="muted small-t">問誰？</div><div class="seg wrap">' + others.map(function (id) { return '<button data-a="c13To" data-id="' + id + '" class="' + (c13To === id ? "on" : "") + '">' + N(id) + "</button>"; }).join("") + "</div>";
+      if (P.two) h += '<div class="muted small-t">要對方算哪一張手牌？</div><div class="seg"><button data-a="c13Side" data-v="L" class="' + (c13Side === "L" ? "on" : "") + '">左邊那張</button><button data-a="c13Side" data-v="R" class="' + (c13Side === "R" ? "on" : "") + '">右邊那張</button></div>';
+      h += '<div class="muted small-t">問他看到幾張…</div><div class="seg wrap">' + P.colors.map(function (c, i) { return '<button data-a="c13Ask" data-v="' + i + '"' + (c13To ? "" : " disabled") + ' style="color:' + c[1] + '">' + c[0] + "色</button>"; }).join("") +
+        ["M", "F", "I", "O", "C", "R"].map(function (q) { return '<button data-a="c13Ask" data-v="' + q + '"' + (c13To ? "" : " disabled") + ">" + { M: "男性", F: "女性", I: "室內地點", O: "室外地點", C: "近戰武器", R: "遠程武器" }[q] + "</button>"; }).join("") + "</div>";
+      h += '<p style="text-align:center"><button class="btn ghost small" data-a="c13Mode" data-v="">返回</button></p>';
+    } else if (c13Mode === "inform") {
+      h += '<div class="muted small-t">看哪一張線人牌？</div><div class="seg wrap">' + Array.from({ length: P.informant }).map(function (_, i) { return '<button data-a="c13Inform" data-v="' + i + '">' + String.fromCharCode(65 + i) + (P.known.some(function (x) { return x.i === i; }) ? "（看過）" : "") + "</button>"; }).join("") + '</div><p style="text-align:center"><button class="btn ghost small" data-a="c13Mode" data-v="">返回</button></p>';
+    } else {
+      h += '<div class="muted small-t">選人物、地點、武器各一個（看得到的牌不能選）。猜錯這回合就結束。</div>' + ["P", "L", "W"].map(function (t) {
+        return '<div class="c13-row">' + P.inPlay.filter(function (c) { return c.charAt(0) === t; }).map(function (c) { var out = vis.indexOf(c) >= 0; return c13Card(P, c, out ? "disabled" : 'data-a="c13Acc" data-v="' + c + '"', "xs" + (out ? " out" : "") + (c13Sel.indexOf(c) >= 0 ? " sel" : "")); }).join("") + "</div>";
+      }).join("") + '<div class="row" style="justify-content:center;gap:8px"><button class="btn primary" data-a="c13AccGo"' + (c13Sel.length === 3 ? "" : " disabled") + '>確定指控</button><button class="btn ghost small" data-a="c13Mode" data-v="">返回</button></div>';
+    }
+    return h;
+  }
+
+  // ── 詐賭巫師 ──
+  var cmBet = [], cmSel = null, cmKey = null, cmDetect = false;
+  function cmSpellName(P, k) { var s = P.spells[k]; return s.n; }
+  function cmSpellTag(P, k) { var s = P.spells[k]; return (s.t === "enchant" ? "蓋著" : s.t === "direct" ? "翻開" : "輔助") + "・魔力 " + s.m + (s.v ? "・" + (s.v > 0 ? "+" : "") + s.v : "") + (s.d ? "・" + s.d : ""); }
+  function cheatyView(P) {
+    var me = S.me, mine = P.step === "cast" && P.turn === me, h = "", J = P.judge || {};
+    var key = P.step + "|" + P.turn + "|" + P.roundNo + "|" + (P.last ? P.last.seq : 0);
+    if (key !== cmKey) { cmKey = key; cmSel = null; cmDetect = false; if (P.step !== "bet") cmBet = []; }
+    h += '<div class="head">' + (P.step === "bet" ? (P.myBet ? "等其他人押注…" : "押注：選 1～3 隻鬥士") : P.step === "show" ? "公布結果！" : P.step === "over" ? "遊戲結束" : mine ? (cmDetect ? "偵測魔法：先選一張要丟的牌，再選鬥士" : cmSel !== null ? "選一個目標" : "輪到你：施法或跳過") : "輪到 " + N(P.turn) + " 施法") + "</div>";
+    h += '<div class="cm-judge"><b>⚖️ ' + esc(J.n) + "</b>" + (J.j === "random" ? "上限和判決最後才決定" : "魔力上限 " + J.lim + "・超過就" + (J.j === "dispel" ? "驅散鬥士身上所有法術" : "判鬥士出場")) + (J.d ? "<small>" + esc(J.d) + "</small>" : "") + "</div>";
+    if (P.last) h += '<div class="desc">' + esc(P.last.text) + "</div>";
+    h += timerBar();
+    var R = P.step === "show" || P.step === "over" ? P.result : null;
+    var selCard = cmSel !== null ? P.hand.filter(function (c) { return c.c === cmSel; })[0] : null, selS = selCard ? P.spells[selCard.k] : null;
+    h += '<div class="cm-fighters">' + P.fighters.map(function (F, fi) {
+      var row = R ? R.rows[fi] : null, win = R && R.winner === fi;
+      var sp = F.spells.map(function (x) {
+        if (!x.k) return '<span class="cm-sp back">？</span>';
+        var tg = mine && !cmDetect && selS && selS.dispel && x.up;
+        return "<" + (tg ? "button" : "span") + ' class="cm-sp' + (x.up ? " up" : "") + (x.mine ? " mine" : "") + (tg ? " tg" : "") + '"' + (tg ? ' data-a="cmTarget" data-v="' + x.c + '"' : "") + ">" + esc(P.spells[x.k].n) + "</" + (tg ? "button" : "span") + ">";
+      }).join("");
+      if (row) sp = row.spells.map(function (x) { return '<span class="cm-sp' + (x.up ? " up" : "") + '">' + esc(P.spells[x.k].n) + "</span>"; }).join("");
+      var bet = P.step === "bet" && !P.myBet;
+      var target = mine && (cmDetect ? cmSel !== null : !!(selS && selS.t !== "support"));
+      var attrs = bet ? ' data-a="cmBet" data-v="' + fi + '"' : target ? ' data-a="cmCast" data-v="' + fi + '"' : "";
+      return "<" + (attrs ? "button" : "div") + ' class="cm-f' + (cmBet.indexOf(fi) >= 0 || (P.myBet && P.myBet.indexOf(fi) >= 0) ? " bet" : "") + (win ? " win" : "") + (row && row.act === "eject" ? " out" : "") + (attrs ? " pick" : "") + '"' + attrs + '><div class="cm-top"><b>' + (fi + 1) + ". " + esc(F.n) + '</b><span>💪 ' + F.p + "</span><span>💰 " + F.prize + "</span></div>" + (F.d ? "<small>" + esc(F.d) + "</small>" : "") +
+        '<div class="cm-sps">' + (sp || '<span class="muted">沒有法術</span>') + "</div>" + (row ? '<div class="cm-res">魔力 ' + row.mana + (row.act ? (row.act === "dispel" ? "・被驅散" : "・判出場") : "") + "・最後力量 " + row.power + (win ? " 🏆" : "") + "</div>" : "") + "</" + (attrs ? "button" : "div") + ">";
+    }).join("") + "</div>";
+    if (P.step === "bet" && !P.myBet) {
+      var mult = ["", "押中拿獎金 ×2", "押中拿獎金 ×1", "押中拿獎金 ÷2"][cmBet.length] || "";
+      h += '<div class="row" style="justify-content:center;gap:8px"><button class="btn primary" data-a="cmBetGo"' + (cmBet.length ? "" : " disabled") + ">押注（" + cmBet.length + " 隻）</button></div><div class=\"muted small-t\" style=\"text-align:center\">" + (mult || "押 1 隻拿 2 倍、押 2 隻拿 1 倍、押 3 隻拿一半") + "</div>";
+    }
+    if (P.myBet && P.step !== "bet") h += '<div class="heard">你押了：' + P.myBet.map(function (i) { return (i + 1) + ". " + esc(P.fighters[i].n); }).join("、") + "</div>";
+    if (R) {
+      h += '<div class="feed">' + P.order.map(function (id) { return "<div>" + N(id) + " 押 " + (R.bets[id] || []).map(function (i) { return i + 1; }).join("、") + (R.gain[id] ? " → +" + R.gain[id] : "") + "</div>"; }).join("") + "</div>";
+      if (R.lim !== undefined && J.j === "random") h += '<div class="muted small-t" style="text-align:center">矮人擲出上限 ' + R.lim + "，判決：" + (R.j === "dispel" ? "驅散" : "判出場") + "</div>";
+    }
+    h += '<div class="cm-players">' + P.order.map(function (id) { return "<span" + (P.turn === id && P.step === "cast" ? ' class="turn"' : "") + ">" + N(id) + " 💰" + P.coins[id] + "・" + P.counts[id] + " 張" + (P.passed[id] && P.step === "cast" ? "・跳過" : "") + (P.step === "bet" && P.betDone.indexOf(id) >= 0 ? "・已押" : "") + "</span>"; }).join("") + "</div>";
+    if (P.hand.length) {
+      h += '<div class="muted small-t">你的法術牌</div><div class="cm-hand">' + P.hand.map(function (x) {
+        var can = mine && (cmDetect || x.ok);
+        return "<" + (can ? "button" : "div") + ' class="cm-card' + (cmSel === x.c ? " sel" : "") + (x.ok ? "" : " ban") + (P.spells[x.k].forbidden ? " forb" : "") + '"' + (can ? ' data-a="cmSel" data-v="' + x.c + '"' : "") + "><b>" + esc(P.spells[x.k].n) + "</b><small>" + esc(cmSpellTag(P, x.k)) + (x.ok ? "" : "・裁判禁止") + "</small></" + (can ? "button" : "div") + ">";
+      }).join("") + "</div>";
+    }
+    if (mine) {
+      var sel = cmSel !== null ? P.hand.filter(function (c) { return c.c === cmSel; })[0] : null, s = sel ? P.spells[sel.k] : null;
+      var tip = cmDetect ? (cmSel === null ? "選一張要丟掉的牌" : "選一隻鬥士偷看") : !sel ? "點一張法術牌" : s.t === "support" ? (s.dispel ? "點鬥士身上一張翻開的法術把它驅散" : "") : "點一隻鬥士施放";
+      if (tip) h += '<div class="muted small-t" style="text-align:center">' + tip + "</div>";
+      h += '<div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap">' + (sel && s.t === "support" && !s.dispel && !cmDetect ? '<button class="btn primary" data-a="cmSupport">使用' + esc(s.n) + "</button>" : "") +
+        '<button class="btn' + (cmDetect ? " on" : "") + '" data-a="cmDetect">' + (cmDetect ? "取消偵測" : "🔍 偵測魔法") + '</button><button class="btn ghost" data-a="cmPass">不再施法</button></div>';
+    }
+    return h;
+  }
+
+  // ── 郎中闖江湖 ──
+  var qkBuy = [], qkKey = null;
+  var QK_EMO = { w: "🍒", o: "🎃", g: "🕷️", b: "💀", r: "🍄", y: "🌱", p: "👻", k: "🌿" };
+  function qkChip(c, extra) { return '<span class="qk-chip c' + c.charAt(0) + '"' + (extra || "") + "><i>" + QK_EMO[c.charAt(0)] + "</i>" + c.charAt(1) + "</span>"; }
+  function quacksView(P) {
+    var me = S.me, M = P.me, mp = P.players[me], h = "";
+    var key = P.step + "|" + P.roundNo; if (key !== qkKey) { qkKey = key; qkBuy = []; }
+    var head = P.step === "brew" ? (mp && mp.done ? (mp.boom ? "💥 爆鍋了！等其他人…" : "等其他人煮完…") : M && M.blue ? "烏鴉頭骨：挑一顆放進鍋" : "抽材料煮藥水") : P.step === "buy" ? "結算＆買材料" : "遊戲結束";
+    h += '<div class="head">' + head + "</div>";
+    h += '<div class="qk-fortune">🔮 ' + esc(P.fortune) + "</div>";
+    if (P.last) h += '<div class="desc">' + esc(P.last.text) + "</div>";
+    h += timerBar();
+    if (mp) {
+      var pos = mp.pot.length ? mp.pot[mp.pot.length - 1].at : mp.start, next = Math.min(53, pos + 1), cell = P.pot[next];
+      h += '<div class="qk-me"><div class="qk-stat"><span class="' + (mp.white >= 6 ? "hot" : "") + '">🍒 ' + mp.white + "／" + P.boom + "</span><span>📍 第 " + pos + " 格</span><span>這回合可拿：💰" + cell.coin + "・⭐" + cell.vp + (cell.ruby ? "・💎" : "") + "</span></div>";
+      h += '<div class="qk-pot">' + (mp.start ? '<span class="qk-start">💧' + (mp.rats ? "🐀" : "") + mp.start + "</span>" : "") + mp.pot.map(function (x) { return '<span class="qk-cell">' + qkChip(x.chip) + "<small>" + x.at + "</small></span>"; }).join("") + (mp.boom ? '<span class="qk-boom">💥</span>' : "") + "</div>";
+      if (M && M.note) h += '<div class="heard">' + esc(M.note) + "</div>";
+      if (P.step === "brew" && !mp.done) {
+        if (M.blue) h += '<div class="row" style="justify-content:center;gap:6px;flex-wrap:wrap">' + M.blue.map(function (c, i) { return '<button class="btn" data-a="qkBlue" data-v="' + i + '">' + qkChip(c) + "</button>"; }).join("") + '<button class="btn ghost" data-a="qkBlue" data-v="none">都不要</button></div>';
+        else h += '<div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn primary big" data-a="qkDraw">抽一顆</button><button class="btn" data-a="qkStop">停手</button>' + (M.flask && M.lastWhite ? '<button class="btn cyan" data-a="qkFlask">🧪 用藥瓶放回</button>' : "") + "</div>";
+      }
+      h += '<div class="qk-mine">⭐ ' + mp.vp + " 分・💎 " + mp.ruby + "・💧 起點 " + mp.drop + "・🧪 藥瓶" + (mp.flask ? "滿的" : "空了") + "</div>";
+      if (M) h += '<details class="qk-bag"><summary>袋子裡還有 ' + Object.keys(M.bagCount).reduce(function (t, k) { return t + M.bagCount[k]; }, 0) + " 顆</summary>" + Object.keys(M.bagCount).sort().map(function (c) { return qkChip(c) + "×" + M.bagCount[c]; }).join(" ") + "</details>";
+      if (P.step === "buy" && M && M.eval) {
+        var E = M.eval;
+        h += '<div class="qk-eval">得分格 ' + E.space + "：💰" + E.coins + "・⭐" + E.vp + (E.events.length ? "<br>" + E.events.map(esc).join("<br>") : "") + "</div>";
+        if (!mp.ready) {
+          if (mp.boom && !M.choice) h += '<div class="muted small-t" style="text-align:center">爆鍋了，只能二選一</div><div class="row" style="justify-content:center;gap:8px"><button class="btn primary" data-a="qkChoose" data-v="vp">拿 ' + E.vp + ' 分</button><button class="btn" data-a="qkChoose" data-v="buy">用 ' + E.coins + " 金幣買材料</button></div>";
+          else if (!mp.boom || M.choice === "buy") {
+            if (!M.bought) {
+              var spent = qkBuy.reduce(function (t, c) { return t + P.price[c]; }, 0);
+              h += '<div class="muted small-t">買材料（最多 2 顆、不同顏色）：已選 ' + spent + "／" + E.coins + " 金幣</div><div class=\"qk-shop\">" + Object.keys(P.price).map(function (c) {
+                var lock = (P.unlock[c.charAt(0)] || 0) > P.roundNo, sel = qkBuy.indexOf(c) >= 0, can = !lock && (sel || (qkBuy.length < 2 && spent + P.price[c] <= E.coins && qkBuy.every(function (x) { return x.charAt(0) !== c.charAt(0); })));
+                return '<button class="qk-item' + (sel ? " sel" : "") + '"' + (can ? ' data-a="qkPick" data-v="' + c + '"' : " disabled") + ">" + qkChip(c) + "<b>" + P.price[c] + "</b><small>" + (lock ? "第 " + P.unlock[c.charAt(0)] + " 回合開放" : esc(P.col[c.charAt(0)])) + "</small></button>";
+              }).join("") + '</div><div class="row" style="justify-content:center"><button class="btn primary" data-a="qkBuyGo"' + (qkBuy.length ? "" : " disabled") + ">買下</button></div>";
+            } else h += '<div class="heard">買了：' + M.bought.map(function (c) { return qkChip(c); }).join(" ") + "</div>";
+          }
+          if (M.ruby >= 2) h += '<div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn" data-a="qkRuby" data-v="drop">💎×2 → 水滴前進</button>' + (!M.flask ? '<button class="btn" data-a="qkRuby" data-v="flask">💎×2 → 裝滿藥瓶</button>' : "") + "</div>";
+          h += '<div class="row" style="justify-content:center"><button class="btn primary" data-a="qkDone"' + (mp.boom && !M.choice ? " disabled" : "") + ">完成</button></div>";
+        } else h += '<div class="muted small-t" style="text-align:center">等其他人…</div>';
+      }
+    }
+    h += '<div class="qk-others">' + P.order.map(function (id) { var X = P.players[id], pos = X.pot.length ? X.pot[X.pot.length - 1].at : X.start; return '<div class="' + (id === me ? "me" : "") + '"><b>' + N(id) + "</b><span>⭐" + X.vp + "</span><span>📍" + pos + "</span><span>🍒" + X.white + "</span><span>" + (X.boom ? "💥 爆鍋" : X.done ? "✋ 停了" : P.step === "brew" ? "🫕 煮中" : X.ready ? "✓" : "") + "</span></div>"; }).join("") + "</div>";
+    h += '<details class="qk-help"><summary>材料說明</summary>' + Object.keys(P.desc).map(function (c) { return "<div>" + qkChip(c + (c === "w" ? "1" : "1")) + " <b>" + esc(P.col[c]) + "</b>：" + esc(P.desc[c]) + "</div>"; }).join("") + "</details>";
+    return h;
+  }
+
+  // ── 幽靈筆跡 ──
+  var phSel = [], phKey = null;
+  function phantomView(P) {
+    var me = S.me, T = P.myTeam, h = "", active = P.active === T, med = T && !P.isSpirit;
+    var key = P.step + "|" + P.round + "|" + P.active; if (key !== phKey) { phKey = key; phSel = []; }
+    var tn = function (t) { return P.coop ? "大家" : t === "sun" ? "☀️日隊" : "🌙月隊"; };
+    var head;
+    if (P.step === "choose") head = P.chooser === me ? "選一個物品讓靈媒猜" : P.isSpirit ? "日隊的幽靈正在選物品…" : "幽靈正在選物品…";
+    else if (P.step === "turn") head = active ? (P.isSpirit ? "等靈媒交題目卡給你" : "輪到你們：問問題或直接猜") : tn(P.active) + " 正在想…";
+    else if (P.step === "answer") head = active && P.isSpirit ? "選一題回答，寫下答案" : active ? "幽靈正在寫答案…" : tn(P.active) + " 的幽靈正在寫…";
+    else if (P.step === "reveal") head = active && med ? "覺得懂了就喊停！" : "幽靈一個字一個字寫…";
+    else if (P.step === "pause") head = P.coop ? "下一回合…" : "換" + tn(P.active === "sun" ? "moon" : "sun") + "…";
+    else head = P.winTeam ? tn(P.winTeam) + "猜到了！" : "沒有人猜到";
+    h += '<div class="head">' + head + "</div>";
+    h += '<div class="ph-teams">' + Object.keys(P.teams).map(function (t) { var X = P.teams[t]; return '<div class="ph-team ' + t + (P.active === t ? " on" : "") + '"><b>' + tn(t) + "</b>👻 " + N(X.spirit) + (X.mediums.length ? "<br>🔮 " + X.mediums.map(N).join("、") : "") + "</div>"; }).join("") + "</div>";
+    h += '<div class="muted small-t" style="text-align:center">' + esc(P.progress) + (P.coop && P.maxChars ? "・這回合幽靈最多寫 " + P.maxChars + " 個字" : "") + (T ? "・你是" + (P.isSpirit ? "幽靈 👻" : "靈媒 🔮") : "") + "</div>";
+    if (P.object) h += '<div class="heard">🤫 物品是「<b>' + esc(P.object) + "</b>」" + (P.banned ? "　答案不能用：" + P.banned.join("、") : "") + "</div>";
+    if (P.last) h += '<div class="desc">' + esc(P.last.text) + "</div>";
+    h += timerBar();
+    if (P.step === "choose" && P.card) h += '<div class="ph-objs">' + P.card.map(function (o, i) { return P.chooser === me ? '<button class="btn" data-a="phChoose" data-v="' + i + '">' + esc(o) + "</button>" : '<span class="ph-obj">' + esc(o) + "</span>"; }).join("") + "</div>";
+    // 通靈板
+    h += '<div class="ph-pad">' + Object.keys(P.teams).map(function (t) {
+      return '<div class="ph-col ' + t + '"><b>' + tn(t) + "</b>" + P.pad.filter(function (c) { return c.team === t; }).map(function (c) {
+        if (c.type === "guess") { var ch = Array.from(c.text); return '<div class="ph-line guess' + (c.win ? " win" : "") + '"><small>猜</small>' + ch.map(function (x, i) { return i < c.ok ? "<span>" + esc(x) + "</span>" : '<s>' + esc(x) + "</s>"; }).join("") + (c.win ? " ✓" : "") + "</div>"; }
+        var eyeBtn = P.eye && active && med && !c.done;
+        return '<div class="ph-line"><span class="ph-ink">' + esc(c.text) + (c.done ? (c.stopped || c.capped ? "…" : "。") : '<i class="pen">✎</i>') + "</span>" + (c.q ? "<small>問：" + esc(c.q) + "</small>" : "") + (eyeBtn ? '<button class="btn ghost small" data-a="phEye" data-v="' + c.i + '">👁 多看一字</button>' : "") + "</div>";
+      }).join("") + "</div>";
+    }).join("") + "</div>";
+    if (P.step === "reveal" && active && med) h += '<div class="row" style="justify-content:center"><button class="btn primary big" data-a="phStop">停！</button></div>';
+    if (P.step === "turn" && active && med) {
+      h += '<div class="muted small-t">挑 2 張題目卡交給幽靈（幽靈會選一題回答）</div><div class="ph-qs">' + P.hand.map(function (q) { return '<button class="ph-q' + (phSel.indexOf(q.q) >= 0 ? " sel" : "") + '" data-a="phQ" data-v="' + q.q + '">' + esc(q.t) + "</button>"; }).join("") + "</div>";
+      h += '<div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn primary" data-a="phAsk"' + (phSel.length === 2 ? "" : " disabled") + ">交給幽靈</button>" + (P.teams[T].redrawn ? "" : '<button class="btn ghost small" data-a="phRedraw">整手換掉（一場一次）</button>') + "</div>";
+      h += '<div class="row" style="margin-top:8px"><input id="phGuess" class="field grow" style="margin:0" maxlength="12" placeholder="直接猜物品（錯一個字就停）"><button class="btn cyan" data-a="phGuess">猜！</button></div>';
+      if (P.eye) h += '<div class="muted small-t" style="text-align:center">👁 這回合有眼睛：可以要任一條沒寫完的線索多寫一個字</div>';
+    }
+    if (P.step === "answer" && active && P.isSpirit && P.ask) {
+      h += '<div class="muted small-t">選一題回答（另一題會公開丟掉）</div><div class="ph-qs">' + P.ask.map(function (q) { return '<button class="ph-q' + (phSel[0] === q.q ? " sel" : "") + '" data-a="phPickQ" data-v="' + q.q + '">' + esc(q.t) + "</button>"; }).join("") + "</div>";
+      h += '<div class="row"><input id="phAns" class="field grow" style="margin:0" maxlength="16" placeholder="答案（會一個字一個字顯示）"><button class="btn primary" data-a="phAnswer"' + (phSel.length ? "" : " disabled") + ">開始寫</button></div>";
+    } else if (P.ask && active && med && P.step === "answer") h += '<div class="muted small-t" style="text-align:center">你們交出的題目：' + P.ask.map(function (q) { return "「" + esc(q.t) + "」"; }).join("、") + "</div>";
+    return h;
+  }
+
   // ═════════ 麻將 ═════════
   var MJ_NUM = ["一", "二", "三", "四", "五", "六", "七", "八", "九"], MJ_HON = ["東", "南", "西", "北", "白", "發", "中"], MJ_FL = ["春", "夏", "秋", "冬", "梅", "蘭", "竹", "菊"];
   function mjName(t) { var n = Number(t.charAt(0)), s = t.charAt(1); return s === "z" ? MJ_HON[n - 1] : s === "f" ? MJ_FL[n - 1] : MJ_NUM[n - 1] + { m: "萬", p: "筒", s: "條" }[s]; }
@@ -1890,7 +2128,7 @@
   function partyView() {
     var P = S.party;
     if (!P) return '<div class="head">準備中…</div>';
-    var html = { timeline: timelineView, undercover: undercoverView, justone: justoneView, hum: humView, keyword: keywordView, draw: drawView, telephone: telephoneView, dice: diceView, cards: cardsView, kwchain: kwchainView, halli: halliView, uno: unoView, emoji: emojiView, quiz: quizView, fill: fillView, bingo: bingoView, liarbar: liarbarView, nimmt: nimmtView, roach: roachView, letter: letterView, muffin: muffinView, masq: masqView, brew: brewView, big2: big2View, sevens: sevensView, fishing: fishingView, chinese: chineseView, holdem: holdemView, blackjack: bankView, tenhalf: bankView, mahjong: mjView }[P.kind](P);
+    var html = { timeline: timelineView, undercover: undercoverView, justone: justoneView, hum: humView, keyword: keywordView, draw: drawView, telephone: telephoneView, dice: diceView, cards: cardsView, kwchain: kwchainView, halli: halliView, uno: unoView, emoji: emojiView, quiz: quizView, fill: fillView, bingo: bingoView, liarbar: liarbarView, nimmt: nimmtView, roach: roachView, letter: letterView, muffin: muffinView, masq: masqView, brew: brewView, big2: big2View, sevens: sevensView, fishing: fishingView, chinese: chineseView, holdem: holdemView, blackjack: bankView, tenhalf: bankView, mahjong: mjView, abraca: abracaView, clues13: clues13View, cheaty: cheatyView, quacks: quacksView, phantom: phantomView }[P.kind](P);
     var pc = partyAnsClip() || (P.kind === "cards" && P.step === "reveal" ? P.clip : null);
     return html + (pc ? ansReplayBtn(pc) : "");
   }
@@ -2440,6 +2678,44 @@
     if (a === "setMasqSet") return send({ t: "settings", masqSet: v });
     if (a === "setBots") return send({ t: "settings", bots: Number(v) });
     if (a === "setBanker") return send({ t: "settings", banker: v });
+    if (a === "abCast") return send({ t: "act", a: "cast", n: Number(v) });
+    if (a === "abStop") return send({ t: "act", a: "stop" });
+    if (a === "c13Pick") { var ct = v.charAt(0); c13Sel = c13Sel.filter(function (x) { return x.charAt(0) !== ct; }); c13Sel.push(v); return render(); }
+    if (a === "c13PickGo") { var cp = c13Sel.slice(); c13Sel = []; return send({ t: "act", a: "pick", cards: cp.join(",") }); }
+    if (a === "c13Mode") { c13Mode = v || null; c13Sel = []; return render(); }
+    if (a === "c13To") { c13To = b.getAttribute("data-id"); return render(); }
+    if (a === "c13Side") { c13Side = v; return render(); }
+    if (a === "c13Ask") return send({ t: "act", a: "ask", to: c13To, q: v, side: c13Side });
+    if (a === "c13Inform") return send({ t: "act", a: "inform", i: Number(v) });
+    if (a === "c13Acc") { var at = v.charAt(0); c13Sel = c13Sel.filter(function (x) { return x.charAt(0) !== at; }); c13Sel.push(v); return render(); }
+    if (a === "c13AccGo") return send({ t: "act", a: "accuse", cards: c13Sel.join(",") });
+    if (a === "c13Pass") return send({ t: "act", a: "pass" });
+    if (a === "cmBet") { var bi3 = cmBet.indexOf(Number(v)); if (bi3 >= 0) cmBet.splice(bi3, 1); else if (cmBet.length < 3) cmBet.push(Number(v)); return render(); }
+    if (a === "cmBetGo") return send({ t: "act", a: "bet", fighters: cmBet.join(",") });
+    if (a === "cmSel") { cmSel = cmSel === Number(v) ? null : Number(v); return render(); }
+    if (a === "cmDetect") { cmDetect = !cmDetect; cmSel = null; return render(); }
+    if (a === "cmCast") { var cc3 = cmSel; cmSel = null; if (cmDetect) { cmDetect = false; return send({ t: "act", a: "detect", card: cc3, f: Number(v) }); } return send({ t: "act", a: "cast", card: cc3, f: Number(v) }); }
+    if (a === "cmTarget") { var cc4 = cmSel; cmSel = null; return send({ t: "act", a: "cast", card: cc4, target: Number(v) }); }
+    if (a === "cmSupport") { var cc5 = cmSel; cmSel = null; return send({ t: "act", a: "cast", card: cc5 }); }
+    if (a === "cmPass") return send({ t: "act", a: "pass" });
+    if (a === "qkDraw") return send({ t: "act", a: "draw" });
+    if (a === "qkStop") return send({ t: "act", a: "stop" });
+    if (a === "qkFlask") return send({ t: "act", a: "flask" });
+    if (a === "qkBlue") return send({ t: "act", a: "blue", i: v });
+    if (a === "qkChoose") return send({ t: "act", a: "choose", c: v });
+    if (a === "qkPick") { var qi = qkBuy.indexOf(v); if (qi >= 0) qkBuy.splice(qi, 1); else qkBuy.push(v); return render(); }
+    if (a === "qkBuyGo") { var qb = qkBuy.slice(); qkBuy = []; return send({ t: "act", a: "buy", chips: qb.join(",") }); }
+    if (a === "qkRuby") return send({ t: "act", a: "ruby", what: v });
+    if (a === "qkDone") return send({ t: "act", a: "done" });
+    if (a === "phChoose") return send({ t: "act", a: "choose", i: Number(v) });
+    if (a === "phQ") { var pq = phSel.indexOf(Number(v)); if (pq >= 0) phSel.splice(pq, 1); else { if (phSel.length >= 2) phSel.shift(); phSel.push(Number(v)); } return render(); }
+    if (a === "phAsk") { var pa = phSel.slice(); phSel = []; return send({ t: "act", a: "ask", qs: pa.join(",") }); }
+    if (a === "phRedraw") return send({ t: "act", a: "redraw" });
+    if (a === "phGuess") { var pg = (document.getElementById("phGuess").value || "").trim(); if (!pg) return toast("請輸入要猜的物品"); document.getElementById("phGuess").value = ""; return send({ t: "act", a: "guess", text: pg }); }
+    if (a === "phEye") return send({ t: "act", a: "eye", clue: Number(v) });
+    if (a === "phStop") return send({ t: "act", a: "stop" });
+    if (a === "phPickQ") { phSel = [Number(v)]; return render(); }
+    if (a === "phAnswer") { var pt = (document.getElementById("phAns").value || "").trim(); if (!pt) return toast("請寫下答案"); return send({ t: "act", a: "answer", q: phSel[0], text: pt }); }
     if (a === "mjTap") { if (mjSel === v) { mjSel = null; return send({ t: "act", a: "discard", tile: v, riichi: mjRiichi }); } mjSel = v; return render(); }
     if (a === "mjGo") { var mjt = mjSel; mjSel = null; if (mjt) return send({ t: "act", a: "discard", tile: mjt, riichi: mjRiichi }); return; }
     if (a === "mjTsumo") return send({ t: "act", a: "tsumo" });
