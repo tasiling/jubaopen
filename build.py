@@ -55,6 +55,7 @@ if args.resolve_gap:
     encoding="utf-8",
 )
 (out / ".nojekyll").write_text("")
+(out / "moved.txt").write_text("jubaopen")  # 新網址的記號：舊網址查得到它就自動轉過去
 
 # 內建歌單
 import importlib.util

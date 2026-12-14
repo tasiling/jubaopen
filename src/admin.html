@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>娛樂聚寶盆｜曲庫管理</title>
 <meta name="theme-color" content="#0a0614">
+<script>
+  // 搬家：從舊網址（/music-kill/）打開時，新網址（/jubaopen/）已經上線就自動轉過去；還沒上線就照常使用
+  (function () {
+    var p = location.pathname, old = "/music-kill";
+    if (p.indexOf(old) !== 0 || !window.fetch) return;
+    fetch("/jubaopen/moved.txt", { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) {
+      if (t.trim() === "jubaopen") location.replace("/jubaopen" + p.slice(old.length) + location.search + location.hash);
+    }).catch(function () {});
+  })();
+</script>
 <style>
   :root { --bg: #0a0614; --panel: rgba(23,15,46,.88); --panel2: #241a4a; --line: #3d2d73; --ink: #f7f1ff; --mute: #b1a5dc; --accent: #ff4fd8; --good: #3dffa8; --bad: #ff5577; --warn: #ffd84d; }
   * { box-sizing: border-box; }
