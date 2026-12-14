@@ -14,7 +14,7 @@ function fire() { const live = timers.filter((t) => !t.done); timers = []; for (
 let passed = 0;
 function ok(cond, msg) { if (!cond) throw new Error("失敗：" + msg); passed++; }
 function expectErr(fn, msg) { let e = null; try { fn(); } catch (x) { e = x; } ok(e && e.name !== "TypeError" && e.name !== "ReferenceError", msg + "（應該要報錯）" + (e ? "：" + e.message : "")); }
-const DEFAULTS = { timeline: 8, undercover: 3, justone: 13, hum: 2, keyword: 10, draw: 2, telephone: 0, dice: 5, cards: 5, kwchain: 3, halli: 5, uno: 1, emoji: 1, quiz: 10, fill: 10, bingo: 1 };
+const DEFAULTS = { timeline: 8, undercover: 3, justone: 13, hum: 2, keyword: 10, draw: 2, telephone: 0, dice: 5, cards: 5, kwchain: 3, halli: 5, uno: 1, emoji: 1, quiz: 10, fill: 10, bingo: 1, liarbar: 0 };
 function room(mode, n, songs) {
   timers = [];
   const r = new Room("1234", opts(mode));
@@ -252,6 +252,63 @@ const yearSongs = () => {
     if (r.status === "playing") { fire(); fire(); }
   }
   ok(r.status === "ended" && r.winnerId === p, "音樂賓果：連成一條線就贏");
+}
+
+// ── 騙子酒吧 ──
+{
+  const { r, ps } = room("liarbar", 3);
+  const ms = r.ms, L = Room.modes.liarbar;
+  ok(ms.alive.length === 3 && ms.alive.every((id) => ms.hands[id].length === 5) && ["K", "Q", "A"].includes(ms.table), "騙子酒吧：每人 5 張、有一張桌牌");
+  const p0 = ms.turn;
+  expectErr(() => r.act(p0, "call"), "騙子酒吧：第一手不能喊騙子");
+  expectErr(() => r.act(p0, "play", { cards: ms.hands[p0].slice(0, 4).map((c) => c.id).join(",") }), "騙子酒吧：一次最多出 3 張");
+  // 讓 p0 出一張假話
+  const fake = ms.table === "K" ? "Q" : "K";
+  ms.hands[p0][0] = { id: "lie1", t: fake, devil: false };
+  r.act(p0, "play", { cards: "lie1" });
+  const p1 = ms.turn;
+  ok(p1 !== p0 && r.view(p1).party.canCall && r.view(p1).party.last.n === 1 && !r.view(p1).party.rev, "騙子酒吧：下一位可以喊騙子，看不到牌");
+  ms.gun[p0].bullet = 5;
+  r.act(p1, "call");
+  ok(ms.step === "reveal" && ms.rev.lie && ms.rev.shooters[0] === p0, "騙子酒吧：抓到說謊，說謊的人要開槍");
+  fire();
+  ok(ms.step === "shot" && ms.shots[0].pid === p0 && !ms.shots[0].dead && ms.gun[p0].pulls === 1, "騙子酒吧：空包彈，扣過的次數累積");
+  fire();
+  ok(ms.step === "play" && ms.round === 2 && ms.turn === p0, "騙子酒吧：新的一輪從說謊的人開始");
+  // 說真話被誤會：喊的人開槍，而且中彈出局
+  const q0 = ms.turn;
+  ms.hands[q0][0] = { id: "tru1", t: "J", devil: false };
+  r.act(q0, "play", { cards: "tru1" });
+  const q1 = ms.turn;
+  ms.gun[q1].bullet = ms.gun[q1].pulls;
+  r.act(q1, "call");
+  fire();
+  ok(ms.shots[0].pid === q1 && ms.shots[0].dead && ms.alive.indexOf(q1) < 0, "騙子酒吧：鬼牌算真話，喊錯的人中彈出局");
+}
+{
+  // 惡魔牌：只能單獨出；翻出來時喊的人和其他有牌的人一起開槍
+  timers = [];
+  const r = new Room("1234", opts("liarbar"));
+  r.settings.liarDevil = "on";
+  const ps = ["甲", "乙", "丙", "丁"].map((n) => r.addPlayer(n));
+  r.start(ps[0].id, []);
+  const ms = r.ms, p = ms.turn;
+  ms.hands[p] = [{ id: "dv", t: ms.table, devil: true }, { id: "x1", t: ms.table, devil: false }, { id: "x2", t: "J", devil: false }, { id: "x3", t: "J", devil: false }, { id: "x4", t: "J", devil: false }];
+  ok(r.view(p).party.hand[0].devil, "騙子酒吧：惡魔牌會標示出來");
+  expectErr(() => r.act(p, "play", { cards: "dv,x1" }), "騙子酒吧：惡魔牌只能單獨出");
+  r.act(p, "play", { cards: "dv" });
+  const c = ms.turn;
+  r.act(c, "call");
+  ok(ms.rev.devil && ms.rev.shooters.length === 3 && ms.rev.shooters.indexOf(p) < 0, "騙子酒吧：惡魔牌被翻出，除了出牌的人其他三人都開槍");
+}
+{
+  // 最後一個有牌的人一定要喊騙子
+  const { r } = room("liarbar", 2);
+  const ms = r.ms, a = ms.turn, b = ms.alive.find((x) => x !== a);
+  ms.hands[a] = [{ id: "a1", t: "J", devil: false }];
+  r.act(a, "play", { cards: "a1" });
+  ok(ms.turn === b && r.view(b).party.mustCall, "騙子酒吧：只剩一個人有牌，他只能喊騙子");
+  expectErr(() => r.act(b, "play", { cards: ms.hands[b][0].id }), "騙子酒吧：一定要喊時不能出牌");
 }
 
 // ── 詞庫 ──

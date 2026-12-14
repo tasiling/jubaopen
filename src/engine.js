@@ -1201,6 +1201,7 @@ class Room {
       qTotalSetting: Number(this.settings.questions) || 10,
       drawSource: this.settings.drawSource || "words",
       humStyle: this.settings.humStyle || "hum",
+      liarDevil: this.settings.liarDevil || "off",
       guessLevel: this.settings.guessLevel || "auto",
       qIdx: this.qIdx,
       qTotal: this.qTotal,

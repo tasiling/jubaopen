@@ -2264,5 +2264,153 @@
     },
   };
 
+  // ═════════ 騙子酒吧（Liar's Deck）═════════
+  // K、Q、A 各 6 張加 2 張鬼牌（人多時加牌）。每輪抽一張桌牌，鬼牌和桌牌是真話、其他是假話。每人 5 張。
+  // 輪到你：蓋牌出 1～3 張（宣稱都是桌牌），或對上一個人喊「騙子」。翻開後有假話→說謊的人開槍；全是真話→喊的人開槍。
+  // 每人一把六發的槍、只有一發子彈（位置隨機），扣過的次數會累積。中彈出局，最後活下來的人贏。
+  // 惡魔牌（選項）：每種牌有一張惡魔牌，當它是桌牌那種時只能單獨出；被翻出來時，除了出牌的人，喊騙子的人和其他還有牌的人都要開槍。
+  var LB = { turn: 30, reveal: 4, shot: 4.5, hand: 5 };
+  var LB_NAME = { K: "K", Q: "Q", A: "A", J: "鬼牌" };
+  Room.modes.liarbar = {
+    name: "騙子酒吧", minPlayers: 2, needsSongs: false,
+    start: function (room) {
+      var ms = room.ms;
+      ms.order = shuffle(room.players.map(function (p) { return p.id; }));
+      ms.alive = ms.order.slice();
+      ms.gun = {};
+      ms.order.forEach(function (id) { ms.gun[id] = { bullet: Math.floor(Math.random() * 6), pulls: 0 }; room.scores[id] = 0; });
+      ms.devilOn = room.settings.liarDevil === "on";
+      ms.round = 0; ms.deaths = 0; ms.shotSeq = 0;
+      room.addLog("騙子酒吧開始！每人一把六發的槍，裡面只有一發子彈" + (ms.devilOn ? "（有惡魔牌）" : ""));
+      bannerOf(room, "騙子酒吧", "蓋牌說謊，或抓別人說謊！被抓到的人要開槍");
+      this.newRound(room, ms.order[0]);
+    },
+    newRound: function (room, starter) {
+      var ms = room.ms, n = ms.alive.length, deck = [], k = 0;
+      var jokers = n <= 4 ? 2 : 3, per = Math.max(6, Math.ceil((LB.hand * n - jokers) / 3));
+      ["K", "Q", "A"].forEach(function (t) { for (var i = 0; i < per; i++) deck.push({ id: "c" + (k++), t: t, devil: i === 0 }); });
+      for (var j = 0; j < jokers; j++) deck.push({ id: "c" + (k++), t: "J", devil: false });
+      deck = shuffle(deck);
+      ms.round++;
+      room.qIdx = ms.round;
+      ms.table = pick(["K", "Q", "A"]);
+      ms.devilLive = ms.devilOn && n >= 3;
+      ms.hands = {};
+      ms.alive.forEach(function (id) { ms.hands[id] = deck.splice(0, LB.hand); });
+      ms.pileCount = 0; ms.last = null; ms.rev = null; ms.shots = null; ms.first = true;
+      ms.turn = ms.alive.indexOf(starter) >= 0 ? starter : ms.alive[0];
+      ms.mustCall = false;
+      ms.step = "play";
+      room.addLog("第 " + ms.round + " 輪：" + LB_NAME[ms.table] + " 桌");
+      room.setTimer(LB.turn * 1000, "p_turn");
+    },
+    isDevil: function (ms, c) { return ms.devilLive && c.devil && c.t === ms.table; },
+    truth: function (ms, c) { return !this.isDevil(ms, c) && (c.t === ms.table || c.t === "J"); },
+    after: function (ms, from, needCards) {
+      var a = ms.alive, i = a.indexOf(from);
+      for (var k = 1; k < a.length; k++) { var id = a[(i + k) % a.length]; if (!needCards || ms.hands[id].length) return id; }
+      return null;
+    },
+    act: function (room, pid, a, d) {
+      var ms = room.ms;
+      if (ms.step !== "play") fail("等一下");
+      if (pid !== ms.turn) fail("還沒輪到你");
+      if (a === "play") {
+        if (ms.mustCall) fail("其他人都沒牌了，你只能喊騙子");
+        var ids = String(d.cards || "").split(",").filter(Boolean), hand = ms.hands[pid], self = this;
+        if (ids.length < 1 || ids.length > 3) fail("一次出 1 到 3 張");
+        var cards = ids.map(function (id) { var c = hand.filter(function (x) { return x.id === id; })[0]; if (!c) fail("你沒有這張牌"); return c; });
+        if (cards.length > 1 && cards.some(function (c) { return self.isDevil(ms, c); })) fail("惡魔牌只能單獨出");
+        ms.hands[pid] = hand.filter(function (x) { return ids.indexOf(x.id) < 0; });
+        ms.last = { by: pid, cards: cards };
+        ms.pileCount += cards.length;
+        ms.first = false;
+        room.addLog(name(room, pid) + " 蓋了 " + cards.length + " 張，說都是 " + LB_NAME[ms.table]);
+        // 下一位：還有牌的人；如果只剩一個人有牌（或大家都沒牌了），輪到的人一定要喊騙子
+        var holders = ms.alive.filter(function (id) { return ms.hands[id].length; });
+        var nx = this.after(ms, pid, true);
+        if (!nx) { nx = this.after(ms, pid, false); ms.mustCall = true; }
+        else ms.mustCall = holders.length === 1 && holders[0] === nx;
+        ms.turn = nx;
+        return room.setTimer(LB.turn * 1000, "p_turn");
+      }
+      if (a === "call") {
+        if (ms.first || !ms.last) fail("這輪還沒有人出牌");
+        return this.call(room, pid);
+      }
+      fail("無效的動作");
+    },
+    call: function (room, pid) {
+      var ms = room.ms, acc = ms.last.by, self = this;
+      var devil = ms.last.cards.some(function (c) { return self.isDevil(ms, c); });
+      var lie = !devil && ms.last.cards.some(function (c) { return !self.truth(ms, c); });
+      var shooters;
+      if (devil) shooters = [pid].concat(ms.alive.filter(function (id) { return id !== pid && id !== acc && ms.hands[id].length; }));
+      else shooters = [lie ? acc : pid];
+      ms.rev = { by: pid, acc: acc, cards: ms.last.cards, lie: lie, devil: devil, shooters: shooters };
+      ms.step = "reveal";
+      room.addLog(name(room, pid) + "：「騙子！」翻開 " + name(room, acc) + " 的牌：" + ms.last.cards.map(function (c) { return self.isDevil(ms, c) ? "惡魔牌" : LB_NAME[c.t]; }).join("、") + "，" + (devil ? "是惡魔牌！" : lie ? name(room, acc) + " 說謊" : name(room, acc) + " 說的是真話"));
+      room.setTimer(LB.reveal * 1000, "p_shoot");
+    },
+    shoot: function (room) {
+      var ms = room.ms, self = this;
+      ms.shotSeq++;
+      ms.shots = ms.rev.shooters.map(function (id) {
+        var g = ms.gun[id], dead = g.pulls === g.bullet;
+        g.pulls++;
+        if (dead) {
+          ms.alive = ms.alive.filter(function (x) { return x !== id; });
+          ms.deaths++;
+          room.scores[id] = ms.deaths;
+        }
+        room.addLog("🔫 " + name(room, id) + " 扣下板機（第 " + g.pulls + " 發）…" + (dead ? "砰！出局" : "喀，空包彈"));
+        return { pid: id, n: g.pulls, dead: dead };
+      });
+      ms.step = "shot";
+      if (ms.alive.length <= 1) {
+        var w = ms.alive[0];
+        if (w) room.scores[w] = ms.order.length;
+        room.clearTimer();
+        return finish(room, w ? name(room, w) + " 是最後活下來的人，獲勝！" : "大家都倒下了，沒有贏家");
+      }
+      room.setTimer(LB.shot * 1000, "p_next");
+    },
+    timer: function (room, kind) {
+      var ms = room.ms;
+      if (kind === "p_turn" && ms.step === "play") {
+        var p = ms.turn;
+        if (ms.mustCall || (!ms.first && !ms.hands[p].length)) { room.addLog(name(room, p) + " 時間到，自動喊騙子"); return this.call(room, p); }
+        var c = ms.hands[p][0];
+        room.addLog(name(room, p) + " 時間到，自動蓋一張");
+        return this.act(room, p, "play", { cards: c.id });
+      }
+      if (kind === "p_shoot" && ms.step === "reveal") return this.shoot(room);
+      if (kind === "p_next" && ms.step === "shot") {
+        // 下一輪從被抓到說謊的人開始；不然就從他的下一位（還活著的）開始
+        var rv = ms.rev, start = rv.acc;
+        if (!(rv.lie && ms.alive.indexOf(start) >= 0)) {
+          var i = ms.order.indexOf(rv.acc);
+          for (var k = 1; k <= ms.order.length; k++) { var id = ms.order[(i + k) % ms.order.length]; if (ms.alive.indexOf(id) >= 0) { start = id; break; } }
+        }
+        return this.newRound(room, start);
+      }
+    },
+    view: function (room, pid) {
+      var ms = room.ms, self = this, counts = {}, pulls = {};
+      ms.order.forEach(function (id) { counts[id] = ms.hands[id] ? ms.hands[id].length : 0; pulls[id] = ms.gun[id].pulls; });
+      var mine = (ms.hands[pid] || []).map(function (c) { return { id: c.id, t: c.t, devil: self.isDevil(ms, c) }; });
+      var showRev = (ms.step === "reveal" || ms.step === "shot" || room.status === "ended") && ms.rev;
+      return {
+        kind: "liarbar", step: ms.step, round: ms.round, table: ms.table, order: ms.order, alive: ms.alive, turn: ms.turn,
+        hand: mine, counts: counts, pulls: pulls, mustCall: pid === ms.turn && ms.mustCall,
+        canCall: pid === ms.turn && ms.step === "play" && !ms.first && !!ms.last, devilLive: ms.devilLive,
+        last: ms.last ? { by: ms.last.by, n: ms.last.cards.length } : null, pileCount: ms.pileCount,
+        rev: showRev ? { by: ms.rev.by, acc: ms.rev.acc, lie: ms.rev.lie, devil: ms.rev.devil, shooters: ms.rev.shooters, cards: ms.rev.cards.map(function (c) { return { t: c.t, devil: self.isDevil(ms, c), truth: self.truth(ms, c) }; }) } : null,
+        shots: ms.step === "shot" || room.status === "ended" ? ms.shots : null, shotSeq: ms.shotSeq,
+        progress: "第 " + ms.round + " 輪・" + LB_NAME[ms.table] + " 桌",
+      };
+    },
+  };
+
   if (typeof module !== "undefined") module.exports = { UC_WORDS: UC_WORDS, JO_WORDS: JO_WORDS, KW_WORDS: KW_WORDS, DRAW_EXTRA: DRAW_EXTRA, CARD_TOPICS: CARD_TOPICS };
 })(typeof Room !== "undefined" ? { Room: Room, shuffle: shuffle, pick: pick, fail: fail, norm: norm, lyricNorm: lyricNorm, lcsLen: lcsLen } : require("./engine.js"));
