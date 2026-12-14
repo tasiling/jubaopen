@@ -175,7 +175,7 @@
   }
   // 「再聽一次原曲」按鈕：公布答案的畫面都有
   function ansReplayBtn(c) {
-    return c ? '<p style="text-align:center"><button class="btn small" data-a="ansReplay">🔁 再聽一次原曲</button></p>' : "";
+    return c ? '<p style="text-align:center"><button class="btn small" data-a="ansReplay">' + GI("again", "bi") + '再聽一次原曲</button></p>' : "";
   }
   function replayableClip() {
     var P = S && S.party;
@@ -580,7 +580,7 @@
     h += "</div>";
 
     // 遊戲櫃
-    h += '<div class="card"><h2>🎪 遊戲櫃（' + GAME_COUNT + " 款）" + (isHost ? "：點一下就換" : "：點一下跟房主許願") + "</h2>";
+    h += '<div class="card"><h2>' + GI("tent", "hi") + '遊戲櫃（' + GAME_COUNT + " 款）" + (isHost ? "：點一下就換" : "：點一下跟房主許願") + "</h2>";
     h += '<div class="tabs">' + GROUPS.map(function (g) { return '<button data-a="lobbyTab" data-v="' + g[0] + '" class="tab g-' + g[0] + (lobbyTab === g[0] ? " on" : "") + '">' + GI("cat-" + g[0]) + g[1] + "</button>"; }).join("") + "</div>";
     h += '<div class="games">' + Object.keys(MODES).filter(function (m) { return MODES[m].group === lobbyTab && !MODES[m].hidden; }).map(function (m) {
       var who = Object.keys(wishes).filter(function (pid) { return wishes[pid] === m && P(pid); });
@@ -594,7 +594,7 @@
 
   function endButtons() {
     if (S.hostId !== S.me) return '<p class="muted">等房主決定：再玩一次，或回房間換一款</p>';
-    return '<div class="end-btns"><button class="btn primary" data-a="again">🔁 再玩一次' + esc(MODE_NAME[S.mode]) + '</button><button class="btn cyan" data-a="restart">🎪 回房間換遊戲</button></div>';
+    return '<div class="end-btns"><button class="btn primary" data-a="again">' + GI("again", "bi") + '再玩一次' + esc(MODE_NAME[S.mode]) + '</button><button class="btn cyan" data-a="restart">' + GI("tent", "bi") + '回房間換遊戲</button></div>';
   }
   function gameView() {
     var relay = S.mode !== "kill", party = !!S.party;
@@ -653,7 +653,7 @@
       var FIN = S.party && S.party.final;
       if (FIN) tie = FIN.winners.length > 1;
       var winText = FIN ? FIN.winners.join("、") : tie ? tops.map(function (p) { return p.name; }).join("、") : (P(S.winnerId) || { name: "?" }).name;
-      h += '<div class="overlay"><div class="trophy">🏆</div><div class="big warm' + (winText.length > 5 ? " long" : "") + '">' + esc(winText) + '</div><div class="small">' + (tie ? "平手！" : "獲勝！") + "</div>";
+      h += '<div class="overlay"><div class="trophy">' + GI("trophy") + '</div><div class="big warm' + (winText.length > 5 ? " long" : "") + '">' + esc(winText) + '</div><div class="small">' + (tie ? "平手！" : "獲勝！") + "</div>";
       if (FIN) h += '<div class="ranklist">' + FIN.rank.map(function (r, i) { return "<div><span>" + (i + 1) + ". " + esc(r.name) + "</span><b>" + r.score + " " + FIN.unit + "</b></div>"; }).join("") + "</div>";
       else if (relay) {
         var rank = S.players.slice().sort(function (a, b) { return scoreOf(b.id) - scoreOf(a.id); });
@@ -1001,7 +1001,7 @@
     }
     h += '<div class="opts">' + P.played.slice().sort(function (x, y) { return (y.win ? 1 : 0) - (x.win ? 1 : 0); }).map(function (c) {
       var val = t.vote ? (c.val || 0) + " 票" : c.val == null ? (t.lyrics ? "查不到歌詞" : "沒有資料") : c.val + " " + t.unit;
-      return '<div class="opt' + (c.win ? " right" : "") + '"><span><div class="ti">' + esc(c.title) + '</div><div class="ar">' + esc(c.artist) + "・" + N(c.by) + "</div></span><b>" + val + (c.win ? " 🏆" : "") + "</b></div>";
+      return '<div class="opt' + (c.win ? " right" : "") + '"><span><div class="ti">' + esc(c.title) + '</div><div class="ar">' + esc(c.artist) + "・" + N(c.by) + "</div></span><b>" + val + (c.win ? GI("trophy", "ti") : "") + "</b></div>";
     }).join("") + "</div>";
     return h + timerBar();
   }
@@ -1732,7 +1732,7 @@
       var target = mine && (cmDetect ? cmSel !== null : !!(selS && selS.t !== "support"));
       var attrs = bet ? ' data-a="cmBet" data-v="' + fi + '"' : target ? ' data-a="cmCast" data-v="' + fi + '"' : "";
       return "<" + (attrs ? "button" : "div") + ' class="cm-f' + (cmBet.indexOf(fi) >= 0 || (P.myBet && P.myBet.indexOf(fi) >= 0) ? " bet" : "") + (win ? " win" : "") + (row && row.act === "eject" ? " out" : "") + (attrs ? " pick" : "") + '"' + attrs + '><div class="cm-top"><b>' + (fi + 1) + ". " + esc(F.n) + '</b><span>💪 ' + F.p + "</span><span>💰 " + F.prize + "</span></div>" + (F.d ? "<small>" + esc(F.d) + "</small>" : "") +
-        '<div class="cm-sps">' + (sp || '<span class="muted">沒有法術</span>') + "</div>" + (row ? '<div class="cm-res">魔力 ' + row.mana + (row.act ? (row.act === "dispel" ? "・被驅散" : "・判出場") : "") + "・最後力量 " + row.power + (win ? " 🏆" : "") + "</div>" : "") + "</" + (attrs ? "button" : "div") + ">";
+        '<div class="cm-sps">' + (sp || '<span class="muted">沒有法術</span>') + "</div>" + (row ? '<div class="cm-res">魔力 ' + row.mana + (row.act ? (row.act === "dispel" ? "・被驅散" : "・判出場") : "") + "・最後力量 " + row.power + (win ? GI("trophy", "ti") : "") + "</div>" : "") + "</" + (attrs ? "button" : "div") + ">";
     }).join("") + "</div>";
     if (P.step === "bet" && !P.myBet) {
       var mult = ["", "押中拿獎金 ×2", "押中拿獎金 ×1", "押中拿獎金 ÷2"][cmBet.length] || "";
@@ -2293,7 +2293,7 @@
     if (P.reveal) {
       var rv = P.reveal;
       h += coverImg(P.song.art) + '<div class="reveal-title">〈' + esc(P.song.title) + '〉</div><div class="desc">' + esc(P.song.artist) + "</div>";
-      if (P.clip) h += '<p style="text-align:center"><button class="btn small" data-a="humReplay">🔁 再聽一次原曲</button></p>';
+      if (P.clip) h += '<p style="text-align:center"><button class="btn small" data-a="humReplay">' + GI("again", "bi") + '再聽一次原曲</button></p>';
       h += '<div class="ranklist">' + rv.results.slice().sort(function (x, y) { return y.pts - x.pts; }).map(function (r) {
         return "<div><span>" + N(r.pid) + "</span><b>" + (r.ok ? "+" + r.pts + "（" + r.sec + " 秒）" : "猜錯") + "</b></div>";
       }).join("") + "<div><span>" + N(P.hummer) + "（哼的人）</span><b>+" + rv.hummerPts + "</b></div></div>";

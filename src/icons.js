@@ -461,6 +461,28 @@
       '<ellipse cx="40" cy="24" rx="2.4" ry="3.4" fill="#3a2a7a"/><ellipse cx="49" cy="24" rx="2.4" ry="3.4" fill="#3a2a7a"/><ellipse cx="44.5" cy="32" rx="2.6" ry="2" fill="#3a2a7a"/></g>';
   })();
 
+  // ── 介面用：獎盃、再玩一次、回房間 ──
+  I.trophy = (function () {
+    var g = lin("tr-g", "h", [[0, "#b8860b"], [0.35, "#ffe9a0"], [0.6, "#ffc93c"], [1, "#a86f00"]]), base = lin("tr-b", "v", [[0, "#8a5a2b"], [1, "#4a2c12"]]);
+    return '<g ' + SH + '><path d="M18 8 H46 V22 C46 33 40 40 32 41 C24 40 18 33 18 22 Z" fill="' + g + '"/>' +
+      '<path d="M18 12 H10 C10 22 14 28 21 29" fill="none" stroke="' + g + '" stroke-width="4" stroke-linecap="round"/><path d="M46 12 H54 C54 22 50 28 43 29" fill="none" stroke="' + g + '" stroke-width="4" stroke-linecap="round"/>' +
+      '<rect x="28.5" y="40" width="7" height="8" fill="' + g + '"/><path d="M22 48 H42 L44 54 H20 Z" fill="' + g + '"/><rect x="16" y="54" width="32" height="7" rx="2" fill="' + base + '"/>' +
+      '<rect x="25" y="56" width="14" height="3" rx="1" fill="#ffe08a" opacity=".8"/>' + shine(25, 16, 3, 7, 0, 0.75) + spark(52, 6, 5, "#fff3a8") + spark(10, 40, 3.5, "#fff3a8") + "</g>";
+  })();
+  I.again = (function () {
+    var a = lin("ag-a", "d", GOLD), b = lin("ag-b", "d", PURP);
+    return '<g ' + SH + '><path d="M12 30 A20 20 0 0 1 46 16" fill="none" stroke="' + a + '" stroke-width="7" stroke-linecap="round"/><path d="M40 6 L52 17 L37 21 Z" fill="' + a + '"/>' +
+      '<path d="M52 34 A20 20 0 0 1 18 48" fill="none" stroke="' + b + '" stroke-width="7" stroke-linecap="round"/><path d="M24 58 L12 47 L27 43 Z" fill="' + b + '"/>' +
+      '<path d="M15 27 A17 17 0 0 1 32 13" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/></g>';
+  })();
+  I.tent = (function () {
+    var r = lin("tn-r", "h", [[0, "#c2185b"], [0.5, "#ff4f8b"], [1, "#a0124a"]]), w = lin("tn-w", "h", [[0, "#d9d2f0"], [0.5, "#ffffff"], [1, "#c9c0e6"]]);
+    var roof = '<path d="M32 8 L8 30 H56 Z" fill="' + w + '"/>' + [0, 1, 2].map(function (i) { var x = 14 + i * 14; return '<path d="M32 8 L' + (x - 4) + " 30 H" + (x + 4) + ' Z" fill="' + r + '"/>'; }).join("");
+    return '<g ' + SH + '><path d="M32 2 V9" stroke="#8a5a2b" stroke-width="2"/><path d="M32 2 L41 5 L32 8 Z" fill="#ffd84d"/>' + roof +
+      '<path d="M10 30 H54 V56 H10 Z" fill="' + w + '"/><path d="M10 30 h8 v26 h-8z M26 30 h4 v26 h-4z M34 30 h4 v26 h-4z M46 30 h8 v26 h-8z" fill="' + r + '"/>' +
+      '<path d="M24 56 C24 44 28 38 32 38 C36 38 40 44 40 56 Z" fill="#3a1d4d"/><path d="M8 30 Q14 34 20 30 Q26 34 32 30 Q38 34 44 30 Q50 34 56 30" fill="none" stroke="#ffd84d" stroke-width="2.4"/></g>';
+  })();
+
   // ── 分類（分頁上的小圖示）──
   I["cat-sing"] = (function () {
     var head = rad("cs-h", ".35", ".3", ".8", [[0, "#ffffff"], [0.45, "#c9cfe6"], [1, "#5d6488"]]), hand = lin("cs-hd", "h", [[0, "#a5106d"], [0.45, "#ff5cc8"], [1, "#8a0d5c"]]);
