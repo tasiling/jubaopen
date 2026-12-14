@@ -70,7 +70,7 @@
     name: "年代排排站", minPlayers: 1, needsSongs: true,
     start: function (room) {
       var pool = shuffle(room.songs.filter(function (s) { return s.year > 1900 && s.preview; }));
-      if (pool.length < room.players.length * 3 + 5) fail("有年份和原曲片段的歌太少，請在等待室多選一些主題");
+      if (pool.length < room.players.length * 3 + 5) fail("有年份和原曲片段的歌太少，請在等待室多選一些主題或歌手");
       var ms = room.ms;
       ms.goal = Math.max(3, Math.min(15, Number(room.settings.questions) || 8));
       ms.deck = pool.map(function (s) { return s.id; });
@@ -809,7 +809,7 @@
       ms.gc = [];
       ms.songs = drawNeedsSongs(room);
       ms.pool = ms.songs ? songPool(room) : drawPool(room);
-      if (ms.pool.length < 6) fail("歌名太少，請在等待室多選一些主題");
+      if (ms.pool.length < 6) fail("歌名太少，請在等待室多選一些主題或歌手");
       shuffle(room.players);
       room.players.forEach(function (p, i) { p.seat = i; });
       room.addLog("你畫我猜開始！每人畫 " + per + " 次" + (ms.songs ? "，題目是歌名" : ""));
@@ -935,7 +935,7 @@
       ms.songs = drawNeedsSongs(room);
       ms.pool = ms.songs ? songPool(room) : drawPool(room);
       ms.used = {};
-      if (ms.pool.length < n) fail("歌名太少，請在等待室多選一些主題");
+      if (ms.pool.length < n) fail("歌名太少，請在等待室多選一些主題或歌手");
       shuffle(room.players);
       room.players.forEach(function (p, i) { p.seat = i; });
       ms.order = room.players.map(function (p) { return p.id; });
@@ -1184,7 +1184,7 @@
       var ms = room.ms;
       var pool = shuffle(room.songs.filter(function (s) { return s.year > 1900; }));
       var need = room.players.length * CARDS.hand + 30;
-      if (pool.length < need) fail("歌太少了，請在等待室多選一些主題或語言");
+      if (pool.length < need) fail("歌太少了，請在等待室多選一些主題、語言或歌手");
       ms.deck = pool.map(function (s) { return s.id; });
       ms.hands = {};
       room.players.forEach(function (p) { ms.hands[p.id] = ms.deck.splice(0, CARDS.hand); room.scores[p.id] = 0; });
@@ -1795,7 +1795,7 @@
       var ms = room.ms;
       var withClip = room.songs.filter(function (s) { return s.preview; });
       ms.pool = shuffle(withClip.length >= 12 ? withClip : room.songs.slice()).map(function (s) { return s.id; });
-      if (ms.pool.length < 6) fail("歌太少，請在等待室多選一些主題");
+      if (ms.pool.length < 6) fail("歌太少，請在等待室多選一些主題或歌手");
       ms.used = {};
       ms.per = Math.max(1, Math.min(3, Number(room.settings.questions) || 1));
       ms.total = ms.per * room.players.length;
@@ -1937,7 +1937,7 @@
     name: "音樂快問快答", minPlayers: 1, needsSongs: true,
     start: function (room) {
       var ms = room.ms;
-      if (room.songs.length < 12) fail("歌太少，請在等待室多選一些主題");
+      if (room.songs.length < 12) fail("歌太少，請在等待室多選一些主題或歌手");
       ms.total = Math.max(5, Math.min(30, Number(room.settings.questions) || 10));
       ms.done = 0; ms.used = {}; ms.streak = {};
       ms.lyricWant = shuffle(room.songs.filter(function (s) { return s.cat === "zh" || s.cat === "en" || s.cat === "tw" || s.cat === "yue"; })).slice(0, 20).map(function (s) { return s.id; });
@@ -2013,7 +2013,7 @@
       if (ms.done >= ms.total) return finish(room, "快問快答結束！");
       var types = shuffle(["artist", "artist", "song", "year", "year", "src", "listen", "listen", "lyric", "lyric"]), q = null;
       for (var k = 0; k < types.length && !q; k++) q = this.make[types[k]].call(this, room);
-      if (!q) return finish(room, ms.done ? "題目用完了！" : "出不了題目，請在等待室多選一些主題");
+      if (!q) return finish(room, ms.done ? "題目用完了！" : "出不了題目，請在等待室多選一些主題或歌手");
       ms.used[q.song.id] = 1;
       ms.done++;
       room.qIdx = ms.done;
@@ -2216,7 +2216,7 @@
     start: function (room) {
       var ms = room.ms;
       var pool = distinct(shuffle(room.songs.filter(function (s) { return s.preview; })), function (s) { return norm(s.title); }).slice(0, BG.pool);
-      if (pool.length < 20) fail("有原曲片段的歌太少（至少 20 首），請在等待室多選一些主題");
+      if (pool.length < 20) fail("有原曲片段的歌太少（至少 20 首），請在等待室多選一些主題或歌手");
       ms.pool = pool.map(function (s) { return s.id; });
       ms.need = [1, 2, 10].indexOf(Number(room.settings.questions)) >= 0 ? Number(room.settings.questions) : 1;
       ms.cards = {}; ms.marks = {}; ms.locks = {}; ms.wrong = {};

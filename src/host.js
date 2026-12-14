@@ -46,6 +46,20 @@ function mkThemeOk(s, themes, cats) {
   return false;
 }
 
+// 指定歌手：合唱的歌（歌手用、分隔）只要其中一位被選到就算
+function mkArtistList(st) {
+  var a = st && st.artists;
+  if (!a) return [];
+  if (!Array.isArray(a)) a = Object.keys(a).sort(function (x, y) { return x - y; }).map(function (k) { return a[k]; });
+  return a.filter(function (x) { return typeof x === "string" && x; });
+}
+function mkSplitArtists(name) { return String(name || "").split("、").map(function (x) { return x.trim(); }).filter(Boolean); }
+function mkArtistOk(s, want) {
+  if (s.tags && s.tags.indexOf("score") >= 0) return false;
+  var low = want.map(function (x) { return x.toLowerCase(); });
+  return mkSplitArtists(s.artist).some(function (a) { return low.indexOf(a.toLowerCase()) >= 0; });
+}
+
 // 內建歌單（bank.json，只載入一次）
 MKHost.prototype.loadBank = function () {
   if (!this.bankPromise) {
@@ -100,6 +114,7 @@ MKHost.prototype.loadBank = function () {
 MKHost.prototype.library = function (room) {
   if (room.useDemo) return Promise.resolve(demoSongs());
   var fb = this.fb, st = room.settings || {}, cats = st.cats || ["zh"], themes = st.themes || ["hot"];
+  var byArtist = st.pickBy === "artist" ? mkArtistList(st) : null;
   return Promise.all([
     this.loadBank().catch(function () { return []; }),
     fb.loadSongs().catch(function () { return []; }),
@@ -108,13 +123,13 @@ MKHost.prototype.library = function (room) {
     var mel = r[2] || {}, pending = [];
     var bank = [];
     r[0].forEach(function (s) {
-      if (!mkThemeOk(s, themes, cats)) return;
+      if (byArtist ? !mkArtistOk(s, byArtist) : !mkThemeOk(s, themes, cats)) return;
       if (!s.preview) { if (s.search && !s.search.failed) pending.push(s); return; }
       var m = mel[s.id + "_v2"]; // 舊的自動旋律（可能是從亂唱學來的）不再使用
       if (typeof m === "string") { try { s = Object.assign({}, s, { melody: JSON.parse(m) }); } catch (e) {} }
       bank.push(s);
     });
-    var mine = r[1];
+    var mine = byArtist ? r[1].filter(function (s) { return mkArtistOk(s, byArtist); }) : r[1];
     var all = bank.concat(mine);
     all.mineCount = mine.length;
     all.pending = pending;
@@ -388,7 +403,12 @@ MKHost.prototype.handle = function (a) {
         self.fb.del(self.base + "/canvas").catch(function () {});
         var MM = Room.modes[room.mode];
         if (MM && !(typeof MM.needsSongs === "function" ? MM.needsSongs(room) : MM.needsSongs)) return room.start(pid, []);
-        return self.library(room).then(function (songs) { room.start(pid, songs); });
+        var pickArtist = !room.useDemo && room.settings.pickBy === "artist";
+        if (pickArtist && !mkArtistList(room.settings).length) fail("請先選至少一位歌手");
+        return self.library(room).then(function (songs) {
+          if (pickArtist && songs.length < 5) fail("這幾位歌手目前能用的歌只有 " + songs.length + " 首" + (songs.pending && songs.pending.length ? "（還有 " + songs.pending.length + " 首在找試聽，稍等一下）" : "") + "，至少要 5 首，請再多選幾位歌手");
+          room.start(pid, songs);
+        });
       case "play": return room.play(pid, a.cardId, a.target);
       case "endPlay": return room.endPlay(pid);
       case "discard": return room.discard(pid, Array.isArray(a.ids) ? a.ids : Object.values(a.ids || {}));
@@ -423,6 +443,16 @@ MKHost.prototype.handle = function (a) {
           var cats = a.cats.split(",").filter(function (c) { return MK_CATS.indexOf(c) >= 0; });
           if (!cats.length) fail("至少要選一種語言");
           room.settings.cats = cats;
+          self.updateLibInfo();
+        }
+        if (a.pickBy === "theme" || a.pickBy === "artist") { room.settings.pickBy = a.pickBy; self.updateLibInfo(); }
+        if (typeof a.artists === "string") {
+          var seenA = {};
+          room.settings.artists = a.artists.split("|").map(function (x) { return x.trim().slice(0, 40); }).filter(function (x) {
+            var k = x.toLowerCase();
+            if (!x || seenA[k]) return false;
+            seenA[k] = 1; return true;
+          }).slice(0, 12);
           self.updateLibInfo();
         }
         if (a.questions) room.settings.questions = Math.max(1, Math.min(99, Number(a.questions) || 10));

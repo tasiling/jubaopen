@@ -501,6 +501,30 @@
   .now-head .gicon { width: 72px; height: 72px; flex: none; }
   .now-name { font-size: 26px; font-weight: 900; letter-spacing: 2px; }
   .now-desc { color: #ddd3ff; font-size: 14px; line-height: 1.55; margin: 4px 0 10px; }
+  /* 指定歌手 */
+  .ar-pick { margin: 6px 0 4px; padding: 12px; border-radius: 16px; background: rgba(10,6,20,.42); border: 1px solid rgba(255,255,255,.07); }
+  .ar-chosen, .ar-results, .ar-list { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ar-chosen { min-height: 40px; align-items: center; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px dashed rgba(255,255,255,.1); }
+  .ar-empty { font-size: 13px; color: var(--mute); line-height: 1.6; }
+  .ar-chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 99px; font-size: 14px; font-weight: 700; color: #ece6ff; cursor: pointer;
+    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); font-family: inherit; }
+  .ar-chip small { font-size: 11px; font-weight: 600; color: var(--mute); }
+  .ar-chip:active { transform: scale(.96); }
+  .ar-chip.on { color: #1a0b2e; background: linear-gradient(135deg, #ffe27a, #ffb84d); border-color: transparent; box-shadow: 0 2px 10px rgba(255,190,80,.35); }
+  .ar-chip.on small { color: rgba(26,11,46,.65); }
+  .ar-x { font-style: normal; font-size: 16px; line-height: 1; margin-left: 2px; opacity: .7; }
+  .ar-search input { width: 100%; box-sizing: border-box; padding: 11px 14px 11px 38px; border-radius: 12px; font-size: 15px; color: #fff; font-family: inherit;
+    background: rgba(255,255,255,.07) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b9a8e6' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") no-repeat 12px center / 18px;
+    border: 1px solid rgba(255,255,255,.14); outline: none; }
+  .ar-search input:focus { border-color: var(--gc, #a46bff); }
+  .ar-results { margin-top: 10px; padding: 10px; border-radius: 12px; background: rgba(255,255,255,.04); }
+  .ar-hot { margin-top: 14px; }
+  .ar-hot-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .ar-hot-head b { font-size: 14px; letter-spacing: 2px; }
+  .ar-langs { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 10px; }
+  .ar-more { display: block; width: 100%; margin-top: 10px; padding: 8px; border-radius: 10px; font-size: 13px; font-weight: 700; color: var(--mute); background: rgba(255,255,255,.04); border: 1px dashed rgba(255,255,255,.14); font-family: inherit; cursor: pointer; }
+  .ar-langs button { flex: none; padding: 5px 12px; border-radius: 99px; font-size: 13px; font-weight: 700; color: var(--mute); background: transparent; border: 1px solid rgba(255,255,255,.14); font-family: inherit; cursor: pointer; }
+  .ar-langs button.on { color: #fff; background: var(--gc, #a46bff); border-color: transparent; }
   /* 遊戲簡介 */
   .gi-intro { position: relative; margin: 10px 0 6px; padding: 12px 16px 12px 18px; font-size: 16px; line-height: 1.75; letter-spacing: .4px; color: #f6f1ff; font-weight: 500;
     border-radius: 4px 16px 16px 4px; border-left: 3px solid var(--gc, #a46bff);
@@ -2154,7 +2178,8 @@ class Room {
       hostId: this.hostId,
       me: pid,
       useDemo: this.useDemo,
-      lib: { cats: this.settings.cats || ["zh"], themes: this.settings.themes || ["hot"], count: this.libInfo ? this.libInfo.count : null, mine: this.libInfo ? this.libInfo.mine : null, pending: this.libInfo ? this.libInfo.pending || 0 : 0, themeCounts: this.libInfo ? this.libInfo.themeCounts || null : null, look: this.libInfo && this.libInfo.look ? { err: this.libInfo.look.err || 0, lastErr: this.libInfo.look.lastErr || "" } : null },
+      lib: { cats: this.settings.cats || ["zh"], themes: this.settings.themes || ["hot"], pickBy: this.settings.pickBy === "artist" ? "artist" : "theme",
+        artists: Array.isArray(this.settings.artists) ? this.settings.artists : this.settings.artists ? Object.values(this.settings.artists) : [], count: this.libInfo ? this.libInfo.count : null, mine: this.libInfo ? this.libInfo.mine : null, pending: this.libInfo ? this.libInfo.pending || 0 : 0, themeCounts: this.libInfo ? this.libInfo.themeCounts || null : null, look: this.libInfo && this.libInfo.look ? { err: this.libInfo.look.err || 0, lastErr: this.libInfo.look.lastErr || "" } : null },
       phase: this.phase,
       phaseName: PHASES[this.phase].name,
       answerSec: PHASES[this.phase].answerSec,
@@ -2270,7 +2295,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
     name: "年代排排站", minPlayers: 1, needsSongs: true,
     start: function (room) {
       var pool = shuffle(room.songs.filter(function (s) { return s.year > 1900 && s.preview; }));
-      if (pool.length < room.players.length * 3 + 5) fail("有年份和原曲片段的歌太少，請在等待室多選一些主題");
+      if (pool.length < room.players.length * 3 + 5) fail("有年份和原曲片段的歌太少，請在等待室多選一些主題或歌手");
       var ms = room.ms;
       ms.goal = Math.max(3, Math.min(15, Number(room.settings.questions) || 8));
       ms.deck = pool.map(function (s) { return s.id; });
@@ -3009,7 +3034,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       ms.gc = [];
       ms.songs = drawNeedsSongs(room);
       ms.pool = ms.songs ? songPool(room) : drawPool(room);
-      if (ms.pool.length < 6) fail("歌名太少，請在等待室多選一些主題");
+      if (ms.pool.length < 6) fail("歌名太少，請在等待室多選一些主題或歌手");
       shuffle(room.players);
       room.players.forEach(function (p, i) { p.seat = i; });
       room.addLog("你畫我猜開始！每人畫 " + per + " 次" + (ms.songs ? "，題目是歌名" : ""));
@@ -3135,7 +3160,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       ms.songs = drawNeedsSongs(room);
       ms.pool = ms.songs ? songPool(room) : drawPool(room);
       ms.used = {};
-      if (ms.pool.length < n) fail("歌名太少，請在等待室多選一些主題");
+      if (ms.pool.length < n) fail("歌名太少，請在等待室多選一些主題或歌手");
       shuffle(room.players);
       room.players.forEach(function (p, i) { p.seat = i; });
       ms.order = room.players.map(function (p) { return p.id; });
@@ -3384,7 +3409,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       var ms = room.ms;
       var pool = shuffle(room.songs.filter(function (s) { return s.year > 1900; }));
       var need = room.players.length * CARDS.hand + 30;
-      if (pool.length < need) fail("歌太少了，請在等待室多選一些主題或語言");
+      if (pool.length < need) fail("歌太少了，請在等待室多選一些主題、語言或歌手");
       ms.deck = pool.map(function (s) { return s.id; });
       ms.hands = {};
       room.players.forEach(function (p) { ms.hands[p.id] = ms.deck.splice(0, CARDS.hand); room.scores[p.id] = 0; });
@@ -3995,7 +4020,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       var ms = room.ms;
       var withClip = room.songs.filter(function (s) { return s.preview; });
       ms.pool = shuffle(withClip.length >= 12 ? withClip : room.songs.slice()).map(function (s) { return s.id; });
-      if (ms.pool.length < 6) fail("歌太少，請在等待室多選一些主題");
+      if (ms.pool.length < 6) fail("歌太少，請在等待室多選一些主題或歌手");
       ms.used = {};
       ms.per = Math.max(1, Math.min(3, Number(room.settings.questions) || 1));
       ms.total = ms.per * room.players.length;
@@ -4137,7 +4162,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
     name: "音樂快問快答", minPlayers: 1, needsSongs: true,
     start: function (room) {
       var ms = room.ms;
-      if (room.songs.length < 12) fail("歌太少，請在等待室多選一些主題");
+      if (room.songs.length < 12) fail("歌太少，請在等待室多選一些主題或歌手");
       ms.total = Math.max(5, Math.min(30, Number(room.settings.questions) || 10));
       ms.done = 0; ms.used = {}; ms.streak = {};
       ms.lyricWant = shuffle(room.songs.filter(function (s) { return s.cat === "zh" || s.cat === "en" || s.cat === "tw" || s.cat === "yue"; })).slice(0, 20).map(function (s) { return s.id; });
@@ -4213,7 +4238,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       if (ms.done >= ms.total) return finish(room, "快問快答結束！");
       var types = shuffle(["artist", "artist", "song", "year", "year", "src", "listen", "listen", "lyric", "lyric"]), q = null;
       for (var k = 0; k < types.length && !q; k++) q = this.make[types[k]].call(this, room);
-      if (!q) return finish(room, ms.done ? "題目用完了！" : "出不了題目，請在等待室多選一些主題");
+      if (!q) return finish(room, ms.done ? "題目用完了！" : "出不了題目，請在等待室多選一些主題或歌手");
       ms.used[q.song.id] = 1;
       ms.done++;
       room.qIdx = ms.done;
@@ -4416,7 +4441,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
     start: function (room) {
       var ms = room.ms;
       var pool = distinct(shuffle(room.songs.filter(function (s) { return s.preview; })), function (s) { return norm(s.title); }).slice(0, BG.pool);
-      if (pool.length < 20) fail("有原曲片段的歌太少（至少 20 首），請在等待室多選一些主題");
+      if (pool.length < 20) fail("有原曲片段的歌太少（至少 20 首），請在等待室多選一些主題或歌手");
       ms.pool = pool.map(function (s) { return s.id; });
       ms.need = [1, 2, 10].indexOf(Number(room.settings.questions)) >= 0 ? Number(room.settings.questions) : 1;
       ms.cards = {}; ms.marks = {}; ms.locks = {}; ms.wrong = {};
@@ -8958,6 +8983,20 @@ function mkThemeOk(s, themes, cats) {
   return false;
 }
 
+// 指定歌手：合唱的歌（歌手用、分隔）只要其中一位被選到就算
+function mkArtistList(st) {
+  var a = st && st.artists;
+  if (!a) return [];
+  if (!Array.isArray(a)) a = Object.keys(a).sort(function (x, y) { return x - y; }).map(function (k) { return a[k]; });
+  return a.filter(function (x) { return typeof x === "string" && x; });
+}
+function mkSplitArtists(name) { return String(name || "").split("、").map(function (x) { return x.trim(); }).filter(Boolean); }
+function mkArtistOk(s, want) {
+  if (s.tags && s.tags.indexOf("score") >= 0) return false;
+  var low = want.map(function (x) { return x.toLowerCase(); });
+  return mkSplitArtists(s.artist).some(function (a) { return low.indexOf(a.toLowerCase()) >= 0; });
+}
+
 // 內建歌單（bank.json，只載入一次）
 MKHost.prototype.loadBank = function () {
   if (!this.bankPromise) {
@@ -9012,6 +9051,7 @@ MKHost.prototype.loadBank = function () {
 MKHost.prototype.library = function (room) {
   if (room.useDemo) return Promise.resolve(demoSongs());
   var fb = this.fb, st = room.settings || {}, cats = st.cats || ["zh"], themes = st.themes || ["hot"];
+  var byArtist = st.pickBy === "artist" ? mkArtistList(st) : null;
   return Promise.all([
     this.loadBank().catch(function () { return []; }),
     fb.loadSongs().catch(function () { return []; }),
@@ -9020,13 +9060,13 @@ MKHost.prototype.library = function (room) {
     var mel = r[2] || {}, pending = [];
     var bank = [];
     r[0].forEach(function (s) {
-      if (!mkThemeOk(s, themes, cats)) return;
+      if (byArtist ? !mkArtistOk(s, byArtist) : !mkThemeOk(s, themes, cats)) return;
       if (!s.preview) { if (s.search && !s.search.failed) pending.push(s); return; }
       var m = mel[s.id + "_v2"]; // 舊的自動旋律（可能是從亂唱學來的）不再使用
       if (typeof m === "string") { try { s = Object.assign({}, s, { melody: JSON.parse(m) }); } catch (e) {} }
       bank.push(s);
     });
-    var mine = r[1];
+    var mine = byArtist ? r[1].filter(function (s) { return mkArtistOk(s, byArtist); }) : r[1];
     var all = bank.concat(mine);
     all.mineCount = mine.length;
     all.pending = pending;
@@ -9300,7 +9340,12 @@ MKHost.prototype.handle = function (a) {
         self.fb.del(self.base + "/canvas").catch(function () {});
         var MM = Room.modes[room.mode];
         if (MM && !(typeof MM.needsSongs === "function" ? MM.needsSongs(room) : MM.needsSongs)) return room.start(pid, []);
-        return self.library(room).then(function (songs) { room.start(pid, songs); });
+        var pickArtist = !room.useDemo && room.settings.pickBy === "artist";
+        if (pickArtist && !mkArtistList(room.settings).length) fail("請先選至少一位歌手");
+        return self.library(room).then(function (songs) {
+          if (pickArtist && songs.length < 5) fail("這幾位歌手目前能用的歌只有 " + songs.length + " 首" + (songs.pending && songs.pending.length ? "（還有 " + songs.pending.length + " 首在找試聽，稍等一下）" : "") + "，至少要 5 首，請再多選幾位歌手");
+          room.start(pid, songs);
+        });
       case "play": return room.play(pid, a.cardId, a.target);
       case "endPlay": return room.endPlay(pid);
       case "discard": return room.discard(pid, Array.isArray(a.ids) ? a.ids : Object.values(a.ids || {}));
@@ -9335,6 +9380,16 @@ MKHost.prototype.handle = function (a) {
           var cats = a.cats.split(",").filter(function (c) { return MK_CATS.indexOf(c) >= 0; });
           if (!cats.length) fail("至少要選一種語言");
           room.settings.cats = cats;
+          self.updateLibInfo();
+        }
+        if (a.pickBy === "theme" || a.pickBy === "artist") { room.settings.pickBy = a.pickBy; self.updateLibInfo(); }
+        if (typeof a.artists === "string") {
+          var seenA = {};
+          room.settings.artists = a.artists.split("|").map(function (x) { return x.trim().slice(0, 40); }).filter(function (x) {
+            var k = x.toLowerCase();
+            if (!x || seenA[k]) return false;
+            seenA[k] = 1; return true;
+          }).slice(0, 12);
           self.updateLibInfo();
         }
         if (a.questions) room.settings.questions = Math.max(1, Math.min(99, Number(a.questions) || 10));
@@ -10952,6 +11007,69 @@ MKHost.prototype.flush = function () {
       (closable ? '<button class="btn small ghost" data-a="rulesToggle">收起</button>' : "") + "</div>" + rulesHtml(m) + "</div>";
   }
 
+  // ── 指定歌手：房主的瀏覽器從歌單整理出歌手名單（搜尋、熱門、隨機用）──
+  var artistIdx = null, artistIdxLoading = false, artistQ = "", artistLang = "", artistMore = false;
+  var ARTIST_SKIP = { "童謠": 1 };
+  function splitArtists(name) { return String(name || "").split("、").map(function (x) { return x.trim(); }).filter(Boolean); }
+  function loadArtistIdx() {
+    if (artistIdx || artistIdxLoading || !host || !host.loadBank) return;
+    artistIdxLoading = true;
+    Promise.all([host.loadBank().catch(function () { return []; }), host.fb && host.fb.loadSongs ? host.fb.loadSongs().catch(function () { return []; }) : []]).then(function (r) {
+      var map = {};
+      function add(s, mine) {
+        if (!mine && !(s.preview || (s.search && !s.search.failed))) return;
+        if (s.tags && s.tags.indexOf("score") >= 0) return;
+        splitArtists(s.artist).forEach(function (a) {
+          var k = a.toLowerCase(), e = map[k] || (map[k] = { name: a, n: 0, cats: {} });
+          e.n++; e.cats[s.cat || "zh"] = (e.cats[s.cat || "zh"] || 0) + 1;
+        });
+      }
+      r[0].forEach(function (s) { add(s, false); });
+      (r[1] || []).forEach(function (s) { add(s, true); });
+      artistIdx = Object.keys(map).map(function (k) {
+        var e = map[k], best = "zh", bn = -1;
+        Object.keys(e.cats).forEach(function (c) { if (e.cats[c] > bn) { bn = e.cats[c]; best = c; } });
+        return { name: e.name, n: e.n, cat: best, key: k.replace(/\s+/g, "") };
+      }).sort(function (x, y) { return y.n - x.n || (x.name < y.name ? -1 : 1); });
+      artistIdxLoading = false; render();
+    }).catch(function () { artistIdxLoading = false; });
+  }
+  function artistInfo(name) {
+    var k = String(name).toLowerCase();
+    return (artistIdx || []).filter(function (e) { return e.name.toLowerCase() === k; })[0] || null;
+  }
+  function artistChip(name, act, chosen) {
+    var info = artistInfo(name);
+    return '<button class="ar-chip' + (chosen ? " on" : "") + '" data-a="' + act + '" data-v="' + esc(name) + '"><span>' + esc(name) + "</span>" + (info ? "<small>" + info.n + " 首</small>" : "") + (chosen ? '<i class="ar-x">×</i>' : "") + "</button>";
+  }
+  function artistPicker(lib) {
+    loadArtistIdx();
+    var chosen = lib.artists || [], low = chosen.map(function (x) { return x.toLowerCase(); });
+    var h = '<div class="ar-pick">';
+    h += '<div class="ar-chosen">' + (chosen.length ? chosen.map(function (n) { return artistChip(n, "arDel", true); }).join("") : '<span class="ar-empty">還沒選歌手：用下面搜尋，或點熱門歌手加進來（最多 12 位）</span>') + "</div>";
+    h += '<div class="ar-search"><input id="arQ" type="search" placeholder="搜尋歌手，例如：五月天、Taylor" autocomplete="off" enterkeyhint="search"></div>';
+    if (!artistIdx) return h + '<div class="muted small-t">正在整理歌手名單…</div></div>';
+    var q = artistQ.toLowerCase().replace(/\s+/g, "");
+    if (q) {
+      var hits = artistIdx.filter(function (e) { return e.key.indexOf(q) >= 0 && low.indexOf(e.name.toLowerCase()) < 0; });
+      hits.sort(function (x, y) { return (y.key.indexOf(q) === 0) - (x.key.indexOf(q) === 0) || y.n - x.n; });
+      h += '<div class="ar-results">' + (hits.length ? hits.slice(0, 12).map(function (e) { return artistChip(e.name, "arAdd", false); }).join("") : '<span class="ar-empty">歌單裡找不到「' + esc(artistQ) + "」</span>") + "</div>";
+    }
+    var langs = CATS.filter(function (c) { return artistIdx.some(function (e) { return e.cat === c[0] && e.n >= 3 && !ARTIST_SKIP[e.name]; }); });
+    if (!artistLang || !langs.some(function (c) { return c[0] === artistLang; })) artistLang = (langs[0] || ["zh"])[0];
+    var top = artistIdx.filter(function (e) { return e.cat === artistLang && e.n >= 3 && !ARTIST_SKIP[e.name] && low.indexOf(e.name.toLowerCase()) < 0; });
+    h += '<div class="ar-hot"><div class="ar-hot-head"><b>熱門歌手</b><button class="btn small ghost" data-a="arRandom">🎲 隨機抽 3 位</button></div>';
+    h += '<div class="ar-langs">' + langs.map(function (c) { return '<button data-a="arLang" data-v="' + c[0] + '" class="' + (c[0] === artistLang ? "on" : "") + '">' + c[1] + "</button>"; }).join("") + "</div>";
+    h += '<div class="ar-list">' + top.slice(0, artistMore ? 48 : 12).map(function (e) { return artistChip(e.name, "arAdd", false); }).join("") + "</div>";
+    if (top.length > 12) h += '<button class="ar-more" data-a="arMore">' + (artistMore ? "收起" : "看更多（共 " + Math.min(top.length, 48) + " 位）") + "</button>";
+    h += "</div>";
+    return h + "</div>";
+  }
+  function sendArtists(list) {
+    try { localStorage.setItem("mk_artists", list.join("|")); } catch (e) {}
+    send({ t: "settings", artists: list.join("|") });
+  }
+
   function lastMode() { try { var m = localStorage.getItem("mk_lastMode"); return MODES[m] ? m : "kill"; } catch (e) { return "kill"; } }
   var LOGO_SVG = '<svg class="logo-bowl" viewBox="0 0 120 96" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round">' +
     '<circle cx="34" cy="34" r="9" class="ln-y"/><circle cx="86" cy="30" r="8" class="ln-y"/><path d="M34 30v8M86 26v8" class="ln-y"/>' +
@@ -11031,13 +11149,19 @@ MKHost.prototype.flush = function () {
       if (modeUsesSongs(S.mode, { drawSource: S.drawSource }) && !S.useDemo) {
         var ths = (S.lib && S.lib.themes) || ["hot"], tc = (S.lib && S.lib.themeCounts) || {};
         var cs = (S.lib && S.lib.cats) || ["zh"];
+        var byArt = S.lib && S.lib.pickBy === "artist";
+        h += '<div class="muted small-t">選歌方式</div><div class="seg"><button data-a="setPickBy" data-v="theme" class="' + (byArt ? "" : "on") + '">依語言與主題</button><button data-a="setPickBy" data-v="artist" class="' + (byArt ? "on" : "") + '">🎤 指定歌手</button></div>';
+        if (byArt) h += artistPicker(S.lib);
+        else {
         h += '<div class="muted small-t">語言（可複選）</div><div class="seg wrap">' + CATS.map(function (c) { return '<button data-a="setCat" data-v="' + c[0] + '" class="' + (cs.indexOf(c[0]) >= 0 ? "on" : "") + '">' + c[1] + "</button>"; }).join("") + "</div>";
         h += '<div class="muted small-t">主題（可複選，括號是符合所選語言的歌數）</div><div class="seg wrap">' + THEMES.map(function (c) { return '<button data-a="setTheme" data-v="' + c[0] + '" class="' + (ths.indexOf(c[0]) >= 0 ? "on" : "") + '">' + c[1] + (tc[c[0]] != null ? "（" + tc[c[0]] + "）" : "") + "</button>"; }).join("") + "</div>";
+        }
       }
     }
     else { var extra = ((MODES[S.mode].counts ? "，" + MODES[S.mode].label + " " + (MODES[S.mode].countLabels ? MODES[S.mode].countLabels[S.qTotalSetting] || S.qTotalSetting : S.qTotalSetting + MODES[S.mode].unit) : "") + (S.mode === "hum" ? "，" + (S.humStyle === "zhuyin" ? "隨機注音" : "用哼的") : "") + (S.mode === "liarbar" ? (S.liarDevil === "on" ? "，有惡魔牌" : "，沒有惡魔牌") : "") + (S.mode === "uno" ? (S.unoStack === "off" ? "，+2／+4 不疊加" : "，+2／+4 可以疊加") : "") + (S.mode === "masq" ? (S.masqSet === "random" ? "，隨機面具" : "，經典面具") : "") + (MODES[S.mode].seats && Number(S.bots) ? "，電腦 " + S.bots + " 位" : "") + (S.mode === "blackjack" || S.mode === "tenhalf" ? (S.banker === "rotate" ? "，輪流當莊" : "，電腦當莊") : "") + (S.mode === "guess" ? "，難度：" + guessLvName(S.guessLevel) + "（" + guessLvDesc(S.guessLevel) + "）" : "")); if (extra) h += '<div class="setting-sum">房主的設定：' + extra.replace(/^，/, "") + "</div>"; }
     function nameOf(list, k) { return (list.filter(function (x) { return x[0] === k; })[0] || [k, k])[1]; }
     var lib = S.lib || {}, thNames = (lib.cats || ["zh"]).map(function (c) { return nameOf(CATS, c); }).join("、") + "的" + (lib.themes || ["hot"]).map(function (t) { return nameOf(THEMES, t); }).join("、");
+    if (lib.pickBy === "artist") thNames = (lib.artists || []).length ? (lib.artists.length > 4 ? lib.artists.slice(0, 4).join("、") + " 等 " + lib.artists.length + " 位歌手" : lib.artists.join("、")) + "的歌" : "還沒選歌手";
     if (modeUsesSongs(S.mode, { drawSource: S.drawSource })) h += '<div class="muted small-t">' + (S.useDemo ? "這局使用示範曲庫（歌名與歌詞都是示範文字，沒有原曲片段）。" : "這局的歌：" + esc(thNames) + (lib.count != null ? "，共 " + lib.count + " 首" + (lib.mine ? "，含你自己加的 " + lib.mine + " 首" : "") : "，讀取中…") + "。" + (lib.pending ? "另外有 " + lib.pending + " 首新歌正在查原曲片段，查到就會加進來（第一次大約需要 " + Math.ceil(lib.pending * 3.5 / 60) + " 分鐘，之後就不用再等）。" : "") + (lib.look && lib.look.err ? "有 " + lib.look.err + " 首查片段時連線失敗（" + esc(lib.look.lastErr || "") + "），下次開房會再試。" : "")) + "</div>";
     var minP = MD.min, maxP = MD.max || 99, seatN = S.players.length + (MD.seats ? Math.min(Number(S.bots) || 0, MD.seats[1] - S.players.length) : 0);
     if (MD.group === "sing") {
@@ -13019,6 +13143,27 @@ MKHost.prototype.flush = function () {
       if (i >= 0) { if (cur.length === 1) return toast("至少要選一種語言"); cur.splice(i, 1); } else cur.push(v);
       return send({ t: "settings", cats: cur.join(",") });
     }
+    if (a === "setPickBy") {
+      if (v === "artist" && !((S.lib && S.lib.artists) || []).length) {
+        var saved = ""; try { saved = localStorage.getItem("mk_artists") || ""; } catch (e2) {}
+        if (saved) return send({ t: "settings", pickBy: "artist", artists: saved });
+      }
+      return send({ t: "settings", pickBy: v });
+    }
+    if (a === "arAdd" || a === "arDel" || a === "arRandom") {
+      var curA = ((S.lib && S.lib.artists) || []).slice(), lowA = curA.map(function (x) { return x.toLowerCase(); });
+      if (a === "arDel") curA = curA.filter(function (x) { return x !== v; });
+      else if (curA.length >= 12) return toast("最多選 12 位歌手");
+      else if (a === "arAdd") { if (lowA.indexOf(String(v).toLowerCase()) < 0) curA.push(v); artistQ = ""; var qi = document.getElementById("arQ"); if (qi) qi.value = ""; }
+      else {
+        var pool = shuffle((artistIdx || []).filter(function (x) { return x.cat === artistLang && x.n >= 8 && !ARTIST_SKIP[x.name] && lowA.indexOf(x.name.toLowerCase()) < 0; }));
+        if (!pool.length) return toast("這個語言沒有更多歌多的歌手了");
+        curA = curA.concat(pool.slice(0, Math.min(3, 12 - curA.length)).map(function (x) { return x.name; }));
+      }
+      return sendArtists(curA);
+    }
+    if (a === "arLang") { artistLang = v; artistMore = false; return render(); }
+    if (a === "arMore") { artistMore = !artistMore; return render(); }
     if (a === "lobbyTab") { lobbyTab = v; return render(); }
     if (a === "pickGame") {
       if (S.hostId === S.me) return send({ t: "settings", mode: v });
@@ -13281,6 +13426,7 @@ MKHost.prototype.flush = function () {
   });
   document.addEventListener("input", function (e) {
     if (e.target && e.target.id === "volRange") setVol(Number(e.target.value) / 100);
+    if (e.target && e.target.id === "arQ") { artistQ = e.target.value; render(); }
   });
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Enter" || e.isComposing || e.keyCode === 229) return;
@@ -13318,7 +13464,7 @@ MKHost.prototype.flush = function () {
     host.flush();
     return true;
   };
-  window.MK_DEBUG = function () { return { host: host ? { stopped: host.stopped, timers: host.timers.length, kind: host.room && host.room.timerKind } : null, hostStarting: hostStarting, meta: meta, pid: session && session.pid }; };
+  window.MK_DEBUG = function () { return { host: host ? { stopped: host.stopped, timers: host.timers.length, kind: host.room && host.room.timerKind, songArtists: host.room && host.room.songs ? host.room.songs.map(function (x) { return x.artist; }) : null } : null, hostStarting: hostStarting, meta: meta, pid: session && session.pid }; };
   render();
   if (session) joinRoom(session.room, session.name, true);
 })();

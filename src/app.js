@@ -541,6 +541,69 @@
       (closable ? '<button class="btn small ghost" data-a="rulesToggle">收起</button>' : "") + "</div>" + rulesHtml(m) + "</div>";
   }
 
+  // ── 指定歌手：房主的瀏覽器從歌單整理出歌手名單（搜尋、熱門、隨機用）──
+  var artistIdx = null, artistIdxLoading = false, artistQ = "", artistLang = "", artistMore = false;
+  var ARTIST_SKIP = { "童謠": 1 };
+  function splitArtists(name) { return String(name || "").split("、").map(function (x) { return x.trim(); }).filter(Boolean); }
+  function loadArtistIdx() {
+    if (artistIdx || artistIdxLoading || !host || !host.loadBank) return;
+    artistIdxLoading = true;
+    Promise.all([host.loadBank().catch(function () { return []; }), host.fb && host.fb.loadSongs ? host.fb.loadSongs().catch(function () { return []; }) : []]).then(function (r) {
+      var map = {};
+      function add(s, mine) {
+        if (!mine && !(s.preview || (s.search && !s.search.failed))) return;
+        if (s.tags && s.tags.indexOf("score") >= 0) return;
+        splitArtists(s.artist).forEach(function (a) {
+          var k = a.toLowerCase(), e = map[k] || (map[k] = { name: a, n: 0, cats: {} });
+          e.n++; e.cats[s.cat || "zh"] = (e.cats[s.cat || "zh"] || 0) + 1;
+        });
+      }
+      r[0].forEach(function (s) { add(s, false); });
+      (r[1] || []).forEach(function (s) { add(s, true); });
+      artistIdx = Object.keys(map).map(function (k) {
+        var e = map[k], best = "zh", bn = -1;
+        Object.keys(e.cats).forEach(function (c) { if (e.cats[c] > bn) { bn = e.cats[c]; best = c; } });
+        return { name: e.name, n: e.n, cat: best, key: k.replace(/\s+/g, "") };
+      }).sort(function (x, y) { return y.n - x.n || (x.name < y.name ? -1 : 1); });
+      artistIdxLoading = false; render();
+    }).catch(function () { artistIdxLoading = false; });
+  }
+  function artistInfo(name) {
+    var k = String(name).toLowerCase();
+    return (artistIdx || []).filter(function (e) { return e.name.toLowerCase() === k; })[0] || null;
+  }
+  function artistChip(name, act, chosen) {
+    var info = artistInfo(name);
+    return '<button class="ar-chip' + (chosen ? " on" : "") + '" data-a="' + act + '" data-v="' + esc(name) + '"><span>' + esc(name) + "</span>" + (info ? "<small>" + info.n + " 首</small>" : "") + (chosen ? '<i class="ar-x">×</i>' : "") + "</button>";
+  }
+  function artistPicker(lib) {
+    loadArtistIdx();
+    var chosen = lib.artists || [], low = chosen.map(function (x) { return x.toLowerCase(); });
+    var h = '<div class="ar-pick">';
+    h += '<div class="ar-chosen">' + (chosen.length ? chosen.map(function (n) { return artistChip(n, "arDel", true); }).join("") : '<span class="ar-empty">還沒選歌手：用下面搜尋，或點熱門歌手加進來（最多 12 位）</span>') + "</div>";
+    h += '<div class="ar-search"><input id="arQ" type="search" placeholder="搜尋歌手，例如：五月天、Taylor" autocomplete="off" enterkeyhint="search"></div>';
+    if (!artistIdx) return h + '<div class="muted small-t">正在整理歌手名單…</div></div>';
+    var q = artistQ.toLowerCase().replace(/\s+/g, "");
+    if (q) {
+      var hits = artistIdx.filter(function (e) { return e.key.indexOf(q) >= 0 && low.indexOf(e.name.toLowerCase()) < 0; });
+      hits.sort(function (x, y) { return (y.key.indexOf(q) === 0) - (x.key.indexOf(q) === 0) || y.n - x.n; });
+      h += '<div class="ar-results">' + (hits.length ? hits.slice(0, 12).map(function (e) { return artistChip(e.name, "arAdd", false); }).join("") : '<span class="ar-empty">歌單裡找不到「' + esc(artistQ) + "」</span>") + "</div>";
+    }
+    var langs = CATS.filter(function (c) { return artistIdx.some(function (e) { return e.cat === c[0] && e.n >= 3 && !ARTIST_SKIP[e.name]; }); });
+    if (!artistLang || !langs.some(function (c) { return c[0] === artistLang; })) artistLang = (langs[0] || ["zh"])[0];
+    var top = artistIdx.filter(function (e) { return e.cat === artistLang && e.n >= 3 && !ARTIST_SKIP[e.name] && low.indexOf(e.name.toLowerCase()) < 0; });
+    h += '<div class="ar-hot"><div class="ar-hot-head"><b>熱門歌手</b><button class="btn small ghost" data-a="arRandom">🎲 隨機抽 3 位</button></div>';
+    h += '<div class="ar-langs">' + langs.map(function (c) { return '<button data-a="arLang" data-v="' + c[0] + '" class="' + (c[0] === artistLang ? "on" : "") + '">' + c[1] + "</button>"; }).join("") + "</div>";
+    h += '<div class="ar-list">' + top.slice(0, artistMore ? 48 : 12).map(function (e) { return artistChip(e.name, "arAdd", false); }).join("") + "</div>";
+    if (top.length > 12) h += '<button class="ar-more" data-a="arMore">' + (artistMore ? "收起" : "看更多（共 " + Math.min(top.length, 48) + " 位）") + "</button>";
+    h += "</div>";
+    return h + "</div>";
+  }
+  function sendArtists(list) {
+    try { localStorage.setItem("mk_artists", list.join("|")); } catch (e) {}
+    send({ t: "settings", artists: list.join("|") });
+  }
+
   function lastMode() { try { var m = localStorage.getItem("mk_lastMode"); return MODES[m] ? m : "kill"; } catch (e) { return "kill"; } }
   var LOGO_SVG = '<svg class="logo-bowl" viewBox="0 0 120 96" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round">' +
     '<circle cx="34" cy="34" r="9" class="ln-y"/><circle cx="86" cy="30" r="8" class="ln-y"/><path d="M34 30v8M86 26v8" class="ln-y"/>' +
@@ -620,13 +683,19 @@
       if (modeUsesSongs(S.mode, { drawSource: S.drawSource }) && !S.useDemo) {
         var ths = (S.lib && S.lib.themes) || ["hot"], tc = (S.lib && S.lib.themeCounts) || {};
         var cs = (S.lib && S.lib.cats) || ["zh"];
+        var byArt = S.lib && S.lib.pickBy === "artist";
+        h += '<div class="muted small-t">選歌方式</div><div class="seg"><button data-a="setPickBy" data-v="theme" class="' + (byArt ? "" : "on") + '">依語言與主題</button><button data-a="setPickBy" data-v="artist" class="' + (byArt ? "on" : "") + '">🎤 指定歌手</button></div>';
+        if (byArt) h += artistPicker(S.lib);
+        else {
         h += '<div class="muted small-t">語言（可複選）</div><div class="seg wrap">' + CATS.map(function (c) { return '<button data-a="setCat" data-v="' + c[0] + '" class="' + (cs.indexOf(c[0]) >= 0 ? "on" : "") + '">' + c[1] + "</button>"; }).join("") + "</div>";
         h += '<div class="muted small-t">主題（可複選，括號是符合所選語言的歌數）</div><div class="seg wrap">' + THEMES.map(function (c) { return '<button data-a="setTheme" data-v="' + c[0] + '" class="' + (ths.indexOf(c[0]) >= 0 ? "on" : "") + '">' + c[1] + (tc[c[0]] != null ? "（" + tc[c[0]] + "）" : "") + "</button>"; }).join("") + "</div>";
+        }
       }
     }
     else { var extra = ((MODES[S.mode].counts ? "，" + MODES[S.mode].label + " " + (MODES[S.mode].countLabels ? MODES[S.mode].countLabels[S.qTotalSetting] || S.qTotalSetting : S.qTotalSetting + MODES[S.mode].unit) : "") + (S.mode === "hum" ? "，" + (S.humStyle === "zhuyin" ? "隨機注音" : "用哼的") : "") + (S.mode === "liarbar" ? (S.liarDevil === "on" ? "，有惡魔牌" : "，沒有惡魔牌") : "") + (S.mode === "uno" ? (S.unoStack === "off" ? "，+2／+4 不疊加" : "，+2／+4 可以疊加") : "") + (S.mode === "masq" ? (S.masqSet === "random" ? "，隨機面具" : "，經典面具") : "") + (MODES[S.mode].seats && Number(S.bots) ? "，電腦 " + S.bots + " 位" : "") + (S.mode === "blackjack" || S.mode === "tenhalf" ? (S.banker === "rotate" ? "，輪流當莊" : "，電腦當莊") : "") + (S.mode === "guess" ? "，難度：" + guessLvName(S.guessLevel) + "（" + guessLvDesc(S.guessLevel) + "）" : "")); if (extra) h += '<div class="setting-sum">房主的設定：' + extra.replace(/^，/, "") + "</div>"; }
     function nameOf(list, k) { return (list.filter(function (x) { return x[0] === k; })[0] || [k, k])[1]; }
     var lib = S.lib || {}, thNames = (lib.cats || ["zh"]).map(function (c) { return nameOf(CATS, c); }).join("、") + "的" + (lib.themes || ["hot"]).map(function (t) { return nameOf(THEMES, t); }).join("、");
+    if (lib.pickBy === "artist") thNames = (lib.artists || []).length ? (lib.artists.length > 4 ? lib.artists.slice(0, 4).join("、") + " 等 " + lib.artists.length + " 位歌手" : lib.artists.join("、")) + "的歌" : "還沒選歌手";
     if (modeUsesSongs(S.mode, { drawSource: S.drawSource })) h += '<div class="muted small-t">' + (S.useDemo ? "這局使用示範曲庫（歌名與歌詞都是示範文字，沒有原曲片段）。" : "這局的歌：" + esc(thNames) + (lib.count != null ? "，共 " + lib.count + " 首" + (lib.mine ? "，含你自己加的 " + lib.mine + " 首" : "") : "，讀取中…") + "。" + (lib.pending ? "另外有 " + lib.pending + " 首新歌正在查原曲片段，查到就會加進來（第一次大約需要 " + Math.ceil(lib.pending * 3.5 / 60) + " 分鐘，之後就不用再等）。" : "") + (lib.look && lib.look.err ? "有 " + lib.look.err + " 首查片段時連線失敗（" + esc(lib.look.lastErr || "") + "），下次開房會再試。" : "")) + "</div>";
     var minP = MD.min, maxP = MD.max || 99, seatN = S.players.length + (MD.seats ? Math.min(Number(S.bots) || 0, MD.seats[1] - S.players.length) : 0);
     if (MD.group === "sing") {
@@ -2608,6 +2677,27 @@
       if (i >= 0) { if (cur.length === 1) return toast("至少要選一種語言"); cur.splice(i, 1); } else cur.push(v);
       return send({ t: "settings", cats: cur.join(",") });
     }
+    if (a === "setPickBy") {
+      if (v === "artist" && !((S.lib && S.lib.artists) || []).length) {
+        var saved = ""; try { saved = localStorage.getItem("mk_artists") || ""; } catch (e2) {}
+        if (saved) return send({ t: "settings", pickBy: "artist", artists: saved });
+      }
+      return send({ t: "settings", pickBy: v });
+    }
+    if (a === "arAdd" || a === "arDel" || a === "arRandom") {
+      var curA = ((S.lib && S.lib.artists) || []).slice(), lowA = curA.map(function (x) { return x.toLowerCase(); });
+      if (a === "arDel") curA = curA.filter(function (x) { return x !== v; });
+      else if (curA.length >= 12) return toast("最多選 12 位歌手");
+      else if (a === "arAdd") { if (lowA.indexOf(String(v).toLowerCase()) < 0) curA.push(v); artistQ = ""; var qi = document.getElementById("arQ"); if (qi) qi.value = ""; }
+      else {
+        var pool = shuffle((artistIdx || []).filter(function (x) { return x.cat === artistLang && x.n >= 8 && !ARTIST_SKIP[x.name] && lowA.indexOf(x.name.toLowerCase()) < 0; }));
+        if (!pool.length) return toast("這個語言沒有更多歌多的歌手了");
+        curA = curA.concat(pool.slice(0, Math.min(3, 12 - curA.length)).map(function (x) { return x.name; }));
+      }
+      return sendArtists(curA);
+    }
+    if (a === "arLang") { artistLang = v; artistMore = false; return render(); }
+    if (a === "arMore") { artistMore = !artistMore; return render(); }
     if (a === "lobbyTab") { lobbyTab = v; return render(); }
     if (a === "pickGame") {
       if (S.hostId === S.me) return send({ t: "settings", mode: v });
@@ -2870,6 +2960,7 @@
   });
   document.addEventListener("input", function (e) {
     if (e.target && e.target.id === "volRange") setVol(Number(e.target.value) / 100);
+    if (e.target && e.target.id === "arQ") { artistQ = e.target.value; render(); }
   });
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Enter" || e.isComposing || e.keyCode === 229) return;
@@ -2907,7 +2998,7 @@
     host.flush();
     return true;
   };
-  window.MK_DEBUG = function () { return { host: host ? { stopped: host.stopped, timers: host.timers.length, kind: host.room && host.room.timerKind } : null, hostStarting: hostStarting, meta: meta, pid: session && session.pid }; };
+  window.MK_DEBUG = function () { return { host: host ? { stopped: host.stopped, timers: host.timers.length, kind: host.room && host.room.timerKind, songArtists: host.room && host.room.songs ? host.room.songs.map(function (x) { return x.artist; }) : null } : null, hostStarting: hostStarting, meta: meta, pid: session && session.pid }; };
   render();
   if (session) joinRoom(session.room, session.name, true);
 })();
