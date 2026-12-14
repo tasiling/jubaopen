@@ -1077,4 +1077,12 @@ ok(new Set(KW_WORDS).size === KW_WORDS.length && KW_WORDS.length >= 100, "關鍵
   while (r.status === "playing" && guard++ < 100) fire();
   ok(r.status === "ended", "三輪後結束");
 }
+{
+  // 歌名裡就有關鍵字：只唱歌名不能自動過關
+  const { r } = room("kwchain", 3);
+  const ms = r.ms, a = r.player(ms.turn);
+  const title = ms.word + "的那首歌";
+  r.act(a.id, "sing", { title, stt: true, transcript: title });
+  ok(ms.step === "vote", "只唱自己報的歌名（含關鍵字），交給大家投票");
+}
 console.log("全部通過：" + passed + " 項檢查");

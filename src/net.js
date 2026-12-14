@@ -133,6 +133,7 @@ var FB = (function () {
         var s = d[id] || {};
         var m = null;
         try { m = s.melody ? JSON.parse(s.melody) : null; } catch (e) { m = null; }
+        if (m && !m.v) m.src = "admin"; // 自訂歌曲的舊旋律多半是房主在管理頁錄的，照樣使用
         out.push({ id: id, title: s.title || "", artist: s.artist || "", difficulty: Number(s.difficulty) || 2, prompt: s.prompt || "", answer: s.answer || "",
           preview: s.preview || "", art: s.art || "", trackId: s.trackId || "", stopAt: s.stopAt == null ? null : Number(s.stopAt), melody: m });
       }

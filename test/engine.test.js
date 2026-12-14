@@ -260,7 +260,7 @@ function singSetup(phase) {
   const s = r.songs.find((x) => x.id === song.id);
   s.melody = melodyRef(melodyFrames(MEL));
   r.pending.sing.song = s;
-  r.act(b.id, "done", { analysis: { contour: melodyFrames(MEL, 5, 1.2), transcript: "完全無關", stt: true } });
+  r.act(b.id, "done", { analysis: { contour: melodyFrames(MEL, 5, 1.2), transcript: "完全無關的內容唱別的歌", stt: true } });
   ok(!r.pending && b.hp === 2, "決戰期旋律對但歌詞錯，判定唱錯");
 }
 {
@@ -313,7 +313,7 @@ function relaySetup(n = 3) {
   expectErr(() => r.act(c.id, "grab"), "已經有人搶到");
   ok(r.pending.step === "sing" && r.pending.sing.singerId === b.id && !r.pending.sing.clip, "搶到的人開始唱，不再重播片段");
   ok(r.view(c.id).pending.sing.title === "" && !r.view(c.id).pending.sing.answer, "接歌唱的時候，其他人看不到歌名和答案");
-  r.act(b.id, "done", { analysis: { contour: [], transcript: "完全不相干", stt: true } });
+  r.act(b.id, "done", { analysis: { contour: [], transcript: "完全不相干的內容亂唱一通", stt: true } });
   ok(r.scores[b.id] === -200 && r.pending.step === "grab" && r.pending.tried.includes(b.id), "唱錯扣 200 分並重新開放搶唱");
   expectErr(() => r.act(b.id, "grab"), "唱錯的人這題不能再搶");
   r.act(c.id, "grab");
@@ -491,5 +491,58 @@ function relaySetup(n = 3) {
   ok(r.view(a.id).pending.sing.hasLyrics, "有整首歌詞時算有歌詞");
   r.act(a.id, "done", { analysis: { contour: [], transcript: "我好想住你隔壁傻站在你家樓下", stt: true } });
   ok(r.pending.step === "reveal" && r.scores[a.id] > 0, "接歌：唱出整首歌詞裡的句子，自動判定唱對");
+}
+// ── 歌詞比對：扣掉歌名、只算連續對上的字（用自己編的假歌詞）──
+{
+  const { lyricScore, verdict, melodySim, melodyRef } = require("../src/engine.js");
+  const title = "星星點燈的夜晚";
+  const lyr = "風吹過窗外的小巷\n我數著星星點燈的夜晚\n口袋裡藏著舊車票\n等一班不會來的公車\n星星點燈的夜晚\n你說要去很遠的地方";
+  const r1 = lyricScore("星星點燈的夜晚", lyr, [title]);
+  ok(r1.short && r1.titleOnly && r1.score === 0, "只唱歌名：太短，不算分");
+  const r2 = lyricScore("星星點燈的夜晚啦啦好開心", lyr, [title]);
+  ok(r2.short, "歌名加幾個亂唱的字：還是太短");
+  const r3 = lyricScore("口袋裡藏著舊車票等一班不會來的公車", lyr, [title]);
+  ok(!r3.short && r3.score >= 0.9, "唱出歌詞裡的句子：高分（" + r3.score + "）");
+  const r4 = lyricScore("口袋裡藏著就車票等一般不會來的公車", lyr, [title]);
+  ok(r4.score >= 0.5, "有幾個辨識錯字還是過（" + r4.score + "）");
+  const r5 = lyricScore("我愛你你愛我我們一起去看海吧", lyr, [title]);
+  ok(r5.score < 0.3, "亂唱常用字：低分（" + r5.score + "）");
+  const r6 = lyricScore("星星點燈的夜晚我們一起去吃飯吧好不好", lyr, [title]);
+  ok(r6.score < 0.3, "歌名加一堆別的話：低分（" + r6.score + "）");
+  // 判定：歌詞明顯不對時，旋律再好也不能直接過
+  ok(verdict("warm", { lyric: 0.1, melody: 0.9 }) === "vote", "歌詞明顯不對、旋律很好 → 投票");
+  ok(verdict("warm", { lyric: 0, melody: 0.9, short: true }) === "vote", "只唱歌名、旋律很好 → 投票");
+  ok(verdict("warm", { lyric: 0, melody: 0.2, short: true }) === "fail", "只唱歌名、旋律也不對 → 唱錯");
+  ok(verdict("warm", { lyric: null, melody: 0.9 }) === "pass", "沒有語音辨識、旋律很好 → 唱對");
+  ok(verdict("warm", { lyric: 0.6, melody: null }) === "pass", "歌詞過關 → 唱對");
+  ok(verdict("final", { lyric: 0.6, melody: 0.2 }) === "fail", "決戰期旋律明顯不對 → 唱錯");
+  // 舊的自動旋律（沒有版本）不再使用
+  const ref = melodyRef(melodyFrames(MEL));
+  ok(ref.v === 2 && melodySim(melodyFrames(MEL), ref) > 0.8, "新的參考旋律可以用");
+  ok(melodySim(melodyFrames(MEL), { arr: ref.arr, voiced: ref.voiced }) === null, "舊的參考旋律（可能是亂唱學來的）不用");
+}
+{
+  // 音樂殺：有整首歌詞時，唱歌名加亂唱不會直接過
+  const lyr = "風吹過窗外的小巷\n我數著星星點燈的夜晚\n口袋裡藏著舊車票\n等一班不會來的公車";
+  const { r, b, song } = singSetup("warm");
+  const s = r.songs.find((x) => x.id === song.id);
+  Object.assign(s, { title: "星星點燈的夜晚", prompt: "", answer: "", lyricsAll: lyr });
+  r.pending.sing.song = s;
+  r.act(b.id, "done", { analysis: { contour: [], transcript: "星星點燈的夜晚啊", stt: true } });
+  ok(r.pending && r.pending.step === "vote" && r.pending.scores.note === "只聽到歌名", "只唱歌名：交給投票，並顯示「只聽到歌名」");
+  fire();
+  ok(!r.pending && b.hp === 2, "有人可以投票卻都沒投：算唱錯");
+}
+{
+  const lyr = "風吹過窗外的小巷\n我數著星星點燈的夜晚\n口袋裡藏著舊車票\n等一班不會來的公車";
+  const { r, b, song } = singSetup("warm");
+  const s = r.songs.find((x) => x.id === song.id);
+  Object.assign(s, { title: "星星點燈的夜晚", prompt: "", answer: "", lyricsAll: lyr, melody: null });
+  r.pending.sing.song = s;
+  const learned = [];
+  r.onLearn = (id, ref) => learned.push(ref);
+  r.act(b.id, "done", { analysis: { contour: melodyFrames(MEL), transcript: "口袋裡藏著舊車票等一班不會來的公車", stt: true } });
+  ok(!r.pending && b.hp === 3 && r.lastResult.verdict === "pass", "唱出真的歌詞：判定唱對");
+  ok(learned.length === 1 && learned[0].v === 2, "歌詞確定過關才存參考旋律（新版）");
 }
 console.log("全部通過：" + passed + " 項檢查");

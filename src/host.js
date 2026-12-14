@@ -110,7 +110,7 @@ MKHost.prototype.library = function (room) {
     r[0].forEach(function (s) {
       if (!mkThemeOk(s, themes, cats)) return;
       if (!s.preview) { if (s.search && !s.search.failed) pending.push(s); return; }
-      var m = mel[s.id];
+      var m = mel[s.id + "_v2"]; // 舊的自動旋律（可能是從亂唱學來的）不再使用
       if (typeof m === "string") { try { s = Object.assign({}, s, { melody: JSON.parse(m) }); } catch (e) {} }
       bank.push(s);
     });
@@ -288,7 +288,7 @@ MKHost.prototype.makeRoom = function (opts) {
     onChange: function () { self.flush(); },
     onLearn: function (id, ref) {
       if (/^demo/.test(String(id))) return;
-      var path = /^b[0-9a-f]+$/.test(String(id)) ? "melodies/" + id : "songs/" + id + "/melody";
+      var path = /^b[0-9a-f]+$/.test(String(id)) ? "melodies/" + id + "_v2" : "songs/" + id + "/melody";
       self.fb.put(path, JSON.stringify(ref)).catch(function () {});
     }
   });

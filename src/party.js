@@ -44,6 +44,18 @@
   }
   function songById(room, id) { return room.songs.filter(function (s) { return s.id === id; })[0]; }
   // 動作資料裡的清單：可能是陣列、{0:..,1:..} 物件或逗號字串
+  // 關鍵字接唱：唱的內容（扣掉自己報的歌名）裡要聽得到關鍵字，而且至少 6 個字；不然交給大家投票
+  function kwHeard(tr, word, titles) {
+    var t = E.lyricTokens(tr), mask = E.titleMask(t, titles), W = E.lyricTokens(word);
+    var rest = t.filter(function (x, i) { return !mask[i]; });
+    if (rest.length < 6 || !W.length) return false;
+    for (var i = 0; i + W.length <= t.length; i++) {
+      var ok = true;
+      for (var k = 0; k < W.length; k++) if (t[i + k] !== W[k] || mask[i + k]) { ok = false; break; }
+      if (ok) return true;
+    }
+    return false;
+  }
   function listOf(v) {
     if (Array.isArray(v)) return v.slice();
     if (v && typeof v === "object") return Object.keys(v).sort(function (a, b) { return a - b; }).map(function (k) { return v[k]; });
@@ -676,7 +688,7 @@
         if (ms.step !== "sing" || pid !== ms.singer) fail("現在不是你唱");
         var tr = d.stt && typeof d.transcript === "string" ? d.transcript.slice(0, 200) : null;
         ms.sung = { transcript: tr };
-        if (tr != null && lyricNorm(tr).indexOf(lyricNorm(ms.word)) >= 0 && Array.from(lyricNorm(tr)).length >= 5) {
+        if (tr != null && kwHeard(tr, ms.word, [])) {
           ms.sung.auto = true;
           return this.result(room, true, "auto");
         }
@@ -1345,7 +1357,7 @@
         if (ms.used.some(function (u) { return sameWord(u.title, title); })) fail("〈" + title + "〉這輪已經有人唱過了，換一首");
         var tr = d.stt && typeof d.transcript === "string" ? d.transcript.slice(0, 200) : null;
         ms.sung = { by: pid, title: title, transcript: tr };
-        if (tr != null && lyricNorm(tr).indexOf(lyricNorm(ms.word)) >= 0 && Array.from(lyricNorm(tr)).length >= 4) return this.pass(room, "auto");
+        if (tr != null && kwHeard(tr, ms.word, [title])) return this.pass(room, "auto");
         var voters = room.players.filter(function (p) { return p.id !== pid && p.connected !== false; });
         if (!voters.length) return this.pass(room, "solo");
         ms.step = "vote";
@@ -3887,4 +3899,4 @@
   };
 
   if (typeof module !== "undefined") module.exports = { UC_WORDS: UC_WORDS, JO_WORDS: JO_WORDS, KW_WORDS: KW_WORDS, DRAW_EXTRA: DRAW_EXTRA, CARD_TOPICS: CARD_TOPICS };
-})(typeof Room !== "undefined" ? { Room: Room, shuffle: shuffle, pick: pick, fail: fail, norm: norm, lyricNorm: lyricNorm, lcsLen: lcsLen } : require("./engine.js"));
+})(typeof Room !== "undefined" ? { Room: Room, shuffle: shuffle, pick: pick, fail: fail, norm: norm, lyricNorm: lyricNorm, lcsLen: lcsLen, lyricTokens: lyricTokens, titleMask: titleMask } : require("./engine.js"));

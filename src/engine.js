@@ -58,15 +58,17 @@ function fail(msg) { throw new GameError(msg); }
 // ───────── 自動判定：歌詞比對與旋律比對 ─────────
 // 門檻依模擬測試調整：亂唱的旋律分數大多落在 0.5 上下，所以旋律門檻和投票範圍都收緊
 const JUDGE = {
-  warm: { mode: "any", lyric: 0.5, melody: 0.6 },
-  heat: { mode: "any", lyric: 0.58, melody: 0.63 },
-  final: { mode: "all", lyric: 0.62, melody: 0.66 },
+  // 歌詞分數 = 唱出來的內容（扣掉歌名、提示）有多少比例是真的歌詞、依序連續對上
+  warm: { mode: "any", lyric: 0.45, melody: 0.6 },
+  heat: { mode: "any", lyric: 0.5, melody: 0.63 },
+  final: { mode: "all", lyric: 0.55, melody: 0.66 },
   margin: 0.12, // 歌詞低於門檻但在這個範圍內，交給投票
   marginMelody: 0.08, // 旋律的投票範圍（比歌詞窄，避免亂唱也進投票）
   minVoiced: 10, // 旋律至少要偵測到的有聲音框數（每框 0.05 秒）
   keySearch: 4, // 對齊調性後再嘗試上下幾個半音
   scale: 1.8, // 平均每個音框差幾個半音算零分
   warpCost: 0.7, // 拉長或壓縮時間的額外成本（提高可以避免亂唱靠拉伸湊到）
+  lyricOpt: { half: 3 }, // 只有連續 2 個字對上算一半，3 個字以上才算滿分
 };
 
 function lyricNorm(s) { return String(s || "").toLowerCase().replace(/[\s\p{P}\p{S}]/gu, ""); }
@@ -119,6 +121,78 @@ function lyricWithin(transcript, lyrics) {
     if (i + w >= L.length) break;
   }
   return best;
+}
+// ── 新的歌詞比對 ──
+// 斷詞：中日韓文一個字一個 token，英文、數字一個單字一個 token
+function lyricTokens(s) {
+  const out = [];
+  const re = /[぀-ヿ㐀-鿿豈-﫿가-힯]|[a-z0-9À-ɏ']+/g;
+  const str = String(s || "").toLowerCase();
+  let m;
+  while ((m = re.exec(str))) out.push(m[0].replace(/'/g, ""));
+  return out.filter(Boolean);
+}
+// 標出唱的內容裡「歌名的一部分」（連續兩個 token 以上），這些字不算證據
+function titleMask(tokens, titles) {
+  const mask = new Array(tokens.length).fill(false);
+  for (const tt of titles || []) {
+    const T = lyricTokens(tt);
+    if (T.length < 2) continue;
+    for (let i = 0; i < tokens.length; i++) {
+      let best = 0;
+      for (let j = 0; j < T.length; j++) {
+        let k = 0;
+        while (i + k < tokens.length && j + k < T.length && tokens[i + k] === T[j + k]) k++;
+        if (k > best) best = k;
+      }
+      if (best >= 2) for (let k = 0; k < best; k++) mask[i + k] = true;
+    }
+  }
+  return mask;
+}
+// 依序對上、而且是「連續兩個以上」一起對上的 token 才算分；w 是每個 token 的權重（歌名的字是 0）
+function runMatch(t, w, seg, opt) {
+  const minRun = (opt && opt.minRun) || 2, half = opt && opt.half;
+  const n = t.length, m = seg.length;
+  if (!n || !m) return 0;
+  const pre = [0];
+  for (let i = 0; i < n; i++) pre.push(pre[i] + w[i]);
+  const dp = [], run = [];
+  for (let i = 0; i <= n; i++) { dp.push(new Float64Array(m + 1)); run.push(new Uint16Array(m + 1)); }
+  for (let i = 1; i <= n; i++) {
+    for (let j = 1; j <= m; j++) {
+      let best = Math.max(dp[i - 1][j], dp[i][j - 1]);
+      if (t[i - 1] === seg[j - 1]) {
+        const L = run[i - 1][j - 1] + 1;
+        run[i][j] = L;
+        for (let k = minRun; k <= Math.min(L, 40); k++) best = Math.max(best, dp[i - k][j - k] + (pre[i] - pre[i - k]) * (half && k < half ? 0.5 : 1));
+      }
+      dp[i][j] = best;
+    }
+  }
+  return dp[n][m];
+}
+// 唱的內容（扣掉歌名）有多少比例是「真的歌詞、依序、連續對上」
+//   回傳 { score, len（扣掉歌名後的長度）, matched, titleOnly（幾乎只唱了歌名）}
+const LYRIC_MIN = { zh: 6, en: 4 };
+function lyricScore(transcript, lyrics, titles, opt) {
+  const t = lyricTokens(transcript).slice(0, 160);
+  if (!t.length) return null;
+  const L = lyricTokens(lyrics).slice(0, 5000);
+  if (!L.length) return null;
+  const mask = titleMask(t, titles);
+  const w = mask.map((x) => (x ? 0 : 1));
+  const len = w.reduce((a, b) => a + b, 0);
+  const latin = t.filter((x) => /^[a-z0-9]/.test(x)).length > t.length / 2;
+  const min = latin ? LYRIC_MIN.en : LYRIC_MIN.zh;
+  if (len < min) return { score: 0, len, matched: 0, short: true, titleOnly: mask.some(Boolean) };
+  const win = Math.ceil(t.length * 1.6) + 6, step = Math.max(2, Math.floor(t.length / 4));
+  let best = 0;
+  for (let i = 0; i < L.length; i += step) {
+    best = Math.max(best, runMatch(t, w, L.slice(i, i + win), opt));
+    if (i + win >= L.length) break;
+  }
+  return { score: Math.round((best / len) * 100) / 100, len, matched: best, short: false, titleOnly: false };
 }
 const STT_LANG = { en: "en-US", jp: "ja-JP", kr: "ko-KR", yue: "zh-HK" };
 
@@ -183,7 +257,7 @@ function subDtw(ua, r, off) {
 // DTW：回傳 0～1 的相似度。ref = { arr, voiced }
 function melodySim(userContour, ref) {
   const u = melodyPrep(userContour);
-  const r = ref && Array.isArray(ref.arr) && ref.arr.length >= JUDGE.minVoiced ? ref.arr : null;
+  const r = ref && Array.isArray(ref.arr) && ref.arr.length >= JUDGE.minVoiced && (ref.v >= 2 || ref.src === "admin") ? ref.arr : null;
   if (!u || !r) return null;
   // 子序列 DTW：參考旋律要完整對上，但玩家可以在前後多唱（例如先唱一遍提示歌詞）
   // 玩家多唱的部分會影響調性對齊，所以再試一組移調，取最好的結果
@@ -200,23 +274,29 @@ function melodySim(userContour, ref) {
 // 依時期門檻決定：pass、fail 或 vote
 function verdict(phase, scores) {
   const cfg = JUDGE[phase];
-  const items = [];
-  if (scores.lyric != null) items.push([scores.lyric, cfg.lyric, JUDGE.margin]);
-  if (scores.melody != null) items.push([scores.melody, cfg.melody, JUDGE.marginMelody]);
-  if (!items.length) return "vote";
-  const pass = items.map(([s, t]) => s >= t);
-  const near = items.map(([s, t, m]) => s >= t - m);
+  const L = scores.lyric, M = scores.melody, short = !!scores.short;
+  const lPass = L != null && !short && L >= cfg.lyric, lNear = L != null && !short && L >= cfg.lyric - JUDGE.margin;
+  const lBad = L != null && !short && !lNear; // 聽得到內容，但明顯不是這首歌的歌詞
+  const mPass = M != null && M >= cfg.melody, mNear = M != null && M >= cfg.melody - JUDGE.marginMelody;
+  if (L == null && M == null && !short) return "vote";
   if (cfg.mode === "any") {
-    if (pass.some(Boolean)) return "pass";
-    return near.some(Boolean) ? "vote" : "fail";
+    if (lPass) return "pass";
+    if (mPass) return L == null ? "pass" : "vote"; // 有歌詞可以比、卻沒過：旋律再好也交給大家判斷
+    if (short) return mNear || M == null ? "vote" : "fail";
+    if (lNear || (mNear && !lBad)) return "vote";
+    return "fail";
   }
-  if (pass.every(Boolean)) return "pass";
-  return near.every(Boolean) ? "vote" : "fail";
+  // 決賽：能比的都要過
+  const lOk = L == null ? null : lPass, mOk = M == null ? null : mPass;
+  if (short) return mNear || M == null ? "vote" : "fail";
+  if ((lOk === null || lOk) && (mOk === null || mOk)) return "pass";
+  if ((L == null || lNear) && (M == null || mNear)) return "vote";
+  return "fail";
 }
 
 function melodyRef(contour) {
   const p = melodyPrep(contour);
-  return p ? { arr: p.arr.map((x) => Math.round(x * 10) / 10), voiced: p.voiced } : null;
+  return p ? { arr: p.arr.map((x) => Math.round(x * 10) / 10), voiced: p.voiced, v: 2 } : null;
 }
 
 
@@ -639,10 +719,10 @@ class Room {
     const vals = Object.values(pd.votes);
     const yes = vals.filter((v) => v).length;
     const no = vals.length - yes;
-    const ok = yes >= no;
+    // 沒有其他人可以投票（單人練習）才直接算過；有人可以投卻沒人投，算沒過
+    const ok = !pd.voters.length ? true : yes > no || (yes === no && yes > 0);
     this.addLog("投票結果：唱對 " + yes + " 票、唱錯 " + no + " 票 → " + (ok ? "判定唱對" : "判定唱錯"));
     this.setResult(ok ? "pass" : "fail", "vote");
-    if (ok && pd.contour) this.learn(pd.sing.song, pd.contour);
     this.resolveSing(ok);
   }
 
@@ -656,6 +736,7 @@ class Room {
       title: pd.sing.song.title,
       lyric: sc.lyric == null ? null : sc.lyric,
       melody: sc.melody == null ? null : sc.melody,
+      note: sc.note || "",
       verdict: v,
       by,
     };
@@ -668,35 +749,41 @@ class Room {
     const contour = Array.isArray(an.contour) ? an.contour.slice(0, 2000).map((x) => (typeof x === "number" && isFinite(x) ? x : null)) : [];
     const transcript = an.stt && typeof an.transcript === "string" ? an.transcript.slice(0, 500) : null;
     const singerKind = pd.kind === "singer";
-    let lyric = null, melody = null;
+    let lyric = null, melody = null, short = false, note = "";
     if (transcript !== null) {
-      if (!song.answer && song.lyricsAll) {
-        const lw = lyricWithin(transcript, song.lyricsAll);
-        lyric = lw == null ? null : Math.round(lw * 100) / 100;
-      } else if (singerKind) {
-        const ref = this.songs.filter((s) => s.artist === song.artist && norm(s.title) === norm(song.title)).map((s) => s.prompt + s.answer).join("");
-        lyric = ref ? Math.round(lyricCoverage(transcript, ref) * 100) / 100 : null;
-      } else {
-        const ls = lyricSim(transcript, song.answer);
-        lyric = ls == null ? null : Math.round(ls * 100) / 100;
+      const titles = [song.title].concat(song.alts || []);
+      let r = null;
+      if (singerKind) {
+        const ref = song.lyricsAll || this.songs.filter((s) => s.artist === song.artist && norm(s.title) === norm(song.title)).map((s) => (s.prompt || "") + "\n" + (s.answer || "")).join("\n");
+        r = lyricTokens(ref).length ? lyricScore(transcript, ref, titles, JUDGE.lyricOpt) : null;
+      } else if (song.answer) {
+        r = lyricScore(transcript, song.answer + "\n" + (song.lyricsAll || ""), titles.concat(song.prompt ? [song.prompt] : []), JUDGE.lyricOpt);
+      } else if (song.lyricsAll) {
+        r = lyricScore(transcript, song.lyricsAll, titles, JUDGE.lyricOpt);
+      }
+      if (r) {
+        lyric = r.score; short = !!r.short;
+        if (r.short) note = r.titleOnly ? "只聽到歌名" : "聽到的歌詞太少";
       }
     }
     if (!singerKind && song.melody) melody = melodySim(contour, song.melody);
-    pd.scores = { lyric, melody, transcript };
+    pd.scores = { lyric, melody, transcript, short, note };
     pd.contour = contour;
-    let v = verdict(this.phase, { lyric, melody });
+    let v = verdict(this.phase, { lyric, melody, short });
     if (singerKind && v === "fail") v = "vote";
     const label = { pass: "判定唱對", fail: "判定唱錯", vote: "接近門檻，交給投票" }[v];
-    this.addLog("自動比對：" + pct(lyric, "歌詞") + "、" + pct(melody, "旋律") + " → " + label);
+    this.addLog("自動比對：" + (short ? "歌詞（" + note + "）" : pct(lyric, "歌詞")) + "、" + pct(melody, "旋律") + " → " + label);
     if (v === "vote") return this.beginVote();
     this.setResult(v, "auto");
-    if (v === "pass") this.learn(song, contour);
+    // 只有歌詞也確定過關時，才把這次的旋律存成參考，避免把亂唱的旋律存起來
+    if (v === "pass" && lyric != null && !short && lyric >= JUDGE[this.phase].lyric) this.learn(song, contour);
     this.resolveSing(v === "pass");
   }
 
   // 沒有參考旋律的題目：第一次被判定唱對時，把這次的旋律存成參考
   learn(song, contour) {
-    if (!song || song.melody || !this.pending || this.pending.kind === "singer") return;
+    const good = (m) => m && (m.v >= 2 || m.src === "admin");
+    if (!song || good(song.melody) || !this.pending || this.pending.kind === "singer") return;
     const ref = melodyRef(contour);
     if (!ref || ref.voiced < 15) return;
     for (const s of this.songs) if (s.id === song.id) s.melody = ref;
@@ -1155,14 +1242,14 @@ class Room {
           prompt: pd.sing.noPrompt ? null : s.prompt,
           answer: isSinger || pd.sing.noPrompt || (pd.kind === "relay" && pd.step !== "vote") ? null : s.answer,
           noPrompt: pd.sing.noPrompt,
-          hasMelody: !!s.melody,
+          hasMelody: !!(s.melody && (s.melody.v >= 2 || s.melody.src === "admin")),
           hasLyrics: !!(s.answer || s.lyricsAll),
           lang: STT_LANG[s.cat] || "zh-TW",
           hideTitle: pd.kind === "relay",
           clip: pd.sing.clip || null,
         };
         if (pd.kind === "relay") { pending.sing.title = ""; }
-        if (pd.scores) pending.scores = { lyric: pd.scores.lyric, melody: pd.scores.melody, transcript: pd.scores.transcript };
+        if (pd.scores) pending.scores = { lyric: pd.scores.lyric, melody: pd.scores.melody, transcript: pd.scores.transcript, note: pd.scores.note || "" };
       }
       if (pd.step === "vote") {
         pending.voters = pd.voters;
@@ -1240,4 +1327,4 @@ class Room {
 
 
 Room.modes = {}; // 派對玩法（party.js 會註冊進來）
-if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs, norm, PHASES, CARD_COUNTS, JUDGE, melodySim, melodyRef, lyricSim, lyricWithin, verdict, shuffle, pick, fail, lyricNorm, lcsLen, STT_LANG };
+if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs, norm, PHASES, CARD_COUNTS, JUDGE, melodySim, melodyRef, lyricSim, lyricWithin, lyricScore, lyricTokens, titleMask, runMatch, verdict, shuffle, pick, fail, lyricNorm, lcsLen, STT_LANG };

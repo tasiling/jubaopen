@@ -130,7 +130,13 @@ const act = (r, id, a, d) => Room.modes[r.mode].act(r, id, a, d || {});
 
 // ── 詐賭巫師 ──
 const cardOf = (ms, k) => ms.cards.indexOf(k);
-function giveCard(ms, id, k) { const c = ms.cards.findIndex((x, i) => x === k && !Object.values(ms.hand).some((h) => h.includes(i))); ms.deck = ms.deck.filter((x) => x !== c); ms.hand[id].push(c); return c; }
+function giveCard(ms, id, k) {
+  let c = ms.cards.findIndex((x, i) => x === k && !Object.values(ms.hand).some((h) => h.includes(i)));
+  if (c < 0) { c = ms.cards.findIndex((x) => x === k); Object.values(ms.hand).forEach((h) => { const i = h.indexOf(c); if (i >= 0) h.splice(i, 1); }); }
+  ms.deck = ms.deck.filter((x) => x !== c); ms.discard = ms.discard.filter((x) => x !== c);
+  ms.on.forEach((arr) => { for (let i = arr.length - 1; i >= 0; i--) if (arr[i].c === c) arr.splice(i, 1); });
+  ms.hand[id].push(c); return c;
+}
 {
   const r = room("cheaty", 3), ms = r.ms;
   ok(ms.order.every((id) => ms.hand[id].length === 8 && ms.coins[id] === 2) && ms.fighters.length === 5 && ms.step === "bet", "詐賭：3 人每人 8 張牌、2 金幣、5 隻鬥士");
@@ -205,10 +211,11 @@ function giveCard(ms, id, k) { const c = ms.cards.findIndex((x, i) => x === k &&
 {
   const r = room("quacks", 3), ms = r.ms;
   const [a, b, c] = ms.order;
-  ok(ms.order.every((id) => ms.P[id].bag.length === 9 && ms.P[id].inBag.length === 9) && ms.step === "brew", "郎中：起始袋子 9 顆");
+  const extra = ms.fortune.k === "pumpkin" ? 1 : 0;
+  ok(ms.order.every((id) => ms.P[id].bag.length === 9 + extra && ms.P[id].inBag.length === 9 + extra) && ms.step === "brew", "郎中：起始袋子 9 顆（算命卡送南瓜就是 10 顆）");
   // 固定袋子順序來測
   const P = ms.P[a];
-  ms.fortune = { k: "none", t: "" }; P.safeUsed = true;
+  ms.fortune = { k: "none", t: "" }; P.safeUsed = true; P.start = 0; ms.P[b].start = 0;
   P.inBag = ["o1", "r1", "w3", "w2", "w1", "w2", "w1"];
   act(r, a, "draw"); act(r, a, "draw");
   ok(P.pot[0].at === 1 && P.pot[1].at === 3, "郎中：南瓜放第 1 格，毒蘑菇遇到 1 顆南瓜多走 1 格（第 3 格）");
@@ -245,7 +252,7 @@ function giveCard(ms, id, k) { const c = ms.cards.findIndex((x, i) => x === k &&
   expectErr(() => act(r, a, "buy", { chips: "o1" }), "爆鍋要先選");
   act(r, a, "choose", { c: "buy" });
   const coins = P.eval.coins;
-  if (coins >= 3) { act(r, a, "buy", { chips: "o1" }); ok(P.bag.includes("o1") && P.bag.length === 10, "郎中：買一顆南瓜"); }
+  if (coins >= 3) { const before = P.bag.length; act(r, a, "buy", { chips: "o1" }); ok(P.bag.length === before + 1, "郎中：買一顆南瓜"); }
   expectErr(() => act(r, b, "buy", { chips: "y1" }), "第 1 回合還不能買曼德拉草");
   expectErr(() => act(r, b, "buy", { chips: "g1,g2" }), "兩顆要不同顏色");
   ms.order.forEach((id) => act(r, id, "done"));

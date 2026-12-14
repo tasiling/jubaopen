@@ -329,7 +329,7 @@
     if (seq > resultSeq && r) {
       resultSeq = seq;
       var who = r.singerId === S.me ? "你" : N(r.singerId);
-      var how = r.by === "auto" ? "（歌詞 " + pctText(r.lyric) + "、旋律 " + pctText(r.melody) + "）" : r.by === "vote" ? "（投票決定）" : "";
+      var how = r.by === "auto" ? "（歌詞 " + (r.note ? r.note : pctText(r.lyric)) + "、旋律 " + pctText(r.melody) + "）" : r.by === "vote" ? "（投票決定）" : "";
       var what = S.mode === "relay" ? "接唱" : "唱〈" + r.title + "〉";
       toast(who + what + "：" + (r.verdict === "pass" ? "判定唱對" : "判定唱錯") + how);
     }
@@ -675,8 +675,8 @@
     var J = S.judge, rule;
     if (!sg.noPrompt && !sg.hasLyrics && !sg.hasMelody) rule = "這首還沒有歌詞和參考旋律，唱完由大家投票；判定唱對後會記下旋律，下次就能自動比對。";
     else if (!sg.noPrompt && !sg.hasLyrics) rule = "這首用旋律比對。";
-    else if (!sg.prompt && sg.hasLyrics) rule = "唱出的歌詞會和整首歌的歌詞比對" + (sg.hasMelody ? "，也會比對旋律。" : "；這首還沒有參考旋律。");
-    else rule = (J.mode === "all" ? "旋律和歌詞兩項都要過關" : "旋律或歌詞任一項過關") + (sg.noPrompt || sg.hasMelody ? "" : "（這題還沒有參考旋律，只比對歌詞）");
+    else if (!sg.prompt && sg.hasLyrics) rule = "唱出的歌詞會和整首歌的歌詞比對（歌名不算分，要唱出歌名以外至少 6 個字的歌詞）" + (sg.hasMelody ? "，也會比對旋律。" : "。");
+    else rule = (J.mode === "all" ? "旋律和歌詞兩項都要過關" : "歌詞過關就算唱對；聽不到歌詞時才看旋律，歌詞明顯不對時交給大家投票") + (sg.noPrompt || sg.hasMelody ? "" : "（這題還沒有參考旋律，只比對歌詞）") + "。歌名和提示歌詞不算分。";
     if (pd.step === "sing") {
       if (singing) {
         if (!MKAudio.supported() || micFailed) {
@@ -693,7 +693,7 @@
       } else h += '<div class="desc">仔細聽。系統會自動判定，分數接近門檻時才請大家投票。<br>' + esc(rule) + "</div>";
     } else {
       if (pd.scores && pd.scores.lyric == null && pd.scores.melody == null) h += '<div class="desc">這次沒辦法自動比對（沒有參考旋律，也沒有語音辨識結果），請大家投票</div>';
-      else if (pd.scores) h += '<div class="desc">自動比對分數接近門檻，請大家決定</div><div class="scores"><span class="score">歌詞 ' + pctText(pd.scores.lyric) + '</span><span class="score">旋律 ' + pctText(pd.scores.melody) + "</span></div>" + (pd.scores.transcript ? '<div class="heard">系統聽到：' + esc(pd.scores.transcript) + "</div>" : "");
+      else if (pd.scores) h += '<div class="desc">' + (pd.scores.note ? "系統" + esc(pd.scores.note) + "，沒辦法確定" : "自動比對分數接近門檻") + '，請大家決定</div><div class="scores"><span class="score">歌詞 ' + (pd.scores.note ? esc(pd.scores.note) : pctText(pd.scores.lyric)) + '</span><span class="score">旋律 ' + pctText(pd.scores.melody) + "</span></div>" + (pd.scores.transcript ? '<div class="heard">系統聽到：' + esc(pd.scores.transcript) + "</div>" : "");
       var voter = (pd.voters || []).indexOf(me) >= 0;
       if (voter && pd.myVote === null) h += '<div class="vote-row"><button class="btn good" data-a="vote" data-v="1">唱對了</button><button class="btn bad" data-a="vote" data-v="0">唱錯了</button></div>';
       else h += '<div class="desc">' + (voter ? "你投了「" + (pd.myVote ? "唱對了" : "唱錯了") + "」，" : "") + "等待投票（" + (pd.voted || []).length + " / " + (pd.voters || []).length + "）</div>";
