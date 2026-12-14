@@ -407,6 +407,28 @@
     return '<g ' + SH + '>' + pcard(8, 14, -14, "A", "♠", false) + pcard(22, 12, 8, "A", "♥", true) + "</g>";
   })();
 
+  // ── 麻將 ──
+  var MJF = lin("mj-f", "v", [[0, "#fffef8"], [0.75, "#f2e8cc"], [1, "#e3d3a6"]]), MJB = lin("mj-b", "v", [[0, "#4fd895"], [1, "#167244"]]);
+  function mjtile(x, y, rot, glyph, color, sub, subColor) {
+    return '<g transform="rotate(' + rot + " " + (x + 12) + " " + (y + 16) + ')"><rect x="' + x + '" y="' + (y + 3) + '" width="24" height="32" rx="4" fill="' + MJB + '"/>' +
+      '<rect x="' + x + '" y="' + y + '" width="24" height="31" rx="4" fill="' + MJF + '" stroke="#c9bd98" stroke-width=".8"/>' +
+      (sub ? '<text x="' + (x + 12) + '" y="' + (y + 14) + '" font-family="serif" font-weight="900" font-size="12" fill="' + color + '" text-anchor="middle">' + glyph + '</text><text x="' + (x + 12) + '" y="' + (y + 27) + '" font-family="serif" font-weight="900" font-size="10" fill="' + subColor + '" text-anchor="middle">' + sub + "</text>"
+        : '<text x="' + (x + 12) + '" y="' + (y + 22.5) + '" font-family="serif" font-weight="900" font-size="18" fill="' + color + '" text-anchor="middle">' + glyph + "</text>") +
+      '<rect x="' + (x + 2.5) + '" y="' + (y + 2) + '" width="19" height="4" rx="2" fill="#fff" opacity=".7"/></g>';
+  }
+  I.mjtw = (function () {
+    var flower = rad("mjtw-f", ".4", ".35", ".7", [[0, "#ffd6ec"], [0.6, "#ff5cb0"], [1, "#b3167a"]]);
+    return '<g ' + SH + '>' + mjtile(6, 14, -12, "發", "#138a3c") + mjtile(30, 12, 10, "一", "#1b1530", "萬", "#d61f3c") +
+      '<g transform="translate(48 47)">' + [0, 72, 144, 216, 288].map(function (a) { return '<ellipse cx="0" cy="-5.5" rx="4" ry="6" fill="' + flower + '" transform="rotate(' + a + ')"/>'; }).join("") + '<circle r="3" fill="#ffd84d"/></g></g>';
+  })();
+  I.mjjp = (function () {
+    return '<g ' + SH + '>' + mjtile(8, 10, -10, "中", "#d61f3c") + mjtile(30, 12, 10, "5", "#1d5fd1", "筒", "#1d5fd1") +
+      '<g transform="rotate(-18 34 52)"><rect x="12" y="49" width="44" height="7" rx="3.5" fill="#fffef8" stroke="#c9bd98" stroke-width=".8"/><circle cx="34" cy="52.5" r="2.4" fill="#d61f3c"/></g></g>';
+  })();
+  I["cat-mahjong"] = (function () {
+    return '<g ' + SH + '>' + mjtile(8, 14, -14, "中", "#d61f3c") + mjtile(30, 12, 10, "發", "#138a3c") + "</g>";
+  })();
+
   // ── 分類（分頁上的小圖示）──
   I["cat-sing"] = (function () {
     var head = rad("cs-h", ".35", ".3", ".8", [[0, "#ffffff"], [0.45, "#c9cfe6"], [1, "#5d6488"]]), hand = lin("cs-hd", "h", [[0, "#a5106d"], [0.45, "#ff5cc8"], [1, "#8a0d5c"]]);

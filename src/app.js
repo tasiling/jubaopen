@@ -29,6 +29,8 @@
     chinese: { name: "十三支", group: "poker", min: 1, max: 4, seats: [2, 4], songs: false, counts: [3, 5, 10], label: "局數", unit: " 局", desc: "13 張排成頭道 3 張、中道 5 張、尾道 5 張，要尾 ≥ 中 ≥ 頭。和每位對手逐道比大小，三道全贏是打槍（加倍），打槍所有人是全壘打。有自動排牌可以幫忙。" },
     holdem: { name: "德州撲克", group: "poker", min: 1, max: 8, seats: [2, 8], songs: false, counts: [10, 15, 25], label: "手數", unit: " 手", desc: "每人 1000 籌碼、盲注 10／20。兩張底牌加五張公牌湊最好的五張，翻牌前、翻牌、轉牌、河牌各一輪下注：棄牌、過牌、跟注、加注或全下。打完設定的手數，籌碼最多的人贏。" },
     blackjack: { name: "21 點", group: "poker", min: 1, max: 7, songs: false, counts: [5, 8, 12], label: "局數", unit: " 局", desc: "跟莊家比誰接近 21 點，超過就爆。A 算 1 或 11，J/Q/K 算 10，兩張 21 點是黑傑克贏 1.5 倍；前兩張可以加倍。莊家可以是電腦，或大家輪流當。" },
+    mjtw: { name: "台灣麻將", group: "mahjong", min: 1, max: 4, seats: [4, 4], songs: false, counts: [1, 2, 4], countLabels: { 1: "一圈", 2: "兩圈", 4: "四圈" }, label: "圈數", unit: "", desc: "台灣十六張：湊成五組加一對就胡。可以吃（只能吃上家的牌）、碰、槓，摸到花牌要補花。胡牌照台數算：底 50、每台 20，莊家和連莊另外加台；流局莊家連莊。不夠 4 個人就加電腦補位。" },
+    mjjp: { name: "日本麻將", group: "mahjong", min: 1, max: 4, seats: [3, 4], songs: false, counts: [1, 2], countLabels: { 1: "東風戰", 2: "半莊戰" }, label: "長度", unit: "", desc: "日本立直麻將：四組加一對，而且至少要有一個「役」才能胡（門清聽牌可以喊立直）。有寶牌、裏寶牌、一發，打過的牌不能榮和（振聽）。每人 25000 點，照翻數和符數算點。三個位子時是三麻：拿掉二到八萬、不能吃，每人 35000 點。" },
     tenhalf: { name: "10 點半", group: "poker", min: 1, max: 7, songs: false, counts: [5, 8, 12], label: "局數", unit: " 局", desc: "跟莊家比誰接近十點半，J/Q/K 算半點，超過就爆。第一張是暗牌。十點半贏 2 倍、五小（五張沒爆）3 倍、人五小 5 倍，平手算莊家贏。莊家可以是電腦，或大家輪流當。" },
     masq: { name: "化妝舞會", group: "talk", min: 3, max: 8, songs: false, desc: "每人 6 金幣、一張面具。開場先看清楚大家的面具，然後蓋起來換來換去。輪到你可以交換（或假裝交換）面具、偷看自己，或宣告「我是國王」來用能力；有人喊「我才是！」就全部翻開，說謊的人罰 1 金幣。先到 13 金幣的人贏。" },
     brew: { name: "魔女的佳釀", group: "cards", min: 3, max: 5, songs: false, desc: "每組從 12 張角色裡挑 5 張。帶頭的人出一張說「我是女巫」，有同一張的人一定要出：喊「我才是女巫！」搶走角色，或說「就這樣吧」拿小好處。收集狼血、蛇毒、藥草汁買鍋子釀藥得分，桌上出現 4 張烏鴉牌時結算。" },
@@ -50,7 +52,7 @@
   };
   var MODE_NAME = {}, MODE_DESC = {};
   Object.keys(MODES).forEach(function (k) { MODE_NAME[k] = MODES[k].name; MODE_DESC[k] = MODES[k].desc; });
-  var GROUPS = [["sing", "開口唱", "🎤"], ["listen", "聽歌猜歌", "🎧"], ["draw", "畫畫", "🎨"], ["talk", "推理嘴砲", "🕵️"], ["cards", "卡牌桌遊", "🃏"], ["poker", "撲克牌", "🂡"]];
+  var GROUPS = [["sing", "開口唱", "🎤"], ["listen", "聽歌猜歌", "🎧"], ["draw", "畫畫", "🎨"], ["talk", "推理嘴砲", "🕵️"], ["cards", "卡牌桌遊", "🃏"], ["poker", "撲克牌", "🂡"], ["mahjong", "麻將", "🀄"]];
   function GI(m, cls) { return window.MK_ICON ? window.MK_ICON(m, cls) : ""; } // 自製立體圖示（icons.js）
   var GAME_COUNT = Object.keys(MODES).filter(function (m) { return !MODES[m].hidden; }).length;
   function modeUsesSongs(m, st) { var s = MODES[m].songs; return s === "maybe" ? !!(st && st.drawSource === "songs") : !!s; }
@@ -524,7 +526,7 @@
       if (MD.seats) {
         var bmax = Math.max(0, MD.seats[1] - S.players.length), bnow = Math.min(Number(S.bots) || 0, bmax), bopts = [];
         for (var bi = 0; bi <= Math.min(bmax, 5); bi++) bopts.push(bi);
-        h += '<div class="muted small-t">電腦玩家</div><div class="seg">' + bopts.map(function (n) { return '<button data-a="setBots" data-v="' + n + '" class="' + (bnow === n ? "on" : "") + '">' + (n ? "🤖 " + n + " 位" : "不加") + "</button>"; }).join("") + "</div><div class=\"muted small-t\">" + (S.players.length + bnow) + " 個位子" + (S.mode === "big2" && S.players.length + bnow === 3 ? "（三人版：每人 17 張）" : "") + "</div>";
+        h += '<div class="muted small-t">電腦玩家</div><div class="seg">' + bopts.map(function (n) { return '<button data-a="setBots" data-v="' + n + '" class="' + (bnow === n ? "on" : "") + '">' + (n ? "🤖 " + n + " 位" : "不加") + "</button>"; }).join("") + "</div><div class=\"muted small-t\">" + (S.players.length + bnow) + " 個位子" + (S.mode === "big2" && S.players.length + bnow === 3 ? "（三人版：每人 17 張）" : "") + (S.mode === "mjjp" && S.players.length + bnow === 3 ? "（三麻）" : "") + "</div>";
       }
       if (S.mode === "blackjack" || S.mode === "tenhalf") h += '<div class="muted small-t">莊家</div><div class="seg"><button data-a="setBanker" data-v="cpu" class="' + (S.banker === "rotate" ? "" : "on") + '">🤖 電腦當莊家</button><button data-a="setBanker" data-v="rotate" class="' + (S.banker === "rotate" ? "on" : "") + '">大家輪流當</button></div>';
       if (S.mode === "masq") h += '<div class="muted small-t">面具組合</div><div class="seg"><button data-a="setMasqSet" data-v="classic" class="' + (S.masqSet === "random" ? "" : "on") + '">經典</button><button data-a="setMasqSet" data-v="random" class="' + (S.masqSet === "random" ? "on" : "") + '">隨機</button></div><div class="muted small-t">' + (S.masqSet === "random" ? "每場隨機挑面具，一定有法官；可能出現騙子、審判官、寡婦、農夫。" : "依人數用固定的面具：國王、皇后、法官、主教、小偷等。") + "</div>";
@@ -588,7 +590,7 @@
       if (pickable) cls += " pickable";
       h += "<" + (pickable ? 'button data-a="target" data-id="' + p.id + '"' : "div") + ' class="' + cls + '">';
       h += '<div class="nm">' + esc(p.name) + (p.id === S.me ? ' <span class="tag me">你</span>' : "") + "</div>";
-      if (S.party && S.party.score && S.party.seats && ["big2", "sevens", "fishing", "chinese", "holdem", "blackjack", "tenhalf"].indexOf(S.mode) >= 0) h += '<div class="hp" style="color:var(--warn)">' + (S.party.score[p.id] || 0) + ({ sevens: " 點", holdem: " 籌碼", blackjack: " 籌碼", tenhalf: " 籌碼" }[S.mode] || " 分") + "</div>";
+      if (S.party && S.party.score && S.party.seats && ["big2", "sevens", "fishing", "chinese", "holdem", "blackjack", "tenhalf", "mjtw", "mjjp"].indexOf(S.mode) >= 0) h += '<div class="hp" style="color:var(--warn)">' + (S.party.score[p.id] || 0) + ({ sevens: " 點", holdem: " 籌碼", blackjack: " 籌碼", tenhalf: " 籌碼", mjjp: " 點" }[S.mode] || " 分") + "</div>";
       else if (S.mode === "masq" && S.party) h += '<div class="hp" style="color:var(--warn)">💰 ' + (S.party.coins[p.id] || 0) + " / " + S.party.goal + "</div>";
       else if (S.mode === "brew" && S.party && S.party.players[p.id]) h += '<div class="hp" style="color:var(--warn)">' + S.party.players[p.id].pts + " 分</div>";
       else if (S.mode === "nimmt" && S.party) h += '<div class="hp" style="color:var(--warn)">🐮 ' + (S.party.heads[p.id] || 0) + " 頭</div>";
@@ -1593,6 +1595,108 @@
     return h;
   }
 
+  // ═════════ 麻將 ═════════
+  var MJ_NUM = ["一", "二", "三", "四", "五", "六", "七", "八", "九"], MJ_HON = ["東", "南", "西", "北", "白", "發", "中"], MJ_FL = ["春", "夏", "秋", "冬", "梅", "蘭", "竹", "菊"];
+  function mjName(t) { var n = Number(t.charAt(0)), s = t.charAt(1); return s === "z" ? MJ_HON[n - 1] : s === "f" ? MJ_FL[n - 1] : MJ_NUM[n - 1] + { m: "萬", p: "筒", s: "條" }[s]; }
+  function mt(t, attrs, cls) {
+    var tag = attrs ? "button" : "span", a = attrs && attrs !== "disabled" ? " " + attrs : attrs === "disabled" ? " disabled" : "";
+    if (t === "back") return "<" + tag + ' class="mj back ' + (cls || "") + '"' + a + "></" + tag + ">";
+    var n = Number(t.charAt(0)), s = t.charAt(1), inner;
+    if (s === "m") inner = "<b>" + MJ_NUM[n - 1] + '</b><i class="mm">萬</i>';
+    else if (s === "p") inner = '<b class="pp">' + n + '</b><i class="pp">筒</i>';
+    else if (s === "s") inner = '<b class="ss">' + n + '</b><i class="ss">條</i>';
+    else if (s === "z") inner = '<b class="hz z' + n + '">' + (n === 5 ? "" : MJ_HON[n - 1]) + "</b>";
+    else inner = '<b class="fl ' + (n <= 4 ? "fa" : "fb") + '">' + MJ_FL[n - 1] + "</b><i>" + ((n - 1) % 4 + 1) + "</i>";
+    return "<" + tag + ' class="mj ' + (s === "z" ? "hon " : "") + (cls || "") + '"' + a + ' title="' + mjName(t) + '">' + inner + "</" + tag + ">";
+  }
+  function mtRow(ts, cls) { return ts.map(function (t) { return mt(t, null, cls || "xs"); }).join(""); }
+  function mjMelds(ms, cls) {
+    return ms.map(function (m) {
+      var ts = m.type === "ankan" ? ["back", m.tiles[1], m.tiles[2], "back"] : m.tiles;
+      return '<span class="mj-meld">' + ts.map(function (t) { return mt(t, null, cls || "xs"); }).join("") + "</span>";
+    }).join("");
+  }
+  var mjSel = null, mjKey = null, mjRiichi = false;
+  function mjView(P) {
+    var me = S.me, TW = P.rule === "tw", h = "", seated = P.seats.indexOf(me) >= 0;
+    var key = P.turn + "|" + P.step + "|" + (P.hand || []).length + "|" + P.label;
+    if (key !== mjKey) { mjSel = null; mjKey = key; mjRiichi = false; }
+    var mine = P.step === "turn" && P.turn === me, O = mine ? P.opts : null;
+    // 結果
+    if (P.step === "result" && P.result) {
+      var R = P.result;
+      if (R.kind === "win") {
+        h += '<div class="head">' + (R.tile ? N(R.winner) + (R.tsumo ? " 自摸！" : " 胡了！") : N(R.winner) + " 八仙過海！") + "</div>";
+        if (R.tile && !R.tsumo) h += '<div class="muted small-t" style="text-align:center">' + N(R.from) + " 放槍</div>";
+        h += '<div class="mj-win"><div class="mj-hand">' + mtRow(R.hand, "sm") + (R.tile ? '<span class="gap"></span>' + mt(R.tile, null, "sm win") : "") + '</div><div class="mj-hand">' + mjMelds(R.melds, "xs") + (R.flowers && R.flowers.length ? '<span class="mj-meld">' + mtRow(R.flowers) + "</span>" : "") + "</div></div>";
+        var unit = TW ? " 台" : " 翻";
+        h += '<div class="mj-yaku">' + (TW && !R.yaku.length ? "<div><span>屁胡（沒有台）</span><b>0 台</b></div>" : "") + R.yaku.map(function (y) { return "<div><span>" + esc(y[0]) + "</span><b>" + (R.yakuman ? "役滿" : y[1] + unit) + "</b></div>"; }).join("") +
+          (R.dealerTai ? "<div><span>莊家" + (P.lian ? "（連 " + P.lian + "）" : "") + "</span><b>" + R.dealerTai + " 台</b></div>" : "") +
+          '<div class="tot"><span>合計</span><b>' + (TW ? (R.tai + (R.dealerTai || 0)) + " 台" : R.yakuman ? (R.yakuman > 1 ? R.yakuman + " 倍役滿" : "役滿") : R.han + " 翻 " + R.fu + " 符") + "</b></div></div>";
+      } else {
+        h += '<div class="head">流局</div>';
+        if (!TW) h += '<div class="muted small-t" style="text-align:center">' + (R.tenpai.length ? "聽牌：" + R.tenpai.map(N).join("、") : "大家都沒聽牌") + "</div>";
+        else h += '<div class="muted small-t" style="text-align:center">牌摸完了，莊家連莊</div>';
+      }
+      h += '<div class="mj-pay">' + P.seats.map(function (id) { var v = R.pay[id] || 0; return '<div class="' + (v > 0 ? "up" : v < 0 ? "down" : "") + '"><span>' + N(id) + (id === me ? "（你）" : "") + "</span><b>" + (v > 0 ? "+" : "") + v + "</b><small>" + P.score[id] + "</small></div>"; }).join("") + "</div>";
+      if (P.reveal) h += '<details class="mj-reveal"><summary>看大家的牌</summary>' + P.seats.map(function (id) { return '<div class="mj-hand"><small>' + N(id) + "</small>" + mtRow(P.reveal[id] || []) + mjMelds(P.melds[id] || []) + "</div>"; }).join("") + "</details>";
+      h += timerBar();
+      if (seated) { var ready = (P.ready || []).indexOf(me) >= 0; h += '<div class="row" style="justify-content:center"><button class="btn primary" data-a="mjNext"' + (ready ? " disabled" : "") + ">" + (ready ? "等其他人…" : "下一局 ▶") + "</button></div>"; }
+      return h;
+    }
+    // 牌桌資訊
+    var info = esc(P.label) + "・莊家 " + N(P.dealer) + "・剩 " + P.wall + " 張";
+    h += '<div class="mj-info"><span>' + info + "</span>" + (!TW ? '<span class="dora">寶牌指示 ' + mtRow(P.dora) + (P.sticks ? "・立直棒 " + P.sticks : "") + "</span>" : "") + "</div>";
+    // 提示
+    var C = P.claim, head;
+    if (C && C.mine && !C.chosen) head = N(C.from) + (C.kakan ? " 加槓 " : " 打出 ") + mjName(C.tile) + "，你要嗎？";
+    else if (C) head = (C.mine ? "等其他人決定…" : N(C.from) + " 打出 " + mjName(C.tile) + "…");
+    else if (mine) head = O.locked ? "已立直：只能打摸到的牌" : mjRiichi ? "立直：選一張打出去（發亮的牌才會聽牌）" : O.tsumo ? "可以自摸了！" : "輪到你：點一張牌，再點一次打出";
+    else head = P.turn ? "輪到 " + N(P.turn) : "";
+    h += '<div class="head">' + head + "</div>";
+    if (C && C.mine && !C.chosen) {
+      h += '<div class="mj-claim">' + mt(C.tile, null, "") + '<div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap">' +
+        (C.mine.ron ? '<button class="btn primary big" data-a="mjClaim" data-v="ron">胡！</button>' : "") +
+        (C.mine.kan ? '<button class="btn" data-a="mjClaim" data-v="kan">槓</button>' : "") +
+        (C.mine.pon ? '<button class="btn" data-a="mjClaim" data-v="pon">碰</button>' : "") +
+        C.mine.chi.map(function (p) { return '<button class="btn" data-a="mjClaim" data-v="chi:' + p.join(",") + '">吃 ' + mtRow(p.concat([C.tile]).sort(function (a, b) { return Number(a.charAt(0)) - Number(b.charAt(0)); })) + "</button>"; }).join("") +
+        '<button class="btn ghost" data-a="mjClaim" data-v="pass">過</button></div></div>';
+    }
+    h += P.last ? '<div class="desc">' + esc(P.last.text) + "</div>" : "";
+    h += timerBar();
+    // 其他人（從自己的下家開始）
+    var start = seated ? P.seats.indexOf(me) : 0, order = [];
+    for (var k = 0; k < P.seats.length; k++) order.push(P.seats[(start + k) % P.seats.length]);
+    var seatBox = function (id, isMe) {
+      var disc = P.discards[id] || [], lastI = P.lastDisc === id ? disc.length - 1 : -1;
+      return '<div class="mj-seat' + (P.turn === id ? " turn" : "") + (isMe ? " me" : "") + '"><div class="mj-who"><span class="wind' + (P.dealer === id ? " dealer" : "") + '">' + P.winds[id] + "</span><b>" + N(id) + (isMe ? "（你）" : "") + "</b>" +
+        (P.riichi.indexOf(id) >= 0 ? '<span class="rc">立直</span>' : "") + "<small>" + P.score[id] + (TW ? " 分" : " 點") + (isMe ? "" : "・" + P.counts[id] + " 張") + "</small></div>" +
+        ((P.melds[id] || []).length || (P.flowers[id] || []).length ? '<div class="mj-hand">' + mjMelds(P.melds[id] || []) + ((P.flowers[id] || []).length ? '<span class="mj-meld fl">' + mtRow(P.flowers[id]) + "</span>" : "") + "</div>" : "") +
+        '<div class="mj-river">' + disc.map(function (d, i) { return mt(d.t, null, "xs" + (d.riichi ? " rot" : "") + (d.taken ? " taken" : "") + (i === lastI ? " last" : "")); }).join("") + "</div></div>";
+    };
+    h += '<div class="mj-seats">' + order.slice(seated ? 1 : 0).map(function (id) { return seatBox(id, false); }).join("") + "</div>";
+    if (!seated) return h;
+    // 自己
+    h += seatBox(me, true);
+    var allowed = mine ? (mjRiichi ? O.riichi || [] : O.locked ? [P.drawn] : null) : null;
+    var tileBtn = function (t, extra) {
+      if (!mine || (allowed && allowed.indexOf(t) < 0)) return mt(t, null, extra + (mine ? " dim" : ""));
+      return mt(t, 'data-a="mjTap" data-v="' + t + '"', extra + (mjSel === t ? " sel" : "") + (mjRiichi ? " legal" : ""));
+    };
+    h += '<div class="mj-hand mine">' + P.hand.map(function (t) { return tileBtn(t, ""); }).join("") + (P.drawn ? '<span class="gap"></span>' + tileBtn(P.drawn, "drawn") : "") + "</div>";
+    if (P.myWaits && P.myWaits.length) h += '<div class="muted small-t" style="text-align:center">聽牌：' + P.myWaits.map(mjName).join("、") + "</div>";
+    if (mine) {
+      var btns = "";
+      if (O.tsumo) btns += '<button class="btn primary big" data-a="mjTsumo">自摸！</button>';
+      if (mjSel) btns += '<button class="btn' + (O.tsumo ? "" : " primary") + '" data-a="mjGo">' + (mjRiichi ? "立直打出 " : "打出 ") + mjName(mjSel) + "</button>";
+      (O.ankan || []).forEach(function (t) { btns += '<button class="btn" data-a="mjKan" data-v="ankan:' + t + '">暗槓 ' + mjName(t) + "</button>"; });
+      (O.kakan || []).forEach(function (t) { btns += '<button class="btn" data-a="mjKan" data-v="kakan:' + t + '">加槓 ' + mjName(t) + "</button>"; });
+      if (O.riichi && !O.locked) btns += '<button class="btn' + (mjRiichi ? " on" : "") + '" data-a="mjRiichi">' + (mjRiichi ? "取消立直" : "立直") + "</button>";
+      if (btns) h += '<div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap">' + btns + "</div>";
+    }
+    return h;
+  }
+
   // ═════════ 撲克牌遊戲 ═════════
   var PC_SUIT = { S: "♠", H: "♥", D: "♦", C: "♣" }, PC_RANK = { 1: "A", 11: "J", 12: "Q", 13: "K" };
   function pc(c, attrs, cls) {
@@ -1786,7 +1890,7 @@
   function partyView() {
     var P = S.party;
     if (!P) return '<div class="head">準備中…</div>';
-    var html = { timeline: timelineView, undercover: undercoverView, justone: justoneView, hum: humView, keyword: keywordView, draw: drawView, telephone: telephoneView, dice: diceView, cards: cardsView, kwchain: kwchainView, halli: halliView, uno: unoView, emoji: emojiView, quiz: quizView, fill: fillView, bingo: bingoView, liarbar: liarbarView, nimmt: nimmtView, roach: roachView, letter: letterView, muffin: muffinView, masq: masqView, brew: brewView, big2: big2View, sevens: sevensView, fishing: fishingView, chinese: chineseView, holdem: holdemView, blackjack: bankView, tenhalf: bankView }[P.kind](P);
+    var html = { timeline: timelineView, undercover: undercoverView, justone: justoneView, hum: humView, keyword: keywordView, draw: drawView, telephone: telephoneView, dice: diceView, cards: cardsView, kwchain: kwchainView, halli: halliView, uno: unoView, emoji: emojiView, quiz: quizView, fill: fillView, bingo: bingoView, liarbar: liarbarView, nimmt: nimmtView, roach: roachView, letter: letterView, muffin: muffinView, masq: masqView, brew: brewView, big2: big2View, sevens: sevensView, fishing: fishingView, chinese: chineseView, holdem: holdemView, blackjack: bankView, tenhalf: bankView, mahjong: mjView }[P.kind](P);
     var pc = partyAnsClip() || (P.kind === "cards" && P.step === "reveal" ? P.clip : null);
     return html + (pc ? ansReplayBtn(pc) : "");
   }
@@ -2336,6 +2440,13 @@
     if (a === "setMasqSet") return send({ t: "settings", masqSet: v });
     if (a === "setBots") return send({ t: "settings", bots: Number(v) });
     if (a === "setBanker") return send({ t: "settings", banker: v });
+    if (a === "mjTap") { if (mjSel === v) { mjSel = null; return send({ t: "act", a: "discard", tile: v, riichi: mjRiichi }); } mjSel = v; return render(); }
+    if (a === "mjGo") { var mjt = mjSel; mjSel = null; if (mjt) return send({ t: "act", a: "discard", tile: mjt, riichi: mjRiichi }); return; }
+    if (a === "mjTsumo") return send({ t: "act", a: "tsumo" });
+    if (a === "mjKan") return send({ t: "act", a: v.split(":")[0], tile: v.split(":")[1] });
+    if (a === "mjRiichi") { mjRiichi = !mjRiichi; mjSel = null; return render(); }
+    if (a === "mjClaim") { document.querySelectorAll('[data-a="mjClaim"]').forEach(function (x) { x.disabled = true; }); return send({ t: "act", a: "claim", choice: v }); }
+    if (a === "mjNext") return send({ t: "act", a: "next" });
     if (a === "b2Sel") { var bi2 = b2Sel.indexOf(v); if (bi2 >= 0) b2Sel.splice(bi2, 1); else b2Sel.push(v); return render(); }
     if (a === "b2Clear") { b2Sel = []; return render(); }
     if (a === "b2Play") return send({ t: "act", a: "play", cards: b2Sel.join(",") });
