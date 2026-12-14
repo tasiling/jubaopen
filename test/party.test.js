@@ -14,7 +14,7 @@ function fire() { const live = timers.filter((t) => !t.done); timers = []; for (
 let passed = 0;
 function ok(cond, msg) { if (!cond) throw new Error("失敗：" + msg); passed++; }
 function expectErr(fn, msg) { let e = null; try { fn(); } catch (x) { e = x; } ok(e && e.name !== "TypeError" && e.name !== "ReferenceError", msg + "（應該要報錯）" + (e ? "：" + e.message : "")); }
-const DEFAULTS = { timeline: 8, undercover: 3, justone: 13, hum: 2, keyword: 10, draw: 2, telephone: 0, dice: 5, cards: 5, kwchain: 3, halli: 5, uno: 1, emoji: 1, quiz: 10, fill: 10, bingo: 1, liarbar: 0, nimmt: 1, roach: 0, letter: 3, muffin: 0 };
+const DEFAULTS = { timeline: 8, undercover: 3, justone: 13, hum: 2, keyword: 10, draw: 2, telephone: 0, dice: 5, cards: 5, kwchain: 3, halli: 5, uno: 1, emoji: 1, quiz: 10, fill: 10, bingo: 1, liarbar: 0, nimmt: 1, roach: 0, letter: 3, muffin: 0, masq: 0, brew: 0 };
 function room(mode, n, songs) {
   timers = [];
   const r = new Room("1234", opts(mode));
@@ -433,6 +433,185 @@ const yearSongs = () => {
   r.act(b, "pass", { claim: card, to: c });
   ok(ms.chain.to === c && !ms.chain.peeked, "蟑螂撲克：傳給下一個人");
   expectErr(() => r.act(c, "peek", {}), "蟑螂撲克：大家都看過就不能再偷看");
+}
+
+// ── 化妝舞會 ──
+{
+  const { r } = room("masq", 4);
+  const ms = r.ms, M = Room.modes.masq;
+  ok(ms.center.length === 2 && ms.order.every((id) => ms.coins[id] === 6), "化妝舞會：4 人，每人 6 金幣，中間 2 張面具");
+  ok(r.view(ms.order[1]).party.open && r.view(ms.order[1]).party.open[ms.order[0]], "化妝舞會：開場大家都看得到所有面具");
+  fire();
+  ok(ms.step === "turn" && !r.view(ms.order[1]).party.open, "化妝舞會：開場結束後面具蓋起來");
+  const [a, b, c, d] = ms.order;
+  expectErr(() => r.act(a, "look", {}), "化妝舞會：前 4 回合不能偷看");
+  const ca = ms.card[a], cb = ms.card[b];
+  r.act(a, "swap", { target: b, swap: true });
+  ok(ms.card[a] === cb && ms.card[b] === ca && !ms.memo[a].fresh && !ms.memo[b].fresh, "化妝舞會：真的交換，兩人都不確定自己的面具了");
+  const cc = ms.card[c];
+  r.act(b, "swap", { target: c, swap: false });
+  ok(ms.card[c] === cc && ms.memo[b].fresh === false && ms.memo[c].fresh === false, "化妝舞會：假裝交換，面具沒變，但被換的人不確定");
+  r.act(c, "swap", { target: "c0", swap: true });
+  ok(ms.card.c0 === cc, "化妝舞會：可以和中間的面具交換");
+  r.act(d, "swap", { target: a, swap: false });
+  ok(ms.turn === a && ms.turnNo === 5, "化妝舞會：前 4 回合結束");
+  r.act(a, "look", {});
+  ok(ms.memo[a].fresh && ms.memo[a].mask === ms.card[a] && r.view(a).party.memo.mask === ms.card[a], "化妝舞會：偷看後知道自己的面具");
+  // 宣告，沒人反對
+  ms.card[b] = "king"; ms.card[c] = "queen"; ms.card[d] = "judge"; ms.card[a] = "thief"; ms.card.c0 = "spy"; ms.card.c1 = "bishop";
+  ms.coins = { [a]: 6, [b]: 6, [c]: 6, [d]: 6 };
+  r.act(b, "announce", { mask: "king" });
+  ok(ms.step === "claim" && ms.claim.queue[0] === c, "化妝舞會：宣告後由下一位決定要不要喊");
+  r.act(c, "claim", { yes: false }); r.act(d, "claim", { yes: false }); r.act(a, "claim", { yes: false });
+  ok(ms.coins[b] === 9 && ms.turn === c, "化妝舞會：沒人反對，國王拿 3 金幣");
+  // 有人反對：說謊的人罰 1 金幣
+  r.act(c, "announce", { mask: "king" });
+  r.act(d, "claim", { yes: true }); r.act(a, "claim", { yes: false }); r.act(b, "claim", { yes: true });
+  ok(ms.step === "reveal" && ms.reveal.truth.join() === b && ms.reveal.liars.length === 2, "化妝舞會：翻開面具，只有真的國王是對的");
+  fire();
+  ok(ms.coins[b] === 12 && ms.coins[c] === 5 && ms.coins[d] === 5 && ms.court === 2, "化妝舞會：真的國王拿 3，說謊的兩人各罰 1 到法院");
+  // 法官拿走法院
+  r.act(d, "announce", { mask: "judge" });
+  r.act(a, "claim", { yes: false }); r.act(b, "claim", { yes: false }); r.act(c, "claim", { yes: false });
+  ok(ms.coins[d] === 7 && ms.court === 0, "化妝舞會：法官拿走法院的金幣");
+  // 13 金幣獲勝
+  r.act(a, "announce", { mask: "thief" });
+  r.act(b, "claim", { yes: false }); r.act(c, "claim", { yes: false }); r.act(d, "claim", { yes: false });
+  ok(ms.coins[a] === 8 && ms.coins[d] === 6 && ms.coins[b] === 11, "化妝舞會：小偷從左右鄰居各拿 1");
+  r.act(b, "announce", { mask: "queen" });
+  r.act(c, "claim", { yes: false }); r.act(d, "claim", { yes: false }); r.act(a, "claim", { yes: false });
+  ok(r.status === "ended" && r.winnerId === b, "化妝舞會：到 13 金幣就贏");
+}
+{
+  // 間諜、女巫、主教平手、審判官、說謊付罰金到 0 結束
+  const { r } = room("masq", 3);
+  const ms = r.ms; fire();
+  const [a, b, c] = ms.order;
+  ms.turnNo = 5; ms.turn = a;
+  ms.setKeys = ["spy", "witch", "bishop", "king", "queen", "judge"];
+  ms.card[a] = "spy"; ms.card[b] = "witch"; ms.card[c] = "bishop"; ms.card.c0 = "king"; ms.card.c1 = "queen"; ms.card.c2 = "judge";
+  r.act(a, "announce", { mask: "spy" }); r.act(b, "claim", { yes: false }); r.act(c, "claim", { yes: false });
+  ok(ms.step === "ask" && r.view(a).party.myAsk.kind === "spy" && !r.view(b).party.myAsk, "化妝舞會：間諜要選一張面具偷看");
+  r.act(a, "ans", { target: "c0" });
+  ok(r.view(a).party.myAsk.seen.theirs === "king" && r.view(a).party.myAsk.seen.mine === "spy", "化妝舞會：間諜看到自己和對方的面具");
+  r.act(a, "ans", { swap: true });
+  ok(ms.card[a] === "king" && ms.card.c0 === "spy" && ms.memo[a].mask === "king" && ms.memo[a].fresh, "化妝舞會：間諜交換後知道自己是國王");
+  ms.coins = { [a]: 3, [b]: 8, [c]: 8 };
+  r.act(b, "announce", { mask: "witch" }); r.act(c, "claim", { yes: false }); r.act(a, "claim", { yes: false });
+  r.act(b, "ans", { target: a });
+  ok(ms.coins[b] === 3 && ms.coins[a] === 8, "化妝舞會：女巫交換全部金幣");
+  ms.coins = { [a]: 7, [b]: 7, [c]: 2 };
+  r.act(c, "announce", { mask: "bishop" }); r.act(a, "claim", { yes: false }); r.act(b, "claim", { yes: false });
+  ok(ms.step === "ask" && ms.ask.kind === "bishop" && ms.ask.choices.length === 2, "化妝舞會：最有錢的平手，主教自己選");
+  r.act(c, "ans", { target: b });
+  ok(ms.coins[b] === 5 && ms.coins[c] === 4, "化妝舞會：主教拿 2 金幣");
+  ms.setKeys.push("inquisitor"); ms.card.c1 = "inquisitor";
+  ms.card[a] = "inquisitor"; ms.card.c1 = "queen";
+  r.act(a, "announce", { mask: "inquisitor" }); r.act(b, "claim", { yes: false }); r.act(c, "claim", { yes: false });
+  r.act(a, "ans", { target: b });
+  ok(ms.ask.kind === "confess" && ms.ask.pid === b, "化妝舞會：審判官指定的人要說出自己的面具");
+  r.act(b, "ans", { mask: "king" });
+  ok(ms.coins[b] === 1 && ms.coins[a] === 11, "化妝舞會：說錯了，付審判官 4 金幣");
+  // 說謊罰到 0 金幣，遊戲結束
+  ms.coins[b] = 1;
+  r.act(b, "announce", { mask: "judge" }); r.act(c, "claim", { yes: true }); r.act(a, "claim", { yes: false });
+  fire();
+  ok(r.status === "ended" && r.winnerId === a, "化妝舞會：有人金幣歸零，最有錢的人贏");
+}
+{
+  // 隨機面具組合一定有法官，也有賺錢的面具
+  for (let i = 0; i < 30; i++) {
+    timers = [];
+    const r = new Room("1234", opts("masq"));
+    r.settings.masqSet = "random";
+    const n = 3 + (i % 6);
+    for (let k = 0; k < n; k++) r.addPlayer("玩家" + k);
+    r.start(r.players[0].id);
+    const s = r.ms.setKeys;
+    ok(s.length === Math.max(6, n) && s.includes("judge") && (s.includes("king") || s.includes("queen") || s.includes("widow") || s.includes("peasant")) && s.filter((k) => k === "peasant").length !== 1, "化妝舞會：隨機組合合理（" + n + " 人）");
+  }
+}
+
+// ── 魔女的佳釀 ──
+{
+  const { r } = room("brew", 3);
+  const ms = r.ms, B = Room.modes.brew;
+  ok(ms.step === "pick" && ms.blocked.length === 2, "魔女的佳釀：3 人，每組有 2 張角色不能挑");
+  const [a, b, c] = ms.order;
+  ok(ms.res[a].r === 1 && ms.res[a].gold === 2, "魔女的佳釀：開局每人 3 種材料各 1、金塊 2");
+  ms.blocked = [];
+  expectErr(() => r.act(a, "pick", { roles: ["wolf", "wolf", "snake", "herb", "alch"] }), "魔女的佳釀：不能挑重複的");
+  r.act(a, "pick", { roles: ["wolf", "snake", "wizard", "cutpurse", "warlock"] });
+  r.act(b, "pick", { roles: ["wolf", "herb", "wizard", "cutpurse", "fort"] });
+  r.act(c, "pick", { roles: ["wolf", "assist", "alch", "monk", "warlock"] });
+  ok(ms.step === "lead" && ms.round.leader === ms.leader, "魔女的佳釀：大家挑好後開始第一輪");
+  ms.round.leader = a;
+  r.act(a, "lead", { role: "wolf" });
+  ok(ms.step === "follow" && r.view(b).party.mustFollow, "魔女的佳釀：手上有同一張就一定要出");
+  r.act(b, "follow", { claim: true });
+  ok(ms.round.holder === b, "魔女的佳釀：喊「我才是」搶走角色");
+  r.act(c, "follow", { claim: false });
+  ok(ms.res[c].r === 2 && ms.res[b].r === 4 && ms.res[a].r === 1, "魔女的佳釀：就這樣吧拿 1 份，最後喊的人拿 3 份，被搶的人什麼都沒有");
+  fire();
+  ok(ms.step === "lead" && ms.round.leader === b, "魔女的佳釀：拿到完整能力的人帶下一輪");
+  // 沒人有的角色直接執行；巫師買銅鍋，多交 1 份換試管
+  ms.res[b] = { r: 3, w: 2, g: 1, gold: 0, vial: 0 };
+  r.act(b, "lead", { role: "wizard" });
+  ok(ms.step === "follow" && ms.round.queue[ms.round.qi] === a, "魔女的佳釀：a 也有巫師");
+  ms.res[a] = { r: 0, w: 0, g: 0, gold: 5, vial: 0 };
+  r.act(a, "follow", { claim: false });
+  ok(ms.cards[a].length === 0 && ms.res[a].gold === 5, "魔女的佳釀：買不起就沒有效果");
+  ok(ms.cards[b].length === 1 && ms.cards[b][0].pts === 2 && ms.res[b].r === 1 && ms.res[b].w === 1, "魔女的佳釀：巫師用材料買下最便宜的銅鍋");
+  ok(ms.step === "ask" && ms.ask.kind === "vial", "魔女的佳釀：買鍋後可以多交 1 份材料換試管");
+  r.act(b, "ans", { color: "g" });
+  ok(ms.res[b].vial === 1 && ms.res[b].g === 0 && r.scores[b] === 3, "魔女的佳釀：鍋子 2 分加試管 1 分");
+  fire();
+  // 扒手：就這樣吧的人少交 1 個
+  ms.res[a].gold = 9; ms.res[c].gold = 6; ms.res[b].gold = 7;
+  r.act(b, "lead", { role: "cutpurse" });
+  r.act(a, "follow", { claim: false });
+  ok(ms.round.protect[a], "魔女的佳釀：扒手的就這樣吧＝待會少交 1 個");
+  ok(ms.res[a].gold === 7 && ms.res[c].gold === 4, "魔女的佳釀：a 交 3-1=2、c 交 2");
+  ok(ms.cards[b].length === 2 && ms.cards[b][1].t === "gold" && ms.pool.gold === 0, "魔女的佳釀：湊滿 4 就拿走金櫃");
+  fire();
+  // 乞丐修士：補自己的材料湊滿
+  ms.res[c] = { r: 4, w: 4, g: 0, gold: 0, vial: 0 }; ms.res[a] = { r: 2, w: 1, g: 1, gold: 0, vial: 0 }; ms.res[b] = { r: 1, w: 0, g: 0, gold: 0, vial: 0 };
+  ms.round.leader = c;
+  r.act(c, "lead", { role: "monk" });
+  ok(ms.step === "ask" && ms.ask.kind === "addIng" && ms.ask.n === 2 && ms.pool.ing.r === 1, "魔女的佳釀：乞丐修士討到 1 份，還差 2 份可以自己補");
+  r.act(c, "ans", { colors: ["r", "w"] });
+  ok(ms.cards[c].length === 1 && ms.cards[c][0].t === "ing" && ms.res[c].r === 3, "魔女的佳釀：補滿就拿走藥櫃");
+  fire();
+}
+{
+  // 術士與魔咒書、烏鴉結束
+  const { r } = room("brew", 4);
+  const ms = r.ms;
+  ok(ms.blocked.length === 1, "魔女的佳釀：4 人，每組 1 張角色不能挑");
+  ms.blocked = [];
+  const [a, b, c, d] = ms.order;
+  ms.order.forEach((id) => r.act(id, "pick", { roles: ["warlock", "wolf", "snake", "herb", "fort"] }));
+  ms.round.leader = a;
+  ms.spells = ["serpens", "copia", "optio", "magus", "strix", "sanatio", "herba", "lupus"];
+  r.act(a, "lead", { role: "warlock" });
+  r.act(b, "follow", { claim: false }); r.act(c, "follow", { claim: false }); r.act(d, "follow", { claim: false });
+  ok(ms.res[b].gold === 3, "魔女的佳釀：術士的就這樣吧拿 1 金塊");
+  ok(ms.res[a].w === 0 && ms.res[a].vial === 2, "魔女的佳釀：蛇毒咒，1 份蛇毒換 2 支試管");
+  fire();
+  // 烏鴉：把 4 張烏鴉牌放到大家面前，組結束時遊戲結束
+  ms.cards[a] = [{ t: "copper", pts: 4, raven: true }, { t: "iron", pts: 6, raven: true }];
+  ms.cards[b] = [{ t: "gold", pts: 3, raven: true }, { t: "ing", pts: 5, raven: true }];
+  ms.order.forEach((id) => { ms.hands[id] = []; });
+  Room.modes.brew.beginRound(r, a);
+  ok(r.status === "ended" && r.winnerId === a, "魔女的佳釀：桌上 4 張烏鴉，組結束時遊戲結束，分數最高的人贏");
+}
+{
+  // 自動：時間到會幫忙挑、出牌、選擇
+  const { r } = room("brew", 5);
+  const ms = r.ms;
+  ok(ms.blocked.length === 0, "魔女的佳釀：5 人不擋角色");
+  for (let i = 0; i < 400 && r.status === "playing"; i++) fire();
+  ok(r.status === "ended" || ms.set >= 3, "魔女的佳釀：全部交給時間到也能一直玩下去");
 }
 
 // ── 吸爆鬆餅 ──

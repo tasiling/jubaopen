@@ -41,7 +41,7 @@ with sync_playwright() as pw:
     check(wait_for(lambda: a.locator(".list-pl").count() == 3), "房間：三個人都進來了")
     check(a.locator(".tab").count() == 5, "遊戲櫃：五個分類")
     a.click("[data-a=lobbyTab][data-v=cards]")
-    check(a.locator(".gcard").count() == 5 and "UNO" in a.inner_text(".games"), "遊戲櫃：卡牌桌遊有五款")
+    check(a.locator(".gcard").count() == 6 and "UNO" in a.inner_text(".games") and "魔女的佳釀" in a.inner_text(".games"), "遊戲櫃：卡牌桌遊有六款")
     a.click("[data-a=pickGame][data-v=uno]")
     check(wait_for(lambda: "UNO" in b.inner_text(".now-name")), "房主點 UNO，其他人看到現在要玩 UNO")
     check("可以疊加" in a.inner_text(".now"), "房主看得到 UNO 的設定")

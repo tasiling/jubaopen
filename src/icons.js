@@ -223,16 +223,31 @@
       "</g>";
   })();
 
-  I.liarbar = (function () {
-    var m = lin("lb-m", "d", [[0, "#e3a6ff"], [0.5, "#9b3bea"], [1, "#4a0f8a"]]), g = lin("lb-g", "d", GOLD), cd = lin("lb-c", "v", CREAM);
+  I.masq = (function () {
+    var m = lin("mq-m", "d", [[0, "#e3a6ff"], [0.5, "#9b3bea"], [1, "#4a0f8a"]]), g = lin("mq-g", "d", GOLD), cd = lin("mq-c", "v", CREAM);
     return '<g ' + SH + '>' +
-      '<g transform="rotate(14 46 46)"><rect x="36" y="32" width="20" height="28" rx="3.5" fill="' + cd + '" stroke="#d9b07a" stroke-width="1.4"/>' +
-      '<text x="46" y="51.5" font-family="Georgia,serif" font-weight="700" font-size="15" fill="#c2185b" text-anchor="middle">A</text></g>' +
-      '<path d="M4 24 C10 16 22 16 32 24 C42 16 54 16 60 24 C60 36 50 42 42 40 C36 38 34 34 32 34 C30 34 28 38 22 40 C14 42 4 36 4 24 Z" fill="' + m + '" stroke="' + g + '" stroke-width="1.8" stroke-linejoin="round"/>' +
+      '<ellipse cx="46" cy="55" rx="11" ry="4" fill="#b07a00"/><rect x="35" y="47" width="22" height="8" fill="' + g + '"/><ellipse cx="46" cy="47" rx="11" ry="4" fill="#ffe58a"/>' +
+      '<ellipse cx="46" cy="47" rx="11" ry="4" fill="#fff3a8" opacity=".6"/><rect x="35" y="40" width="22" height="7" fill="' + g + '"/><ellipse cx="46" cy="40" rx="11" ry="4" fill="#ffe58a" stroke="#c78a00" stroke-width=".8"/>' +
+      '<text x="46" y="42.2" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="5.5" fill="#b07a00" text-anchor="middle">$</text>' +
+'<path d="M4 24 C10 16 22 16 32 24 C42 16 54 16 60 24 C60 36 50 42 42 40 C36 38 34 34 32 34 C30 34 28 38 22 40 C14 42 4 36 4 24 Z" fill="' + m + '" stroke="' + g + '" stroke-width="1.8" stroke-linejoin="round"/>' +
       '<ellipse cx="19.5" cy="29" rx="7" ry="4.6" transform="rotate(10 19.5 29)" fill="#0d0820"/><ellipse cx="44.5" cy="29" rx="7" ry="4.6" transform="rotate(-10 44.5 29)" fill="#0d0820"/>' +
       '<circle cx="32" cy="22.5" r="2.6" fill="' + g + '"/>' +
       '<path d="M9 21 Q14 17.5 20 18" stroke="#fff" stroke-opacity=".6" stroke-width="1.8" stroke-linecap="round" fill="none"/>' +
       '<path d="M52 18 C54 8 60 4 62 3 C60 8 59 13 55 19 Z" fill="#ff7ad9"/><path d="M48 18 C48 10 52 5 54 4 C53 9 53 13 51 19 Z" fill="' + g + '"/>' +
+      "</g>";
+  })();
+
+  I.liarbar = (function () {
+    var beer = lin("lb-b", "h", [[0, "#ffb300"], [0.5, "#ffd84d"], [1, "#e08a00"]]), glass = lin("lb-gl", "h", [[0, "rgba(255,255,255,.55)"], [1, "rgba(255,255,255,.15)"]]), cd = lin("lb-c", "v", CREAM);
+    return '<g ' + SH + '>' +
+      '<g transform="rotate(-14 16 44)"><rect x="5" y="30" width="20" height="28" rx="3.5" fill="' + cd + '" stroke="#d9b07a" stroke-width="1.4"/>' +
+      '<text x="15" y="49.5" font-family="Georgia,serif" font-weight="700" font-size="15" fill="#c2185b" text-anchor="middle">A</text></g>' +
+      '<path d="M47 24 H52 Q60 24 60 33 V40 Q60 49 52 49 H47" fill="none" stroke="#e9e4fb" stroke-width="4.5" stroke-linecap="round"/>' +
+      '<rect x="20" y="18" width="29" height="40" rx="5" fill="' + glass + '" stroke="#fff" stroke-opacity=".8" stroke-width="1.6"/>' +
+      '<rect x="23" y="26" width="23" height="29" rx="3" fill="' + beer + '"/>' +
+      '<circle cx="29" cy="45" r="1.3" fill="#fff" opacity=".7"/><circle cx="37" cy="38" r="1.1" fill="#fff" opacity=".7"/><circle cx="33" cy="50" r=".9" fill="#fff" opacity=".7"/>' +
+      '<path d="M18 24 C16 16 24 13 27 16 C29 10 38 10 40 15 C44 12 52 16 50 23 C50 27 46 28 44 27 L22 27 C19 27 18 26 18 24 Z" fill="#fffaf0"/>' +
+      '<rect x="24" y="30" width="3" height="22" rx="1.5" fill="#fff" opacity=".55"/>' +
       "</g>";
   })();
 
@@ -325,6 +340,20 @@
       [[22, 27], [33, 20], [41, 29], [29, 32], [47, 33], [17, 34]].map(function (c) { return '<ellipse cx="' + c[0] + '" cy="' + c[1] + '" rx="2.2" ry="1.6" fill="#3a1a05"/>'; }).join("") +
       shine(22, 22, 4.5, 2.4, -25, 0.55) +
       "</g>" + spark(53, 9, 5.5, "#fff3a8");
+  })();
+
+  I.brew = (function () {
+    var pot = rad("bw-p", ".4", ".3", ".85", [[0, "#6a5aa8"], [0.6, "#2a2050"], [1, "#120c26"]]), brewc = rad("bw-l", ".5", ".4", ".7", [[0, "#d8ff8a"], [0.6, "#58e05a"], [1, "#1f9e45"]]);
+    var vial = lin("bw-v", "v", [[0, "#ffb3ea"], [1, "#d6248f"]]);
+    return '<g ' + SH + '>' +
+      '<path d="M14 54 L10 60 M50 54 L54 60" stroke="#2a2050" stroke-width="3.4" stroke-linecap="round"/>' +
+      '<path d="M8 30 Q8 58 32 58 Q56 58 56 30 Z" fill="' + pot + '"/>' +
+      '<ellipse cx="32" cy="30" rx="25" ry="7" fill="#3d2f72"/><ellipse cx="32" cy="30" rx="21" ry="5" fill="' + brewc + '"/>' +
+      '<circle cx="24" cy="26" r="3.4" fill="#9dff7a" stroke="#1f9e45" stroke-width=".8"/><circle cx="36" cy="22" r="2.6" fill="#9dff7a" stroke="#1f9e45" stroke-width=".8"/><circle cx="31" cy="14" r="2" fill="#c8ff9e" opacity=".9"/><circle cx="40" cy="9" r="1.4" fill="#c8ff9e" opacity=".8"/>' +
+      '<path d="M13 37 Q14 48 21 53" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/>' +
+      '<g transform="rotate(16 54 20)"><rect x="50.5" y="6" width="7" height="4" rx="1" fill="#c9a874"/><path d="M51 10 h6 v4 q5 4 5 10 q0 7 -8 7 q-8 0 -8 -7 q0 -6 5 -10 z" fill="' + vial + '" stroke="#fff" stroke-opacity=".7" stroke-width="1"/>' +
+      '<ellipse cx="51" cy="21" rx="1.5" ry="3" fill="#fff" opacity=".6"/></g>' +
+      "</g>";
   })();
 
   // ── 分類（分頁上的小圖示）──
