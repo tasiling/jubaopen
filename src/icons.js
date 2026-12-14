@@ -356,6 +356,57 @@
       "</g>";
   })();
 
+  // 撲克牌圖示用：一張白色撲克牌
+  function pcard(x, y, rot, rank, suit, red, fill) {
+    return '<g transform="rotate(' + rot + " " + (x + 12) + " " + (y + 17) + ')"><rect x="' + x + '" y="' + y + '" width="24" height="34" rx="3.5" fill="' + (fill || "url(#pk-w)") + '" stroke="#cfc7ea" stroke-width="1"/>' +
+      '<text x="' + (x + 12) + '" y="' + (y + 15) + '" font-family="Georgia,serif" font-weight="800" font-size="12" fill="' + (red ? "#d61f3c" : "#1b1530") + '" text-anchor="middle">' + rank + '</text>' +
+      '<text x="' + (x + 12) + '" y="' + (y + 29) + '" font-family="Arial,sans-serif" font-size="12" fill="' + (red ? "#d61f3c" : "#1b1530") + '" text-anchor="middle">' + suit + "</text></g>";
+  }
+  lin("pk-w", "v", [[0, "#ffffff"], [1, "#e6e1f5"]]);
+  I.big2 = (function () {
+    var crown = lin("b2-c", "v", GOLD);
+    return '<g ' + SH + '>' + pcard(2, 20, -18, "A", "♥", true) + pcard(20, 16, 0, "K", "♣", false) + pcard(38, 20, 18, "2", "♠", false) +
+      '<path d="M32 1 L36 9 L41 3 L43 12 L21 12 L23 3 L28 9 Z" fill="' + crown + '" stroke="#c78a00" stroke-width=".8" stroke-linejoin="round"/></g>';
+  })();
+  I.sevens = (function () {
+    return '<g ' + SH + '>' + pcard(2, 20, 0, "6", "♦", true) + pcard(20, 14, 0, "7", "♠", false) + pcard(38, 20, 0, "8", "♦", true) +
+      '<rect x="19" y="13" width="26" height="36" rx="4.5" fill="none" stroke="#ffd84d" stroke-width="2.2"/></g>';
+  })();
+  I.fishing = (function () {
+    var badge = rad("fs-b", ".35", ".3", ".8", [[0, "#fff3a8"], [0.5, "#ffc93c"], [1, "#c78a00"]]);
+    return '<g ' + SH + '>' + pcard(6, 14, -12, "3", "♥", true) + pcard(28, 16, 10, "7", "♦", true) +
+      '<circle cx="47" cy="49" r="10" fill="' + badge + '" stroke="#fff" stroke-width="1.6"/><text x="47" y="53" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="10" fill="#8a5a00" text-anchor="middle">10</text></g>';
+  })();
+  I.chinese = (function () {
+    var rows = "", colors = [["#ff7ad9", "#d6248f"], ["#7cc4ff", "#1663d6"], ["#a8ffd6", "#11b874"]];
+    [[3, 8], [5, 25], [5, 42]].forEach(function (r, i) {
+      var g = lin("cn-" + i, "v", [[0, colors[i][0]], [1, colors[i][1]]]);
+      for (var k = 0; k < r[0]; k++) rows += '<rect x="' + (32 - r[0] * 5.5 + k * 11) + '" y="' + r[1] + '" width="10" height="14" rx="2" fill="' + g + '" stroke="#fff" stroke-width="1"/>';
+    });
+    return '<g ' + SH + '>' + rows + "</g>";
+  })();
+  I.holdem = (function () {
+    var chip = function (cx, cy, c1, c2, id) {
+      var g = rad(id, ".4", ".35", ".75", [[0, c1], [1, c2]]);
+      return '<ellipse cx="' + cx + '" cy="' + (cy + 3) + '" rx="12" ry="5" fill="' + c2 + '"/><ellipse cx="' + cx + '" cy="' + cy + '" rx="12" ry="5" fill="' + g + '" stroke="#fff" stroke-width="1.2" stroke-dasharray="3 3"/>';
+    };
+    return '<g ' + SH + '>' + pcard(6, 8, -14, "A", "♠", false) + pcard(22, 6, 6, "A", "♥", true) +
+      chip(46, 54, "#ff8a8a", "#b3112c", "hd-c1") + chip(46, 48, "#7cc4ff", "#1663d6", "hd-c2") + chip(46, 42, "#a8ffd6", "#11b874", "hd-c3") + "</g>";
+  })();
+  I.blackjack = (function () {
+    var badge = rad("bj-b", ".35", ".3", ".8", [[0, "#ffb3b3"], [0.5, "#ff2d4a"], [1, "#a50f26"]]);
+    return '<g ' + SH + '>' + pcard(8, 10, -10, "A", "♠", false) + pcard(26, 12, 10, "K", "♥", true) +
+      '<circle cx="46" cy="50" r="11" fill="' + badge + '" stroke="#fff" stroke-width="1.6"/><text x="46" y="54.5" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="12" fill="#fff" text-anchor="middle">21</text></g>';
+  })();
+  I.tenhalf = (function () {
+    var badge = rad("th-b", ".35", ".3", ".8", [[0, "#c8fcff"], [0.5, "#20c4dc"], [1, "#0b6f86"]]);
+    return '<g ' + SH + '>' + pcard(8, 10, -10, "10", "♣", false) + pcard(26, 12, 10, "Q", "♦", true) +
+      '<rect x="32" y="41" width="28" height="18" rx="9" fill="' + badge + '" stroke="#fff" stroke-width="1.6"/><text x="46" y="54.5" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="11" fill="#fff" text-anchor="middle">10½</text></g>';
+  })();
+  I["cat-poker"] = (function () {
+    return '<g ' + SH + '>' + pcard(8, 14, -14, "A", "♠", false) + pcard(22, 12, 8, "A", "♥", true) + "</g>";
+  })();
+
   // ── 分類（分頁上的小圖示）──
   I["cat-sing"] = (function () {
     var head = rad("cs-h", ".35", ".3", ".8", [[0, "#ffffff"], [0.45, "#c9cfe6"], [1, "#5d6488"]]), hand = lin("cs-hd", "h", [[0, "#a5106d"], [0.45, "#ff5cc8"], [1, "#8a0d5c"]]);

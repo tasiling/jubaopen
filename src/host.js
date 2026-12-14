@@ -16,7 +16,7 @@ function MKHost(fb, code, me) {
   this.stopped = false;
 }
 
-var MK_COUNT_DEFAULT = { relay: 10, guess: 10, timeline: 8, undercover: 3, justone: 13, hum: 2, keyword: 10, draw: 2, dice: 5, cards: 8, kwchain: 5, halli: 5, uno: 1, emoji: 1, quiz: 10, fill: 10, bingo: 1, nimmt: 1, letter: 3 };
+var MK_COUNT_DEFAULT = { relay: 10, guess: 10, timeline: 8, undercover: 3, justone: 13, hum: 2, keyword: 10, draw: 2, dice: 5, cards: 8, kwchain: 5, halli: 5, uno: 1, emoji: 1, quiz: 10, fill: 10, bingo: 1, nimmt: 1, letter: 3, big2: 3, sevens: 3, fishing: 3, chinese: 5, holdem: 15, blackjack: 8, tenhalf: 8 };
 var MK_CATS = ["zh", "tw", "yue", "en", "kr", "jp", "ot"];
 
 // 主題：每首歌依標籤（g）、出處（s）、年份判斷屬於哪些主題
@@ -409,6 +409,8 @@ MKHost.prototype.handle = function (a) {
         if (a.liarDevil === "on" || a.liarDevil === "off") room.settings.liarDevil = a.liarDevil;
         if (a.unoStack === "on" || a.unoStack === "off") room.settings.unoStack = a.unoStack;
         if (a.masqSet === "classic" || a.masqSet === "random") room.settings.masqSet = a.masqSet;
+        if (a.bots !== undefined && Number(a.bots) >= 0 && Number(a.bots) <= 7) room.settings.bots = Math.floor(Number(a.bots));
+        if (a.banker === "cpu" || a.banker === "rotate") room.settings.banker = a.banker;
         if (["auto", "easy", "normal", "hard"].indexOf(a.guessLevel) >= 0) room.settings.guessLevel = a.guessLevel;
         if (a.drawSource === "words" || a.drawSource === "songs") { room.settings.drawSource = a.drawSource; if (a.drawSource === "songs") self.updateLibInfo(); }
         if (typeof a.themes === "string") {

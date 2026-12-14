@@ -1631,6 +1631,8 @@ class Room {
       liarDevil: this.settings.liarDevil || "off",
       unoStack: this.settings.unoStack || "on",
       masqSet: this.settings.masqSet || "classic",
+      bots: Number(this.settings.bots) || 0,
+      banker: this.settings.banker || "cpu",
       guessLevel: this.settings.guessLevel || "auto",
       wishes: this.settings.wishes || {},
       qIdx: this.qIdx,

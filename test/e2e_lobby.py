@@ -39,7 +39,7 @@ with sync_playwright() as pw:
     for p, n in ((b, "弟弟"), (c, "妹妹")):
         p.fill("#name", n); p.fill("#room", code); p.click("[data-a=join]"); p.wait_for_selector(".lobby-code", timeout=8000)
     check(wait_for(lambda: a.locator(".list-pl").count() == 3), "房間：三個人都進來了")
-    check(a.locator(".tab").count() == 5, "遊戲櫃：五個分類")
+    check(a.locator(".tab").count() == 6, "遊戲櫃：六個分類")
     a.click("[data-a=lobbyTab][data-v=cards]")
     check(a.locator(".gcard").count() == 6 and "UNO" in a.inner_text(".games") and "魔女的佳釀" in a.inner_text(".games"), "遊戲櫃：卡牌桌遊有六款")
     a.click("[data-a=pickGame][data-v=uno]")
