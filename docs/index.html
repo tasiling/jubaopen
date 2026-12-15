@@ -814,7 +814,7 @@
   .qk-ruby { fill: #ff3b6b; stroke: #ffd0dc; stroke-width: .8; filter: drop-shadow(0 0 2px #ff3b6b); }
   .qk-next { fill: none; stroke: #ffd23f; stroke-width: 2.5; filter: drop-shadow(0 0 4px #ffd23f); animation: qkNext 1.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
   @keyframes qkNext { 50% { transform: scale(1.18); opacity: .55; } }
-  .qk-val { font-size: 8.5px; font-weight: 900; text-anchor: middle; fill: #ffe39a; font-family: -apple-system, "Helvetica Neue", sans-serif; }
+  .qk-val { font-size: 8.5px; font-weight: 900; text-anchor: middle; fill: #3a1d00; font-family: -apple-system, "Helvetica Neue", sans-serif; }
   .qk-chipg { transform-box: fill-box; transform-origin: center; filter: drop-shadow(0 2px 2px rgba(0,0,0,.6)); }
   .qk-chipg.new { animation: qkDrop .75s cubic-bezier(.3,1.4,.5,1) both; }
   @keyframes qkDrop { 0% { transform: translateY(-46px) scale(1.7); opacity: 0; } 55% { transform: translateY(2px) scale(.9); opacity: 1; } 78% { transform: translateY(-3px) scale(1.05); } 100% { transform: none; } }
@@ -833,11 +833,24 @@
   .qk-gauge .pips i.on.red { background: radial-gradient(circle at 35% 30%, #fff, #ff7a7a 50%, #e0193d); box-shadow: 0 0 8px rgba(255,59,78,.9); }
   .qk-gauge b { color: #ffe39a; } .qk-gauge.hot { border-color: #ff5577; box-shadow: 0 0 12px rgba(255,85,119,.45); animation: qkHot 1s ease-in-out infinite; } .qk-gauge.hot b { color: #ff5577; }
   @keyframes qkHot { 50% { box-shadow: 0 0 2px rgba(255,85,119,.2); } }
-  .qk-stat .qk-lastc { display: inline-flex; align-items: center; gap: 4px; } .qk-stat .qk-lastc .qk-chip { width: 24px; height: 24px; font-size: 10px; }
+  .qk-stat .qk-lastc { display: inline-flex; align-items: center; gap: 4px; } 
   .qk-others > div { position: relative; overflow: hidden; } .qk-others > div::after { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: var(--qp, 0%); background: linear-gradient(90deg, #3ef2ff, #ff4fd8); box-shadow: 0 0 6px rgba(62,242,255,.6); transition: width .5s; }
   .qk-others > div.boom::after { background: #ff5577; }
+
+  /* 郎中的材料籌碼（商店、袋子、剛放進去） */
+  .qk-chip { --c1: #fff; --c2: #c9cde2; width: 34px; height: 34px; border-radius: 50%; display: inline-grid; place-items: center; position: relative; vertical-align: middle; color: #1b1530;
+    background: radial-gradient(circle at 35% 30%, var(--c1), var(--c2) 72%); box-shadow: 0 0 0 2.5px rgba(0,0,0,.35), inset 0 0 0 2px rgba(255,255,255,.35), inset 0 -4px 6px rgba(0,0,0,.28), 0 3px 6px rgba(0,0,0,.5); }
+  .qk-chip.cw { --c1: #ffffff; --c2: #c9cde2; background: radial-gradient(circle at 35% 30%, var(--c1), var(--c2) 72%); } .qk-chip.co { --c1: #ffc98a; --c2: #ff8a1f; background: radial-gradient(circle at 35% 30%, var(--c1), var(--c2) 72%); }
+  .qk-chip.cg { --c1: #9af5b2; --c2: #22a24b; background: radial-gradient(circle at 35% 30%, var(--c1), var(--c2) 72%); } .qk-chip.cb { --c1: #a8ccff; --c2: #2f6fe0; background: radial-gradient(circle at 35% 30%, var(--c1), var(--c2) 72%); }
+  .qk-chip.cr { --c1: #ffa3a3; --c2: #de2b2b; background: radial-gradient(circle at 35% 30%, var(--c1), var(--c2) 72%); } .qk-chip.cy { --c1: #fff3a8; --c2: #efb200; background: radial-gradient(circle at 35% 30%, var(--c1), var(--c2) 72%); }
+  .qk-chip.cp { --c1: #dcb8ff; --c2: #8a3ef0; background: radial-gradient(circle at 35% 30%, var(--c1), var(--c2) 72%); } .qk-chip.ck { --c1: #8a8fa6; --c2: #1e202c; background: radial-gradient(circle at 35% 30%, var(--c1), var(--c2) 72%); }
+  .qk-chip i { margin: 0; line-height: 0; } .qk-chip i svg.ic.e { width: 24px; height: 24px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
+  .qk-chip b { position: absolute; right: -4px; bottom: -4px; min-width: 15px; height: 15px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; font-weight: 900; color: #3a1d00; background: radial-gradient(circle at 35% 30%, #fff6c0, #ffc21a 55%, #c27a00); box-shadow: 0 0 0 1px #7a4a00, 0 1px 3px rgba(0,0,0,.5); }
+  .qk-chip::after { z-index: 0; } .qk-chip i { position: relative; z-index: 1; } .qk-chip b { z-index: 2; }
+  .qk-stat .qk-lastc .qk-chip { width: 28px; height: 28px; } .qk-stat .qk-lastc .qk-chip i svg.ic.e { width: 20px; height: 20px; } .qk-stat .qk-lastc .qk-chip b { min-width: 13px; height: 13px; font-size: 9px; }
+  .qk-item .qk-chip { width: 40px; height: 40px; } .qk-item .qk-chip i svg.ic.e { width: 28px; height: 28px; }
 </style>
-<script>window.MK_VERSION="e7a91f88a5";</script>
+<script>window.MK_VERSION="43da30cf75";</script>
 </head>
 <body>
 <div id="app" class="wrap"></div>
@@ -10742,11 +10755,7 @@ MKHost.prototype.flush = function () {
   E.sprout = g('<path d="M32 58 V30" stroke="#2f8f3c" stroke-width="4" stroke-linecap="round"/><path d="M32 34 Q10 36 8 16 Q30 14 32 34 Z" fill="' + L("sp1", GRN) + '"/><path d="M32 30 Q52 30 56 10 Q34 8 32 30 Z" fill="' + L("sp2", GRN) + '"/><ellipse cx="32" cy="58" rx="16" ry="4" fill="#8a5a2b"/>');
   E.ghost = g('<path d="M32 4 C48 4 54 16 54 30 V56 l-6 -5 l-5 5 l-5 -5 l-6 5 l-6 -5 l-5 5 l-5 -5 l-6 5 V30 C10 16 16 4 32 4 Z" fill="' + L("gh", [[0, "#ffffff"], [1, "#cfd6ff"]], "v") + '"/><ellipse cx="24" cy="26" rx="4" ry="6" fill="#3a2a7a"/><ellipse cx="40" cy="26" rx="4" ry="6" fill="#3a2a7a"/><ellipse cx="32" cy="38" rx="4" ry="3" fill="#3a2a7a"/>');
   E.crystal = g('<path d="M16 50 H48 L44 60 H20 Z" fill="' + L("cbs", BRN) + '"/>' + ball(32, 30, 22, Rd("cb", PURP)) + spark(38, 34, 5, "#fff3a8") + spark(26, 40, 3, "#fff3a8"));
-  E.boom = g('<path d="M32 2 L38 20 L56 10 L46 28 L62 34 L44 40 L52 58 L34 46 L26 62 L22 44 L4 50 L16 34 L2 24 L20 22 L14 6 L28 18 Z" fill="' + L("bm", ORG) + '"/><path d="M32 18 L36 28 L46 26 L40 34 L48 42 L36 40 L32 50 L28 40 L18 42 L24 34 L18 26 L28 28 Z" fill="' + L("bm2", YEL) + '"/>');
   E.star = g('<path d="M32 4 L40 22 L60 24 L45 37 L50 58 L32 47 L14 58 L19 37 L4 24 L24 22 Z" fill="' + L("st", YEL) + '" stroke="#e09a00" stroke-width="1.5" stroke-linejoin="round"/>' + shine(28, 22, 4, 2.5, -20, 0.8));
-  E.gem = g('<path d="M16 8 H48 L60 24 L32 58 L4 24 Z" fill="' + L("gm", [[0, "#ffd6f2"], [0.5, "#ff4fbf"], [1, "#9e0f6a"]]) + '"/><path d="M4 24 H60 M16 8 L24 24 L32 58 L40 24 L48 8 M24 24 L32 8 L40 24" stroke="#fff" stroke-opacity=".55" stroke-width="1.5" fill="none"/>' + shine(20, 15, 5, 2, -20, 0.7));
-  E.drop = g('<path d="M32 4 Q52 30 52 40 A20 20 0 0 1 12 40 Q12 30 32 4 Z" fill="' + L("dp", CYAN) + '"/>' + shine(24, 38, 4, 7, -15, 0.7));
-  E.pot = g('<path d="M8 28 H56 V40 Q56 56 32 56 Q8 56 8 40 Z" fill="' + Rd("pt3", DRK) + '"/><ellipse cx="32" cy="28" rx="24" ry="6" fill="' + L("ptl", GRN) + '"/><rect x="2" y="30" width="8" height="5" rx="2" fill="#3a3d52"/><rect x="54" y="30" width="8" height="5" rx="2" fill="#3a3d52"/>' + '<path d="M22 18 Q18 12 22 6 M32 16 Q28 10 32 4 M42 18 Q38 12 42 6" fill="none" stroke="#cfd6ff" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>');
   E.sun = g('<g stroke="#ffc93c" stroke-width="5" stroke-linecap="round">' + [0, 45, 90, 135, 180, 225, 270, 315].map(function (a) { return '<path d="M32 3 V12" transform="rotate(' + a + ' 32 32)"/>'; }).join("") + "</g>" + ball(32, 32, 15, Rd("sn", YEL)));
   E.moon = g('<path d="M40 6 A26 26 0 1 0 58 42 A20 20 0 1 1 40 6 Z" fill="' + L("mn", YEL) + '"/>' + shine(20, 26, 3, 7, 10, 0.6));
   E.sparkles = g(spark(26, 30, 18, "#ffd84d") + spark(48, 14, 9, "#fff3a8") + spark(50, 46, 7, "#ffe08a"));
@@ -10835,10 +10844,6 @@ MKHost.prototype.flush = function () {
     '<path d="M30 9 H44 M30 14 H44" stroke="#c47a45" stroke-opacity=".55" stroke-width="1.4"/>' + shine(18, 33, 5, 3, -20, 0.6));
   E.herb = g([[22, 46, -50, 0], [40, 40, 40, 1], [26, 32, -50, 2], [44, 26, 40, 3], [30, 18, -50, 4]].map(function (l) { return '<ellipse cx="' + l[0] + '" cy="' + l[1] + '" rx="11" ry="5" transform="rotate(' + l[2] + " " + l[0] + " " + l[1] + ')" fill="' + L("hb" + l[3], GRN) + '"/>'; }).join("") +
     '<path d="M16 60 Q30 40 38 6" fill="none" stroke="#1f7a3a" stroke-width="3" stroke-linecap="round"/>');
-  E.rat = g('<path d="M10 46 Q2 50 4 58 Q8 62 14 58" fill="none" stroke="#ff9ab8" stroke-width="3" stroke-linecap="round"/>' +
-    '<ellipse cx="28" cy="42" rx="20" ry="13" fill="' + L("rt", SILV) + '"/><circle cx="42" cy="26" r="7" fill="' + L("rte", [[0, "#ffd6e6"], [1, "#e87aa0"]]) + '"/>' +
-    '<path d="M36 30 Q50 28 60 40 Q50 48 38 46 Z" fill="' + L("rth", SILV) + '"/><circle cx="48" cy="36" r="2.2" fill="#1b1530"/><circle cx="60" cy="40" r="2.4" fill="#ff5c8a"/>' +
-    '<path d="M58 42 L64 44 M58 40 L64 38" stroke="#8a8fb0" stroke-width="1"/>' + shine(20, 36, 7, 2.5, -10, 0.6));
   defs.push('<clipPath id="e-flk"><path d="M26 8 V24 L10 50 Q7 58 16 58 H48 Q57 58 54 50 L38 24 V8 Z"/></clipPath>');
   E.flask = g('<path d="M26 8 V24 L10 50 Q7 58 16 58 H48 Q57 58 54 50 L38 24 V8 Z" fill="' + L("fl", [[0, "#ffffff"], [1, "#dfe6ff"]], "v") + '"/>' +
     '<g clip-path="url(#e-flk)"><rect x="0" y="40" width="64" height="24" fill="' + L("flq", GRN) + '"/><ellipse cx="32" cy="40" rx="20" ry="2.5" fill="#a6ffc9"/></g>' +
@@ -10851,6 +10856,120 @@ MKHost.prototype.flush = function () {
     '<path d="M14 40 Q6 36 8 28 M14 44 Q6 48 8 56" fill="none" stroke="#e8621a" stroke-width="4" stroke-linecap="round"/>' +
     '<path d="M8 28 Q2 26 4 20 Q8 18 12 22 Q12 26 8 28 Z M8 56 Q2 58 4 62 Q8 64 12 60 Q12 58 8 56 Z" fill="' + L("scc", ORG) + '"/>' +
     '<ellipse cx="24" cy="42" rx="14" ry="9" fill="' + L("scb2", ORG) + '"/><circle cx="14" cy="40" r="1.6" fill="#1b1530"/>' + shine(22, 38, 5, 2, 0, 0.6));
+  // ── 郎中闖江湖的八種材料（精緻版，鍋子和商店用）──
+  var RUBYR = [[0, "#ffb0bc"], [0.42, "#ff2e4a"], [0.82, "#a3001f"], [1, "#5c0010"]];
+  function cherryBall(id, cx, cy, r) {
+    return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + rad("e-" + id, ".36", ".3", ".8", RUBYR) + '"/>' +
+      '<path d="M' + (cx - 3.5) + " " + (cy - r + 1.6) + " Q" + cx + " " + (cy - r + 4.2) + " " + (cx + 3.5) + " " + (cy - r + 1.6) + '" fill="none" stroke="#5c0010" stroke-width="1.6" stroke-linecap="round" opacity=".75"/>' +
+      '<path d="M' + (cx + r * 0.2) + " " + (cy + r * 0.9) + " A" + r + " " + r + " 0 0 0 " + (cx + r * 0.92) + " " + (cy + r * 0.15) + '" fill="none" stroke="#ff8fa3" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>' +
+      shine(cx - r * 0.38, cy - r * 0.3, r * 0.34, r * 0.2, -35, 0.85) + '<circle cx="' + (cx + r * 0.05) + '" cy="' + (cy - r * 0.55) + '" r="' + r * 0.09 + '" fill="#fff" opacity=".9"/>';
+  }
+  E.qkw = g('<path d="M19 33 Q22 18 34 9" fill="none" stroke="#1f5a2a" stroke-width="4" stroke-linecap="round"/><path d="M43 35 Q42 20 34 9" fill="none" stroke="#1f5a2a" stroke-width="4" stroke-linecap="round"/>' +
+    '<path d="M19 33 Q22 18 34 9 M43 35 Q42 20 34 9" fill="none" stroke="#6fcf6a" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>' +
+    '<path d="M34 10 Q44 2 55 7 Q50 17 38 14 Z" fill="' + L("qkwl", GRN) + '" stroke="#1f6a35" stroke-width="1"/><path d="M36 12 Q45 8 53 8" fill="none" stroke="#e6ffe9" stroke-width="1" opacity=".7"/>' +
+    cherryBall("qkw1", 18, 44, 13) + cherryBall("qkw2", 44, 46, 12.5) +
+    '<circle cx="31" cy="8" r="5" fill="#ffb020" opacity=".45"/>' + spark(31, 8, 7, "#fff3a8") + '<circle cx="31" cy="8" r="1.8" fill="#ff7a1f"/>' +
+    '<circle cx="24" cy="4" r="1.1" fill="#ffd23f"/><circle cx="38" cy="2.5" r=".9" fill="#ffd23f"/><circle cx="25.5" cy="13" r=".8" fill="#ffd23f"/>');
+  E.qko = (function () {
+    var lobe = function (id, cx, rx, ry, dk) { return '<ellipse cx="' + cx + '" cy="39" rx="' + rx + '" ry="' + ry + '" fill="' + rad("e-" + id, ".4", ".3", ".85", dk ? [[0, "#ffc27a"], [0.6, "#f07a14"], [1, "#9a3a00"]] : [[0, "#ffd9a6"], [0.55, "#ff8f2a"], [1, "#b84800"]]) + '" stroke="#8a3200" stroke-opacity=".45" stroke-width="1"/>'; };
+    var glow = L("qkog", [[0, "#fff8c2"], [0.5, "#ffd23f"], [1, "#ff8a1f"]], "v");
+    return g('<path d="M31 18 Q29 10 33 5 L37 6 Q34 11 36 18 Z" fill="' + L("qkos", BRN, "h") + '"/><path d="M36 8 Q44 3 46 10 Q42 14 40 10" fill="none" stroke="#2f8f3c" stroke-width="1.8" stroke-linecap="round"/>' +
+      '<path d="M24 12 Q18 6 12 11 Q18 17 26 15 Z" fill="' + L("qkol", GRN) + '"/>' +
+      lobe("qko1", 15, 11, 16, 1) + lobe("qko2", 49, 11, 16, 1) + lobe("qko3", 23, 12, 19, 0) + lobe("qko4", 41, 12, 19, 0) + lobe("qko5", 32, 11.5, 20.5, 0) +
+      '<path d="M23.5 31 L28.5 27.5 L29 34 Z M40.5 31 L35.5 27.5 L35 34 Z" fill="' + glow + '" stroke="#5b2a00" stroke-width="1.3" stroke-linejoin="round"/>' +
+      '<path d="M32 36 L30 40 H34 Z" fill="' + glow + '" stroke="#5b2a00" stroke-width="1.1" stroke-linejoin="round"/>' +
+      '<path d="M19 44 Q32 54 45 44 L43 48 L40 46 L37 50 L34 47 L32 50 L29 47 L26 50 L23 46 L21 48 Z" fill="' + glow + '" stroke="#5b2a00" stroke-width="1.3" stroke-linejoin="round"/>' +
+      shine(28, 26, 2.6, 6, 15, 0.55) + shine(16, 32, 1.6, 4.5, 10, 0.35));
+  })();
+  E.qkg = (function () {
+    var body = [[0, "#8a7ab0"], [0.45, "#2e2246"], [1, "#0c0717"]];
+    var legs = [[28, 33, 15, 22, 5, 30], [27, 37, 11, 33, 3, 44], [28, 41, 14, 46, 9, 57], [30, 44, 22, 54, 20, 62]];
+    var lg = legs.map(function (l) { return "M" + l[0] + " " + l[1] + " Q" + l[2] + " " + (l[3] - 4) + " " + l[2] + " " + l[3] + " T" + l[4] + " " + l[5]; }).join(" ");
+    var rg = legs.map(function (l) { return "M" + (64 - l[0]) + " " + l[1] + " Q" + (64 - l[2]) + " " + (l[3] - 4) + " " + (64 - l[2]) + " " + l[3] + " T" + (64 - l[4]) + " " + l[5]; }).join(" ");
+    return g('<path d="' + lg + " " + rg + '" fill="none" stroke="#120b20" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="' + lg + " " + rg + '" fill="none" stroke="#7a6aa8" stroke-width="1" stroke-linecap="round" opacity=".6"/>' +
+      '<ellipse cx="32" cy="44" rx="13" ry="12.5" fill="' + rad("e-qkgb", ".38", ".3", ".8", body) + '"/>' +
+      '<path d="M32 36 L37 42 L32 45 L27 42 Z M32 45 L36 51 L32 54 L28 51 Z" fill="#3dff8a" stroke="#0b7d45" stroke-width=".8"/><path d="M32 36 L37 42 L32 45 L27 42 Z M32 45 L36 51 L32 54 L28 51 Z" fill="#c2ffd6" opacity=".35" transform="translate(-1 -1)"/>' +
+      '<circle cx="32" cy="27" r="8.5" fill="' + rad("e-qkgh", ".38", ".3", ".8", body) + '"/>' +
+      '<path d="M29 33 Q28 37 30 38 M35 33 Q36 37 34 38" fill="none" stroke="#c2ffd6" stroke-width="1.6" stroke-linecap="round"/>' +
+      '<circle cx="28.6" cy="26" r="2.4" fill="#ff2e4a"/><circle cx="35.4" cy="26" r="2.4" fill="#ff2e4a"/><circle cx="30.4" cy="22.4" r="1.3" fill="#ff2e4a"/><circle cx="33.6" cy="22.4" r="1.3" fill="#ff2e4a"/>' +
+      '<circle cx="28" cy="25.3" r=".8" fill="#fff"/><circle cx="34.8" cy="25.3" r=".8" fill="#fff"/>' + shine(27, 38, 4, 2.2, -30, 0.45) + shine(29, 22, 2.4, 1.3, -30, 0.5));
+  })();
+  E.qkb = (function () {
+    var bone = [[0, "#fffdf4"], [0.55, "#efe4c8"], [1, "#a8966e"]];
+    return g('<path d="M8 50 Q4 40 12 34 Q10 46 18 52 Z" fill="' + L("qkbf", [[0, "#5a6a9a"], [1, "#141a33"]]) + '"/><path d="M6 46 Q10 42 13 37 M7 50 Q12 46 15 42 M10 53 Q14 49 17 46" stroke="#8a9acc" stroke-width=".8" fill="none" opacity=".7"/>' +
+      '<path d="M8 31 Q8 15 24 13 Q36 12 40 22 L61 34 Q62 36 59 37 L38 38 Q36 45 26 47 Q10 48 8 31 Z" fill="' + rad("e-qkbs", ".35", ".3", ".85", bone) + '" stroke="#7a6a48" stroke-width="1" stroke-linejoin="round"/>' +
+      '<path d="M38 38 L59 37 L57 40 L37 42 Z" fill="' + L("qkbj", bone, "v") + '" stroke="#7a6a48" stroke-width=".9"/>' +
+      '<path d="M40 22 L61 34" stroke="#fff" stroke-width="1.4" opacity=".7"/><path d="M38 30 L58 35" stroke="#7a6a48" stroke-width="1" opacity=".6"/>' +
+      '<ellipse cx="44" cy="29" rx="3" ry="1.2" transform="rotate(25 44 29)" fill="#3a2e1e"/>' +
+      '<ellipse cx="26" cy="27" rx="7.5" ry="7.8" fill="' + rad("e-qkbe", ".5", ".45", ".6", [[0, "#000"], [0.7, "#1b1530"], [1, "#4a3e2a"]]) + '"/><circle cx="27.5" cy="28" r="1.6" fill="#3ef2ff" opacity=".85"/>' +
+      '<path d="M14 22 Q17 26 15 30 M20 41 L23 44 L21 46" fill="none" stroke="#7a6a48" stroke-width=".9" stroke-linecap="round"/>' + shine(17, 19, 4, 2, -25, 0.8));
+  })();
+  E.qkr = g('<path d="M8 60 Q10 52 12 60 M14 60 Q17 50 19 60 M46 60 Q48 51 50 60 M52 60 Q55 53 56 60" stroke="#2fbf71" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+    '<path d="M25 36 Q24 50 21 59 H43 Q40 50 39 36 Z" fill="' + L("qkrs", [[0, "#d6c8a8"], [0.35, "#fffaf0"], [1, "#c9b48a"]], "h") + '"/>' +
+    '<path d="M24 43 Q32 47 40 43 L41 47 Q32 52 23 47 Z" fill="' + L("qkrk", [[0, "#fffaf0"], [1, "#d6c4a0"]], "v") + '" stroke="#b8a27a" stroke-width=".8"/>' +
+    '<ellipse cx="32" cy="35.5" rx="25" ry="5" fill="' + L("qkrg", [[0, "#f0e2c0"], [1, "#b89a6a"]], "v") + '"/><path d="M12 35 L18 37 M20 34 L24 38 M28 34 L29 39 M36 34 L35 39 M44 34 L40 38 M52 35 L46 37" stroke="#9a7c4c" stroke-width=".8" opacity=".7"/>' +
+    '<path d="M6 35 Q6 7 32 7 Q58 7 58 35 Q32 29 6 35 Z" fill="' + rad("e-qkrc", ".38", ".28", ".85", [[0, "#ff9a9a"], [0.45, "#f0283c"], [0.85, "#9e0a1e"], [1, "#6a0010"]]) + '" stroke="#6a0010" stroke-width="1"/>' +
+    [[20, 20, 4.5, 3.4, -20], [33, 13, 3.6, 2.6, 0], [45, 21, 4.2, 3.2, 20], [28, 27, 2.8, 2, -5], [12, 29, 2.4, 1.6, -40], [52, 30, 2.4, 1.6, 40], [39, 28, 2, 1.5, 10]].map(function (d, i) {
+      return '<ellipse cx="' + d[0] + '" cy="' + d[1] + '" rx="' + d[2] + '" ry="' + d[3] + '" transform="rotate(' + d[4] + " " + d[0] + " " + d[1] + ')" fill="' + L("qkrd" + i, [[0, "#ffffff"], [1, "#f3d6d6"]], "v") + '"/>';
+    }).join("") + shine(18, 14, 5, 2.2, -30, 0.55));
+  E.qky = g('<path d="M32 22 Q22 2 12 8 Q20 18 30 22 Z" fill="' + L("qkyl1", GRN) + '"/><path d="M32 22 Q42 0 54 6 Q44 18 34 22 Z" fill="' + L("qkyl2", GRN) + '"/><path d="M32 22 Q30 6 33 1 Q38 10 33 22 Z" fill="' + L("qkyl3", [[0, "#d6ffe0"], [0.5, "#4fe08a"], [1, "#1a8a4a"]]) + '"/>' +
+    '<path d="M31 21 Q20 10 15 9 M33 21 Q44 9 51 7" stroke="#d6ffe0" stroke-width=".9" fill="none" opacity=".7"/>' +
+    '<path d="M32 20 Q46 22 46 36 Q46 46 40 50 L44 61 L39 61 L35 52 Q32 53 29 52 L25 61 L20 61 L24 50 Q18 46 18 36 Q18 22 32 20 Z" fill="' + rad("e-qkyb", ".4", ".3", ".85", [[0, "#fff2d6"], [0.5, "#e8b878"], [1, "#9a6630"]]) + '" stroke="#7a4e1e" stroke-width="1" stroke-linejoin="round"/>' +
+    '<path d="M19 38 Q12 40 8 46 M45 38 Q52 39 57 44" stroke="#9a6630" stroke-width="2.2" fill="none" stroke-linecap="round"/>' +
+    '<path d="M24 32 Q26 30 28 32 M36 32 Q38 30 40 32" stroke="#3a220e" stroke-width="1.6" fill="none" stroke-linecap="round"/>' +
+    '<ellipse cx="32" cy="40" rx="3.4" ry="4.2" fill="#3a1408"/><ellipse cx="32" cy="41.5" rx="2" ry="2" fill="#e0193d"/>' +
+    '<ellipse cx="23" cy="37" rx="2.4" ry="1.4" fill="#ff8fa3" opacity=".6"/><ellipse cx="41" cy="37" rx="2.4" ry="1.4" fill="#ff8fa3" opacity=".6"/>' +
+    '<path d="M22 46 L24 47 M41 46 L43 45 M28 49 L29 50" stroke="#7a4e1e" stroke-width=".8"/>' + shine(24, 26, 3.4, 2, -30, 0.6));
+  E.qkp = g('<ellipse cx="30" cy="32" rx="26" ry="27" fill="' + rad("e-qkpa", ".5", ".5", ".5", [[0, "rgba(190,140,255,.55)"], [1, "rgba(140,62,240,0)"]]) + '"/>' +
+    '<path d="M30 6 C44 6 50 17 50 29 C50 38 47 44 52 50 C56 55 52 60 46 57 C42 55 40 58 36 58 C30 58 28 52 23 55 C18 58 14 54 15 48 C16 42 10 38 10 28 C10 15 17 6 30 6 Z" fill="' + rad("e-qkpb", ".38", ".28", ".85", [[0, "#ffffff"], [0.55, "#ecdfff"], [1, "#a983f0"]]) + '" stroke="#8a5ce0" stroke-width="1" stroke-opacity=".6"/>' +
+    '<path d="M11 30 Q4 32 4 26 Q8 26 11 26 M49 30 Q56 29 57 23 Q53 23 49 26" fill="' + L("qkph", [[0, "#ffffff"], [1, "#cdb8ff"]]) + '"/>' +
+    '<ellipse cx="23.5" cy="25" rx="4" ry="5.4" fill="#2a1660"/><ellipse cx="36.5" cy="25" rx="4" ry="5.4" fill="#2a1660"/><circle cx="22.4" cy="23" r="1.5" fill="#fff"/><circle cx="35.4" cy="23" r="1.5" fill="#fff"/>' +
+    '<ellipse cx="18.5" cy="32" rx="2.6" ry="1.5" fill="#ff8fd0" opacity=".55"/><ellipse cx="41.5" cy="32" rx="2.6" ry="1.5" fill="#ff8fd0" opacity=".55"/>' +
+    '<ellipse cx="30" cy="35" rx="2.6" ry="3" fill="#2a1660"/>' +
+    '<path d="M33 37 Q42 36 44 42 Q45 47 40 46 Q37 45 39 42" fill="none" stroke="#d6c2ff" stroke-width="2" stroke-linecap="round" opacity=".9"/>' +
+    spark(52, 12, 4, "#fff3a8") + spark(8, 14, 2.6, "#e6d9ff") + shine(20, 13, 5, 2.4, -30, 0.7));
+  E.qkk = (function () {
+    var leaves = [[30, 50, 1, -10], [31, 42, 0, 8], [32, 34, 1, -6], [34, 26, 0, 10], [35, 18, 1, -4], [27, 56, 0, 18]];
+    return g('<path d="M22 62 Q28 42 37 9" fill="none" stroke="' + L("qkks", [[0, "#b6ff7a"], [1, "#2a7a2a"]], "v") + '" stroke-width="3" stroke-linecap="round"/>' +
+      leaves.map(function (l, i) {
+        var x = l[0], y = l[1], left = l[2], rot = l[3];
+        var d = left ? "M" + x + " " + y + " C" + (x - 6) + " " + (y - 11) + " " + (x - 18) + " " + (y - 12) + " " + (x - 22) + " " + (y - 8) + " C" + (x - 17) + " " + (y + 1) + " " + (x - 7) + " " + (y + 3) + " " + x + " " + y + " Z"
+          : "M" + x + " " + y + " C" + (x + 6) + " " + (y - 11) + " " + (x + 18) + " " + (y - 12) + " " + (x + 22) + " " + (y - 8) + " C" + (x + 17) + " " + (y + 1) + " " + (x + 7) + " " + (y + 3) + " " + x + " " + y + " Z";
+        var v = left ? "M" + x + " " + y + " Q" + (x - 10) + " " + (y - 6) + " " + (x - 20) + " " + (y - 8) : "M" + x + " " + y + " Q" + (x + 10) + " " + (y - 6) + " " + (x + 20) + " " + (y - 8);
+        return '<g transform="rotate(' + rot + " " + x + " " + y + ')"><path d="' + d + '" fill="' + L("qkkl" + i, [[0, "#e2ffb0"], [0.45, "#62e04e"], [1, "#1c6a26"]]) + '" stroke="#174f1c" stroke-width=".9"/><path d="' + v + '" stroke="#f0ffd8" stroke-width="1" fill="none" opacity=".85"/></g>';
+      }).join("") +
+      [[37, 7, 3.4], [42, 5, 2.8], [40, 10.5, 2.8], [34, 3.5, 2.4], [45, 9.5, 2.2]].map(function (f, i) { return '<circle cx="' + f[0] + '" cy="' + f[1] + '" r="' + f[2] + '" fill="' + rad("e-qkkf" + i, ".35", ".3", ".8", [[0, "#ffe0ff"], [0.5, "#d04fff"], [1, "#6a1aa0"]]) + '" stroke="#4a0a70" stroke-width=".6"/>'; }).join("") +
+      '<path d="M19 53 Q26 50 31 54 L30 58 Q25 55 20 57 Z" fill="' + L("qkkt", GOLD, "v") + '" stroke="#8a5a00" stroke-width=".8"/><path d="M30 56 Q36 59 33 63 M30 56 Q35 55 39 59" stroke="#c78a00" stroke-width="1.3" fill="none" stroke-linecap="round"/>');
+  })();
+  // 鍋子畫面用到的一般圖示也修細一點
+  E.drop = g('<path d="M32 3 Q53 29 53 41 A21 21 0 0 1 11 41 Q11 29 32 3 Z" fill="' + rad("e-dp2", ".38", ".35", ".85", [[0, "#e6feff"], [0.45, "#3fd9f0"], [1, "#0a6a8a"]]) + '" stroke="#06506a" stroke-width="1" stroke-opacity=".6"/>' +
+    '<path d="M17 42 Q17 52 27 56" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".75"/><path d="M44 30 Q49 38 48 45" fill="none" stroke="#0a6a8a" stroke-width="2" stroke-linecap="round" opacity=".45"/>' +
+    '<ellipse cx="24" cy="34" rx="3.4" ry="6.5" transform="rotate(-18 24 34)" fill="#fff" opacity=".85"/><circle cx="38" cy="47" r="2.4" fill="#fff" opacity=".55"/>');
+  E.rat = g('<path d="M14 49 Q4 50 4 57 Q6 63 16 59 Q22 57 26 60" fill="none" stroke="' + L("rt2t", [[0, "#ffc2d6"], [1, "#e0709a"]], "h") + '" stroke-width="2.6" stroke-linecap="round"/>' +
+    '<path d="M10 46 Q10 28 30 28 Q44 28 50 36 L60 42 Q61 45 57 46 Q48 50 40 51 L22 52 Q10 52 10 46 Z" fill="' + rad("e-rt2", ".4", ".3", ".85", [[0, "#ffffff"], [0.5, "#c9cde2"], [1, "#6a7090"]]) + '" stroke="#5a607a" stroke-width="1" stroke-linejoin="round"/>' +
+    '<path d="M18 50 Q30 47 42 50" fill="none" stroke="#fff" stroke-width="2" opacity=".6"/>' +
+    '<ellipse cx="40" cy="28" rx="6.5" ry="7" fill="' + L("rt2e", [[0, "#e6e8f5"], [1, "#8a90aa"]]) + '"/><ellipse cx="40" cy="28.5" rx="4" ry="4.6" fill="#ffaecb"/>' +
+    '<circle cx="49" cy="38" r="2.4" fill="#1b1530"/><circle cx="48.3" cy="37.2" r=".8" fill="#fff"/><circle cx="60" cy="43.2" r="2.2" fill="#ff5c8a"/>' +
+    '<path d="M57 45 L64 47 M57 44 L64 42 M57 46 L62 51" stroke="#8a8fb0" stroke-width=".8" stroke-linecap="round"/>' +
+    '<path d="M24 52 L22 56 M36 51 L36 55" stroke="#ff9ab8" stroke-width="2.4" stroke-linecap="round"/>' + shine(22, 36, 7, 2.6, -12, 0.7));
+  E.boom = g('<circle cx="12" cy="48" r="7" fill="#6b6f8a" opacity=".55"/><circle cx="52" cy="50" r="6" fill="#6b6f8a" opacity=".5"/><circle cx="50" cy="12" r="5" fill="#6b6f8a" opacity=".45"/>' +
+    '<path d="M32 1 L38 18 L56 8 L47 27 L63 33 L45 40 L54 58 L35 47 L27 63 L22 45 L3 51 L15 34 L1 24 L19 21 L13 5 L27 17 Z" fill="' + rad("e-bm3", ".5", ".5", ".6", [[0, "#ffd36b"], [0.6, "#ff6a1f"], [1, "#d6200f"]]) + '" stroke="#9a1a00" stroke-width="1" stroke-linejoin="round"/>' +
+    '<path d="M32 15 L36 26 L47 24 L40 33 L49 41 L37 39 L32 50 L28 39 L16 41 L24 33 L17 25 L28 26 Z" fill="' + rad("e-bm4", ".5", ".5", ".6", [[0, "#ffffff"], [0.35, "#fff3a8"], [1, "#ffb020"]]) + '"/>' +
+    '<circle cx="32" cy="32" r="5" fill="#fff" opacity=".9"/>' + spark(8, 10, 3, "#fff3a8") + spark(58, 24, 2.4, "#fff3a8") + spark(42, 60, 2.6, "#fff3a8") +
+    '<circle cx="18" cy="12" r="1.2" fill="#ffd23f"/><circle cx="60" cy="44" r="1" fill="#ffd23f"/><circle cx="6" cy="36" r="1" fill="#ffd23f"/>');
+  E.pot = g('<path d="M16 54 L12 62 M48 54 L52 62 M32 57 V63" stroke="#2d2f44" stroke-width="3.4" stroke-linecap="round"/>' +
+    '<path d="M7 28 H57 V38 Q57 57 32 57 Q7 57 7 38 Z" fill="' + rad("e-pt4", ".3", ".25", ".9", [[0, "#8a8fa6"], [0.45, "#2d2f44"], [1, "#0c0d16"]]) + '"/>' +
+    '<path d="M11 40 Q12 51 24 54" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".35"/>' +
+    '<ellipse cx="32" cy="28" rx="26" ry="7" fill="' + L("pt4r", [[0, "#b8bdd6"], [0.5, "#4a4e66"], [1, "#1b1c2a"]], "v") + '"/>' +
+    '<ellipse cx="32" cy="28" rx="22" ry="5" fill="' + rad("e-pt4l", ".5", ".5", ".6", [[0, "#c2ffd6"], [0.55, "#2fd47a"], [1, "#0b6a3a"]]) + '"/>' +
+    '<circle cx="24" cy="27" r="2.4" fill="#c2ffd6" opacity=".9"/><circle cx="38" cy="29" r="1.8" fill="#c2ffd6" opacity=".8"/><circle cx="31" cy="25.5" r="1.4" fill="#fff" opacity=".8"/>' +
+    '<rect x="1" y="31" width="8" height="5" rx="2.5" fill="#4a4e66"/><rect x="55" y="31" width="8" height="5" rx="2.5" fill="#4a4e66"/>' +
+    '<path d="M22 19 Q18 13 22 7 Q25 3 22 0 M33 17 Q29 11 33 5 M43 19 Q39 13 43 7" fill="none" stroke="#e0fff0" stroke-width="2.2" stroke-linecap="round" opacity=".7"/>');
+  E.gem = g('<path d="M16 7 H48 L61 23 L32 59 L3 23 Z" fill="' + L("gm2", [[0, "#ffd6f2"], [0.5, "#ff4fbf"], [1, "#9e0f6a"]]) + '" stroke="#7a0a50" stroke-width="1" stroke-linejoin="round"/>' +
+    '<path d="M16 7 L24 23 H3 Z" fill="#ffb3e6" opacity=".7"/><path d="M48 7 L40 23 H61 Z" fill="#c21a84" opacity=".55"/><path d="M24 23 L32 7 L40 23 Z" fill="#ffe0f6" opacity=".65"/>' +
+    '<path d="M3 23 L32 59 L24 23 Z" fill="#ff7ad4" opacity=".55"/><path d="M61 23 L32 59 L40 23 Z" fill="#8a0a5c" opacity=".5"/>' +
+    '<path d="M3 23 H61 M16 7 L24 23 L32 59 L40 23 L48 7 M24 23 L32 7 L40 23" stroke="#fff" stroke-opacity=".6" stroke-width="1.1" fill="none"/>' + shine(19, 13, 4.5, 1.8, -20, 0.85) + spark(46, 14, 3, "#fff"));
   // 音樂賓果的道具牌：換歌卡（兩張牌加上循環箭頭）
   E.swapcard = g('<g transform="rotate(-12 22 34)"><rect x="6" y="14" width="26" height="36" rx="5" fill="' + L("swc1", PURP) + '"/><rect x="9" y="17" width="20" height="30" rx="3" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.4"/>' + '<path d="M15 38 V26 L23 24 V35" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="13.5" cy="38" r="2.6" fill="#fff"/><circle cx="21.5" cy="35.5" r="2.6" fill="#fff"/></g>' +
     '<g transform="rotate(12 42 34)"><rect x="32" y="14" width="26" height="36" rx="5" fill="' + L("swc2", PINK) + '"/><rect x="35" y="17" width="20" height="30" rx="3" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.4"/>' + spark(45, 32, 7, "#fff3a8") + '</g>' +
@@ -13501,7 +13620,7 @@ MKHost.prototype.flush = function () {
   // ── 郎中闖江湖 ──
   var qkBuy = [], qkKey = null;
   var QK_EMO = { w: "🍒", o: "🎃", g: "🕷️", b: "💀", r: "🍄", y: "🌱", p: "👻", k: "🌿" };
-  function qkChip(c, extra) { return '<span class="qk-chip c' + c.charAt(0) + '"' + (extra || "") + "><i>" + QK_EMO[c.charAt(0)] + "</i>" + c.charAt(1) + "</span>"; }
+  function qkChip(c, extra) { return '<span class="qk-chip c' + c.charAt(0) + '"' + (extra || "") + "><i>" + GI("e-qk" + c.charAt(0), "e") + "</i><b>" + c.charAt(1) + "</b></span>"; }
   // 鍋子：0～53 格排成由內往外的螺旋（跟實體版的鍋子圖一樣），每格等距
   var QK_SPIRAL = null, QK_IC = { w: "cherry", o: "pumpkin", g: "spider", b: "skull", r: "mushroom", y: "sprout", p: "ghost", k: "herb" };
   var QK_GRAD = { w: ["#ffffff", "#c9cde2"], o: ["#ffc98a", "#ff8a1f"], g: ["#9af5b2", "#22a24b"], b: ["#a8ccff", "#2f6fe0"], r: ["#ffa3a3", "#de2b2b"], y: ["#fff3a8", "#efb200"], p: ["#dcb8ff", "#8a3ef0"], k: ["#8a8fa6", "#1e202c"] };
@@ -13520,7 +13639,9 @@ MKHost.prototype.flush = function () {
     var h = '<svg class="qk-svg" viewBox="0 0 320 320" role="img" aria-label="我的鍋子"><defs>' +
       '<radialGradient id="qkLiq" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="' + liq[0] + '" stop-opacity=".55"/><stop offset=".65" stop-color="' + liq[1] + '" stop-opacity=".9"/><stop offset="1" stop-color="#07040f"/></radialGradient>' +
       '<linearGradient id="qkRim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a8fa6"/><stop offset=".45" stop-color="#3a3d52"/><stop offset="1" stop-color="#14151f"/></linearGradient>' +
-      Object.keys(QK_GRAD).map(function (c) { return '<radialGradient id="qkg-' + c + '" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="' + QK_GRAD[c][0] + '"/><stop offset="1" stop-color="' + QK_GRAD[c][1] + '"/></radialGradient>'; }).join("") + "</defs>";
+      '<radialGradient id="qkBadge" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#fff6c0"/><stop offset=".55" stop-color="#ffc21a"/><stop offset="1" stop-color="#c27a00"/></radialGradient>' +
+      Object.keys(QK_GRAD).map(function (c) { return '<radialGradient id="qkg-' + c + '" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="' + QK_GRAD[c][0] + '"/><stop offset="1" stop-color="' + QK_GRAD[c][1] + '"/></radialGradient>' +
+        '<linearGradient id="qkr-' + c + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + QK_GRAD[c][0] + '"/><stop offset=".5" stop-color="' + QK_GRAD[c][1] + '"/><stop offset="1" stop-color="#0c0818"/></linearGradient>'; }).join("") + "</defs>";
     // 鍋身、鍋口、藥水
     h += '<circle cx="160" cy="160" r="156" fill="url(#qkRim)"/><circle cx="160" cy="160" r="149" fill="#0c0818" stroke="#c9a96e" stroke-opacity=".55" stroke-width="2"/>';
     h += '<circle class="qk-liq" cx="160" cy="160" r="146" fill="url(#qkLiq)"/>';
@@ -13546,9 +13667,10 @@ MKHost.prototype.flush = function () {
     h += '<g class="qk-chips">' + mp.pot.map(function (x, k) {
       var q = S2[Math.min(53, x.at)], c = x.chip.charAt(0), v = x.chip.charAt(1), last = k === mp.pot.length - 1;
       return '<g transform="translate(' + q.x + " " + q.y + ')"><g class="qk-chipg' + (last ? " new" : "") + (c === "w" ? " white" : "") + '">' + (last ? '<circle class="qk-splash" r="13"/>' : "") +
-        '<circle r="13.5" fill="url(#qkg-' + c + ')" stroke="rgba(0,0,0,.55)" stroke-width="1.2"/><circle r="10.5" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1"/>' +
-        '<use href="#ic-e-' + QK_IC[c] + '" x="-8.5" y="-9.5" width="17" height="17"/>' +
-        '<circle cx="8.5" cy="8.5" r="6" fill="#1a1030" stroke="#ffd23f" stroke-width="1"/><text x="8.5" y="11.4" class="qk-val">' + v + "</text></g></g>";
+        '<circle r="13.8" fill="url(#qkr-' + c + ')" stroke="rgba(0,0,0,.6)" stroke-width="1"/><circle r="11" fill="url(#qkg-' + c + ')"/><circle r="11" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>' +
+        '<path d="M-8 -6 A10 10 0 0 1 4 -10" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/>' +
+        '<use href="#ic-e-qk' + c + '" x="-9" y="-10" width="18" height="18"/>' +
+        '<circle cx="9" cy="9" r="5.6" fill="url(#qkBadge)" stroke="#7a4a00" stroke-width=".8"/><text x="9" y="11.8" class="qk-val">' + v + "</text></g></g>";
     }).join("") + "</g>";
     if (mp.boom) h += '<g class="qk-boomfx"><circle cx="160" cy="160" r="70" fill="#ff5a1f" opacity=".35"/><use href="#ic-e-boom" x="105" y="95" width="110" height="110"/><text x="160" y="232" class="qk-boomtxt">爆鍋！</text></g>';
     h += "</svg>";

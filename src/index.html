@@ -814,7 +814,7 @@
   .qk-ruby { fill: #ff3b6b; stroke: #ffd0dc; stroke-width: .8; filter: drop-shadow(0 0 2px #ff3b6b); }
   .qk-next { fill: none; stroke: #ffd23f; stroke-width: 2.5; filter: drop-shadow(0 0 4px #ffd23f); animation: qkNext 1.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
   @keyframes qkNext { 50% { transform: scale(1.18); opacity: .55; } }
-  .qk-val { font-size: 8.5px; font-weight: 900; text-anchor: middle; fill: #ffe39a; font-family: -apple-system, "Helvetica Neue", sans-serif; }
+  .qk-val { font-size: 8.5px; font-weight: 900; text-anchor: middle; fill: #3a1d00; font-family: -apple-system, "Helvetica Neue", sans-serif; }
   .qk-chipg { transform-box: fill-box; transform-origin: center; filter: drop-shadow(0 2px 2px rgba(0,0,0,.6)); }
   .qk-chipg.new { animation: qkDrop .75s cubic-bezier(.3,1.4,.5,1) both; }
   @keyframes qkDrop { 0% { transform: translateY(-46px) scale(1.7); opacity: 0; } 55% { transform: translateY(2px) scale(.9); opacity: 1; } 78% { transform: translateY(-3px) scale(1.05); } 100% { transform: none; } }
@@ -833,9 +833,22 @@
   .qk-gauge .pips i.on.red { background: radial-gradient(circle at 35% 30%, #fff, #ff7a7a 50%, #e0193d); box-shadow: 0 0 8px rgba(255,59,78,.9); }
   .qk-gauge b { color: #ffe39a; } .qk-gauge.hot { border-color: #ff5577; box-shadow: 0 0 12px rgba(255,85,119,.45); animation: qkHot 1s ease-in-out infinite; } .qk-gauge.hot b { color: #ff5577; }
   @keyframes qkHot { 50% { box-shadow: 0 0 2px rgba(255,85,119,.2); } }
-  .qk-stat .qk-lastc { display: inline-flex; align-items: center; gap: 4px; } .qk-stat .qk-lastc .qk-chip { width: 24px; height: 24px; font-size: 10px; }
+  .qk-stat .qk-lastc { display: inline-flex; align-items: center; gap: 4px; } 
   .qk-others > div { position: relative; overflow: hidden; } .qk-others > div::after { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: var(--qp, 0%); background: linear-gradient(90deg, #3ef2ff, #ff4fd8); box-shadow: 0 0 6px rgba(62,242,255,.6); transition: width .5s; }
   .qk-others > div.boom::after { background: #ff5577; }
+
+  /* 郎中的材料籌碼（商店、袋子、剛放進去） */
+  .qk-chip { --c1: #fff; --c2: #c9cde2; width: 34px; height: 34px; border-radius: 50%; display: inline-grid; place-items: center; position: relative; vertical-align: middle; color: #1b1530;
+    background: radial-gradient(circle at 35% 30%, var(--c1), var(--c2) 72%); box-shadow: 0 0 0 2.5px rgba(0,0,0,.35), inset 0 0 0 2px rgba(255,255,255,.35), inset 0 -4px 6px rgba(0,0,0,.28), 0 3px 6px rgba(0,0,0,.5); }
+  .qk-chip.cw { --c1: #ffffff; --c2: #c9cde2; background: radial-gradient(circle at 35% 30%, var(--c1), var(--c2) 72%); } .qk-chip.co { --c1: #ffc98a; --c2: #ff8a1f; background: radial-gradient(circle at 35% 30%, var(--c1), var(--c2) 72%); }
+  .qk-chip.cg { --c1: #9af5b2; --c2: #22a24b; background: radial-gradient(circle at 35% 30%, var(--c1), var(--c2) 72%); } .qk-chip.cb { --c1: #a8ccff; --c2: #2f6fe0; background: radial-gradient(circle at 35% 30%, var(--c1), var(--c2) 72%); }
+  .qk-chip.cr { --c1: #ffa3a3; --c2: #de2b2b; background: radial-gradient(circle at 35% 30%, var(--c1), var(--c2) 72%); } .qk-chip.cy { --c1: #fff3a8; --c2: #efb200; background: radial-gradient(circle at 35% 30%, var(--c1), var(--c2) 72%); }
+  .qk-chip.cp { --c1: #dcb8ff; --c2: #8a3ef0; background: radial-gradient(circle at 35% 30%, var(--c1), var(--c2) 72%); } .qk-chip.ck { --c1: #8a8fa6; --c2: #1e202c; background: radial-gradient(circle at 35% 30%, var(--c1), var(--c2) 72%); }
+  .qk-chip i { margin: 0; line-height: 0; } .qk-chip i svg.ic.e { width: 24px; height: 24px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
+  .qk-chip b { position: absolute; right: -4px; bottom: -4px; min-width: 15px; height: 15px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; font-weight: 900; color: #3a1d00; background: radial-gradient(circle at 35% 30%, #fff6c0, #ffc21a 55%, #c27a00); box-shadow: 0 0 0 1px #7a4a00, 0 1px 3px rgba(0,0,0,.5); }
+  .qk-chip::after { z-index: 0; } .qk-chip i { position: relative; z-index: 1; } .qk-chip b { z-index: 2; }
+  .qk-stat .qk-lastc .qk-chip { width: 28px; height: 28px; } .qk-stat .qk-lastc .qk-chip i svg.ic.e { width: 20px; height: 20px; } .qk-stat .qk-lastc .qk-chip b { min-width: 13px; height: 13px; font-size: 9px; }
+  .qk-item .qk-chip { width: 40px; height: 40px; } .qk-item .qk-chip i svg.ic.e { width: 28px; height: 28px; }
 </style>
 </head>
 <body>

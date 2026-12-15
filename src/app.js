@@ -2038,7 +2038,7 @@
   // ── 郎中闖江湖 ──
   var qkBuy = [], qkKey = null;
   var QK_EMO = { w: "🍒", o: "🎃", g: "🕷️", b: "💀", r: "🍄", y: "🌱", p: "👻", k: "🌿" };
-  function qkChip(c, extra) { return '<span class="qk-chip c' + c.charAt(0) + '"' + (extra || "") + "><i>" + QK_EMO[c.charAt(0)] + "</i>" + c.charAt(1) + "</span>"; }
+  function qkChip(c, extra) { return '<span class="qk-chip c' + c.charAt(0) + '"' + (extra || "") + "><i>" + GI("e-qk" + c.charAt(0), "e") + "</i><b>" + c.charAt(1) + "</b></span>"; }
   // 鍋子：0～53 格排成由內往外的螺旋（跟實體版的鍋子圖一樣），每格等距
   var QK_SPIRAL = null, QK_IC = { w: "cherry", o: "pumpkin", g: "spider", b: "skull", r: "mushroom", y: "sprout", p: "ghost", k: "herb" };
   var QK_GRAD = { w: ["#ffffff", "#c9cde2"], o: ["#ffc98a", "#ff8a1f"], g: ["#9af5b2", "#22a24b"], b: ["#a8ccff", "#2f6fe0"], r: ["#ffa3a3", "#de2b2b"], y: ["#fff3a8", "#efb200"], p: ["#dcb8ff", "#8a3ef0"], k: ["#8a8fa6", "#1e202c"] };
@@ -2057,7 +2057,9 @@
     var h = '<svg class="qk-svg" viewBox="0 0 320 320" role="img" aria-label="我的鍋子"><defs>' +
       '<radialGradient id="qkLiq" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="' + liq[0] + '" stop-opacity=".55"/><stop offset=".65" stop-color="' + liq[1] + '" stop-opacity=".9"/><stop offset="1" stop-color="#07040f"/></radialGradient>' +
       '<linearGradient id="qkRim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a8fa6"/><stop offset=".45" stop-color="#3a3d52"/><stop offset="1" stop-color="#14151f"/></linearGradient>' +
-      Object.keys(QK_GRAD).map(function (c) { return '<radialGradient id="qkg-' + c + '" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="' + QK_GRAD[c][0] + '"/><stop offset="1" stop-color="' + QK_GRAD[c][1] + '"/></radialGradient>'; }).join("") + "</defs>";
+      '<radialGradient id="qkBadge" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#fff6c0"/><stop offset=".55" stop-color="#ffc21a"/><stop offset="1" stop-color="#c27a00"/></radialGradient>' +
+      Object.keys(QK_GRAD).map(function (c) { return '<radialGradient id="qkg-' + c + '" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="' + QK_GRAD[c][0] + '"/><stop offset="1" stop-color="' + QK_GRAD[c][1] + '"/></radialGradient>' +
+        '<linearGradient id="qkr-' + c + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + QK_GRAD[c][0] + '"/><stop offset=".5" stop-color="' + QK_GRAD[c][1] + '"/><stop offset="1" stop-color="#0c0818"/></linearGradient>'; }).join("") + "</defs>";
     // 鍋身、鍋口、藥水
     h += '<circle cx="160" cy="160" r="156" fill="url(#qkRim)"/><circle cx="160" cy="160" r="149" fill="#0c0818" stroke="#c9a96e" stroke-opacity=".55" stroke-width="2"/>';
     h += '<circle class="qk-liq" cx="160" cy="160" r="146" fill="url(#qkLiq)"/>';
@@ -2083,9 +2085,10 @@
     h += '<g class="qk-chips">' + mp.pot.map(function (x, k) {
       var q = S2[Math.min(53, x.at)], c = x.chip.charAt(0), v = x.chip.charAt(1), last = k === mp.pot.length - 1;
       return '<g transform="translate(' + q.x + " " + q.y + ')"><g class="qk-chipg' + (last ? " new" : "") + (c === "w" ? " white" : "") + '">' + (last ? '<circle class="qk-splash" r="13"/>' : "") +
-        '<circle r="13.5" fill="url(#qkg-' + c + ')" stroke="rgba(0,0,0,.55)" stroke-width="1.2"/><circle r="10.5" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1"/>' +
-        '<use href="#ic-e-' + QK_IC[c] + '" x="-8.5" y="-9.5" width="17" height="17"/>' +
-        '<circle cx="8.5" cy="8.5" r="6" fill="#1a1030" stroke="#ffd23f" stroke-width="1"/><text x="8.5" y="11.4" class="qk-val">' + v + "</text></g></g>";
+        '<circle r="13.8" fill="url(#qkr-' + c + ')" stroke="rgba(0,0,0,.6)" stroke-width="1"/><circle r="11" fill="url(#qkg-' + c + ')"/><circle r="11" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>' +
+        '<path d="M-8 -6 A10 10 0 0 1 4 -10" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/>' +
+        '<use href="#ic-e-qk' + c + '" x="-9" y="-10" width="18" height="18"/>' +
+        '<circle cx="9" cy="9" r="5.6" fill="url(#qkBadge)" stroke="#7a4a00" stroke-width=".8"/><text x="9" y="11.8" class="qk-val">' + v + "</text></g></g>";
     }).join("") + "</g>";
     if (mp.boom) h += '<g class="qk-boomfx"><circle cx="160" cy="160" r="70" fill="#ff5a1f" opacity=".35"/><use href="#ic-e-boom" x="105" y="95" width="110" height="110"/><text x="160" y="232" class="qk-boomtxt">爆鍋！</text></g>';
     h += "</svg>";
