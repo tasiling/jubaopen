@@ -884,33 +884,64 @@ ok(new Set(KW_WORDS).size === KW_WORDS.length && KW_WORDS.length >= 100, "關鍵
 // ── 關鍵字接唱 ──
 {
   const { r, ps } = room("keyword", 3);
-  const ms = r.ms;
+  const ms = r.ms, M = Room.modes.keyword;
   const [a, b, c] = ps;
+  const lyric = () => "我在這裡唱著" + ms.word + "的歌啊";
   ok(ms.step === "grab" && ms.word, "出現關鍵字，等人搶唱");
   r.act(a.id, "grab");
   expectErr(() => r.act(b.id, "grab"), "已經有人搶到");
-  r.act(a.id, "sung", { stt: true, transcript: "我在這裡唱著" + ms.word + "的歌啊" });
-  ok(ms.step === "reveal" && r.scores[a.id] === 100, "語音辨識聽到關鍵字，自動過關");
+  r.act(a.id, "sung", { stt: true, transcript: lyric(), title: "某首歌" });
+  ok(ms.step === "check" && ms.check && ms.check.title === "某首歌" && r.scores[a.id] === undefined, "聽到關鍵字：先查這首歌的歌詞，還沒得分");
+  M.checked(r, "不對的編號", { found: true, best: { title: "某首歌", artist: "某人", score: 0.9, hasWord: true } });
+  ok(ms.step === "check", "過期的查詢結果不算");
+  M.checked(r, ms.check.id, { found: true, best: { title: "某首歌", artist: "某人", score: 0.82, hasWord: true } });
+  ok(ms.step === "reveal" && r.scores[a.id] === 100 && r.view(b.id).party.song.title === "某首歌" && r.view(b.id).party.song.artist === "某人", "歌詞對得上、有關鍵字：自動過關，大家看到是哪首歌");
   fire();
   r.act(b.id, "grab");
-  r.act(b.id, "sung", { stt: false });
-  ok(ms.step === "vote", "辨識不到時改成投票");
+  r.act(b.id, "sung", { stt: true, transcript: "隨便講一些話裡面有" + ms.word + "這樣子", title: "某首歌" });
+  M.checked(r, ms.check.id, { found: true, best: { title: "某首歌", artist: "某人", score: 0.12, hasWord: true } });
+  ok(ms.step === "vote" && /對不上/.test(r.view(a.id).party.note), "唱的跟歌詞對不上：交給投票，並說明原因");
   r.act(a.id, "vote", { ok: false });
   r.act(c.id, "vote", { ok: false });
   ok(ms.step === "grab" && ms.tried.indexOf(b.id) >= 0, "投票沒過，換其他人搶");
   expectErr(() => r.act(b.id, "grab"), "唱錯的人不能再搶同一題");
   r.act(c.id, "grab");
-  r.act(c.id, "giveup");
+  r.act(c.id, "sung", { stt: true, transcript: "這裡有" + ms.word + "的歌詞啊啊", title: "冷門的歌" });
+  M.checked(r, ms.check.id, { found: false, best: null });
+  ok(ms.step === "vote" && /查不到/.test(r.view(a.id).party.note), "查不到歌詞：交給投票");
+  r.act(a.id, "vote", { ok: true }); r.act(b.id, "vote", { ok: true });
+  ok(r.scores[c.id] === 100, "投票通過得分");
+  fire();
   r.act(a.id, "grab");
-  r.act(a.id, "sung", { stt: true, transcript: "完全沒有關鍵字" });
-  ok(ms.step === "vote", "有辨識但沒聽到關鍵字，交給投票");
-  r.act(b.id, "vote", { ok: true }); r.act(c.id, "vote", { ok: true });
-  ok(r.scores[a.id] === 200, "投票通過得分");
+  r.act(a.id, "sung", { stt: true, transcript: "完全沒有關鍵字的一句話", title: "某首歌" });
+  ok(ms.step === "vote" && /沒聽到/.test(r.view(b.id).party.note), "沒聽到關鍵字：不查歌詞，直接投票");
+  r.act(b.id, "vote", { ok: false }); r.act(c.id, "vote", { ok: false });
+  r.act(b.id, "grab");
+  r.act(b.id, "sung", { stt: true, transcript: lyric() });
+  ok(ms.step === "vote" && /沒有報歌名/.test(r.view(a.id).party.note), "沒報歌名：交給投票");
+  r.act(a.id, "vote", { ok: false }); r.act(c.id, "vote", { ok: false });
+  r.act(c.id, "grab");
+  r.act(c.id, "sung", { stt: true, transcript: lyric(), title: "某首歌" });
+  fire();
+  ok(ms.step === "vote" && /太久/.test(r.view(a.id).party.note), "查歌詞太久：交給投票");
   let guard = 0;
   while (r.status === "playing" && guard++ < 200) fire();
-  ok(r.status === "ended" && r.winnerId === a.id, "題目出完後排名");
+  ok(r.status === "ended", "題目出完後排名");
 }
-
+{
+  // 只說歌名（含關鍵字）不算；一個人玩時，對不上算沒過、查不到算過
+  const { r, ps } = room("keyword", 1);
+  const ms = r.ms, M = Room.modes.keyword, a = ps[0];
+  r.act(a.id, "grab");
+  r.act(a.id, "sung", { stt: true, transcript: ms.word + "之歌", title: ms.word + "之歌" });
+  ok(ms.step === "reveal" && !r.scores[a.id], "只唱歌名：一個人玩時算沒過");
+  fire();
+  r.act(a.id, "grab");
+  r.act(a.id, "sung", { stt: true, transcript: "我的" + ms.word + "之歌就是這樣唱的啦", title: ms.word + "之歌" });
+  ok(ms.step === "check", "歌名裡的關鍵字也算，只要歌名以外有唱六個字");
+  M.checked(r, ms.check.id, { found: false, best: null });
+  ok(r.scores[a.id] === 100, "一個人玩：查不到歌詞就算過");
+}
 
 // ── 你畫我猜 ──
 {
@@ -1058,12 +1089,14 @@ ok(new Set(KW_WORDS).size === KW_WORDS.length && KW_WORDS.length >= 100, "關鍵
 // ── 關鍵字接唱（接力）──
 {
   const { r, ps } = room("kwchain", 3);
-  const ms = r.ms;
+  const ms = r.ms, M = Room.modes.kwchain;
   const [a, b, c] = ms.alive.map((id) => r.player(id));
   ok(ms.step === "turn" && ms.turn === a.id && ms.word, "輪到第一位");
   expectErr(() => r.act(b.id, "sing", { title: "某首歌", stt: false }), "沒輪到就唱");
   r.act(a.id, "sing", { title: "第一首歌", stt: true, transcript: "這裡有" + ms.word + "的歌詞啊" });
-  ok(ms.turn === b.id && ms.used.length === 1, "唱到關鍵字自動過關，換下一位");
+  ok(ms.step === "check" && ms.check.title === "第一首歌", "唱到關鍵字：先查歌詞");
+  M.checked(r, ms.check.id, { found: true, best: { title: "第一首歌", artist: "歌手甲", score: 0.7, hasWord: true } });
+  ok(ms.turn === b.id && ms.used.length === 1 && ms.used[0].song.artist === "歌手甲", "歌詞對得上自動過關，記下是哪首歌，換下一位");
   expectErr(() => r.act(b.id, "sing", { title: "第 一 首歌", stt: false }), "歌名和別人重複");
   r.act(b.id, "sing", { title: "第二首歌", stt: false });
   ok(ms.step === "vote", "聽不到就投票");
@@ -1073,6 +1106,9 @@ ok(new Set(KW_WORDS).size === KW_WORDS.length && KW_WORDS.length >= 100, "關鍵
   ok(ms.step === "reveal" && ms.winner === a.id && r.scores[a.id] === 100, "只剩一人時他贏這輪");
   fire();
   ok(ms.round === 2 && ms.turn === b.id, "下一輪換人先唱");
+  r.act(b.id, "sing", { title: "第三首歌", stt: true, transcript: "亂講一些話裡面有" + ms.word + "這樣" });
+  M.checked(r, ms.check.id, { found: true, best: { title: "第三首歌", artist: "", score: 0.1, hasWord: true } });
+  ok(ms.step === "vote" && /對不上/.test(r.view(a.id).party.note), "對不上歌詞：交給投票並說明");
   let guard = 0;
   while (r.status === "playing" && guard++ < 100) fire();
   ok(r.status === "ended", "三輪後結束");

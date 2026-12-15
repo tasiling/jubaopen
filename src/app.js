@@ -1231,7 +1231,7 @@
   }
   function kwchainView(P) {
     var me = S.me, h = "";
-    h += '<div class="head">輪流接唱這個字</div><div class="word-card"><b>' + esc(P.word) + "</b><small>先說歌名，再唱出含有這個字的歌詞；這輪唱過的歌不能再唱</small></div>";
+    h += '<div class="head">輪流接唱這個字</div><div class="word-card"><b>' + esc(P.word) + "</b><small>先報歌名，再唱出有這個字的歌詞，系統會查歌詞比對；這輪唱過的歌不能再唱</small></div>";
     h += '<div class="desc">' + P.alive.map(function (id) { return (id === P.turn && P.step !== "reveal" ? "👉 " : "") + N(id); }).join("　") + (P.out.length ? '<br><span class="muted">出局：' + P.out.map(N).join("、") + "</span>" : "") + "</div>";
     if (P.step === "reveal") h += '<div class="gain">' + (P.winner ? N(P.winner) + " 撐到最後，+100！" : "這輪沒有人留下來") + "</div>" + timerBar();
     else if (P.step === "turn") {
@@ -1244,12 +1244,14 @@
         else if (kcRec.sending) h += '<div class="desc">分析中…</div>';
         else h += '<div class="desc"><span class="rec-dot"></span>錄音中…</div><div class="meter"><i id="recLevel"></i></div><div class="heard" id="recText">' + esc(kcRec.text) + '</div><div class="row"><button class="btn primary" data-a="kcStop">唱完了</button><button class="btn ghost" data-a="kcGiveup">接不下去</button></div>';
       } else h += '<div class="desc">🎤 輪到 ' + N(P.turn) + "</div>";
+    } else if (P.step === "check") {
+      h += '<div class="kw-check"><span class="ar-spin"></span>' + N(P.turn) + " 唱了〈" + esc(P.checking || P.sung.title) + "〉，正在查歌詞比對…</div>" + (P.sung && P.sung.transcript ? '<div class="heard">系統聽到：' + esc(P.sung.transcript) + "</div>" : "") + timerBar();
     } else if (P.step === "vote") {
-      h += '<div class="desc">' + N(P.turn) + " 唱了〈" + esc(P.sung.title) + "〉。" + (P.sung.transcript ? "系統聽到：「" + esc(P.sung.transcript) + "」" : "系統沒辦法自動判定") + "</div>" + timerBar();
+      h += '<div class="desc">' + N(P.turn) + " 唱了〈" + esc(P.sung.title) + "〉。" + (P.sung.transcript ? "系統聽到：「" + esc(P.sung.transcript) + "」" : "") + "</div>" + (P.note ? '<div class="kw-note">' + esc(P.note) + "</div>" : "") + timerBar();
       if (P.turn !== me && P.myVote === null) h += '<div class="vote-row"><button class="btn good" data-a="kcVote" data-v="1">有唱到這個字</button><button class="btn bad" data-a="kcVote" data-v="0">沒唱到</button></div>';
       else h += '<div class="desc">等待投票（' + P.voted.length + "）</div>";
     }
-    if (P.used.length) h += '<div class="feed">' + P.used.slice().reverse().map(function (u) { return "<div>" + N(u.by) + "：〈" + esc(u.title) + "〉</div>"; }).join("") + "</div>";
+    if (P.used.length) h += '<div class="feed">' + P.used.slice().reverse().map(function (u) { return "<div>" + N(u.by) + "：〈" + esc(u.song ? u.song.title : u.title) + "〉" + (u.song && u.song.artist ? '<span class="muted">' + esc(u.song.artist) + "</span>" : "") + "</div>"; }).join("") + "</div>";
     return h;
   }
 
@@ -2530,11 +2532,15 @@
   // ── 關鍵字接唱 ──
   function keywordView(P) {
     var me = S.me, h = "", tried = P.tried.indexOf(me) >= 0;
-    h += '<div class="head">唱出含有這個字的歌</div><div class="word-card"><b>' + esc(P.word) + "</b><small>至少唱五個字，原唱是誰都可以</small></div>";
+    h += '<div class="head">唱出含有這個字的歌</div><div class="word-card"><b>' + esc(P.word) + "</b><small>先報歌名，再唱出有這個字的歌詞，系統會查歌詞比對</small></div>";
     if (P.step === "reveal") {
-      h += '<div class="gain">' + (P.winner ? N(P.winner) + " 唱出來了！+100" : "這題沒有人唱出來") + "</div>" + (P.transcript && P.winner ? '<div class="heard">系統聽到：' + esc(P.transcript) + "</div>" : "");
+      h += '<div class="gain">' + (P.winner ? N(P.winner) + " 唱出來了！+100" : "這題沒有人唱出來") + "</div>";
+      if (P.winner && P.song) h += '<div class="kw-song">' + GI("e-note", "e") + "<span>〈" + esc(P.song.title) + "〉" + (P.song.artist ? "<small>" + esc(P.song.artist) + "</small>" : "") + "</span></div>";
+      else if (P.winner && P.title) h += '<div class="kw-song"><span>〈' + esc(P.title) + "〉</span></div>";
+      if (P.transcript && P.winner) h += '<div class="heard">系統聽到：' + esc(P.transcript) + "</div>";
       return h + timerBar();
     }
+    if (P.step === "check") return h + '<div class="kw-check"><span class="ar-spin"></span>' + N(P.singer) + " 唱了〈" + esc(P.checking || P.title) + "〉，正在查歌詞比對…</div>" + (P.transcript ? '<div class="heard">系統聽到：' + esc(P.transcript) + "</div>" : "") + timerBar();
     if (P.step === "grab") {
       if (P.tried.length) h += '<div class="desc">已經唱過：' + P.tried.map(N).join("、") + "</div>";
       h += timerBar() + (tried ? '<button class="bigbtn" disabled>這題你已經唱過了</button>' : '<button class="bigbtn" data-a="kwGrab">🙋 我會唱！</button>');
@@ -2544,24 +2550,26 @@
       if (P.singer === me) {
         h += timerBar();
         if (!MKAudio.supported() || micFailed) h += '<div class="desc">這個瀏覽器不能錄音，唱完後由大家投票。</div><div class="row"><button class="btn primary" data-a="kwStop">唱完了</button><button class="btn ghost" data-a="kwGiveup">放棄</button></div>';
-        else if (!kwRec) h += '<div class="desc">按「開始唱」後直接唱，系統聽到關鍵字就自動過關。</div><div class="row"><button class="btn primary" data-a="kwStart">🎙 開始唱</button><button class="btn ghost" data-a="kwGiveup">放棄</button></div>';
+        else if (!kwRec) h += '<div class="desc">先輸入歌名（可以只打一部分），再按「開始唱」。系統會查這首歌的歌詞，對得上就自動過關。</div><div class="row"><input id="kwTitle" class="field grow" style="margin:0" maxlength="30" placeholder="你要唱的歌名" autocomplete="off" enterkeyhint="go"></div><div class="row"><button class="btn primary" data-a="kwStart">🎙 開始唱</button><button class="btn ghost" data-a="kwNoTitle">不知道歌名</button><button class="btn ghost" data-a="kwGiveup">放棄</button></div>';
         else if (kwRec.sending) h += '<div class="desc">分析中…</div>';
-        else h += '<div class="desc"><span class="rec-dot"></span>錄音中…</div><div class="meter"><i id="recLevel"></i></div><div class="heard" id="recText">' + esc(kwRec.text) + '</div><div class="row"><button class="btn primary" data-a="kwStop">唱完了</button><button class="btn ghost" data-a="kwGiveup">放棄</button></div>';
+        else h += '<div class="desc"><span class="rec-dot"></span>錄音中…' + (kwRec.title ? "〈" + esc(kwRec.title) + "〉" : "（沒報歌名，唱完交給大家判定）") + '</div><div class="meter"><i id="recLevel"></i></div><div class="heard" id="recText">' + esc(kwRec.text) + '</div><div class="row"><button class="btn primary" data-a="kwStop">唱完了</button><button class="btn ghost" data-a="kwGiveup">放棄</button></div>';
       } else h += '<div class="desc">🎤 ' + N(P.singer) + " 正在唱…</div>" + timerBar();
       return h;
     }
     if (P.step === "vote") {
-      h += '<div class="desc">' + N(P.singer) + " 唱完了。" + (P.transcript ? "系統聽到：「" + esc(P.transcript) + "」" : "系統沒辦法自動判定") + "</div>" + timerBar();
+      h += '<div class="desc">' + N(P.singer) + (P.title ? " 唱了〈" + esc(P.title) + "〉。" : " 唱完了。") + (P.transcript ? "系統聽到：「" + esc(P.transcript) + "」" : "") + "</div>" + (P.note ? '<div class="kw-note">' + esc(P.note) + "</div>" : "") + timerBar();
       if (P.singer !== me && P.myVote === null) h += '<div class="vote-row"><button class="btn good" data-a="kwVote" data-v="1">有唱到</button><button class="btn bad" data-a="kwVote" data-v="0">沒唱到</button></div>';
       else h += '<div class="desc">等待投票（' + P.voted.length + "）</div>";
     }
     return h;
   }
   function kwKey() { var P = S && S.party; return P && P.kind === "keyword" && P.step === "sing" && P.singer === S.me ? P.word + "|" + S.timerEndsAt : null; }
-  function kwStart() {
+  function kwStart(noTitle) {
     if (kwRec || !kwKey()) return;
+    var ti = document.getElementById("kwTitle"), title = noTitle ? "" : ti ? (ti.value || "").trim() : "";
+    if (!noTitle && !title) return toast("先輸入歌名；想不起歌名可以按「不知道歌名」");
     stopClip();
-    kwRec = { key: kwKey(), text: "", sending: false };
+    kwRec = { key: kwKey(), text: "", sending: false, title: title };
     kwRec.ctrl = MKAudio.start({
       lang: "zh-TW",
       onLevel: function (rms) { var m = document.getElementById("recLevel"); if (m) m.style.width = Math.min(100, rms * 600) + "%"; },
@@ -2572,13 +2580,14 @@
     render();
   }
   function kwStop() {
-    if (!kwRec) return send({ t: "act", a: "sung", stt: false });
+    if (!kwRec) { var ti = document.getElementById("kwTitle"); return send({ t: "act", a: "sung", stt: false, title: ti ? (ti.value || "").trim() : "" }); }
     if (kwRec.sending) return;
     kwRec.sending = true;
     render();
+    var title = kwRec.title;
     kwRec.ctrl.stop().then(function (res) {
       kwRec = null;
-      send({ t: "act", a: "sung", stt: !!res.stt, transcript: res.transcript || "" });
+      send({ t: "act", a: "sung", stt: !!res.stt, transcript: res.transcript || "", title: title });
     });
   }
 
@@ -2821,7 +2830,8 @@
     if (a === "humGiveup") return send({ t: "act", a: "giveup" });
     if (a === "humAns") { document.querySelectorAll('[data-a="humAns"]').forEach(function (x) { x.disabled = true; }); b.classList.add("picked"); return send({ t: "act", a: "answer", optId: id }); }
     if (a === "kwGrab") { b.disabled = true; return send({ t: "act", a: "grab" }); }
-    if (a === "kwStart") return kwStart();
+    if (a === "kwStart") return kwStart(false);
+    if (a === "kwNoTitle") return kwStart(true);
     if (a === "kwStop") return kwStop();
     if (a === "kwGiveup") { if (kwRec && kwRec.ctrl && !kwRec.sending) kwRec.ctrl.stop(); kwRec = null; return send({ t: "act", a: "giveup" }); }
     if (a === "kwVote") return send({ t: "act", a: "vote", ok: v === "1" });

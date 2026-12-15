@@ -45,17 +45,25 @@
   function songById(room, id) { return room.songs.filter(function (s) { return s.id === id; })[0]; }
   // 動作資料裡的清單：可能是陣列、{0:..,1:..} 物件或逗號字串
   // 關鍵字接唱：唱的內容（扣掉自己報的歌名）裡要聽得到關鍵字，而且至少 6 個字；不然交給大家投票
-  function kwHeard(tr, word, titles) {
+  // 關鍵字接唱：唱的內容要有關鍵字（出現在歌名那段也算），歌名以外至少要唱六個字
+  function kwSang(tr, word, titles) {
     var t = E.lyricTokens(tr), mask = E.titleMask(t, titles), W = E.lyricTokens(word);
-    var rest = t.filter(function (x, i) { return !mask[i]; });
-    if (rest.length < 6 || !W.length) return false;
-    for (var i = 0; i + W.length <= t.length; i++) {
-      var ok = true;
-      for (var k = 0; k < W.length; k++) if (t[i + k] !== W[k] || mask[i + k]) { ok = false; break; }
-      if (ok) return true;
-    }
-    return false;
+    if (!W.length || t.filter(function (x, i) { return !mask[i]; }).length < 6) return false;
+    return t.join("|").indexOf(W.join("|")) >= 0;
   }
+  // 再由房主的瀏覽器查這首歌的歌詞來比對（結果用 checked() 交回來），確認真的是在唱這首歌
+  var KW_LYRIC_OK = 0.45;
+  function kwNewCheck(ms, title, tr) { ms.check = { id: Math.random().toString(36).slice(2, 10), title: title, transcript: tr, word: ms.word }; }
+  // res = { found, best: { title, artist, score, hasWord } }
+  function kwJudge(res, title, word) {
+    var b = res && res.best;
+    if (!res || !res.found || !b) return { pass: false, soft: true, note: "查不到〈" + title + "〉的歌詞，請大家判定" };
+    var song = { title: b.title || title, artist: b.artist || "" };
+    if (b.score >= KW_LYRIC_OK && b.hasWord) return { pass: true, song: song };
+    if (b.score >= KW_LYRIC_OK) return { pass: false, soft: false, song: song, note: "〈" + song.title + "〉的歌詞裡找不到「" + word + "」，請大家判定" };
+    return { pass: false, soft: false, note: "唱的內容和〈" + song.title + "〉的歌詞對不上，請大家判定" };
+  }
+  function songLine(song) { return song ? "〈" + song.title + "〉" + (song.artist ? "（" + song.artist + "）" : "") : ""; }
   function listOf(v) {
     if (Array.isArray(v)) return v.slice();
     if (v && typeof v === "object") return Object.keys(v).sort(function (a, b) { return a - b; }).map(function (k) { return v[k]; });
@@ -647,7 +655,7 @@
     "世界 一個人 我們 天使 秘密 雪 彩虹 晴天 煙火 玫瑰 蝴蝶 電話 名字 故事 情歌 遺憾 思念 宇宙 流星 雲 山 " +
     "酒 孤單 溫暖 夢想 翅膀 天堂 地球 月光 黃昏 生日 承諾 幸福 浪漫 心跳 眼睛 背影 季節 光 火 船 窗 " +
     "影子 燈 街 雨天 再見 謝謝 對不起 珍惜 後悔 放手 習慣 陪伴 守護 記得 忘記 一輩子 從前 現在 遠方 回家").split(" ").filter(Boolean);
-  var KW = { grab: 15, regrab: 10, sing: 18, vote: 12, reveal: 4 };
+  var KW = { grab: 15, regrab: 10, sing: 30, check: 10, vote: 12, reveal: 5 };
   Room.modes.keyword = {
     name: "關鍵字接唱", minPlayers: 1, needsSongs: false,
     start: function (room) {
@@ -656,7 +664,7 @@
       ms.deck = shuffle(KW_WORDS.slice());
       ms.done = 0;
       room.addLog("關鍵字接唱開始！看到關鍵字，搶著唱出含有這個字的歌");
-      bannerOf(room, "關鍵字接唱", "唱出含有關鍵字的一句歌詞，至少五個字");
+      bannerOf(room, "關鍵字接唱", "搶到後先報歌名，再唱出含有關鍵字的歌詞");
       this.next(room);
     },
     next: function (room) {
@@ -670,6 +678,9 @@
       ms.sung = null;
       ms.votes = {};
       ms.winner = null;
+      ms.song = null;
+      ms.note = "";
+      ms.check = null;
       ms.step = "grab";
       room.setTimer(KW.grab * 1000, "p_grab");
     },
@@ -681,18 +692,21 @@
         ms.singer = pid;
         ms.step = "sing";
         ms.sung = null;
+        ms.song = null;
+        ms.note = "";
         room.addLog(name(room, pid) + " 搶到了！");
         return room.setTimer(KW.sing * 1000, "p_sing");
       }
       if (a === "sung") {
         if (ms.step !== "sing" || pid !== ms.singer) fail("現在不是你唱");
-        var tr = d.stt && typeof d.transcript === "string" ? d.transcript.slice(0, 200) : null;
-        ms.sung = { transcript: tr };
-        if (tr != null && kwHeard(tr, ms.word, [])) {
-          ms.sung.auto = true;
-          return this.result(room, true, "auto");
-        }
-        return this.toVote(room);
+        var tr = d.stt && typeof d.transcript === "string" ? d.transcript.slice(0, 200) : null, title = cleanText(d.title, 30);
+        ms.sung = { transcript: tr, title: title };
+        if (tr == null) return this.toVote(room, "系統沒辦法聽寫，請大家判定", true);
+        if (!kwSang(tr, ms.word, title ? [title] : [])) return this.toVote(room, "系統沒聽到「" + ms.word + "」，或唱的字太少", false);
+        if (!title) return this.toVote(room, "沒有報歌名，系統沒辦法查歌詞，請大家判定", true);
+        kwNewCheck(ms, title, tr);
+        ms.step = "check";
+        return room.setTimer(KW.check * 1000, "p_check");
       }
       if (a === "vote") {
         if (ms.step !== "vote") fail("現在不是投票時間");
@@ -709,10 +723,22 @@
       }
       fail("無效的動作");
     },
-    toVote: function (room) {
+    // 房主查完歌詞後交回結果
+    checked: function (room, id, res) {
       var ms = room.ms;
+      if (ms.step !== "check" || !ms.check || ms.check.id !== id) return;
+      var j = kwJudge(res, ms.check.title, ms.word);
+      ms.check = null;
+      if (j.song) ms.song = j.song;
+      if (j.pass) return this.result(room, true, "auto");
+      this.toVote(room, j.note, j.soft);
+    },
+    // soft：系統沒辦法判斷（不是判定唱錯）；只有一個人玩時就算過關
+    toVote: function (room, note, soft) {
+      var ms = room.ms;
+      ms.note = note || "";
       var voters = room.players.filter(function (p) { return p.id !== ms.singer && p.connected !== false; });
-      if (!voters.length) return this.result(room, true, "solo");
+      if (!voters.length) return this.result(room, !!soft, "solo");
       ms.step = "vote";
       ms.votes = {};
       room.setTimer(KW.vote * 1000, "p_vote");
@@ -729,7 +755,7 @@
         ms.winner = ms.singer;
         ms.by = by;
         ms.step = "reveal";
-        room.addLog(name(room, ms.singer) + " 唱出了含有「" + ms.word + "」的歌！+100" + (by === "auto" ? "（系統聽到了）" : by === "vote" ? "（大家投票通過）" : ""));
+        room.addLog(name(room, ms.singer) + " 唱出了含有「" + ms.word + "」的歌" + songLine(ms.song || (ms.sung && ms.sung.title ? { title: ms.sung.title } : null)) + "！+100" + (by === "auto" ? "（系統比對歌詞通過）" : by === "vote" ? "（大家投票通過）" : ""));
         return room.setTimer(KW.reveal * 1000, "p_next");
       }
       room.addLog(name(room, ms.singer) + (by === "giveup" ? " 放棄了" : " 沒有過關"));
@@ -743,7 +769,8 @@
     timer: function (room, kind) {
       var ms = room.ms;
       if (kind === "p_grab" && ms.step === "grab") { ms.step = "reveal"; ms.winner = null; room.addLog("「" + ms.word + "」沒有人搶唱"); return room.setTimer(KW.reveal * 1000, "p_next"); }
-      if (kind === "p_sing" && ms.step === "sing") return this.toVote(room);
+      if (kind === "p_sing" && ms.step === "sing") { ms.sung = ms.sung || { transcript: null, title: "" }; return this.toVote(room, "時間到了，請大家判定", true); }
+      if (kind === "p_check" && ms.step === "check") { ms.check = null; return this.toVote(room, "查歌詞太久，請大家判定", true); }
       if (kind === "p_vote" && ms.step === "vote") return this.tally(room);
       if (kind === "p_next" && ms.step === "reveal") return this.next(room);
     },
@@ -751,7 +778,8 @@
       var ms = room.ms;
       return {
         kind: "keyword", step: ms.step, word: ms.word, done: ms.done, total: ms.total, singer: ms.singer, tried: ms.tried,
-        transcript: ms.sung ? ms.sung.transcript : null,
+        transcript: ms.sung ? ms.sung.transcript : null, title: ms.sung ? ms.sung.title || "" : "",
+        song: ms.song || null, note: ms.note || "", checking: ms.step === "check" && ms.check ? ms.check.title : null,
         voted: Object.keys(ms.votes || {}), myVote: pid in (ms.votes || {}) ? ms.votes[pid] : null,
         winner: ms.winner,
         progress: "第 " + ms.done + " / " + ms.total + " 題",
@@ -1318,7 +1346,7 @@
 
   // ═════════ 關鍵字接唱（輪流接力版）═════════
   // 每輪一個字，大家輪流：先說歌名，再唱出含有這個字的歌詞；同一輪的歌不能重複，接不下去就出局，最後留下的人得分
-  var KC = { turn: 35, vote: 12, reveal: 6 };
+  var KC = { turn: 40, check: 10, vote: 12, reveal: 6 };
   Room.modes.kwchain = {
     name: "關鍵字接唱（接力）", minPlayers: 2, needsSongs: false,
     start: function (room) {
@@ -1345,6 +1373,8 @@
       ms.sung = null;
       ms.votes = {};
       ms.winner = null;
+      ms.note = "";
+      ms.check = null;
       ms.step = "turn";
       room.setTimer(KC.turn * 1000, "p_turn");
     },
@@ -1356,13 +1386,12 @@
         if (!title) fail("請先輸入歌名");
         if (ms.used.some(function (u) { return sameWord(u.title, title); })) fail("〈" + title + "〉這輪已經有人唱過了，換一首");
         var tr = d.stt && typeof d.transcript === "string" ? d.transcript.slice(0, 200) : null;
-        ms.sung = { by: pid, title: title, transcript: tr };
-        if (tr != null && kwHeard(tr, ms.word, [title])) return this.pass(room, "auto");
-        var voters = room.players.filter(function (p) { return p.id !== pid && p.connected !== false; });
-        if (!voters.length) return this.pass(room, "solo");
-        ms.step = "vote";
-        ms.votes = {};
-        return room.setTimer(KC.vote * 1000, "p_vote");
+        ms.sung = { by: pid, title: title, transcript: tr, song: null };
+        if (tr == null) return this.toVote(room, "系統沒辦法聽寫，請大家判定", true);
+        if (!kwSang(tr, ms.word, [title])) return this.toVote(room, "系統沒聽到「" + ms.word + "」，或唱的字太少", false);
+        kwNewCheck(ms, title, tr);
+        ms.step = "check";
+        return room.setTimer(KC.check * 1000, "p_check");
       }
       if (a === "vote") {
         if (ms.step !== "vote") fail("現在不是投票時間");
@@ -1379,6 +1408,24 @@
       }
       fail("無效的動作");
     },
+    checked: function (room, id, res) {
+      var ms = room.ms;
+      if (ms.step !== "check" || !ms.check || ms.check.id !== id) return;
+      var j = kwJudge(res, ms.check.title, ms.word);
+      ms.check = null;
+      if (j.song) ms.sung.song = j.song;
+      if (j.pass) return this.pass(room, "auto");
+      this.toVote(room, j.note, j.soft);
+    },
+    toVote: function (room, note, soft) {
+      var ms = room.ms;
+      ms.note = note || "";
+      var voters = room.players.filter(function (p) { return p.id !== ms.turn && p.connected !== false; });
+      if (!voters.length) return soft ? this.pass(room, "solo") : this.eliminate(room, "唱的沒有過關");
+      ms.step = "vote";
+      ms.votes = {};
+      room.setTimer(KC.vote * 1000, "p_vote");
+    },
     tally: function (room) {
       var ms = room.ms, yes = 0, no = 0;
       for (var k in ms.votes) ms.votes[k] ? yes++ : no++;
@@ -1387,8 +1434,8 @@
     },
     pass: function (room, by) {
       var ms = room.ms;
-      ms.used.push({ by: ms.turn, title: ms.sung.title });
-      room.addLog(name(room, ms.turn) + " 唱了〈" + ms.sung.title + "〉，過關" + (by === "auto" ? "（系統聽到了）" : by === "vote" ? "（大家投票通過）" : ""));
+      ms.used.push({ by: ms.turn, title: ms.sung.title, song: ms.sung.song || null });
+      room.addLog(name(room, ms.turn) + " 唱了" + (ms.sung.song ? songLine(ms.sung.song) : "〈" + ms.sung.title + "〉") + "，過關" + (by === "auto" ? "（系統比對歌詞通過）" : by === "vote" ? "（大家投票通過）" : ""));
       this.advance(room, false);
     },
     eliminate: function (room, why) {
@@ -1402,6 +1449,8 @@
       if (removed) ms.alive.splice(i, 1); else i++;
       ms.sung = null;
       ms.votes = {};
+      ms.note = "";
+      ms.check = null;
       if (ms.alive.length <= 1) {
         ms.winner = ms.alive[0] || null;
         if (ms.winner) { addScore(room, ms.winner, 100); room.addLog(name(room, ms.winner) + " 撐到最後，這輪 +100！"); }
@@ -1415,6 +1464,7 @@
     timer: function (room, kind) {
       var ms = room.ms;
       if (kind === "p_turn" && ms.step === "turn") return this.eliminate(room, "時間到");
+      if (kind === "p_check" && ms.step === "check") { ms.check = null; return this.toVote(room, "查歌詞太久，請大家判定", true); }
       if (kind === "p_vote" && ms.step === "vote") return this.tally(room);
       if (kind === "p_next" && ms.step === "reveal") return this.newRound(room);
     },
@@ -1423,7 +1473,8 @@
       return {
         kind: "kwchain", step: ms.step, word: ms.word, round: ms.round, total: ms.total,
         turn: ms.turn, alive: ms.alive, out: ms.out, used: ms.used,
-        sung: ms.sung, voted: Object.keys(ms.votes || {}), myVote: pid in (ms.votes || {}) ? ms.votes[pid] : null,
+        sung: ms.sung, note: ms.note || "", checking: ms.step === "check" && ms.check ? ms.check.title : null,
+        voted: Object.keys(ms.votes || {}), myVote: pid in (ms.votes || {}) ? ms.votes[pid] : null,
         winner: ms.winner,
         progress: "第 " + ms.round + " / " + ms.total + " 輪",
       };
