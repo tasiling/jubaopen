@@ -105,7 +105,7 @@ with sync_playwright() as pw:
         for _ in range(3):
             if p.locator("[data-a=qkBlue]").count(): p.locator("[data-a=qkBlue]").first.click()
             if p.locator("[data-a=qkDraw]").count(): p.click("[data-a=qkDraw]"); p.wait_for_timeout(200)
-    check(a.locator(".qk-pot .qk-chip").count() >= 1, "郎中：抽的材料放進鍋裡")
+    check(a.locator(".qk-svg .qk-chips > g").count() >= 1 and a.locator(".qk-svg .qk-next").count() == 1 and a.locator(".qk-gauge .pips i").count() == 7, "郎中：抽的材料畫在鍋子的螺旋格上，下一格有標示，旁邊有櫻桃炸彈壓力計")
     a.screenshot(path=SHOTS + "tt_quacks.png", full_page=True)
     for p in ps:
         if p.locator("[data-a=qkBlue]").count(): p.locator("[data-a=qkBlue]").first.click(); p.wait_for_timeout(200)

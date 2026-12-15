@@ -2039,6 +2039,62 @@
   var qkBuy = [], qkKey = null;
   var QK_EMO = { w: "🍒", o: "🎃", g: "🕷️", b: "💀", r: "🍄", y: "🌱", p: "👻", k: "🌿" };
   function qkChip(c, extra) { return '<span class="qk-chip c' + c.charAt(0) + '"' + (extra || "") + "><i>" + QK_EMO[c.charAt(0)] + "</i>" + c.charAt(1) + "</span>"; }
+  // 鍋子：0～53 格排成由內往外的螺旋（跟實體版的鍋子圖一樣），每格等距
+  var QK_SPIRAL = null, QK_IC = { w: "cherry", o: "pumpkin", g: "spider", b: "skull", r: "mushroom", y: "sprout", p: "ghost", k: "herb" };
+  var QK_GRAD = { w: ["#ffffff", "#c9cde2"], o: ["#ffc98a", "#ff8a1f"], g: ["#9af5b2", "#22a24b"], b: ["#a8ccff", "#2f6fe0"], r: ["#ffa3a3", "#de2b2b"], y: ["#fff3a8", "#efb200"], p: ["#dcb8ff", "#8a3ef0"], k: ["#8a8fa6", "#1e202c"] };
+  function qkSpiral() {
+    if (QK_SPIRAL) return QK_SPIRAL;
+    var pts = [], gap = 29, b = 30 / (2 * Math.PI), r0 = 18, th = 0, acc = 0, dt = 0.004;
+    var at = function (t) { var r = r0 + b * t, a = t - Math.PI / 2; return { x: 160 + r * Math.cos(a), y: 160 + r * Math.sin(a) }; };
+    pts.push(at(0));
+    while (pts.length < 54) { var r = r0 + b * th; acc += Math.sqrt(r * r + b * b) * dt; th += dt; if (acc >= gap) { acc -= gap; pts.push(at(th)); } }
+    QK_SPIRAL = pts.map(function (q) { return { x: Math.round(q.x * 10) / 10, y: Math.round(q.y * 10) / 10 }; });
+    return QK_SPIRAL;
+  }
+  function qkCauldron(P, mp) {
+    var S2 = qkSpiral(), pos = mp.pot.length ? mp.pot[mp.pot.length - 1].at : mp.start, next = Math.min(53, pos + 1);
+    var danger = Math.min(1, mp.white / P.boom), liq = mp.boom ? ["#ff6a3d", "#5a0f0f"] : danger >= 6 / 7 ? ["#ff9a5a", "#7a2410"] : danger >= 4 / 7 ? ["#ffd36b", "#6a4a0a"] : ["#56f0c0", "#0d4a3c"];
+    var h = '<svg class="qk-svg" viewBox="0 0 320 320" role="img" aria-label="我的鍋子"><defs>' +
+      '<radialGradient id="qkLiq" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="' + liq[0] + '" stop-opacity=".55"/><stop offset=".65" stop-color="' + liq[1] + '" stop-opacity=".9"/><stop offset="1" stop-color="#07040f"/></radialGradient>' +
+      '<linearGradient id="qkRim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a8fa6"/><stop offset=".45" stop-color="#3a3d52"/><stop offset="1" stop-color="#14151f"/></linearGradient>' +
+      Object.keys(QK_GRAD).map(function (c) { return '<radialGradient id="qkg-' + c + '" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="' + QK_GRAD[c][0] + '"/><stop offset="1" stop-color="' + QK_GRAD[c][1] + '"/></radialGradient>'; }).join("") + "</defs>";
+    // 鍋身、鍋口、藥水
+    h += '<circle cx="160" cy="160" r="156" fill="url(#qkRim)"/><circle cx="160" cy="160" r="149" fill="#0c0818" stroke="#c9a96e" stroke-opacity=".55" stroke-width="2"/>';
+    h += '<circle class="qk-liq" cx="160" cy="160" r="146" fill="url(#qkLiq)"/>';
+    h += '<path d="M42 92 A140 140 0 0 1 118 26" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="5" stroke-linecap="round"/>';
+    // 泡泡
+    [[70, 220, 0], [240, 110, 1.2], [200, 250, 2.1], [110, 90, .6], [250, 200, 1.7]].forEach(function (q) { h += '<circle class="qk-bub" cx="' + q[0] + '" cy="' + q[1] + '" r="4" style="animation-delay:' + q[2] + 's"/>'; });
+    // 軌道與格子
+    h += '<polyline points="' + S2.map(function (q) { return q.x + "," + q.y; }).join(" ") + '" fill="none" stroke="#ffd23f" stroke-opacity=".16" stroke-width="3" stroke-linejoin="round"/>';
+    var used = {}; mp.pot.forEach(function (x) { used[x.at] = 1; });
+    h += "<g>" + S2.map(function (q, i) {
+      var c = P.pot[i], o = '<circle cx="' + q.x + '" cy="' + q.y + '" r="12" class="qk-cell' + (i === next && !mp.boom ? " next" : "") + (i < mp.start ? " before" : "") + '"/>';
+      if (!used[i]) o += '<text x="' + q.x + '" y="' + (q.y + 3) + '" class="qk-coin">' + c.coin + "</text>";
+      if (c.ruby) o += '<circle cx="' + (q.x + 8.5) + '" cy="' + (q.y - 8.5) + '" r="3.2" class="qk-ruby"/>';
+      return o;
+    }).join("") + "</g>";
+    // 水滴（起點）和老鼠尾巴
+    var dp = S2[Math.min(53, mp.drop)], sp = S2[Math.min(53, mp.start)];
+    h += '<use href="#ic-e-drop" x="' + (dp.x - 9) + '" y="' + (dp.y - 25) + '" width="18" height="18"/>';
+    if (mp.rats) h += '<use href="#ic-e-rat" x="' + (sp.x - 10) + '" y="' + (sp.y - 26) + '" width="20" height="20"/>';
+    // 下一格（結算格）
+    if (!mp.boom) { var nq = S2[next]; h += '<circle class="qk-next" cx="' + nq.x + '" cy="' + nq.y + '" r="15"/>'; }
+    // 材料：最後放進去的那顆有掉進鍋裡的動畫
+    h += '<g class="qk-chips">' + mp.pot.map(function (x, k) {
+      var q = S2[Math.min(53, x.at)], c = x.chip.charAt(0), v = x.chip.charAt(1), last = k === mp.pot.length - 1;
+      return '<g transform="translate(' + q.x + " " + q.y + ')"><g class="qk-chipg' + (last ? " new" : "") + (c === "w" ? " white" : "") + '">' + (last ? '<circle class="qk-splash" r="13"/>' : "") +
+        '<circle r="13.5" fill="url(#qkg-' + c + ')" stroke="rgba(0,0,0,.55)" stroke-width="1.2"/><circle r="10.5" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1"/>' +
+        '<use href="#ic-e-' + QK_IC[c] + '" x="-8.5" y="-9.5" width="17" height="17"/>' +
+        '<circle cx="8.5" cy="8.5" r="6" fill="#1a1030" stroke="#ffd23f" stroke-width="1"/><text x="8.5" y="11.4" class="qk-val">' + v + "</text></g></g>";
+    }).join("") + "</g>";
+    if (mp.boom) h += '<g class="qk-boomfx"><circle cx="160" cy="160" r="70" fill="#ff5a1f" opacity=".35"/><use href="#ic-e-boom" x="105" y="95" width="110" height="110"/><text x="160" y="232" class="qk-boomtxt">爆鍋！</text></g>';
+    h += "</svg>";
+    // 櫻桃炸彈壓力計
+    var g = '<div class="qk-gauge' + (mp.white >= P.boom - 1 ? " hot" : "") + '"><span class="lb">' + GI("e-cherry", "e") + "櫻桃炸彈</span><span class=\"pips\">";
+    for (var i = 1; i <= P.boom; i++) g += '<i class="' + (i <= mp.white ? (i >= P.boom - 1 ? "on red" : i >= P.boom - 3 ? "on amber" : "on") : "") + '"></i>';
+    g += "</span><b>" + mp.white + "／" + P.boom + "</b></div>";
+    return '<div class="qk-cauldron' + (mp.boom ? " boom" : "") + '">' + h + "</div>" + g;
+  }
   function quacksView(P) {
     var me = S.me, M = P.me, mp = P.players[me], h = "";
     var key = P.step + "|" + P.roundNo; if (key !== qkKey) { qkKey = key; qkBuy = []; }
@@ -2049,8 +2105,9 @@
     h += timerBar();
     if (mp) {
       var pos = mp.pot.length ? mp.pot[mp.pot.length - 1].at : mp.start, next = Math.min(53, pos + 1), cell = P.pot[next];
-      h += '<div class="qk-me"><div class="qk-stat"><span class="' + (mp.white >= 6 ? "hot" : "") + '">🍒 ' + mp.white + "／" + P.boom + "</span><span>📍 第 " + pos + " 格</span><span>這回合可拿：💰" + cell.coin + "・⭐" + cell.vp + (cell.ruby ? "・💎" : "") + "</span></div>";
-      h += '<div class="qk-pot">' + (mp.start ? '<span class="qk-start">💧' + (mp.rats ? "🐀" : "") + mp.start + "</span>" : "") + mp.pot.map(function (x) { return '<span class="qk-cell">' + qkChip(x.chip) + "<small>" + x.at + "</small></span>"; }).join("") + (mp.boom ? '<span class="qk-boom">💥</span>' : "") + "</div>";
+      var lastChip = mp.pot.length ? mp.pot[mp.pot.length - 1].chip : null;
+      h += '<div class="qk-me">' + qkCauldron(P, mp);
+      h += '<div class="qk-stat">' + (lastChip ? '<span class="qk-lastc">剛放進去：' + qkChip(lastChip) + esc(P.col[lastChip.charAt(0)]) + "</span>" : '<span class="qk-lastc">鍋子還是空的</span>') + "<span>📍 第 " + pos + " 格</span><span>" + (mp.boom ? "爆鍋了" : "停手可拿：💰" + cell.coin + "・⭐" + cell.vp + (cell.ruby ? "・💎" : "")) + "</span></div>";
       if (M && M.note) h += '<div class="heard">' + esc(M.note) + "</div>";
       if (P.step === "brew" && !mp.done) {
         if (M.blue) h += '<div class="row" style="justify-content:center;gap:6px;flex-wrap:wrap">' + M.blue.map(function (c, i) { return '<button class="btn" data-a="qkBlue" data-v="' + i + '">' + qkChip(c) + "</button>"; }).join("") + '<button class="btn ghost" data-a="qkBlue" data-v="none">都不要</button></div>';
@@ -2077,7 +2134,7 @@
         } else h += '<div class="muted small-t" style="text-align:center">等其他人…</div>';
       }
     }
-    h += '<div class="qk-others">' + P.order.map(function (id) { var X = P.players[id], pos = X.pot.length ? X.pot[X.pot.length - 1].at : X.start; return '<div class="' + (id === me ? "me" : "") + '"><b>' + N(id) + "</b><span>⭐" + X.vp + "</span><span>📍" + pos + "</span><span>🍒" + X.white + "</span><span>" + (X.boom ? "💥 爆鍋" : X.done ? "✋ 停了" : P.step === "brew" ? "🫕 煮中" : X.ready ? "✓" : "") + "</span></div>"; }).join("") + "</div>";
+    h += '<div class="qk-others">' + P.order.map(function (id) { var X = P.players[id], pos = X.pot.length ? X.pot[X.pot.length - 1].at : X.start; return '<div class="' + (id === me ? "me" : "") + (X.boom ? " boom" : "") + '" style="--qp:' + Math.round(pos / 53 * 100) + '%"><b>' + N(id) + "</b><span>⭐" + X.vp + "</span><span>📍" + pos + "</span><span>🍒" + X.white + "</span><span>" + (X.boom ? "💥 爆鍋" : X.done ? "✋ 停了" : P.step === "brew" ? "🫕 煮中" : X.ready ? "✓" : "") + "</span></div>"; }).join("") + "</div>";
     h += '<details class="qk-help"><summary>材料說明</summary>' + Object.keys(P.desc).map(function (c) { return "<div>" + qkChip(c + (c === "w" ? "1" : "1")) + " <b>" + esc(P.col[c]) + "</b>：" + esc(P.desc[c]) + "</div>"; }).join("") + "</details>";
     return h;
   }
