@@ -45,6 +45,7 @@ var MKAudio = (function () {
     opts = opts || {};
     var ctx = null, stream = null, timer = null, contour = [], rec = null;
     var finalText = "", interim = "", sttOn = !!SR && opts.stt !== false, sttErr = false, sttWhy = SR ? "" : "none", recEnded = true, stopped = false;
+    var t0 = Date.now(), sttMsg = "", sttAt = 0, heard = false, restarts = 0;
 
     var ready = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: true } }).then(function (s) {
       stream = s;
@@ -83,14 +84,18 @@ var MKAudio = (function () {
             var r = e.results[i];
             if (r.isFinal) finalText += r[0].transcript; else interim += r[0].transcript;
           }
+          if ((finalText + interim).trim()) heard = true;
           if (opts.onText) opts.onText(finalText + interim);
         };
         rec.onerror = function (e) {
-          if (e.error === "not-allowed" || e.error === "service-not-allowed" || e.error === "network" || e.error === "audio-capture" || e.error === "language-not-supported") { sttErr = true; sttWhy = e.error; }
+          if (e.error === "not-allowed" || e.error === "service-not-allowed" || e.error === "network" || e.error === "audio-capture" || e.error === "language-not-supported") {
+            if (!sttErr) { sttWhy = e.error; sttMsg = e.message || ""; sttAt = (Date.now() - t0) / 1000; }
+            sttErr = true;
+          }
         };
         rec.onend = function () {
           recEnded = true;
-          if (!stopped && !sttErr) { try { rec.start(); recEnded = false; } catch (x) {} }
+          if (!stopped && !sttErr) { try { rec.start(); recEnded = false; restarts++; } catch (x) {} }
         };
         rec.start();
         recEnded = false;
@@ -108,8 +113,10 @@ var MKAudio = (function () {
           function finish() {
             if (done) return;
             done = true;
-            var ok = sttOn && !sttErr;
-            resolve({ contour: contour, transcript: ok ? finalText + interim : null, stt: ok, sttWhy: ok ? "" : sttWhy || "unknown" });
+            // 已經聽到字的話，之後重新開始辨識時出錯也不算不能用
+            var ok = sttOn && (!sttErr || heard);
+            resolve({ contour: contour, transcript: ok ? finalText + interim : null, stt: ok, sttWhy: ok ? "" : sttWhy || "unknown",
+              sttMsg: sttMsg, sttAt: sttAt, sttRestarts: restarts });
           }
           if (rec && !recEnded) {
             rec.onend = function () { recEnded = true; finish(); };
@@ -122,5 +129,35 @@ var MKAudio = (function () {
     return { ready: ready, stop: stop };
   }
 
-  return { supported: supported, sttSupported: sttSupported, start: start, yin: yin };
+  // 只測語音辨識（不同時錄旋律）：用來找出是哪一步不能用
+  function sttOnly(lang, ms, onText) {
+    return new Promise(function (resolve) {
+      if (!SR) return resolve({ ok: false, why: "none", msg: "", events: [] });
+      var rec, text = "", events = [], t0 = Date.now(), err = null, done = false;
+      function finish() {
+        if (done) return;
+        done = true;
+        try { rec.abort(); } catch (x) {}
+        resolve({ ok: !!text.trim() || (!err && events.indexOf("audiostart") >= 0), text: text, why: err ? err.error : "", msg: err ? err.message || "" : "", at: err ? err.at : 0, events: events, lang: lang });
+      }
+      try {
+        rec = new SR();
+        if (lang) rec.lang = lang;
+        rec.continuous = false;
+        rec.interimResults = true;
+        ["start", "audiostart", "soundstart", "speechstart", "speechend", "audioend"].forEach(function (k) { rec["on" + k] = function () { events.push(k); }; });
+        rec.onresult = function (e) {
+          var t = "";
+          for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
+          text = t; if (onText) onText(t);
+        };
+        rec.onerror = function (e) { if (!err) err = { error: e.error, message: e.message, at: (Date.now() - t0) / 1000 }; events.push("error:" + e.error); };
+        rec.onend = function () { events.push("end"); finish(); };
+        rec.start();
+      } catch (x) { err = { error: "start-failed", message: String(x && x.message || x), at: 0 }; return finish(); }
+      setTimeout(function () { try { rec.stop(); } catch (x) {} setTimeout(finish, 1500); }, ms || 5000);
+    });
+  }
+
+  return { supported: supported, sttSupported: sttSupported, start: start, sttOnly: sttOnly, yin: yin };
 })();
