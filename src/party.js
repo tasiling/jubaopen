@@ -77,7 +77,7 @@
   // ═════════ 年代排排站（參考 HITSTER）═════════
   var TL = { place: 35, steal: 12, reveal: 6, tokens: 2, maxTokens: 5 };
   Room.modes.timeline = {
-    name: "年代排排站", minPlayers: 1, needsSongs: true,
+    name: "年代排排站", minPlayers: 1, needsSongs: true, songLists: ["deck"],
     start: function (room) {
       var pool = shuffle(room.songs.filter(function (s) { return s.year > 1900 && s.preview; }));
       if (pool.length < room.players.length * 3 + 5) fail("有年份和原曲片段的歌太少，請在等待室多選一些主題或歌手");
@@ -819,7 +819,6 @@
   function canvasKey(prefix) { return prefix + Math.random().toString(36).slice(2, 8); }
   function drawNeedsSongs(room) { return (room.settings && room.settings.drawSource) === "songs"; }
   // 額外的計時（例如提示字），不影響主要倒數；交接後不會重新排程，沒關係
-  function aux(room, ms, fn) { return function () { fn(); room.onChange(room); }; }
 
   // ═════════ 你畫我猜 ═════════
   var DR = { choose: 15, draw: 80, reveal: 6 };
@@ -874,15 +873,14 @@
       var order = shuffle(chars);
       ms.hintOrder = order;
       room.setTimer(DR.draw * 1000, "p_draw");
-      var self = this, seq = ms.done;
-      [0.45, 0.75].forEach(function (f, lvl) {
-        room.schedule(DR.draw * 1000 * f, aux(room, ms, function () {
-          if (room.ms !== ms || ms.done !== seq || ms.step !== "draw") return;
-          var maxReveal = order.length <= 1 ? 0 : order.length === 2 ? lvl : lvl + 1;
-          ms.reveal = order.slice(0, Math.min(maxReveal, order.length - 1));
-          ms.hint = lvl + 1;
-        }));
-      });
+      [0.45, 0.75].forEach(function (f, lvl) { room.later(DR.draw * 1000 * f, "hint", { n: ms.done, lvl: lvl }); });
+    },
+    later: function (room, kind, d) {
+      var ms = room.ms, order = ms.hintOrder || [], lvl = d.lvl;
+      if (kind !== "hint" || ms.done !== d.n || ms.step !== "draw") return;
+      var maxReveal = order.length <= 1 ? 0 : order.length === 2 ? lvl : lvl + 1;
+      ms.reveal = order.slice(0, Math.min(maxReveal, order.length - 1));
+      ms.hint = lvl + 1;
     },
     act: function (room, pid, a, d) {
       var ms = room.ms;
@@ -1011,6 +1009,8 @@
       }
       if (a === "showNext" || a === "showPrev") {
         if (ms.step !== "show") fail("還沒到播放時間");
+        // 好幾個人同時按「下一頁」只算一次，不會一口氣跳過好幾頁
+        if (d.at !== undefined && d.at !== ms.showBook + ":" + ms.showPage) return;
         var b = ms.books[ms.showBook];
         if (a === "showPrev") {
           if (ms.showPage > -1) ms.showPage--;
@@ -1205,7 +1205,7 @@
   ];
   var CARDS = { pick: 40, vote: 30, reveal: 10, hand: 5 };
   Room.modes.cards = {
-    name: "歌卡比大小", minPlayers: 2, needsSongs: true,
+    name: "歌卡比大小", minPlayers: 2, needsSongs: true, songLists: ["deck"],
     start: function (room) {
       var ms = room.ms;
       var pool = shuffle(room.songs.filter(function (s) { return s.year > 1900; }));
@@ -1551,14 +1551,12 @@
         var rt = Number(d.rt);
         if (!(rt >= 0 && rt < 60000)) rt = 60000;
         ms.rings.push({ pid: pid, seq: seq, rt: rt, n: ms.rings.length });
-        if (ms.rings.length === 1) {
-          var self = this, at = ms.seq;
-          room.schedule(HG.window, aux(room, ms, function () { if (room.ms === ms && ms.step === "play" && ms.rings.length) self.resolve(room); }));
-        }
+        if (ms.rings.length === 1) room.later(HG.window, "ring");
         return;
       }
       fail("無效的動作");
     },
+    later: function (room, kind) { var ms = room.ms; if (kind === "ring" && ms.step === "play" && ms.rings.length) this.resolve(room); },
     resolve: function (room) {
       var ms = room.ms, self = this;
       var rings = ms.rings.slice().sort(function (x, y) { return x.rt - y.rt || x.n - y.n; });
@@ -1839,7 +1837,7 @@
   }
   function songMatch(t, s) { return [s.title].concat(s.alts || []).some(function (w) { return sameWord(t, w); }); }
   Room.modes.emoji = {
-    name: "Emoji 猜歌", minPlayers: 2, needsSongs: true,
+    name: "Emoji 猜歌", minPlayers: 2, needsSongs: true, songLists: ["pool"],
     start: function (room) {
       var ms = room.ms;
       var withClip = room.songs.filter(function (s) { return s.preview; });
@@ -1854,6 +1852,7 @@
       bannerOf(room, "Emoji 猜歌", "出題的人只能用表情符號形容歌名，其他人猜！");
       this.next(room);
     },
+    later: function (room, kind, n) { var ms = room.ms; if (kind === "rescue" && ms.done === n && ms.step === "guess") ms.rescueOpen = true; },
     pickOptions: function (room, n) {
       var ms = room.ms, out = [];
       var free = ms.pool.filter(function (id) { return !ms.used[id]; });
@@ -1897,8 +1896,7 @@
         ms.clue = raw;
         ms.step = "guess";
         ms.guessStart = room.now();
-        var self = this, tag = ms.done;
-        room.schedule(EM.rescue * 1000, aux(room, ms, function () { if (room.ms === ms && ms.done === tag && ms.step === "guess") ms.rescueOpen = true; }));
+        room.later(EM.rescue * 1000, "rescue", ms.done);
         ms.rescue = titleOptions(room, s, 4);
         room.addLog(name(room, pid) + " 的提示：" + raw);
         return room.setTimer(EM.guess * 1000, "p_guess");
@@ -2126,7 +2124,7 @@
   // 從真正的歌詞挑一句挖掉幾個字，大家打出缺的字。只出華語和英文歌。10 秒後提示第一個字。
   var FL = { answer: 25, hint: 10, wait: 1.5, maxWait: 30 };
   Room.modes.fill = {
-    name: "歌詞填空", minPlayers: 1, needsSongs: true,
+    name: "歌詞填空", minPlayers: 1, needsSongs: true, songLists: ["cands"],
     start: function (room) {
       var ms = room.ms;
       var cands = shuffle(room.songs.filter(function (s) { return s.cat === "zh" || s.cat === "en"; }));
@@ -2142,6 +2140,7 @@
       bannerOf(room, "歌詞填空", "看歌詞，打出被挖掉的字");
       room.setTimer(FL.wait * 1000, "p_wait");
     },
+    later: function (room, kind, n) { var ms = room.ms; if (kind === "hint" && ms.done === n && ms.step === "answer") ms.hint = true; },
     wantMore: function (ms, n) { ms.want = Math.min(ms.cands.length, ms.want + n); ms.lyricWant = ms.cands.slice(0, ms.want); },
     level: function (ms) { var r = ms.done / ms.total; return r < 0.3 ? 2 : r < 0.7 ? 3 : 4; },
     makeQ: function (s, level) {
@@ -2202,8 +2201,7 @@
       ms.solved = {}; ms.tries = {}; ms.hint = false; ms.ansClip = null; ms.first = null;
       ms.openAt = room.now();
       ms.step = "answer";
-      var tag = ms.done;
-      room.schedule(FL.hint * 1000, aux(room, ms, function () { if (room.ms === ms && ms.done === tag && ms.step === "answer") ms.hint = true; }));
+      room.later(FL.hint * 1000, "hint", ms.done);
       room.setTimer(FL.answer * 1000, "p_ans");
     },
     same: function (q, t) {

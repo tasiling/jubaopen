@@ -24,6 +24,7 @@
 
 ```
 bun test/engine.test.js                      # 規則測試
+bun test/room.test.js                        # 房間穩定度（離線、換房主、再玩一次）
 python3 build.py --url http://localhost:8800 --key test-key \
   --auth-base http://localhost:8800/auth --token-base http://localhost:8800/token \
   --itunes-base http://localhost:8800/itunes --out /tmp/mk2dist

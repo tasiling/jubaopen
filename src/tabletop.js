@@ -861,6 +861,8 @@
     var full = names.some(function (n) { return n.join("") === g.join(""); });
     return { ok: ok, len: g.length, full: full };
   }
+  // 還沒寫完的線索：被喊停、或寫到字數上限，後面還有字沒露出來
+  function phOpen(c) { return c.type === "clue" && c.shown < Array.from(c.text).length; }
   Room.modes.phantom = {
     name: "幽靈筆跡", minPlayers: 2, needsSongs: false,
     start: function (room) {
@@ -900,7 +902,7 @@
     beginTurn: function (room) {
       var ms = room.ms;
       ms.step = "turn"; ms.ask = null; ms.eyeUsed = false;
-      ms.eye = PH.eyes.indexOf(ms.round) >= 0 && ms.pad.some(function (c) { return c.type === "clue" && !c.done; });
+      ms.eye = PH.eyes.indexOf(ms.round) >= 0 && ms.pad.some(function (c) { return phOpen(c); });
       room.qIdx = ms.round * 2 + (ms.active === "moon" ? 1 : 0);
       room.setTimer(PH.turn * 1000, "p_turn");
     },
@@ -941,8 +943,11 @@
       if (a === "eye") {
         if (ms.step !== "turn" || isSpirit || !ms.eye || ms.eyeUsed) fail("現在不能用眼睛");
         var ci = Number(d.clue), CL = ms.pad[ci];
-        if (!CL || CL.type !== "clue" || CL.done) fail("請選一條還沒寫完的線索");
-        CL.shown++; if (CL.shown >= Array.from(CL.text).length) CL.done = true;
+        if (!CL || !phOpen(CL)) fail("請選一條還沒寫完的線索");
+        var cc = Array.from(CL.text);
+        CL.shown++;
+        while (CL.shown < cc.length && cc[CL.shown - 1] === " ") CL.shown++;
+        if (CL.shown >= cc.length) CL.stopped = CL.capped = false; // 整句都看到了
         ms.eyeUsed = true;
         say(room, nm(room, pid) + " 用了眼睛：線索多寫一個字");
         return;

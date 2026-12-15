@@ -98,8 +98,15 @@
   function scoreOf(id) { var r = (S.scores || []).filter(function (x) { return x.id === id; })[0]; return r ? r.score : 0; }
   function roomPath(x) { return "rooms/" + session.room + (x ? "/" + x : ""); }
 
+  // 同一顆按鈕連點兩下：畫面還沒更新之前，一模一樣的動作只送一次（不然會多抽一顆、多跳一頁）
+  var viewTick = 0, lastSent = { key: "", tick: -1, at: 0 };
   function send(o) {
     if (!session) return;
+    if (o.t === "act") {
+      var key = JSON.stringify(o);
+      if (key === lastSent.key && viewTick === lastSent.tick && Date.now() - lastSent.at < 1200) return;
+      lastSent = { key: key, tick: viewTick, at: Date.now() };
+    }
     o.pid = session.pid;
     o.ts = FB.SV;
     fb.post(roomPath("actions"), o).catch(function (e) { toast("送出失敗：" + e.message); });
@@ -217,14 +224,25 @@
   }
 
   // ── 連線 ──
+  // 換了一局：清掉上一局留在畫面上的選取和記錄（很多是用「第幾張、第幾輪」當記號，新的一局會重複）
+  var curGid = null, leaveAsk = "";
+  function newGame(gid) {
+    curGid = gid; leaveAsk = "";
+    hgSeen = {}; hgRang = {}; lbHeardShot = 0; unoWild = null; bgSwapMode = false; diceSel = null; tlOpt = null;
+    lbSelKey = ckKey = llKey = mfKey = mqKey = wbKey = c13Key = cmKey = qkKey = phKey = mjKey = b2Key = fsKey = cpKey = null;
+    wbSel = []; cmBet = []; c13Sel = []; c13Mode = null; c13LogF = "all";
+  }
   function attach() {
     listeners.forEach(function (l) { l.close(); });
     listeners = [];
+    noticeSeq = fb.now() - 4000; // 進房前的舊訊息不要再跳出來
     listeners.push(fb.listen(roomPath("view/" + session.pid), function (d) {
       if (typeof d !== "string") return;
       var v = JSON.parse(d);
       if (v.notice && v.notice.seq > noticeSeq) { noticeSeq = v.notice.seq; toast(v.notice.msg); }
       if (v.rejected) { leaveRoom(true); return; }
+      viewTick++;
+      if ((v.gid || "") !== curGid) newGame(v.gid || "");
       S = v;
       if (S.status !== "playing") { sel = null; discardSel = {}; }
       if (sel && !(S.hand || []).some(function (c) { return c.id === sel; })) sel = null;
@@ -290,7 +308,10 @@
   function joinRoom(code, name, quiet) {
     if (!CFG.firebaseUrl) return toast("還沒設定 Firebase（config.js）");
     busy = true; render();
-    var reuse = session && session.room === code ? session.pid : null;
+    // 中途離開過這間房：用原來的身分回到自己的座位
+    var was = null;
+    try { was = JSON.parse(localStorage.getItem("mk_left") || "null"); } catch (e) {}
+    var reuse = session && session.room === code ? session.pid : was && was.room === code && Date.now() - was.at < 6 * 3600 * 1000 ? was.pid : null;
     var pid = reuse || rid(10);
     fb.syncClock(pid).then(function () { return fb.get("rooms/" + code + "/meta"); }).then(function (m) {
       if (!m) throw new Error("找不到這個房間，請確認房號");
@@ -310,13 +331,18 @@
   }
 
   function leaveRoom(rejected) {
-    if (session && !rejected) send({ t: "leave" });
+    try {
+      if (session && !rejected && S && S.status === "playing") localStorage.setItem("mk_left", JSON.stringify({ room: session.room, pid: session.pid, at: Date.now() }));
+      else localStorage.removeItem("mk_left");
+    } catch (e) {}
+    if (session && !rejected && !host) send({ t: "leave" });
     listeners.forEach(function (l) { l.close(); });
     listeners = [];
     clearInterval(beat);
-    if (host) { host.stop(); host = null; }
+    if (host) { if (rejected) host.stop(); else host.handOver(); host = null; }
     stopClip();
     clearSession();
+    leaveAsk = ""; curGid = null;
     S = null; meta = null; libCount = null; bannerSeq = null; resultSeq = null;
     render();
   }
@@ -840,7 +866,7 @@
       else if (S.mode === "timeline" && S.party) h += '<div class="hp" style="color:var(--warn)">' + ((S.party.lines[p.id] || []).length) + " 首・代幣 " + (S.party.tokens[p.id] || 0) + "</div>";
       else if (relay) h += '<div class="hp" style="color:var(--warn)">' + scoreOf(p.id) + " 分" + (S.mode === "undercover" && S.party && S.party.alive.indexOf(p.id) < 0 ? "・出局" : "") + "</div>";
       else h += '<div class="hp">' + (p.alive ? hearts(p) : "淘汰") + "</div>";
-      h += '<div class="meta">' + (relay ? "" : "手牌 " + p.handCount + (p.id === S.turnId ? " · 回合中" : "")) + (p.connected ? "" : " · 離線") + "</div>";
+      h += '<div class="meta">' + (relay ? "" : "手牌 " + p.handCount + (p.id === S.turnId ? " · 回合中" : "")) + (p.left ? " · 已離開" : p.connected ? "" : " · 離線") + "</div>";
       h += "</" + (pickable ? "button" : "div") + ">";
     });
     h += "</div>";
@@ -848,7 +874,12 @@
     if (S.mode === "timeline" && S.party) h += timelineBoard(S.party);
     if (!relay) h += handView();
     h += '<details class="card"><summary>對局紀錄</summary><div class="log">' + S.log.slice().reverse().map(function (l) { return "<div>" + esc(l.text) + "</div>"; }).join("") + "</div></details>";
-    h += '<p><button class="btn ghost small" data-a="leave">離開房間</button></p>';
+    var iHost = S.hostId === S.me && S.status === "playing";
+    if (leaveAsk && S.status === "playing") {
+      h += '<div class="card"><b>' + (leaveAsk === "abort" ? "要結束這一局嗎？" : "這局還沒結束，要離開嗎？") + '</b><div class="muted small-t">' +
+        (leaveAsk === "abort" ? "大家會一起回到等待室，這一局不算結果。" : "離開後用這台裝置輸入房號 " + esc(S.code) + "，可以再回到這一局。") + "</div>" +
+        '<div class="row" style="margin-top:8px"><button class="btn" data-a="leaveNo">繼續玩</button><button class="btn primary" data-a="' + (leaveAsk === "abort" ? "abortYes" : "leaveYes") + '">' + (leaveAsk === "abort" ? "結束這一局" : "離開") + "</button></div></div>";
+    } else h += '<p>' + (iHost ? '<button class="btn ghost small" data-a="abort">結束這一局</button> ' : "") + '<button class="btn ghost small" data-a="leave">離開房間</button></p>';
     if (S.status === "ended" && S.mode === "telephone") {
       h += '<div class="overlay"><div class="big warm">📞 傳情畫意</div><div class="small">全部看完了！</div>';
       h += endButtons();
@@ -1896,7 +1927,7 @@
   // 推理筆記的記號存在這台裝置（每一局分開）
   var c13Marks = {}, c13MarkKey = null, c13LogF = "all";
   function c13LoadMarks(P) {
-    var k = "mk_c13_" + (S.code || "") + "_" + P.inPlay.join("").length + "_" + P.order.join("").slice(0, 24) + "_" + P.inPlay.slice(0, 4).join("");
+    var k = "mk_c13_" + (S.code || "") + "_" + (S.gid || "") + "_" + P.inPlay.join("").length + "_" + P.order.join("").slice(0, 24) + "_" + P.inPlay.slice(0, 4).join("");
     if (k === c13MarkKey) return;
     c13MarkKey = k; c13Marks = {};
     try { c13Marks = JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch (e) {}
@@ -2166,8 +2197,8 @@
     h += '<div class="ph-pad">' + Object.keys(P.teams).map(function (t) {
       return '<div class="ph-col ' + t + '"><b>' + tn(t) + "</b>" + P.pad.filter(function (c) { return c.team === t; }).map(function (c) {
         if (c.type === "guess") { var ch = Array.from(c.text); return '<div class="ph-line guess' + (c.win ? " win" : "") + '"><small>猜</small>' + ch.map(function (x, i) { return i < c.ok ? "<span>" + esc(x) + "</span>" : '<s>' + esc(x) + "</s>"; }).join("") + (c.win ? " ✓" : "") + "</div>"; }
-        var eyeBtn = P.eye && active && med && !c.done;
-        return '<div class="ph-line"><span class="ph-ink">' + esc(c.text) + (c.done ? (c.stopped || c.capped ? "…" : "。") : '<i class="pen">✎</i>') + "</span>" + (c.q ? "<small>問：" + esc(c.q) + "</small>" : "") + (eyeBtn ? '<button class="btn ghost small" data-a="phEye" data-v="' + c.i + '">👁 多看一字</button>' : "") + "</div>";
+        var open = c.type === "clue" && c.shown < c.full, eyeBtn = P.eye && active && med && open;
+        return '<div class="ph-line"><span class="ph-ink">' + esc(c.text) + (c.done ? (open ? "…" : "。") : '<i class="pen">✎</i>') + "</span>" + (c.q ? "<small>問：" + esc(c.q) + "</small>" : "") + (eyeBtn ? '<button class="btn ghost small" data-a="phEye" data-v="' + c.i + '">👁 多看一字</button>' : "") + "</div>";
       }).join("") + "</div>";
     }).join("") + "</div>";
     if (P.step === "reveal" && active && med) h += '<div class="row" style="justify-content:center"><button class="btn primary big" data-a="phStop">停！</button></div>';
@@ -2935,7 +2966,11 @@
     if (a === "micTest") return runMicTest();
     if (a === "sttTest") return runSttTest();
     if (a === "kick") return send({ t: "kick", target: id });
-    if (a === "leave") return leaveRoom();
+    if (a === "leave" && S && S.status === "playing") { leaveAsk = "leave"; return render(); }
+    if (a === "abort") { leaveAsk = "abort"; return render(); }
+    if (a === "leaveNo") { leaveAsk = ""; return render(); }
+    if (a === "abortYes") { leaveAsk = ""; render(); return send({ t: "abort" }); }
+    if (a === "leave" || a === "leaveYes") return leaveRoom();
     if (a === "restart") { libCount = null; return send({ t: "restart" }); }
     if (a === "endPlay") return send({ t: "endPlay" });
     if (a === "cancelSel") { sel = null; return render(); }
@@ -3167,8 +3202,7 @@
     if (a === "drGuess") { var dg = document.getElementById("drGuess"); var dv = (dg.value || "").trim(); if (!dv) return; dg.value = ""; return send({ t: "act", a: "guess", text: dv }); }
     if (a === "tpDone") return send({ t: "act", a: "done" });
     if (a === "tpText") { var tt = (document.getElementById("tpText").value || "").trim(); if (!tt) return toast("請寫下你看到的"); return send({ t: "act", a: "text", text: tt }); }
-    if (a === "tpNext") return send({ t: "act", a: "showNext" });
-    if (a === "tpPrev") return send({ t: "act", a: "showPrev" });
+    if (a === "tpNext" || a === "tpPrev") return send({ t: "act", a: a === "tpNext" ? "showNext" : "showPrev", at: S.party.show.book + ":" + S.party.show.page });
     if (a === "relayGrab") { b.disabled = true; return send({ t: "act", a: "grab" }); }
     if (a === "choose" || a === "pick" || a === "grab") return send({ t: "act", a: a, songId: id });
     if (a === "sname") {

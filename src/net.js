@@ -61,7 +61,7 @@ var FB = (function () {
 
   // 監聽一個路徑；cb(資料) 會在每次變動時呼叫。串流連不上就改成每秒查一次
   FB.prototype.listen = function (path, cb) {
-    var self = this, data = null, es = null, poll = null, closed = false, fails = 0;
+    var self = this, data = null, es = null, poll = null, closed = false, fails = 0, lastAt = Date.now(), retry = null;
     function emit() { try { cb(data); } catch (e) { console.error(e); } }
     function startPolling() {
       if (poll || closed) return;
@@ -73,17 +73,27 @@ var FB = (function () {
         }).catch(function () {});
       }, 1000);
     }
+    // 串流整個斷掉時瀏覽器不會自己重連（手機鎖屏回來、換網路時常發生），要重開一條，不然畫面就停在那裡
+    function reopen(ms) {
+      if (closed || poll || retry) return;
+      retry = setTimeout(function () { retry = null; if (es) es.close(); open(); }, ms);
+    }
+    // Firebase 每 30 秒會送一次 keep-alive；太久沒消息就當作斷線
+    function wake() { if (!closed && !poll && typeof document !== "undefined" && !document.hidden && Date.now() - lastAt > 45000) { lastAt = Date.now(); reopen(0); } }
     function open() {
       if (closed) return;
       if (typeof EventSource === "undefined") return startPolling();
       try { es = new EventSource(self.url(path)); } catch (e) { return startPolling(); }
+      var mine = es;
+      es.addEventListener("keep-alive", function () { lastAt = Date.now(); });
       es.addEventListener("put", function (e) {
-        fails = 0;
+        fails = 0; lastAt = Date.now();
         var m = JSON.parse(e.data);
         data = setAt(data, m.path, m.data);
         emit();
       });
       es.addEventListener("patch", function (e) {
+        lastAt = Date.now();
         var m = JSON.parse(e.data);
         for (var k in m.data) data = setAt(data, (m.path === "/" ? "" : m.path) + "/" + k, m.data[k]);
         emit();
@@ -91,12 +101,19 @@ var FB = (function () {
       es.addEventListener("cancel", function () { es.close(); startPolling(); });
       es.addEventListener("auth_revoked", function () { es.close(); setTimeout(open, 1000); });
       es.onerror = function () {
+        if (mine !== es) return;
         fails++;
         if (fails >= 4) { es.close(); startPolling(); }
+        else if (es.readyState === 2) reopen(800 * fails);
       };
     }
     open();
-    return { close: function () { closed = true; if (es) es.close(); if (poll) clearInterval(poll); } };
+    var watch = setInterval(wake, 15000);
+    if (typeof document !== "undefined") document.addEventListener("visibilitychange", wake);
+    return { close: function () {
+      closed = true; if (es) es.close(); if (poll) clearInterval(poll); clearInterval(watch); clearTimeout(retry);
+      if (typeof document !== "undefined") document.removeEventListener("visibilitychange", wake);
+    } };
   };
 
   // Firebase 帳號登入（曲庫管理員用）

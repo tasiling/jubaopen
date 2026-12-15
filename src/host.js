@@ -14,6 +14,9 @@ function MKHost(fb, code, me) {
   this.timers = [];
   this.flushing = false;
   this.stopped = false;
+  this.aliveAt = Date.now();
+  this.dirty = false; // 有更新還沒寫出去
+  this.sending = Promise.resolve();
 }
 
 var MK_COUNT_DEFAULT = { relay: 10, guess: 10, timeline: 8, undercover: 3, justone: 13, hum: 2, keyword: 10, draw: 2, dice: 5, cards: 8, kwchain: 5, halli: 5, uno: 1, emoji: 1, quiz: 10, fill: 10, bingo: 1, nimmt: 1, letter: 3, big2: 3, sevens: 3, fishing: 3, chinese: 5, holdem: 15, blackjack: 8, tenhalf: 8, mjtw: 1, mjjp: 1 };
@@ -526,15 +529,53 @@ MKHost.prototype.stop = function () {
   if (this.room) this.room.clearTimer();
 };
 
+// 手機鎖屏、切到別的 App 時，這個網頁會整個暫停。暫停超過這麼久，房主可能已經換人了，
+// 醒來要先確認自己還是房主才能寫資料，不然會把大家的畫面蓋回舊的
+var MK_NAP_MS = 15000;
+MKHost.prototype.confirmHost = function () {
+  var self = this;
+  if (Date.now() - this.aliveAt < MK_NAP_MS) { this.aliveAt = Date.now(); return Promise.resolve(true); }
+  if (this.confirming) return this.confirming;
+  var slow = new Promise(function (ok, no) { setTimeout(function () { no(new Error("逾時")); }, 5000); });
+  this.confirming = Promise.race([this.fb.get(this.base + "/meta/host"), slow]).then(function (h) {
+    self.confirming = null;
+    if (h && h !== self.me) { self.stop(); return false; }
+    self.aliveAt = Date.now();
+    return true;
+  }, function () { self.confirming = null; return false; });
+  return this.confirming;
+};
+
+// 房主自己離開：把最新狀態存好，馬上交給下一個在線上的人，不用等 20 幾秒
+MKHost.prototype.handOver = function () {
+  var self = this, room = this.room, now = this.fb.now();
+  if (!room || this.stopped) return Promise.resolve();
+  this.timers.forEach(function (t) { clearInterval(t); });
+  this.timers = [];
+  var seen = this.seen || {};
+  var next = room.players.filter(function (p) { return p.id !== self.me && !p.left && seen[p.id] && now - (seen[p.id].seen || 0) < 25000; })
+    .sort(function (a, b) { return (seen[a.id].joined || 0) - (seen[b.id].joined || 0); })[0];
+  if (room.status === "lobby") room.removePlayer(self.me, self.me); else room.leaveMid(self.me);
+  return this.flush().then(function () {
+    self.stop();
+    if (next) return self.fb.patch(self.base + "/meta", { host: next.id, hb: FB.SV });
+  }).catch(function (e) { console.error(e); self.stop(); });
+};
+
 MKHost.prototype.heartbeat = function () {
   if (this.stopped) return;
+  var self = this;
+  return this.confirmHost().then(function (ok) { if (ok && !self.stopped) self.beat(); });
+};
+MKHost.prototype.beat = function () {
   var changed = false, now = this.fb.now(), self = this;
   this.room.players.forEach(function (p) {
     var s = self.seen[p.id];
-    var on = p.id === self.me || !!(s && s.seen && now - s.seen < 25000);
+    var on = !p.left && (p.id === self.me || !!(s && s.seen && now - s.seen < 25000));
     if (p.connected !== on) { p.connected = on; changed = true; }
   });
-  if (changed) this.flush();
+  try { if (this.room.skipOffline(15000)) changed = true; } catch (e) { if (!(e instanceof GameError)) console.error(e); }
+  if (changed || this.dirty) this.flush();
   else this.fb.patch(this.base + "/meta", { hb: FB.SV }).catch(function () {});
 };
 
@@ -543,7 +584,9 @@ MKHost.prototype.onActions = function (all) {
   var keys = Object.keys(all).sort().filter(function (k) { return !self.done[k]; });
   if (!keys.length) return;
   keys.forEach(function (k) { self.done[k] = 1; });
-  this.queue = this.queue.then(function () {
+  this.queue = this.queue.then(function () { return self.confirmHost(); }).then(function (ok) {
+    // 已經不是房主（或剛醒來還連不上）：不要處理，也不要刪掉，留給現在的房主
+    if (!ok || self.stopped) { keys.forEach(function (k) { delete self.done[k]; }); return; }
     var chain = Promise.resolve();
     keys.forEach(function (k) { chain = chain.then(function () { return self.handle(all[k] || {}); }); });
     return chain.then(function () {
@@ -557,7 +600,8 @@ MKHost.prototype.onActions = function (all) {
 
 MKHost.prototype.notice = function (pid, msg) {
   var old = this.notices[pid];
-  this.notices[pid] = { seq: (old ? old.seq : 0) + 1, msg: msg };
+  // 用時間當序號：換房主後也不會倒退，不然大家會收不到錯誤提示
+  this.notices[pid] = { seq: Math.max(old ? old.seq + 1 : 0, Math.round(this.fb.now())), msg: msg };
 };
 
 MKHost.prototype.handle = function (a) {
@@ -566,7 +610,11 @@ MKHost.prototype.handle = function (a) {
   var p = Promise.resolve().then(function () {
     if (a.t === "join") {
       var me = room.player(pid);
-      if (me) { me.connected = true; return; }
+      if (me) {
+        if (me.left) { delete me.left; room.addLog(me.name + " 回來了"); }
+        me.connected = true;
+        return;
+      }
       room.addPlayer(a.name, pid);
       delete self.rejected[pid];
       return;
@@ -593,9 +641,20 @@ MKHost.prototype.handle = function (a) {
       case "discard": return room.discard(pid, Array.isArray(a.ids) ? a.ids : Object.values(a.ids || {}));
       case "act": return room.act(pid, a.a, a);
       case "restart": self.fb.del(self.base + "/canvas").catch(function () {}); return room.restart(pid);
-      case "kick": return room.removePlayer(pid, a.target);
+      case "abort": room.abort(pid); self.fb.del(self.base + "/canvas").catch(function () {}); return;
+      case "kick":
+        if (a.target === pid || !room.player(a.target)) return;
+        room.removePlayer(pid, a.target);
+        // 告訴被移除的人：不然他的畫面會一直停在等待室，還可能被選成下一任房主
+        self.notice(a.target, "房主把你移出房間了");
+        self.rejected[a.target] = true;
+        self.fb.del(self.base + "/players/" + a.target).catch(function () {});
+        return;
       case "wish": return room.wish(pid, typeof a.mode === "string" && (a.mode === "kill" || a.mode === "relay" || a.mode === "guess" || Room.modes[a.mode]) ? a.mode : "");
-      case "leave": if (room.status === "lobby") room.removePlayer(pid, pid); return;
+      case "leave":
+        if (room.status === "lobby") room.removePlayer(pid, pid); else room.leaveMid(pid);
+        self.fb.del(self.base + "/players/" + pid).catch(function () {});
+        return;
       case "settings":
         if (room.hostId !== pid) fail("只有房主可以改設定");
         if (room.status !== "lobby") fail("遊戲已經開始");
@@ -853,23 +912,28 @@ MKHost.prototype.prefetchLyrics = function () {
 MKHost.prototype.flush = function () {
   var self = this;
   if (this.flushing || this.stopped) return this.flushing || Promise.resolve();
-  this.flushing = Promise.resolve().then(function () {
+  // 等上一次寫完再寫下一次，避免兩次更新先後顛倒、舊畫面蓋掉新畫面（等的時候有新變化會併在同一次）
+  this.flushing = Promise.race([this.sending, new Promise(function (ok) { setTimeout(ok, 3000); })]).then(function () { return self.confirmHost(); }).then(function (ok) {
     self.flushing = false;
-    if (self.stopped) return;
+    self.dirty = !ok;
+    if (self.stopped || !ok) return;
     var room = self.room, patch = { engine: JSON.stringify(room.snapshot(), function (k, v) { return k === "lyricsAll" ? undefined : v; }), "meta/hb": FB.SV };
     self.prefetchLyrics();
     self.runSongCheck();
     var gc = room.ms && room.ms.gc;
     if (gc && gc.length) gc.splice(0).forEach(function (k) { self.fb.del(self.base + "/canvas/" + k).catch(function () {}); });
     room.players.forEach(function (p) {
-      var v = room.view(p.id);
+      // 一個人的畫面算不出來，不能連累其他人都收不到更新
+      var v;
+      try { v = room.view(p.id); } catch (e) { console.error(e); return; }
       v.notice = self.notices[p.id] || null;
       patch["view/" + p.id] = JSON.stringify(v);
     });
     Object.keys(self.rejected).forEach(function (pid) {
       if (!room.player(pid)) patch["view/" + pid] = JSON.stringify({ rejected: true, notice: self.notices[pid] || null });
     });
-    return self.fb.patch(self.base, patch).catch(function (e) { console.error(e); });
+    self.sending = self.fb.patch(self.base, patch).catch(function (e) { self.dirty = true; console.error(e); });
+    return self.sending;
   });
   return this.flushing;
 };
