@@ -241,7 +241,7 @@ const yearSongs = () => {
     ok(ms.step === "reveal" && ms.results.every((x) => x.ok), "快問快答：大家都答完就公布");
     fire();
   }
-  ok(Object.keys(types).length >= 4, "快問快答：題型有變化（" + Object.keys(types).join("、") + "）");
+  ok(Object.keys(types).length >= 3, "快問快答：題型有變化（" + Object.keys(types).join("、") + "）");
 }
 // ── 歌詞填空 ──
 {

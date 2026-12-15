@@ -1,5 +1,6 @@
 // 娛樂聚寶盆：麻將（台灣十六張、日本立直麻將＋三麻）
 // 牌的寫法："1m"～"9m" 萬、"1p"～"9p" 筒、"1s"～"9s" 條、"1z"～"7z" 東南西北白發中、"1f"～"8f" 春夏秋冬梅蘭竹菊。
+// 日麻的赤牌（紅色的五）寫成 "0m"／"0p"／"0s"：算牌型時當成五，另外多算一張寶牌。
 // 內部用 0～33 的索引：萬 0-8、筒 9-17、條 18-26、字 27-33。
 (function (E) {
   var Room = E.Room, shuffle = E.shuffle, pick = E.pick, fail = E.fail;
@@ -8,10 +9,12 @@
   var SUITS = ["m", "p", "s"];
   var HONOR_N = ["東", "南", "西", "北", "白", "發", "中"], FLOWER_N = ["春", "夏", "秋", "冬", "梅", "蘭", "竹", "菊"];
   var NUM_N = ["一", "二", "三", "四", "五", "六", "七", "八", "九"], SUIT_N = { m: "萬", p: "筒", s: "條" };
-  function tix(t) { var n = Number(t.charAt(0)), s = t.charAt(1); return s === "z" ? 26 + n : SUITS.indexOf(s) * 9 + n - 1; }
+  function tix(t) { var n = Number(t.charAt(0)) || 5, s = t.charAt(1); return s === "z" ? 26 + n : SUITS.indexOf(s) * 9 + n - 1; }
+  function isAka(t) { return t.charAt(0) === "0"; }
+  function same(a, b) { return a === b || (a.charAt(1) === b.charAt(1) && tix(a) === tix(b)); }
   function tid(i) { return i < 27 ? (i % 9 + 1) + SUITS[Math.floor(i / 9)] : (i - 26) + "z"; }
   function isFlower(t) { return t.charAt(1) === "f"; }
-  function tname(t) { var n = Number(t.charAt(0)), s = t.charAt(1); return s === "z" ? HONOR_N[n - 1] : s === "f" ? FLOWER_N[n - 1] : NUM_N[n - 1] + SUIT_N[s]; }
+  function tname(t) { var n = Number(t.charAt(0)), s = t.charAt(1); return s === "z" ? HONOR_N[n - 1] : s === "f" ? FLOWER_N[n - 1] : n === 0 ? "赤五" + SUIT_N[s] : NUM_N[n - 1] + SUIT_N[s]; }
   function isHonor(i) { return i >= 27; }
   function isTerm(i) { return i < 27 && (i % 9 === 0 || i % 9 === 8); }
   function isYaochu(i) { return isHonor(i) || isTerm(i); }
@@ -24,6 +27,8 @@
       for (var k = 0; k < 4; k++) w.push(tid(i));
     }
     if (kind === "tw") for (var f = 1; f <= 8; f++) w.push(f + "f");
+    // 日麻：每種花色各一張赤五（三麻沒有萬子的五）
+    if (kind === "jp" || kind === "sanma") (kind === "jp" ? ["m", "p", "s"] : ["p", "s"]).forEach(function (s) { w[w.indexOf("5" + s)] = "0" + s; });
     return shuffle(w);
   }
   function doraOf(ind, sanma) {
@@ -129,7 +134,8 @@
     var allIdx = []; for (var i = 0; i < 34; i++) if (all[i]) allIdx.push(i);
     var best = null;
     function consider(r) { if (!r) return; if (!best || r.points > best.points || (r.points === best.points && r.han > best.han)) best = r; }
-    var doraN = 0, uraN = 0;
+    var doraN = 0, uraN = 0, akaN = hand.filter(isAka).length;
+    melds.forEach(function (m) { akaN += m.tiles.filter(isAka).length; });
     (ctx.dora || []).forEach(function (d) { doraN += all[doraOf(d, ctx.sanma)]; });
     if (ctx.riichi) (ctx.ura || []).forEach(function (d) { uraN += all[doraOf(d, ctx.sanma)]; });
     function finishPts(yaku, han, fu, ykm) {
@@ -137,8 +143,9 @@
       if (ykm) base = 8000 * ykm;
       else {
         if (!han) return null;
-        han += doraN + uraN;
+        han += doraN + uraN + akaN;
         if (doraN) yaku.push(["寶牌", doraN]);
+        if (akaN) yaku.push(["赤寶牌", akaN]);
         if (uraN) yaku.push(["裏寶牌", uraN]);
         base = fu * Math.pow(2, han + 2);
         if (han >= 13) base = 8000; else if (han >= 11) base = 6000; else if (han >= 8) base = 4000; else if (han >= 6) base = 3000; else if (han >= 5 || base > 2000) base = 2000;
@@ -294,8 +301,16 @@
   function isBot(id) { return String(id).indexOf("bot") === 0; }
   function nm(room, id) { if (isBot(id)) return (room.ms.botNames || {})[id] || "電腦"; var p = room.player(id); return p ? p.name : "?"; }
   function say(room, text) { var ms = room.ms; ms.last = { text: text, seq: ((ms.last && ms.last.seq) || 0) + 1 }; room.addLog(text); }
-  function removeTiles(hand, ts) { ts.forEach(function (t) { var i = hand.indexOf(t); if (i < 0) fail("手上沒有" + tname(t)); hand.splice(i, 1); }); }
-  function cnt(hand, t) { return hand.filter(function (x) { return x === t; }).length; }
+  function removeTiles(hand, ts) {
+    return ts.map(function (t) {
+      var i = hand.indexOf(t);
+      if (i < 0) i = hand.findIndex(function (x) { return same(x, t); });
+      if (i < 0) fail("手上沒有" + tname(t));
+      return hand.splice(i, 1)[0];
+    });
+  }
+  function cnt(hand, t) { return hand.filter(function (x) { return same(x, t); }).length; }
+  function findTile(hand, t) { var i = hand.indexOf(t); if (i < 0) i = hand.findIndex(function (x) { return same(x, t); }); return i < 0 ? null : hand[i]; }
 
   function mjMode(rule) {
     var TW = rule === "tw";
@@ -362,7 +377,7 @@
         var ms = room.ms;
         ms.turn = id; ms.drawn = drawn; ms.flags = flags || {}; ms.step = "turn"; ms.claim = null;
         ms.opts = this.selfOptions(room, id);
-        if (isBot(id)) room.setTimer(700 + Math.floor(Math.random() * 600), "p_bot");
+        if (isBot(id)) room.setTimer(1700 + Math.floor(Math.random() * 1300), "p_bot"); // 電腦想一下再出牌，看得清楚
         else room.setTimer((ms.riichi[id] && !ms.opts.tsumo ? 1.2 : MG.turn) * 1000, "p_turn");
       },
       ctx: function (room, id, tsumo, extra) {
@@ -392,7 +407,7 @@
         if (canKan) {
           var c = counts(h);
           for (var i = 0; i < 34; i++) if (c[i] === 4) o.ankan.push(tid(i));
-          ms.melds[id].forEach(function (m) { if (m.type === "pon" && h.indexOf(m.tiles[0]) >= 0) o.kakan.push(m.tiles[0]); });
+          ms.melds[id].forEach(function (m) { var f = m.type === "pon" && findTile(h, m.tiles[0]); if (f) o.kakan.push(f); });
         }
         if (!TW && !ms.riichi[id] && ms.melds[id].every(function (m) { return m.type === "ankan"; }) && ms.score[id] >= 1000 && this.wallLeft(ms) >= ms.n) {
           var need = 4 - ms.melds[id].length, list = [];
@@ -415,8 +430,8 @@
         if (a === "tsumo") { if (!ms.opts.tsumo) fail("現在不能胡"); return this.win(room, pid, null, { tsumo: true }); }
         if (a === "ankan") {
           if (ms.opts.ankan.indexOf(d.tile) < 0) fail("不能暗槓這張");
-          removeTiles(h, [d.tile, d.tile, d.tile, d.tile]);
-          ms.melds[pid].push({ type: "ankan", tiles: [d.tile, d.tile, d.tile, d.tile] });
+          var kt = removeTiles(h, [d.tile, d.tile, d.tile, d.tile]);
+          ms.melds[pid].push({ type: "ankan", tiles: sortTiles(kt).reverse() });
           this.breakIppatsu(ms); ms.calls = true;
           say(room, nm(room, pid) + " 暗槓");
           if (!TW) ms.doraCount++;
@@ -424,9 +439,9 @@
         }
         if (a === "kakan") {
           if (ms.opts.kakan.indexOf(d.tile) < 0) fail("不能加槓這張");
-          removeTiles(h, [d.tile]);
-          var m = ms.melds[pid].filter(function (x) { return x.type === "pon" && x.tiles[0] === d.tile; })[0];
-          m.type = "kakan"; m.tiles.push(d.tile);
+          var kk = removeTiles(h, [d.tile])[0];
+          var m = ms.melds[pid].filter(function (x) { return x.type === "pon" && same(x.tiles[0], d.tile); })[0];
+          m.type = "kakan"; m.tiles.push(kk);
           this.breakIppatsu(ms); ms.calls = true;
           say(room, nm(room, pid) + " 加槓 " + tname(d.tile));
           return this.offer(room, pid, d.tile, true);
@@ -473,7 +488,8 @@
               [[-2, -1], [-1, 1], [1, 2]].forEach(function (p) {
                 var a = i + p[0], b = i + p[1];
                 if (v + p[0] < 0 || v + p[1] > 8) return;
-                if (h.indexOf(tid(a)) >= 0 && h.indexOf(tid(b)) >= 0) chis.push([tid(a), tid(b)]);
+                var fa = findTile(h, tid(a)), fb = findTile(h, tid(b));
+                if (fa && fb) chis.push([fa, fb]);
               });
               if (chis.length) o.chi = chis;
             }
@@ -528,8 +544,8 @@
         var choice = C.choice[who], t = C.tile, h = ms.hands[who];
         ms.discards[C.from][ms.discards[C.from].length - 1].taken = true;
         this.breakIppatsu(ms); ms.calls = true;
-        if (choice === "pon") { removeTiles(h, [t, t]); ms.melds[who].push({ type: "pon", tiles: [t, t, t], from: C.from }); say(room, nm(room, who) + "：「碰！」" + tname(t)); return this.startTurn(room, who, null, {}); }
-        if (choice === "kan") { removeTiles(h, [t, t, t]); ms.melds[who].push({ type: "minkan", tiles: [t, t, t, t], from: C.from }); say(room, nm(room, who) + "：「槓！」" + tname(t)); if (!TW) ms.doraCount++; return this.draw(room, who, true); }
+        if (choice === "pon") { ms.melds[who].push({ type: "pon", tiles: removeTiles(h, [t, t]).concat([t]), from: C.from }); say(room, nm(room, who) + "：「碰！」" + tname(t)); return this.startTurn(room, who, null, {}); }
+        if (choice === "kan") { ms.melds[who].push({ type: "minkan", tiles: removeTiles(h, [t, t, t]).concat([t]), from: C.from }); say(room, nm(room, who) + "：「槓！」" + tname(t)); if (!TW) ms.doraCount++; return this.draw(room, who, true); }
         var pair = choice.slice(4).split(",");
         removeTiles(h, pair);
         ms.melds[who].push({ type: "chi", tiles: sortTiles(pair.concat([t])), from: C.from, called: t });
@@ -627,7 +643,7 @@
         h.filter(function (t, k) { return h.indexOf(t) === k; }).forEach(function (t) {
           var r = h.slice(); r.splice(r.indexOf(t), 1);
           var sh = shanten(counts(r), need, rule, closed);
-          var safe = danger.length && danger.every(function (s) { return ms.discards[s].some(function (x) { return x.t === t; }); }) ? -2 : 0;
+          var safe = danger.length && danger.every(function (s) { return ms.discards[s].some(function (x) { return same(x.t, t); }); }) ? -2 : 0;
           var score = sh * 10 + self.discardValue(h, t, ms, id) + (danger.length && sh >= 2 ? safe * 5 : 0);
           if (!best || score < best.score) best = { t: t, score: score, sh: sh };
         });
@@ -686,6 +702,7 @@
           kind: "mahjong", rule: rule, sanma: ms.sanma, step: ms.step, seats: ms.seats, names: names, counts: counts2, winds: winds, bots: ms.botNames,
           score: ms.score, dealer: ms.seats[ms.dealer], label: this.roundLabel(ms), honba: ms.honba, sticks: ms.sticks, lian: ms.lian,
           wall: ms.wall ? Math.max(0, this.wallLeft(ms)) : 0, dora: TW ? [] : ms.indicators.slice(0, ms.doraCount),
+          doraNext: TW ? [] : ms.indicators.slice(0, ms.doraCount).map(function (d) { return tid(doraOf(d, ms.sanma)); }),
           turn: ms.turn, lastDisc: ms.lastDisc || null, hand: sortTiles(mine), drawn: drawn, melds: ms.melds, discards: ms.discards, flowers: ms.flowers,
           riichi: Object.keys(ms.riichi || {}).filter(function (id) { return ms.riichi[id].on; }),
           opts: ms.step === "turn" && ms.turn === pid ? { tsumo: !!ms.opts.tsumo, ankan: ms.opts.ankan, kakan: ms.opts.kakan, riichi: ms.opts.riichi, locked: !!ms.riichi[pid] } : null,
@@ -711,7 +728,7 @@
   Room.modes.mjjp = mjMode("jp");
 
 
-  var MJ = { tix: tix, tid: tid, tname: tname, counts: counts, decomp: decomp, winShape: winShape, shanten: shanten, waits: waits, jpEval: jpEval, twEval: twEval, doraOf: doraOf, makeWall: makeWall, sortTiles: sortTiles, isFlower: isFlower, up100: up100 };
+  var MJ = { tix: tix, tid: tid, tname: tname, counts: counts, decomp: decomp, winShape: winShape, shanten: shanten, waits: waits, jpEval: jpEval, twEval: twEval, doraOf: doraOf, makeWall: makeWall, sortTiles: sortTiles, isFlower: isFlower, up100: up100, isAka: isAka, same: same };
   if (typeof module !== "undefined") module.exports = MJ;
   if (typeof window !== "undefined") window.MK_MJ = MJ;
 })(typeof Room !== "undefined" ? { Room: Room, shuffle: shuffle, pick: pick, fail: fail } : require("./engine.js"));

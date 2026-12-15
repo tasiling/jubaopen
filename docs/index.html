@@ -299,6 +299,12 @@
   .mf-card.t-action { background: #bfe3ff; } .mf-card.t-trap { background: #ffc4c4; } .mf-card.t-counter { background: #c9f2cf; }
   .mf-card.sel { border-color: var(--accent); transform: translateY(-6px); }
   .mf-card.small { min-height: 0; width: 96px; }
+  .mf-card.wide { width: auto; min-height: 0; padding: 9px 12px; gap: 4px; box-shadow: 0 3px 8px rgba(0,0,0,.3); }
+  .mf-card.wide b { font-size: 17px; } .mf-card.wide small { font-size: 14px; line-height: 1.5; }
+  .mf-play { display: grid; gap: 6px; } .mf-play + .mf-play { margin-top: 6px; padding-top: 8px; border-top: 1px dashed rgba(255,255,255,.15); }
+  .mf-play.top .mf-card { box-shadow: 0 0 0 2px #ffd23f, 0 0 12px rgba(255,210,63,.5); }
+  .mf-who { font-size: 14px; color: #e9e2ff; } .mf-who b { color: #fff; }
+  .mf-last { margin: 8px 0; padding: 8px 10px; border-radius: 12px; background: rgba(0,0,0,.22); }
   .btn.rps { font-size: 18px; }
     /* 化妝舞會 */
   .mq-court { text-align: center; margin: 4px 0 8px; font-size: 15px; } .mq-court b { color: var(--warn); font-size: 20px; } .mq-court span { display: block; font-size: 12px; color: var(--mute); }
@@ -364,13 +370,44 @@
   .c13-info { text-align: center; font-size: 12px; color: var(--mute); margin: 2px 0 4px; }
   .c13-cases { display: grid; gap: 6px; margin: 6px 0; } .c13-case { border-radius: 10px; padding: 5px 8px; background: rgba(10,6,20,.5); border: 2px solid transparent; } .c13-case.turn { border-color: var(--accent); } .c13-case > b { font-size: 13px; }
   .c13-row { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; margin: 4px 0; align-items: center; }
-  .c13 { width: 74px; min-height: 76px; border-radius: 9px; background: linear-gradient(170deg, #fffaf0, #eadfc8); color: #2a1d14; border: 3px solid var(--cc, #888); display: inline-flex; flex-direction: column; align-items: center; justify-content: center; padding: 3px; gap: 1px; box-shadow: 0 2px 5px rgba(0,0,0,.4); }
-  .c13 i { font-style: normal; font-size: 18px; } .c13 b { font-size: 13px; line-height: 1.1; text-align: center; } .c13 small { font-size: 10px; color: #6b5a3a; }
-  .c13.sm { width: 64px; min-height: 66px; } .c13.xs { width: 54px; min-height: 52px; border-width: 2px; } .c13.xs i { font-size: 13px; } .c13.xs b { font-size: 11px; } .c13.xs small { font-size: 9px; }
-  .c13.back { background: repeating-linear-gradient(45deg, #3b2a6b 0 5px, #2a1d4d 5px 10px); color: #cdbfff; font-weight: 900; font-size: 20px; border-color: #6b5aa8; }
-  button.c13 { cursor: pointer; } .c13.sel { transform: translateY(-6px); box-shadow: 0 0 0 3px var(--accent), 0 6px 12px rgba(255,79,216,.5); } .c13.out { opacity: .3; text-decoration: line-through; }
+  .c13 { position: relative; width: 76px; min-height: 92px; box-sizing: border-box; border-radius: 10px; padding: 18px 3px 5px; color: #2a1d14; border: 3px solid var(--cc, #888);
+    display: inline-flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; font: inherit; overflow: hidden; vertical-align: top;
+    box-shadow: 0 3px 8px rgba(0,0,0,.35); }
+  .c13.tP { background: linear-gradient(170deg, #fff6ea, #f4dcc2); } .c13.tL { background: linear-gradient(170deg, #f0fff8, #cdeedf); } .c13.tW { background: linear-gradient(170deg, #f6f3ff, #d9d4ea); }
+  .c13 .c13-type { position: absolute; left: 0; right: 0; top: 0; height: 15px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 900; letter-spacing: 3px; color: #fff; }
+  .c13.tP .c13-type { background: #c2552f; } .c13.tL .c13-type { background: #14865f; } .c13.tW .c13-type { background: #4b4f8f; }
+  .c13 i { font-style: normal; font-size: 18px; line-height: 1.1; } .c13 i svg.ic.e { width: 22px; height: 22px; }
+  .c13 b { font-size: 13px; line-height: 1.15; text-align: center; font-weight: 900; }
+  .c13 .c13-col { display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 700; color: #4a3a28; white-space: nowrap; letter-spacing: -.2px; }
+  .c13 .c13-col em { width: 10px; height: 10px; border-radius: 50%; background: var(--cc); box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
+  .c13.sm { width: 70px; min-height: 82px; } .c13.sm b { font-size: 12px; } .c13.sm .c13-col { font-size: 10px; }
+  .c13.xs { width: 58px; min-height: 70px; border-width: 2.5px; padding-top: 15px; } .c13.xs .c13-type { height: 13px; font-size: 9px; letter-spacing: 2px; } .c13.xs i { font-size: 13px; } .c13.xs i svg.ic.e { width: 16px; height: 16px; } .c13.xs b { font-size: 11px; } .c13.xs .c13-col { font-size: 9px; } .c13.xs .c13-col em { width: 8px; height: 8px; }
+  .c13.back { padding: 0; justify-content: center; background: repeating-linear-gradient(45deg, #3b2a6b 0 5px, #2a1d4d 5px 10px); color: #cdbfff; font-weight: 900; font-size: 20px; border-color: #6b5aa8; }
+  button.c13 { cursor: pointer; } .c13.sel { transform: translateY(-6px); box-shadow: 0 0 0 3px var(--accent), 0 6px 12px rgba(255,79,216,.5); }
+  .c13.out { opacity: .28; } .c13.out::after { content: ""; position: absolute; left: -4px; right: -4px; top: 50%; height: 3px; background: #e0334d; transform: rotate(-28deg); }
+  .c13 .c13-mk { position: absolute; right: 2px; bottom: 2px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 900; color: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
+  .c13.mk-x .c13-mk { background: #8a8a99; } .c13.mk-x { filter: grayscale(.7); opacity: .6; }
+  .c13.mk-q .c13-mk { background: #e0951a; } .c13.mk-s .c13-mk { background: #e0334d; } .c13.mk-s { box-shadow: 0 0 0 2px #ffd23f, 0 0 12px rgba(255,210,63,.7); }
   .c13-side { font-size: 11px; color: var(--mute); margin-right: 4px; } .c13-note summary, .qk-bag summary, .qk-help summary { color: var(--mute); cursor: pointer; text-align: center; font-size: 13px; }
-  .c13-log b { color: var(--warn); }
+  .c13-think { margin: 8px -4px 4px; padding: 8px 8px 10px; border-radius: 14px; background: rgba(10,6,20,.38); border: 1px solid rgba(255,255,255,.07); }
+  .c13-legend { font-size: 12px; color: var(--mute); text-align: center; margin: 4px 0 6px; line-height: 1.5; }
+  .c13-nrow { display: grid; grid-template-columns: 22px 1fr; align-items: center; gap: 4px; margin: 4px 0; }
+  .c13-nlab { writing-mode: vertical-rl; font-size: 12px; font-weight: 900; letter-spacing: 3px; color: #ffe39a; text-align: center; }
+  .c13-nrow .c13-row { justify-content: flex-start; margin: 0; }
+  .c13-acc { margin-top: 6px; } .c13-acc-h { text-align: center; font-weight: 900; font-size: 15px; margin-bottom: 2px; }
+  .c13-acc-sum { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 12px; margin: 8px 0; padding: 8px; border-radius: 10px; background: rgba(255,255,255,.05); font-size: 13px; }
+  .c13-acc-sum b { color: #ffe39a; }
+  .c13-log { margin-top: 10px; } .c13-log-h { font-weight: 900; font-size: 14px; letter-spacing: 2px; margin-bottom: 6px; }
+  .c13-filter { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+  .c13-filter button { padding: 4px 11px; border-radius: 99px; font-size: 12px; font-weight: 700; color: var(--mute); background: transparent; border: 1px solid rgba(255,255,255,.16); }
+  .c13-filter button.on { color: #160a2c; background: #ffd23f; border-color: transparent; }
+  .c13-qs { display: grid; gap: 4px; max-height: 260px; overflow-y: auto; }
+  .c13-q { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; padding: 7px 10px; border-radius: 10px; background: rgba(255,255,255,.05); font-size: 13.5px; }
+  .c13-q.me { background: rgba(61,255,168,.08); border: 1px solid rgba(61,255,168,.2); }
+  .c13-q .qa, .c13-q .qb { font-weight: 800; color: #fff; } .c13-q .arrow { color: var(--mute); font-size: 12px; }
+  .c13-q .qq { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 99px; background: rgba(255,255,255,.1); font-weight: 700; }
+  .c13-q .qq em { width: 10px; height: 10px; border-radius: 50%; background: var(--qc); }
+  .c13-q .qn { margin-left: auto; color: #ffd23f; font-size: 15px; font-weight: 900; }
   /* 詐賭巫師 */
   .cm-judge { text-align: center; padding: 6px 10px; border-radius: 12px; background: rgba(62,242,255,.08); border: 1px solid rgba(62,242,255,.35); font-size: 13px; margin: 4px 0 8px; } .cm-judge b { display: block; font-size: 15px; color: var(--cyan); } .cm-judge small { display: block; color: var(--mute); }
   .cm-fighters { display: grid; gap: 6px; }
@@ -407,22 +444,40 @@
   .ph-line.guess { color: #1b5e20; font-size: 16px; } .ph-line.guess s { color: #c62828; } .ph-line.guess small { display: inline; margin-right: 4px; } .ph-line.win { font-weight: 900; }
   .ph-qs { display: grid; gap: 5px; margin: 6px 0; } .ph-q { text-align: left; padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.07); border: 2px solid transparent; color: inherit; font: inherit; font-size: 14px; cursor: pointer; } .ph-q.sel { border-color: var(--accent); background: rgba(255,79,216,.15); }
   /* 麻將 */
-  .mj { width: 32px; height: 43px; border-radius: 5px; background: linear-gradient(175deg, #fffef8 0%, #f4ecd6 78%, #2f9a62 79%, #1d7a4b 100%); color: #1b1530; border: 1px solid #c9bd98; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 0 5px; box-shadow: 0 2px 4px rgba(0,0,0,.45); position: relative; flex: none; font-family: "Noto Serif TC", "PMingLiU", "Songti TC", serif; line-height: 1; vertical-align: middle; }
-  .mj b { font-size: 15px; font-weight: 900; } .mj i { font-style: normal; font-size: 12px; font-weight: 800; margin-top: 1px; }
-  .mj .mm { color: #d61f3c; } .mj .pp { color: #1d5fd1; } .mj .ss { color: #138a3c; }
-  .mj.hon b { font-size: 21px; } .mj .z1, .mj .z2, .mj .z3, .mj .z4 { color: #1f2a5c; } .mj .z6 { color: #138a3c; } .mj .z7 { color: #d61f3c; }
-  .mj .z5 { width: 16px; height: 22px; border: 2.5px solid #1d5fd1; border-radius: 2px; box-sizing: border-box; }
-  .mj .fl { font-size: 17px; } .mj .fa { color: #d6338a; } .mj .fb { color: #138a3c; } .mj .fl + i { font-size: 9px; color: #6b5a3a; }
-  .mj.back { background: linear-gradient(160deg, #3fc887, #1d7a4b); border-color: #12573a; }
-  .mj.sm { width: 26px; height: 35px; padding-bottom: 4px; } .mj.sm b { font-size: 12px; } .mj.sm i { font-size: 10px; } .mj.sm.hon b { font-size: 17px; } .mj.sm .z5 { width: 13px; height: 18px; }
-  .mj.xs { width: 19px; height: 26px; border-radius: 3px; padding-bottom: 3px; box-shadow: 0 1px 2px rgba(0,0,0,.4); } .mj.xs b { font-size: 9.5px; } .mj.xs i { font-size: 7.5px; } .mj.xs.hon b { font-size: 13px; } .mj.xs .z5 { width: 10px; height: 13px; border-width: 1.8px; } .mj.xs .fl { font-size: 11px; } .mj.xs .fl + i { display: none; }
-  .mj.rot { transform: rotate(90deg); margin: 0 4px; } .mj.taken { opacity: .35; } .mj.last { box-shadow: 0 0 0 2px var(--accent), 0 0 10px rgba(255,79,216,.7); }
+  .mj { position: relative; width: 40px; aspect-ratio: 60 / 84; height: auto; box-sizing: border-box; padding: 3px 3px 4px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; flex: none;
+    background: linear-gradient(170deg, #fffef9 0%, #f5edd7 100%); border: 1px solid #cdbf98; box-shadow: 0 3px 0 #1f8a54, 0 4px 6px rgba(0,0,0,.45); color: #1b1530; vertical-align: bottom; }
+  .mj .mjf { width: 100%; height: 100%; display: block; }
+  .mj > b { font-size: 11px; }
+  .mj.back { background: linear-gradient(160deg, #3fc887, #1d7a4b); border-color: #12573a; box-shadow: 0 3px 0 #0f4a30, 0 4px 6px rgba(0,0,0,.45); }
+  .mj.sm { width: 31px; border-radius: 5px; padding: 2px 2px 3px; box-shadow: 0 2px 0 #1f8a54, 0 3px 4px rgba(0,0,0,.4); }
+  .mj.xs { width: 25px; border-radius: 4px; padding: 2px 1.5px 2px; box-shadow: 0 2px 0 #1f8a54, 0 2px 3px rgba(0,0,0,.4); }
+  .mj.dora { border-color: #f2b705; box-shadow: 0 3px 0 #1f8a54, 0 0 0 2px #ffd23f, 0 0 10px rgba(255,200,40,.75); }
+  .mj.dora::after { content: ""; position: absolute; top: -4px; right: -4px; width: 11px; height: 11px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fffbe0, #ffc21a 60%, #d98a00); box-shadow: 0 0 6px rgba(255,190,30,.9); }
+  .mj.xs.dora::after { width: 8px; height: 8px; top: -3px; right: -3px; }
+  .mj.rot { transform: rotate(90deg); margin: 0 6px; } .mj.taken { opacity: .35; } .mj.last { box-shadow: 0 0 0 2px var(--accent), 0 0 10px rgba(255,79,216,.8); }
   .mj.win { box-shadow: 0 0 0 3px var(--warn), 0 0 14px rgba(255,216,77,.8); }
-  button.mj { cursor: pointer; transition: transform .1s; } .mj.dim { opacity: .5; }
-  button.mj.sel { transform: translateY(-10px); box-shadow: 0 0 0 3px var(--accent), 0 6px 12px rgba(255,79,216,.5); }
+  button.mj { cursor: pointer; transition: transform .1s; font: inherit; } .mj.dim { opacity: .5; }
+  button.mj.sel { transform: translateY(-12px); box-shadow: 0 0 0 3px var(--accent), 0 6px 12px rgba(255,79,216,.5); }
   button.mj.legal { box-shadow: 0 0 0 2px var(--good), 0 0 12px rgba(61,255,168,.6); }
+  .goal-bar { margin: 4px 0 10px; padding: 10px 12px; border-radius: 14px; background: linear-gradient(100deg, rgba(255,216,77,.13), rgba(255,216,77,.03)); border: 1px solid rgba(255,216,77,.4); }
+  .goal-bar .gb-head { font-size: 16px; font-weight: 900; color: #fff3c4; letter-spacing: 1px; margin-bottom: 8px; }
+  .goal-bar .gb-head svg.ic.e { width: 22px; height: 22px; }
+  .goal-bar .gb-rows { display: grid; gap: 5px; }
+  .goal-bar .gb-row { display: grid; grid-template-columns: minmax(48px, auto) 1fr auto; align-items: center; gap: 8px; font-size: 13px; }
+  .goal-bar .gb-row span { color: #e9e2ff; white-space: nowrap; } .goal-bar .gb-row.me span { color: var(--good); font-weight: 800; }
+  .goal-bar .gb-row b { font-variant-numeric: tabular-nums; color: #ffe39a; font-size: 13px; }
+  .goal-bar .gb-track { height: 8px; border-radius: 99px; background: rgba(255,255,255,.1); overflow: hidden; }
+  .goal-bar .gb-track i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #ffd23f, #ff9a3c); }
+  .goal-bar .gb-how { margin-top: 8px; font-size: 12px; line-height: 1.6; color: var(--muted); }
+  .mj-dora { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px 14px; margin: 4px auto 10px; padding: 10px 12px; border-radius: 14px; max-width: 420px;
+    background: linear-gradient(100deg, rgba(255,210,63,.14), rgba(255,210,63,.04)); border: 1px solid rgba(255,210,63,.45); }
+  .mj-dora .md-col { display: grid; justify-items: center; gap: 4px; } .mj-dora small { font-size: 12px; color: #ffe39a; font-weight: 700; letter-spacing: 1px; }
+  .mj-dora .md-tiles { display: flex; gap: 4px; } .mj-dora .md-arrow { color: #ffd23f; font-size: 18px; }
+  .mj-dora .md-note { font-size: 12px; line-height: 1.5; color: var(--muted); }
   .mj-hand { display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; align-items: flex-end; margin: 4px 0; } .mj-hand .gap { width: 8px; } .mj-hand small { width: 100%; text-align: center; color: var(--muted); }
-  .mj-hand.mine { gap: 3px; margin-top: 10px; }
+  .mj-hand.mine { gap: 6px 4px; margin-top: 12px; padding: 0 2px; }
+  .mj-hand.mine .mj { width: calc((100% - 40px) / 9); max-width: 52px; min-width: 30px; }
+  @media (max-width: 560px) { .mj-hand.mine .mj { width: calc((100% - 30px) / 7); } }
   .mj-meld { display: inline-flex; gap: 1px; margin: 0 4px; padding: 2px; border-radius: 5px; background: rgba(255,255,255,.07); }
   .mj-info { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; font-size: 13px; color: var(--muted); margin: 2px 0 6px; } .mj-info .dora { display: inline-flex; align-items: center; gap: 3px; }
   .mj-seats { display: grid; gap: 6px; }
@@ -437,7 +492,7 @@
   .mj-win { margin: 8px 0; } .mj-yaku { max-width: 300px; margin: 6px auto; display: grid; gap: 3px; } .mj-yaku > div { display: flex; justify-content: space-between; padding: 3px 8px; border-radius: 6px; background: rgba(255,255,255,.06); } .mj-yaku .tot { background: rgba(255,216,77,.18); font-weight: 800; }
   .mj-pay { max-width: 320px; margin: 8px auto; display: grid; gap: 3px; } .mj-pay > div { display: grid; grid-template-columns: 1fr auto 70px; gap: 8px; padding: 4px 8px; border-radius: 6px; background: rgba(255,255,255,.05); } .mj-pay small { text-align: right; color: var(--muted); } .mj-pay .up b { color: var(--good); } .mj-pay .down b { color: var(--bad, #ff5d73); }
   .mj-reveal { max-width: 520px; margin: 6px auto; } .mj-reveal summary { text-align: center; color: var(--muted); cursor: pointer; }
-  @media (max-width: 400px) { .mj { width: 29px; height: 39px; } .mj b { font-size: 14px; } .mj.hon b { font-size: 19px; } }
+  .mj-river { gap: 4px 3px; }
   /* 撲克牌 */
   .pc { width: 40px; height: 58px; border-radius: 7px; background: linear-gradient(170deg, #ffffff, #ece8f7); color: #1b1530; border: 1px solid #cfc7ea; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; box-shadow: 0 2px 5px rgba(0,0,0,.45); font-family: Georgia, "Times New Roman", serif; position: relative; flex: none; }
   .pc b { font-size: 17px; line-height: 1; font-weight: 800; } .pc i { font-style: normal; font-size: 18px; line-height: 1; }
@@ -5369,6 +5424,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
         if (card.k === "mine" && top.kind !== "action") fail("「這是我的」只能擋行動牌");
         ms.hands[pid] = hand.filter(function (c) { return c !== card; });
         ms.stack.push({ kind: "counter", card: card, by: pid });
+        ms.lastPlay = { kind: "counter", card: card, by: pid, target: top ? top.by : null };
         this.say(room, name(room, pid) + " 出了反制「" + this.info(card).n + "」！");
         this.checkMuffin(room);
         return room.setTimer(MF.window * 1000, "p_window");
@@ -5411,6 +5467,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
         }
         ms.hands[pid] = hand.filter(function (c) { return c !== card; });
         ms.stack = [{ kind: "action", card: card, by: pid, target: target }];
+        ms.lastPlay = { kind: "action", card: card, by: pid, target: target || null };
         this.say(room, name(room, pid) + " 出了「" + info.n + "」" + (target ? "，指定 " + name(room, target) : ""));
         if (target) { var mir = this.trigger(room, target, "mirror", pid); if (mir) { ms.stack.push(mir); this.say(room, name(room, target) + " 翻開陷阱「照妖鏡」！"); } }
         this.checkMuffin(room);
@@ -5532,6 +5589,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       if (ms.queue.length) {
         var it = ms.queue.shift();
         ms.stack = [it];
+        ms.lastPlay = { kind: "trap", card: it.card, by: it.by, target: it.vs || null };
         this.say(room, name(room, it.by) + " 的陷阱「" + this.info(it.card).n + "」被觸發了！");
         ms.step = "counter";
         return room.setTimer(MF.window * 1000, "p_window");
@@ -5591,6 +5649,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
         muffin: ms.muffin, sleep: ms.sleep, deckCount: ms.deck.length,
         stack: ms.stack ? ms.stack.map(function (it) { return { kind: it.kind, by: it.by, target: it.target || it.vs || null, card: card(it.card) }; }) : null,
         myCounters: myCounters, windowEnds: ms.step === "counter" ? room.timerEndsAt : null,
+        lastPlay: ms.lastPlay ? { kind: ms.lastPlay.kind, by: ms.lastPlay.by, target: ms.lastPlay.target || null, card: card(ms.lastPlay.card) } : null,
         rps: ms.rps ? { a: ms.rps.a, b: ms.rps.b, mine: ms.rps.picks[pid] || null, inIt: pid === ms.rps.a || pid === ms.rps.b } : null,
         peek: ms.peek ? { by: ms.peek.by, target: ms.peek.target, cards: pid === ms.peek.by ? ms.hands[ms.peek.target].map(card) : null } : null,
         last: ms.last, cards: MF_CARDS,
@@ -6339,7 +6398,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
   }
   // 輪到電腦就排個短短的計時器，到時由 botMove 出手；輪到真人就用正常的時間
   function turnTimer(room, id, sec) {
-    if (isBot(id)) room.setTimer(900 + Math.floor(Math.random() * 700), "p_bot");
+    if (isBot(id)) room.setTimer(1600 + Math.floor(Math.random() * 1200), "p_bot"); // 電腦想一下再出牌，看得清楚
     else room.setTimer(sec * 1000, "p_turn");
   }
 
@@ -7308,6 +7367,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
 ;
 // 娛樂聚寶盆：麻將（台灣十六張、日本立直麻將＋三麻）
 // 牌的寫法："1m"～"9m" 萬、"1p"～"9p" 筒、"1s"～"9s" 條、"1z"～"7z" 東南西北白發中、"1f"～"8f" 春夏秋冬梅蘭竹菊。
+// 日麻的赤牌（紅色的五）寫成 "0m"／"0p"／"0s"：算牌型時當成五，另外多算一張寶牌。
 // 內部用 0～33 的索引：萬 0-8、筒 9-17、條 18-26、字 27-33。
 (function (E) {
   var Room = E.Room, shuffle = E.shuffle, pick = E.pick, fail = E.fail;
@@ -7316,10 +7376,12 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
   var SUITS = ["m", "p", "s"];
   var HONOR_N = ["東", "南", "西", "北", "白", "發", "中"], FLOWER_N = ["春", "夏", "秋", "冬", "梅", "蘭", "竹", "菊"];
   var NUM_N = ["一", "二", "三", "四", "五", "六", "七", "八", "九"], SUIT_N = { m: "萬", p: "筒", s: "條" };
-  function tix(t) { var n = Number(t.charAt(0)), s = t.charAt(1); return s === "z" ? 26 + n : SUITS.indexOf(s) * 9 + n - 1; }
+  function tix(t) { var n = Number(t.charAt(0)) || 5, s = t.charAt(1); return s === "z" ? 26 + n : SUITS.indexOf(s) * 9 + n - 1; }
+  function isAka(t) { return t.charAt(0) === "0"; }
+  function same(a, b) { return a === b || (a.charAt(1) === b.charAt(1) && tix(a) === tix(b)); }
   function tid(i) { return i < 27 ? (i % 9 + 1) + SUITS[Math.floor(i / 9)] : (i - 26) + "z"; }
   function isFlower(t) { return t.charAt(1) === "f"; }
-  function tname(t) { var n = Number(t.charAt(0)), s = t.charAt(1); return s === "z" ? HONOR_N[n - 1] : s === "f" ? FLOWER_N[n - 1] : NUM_N[n - 1] + SUIT_N[s]; }
+  function tname(t) { var n = Number(t.charAt(0)), s = t.charAt(1); return s === "z" ? HONOR_N[n - 1] : s === "f" ? FLOWER_N[n - 1] : n === 0 ? "赤五" + SUIT_N[s] : NUM_N[n - 1] + SUIT_N[s]; }
   function isHonor(i) { return i >= 27; }
   function isTerm(i) { return i < 27 && (i % 9 === 0 || i % 9 === 8); }
   function isYaochu(i) { return isHonor(i) || isTerm(i); }
@@ -7332,6 +7394,8 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       for (var k = 0; k < 4; k++) w.push(tid(i));
     }
     if (kind === "tw") for (var f = 1; f <= 8; f++) w.push(f + "f");
+    // 日麻：每種花色各一張赤五（三麻沒有萬子的五）
+    if (kind === "jp" || kind === "sanma") (kind === "jp" ? ["m", "p", "s"] : ["p", "s"]).forEach(function (s) { w[w.indexOf("5" + s)] = "0" + s; });
     return shuffle(w);
   }
   function doraOf(ind, sanma) {
@@ -7437,7 +7501,8 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
     var allIdx = []; for (var i = 0; i < 34; i++) if (all[i]) allIdx.push(i);
     var best = null;
     function consider(r) { if (!r) return; if (!best || r.points > best.points || (r.points === best.points && r.han > best.han)) best = r; }
-    var doraN = 0, uraN = 0;
+    var doraN = 0, uraN = 0, akaN = hand.filter(isAka).length;
+    melds.forEach(function (m) { akaN += m.tiles.filter(isAka).length; });
     (ctx.dora || []).forEach(function (d) { doraN += all[doraOf(d, ctx.sanma)]; });
     if (ctx.riichi) (ctx.ura || []).forEach(function (d) { uraN += all[doraOf(d, ctx.sanma)]; });
     function finishPts(yaku, han, fu, ykm) {
@@ -7445,8 +7510,9 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       if (ykm) base = 8000 * ykm;
       else {
         if (!han) return null;
-        han += doraN + uraN;
+        han += doraN + uraN + akaN;
         if (doraN) yaku.push(["寶牌", doraN]);
+        if (akaN) yaku.push(["赤寶牌", akaN]);
         if (uraN) yaku.push(["裏寶牌", uraN]);
         base = fu * Math.pow(2, han + 2);
         if (han >= 13) base = 8000; else if (han >= 11) base = 6000; else if (han >= 8) base = 4000; else if (han >= 6) base = 3000; else if (han >= 5 || base > 2000) base = 2000;
@@ -7602,8 +7668,16 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
   function isBot(id) { return String(id).indexOf("bot") === 0; }
   function nm(room, id) { if (isBot(id)) return (room.ms.botNames || {})[id] || "電腦"; var p = room.player(id); return p ? p.name : "?"; }
   function say(room, text) { var ms = room.ms; ms.last = { text: text, seq: ((ms.last && ms.last.seq) || 0) + 1 }; room.addLog(text); }
-  function removeTiles(hand, ts) { ts.forEach(function (t) { var i = hand.indexOf(t); if (i < 0) fail("手上沒有" + tname(t)); hand.splice(i, 1); }); }
-  function cnt(hand, t) { return hand.filter(function (x) { return x === t; }).length; }
+  function removeTiles(hand, ts) {
+    return ts.map(function (t) {
+      var i = hand.indexOf(t);
+      if (i < 0) i = hand.findIndex(function (x) { return same(x, t); });
+      if (i < 0) fail("手上沒有" + tname(t));
+      return hand.splice(i, 1)[0];
+    });
+  }
+  function cnt(hand, t) { return hand.filter(function (x) { return same(x, t); }).length; }
+  function findTile(hand, t) { var i = hand.indexOf(t); if (i < 0) i = hand.findIndex(function (x) { return same(x, t); }); return i < 0 ? null : hand[i]; }
 
   function mjMode(rule) {
     var TW = rule === "tw";
@@ -7670,7 +7744,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
         var ms = room.ms;
         ms.turn = id; ms.drawn = drawn; ms.flags = flags || {}; ms.step = "turn"; ms.claim = null;
         ms.opts = this.selfOptions(room, id);
-        if (isBot(id)) room.setTimer(700 + Math.floor(Math.random() * 600), "p_bot");
+        if (isBot(id)) room.setTimer(1700 + Math.floor(Math.random() * 1300), "p_bot"); // 電腦想一下再出牌，看得清楚
         else room.setTimer((ms.riichi[id] && !ms.opts.tsumo ? 1.2 : MG.turn) * 1000, "p_turn");
       },
       ctx: function (room, id, tsumo, extra) {
@@ -7700,7 +7774,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
         if (canKan) {
           var c = counts(h);
           for (var i = 0; i < 34; i++) if (c[i] === 4) o.ankan.push(tid(i));
-          ms.melds[id].forEach(function (m) { if (m.type === "pon" && h.indexOf(m.tiles[0]) >= 0) o.kakan.push(m.tiles[0]); });
+          ms.melds[id].forEach(function (m) { var f = m.type === "pon" && findTile(h, m.tiles[0]); if (f) o.kakan.push(f); });
         }
         if (!TW && !ms.riichi[id] && ms.melds[id].every(function (m) { return m.type === "ankan"; }) && ms.score[id] >= 1000 && this.wallLeft(ms) >= ms.n) {
           var need = 4 - ms.melds[id].length, list = [];
@@ -7723,8 +7797,8 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
         if (a === "tsumo") { if (!ms.opts.tsumo) fail("現在不能胡"); return this.win(room, pid, null, { tsumo: true }); }
         if (a === "ankan") {
           if (ms.opts.ankan.indexOf(d.tile) < 0) fail("不能暗槓這張");
-          removeTiles(h, [d.tile, d.tile, d.tile, d.tile]);
-          ms.melds[pid].push({ type: "ankan", tiles: [d.tile, d.tile, d.tile, d.tile] });
+          var kt = removeTiles(h, [d.tile, d.tile, d.tile, d.tile]);
+          ms.melds[pid].push({ type: "ankan", tiles: sortTiles(kt).reverse() });
           this.breakIppatsu(ms); ms.calls = true;
           say(room, nm(room, pid) + " 暗槓");
           if (!TW) ms.doraCount++;
@@ -7732,9 +7806,9 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
         }
         if (a === "kakan") {
           if (ms.opts.kakan.indexOf(d.tile) < 0) fail("不能加槓這張");
-          removeTiles(h, [d.tile]);
-          var m = ms.melds[pid].filter(function (x) { return x.type === "pon" && x.tiles[0] === d.tile; })[0];
-          m.type = "kakan"; m.tiles.push(d.tile);
+          var kk = removeTiles(h, [d.tile])[0];
+          var m = ms.melds[pid].filter(function (x) { return x.type === "pon" && same(x.tiles[0], d.tile); })[0];
+          m.type = "kakan"; m.tiles.push(kk);
           this.breakIppatsu(ms); ms.calls = true;
           say(room, nm(room, pid) + " 加槓 " + tname(d.tile));
           return this.offer(room, pid, d.tile, true);
@@ -7781,7 +7855,8 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
               [[-2, -1], [-1, 1], [1, 2]].forEach(function (p) {
                 var a = i + p[0], b = i + p[1];
                 if (v + p[0] < 0 || v + p[1] > 8) return;
-                if (h.indexOf(tid(a)) >= 0 && h.indexOf(tid(b)) >= 0) chis.push([tid(a), tid(b)]);
+                var fa = findTile(h, tid(a)), fb = findTile(h, tid(b));
+                if (fa && fb) chis.push([fa, fb]);
               });
               if (chis.length) o.chi = chis;
             }
@@ -7836,8 +7911,8 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
         var choice = C.choice[who], t = C.tile, h = ms.hands[who];
         ms.discards[C.from][ms.discards[C.from].length - 1].taken = true;
         this.breakIppatsu(ms); ms.calls = true;
-        if (choice === "pon") { removeTiles(h, [t, t]); ms.melds[who].push({ type: "pon", tiles: [t, t, t], from: C.from }); say(room, nm(room, who) + "：「碰！」" + tname(t)); return this.startTurn(room, who, null, {}); }
-        if (choice === "kan") { removeTiles(h, [t, t, t]); ms.melds[who].push({ type: "minkan", tiles: [t, t, t, t], from: C.from }); say(room, nm(room, who) + "：「槓！」" + tname(t)); if (!TW) ms.doraCount++; return this.draw(room, who, true); }
+        if (choice === "pon") { ms.melds[who].push({ type: "pon", tiles: removeTiles(h, [t, t]).concat([t]), from: C.from }); say(room, nm(room, who) + "：「碰！」" + tname(t)); return this.startTurn(room, who, null, {}); }
+        if (choice === "kan") { ms.melds[who].push({ type: "minkan", tiles: removeTiles(h, [t, t, t]).concat([t]), from: C.from }); say(room, nm(room, who) + "：「槓！」" + tname(t)); if (!TW) ms.doraCount++; return this.draw(room, who, true); }
         var pair = choice.slice(4).split(",");
         removeTiles(h, pair);
         ms.melds[who].push({ type: "chi", tiles: sortTiles(pair.concat([t])), from: C.from, called: t });
@@ -7935,7 +8010,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
         h.filter(function (t, k) { return h.indexOf(t) === k; }).forEach(function (t) {
           var r = h.slice(); r.splice(r.indexOf(t), 1);
           var sh = shanten(counts(r), need, rule, closed);
-          var safe = danger.length && danger.every(function (s) { return ms.discards[s].some(function (x) { return x.t === t; }); }) ? -2 : 0;
+          var safe = danger.length && danger.every(function (s) { return ms.discards[s].some(function (x) { return same(x.t, t); }); }) ? -2 : 0;
           var score = sh * 10 + self.discardValue(h, t, ms, id) + (danger.length && sh >= 2 ? safe * 5 : 0);
           if (!best || score < best.score) best = { t: t, score: score, sh: sh };
         });
@@ -7994,6 +8069,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
           kind: "mahjong", rule: rule, sanma: ms.sanma, step: ms.step, seats: ms.seats, names: names, counts: counts2, winds: winds, bots: ms.botNames,
           score: ms.score, dealer: ms.seats[ms.dealer], label: this.roundLabel(ms), honba: ms.honba, sticks: ms.sticks, lian: ms.lian,
           wall: ms.wall ? Math.max(0, this.wallLeft(ms)) : 0, dora: TW ? [] : ms.indicators.slice(0, ms.doraCount),
+          doraNext: TW ? [] : ms.indicators.slice(0, ms.doraCount).map(function (d) { return tid(doraOf(d, ms.sanma)); }),
           turn: ms.turn, lastDisc: ms.lastDisc || null, hand: sortTiles(mine), drawn: drawn, melds: ms.melds, discards: ms.discards, flowers: ms.flowers,
           riichi: Object.keys(ms.riichi || {}).filter(function (id) { return ms.riichi[id].on; }),
           opts: ms.step === "turn" && ms.turn === pid ? { tsumo: !!ms.opts.tsumo, ankan: ms.opts.ankan, kakan: ms.opts.kakan, riichi: ms.opts.riichi, locked: !!ms.riichi[pid] } : null,
@@ -8019,7 +8095,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
   Room.modes.mjjp = mjMode("jp");
 
 
-  var MJ = { tix: tix, tid: tid, tname: tname, counts: counts, decomp: decomp, winShape: winShape, shanten: shanten, waits: waits, jpEval: jpEval, twEval: twEval, doraOf: doraOf, makeWall: makeWall, sortTiles: sortTiles, isFlower: isFlower, up100: up100 };
+  var MJ = { tix: tix, tid: tid, tname: tname, counts: counts, decomp: decomp, winShape: winShape, shanten: shanten, waits: waits, jpEval: jpEval, twEval: twEval, doraOf: doraOf, makeWall: makeWall, sortTiles: sortTiles, isFlower: isFlower, up100: up100, isAka: isAka, same: same };
   if (typeof module !== "undefined") module.exports = MJ;
   if (typeof window !== "undefined") window.MK_MJ = MJ;
 })(typeof Room !== "undefined" ? { Room: Room, shuffle: shuffle, pick: pick, fail: fail } : require("./engine.js"));
@@ -10775,6 +10851,108 @@ MKHost.prototype.flush = function () {
 })();
 
 ;
+// 麻將牌面（SVG）：筒子畫圓、條子畫竹子（一條是小鳥）、萬子是數字＋紅色「萬」、字牌、花牌
+// 用法：MK_MJ("3s") 回傳牌面的 <svg>；赤牌（日麻）用 MK_MJ("5p", true)
+(function () {
+  var BLUE = "#1f5fd0", GREEN = "#12894a", RED = "#d8203f", NAVY = "#1d2350";
+  var FONT = 'font-family="&quot;Noto Serif CJK TC&quot;, &quot;Noto Sans CJK TC&quot;, &quot;PingFang TC&quot;, &quot;Songti TC&quot;, serif" font-weight="900" text-anchor="middle"';
+  var NUM = ["一", "二", "三", "四", "五", "六", "七", "八", "九"];
+  var HON = ["東", "南", "西", "北", "白", "發", "中"];
+  var FL = ["春", "夏", "秋", "冬", "梅", "蘭", "竹", "菊"];
+
+  // 筒子的一個圓：外圈、內圈、中心點
+  function dot(x, y, r, c) {
+    return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#fff" stroke="' + c + '" stroke-width="' + (r * 0.32).toFixed(2) + '"/>' +
+      '<circle cx="' + x + '" cy="' + y + '" r="' + (r * 0.52).toFixed(2) + '" fill="' + c + '"/>' +
+      '<circle cx="' + x + '" cy="' + y + '" r="' + (r * 0.18).toFixed(2) + '" fill="#fff"/>';
+  }
+  function pin(n, red) {
+    var C = function (c) { return red ? RED : c; };
+    switch (n) {
+      case 1: return '<circle cx="30" cy="40" r="25" fill="#fff" stroke="' + C(GREEN) + '" stroke-width="3"/>' +
+        Array.from({ length: 16 }, function (_, i) { var a = i * Math.PI / 8; return '<circle cx="' + (30 + 19.5 * Math.cos(a)).toFixed(1) + '" cy="' + (40 + 19.5 * Math.sin(a)).toFixed(1) + '" r="2.6" fill="' + C(i % 2 ? BLUE : GREEN) + '"/>'; }).join("") +
+        dot(30, 40, 13, C(RED));
+      case 2: return dot(30, 21, 12, C(GREEN)) + dot(30, 59, 12, C(BLUE));
+      case 3: return dot(15, 16, 10, C(BLUE)) + dot(30, 40, 10, RED) + dot(45, 64, 10, C(GREEN));
+      case 4: return dot(17, 22, 10.5, C(BLUE)) + dot(43, 22, 10.5, C(GREEN)) + dot(17, 58, 10.5, C(GREEN)) + dot(43, 58, 10.5, C(BLUE));
+      case 5: return dot(16, 17, 9.5, C(BLUE)) + dot(44, 17, 9.5, C(GREEN)) + dot(30, 40, 9.5, RED) + dot(16, 63, 9.5, C(GREEN)) + dot(44, 63, 9.5, C(BLUE));
+      case 6: return dot(17, 14, 9, C(GREEN)) + dot(43, 14, 9, C(GREEN)) + [42, 66].map(function (y) { return dot(17, y, 9, RED) + dot(43, y, 9, RED); }).join("");
+      case 7: return dot(13, 10, 7.5, C(GREEN)) + dot(30, 18, 7.5, C(GREEN)) + dot(47, 26, 7.5, C(GREEN)) + [48, 68].map(function (y) { return dot(18, y, 8.5, RED) + dot(42, y, 8.5, RED); }).join("");
+      case 8: return [11, 30, 50, 69].map(function (y) { return dot(18, y, 8.3, C(BLUE)) + dot(42, y, 8.3, C(BLUE)); }).join("");
+      default: return [[14, BLUE], [40, RED], [66, GREEN]].map(function (r) { return [12, 30, 48].map(function (x) { return dot(x, r[0], 8, C(r[1])); }).join(""); }).join("");
+    }
+  }
+
+  // 條子的一根竹子
+  function stick(x, y, h, c, rot) {
+    var w = 7, s = '<g' + (rot ? ' transform="rotate(' + rot + " " + x + " " + (y + h / 2) + ')"' : "") + ">" +
+      '<rect x="' + (x - w / 2) + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="3.5" fill="' + c + '"/>' +
+      '<rect x="' + (x - w / 2 + 1.6) + '" y="' + (y + 2) + '" width="1.6" height="' + (h - 4) + '" rx=".8" fill="#fff" opacity=".45"/>' +
+      '<rect x="' + (x - w / 2 - 0.8) + '" y="' + (y + h / 2 - 1.4) + '" width="' + (w + 1.6) + '" height="2.8" rx="1.4" fill="' + c + '" stroke="#fff" stroke-width=".8"/>' +
+      '<rect x="' + (x - w / 2 - 0.6) + '" y="' + (y - 0.6) + '" width="' + (w + 1.2) + '" height="2.6" rx="1.3" fill="' + c + '"/>' +
+      '<rect x="' + (x - w / 2 - 0.6) + '" y="' + (y + h - 2) + '" width="' + (w + 1.2) + '" height="2.6" rx="1.3" fill="' + c + '"/></g>';
+    return s;
+  }
+  // 一條：小鳥
+  function bird(red) {
+    var b = red ? RED : GREEN;
+    return '<path d="M22 44 Q10 30 16 14 Q24 26 30 34 Z" fill="' + BLUE + '"/><path d="M24 46 Q12 40 6 26 Q20 30 30 38 Z" fill="' + b + '"/>' +
+      '<ellipse cx="34" cy="46" rx="13" ry="10" fill="' + b + '"/><ellipse cx="36" cy="49" rx="8" ry="5" fill="#9be7b4" opacity=".7"/>' +
+      '<circle cx="44" cy="33" r="7.5" fill="' + b + '"/><path d="M50 32 L58 34 L50 37 Z" fill="#f2a516"/><circle cx="46" cy="31.5" r="1.8" fill="#1b1530"/>' +
+      '<path d="M42 26 Q44 19 48 22 Q45 23 45 27 Z" fill="' + RED + '"/>' +
+      '<path d="M30 56 L28 66 M38 56 L40 66" stroke="#b87400" stroke-width="2.4" stroke-linecap="round"/>';
+  }
+  function sou(n, red) {
+    var G = red ? RED : GREEN, R = RED, B = red ? RED : BLUE;
+    switch (n) {
+      case 1: return bird(red);
+      case 2: return stick(30, 8, 28, G) + stick(30, 44, 28, B);
+      case 3: return stick(30, 8, 28, G) + stick(18, 44, 28, B) + stick(42, 44, 28, B);
+      case 4: return stick(19, 8, 28, G) + stick(41, 8, 28, B) + stick(19, 44, 28, B) + stick(41, 44, 28, G);
+      case 5: return stick(15, 6, 28, G) + stick(45, 6, 28, B) + stick(30, 26, 28, R) + stick(15, 46, 28, B) + stick(45, 46, 28, G);
+      case 6: return [14, 30, 46].map(function (x) { return stick(x, 8, 28, G) + stick(x, 44, 28, B); }).join("");
+      case 7: return stick(30, 3, 21, R) + [14, 30, 46].map(function (x) { return stick(x, 29, 21, G) + stick(x, 55, 21, B); }).join("");
+      case 8: return stick(11, 8, 28, G, 18) + stick(23, 8, 28, G, -18) + stick(37, 8, 28, G, 18) + stick(49, 8, 28, G, -18) +
+        stick(11, 44, 28, B, -18) + stick(23, 44, 28, B, 18) + stick(37, 44, 28, B, -18) + stick(49, 44, 28, B, 18);
+      default: return [3, 29, 55].map(function (y) { return stick(14, y, 21, G) + stick(30, y, 21, R) + stick(46, y, 21, B); }).join("");
+    }
+  }
+  function man(n, red) {
+    return "<text x=\"30\" y=\"35\" font-size=\"29\" fill=\"" + (red ? RED : NAVY) + "\" " + FONT + ">" + NUM[n - 1] + "</text>" +
+      "<text x=\"30\" y=\"72\" font-size=\"31\" fill=\"" + RED + "\" " + FONT + ">萬</text>";
+  }
+  function hon(n) {
+    if (n === 5) return '<rect x="12" y="14" width="36" height="52" rx="3" fill="none" stroke="' + BLUE + '" stroke-width="3.5"/><rect x="17" y="19" width="26" height="42" rx="2" fill="none" stroke="' + BLUE + '" stroke-width="1.4"/>';
+    var c = n === 6 ? GREEN : n === 7 ? RED : NAVY;
+    return "<text x=\"30\" y=\"57\" font-size=\"44\" fill=\"" + c + "\" " + FONT + ">" + HON[n - 1] + "</text>";
+  }
+  function flower(n) {
+    var c = n <= 4 ? "#d23a86" : GREEN, petal = n <= 4 ? "#ff8cc0" : "#7fd89c";
+    var fl = [0, 72, 144, 216, 288].map(function (a) { return '<ellipse cx="11" cy="9" rx="3.2" ry="5.2" fill="' + petal + '" transform="rotate(' + a + ' 11 14)"/>'; }).join("") + '<circle cx="11" cy="14" r="2.4" fill="#f5c518"/>';
+    return '<g transform="translate(36 0)">' + fl + "</g>" +
+      "<text x=\"12\" y=\"22\" font-size=\"17\" fill=\"" + c + "\" " + FONT + ">" + ((n - 1) % 4 + 1) + "</text>" +
+      "<text x=\"30\" y=\"66\" font-size=\"38\" fill=\"" + c + "\" " + FONT + ">" + FL[n - 1] + "</text>";
+  }
+  function face(t, red) {
+    var n = Number(t.charAt(0)), s = t.charAt(1);
+    if (s === "p") return pin(n, red);
+    if (s === "s") return sou(n, red);
+    if (s === "m") return man(n, red);
+    if (s === "z") return hon(n);
+    return flower(n);
+  }
+  var syms = [], done = {};
+  function add(id, body) { if (!done[id]) { done[id] = 1; syms.push('<symbol id="' + id + '" viewBox="0 0 60 80">' + body + "</symbol>"); } }
+  ["m", "p", "s"].forEach(function (s) { for (var n = 1; n <= 9; n++) add("mjt-" + n + s, face(n + s)); add("mjt-5" + s + "r", face("5" + s, true)); });
+  for (var z = 1; z <= 7; z++) add("mjt-" + z + "z", face(z + "z"));
+  for (var f = 1; f <= 8; f++) add("mjt-" + f + "f", face(f + "f"));
+  var sprite = '<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">' + syms.join("") + "</svg>";
+  function inject() { if (!document.getElementById("mjt-1p")) document.body.insertAdjacentHTML("afterbegin", sprite); }
+  if (document.body) inject(); else document.addEventListener("DOMContentLoaded", inject);
+  window.MK_MJ = function (t, red) { return '<svg class="mjf" viewBox="0 0 60 80" aria-hidden="true"><use href="#mjt-' + t + (red ? "r" : "") + '"/></svg>'; };
+})();
+
+;
 // 娛樂聚寶盆：每款遊戲的簡介與規則（等待室和遊戲中的「規則」都用這份）
 // intro：一兩句話的簡介；how：怎麼玩（依序）；win：怎麼贏；tips：小提醒；extra：額外的對照表 [標題, [[名稱, 說明], ...], 標題圖示（可省略）]
 (function () {
@@ -12652,6 +12830,10 @@ MKHost.prototype.flush = function () {
   function mfCard(c, attrs, cls) {
     return "<" + (attrs ? "button " + attrs : "div") + ' class="mf-card t-' + c.type + (cls ? " " + cls : "") + '"><b>' + esc(c.n) + "</b><small>" + esc(c.d.replace(/^(陷阱|反制)：/, "")) + "</small></" + (attrs ? "button" : "div") + ">";
   }
+  function mfPlayHead(it) {
+    var verb = it.kind === "counter" ? "出了反制" : it.kind === "trap" ? "的陷阱被觸發" : "出了";
+    return '<div class="mf-who">' + (it.kind === "counter" ? "🛡️ " : it.kind === "trap" ? "🪤 " : "⚡ ") + "<b>" + N(it.by) + "</b> " + verb + (it.target ? "　→ 對象：<b>" + N(it.target) + "</b>" : "") + "</div>";
+  }
   function muffinView(P) {
     var me = S.me, mine = P.step === "turn" && P.turn === me, h = "";
     var key = P.turn + "|" + P.step + "|" + P.hand.length;
@@ -12662,8 +12844,8 @@ MKHost.prototype.flush = function () {
     }).join("") + '</div><div class="muted small-t" style="text-align:center">' + (P.dir === 1 ? "↻ 順時針" : "↺ 逆時針") + "・牌堆 " + P.deckCount + " 張・剛好 10 張撐過一輪就贏</div>";
     if (P.last) h += '<div class="desc">' + esc(P.last.text) + "</div>";
     if (P.step === "counter" && P.stack) {
-      h += '<div class="mf-stack">' + P.stack.map(function (it) {
-        return "<div>" + (it.kind === "counter" ? "🛡️ " : it.kind === "trap" ? "🪤 " : "⚡ ") + N(it.by) + "「" + esc(it.card.n) + "」" + (it.target ? " → " + N(it.target) : "") + "</div>";
+      h += '<div class="mf-stack">' + P.stack.map(function (it, i) {
+        return '<div class="mf-play' + (i === P.stack.length - 1 ? " top" : "") + '">' + mfPlayHead(it) + mfCard(it.card, null, "wide") + "</div>";
       }).join("") + "</div>" + timerBar();
       h += P.myCounters.length ? '<div class="row" style="justify-content:center">' + P.hand.filter(function (c) { return P.myCounters.indexOf(c.id) >= 0; }).map(function (c) { return '<button class="btn bad" data-a="mfCounter" data-id="' + c.id + '">擋下來：' + esc(c.n) + "</button>"; }).join("") + "</div>" : '<div class="muted small-t" style="text-align:center">你沒有可以用的反制牌</div>';
     } else if (P.step === "rps" && P.rps) {
@@ -12674,7 +12856,10 @@ MKHost.prototype.flush = function () {
       h += timerBar();
       if (P.peek.cards) h += '<div class="desc">' + N(P.peek.target) + " 的手牌，挑一張拿走：</div><div class=\"mf-hand\">" + P.peek.cards.map(function (c) { return mfCard(c, 'data-a="mfPeek" data-id="' + c.id + '"'); }).join("") + "</div>";
       else h += '<div class="desc">' + N(P.peek.by) + " 正在偷看 " + N(P.peek.target) + " 的手牌…</div>";
-    } else h += timerBar();
+    } else {
+      h += timerBar();
+      if (P.lastPlay) h += '<div class="mf-last"><div class="muted small-t">剛剛出的牌</div><div class="mf-play">' + mfPlayHead(P.lastPlay) + mfCard(P.lastPlay.card, null, "wide") + "</div></div>";
+    }
     if (P.myTraps.length) h += '<div class="muted small-t">你蓋著的陷阱（別人看不到）</div><div class="mf-hand">' + P.myTraps.map(function (c) { return mfCard(c, null, "small"); }).join("") + "</div>";
     h += '<div class="muted small-t">你的手牌（' + P.hand.length + " 張）" + (mine ? "：點一張牌看可以做什麼" : "") + "</div>";
     h += '<div class="mf-hand">' + P.hand.map(function (c) { return mfCard(c, mine ? 'data-a="mfSel" data-id="' + c.id + '"' : "disabled", mfSel === c.id ? "sel" : ""); }).join("") + "</div>";
@@ -12827,10 +13012,18 @@ MKHost.prototype.flush = function () {
   // ═════════ 新桌遊：出包魔法師、13道線索、詐賭巫師、郎中闖江湖、幽靈筆跡 ═════════
   function hp(n, max) { var s = ""; for (var i = 0; i < max; i++) s += GI(i < n ? "e-heart" : "e-heartx", "e"); return s; }
   // ── 出包魔法師 ──
+  // 勝利條件＋每個人的進度（出包魔法師等用）
+  function goalBar(title, ids, val, goal, unit, how) {
+    return '<div class="goal-bar"><div class="gb-head">🏆 ' + esc(title) + '</div><div class="gb-rows">' + ids.map(function (id) {
+      var v = val(id), pct = Math.max(0, Math.min(100, v / goal * 100));
+      return '<div class="gb-row' + (id === S.me ? " me" : "") + '"><span>' + N(id) + '</span><div class="gb-track"><i style="width:' + pct + '%"></i></div><b>' + v + " / " + goal + (unit ? " " + unit : "") + "</b></div>";
+    }).join("") + "</div>" + (how ? '<div class="gb-how">' + esc(how) + "</div>" : "") + "</div>";
+  }
   function abracaView(P) {
     var me = S.me, mine = P.step === "turn" && P.turn === me, h = "", ov = P.step === "roundEnd";
     h += '<div class="head">' + (ov ? "這一輪結束！" : mine ? (P.casts ? "繼續施法，或收手" : "輪到你：喊一個咒語") : "輪到 " + N(P.turn)) + "</div>";
-    h += '<div class="ab-info">第 ' + P.roundNo + " 輪・先到 " + P.goal + " 分獲勝・石堆剩 " + P.pile + " 顆・秘密石 " + P.secret + " 顆" + (P.roll ? "・🎲 擲出 " + P.roll : "") + "</div>";
+    h += goalBar("先拿到 " + P.goal + " 分的人贏", P.order, function (id) { return P.pts[id] || 0; }, P.goal, "分", "得分：打倒別人 +3・回合結束時其他活著的人各 +1・一口氣用完手上的石頭 +3（每輪最多 3 分）");
+    h += '<div class="ab-info">第 ' + P.roundNo + " 輪・石堆剩 " + P.pile + " 顆・秘密石 " + P.secret + " 顆" + (P.roll ? "・🎲 擲出 " + P.roll : "") + "</div>";
     if (P.last) h += '<div class="desc">' + esc(P.last.text) + "</div>";
     h += timerBar();
     // 每種咒語：總數、用掉、看得到的
@@ -12854,12 +13047,26 @@ MKHost.prototype.flush = function () {
 
   // ── 13道線索 ──
   var c13Sel = [], c13Key = null, c13Mode = null, c13To = null, c13Side = "L";
-  function c13Card(P, id, attrs, cls) {
+  var C13_TYPE = { P: "人物", L: "地點", W: "兇器" }, C13_CAT = { M: "男", F: "女", I: "室內", O: "室外", C: "近戰", R: "遠程" };
+  var C13_MARK = { x: "✗", q: "？", s: "★" };
+  function c13Card(P, id, attrs, cls, mark) {
     var t = id.charAt(0), i = Number(id.slice(1)), d = P.cards[t][i], col = P.colors[i] || ["?", "#888"];
-    var icon = { P: "🧑", L: "📍", W: "🗡️" }[t], cat = { M: "男", F: "女", I: "室內", O: "室外", C: "近戰", R: "遠程" }[d[1]];
+    var icon = { P: "🧑", L: "📍", W: "🗡️" }[t];
     var tag = attrs ? "button" : "span";
-    return "<" + tag + ' class="c13 ' + (cls || "") + '" style="--cc:' + col[1] + '"' + (attrs ? " " + attrs : "") + '><i>' + icon + "</i><b>" + esc(d[0]) + "</b><small>" + col[0] + "・" + cat + "</small></" + tag + ">";
+    return "<" + tag + ' class="c13 t' + t + " " + (cls || "") + (mark ? " mk-" + mark : "") + '" style="--cc:' + col[1] + '"' + (attrs ? " " + attrs : "") + '><span class="c13-type">' + C13_TYPE[t] + "</span><i>" + icon + "</i><b>" + esc(d[0]) +
+      '</b><span class="c13-col"><em></em>' + col[0] + "・" + C13_CAT[d[1]] + "</span>" + (mark ? '<span class="c13-mk">' + C13_MARK[mark] + "</span>" : "") + "</" + tag + ">";
   }
+  // 推理筆記的記號存在這台裝置（每一局分開）
+  var c13Marks = {}, c13MarkKey = null, c13LogF = "all";
+  function c13LoadMarks(P) {
+    var k = "mk_c13_" + (S.code || "") + "_" + P.inPlay.join("").length + "_" + P.order.join("").slice(0, 24) + "_" + P.inPlay.slice(0, 4).join("");
+    if (k === c13MarkKey) return;
+    c13MarkKey = k; c13Marks = {};
+    try { c13Marks = JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch (e) {}
+  }
+  function c13SaveMarks() { try { localStorage.setItem(c13MarkKey, JSON.stringify(c13Marks)); } catch (e) {} }
+  function c13Sorted(cards) { return cards.slice().sort(function (a, b) { return "PLW".indexOf(a.charAt(0)) - "PLW".indexOf(b.charAt(0)); }); }
+  function c13CardName(P, c) { var d = P.cards[c.charAt(0)][Number(c.slice(1))]; return P.colors[Number(c.slice(1))][0] + d[0]; }
   function clues13View(P) {
     var me = S.me, mine = P.step === "turn" && P.turn === me, h = "";
     if (P.step === "pick") {
@@ -12872,45 +13079,68 @@ MKHost.prototype.flush = function () {
     }
     var key = P.turn + "|" + P.log.length + "|" + P.wrong.length + "|" + P.acts;
     if (key !== c13Key) { c13Key = key; c13Mode = null; c13Sel = []; c13To = null; }
+    c13LoadMarks(P);
     h += '<div class="head">' + (P.step === "over" ? (P.solved ? N(P.solved) + " 破案了！" : "遊戲結束") : mine ? "輪到你：還有 " + P.acts + " 次行動" : "輪到 " + N(P.turn)) + "</div>";
     if (!P.two) h += '<div class="c13-info">🔍 放大鏡：' + P.order.map(function (id) { return N(id) + " " + P.glass[id]; }).join("・") + "・中間 " + P.supply + (P.took ? "（" + N(P.turn) + " 從 " + N(P.took) + " 那裡拿了一個）" : "") + "</div>";
     if (P.last) h += '<div class="desc">' + esc(P.last.text) + "</div>";
-    h += timerBar();
     // 案件
     h += '<div class="c13-cases">' + P.order.map(function (id) {
       var cs = P.cases[id];
-      return '<div class="c13-case' + (P.turn === id ? " turn" : "") + '"><b>' + N(id) + (id === me ? "（你）的案件" : " 的案件") + '</b><div class="c13-row">' + (cs ? cs.map(function (c) { return c13Card(P, c, null, "sm"); }).join("") : '<span class="c13 back sm">？</span><span class="c13 back sm">？</span><span class="c13 back sm">？</span>') + "</div></div>";
+      return '<div class="c13-case' + (P.turn === id ? " turn" : "") + '"><b>' + N(id) + (id === me ? "（你）的案件" : " 的案件") + '</b><div class="c13-row">' + (cs ? c13Sorted(cs).map(function (c) { return c13Card(P, c, null, "sm"); }).join("") : '<span class="c13 back sm">？</span><span class="c13 back sm">？</span><span class="c13 back sm">？</span>') + "</div></div>";
     }).join("") + "</div>";
     if (P.hand) h += '<div class="muted small-t">你手上的牌（只有你看得到）</div><div class="c13-row">' + P.hand.map(function (c, i) { return c13Card(P, c, null, "sm") + (P.two ? '<small class="c13-side">' + (i ? "右" : "左") + "</small>" : ""); }).join("") + "</div>";
     if (P.informant) h += '<div class="muted small-t">線人牌</div><div class="c13-row">' + Array.from({ length: P.informant }).map(function (_, i) { var k = P.known.filter(function (x) { return x.i === i; })[0]; return k ? c13Card(P, k.card, null, "sm") : '<span class="c13 back sm">' + String.fromCharCode(65 + i) + "</span>"; }).join("") + "</div>";
-    // 筆記：看得到的自動劃掉
+    // 倒數放在思考區旁邊
+    h += '<div class="c13-think">' + timerBar();
+    // 推理筆記：看得到的自動劃掉，其餘可以點一下做記號
     var vis = []; P.order.forEach(function (id) { if (id !== me && P.cases[id]) vis = vis.concat(P.cases[id]); }); vis = vis.concat(P.hand || []); P.known.forEach(function (k) { vis.push(k.card); });
-    h += '<details class="c13-note"' + (mine ? " open" : "") + '><summary>📒 推理筆記（看得到的牌已劃掉）</summary>' + ["P", "L", "W"].map(function (t) {
-      return '<div class="c13-row">' + P.inPlay.filter(function (c) { return c.charAt(0) === t; }).map(function (c) { return c13Card(P, c, null, "xs" + (vis.indexOf(c) >= 0 ? " out" : "")); }).join("") + "</div>";
+    var accusing = mine && c13Mode === "accuse";
+    if (!accusing) h += '<details class="c13-note" open><summary>📒 推理筆記</summary><div class="c13-legend">看得到的牌已自動劃掉；點一下其他牌做記號：✗ 排除 → ？ 可疑 → ★ 最可能 → 清除</div>' + ["P", "L", "W"].map(function (t) {
+      return '<div class="c13-nrow"><span class="c13-nlab">' + C13_TYPE[t] + '</span><div class="c13-row">' + P.inPlay.filter(function (c) { return c.charAt(0) === t; }).map(function (c) {
+        var out = vis.indexOf(c) >= 0;
+        return c13Card(P, c, out ? null : 'data-a="c13Mark" data-v="' + c + '"', "xs" + (out ? " out" : ""), out ? null : c13Marks[c]);
+      }).join("") + "</div></div>";
     }).join("") + "</details>";
-    if (P.log.length) h += '<div class="feed c13-log">' + P.log.slice().reverse().slice(0, 12).map(function (x) {
-      var qt = /^\d+$/.test(x.q) ? P.colors[Number(x.q)][0] + "色" : { M: "男性", F: "女性", I: "室內", O: "室外", C: "近戰", R: "遠程" }[x.q];
-      return "<div>" + N(x.by) + " → " + N(x.to) + "：" + qt + (x.side ? "（含" + (x.side === "L" ? "左" : "右") + "手牌）" : "") + " <b>" + x.ans + "</b></div>";
-    }).join("") + "</div>";
-    if (P.wrong.length) h += '<div class="feed">' + P.wrong.map(function (w) { return "<div>❌ " + N(w.by) + " 指控錯誤：" + w.cards.map(function (c) { var d = P.cards[c.charAt(0)][Number(c.slice(1))]; return P.colors[Number(c.slice(1))][0] + d[0]; }).join("、") + "</div>"; }).join("") + "</div>";
-    if (!mine) return h;
-    if (!c13Mode) {
-      h += '<div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn primary" data-a="c13Mode" data-v="ask">❓ 問問題</button>' + (P.informant ? '<button class="btn" data-a="c13Mode" data-v="inform">🕵️ 看線人牌</button>' : "") + '<button class="btn cyan" data-a="c13Mode" data-v="accuse">☝️ 指控</button>' + (P.two ? "" : '<button class="btn ghost small" data-a="c13Pass">結束回合</button>') + "</div>";
-    } else if (c13Mode === "ask") {
-      var others = P.order.filter(function (id) { return id !== me; });
-      if (!c13To && others.length === 1) c13To = others[0];
-      h += '<div class="muted small-t">問誰？</div><div class="seg wrap">' + others.map(function (id) { return '<button data-a="c13To" data-id="' + id + '" class="' + (c13To === id ? "on" : "") + '">' + N(id) + "</button>"; }).join("") + "</div>";
-      if (P.two) h += '<div class="muted small-t">要對方算哪一張手牌？</div><div class="seg"><button data-a="c13Side" data-v="L" class="' + (c13Side === "L" ? "on" : "") + '">左邊那張</button><button data-a="c13Side" data-v="R" class="' + (c13Side === "R" ? "on" : "") + '">右邊那張</button></div>';
-      h += '<div class="muted small-t">問他看到幾張…</div><div class="seg wrap">' + P.colors.map(function (c, i) { return '<button data-a="c13Ask" data-v="' + i + '"' + (c13To ? "" : " disabled") + ' style="color:' + c[1] + '">' + c[0] + "色</button>"; }).join("") +
-        ["M", "F", "I", "O", "C", "R"].map(function (q) { return '<button data-a="c13Ask" data-v="' + q + '"' + (c13To ? "" : " disabled") + ">" + { M: "男性", F: "女性", I: "室內地點", O: "室外地點", C: "近戰武器", R: "遠程武器" }[q] + "</button>"; }).join("") + "</div>";
-      h += '<p style="text-align:center"><button class="btn ghost small" data-a="c13Mode" data-v="">返回</button></p>';
-    } else if (c13Mode === "inform") {
-      h += '<div class="muted small-t">看哪一張線人牌？</div><div class="seg wrap">' + Array.from({ length: P.informant }).map(function (_, i) { return '<button data-a="c13Inform" data-v="' + i + '">' + String.fromCharCode(65 + i) + (P.known.some(function (x) { return x.i === i; }) ? "（看過）" : "") + "</button>"; }).join("") + '</div><p style="text-align:center"><button class="btn ghost small" data-a="c13Mode" data-v="">返回</button></p>';
-    } else {
-      h += '<div class="muted small-t">選人物、地點、武器各一個（看得到的牌不能選）。猜錯這回合就結束。</div>' + ["P", "L", "W"].map(function (t) {
-        return '<div class="c13-row">' + P.inPlay.filter(function (c) { return c.charAt(0) === t; }).map(function (c) { var out = vis.indexOf(c) >= 0; return c13Card(P, c, out ? "disabled" : 'data-a="c13Acc" data-v="' + c + '"', "xs" + (out ? " out" : "") + (c13Sel.indexOf(c) >= 0 ? " sel" : "")); }).join("") + "</div>";
-      }).join("") + '<div class="row" style="justify-content:center;gap:8px"><button class="btn primary" data-a="c13AccGo"' + (c13Sel.length === 3 ? "" : " disabled") + '>確定指控</button><button class="btn ghost small" data-a="c13Mode" data-v="">返回</button></div>';
+    // 行動
+    if (mine) {
+      if (!c13Mode) {
+        h += '<div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn primary" data-a="c13Mode" data-v="ask">❓ 問問題</button>' + (P.informant ? '<button class="btn" data-a="c13Mode" data-v="inform">🕵️ 看線人牌</button>' : "") + '<button class="btn cyan" data-a="c13Mode" data-v="accuse">☝️ 指控</button>' + (P.two ? "" : '<button class="btn ghost small" data-a="c13Pass">結束回合</button>') + "</div>";
+      } else if (c13Mode === "ask") {
+        var others = P.order.filter(function (id) { return id !== me; });
+        if (!c13To && others.length === 1) c13To = others[0];
+        h += '<div class="muted small-t">問誰？</div><div class="seg wrap">' + others.map(function (id) { return '<button data-a="c13To" data-id="' + id + '" class="' + (c13To === id ? "on" : "") + '">' + N(id) + "</button>"; }).join("") + "</div>";
+        if (P.two) h += '<div class="muted small-t">要對方算哪一張手牌？</div><div class="seg"><button data-a="c13Side" data-v="L" class="' + (c13Side === "L" ? "on" : "") + '">左邊那張</button><button data-a="c13Side" data-v="R" class="' + (c13Side === "R" ? "on" : "") + '">右邊那張</button></div>';
+        h += '<div class="muted small-t">問他看到幾張…</div><div class="seg wrap">' + P.colors.map(function (c, i) { return '<button data-a="c13Ask" data-v="' + i + '"' + (c13To ? "" : " disabled") + ' style="color:' + c[1] + '">' + c[0] + "色</button>"; }).join("") +
+          ["M", "F", "I", "O", "C", "R"].map(function (q) { return '<button data-a="c13Ask" data-v="' + q + '"' + (c13To ? "" : " disabled") + ">" + { M: "男性", F: "女性", I: "室內地點", O: "室外地點", C: "近戰武器", R: "遠程武器" }[q] + "</button>"; }).join("") + "</div>";
+        h += '<p style="text-align:center"><button class="btn ghost small" data-a="c13Mode" data-v="">返回</button></p>';
+      } else if (c13Mode === "inform") {
+        h += '<div class="muted small-t">看哪一張線人牌？</div><div class="seg wrap">' + Array.from({ length: P.informant }).map(function (_, i) { return '<button data-a="c13Inform" data-v="' + i + '">' + String.fromCharCode(65 + i) + (P.known.some(function (x) { return x.i === i; }) ? "（看過）" : "") + "</button>"; }).join("") + "</div>";
+        h += '<p style="text-align:center"><button class="btn ghost small" data-a="c13Mode" data-v="">返回</button></p>';
+      } else {
+        var pickOf = function (t) { return c13Sel.filter(function (x) { return x.charAt(0) === t; })[0]; };
+        h += '<div class="c13-acc"><div class="c13-acc-h">☝️ 指控：依序選人物、地點、兇器各一個</div><div class="muted small-t">看得到的牌不能選；猜錯這回合就結束。你做的記號也會顯示。</div>' + ["P", "L", "W"].map(function (t) {
+          return '<div class="c13-nrow"><span class="c13-nlab">' + C13_TYPE[t] + '</span><div class="c13-row">' + P.inPlay.filter(function (c) { return c.charAt(0) === t; }).map(function (c) {
+            var out = vis.indexOf(c) >= 0;
+            return c13Card(P, c, out ? "disabled" : 'data-a="c13Acc" data-v="' + c + '"', "xs" + (out ? " out" : "") + (c13Sel.indexOf(c) >= 0 ? " sel" : ""), out ? null : c13Marks[c]);
+          }).join("") + "</div></div>";
+        }).join("");
+        h += '<div class="c13-acc-sum">' + ["P", "L", "W"].map(function (t) { var c = pickOf(t); return "<span>" + C13_TYPE[t] + "：<b>" + (c ? esc(c13CardName(P, c)) : "還沒選") + "</b></span>"; }).join("") + "</div>";
+        h += '<div class="row" style="justify-content:center;gap:8px"><button class="btn primary" data-a="c13AccGo"' + (c13Sel.length === 3 ? "" : " disabled") + '>確定指控</button><button class="btn ghost small" data-a="c13Mode" data-v="">返回</button></div></div>';
+      }
     }
+    h += "</div>";
+    // 問答紀錄：可以只看某個人的對話
+    if (P.log.length) {
+      var whoF = P.order.filter(function (id) { return id !== me; });
+      var lg = P.log.filter(function (x) { return c13LogF === "all" || (c13LogF === "me" ? x.by === me || x.to === me : x.by === c13LogF || x.to === c13LogF); });
+      h += '<div class="c13-log"><div class="c13-log-h">問答紀錄</div><div class="c13-filter"><button data-a="c13LogF" data-v="all" class="' + (c13LogF === "all" ? "on" : "") + '">全部</button><button data-a="c13LogF" data-v="me" class="' + (c13LogF === "me" ? "on" : "") + '">跟我有關</button>' +
+        whoF.map(function (id) { return '<button data-a="c13LogF" data-v="' + id + '" class="' + (c13LogF === id ? "on" : "") + '">' + N(id) + "</button>"; }).join("") + "</div>";
+      h += '<div class="c13-qs">' + (lg.length ? lg.slice().reverse().map(function (x) {
+        var isCol = /^\d+$/.test(x.q), qt = isCol ? P.colors[Number(x.q)][0] + "色" : { M: "男性", F: "女性", I: "室內地點", O: "室外地點", C: "近戰武器", R: "遠程武器" }[x.q];
+        return '<div class="c13-q' + (x.by === me || x.to === me ? " me" : "") + '"><span class="qa">' + N(x.by) + '</span><span class="arrow">問</span><span class="qb">' + N(x.to) + '</span><span class="qq"' + (isCol ? ' style="--qc:' + P.colors[Number(x.q)][1] + '"' : "") + ">" + (isCol ? "<em></em>" : "") + qt + (x.side ? "（含" + (x.side === "L" ? "左" : "右") + "手牌）" : "") + '</span><b class="qn">' + x.ans + " 張</b></div>";
+      }).join("") : '<div class="muted small-t">這段對話還沒有問答</div>') + "</div></div>";
+    }
+    if (P.wrong.length) h += '<div class="feed">' + P.wrong.map(function (w) { return "<div>❌ " + N(w.by) + " 指控錯誤：" + c13Sorted(w.cards).map(function (c) { return c13CardName(P, c); }).join("、") + "</div>"; }).join("") + "</div>";
     return h;
   }
 
@@ -13059,17 +13289,15 @@ MKHost.prototype.flush = function () {
 
   // ═════════ 麻將 ═════════
   var MJ_NUM = ["一", "二", "三", "四", "五", "六", "七", "八", "九"], MJ_HON = ["東", "南", "西", "北", "白", "發", "中"], MJ_FL = ["春", "夏", "秋", "冬", "梅", "蘭", "竹", "菊"];
-  function mjName(t) { var n = Number(t.charAt(0)), s = t.charAt(1); return s === "z" ? MJ_HON[n - 1] : s === "f" ? MJ_FL[n - 1] : MJ_NUM[n - 1] + { m: "萬", p: "筒", s: "條" }[s]; }
+  function mjName(t) { var n = Number(t.charAt(0)), s = t.charAt(1); return s === "z" ? MJ_HON[n - 1] : s === "f" ? MJ_FL[n - 1] : n === 0 ? "赤五" + { m: "萬", p: "筒", s: "條" }[s] : MJ_NUM[n - 1] + { m: "萬", p: "筒", s: "條" }[s]; }
+  var mjDora = {}; // 這一局的寶牌（牌的寫法，赤五另外算）
   function mt(t, attrs, cls) {
     var tag = attrs ? "button" : "span", a = attrs && attrs !== "disabled" ? " " + attrs : attrs === "disabled" ? " disabled" : "";
     if (t === "back") return "<" + tag + ' class="mj back ' + (cls || "") + '"' + a + "></" + tag + ">";
-    var n = Number(t.charAt(0)), s = t.charAt(1), inner;
-    if (s === "m") inner = "<b>" + MJ_NUM[n - 1] + '</b><i class="mm">萬</i>';
-    else if (s === "p") inner = '<b class="pp">' + n + '</b><i class="pp">筒</i>';
-    else if (s === "s") inner = '<b class="ss">' + n + '</b><i class="ss">條</i>';
-    else if (s === "z") inner = '<b class="hz z' + n + '">' + (n === 5 ? "" : MJ_HON[n - 1]) + "</b>";
-    else inner = '<b class="fl ' + (n <= 4 ? "fa" : "fb") + '">' + MJ_FL[n - 1] + "</b><i>" + ((n - 1) % 4 + 1) + "</i>";
-    return "<" + tag + ' class="mj ' + (s === "z" ? "hon " : "") + (cls || "") + '"' + a + ' title="' + mjName(t) + '">' + inner + "</" + tag + ">";
+    var red = t.charAt(0) === "0", code = red ? "5" + t.charAt(1) : t;
+    var dora = red || mjDora[code] ? " dora" : "";
+    var inner = window.MK_MJ ? MK_MJ(code, red) : "<b>" + mjName(t) + "</b>";
+    return "<" + tag + ' class="mj ' + (cls || "") + dora + '"' + a + ' title="' + mjName(t) + (dora ? "（寶牌）" : "") + '">' + inner + "</" + tag + ">";
   }
   function mtRow(ts, cls) { return ts.map(function (t) { return mt(t, null, cls || "xs"); }).join(""); }
   function mjMelds(ms, cls) {
@@ -13084,6 +13312,8 @@ MKHost.prototype.flush = function () {
     var key = P.turn + "|" + P.step + "|" + (P.hand || []).length + "|" + P.label;
     if (key !== mjKey) { mjSel = null; mjKey = key; mjRiichi = false; }
     var mine = P.step === "turn" && P.turn === me, O = mine ? P.opts : null;
+    mjDora = {};
+    (P.doraNext || []).forEach(function (t) { mjDora[t] = true; });
     // 結果
     if (P.step === "result" && P.result) {
       var R = P.result;
@@ -13108,7 +13338,8 @@ MKHost.prototype.flush = function () {
     }
     // 牌桌資訊
     var info = esc(P.label) + "・莊家 " + N(P.dealer) + "・剩 " + P.wall + " 張";
-    h += '<div class="mj-info"><span>' + info + "</span>" + (!TW ? '<span class="dora">寶牌指示 ' + mtRow(P.dora) + (P.sticks ? "・立直棒 " + P.sticks : "") + "</span>" : "") + "</div>";
+    h += '<div class="mj-info"><span>' + info + (P.sticks ? "・立直棒 " + P.sticks : "") + "</span></div>";
+    if (!TW) h += '<div class="mj-dora"><div class="md-col"><small>寶牌指示牌</small><div class="md-tiles">' + P.dora.map(function (t) { return mt(t, null, "sm ind"); }).join("") + '</div></div><span class="md-arrow">➜</span><div class="md-col"><small>這局的寶牌</small><div class="md-tiles">' + (P.doraNext || []).map(function (t) { return mt(t, null, "sm"); }).join("") + '</div></div><div class="md-note">赤五也是寶牌<br>手上的寶牌有金色記號</div></div>';
     // 提示
     var C = P.claim, head;
     if (C && C.mine && !C.chosen) head = N(C.from) + (C.kakan ? " 加槓 " : " 打出 ") + mjName(C.tile) + "，你要嗎？";
@@ -13948,7 +14179,9 @@ MKHost.prototype.flush = function () {
     if (a === "c13Ask") return send({ t: "act", a: "ask", to: c13To, q: v, side: c13Side });
     if (a === "c13Inform") return send({ t: "act", a: "inform", i: Number(v) });
     if (a === "c13Acc") { var at = v.charAt(0); c13Sel = c13Sel.filter(function (x) { return x.charAt(0) !== at; }); c13Sel.push(v); return render(); }
-    if (a === "c13AccGo") return send({ t: "act", a: "accuse", cards: c13Sel.join(",") });
+    if (a === "c13AccGo") return send({ t: "act", a: "accuse", cards: c13Sorted(c13Sel).join(",") });
+    if (a === "c13Mark") { var nx = { "": "x", x: "q", q: "s", s: "" }[c13Marks[v] || ""]; if (nx) c13Marks[v] = nx; else delete c13Marks[v]; c13SaveMarks(); return render(); }
+    if (a === "c13LogF") { c13LogF = v; return render(); }
     if (a === "c13Pass") return send({ t: "act", a: "pass" });
     if (a === "cmBet") { var bi3 = cmBet.indexOf(Number(v)); if (bi3 >= 0) cmBet.splice(bi3, 1); else if (cmBet.length < 3) cmBet.push(Number(v)); return render(); }
     if (a === "cmBetGo") return send({ t: "act", a: "bet", fighters: cmBet.join(",") });

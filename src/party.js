@@ -3058,6 +3058,7 @@
         if (card.k === "mine" && top.kind !== "action") fail("「這是我的」只能擋行動牌");
         ms.hands[pid] = hand.filter(function (c) { return c !== card; });
         ms.stack.push({ kind: "counter", card: card, by: pid });
+        ms.lastPlay = { kind: "counter", card: card, by: pid, target: top ? top.by : null };
         this.say(room, name(room, pid) + " 出了反制「" + this.info(card).n + "」！");
         this.checkMuffin(room);
         return room.setTimer(MF.window * 1000, "p_window");
@@ -3100,6 +3101,7 @@
         }
         ms.hands[pid] = hand.filter(function (c) { return c !== card; });
         ms.stack = [{ kind: "action", card: card, by: pid, target: target }];
+        ms.lastPlay = { kind: "action", card: card, by: pid, target: target || null };
         this.say(room, name(room, pid) + " 出了「" + info.n + "」" + (target ? "，指定 " + name(room, target) : ""));
         if (target) { var mir = this.trigger(room, target, "mirror", pid); if (mir) { ms.stack.push(mir); this.say(room, name(room, target) + " 翻開陷阱「照妖鏡」！"); } }
         this.checkMuffin(room);
@@ -3221,6 +3223,7 @@
       if (ms.queue.length) {
         var it = ms.queue.shift();
         ms.stack = [it];
+        ms.lastPlay = { kind: "trap", card: it.card, by: it.by, target: it.vs || null };
         this.say(room, name(room, it.by) + " 的陷阱「" + this.info(it.card).n + "」被觸發了！");
         ms.step = "counter";
         return room.setTimer(MF.window * 1000, "p_window");
@@ -3280,6 +3283,7 @@
         muffin: ms.muffin, sleep: ms.sleep, deckCount: ms.deck.length,
         stack: ms.stack ? ms.stack.map(function (it) { return { kind: it.kind, by: it.by, target: it.target || it.vs || null, card: card(it.card) }; }) : null,
         myCounters: myCounters, windowEnds: ms.step === "counter" ? room.timerEndsAt : null,
+        lastPlay: ms.lastPlay ? { kind: ms.lastPlay.kind, by: ms.lastPlay.by, target: ms.lastPlay.target || null, card: card(ms.lastPlay.card) } : null,
         rps: ms.rps ? { a: ms.rps.a, b: ms.rps.b, mine: ms.rps.picks[pid] || null, inIt: pid === ms.rps.a || pid === ms.rps.b } : null,
         peek: ms.peek ? { by: ms.peek.by, target: ms.peek.target, cards: pid === ms.peek.by ? ms.hands[ms.peek.target].map(card) : null } : null,
         last: ms.last, cards: MF_CARDS,

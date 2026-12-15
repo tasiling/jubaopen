@@ -288,4 +288,40 @@ function go(r, id, tile, extra) {
   const v = Room.modes.mjtw.view(r2, r2.players[0].id);
   ok(v.final && v.final.rank.length === 4, "結算畫面");
 }
+// ── 日麻赤牌 ──
+{
+  const w = MJ.makeWall("jp"), ws = MJ.makeWall("sanma"), tw = MJ.makeWall("tw");
+  const n = (arr, t) => arr.filter((x) => x === t).length;
+  ok(n(w, "0m") === 1 && n(w, "0p") === 1 && n(w, "0s") === 1 && n(w, "5p") === 3 && w.length === 136, "日麻：每種花色一張赤五");
+  ok(n(ws, "0m") === 0 && n(ws, "0p") === 1 && n(ws, "0s") === 1 && n(ws, "5m") === 0, "三麻：只有赤五筒、赤五條");
+  ok(!tw.some((t) => t.charAt(0) === "0"), "台麻沒有赤牌");
+  ok(MJ.tname("0p") === "赤五筒" && MJ.tix("0p") === MJ.tix("5p") && MJ.same("0s", "5s") && !MJ.same("0s", "5p"), "赤五當成五");
+  const hand = ["1m", "2m", "3m", "4p", "0p", "6p", "7s", "8s", "9s", "2z", "2z", "2z", "5m"];
+  const r = MJ.jpEval(hand.concat(["5m"]), [], "5m", { seat: 28, round: 27, dora: [], tsumo: true });
+  ok(r && r.yaku.some((y) => y[0] === "赤寶牌" && y[1] === 1), "胡牌時赤五多算一翻");
+  const r2 = MJ.jpEval(["1m", "2m", "3m", "4p", "6p", "7s", "8s", "9s", "2z", "2z", "2z", "5m", "5m"].concat([]), [{ type: "pon", tiles: ["0p", "5p", "5p"] }], "5m", { seat: 28, round: 27, dora: [], tsumo: false });
+  ok(!r2 || r2.yaku.some((y) => y[0] === "赤寶牌"), "碰出去的赤五也算");
+}
+{
+  // 實際打牌：手上有赤五也能碰五；碰出去的牌裡保留赤五
+  const r = table("mjjp", 4, 0);
+  const seats = rig(r, ["1239m 456m 789s 11z 5p", "05p 6p 123m 789m 123s 9s", "147m 258s 369p 1234z", "147m 258s 369p 1234z"], "2z");
+  const ms = r.ms, from = seats[0], next = seats[1];
+  r.act(from, "discard", { tile: "5p" });
+  ok(ms.claim && ms.claim.opts[next] && ms.claim.opts[next].pon, "手上有赤五和五：可以碰五");
+  r.act(next, "claim", { choice: "pon" });
+  const m = ms.melds[next][0];
+  ok(m && m.type === "pon" && m.tiles.indexOf("0p") >= 0 && m.tiles.length === 3 && ms.hands[next].indexOf("0p") < 0, "碰出去的牌裡保留赤五");
+}
+{
+  // 吃：用赤五湊順子
+  const r = table("mjjp", 4, 0);
+  const seats = rig(r, ["1239m 456m 789s 11z 3p", "04p 7p 123m 789m 123s 9s", "147m 258s 369p 1234z", "147m 258s 369p 1234z"], "2z");
+  const ms = r.ms, from = seats[0], next = seats[1];
+  r.act(from, "discard", { tile: "3p" });
+  const chi = ms.claim && ms.claim.opts[next] && ms.claim.opts[next].chi;
+  ok(chi && chi.some((p) => p.join() === "4p,0p"), "吃三筒：可以用四筒和赤五筒");
+  r.act(next, "claim", { choice: "chi:4p,0p" });
+  ok(ms.melds[next][0] && ms.melds[next][0].tiles.indexOf("0p") >= 0, "吃出去的順子裡有赤五");
+}
 console.log("全部通過：" + passed + " 項檢查");

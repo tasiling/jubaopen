@@ -95,7 +95,8 @@ with sync_playwright() as pw:
     check("東風戰" in a.inner_text("#app"), "日麻：可以選東風戰／半莊戰")
     a.click("[data-a=start]")
     a.wait_for_selector(".mj-hand.mine", timeout=8000)
-    check("寶牌指示" in a.inner_text(".mj-info") and a.locator(".mj-info .mj").count() == 1, "日麻：顯示寶牌指示牌")
+    check("寶牌指示牌" in a.inner_text(".mj-dora") and a.locator(".mj-dora .mj.ind").count() == 1 and a.locator(".mj-dora .mj.dora").count() == 1, "日麻：顯示寶牌指示牌和這局的寶牌")
+    check(a.locator(".mj svg.mjf").count() > 10, "麻將牌是畫出來的牌面")
     check(handN(a) in (13, 14), "日麻：手牌 13 張（莊家 14）")
     acts, t0 = [], time.time()
     while time.time() - t0 < 25 and len([x for x in acts if x == "discard"]) < 4:

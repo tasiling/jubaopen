@@ -70,7 +70,7 @@ with sync_playwright() as pw:
     t = who(ps, "[data-a=c13Mode][data-v=ask]")
     if t:
         t.click("[data-a=c13Mode][data-v=ask]"); t.locator("[data-a=c13To]").first.click(); t.click("[data-a=c13Ask][data-v=\"0\"]")
-        check(wait_for(lambda: a.locator(".c13-log div").count() == 1), "13線索：問問題，大家看得到答案")
+        check(wait_for(lambda: a.locator(".c13-log .c13-q").count() == 1), "13線索：問問題，大家看得到答案")
     a.wait_for_timeout(400); a.screenshot(path=SHOTS + "tt_clues13.png", full_page=True)
     close(ps)
 

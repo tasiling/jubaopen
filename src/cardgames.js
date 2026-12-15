@@ -72,7 +72,7 @@
   }
   // 輪到電腦就排個短短的計時器，到時由 botMove 出手；輪到真人就用正常的時間
   function turnTimer(room, id, sec) {
-    if (isBot(id)) room.setTimer(900 + Math.floor(Math.random() * 700), "p_bot");
+    if (isBot(id)) room.setTimer(1600 + Math.floor(Math.random() * 1200), "p_bot"); // 電腦想一下再出牌，看得清楚
     else room.setTimer(sec * 1000, "p_turn");
   }
 
