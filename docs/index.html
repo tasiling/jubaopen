@@ -385,7 +385,7 @@
   .c13.back { padding: 0; justify-content: center; background: repeating-linear-gradient(45deg, #3b2a6b 0 5px, #2a1d4d 5px 10px); color: #cdbfff; font-weight: 900; font-size: 20px; border-color: #6b5aa8; }
   button.c13 { cursor: pointer; } .c13.sel { transform: translateY(-6px); box-shadow: 0 0 0 3px var(--accent), 0 6px 12px rgba(255,79,216,.5); }
   .c13.out { opacity: .28; } .c13.out::after { content: ""; position: absolute; left: -4px; right: -4px; top: 50%; height: 3px; background: #e0334d; transform: rotate(-28deg); }
-  .c13 .c13-mk { position: absolute; right: 2px; bottom: 2px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 900; color: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
+  .c13 .c13-mk { position: absolute; right: 2px; top: 16px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 900; color: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
   .c13.mk-x .c13-mk { background: #8a8a99; } .c13.mk-x { filter: grayscale(.7); opacity: .6; }
   .c13.mk-q .c13-mk { background: #e0951a; } .c13.mk-s .c13-mk { background: #e0334d; } .c13.mk-s { box-shadow: 0 0 0 2px #ffd23f, 0 0 12px rgba(255,210,63,.7); }
   .c13-side { font-size: 11px; color: var(--mute); margin-right: 4px; } .c13-note summary, .qk-bag summary, .qk-help summary { color: var(--mute); cursor: pointer; text-align: center; font-size: 13px; }
@@ -459,6 +459,8 @@
   button.mj { cursor: pointer; transition: transform .1s; font: inherit; } .mj.dim { opacity: .5; }
   button.mj.sel { transform: translateY(-12px); box-shadow: 0 0 0 3px var(--accent), 0 6px 12px rgba(255,79,216,.5); }
   button.mj.legal { box-shadow: 0 0 0 2px var(--good), 0 0 12px rgba(61,255,168,.6); }
+  .update-bar { position: sticky; top: 8px; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; padding: 10px 12px 10px 16px; border-radius: 14px;
+    background: linear-gradient(100deg, #3a1f6e, #5a1f6e); border: 1px solid rgba(255,210,63,.6); box-shadow: 0 6px 18px rgba(0,0,0,.45); font-weight: 800; font-size: 14px; color: #fff3c4; }
   .goal-bar { margin: 4px 0 10px; padding: 10px 12px; border-radius: 14px; background: linear-gradient(100deg, rgba(255,216,77,.13), rgba(255,216,77,.03)); border: 1px solid rgba(255,216,77,.4); }
   .goal-bar .gb-head { font-size: 16px; font-weight: 900; color: #fff3c4; letter-spacing: 1px; margin-bottom: 8px; }
   .goal-bar .gb-head svg.ic.e { width: 22px; height: 22px; }
@@ -684,6 +686,7 @@
   .ranklist { text-align: left; min-width: 260px; margin: 16px 0; }
   .ranklist div { display: flex; justify-content: space-between; gap: 20px; padding: 6px 0; font-size: 20px; border-bottom: 1px solid var(--line); }
 </style>
+<script>window.MK_VERSION="8a7e9b131e";</script>
 </head>
 <body>
 <div id="app" class="wrap"></div>
@@ -2332,6 +2335,7 @@ class Room {
       humStyle: this.settings.humStyle || "hum",
       liarDevil: this.settings.liarDevil || "off",
       unoStack: this.settings.unoStack || "on",
+      c13Acts: this.settings.c13Acts === "glass" ? "glass" : "turn",
       masqSet: this.settings.masqSet || "classic",
       bots: Number(this.settings.bots) || 0,
       banker: this.settings.banker || "cpu",
@@ -8297,8 +8301,10 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       ms.known = {}; ms.order.forEach(function (id) { ms.known[id] = []; });
       ms.pickOf = {}; ms.log = []; ms.wrong = [];
       ms.two = n === 2;
-      ms.glass = {}; ms.order.forEach(function (id) { ms.glass[id] = ms.two ? 0 : 1; });
-      ms.supply = ms.two ? 0 : C13.glasses - n;
+      // 輪流制（預設）：每人每回合 1 次行動；原版：用放大鏡，被問的人拿到放大鏡、下回合行動變多
+      ms.noGlass = ms.two || (room.settings && room.settings.c13Acts) !== "glass";
+      ms.glass = {}; ms.order.forEach(function (id) { ms.glass[id] = ms.noGlass ? 0 : 1; });
+      ms.supply = ms.noGlass ? 0 : C13.glasses - n;
       ms.step = "pick";
       room.addLog("13道線索開始！每個人從自己的 5 張牌裡，挑人物、地點、武器各一張，交給下一位當案件。");
       bannerOf(room, "13道線索", "你看得到別人的案件，卻看不到自己的！");
@@ -8329,7 +8335,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       var ms = room.ms, id = ms.turn;
       ms.turnNo++; room.qIdx = ms.turnNo;
       ms.step = "turn";
-      if (!ms.two && ms.glass[id] === 0) {
+      if (!ms.noGlass && ms.glass[id] === 0) {
         if (ms.supply > 0) { ms.supply--; ms.glass[id] = 1; }
         else {
           var from = null;
@@ -8338,7 +8344,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
           ms.took = from;
         }
       }
-      ms.acts = ms.two ? 1 : ms.glass[id];
+      ms.acts = ms.noGlass ? 1 : ms.glass[id];
       room.setTimer(C13.turn * 1000, "p_turn");
     },
     // 某人看得到的牌：別人的案件＋自己的手牌（兩人局：只算指定那一張手牌）
@@ -8348,15 +8354,17 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       if (side === "L") out.push(ms.hand[id][0]); else if (side === "R") out.push(ms.hand[id][1]); else out = out.concat(ms.hand[id]);
       return out;
     },
+    // 看線人牌：放大鏡交給放大鏡最少的人（同樣少就給順位最近的）
     passGlass: function (ms, id) {
-      if (ms.two) return;
+      if (ms.noGlass) return;
       ms.glass[id]--;
-      for (var k = 1; k < ms.order.length; k++) { var o = seatAfter(ms, id, k); if (ms.glass[o] === 0) { ms.glass[o]++; return; } }
-      ms.supply++;
+      var to = null;
+      for (var k = 1; k < ms.order.length; k++) { var o = seatAfter(ms, id, k); if (to === null || ms.glass[o] < ms.glass[to]) to = o; }
+      if (to !== null) ms.glass[to]++; else ms.supply++;
     },
     spend: function (room) {
       var ms = room.ms;
-      if (ms.two) ms.acts = 0; else ms.acts = ms.glass[ms.turn];
+      if (ms.noGlass) ms.acts = 0; else ms.acts = ms.glass[ms.turn];
       if (ms.acts <= 0) return this.endTurn(room);
       room.setTimer(C13.turn * 1000, "p_turn");
     },
@@ -8388,7 +8396,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
         var qt = C13_CAT[q] ? C13_CAT[q] : C13_COLORS[Number(q)][0] + "色的牌";
         ms.log.push({ by: pid, to: to, q: q, side: side, ans: ans });
         say(room, nm(room, pid) + " 問 " + nm(room, to) + "：「你看到幾張" + qt + "？」" + (side ? "（含" + (side === "L" ? "左" : "右") + "邊那張手牌）" : "") + "→ " + ans + " 張");
-        if (!ms.two) { ms.glass[pid]--; ms.glass[to]++; }
+        if (!ms.noGlass) { ms.glass[pid]--; ms.glass[to]++; }
         return this.spend(room);
       }
       if (a === "inform") {
@@ -8415,23 +8423,23 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
         }
         ms.wrong.push({ by: pid, cards: acc });
         this.passGlass(ms, pid);
-        if (!ms.two) { ms.supply += ms.glass[pid]; ms.glass[pid] = 0; }
+        if (!ms.noGlass) { ms.supply += ms.glass[pid]; ms.glass[pid] = 0; }
         return this.endTurn(room);
       }
-      if (a === "pass") { if (!ms.two) { ms.supply += ms.glass[pid]; ms.glass[pid] = 0; } say(room, nm(room, pid) + " 結束回合"); return this.endTurn(room); }
+      if (a === "pass") { if (!ms.noGlass) { ms.supply += ms.glass[pid]; ms.glass[pid] = 0; } say(room, nm(room, pid) + " 結束回合"); return this.endTurn(room); }
       fail("無效的動作");
     },
     timer: function (room, kind) {
       var ms = room.ms;
       if (kind === "p_pick" && ms.step === "pick") return this.finishPick(room);
-      if (kind === "p_turn" && ms.step === "turn") { if (!ms.two) { ms.supply += ms.glass[ms.turn]; ms.glass[ms.turn] = 0; } say(room, nm(room, ms.turn) + " 時間到"); this.endTurn(room); }
+      if (kind === "p_turn" && ms.step === "turn") { if (!ms.noGlass) { ms.supply += ms.glass[ms.turn]; ms.glass[ms.turn] = 0; } say(room, nm(room, ms.turn) + " 時間到"); this.endTurn(room); }
     },
     view: function (room, pid) {
       var ms = room.ms, cases = {}, inPlay = [];
       for (var c = 0; c < ms.colors; c++) ["P", "L", "W"].forEach(function (t) { inPlay.push(t + c); });
       if (ms.case) ms.order.forEach(function (id) { cases[id] = id === pid && !ms.reveal ? null : ms.case[id]; });
       return {
-        kind: "clues13", step: ms.step, order: ms.order, turn: ms.turn, two: ms.two, acts: ms.acts,
+        kind: "clues13", step: ms.step, order: ms.order, turn: ms.turn, two: ms.two, noGlass: !!ms.noGlass, acts: ms.acts,
         deal: ms.step === "pick" ? ms.deal[pid] || null : null, picked: !!ms.pickOf[pid],
         cases: cases, hand: ms.hand ? ms.hand[pid] || null : null, glass: ms.glass, supply: ms.supply, took: ms.took || null,
         informant: ms.informant.length, known: (ms.known[pid] || []).map(function (i) { return { i: i, card: ms.informant[i] }; }),
@@ -9758,6 +9766,7 @@ MKHost.prototype.handle = function (a) {
         if (a.humStyle === "hum" || a.humStyle === "zhuyin") room.settings.humStyle = a.humStyle;
         if (a.liarDevil === "on" || a.liarDevil === "off") room.settings.liarDevil = a.liarDevil;
         if (a.unoStack === "on" || a.unoStack === "off") room.settings.unoStack = a.unoStack;
+        if (a.c13Acts === "turn" || a.c13Acts === "glass") room.settings.c13Acts = a.c13Acts;
         if (a.masqSet === "classic" || a.masqSet === "random") room.settings.masqSet = a.masqSet;
         if (a.bots !== undefined && Number(a.bots) >= 0 && Number(a.bots) <= 7) room.settings.bots = Math.floor(Number(a.bots));
         if (a.banker === "cpu" || a.banker === "rotate") room.settings.banker = a.banker;
@@ -11075,9 +11084,9 @@ MKHost.prototype.flush = function () {
     },
     clues13: {
       intro: "你看得到別人的案件，卻看不到自己的。",
-      how: ["每人拿到 5 張牌，挑人物、地點、武器各一張交給下一位當案件，剩下 2 張留在手上。", "輪到你時用放大鏡行動：問別人「你看到幾張紅色？」「幾個女性？」，或偷看線人牌。", "被問問題的人會拿到放大鏡，下回合的行動就變多。", "推理出來就指控：說出人物、地點、武器各一個。"],
+      how: ["每人拿到 5 張牌，挑人物、地點、武器各一張交給下一位當案件，剩下 2 張留在手上。", "輪到你時可以問別人「你看到幾張紅色？」「幾個女性？」、偷看線人牌，或指控。", "預設是輪流制：每人每回合做一件事。等待室也可以選原版放大鏡規則：問誰就把放大鏡給誰，放大鏡越多、下回合能做的事越多。", "推理出來就指控：說出人物、地點、武器各一個。"],
       win: ["第一個指控正確的人贏；指控錯了，這回合就結束。"],
-      tips: ["被問的人算的是他看得到的牌：別人的案件，加上自己的手牌。", "兩人局沒有放大鏡，每回合一個行動，問問題時要指定對方左邊或右邊那張手牌。", "遊戲中有推理筆記，看得到的牌會自動劃掉。"],
+      tips: ["被問的人算的是他看得到的牌：別人的案件，加上自己的手牌。", "兩人局問問題時，要指定對方左邊或右邊那張手牌。", "遊戲中有推理筆記，看得到的牌會自動劃掉；其他牌點一下可以做記號（✗ 排除、？ 可疑、★ 最可能）。"],
     },
     cheaty: {
       intro: "押注鬥士，再偷偷施法幫牠贏——別被裁判抓到！",
@@ -11718,6 +11727,21 @@ MKHost.prototype.flush = function () {
     }
     return parts.join("");
   }
+  // ── 新版本提示：網站更新後，開著的頁面會在最上面提示重新整理（在首頁就直接更新）──
+  var newVer = false;
+  function checkVersion() {
+    if (!window.MK_VERSION || newVer || !window.fetch) return;
+    fetch("version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
+      v = String(v || "").trim();
+      if (!v || v === window.MK_VERSION || !/^[0-9a-f]{6,}$/.test(v)) return;
+      newVer = true;
+      if (!session) return location.reload();
+      render();
+    }).catch(function () {});
+  }
+  setTimeout(checkVersion, 4000);
+  setInterval(checkVersion, 90000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) checkVersion(); });
   function render() {
     if (pad && pad.drawing) { pendingRender = true; return; }
     var app = document.getElementById("app");
@@ -11727,6 +11751,7 @@ MKHost.prototype.flush = function () {
     if (!session || !S) html = homeView();
     else if (S.status === "lobby") html = lobbyView();
     else html = gameView();
+    if (newVer) html = '<div class="update-bar"><span>✨ 網站有新版本了</span><button class="btn small primary" data-a="reloadApp">更新</button></div>' + html;
     var next = document.createElement("div");
     next.innerHTML = emo(html);
     app.querySelectorAll("[data-mk]").forEach(function (el) { el.removeAttribute("data-mk"); });
@@ -11918,6 +11943,7 @@ MKHost.prototype.flush = function () {
       }
       if (S.mode === "blackjack" || S.mode === "tenhalf") h += '<div class="muted small-t">莊家</div><div class="seg"><button data-a="setBanker" data-v="cpu" class="' + (S.banker === "rotate" ? "" : "on") + '">🤖 電腦當莊家</button><button data-a="setBanker" data-v="rotate" class="' + (S.banker === "rotate" ? "on" : "") + '">大家輪流當</button></div>';
       if (S.mode === "masq") h += '<div class="muted small-t">面具組合</div><div class="seg"><button data-a="setMasqSet" data-v="classic" class="' + (S.masqSet === "random" ? "" : "on") + '">經典</button><button data-a="setMasqSet" data-v="random" class="' + (S.masqSet === "random" ? "on" : "") + '">隨機</button></div><div class="muted small-t">' + (S.masqSet === "random" ? "每場隨機挑面具，一定有法官；可能出現騙子、審判官、寡婦、農夫。" : "依人數用固定的面具：國王、皇后、法官、主教、小偷等。") + "</div>";
+      if (S.mode === "clues13") h += '<div class="muted small-t">每回合的行動</div><div class="seg wrap"><button data-a="setC13Acts" data-v="turn" class="' + (S.c13Acts === "glass" ? "" : "on") + '">輪流制：每人每回合 1 次</button><button data-a="setC13Acts" data-v="glass" class="' + (S.c13Acts === "glass" ? "on" : "") + '">原版：放大鏡</button></div><div class="muted small-t">' + (S.c13Acts === "glass" ? "原版規則：問誰就把放大鏡給誰，放大鏡越多、下回合行動越多（被問很多次的人會連問好幾題）" : "大家輪流，一回合做一件事（問一題、看線人牌或指控），不會有人一直問") + "</div>";
       if (S.mode === "uno") h += '<div class="muted small-t">+2／+4 疊加</div><div class="seg"><button data-a="setUnoStack" data-v="on" class="' + (S.unoStack === "off" ? "" : "on") + '">可以疊加</button><button data-a="setUnoStack" data-v="off" class="' + (S.unoStack === "off" ? "on" : "") + '">不疊加</button></div><div class="muted small-t">' + (S.unoStack === "off" ? "被 +2／+4 的人直接抽牌、跳過。" : "被 +2 的人可以再出 +2 或 +4 丟給下一位，被 +4 的人只能再疊 +4；接不下去的人把累積的張數全部抽走。") + "</div>";
       if (S.mode === "liarbar") h += '<div class="muted small-t">惡魔牌</div><div class="seg"><button data-a="setDevil" data-v="off" class="' + (S.liarDevil === "on" ? "" : "on") + '">不加</button><button data-a="setDevil" data-v="on" class="' + (S.liarDevil === "on" ? "on" : "") + '">加入惡魔牌</button></div><div class="muted small-t">惡魔牌只能單獨出；被翻出來時，除了出牌的人，喊騙子的人和其他還有牌的人都要開槍（三人以上才有）。</div>';
       if (S.mode === "hum") h += '<div class="muted small-t">怎麼唱</div><div class="seg"><button data-a="setHumStyle" data-v="hum" class="' + (S.humStyle === "zhuyin" ? "" : "on") + '">用哼的</button><button data-a="setHumStyle" data-v="zhuyin" class="' + (S.humStyle === "zhuyin" ? "on" : "") + '">隨機注音</button></div>';
@@ -13080,8 +13106,8 @@ MKHost.prototype.flush = function () {
     var key = P.turn + "|" + P.log.length + "|" + P.wrong.length + "|" + P.acts;
     if (key !== c13Key) { c13Key = key; c13Mode = null; c13Sel = []; c13To = null; }
     c13LoadMarks(P);
-    h += '<div class="head">' + (P.step === "over" ? (P.solved ? N(P.solved) + " 破案了！" : "遊戲結束") : mine ? "輪到你：還有 " + P.acts + " 次行動" : "輪到 " + N(P.turn)) + "</div>";
-    if (!P.two) h += '<div class="c13-info">🔍 放大鏡：' + P.order.map(function (id) { return N(id) + " " + P.glass[id]; }).join("・") + "・中間 " + P.supply + (P.took ? "（" + N(P.turn) + " 從 " + N(P.took) + " 那裡拿了一個）" : "") + "</div>";
+    h += '<div class="head">' + (P.step === "over" ? (P.solved ? N(P.solved) + " 破案了！" : "遊戲結束") : mine ? (P.noGlass ? "輪到你：問一題、看線人牌或指控" : "輪到你：還有 " + P.acts + " 次行動") : "輪到 " + N(P.turn)) + "</div>";
+    if (!P.noGlass) h += '<div class="c13-info">🔍 放大鏡：'  + P.order.map(function (id) { return N(id) + " " + P.glass[id]; }).join("・") + "・中間 " + P.supply + (P.took ? "（" + N(P.turn) + " 從 " + N(P.took) + " 那裡拿了一個）" : "") + "</div>";
     if (P.last) h += '<div class="desc">' + esc(P.last.text) + "</div>";
     // 案件
     h += '<div class="c13-cases">' + P.order.map(function (id) {
@@ -13104,7 +13130,7 @@ MKHost.prototype.flush = function () {
     // 行動
     if (mine) {
       if (!c13Mode) {
-        h += '<div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn primary" data-a="c13Mode" data-v="ask">❓ 問問題</button>' + (P.informant ? '<button class="btn" data-a="c13Mode" data-v="inform">🕵️ 看線人牌</button>' : "") + '<button class="btn cyan" data-a="c13Mode" data-v="accuse">☝️ 指控</button>' + (P.two ? "" : '<button class="btn ghost small" data-a="c13Pass">結束回合</button>') + "</div>";
+        h += '<div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn primary" data-a="c13Mode" data-v="ask">❓ 問問題</button>' + (P.informant ? '<button class="btn" data-a="c13Mode" data-v="inform">🕵️ 看線人牌</button>' : "") + '<button class="btn cyan" data-a="c13Mode" data-v="accuse">☝️ 指控</button>' + (P.noGlass ? "" : '<button class="btn ghost small" data-a="c13Pass">結束回合</button>') + "</div>";
       } else if (c13Mode === "ask") {
         var others = P.order.filter(function (id) { return id !== me; });
         if (!c13To && others.length === 1) c13To = others[0];
@@ -14166,6 +14192,8 @@ MKHost.prototype.flush = function () {
     if (a === "setHumStyle") return send({ t: "settings", humStyle: v });
     if (a === "setDevil") return send({ t: "settings", liarDevil: v });
     if (a === "setUnoStack") return send({ t: "settings", unoStack: v });
+    if (a === "setC13Acts") return send({ t: "settings", c13Acts: v });
+    if (a === "reloadApp") { location.reload(); return; }
     if (a === "setMasqSet") return send({ t: "settings", masqSet: v });
     if (a === "setBots") return send({ t: "settings", bots: Number(v) });
     if (a === "setBanker") return send({ t: "settings", banker: v });

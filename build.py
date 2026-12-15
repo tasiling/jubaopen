@@ -38,7 +38,12 @@ if out.exists():
     shutil.rmtree(out)
 out.mkdir(parents=True)
 common = ["net.js", "audio.js", "engine.js"]
-(out / "index.html").write_text(bundle("index.html", common + ["party.js", "cardgames.js", "mahjong.js", "tabletop.js", "host.js", "icons.js", "logo.js", "mjtiles.js", "rules.js", "app.js"]), encoding="utf-8")
+_index = bundle("index.html", common + ["party.js", "cardgames.js", "mahjong.js", "tabletop.js", "host.js", "icons.js", "logo.js", "mjtiles.js", "rules.js", "app.js"])
+# 版本號：網站更新後，開著的頁面會發現 version.txt 不一樣，提示重新整理
+import hashlib
+_ver = hashlib.sha1(_index.encode("utf-8")).hexdigest()[:10]
+(out / "index.html").write_text(_index.replace("</head>", '<script>window.MK_VERSION="' + _ver + '";</script>\n</head>', 1), encoding="utf-8")
+(out / "version.txt").write_text(_ver)
 (out / "admin.html").write_text(bundle("admin.html", common + ["logo.js", "admin.js"]), encoding="utf-8")
 
 cfg = {"firebaseUrl": args.url.rstrip("/"), "apiKey": args.key}

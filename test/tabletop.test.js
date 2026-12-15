@@ -74,7 +74,7 @@ const act = (r, id, a, d) => Room.modes[r.mode].act(r, id, a, d || {});
 
 // ── 13道線索 ──
 {
-  const r = room("clues13", 4), ms = r.ms;
+  const r = room("clues13", 4, { c13Acts: "glass" }), ms = r.ms;
   ok(ms.colors === 8 && ms.informant.length === 4 && ms.order.every((id) => ms.deal[id].length === 5), "13線索：4 人用 8 色、每人 5 張、線人 4 張");
   ok(ms.order.every((id) => ["P", "L", "W"].every((t) => ms.deal[id].some((x) => x[0] === t))), "13線索：每人至少有人物、地點、武器各一");
   const [a, b, c, d] = ms.order;
@@ -104,6 +104,32 @@ const act = (r, id, a, d) => Room.modes[r.mode].act(r, id, a, d || {});
   // 正確指控
   act(r, to, "accuse", { cards: ms.case[to].join(",") });
   ok(r.status === "ended" && ms.solved === to, "13線索：指控正確就獲勝");
+}
+{
+  // 預設輪流制：每人每回合 1 次行動，不會有人一直問
+  const r = room("clues13", 3), ms = r.ms;
+  fire();
+  ok(ms.noGlass && ms.acts === 1 && Room.modes.clues13.view(r, ms.turn).noGlass, "13線索：預設輪流制，每回合 1 次行動");
+  const seenTurns = [];
+  for (let k = 0; k < 6; k++) {
+    const t = ms.turn, to = ms.order.find((x) => x !== t);
+    seenTurns.push(t);
+    act(r, t, "ask", { to, q: "M" });
+    ok(ms.turn !== t && ms.acts === 1, "13線索：輪流制問完一題就換人（第 " + (k + 1) + " 題）");
+  }
+  ok(seenTurns.join() === ms.order.concat(ms.order).join(), "13線索：輪流制照順序輪，每個人問一樣多");
+  const t2 = ms.turn;
+  act(r, t2, "inform", { i: 0 });
+  ok(ms.turn !== t2 && ms.known[t2].includes(0), "13線索：輪流制看線人牌也算一次行動，看完就換人");
+}
+{
+  // 原版放大鏡：看線人牌時，放大鏡交給放大鏡最少的人
+  const r = room("clues13", 4, { c13Acts: "glass" }), ms = r.ms;
+  fire();
+  const t = ms.turn, others = ms.order.filter((x) => x !== t);
+  ms.glass[t] = 2; ms.glass[others[0]] = 3; ms.glass[others[1]] = 0; ms.glass[others[2]] = 1; ms.acts = 2;
+  act(r, t, "inform", { i: 0 });
+  ok(ms.glass[others[1]] === 1 && ms.turn === t && ms.acts === 1, "13線索：看線人牌，放大鏡給最少的人");
 }
 {
   // 錯誤指控：回合結束

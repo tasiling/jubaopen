@@ -521,6 +521,21 @@
     }
     return parts.join("");
   }
+  // ── 新版本提示：網站更新後，開著的頁面會在最上面提示重新整理（在首頁就直接更新）──
+  var newVer = false;
+  function checkVersion() {
+    if (!window.MK_VERSION || newVer || !window.fetch) return;
+    fetch("version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
+      v = String(v || "").trim();
+      if (!v || v === window.MK_VERSION || !/^[0-9a-f]{6,}$/.test(v)) return;
+      newVer = true;
+      if (!session) return location.reload();
+      render();
+    }).catch(function () {});
+  }
+  setTimeout(checkVersion, 4000);
+  setInterval(checkVersion, 90000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) checkVersion(); });
   function render() {
     if (pad && pad.drawing) { pendingRender = true; return; }
     var app = document.getElementById("app");
@@ -530,6 +545,7 @@
     if (!session || !S) html = homeView();
     else if (S.status === "lobby") html = lobbyView();
     else html = gameView();
+    if (newVer) html = '<div class="update-bar"><span>✨ 網站有新版本了</span><button class="btn small primary" data-a="reloadApp">更新</button></div>' + html;
     var next = document.createElement("div");
     next.innerHTML = emo(html);
     app.querySelectorAll("[data-mk]").forEach(function (el) { el.removeAttribute("data-mk"); });
@@ -721,6 +737,7 @@
       }
       if (S.mode === "blackjack" || S.mode === "tenhalf") h += '<div class="muted small-t">莊家</div><div class="seg"><button data-a="setBanker" data-v="cpu" class="' + (S.banker === "rotate" ? "" : "on") + '">🤖 電腦當莊家</button><button data-a="setBanker" data-v="rotate" class="' + (S.banker === "rotate" ? "on" : "") + '">大家輪流當</button></div>';
       if (S.mode === "masq") h += '<div class="muted small-t">面具組合</div><div class="seg"><button data-a="setMasqSet" data-v="classic" class="' + (S.masqSet === "random" ? "" : "on") + '">經典</button><button data-a="setMasqSet" data-v="random" class="' + (S.masqSet === "random" ? "on" : "") + '">隨機</button></div><div class="muted small-t">' + (S.masqSet === "random" ? "每場隨機挑面具，一定有法官；可能出現騙子、審判官、寡婦、農夫。" : "依人數用固定的面具：國王、皇后、法官、主教、小偷等。") + "</div>";
+      if (S.mode === "clues13") h += '<div class="muted small-t">每回合的行動</div><div class="seg wrap"><button data-a="setC13Acts" data-v="turn" class="' + (S.c13Acts === "glass" ? "" : "on") + '">輪流制：每人每回合 1 次</button><button data-a="setC13Acts" data-v="glass" class="' + (S.c13Acts === "glass" ? "on" : "") + '">原版：放大鏡</button></div><div class="muted small-t">' + (S.c13Acts === "glass" ? "原版規則：問誰就把放大鏡給誰，放大鏡越多、下回合行動越多（被問很多次的人會連問好幾題）" : "大家輪流，一回合做一件事（問一題、看線人牌或指控），不會有人一直問") + "</div>";
       if (S.mode === "uno") h += '<div class="muted small-t">+2／+4 疊加</div><div class="seg"><button data-a="setUnoStack" data-v="on" class="' + (S.unoStack === "off" ? "" : "on") + '">可以疊加</button><button data-a="setUnoStack" data-v="off" class="' + (S.unoStack === "off" ? "on" : "") + '">不疊加</button></div><div class="muted small-t">' + (S.unoStack === "off" ? "被 +2／+4 的人直接抽牌、跳過。" : "被 +2 的人可以再出 +2 或 +4 丟給下一位，被 +4 的人只能再疊 +4；接不下去的人把累積的張數全部抽走。") + "</div>";
       if (S.mode === "liarbar") h += '<div class="muted small-t">惡魔牌</div><div class="seg"><button data-a="setDevil" data-v="off" class="' + (S.liarDevil === "on" ? "" : "on") + '">不加</button><button data-a="setDevil" data-v="on" class="' + (S.liarDevil === "on" ? "on" : "") + '">加入惡魔牌</button></div><div class="muted small-t">惡魔牌只能單獨出；被翻出來時，除了出牌的人，喊騙子的人和其他還有牌的人都要開槍（三人以上才有）。</div>';
       if (S.mode === "hum") h += '<div class="muted small-t">怎麼唱</div><div class="seg"><button data-a="setHumStyle" data-v="hum" class="' + (S.humStyle === "zhuyin" ? "" : "on") + '">用哼的</button><button data-a="setHumStyle" data-v="zhuyin" class="' + (S.humStyle === "zhuyin" ? "on" : "") + '">隨機注音</button></div>';
@@ -1883,8 +1900,8 @@
     var key = P.turn + "|" + P.log.length + "|" + P.wrong.length + "|" + P.acts;
     if (key !== c13Key) { c13Key = key; c13Mode = null; c13Sel = []; c13To = null; }
     c13LoadMarks(P);
-    h += '<div class="head">' + (P.step === "over" ? (P.solved ? N(P.solved) + " 破案了！" : "遊戲結束") : mine ? "輪到你：還有 " + P.acts + " 次行動" : "輪到 " + N(P.turn)) + "</div>";
-    if (!P.two) h += '<div class="c13-info">🔍 放大鏡：' + P.order.map(function (id) { return N(id) + " " + P.glass[id]; }).join("・") + "・中間 " + P.supply + (P.took ? "（" + N(P.turn) + " 從 " + N(P.took) + " 那裡拿了一個）" : "") + "</div>";
+    h += '<div class="head">' + (P.step === "over" ? (P.solved ? N(P.solved) + " 破案了！" : "遊戲結束") : mine ? (P.noGlass ? "輪到你：問一題、看線人牌或指控" : "輪到你：還有 " + P.acts + " 次行動") : "輪到 " + N(P.turn)) + "</div>";
+    if (!P.noGlass) h += '<div class="c13-info">🔍 放大鏡：'  + P.order.map(function (id) { return N(id) + " " + P.glass[id]; }).join("・") + "・中間 " + P.supply + (P.took ? "（" + N(P.turn) + " 從 " + N(P.took) + " 那裡拿了一個）" : "") + "</div>";
     if (P.last) h += '<div class="desc">' + esc(P.last.text) + "</div>";
     // 案件
     h += '<div class="c13-cases">' + P.order.map(function (id) {
@@ -1907,7 +1924,7 @@
     // 行動
     if (mine) {
       if (!c13Mode) {
-        h += '<div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn primary" data-a="c13Mode" data-v="ask">❓ 問問題</button>' + (P.informant ? '<button class="btn" data-a="c13Mode" data-v="inform">🕵️ 看線人牌</button>' : "") + '<button class="btn cyan" data-a="c13Mode" data-v="accuse">☝️ 指控</button>' + (P.two ? "" : '<button class="btn ghost small" data-a="c13Pass">結束回合</button>') + "</div>";
+        h += '<div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn primary" data-a="c13Mode" data-v="ask">❓ 問問題</button>' + (P.informant ? '<button class="btn" data-a="c13Mode" data-v="inform">🕵️ 看線人牌</button>' : "") + '<button class="btn cyan" data-a="c13Mode" data-v="accuse">☝️ 指控</button>' + (P.noGlass ? "" : '<button class="btn ghost small" data-a="c13Pass">結束回合</button>') + "</div>";
       } else if (c13Mode === "ask") {
         var others = P.order.filter(function (id) { return id !== me; });
         if (!c13To && others.length === 1) c13To = others[0];
@@ -2969,6 +2986,8 @@
     if (a === "setHumStyle") return send({ t: "settings", humStyle: v });
     if (a === "setDevil") return send({ t: "settings", liarDevil: v });
     if (a === "setUnoStack") return send({ t: "settings", unoStack: v });
+    if (a === "setC13Acts") return send({ t: "settings", c13Acts: v });
+    if (a === "reloadApp") { location.reload(); return; }
     if (a === "setMasqSet") return send({ t: "settings", masqSet: v });
     if (a === "setBots") return send({ t: "settings", bots: Number(v) });
     if (a === "setBanker") return send({ t: "settings", banker: v });

@@ -194,8 +194,10 @@
       ms.known = {}; ms.order.forEach(function (id) { ms.known[id] = []; });
       ms.pickOf = {}; ms.log = []; ms.wrong = [];
       ms.two = n === 2;
-      ms.glass = {}; ms.order.forEach(function (id) { ms.glass[id] = ms.two ? 0 : 1; });
-      ms.supply = ms.two ? 0 : C13.glasses - n;
+      // 輪流制（預設）：每人每回合 1 次行動；原版：用放大鏡，被問的人拿到放大鏡、下回合行動變多
+      ms.noGlass = ms.two || (room.settings && room.settings.c13Acts) !== "glass";
+      ms.glass = {}; ms.order.forEach(function (id) { ms.glass[id] = ms.noGlass ? 0 : 1; });
+      ms.supply = ms.noGlass ? 0 : C13.glasses - n;
       ms.step = "pick";
       room.addLog("13道線索開始！每個人從自己的 5 張牌裡，挑人物、地點、武器各一張，交給下一位當案件。");
       bannerOf(room, "13道線索", "你看得到別人的案件，卻看不到自己的！");
@@ -226,7 +228,7 @@
       var ms = room.ms, id = ms.turn;
       ms.turnNo++; room.qIdx = ms.turnNo;
       ms.step = "turn";
-      if (!ms.two && ms.glass[id] === 0) {
+      if (!ms.noGlass && ms.glass[id] === 0) {
         if (ms.supply > 0) { ms.supply--; ms.glass[id] = 1; }
         else {
           var from = null;
@@ -235,7 +237,7 @@
           ms.took = from;
         }
       }
-      ms.acts = ms.two ? 1 : ms.glass[id];
+      ms.acts = ms.noGlass ? 1 : ms.glass[id];
       room.setTimer(C13.turn * 1000, "p_turn");
     },
     // 某人看得到的牌：別人的案件＋自己的手牌（兩人局：只算指定那一張手牌）
@@ -245,15 +247,17 @@
       if (side === "L") out.push(ms.hand[id][0]); else if (side === "R") out.push(ms.hand[id][1]); else out = out.concat(ms.hand[id]);
       return out;
     },
+    // 看線人牌：放大鏡交給放大鏡最少的人（同樣少就給順位最近的）
     passGlass: function (ms, id) {
-      if (ms.two) return;
+      if (ms.noGlass) return;
       ms.glass[id]--;
-      for (var k = 1; k < ms.order.length; k++) { var o = seatAfter(ms, id, k); if (ms.glass[o] === 0) { ms.glass[o]++; return; } }
-      ms.supply++;
+      var to = null;
+      for (var k = 1; k < ms.order.length; k++) { var o = seatAfter(ms, id, k); if (to === null || ms.glass[o] < ms.glass[to]) to = o; }
+      if (to !== null) ms.glass[to]++; else ms.supply++;
     },
     spend: function (room) {
       var ms = room.ms;
-      if (ms.two) ms.acts = 0; else ms.acts = ms.glass[ms.turn];
+      if (ms.noGlass) ms.acts = 0; else ms.acts = ms.glass[ms.turn];
       if (ms.acts <= 0) return this.endTurn(room);
       room.setTimer(C13.turn * 1000, "p_turn");
     },
@@ -285,7 +289,7 @@
         var qt = C13_CAT[q] ? C13_CAT[q] : C13_COLORS[Number(q)][0] + "色的牌";
         ms.log.push({ by: pid, to: to, q: q, side: side, ans: ans });
         say(room, nm(room, pid) + " 問 " + nm(room, to) + "：「你看到幾張" + qt + "？」" + (side ? "（含" + (side === "L" ? "左" : "右") + "邊那張手牌）" : "") + "→ " + ans + " 張");
-        if (!ms.two) { ms.glass[pid]--; ms.glass[to]++; }
+        if (!ms.noGlass) { ms.glass[pid]--; ms.glass[to]++; }
         return this.spend(room);
       }
       if (a === "inform") {
@@ -312,23 +316,23 @@
         }
         ms.wrong.push({ by: pid, cards: acc });
         this.passGlass(ms, pid);
-        if (!ms.two) { ms.supply += ms.glass[pid]; ms.glass[pid] = 0; }
+        if (!ms.noGlass) { ms.supply += ms.glass[pid]; ms.glass[pid] = 0; }
         return this.endTurn(room);
       }
-      if (a === "pass") { if (!ms.two) { ms.supply += ms.glass[pid]; ms.glass[pid] = 0; } say(room, nm(room, pid) + " 結束回合"); return this.endTurn(room); }
+      if (a === "pass") { if (!ms.noGlass) { ms.supply += ms.glass[pid]; ms.glass[pid] = 0; } say(room, nm(room, pid) + " 結束回合"); return this.endTurn(room); }
       fail("無效的動作");
     },
     timer: function (room, kind) {
       var ms = room.ms;
       if (kind === "p_pick" && ms.step === "pick") return this.finishPick(room);
-      if (kind === "p_turn" && ms.step === "turn") { if (!ms.two) { ms.supply += ms.glass[ms.turn]; ms.glass[ms.turn] = 0; } say(room, nm(room, ms.turn) + " 時間到"); this.endTurn(room); }
+      if (kind === "p_turn" && ms.step === "turn") { if (!ms.noGlass) { ms.supply += ms.glass[ms.turn]; ms.glass[ms.turn] = 0; } say(room, nm(room, ms.turn) + " 時間到"); this.endTurn(room); }
     },
     view: function (room, pid) {
       var ms = room.ms, cases = {}, inPlay = [];
       for (var c = 0; c < ms.colors; c++) ["P", "L", "W"].forEach(function (t) { inPlay.push(t + c); });
       if (ms.case) ms.order.forEach(function (id) { cases[id] = id === pid && !ms.reveal ? null : ms.case[id]; });
       return {
-        kind: "clues13", step: ms.step, order: ms.order, turn: ms.turn, two: ms.two, acts: ms.acts,
+        kind: "clues13", step: ms.step, order: ms.order, turn: ms.turn, two: ms.two, noGlass: !!ms.noGlass, acts: ms.acts,
         deal: ms.step === "pick" ? ms.deal[pid] || null : null, picked: !!ms.pickOf[pid],
         cases: cases, hand: ms.hand ? ms.hand[pid] || null : null, glass: ms.glass, supply: ms.supply, took: ms.took || null,
         informant: ms.informant.length, known: (ms.known[pid] || []).map(function (i) { return { i: i, card: ms.informant[i] }; }),

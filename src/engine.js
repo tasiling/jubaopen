@@ -1325,6 +1325,7 @@ class Room {
       humStyle: this.settings.humStyle || "hum",
       liarDevil: this.settings.liarDevil || "off",
       unoStack: this.settings.unoStack || "on",
+      c13Acts: this.settings.c13Acts === "glass" ? "glass" : "turn",
       masqSet: this.settings.masqSet || "classic",
       bots: Number(this.settings.bots) || 0,
       banker: this.settings.banker || "cpu",
