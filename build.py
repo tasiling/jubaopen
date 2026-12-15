@@ -37,8 +37,8 @@ if out.exists():
     shutil.rmtree(out)
 out.mkdir(parents=True)
 common = ["net.js", "audio.js", "engine.js"]
-(out / "index.html").write_text(bundle("index.html", common + ["party.js", "cardgames.js", "mahjong.js", "tabletop.js", "host.js", "icons.js", "rules.js", "app.js"]), encoding="utf-8")
-(out / "admin.html").write_text(bundle("admin.html", common + ["admin.js"]), encoding="utf-8")
+(out / "index.html").write_text(bundle("index.html", common + ["party.js", "cardgames.js", "mahjong.js", "tabletop.js", "host.js", "icons.js", "logo.js", "rules.js", "app.js"]), encoding="utf-8")
+(out / "admin.html").write_text(bundle("admin.html", common + ["logo.js", "admin.js"]), encoding="utf-8")
 
 cfg = {"firebaseUrl": args.url.rstrip("/"), "apiKey": args.key}
 for k, v in (("authBase", args.auth_base), ("tokenBase", args.token_base), ("itunesBase", args.itunes_base), ("deezerBase", args.deezer_base), ("previewBase", args.preview_base)):
@@ -55,6 +55,8 @@ if args.resolve_gap:
     encoding="utf-8",
 )
 (out / ".nojekyll").write_text("")
+for f in ("favicon.svg", "icon-180.png", "icon-512.png"):  # 網站小圖示與手機主畫面圖示（tools/make_icons.py 產生）
+    shutil.copy(SRC / f, out / f)
 (out / "moved.txt").write_text("jubaopen")  # 新網址的記號：舊網址查得到它就自動轉過去
 
 # 內建歌單

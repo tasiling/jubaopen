@@ -629,15 +629,8 @@
   }
 
   function lastMode() { try { var m = localStorage.getItem("mk_lastMode"); return MODES[m] ? m : "kill"; } catch (e) { return "kill"; } }
-  var LOGO_SVG = '<svg class="logo-bowl" viewBox="0 0 120 96" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round">' +
-    '<circle cx="34" cy="34" r="9" class="ln-y"/><circle cx="86" cy="30" r="8" class="ln-y"/><path d="M34 30v8M86 26v8" class="ln-y"/>' +
-    '<path d="M38 46 Q46 52 60 52 Q74 52 82 46 Q80 38 72 40 Q68 26 60 26 Q52 26 48 40 Q40 38 38 46 Z" class="ln-y"/>' +
-    '<path d="M10 56 H110" class="ln-p"/><path d="M14 56 Q18 86 60 88 Q102 86 106 56" class="ln-p"/><path d="M46 88 L42 94 H78 L74 88" class="ln-p"/>' +
-    '<path d="M16 18 l3 3 m0 -3 l-3 3 M104 12 l4 4 m0 -4 l-4 4 M60 8 v6 m-3 -3 h6" class="ln-c"/></g></svg>';
-  function logoBig() {
-    return '<div class="logo">' + LOGO_SVG + '<h1 class="logo-t"><span class="neon-c">娛樂</span><span class="neon-p">聚<i class="flick">寶</i>盆</span></h1></div>';
-  }
-  function logoMini() { return '<span class="brand-mini"><span class="neon-c">娛樂</span><span class="neon-p">聚寶盆</span></span>'; }
+  function logoBig() { return window.MK_LOGO ? MK_LOGO.big() : '<h1 class="logo-t">娛樂聚寶盆</h1>'; }
+  function logoMini() { return window.MK_LOGO ? MK_LOGO.mini() : '<span class="brand-mini">娛樂聚寶盆</span>'; }
   function homeView() {
     var h = logoBig() + '<p class="sub">開一間房，把家人朋友找進來，' + GAME_COUNT + ' 款遊戲隨時換著玩。</p>';
     var mq = GROUPS.map(function (g) { return "<span>" + GI("cat-" + g[0]) + g[1] + "</span>"; }).join("") + Object.keys(MODES).filter(function (m) { return !MODES[m].hidden; }).map(function (m) { return "<span>" + GI(m) + MODES[m].name + "</span>"; }).join("");

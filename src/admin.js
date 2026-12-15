@@ -1,5 +1,10 @@
 // 娛樂聚寶盆：曲庫管理（Firebase 帳號登入，資料存在 /songs）
 (function () {
+  // 標題換成和主畫面一樣的招牌
+  (function () {
+    var t = document.getElementById("admTitle");
+    if (t && window.MK_LOGO) { t.className = "adm-brand"; t.innerHTML = MK_LOGO.mini() + '<span class="adm-sub">曲庫管理</span>'; }
+  })();
   var CFG = window.MK_CONFIG || {};
   var fb = new FB(CFG.firebaseUrl, CFG.apiKey);
   var auth = null, songs = [], editing = null, picked = null, refreshTimer = null;

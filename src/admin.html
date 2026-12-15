@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>娛樂聚寶盆｜曲庫管理</title>
 <meta name="theme-color" content="#0a0614">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
 <script>
   // 搬家：從舊網址（/music-kill/）打開時，新網址（/jubaopen/）已經上線就自動轉過去；還沒上線就照常使用
   (function () {
@@ -20,6 +22,10 @@
   * { box-sizing: border-box; }
   body { margin: 0; background: radial-gradient(ellipse 90% 50% at 50% -8%, rgba(164,107,255,.35), transparent 70%), var(--bg); background-attachment: fixed; color: var(--ink); font-family: -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
   .wrap { max-width: 900px; margin: 0 auto; padding: 16px; }
+  .adm-brand { display: flex; align-items: center; gap: 8px; } h1.adm-brand span { text-shadow: none; color: inherit; } .adm-brand .bm-mark { width: 52px; height: 52px; overflow: visible; } .adm-brand .bm-word { height: 34px; width: auto; aspect-ratio: 330 / 96; overflow: visible; }
+  .adm-brand .adm-sub { font-size: 18px; color: #d9ccff; letter-spacing: 3px; margin-left: 4px; padding-left: 12px; border-left: 2px solid rgba(255,255,255,.18); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .brand-mini { display: inline-flex; align-items: center; gap: 2px; }
   h1 { font-size: 26px; margin: 16px 0; letter-spacing: 2px; } h1 span { color: #fff0fb; text-shadow: 0 0 3px #fff, 0 0 10px #ff4fd8, 0 0 22px #ff4fd8; } h1 em { font-style: normal; color: #effeff; text-shadow: 0 0 3px #fff, 0 0 10px #3ef2ff, 0 0 22px #3ef2ff; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: 0 0 22px rgba(164,107,255,.10); }
   .card h2 { font-size: 16px; margin: 0 0 12px; color: var(--mute); }
@@ -63,7 +69,7 @@
 </head>
 <body>
 <div class="wrap">
-  <h1><em>娛樂</em><span>聚寶盆</span>｜曲庫管理</h1>
+  <h1 id="admTitle"><em>娛樂</em><span>聚寶盆</span>｜曲庫管理</h1>
   <p class="muted"><a href="./">← 回到遊戲</a></p>
 
   <div class="card" id="login">
