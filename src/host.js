@@ -679,7 +679,9 @@ function mkLrcText(rec) {
   }).join("\n");
 }
 MKHost.prototype.fetchLyrics = function (s) {
-  if (!s || s.answer || s.lyricsAll || s.lyricsTried || /^demo/.test(String(s.id))) return;
+  if (!s || s.answer || /^demo/.test(String(s.id))) return Promise.resolve(s ? s.lyricsAll || null : null);
+  if (s.lyricsAll) return Promise.resolve(s.lyricsAll);
+  if (s.lyricsP) return s.lyricsP;
   s.lyricsTried = true;
   var cfg = window.MK_CONFIG || {}, base = cfg.lrclibBase || "https://lrclib.net";
   var titles = [s.title].concat(s.alts || []), artist = s.artist.split(/[、&,]/)[0];
@@ -702,13 +704,14 @@ MKHost.prototype.fetchLyrics = function (s) {
       return rec ? rec : next();
     }, next);
   }
-  next().then(function (rec) {
+  s.lyricsP = next().then(function (rec) {
     if (!rec) return;
     var txt = mkLrcText(rec);
     if (!txt) return;
     if (["zh", "tw", "yue"].indexOf(s.cat) < 0 && s.cat) { s.lyricsAll = txt; return; }
     return mkLoadS2T().then(function (conv) { s.lyricsAll = conv ? conv(txt) : txt; });
-  }).catch(function () {});
+  }).catch(function () {}).then(function () { return s.lyricsAll || null; });
+  return s.lyricsP;
 };
 // 關鍵字接唱：唱的人報了歌名，查這首歌的歌詞，看唱的內容對不對得上、歌詞裡有沒有關鍵字
 function mkCheckSong(title, transcript, word) {
@@ -740,6 +743,60 @@ function mkCheckSong(title, transcript, word) {
     });
   }).catch(function () { return { found: false, best: null }; });
 }
+// 沒報歌名：用關鍵字的歌詞索引（tools/build_kw_index.js 產生）找出最像的幾首，再查那幾首的歌詞確認
+var mkKwMeta = null, mkKwWord = {};
+function mkKwBase() { return (window.MK_CONFIG && window.MK_CONFIG.kwIndexBase) || "kwidx/"; }
+function mkKwLoadMeta() {
+  return mkKwMeta || (mkKwMeta = fetch(mkKwBase() + "meta.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (m) { if (!m) mkKwMeta = null; return m; }));
+}
+function mkKwLoadWord(word) {
+  if (mkKwWord[word]) return mkKwWord[word];
+  var p = mkKwLoadMeta().then(function (m) {
+    var f = m && m.files && m.files[word];
+    if (!f) return m ? [] : null;
+    return fetch(mkKwBase() + f.f + "?v=" + encodeURIComponent(m.built || "")).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (!d) return null;
+      return d.s.map(function (x) {
+        var bin = atob(x[1]), u8 = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        return { key: x[0], set: new Set(Array.from(new Uint16Array(u8.buffer))) };
+      });
+    });
+  }).catch(function () { return null; });
+  mkKwWord[word] = p;
+  p.then(function (v) { if (v == null) delete mkKwWord[word]; });
+  return p;
+}
+MKHost.prototype.identifySong = function (word, transcript) {
+  var self = this;
+  return Promise.all([mkKwLoadWord(word), this.loadBank().catch(function () { return []; })]).then(function (r) {
+    var entries = r[0], bank = r[1];
+    if (entries == null) return { found: false, best: null, noIndex: true };
+    var byId = {};
+    bank.forEach(function (s) { byId[s.id] = s; });
+    var cand = kwRank(transcript, entries, 0.3).filter(function (c) { return byId[c.key]; }).slice(0, 3);
+    if (!cand.length) return { found: false, best: null };
+    var W = lyricTokens(word).join("|");
+    // 依序查候選歌的歌詞，用和其他唱歌玩法一樣的歌詞比對打分數
+    return Promise.all(cand.map(function (c) { return self.fetchLyrics(byId[c.key]); })).then(function (lyr) {
+      var best = null;
+      cand.forEach(function (c, i) {
+        var s = byId[c.key], score, hasWord;
+        if (lyr[i]) {
+          var sc = lyricScore(transcript, lyr[i], [s.title].concat(s.alts || []), { half: 3 });
+          score = sc ? sc.score : 0;
+          hasWord = lyricTokens(lyr[i]).join("|").indexOf(W) >= 0;
+        } else {
+          // 查不到歌詞（網路問題）：只靠索引，要非常像才算
+          score = c.cov >= 0.6 ? c.cov : 0;
+          hasWord = true;
+        }
+        if (!best || score > best.score) best = { title: s.title, artist: s.artist, id: s.id, score: Math.round(score * 1000) / 1000, hasWord: hasWord, cov: c.cov };
+      });
+      return { found: true, best: best };
+    });
+  }).catch(function () { return { found: false, best: null }; });
+};
 MKHost.prototype.runSongCheck = function () {
   var room = this.room, ms = room && room.ms, self = this;
   if (!ms || !ms.check || ms.step !== "check") return;
@@ -747,7 +804,7 @@ MKHost.prototype.runSongCheck = function () {
   this.songChecks = this.songChecks || {};
   if (!M || !M.checked || this.songChecks[c.id]) return;
   this.songChecks[c.id] = 1;
-  mkCheckSong(c.title, c.transcript, c.word).then(function (res) {
+  (c.title ? mkCheckSong(c.title, c.transcript, c.word) : this.identifySong(c.word, c.transcript)).then(function (res) {
     if (self.stopped || self.room !== room || !room.ms.check || room.ms.check.id !== c.id) return;
     try { M.checked(room, c.id, res); } catch (e) { if (!(e instanceof GameError)) console.error(e); }
     room.onChange(room);

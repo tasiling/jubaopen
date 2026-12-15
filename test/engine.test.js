@@ -545,4 +545,21 @@ function relaySetup(n = 3) {
   ok(!r.pending && b.hp === 3 && r.lastResult.verdict === "pass", "唱出真的歌詞：判定唱對");
   ok(learned.length === 1 && learned[0].v === 2, "歌詞確定過關才存參考旋律（新版）");
 }
+// ── 關鍵字接唱的歌詞索引比對 ──
+{
+  const E2 = require("../src/engine.js");
+  const set = (txt) => new Set(E2.kwBigrams(E2.lyricTokens(txt)));
+  const songs = [
+    { key: "a", set: set("你是我心中最美的玫瑰 每天為你澆水 看你綻放的樣子") },
+    { key: "b", set: set("玫瑰花的葬禮 埋葬關於你的回憶 感覺雙手麻痺") },
+    { key: "c", set: set("一朵玫瑰送給你 代表我愛你的心意") },
+  ];
+  ok(E2.kwBigrams(["我", "愛"]).length === 1 && E2.kwBigrams(["我", "愛"])[0] === E2.kwBigrams(["我", "愛"])[0], "雙字雜湊固定");
+  let r = E2.kwRank("玫瑰花的葬禮埋葬關於你的回憶", songs);
+  ok(r[0] && r[0].key === "b" && r[0].cov === 1, "唱得完整：認出正確的歌");
+  r = E2.kwRank("玫瑰花得葬禮埋葬關於妳的回億", songs);
+  ok(r[0] && r[0].key === "b" && r[0].cov >= 0.3, "辨識有幾個錯字：還是認得出來");
+  r = E2.kwRank("我今天看到一朵玫瑰覺得很漂亮", songs);
+  ok(!r.length || r[0].cov < 0.45, "隨便講一句含玫瑰的話：不會很像任何一首");
+}
 console.log("全部通過：" + passed + " 項檢查");

@@ -20,6 +20,7 @@ ap.add_argument("--deezer-base", default="", help="測試用：替換 Deezer 網
 ap.add_argument("--preview-base", default="", help="測試用：替換內建歌單的試聽網址開頭")
 ap.add_argument("--resolve-gap", type=int, default=0, help="測試用：查試聽的間隔毫秒")
 ap.add_argument("--lrclib-base", default="", help="測試用：替換歌詞庫網址")
+ap.add_argument("--kwidx", default="", help="測試用：關鍵字歌詞索引的資料夾")
 ap.add_argument("--out", default=str(DIST))
 args = ap.parse_args()
 out = pathlib.Path(args.out)
@@ -57,6 +58,11 @@ if args.resolve_gap:
 (out / ".nojekyll").write_text("")
 for f in ("favicon.svg", "icon-180.png", "icon-512.png"):  # 網站小圖示與手機主畫面圖示（tools/make_icons.py 產生）
     shutil.copy(SRC / f, out / f)
+kwidx = ROOT / "data" / "kwidx"  # 關鍵字接唱的歌詞索引（GitHub Actions 用 tools/build_kw_index.js 產生）
+if args.kwidx:
+    kwidx = pathlib.Path(args.kwidx)
+if kwidx.exists():
+    shutil.copytree(kwidx, out / "kwidx")
 (out / "moved.txt").write_text("jubaopen")  # 新網址的記號：舊網址查得到它就自動轉過去
 
 # 內建歌單

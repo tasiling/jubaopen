@@ -95,15 +95,14 @@ with sync_playwright() as pw:
     a.click("[data-a=start]")
     for p in ps: p.wait_for_selector(".word-card", timeout=8000)
     a.wait_for_timeout(500)
-    me = a if a.locator("#kcTitle").count() else b
+    me = a if a.locator("[data-a=kcStart]").count() else b
     other = b if me is a else a
-    me.fill("#kcTitle", "第一首歌"); me.click("[data-a=kcStart]"); me.wait_for_timeout(2000); me.click("[data-a=kcStop]")
+    check(me.locator("#kcTitle").count() == 0, "接力版：不用打歌名，直接唱")
+    me.click("[data-a=kcStart]"); me.wait_for_timeout(2000); me.click("[data-a=kcStop]")
     check(wait_for(lambda: other.locator("[data-a=kcVote]").count() == 2, 8000), "接力版：系統聽不出來時交給投票")
     other.screenshot(path=SHOTS + "m_kc_vote.png", full_page=True)
     other.click("[data-a=kcVote][data-v='1']")
-    check(wait_for(lambda: other.locator("#kcTitle").count() == 1), "接力版：過關後換下一位")
-    other.fill("#kcTitle", "第一首歌"); other.click("[data-a=kcStart]"); other.wait_for_timeout(1500); other.click("[data-a=kcStop]")
-    check(wait_for(lambda: "已經有人唱過了" in other.inner_text("#toast"), 5000), "接力版：同一首歌不能再唱")
+    check(wait_for(lambda: other.locator("[data-a=kcStart]").count() == 1), "接力版：過關後換下一位")
     other.click("[data-a=kcGiveup]")
     check(wait_for(lambda: "撐到最後" in a.inner_text("#app")), "接力版：剩一人時他贏這輪")
     for p in ps: p.close()

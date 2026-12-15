@@ -1,18 +1,18 @@
-# 關鍵字接唱：報歌名後查歌詞比對——真的唱這首歌才自動過關，並顯示是哪首歌；亂講話含關鍵字要交給投票
-import time, urllib.request
+# 關鍵字接唱：不用打歌名，直接唱；系統用歌詞索引認出是哪首歌才自動過關，亂講話含關鍵字要交給投票
+# 需要：關鍵字歌詞索引（tools/build_kw_index.js 用假的歌詞庫建）、/lrclibkw 假歌詞庫，見 test/run_keyword.sh
+import json, sys, time, urllib.request
 from playwright.sync_api import sync_playwright
-BASE = "http://localhost:8800"
+BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8801"
+DIST = sys.argv[2] if len(sys.argv) > 2 else "/tmp/mk2kw"
 fails, errs = [], []
 def check(c, label):
     print(("✔ " if c else "✘ ") + label)
     if not c: fails.append(label)
-# 假的語音辨識：開始後回報 window.__say 的內容
 FAKE = """
 (() => {
   class FakeSR {
     constructor() { this.lang = ''; this.continuous = false; }
-    start() { const me = this; setTimeout(() => { me.onstart && me.onstart(); me.onaudiostart && me.onaudiostart(); }, 30);
-      let sent = false;
+    start() { const me = this; let sent = false; setTimeout(() => { me.onstart && me.onstart(); me.onaudiostart && me.onaudiostart(); }, 30);
       this.iv = setInterval(() => { if (window.__say && !sent) { sent = true; me.onresult && me.onresult({ resultIndex: 0, results: [Object.assign([{ transcript: window.__say }], { isFinal: true })] }); } }, 200); }
     stop() { clearInterval(this.iv); setTimeout(() => this.onend && this.onend(), 20); }
     abort() { clearInterval(this.iv); }
@@ -20,6 +20,9 @@ FAKE = """
   window.webkitSpeechRecognition = FakeSR; window.SpeechRecognition = FakeSR;
 })();
 """
+bank = json.load(open(DIST + "/bank.json", encoding="utf-8"))["songs"]
+song = [s for s in bank if (s.get("c") or "zh") in ("zh", "tw", "yue") and "score" not in (s.get("g") or "")][5]
+T = song["t"]
 urllib.request.urlopen(BASE + "/_reset")
 with sync_playwright() as pw:
     br = pw.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--autoplay-policy=no-user-gesture-required"])
@@ -28,7 +31,7 @@ with sync_playwright() as pw:
         ctx.add_init_script(FAKE)
         p = ctx.new_page(); p.on("pageerror", lambda e: errs.append(str(e)))
         p.goto(BASE); return p
-    def wait_for(fn, ms=10000):
+    def wait_for(fn, ms=12000):
         end = time.time() + ms / 1000
         while time.time() < end:
             try:
@@ -44,28 +47,26 @@ with sync_playwright() as pw:
     a.wait_for_timeout(600)
     a.click("[data-a=start]")
     a.wait_for_selector("[data-a=kwGrab]", timeout=10000)
+    a.wait_for_timeout(3200)  # 等開場標題消失
     word = a.inner_text(".word-card b").strip()
-    # 真的唱這首歌（假的歌詞庫：歌詞是「歌名的第一句歌詞、歌名的第二句歌詞」）
-    title = word + "測試歌"
-    a.click("[data-a=kwGrab]"); a.wait_for_selector("#kwTitle", timeout=5000)
-    a.screenshot(path="/tmp/rshots/kw_title.png")
-    a.fill("#kwTitle", title); a.click("[data-a=kwStart]")
-    a.evaluate("t => window.__say = t", title + "的第一句歌詞" + title + "的第二句歌詞")
+    a.click("[data-a=kwGrab]"); a.wait_for_selector("[data-a=kwStart]", timeout=5000)
+    check(a.locator("#kwTitle").count() == 0, "搶到後不用打歌名，直接按開始唱")
+    a.screenshot(path="/tmp/rshots/kw2_sing.png")
+    a.click("[data-a=kwStart]")
+    a.evaluate("t => window.__say = t", T + "的第一句歌詞" + word + T + "的最後一句")
     a.wait_for_timeout(900); a.click("[data-a=kwStop]")
-    check(wait_for(lambda: "唱出來了" in b.inner_text("#app")), "唱的內容對得上歌詞：自動過關")
-    t = b.inner_text("#app")
-    check("〈" + title + "〉" in t, "過關後大家看到是哪一首歌")
-    b.screenshot(path="/tmp/rshots/kw_pass.png")
-    # 下一題：亂講一句含關鍵字的話
+    check(wait_for(lambda: "唱出來了" in b.inner_text("#app")), "唱的是歌單裡的歌：系統認出來，自動過關")
+    check("〈" + T + "〉" in b.inner_text("#app"), "大家看到認出來的是哪首歌（〈" + T + "〉）")
+    b.screenshot(path="/tmp/rshots/kw2_pass.png")
     check(wait_for(lambda: a.locator("[data-a=kwGrab]").count() == 1, 15000), "進入下一題")
     word = a.inner_text(".word-card b").strip()
-    a.click("[data-a=kwGrab]"); a.wait_for_selector("#kwTitle", timeout=5000)
-    a.fill("#kwTitle", word + "測試歌"); a.click("[data-a=kwStart]")
+    a.click("[data-a=kwGrab]"); a.wait_for_selector("[data-a=kwStart]", timeout=5000)
+    a.click("[data-a=kwStart]")
     a.evaluate("t => window.__say = t", "我隨便說說" + word + "這個字就想要過關啦哈哈")
     a.wait_for_timeout(900); a.click("[data-a=kwStop]")
-    check(wait_for(lambda: b.locator("[data-a=kwVote]").count() == 2), "亂講話含關鍵字：不會自動過關，交給投票")
-    check("對不上" in b.inner_text("#app"), "投票時說明系統判斷的原因")
-    b.screenshot(path="/tmp/rshots/kw_vote.png")
+    check(wait_for(lambda: b.locator("[data-a=kwVote]").count() == 2), "亂講話含關鍵字：認不出歌，不會自動過關，交給投票")
+    check("認不出" in b.inner_text("#app"), "投票時說明系統認不出是哪首歌")
+    b.screenshot(path="/tmp/rshots/kw2_vote.png")
     br.close()
 print("頁面錯誤：", errs or "沒有")
 print("失敗：", fails or "沒有")

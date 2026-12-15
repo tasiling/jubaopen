@@ -54,14 +54,16 @@
   // 再由房主的瀏覽器查這首歌的歌詞來比對（結果用 checked() 交回來），確認真的是在唱這首歌
   var KW_LYRIC_OK = 0.45;
   function kwNewCheck(ms, title, tr) { ms.check = { id: Math.random().toString(36).slice(2, 10), title: title, transcript: tr, word: ms.word }; }
-  // res = { found, best: { title, artist, score, hasWord } }
+  // res = { found, best: { title, artist, id, score, hasWord }, noIndex }
+  // 有報歌名（title）：查那首歌；沒報歌名：用歌詞索引從歌單裡認出是哪首
   function kwJudge(res, title, word) {
     var b = res && res.best;
-    if (!res || !res.found || !b) return { pass: false, soft: true, note: "查不到〈" + title + "〉的歌詞，請大家判定" };
-    var song = { title: b.title || title, artist: b.artist || "" };
+    if (res && res.noIndex) return { pass: false, soft: true, note: "歌詞索引還沒準備好，系統認不出歌，請大家判定" };
+    if (!res || !res.found || !b) return { pass: false, soft: true, note: title ? "查不到〈" + title + "〉的歌詞，請大家判定" : "系統認不出是哪首歌（可能不在歌單裡），請大家判定" };
+    var song = { title: b.title || title, artist: b.artist || "", id: b.id || "" };
     if (b.score >= KW_LYRIC_OK && b.hasWord) return { pass: true, song: song };
-    if (b.score >= KW_LYRIC_OK) return { pass: false, soft: false, song: song, note: "〈" + song.title + "〉的歌詞裡找不到「" + word + "」，請大家判定" };
-    return { pass: false, soft: false, note: "唱的內容和〈" + song.title + "〉的歌詞對不上，請大家判定" };
+    if (b.score >= KW_LYRIC_OK) return { pass: false, soft: !title, song: song, note: "〈" + song.title + "〉的歌詞裡找不到「" + word + "」，請大家判定" };
+    return { pass: false, soft: !title, note: title ? "唱的內容和〈" + song.title + "〉的歌詞對不上，請大家判定" : "系統比對不出是哪首歌，請大家判定" };
   }
   function songLine(song) { return song ? "〈" + song.title + "〉" + (song.artist ? "（" + song.artist + "）" : "") : ""; }
   function listOf(v) {
@@ -664,7 +666,7 @@
       ms.deck = shuffle(KW_WORDS.slice());
       ms.done = 0;
       room.addLog("關鍵字接唱開始！看到關鍵字，搶著唱出含有這個字的歌");
-      bannerOf(room, "關鍵字接唱", "搶到後先報歌名，再唱出含有關鍵字的歌詞");
+      bannerOf(room, "關鍵字接唱", "搶到就直接唱，系統會認出你唱的是哪首歌");
       this.next(room);
     },
     next: function (room) {
@@ -703,7 +705,6 @@
         ms.sung = { transcript: tr, title: title };
         if (tr == null) return this.toVote(room, "系統沒辦法聽寫，請大家判定", true);
         if (!kwSang(tr, ms.word, title ? [title] : [])) return this.toVote(room, "系統沒聽到「" + ms.word + "」，或唱的字太少", false);
-        if (!title) return this.toVote(room, "沒有報歌名，系統沒辦法查歌詞，請大家判定", true);
         kwNewCheck(ms, title, tr);
         ms.step = "check";
         return room.setTimer(KW.check * 1000, "p_check");
@@ -1356,7 +1357,7 @@
       ms.round = 0;
       ms.order = shuffle(room.players.map(function (p) { return p.id; }));
       room.addLog("關鍵字接唱（接力）開始！共 " + ms.total + " 輪");
-      bannerOf(room, "接力接唱", "輪流唱出含有這個字的歌，歌不能重複，接不下去就出局");
+      bannerOf(room, "接力接唱", "輪流直接唱出含有這個字的歌，系統會認歌；歌不能重複，接不下去就出局");
       this.newRound(room);
     },
     newRound: function (room) {
@@ -1383,8 +1384,7 @@
       if (a === "sing") {
         if (ms.step !== "turn" || pid !== ms.turn) fail("還沒輪到你");
         var title = cleanText(d.title, 30);
-        if (!title) fail("請先輸入歌名");
-        if (ms.used.some(function (u) { return sameWord(u.title, title); })) fail("〈" + title + "〉這輪已經有人唱過了，換一首");
+        if (title && ms.used.some(function (u) { return sameWord(u.title, title) || (u.song && sameWord(u.song.title, title)); })) fail("〈" + title + "〉這輪已經有人唱過了，換一首");
         var tr = d.stt && typeof d.transcript === "string" ? d.transcript.slice(0, 200) : null;
         ms.sung = { by: pid, title: title, transcript: tr, song: null };
         if (tr == null) return this.toVote(room, "系統沒辦法聽寫，請大家判定", true);
@@ -1414,6 +1414,7 @@
       var j = kwJudge(res, ms.check.title, ms.word);
       ms.check = null;
       if (j.song) ms.sung.song = j.song;
+      if (j.pass && j.song.id && ms.used.some(function (u) { return u.song && u.song.id === j.song.id; })) return this.eliminate(room, "唱了這輪已經有人唱過的" + songLine(j.song));
       if (j.pass) return this.pass(room, "auto");
       this.toVote(room, j.note, j.soft);
     },
@@ -1435,7 +1436,7 @@
     pass: function (room, by) {
       var ms = room.ms;
       ms.used.push({ by: ms.turn, title: ms.sung.title, song: ms.sung.song || null });
-      room.addLog(name(room, ms.turn) + " 唱了" + (ms.sung.song ? songLine(ms.sung.song) : "〈" + ms.sung.title + "〉") + "，過關" + (by === "auto" ? "（系統比對歌詞通過）" : by === "vote" ? "（大家投票通過）" : ""));
+      room.addLog(name(room, ms.turn) + " 唱了" + (ms.sung.song ? songLine(ms.sung.song) : ms.sung.title ? "〈" + ms.sung.title + "〉" : "") + "，過關" + (by === "auto" ? "（系統比對歌詞通過）" : by === "vote" ? "（大家投票通過）" : ""));
       this.advance(room, false);
     },
     eliminate: function (room, why) {

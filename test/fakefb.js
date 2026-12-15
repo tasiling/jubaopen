@@ -137,6 +137,14 @@ Bun.serve({
       return new Response(cb + "(" + JSON.stringify({ resultCount: results.length, results }) + ");", { headers: { "content-type": "text/javascript" } });
     }
     // ── 歌詞庫（LRCLIB 的搜尋）──
+    // 給關鍵字接唱測試用：每首歌的歌詞都有一句含所有關鍵字
+    if (u.pathname === "/lrclibkw/api/search") {
+      stats.kwLyrics = (stats.kwLyrics || 0) + 1;
+      const t = u.searchParams.get("track_name") || u.searchParams.get("q") || "";
+      const a = u.searchParams.get("artist_name") || t;
+      const KW = require("../src/party.js").KW_WORDS;
+      return json([{ id: 1, trackName: t, artistName: a, instrumental: false, plainLyrics: "作詞：某人\n" + t + "的第一句歌詞\n我們一起唱著" + KW.join("，") + "\n" + t + "的最後一句" }]);
+    }
     if (u.pathname === "/lrclib/api/search") {
       const t = u.searchParams.get("track_name") || u.searchParams.get("q") || "";
       const a = u.searchParams.get("artist_name") || t;

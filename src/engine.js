@@ -132,6 +132,31 @@ function lyricTokens(s) {
   while ((m = re.exec(str))) out.push(m[0].replace(/'/g, ""));
   return out.filter(Boolean);
 }
+// ── 關鍵字接唱的歌詞索引：只存「相鄰兩個字」的雜湊（16 位元），看不出原本的歌詞 ──
+function kwBigrams(tokens) {
+  const out = [];
+  for (let i = 0; i + 1 < tokens.length; i++) {
+    const s = tokens[i] + "|" + tokens[i + 1];
+    let h = 0x811c9dc5;
+    for (let k = 0; k < s.length; k++) { h ^= s.charCodeAt(k); h = Math.imul(h, 0x01000193) >>> 0; }
+    out.push((h ^ (h >>> 16)) & 0xffff);
+  }
+  return out;
+}
+// 唱的內容和索引裡每首歌比：唱出來的雙字片段有多少比例在這首歌（含關鍵字的那幾句附近）裡
+// entries = [{ key, set: Set<number> }]；回傳依比例排好的 [{ key, cov }]
+function kwRank(transcript, entries, min) {
+  const hs = Array.from(new Set(kwBigrams(lyricTokens(transcript))));
+  if (hs.length < 4) return [];
+  const out = [];
+  for (const e of entries) {
+    let hit = 0;
+    for (const h of hs) if (e.set.has(h)) hit++;
+    const cov = hit / hs.length;
+    if (cov >= (min == null ? 0.3 : min)) out.push({ key: e.key, cov: Math.round(cov * 1000) / 1000 });
+  }
+  return out.sort((x, y) => y.cov - x.cov);
+}
 // 標出唱的內容裡「歌名的一部分」（連續兩個 token 以上），這些字不算證據
 function titleMask(tokens, titles) {
   const mask = new Array(tokens.length).fill(false);
@@ -1329,4 +1354,4 @@ class Room {
 
 
 Room.modes = {}; // 派對玩法（party.js 會註冊進來）
-if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs, norm, PHASES, CARD_COUNTS, JUDGE, melodySim, melodyRef, lyricSim, lyricWithin, lyricScore, lyricTokens, titleMask, runMatch, verdict, shuffle, pick, fail, lyricNorm, lcsLen, STT_LANG };
+if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs, norm, PHASES, CARD_COUNTS, JUDGE, melodySim, melodyRef, lyricSim, lyricWithin, lyricScore, lyricTokens, titleMask, kwBigrams, kwRank, runMatch, verdict, shuffle, pick, fail, lyricNorm, lcsLen, STT_LANG };
