@@ -850,7 +850,7 @@
   .qk-stat .qk-lastc .qk-chip { width: 28px; height: 28px; } .qk-stat .qk-lastc .qk-chip i svg.ic.e { width: 20px; height: 20px; } .qk-stat .qk-lastc .qk-chip b { min-width: 13px; height: 13px; font-size: 9px; }
   .qk-item .qk-chip { width: 40px; height: 40px; } .qk-item .qk-chip i svg.ic.e { width: 28px; height: 28px; }
 </style>
-<script>window.MK_VERSION="69b76129a0";</script>
+<script>window.MK_VERSION="d2bb8d7e98";</script>
 </head>
 <body>
 <div id="app" class="wrap"></div>
@@ -2533,6 +2533,114 @@ Room.modes = {}; // 派對玩法（party.js 會註冊進來）
 if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs, norm, PHASES, CARD_COUNTS, JUDGE, melodySim, melodyRef, lyricSim, lyricWithin, lyricScore, lyricTokens, titleMask, kwBigrams, kwRank, runMatch, verdict, shuffle, pick, fail, lyricNorm, lcsLen, STT_LANG };
 
 ;
+// 關鍵字接唱的歌詞索引：建索引的共用程式（曲庫管理頁和 tools/build_kw_index.js 都用這一份）
+//
+// 到 LRCLIB（公開的歌詞資料庫）查歌詞，找出含有每個關鍵字的那幾句（連同前後各一句），
+// 把裡面「相鄰兩個字」做成 16 位元雜湊存起來。只存雜湊，看不出原本的歌詞；歌詞本身不會存。
+// 關鍵字或比對方式改了就把 VERSION 加一，舊的索引會整份重建。
+(function (root) {
+  var E = typeof module !== "undefined" && typeof require === "function" && typeof lyricTokens === "undefined" ? require("./engine.js") : { lyricTokens: lyricTokens, kwBigrams: kwBigrams };
+  var VERSION = 1;
+  var WORDS = ("愛 雨 夢 月亮 星星 天空 眼淚 想念 永遠 寂寞 回憶 風 海 花 春天 夏天 秋天 冬天 黑夜 太陽 " +
+    "微笑 擁抱 心 青春 朋友 離開 等待 自由 飛 路 家 媽媽 城市 時間 明天 昨天 快樂 傷心 溫柔 勇敢 相信 未來 " +
+    "世界 一個人 我們 天使 秘密 雪 彩虹 晴天 煙火 玫瑰 蝴蝶 電話 名字 故事 情歌 遺憾 思念 宇宙 流星 雲 山 " +
+    "酒 孤單 溫暖 夢想 翅膀 天堂 地球 月光 黃昏 生日 承諾 幸福 浪漫 心跳 眼睛 背影 季節 光 火 船 窗 " +
+    "影子 燈 街 雨天 再見 謝謝 對不起 珍惜 後悔 放手 習慣 陪伴 守護 記得 忘記 一輩子 從前 現在 遠方 回家").split(" ").filter(Boolean);
+
+  function loose(s) { return String(s || "").toLowerCase().replace(/[\s\-_.,，。！!？?、'’"()（）\[\]【】《》〈〉~～♪℃…:：]/g, ""); }
+  function lrcLines(rec) {
+    var txt = rec.plainLyrics || (rec.syncedLyrics || "").replace(/\[[^\]]*\]/g, "");
+    return txt.split(/\n/).map(function (l) { return l.trim(); }).filter(function (l) {
+      return l && !/^(作詞|作曲|編曲|製作|監製|词|曲|编曲|制作|lyrics|composer|written)\s*[:：]/i.test(l);
+    });
+  }
+  // 要建索引的歌：內建歌單裡的華語、台語、粵語歌（不含配樂）
+  function pickSongs(bank) {
+    return (bank || []).filter(function (s) { return ["zh", "tw", "yue"].indexOf(s.c || "zh") >= 0 && s.k && !/(^|,)score(,|$)/.test(s.g || ""); });
+  }
+  // 和遊戲裡查歌詞的方式一樣：歌名（含別名）＋第一位歌手，再用歌名＋歌手整串搜尋
+  // o = { base, s2t, t2s, getJSON(url) → Promise(陣列) }；找到回傳歌詞每一行（已轉繁體），找不到回傳 null
+  function lyricsOf(song, o) {
+    var s2t = o.s2t || function (x) { return x; }, t2s = o.t2s || function (x) { return x; };
+    var titles = [song.t].concat(song.x || []), artist = String(song.a || "").split(/[、&,]/)[0];
+    var want = titles.map(function (t) { return loose(s2t(t)); }), who = loose(s2t(artist));
+    var urls = [];
+    titles.forEach(function (t) {
+      urls.push(o.base + "/api/search?track_name=" + encodeURIComponent(t) + "&artist_name=" + encodeURIComponent(artist));
+      if (t2s(t) !== t || t2s(artist) !== artist) urls.push(o.base + "/api/search?track_name=" + encodeURIComponent(t2s(t)) + "&artist_name=" + encodeURIComponent(t2s(artist)));
+    });
+    urls.push(o.base + "/api/search?q=" + encodeURIComponent(titles[0] + " " + artist));
+    var i = 0;
+    function next() {
+      if (i >= urls.length) return Promise.resolve(null);
+      return o.getJSON(urls[i++]).then(function (list) {
+        var rec = (Array.isArray(list) ? list : []).filter(function (r) {
+          if (r.instrumental || !(r.plainLyrics || r.syncedLyrics)) return false;
+          var tn = loose(s2t(r.trackName)), an = loose(s2t(r.artistName));
+          return want.some(function (w) { return w && (tn.indexOf(w) >= 0 || w.indexOf(tn) >= 0); }) && (!who || an.indexOf(who) >= 0 || who.indexOf(an) >= 0);
+        })[0];
+        return rec ? lrcLines(rec).map(function (l) { return s2t(l); }) : next();
+      });
+    }
+    return next();
+  }
+  function b64(u16) {
+    var u8 = new Uint8Array(u16.buffer, u16.byteOffset, u16.byteLength);
+    if (typeof Buffer !== "undefined" && typeof btoa === "undefined") return Buffer.from(u8).toString("base64");
+    var s = "";
+    for (var i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]);
+    return btoa(s);
+  }
+  function has(tokens, W) {
+    for (var i = 0; i + W.length <= tokens.length; i++) {
+      var ok = true;
+      for (var k = 0; k < W.length; k++) if (tokens[i + k] !== W[k]) { ok = false; break; }
+      if (ok) return true;
+    }
+    return false;
+  }
+  var WT = null;
+  function wordTokens() { return WT || (WT = WORDS.map(function (w) { return E.lyricTokens(w); })); }
+  // 一首歌的歌詞 → 這首歌在各關鍵字底下的雜湊：[[關鍵字編號, base64], ...]
+  function songEntry(lines) {
+    var toks = lines.map(function (l) { return E.lyricTokens(l); }), out = [];
+    wordTokens().forEach(function (T, n) {
+      if (!T.length) return;
+      var set = {};
+      toks.forEach(function (t, li) {
+        if (!has(t, T)) return;
+        var win = (toks[li - 1] || []).concat(t, toks[li + 1] || []);
+        E.kwBigrams(win).forEach(function (h) { set[h] = 1; });
+      });
+      var hs = Object.keys(set).map(Number).sort(function (a, b) { return a - b; });
+      if (hs.length) out.push([n, b64(Uint16Array.from(hs))]);
+    });
+    return out;
+  }
+  // 一首一首的結果 → 依關鍵字分好的索引檔
+  // entries = { 歌的編號: [[關鍵字編號, base64], ...] }
+  function assemble(entries, info) {
+    var lists = WORDS.map(function () { return []; });
+    Object.keys(entries).sort().forEach(function (k) { (entries[k] || []).forEach(function (e) { if (lists[e[0]]) lists[e[0]].push([k, e[1]]); }); });
+    var meta = { v: VERSION, built: (info && info.built) || new Date().toISOString(), songs: (info && info.songs) || 0, found: (info && info.found) || 0, files: {} }, files = {};
+    lists.forEach(function (L, n) {
+      if (!L.length) return;
+      var f = "w" + n;
+      meta.files[WORDS[n]] = { f: f, n: L.length };
+      files[f] = { w: WORDS[n], s: L };
+    });
+    return { meta: meta, files: files };
+  }
+  // 存進資料庫的一首歌：沒歌詞是 ""，有的話是「編號:雜湊,編號:雜湊」
+  function packEntry(e) { return e ? e.map(function (x) { return x[0] + ":" + x[1]; }).join(",") : ""; }
+  function unpackEntry(s) { return s ? String(s).split(",").map(function (p) { var i = p.indexOf(":"); return [Number(p.slice(0, i)), p.slice(i + 1)]; }) : null; }
+
+  var api = { VERSION: VERSION, WORDS: WORDS, loose: loose, lrcLines: lrcLines, pickSongs: pickSongs, lyricsOf: lyricsOf, songEntry: songEntry, assemble: assemble, packEntry: packEntry, unpackEntry: unpackEntry };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  if (root) root.MKKwBuild = api;
+})(typeof window !== "undefined" ? window : null);
+
+;
 // 派對玩法：年代排排站、誰是臥底、一字提示、哼唱猜歌、關鍵字接唱
 // 每個玩法提供 start / act / timer / view，狀態放在 room.ms，交接時跟著存檔
 (function (E) {
@@ -3187,11 +3295,8 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
   };
 
   // ═════════ 關鍵字接唱（參考 Spontuneous）═════════
-  var KW_WORDS = ("愛 雨 夢 月亮 星星 天空 眼淚 想念 永遠 寂寞 回憶 風 海 花 春天 夏天 秋天 冬天 黑夜 太陽 " +
-    "微笑 擁抱 心 青春 朋友 離開 等待 自由 飛 路 家 媽媽 城市 時間 明天 昨天 快樂 傷心 溫柔 勇敢 相信 未來 " +
-    "世界 一個人 我們 天使 秘密 雪 彩虹 晴天 煙火 玫瑰 蝴蝶 電話 名字 故事 情歌 遺憾 思念 宇宙 流星 雲 山 " +
-    "酒 孤單 溫暖 夢想 翅膀 天堂 地球 月光 黃昏 生日 承諾 幸福 浪漫 心跳 眼睛 背影 季節 光 火 船 窗 " +
-    "影子 燈 街 雨天 再見 謝謝 對不起 珍惜 後悔 放手 習慣 陪伴 守護 記得 忘記 一輩子 從前 現在 遠方 回家").split(" ").filter(Boolean);
+  // 關鍵字清單和歌詞索引共用（src/kwbuild.js）
+  var KW_WORDS = (typeof MKKwBuild !== "undefined" ? MKKwBuild : require("./kwbuild.js")).WORDS.slice();
   var KW = { grab: 15, regrab: 10, sing: 30, check: 10, vote: 12, reveal: 5 };
   Room.modes.keyword = {
     name: "關鍵字接唱", minPlayers: 1, needsSongs: false,
@@ -10094,19 +10199,38 @@ function mkCheckSong(title, transcript, word) {
     });
   }).catch(function () { return { found: false, best: null }; });
 }
-// 沒報歌名：用關鍵字的歌詞索引（tools/build_kw_index.js 產生）找出最像的幾首，再查那幾首的歌詞確認
+// 沒報歌名：用關鍵字的歌詞索引找出最像的幾首，再查那幾首的歌詞確認
+// 索引有兩個來源：曲庫管理頁建好存在資料庫的（kwidx），或網站上的靜態檔（tools/build_kw_index.js）；兩份都有時用比較新的
 var mkKwMeta = null, mkKwWord = {};
 function mkKwBase() { return (window.MK_CONFIG && window.MK_CONFIG.kwIndexBase) || "kwidx/"; }
+function mkKwFb(path) {
+  var u = (window.MK_CONFIG || {}).firebaseUrl;
+  if (!u) return Promise.resolve(null);
+  return fetch(u.replace(/\/$/, "") + "/kwidx/" + path + ".json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+}
 function mkKwLoadMeta() {
-  return mkKwMeta || (mkKwMeta = fetch(mkKwBase() + "meta.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (m) { if (!m) mkKwMeta = null; return m; }));
+  return mkKwMeta || (mkKwMeta = Promise.all([
+    fetch(mkKwBase() + "meta.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+    mkKwFb("meta"),
+  ]).then(function (r) {
+    var st = r[0] && r[0].files ? r[0] : null, db = r[1] && r[1].files ? r[1] : null;
+    // 資料庫裡的索引，檔名不會有 .json（有的話其實是網站上的靜態檔）
+    if (db && Object.keys(db.files).some(function (w) { return /\.json$/.test(db.files[w].f); })) db = null;
+    if (db) db.src = "fb";
+    var m = st && db ? (String(db.built) >= String(st.built) ? db : st) : st || db;
+    if (!m) mkKwMeta = null;
+    return m;
+  }));
 }
 function mkKwLoadWord(word) {
   if (mkKwWord[word]) return mkKwWord[word];
   var p = mkKwLoadMeta().then(function (m) {
     var f = m && m.files && m.files[word];
     if (!f) return m ? [] : null;
-    return fetch(mkKwBase() + f.f + "?v=" + encodeURIComponent(m.built || "")).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-      if (!d) return null;
+    var got = m.src === "fb" ? mkKwFb("w/" + f.f).then(function (d) { return typeof d === "string" ? JSON.parse(d) : d; })
+      : fetch(mkKwBase() + f.f + "?v=" + encodeURIComponent(m.built || "")).then(function (r) { return r.ok ? r.json() : null; });
+    return got.then(function (d) {
+      if (!d || !d.s) return null;
       return d.s.map(function (x) {
         var bin = atob(x[1]), u8 = new Uint8Array(bin.length);
         for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);

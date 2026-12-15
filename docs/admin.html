@@ -59,6 +59,8 @@
   .res img { width: 44px; height: 44px; border-radius: 6px; }
   .bar { height: 10px; border-radius: 99px; background: var(--panel2); overflow: hidden; margin: 12px 0; position: relative; }
   .bar i { display: block; height: 100%; width: 0; background: var(--good); }
+  .kw-status { font-size: 14px; line-height: 1.6; margin: 8px 0; padding: 8px 12px; border-radius: 12px; background: rgba(255,255,255,.05); }
+  .kw-status b { color: var(--good); }
   .timeline { height: 34px; border-radius: 8px; background: var(--panel2); position: relative; margin: 12px 0; cursor: pointer; }
   .timeline .cur { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ink); }
   .timeline .stop { position: absolute; top: 0; bottom: 0; width: 3px; background: var(--accent); }
@@ -90,6 +92,15 @@
       <div id="rulesBox" style="display:none"></div>
     </div>
 
+    <div class="card" id="kwCard">
+      <h2>關鍵字接唱：歌詞索引</h2>
+      <p class="muted">讓「直接唱、系統自己認歌」認得出唱的是哪首歌。按下「建立歌詞索引」後，這個瀏覽器會到公開的歌詞庫查內建歌單裡的華語、台語、粵語歌，每首只把歌詞的雜湊存進資料庫，不會存歌詞本身。</p>
+      <p class="muted">全部大約要 15～25 分鐘。期間請讓這一頁開著、螢幕不要關；中途停掉也沒關係，再按一次會從停下的地方繼續。之後內建歌單有新歌時再按一次，只會補查新的歌。</p>
+      <div id="kwStatus" class="kw-status"></div>
+      <div class="bar" id="kwBar" style="display:none"><i></i></div>
+      <div class="row"><button class="primary small" id="kwBuild">建立歌詞索引</button><button class="small" id="kwStop" style="display:none">暫停</button><button class="small" id="kwReset">全部重建</button></div>
+      <div id="kwMsg"></div>
+    </div>
     <div class="card" id="editCard">
       <h2 id="formTitle">新增一題</h2>
       <div class="grid">
@@ -1822,6 +1833,114 @@ Room.modes = {}; // 派對玩法（party.js 會註冊進來）
 if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs, norm, PHASES, CARD_COUNTS, JUDGE, melodySim, melodyRef, lyricSim, lyricWithin, lyricScore, lyricTokens, titleMask, kwBigrams, kwRank, runMatch, verdict, shuffle, pick, fail, lyricNorm, lcsLen, STT_LANG };
 
 ;
+// 關鍵字接唱的歌詞索引：建索引的共用程式（曲庫管理頁和 tools/build_kw_index.js 都用這一份）
+//
+// 到 LRCLIB（公開的歌詞資料庫）查歌詞，找出含有每個關鍵字的那幾句（連同前後各一句），
+// 把裡面「相鄰兩個字」做成 16 位元雜湊存起來。只存雜湊，看不出原本的歌詞；歌詞本身不會存。
+// 關鍵字或比對方式改了就把 VERSION 加一，舊的索引會整份重建。
+(function (root) {
+  var E = typeof module !== "undefined" && typeof require === "function" && typeof lyricTokens === "undefined" ? require("./engine.js") : { lyricTokens: lyricTokens, kwBigrams: kwBigrams };
+  var VERSION = 1;
+  var WORDS = ("愛 雨 夢 月亮 星星 天空 眼淚 想念 永遠 寂寞 回憶 風 海 花 春天 夏天 秋天 冬天 黑夜 太陽 " +
+    "微笑 擁抱 心 青春 朋友 離開 等待 自由 飛 路 家 媽媽 城市 時間 明天 昨天 快樂 傷心 溫柔 勇敢 相信 未來 " +
+    "世界 一個人 我們 天使 秘密 雪 彩虹 晴天 煙火 玫瑰 蝴蝶 電話 名字 故事 情歌 遺憾 思念 宇宙 流星 雲 山 " +
+    "酒 孤單 溫暖 夢想 翅膀 天堂 地球 月光 黃昏 生日 承諾 幸福 浪漫 心跳 眼睛 背影 季節 光 火 船 窗 " +
+    "影子 燈 街 雨天 再見 謝謝 對不起 珍惜 後悔 放手 習慣 陪伴 守護 記得 忘記 一輩子 從前 現在 遠方 回家").split(" ").filter(Boolean);
+
+  function loose(s) { return String(s || "").toLowerCase().replace(/[\s\-_.,，。！!？?、'’"()（）\[\]【】《》〈〉~～♪℃…:：]/g, ""); }
+  function lrcLines(rec) {
+    var txt = rec.plainLyrics || (rec.syncedLyrics || "").replace(/\[[^\]]*\]/g, "");
+    return txt.split(/\n/).map(function (l) { return l.trim(); }).filter(function (l) {
+      return l && !/^(作詞|作曲|編曲|製作|監製|词|曲|编曲|制作|lyrics|composer|written)\s*[:：]/i.test(l);
+    });
+  }
+  // 要建索引的歌：內建歌單裡的華語、台語、粵語歌（不含配樂）
+  function pickSongs(bank) {
+    return (bank || []).filter(function (s) { return ["zh", "tw", "yue"].indexOf(s.c || "zh") >= 0 && s.k && !/(^|,)score(,|$)/.test(s.g || ""); });
+  }
+  // 和遊戲裡查歌詞的方式一樣：歌名（含別名）＋第一位歌手，再用歌名＋歌手整串搜尋
+  // o = { base, s2t, t2s, getJSON(url) → Promise(陣列) }；找到回傳歌詞每一行（已轉繁體），找不到回傳 null
+  function lyricsOf(song, o) {
+    var s2t = o.s2t || function (x) { return x; }, t2s = o.t2s || function (x) { return x; };
+    var titles = [song.t].concat(song.x || []), artist = String(song.a || "").split(/[、&,]/)[0];
+    var want = titles.map(function (t) { return loose(s2t(t)); }), who = loose(s2t(artist));
+    var urls = [];
+    titles.forEach(function (t) {
+      urls.push(o.base + "/api/search?track_name=" + encodeURIComponent(t) + "&artist_name=" + encodeURIComponent(artist));
+      if (t2s(t) !== t || t2s(artist) !== artist) urls.push(o.base + "/api/search?track_name=" + encodeURIComponent(t2s(t)) + "&artist_name=" + encodeURIComponent(t2s(artist)));
+    });
+    urls.push(o.base + "/api/search?q=" + encodeURIComponent(titles[0] + " " + artist));
+    var i = 0;
+    function next() {
+      if (i >= urls.length) return Promise.resolve(null);
+      return o.getJSON(urls[i++]).then(function (list) {
+        var rec = (Array.isArray(list) ? list : []).filter(function (r) {
+          if (r.instrumental || !(r.plainLyrics || r.syncedLyrics)) return false;
+          var tn = loose(s2t(r.trackName)), an = loose(s2t(r.artistName));
+          return want.some(function (w) { return w && (tn.indexOf(w) >= 0 || w.indexOf(tn) >= 0); }) && (!who || an.indexOf(who) >= 0 || who.indexOf(an) >= 0);
+        })[0];
+        return rec ? lrcLines(rec).map(function (l) { return s2t(l); }) : next();
+      });
+    }
+    return next();
+  }
+  function b64(u16) {
+    var u8 = new Uint8Array(u16.buffer, u16.byteOffset, u16.byteLength);
+    if (typeof Buffer !== "undefined" && typeof btoa === "undefined") return Buffer.from(u8).toString("base64");
+    var s = "";
+    for (var i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]);
+    return btoa(s);
+  }
+  function has(tokens, W) {
+    for (var i = 0; i + W.length <= tokens.length; i++) {
+      var ok = true;
+      for (var k = 0; k < W.length; k++) if (tokens[i + k] !== W[k]) { ok = false; break; }
+      if (ok) return true;
+    }
+    return false;
+  }
+  var WT = null;
+  function wordTokens() { return WT || (WT = WORDS.map(function (w) { return E.lyricTokens(w); })); }
+  // 一首歌的歌詞 → 這首歌在各關鍵字底下的雜湊：[[關鍵字編號, base64], ...]
+  function songEntry(lines) {
+    var toks = lines.map(function (l) { return E.lyricTokens(l); }), out = [];
+    wordTokens().forEach(function (T, n) {
+      if (!T.length) return;
+      var set = {};
+      toks.forEach(function (t, li) {
+        if (!has(t, T)) return;
+        var win = (toks[li - 1] || []).concat(t, toks[li + 1] || []);
+        E.kwBigrams(win).forEach(function (h) { set[h] = 1; });
+      });
+      var hs = Object.keys(set).map(Number).sort(function (a, b) { return a - b; });
+      if (hs.length) out.push([n, b64(Uint16Array.from(hs))]);
+    });
+    return out;
+  }
+  // 一首一首的結果 → 依關鍵字分好的索引檔
+  // entries = { 歌的編號: [[關鍵字編號, base64], ...] }
+  function assemble(entries, info) {
+    var lists = WORDS.map(function () { return []; });
+    Object.keys(entries).sort().forEach(function (k) { (entries[k] || []).forEach(function (e) { if (lists[e[0]]) lists[e[0]].push([k, e[1]]); }); });
+    var meta = { v: VERSION, built: (info && info.built) || new Date().toISOString(), songs: (info && info.songs) || 0, found: (info && info.found) || 0, files: {} }, files = {};
+    lists.forEach(function (L, n) {
+      if (!L.length) return;
+      var f = "w" + n;
+      meta.files[WORDS[n]] = { f: f, n: L.length };
+      files[f] = { w: WORDS[n], s: L };
+    });
+    return { meta: meta, files: files };
+  }
+  // 存進資料庫的一首歌：沒歌詞是 ""，有的話是「編號:雜湊,編號:雜湊」
+  function packEntry(e) { return e ? e.map(function (x) { return x[0] + ":" + x[1]; }).join(",") : ""; }
+  function unpackEntry(s) { return s ? String(s).split(",").map(function (p) { var i = p.indexOf(":"); return [Number(p.slice(0, i)), p.slice(i + 1)]; }) : null; }
+
+  var api = { VERSION: VERSION, WORDS: WORDS, loose: loose, lrcLines: lrcLines, pickSongs: pickSongs, lyricsOf: lyricsOf, songEntry: songEntry, assemble: assemble, packEntry: packEntry, unpackEntry: unpackEntry };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  if (root) root.MKKwBuild = api;
+})(typeof window !== "undefined" ? window : null);
+
+;
 // 娛樂聚寶盆：招牌（立體聚寶盆＋亮面字），和遊戲圖示同一套畫法：彩色漸層、高光、陰影
 // 圖形與字都做成 <symbol>，畫面上用 <use> 引用，漸層只定義一次。
 (function () {
@@ -1981,7 +2100,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
     clearTimeout(refreshTimer);
     refreshTimer = setTimeout(function () { fb.refresh(auth.refresh, CFG.tokenBase).then(saveAuth).catch(function () {}); }, Math.max(60000, a.expires - Date.now() - 5 * 60000));
   }
-  function showMain() { $("login").style.display = "none"; $("main").style.display = "block"; load(); }
+  function showMain() { $("login").style.display = "none"; $("main").style.display = "block"; load(); kwShowStatus(); }
   $("loginBtn").onclick = function () {
     msg("loginMsg", "");
     fb.signIn($("email").value.trim(), $("pw").value, CFG.authBase).then(function (a) { saveAuth(a); showMain(); }).catch(function (e) { msg("loginMsg", e.message); });
@@ -2008,6 +2127,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
         },
         previews: { ".read": true, "$id": { ".write": "!data.exists() && newData.isString() && newData.val().length < 600" } },
         melodies: { ".read": true, "$id": { ".write": "!data.exists() && newData.isString() && newData.val().length < 20000" } },
+        kwidx: { ".read": true, ".write": "auth != null && auth.uid === '" + uid + "'" },
         rooms: { "$code": { ".read": "$code.matches(/^[0-9]{4}$/)", ".write": "$code.matches(/^[0-9]{4}$/)" } },
         clock: { "$id": { ".read": true, ".write": true } }
       }
@@ -2026,6 +2146,124 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
     };
   };
 
+
+  // ── 關鍵字接唱的歌詞索引（在這個瀏覽器建、存進資料庫的 kwidx）──
+  var K = window.MKKwBuild, kwRun = null, kwLock = null;
+  var kwMax = Number((location.search.match(/[?&]kwmax=(\d+)/) || [])[1] || 0); // 測試用：只建前幾首
+  function kwShallowCount(path) {
+    var u = fb.url(path);
+    return fetch(u + (u.indexOf("?") < 0 ? "?" : "&") + "shallow=true").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { return d ? Object.keys(d).length : 0; }).catch(function () { return 0; });
+  }
+  function kwShowStatus() {
+    if (!K) return;
+    Promise.all([fb.get("kwidx/meta").catch(function () { return null; }), fb.get("kwidx/workv").catch(function () { return null; }), kwShallowCount("kwidx/work")]).then(function (r) {
+      var m = r[0], sameV = r[1] === K.VERSION, n = sameV ? r[2] : 0, h = "";
+      if (m && m.files) {
+        h += "目前的索引：<b>" + new Date(m.built).toLocaleString() + "</b> 建好，" + m.songs + " 首裡找到 " + m.found + " 首的歌詞，" + Object.keys(m.files).length + " 個關鍵字可以認歌。";
+        if (m.v !== K.VERSION) h += "<br>比對方式更新過了，請按「全部重建」。";
+        if (m.cc === false) h += "<br>上次建的時候沒有載入簡繁轉換，建議按「全部重建」再建一次。";
+      } else h += "還沒有歌詞索引：關鍵字接唱唱完後會改成大家投票。";
+      if (n && !(m && m.songs && n >= m.songs && m.v === K.VERSION)) h += "<br>已經查過 " + n + " 首，按「建立歌詞索引」會從這裡繼續。";
+      $("kwStatus").innerHTML = h;
+    });
+  }
+  function kwLoadCC() {
+    return new Promise(function (resolve) {
+      function make() { try { return { s2t: OpenCC.Converter({ from: "cn", to: "tw" }), t2s: OpenCC.Converter({ from: "tw", to: "cn" }) }; } catch (e) { return null; } }
+      if (window.OpenCC) return resolve(make());
+      var sc = document.createElement("script"), done = false, t = setTimeout(function () { if (!done) { done = true; resolve(null); } }, 20000);
+      sc.src = CFG.openccUrl || "https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/dist/umd/full.js";
+      sc.onload = function () { if (!done) { done = true; clearTimeout(t); resolve(make()); } };
+      sc.onerror = function () { if (!done) { done = true; clearTimeout(t); resolve(null); } };
+      document.head.appendChild(sc);
+    });
+  }
+  function kwGetJSON(url) {
+    var t = 0;
+    function go() {
+      return fetch(url).then(function (r) {
+        if ((r.status === 429 || r.status >= 500) && t++ < 3) return new Promise(function (ok) { setTimeout(ok, 2000 * t); }).then(go);
+        return r.ok ? r.json() : [];
+      }, function () { return t++ < 3 ? new Promise(function (ok) { setTimeout(ok, 1500 * t); }).then(go) : []; });
+    }
+    return go();
+  }
+  function kwProgress(done, total, found) {
+    $("kwBar").style.display = "block";
+    $("kwBar").firstChild.style.width = (total ? Math.round(done / total * 100) : 0) + "%";
+    $("kwStatus").innerHTML = "正在查歌詞：<b>" + done + " / " + total + "</b> 首（找到歌詞 " + found + " 首）。請讓這一頁開著。";
+  }
+  function kwFail(e) {
+    var denied = /權限|denied|401|403/i.test(e && e.message || "");
+    msg("kwMsg", denied ? "資料庫還不能存歌詞索引：請按上方「資料庫規則」，複製後貼到 Firebase 發布，再按一次「建立歌詞索引」。" : "建立索引時出錯：" + (e && e.message || e));
+  }
+  function kwBuild(reset) {
+    if (kwRun || !K) return;
+    msg("kwMsg", "");
+    var run = kwRun = { stop: false };
+    $("kwBuild").disabled = true; $("kwReset").disabled = true; $("kwStop").style.display = "inline-block";
+    try { if (navigator.wakeLock) navigator.wakeLock.request("screen").then(function (l) { kwLock = l; }).catch(function () {}); } catch (e) {}
+    var songs = [], work = {}, cc = null, base = (CFG.lrclibBase || "https://lrclib.net").replace(/\/$/, "");
+    $("kwStatus").textContent = "準備中…";
+    (reset ? fb.del("kwidx/work") : Promise.resolve()).then(function () {
+      return Promise.all([fetch("bank.json", { cache: "no-cache" }).then(function (r) { return r.json(); }), fb.get("kwidx/workv"), fb.get("kwidx/work"), kwLoadCC()]);
+    }).then(function (r) {
+      songs = K.pickSongs((r[0] && r[0].songs) || []);
+      if (kwMax) songs = songs.slice(0, kwMax);
+      cc = r[3];
+      if (r[1] === K.VERSION && r[2]) work = r[2];
+      else return fb.del("kwidx/work").then(function () { return fb.put("kwidx/workv", K.VERSION); });
+    }).then(function () {
+      var todo = songs.filter(function (s) { return work[s.k] === undefined; }), i = 0, pending = {}, nPend = 0;
+      var done = songs.length - todo.length, found = songs.filter(function (s) { return work[s.k]; }).length;
+      kwProgress(done, songs.length, found);
+      function flush() {
+        if (!nPend) return Promise.resolve();
+        var batch = pending; pending = {}; nPend = 0;
+        return fb.patch("kwidx/work", batch);
+      }
+      var chain = Promise.resolve();
+      function worker() {
+        if (run.stop || i >= todo.length) return Promise.resolve();
+        var s = todo[i++];
+        return K.lyricsOf(s, { base: base, s2t: cc && cc.s2t, t2s: cc && cc.t2s, getJSON: kwGetJSON }).then(function (lines) {
+          var e = lines ? K.songEntry(lines) : null;
+          work[s.k] = pending[s.k] = K.packEntry(e); nPend++;
+          done++; if (e) found++;
+          kwProgress(done, songs.length, found);
+          if (nPend >= 20) chain = chain.then(flush);
+          return chain;
+        }).then(function () { return new Promise(function (ok) { setTimeout(ok, 150); }); }).then(worker); // 每首之間稍微停一下，不要對歌詞庫太密集
+      }
+      return Promise.all([worker(), worker(), worker()]).then(function () { return chain; }).then(flush).then(function () {
+        if (run.stop) { $("kwStatus").innerHTML = "已暫停：查過 <b>" + done + " / " + songs.length + "</b> 首。再按「建立歌詞索引」會從這裡繼續。"; return; }
+        $("kwStatus").textContent = "全部查完了，正在整理成索引…";
+        var entries = {};
+        songs.forEach(function (s) { var e = K.unpackEntry(work[s.k]); if (e) entries[s.k] = e; });
+        var out = K.assemble(entries, { songs: songs.length, found: Object.keys(entries).length });
+        out.meta.cc = !!cc;
+        var fs = Object.keys(out.files), j = 0;
+        function put() {
+          if (j >= fs.length) return Promise.resolve();
+          var f = fs[j++];
+          return fb.put("kwidx/w/" + f, JSON.stringify(out.files[f])).then(put);
+        }
+        return Promise.all([put(), put(), put()]).then(function () { return fb.put("kwidx/meta", out.meta); }).then(function () {
+          msg("kwMsg", "歌詞索引建好了！" + songs.length + " 首裡找到 " + out.meta.found + " 首的歌詞。" + (cc ? "" : "（這次沒載入簡繁轉換，建議之後再按「全部重建」）"), true);
+          kwShowStatus();
+        });
+      });
+    }).catch(kwFail).then(function () {
+      kwRun = null;
+      $("kwBuild").disabled = false; $("kwReset").disabled = false; $("kwStop").style.display = "none";
+      $("kwBar").style.display = "none";
+      try { if (kwLock) kwLock.release(); } catch (e) {}
+      kwLock = null;
+    });
+  }
+  $("kwBuild").onclick = function () { kwBuild(false); };
+  $("kwReset").onclick = function () { if (confirm("確定要清掉查過的紀錄、全部重新建一次嗎？大約要 15～25 分鐘。")) kwBuild(true); };
+  $("kwStop").onclick = function () { if (kwRun) { kwRun.stop = true; $("kwStop").style.display = "none"; $("kwStatus").textContent = "正在暫停（等手上這幾首查完）…"; } };
   // ── 曲庫 ──
   function load() {
     return fb.loadSongs().then(function (list) { songs = list; renderList(); renderStats(); msg("formMsg", ""); }).catch(function (e) {

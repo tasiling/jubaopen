@@ -59,6 +59,8 @@
   .res img { width: 44px; height: 44px; border-radius: 6px; }
   .bar { height: 10px; border-radius: 99px; background: var(--panel2); overflow: hidden; margin: 12px 0; position: relative; }
   .bar i { display: block; height: 100%; width: 0; background: var(--good); }
+  .kw-status { font-size: 14px; line-height: 1.6; margin: 8px 0; padding: 8px 12px; border-radius: 12px; background: rgba(255,255,255,.05); }
+  .kw-status b { color: var(--good); }
   .timeline { height: 34px; border-radius: 8px; background: var(--panel2); position: relative; margin: 12px 0; cursor: pointer; }
   .timeline .cur { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ink); }
   .timeline .stop { position: absolute; top: 0; bottom: 0; width: 3px; background: var(--accent); }
@@ -90,6 +92,15 @@
       <div id="rulesBox" style="display:none"></div>
     </div>
 
+    <div class="card" id="kwCard">
+      <h2>關鍵字接唱：歌詞索引</h2>
+      <p class="muted">讓「直接唱、系統自己認歌」認得出唱的是哪首歌。按下「建立歌詞索引」後，這個瀏覽器會到公開的歌詞庫查內建歌單裡的華語、台語、粵語歌，每首只把歌詞的雜湊存進資料庫，不會存歌詞本身。</p>
+      <p class="muted">全部大約要 15～25 分鐘。期間請讓這一頁開著、螢幕不要關；中途停掉也沒關係，再按一次會從停下的地方繼續。之後內建歌單有新歌時再按一次，只會補查新的歌。</p>
+      <div id="kwStatus" class="kw-status"></div>
+      <div class="bar" id="kwBar" style="display:none"><i></i></div>
+      <div class="row"><button class="primary small" id="kwBuild">建立歌詞索引</button><button class="small" id="kwStop" style="display:none">暫停</button><button class="small" id="kwReset">全部重建</button></div>
+      <div id="kwMsg"></div>
+    </div>
     <div class="card" id="editCard">
       <h2 id="formTitle">新增一題</h2>
       <div class="grid">

@@ -652,11 +652,8 @@
   };
 
   // ═════════ 關鍵字接唱（參考 Spontuneous）═════════
-  var KW_WORDS = ("愛 雨 夢 月亮 星星 天空 眼淚 想念 永遠 寂寞 回憶 風 海 花 春天 夏天 秋天 冬天 黑夜 太陽 " +
-    "微笑 擁抱 心 青春 朋友 離開 等待 自由 飛 路 家 媽媽 城市 時間 明天 昨天 快樂 傷心 溫柔 勇敢 相信 未來 " +
-    "世界 一個人 我們 天使 秘密 雪 彩虹 晴天 煙火 玫瑰 蝴蝶 電話 名字 故事 情歌 遺憾 思念 宇宙 流星 雲 山 " +
-    "酒 孤單 溫暖 夢想 翅膀 天堂 地球 月光 黃昏 生日 承諾 幸福 浪漫 心跳 眼睛 背影 季節 光 火 船 窗 " +
-    "影子 燈 街 雨天 再見 謝謝 對不起 珍惜 後悔 放手 習慣 陪伴 守護 記得 忘記 一輩子 從前 現在 遠方 回家").split(" ").filter(Boolean);
+  // 關鍵字清單和歌詞索引共用（src/kwbuild.js）
+  var KW_WORDS = (typeof MKKwBuild !== "undefined" ? MKKwBuild : require("./kwbuild.js")).WORDS.slice();
   var KW = { grab: 15, regrab: 10, sing: 30, check: 10, vote: 12, reveal: 5 };
   Room.modes.keyword = {
     name: "關鍵字接唱", minPlayers: 1, needsSongs: false,

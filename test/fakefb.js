@@ -71,7 +71,9 @@ const json = (d, status = 200) => new Response(JSON.stringify(d), { status, head
 // 簡化版規則：曲庫只有管理員能寫，但空的 melody 誰都能補
 function allowed(method, path, auth) {
   const ps = parts(path);
-  if (ps[0] !== "songs" || method === "GET") return true;
+  if (method === "GET") return true;
+  if (ps[0] === "kwidx") return auth === "tok-admin";
+  if (ps[0] !== "songs") return true;
   if (auth === "tok-admin") return true;
   if (ps.length === 3 && ps[2] === "melody" && method === "PUT" && getAt(path) === null) return true;
   return false;
@@ -142,7 +144,7 @@ Bun.serve({
       stats.kwLyrics = (stats.kwLyrics || 0) + 1;
       const t = u.searchParams.get("track_name") || u.searchParams.get("q") || "";
       const a = u.searchParams.get("artist_name") || t;
-      const KW = require("../src/party.js").KW_WORDS;
+      const KW = require("../src/kwbuild.js").WORDS;
       return json([{ id: 1, trackName: t, artistName: a, instrumental: false, plainLyrics: "作詞：某人\n" + t + "的第一句歌詞\n我們一起唱著" + KW.join("，") + "\n" + t + "的最後一句" }]);
     }
     if (u.pathname === "/lrclib/api/search") {

@@ -745,19 +745,38 @@ function mkCheckSong(title, transcript, word) {
     });
   }).catch(function () { return { found: false, best: null }; });
 }
-// 沒報歌名：用關鍵字的歌詞索引（tools/build_kw_index.js 產生）找出最像的幾首，再查那幾首的歌詞確認
+// 沒報歌名：用關鍵字的歌詞索引找出最像的幾首，再查那幾首的歌詞確認
+// 索引有兩個來源：曲庫管理頁建好存在資料庫的（kwidx），或網站上的靜態檔（tools/build_kw_index.js）；兩份都有時用比較新的
 var mkKwMeta = null, mkKwWord = {};
 function mkKwBase() { return (window.MK_CONFIG && window.MK_CONFIG.kwIndexBase) || "kwidx/"; }
+function mkKwFb(path) {
+  var u = (window.MK_CONFIG || {}).firebaseUrl;
+  if (!u) return Promise.resolve(null);
+  return fetch(u.replace(/\/$/, "") + "/kwidx/" + path + ".json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+}
 function mkKwLoadMeta() {
-  return mkKwMeta || (mkKwMeta = fetch(mkKwBase() + "meta.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (m) { if (!m) mkKwMeta = null; return m; }));
+  return mkKwMeta || (mkKwMeta = Promise.all([
+    fetch(mkKwBase() + "meta.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+    mkKwFb("meta"),
+  ]).then(function (r) {
+    var st = r[0] && r[0].files ? r[0] : null, db = r[1] && r[1].files ? r[1] : null;
+    // 資料庫裡的索引，檔名不會有 .json（有的話其實是網站上的靜態檔）
+    if (db && Object.keys(db.files).some(function (w) { return /\.json$/.test(db.files[w].f); })) db = null;
+    if (db) db.src = "fb";
+    var m = st && db ? (String(db.built) >= String(st.built) ? db : st) : st || db;
+    if (!m) mkKwMeta = null;
+    return m;
+  }));
 }
 function mkKwLoadWord(word) {
   if (mkKwWord[word]) return mkKwWord[word];
   var p = mkKwLoadMeta().then(function (m) {
     var f = m && m.files && m.files[word];
     if (!f) return m ? [] : null;
-    return fetch(mkKwBase() + f.f + "?v=" + encodeURIComponent(m.built || "")).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-      if (!d) return null;
+    var got = m.src === "fb" ? mkKwFb("w/" + f.f).then(function (d) { return typeof d === "string" ? JSON.parse(d) : d; })
+      : fetch(mkKwBase() + f.f + "?v=" + encodeURIComponent(m.built || "")).then(function (r) { return r.ok ? r.json() : null; });
+    return got.then(function (d) {
+      if (!d || !d.s) return null;
       return d.s.map(function (x) {
         var bin = atob(x[1]), u8 = new Uint8Array(bin.length);
         for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);

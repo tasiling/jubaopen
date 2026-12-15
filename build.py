@@ -37,7 +37,7 @@ def bundle(page, scripts):
 if out.exists():
     shutil.rmtree(out)
 out.mkdir(parents=True)
-common = ["net.js", "audio.js", "engine.js"]
+common = ["net.js", "audio.js", "engine.js", "kwbuild.js"]
 _index = bundle("index.html", common + ["party.js", "cardgames.js", "mahjong.js", "tabletop.js", "host.js", "icons.js", "logo.js", "mjtiles.js", "rules.js", "app.js"])
 # 版本號：網站更新後，開著的頁面會發現 version.txt 不一樣，提示重新整理
 import hashlib

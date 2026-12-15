@@ -23,7 +23,7 @@ FAKE = """
 bank = json.load(open(DIST + "/bank.json", encoding="utf-8"))["songs"]
 song = [s for s in bank if (s.get("c") or "zh") in ("zh", "tw", "yue") and "score" not in (s.get("g") or "")][5]
 T = song["t"]
-urllib.request.urlopen(BASE + "/_reset")
+if "keep" not in sys.argv: urllib.request.urlopen(BASE + "/_reset")
 with sync_playwright() as pw:
     br = pw.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--autoplay-policy=no-user-gesture-required"])
     def page():

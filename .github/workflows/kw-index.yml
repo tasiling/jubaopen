@@ -1,14 +1,8 @@
-# 關鍵字接唱的歌詞索引：到 LRCLIB 查內建歌單的歌詞，只存雜湊片段（不存歌詞），放進網站的 kwidx/
-# 歌單（data/bank.txt）或建索引的程式改了會自動重建；也可以在 Actions 頁面手動按「Run workflow」
-name: 關鍵字接唱的歌詞索引
+# 關鍵字接唱的歌詞索引（備用）：到 LRCLIB 查內建歌單的歌詞，只存雜湊片段（不存歌詞），放進網站的 kwidx/
+# 平常改用曲庫管理頁的「建立歌詞索引」（存在資料庫）。這個流程只在 Actions 頁面手動按「Run workflow」時才跑。
+name: 關鍵字接唱的歌詞索引（備用）
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - "tools/build_kw_index.js"
-      - "data/bank.txt"
-      - ".github/workflows/kw-index.yml"
 permissions:
   contents: write
   pages: write
