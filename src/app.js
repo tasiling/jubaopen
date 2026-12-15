@@ -1868,13 +1868,13 @@
   // ── 13道線索 ──
   var c13Sel = [], c13Key = null, c13Mode = null, c13To = null, c13Side = "L";
   var C13_TYPE = { P: "人物", L: "地點", W: "兇器" }, C13_CAT = { M: "男", F: "女", I: "室內", O: "室外", C: "近戰", R: "遠程" };
-  var C13_MARK = { x: "✗", q: "？", s: "★" };
+  var C13_MARK = { x: "e-cross", q: "e-question", s: "e-star" };
+  function c13Rgb(hex) { var n = parseInt(String(hex).slice(1), 16) || 0; return (n >> 16 & 255) + "," + (n >> 8 & 255) + "," + (n & 255); }
   function c13Card(P, id, attrs, cls, mark) {
-    var t = id.charAt(0), i = Number(id.slice(1)), d = P.cards[t][i], col = P.colors[i] || ["?", "#888"];
-    var icon = { P: "🧑", L: "📍", W: "🗡️" }[t];
+    var t = id.charAt(0), i = Number(id.slice(1)), d = P.cards[t][i], col = P.colors[i] || ["?", "#888888"];
     var tag = attrs ? "button" : "span";
-    return "<" + tag + ' class="c13 t' + t + " " + (cls || "") + (mark ? " mk-" + mark : "") + '" style="--cc:' + col[1] + '"' + (attrs ? " " + attrs : "") + '><span class="c13-type">' + C13_TYPE[t] + "</span><i>" + icon + "</i><b>" + esc(d[0]) +
-      '</b><span class="c13-col"><em></em>' + col[0] + "・" + C13_CAT[d[1]] + "</span>" + (mark ? '<span class="c13-mk">' + C13_MARK[mark] + "</span>" : "") + "</" + tag + ">";
+    return "<" + tag + ' class="c13 t' + t + " " + (cls || "") + (mark ? " mk-" + mark : "") + '" style="--cc:' + col[1] + ";--cr:" + c13Rgb(col[1]) + '"' + (attrs ? " " + attrs : "") + '><span class="c13-type">' + C13_TYPE[t] + '</span><span class="c13-art">' + GI("e-c13" + t.toLowerCase() + i, "e") + "</span><b>" + esc(d[0]) +
+      '</b><span class="c13-col"><em></em>' + col[0] + "・" + C13_CAT[d[1]] + "</span>" + (mark ? '<span class="c13-mk">' + GI(C13_MARK[mark], "e") + "</span>" : "") + "</" + tag + ">";
   }
   // 推理筆記的記號存在這台裝置（每一局分開）
   var c13Marks = {}, c13MarkKey = null, c13LogF = "all";
@@ -1915,8 +1915,8 @@
     // 推理筆記：看得到的自動劃掉，其餘可以點一下做記號
     var vis = []; P.order.forEach(function (id) { if (id !== me && P.cases[id]) vis = vis.concat(P.cases[id]); }); vis = vis.concat(P.hand || []); P.known.forEach(function (k) { vis.push(k.card); });
     var accusing = mine && c13Mode === "accuse";
-    if (!accusing) h += '<details class="c13-note" open><summary>📒 推理筆記</summary><div class="c13-legend">看得到的牌已自動劃掉；點一下其他牌做記號：✗ 排除 → ？ 可疑 → ★ 最可能 → 清除</div>' + ["P", "L", "W"].map(function (t) {
-      return '<div class="c13-nrow"><span class="c13-nlab">' + C13_TYPE[t] + '</span><div class="c13-row">' + P.inPlay.filter(function (c) { return c.charAt(0) === t; }).map(function (c) {
+    if (!accusing) h += '<details class="c13-note" open><summary>📒 推理筆記</summary><div class="c13-legend">看得到的牌已自動劃掉；其他牌點一下做記號<span class="c13-steps"><span>' + GI("e-cross", "e") + '排除</span><span>' + GI("e-question", "e") + '可疑</span><span>' + GI("e-star", "e") + '最可能</span><span class="clr">再點一下清除</span></span></div>' + ["P", "L", "W"].map(function (t) {
+      return '<div class="c13-nrow"><span class="c13-nlab t' + t + '">' + C13_TYPE[t] + '</span><div class="c13-row">' + P.inPlay.filter(function (c) { return c.charAt(0) === t; }).map(function (c) {
         var out = vis.indexOf(c) >= 0;
         return c13Card(P, c, out ? null : 'data-a="c13Mark" data-v="' + c + '"', "xs" + (out ? " out" : ""), out ? null : c13Marks[c]);
       }).join("") + "</div></div>";
@@ -1939,7 +1939,7 @@
       } else {
         var pickOf = function (t) { return c13Sel.filter(function (x) { return x.charAt(0) === t; })[0]; };
         h += '<div class="c13-acc"><div class="c13-acc-h">☝️ 指控：依序選人物、地點、兇器各一個</div><div class="muted small-t">看得到的牌不能選；猜錯這回合就結束。你做的記號也會顯示。</div>' + ["P", "L", "W"].map(function (t) {
-          return '<div class="c13-nrow"><span class="c13-nlab">' + C13_TYPE[t] + '</span><div class="c13-row">' + P.inPlay.filter(function (c) { return c.charAt(0) === t; }).map(function (c) {
+          return '<div class="c13-nrow"><span class="c13-nlab t' + t + '">' + C13_TYPE[t] + '</span><div class="c13-row">' + P.inPlay.filter(function (c) { return c.charAt(0) === t; }).map(function (c) {
             var out = vis.indexOf(c) >= 0;
             return c13Card(P, c, out ? "disabled" : 'data-a="c13Acc" data-v="' + c + '"', "xs" + (out ? " out" : "") + (c13Sel.indexOf(c) >= 0 ? " sel" : ""), out ? null : c13Marks[c]);
           }).join("") + "</div></div>";
