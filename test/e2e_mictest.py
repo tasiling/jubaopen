@@ -16,8 +16,8 @@ FAKE = """
       const sc = S(), me = this, gum = !!window.__gum;
       setTimeout(() => {
         me.onstart && me.onstart();
-        const fail = sc === 'conflict' ? gum : sc === 'zhfail' ? /^zh/.test(me.lang) : sc === 'allfail';
-        if (fail) { me.onerror && me.onerror({ error: 'service-not-allowed', message: 'Speech recognition service is not available' }); me.onend && me.onend(); return; }
+        const fail = sc === 'conflict' ? gum : sc === 'zhfail' ? /^zh/.test(me.lang) : (sc === 'allfail' || sc === 'tcc');
+        if (fail) { me.onerror && me.onerror({ error: 'service-not-allowed', message: sc === 'tcc' ? 'Speech recognition service permission check has failed' : 'Speech recognition service is not available' }); me.onend && me.onend(); return; }
         me.onaudiostart && me.onaudiostart();
         setTimeout(() => {
           me.onresult && me.onresult({ resultIndex: 0, results: [Object.assign([{ transcript: /^zh/.test(me.lang) ? '今天天氣很好' : 'hello there' }], { isFinal: true })] });
@@ -67,6 +67,11 @@ with sync_playwright() as pw:
     t = p.inner_text("details.mic")
     check("中文和手機預設語言（en-AU）都不能用" in t and t.count("service-not-allowed") >= 3, "都不行 → 顯示兩種語言的錯誤細節")
     p.locator("details.mic").screenshot(path="/tmp/rshots/mic_allfail.png")
+    # Safari 的語音辨識權限被拒（iPhone 實測的訊息）
+    p = run("tcc")
+    t = p.inner_text("details.mic")
+    check("不准 Safari 使用語音辨識" in t and "隱私權與安全性 → 語音辨識" in t and "螢幕使用時間" in t, "權限檢查失敗 → 指到隱私權的語音辨識設定")
+    p.locator("details.mic").screenshot(path="/tmp/rshots/mic_tcc.png")
     # 正常
     p = run("ok")
     t = p.inner_text("details.mic")

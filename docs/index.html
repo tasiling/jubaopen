@@ -11218,8 +11218,12 @@ MKHost.prototype.flush = function () {
     });
   }
   // 語音辨識不能用時，依情況告訴玩家怎麼辦
-  function sttAdvice(why) {
+  function sttAdvice(why, msg) {
     var ua = navigator.userAgent || "", ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    msg = String(msg || "");
+    // Safari 的錯誤訊息直接說出卡在哪一關
+    if (ios && /speech recognition service permission check has failed/i.test(msg)) return "iPhone 不准 Safari 使用語音辨識（麥克風權限沒問題）。請到「設定 → 隱私權與安全性 → 語音辨識」把「Safari」打開；清單裡沒有 Safari 的話，到「設定 → 螢幕使用時間 → 內容與隱私權限制 → 語音辨識」改成「允許更改」。改好後把 Safari 從背景完全關掉再打開，重新測一次。";
+    if (/microphone permission check has failed/i.test(msg)) return "瀏覽器不能使用麥克風：" + (ios ? "請到「設定 → App → Safari → 麥克風」選「允許」，或在網址列左邊的「大小」選單 → 網站設定 → 麥克風 → 允許。" : "請在網址列左邊的網站設定裡允許麥克風。");
     var inApp = /Line\/|FBAN|FBAV|Instagram|MicroMessenger|Messenger|Discord/i.test(ua), iosOther = ios && /CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(ua);
     var good = ios ? "Safari" : "Chrome";
     var standalone = navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
@@ -11247,7 +11251,7 @@ MKHost.prototype.flush = function () {
     MKAudio.sttOnly("zh-TW", 5000, sayEl).then(function (a) {
       if (a.ok) { sttTest = { result: "單獨測語音辨識可以用" + (a.text ? "，聽到「" + a.text + "」" : "") + "。代表是「同時錄旋律和辨識」時才出問題，把這句話告訴我，我來改。", detail: "zh-TW：" + a.events.join(",") }; return render(); }
       var dev = navigator.language || "";
-      if (!dev || /^zh/i.test(dev)) { sttTest = { result: "單獨測也不能用。", detail: "zh-TW：" + sttDetail(a.why, a.msg, a.at) + "｜" + a.events.join(",") }; return render(); }
+      if (!dev || /^zh/i.test(dev)) { sttTest = { result: "單獨測也不能用。" + (/permission check has failed/i.test(a.msg) ? sttAdvice(a.why, a.msg) : ""), detail: "zh-TW：" + sttDetail(a.why, a.msg, a.at) + "｜" + a.events.join(",") }; return render(); }
       sttTest = { running: true, step: dev }; render();
       return MKAudio.sttOnly(dev, 5000, sayEl).then(function (b) {
         sttTest = b.ok
@@ -11271,7 +11275,7 @@ MKHost.prototype.flush = function () {
       ctrl.stop().then(function (res) {
         var voiced = res.contour.filter(function (x) { return x != null; }).length;
         var sec = voiced / 20;
-        micTest = { sttFail: !res.stt, detail: res.stt ? "" : sttDetail(res.sttWhy, res.sttMsg, res.sttAt, res.sttRestarts), result: "偵測到旋律 " + sec.toFixed(1) + " 秒" + (sec < 3 ? "（有點少：測試時大聲唱滿 5 秒，手機靠近嘴巴一點）" : "") + "；語音辨識：" + (res.stt ? "可以使用，聽到「" + (res.transcript || "（沒有聽到內容）") + "」" : "不能用。" + sttAdvice(res.sttWhy)) };
+        micTest = { sttFail: !res.stt, detail: res.stt ? "" : sttDetail(res.sttWhy, res.sttMsg, res.sttAt, res.sttRestarts), result: "偵測到旋律 " + sec.toFixed(1) + " 秒" + (sec < 3 ? "（有點少：測試時大聲唱滿 5 秒，手機靠近嘴巴一點）" : "") + "；語音辨識：" + (res.stt ? "可以使用，聽到「" + (res.transcript || "（沒有聽到內容）") + "」" : "不能用。" + sttAdvice(res.sttWhy, res.sttMsg)) };
         render();
       });
     }, 6000);
