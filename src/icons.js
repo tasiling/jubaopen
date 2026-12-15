@@ -657,6 +657,11 @@
     '<path d="M14 40 Q6 36 8 28 M14 44 Q6 48 8 56" fill="none" stroke="#e8621a" stroke-width="4" stroke-linecap="round"/>' +
     '<path d="M8 28 Q2 26 4 20 Q8 18 12 22 Q12 26 8 28 Z M8 56 Q2 58 4 62 Q8 64 12 60 Q12 58 8 56 Z" fill="' + L("scc", ORG) + '"/>' +
     '<ellipse cx="24" cy="42" rx="14" ry="9" fill="' + L("scb2", ORG) + '"/><circle cx="14" cy="40" r="1.6" fill="#1b1530"/>' + shine(22, 38, 5, 2, 0, 0.6));
+  // 音樂賓果的道具牌：換歌卡（兩張牌加上循環箭頭）
+  E.swapcard = g('<g transform="rotate(-12 22 34)"><rect x="6" y="14" width="26" height="36" rx="5" fill="' + L("swc1", PURP) + '"/><rect x="9" y="17" width="20" height="30" rx="3" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.4"/>' + '<path d="M15 38 V26 L23 24 V35" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="13.5" cy="38" r="2.6" fill="#fff"/><circle cx="21.5" cy="35.5" r="2.6" fill="#fff"/></g>' +
+    '<g transform="rotate(12 42 34)"><rect x="32" y="14" width="26" height="36" rx="5" fill="' + L("swc2", PINK) + '"/><rect x="35" y="17" width="20" height="30" rx="3" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.4"/>' + spark(45, 32, 7, "#fff3a8") + '</g>' +
+    '<path d="M18 9 Q32 0 46 9" fill="none" stroke="' + L("swa", CYAN, "h") + '" stroke-width="4" stroke-linecap="round"/><path d="M42 3 L48 10 L40 12 Z" fill="#3ef2ff"/>' +
+    '<path d="M46 57 Q32 64 18 57" fill="none" stroke="' + L("swa2", CYAN, "h") + '" stroke-width="4" stroke-linecap="round"/><path d="M22 63 L16 56 L24 54 Z" fill="#3ef2ff"/>' + shine(12, 22, 2, 5, -12, 0.55));
   // ── 13道線索：30 張牌的圖（人物、地點、兇器）──
   function bust(id, shirt, head, extra, face) {
     return '<path d="M8 64 Q8 44 32 44 Q56 44 56 64 Z" fill="' + L(id + "b", shirt) + '"/>' + '<rect x="27" y="36" width="10" height="9" rx="3" fill="' + L(id + "n", SKIN, "h") + '"/>' +

@@ -2272,14 +2272,18 @@
       ms.pool = pool.map(function (s) { return s.id; });
       ms.need = [1, 2, 10].indexOf(Number(room.settings.questions)) >= 0 ? Number(room.settings.questions) : 1;
       ms.cards = {}; ms.marks = {}; ms.locks = {}; ms.wrong = {};
+      // 道具牌：換歌卡（把已經放過、沒圈到的歌換成一首還沒放的歌），每人限用次數由房主設定
+      var sw = room.settings.bingoSwaps;
+      ms.swapMax = [0, 1, 2, 3].indexOf(sw) >= 0 ? sw : 2;
+      ms.swaps = {}; ms.fresh = {};
       room.players.forEach(function (p) {
         ms.cards[p.id] = shuffle(ms.pool.slice()).slice(0, BG.size * BG.size);
-        ms.marks[p.id] = {}; ms.locks[p.id] = {};
+        ms.marks[p.id] = {}; ms.locks[p.id] = {}; ms.swaps[p.id] = ms.swapMax;
         room.scores[p.id] = 0;
       });
       ms.calls = shuffle(ms.pool.slice());
       ms.ci = -1;
-      room.addLog("音樂賓果開始！" + (ms.need === 10 ? "整張卡圈滿" : "先連成 " + ms.need + " 條線") + "的人贏");
+      room.addLog("音樂賓果開始！" + (ms.need === 10 ? "整張卡圈滿" : "先連成 " + ms.need + " 條線") + "的人贏" + (ms.swapMax ? "；每人有 " + ms.swapMax + " 張換歌卡" : ""));
       bannerOf(room, "音樂賓果", "聽出是哪首歌，你的卡上有就點那一格！");
       this.next(room);
     },
@@ -2303,14 +2307,33 @@
       var at = ms.cur.clip ? ms.cur.clip.at : room.now();
       room.setTimer(at - room.now() + BG.listen * 1000, "p_call", at);
     },
+    // 這一格的歌已經放過、而且沒圈到（播放中的那首還不算錯過）
+    missed: function (room, pid, i) {
+      var ms = room.ms, card = ms.cards[pid] || [], at = ms.calls.indexOf(card[i]);
+      return !(ms.marks[pid] || {})[i] && at >= 0 && (at < ms.ci || (at === ms.ci && ms.step === "reveal"));
+    },
     act: function (room, pid, a, d) {
       var ms = room.ms;
-      if (a !== "mark") fail("無效的動作");
-      if (ms.step !== "listen") fail("等下一首歌");
       var card = ms.cards[pid];
       if (!card) fail("你沒有賓果卡");
       var i = Math.floor(Number(d.i));
       if (!(i >= 0 && i < card.length)) fail("沒有這一格");
+      if (a === "swap") {
+        if (!ms.swapMax) fail("這局沒有道具牌");
+        if (!(ms.swaps[pid] > 0)) fail("你的換歌卡用完了");
+        if (!this.missed(room, pid, i)) fail("只能換已經放過、你沒圈到的歌");
+        var later = ms.calls.slice(ms.ci + 1).filter(function (id) { return card.indexOf(id) < 0; });
+        if (!later.length) fail("後面沒有還沒放過的新歌可以換了");
+        var old = songById(room, card[i]);
+        card[i] = pick(later);
+        delete ms.locks[pid][i];
+        ms.swaps[pid]--;
+        ms.fresh[pid] = { i: i, ci: ms.ci };
+        room.addLog(name(room, pid) + " 用了換歌卡，把〈" + old.title + "〉換掉（還剩 " + ms.swaps[pid] + " 張）");
+        return;
+      }
+      if (a !== "mark") fail("無效的動作");
+      if (ms.step !== "listen") fail("等下一首歌");
       if (ms.marks[pid][i]) fail("這格已經圈過了");
       if (ms.locks[pid][i] != null && ms.locks[pid][i] >= ms.ci) fail("這格被鎖住了，等下一首歌");
       if (card[i] !== ms.cur.id) {
@@ -2340,10 +2363,12 @@
     view: function (room, pid) {
       var ms = room.ms, self = this, card = ms.cards[pid] || [], cur = ms.cur ? songById(room, ms.cur.id) : null, rev = ms.step === "reveal" || room.status === "ended";
       var prog = {};
-      room.players.forEach(function (p) { var m = ms.marks[p.id] || {}; prog[p.id] = { marked: Object.keys(m).length, lines: self.lines(m) }; });
+      room.players.forEach(function (p) { var m = ms.marks[p.id] || {}; prog[p.id] = { marked: Object.keys(m).length, lines: self.lines(m), swaps: (ms.swaps || {})[p.id] || 0 }; });
+      var fr = (ms.fresh || {})[pid];
       return {
         kind: "bingo", step: ms.step, need: ms.need, ci: ms.ci, calls: ms.calls.length,
-        card: card.map(function (id, i) { var s = songById(room, id); return { title: s.title, artist: s.artist, on: !!(ms.marks[pid] || {})[i], lock: (ms.locks[pid] || {})[i] != null && ms.locks[pid][i] >= ms.ci }; }),
+        card: card.map(function (id, i) { var s = songById(room, id); return { title: s.title, artist: s.artist, on: !!(ms.marks[pid] || {})[i], lock: (ms.locks[pid] || {})[i] != null && ms.locks[pid][i] >= ms.ci, missed: room.status === "playing" && self.missed(room, pid, i), fresh: !!(fr && fr.i === i && ms.ci - fr.ci <= 1) }; }),
+        swaps: (ms.swaps || {})[pid] || 0, swapMax: ms.swapMax || 0, canSwap: ms.calls.slice(ms.ci + 1).some(function (id) { return card.indexOf(id) < 0; }),
         playClip: ms.step === "listen" && ms.cur ? ms.cur.clip : null,
         last: rev && cur ? { title: cur.title, artist: cur.artist, onCard: card.indexOf(cur.id) >= 0, hits: ms.hits } : null,
         wrongNow: ms.wrong[pid] === ms.ci, prog: prog,

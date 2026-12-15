@@ -608,6 +608,7 @@ MKHost.prototype.handle = function (a) {
         if (a.liarDevil === "on" || a.liarDevil === "off") room.settings.liarDevil = a.liarDevil;
         if (a.unoStack === "on" || a.unoStack === "off") room.settings.unoStack = a.unoStack;
         if (a.c13Acts === "turn" || a.c13Acts === "glass") room.settings.c13Acts = a.c13Acts;
+        if (a.bingoSwaps !== undefined && [0, 1, 2, 3].indexOf(Number(a.bingoSwaps)) >= 0) room.settings.bingoSwaps = Number(a.bingoSwaps);
         if (a.masqSet === "classic" || a.masqSet === "random") room.settings.masqSet = a.masqSet;
         if (a.bots !== undefined && Number(a.bots) >= 0 && Number(a.bots) <= 7) room.settings.bots = Math.floor(Number(a.bots));
         if (a.banker === "cpu" || a.banker === "rotate") room.settings.banker = a.banker;

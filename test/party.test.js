@@ -285,6 +285,45 @@ const yearSongs = () => {
   }
   ok(r.status === "ended" && r.winnerId === p, "音樂賓果：連成一條線就贏");
 }
+{
+  // 道具牌：換歌卡
+  const { r, ps } = room("bingo", 2, yearSongs());
+  const ms = r.ms, p = ps[0].id, q = ps[1].id, B = Room.modes.bingo;
+  ok(ms.swapMax === 2 && ms.swaps[p] === 2 && r.view(p).party.swaps === 2, "音樂賓果：預設每人 2 張換歌卡");
+  // 讓第一首就是 p 卡上第 0 格的歌，不圈它
+  ms.calls = [ms.cards[p][0]].concat(ms.calls.filter((id) => id !== ms.cards[p][0]));
+  ms.ci = -1; B.next(r);
+  expectErr(() => r.act(p, "swap", { i: 0 }), "音樂賓果：正在放的歌還不算錯過，不能換");
+  expectErr(() => r.act(p, "swap", { i: 1 }), "音樂賓果：還沒放過的歌不能換");
+  fire();
+  ok(ms.step === "reveal" && r.view(p).party.card[0].missed && !r.view(p).party.card[1].missed, "音樂賓果：公布後，沒圈到的那格算錯過");
+  const before = ms.cards[p][0];
+  r.act(p, "swap", { i: 0 });
+  const after = ms.cards[p][0];
+  ok(after !== before && ms.calls.indexOf(after) > ms.ci && ms.cards[p].filter((x) => x === after).length === 1, "音樂賓果：換成一首後面才會放、卡上沒有的歌");
+  ok(ms.swaps[p] === 1 && r.view(p).party.card[0].fresh && !r.view(p).party.card[0].missed && r.view(q).party.prog[p].swaps === 1, "音樂賓果：換歌卡少一張，大家看得到剩幾張");
+  expectErr(() => r.act(p, "swap", { i: 0 }), "音樂賓果：換過的新歌還沒放，不能再換");
+  // 用完就不能再用
+  fire();
+  const missedIdx = ms.cards[p].findIndex((id, i) => B.missed(r, p, i));
+  ms.swaps[p] = 0;
+  if (missedIdx >= 0) expectErr(() => r.act(p, "swap", { i: missedIdx }), "音樂賓果：換歌卡用完就不能再換");
+  else { ms.ci = 5; ms.step = "reveal"; const k = ms.cards[p].findIndex((id, i) => B.missed(r, p, i)); expectErr(() => r.act(p, "swap", { i: k < 0 ? 0 : k }), "音樂賓果：換歌卡用完就不能再換"); }
+  // 換過的格子解除鎖定
+  ms.swaps[p] = 1; ms.step = "listen"; ms.ci = 3;
+  ms.calls = ms.calls.filter((id) => id !== ms.cards[p][2]); ms.calls.splice(1, 0, ms.cards[p][2]);
+  ms.locks[p][2] = ms.ci;
+  ok(B.missed(r, p, 2), "音樂賓果：測試準備：第 2 格是錯過的歌");
+  r.act(p, "swap", { i: 2 });
+  ok(ms.locks[p][2] === undefined && !r.view(p).party.card[2].lock, "音樂賓果：換掉的格子不再鎖住");
+}
+{
+  const { r, ps } = (() => { timers = []; const r = new Room("1234", opts("bingo")); r.settings.questions = 1; r.settings.bingoSwaps = 0; const a = r.addPlayer("甲"); r.start(a.id, yearSongs()); return { r, ps: r.players }; })();
+  const p = ps[0].id, ms = r.ms;
+  ms.calls = [ms.cards[p][0]].concat(ms.calls.filter((id) => id !== ms.cards[p][0])); ms.ci = -1; Room.modes.bingo.next(r); fire();
+  ok(ms.swapMax === 0 && r.view(p).party.swapMax === 0, "音樂賓果：房主可以關掉道具牌");
+  expectErr(() => r.act(p, "swap", { i: 0 }), "音樂賓果：關掉道具牌時不能換歌");
+}
 
 // ── 騙子酒吧 ──
 {

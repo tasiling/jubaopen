@@ -1326,6 +1326,7 @@ class Room {
       liarDevil: this.settings.liarDevil || "off",
       unoStack: this.settings.unoStack || "on",
       c13Acts: this.settings.c13Acts === "glass" ? "glass" : "turn",
+      bingoSwaps: [0, 1, 2, 3].indexOf(this.settings.bingoSwaps) >= 0 ? this.settings.bingoSwaps : 2,
       masqSet: this.settings.masqSet || "classic",
       bots: Number(this.settings.bots) || 0,
       banker: this.settings.banker || "cpu",
