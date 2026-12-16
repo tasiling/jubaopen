@@ -587,7 +587,7 @@
         var c = X.char && P.chars[X.char];
         var inner = '<div class="fs-sh"><b>' + fsN(P, p) + (p === M ? "（你）" : "") + "</b>" + tags + "</div>" + '<div class="fs-sc">' + (c ? esc(c.n) + "「" + esc(c.s) + "」" : "挑角色中") + "・手牌 " + X.hand + (X.id && p !== M ? '・<span style="color:' + idc + '">' + P.idName[X.id] + "</span>" : "") + "</div>" + fsIntel(P, X.intel) + (X.alive ? "" : '<div class="fs-dead">' + GI("e-skull", "e") + "出局</div>");
         var a = can ? 'data-a="x.tgt" data-v="' + p + '"' : 'data-a="x.who" data-v="' + p + '"';
-        return "<button " + a + ' class="fs-seat' + (X.alive ? "" : " dead") + (can ? " can" : "") + (fs.who === p && !can ? " who" : "") + (F && F.at === p ? " at" : "") + (P.turn === p ? " turn" : "") + '">' + inner + "</button>";
+        return "<button " + a + ' class="fs-seat' + (X.alive ? "" : " dead") + (can ? " can" : "") + (fs.who === p && !can ? " sel" : "") + (F && F.at === p ? " at" : "") + (P.turn === p ? " turn" : "") + '">' + inner + "</button>";
       }).join("") + "</div>";
       if (tgtMode) h += '<p class="muted small-t" style="text-align:center">點上面一位玩家當目標　' + btn("cancel", "取消", null, "ghost small") + "</p>";
       // 點座位：角色卡
