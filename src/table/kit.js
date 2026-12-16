@@ -50,6 +50,8 @@
     else { var x = extra && extra(k, a); if (!x) return ""; t = x.t; b = x.b; }
     return '<div class="tbx-layer"><button type="button" class="veil" tabindex="-1" data-a="x.sheet" data-v="" aria-label="關閉"></button><div class="tb-dlg k-' + k + '" role="dialog" aria-modal="true" aria-label="' + esc(t) + '"><div class="dh"><h3>' + esc(t) + '</h3><button type="button" data-a="x.sheet" data-v="">關閉</button></div><div class="db">' + b + "</div></div></div>";
   }
+  T.sheets = sheetHtml; // 自己排版的畫面（風聲）直接拿面板用
+  T.ST = ST;
   T.sheet = function (v) { if (v !== undefined) { sheet = v || ""; U.render(); } return sheet; };
 
   // ── 狀態變化：換階段時收掉面板、輪到自己時震一下 ──

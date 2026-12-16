@@ -49,7 +49,7 @@ with sync_playwright() as pw:
     a.evaluate("""(pa) => MK_TEST_ROOM((r, M) => { M.fengsheng.startTurn(r, pa); r.ms.hand[pa].push({ id: 'pz', f: 'probe', c: 'R', m: 'mi', pe: 'dxx' }); })""", me_a)
     check(wait_for(lambda: "當情報傳出去" in a.inner_text(".tb-say")), "輪到全零")
     pz = a.locator(".fs-hand [data-v=pz]").inner_text()
-    check("紅摸" in pz and "藍棄" in pz and "神" not in pz, "試探牌只寫紅方、藍方")
+    check("摸紅" in pz and "棄藍" in pz and "神" not in pz, "試探牌只寫紅方、藍方")
     a.screenshot(path="/tmp/bigshots/fs_teams.png")
     check(not errs, "沒有 JS 錯誤" + (": " + "; ".join(errs[:3]) if errs else ""))
     br.close()

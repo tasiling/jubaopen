@@ -132,17 +132,19 @@ with sync_playwright() as pw:
     check("你是" in a.inner_text(".goal"), "風聲：看得到自己的身分")
     a.screenshot(path=SHOTS + "big_fs_pick.png", full_page=True)
     for p in ps: p.locator(".fs-pick").first.click()
-    check(wait_for(lambda: a.locator(".fs-seat").count() == 4, 8000), "風聲：大家挑完，看得到其他 4 個人")
+    check(wait_for(lambda: a.locator(".fs-seat").count() == 5, 8000), "風聲：大家挑完，5 個座位圍成一圈")
     check(wait_for(lambda: a.locator(".fs-intro").count() == 1, 5000), "風聲：開局顯示「這局你要做什麼」")
     for p in ps:
         if p.locator("[data-a=\"x.introOk\"]").count(): p.click("[data-a=\"x.introOk\"]")
     sent = accepted = 0
     t0 = time.time()
-    while time.time() - t0 < 45 and not (sent and accepted):
+    while time.time() - t0 < 100 and not (sent and accepted):
         for p in ps:
             try:
                 if p.locator("[data-a=\"x.accept\"]").count():
                     p.click("[data-a=\"x.accept\"]"); accepted += 1; p.wait_for_timeout(300); continue
+                for q in ("letgo", "nodeny"): # 能插手的人要按過才往下走
+                    if p.locator("[data-a=\"x." + q + "\"]").count(): p.locator("[data-a=\"x." + q + "\"]").first.click(); p.wait_for_timeout(200)
                 if "當情報傳出去" in head(p) and p.locator(".fs-hand .fs-card").count():
                     p.locator(".fs-hand .fs-card").first.click(); p.wait_for_timeout(150)
                     if p.locator("[data-a=\"x.sendGo\"]").count(): p.click("[data-a=\"x.sendGo\"]")

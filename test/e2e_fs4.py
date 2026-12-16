@@ -67,7 +67,7 @@ with sync_playwright() as pw:
     a.click("[data-a=\"x.ultFac\"][data-v=B]"); check(wait_for(lambda: G("ms.open[pb]") == 1 and "已公開" in b.inner_text(".fs-me")), "猜中：身分公開，弟弟自己也看得到「已公開」")
     check(wait_for(lambda: a.locator(".fs-seat .fid").count() == 1), "座位上直接寫出公開的身分")
 
-    turn("priest", 2); a.click(ult); seat().click(); wait_for(lambda: G("(ms.secret && ms.secret[pa] || []).length") or True); time.sleep(.6); a.click(".fs-me"); check(wait_for(lambda: a.locator(".fs-sec").count() == 1 and "軍情處" in a.locator(".fs-sec").inner_html()), "神父懺悔：結果寫在自己的線索裡"); a.click(".dh button")
+    turn("priest", 2); a.click(ult); seat().click(); wait_for(lambda: G("(ms.secret && ms.secret[pa] || []).length") or True); time.sleep(.6); a.click(".fs-me"); check(wait_for(lambda: a.locator(".tb-dlg .fs-sec").count() == 1 and "軍情處" in a.locator(".tb-dlg .fs-sec").inner_html()), "神父懺悔：結果寫在自己的線索裡"); a.click(".dh button")
     check("偷看 弟弟" not in b.inner_text("#app"), "別人看不到懺悔的結果")
 
     turn("shopkeeper", 3); a.click(ult); seat().click(); check(wait_for(lambda: a.locator("[data-a=\"x.lookTake\"]").count() == 2), "掌櫃盤點：看到弟弟的 2 張手牌")
@@ -94,8 +94,8 @@ with sync_playwright() as pw:
     flow("butler", 1, "", True); a.click(ult); a.click("[data-a=\"x.ultSend\"]"); check(wait_for(lambda: G("ms.flow && ms.flow.at === pb")), "管家送客：情報退給弟弟")
     check(wait_for(lambda: b.locator("[data-a=\"x.accept\"]").count() == 1 and b.locator("[data-a=\"x.decline\"]").count() == 0 and "一定要收" in b.inner_text(".tb-say")), "弟弟一定要收：沒有「不收」可以按")
     flow("pianist", 2, "", True); a.click(ult); a.locator(".fs-hand .fs-card.lit").first.click(); check(wait_for(lambda: G("ms.hand[pa].some(x => x.id === 'zz')")), "琴師變調：換下來的情報到手上")
-    flow("captain", 2, "", False); a.click(ult); check(a.locator(".fs-seat.can").count() == 1 and a.locator("[data-a=\"x.tgt\"]").count() == 2, "船長改航：不能選傳出的人和原本的人"); a.locator(".tb-acts [data-a=\"x.tgt\"]").click(); check(wait_for(lambda: G("ms.flow && ms.flow.at === pa")), "情報移到自己面前")
-    flow("decoder", 2, "", False); a.click(ult); a.click("[data-a=\"x.ultSend\"]"); check(wait_for(lambda: b.locator(".fs-flow .fs-card").count() == 1 and "已經翻開" in a.inner_text(".fs-flow")), "譯電員破解：大家都看到內容")
+    flow("captain", 2, "", False); a.click(ult); check(a.locator(".fs-seat.can").count() == 2 and a.locator(".tb-acts [data-a=\"x.tgt\"]").count() == 1, "船長改航：不能選傳出的人和原本的人"); a.locator(".tb-acts [data-a=\"x.tgt\"]").click(); check(wait_for(lambda: G("ms.flow && ms.flow.at === pa")), "情報移到自己面前")
+    flow("decoder", 2, "", False); a.click(ult); a.click("[data-a=\"x.ultSend\"]"); check(wait_for(lambda: b.locator(".fs-flow em").count() == 1 and "已翻開" in a.inner_text(".fs-flow")), "譯電員破解：大家都看到內容")
     flow("dancer", 2, "", False); a.click(ult); a.click("[data-a=\"x.ultSend\"]"); check(wait_for(lambda: "一定要收" in a.inner_text(".fs-flow")), "舞女迷魂：一定要收")
     br.close()
 check(not errs, "沒有 JS 錯誤" + ("：" + " | ".join(errs[:5]) if errs else ""))

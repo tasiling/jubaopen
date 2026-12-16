@@ -57,7 +57,7 @@ with sync_playwright() as pw:
     b.wait_for_timeout(500); check(b.locator(".ev-others .ev-pl").first.locator(".ev-mini").count() == 1 and b.locator(".ev-others .ev-mini").count() == 2, "別人還看不到我的新物種")
     a.click('[data-a="x.reset"]'); check(wait_for(lambda: a.locator(".mine .ev-sp").count() == 1 and a.locator(".ev-hand .ev-card").count() == 3), "全部重來")
     a.locator(".mine .ev-chip").count(); a.click('[data-a="x.done"]'); check(wait_for(lambda: "等" in head(a) and "弟弟" in head(a)), "出完後寫出在等誰"); shot(a, "04_等別人")
-    b.click('[data-a="x.done"]'); c.click('[data-a="x.done"]'); check(wait_for(lambda: "進食" in head(b) or "餵" in head(b)), "都好了就一起翻開、開始進食")
+    b.click('[data-a="x.done"]'); c.click('[data-a="x.done"]'); check(wait_for(lambda: "進食" in head(b) or "吃東西" in head(b)), "都好了就一起翻開、開始進食")
     for p in ps: p.close()
 
     # ── 擺好的場面：進食、獵捕、看說明 ──
