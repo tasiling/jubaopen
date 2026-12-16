@@ -1663,7 +1663,7 @@ body.qk-on { background: #FAF3E6; padding: 0; } .qk-on #banner, .qk-on #turnTip 
 @media (max-width: 680px) { .qkx .pv { grid-template-columns: 1fr; gap: 8px; } .qkx .pv dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; } .qkx .qk-dlg { --bh: 54px; --bf: 20px; } .qkx .db { padding: 10px 8px; } }
 @media (prefers-reduced-motion: reduce) { .qkx *, .qkx *::before { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition: none !important; } }
 </style>
-<script>window.MK_VERSION="fdf2f0ecf9";</script>
+<script>window.MK_VERSION="b0faafd354";</script>
 </head>
 <body>
 <div id="app" class="wrap"></div>
@@ -12958,15 +12958,18 @@ var MK_THEMES = {
   anime: function (s) { return s.tags.indexOf("anime") >= 0 && !/^動畫電影/.test(s.src); },
   disney: function (s) { return /^動畫電影/.test(s.src); },
   kids: function (s) { return s.tags.indexOf("kids") >= 0; },
-  folk: function (s) { return s.tags.indexOf("folk") >= 0; }
+  folk: function (s) { return s.tags.indexOf("folk") >= 0; },
+  mermaid: function (s) { return s.tags.indexOf("mermaid") >= 0; }
 };
+// 專屬歌單：不分語言，選了就整份都出
+var MK_THEME_ANYLANG = { mermaid: 1 };
 // 語言和主題要同時符合：例如選「華語」＋「新歌排行」，就只出華語的新歌
 function mkThemeOk(s, themes, cats) {
   if (s.tags.indexOf("score") >= 0) return false; // 純配樂不能唱
-  if (cats.indexOf(s.cat) < 0) return false;
+  var langOk = cats.indexOf(s.cat) >= 0;
   for (var i = 0; i < themes.length; i++) {
     var f = MK_THEMES[themes[i]];
-    if (f && f(s)) return true;
+    if (f && (langOk || MK_THEME_ANYLANG[themes[i]]) && f(s)) return true;
   }
   return false;
 }
@@ -13012,7 +13015,8 @@ MKHost.prototype.loadBank = function () {
         var s = {
           id: x.k, title: x.t, alts: x.x || [], artist: x.a, year: x.y, cat: x.c, difficulty: diff,
           tags: tags, src: x.s || "",
-          prompt: "", answer: "", preview: x.p ? pu + x.p : "", art: x.r ? pa + x.r + "/200x200bb.jpg" : "",
+          // x.o：放在網站上的自家音檔（專屬歌單），路徑不接 Apple 的網址
+          prompt: "", answer: "", preview: x.p ? (x.o ? (cfg.ownBase || "") + x.p : pu + x.p) : "", art: x.r ? (x.o ? (cfg.ownBase || "") + x.r : pa + x.r + "/200x200bb.jpg") : "",
           stopAt: 12 + (h % 121) / 10,
           artistFirst: first[x.a] || 0, artistCount: cnt[x.a] || 0
         };
@@ -17121,7 +17125,8 @@ MKHost.prototype.flush = function () {
       }).join("") + "</div>";
     }).join("");
   }
-  var THEMES = [["hot", "熱門金曲"], ["ktv", "KTV 熱門點歌"], ["new", "新歌排行"], ["douyin", "抖音熱歌"], ["drama", "偶像劇・台劇"], ["cdrama", "陸劇・古裝・港劇"], ["movie", "電影主題曲"], ["kdrama", "韓劇 OST"], ["jdrama", "日劇"], ["anime", "動漫"], ["disney", "迪士尼・動畫電影"], ["kids", "兒歌"], ["folk", "校園民歌"]];
+  var OWN_LISTS = { mermaid: 1 }; // 自家音檔做的專屬歌單（不分語言）
+  var THEMES = [["hot", "熱門金曲"], ["ktv", "KTV 熱門點歌"], ["new", "新歌排行"], ["douyin", "抖音熱歌"], ["drama", "偶像劇・台劇"], ["cdrama", "陸劇・古裝・港劇"], ["movie", "電影主題曲"], ["kdrama", "韓劇 OST"], ["jdrama", "日劇"], ["anime", "動漫"], ["disney", "迪士尼・動畫電影"], ["kids", "兒歌"], ["folk", "校園民歌"], ["mermaid", "真珠美人魚"]];
   var CATS = [["zh", "華語"], ["tw", "台語"], ["yue", "粵語"], ["en", "西洋"], ["kr", "韓語"], ["jp", "日語"], ["ot", "其他"]];
   var SILENT = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
 
@@ -17870,19 +17875,24 @@ MKHost.prototype.flush = function () {
       if (modeUsesSongs(S.mode, { drawSource: S.drawSource })) h += '<div class="muted small-t">曲庫</div><div class="seg"><button data-a="setDemo" data-v="0" class="' + (S.useDemo ? "" : "on") + '">內建歌單</button><button data-a="setDemo" data-v="1" class="' + (S.useDemo ? "on" : "") + '">示範曲庫</button></div>';
       if (modeUsesSongs(S.mode, { drawSource: S.drawSource }) && !S.useDemo) {
         var ths = (S.lib && S.lib.themes) || ["hot"], tc = (S.lib && S.lib.themeCounts) || {};
+        var thBtn = function (c) { return '<button data-a="setTheme" data-v="' + c[0] + '" class="' + (ths.indexOf(c[0]) >= 0 ? "on" : "") + '">' + c[1] + (tc[c[0]] != null ? "（" + tc[c[0]] + "）" : "") + "</button>"; };
         var cs = (S.lib && S.lib.cats) || ["zh"];
         var byArt = S.lib && S.lib.pickBy === "artist";
         h += '<div class="muted small-t">選歌方式</div><div class="seg"><button data-a="setPickBy" data-v="theme" class="' + (byArt ? "" : "on") + '">依語言與主題</button><button data-a="setPickBy" data-v="artist" class="' + (byArt ? "on" : "") + '">🎤 指定歌手</button></div>';
         if (byArt) h += artistPicker(S.lib);
         else {
         h += '<div class="muted small-t">語言（可複選）</div><div class="seg wrap">' + CATS.map(function (c) { return '<button data-a="setCat" data-v="' + c[0] + '" class="' + (cs.indexOf(c[0]) >= 0 ? "on" : "") + '">' + c[1] + "</button>"; }).join("") + "</div>";
-        h += '<div class="muted small-t">主題（可複選，括號是符合所選語言的歌數）</div><div class="seg wrap">' + THEMES.map(function (c) { return '<button data-a="setTheme" data-v="' + c[0] + '" class="' + (ths.indexOf(c[0]) >= 0 ? "on" : "") + '">' + c[1] + (tc[c[0]] != null ? "（" + tc[c[0]] + "）" : "") + "</button>"; }).join("") + "</div>";
+        h += '<div class="muted small-t">主題（可複選，括號是符合所選語言的歌數）</div><div class="seg wrap">' + THEMES.filter(function (c) { return !OWN_LISTS[c[0]]; }).map(thBtn).join("") + "</div>";
+        var own = THEMES.filter(function (c) { return OWN_LISTS[c[0]] && tc[c[0]]; });
+        if (own.length) h += '<div class="muted small-t">專屬歌單（不分語言，選了就整份出題）</div><div class="seg wrap">' + own.map(thBtn).join("") + "</div>";
         }
       }
     }
     else { var extra = ((MODES[S.mode].counts ? "，" + MODES[S.mode].label + " " + (MODES[S.mode].countLabels ? MODES[S.mode].countLabels[S.qTotalSetting] || S.qTotalSetting : S.qTotalSetting + MODES[S.mode].unit) : "") + (S.mode === "hum" ? "，" + (S.humStyle === "zhuyin" ? "隨機注音" : "用哼的") : "") + (S.mode === "liarbar" ? (S.liarDevil === "on" ? "，有惡魔牌" : "，沒有惡魔牌") : "") + (S.mode === "uno" ? (S.unoStack === "off" ? "，+2／+4 不疊加" : "，+2／+4 可以疊加") : "") + (S.mode === "masq" ? (S.masqSet === "random" ? "，隨機面具" : "，經典面具") : "") + (S.mode === "fengsheng" && S.fsSplit === "teams" && S.players.length + (Number(S.bots) || 0) === 4 ? "，2 紅對 2 藍" : "") + (MODES[S.mode].seats && Number(S.bots) ? "，電腦 " + S.bots + " 位" : "") + (S.mode === "blackjack" || S.mode === "tenhalf" ? (S.banker === "rotate" ? "，輪流當莊" : "，電腦當莊") : "") + (S.mode === "guess" ? "，難度：" + guessLvName(S.guessLevel) + "（" + guessLvDesc(S.guessLevel) + "）" : "")); if (extra) h += '<div class="setting-sum">房主的設定：' + extra.replace(/^，/, "") + "</div>"; }
     function nameOf(list, k) { return (list.filter(function (x) { return x[0] === k; })[0] || [k, k])[1]; }
-    var lib = S.lib || {}, thNames = (lib.cats || ["zh"]).map(function (c) { return nameOf(CATS, c); }).join("、") + "的" + (lib.themes || ["hot"]).map(function (t) { return nameOf(THEMES, t); }).join("、");
+    var lib = S.lib || {}, thAll = lib.themes || ["hot"], thLang = thAll.filter(function (t) { return !OWN_LISTS[t]; }), thOwn = thAll.filter(function (t) { return OWN_LISTS[t]; });
+    // 專屬歌單不分語言，不加「華語的」
+    var thNames = (thLang.length ? (lib.cats || ["zh"]).map(function (c) { return nameOf(CATS, c); }).join("、") + "的" + thLang.map(function (t) { return nameOf(THEMES, t); }).join("、") : "") + (thLang.length && thOwn.length ? "，加上" : "") + thOwn.map(function (t) { return nameOf(THEMES, t); }).join("、");
     if (lib.pickBy === "artist") thNames = (lib.artists || []).length ? (lib.artists.length > 4 ? lib.artists.slice(0, 4).join("、") + " 等 " + lib.artists.length + " 位歌手" : lib.artists.join("、")) + "的歌" : "還沒選歌手";
     if (modeUsesSongs(S.mode, { drawSource: S.drawSource })) h += '<div class="muted small-t">' + (S.useDemo ? "這局使用示範曲庫（歌名與歌詞都是示範文字，沒有原曲片段）。" : "這局的歌：" + esc(thNames) + (lib.count != null ? "，共 " + lib.count + " 首" + (lib.mine ? "，含你自己加的 " + lib.mine + " 首" : "") : "，讀取中…") + "。" + (lib.pending ? "另外有 " + lib.pending + " 首新歌正在查原曲片段，查到就會加進來（第一次大約需要 " + Math.ceil(lib.pending * 3.5 / 60) + " 分鐘，之後就不用再等）。" : "") + (lib.look && lib.look.err ? "有 " + lib.look.err + " 首查片段時連線失敗（" + esc(lib.look.lastErr || "") + "），下次開房會再試。" : "")) + "</div>";
     var minP = MD.min, maxP = MD.max || 99, seatN = S.players.length + (MD.seats ? Math.min(Number(S.bots) || 0, MD.seats[1] - S.players.length) : 0);

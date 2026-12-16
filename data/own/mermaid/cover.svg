@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7fe3f0"/>
+      <stop offset="0.55" stop-color="#3a8fd8"/>
+      <stop offset="1" stop-color="#2b3f9e"/>
+    </linearGradient>
+    <radialGradient id="pearl" cx="0.38" cy="0.34" r="0.7">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.45" stop-color="#fde8f3"/>
+      <stop offset="0.8" stop-color="#e7c6e6"/>
+      <stop offset="1" stop-color="#b99bd3"/>
+    </radialGradient>
+    <linearGradient id="shell" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd1e6"/>
+      <stop offset="1" stop-color="#f08bbd"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="200" height="200" fill="url(#sea)"/>
+  <g fill="#fff" opacity="0.18">
+    <path d="M0 52 Q25 40 50 52 T100 52 T150 52 T200 52 V60 Q175 48 150 60 T100 60 T50 60 T0 60Z"/>
+    <path d="M0 84 Q25 74 50 84 T100 84 T150 84 T200 84 V89 Q175 79 150 89 T100 89 T50 89 T0 89Z"/>
+  </g>
+  <g fill="none" stroke="#fff" stroke-width="2" opacity="0.7">
+    <circle cx="40" cy="120" r="7"/><circle cx="30" cy="98" r="4"/><circle cx="44" cy="80" r="3"/>
+    <circle cx="164" cy="108" r="6"/><circle cx="172" cy="86" r="3.5"/>
+  </g>
+  <circle cx="100" cy="112" r="52" fill="url(#glow)"/>
+  <!-- 貝殼上蓋 -->
+  <path d="M46 118 Q48 62 100 56 Q152 62 154 118 Z" fill="url(#shell)" stroke="#d9629d" stroke-width="2.5" stroke-linejoin="round"/>
+  <g stroke="#d9629d" stroke-width="2" opacity="0.55" fill="none">
+    <path d="M100 58 V116"/><path d="M78 62 Q72 90 70 117"/><path d="M122 62 Q128 90 130 117"/>
+    <path d="M60 74 Q54 96 56 117"/><path d="M140 74 Q146 96 144 117"/>
+  </g>
+  <!-- 貝殼下半 -->
+  <path d="M42 126 Q100 182 158 126 Q100 140 42 126 Z" fill="url(#shell)" stroke="#d9629d" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="100" cy="124" r="21" fill="url(#pearl)" stroke="#c9a6dc" stroke-width="1.5"/>
+  <ellipse cx="93" cy="116" rx="6" ry="4" fill="#fff" opacity="0.9" transform="rotate(-30 93 116)"/>
+  <g fill="#fff">
+    <path d="M150 36 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" opacity="0.9"/>
+    <path d="M58 30 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" opacity="0.8"/>
+  </g>
+</svg>

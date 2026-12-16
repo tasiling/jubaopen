@@ -80,6 +80,33 @@ def build():
                 **({"st": store} if store else {}),
                 "k": "b" + format(h, "x"),
             })
+    # 專屬歌單：自家音檔（data/own/<歌單>/），不到 Apple 查
+    own = D / "own.txt"
+    if own.exists():
+        cat, lst = None, None
+        for line in own.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            if line.startswith("@"):
+                cat, lst = line[1:].split()[:2]
+                continue
+            f = [c.strip() for c in line.split("|")]
+            titles = [t.strip() for t in f[0].split("/") if t.strip()]
+            audio = D / "own" / lst / f[5]
+            if not audio.exists():
+                missing += 1
+                continue
+            tags = [lst, "x"] + [t for t in (f[3].split(",") if f[3] else []) if t not in (lst, "x")]
+            cover = D / "own" / lst / "cover.svg"
+            out.append({
+                "t": titles[0], **({"x": titles[1:]} if len(titles) > 1 else {}), "a": f[1],
+                "y": int(f[2]) if f[2].isdigit() else 0, "c": cat, "g": ",".join(tags),
+                **({"s": f[4]} if f[4] else {}),
+                "p": "own/" + lst + "/" + f[5], "o": 1,
+                **({"r": "own/" + lst + "/cover.svg"} if cover.exists() else {}),
+                "k": "b" + format(fnv(titles[0] + "|" + f[1] + "|" + lst), "x"),
+            })
     return {"pre": prefix, "songs": out}, missing
 
 

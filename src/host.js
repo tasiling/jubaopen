@@ -36,15 +36,18 @@ var MK_THEMES = {
   anime: function (s) { return s.tags.indexOf("anime") >= 0 && !/^動畫電影/.test(s.src); },
   disney: function (s) { return /^動畫電影/.test(s.src); },
   kids: function (s) { return s.tags.indexOf("kids") >= 0; },
-  folk: function (s) { return s.tags.indexOf("folk") >= 0; }
+  folk: function (s) { return s.tags.indexOf("folk") >= 0; },
+  mermaid: function (s) { return s.tags.indexOf("mermaid") >= 0; }
 };
+// 專屬歌單：不分語言，選了就整份都出
+var MK_THEME_ANYLANG = { mermaid: 1 };
 // 語言和主題要同時符合：例如選「華語」＋「新歌排行」，就只出華語的新歌
 function mkThemeOk(s, themes, cats) {
   if (s.tags.indexOf("score") >= 0) return false; // 純配樂不能唱
-  if (cats.indexOf(s.cat) < 0) return false;
+  var langOk = cats.indexOf(s.cat) >= 0;
   for (var i = 0; i < themes.length; i++) {
     var f = MK_THEMES[themes[i]];
-    if (f && f(s)) return true;
+    if (f && (langOk || MK_THEME_ANYLANG[themes[i]]) && f(s)) return true;
   }
   return false;
 }
@@ -90,7 +93,8 @@ MKHost.prototype.loadBank = function () {
         var s = {
           id: x.k, title: x.t, alts: x.x || [], artist: x.a, year: x.y, cat: x.c, difficulty: diff,
           tags: tags, src: x.s || "",
-          prompt: "", answer: "", preview: x.p ? pu + x.p : "", art: x.r ? pa + x.r + "/200x200bb.jpg" : "",
+          // x.o：放在網站上的自家音檔（專屬歌單），路徑不接 Apple 的網址
+          prompt: "", answer: "", preview: x.p ? (x.o ? (cfg.ownBase || "") + x.p : pu + x.p) : "", art: x.r ? (x.o ? (cfg.ownBase || "") + x.r : pa + x.r + "/200x200bb.jpg") : "",
           stopAt: 12 + (h % 121) / 10,
           artistFirst: first[x.a] || 0, artistCount: cnt[x.a] || 0
         };

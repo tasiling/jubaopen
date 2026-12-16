@@ -86,6 +86,8 @@ if args.kwidx:
     kwidx = pathlib.Path(args.kwidx)
 if kwidx.exists():
     shutil.copytree(kwidx, out / "kwidx")
+if (ROOT / "data" / "own").exists():  # 專屬歌單的音檔（data/own.txt 列歌名）
+    shutil.copytree(ROOT / "data" / "own", out / "own", ignore=shutil.ignore_patterns("*.txt", "*.json", "_*"))
 (out / "moved.txt").write_text("jubaopen")  # 新網址的記號：舊網址查得到它就自動轉過去
 
 # 內建歌單
