@@ -1033,7 +1033,7 @@
     },
   });
 
-  var EXPORTS = { deck52: deck52, b2type: b2type, b2beats: b2beats, fsPts: fsPts, fsMatch: fsMatch, listOf: listOf, eval5: eval5, eval3: eval3, pkcmp: pkcmp, best7: best7, cpAuto: cpAuto, cpValid: cpValid, cpSpecial: cpSpecial, bjValue: bjValue, thValue: thValue };
+  var EXPORTS = { deck52: deck52, b2type: b2type, b2beats: b2beats, b2all: b2all, b2sort: b2sort, b2val: b2val, combos: combos, fsPts: fsPts, fsMatch: fsMatch, listOf: listOf, eval5: eval5, eval3: eval3, pkcmp: pkcmp, best7: best7, cpAuto: cpAuto, cpValid: cpValid, cpSpecial: cpSpecial, bjValue: bjValue, thValue: thValue };
   if (typeof module !== "undefined") module.exports = EXPORTS;
   if (typeof window !== "undefined") window.MK_CARDS = EXPORTS;
 })(typeof Room !== "undefined" ? { Room: Room, shuffle: shuffle, pick: pick, fail: fail } : require("./engine.js"));

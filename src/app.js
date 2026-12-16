@@ -1498,9 +1498,12 @@
     var can = {};
     P.canPlay.forEach(function (id) { can[id] = 1; });
     h += '<div class="muted small-t">你的手牌（' + P.hand.length + " 張）" + (mine ? (P.pending ? "：亮的牌可以疊上去" : "：亮的牌可以出") : "") + "</div>";
-    h += '<div class="uno-hand">' + P.hand.map(function (c) {
-      var ok = mine && can[c.id];
-      return unoCard(c, ok ? 'data-a="unoPlay" data-id="' + esc(c.id) + '"' : "disabled", ok ? "can" : mine ? "dim" : "") ;
+    var um = hsMode.uno || "color", UC = { r: 0, y: 1, g: 2, b: 3, w: 4 }, UV = function (c) { var n = Number(c.v); return isNaN(n) ? { skip: 10, rev: 11, d2: 12, wild: 13, w4: 14 }[c.v] || 15 : n; };
+    var uh = P.hand.slice().sort(function (a, b) { return um === "num" ? UV(a) - UV(b) || UC[a.c] - UC[b.c] : um === "play" ? (can[b.id] ? 1 : 0) - (can[a.id] ? 1 : 0) || UC[a.c] - UC[b.c] || UV(a) - UV(b) : UC[a.c] - UC[b.c] || UV(a) - UV(b); });
+    h += '<div class="hs-bar"><small>排序</small><div class="seg">' + [["color", "顏色"], ["num", "數字"], ["play", "能出的先"]].map(function (o) { return '<button data-a="hsSort" data-v="uno:' + o[0] + '" class="' + (um === o[0] ? "on" : "") + '">' + o[1] + "</button>"; }).join("") + "</div></div>";
+    h += '<div class="uno-hand">' + uh.map(function (c, i) {
+      var ok = mine && can[c.id], brk = i && um === "color" && uh[i - 1].c !== c.c;
+      return (brk ? '<span class="uno-gap"></span>' : "") + unoCard(c, ok ? 'data-a="unoPlay" data-id="' + esc(c.id) + '"' : "disabled", ok ? "can" : mine ? "dim" : "") ;
     }).join("") + "</div>";
     var btns = "";
     if (mine && P.pending) btns += '<button class="btn bad" data-a="unoDraw">抽 ' + P.pending + " 張</button>";
@@ -2382,12 +2385,68 @@
   function cgHead(P, mine, txt) { return '<div class="head">' + (txt || (mine ? "輪到你" : P.turn ? "輪到 " + N(P.turn) : "")) + "</div>"; }
   function cgLast(P) { return P.last ? '<div class="desc">' + esc(P.last.text) + "</div>" : ""; }
 
+  // ── 手牌排序（撲克牌遊戲共用）：點數、花色、牌型 ──
+  var hsMode = {};
+  try { hsMode = JSON.parse(localStorage.getItem("mk_handSort") || "{}") || {}; } catch (e) { hsMode = {}; }
+  var HS_SUIT = { S: 0, H: 1, C: 2, D: 3 }, HS_SUIT_V = { C: 0, D: 1, H: 2, S: 3 };
+  // 各遊戲的點數大小：大老二 3 最小 2 最大；十三支、德州 A 最大；其他 A 最小
+  function hsVal(kind, c) {
+    var r = Number(c.slice(1)), s = HS_SUIT_V[c.charAt(0)];
+    if (kind === "big2") return (r === 1 ? 11 : r === 2 ? 12 : r - 3) * 4 + s;
+    if (kind === "chinese") return (r === 1 ? 14 : r) * 4 + s;
+    return r * 4 + s;
+  }
+  function hsGroups(kind, cards) {
+    var mode = hsMode[kind] || "rank", byVal = function (a, b) { return hsVal(kind, a) - hsVal(kind, b); };
+    if (mode === "suit") return ["S", "H", "C", "D"].map(function (s) { return cards.filter(function (c) { return c.charAt(0) === s; }).sort(byVal); }).filter(function (g) { return g.length; });
+    if (mode === "combo") {
+      var by = {};
+      cards.forEach(function (c) { var r = c.slice(1); (by[r] = by[r] || []).push(c); });
+      var multi = Object.keys(by).filter(function (r) { return by[r].length > 1; }).map(function (r) { return by[r].sort(byVal); });
+      multi.sort(function (a, b) { return b.length - a.length || hsVal(kind, a[0]) - hsVal(kind, b[0]); });
+      var single = Object.keys(by).filter(function (r) { return by[r].length === 1; }).map(function (r) { return by[r][0]; }).sort(byVal);
+      return multi.concat(single.length ? [single] : []);
+    }
+    return [cards.slice().sort(byVal)];
+  }
+  function hsBar(kind) {
+    var m = hsMode[kind] || "rank";
+    return '<div class="hs-bar"><small>排序</small><div class="seg">' + [["rank", "點數"], ["suit", "花色"], ["combo", "牌型"]].map(function (o) { return '<button data-a="hsSort" data-v="' + kind + ":" + o[0] + '" class="' + (m === o[0] ? "on" : "") + '">' + o[1] + "</button>"; }).join("") + "</div></div>";
+  }
+  // 依目前的排序畫出手牌；組和組之間留空隙
+  function hsHand(kind, cards, cardFn) {
+    return '<div class="pc-hand">' + hsGroups(kind, cards).map(function (g) { return '<span class="pc-grp">' + g.map(cardFn).join("") + "</span>"; }).join("") + "</div>";
+  }
+  var PK_PICK_TIP = '<small class="muted">每按一次換下一組</small>';
+
   // ── 大老二 ──
-  var b2Sel = [], b2Key = null;
+  var b2Sel = [], b2Key = null, b2Pick = { kind: null, i: 0 }, b2Cache = { key: null, opts: null };
+  var B2_KINDS = [["single", "單張"], ["pair", "一對"], ["straight", "順子"], ["house", "葫蘆"], ["quads", "鐵支"], ["sflush", "同花順"]];
+  // 手上所有能出的牌型（壓得過桌上、第一手含梅花 3），同一種只留一組代表，從小排到大
+  function b2Options(P) {
+    var MC = window.MK_CARDS, key = P.hand.join(",") + "|" + (P.table ? P.table.cards.join(",") : "") + "|" + (P.first ? 1 : 0);
+    if (b2Cache.key === key) return b2Cache.opts;
+    var tt = P.table ? MC.b2type(P.table.cards) : null, opts = {}, seen = {};
+    MC.b2all(P.hand).forEach(function (cards) {
+      var t = MC.b2type(cards);
+      if (!t || (P.first && cards.indexOf("C3") < 0) || (tt && !MC.b2beats(t, tt))) return;
+      var srt = MC.b2sort(cards), ranks = srt.map(function (c) { return c.slice(1); }).join(",");
+      var sig = t.kind + "|" + (t.kind === "single" || t.kind === "pair" || t.kind === "sflush" ? srt.join(",") : t.kind === "quads" ? ranks.split(",").sort().join("") : ranks);
+      if (t.kind === "quads") { var cnt = {}; srt.forEach(function (c) { cnt[c.slice(1)] = (cnt[c.slice(1)] || 0) + 1; }); sig = "quads|" + Object.keys(cnt).filter(function (r) { return cnt[r] === 4; })[0]; }
+      var w = t.cat * 1000 + t.val * 4 + MC.b2val(srt[srt.length - 1]) / 100;
+      if (seen[sig] && seen[sig].w <= w) return;
+      if (seen[sig]) opts[t.kind].splice(opts[t.kind].indexOf(seen[sig]), 1);
+      seen[sig] = { cards: srt, w: w };
+      (opts[t.kind] = opts[t.kind] || []).push(seen[sig]);
+    });
+    Object.keys(opts).forEach(function (k) { opts[k].sort(function (a, b) { return a.w - b.w; }); });
+    b2Cache = { key: key, opts: opts };
+    return opts;
+  }
   function big2View(P) {
     var me = S.me, mine = P.step === "play" && P.turn === me, h = "";
     var key = P.turn + "|" + P.hand.length + "|" + P.round;
-    if (key !== b2Key) { b2Sel = []; b2Key = key; }
+    if (key !== b2Key) { b2Sel = []; b2Key = key; b2Pick = { kind: null, i: 0 }; }
     if (P.step === "roundEnd" && P.roundEnd) {
       var R = P.roundEnd;
       h += cgHead(P, false, N(R.win) + " 出完了！+" + R.gain);
@@ -2398,7 +2457,19 @@
     h += cgSeats(P, function (id) { return '<small>剩 ' + P.counts[id] + " 張・" + P.score[id] + " 分</small>"; });
     h += '<div class="cg-table">' + (P.table ? '<div class="muted small-t">' + N(P.table.by) + " 出的" + esc(P.table.kind) + "</div>" + pcRow(P.table.cards, "big") : '<div class="muted">桌上沒有牌</div>') + "</div>";
     h += cgLast(P) + timerBar();
-    h += '<div class="muted small-t">你的手牌（點牌選取，可以多選）</div><div class="pc-hand">' + P.hand.map(function (c) { return pc(c, 'data-a="b2Sel" data-v="' + c + '"', b2Sel.indexOf(c) >= 0 ? "sel" : ""); }).join("") + "</div>";
+    h += '<div class="muted small-t">你的手牌（點牌選取，可以多選）</div>' + hsBar("big2") + hsHand("big2", P.hand, function (c) { return pc(c, 'data-a="b2Sel" data-v="' + c + '"', b2Sel.indexOf(c) >= 0 ? "sel" : ""); });
+    if (mine) {
+      var opts = b2Options(P), has = B2_KINDS.filter(function (k) { return opts[k[0]] && opts[k[0]].length; });
+      h += '<div class="pk-pick"><small>挑牌型' + (P.table ? "（壓得過的）" : "") + "</small>" + (has.length ? has.map(function (k) {
+        var n = opts[k[0]].length, on = b2Pick.kind === k[0];
+        return '<button class="pk-k' + (on ? " on" : "") + '" data-a="b2Kind" data-v="' + k[0] + '">' + k[1] + "<small>" + (on ? b2Pick.i + 1 + "/" + n : n) + "</small></button>";
+      }).join("") + (has.some(function (k) { return opts[k[0]].length > 1; }) ? PK_PICK_TIP : "") : '<small class="muted">沒有壓得過的牌，只能過</small>') + "</div>";
+    }
+    if (b2Sel.length) {
+      var st = window.MK_CARDS.b2type(b2Sel), tt2 = P.table ? window.MK_CARDS.b2type(P.table.cards) : null, kn = st && B2_KINDS.filter(function (k) { return k[0] === st.kind; })[0];
+      var ok2 = st && (!tt2 || window.MK_CARDS.b2beats(st, tt2)) && (!P.first || b2Sel.indexOf("C3") >= 0);
+      h += '<div class="pk-state ' + (ok2 ? "ok" : "bad") + '">已選 ' + b2Sel.length + " 張：" + (!st ? "不是合法的牌型" : kn[1] + (ok2 ? "，可以出" : P.first && b2Sel.indexOf("C3") < 0 ? "，第一手要有梅花 3" : "，壓不過桌上的牌")) + "</div>";
+    }
     if (mine) h += '<div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn primary" data-a="b2Play"' + (b2Sel.length ? "" : " disabled") + ">出牌（" + b2Sel.length + " 張）</button>" + (P.table ? '<button class="btn" data-a="b2Pass">過</button>' : "") + '<button class="btn ghost small" data-a="b2Clear">清除</button></div><div class="muted small-t" style="text-align:center">牌型：單張、一對、順子、葫蘆、鐵支、同花順（鐵支和同花順可以壓單張、一對）</div>';
     return h;
   }
@@ -2419,10 +2490,10 @@
       return '<div class="sv-row ' + (s === "H" || s === "D" ? "red" : "") + '"><b>' + PC_SUIT[s] + "</b>" + cells + "</div>";
     }).join("") + "</div>";
     h += cgLast(P) + timerBar();
-    h += '<div class="muted small-t">你的手牌' + (P.myCovered.length ? "（已蓋 " + P.myCovered.length + " 張）" : "") + '</div><div class="pc-hand">' + P.hand.map(function (c) {
+    h += '<div class="muted small-t">你的手牌' + (P.myCovered.length ? "（已蓋 " + P.myCovered.length + " 張）" : "") + "</div>" + hsBar("sevens") + hsHand("sevens", P.hand, function (c) {
       var can = mine && (P.legal.length ? P.legal.indexOf(c) >= 0 : true);
       return pc(c, can ? 'data-a="' + (P.legal.length ? "svPlay" : "svCover") + '" data-v="' + c + '"' : "disabled", P.legal.indexOf(c) >= 0 ? "legal" : "");
-    }).join("") + "</div>";
+    });
     return h;
   }
 
@@ -2445,20 +2516,44 @@
       return pc(c, targets.indexOf(c) >= 0 ? 'data-a="' + (flipping ? "fsFlip" : "fsTake") + '" data-v="' + c + '"' : null, targets.indexOf(c) >= 0 ? "legal" : "");
     }).join("") + "</div>" + (flipping ? '<div class="muted small-t">翻出來的牌</div>' + pcRow([P.flip.card], "big") : "") + "</div>";
     h += cgLast(P) + timerBar();
-    h += '<div class="muted small-t">你的手牌（A～9 湊十點、10～K 要同點數）</div><div class="pc-hand">' + P.hand.map(function (c) {
+    h += '<div class="muted small-t">你的手牌（A～9 湊十點、10～K 要同點數）</div>' + hsBar("fishing") + hsHand("fishing", P.hand, function (c) {
       var m = P.matches[c] || [];
       return pc(c, mine && P.step === "play" ? 'data-a="fsPlay" data-v="' + c + '"' : "disabled", (fsSel === c ? "sel " : "") + (m.length ? "legal" : ""));
-    }).join("") + "</div>";
+    });
     if (P.myWon.length) h += '<div class="muted small-t">你吃到的分數牌</div>' + pcRow(P.myWon);
     return h;
   }
 
   // ── 十三支 ──
-  var cpLanes = { head: [], mid: [], tail: [] }, cpSel = [], cpKey = null;
+  var cpLanes = { head: [], mid: [], tail: [] }, cpSel = [], cpKey = null, cpPick = { kind: null, i: 0 }, cpCache = { key: null, opts: null };
+  var CP_KINDS = [["sflush", "同花順"], ["quads", "鐵支"], ["house", "葫蘆"], ["flush", "同花"], ["straight", "順子"], ["trips", "三條"], ["twopair", "兩對"], ["pair", "一對"]];
+  // 還沒排的牌裡有哪些牌型（每種從大排到小，同樣點數的只留一組）
+  function cpOptions(free) {
+    var key = free.join(",");
+    if (cpCache.key === key) return cpCache.opts;
+    var MC = window.MK_CARDS, out = {}, seen = {}, pr = function (c) { var r = Number(c.slice(1)); return r === 1 ? 14 : r; };
+    CP_KINDS.forEach(function (k) { out[k[0]] = []; });
+    var add = function (k, cards, e, sig) { if (seen[k + sig]) return; seen[k + sig] = 1; out[k].push({ cards: cards, e: e }); };
+    if (free.length >= 5) MC.combos(free, 5).forEach(function (f) {
+      var e = MC.eval5(f), k = { 8: "sflush", 7: "quads", 6: "house", 5: "flush", 4: "straight" }[e[0]];
+      if (!k) return;
+      if (k === "quads") { var q = f.filter(function (c) { return pr(c) === e[1]; }); return add(k, q, [7, e[1]], e[1]); }
+      add(k, f, e, k === "flush" || k === "sflush" ? f.slice().sort().join() : e.slice(1, 3).join());
+    });
+    var by = {};
+    free.forEach(function (c) { var r = pr(c); (by[r] = by[r] || []).push(c); });
+    var rs = Object.keys(by).map(Number).sort(function (a, b) { return b - a; });
+    rs.forEach(function (r) { if (by[r].length >= 3) add("trips", by[r].slice(0, 3), [3, r], r); if (by[r].length >= 2) add("pair", by[r].slice(0, 2), [1, r], r); });
+    var pairs = rs.filter(function (r) { return by[r].length >= 2; });
+    for (var a = 0; a < pairs.length; a++) for (var b = a + 1; b < pairs.length; b++) add("twopair", by[pairs[a]].slice(0, 2).concat(by[pairs[b]].slice(0, 2)), [2, pairs[a], pairs[b]], pairs[a] + "-" + pairs[b]);
+    Object.keys(out).forEach(function (k) { out[k].sort(function (x, y) { return MC.pkcmp(y.e, x.e); }); if (out[k].length > 12) out[k] = out[k].slice(0, 12); });
+    cpCache = { key: key, opts: out };
+    return out;
+  }
   var CP_LANE = { head: ["頭道", 3], mid: ["中道", 5], tail: ["尾道", 5] };
   function chineseView(P) {
     var me = S.me, h = "";
-    if (cpKey !== P.round) { cpLanes = { head: [], mid: [], tail: [] }; cpSel = []; cpKey = P.round; }
+    if (cpKey !== P.round) { cpLanes = { head: [], mid: [], tail: [] }; cpSel = []; cpKey = P.round; cpPick = { kind: null, i: 0 }; }
     if (P.step === "reveal" && P.result) {
       var R = P.result;
       h += cgHead(P, false, "亮牌！" + (R.homerun ? N(R.homerun) + " 全壘打！" : ""));
@@ -2485,7 +2580,14 @@
       var L = cpLanes[k];
       return '<div class="cp-lane edit"><div class="cp-lh"><small>' + CP_LANE[k][0] + "（" + L.length + " / " + CP_LANE[k][1] + '）</small><button class="btn small" data-a="cpPut" data-v="' + k + '"' + (cpSel.length && L.length + cpSel.length <= CP_LANE[k][1] ? "" : " disabled") + ">放這裡</button></div><div class=\"pc-hand\">" + L.map(function (c) { return pc(c, 'data-a="cpBack" data-v="' + c + '"'); }).join("") + "</div></div>";
     }).join("");
-    h += '<div class="muted small-t">還沒排的牌（點選後按「放這裡」，點道裡的牌可以拿回來）</div><div class="pc-hand">' + free.map(function (c) { return pc(c, 'data-a="cpSel" data-v="' + c + '"', cpSel.indexOf(c) >= 0 ? "sel" : ""); }).join("") + "</div>";
+    h += '<div class="muted small-t">還沒排的牌（點選後按「放這裡」，點道裡的牌可以拿回來）</div>' + hsBar("chinese") + hsHand("chinese", free, function (c) { return pc(c, 'data-a="cpSel" data-v="' + c + '"', cpSel.indexOf(c) >= 0 ? "sel" : ""); });
+    if (free.length) {
+      var co = cpOptions(free), hasK = CP_KINDS.filter(function (k) { return co[k[0]].length; });
+      if (hasK.length) h += '<div class="pk-pick"><small>挑牌型（從大到小）</small>' + hasK.map(function (k) {
+        var n = co[k[0]].length, on = cpPick.kind === k[0];
+        return '<button class="pk-k' + (on ? " on" : "") + '" data-a="cpKind" data-v="' + k[0] + '">' + k[1] + "<small>" + (on ? cpPick.i + 1 + "/" + n : n) + "</small></button>";
+      }).join("") + (hasK.some(function (k) { return co[k[0]].length > 1; }) ? PK_PICK_TIP : "") + "</div>";
+    }
     if (P.special) h += '<div class="heard">✨ 你的牌是特殊牌型「' + P.specials[P.special].n + "」，直接贏 " + P.specials[P.special].pts + " 墩</div>";
     h += '<div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn cyan" data-a="cpAuto">自動排牌</button>' + (P.suggest ? '<button class="btn" data-a="cpUse">用建議的排法</button>' : "") + '<button class="btn ghost small" data-a="cpReset">全部拿回</button></div>';
     h += '<button class="btn primary full" data-a="cpSubmit"' + (cpLanes.head.length === 3 && cpLanes.mid.length === 5 && cpLanes.tail.length === 5 ? "" : " disabled") + ">送出</button>";
@@ -3223,8 +3325,16 @@
     if (a === "mjRiichi") { mjRiichi = !mjRiichi; mjSel = null; return render(); }
     if (a === "mjClaim") { document.querySelectorAll('[data-a="mjClaim"]').forEach(function (x) { x.disabled = true; }); return send({ t: "act", a: "claim", choice: v }); }
     if (a === "mjNext") return send({ t: "act", a: "next" });
-    if (a === "b2Sel") { var bi2 = b2Sel.indexOf(v); if (bi2 >= 0) b2Sel.splice(bi2, 1); else b2Sel.push(v); return render(); }
-    if (a === "b2Clear") { b2Sel = []; return render(); }
+    if (a === "b2Sel") { var bi2 = b2Sel.indexOf(v); if (bi2 >= 0) b2Sel.splice(bi2, 1); else b2Sel.push(v); b2Pick = { kind: null, i: 0 }; return render(); }
+    if (a === "b2Clear") { b2Sel = []; b2Pick = { kind: null, i: 0 }; return render(); }
+    if (a === "b2Kind") {
+      var bo = b2Options(S.party)[v] || [];
+      if (!bo.length) return;
+      b2Pick = b2Pick.kind === v ? { kind: v, i: (b2Pick.i + 1) % bo.length } : { kind: v, i: 0 };
+      b2Sel = bo[b2Pick.i].cards.slice();
+      return render();
+    }
+    if (a === "hsSort") { var hq = v.split(":"); hsMode[hq[0]] = hq[1]; try { localStorage.setItem("mk_handSort", JSON.stringify(hsMode)); } catch (e) {} return render(); }
     if (a === "b2Play") return send({ t: "act", a: "play", cards: b2Sel.join(",") });
     if (a === "b2Pass") return send({ t: "act", a: "pass" });
     if (a === "svPlay") return send({ t: "act", a: "play", card: v });
@@ -3232,8 +3342,15 @@
     if (a === "fsPlay") { var fm = (S.party.matches || {})[v] || []; if (fm.length > 1) { fsSel = v; return render(); } return send({ t: "act", a: "play", card: v, target: fm[0] || "" }); }
     if (a === "fsTake") return send({ t: "act", a: "play", card: fsSel, target: v });
     if (a === "fsFlip") return send({ t: "act", a: "flipTake", target: v });
-    if (a === "cpSel") { var ci = cpSel.indexOf(v); if (ci >= 0) cpSel.splice(ci, 1); else cpSel.push(v); return render(); }
-    if (a === "cpPut") { cpLanes[v] = cpLanes[v].concat(cpSel).slice(0, CP_LANE[v][1]); cpSel = []; return render(); }
+    if (a === "cpSel") { var ci = cpSel.indexOf(v); if (ci >= 0) cpSel.splice(ci, 1); else cpSel.push(v); cpPick = { kind: null, i: 0 }; return render(); }
+    if (a === "cpPut") { cpLanes[v] = cpLanes[v].concat(cpSel).slice(0, CP_LANE[v][1]); cpSel = []; cpPick = { kind: null, i: 0 }; return render(); }
+    if (a === "cpKind") {
+      var used2 = cpLanes.head.concat(cpLanes.mid, cpLanes.tail), co2 = cpOptions(S.party.hand.filter(function (c) { return used2.indexOf(c) < 0; }))[v] || [];
+      if (!co2.length) return;
+      cpPick = cpPick.kind === v ? { kind: v, i: (cpPick.i + 1) % co2.length } : { kind: v, i: 0 };
+      cpSel = co2[cpPick.i].cards.slice();
+      return render();
+    }
     if (a === "cpBack") { ["head", "mid", "tail"].forEach(function (k) { cpLanes[k] = cpLanes[k].filter(function (c) { return c !== v; }); }); return render(); }
     if (a === "cpReset") { cpLanes = { head: [], mid: [], tail: [] }; cpSel = []; return render(); }
     if (a === "cpAuto") return send({ t: "act", a: "auto" });

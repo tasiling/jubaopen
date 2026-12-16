@@ -1138,6 +1138,18 @@
   .many .hg-card { padding: 5px; gap: 2px; } .many .hg-card i svg.ic.e { width: min(25px, 100%); } .many .hg-card.n1 i svg.ic.e { width: min(36px, 100%); } .many .hg-card.n5 i svg.ic.e { width: min(22px, 100%); } .many .small-t { font-size: 12px; }
   .qk-shop { grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); } .qk-item small { line-height: 1.8; }
   .fi-card[data-a], .pd-card[data-a], .stage .btn.small, .ev-btns .btn { min-height: 36px; } .ev-btns { gap: 8px; }
+
+  /* ── 手牌排序、牌型挑選 ── */
+  .hs-bar { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 8px 0 4px; } .hs-bar > small { color: var(--mute); font-size: 12px; }
+  .hs-bar .seg { gap: 4px; } .hs-bar .seg button { padding: 5px 12px; font-size: 13px; min-height: 32px; }
+  .pc-hand .pc-grp { display: inline-flex; flex-wrap: wrap; gap: 12px 4px; justify-content: center; padding: 4px; border-radius: 10px; }
+  .pc-hand .pc-grp + .pc-grp { margin-left: 6px; } .pc-hand .pc-grp:only-child { padding: 0; }
+  .pc-hand:has(.pc-grp + .pc-grp) .pc-grp { background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+  .uno-gap { display: inline-block; width: 8px; flex: none; }
+  .pk-pick { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 6px; margin: 10px 0 4px; } .pk-pick > small { flex-basis: 100%; text-align: center; color: var(--mute); font-size: 12px; }
+  .pk-k { display: inline-flex; align-items: baseline; gap: 4px; min-height: 36px; padding: 5px 12px; border-radius: 99px; font: inherit; font-size: 14px; font-weight: 700; color: var(--ink); cursor: pointer; background: rgba(36,26,74,.85); border: 1px solid var(--line); }
+  .pk-k small { font-size: 11px; font-weight: 400; color: var(--mute); } .pk-k.on { background: rgba(62,242,255,.15); border-color: var(--cyan); box-shadow: var(--glow-c); color: #dffcff; } .pk-k.on small { color: #dffcff; }
+  .pk-state { text-align: center; font-size: 13px; margin: 6px 0; } .pk-state.ok { color: var(--good); } .pk-state.bad { color: #ff8fa4; }
 </style>
 </head>
 <body>
