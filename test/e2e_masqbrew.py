@@ -85,7 +85,7 @@ with sync_playwright() as pw:
     check(a.locator(".bw-strip .pt0").count() == 6 and a.locator(".bw-ravens i").count() == 4 and a.locator(".bw-ravens i.on").count() == 0, "魔女的佳釀：挑角色時看得到三種鍋子、金櫃、藥櫃、魔咒書，烏鴉進度有 4 格")
     check(all(fits(p) for p in ps), "魔女的佳釀：挑角色一頁看完，不會左右或上下捲動")
     off = a.locator(".bw-grid .bw-card.s-off").first.get_attribute("data-v"); a.evaluate("k => document.querySelector('#bwp-' + k).click()", off); time.sleep(0.3)
-    check(a.locator(".bw-slots .on").count() == 0 and "公休" in a.inner_text(".bw-look"), "魔女的佳釀：停用的角色不能選，但看得到能力")
+    check(a.locator(".bw-slots .on").count() == 0 and "停用" in a.inner_text(".bw-look"), "魔女的佳釀：停用的角色不能選，但看得到能力")
     a.click(".bw-look .bw-link"); time.sleep(0.3)
     check(a.locator(".bw-drawer .bw-full").count() == 12, "魔女的佳釀：能力表列出 12 張角色"); a.click(".bw-drawer [data-v=table]"); time.sleep(0.2)
     check(a.locator(".bw-drawer .bw-prop").count() == 6, "魔女的佳釀：抽屜可以切換到桌面"); a.locator(".bw-drawer .dh .bw-link").click(); time.sleep(0.3)
@@ -133,7 +133,7 @@ with sync_playwright() as pw:
                 else: x.click("[data-a='x.skip']")
                 continue
             if not seen_pause and a.locator(".bw-results").count():
-                seen_pause = True; check(a.locator(".bw-res1").count() == 3 and "先喊" in a.inner_text(".bw-next") and fits(a), "魔女的佳釀：一輪結束列出三個人的結果和下一位帶頭的人")
+                seen_pause = True; check(a.locator(".bw-res1").count() == 3 and "起始玩家" in a.inner_text(".bw-next") and fits(a), "魔女的佳釀：一輪結束列出三個人的結果和下一位帶頭的人")
             if any(p.locator(L_).count() for p in ps): break
     check(seen_pause, "魔女的佳釀：一輪結束後有結果畫面")
     a.evaluate("""window.MK_TEST_ROOM(function (r, M) { var ms = r.ms, o = ms.order; ms.cards[o[0]] = [{ t: "copper", pts: 4, raven: true }, { t: "iron", pts: 6, raven: true }]; ms.cards[o[1]] = [{ t: "gold", pts: 3, raven: true }, { t: "ing", pts: 5, raven: true }]; ms.cards[o[2]] = []; o.forEach(function (id) { ms.hands[id] = []; ms.res[id].vial = 0; }); M.brew.beginRound(r, o[0]); })""")

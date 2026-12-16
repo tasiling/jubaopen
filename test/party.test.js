@@ -602,7 +602,7 @@ const yearSongs = () => {
   ms.res[a] = { r: 0, w: 0, g: 0, gold: 5, vial: 0 };
   r.act(a, "follow", { claim: false });
   ok(ms.cards[a].length === 0 && ms.res[a].gold === 5, "魔女的佳釀：買不起就沒有效果");
-  ok(ms.round.miss[a] === "買不起", "魔女的佳釀：買不起時會記下原因");
+  ok(ms.round.miss[a] === "資源不足", "魔女的佳釀：買不起時會記下原因");
   ok(ms.cards[b].length === 1 && ms.cards[b][0].pts === 2 && ms.res[b].r === 1 && ms.res[b].w === 1, "魔女的佳釀：巫師用材料買下最便宜的銅鍋");
   ok(ms.step === "ask" && ms.ask.kind === "vial", "魔女的佳釀：買鍋後可以多交 1 份材料換試管");
   r.act(b, "ans", { color: "g" });
