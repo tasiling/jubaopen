@@ -235,7 +235,7 @@
   function newGame(gid) {
     curGid = gid; leaveAsk = "";
     hgSeen = {}; hgRang = {}; lbHeardShot = 0; unoWild = null; bgSwapMode = false; diceSel = null; tlOpt = null;
-    lbSelKey = ckKey = llKey = mfKey = mqKey = cmKey = qkKey = phKey = mjKey = b2Key = fsKey = cpKey = null;
+    lbSelKey = ckKey = llKey = mfKey = mqKey = cmKey = phKey = mjKey = b2Key = fsKey = cpKey = null;
     cmBet = [];
     if (window.MK_VIEWS) for (var xk in MK_VIEWS) if (MK_VIEWS[xk].reset) MK_VIEWS[xk].reset();
   }
@@ -585,7 +585,7 @@
     else if (S.status === "intro") html = ownIntro() ? ownIntro().intro() : introView();
     else html = gameView();
     if (newVer) html = '<div class="update-bar"><span>✨ 網站有新版本了</span><button class="btn small primary" data-a="reloadApp">更新</button></div>' + html;
-    // 整頁畫面的樣式開關：skin 掛在 html（出包魔法師），cls 掛在 body（13道線索 cl-on），都沒寫就是魔女的佳釀的 bw-on
+    // 整頁畫面的樣式開關：skin 掛在 html（出包魔法師），cls 掛在 body（13道線索 cl-on、郎中闖江湖 qk-on），都沒寫就是魔女的佳釀的 bw-on
     var next = document.createElement("div"), own = session && S ? fullView() || ownIntro() : null, fvCls = own && !own.skin ? own.cls || "bw-on" : "";
     setSkin(own);
     if (fvCls !== fvOn) { if (fvOn) document.body.classList.remove(fvOn); if (fvCls) document.body.classList.add(fvCls); fvOn = fvCls; window.scrollTo(0, 0); }
@@ -905,7 +905,7 @@
     if (S.hostId !== S.me) return '<p class="muted">等房主決定：再玩一次，或回房間換一款</p>';
     return '<div class="end-btns"><button class="btn primary" data-a="again">' + GI("again", "bi") + '再玩一次' + esc(MODE_NAME[S.mode]) + '</button><button class="btn cyan" data-a="restart">' + GI("tent", "bi") + '回房間換遊戲</button></div>';
   }
-  // 有自己全螢幕畫面的遊戲（魔女的佳釀 src/brew/view.js、出包魔法師 src/abraca/view.js、13道線索 src/clues/view.js）：從開場到結束都由它接手，不畫共用的外框
+  // 有自己全螢幕畫面的遊戲（魔女的佳釀 src/brew/view.js、出包魔法師 src/abraca/view.js、13道線索 src/clues/view.js、郎中闖江湖 src/quacks/view.js）：從開場到結束都由它接手，不畫共用的外框
   function fullView() { var v = S && (S.status === "playing" || S.status === "ended") && S.party && window.MK_VIEWS && MK_VIEWS[S.party.kind]; return v && v.full && v.full(S.party) ? v : null; }
   // 整頁畫面有自己的樣式時（skin，例如出包魔法師的 wz-on）：畫面打開才掛上 class，離開就拿掉；選到那款遊戲就先載圖
   var skinNow = "";
@@ -2001,114 +2001,7 @@
     return h;
   }
 
-  // ── 郎中闖江湖 ──
-  var qkBuy = [], qkKey = null;
-  var QK_EMO = { w: "🍒", o: "🎃", g: "🕷️", b: "💀", r: "🍄", y: "🌱", p: "👻", k: "🌿" };
-  function qkChip(c, extra) { return '<span class="qk-chip c' + c.charAt(0) + '"' + (extra || "") + "><i>" + GI("e-qk" + c.charAt(0), "e") + "</i><b>" + c.charAt(1) + "</b></span>"; }
-  // 鍋子：0～53 格排成由內往外的螺旋（跟實體版的鍋子圖一樣），每格等距
-  var QK_SPIRAL = null, QK_IC = { w: "cherry", o: "pumpkin", g: "spider", b: "skull", r: "mushroom", y: "sprout", p: "ghost", k: "herb" };
-  var QK_GRAD = { w: ["#ffffff", "#c9cde2"], o: ["#ffc98a", "#ff8a1f"], g: ["#9af5b2", "#22a24b"], b: ["#a8ccff", "#2f6fe0"], r: ["#ffa3a3", "#de2b2b"], y: ["#fff3a8", "#efb200"], p: ["#dcb8ff", "#8a3ef0"], k: ["#8a8fa6", "#1e202c"] };
-  function qkSpiral() {
-    if (QK_SPIRAL) return QK_SPIRAL;
-    var pts = [], gap = 29, b = 30 / (2 * Math.PI), r0 = 18, th = 0, acc = 0, dt = 0.004;
-    var at = function (t) { var r = r0 + b * t, a = t - Math.PI / 2; return { x: 160 + r * Math.cos(a), y: 160 + r * Math.sin(a) }; };
-    pts.push(at(0));
-    while (pts.length < 54) { var r = r0 + b * th; acc += Math.sqrt(r * r + b * b) * dt; th += dt; if (acc >= gap) { acc -= gap; pts.push(at(th)); } }
-    QK_SPIRAL = pts.map(function (q) { return { x: Math.round(q.x * 10) / 10, y: Math.round(q.y * 10) / 10 }; });
-    return QK_SPIRAL;
-  }
-  function qkCauldron(P, mp) {
-    var S2 = qkSpiral(), pos = mp.pot.length ? mp.pot[mp.pot.length - 1].at : mp.start, next = Math.min(53, pos + 1);
-    var danger = Math.min(1, mp.white / P.boom), liq = mp.boom ? ["#ff6a3d", "#5a0f0f"] : danger >= 6 / 7 ? ["#ff9a5a", "#7a2410"] : danger >= 4 / 7 ? ["#ffd36b", "#6a4a0a"] : ["#56f0c0", "#0d4a3c"];
-    var h = '<svg class="qk-svg" viewBox="0 0 320 320" role="img" aria-label="我的鍋子"><defs>' +
-      '<radialGradient id="qkLiq" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="' + liq[0] + '" stop-opacity=".55"/><stop offset=".65" stop-color="' + liq[1] + '" stop-opacity=".9"/><stop offset="1" stop-color="#07040f"/></radialGradient>' +
-      '<linearGradient id="qkRim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a8fa6"/><stop offset=".45" stop-color="#3a3d52"/><stop offset="1" stop-color="#14151f"/></linearGradient>' +
-      '<radialGradient id="qkBadge" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#fff6c0"/><stop offset=".55" stop-color="#ffc21a"/><stop offset="1" stop-color="#c27a00"/></radialGradient>' +
-      Object.keys(QK_GRAD).map(function (c) { return '<radialGradient id="qkg-' + c + '" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="' + QK_GRAD[c][0] + '"/><stop offset="1" stop-color="' + QK_GRAD[c][1] + '"/></radialGradient>' +
-        '<linearGradient id="qkr-' + c + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + QK_GRAD[c][0] + '"/><stop offset=".5" stop-color="' + QK_GRAD[c][1] + '"/><stop offset="1" stop-color="#0c0818"/></linearGradient>'; }).join("") + "</defs>";
-    // 鍋身、鍋口、藥水
-    h += '<circle cx="160" cy="160" r="156" fill="url(#qkRim)"/><circle cx="160" cy="160" r="149" fill="#0c0818" stroke="#c9a96e" stroke-opacity=".55" stroke-width="2"/>';
-    h += '<circle class="qk-liq" cx="160" cy="160" r="146" fill="url(#qkLiq)"/>';
-    h += '<path d="M42 92 A140 140 0 0 1 118 26" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="5" stroke-linecap="round"/>';
-    // 泡泡
-    [[70, 220, 0], [240, 110, 1.2], [200, 250, 2.1], [110, 90, .6], [250, 200, 1.7]].forEach(function (q) { h += '<circle class="qk-bub" cx="' + q[0] + '" cy="' + q[1] + '" r="4" style="animation-delay:' + q[2] + 's"/>'; });
-    // 軌道與格子
-    h += '<polyline points="' + S2.map(function (q) { return q.x + "," + q.y; }).join(" ") + '" fill="none" stroke="#ffd23f" stroke-opacity=".16" stroke-width="3" stroke-linejoin="round"/>';
-    var used = {}; mp.pot.forEach(function (x) { used[x.at] = 1; });
-    h += "<g>" + S2.map(function (q, i) {
-      var c = P.pot[i], o = '<circle cx="' + q.x + '" cy="' + q.y + '" r="12" class="qk-cell' + (i === next && !mp.boom ? " next" : "") + (i < mp.start ? " before" : "") + '"/>';
-      if (!used[i]) o += '<text x="' + q.x + '" y="' + (q.y + 3) + '" class="qk-coin">' + c.coin + "</text>";
-      if (c.ruby) o += '<circle cx="' + (q.x + 8.5) + '" cy="' + (q.y - 8.5) + '" r="3.2" class="qk-ruby"/>';
-      return o;
-    }).join("") + "</g>";
-    // 水滴（起點）和老鼠尾巴
-    var dp = S2[Math.min(53, mp.drop)], sp = S2[Math.min(53, mp.start)];
-    h += '<use href="#ic-e-drop" x="' + (dp.x - 9) + '" y="' + (dp.y - 25) + '" width="18" height="18"/>';
-    if (mp.rats) h += '<use href="#ic-e-rat" x="' + (sp.x - 10) + '" y="' + (sp.y - 26) + '" width="20" height="20"/>';
-    // 下一格（結算格）
-    if (!mp.boom) { var nq = S2[next]; h += '<circle class="qk-next" cx="' + nq.x + '" cy="' + nq.y + '" r="15"/>'; }
-    // 材料：最後放進去的那顆有掉進鍋裡的動畫
-    h += '<g class="qk-chips">' + mp.pot.map(function (x, k) {
-      var q = S2[Math.min(53, x.at)], c = x.chip.charAt(0), v = x.chip.charAt(1), last = k === mp.pot.length - 1;
-      return '<g transform="translate(' + q.x + " " + q.y + ')"><g class="qk-chipg' + (last ? " new" : "") + (c === "w" ? " white" : "") + '">' + (last ? '<circle class="qk-splash" r="13"/>' : "") +
-        '<circle r="13.8" fill="url(#qkr-' + c + ')" stroke="rgba(0,0,0,.6)" stroke-width="1"/><circle r="11" fill="url(#qkg-' + c + ')"/><circle r="11" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>' +
-        '<path d="M-8 -6 A10 10 0 0 1 4 -10" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/>' +
-        '<use href="#ic-e-qk' + c + '" x="-9" y="-10" width="18" height="18"/>' +
-        '<circle cx="9" cy="9" r="5.6" fill="url(#qkBadge)" stroke="#7a4a00" stroke-width=".8"/><text x="9" y="11.8" class="qk-val">' + v + "</text></g></g>";
-    }).join("") + "</g>";
-    if (mp.boom) h += '<g class="qk-boomfx"><circle cx="160" cy="160" r="70" fill="#ff5a1f" opacity=".35"/><use href="#ic-e-boom" x="105" y="95" width="110" height="110"/><text x="160" y="232" class="qk-boomtxt">爆鍋！</text></g>';
-    h += "</svg>";
-    // 櫻桃炸彈壓力計
-    var g = '<div class="qk-gauge' + (mp.white >= P.boom - 1 ? " hot" : "") + '"><span class="lb">' + GI("e-cherry", "e") + "櫻桃炸彈</span><span class=\"pips\">";
-    for (var i = 1; i <= P.boom; i++) g += '<i class="' + (i <= mp.white ? (i >= P.boom - 1 ? "on red" : i >= P.boom - 3 ? "on amber" : "on") : "") + '"></i>';
-    g += "</span><b>" + mp.white + "／" + P.boom + "</b></div>";
-    return '<div class="qk-cauldron' + (mp.boom ? " boom" : "") + '">' + h + "</div>" + g;
-  }
-  function quacksView(P) {
-    var me = S.me, M = P.me, mp = P.players[me], h = "";
-    var key = P.step + "|" + P.roundNo; if (key !== qkKey) { qkKey = key; qkBuy = []; }
-    var head = P.step === "brew" ? (mp && mp.done ? (mp.boom ? "💥 爆鍋了！等其他人…" : "等其他人煮完…") : M && M.blue ? "烏鴉頭骨：挑一顆放進鍋" : "抽材料煮藥水") : P.step === "buy" ? "結算＆買材料" : "遊戲結束";
-    h += '<div class="head">' + head + "</div>";
-    h += '<div class="qk-fortune">🔮 ' + esc(P.fortune) + "</div>";
-    if (P.last) h += '<div class="desc">' + esc(P.last.text) + "</div>";
-    h += timerBar();
-    if (mp) {
-      var pos = mp.pot.length ? mp.pot[mp.pot.length - 1].at : mp.start, next = Math.min(53, pos + 1), cell = P.pot[next];
-      var lastChip = mp.pot.length ? mp.pot[mp.pot.length - 1].chip : null;
-      h += '<div class="qk-me">' + qkCauldron(P, mp);
-      h += '<div class="qk-stat">' + (lastChip ? '<span class="qk-lastc">剛放進去：' + qkChip(lastChip) + esc(P.col[lastChip.charAt(0)]) + "</span>" : '<span class="qk-lastc">鍋子還是空的</span>') + "<span>📍 第 " + pos + " 格</span><span>" + (mp.boom ? "爆鍋了" : "停手可拿：💰" + cell.coin + "・⭐" + cell.vp + (cell.ruby ? "・💎" : "")) + "</span></div>";
-      if (M && M.note) h += '<div class="heard">' + esc(M.note) + "</div>";
-      if (P.step === "brew" && !mp.done) {
-        if (M.blue) h += '<div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap">' + M.blue.map(function (c, i) { return '<button class="btn" data-a="qkBlue" data-v="' + i + '">' + qkChip(c) + "</button>"; }).join("") + '<button class="btn ghost" data-a="qkBlue" data-v="none">都不要</button></div>';
-        else h += '<div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn primary big" data-a="qkDraw">抽一顆</button><button class="btn" data-a="qkStop">停手</button>' + (M.flask && M.lastWhite ? '<button class="btn cyan" data-a="qkFlask">🧪 用藥瓶放回</button>' : "") + "</div>";
-      }
-      h += '<div class="qk-mine">⭐ ' + mp.vp + " 分・💎 " + mp.ruby + "・💧 起點 " + mp.drop + "・🧪 藥瓶" + (mp.flask ? "滿的" : "空了") + "</div>";
-      if (M) h += '<details class="qk-bag"><summary>袋子裡還有 ' + Object.keys(M.bagCount).reduce(function (t, k) { return t + M.bagCount[k]; }, 0) + " 顆</summary>" + Object.keys(M.bagCount).sort().map(function (c) { return qkChip(c) + "×" + M.bagCount[c]; }).join(" ") + "</details>";
-      if (P.step === "buy" && M && M.eval) {
-        var E = M.eval;
-        h += '<div class="qk-eval">得分格 ' + E.space + "：💰" + E.coins + "・⭐" + E.vp + (E.events.length ? "<br>" + E.events.map(esc).join("<br>") : "") + "</div>";
-        if (!mp.ready) {
-          var buyBtn = "";
-          if (mp.boom && !M.choice) h += '<div class="muted small-t" style="text-align:center">爆鍋了，只能二選一</div><div class="row" style="justify-content:center;gap:8px"><button class="btn primary" data-a="qkChoose" data-v="vp">拿 ' + E.vp + ' 分</button><button class="btn" data-a="qkChoose" data-v="buy">用 ' + E.coins + " 金幣買材料</button></div>";
-          else if (!mp.boom || M.choice === "buy") {
-            if (!M.bought) {
-              var spent = qkBuy.reduce(function (t, c) { return t + P.price[c]; }, 0);
-              h += '<div class="muted small-t">買材料（最多 2 顆、不同顏色）：已選 ' + spent + "／" + E.coins + " 金幣</div><div class=\"qk-shop\">" + Object.keys(P.price).map(function (c) {
-                var lock = (P.unlock[c.charAt(0)] || 0) > P.roundNo, sel = qkBuy.indexOf(c) >= 0, can = !lock && (sel || (qkBuy.length < 2 && spent + P.price[c] <= E.coins && qkBuy.every(function (x) { return x.charAt(0) !== c.charAt(0); })));
-                return '<button class="qk-item' + (sel ? " sel" : "") + '"' + (can ? ' data-a="qkPick" data-v="' + c + '"' : " disabled") + ">" + qkChip(c) + "<b>" + P.price[c] + "</b><small>" + (lock ? "第 " + P.unlock[c.charAt(0)] + " 回合開放" : esc(P.col[c.charAt(0)])) + "</small></button>";
-              }).join("") + "</div>";
-              buyBtn = '<button class="btn cyan" data-a="qkBuyGo"' + (qkBuy.length ? "" : " disabled") + ">" + (qkBuy.length ? "買下 " + qkBuy.length + " 顆" : "先選材料") + "</button>";
-            } else h += '<div class="heard">買了：' + M.bought.map(function (c) { return qkChip(c); }).join(" ") + "</div>";
-          }
-          if (M.ruby >= 2) h += '<div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn" data-a="qkRuby" data-v="drop">💎×2 → 水滴前進</button>' + (!M.flask ? '<button class="btn" data-a="qkRuby" data-v="flask">💎×2 → 裝滿藥瓶</button>' : "") + "</div>";
-          h += '<div class="stick-bar">' + buyBtn + '<button class="btn primary" data-a="qkDone"' + (mp.boom && !M.choice ? " disabled" : "") + ">" + (buyBtn ? "不買了，完成" : "完成") + "</button></div>";
-        } else h += '<div class="muted small-t" style="text-align:center">等其他人…</div>';
-      }
-    }
-    h += '<div class="qk-others">' + P.order.map(function (id) { var X = P.players[id], pos = X.pot.length ? X.pot[X.pot.length - 1].at : X.start; return '<div class="' + (id === me ? "me" : "") + (X.boom ? " boom" : "") + '" style="--qp:' + Math.round(pos / 53 * 100) + '%"><b>' + N(id) + "</b><span>⭐" + X.vp + "</span><span>📍" + pos + "</span><span>🍒" + X.white + "</span><span>" + (X.boom ? "💥 爆鍋" : X.done ? "✋ 停了" : P.step === "brew" ? "🫕 煮中" : X.ready ? "✓" : "") + "</span></div>"; }).join("") + "</div>";
-    h += '<details class="qk-help"><summary>材料說明</summary>' + Object.keys(P.desc).map(function (c) { return "<div>" + qkChip(c + (c === "w" ? "1" : "1")) + " <b>" + esc(P.col[c]) + "</b>：" + esc(P.desc[c]) + "</div>"; }).join("") + "</details>";
-    return h;
-  }
+  // 郎中闖江湖的畫面在 src/quacks/view.js（整頁，從開場到排名）
 
   // ── 幽靈筆跡 ──
   var phSel = [], phKey = null;
@@ -2556,7 +2449,7 @@
   function partyView() {
     var P = S.party;
     if (!P) return '<div class="head">準備中…</div>';
-    var fn = { timeline: timelineView, undercover: undercoverView, justone: justoneView, hum: humView, keyword: keywordView, draw: drawView, telephone: telephoneView, dice: diceView, cards: cardsView, kwchain: kwchainView, halli: halliView, uno: unoView, emoji: emojiView, quiz: quizView, fill: fillView, bingo: bingoView, liarbar: liarbarView, nimmt: nimmtView, roach: roachView, letter: letterView, muffin: muffinView, masq: masqView, big2: big2View, sevens: sevensView, fishing: fishingView, chinese: chineseView, holdem: holdemView, blackjack: bankView, tenhalf: bankView, mahjong: mjView, cheaty: cheatyView, quacks: quacksView, phantom: phantomView }[P.kind];
+    var fn = { timeline: timelineView, undercover: undercoverView, justone: justoneView, hum: humView, keyword: keywordView, draw: drawView, telephone: telephoneView, dice: diceView, cards: cardsView, kwchain: kwchainView, halli: halliView, uno: unoView, emoji: emojiView, quiz: quizView, fill: fillView, bingo: bingoView, liarbar: liarbarView, nimmt: nimmtView, roach: roachView, letter: letterView, muffin: muffinView, masq: masqView, big2: big2View, sevens: sevensView, fishing: fishingView, chinese: chineseView, holdem: holdemView, blackjack: bankView, tenhalf: bankView, mahjong: mjView, cheaty: cheatyView, phantom: phantomView }[P.kind];
     var html = fn ? fn(P) : window.MK_VIEWS && MK_VIEWS[P.kind] ? MK_VIEWS[P.kind].view(P) : "";
     var pc = partyAnsClip() || (P.kind === "cards" && P.step === "reveal" ? P.clip : null);
     return html + (pc ? ansReplayBtn(pc) : "");
@@ -3174,15 +3067,6 @@
     if (a === "cmTarget") { var cc4 = cmSel; cmSel = null; return send({ t: "act", a: "cast", card: cc4, target: Number(v) }); }
     if (a === "cmSupport") { var cc5 = cmSel; cmSel = null; return send({ t: "act", a: "cast", card: cc5 }); }
     if (a === "cmPass") return send({ t: "act", a: "pass" });
-    if (a === "qkDraw") return send({ t: "act", a: "draw" });
-    if (a === "qkStop") return send({ t: "act", a: "stop" });
-    if (a === "qkFlask") return send({ t: "act", a: "flask" });
-    if (a === "qkBlue") return send({ t: "act", a: "blue", i: v });
-    if (a === "qkChoose") return send({ t: "act", a: "choose", c: v });
-    if (a === "qkPick") { var qi = qkBuy.indexOf(v); if (qi >= 0) qkBuy.splice(qi, 1); else qkBuy.push(v); return render(); }
-    if (a === "qkBuyGo") { var qb = qkBuy.slice(); qkBuy = []; return send({ t: "act", a: "buy", chips: qb.join(",") }); }
-    if (a === "qkRuby") return send({ t: "act", a: "ruby", what: v });
-    if (a === "qkDone") return send({ t: "act", a: "done" });
     if (a === "phChoose") return send({ t: "act", a: "choose", i: Number(v) });
     if (a === "phQ") { var pq = phSel.indexOf(Number(v)); if (pq >= 0) phSel.splice(pq, 1); else { if (phSel.length >= 2) phSel.shift(); phSel.push(Number(v)); } return render(); }
     if (a === "phAsk") { var pa = phSel.slice(); phSel = []; return send({ t: "act", a: "ask", qs: pa.join(",") }); }

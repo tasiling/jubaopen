@@ -354,7 +354,6 @@
     background: radial-gradient(circle at 50% 38%, rgba(var(--cr), .38), rgba(var(--cr), 0) 58%), linear-gradient(172deg, var(--t1), var(--t2));
     box-shadow: 0 0 10px rgba(var(--cr), .35), inset 0 1px 0 rgba(255,255,255,.22), inset 0 -10px 18px rgba(0,0,0,.35), 0 4px 10px rgba(0,0,0,.45); transition: transform .12s, box-shadow .2s, opacity .2s, filter .2s; }
     background: radial-gradient(circle at 50% 40%, rgba(255,255,255,.14), rgba(10,6,20,.55) 70%); box-shadow: 0 0 0 2px rgba(var(--cr), .9), 0 0 10px rgba(var(--cr), .6), inset 0 2px 6px rgba(0,0,0,.5); }
-  .qk-bag summary, .qk-help summary { color: var(--mute); cursor: pointer; text-align: center; font-size: 13px; }
   /* 詐賭巫師 */
   .cm-judge { text-align: center; padding: 6px 10px; border-radius: 12px; background: rgba(62,242,255,.08); border: 1px solid rgba(62,242,255,.35); font-size: 13px; margin: 4px 0 8px; } .cm-judge b { display: block; font-size: 15px; color: var(--cyan); } .cm-judge small { display: block; color: var(--mute); }
   .cm-fighters { display: grid; gap: 6px; }
@@ -367,21 +366,6 @@
   .cm-hand { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 5px; margin: 6px 0; }
   .cm-card { text-align: left; border-radius: 10px; padding: 6px 8px; background: linear-gradient(160deg, #2a1d4d, #1a1030); border: 2px solid #6b5aa8; color: #fff; font: inherit; } .cm-card b { display: block; font-size: 13px; } .cm-card small { font-size: 10.5px; color: #cdbfff; }
   button.cm-card { cursor: pointer; } .cm-card.sel { border-color: var(--accent); box-shadow: 0 0 12px rgba(255,79,216,.6); transform: translateY(-3px); } .cm-card.ban { opacity: .45; } .cm-card.forb { border-color: #ff5577; }
-  /* 郎中闖江湖 */
-  .qk-fortune { text-align: center; font-size: 13px; padding: 5px 10px; border-radius: 10px; background: rgba(164,107,255,.15); margin: 2px 0 6px; }
-  .qk-me { border-radius: 12px; padding: 8px; background: rgba(10,6,20,.55); margin: 6px 0; }
-  .qk-stat { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: center; font-size: 13px; } .qk-stat .hot { color: #ff5577; font-weight: 800; }
-  .qk-pot { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; margin: 8px 0 4px; min-height: 40px; align-items: center; }
-  .qk-cell { display: inline-flex; flex-direction: column; align-items: center; } .qk-cell small { font-size: 9px; color: var(--mute); } .qk-start { font-size: 12px; color: var(--cyan); margin-right: 4px; } .qk-boom { font-size: 26px; }
-  .qk-chip { width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 900; font-size: 12px; color: #1b1530; position: relative; box-shadow: inset 0 -3px 0 rgba(0,0,0,.25), 0 2px 4px rgba(0,0,0,.4); vertical-align: middle; }
-  .qk-chip i { font-style: normal; font-size: 13px; margin-right: 1px; }
-  .qk-chip.cw { background: #f4f4f8; } .qk-chip.co { background: #ff9a3d; } .qk-chip.cg { background: #4cd97b; } .qk-chip.cb { background: #5aa0ff; } .qk-chip.cr { background: #ff5a5a; } .qk-chip.cy { background: #ffd84d; } .qk-chip.cp { background: #b07cff; } .qk-chip.ck { background: #3a3a48; color: #fff; }
-  .qk-mine { text-align: center; font-size: 13px; margin: 4px 0; } .qk-bag { margin: 4px 0; text-align: center; font-size: 13px; }
-  .qk-eval { text-align: center; font-size: 13px; padding: 6px; border-radius: 10px; background: rgba(255,216,77,.1); margin: 6px 0; }
-  .qk-shop { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 5px; margin: 6px 0; }
-  .qk-item { display: grid; justify-items: center; gap: 2px; padding: 6px 4px; border-radius: 10px; background: rgba(255,255,255,.06); border: 2px solid transparent; color: inherit; font: inherit; cursor: pointer; } .qk-item b { color: var(--warn); } .qk-item small { font-size: 10px; color: var(--mute); } .qk-item.sel { border-color: var(--accent); } .qk-item:disabled { opacity: .4; cursor: default; }
-  .qk-others { display: grid; gap: 3px; margin: 8px 0; } .qk-others > div { display: grid; grid-template-columns: 1fr repeat(4, auto); gap: 8px; font-size: 13px; padding: 4px 8px; border-radius: 8px; background: rgba(255,255,255,.05); } .qk-others .me { background: rgba(61,255,168,.08); }
-  .qk-help div { font-size: 12px; margin: 4px 0; text-align: left; }
   /* 幽靈筆跡 */
   .ph-teams { display: flex; gap: 6px; margin: 4px 0; } .ph-team { flex: 1; font-size: 12px; padding: 6px 8px; border-radius: 10px; background: rgba(255,255,255,.05); border: 2px solid transparent; } .ph-team b { display: block; font-size: 14px; } .ph-team.on { border-color: var(--warn); }
   .ph-objs { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 8px 0; } .ph-obj { padding: 6px 12px; border-radius: 10px; background: rgba(255,255,255,.08); }
@@ -653,7 +637,7 @@
   .ranklist div { display: flex; justify-content: space-between; gap: 20px; padding: 6px 0; font-size: 20px; border-bottom: 1px solid var(--line); }
 
   /* ── 統一風格：玻璃面板、霓虹卡牌 ── */
-  .mf-seat, .mf-stack, .mf-last, .ll-seat, .hg-seat, .ck-front, .mq-seat, .cm-f, .qk-me, .qk-others > div, .ph-team, .nm-row, .uno-seats span, .dice-bid, .ph-q, .ph-obj, .mq-opt, .mq-rules, .ck-btn, .dice-faces button, .qk-item { background: linear-gradient(180deg, rgba(40,28,82,.72), rgba(15,9,32,.78)); border: 1px solid var(--line); box-shadow: inset 0 1px 0 rgba(255,255,255,.09); }
+  .mf-seat, .mf-stack, .mf-last, .ll-seat, .hg-seat, .ck-front, .mq-seat, .cm-f, .ph-team, .nm-row, .uno-seats span, .dice-bid, .ph-q, .ph-obj, .mq-opt, .mq-rules, .ck-btn, .dice-faces button { background: linear-gradient(180deg, rgba(40,28,82,.72), rgba(15,9,32,.78)); border: 1px solid var(--line); box-shadow: inset 0 1px 0 rgba(255,255,255,.09); }
   .mf-seat.turn, .ll-seat.turn, .hg-seat.turn, .ck-front.turn, .mq-seat.turn { border-color: var(--accent); box-shadow: var(--glow-p), inset 0 1px 0 rgba(255,255,255,.09); }
   .uno-seats span.turn { background: linear-gradient(180deg, #ff7ae4, #ff2fc4); border-color: #ff9be9; color: #2a0022; box-shadow: var(--glow-p); }
   .ck-btn.on, .dice-faces button.on { border-color: var(--cyan); background: rgba(62,242,255,.14); box-shadow: var(--glow-c); }
@@ -706,9 +690,6 @@
   .mq-face b { color: #ffe39a; } .mq-face span svg.ic.e { filter: drop-shadow(0 2px 2px rgba(0,0,0,.45)); }
   .mq-face.true { border-color: var(--good); box-shadow: 0 0 16px rgba(61,255,168,.75), inset 0 0 0 3px rgba(22,11,44,.85); } .mq-face.lie { border-color: var(--bad); box-shadow: 0 0 16px rgba(255,85,119,.75), inset 0 0 0 3px rgba(22,11,44,.85); }
   .mq-back { border: 1.5px solid rgba(255,210,63,.85); background: radial-gradient(circle at 50% 50%, rgba(255,79,216,.45), transparent 55%), repeating-linear-gradient(45deg, rgba(255,255,255,.08) 0 2px, transparent 2px 9px), repeating-linear-gradient(-45deg, rgba(255,255,255,.08) 0 2px, transparent 2px 9px), linear-gradient(160deg, #6a33c2, #2a1260); box-shadow: inset 0 0 0 3px #2a1260, inset 0 0 0 4px rgba(255,210,63,.5), 0 0 10px rgba(164,107,255,.5), 0 4px 10px rgba(0,0,0,.5); }
-  /* 郎中的材料：加上光澤 */
-  .qk-chip::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 34% 26%, rgba(255,255,255,.8), rgba(255,255,255,0) 36%); pointer-events: none; }
-  .qk-chip { box-shadow: inset 0 -4px 6px rgba(0,0,0,.3), 0 2px 4px rgba(0,0,0,.45); }
   /* 幽靈筆跡的紙 */
   .ph-col { background: radial-gradient(circle at 50% 0%, rgba(62,242,255,.16), transparent 60%), linear-gradient(170deg, #2a1d4d, #150c2c); color: #efe8ff; border: 1px solid rgba(62,242,255,.4); box-shadow: 0 0 12px rgba(62,242,255,.15), inset 0 1px 0 rgba(255,255,255,.1); }
   .ph-col > b { color: #ffe39a; } .ph-line { border-bottom-color: rgba(255,255,255,.16); } .ph-line small { color: var(--mute); }
@@ -733,53 +714,7 @@
   .bg-item .bg-it { flex: 1; min-width: 0; display: grid; gap: 1px; } .bg-item b { font-size: 15px; } .bg-item b em { font-style: normal; color: #ffd23f; text-shadow: 0 0 6px rgba(255,210,63,.6); margin-left: 2px; } .bg-item small { font-size: 12px; color: var(--mute); }
   .bg-item .btn { min-height: 38px; padding: 6px 14px; }
 
-  /* 郎中闖江湖：鍋子 */
-  .qk-cauldron { position: relative; max-width: 340px; margin: 4px auto 6px; filter: drop-shadow(0 8px 18px rgba(0,0,0,.6)); }
-  .qk-cauldron::before { content: ""; position: absolute; inset: 6%; border-radius: 50%; box-shadow: 0 0 40px rgba(86,240,192,.25); pointer-events: none; }
-  .qk-svg { width: 100%; height: auto; display: block; overflow: visible; }
-  .qk-liq { transition: fill .4s; }
-  .qk-bub { fill: rgba(255,255,255,.25); animation: qkBub 3.2s ease-in infinite; transform-box: fill-box; transform-origin: center; }
-  @keyframes qkBub { 0% { transform: translateY(8px) scale(.4); opacity: 0; } 30% { opacity: .9; } 100% { transform: translateY(-26px) scale(1.2); opacity: 0; } }
-  .qk-cell { fill: rgba(255,255,255,.07); stroke: rgba(255,230,170,.22); stroke-width: 1; } .qk-cell.before { fill: rgba(62,242,255,.08); stroke: rgba(62,242,255,.25); }
-  .qk-coin { font-size: 8.5px; font-weight: 800; text-anchor: middle; fill: rgba(255,226,140,.55); font-family: -apple-system, "Helvetica Neue", sans-serif; }
-  .qk-ruby { fill: #ff3b6b; stroke: #ffd0dc; stroke-width: .8; filter: drop-shadow(0 0 2px #ff3b6b); }
-  .qk-next { fill: none; stroke: #ffd23f; stroke-width: 2.5; filter: drop-shadow(0 0 4px #ffd23f); animation: qkNext 1.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-  @keyframes qkNext { 50% { transform: scale(1.18); opacity: .55; } }
-  .qk-val { font-size: 8.5px; font-weight: 900; text-anchor: middle; fill: #3a1d00; font-family: -apple-system, "Helvetica Neue", sans-serif; }
-  .qk-chipg { transform-box: fill-box; transform-origin: center; filter: drop-shadow(0 2px 2px rgba(0,0,0,.6)); }
-  .qk-chipg.new { animation: qkDrop .75s cubic-bezier(.3,1.4,.5,1) both; }
-  @keyframes qkDrop { 0% { transform: translateY(-46px) scale(1.7); opacity: 0; } 55% { transform: translateY(2px) scale(.9); opacity: 1; } 78% { transform: translateY(-3px) scale(1.05); } 100% { transform: none; } }
-  .qk-splash { fill: none; stroke: #bff8ff; stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; animation: qkSplash .8s ease-out .35s 1; }
-  @keyframes qkSplash { 0% { transform: scale(.7); opacity: .95; } 100% { transform: scale(2.4); opacity: 0; } }
-  .qk-cauldron.boom svg { animation: qkShake .55s ease-in-out 2; }
-  @keyframes qkShake { 20% { transform: translate(-5px, 2px) rotate(-1.5deg); } 40% { transform: translate(5px, -2px) rotate(1.5deg); } 60% { transform: translate(-4px, 1px) rotate(-1deg); } 80% { transform: translate(3px, -1px) rotate(1deg); } }
-  .qk-boomfx { animation: qkBoom .6s cubic-bezier(.3,1.5,.5,1) both; transform-box: fill-box; transform-origin: center; }
-  @keyframes qkBoom { 0% { transform: scale(.2); opacity: 0; } 100% { transform: none; opacity: 1; } }
-  .qk-boomtxt { font-size: 30px; font-weight: 900; text-anchor: middle; fill: #fff3a8; stroke: #7a1a00; stroke-width: 4px; paint-order: stroke; letter-spacing: 4px; }
-  .qk-gauge { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 2px auto 8px; padding: 6px 12px; border-radius: 99px; width: fit-content; background: rgba(10,6,20,.6); border: 1px solid var(--line); font-size: 13px; }
-  .qk-gauge .lb { display: inline-flex; align-items: center; gap: 3px; color: var(--mute); } .qk-gauge .lb svg.ic.e { width: 18px; height: 18px; }
-  .qk-gauge .pips { display: inline-flex; gap: 4px; } .qk-gauge .pips i { width: 13px; height: 13px; border-radius: 50%; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); }
-  .qk-gauge .pips i.on { background: radial-gradient(circle at 35% 30%, #fff, #ffe08a 50%, #f0b400); border-color: transparent; box-shadow: 0 0 5px rgba(255,210,63,.7); }
-  .qk-gauge .pips i.on.amber { background: radial-gradient(circle at 35% 30%, #fff, #ffb36b 50%, #ff7a1f); box-shadow: 0 0 6px rgba(255,122,31,.8); }
-  .qk-gauge .pips i.on.red { background: radial-gradient(circle at 35% 30%, #fff, #ff7a7a 50%, #e0193d); box-shadow: 0 0 8px rgba(255,59,78,.9); }
-  .qk-gauge b { color: #ffe39a; } .qk-gauge.hot { border-color: #ff5577; box-shadow: 0 0 12px rgba(255,85,119,.45); animation: qkHot 1s ease-in-out infinite; } .qk-gauge.hot b { color: #ff5577; }
-  @keyframes qkHot { 50% { box-shadow: 0 0 2px rgba(255,85,119,.2); } }
-  .qk-stat .qk-lastc { display: inline-flex; align-items: center; gap: 4px; } 
-  .qk-others > div { position: relative; overflow: hidden; } .qk-others > div::after { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: var(--qp, 0%); background: linear-gradient(90deg, #3ef2ff, #ff4fd8); box-shadow: 0 0 6px rgba(62,242,255,.6); transition: width .5s; }
-  .qk-others > div.boom::after { background: #ff5577; }
 
-  /* 郎中的材料籌碼（商店、袋子、剛放進去） */
-  .qk-chip { --c1: #fff; --c2: #c9cde2; width: 34px; height: 34px; border-radius: 50%; display: inline-grid; place-items: center; position: relative; vertical-align: middle; color: #1b1530;
-    background: radial-gradient(circle at 35% 30%, var(--c1), var(--c2) 72%); box-shadow: 0 0 0 2.5px rgba(0,0,0,.35), inset 0 0 0 2px rgba(255,255,255,.35), inset 0 -4px 6px rgba(0,0,0,.28), 0 3px 6px rgba(0,0,0,.5); }
-  .qk-chip.cw { --c1: #ffffff; --c2: #c9cde2; background: radial-gradient(circle at 35% 30%, var(--c1), var(--c2) 72%); } .qk-chip.co { --c1: #ffc98a; --c2: #ff8a1f; background: radial-gradient(circle at 35% 30%, var(--c1), var(--c2) 72%); }
-  .qk-chip.cg { --c1: #9af5b2; --c2: #22a24b; background: radial-gradient(circle at 35% 30%, var(--c1), var(--c2) 72%); } .qk-chip.cb { --c1: #a8ccff; --c2: #2f6fe0; background: radial-gradient(circle at 35% 30%, var(--c1), var(--c2) 72%); }
-  .qk-chip.cr { --c1: #ffa3a3; --c2: #de2b2b; background: radial-gradient(circle at 35% 30%, var(--c1), var(--c2) 72%); } .qk-chip.cy { --c1: #fff3a8; --c2: #efb200; background: radial-gradient(circle at 35% 30%, var(--c1), var(--c2) 72%); }
-  .qk-chip.cp { --c1: #dcb8ff; --c2: #8a3ef0; background: radial-gradient(circle at 35% 30%, var(--c1), var(--c2) 72%); } .qk-chip.ck { --c1: #8a8fa6; --c2: #1e202c; background: radial-gradient(circle at 35% 30%, var(--c1), var(--c2) 72%); }
-  .qk-chip i { margin: 0; line-height: 0; } .qk-chip i svg.ic.e { width: 24px; height: 24px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
-  .qk-chip b { position: absolute; right: -4px; bottom: -4px; min-width: 15px; height: 15px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; font-weight: 900; color: #3a1d00; background: radial-gradient(circle at 35% 30%, #fff6c0, #ffc21a 55%, #c27a00); box-shadow: 0 0 0 1px #7a4a00, 0 1px 3px rgba(0,0,0,.5); }
-  .qk-chip::after { z-index: 0; } .qk-chip i { position: relative; z-index: 1; } .qk-chip b { z-index: 2; }
-  .qk-stat .qk-lastc .qk-chip { width: 28px; height: 28px; } .qk-stat .qk-lastc .qk-chip i svg.ic.e { width: 20px; height: 20px; } .qk-stat .qk-lastc .qk-chip b { min-width: 13px; height: 13px; font-size: 9px; }
-  .qk-item .qk-chip { width: 40px; height: 40px; } .qk-item .qk-chip i svg.ic.e { width: 28px; height: 28px; }
 
   /* ── 禁制之島／瘟疫危機／演化論／風聲 ── */
   .xg svg.ic.e { display: inline-block; width: 1.25em; height: 1.25em; vertical-align: -.25em; }
@@ -911,7 +846,7 @@
   h1, h2, h3, h4, .now-name, .rules-title { line-height: 1.5; }
   .btn, .seg button, .tab, .pill, .ar-chip, .ar-langs button, .ar-more, .ar-amq { line-height: 1.5; }
   .bigbtn, .lobby-code, .overlay .big { line-height: 1.35; }
-  .pc, .uno-card, .mj, .nm-card, .lb-card, .hg-card, .bingo-cell, .qk-chip, .mq-face, .mq-back, .sp-card, .sp-noble, .sp-pile, .sp-bn { line-height: 1.35; }
+  .pc, .uno-card, .mj, .nm-card, .lb-card, .hg-card, .bingo-cell, .mq-face, .mq-back, .sp-card, .sp-noble, .sp-pile, .sp-bn { line-height: 1.35; }
   .toast { line-height: 1.6; }
   .overlay .small { line-height: 1.7; margin-top: 12px; }
   .ranklist div { padding: 8px 0; line-height: 1.5; }
@@ -929,7 +864,7 @@
   /* 遊戲畫面：標題、說明、倒數、按鈕列 */
   .stage .head { line-height: 1.6; margin-bottom: 10px; } .stage .desc { margin-top: 8px; margin-bottom: 14px; }
   .stage > .small-t, .cg-table > .small-t, .mf-last > .small-t { margin-top: 10px; margin-bottom: 10px; }
-  .stage > .row, .stage > p, .qk-me > .row, .ph-pad + .row { margin-top: 12px; margin-bottom: 12px; } .stage > .row:last-child, .stage > p:last-child { margin-bottom: 0; }
+  .stage > .row, .stage > p, .ph-pad + .row { margin-top: 12px; margin-bottom: 12px; } .stage > .row:last-child, .stage > p:last-child { margin-bottom: 0; }
   .stage > .btn, .stage > .bigbtn, .stage > .card { margin-top: 12px; margin-bottom: 12px; }
   .stage .timer { margin: 14px 0 8px; } .stage .timer-t { line-height: 1.5; margin-bottom: 12px; }
   .bigbtn + .players { margin-top: 12px; }
@@ -957,7 +892,6 @@
   .ll-seats { gap: 8px; margin: 10px 0 14px; } .ll-seat { padding: 9px 12px; } .ll-played { margin-top: 4px; } .ll-played i { line-height: 1.6; padding: 2px 8px; margin: 4px 6px 2px 0; } .ll-hand { margin: 14px 0 12px; } .ll-card { gap: 6px; padding: 10px 8px; line-height: 1.5; } .ll-card small { line-height: 1.6; }
   .mf-seats { gap: 8px; margin: 10px 0 12px; } .mf-seat { padding: 6px 12px; } .mf-hand { gap: 12px 8px; margin: 14px 0 12px; } .mf-card { gap: 6px; padding: 8px; line-height: 1.5; } .mf-card small { line-height: 1.6; } .mf-card.wide small { line-height: 1.7; } .mf-play { gap: 8px; } .mf-play + .mf-play { margin-top: 10px; padding-top: 12px; } .mf-last { margin: 12px 0; padding: 10px 12px; } .mf-stack { margin: 12px 0; }
   .cm-judge { padding: 10px 12px; margin: 10px 0 14px; } .cm-judge small { margin-top: 4px; } .cm-fighters { gap: 8px; margin: 12px 0; } .cm-f { padding: 9px 11px; } .cm-f > small { margin-top: 4px; } .cm-sps { gap: 6px; margin-top: 8px; } .cm-sp { line-height: 1.6; } button.cm-sp.tg { min-height: 36px; padding: 6px 14px; font-size: 13px; font-family: inherit; } .cm-res { margin-top: 8px; } .cm-players { gap: 8px 10px; margin: 12px 0; } .cm-hand { gap: 8px; margin: 12px 0; } .cm-card { padding: 8px 10px; } .cm-card small { display: block; line-height: 1.7; margin-top: 2px; }
-  .qk-fortune { padding: 8px 12px; margin: 10px 0 12px; } .qk-me { padding: 10px; margin: 12px 0; } .qk-stat { gap: 8px 12px; margin: 12px 0; align-items: center; } .qk-mine, .qk-bag { margin: 10px 0; } .qk-eval { padding: 10px; margin: 12px 0; line-height: 1.8; } .qk-shop { gap: 8px; margin: 12px 0; } .qk-item { gap: 6px; padding: 9px 4px; line-height: 1.5; } .qk-others { gap: 8px; margin: 12px 0; } .qk-others > div { padding: 6px 10px; } .qk-help div { line-height: 1.8; margin: 10px 0; }
 
   /* 撲克牌、麻將 */
   .cg-seats { gap: 8px; margin: 12px 0; } .cg-seat { gap: 5px; padding: 9px 10px; line-height: 1.5; } .cg-seat small { line-height: 1.6; }
@@ -1060,7 +994,6 @@
   .hg-card { gap: 4px 2px; } .hg-card i { flex: 0 0 calc(50% - 3px); line-height: 0; text-align: center; } .hg-card i svg.ic.e { width: min(34px, 100%); height: auto; aspect-ratio: 1; margin: 0; vertical-align: top; }
   .hg-card.n1 i { flex-basis: 60%; } .hg-card.n1 i svg.ic.e { width: min(48px, 100%); } .hg-card.n2 i { flex-basis: 100%; } .hg-card.n5 i svg.ic.e { width: min(30px, 100%); }
   .many .hg-card { padding: 5px; gap: 2px; } .many .hg-card i svg.ic.e { width: min(25px, 100%); } .many .hg-card.n1 i svg.ic.e { width: min(36px, 100%); } .many .hg-card.n5 i svg.ic.e { width: min(22px, 100%); } .many .small-t { font-size: 12px; }
-  .qk-shop { grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); } .qk-item small { line-height: 1.8; }
   .fi-card[data-a], .pd-card[data-a], .stage .btn.small, .ev-btns .btn { min-height: 36px; } .ev-btns { gap: 8px; }
 
   /* ── 手牌排序、牌型挑選 ── */
