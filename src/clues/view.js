@@ -119,15 +119,15 @@
 
   // ── 問答紀錄與指控錯誤 ──
   function qaPanel(P) {
-    var me = S().me, others = P.order.filter(function (id) { return id !== me; }), one = filt !== "all" && filt !== "me";
-    var list = P.log.map(function (x, i) { return { x: x, i: i }; }).filter(function (r) { return filt === "all" || (filt === "me" ? r.x.by === me || r.x.to === me : r.x.by === filt || r.x.to === filt); }).reverse();
-    var h = '<section class="cl-qa" aria-label="問答紀錄"><h2><span>問答紀錄</span></h2><div class="flt" role="group" aria-label="篩選問答">' + [["all", "全部"], ["me", "跟我有關"]].map(function (f) { return '<button type="button" id="clf-' + f[0] + '" data-a="x.filt" data-v="' + f[0] + '" aria-pressed="' + (filt === f[0]) + '">' + f[1] + "</button>"; }).join("") +
+    var me = S().me, others = P.order.filter(function (id) { return id !== me; }), one = filt !== "all" && filt !== "me" && filt !== "ask";
+    var list = P.log.map(function (x, i) { return { x: x, i: i }; }).filter(function (r) { return filt === "all" || (filt === "ask" ? r.x.by === me : filt === "me" ? r.x.by === me || r.x.to === me : r.x.by === filt || r.x.to === filt); }).reverse();
+    var h = '<section class="cl-qa" aria-label="問答紀錄"><h2><span>問答紀錄</span></h2><div class="flt" role="group" aria-label="篩選問答">' + [["all", "全部"], ["ask", "我問的"], ["me", "跟我有關"]].map(function (f) { return '<button type="button" id="clf-' + f[0] + '" data-a="x.filt" data-v="' + f[0] + '" aria-pressed="' + (filt === f[0]) + '">' + f[1] + "</button>"; }).join("") +
       '<button type="button" id="clf-who" data-a="x.pop" aria-haspopup="true" aria-expanded="' + pop + '" aria-pressed="' + one + '"><span>' + (one ? U.N(filt) : "玩家") + "</span>" + ic("down") + "</button>" +
       (pop ? '<div class="pop">' + others.map(function (id) { return '<button type="button" data-a="x.filt" data-v="' + esc(id) + '">' + (filt === id ? ic("ok") : "") + "<span>" + U.N(id) + "</span></button>"; }).join("") + "</div>" : "") + "</div>";
     h += '<div class="lst" data-scr="qa" tabindex="0" aria-label="問答列表">' + (list.length ? list.map(function (r) {
       var x = r.x, mine = x.by === me || x.to === me;
       return '<button type="button" class="q' + (mine ? " me" : "") + '" id="clq' + r.i + '" data-a="x.sheet" data-v="qa:' + r.i + '" aria-label="' + U.N(x.by) + "問" + U.N(x.to) + "，" + qs(x.q) + "，回答 " + x.ans + ' 張"><span class="p"><b>' + nm(x.by) + '</b><i class="ar">→</i><b>' + nm(x.to) + '</b></span><span class="t">' + qc(x.q) + qn(x.q) + (x.side ? "<small>含" + (x.side === "L" ? "左" : "右") + "手牌</small>" : "") + '</span><strong>' + x.ans + "</strong></button>";
-    }).join("") : '<p class="no">' + (P.log.length ? "沒有符合的問答" : "還沒有人發問") + "</p>") + "</div>";
+    }).join("") : '<p class="no">' + (filt === "ask" ? "你還沒有問過問題" : P.log.length ? "沒有符合的問答" : "還沒有人發問") + "</p>") + "</div>";
     return h + wrongBox(P) + "</section>";
   }
   function wrongBox(P) {

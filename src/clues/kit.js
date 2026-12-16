@@ -25,11 +25,11 @@
   }
   function rays(id, x, y, n, w) { var s = '<symbol id="' + id + '" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><g stroke="currentColor" stroke-width="' + w + '">', i, a, q; for (i = 0; i < n; i++) { a = Math.PI * 2 * (i + 0.5) / n; q = i % 2 ? 26 : 34; s += '<path d="M' + r1(x + q * Math.cos(a)) + " " + r1(y + q * Math.sin(a)) + "L" + r1(x + 100 * Math.cos(a)) + " " + r1(y + 100 * Math.sin(a)) + '"/>'; } return s + "</g></symbol>"; }
   var MARK = {
-    x: '<path d="M5 5 19 19M19 5 5 19" fill="none" stroke="#B94737" stroke-width="3.2" stroke-linecap="round"/>',
-    q: '<path d="M7.6 8.4C7.6 5.6 9.6 4 12.2 4s4.6 1.6 4.6 4.1c0 3.4-4.4 3.6-4.4 7" fill="none" stroke="#805400" stroke-width="3" stroke-linecap="round"/><circle cx="12.3" cy="19.8" r="2" fill="#805400"/>',
-    s: '<path d="M12 2.2 14.9 8.7 22 9.5 16.7 14.2 18.2 21.2 12 17.6 5.8 21.2 7.3 14.2 2 9.5 9.1 8.7Z" fill="#11613E"/>',
+    x: '<path d="M5 5 19 19M19 5 5 19" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>',
+    q: '<path d="M7.6 8.4C7.6 5.6 9.6 4 12.2 4s4.6 1.6 4.6 4.1c0 3.4-4.4 3.6-4.4 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="12.3" cy="19.8" r="2" fill="currentColor"/>',
+    s: '<path d="M12 2.2 14.9 8.7 22 9.5 16.7 14.2 18.2 21.2 12 17.6 5.8 21.2 7.3 14.2 2 9.5 9.1 8.7Z" fill="currentColor"/>',
     ok: '<path d="M4.5 12.5 10 18 19.5 6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
-    warn: '<path d="M12 3.2 22 20.6H2Z" fill="none" stroke="#B94737" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 9v5.6" stroke="#B94737" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.4" fill="#B94737"/>',
+    warn: '<path d="M12 3.2 22 20.6H2Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 9v5.6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.4" fill="currentColor"/>',
     mag: '<circle cx="13.6" cy="9.6" r="7.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.2 14.6 6.6 16.2" stroke="currentColor" stroke-width="1.8"/><path d="M6.9 14.9 9 17 3.9 22 1.9 20Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 7.6C10.8 6 12.3 5.2 14 5.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>',
     vol: '<path d="M3 9.4h4L12.4 5v14L7 14.6H3Z" fill="currentColor"/><path d="M15.4 9c1.4 1.8 1.4 4.2 0 6M18 6.6c2.8 3.2 2.8 7.6 0 10.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
     tri: '<path d="M8 5.4 18.4 12 8 18.6Z" fill="currentColor"/>', down: '<path d="M5.4 8.4h13.2L12 17.4Z" fill="currentColor"/>', close: '<path d="M6 6 18 18M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
