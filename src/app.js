@@ -2258,7 +2258,7 @@
       h += '<div class="qk-stat">' + (lastChip ? '<span class="qk-lastc">剛放進去：' + qkChip(lastChip) + esc(P.col[lastChip.charAt(0)]) + "</span>" : '<span class="qk-lastc">鍋子還是空的</span>') + "<span>📍 第 " + pos + " 格</span><span>" + (mp.boom ? "爆鍋了" : "停手可拿：💰" + cell.coin + "・⭐" + cell.vp + (cell.ruby ? "・💎" : "")) + "</span></div>";
       if (M && M.note) h += '<div class="heard">' + esc(M.note) + "</div>";
       if (P.step === "brew" && !mp.done) {
-        if (M.blue) h += '<div class="row" style="justify-content:center;gap:6px;flex-wrap:wrap">' + M.blue.map(function (c, i) { return '<button class="btn" data-a="qkBlue" data-v="' + i + '">' + qkChip(c) + "</button>"; }).join("") + '<button class="btn ghost" data-a="qkBlue" data-v="none">都不要</button></div>';
+        if (M.blue) h += '<div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap">' + M.blue.map(function (c, i) { return '<button class="btn" data-a="qkBlue" data-v="' + i + '">' + qkChip(c) + "</button>"; }).join("") + '<button class="btn ghost" data-a="qkBlue" data-v="none">都不要</button></div>';
         else h += '<div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn primary big" data-a="qkDraw">抽一顆</button><button class="btn" data-a="qkStop">停手</button>' + (M.flask && M.lastWhite ? '<button class="btn cyan" data-a="qkFlask">🧪 用藥瓶放回</button>' : "") + "</div>";
       }
       h += '<div class="qk-mine">⭐ ' + mp.vp + " 分・💎 " + mp.ruby + "・💧 起點 " + mp.drop + "・🧪 藥瓶" + (mp.flask ? "滿的" : "空了") + "</div>";
@@ -2577,7 +2577,7 @@
       [minTo, P.curBet + P.minRaise * 2, P.curBet + P.pot].forEach(function (t) { if (t > P.curBet && t < max && opts.indexOf(t) < 0) opts.push(t); });
       h += '<div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn bad" data-a="hdAct" data-v="fold">棄牌</button>' +
         (P.need > 0 ? '<button class="btn primary" data-a="hdAct" data-v="call">跟注 ' + Math.min(P.need, P.chips) + "</button>" : '<button class="btn primary" data-a="hdAct" data-v="check">過牌</button>') + "</div>";
-      if (P.chips > P.need) h += '<div class="muted small-t" style="text-align:center">加注到</div><div class="row" style="justify-content:center;gap:6px;flex-wrap:wrap">' + opts.map(function (t) { return '<button class="btn small cyan" data-a="hdRaise" data-v="' + t + '">' + t + "</button>"; }).join("") + '<button class="btn small" data-a="hdAct" data-v="allin">全下 ' + max + "</button></div>";
+      if (P.chips > P.need) h += '<div class="muted small-t" style="text-align:center">加注到</div><div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap">' + opts.map(function (t) { return '<button class="btn small cyan" data-a="hdRaise" data-v="' + t + '">' + t + "</button>"; }).join("") + '<button class="btn small" data-a="hdAct" data-v="allin">全下 ' + max + "</button></div>";
     }
     return h;
   }
@@ -2596,7 +2596,7 @@
     }).join("") + "</div>";
     if (P.mode === "rotate") h += '<div class="muted small-t">莊家累計籌碼：' + P.score[P.banker] + (P.result ? "（這局 " + (P.result.bankDelta >= 0 ? "+" : "") + P.result.bankDelta + "）" : "") + "</div>";
     h += cgLast(P) + timerBar();
-    if (P.step === "bet" && P.players.indexOf(me) >= 0 && !P.bets[me]) h += '<div class="row" style="justify-content:center;gap:6px;flex-wrap:wrap">' + P.betOptions.map(function (n) { return '<button class="btn cyan" data-a="bkBet" data-v="' + n + '"' + (n > P.chips ? " disabled" : "") + ">" + n + "</button>"; }).join("") + "</div>";
+    if (P.step === "bet" && P.players.indexOf(me) >= 0 && !P.bets[me]) h += '<div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap">' + P.betOptions.map(function (n) { return '<button class="btn cyan" data-a="bkBet" data-v="' + n + '"' + (n > P.chips ? " disabled" : "") + ">" + n + "</button>"; }).join("") + "</div>";
     if (myTurn || (P.step === "bank" && amBank)) h += '<div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn primary" data-a="bkAct" data-v="hit">要牌</button><button class="btn" data-a="bkAct" data-v="stand">停牌</button>' + (P.canDouble ? '<button class="btn cyan" data-a="bkAct" data-v="double">加倍</button>' : "") + "</div>";
     h += '<div class="muted small-t" style="text-align:center">' + (bj ? "A 算 1 或 11、J/Q/K 算 10；兩張 21 點是黑傑克（贏 1.5 倍）；平手退回賭注" : "J/Q/K 算半點；十點半贏 2 倍、五小 3 倍、人五小 5 倍；平手算莊家贏") + "</div>";
     return h;

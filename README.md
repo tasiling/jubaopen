@@ -37,3 +37,7 @@ python3 test/e2e.py                          # 瀏覽器整合測試
 ```
 sh test/run_intro.sh                         # 開場標題的整合測試
 ```
+
+## 行距標準
+
+內文行距 1.7；上下兩行文字、文字和按鈕或卡片、卡片和卡片之間都至少留 8px（樣式在 `src/index.html` 最後的「行距與上下間距」）。新增畫面後跑 `python3 test/spacing.py 名稱 玩法` 量一次，報告會列出太擠的地方。
