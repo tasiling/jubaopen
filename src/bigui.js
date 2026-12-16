@@ -718,7 +718,8 @@
           (tk.length ? '<div class="row">' + btn("takeGo", "拿取", null, "primary", !okTake) + btn("takeClear", "重選", null, "ghost small") + "</div>" : "") + "</div>";
       }
       // 玩家
-      h += '<div class="sp-players">' + P.order.map(function (p) {
+      // 自己排第一個：點自己保留的卡時，上面的「買下」才看得到
+      h += '<div class="sp-players">' + P.order.filter(function (p) { return p === M; }).concat(P.order.filter(function (p) { return p !== M; })).map(function (p) {
         var X = P.players[p], isMe = p === M, disc = isMe && mine && P.step === "discard";
         var over = disc ? Object.keys(X.tok).reduce(function (t, k) { return t + X.tok[k]; }, 0) - 10 : 0;
         var tok = ["w", "u", "g", "r", "k", "y"].map(function (c) {

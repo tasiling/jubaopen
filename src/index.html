@@ -605,7 +605,7 @@
   .ar-chip.on { color: #1a0b2e; background: linear-gradient(135deg, #ffe27a, #ffb84d); border-color: transparent; box-shadow: 0 2px 10px rgba(255,190,80,.35); }
   .ar-chip.on small { color: rgba(26,11,46,.65); }
   .ar-x { font-style: normal; font-size: 16px; line-height: 1; margin-left: 2px; opacity: .7; }
-  .ar-search input { width: 100%; box-sizing: border-box; padding: 11px 14px 11px 38px; border-radius: 12px; font-size: 15px; color: #fff; font-family: inherit;
+  .ar-search input { width: 100%; box-sizing: border-box; padding: 11px 14px 11px 38px; border-radius: 12px; font-size: 16px; color: #fff; font-family: inherit;
     background: rgba(255,255,255,.07) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b9a8e6' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") no-repeat 12px center / 18px;
     border: 1px solid rgba(255,255,255,.14); outline: none; }
   .ar-search input:focus { border-color: var(--gc, #a46bff); }
@@ -1113,7 +1113,7 @@
   .ll-seats { gap: 8px; margin: 10px 0 14px; } .ll-seat { padding: 9px 12px; } .ll-played { margin-top: 4px; } .ll-played i { line-height: 1.6; padding: 2px 8px; margin: 4px 6px 2px 0; } .ll-hand { margin: 14px 0 12px; } .ll-card { gap: 6px; padding: 10px 8px; line-height: 1.5; } .ll-card small { line-height: 1.6; }
   .mf-seats { gap: 8px; margin: 10px 0 12px; } .mf-seat { padding: 6px 12px; } .mf-hand { gap: 12px 8px; margin: 14px 0 12px; } .mf-card { gap: 6px; padding: 8px; line-height: 1.5; } .mf-card small { line-height: 1.6; } .mf-card.wide small { line-height: 1.7; } .mf-play { gap: 8px; } .mf-play + .mf-play { margin-top: 10px; padding-top: 12px; } .mf-last { margin: 12px 0; padding: 10px 12px; } .mf-stack { margin: 12px 0; }
   .ab-seats { gap: 8px; margin: 12px 0; } .ab-seat { padding: 9px 10px; } .ab-rack { margin-top: 8px; gap: 6px 4px; } .ab-gain { margin-top: 8px; } .ab-book { gap: 8px; margin: 12px 0; } .ab-sp { gap: 5px 6px; padding: 9px; align-content: start; } .ab-sp b { line-height: 1.5; } .ab-sp small, .ab-sp i { line-height: 1.7; }
-  .cm-judge { padding: 10px 12px; margin: 10px 0 14px; } .cm-judge small { margin-top: 4px; } .cm-fighters { gap: 8px; margin: 12px 0; } .cm-f { padding: 9px 11px; } .cm-f > small { margin-top: 4px; } .cm-sps { gap: 6px; margin-top: 8px; } .cm-sp { line-height: 1.6; } .cm-res { margin-top: 8px; } .cm-players { gap: 8px 10px; margin: 12px 0; } .cm-hand { gap: 8px; margin: 12px 0; } .cm-card { padding: 8px 10px; } .cm-card small { display: block; line-height: 1.7; margin-top: 2px; }
+  .cm-judge { padding: 10px 12px; margin: 10px 0 14px; } .cm-judge small { margin-top: 4px; } .cm-fighters { gap: 8px; margin: 12px 0; } .cm-f { padding: 9px 11px; } .cm-f > small { margin-top: 4px; } .cm-sps { gap: 6px; margin-top: 8px; } .cm-sp { line-height: 1.6; } button.cm-sp.tg { min-height: 36px; padding: 6px 14px; font-size: 13px; font-family: inherit; } .cm-res { margin-top: 8px; } .cm-players { gap: 8px 10px; margin: 12px 0; } .cm-hand { gap: 8px; margin: 12px 0; } .cm-card { padding: 8px 10px; } .cm-card small { display: block; line-height: 1.7; margin-top: 2px; }
   .qk-fortune { padding: 8px 12px; margin: 10px 0 12px; } .qk-me { padding: 10px; margin: 12px 0; } .qk-stat { gap: 8px 12px; margin: 12px 0; align-items: center; } .qk-mine, .qk-bag { margin: 10px 0; } .qk-eval { padding: 10px; margin: 12px 0; line-height: 1.8; } .qk-shop { gap: 8px; margin: 12px 0; } .qk-item { gap: 6px; padding: 9px 4px; line-height: 1.5; } .qk-others { gap: 8px; margin: 12px 0; } .qk-others > div { padding: 6px 10px; } .qk-help div { line-height: 1.8; margin: 10px 0; }
 
   /* 撲克牌、麻將 */
@@ -1205,11 +1205,33 @@
   .az-floor { display: flex; justify-content: center; gap: 3px; margin-top: 8px; } .az-fs { display: flex; flex-direction: column; align-items: center; } .az-fs small { font-size: 10px; color: #ff8fa4; margin-top: 4px; line-height: 1.35; }
   .az-others { display: grid; gap: 8px; margin: 10px 0 4px; }
   .az-board.small .az-t, .az-board.small .az-w, .az-floor.small .az-t { width: 17px; height: 17px; } .az-board.small .az-wall { grid-template-columns: repeat(5, 17px); } .az-floor.small { margin-top: 4px; }
+  /* ── 手機操作：少滑動、好按 ── */
+  .players.mini { gap: 8px; margin-bottom: 12px; }
+  .players.mini .pl { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; padding: 7px 12px; border-radius: 13px; }
+  .players.mini .nm { font-size: 15px; line-height: 1.6; } .players.mini .hp { font-size: 15px; margin: 0; } .players.mini .meta { flex-basis: 100%; line-height: 1.6; }
+  .turn-tip { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 30; padding: 12px 24px; min-height: 48px; border-radius: 99px; border: 1px solid rgba(255,255,255,.5); font: inherit; font-weight: 900; line-height: 1.4; white-space: nowrap; color: #2a0022; background: linear-gradient(180deg, #ffb3ee, #ff4fd8); box-shadow: 0 6px 22px rgba(0,0,0,.55), var(--glow-p); cursor: pointer; }
+  .stick-bar { position: sticky; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 6; display: flex; justify-content: center; gap: 10px; padding: 10px; border-radius: 18px; background: rgba(20,12,42,.94); border: 1px solid rgba(255,79,216,.35); box-shadow: 0 -4px 18px rgba(0,0,0,.45); }
+  .stage .stick-bar { margin-top: 14px; margin-bottom: 0; } .stick-bar .btn { flex: 1 1 0; padding-left: 10px; padding-right: 10px; }
+  .hg-bar .hg-bell { flex: 2 1 0; margin: 0; } .hg-bar .btn { min-width: 0; overflow-wrap: anywhere; }
+  .hg-table { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; } .hg-seat { padding: 8px 6px; } .hg-card { width: min(100px, 100%); height: auto; aspect-ratio: 100 / 132; }
+  /* 花磚物語：磁磚本身小，可以按的範圍往圓盤外側放大，手指才按得準 */
+  .az-fac .az-t[data-a] { position: relative; } .az-fac .az-t[data-a]::after { content: ""; position: absolute; inset: -11px; }
+  .az-fac .az-t:nth-child(odd)::after { right: -1.5px; } .az-fac .az-t:nth-child(even)::after { left: -1.5px; } .az-fac .az-t:nth-child(-n+2)::after { bottom: -1.5px; } .az-fac .az-t:nth-child(n+3)::after { top: -1.5px; }
+  .az-grp[data-a] { padding: 6px 4px; }
+  .fi-tile.landing b { font-size: 9px; letter-spacing: -.5px; }
+  .hg-table.many { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 6px; } .many .hg-seat { padding: 8px 4px; } .many .hg-name { font-size: 13px; line-height: 1.6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* 水果排成兩欄，4、5 個也要完整看得到（之前會疊成一直排，上下被切掉） */
+  .hg-card { gap: 4px 2px; } .hg-card i { flex: 0 0 calc(50% - 3px); line-height: 0; text-align: center; } .hg-card i svg.ic.e { width: min(34px, 100%); height: auto; aspect-ratio: 1; margin: 0; vertical-align: top; }
+  .hg-card.n1 i { flex-basis: 60%; } .hg-card.n1 i svg.ic.e { width: min(48px, 100%); } .hg-card.n2 i { flex-basis: 100%; } .hg-card.n5 i svg.ic.e { width: min(30px, 100%); }
+  .many .hg-card { padding: 5px; gap: 2px; } .many .hg-card i svg.ic.e { width: min(25px, 100%); } .many .hg-card.n1 i svg.ic.e { width: min(36px, 100%); } .many .hg-card.n5 i svg.ic.e { width: min(22px, 100%); } .many .small-t { font-size: 12px; }
+  .qk-shop { grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); } .qk-item small { line-height: 1.8; }
+  .fi-card[data-a], .pd-card[data-a], .stage .btn.small, .ev-btns .btn { min-height: 36px; } .ev-btns { gap: 8px; }
 </style>
 </head>
 <body>
 <div id="app" class="wrap"></div>
 <div id="toast" class="toast" style="display:none"></div>
+<button id="turnTip" class="turn-tip" data-a="turnTip" style="display:none"></button>
 <div id="banner" class="overlay" style="display:none;pointer-events:none"></div>
 <script src="config.js"></script>
 <script>/*@@SCRIPTS*/</script>

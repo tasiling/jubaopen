@@ -687,7 +687,7 @@
         if (a === "buy") {
           if (P.boom && P.choice !== "buy") fail(P.boom && !P.choice ? "爆鍋了，先選要拿分數還是買材料" : "你選了拿分數，不能買材料");
           if (P.bought) fail("這回合已經買過了");
-          var want = listOf(d.chips);
+          var want = listOf(d.chips).map(String);
           if (want.length > 2) fail("最多買 2 顆");
           if (want.length === 2 && want[0].charAt(0) === want[1].charAt(0)) fail("2 顆要不同顏色");
           var cost = 0, self = this;

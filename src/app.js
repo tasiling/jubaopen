@@ -131,7 +131,7 @@
   var vol = 0.7, volOpen = false, blocked = null, toneUrl = null;
   try { var sv = parseFloat(localStorage.getItem("mk_vol")); if (sv >= 0 && sv <= 1) vol = sv; } catch (e) {}
   audio.volume = vol;
-  audio.addEventListener("error", function () { if (audio.src && audio.src.indexOf("data:") !== 0 && audio.src.indexOf("blob:") !== 0) toast("原曲載入失敗，可能是網路不穩"); });
+  audio.addEventListener("error", function () { localLoad = ""; if (audio.src && audio.src.indexOf("data:") !== 0 && audio.src.indexOf("blob:") !== 0) toast("原曲載入失敗，可能是網路不穩"); });
   function setVol(v) {
     vol = Math.max(0, Math.min(1, v));
     audio.volume = vol;
@@ -370,6 +370,8 @@
   function checkBanner() {
     var b = S.banner, seq = b ? b.seq : 0;
     if (bannerSeq === null) { bannerSeq = seq; return; }
+    // 結算畫面出來後，不要再讓剛剛的大字蓋在上面
+    if (S.status === "ended") { bannerSeq = Math.max(bannerSeq, seq); document.getElementById("banner").style.display = "none"; return; }
     if (seq > bannerSeq && b) {
       bannerSeq = seq;
       var el = document.getElementById("banner");
@@ -596,7 +598,32 @@
     if (active) { var a = document.getElementById(active); if (a && a !== document.activeElement) a.focus(); }
     mountPad();
     tick();
+    // 換畫面（等待室 → 片頭 → 遊戲）時回到最上面，不然會停在剛剛按「開始」的位置，一進遊戲就看到一半
+    var ph = !session || !S ? "home" : S.status === "ended" ? lastPh : (S.status === "lobby" ? "lobby" : S.status + "|" + (S.gid || ""));
+    if (ph !== lastPh) { lastPh = ph; window.scrollTo(0, 0); }
+    turnTipSoon();
   }
+  var lastPh = "home";
+  // 輪到我、可是能按的東西都在畫面外：浮出「輪到你了」，點一下捲過去
+  var tipWait = false, TIP_SKIP = /^(volToggle|rulesToggle|rulesJump|leave|leaveNo|leaveYes|abort|abortYes|reloadApp|ansReplay|replay|soundTest|soundHelp|x\.zoom|c13Mark|c13Mode)$/;
+  function turnTipSoon() { if (tipWait) return; tipWait = true; requestAnimationFrame(function () { tipWait = false; turnTip(); }); }
+  function turnTargets() {
+    return [].filter.call(document.querySelectorAll(".stage [data-a], .hand [data-a], .players [data-a]"), function (b) { return !b.disabled && !TIP_SKIP.test(b.getAttribute("data-a")) && b.getClientRects().length; });
+  }
+  function turnTip() {
+    var el = document.getElementById("turnTip"), head = document.querySelector(".stage .head"), dir = "";
+    if (!el) return;
+    var ht = head ? head.textContent : "", mine = /輪到你|換你/.test(ht);
+    if (session && S && S.status === "playing" && !/^等|正在/.test(ht) && (mine || /選|挑|請|繼續施法|對你出|交給你|要搶|抽材料|買材料/.test(ht))) {
+      var list = turnTargets(), H = window.innerHeight, first = null, seen = false;
+      list.forEach(function (b) { var r = b.getBoundingClientRect(); if (!first) first = r; if (r.top < H - 20 && r.bottom > 60) seen = true; });
+      if (first && !seen) dir = first.top > 0 ? "↓" : "↑";
+    }
+    if (dir) el.textContent = mine ? "輪到你了 " + dir : "要選的在" + (dir === "↓" ? "下面 ↓" : "上面 ↑");
+    el.style.display = dir ? "block" : "none";
+  }
+  window.addEventListener("scroll", turnTipSoon, { passive: true });
+  window.addEventListener("resize", turnTipSoon);
 
   // 遊戲簡介與規則（資料在 rules.js）
   var RULES = window.MK_RULES || {};
@@ -864,6 +891,8 @@
     return h;
   }
 
+  // 這些遊戲的桌面上已經有每個人的名字和分數，上面不重複列（手機才不用一直往下滑），只留下離線、離開的人
+  var SEATS_BELOW = { brew: 1, abraca: 1, halli: 1, masq: 1, fengsheng: 1, evolution: 1, island: 1, pandemic: 1, clues13: 1, big2: 1, sevens: 1, fishing: 1, holdem: 1, blackjack: 1, tenhalf: 1, mjtw: 1, mjjp: 1, splendor: 1, azul: 1 };
   function endButtons() {
     if (S.hostId !== S.me) return '<p class="muted">等房主決定：再玩一次，或回房間換一款</p>';
     return '<div class="end-btns"><button class="btn primary" data-a="again">' + GI("again", "bi") + '再玩一次' + esc(MODE_NAME[S.mode]) + '</button><button class="btn cyan" data-a="restart">' + GI("tent", "bi") + '回房間換遊戲</button></div>';
@@ -879,8 +908,10 @@
     if (blocked) h += '<button class="bigbtn" data-a="playBlocked">🔊 瀏覽器擋住了原曲，點這裡播放</button>';
     var targetMode = !relay && !!sel && S.turnId === S.me && !S.pending;
     // 魔女的佳釀的分數、材料都在自己的座位區，上面不重複列
-    h += '<div class="players">';
-    if (S.mode !== "brew" || !party) S.players.forEach(function (p) {
+    var dupSeats = party && SEATS_BELOW[S.mode];
+    h += '<div class="players' + (party ? " mini" : "") + '">';
+    S.players.forEach(function (p) {
+      if (dupSeats && p.connected && !p.left) return;
       var cls = "pl" + (p.id === S.turnId ? " turn" : "") + (p.alive ? "" : " dead");
       var pickable = targetMode && p.alive && p.id !== S.me;
       if (pickable) cls += " pickable";
@@ -903,7 +934,9 @@
       else if (S.mode === "timeline" && S.party) h += '<div class="hp" style="color:var(--warn)">' + ((S.party.lines[p.id] || []).length) + " 首・代幣 " + (S.party.tokens[p.id] || 0) + "</div>";
       else if (relay) h += '<div class="hp" style="color:var(--warn)">' + scoreOf(p.id) + " 分" + (S.mode === "undercover" && S.party && S.party.alive.indexOf(p.id) < 0 ? "・出局" : "") + "</div>";
       else h += '<div class="hp">' + (p.alive ? hearts(p) : "淘汰") + "</div>";
-      h += '<div class="meta">' + (relay ? "" : "手牌 " + p.handCount + (p.id === S.turnId ? " · 回合中" : "")) + (p.left ? " · 已離開" : p.connected ? "" : " · 離線") + "</div>";
+      var off = p.left ? "已離開" : p.connected ? "" : "離線";
+      if (!party) h += '<div class="meta">' + (relay ? "" : "手牌 " + p.handCount + (p.id === S.turnId ? " · 回合中" : "")) + (off ? " · " + off : "") + "</div>";
+      else if (off) h += '<div class="meta">' + off + "</div>";
       h += "</" + (pickable ? "button" : "div") + ">";
     });
     h += "</div>";
@@ -931,8 +964,9 @@
       var tie = relay && tops.length > 1;
       var FIN = S.party && S.party.final;
       if (FIN) tie = FIN.winners.length > 1;
-      var winText = FIN && FIN.big ? FIN.big : FIN ? FIN.winners.join("、") : tie ? tops.map(function (p) { return p.name; }).join("、") : (P(S.winnerId) || { name: "?" }).name;
-      h += '<div class="overlay"><div class="trophy">' + GI("trophy") + '</div><div class="big warm' + (winText.length > 5 ? " long" : "") + '">' + esc(winText) + '</div><div class="small">' + (FIN && FIN.small ? esc(FIN.small) : tie ? "平手！" : "獲勝！") + "</div>";
+      var nobody = FIN && !FIN.big && !FIN.winners.length; // 例如幽靈筆跡 8 回合都沒人猜到
+      var winText = nobody ? "沒有人獲勝" : FIN && FIN.big ? FIN.big : FIN ? FIN.winners.join("、") : tie ? tops.map(function (p) { return p.name; }).join("、") : (P(S.winnerId) || { name: "?" }).name;
+      h += '<div class="overlay"><div class="trophy"' + (nobody || (S.party && S.party.win === false) ? ' style="display:none"' : "") + ">" + GI("trophy") + '</div><div class="big warm' + (winText.length > 5 ? " long" : "") + '">' + esc(winText) + '</div><div class="small">' + (nobody ? esc(FIN.none || "這一局沒有贏家") : FIN && FIN.small ? esc(FIN.small) : tie ? "平手！" : "獲勝！") + "</div>";
       if (FIN && FIN.rank && FIN.rank.length) h += '<div class="ranklist">' + FIN.rank.map(function (r, i) { return "<div><span>" + (i + 1) + ". " + esc(r.name) + "</span><b>" + r.score + (FIN.unit ? " " + FIN.unit : "") + "</b></div>"; }).join("") + "</div>";
       else if (relay) {
         var rank = S.players.slice().sort(function (a, b) { return scoreOf(b.id) - scoreOf(a.id); });
@@ -1258,7 +1292,17 @@
   var diceSel = null;
   function diceDefault(P) {
     if (!P.bid) return { qty: P.minQty, face: 2 };
-    return P.bid.face < 6 ? { qty: P.bid.qty, face: P.bid.face + 1 } : { qty: P.bid.qty + 1, face: 2 };
+    return P.bid.face < 6 ? { qty: P.bid.qty, face: P.bid.face + 1 } : { qty: Math.min(P.total, P.bid.qty + 1), face: 2 };
+  }
+  // 喊得不夠大時，按鈕先變灰並寫清楚要喊多少，不要等按下去才跳錯誤
+  function diceBad(P) {
+    var q = diceSel.qty, f = diceSel.face, b = P.bid;
+    if (b && b.qty >= P.total && b.face === 6) return "已經喊到最大了，只能開！";
+    if (q > P.total) return "場上只有 " + P.total + " 顆骰子";
+    if (!b) return q < P.minQty ? "第一個人至少要喊 " + P.minQty + " 個" : "";
+    if (q > b.qty || (q === b.qty && f > b.face)) return "";
+    var more = b.qty < P.total ? "按 ＋ 增加數量" : "", big = b.face < 6 ? "選比 " + DIE[b.face] + " 大的點數" : "";
+    return "要喊得比「" + b.qty + " 個 " + DIE[b.face] + "」大：" + (more && big ? more + "，或" + big : more || big);
   }
   function diceView(P) {
     var me = S.me, mine = P.turn === me && P.step === "bid", h = "";
@@ -1278,9 +1322,11 @@
     h += timerBar();
     if (mine) {
       if (!diceSel || diceSel.round !== P.round || diceSel.hist !== P.history.length) { var dd = diceDefault(P); diceSel = { round: P.round, hist: P.history.length, qty: dd.qty, face: dd.face }; }
-      h += '<div class="dice-bid"><div class="row" style="justify-content:center"><button class="btn" data-a="dQty" data-v="-1">－</button><b class="dq">' + diceSel.qty + ' 個</b><button class="btn" data-a="dQty" data-v="1">＋</button></div>';
+      var dMin = P.bid ? P.bid.qty : P.minQty, dBad = diceBad(P);
+      h += '<div class="dice-bid"><div class="row" style="justify-content:center"><button class="btn" data-a="dQty" data-v="-1"' + (diceSel.qty <= dMin ? " disabled" : "") + '>－</button><b class="dq">' + diceSel.qty + ' 個</b><button class="btn" data-a="dQty" data-v="1"' + (diceSel.qty >= P.total ? " disabled" : "") + '>＋</button></div>';
       h += '<div class="dice-faces">' + [1, 2, 3, 4, 5, 6].map(function (f) { return '<button class="' + (diceSel.face === f ? "on" : "") + '" data-a="dFace" data-v="' + f + '">' + DIE[f] + "</button>"; }).join("") + "</div>";
-      h += '<div class="row" style="justify-content:center"><button class="btn primary" data-a="dBid">喊「' + diceSel.qty + " 個 " + DIE[diceSel.face] + "」</button>" + (P.bid ? '<button class="btn bad" data-a="dOpen">開！</button>' : "") + "</div></div>";
+      if (dBad) h += '<div class="muted small-t" style="text-align:center">' + dBad + "</div>";
+      h += '<div class="row" style="justify-content:center"><button class="btn primary" data-a="dBid"' + (dBad ? " disabled" : "") + ">喊「" + diceSel.qty + " 個 " + DIE[diceSel.face] + "」</button>" + (P.bid ? '<button class="btn bad" data-a="dOpen">開！</button>' : "") + "</div></div>";
     }
     if (P.history.length) h += '<div class="feed">' + P.history.slice().reverse().map(function (x) { return "<div>" + N(x.by) + "：" + x.qty + " 個 " + DIE[x.face] + (x.auto ? "（時間到自動喊）" : "") + "</div>"; }).join("") + "</div>";
     return h;
@@ -1406,15 +1452,17 @@
         L.wrong.forEach(function (x) { h += '<div class="gain" style="color:var(--bad)">' + N(x.pid) + " 按錯了，給大家 " + x.gave + " 張</div>"; });
       }
     }
-    h += '<div class="hg-table">' + P.order.map(function (id) {
+    var many = P.order.length > 3; // 四個人以上縮成一排四張，所有的牌和鈴才能同時看到
+    h += '<div class="hg-table' + (many ? " many" : "") + '">' + P.order.map(function (id) {
       var out = P.out.indexOf(id) >= 0;
-      return '<div class="hg-seat' + (id === P.turn && P.step === "play" ? " turn" : "") + (out ? " out" : "") + '"><div class="hg-name">' + N(id) + (id === me ? "（你）" : "") + "</div>" + hgCard(P.tops[id], P) + '<div class="muted small-t">手上 ' + P.deck[id] + " 張・桌上 " + P.up[id] + " 張</div></div>";
+      return '<div class="hg-seat' + (id === P.turn && P.step === "play" ? " turn" : "") + (out ? " out" : "") + '"><div class="hg-name">' + N(id) + (id === me ? "（你）" : "") + "</div>" + hgCard(P.tops[id], P) + '<div class="muted small-t">' + (many ? "手上 " + P.deck[id] + "<br>桌上 " + P.up[id] : "手上 " + P.deck[id] + " 張・桌上 " + P.up[id] + " 張") + "</div></div>";
     }).join("") + "</div>";
     if (S.status !== "playing") return h;
     var rang = hgRang[P.seq];
-    h += '<button class="bigbtn hg-bell" data-a="hgRing"' + (P.step !== "play" || rang ? " disabled" : "") + ">" + (rang ? "🔔 已按鈴" : "🔔 叮！") + "</button>";
-    if (P.turn === me && P.step === "play") h += '<div class="row" style="justify-content:center;margin-top:10px"><button class="btn primary" data-a="hgFlip">🂠 翻牌</button></div>';
-    return h + timerBar();
+    var flipMe = P.turn === me && P.step === "play";
+    h += timerBar() + '<div class="stick-bar hg-bar"><button class="bigbtn hg-bell" data-a="hgRing"' + (P.step !== "play" || rang ? " disabled" : "") + ">" + (rang ? "🔔 已按鈴" : "🔔 叮！") + "</button>";
+    h += '<button class="btn' + (flipMe ? ' primary" data-a="hgFlip"' : '" disabled') + ">" + (flipMe ? "🂠 翻牌" : P.step === "play" ? "等 " + N(P.turn) + " 翻" : "結算中") + "</button></div>";
+    return h;
   }
 
   // ── UNO ──
@@ -2302,6 +2350,7 @@
         var E = M.eval;
         h += '<div class="qk-eval">得分格 ' + E.space + "：💰" + E.coins + "・⭐" + E.vp + (E.events.length ? "<br>" + E.events.map(esc).join("<br>") : "") + "</div>";
         if (!mp.ready) {
+          var buyBtn = "";
           if (mp.boom && !M.choice) h += '<div class="muted small-t" style="text-align:center">爆鍋了，只能二選一</div><div class="row" style="justify-content:center;gap:8px"><button class="btn primary" data-a="qkChoose" data-v="vp">拿 ' + E.vp + ' 分</button><button class="btn" data-a="qkChoose" data-v="buy">用 ' + E.coins + " 金幣買材料</button></div>";
           else if (!mp.boom || M.choice === "buy") {
             if (!M.bought) {
@@ -2309,11 +2358,12 @@
               h += '<div class="muted small-t">買材料（最多 2 顆、不同顏色）：已選 ' + spent + "／" + E.coins + " 金幣</div><div class=\"qk-shop\">" + Object.keys(P.price).map(function (c) {
                 var lock = (P.unlock[c.charAt(0)] || 0) > P.roundNo, sel = qkBuy.indexOf(c) >= 0, can = !lock && (sel || (qkBuy.length < 2 && spent + P.price[c] <= E.coins && qkBuy.every(function (x) { return x.charAt(0) !== c.charAt(0); })));
                 return '<button class="qk-item' + (sel ? " sel" : "") + '"' + (can ? ' data-a="qkPick" data-v="' + c + '"' : " disabled") + ">" + qkChip(c) + "<b>" + P.price[c] + "</b><small>" + (lock ? "第 " + P.unlock[c.charAt(0)] + " 回合開放" : esc(P.col[c.charAt(0)])) + "</small></button>";
-              }).join("") + '</div><div class="row" style="justify-content:center"><button class="btn primary" data-a="qkBuyGo"' + (qkBuy.length ? "" : " disabled") + ">買下</button></div>";
+              }).join("") + "</div>";
+              buyBtn = '<button class="btn cyan" data-a="qkBuyGo"' + (qkBuy.length ? "" : " disabled") + ">" + (qkBuy.length ? "買下 " + qkBuy.length + " 顆" : "先選材料") + "</button>";
             } else h += '<div class="heard">買了：' + M.bought.map(function (c) { return qkChip(c); }).join(" ") + "</div>";
           }
           if (M.ruby >= 2) h += '<div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn" data-a="qkRuby" data-v="drop">💎×2 → 水滴前進</button>' + (!M.flask ? '<button class="btn" data-a="qkRuby" data-v="flask">💎×2 → 裝滿藥瓶</button>' : "") + "</div>";
-          h += '<div class="row" style="justify-content:center"><button class="btn primary" data-a="qkDone"' + (mp.boom && !M.choice ? " disabled" : "") + ">完成</button></div>";
+          h += '<div class="stick-bar">' + buyBtn + '<button class="btn primary" data-a="qkDone"' + (mp.boom && !M.choice ? " disabled" : "") + ">" + (buyBtn ? "不買了，完成" : "完成") + "</button></div>";
         } else h += '<div class="muted small-t" style="text-align:center">等其他人…</div>';
       }
     }
@@ -2639,20 +2689,29 @@
 
   // ═════════ 派對玩法的畫面 ═════════
   var tlOpt = null, kwRec = null;
+  var localLoad = "";
   function playLocal(url, from, to, forKey) {
+    var myKey = "local:" + (forKey || url + "|" + from);
+    // 還在載入時又按一次：不要從頭重新載入，說一聲就好
+    if (localLoad && localLoad === myKey && clipKey === myKey) return toast("原曲載入中，請等一下…");
     stopClip();
-    var myKey = clipKey = "local:" + (forKey || "");
+    clipKey = localLoad = myKey;
+    var slow = setTimeout(function () { if (localLoad === myKey && clipKey === myKey) toast("原曲載入中…"); }, 500);
+    var late = setTimeout(function () { if (localLoad === myKey) { localLoad = ""; if (clipKey === myKey) toast("網路有點慢，原曲還沒載好，可以再按一次"); } }, 12000);
+    clipTimers.push(slow, late);
+    function done() { if (localLoad === myKey) localLoad = ""; clearTimeout(slow); clearTimeout(late); }
     mkResolveAudio(url).then(function (u) {
-      if (clipKey !== myKey) return;
+      if (clipKey !== myKey) return done();
       audio.src = u;
       try { audio.load(); } catch (e) {}
       if (audio.readyState >= 1) go(); else audio.addEventListener("loadedmetadata", go, { once: true });
-    }, function () { toast("這首的原曲片段暫時放不出來"); });
+    }, function () { done(); toast("這首的原曲片段暫時放不出來"); });
     function go() {
       if (clipKey !== myKey) return;
+      done();
       try { audio.currentTime = from; } catch (e) {}
       var p = audio.play();
-      if (p && p.catch) p.catch(function () { toast("瀏覽器擋住了播放，請再按一次"); });
+      if (p && p.then) p.then(function () { if (clipKey === myKey) toast("正在播放原曲"); }, function (e) { if (clipKey === myKey && (!e || e.name !== "AbortError")) toast("瀏覽器擋住了播放，請再按一次"); });
       clipTimers.push(setTimeout(function () { try { audio.pause(); } catch (e) {} }, (to - from) * 1000));
     }
   }
@@ -3218,7 +3277,7 @@
     if (a === "unoPass") return send({ t: "act", a: "pass" });
     if (a === "unoSay") return send({ t: "act", a: "uno" });
     if (a === "unoCatch") return send({ t: "act", a: "catch" });
-    if (a === "dQty") { diceSel.qty = Math.max(1, Math.min(S.party.total, diceSel.qty + Number(v))); return render(); }
+    if (a === "dQty") { diceSel.qty = Math.max(S.party.bid ? S.party.bid.qty : S.party.minQty || 1, Math.min(S.party.total, diceSel.qty + Number(v))); return render(); }
     if (a === "dFace") { diceSel.face = Number(v); return render(); }
     if (a === "dBid") return send({ t: "act", a: "bid", qty: diceSel.qty, face: diceSel.face });
     if (a === "dOpen") return send({ t: "act", a: "open" });
@@ -3229,6 +3288,11 @@
     if (a === "kcGiveup") { if (kcRec && kcRec.ctrl && !kcRec.sending) kcRec.ctrl.stop(); kcRec = null; return send({ t: "act", a: "giveup" }); }
     if (a === "kcVote") return send({ t: "act", a: "vote", ok: v === "1" });
     if (a === "volToggle") { volOpen = !volOpen; return render(); }
+    if (a === "turnTip") {
+      var tb = turnTargets()[0];
+      if (tb) tb.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
     if (a === "rulesToggle") { rulesOpen = !rulesOpen; render(); if (rulesOpen) { var rc = document.querySelector(".rules-card"); if (rc) rc.scrollIntoView({ behavior: "smooth", block: "start" }); } return; }
     if (a === "rulesJump") { if (e && e.preventDefault) e.preventDefault(); var rj = document.getElementById("rules"); if (rj) rj.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
     if (a === "soundTest") return testTone();
@@ -3398,8 +3462,12 @@
       if (discardSel[id]) delete discardSel[id]; else discardSel[id] = 1;
       return render();
     }
+    // 被音樂卡指定時點手上的閃、有人瀕死輪到你決定時點手上的桃：直接打出去（和畫面中間的按鈕一樣）
+    var pd = S.pending;
+    if (pd && pd.kind === "music" && pd.step === "respond" && pd.target === S.me) return c.type === "dodge" ? send({ t: "act", a: "dodge" }) : toast("現在可以出閃，或按「接受挑戰，去選歌」");
+    if (pd && pd.kind === "dying" && pd.askId === S.me) return c.type === "peach" ? send({ t: "act", a: "peach" }) : toast("現在只能出桃，或按「不救」");
     if (!myTurn) return toast("還沒輪到你出牌");
-    if (S.pending) return toast("請先完成目前的互動");
+    if (pd) return toast("請先完成目前的互動");
     if (c.type === "dodge") return toast("閃只能在被音樂卡指定時使用");
     if (c.type === "peach") return send({ t: "play", cardId: id });
     if (TARGETED[c.type]) {
@@ -3414,6 +3482,7 @@
   window.MK_TEST_END = function () {
     if (!host || !/localhost/.test(CFG.firebaseUrl || "")) return false;
     var r = host.room;
+    if (r.mode === "telephone" && r.ms && r.ms.step !== "show") Room.modes.telephone.toShow(r); // 沒畫完就結束會沒有本子可以看
     r.clearTimer(); r.status = "ended"; r.winnerId = r.players[0].id; r.addLog("測試：直接結束");
     host.flush();
     return true;
