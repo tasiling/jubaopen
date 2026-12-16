@@ -9,6 +9,7 @@
 - `src/net.js`：Firebase REST 與即時串流
 - `src/audio.js`：錄音、音高偵測、語音辨識
 - `src/app.js`、`src/index.html`：遊戲畫面
+- `src/brew/`：魔女的佳釀的復古版畫風格（`brew.css` 色彩與元件樣式，全部限制在 `.bw` 裡；`kit.js` 共用元件；`assets.js` 圖片登記表，換插畫只改這裡；`img/`、`fonts/`）。`python3 tools/brew_kit.py` 產生元件展示頁，`tools/brew_fonts.py` 重新打包字體
 - `src/admin.js`、`src/admin.html`：曲庫管理（登入、查 Apple 試聽、設停點、錄旋律、整批匯入匯出）
 - `data/bank.txt`、`data/previews.json`：內建歌單（取自 songla 的歌單與 Apple 試聽連結），`data/make_bank.py` 轉成 `bank.json`
 - `build.py`：組成網站（含 `bank.json`）
