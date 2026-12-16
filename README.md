@@ -9,7 +9,7 @@
 - `src/net.js`：Firebase REST 與即時串流
 - `src/audio.js`：錄音、音高偵測、語音辨識
 - `src/app.js`、`src/index.html`：遊戲畫面
-- `src/brew/`：魔女的佳釀的全部畫面（復古版畫風格）。`view.js` 從開場到榮譽榜的每個階段；`kit.js` 共用元件；`brew.css` 色彩與樣式，全部限制在 `.bw` 裡；`assets.js` 圖片登記表，換插畫只改這裡；`img/`、`fonts/`。`app.js` 的 `fullView()`、`ownIntro()` 會把畫面整個交給它。`python3 tools/brew_kit.py` 產生元件展示頁；改了畫面文字後要跑 `tools/brew_fonts.py` 重新打包字體；待補插畫與生圖指令在 `dev/brew-art-prompts.md`
+- `src/brew/`：魔女的佳釀的全部畫面（復古版畫風格）。`view.js` 從開場到榮譽榜的每個階段；`kit.js` 共用元件；`brew.css` 色彩與樣式，全部限制在 `.bwx` 裡；`assets.js` 圖片登記表，換插畫只改這裡；`img/`、`fonts/`。`app.js` 的 `fullView()`、`ownIntro()` 會把畫面整個交給它。`python3 tools/brew_kit.py` 產生元件展示頁；改了畫面文字後要跑 `tools/brew_fonts.py` 重新打包字體；待補插畫與生圖指令在 `dev/brew-art-prompts.md`
 - `src/admin.js`、`src/admin.html`：曲庫管理（登入、查 Apple 試聽、設停點、錄旋律、整批匯入匯出）
 - `data/bank.txt`、`data/previews.json`：內建歌單（取自 songla 的歌單與 Apple 試聽連結），`data/make_bank.py` 轉成 `bank.json`
 - `build.py`：組成網站（含 `bank.json`）
@@ -31,6 +31,8 @@ python3 build.py --url http://localhost:8800 --key test-key \
   --itunes-base http://localhost:8800/itunes --out /tmp/mk2dist
 bun test/fakefb.js 8800 /tmp/mk2dist &       # 假的 Firebase
 python3 test/e2e.py                          # 瀏覽器整合測試
+python3 test/e2e_handy.py                    # 手機操作（捲動、提示、固定按鈕列）
+python3 test/playthrough.py 8800 a uno,dice  # 三支手機亂玩，找卡住和按不到的地方
 ```
 
 測試站（localhost）預設不顯示開場標題，測試才不用每局等 15 秒；要測開場標題時，`build.py` 加 `--intro`，再跑 `test/e2e_intro.py`。
@@ -42,3 +44,10 @@ sh test/run_intro.sh                         # 開場標題的整合測試
 ## 行距標準
 
 內文行距 1.7；上下兩行文字、文字和按鈕或卡片、卡片和卡片之間都至少留 8px（樣式在 `src/index.html` 最後的「行距與上下間距」）。新增畫面後跑 `python3 test/spacing.py 名稱 玩法` 量一次，報告會列出太擠的地方。
+
+## 手機操作
+
+- 桌面上已經列出每個人名字和分數的遊戲，要加進 `src/app.js` 的 `SEATS_BELOW`，上面就不重複列（有人離線時才顯示）。
+- 主要按鈕離內容太遠時，用 `.stick-bar` 把按鈕固定在畫面下緣。
+- 輪到玩家、可是能按的東西都在畫面外時，會自動浮出「輪到你了」；靠 `.stage .head` 的文字判斷，所以標題要寫「輪到你…」或「選／挑…」。
+- 不能按的按鈕要變灰並寫原因，不要等按下去才跳錯誤。

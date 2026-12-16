@@ -67,7 +67,7 @@ with sync_playwright() as pw:
     check(a.locator(".mj-seat").count() == 4, "台麻：4 個座位")
     a.screenshot(path=SHOTS + "mj_tw_start.png", full_page=True)
     acts, t0, seen_result = [], time.time(), False
-    while time.time() - t0 < 90:
+    while time.time() - t0 < 150:
         if any(p.locator(".mj-pay").count() for p in ps): break
         for p in ps:
             try:

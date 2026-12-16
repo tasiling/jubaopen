@@ -64,7 +64,13 @@ with sync_playwright() as pw:
     ps = setup("sevens"); a = ps[0]
     bots(a, 1); a.click("[data-a=start]")
     for p in ps: p.wait_for_selector(".sv-rows", timeout=8000)
-    check(wait_for(lambda: a.locator(".sv-row span.on").count() >= 1, 8000), "牌七：黑桃 7 出了")
+    # 黑桃 7 在真人手上時要自己出（電腦不會幫忙）
+    def s7():
+        for p in ps:
+            b = p.locator("[data-a=svPlay]:not([disabled])")
+            if b.count(): b.first.click(); break
+        return a.locator(".sv-row span.on").count() >= 1
+    check(wait_for(s7, 8000), "牌七：黑桃 7 出了")
     for _ in range(6):
         t = [p for p in ps if p.locator("[data-a=svPlay], [data-a=svCover]").count()]
         if t: t[0].locator("[data-a=svPlay], [data-a=svCover]").first.click(); time.sleep(0.6)
