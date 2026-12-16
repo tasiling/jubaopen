@@ -1435,14 +1435,14 @@ body.cl-on { background: #FFFAEC; } .cl-on #banner, .cl-on #turnTip { display: n
 
   /* ═════════ 出包魔法師：陽光下的魔法學校（立體剪紙）═════════
      所有樣式都掛在 html.wz-on 底下，只有這款遊戲的畫面打開時才有作用，離開就恢復遊戲廳原本的樣子。 */
-  @font-face { font-family: "WZ Title"; src: url("abraca/fonts/title.woff2?v=0e803f70") format("woff2"); font-weight: 900; font-display: swap; }
-  @font-face { font-family: "WZ Num"; src: url("abraca/fonts/num.woff2?v=0e803f70") format("woff2"); font-weight: 900; font-display: swap; }
+  @font-face { font-family: "WZ Title"; src: url("abraca/fonts/title.woff2?v=0a364822") format("woff2"); font-weight: 900; font-display: swap; }
+  @font-face { font-family: "WZ Num"; src: url("abraca/fonts/num.woff2?v=0a364822") format("woff2"); font-weight: 900; font-display: swap; }
   .wz-on {
     --paper-bg: #FAF5EB; --paper-surface: #FFFDF6; --paper-shadow: #D9CBB5; --paper-divider: #C8BDAA;
     --ink-primary: #103D3D; --ink-secondary: #425953; --teal-primary: #155D59; --teal-active: #D2EAE3;
     --turn-highlight: #FFD66B; --success: #287A50; --danger: #BD3825; --heart: #E94D32; --disabled: #A49D90;
     --spell-1: #D6482F; --spell-2: #79528F; --spell-3: #EB8EAB; --spell-4: #98643C; --spell-5: #376BC0; --spell-6: #65BBD9; --spell-7: #EF751E; --spell-8: #339B56; --stone-back: #20494D;
-    --grain: url("abraca/img/paper-texture.webp?v=0e803f70");
+    --grain: url("abraca/img/paper-texture.webp?v=0a364822");
     --lift: 0 2px 0 rgba(106,77,42,.16), 0 3px 5px rgba(77,54,30,.10);
     --cut: drop-shadow(0 1px 0 rgba(90,62,30,.28)) drop-shadow(0 2px 2px rgba(77,54,30,.22));
     --ui: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", -apple-system, sans-serif; --tt: "WZ Title", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; --nm: "WZ Num", Georgia, serif;
@@ -1602,7 +1602,7 @@ body.cl-on { background: #FFFAEC; } .cl-on #banner, .cl-on #turnTip { display: n
   }
   @media (prefers-reduced-motion: reduce) { .wz *, .wz-ov *, .wz-end, .wz-res { animation: none !important; transition: none !important; } }
 </style>
-<script>window.MK_VERSION="88dc507bc3";</script>
+<script>window.MK_VERSION="81adf728ae";</script>
 </head>
 <body>
 <div id="app" class="wrap"></div>
@@ -16281,32 +16281,49 @@ MKHost.prototype.flush = function () {
 // 角色大圖 450×600（直式 3:4、透明背景），檔名加 -s 的是玩家列用的頭肩小圖（平常 228×202、倒下 228×228；成功、出包要放下魔杖和煙，264×224，頭的大小一樣）；
 // 咒語石大圖 300×330、-s 是玩家列用的小圖 120×132（淡淡壓印簡化圖騰）。數字由網頁疊上去。
 (function () {
-  var BASE = "abraca/img/", V = "0e803f70";
+  var BASE = "abraca/img/", V = "0a364822";
   var SPELL = [null, "01-dragon", "02-ghost", "03-dream", "04-owl", "05-lightning", "06-blizzard", "07-fireball", "08-potion"];
-  // 座位 → 角色：照這一局的座位順序固定，重新整理、斷線重連都不會換人
+  // 角色：g 是男（m）或女（f），分配時用來男女交錯。要加新角色，放好四種表情的圖、在這裡加一行就好
   var ROLES = [
-    { f: "avatar-01", n: "炸髮男孩" }, { f: "avatar-02", n: "瞌睡女孩" }, { f: "avatar-03", n: "小書呆" },
-    { f: "avatar-04", n: "自信大個子" }, { f: "avatar-05", n: "老留級生" },
+    { f: "avatar-01", g: "m", n: "炸髮男孩" }, { f: "avatar-02", g: "f", n: "瞌睡女孩" }, { f: "avatar-03", g: "m", n: "小書呆" },
+    { f: "avatar-04", g: "m", n: "自信大個子" }, { f: "avatar-05", g: "m", n: "老留級生" },
+    { f: "avatar-06", g: "f", n: "掃帚冒失鬼" }, { f: "avatar-07", g: "f", n: "魔藥點子王" },
   ];
+  // 這個房間的角色順序：用房號洗牌，所以每支手機算出來都一樣，重新整理、斷線重連、再玩一次都不會換人；
+  // 男女交錯排，不管幾個人玩，男女最多差一位
+  var lineups = {};
+  function lineup(code) {
+    code = String(code || "");
+    if (lineups[code]) return lineups[code];
+    var h = 2166136261, i;
+    for (i = 0; i < code.length; i++) h = Math.imul(h ^ code.charCodeAt(i), 16777619) >>> 0;
+    function rnd(n) { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; h = (h + 0x9e3779b9) >>> 0; return ((h ^ (h >>> 13)) >>> 0) % n; }
+    function mix(a) { for (var j = a.length - 1; j > 0; j--) { var k = rnd(j + 1), t = a[j]; a[j] = a[k]; a[k] = t; } return a; }
+    var f = [], m = [], out = [], lady = rnd(2) === 0;
+    ROLES.forEach(function (r, n) { (r.g === "f" ? f : m).push(n); });
+    mix(f); mix(m);
+    while (f.length || m.length) { out.push((lady && f.length) || !m.length ? f.shift() : m.shift()); lady = !lady; }
+    return (lineups[code] = out);
+  }
   var MOODS = ["idle", "success", "fail", "down"];
   function url(f) { return BASE + f + ".webp?v=" + V; }
   var loaded = {};
   function load(list) { list.forEach(function (f) { if (loaded[f]) return; var im = loaded[f] = new Image(); im.src = url(f); }); }
   window.MK_ABRACA_ASSETS = {
-    url: url, roles: ROLES,
+    url: url, roles: ROLES, lineup: lineup,
     stone: function (k, small) { return url((k ? SPELL[k] : "stone-back") + (small ? "-s" : "")); },
     secret: function (small) { return url("stone-secret" + (small ? "-s" : "")); },
     glyph: function (k) { return url("glyph-" + SPELL[k]); },
-    avatar: function (i, mood, small) { return url(ROLES[((i % 5) + 5) % 5].f + "-" + (MOODS.indexOf(mood) < 0 ? "idle" : mood) + (small ? "-s" : "")); },
+    avatar: function (i, mood, small) { return url((ROLES[i] || ROLES[0]).f + "-" + (MOODS.indexOf(mood) < 0 ? "idle" : mood) + (small ? "-s" : "")); },
     dice: function (n) { return url("dice-" + n); },
-    // 先載好會突然出現的圖，換表情、翻石頭時才不會閃白
-    preload: function () {
+    // 先載好會突然出現的圖，換表情、翻石頭時才不會閃白。角色只載這個房間會用到的五位
+    preload: function (code) {
       var l = ["stone-back-s", "stone-secret-s", "heart-full", "heart-empty", "eye-secret", "burst", "dice-1", "dice-2", "dice-3"];
       for (var k = 1; k <= 8; k++) l.push(SPELL[k], SPELL[k] + "-s", "glyph-" + SPELL[k]);
-      ROLES.forEach(function (r) { MOODS.forEach(function (m) { l.push(r.f + "-" + m + "-s"); }); });
+      lineup(code).slice(0, 5).forEach(function (i) { MOODS.forEach(function (m) { l.push(ROLES[i].f + "-" + m + "-s"); }); });
       load(l);
     },
-    preloadBig: function () { load(["rosette", "stone-back"].concat(ROLES.map(function (r) { return r.f + "-success"; }))); },
+    preloadBig: function (code) { load(["rosette", "stone-back"].concat(lineup(code).slice(0, 5).map(function (i) { return ROLES[i].f + "-success"; }))); },
   };
 })();
 
@@ -16337,7 +16354,7 @@ MKHost.prototype.flush = function () {
   }
   function dice(n, cls) { return '<span class="wz-die' + (cls ? " " + cls : "") + '" role="img" aria-label="骰子 ' + n + ' 點">' + img(A.dice(n), "", 45, 49) + "</span>"; }
 
-  // 玩家列。p：{ id, i（座位，決定角色）, name, mood, tag, tagHint, off, me, turn, down, life, max, rack, pts, goal, owls, gain, owlStones }
+  // 玩家列。p：{ id, i（哪個角色，見 assets.js）, name, mood, tag, tagHint, off, me, turn, down, life, max, rack, pts, goal, owls, gain, owlStones }
   function playerRow(p) {
     var tagW = p.tag ? Array.from(p.tag).length * 13 + 11 : 0, long = units(p.name) * 14 + tagW > 79, pack = long && String(p.name).split(" ").some(function (w) { return units(w) * 13 > 76; });
     var tag = p.tag ? '<em class="wz-tag' + (p.me ? " me" : "") + '"' + (p.tagHint ? ' title="' + esc(p.tagHint) + '"' : "") + ">" + esc(p.tag) + "</em>" : "";
@@ -16446,7 +16463,7 @@ MKHost.prototype.flush = function () {
     var P = S.party; if (!P || P.kind !== "abraca") { prev = null; return; }
     var now = snap(S), was = prev; prev = now;
     if (!was || was.gid !== now.gid || now.seq <= was.seq || now.round !== was.round || document.hidden || still()) return;
-    if (now.step === "over") A.preloadBig();
+    if (now.step === "over") A.preloadBig(S.code);
     var k = 0, who = was.turn, d = {}, hit = [], any = false;
     for (var i = 1; i <= 8; i++) if (now.used[i] > was.used[i]) k = i;
     P.order.forEach(function (id) { d[id] = now.life[id] - was.life[id]; if (d[id]) any = true; if (d[id] < 0) hit.push(id); });
@@ -16484,6 +16501,13 @@ MKHost.prototype.flush = function () {
     return L && R ? ["左右鄰", "兩人局：他是你的左鄰，也是右鄰"] : L ? ["左鄰", "左鄰（你的下一位）"] : R ? ["右鄰", "右鄰（你的上一位）"] : ["", ""];
   }
   function playerOf(id) { return (S().players || []).filter(function (p) { return p.id === id; })[0]; }
+  // 這個人是哪個角色：照加入房間的順序對到這個房間的角色表，從開場到再玩一次都是同一位
+  function roleOf(id) {
+    var ps = S().players || [], i = -1, L = A.lineup(S().code);
+    for (var k = 0; k < ps.length; k++) if (ps[k].id === id) i = k;
+    if (i < 0 && S().party && S().party.order) i = S().party.order.indexOf(id);
+    return L[(i < 0 ? 0 : i) % L.length];
+  }
   function nameOf(id) { var p = playerOf(id); return p ? p.name : (S().party && S().party.names && S().party.names[id]) || "?"; }
 
   // ── 從遊戲狀態看出剛剛發生的事（不改主機送來的資料格式）──
@@ -16542,7 +16566,7 @@ MKHost.prototype.flush = function () {
     var over = ended(P), R = over ? P.result : null;
     return '<ol class="wz-ps">' + seatsFromMe(P, me).map(function (id) {
       var p = playerOf(id), tg = neighborTag(P, me, id);
-      return C.playerRow({ id: id, i: seatOf(P, id), name: nameOf(id), mood: moodOf(P, id), tag: tg[0], tagHint: tg[1], off: !p || p.left ? "已離開" : p.connected ? "" : "離線",
+      return C.playerRow({ id: id, i: roleOf(id), name: nameOf(id), mood: moodOf(P, id), tag: tg[0], tagHint: tg[1], off: !p || p.left ? "已離開" : p.connected ? "" : "離線",
         me: id === me, turn: P.step === "turn" && P.turn === id, down: P.life[id] <= 0, life: P.life[id], max: 6, rack: P.racks[id], empty: over ? "石頭全部用完" : "", pts: P.pts[id] || 0, goal: P.goal, owls: P.owlN[id], gain: R ? R.gain[id] || 0 : null });
     }).join("") + "</ol>";
   }
@@ -16608,9 +16632,9 @@ MKHost.prototype.flush = function () {
     var s = S(), top = Math.max.apply(null, P.order.map(function (id) { return P.pts[id] || 0; }));
     var wins = P.final ? P.order.filter(function (id) { return P.pts[id] === top; }) : [s.winnerId].filter(function (id) { return seatOf(P, id) >= 0; });
     var rank = P.order.slice().sort(function (a, b) { return P.pts[b] - P.pts[a]; });
-    var h = '<div class="wz-end"><div class="wz-endin"><div class="wz-win n' + wins.length + '">' + wins.map(function (id) { return C.avatar(seatOf(P, id), "success", false); }).join("") + C.img(A.url("rosette"), "wz-ros", 60, 78) + "</div>" +
+    var h = '<div class="wz-end"><div class="wz-endin"><div class="wz-win n' + wins.length + '">' + wins.map(function (id) { return C.avatar(roleOf(id), "success", false); }).join("") + C.img(A.url("rosette"), "wz-ros", 60, 78) + "</div>" +
       '<h2 class="wz-wn' + (wins.map(nameOf).join("、").length > 7 ? " long" : "") + '">' + esc(wins.map(nameOf).join("、")) + "</h2><p>" + (wins.length > 1 ? "平手！" : "獲勝！") + '</p><ol class="wz-rank">' +
-      rank.map(function (id) { var no = 1 + rank.filter(function (x) { return P.pts[x] > P.pts[id]; }).length; return '<li><em>' + no + "</em>" + C.avatar(seatOf(P, id), wins.indexOf(id) >= 0 ? "success" : P.life[id] <= 0 ? "down" : "idle", true) + "<span>" + esc(nameOf(id)) + "</span><b>" + (P.pts[id] || 0) + " 分</b></li>"; }).join("") + "</ol>";
+      rank.map(function (id) { var no = 1 + rank.filter(function (x) { return P.pts[x] > P.pts[id]; }).length; return '<li><em>' + no + "</em>" + C.avatar(roleOf(id), wins.indexOf(id) >= 0 ? "success" : P.life[id] <= 0 ? "down" : "idle", true) + "<span>" + esc(nameOf(id)) + "</span><b>" + (P.pts[id] || 0) + " 分</b></li>"; }).join("") + "</ol>";
     if (s.hostId === s.me) h += '<div class="wz-endb"><button class="wz-btn main" data-a="again">再玩一次</button><button class="wz-btn" data-a="restart">回房間換遊戲</button></div>';
     else h += '<p class="wz-wait">等房主決定：再玩一次，或回房間換一款</p>';
     return h + "</div></div>";
@@ -16618,7 +16642,7 @@ MKHost.prototype.flush = function () {
 
   V.abraca = {
     skin: "wz-on", theme: "#103D3D", full: function () { return true; },
-    preload: function () { A.preload(); },
+    preload: function () { A.preload(S().code); },
     reset: function () { sheet = null; sent = null; if (window.MK_ABRACA_FX) MK_ABRACA_FX.reset(); },
     // 遊戲中、一輪結束、遊戲結束
     view: function () {
@@ -16633,7 +16657,7 @@ MKHost.prototype.flush = function () {
       var s = S(), I = s.intro || { ready: [] }, R = (window.MK_RULES || {}).abraca || {}, P = s.party, isHost = s.hostId === s.me, u = U().state();
       var ready = I.ready.indexOf(s.me) >= 0, left = Math.max(0, Math.ceil((s.timerEndsAt - U().now()) / 1000));
       var ord = P && P.order ? P.order : s.players.map(function (p) { return p.id; });
-      var h = '<div class="wz wz-intro">' + topBar() + '<div class="wz-cast n' + ord.length + '">' + ord.map(function (id, i) { return C.avatar(i, I.ready.indexOf(id) >= 0 ? "success" : "idle", false); }).join("") + "</div>";
+      var h = '<div class="wz wz-intro">' + topBar() + '<div class="wz-cast n' + ord.length + '">' + ord.map(function (id) { return C.avatar(roleOf(id), I.ready.indexOf(id) >= 0 ? "success" : "idle", false); }).join("") + "</div>";
       h += "<h1>出包魔法師</h1><p class=\"wz-it\">" + esc(R.intro || I.sub || "") + "</p>";
       if (R.win && R.win.length) h += '<div class="wz-iw"><b>怎麼贏</b>' + esc(R.win[0]) + "</div>";
       h += '<div class="wz-ic"><b data-left="' + s.timerEndsAt + '">' + left + "</b>秒後開始</div>";
@@ -16657,7 +16681,7 @@ MKHost.prototype.flush = function () {
       if (a === "close") { sheet = null; return U().render(); }
     },
   };
-  window.MK_ABRACA = { counts: counts, seatsFromMe: seatsFromMe, neighborTag: neighborTag, moodOf: moodOf };
+  window.MK_ABRACA = { counts: counts, seatsFromMe: seatsFromMe, neighborTag: neighborTag, moodOf: moodOf, roleOf: roleOf };
   // 舊版 iOS 沒有 dvh：自己量可視高度，網址列收起、展開時跟著變
   if (!(window.CSS && CSS.supports && CSS.supports("height", "100dvh"))) {
     var setVh = function () { document.documentElement.style.setProperty("--wz-vh", window.innerHeight + "px"); };
