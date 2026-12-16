@@ -33,39 +33,40 @@
   // 共通限制：技能移動的情報不能讓任何人湊滿 3 張同色，勝利和死亡一定要靠傳情報決定
   var FS_CHARS = {
     nightingale: { n: "夜鶯", g: "女", s: "聽風", d: "抽牌階段多抽 1 張牌。", u: { n: "安可", c: 2, w: "turn", p: [], d: "這回合可以傳出兩份情報：第一份有人收下後，再傳一份。" } },
-    pianist: { n: "琴師", g: "男", s: "辨音", d: "每回合一次，密電傳到你面前時，可以先偷看內容。", u: { n: "變調", c: 1, w: "mine", p: ["card"], d: "用一張手牌換掉面前的情報，再把它往下傳（被鎖定也可以用）。換下來的那張收進手牌。" } },
+    pianist: { n: "琴師", g: "男", s: "辨音", d: "每回合一次，密電傳到你面前時，可以隨機棄 1 張手牌，先偷看內容。", u: { n: "變調", c: 2, w: "mine", p: ["card"], d: "用一張手牌換掉面前的情報，再把它往下傳（被鎖定也可以用）。換下來的那張收進手牌。" } },
     blackcat: { n: "黑貓", g: "女", s: "夜襲", d: "每回合一次，可以把一張黑色手牌當【截獲】使用。", u: { n: "順手牽羊", c: 3, w: "turn", p: ["intel"], d: "從情報比你多的玩家面前，拿一張紅色或藍色情報到自己面前。" } },
     captain: { n: "船長", g: "男", s: "逆流", d: "每回合一次，可以把任何一張手牌當【退回】使用。", u: { n: "改航", c: 2, w: "flow", p: ["target"], d: "摸 1 張牌，再把傳遞中的情報直接移到任一位玩家面前（可以是你自己，不能是傳出的人），由他決定收不收。" } },
-    gardener: { n: "花匠", g: "女", s: "修剪", d: "每回合一次，可以把一張紅色或藍色手牌當【調虎離山】使用。", u: { n: "連根拔起", c: 3, w: "turn", p: ["intel"], d: "燒掉任一位玩家面前的一張紅色或藍色情報。" } },
+    gardener: { n: "花匠", g: "女", s: "修剪", d: "每回合一次，可以把一張紅色或藍色手牌當【調虎離山】使用。", u: { n: "連根拔起", c: 2, w: "turn", p: ["intel"], d: "燒掉任一位玩家面前的一張紅色或藍色情報。" } },
     tailor: { n: "老裁縫", g: "男", s: "縫補", d: "出牌階段限一次：棄 2 張手牌，燒掉任一位玩家面前的一張假情報。", u: { n: "改標籤", c: 2, w: "turn", p: ["target"], d: "把自己面前的一張假情報，移到另一位玩家面前。" } },
-    postman: { n: "郵差", g: "男", s: "快遞", d: "你傳出的密電或文本，可以改成直達，傳給任何一位玩家。", u: { n: "掛號信", c: 1, w: "turn", p: [], d: "摸 1 張牌；這回合你傳出的情報不能被截獲、調虎離山、退回，也不會被別人的絕招改變。" } },
+    postman: { n: "郵差", g: "男", s: "快遞", d: "你傳出的密電或文本，可以改成直達，傳給任何一位玩家。", u: { n: "掛號信", c: 1, w: "turn", p: [], d: "這回合你傳出的情報不能被截獲、調虎離山、退回，也不會被別人的絕招改變。" } },
     driver: { n: "車夫", g: "男", s: "繞路", d: "你傳出密電或文本時，可以選擇往下家或上家的方向傳。", u: { n: "拒載", c: 2, w: "turn", p: ["target"], d: "摸 1 張牌，再選一位玩家：這回合他不能接收情報，情報會直接跳過他。" } },
     shopkeeper: { n: "掌櫃", g: "男", s: "記帳", d: "你接收紅色或藍色情報後，摸 1 張牌。", u: { n: "盤點", c: 3, w: "turn", p: ["target"], d: "看一位玩家的全部手牌，再挑一張拿走。" } },
-    reporter: { n: "記者", g: "女", s: "追問", d: "你的【試探】生效後，你摸 1 張牌。", u: { n: "頭條", c: 2, w: "turn", p: ["target", "fac"], d: "公開猜一位玩家的身分。猜中：他的身分公開、棄 2 張牌，你摸 1 張；猜錯：你棄 1 張。" } },
-    doctor: { n: "醫生", g: "女", s: "巡房", d: "抽牌階段，只要有人面前有 2 張以上假情報，你就多抽 1 張。", u: { n: "急救", c: 2, w: "turn", p: ["intel"], d: "燒掉任一位玩家面前的一張假情報。有人收到第三張、就要死亡時也能用，會跳出來問你（也能救自己）。" } },
-    dancer: { n: "舞女", g: "女", s: "謝禮", d: "別人收下你傳出的情報時，如果是假情報，你摸 1 張牌。", u: { n: "迷魂", c: 2, w: "flow", p: [], d: "讓正要決定的玩家一定要接收這份情報。" } },
-    butler: { n: "管家", g: "男", s: "守口", d: "別人對你用【試探】時，不管牌上寫什麼，你都是摸 1 張牌。", u: { n: "送客", c: 1, w: "mine", p: [], d: "摸 1 張牌，再把面前的情報直接退給傳出的人，他一定要收（被鎖定也可以用）。" } },
-    student: { n: "學生", g: "男", s: "傳單", d: "你傳出的文本情報被任何人接收時，你摸 1 張牌。", u: { n: "遊行", c: 2, w: "turn", p: [], d: "其他玩家各隨機棄 1 張手牌。" } },
+    reporter: { n: "記者", g: "女", s: "追問", d: "你的【試探】生效後，你摸 1 張牌。", u: { n: "頭條", c: 2, w: "turn", p: ["target", "fac"], d: "公開猜一位玩家的身分。猜中：他的身分公開、棄 2 張牌，你摸 2 張；猜錯：你棄 1 張。" } },
+    doctor: { n: "醫生", g: "女", s: "巡房", d: "抽牌階段，只要有人面前有 2 張以上假情報，你就多抽 1 張。", u: { n: "急救", c: 3, w: "turn", p: ["intel"], d: "燒掉任一位玩家面前的一張假情報。有人收到第三張、就要死亡時也能用，會跳出來問你（也能救自己）。" } },
+    dancer: { n: "舞女", g: "女", s: "謝禮", d: "別人收下你傳出的情報時，你摸 1 張牌。", u: { n: "迷魂", c: 1, w: "flow", p: [], d: "讓正要決定的玩家一定要接收這份情報。" } },
+    butler: { n: "管家", g: "男", s: "守口", d: "別人對你用【試探】時，不管牌上寫什麼，你都是摸 1 張牌；被【鎖定】時也摸 1 張牌。", u: { n: "送客", c: 1, w: "mine", p: [], d: "摸 1 張牌，再把面前的情報直接退給傳出的人，他一定要收（被鎖定也可以用）。" } },
+    student: { n: "學生", g: "男", s: "傳單", d: "你傳出的文本情報被任何人接收時，你摸 1 張牌。", u: { n: "遊行", c: 2, w: "turn", p: [], d: "其他玩家各隨機棄 1 張手牌，你摸 1 張牌。" } },
     decoder: { n: "譯電員", g: "女", s: "拆封", d: "【破譯】可以當【識破】使用，【識破】也可以當【破譯】使用。", u: { n: "破解", c: 2, w: "pass", p: [], d: "翻開傳遞中的密電或直達，讓大家都看到內容，然後你摸 1 張牌。" } },
-    priest: { n: "神父", g: "男", s: "告解", d: "出牌階段限一次：隨機拿走一位玩家的 1 張手牌，他的手牌要比你多。", u: { n: "懺悔", c: 2, w: "turn", p: ["target"], d: "偷看一位玩家的真實身分，只有你知道。" } },
+    priest: { n: "神父", g: "男", s: "告解", d: "出牌階段限一次：隨機拿走一位玩家的 1 張手牌，他的手牌要比你多。", u: { n: "懺悔", c: 2, w: "turn", p: ["target"], d: "偷看一位玩家的真實身分，只有你知道，然後你摸 1 張牌。" } },
     chief: { n: "特務長", g: "男", s: "部署", d: "每回合一次，可以把任何一張手牌當【鎖定】使用；你的【鎖定】生效後，摸 1 張牌。", u: { n: "栽贓", c: 2, w: "turn", p: ["cardK", "target"], d: "把一張黑色手牌直接放到另一位玩家面前當假情報，然後摸 1 張牌。" } },
     actress: { n: "女伶", g: "女", s: "入戲", d: "你收到假情報後，摸 1 張牌。", u: { n: "卸妝", c: 2, w: "turn", p: [], d: "燒掉自己面前的一張假情報。" } },
   };
   // 神秘人的祕密任務：need 依人數（3～7 人）調整門檻，d 裡的 {x} 會換成那個數字
   var FS_MISSIONS = {
-    hoard: { n: "囤貨商", need: [7, 7, 6, 6, 6], d: "你的回合結束時，手牌有 {x} 張以上就獲勝。" },
-    collector: { n: "收藏家", need: [7, 7, 5, 6, 5], d: "面前有 {x} 張以上情報（任何顏色）時獲勝。" },
-    double: { n: "雙面人", need: [6, 6, 5, 5, 4], d: "面前紅色、藍色都有，而且合計 {x} 張以上時獲勝。" },
-    firewalker: { n: "玩火者", need: [5, 5, 3, 4, 3], d: "面前有 2 張假情報，而且紅色、藍色情報合計 {x} 張以上時獲勝。" },
-    redfall: { n: "收網人", need: [2, 2, 3, 3, 3], d: "你的回合結束時，潛伏戰線所有人面前的假情報合計 {x} 張以上就獲勝（死亡的人算 3 張）。" },
-    bluefall: { n: "清道夫", need: [2, 2, 3, 3, 3], d: "你的回合結束時，軍情處所有人面前的假情報合計 {x} 張以上就獲勝（死亡的人算 3 張）。" },
-    loner: { n: "局外人", need: [4, 4, 3, 3, 3], d: "從你的第 {x} 個回合開始，回合結束時面前的情報不到 2 張就獲勝。" },
-    crow: { n: "烏鴉", need: [5, 6, 6, 7, 6], d: "你的回合結束時，所有人面前的假情報合計 {x} 張以上就獲勝（死亡的人算 3 張）。" },
+    hoard: { n: "囤貨商", need: [9, 8, 6, 7, 6], d: "你的回合結束時，手牌有 {x} 張以上就獲勝。" },
+    collector: { n: "收藏家", need: [9, 8, 8, 7, 7], d: "面前有 {x} 張以上情報（任何顏色）時獲勝。" },
+    double: { n: "雙面人", need: [8, 7, 6, 5, 5], d: "面前紅色、藍色都有，而且合計 {x} 張以上時獲勝。" },
+    firewalker: { n: "玩火者", need: [6, 5, 5, 4, 4], d: "面前有 2 張假情報，而且紅色、藍色情報合計 {x} 張以上時獲勝。" },
+    redfall: { n: "收網人", need: [2, 2, 2, 2, 2], own: [4, 3, 2, 2, 2], d: "你的回合結束時，潛伏戰線所有人面前的假情報合計 {x} 張以上（死亡的人算 3 張），而你面前有 {y} 張以上真情報、沒有假情報，就獲勝。" },
+    bluefall: { n: "清道夫", need: [2, 2, 2, 2, 2], own: [4, 3, 2, 2, 2], d: "你的回合結束時，軍情處所有人面前的假情報合計 {x} 張以上（死亡的人算 3 張），而你面前有 {y} 張以上真情報、沒有假情報，就獲勝。" },
+    loner: { n: "局外人", need: [5, 5, 4, 4, 3], d: "從你的第 {x} 個回合開始，回合結束時面前的情報不到 2 張就獲勝。" },
+    crow: { n: "烏鴉", need: [5, 7, 7, 8, 7], d: "你的回合結束時，所有人面前的假情報合計 {x} 張以上就獲勝（死亡的人算 3 張）。" },
   };
   // 更新前開到一半的局可能還留著舊任務，換成最接近的新任務，免得卡住
   function fsMk(mk) { return FS_MISSIONS[mk] ? mk : mk === "survivor" ? "loner" : "crow"; }
   function fsNeed(mk, n) { return FS_MISSIONS[fsMk(mk)].need[Math.max(0, Math.min(4, n - 3))]; }
-  function fsMission(mk, n) { mk = fsMk(mk); return { n: FS_MISSIONS[mk].n, d: FS_MISSIONS[mk].d.replace("{x}", fsNeed(mk, n)) }; }
+  function fsMission(mk, n) { mk = fsMk(mk); return { n: FS_MISSIONS[mk].n, d: FS_MISSIONS[mk].d.replace("{x}", fsNeed(mk, n)).replace("{y}", fsOwn(mk, n)) }; }
+  function fsOwn(mk, n) { var o = FS_MISSIONS[fsMk(mk)].own; return o ? o[Math.max(0, Math.min(4, n - 3))] : 0; }
   var FS_SPLIT = { 3: [1, 1, 1], 4: [1, 1, 2], 5: [2, 2, 1], 6: [2, 2, 2], 7: [3, 3, 1] };
   // 試探牌上的指示（依序是 紅、藍、神秘人；d 摸 1、x 棄 1）
   var FS_PROBE = ["dxx", "xdx", "xxd", "xdd", "dxd", "ddx"];
@@ -76,8 +77,8 @@
   // ── 電腦玩家 ──
   // 難度：noise 判斷的誤差、tau 選擇的隨機程度、miss 沒注意到的機率、read 讀不讀大家的行為、bluff 唬人的程度、team 會不會幫隊友、forget 會不會忘記試探結果
   var FS_LV = {
-    easy: { n: "新手", noise: 0.5, tau: 0.3, miss: 0.35, read: 0, bluff: 0.35, team: false, forget: true },
-    hard: { n: "高手", noise: 0.06, tau: 0.1, miss: 0, read: 1, bluff: 1, team: true, forget: false },
+    easy: { n: "新手", noise: 0.5, tau: 0.3, miss: 0.35, read: 0, rep: 1.3, bluff: 0.35, team: false, forget: true },
+    hard: { n: "高手", noise: 0.06, tau: 0.1, miss: 0, read: 1, rep: 1, bluff: 1, team: true, forget: false },
   };
   // 個性：r 敢不敢收看不到的情報、b 唬人、p 愛不愛試探、u 放絕招和出手的積極度、g 記仇、a 重視隊友
   var FS_PLAIN = { r: 0, b: 0.2, p: 0.5, u: 0, g: 0, a: 1 };
@@ -92,9 +93,9 @@
   // 每個電腦的個性固定，玩久了會認得他們的脾氣
   var FS_WHO = { "🤖阿財": "careful", "🤖小福": "rash", "🤖旺旺": "bluffer", "🤖招財": "grudge", "🤖進寶": "loyal", "🤖如意": "nosy" };
   // 各種傳法傳出什麼顏色的大概比例：T 紅藍方［自己的顏色、對方的顏色、假情報］、G 神秘人［紅藍各、假情報］
-  var FS_SENDS = { mi: { T: [0.48, 0.12, 0.4], G: [0.29, 0.42] }, wen: { T: [0.65, 0.13, 0.22], G: [0.3, 0.4] }, zhi: { T: [0.44, 0.17, 0.39], G: [0.29, 0.42] } };
+  var FS_SENDS = { mi: { T: [0.46, 0.12, 0.42], G: [0.26, 0.48] }, wen: { T: [0.68, 0.14, 0.18], G: [0.3, 0.4] }, zhi: { T: [0.5, 0.16, 0.34], G: [0.3, 0.4] } };
   // 名聲：大家本來會怎麼想某種傳法。越符合大家猜測的傳法扣分，反過來的加分，電腦才不會有固定習慣
-  var FS_REP = { zhi: { T: [-0.3, 0, 0.3], G: [-0.22, 0.12] }, mi: { T: [0.05, 0.05, -0.1], G: [0.15, -0.2] }, wen: { T: [0, 0, 0], G: [0, 0] } };
+  var FS_REP = { zhi: { T: [-0.4, -0.15, 0.5], G: [-0.3, 0.35] }, lock: { T: [0.25, 0.1, -0.1], G: [0.2, -0.1] }, mi: { T: [-0.05, 0, 0.05], G: [0, 0] }, wen: { T: [-0.1, 0, 0.1], G: [0, 0] } };
   function fsDeck(teams) {
     var d = [], n = 0;
     Object.keys(FS_FUNC).forEach(function (f) {
@@ -249,8 +250,10 @@
         }
         if (a === "listen") {
           if (F.at !== pid || F.m !== "mi" || this.known(F, pid) || ms.char[pid] !== "pianist" || ms.used[pid].pianist === ms.turnNo) fail("不能用辨音");
+          if (!ms.hand[pid].length) fail("沒有手牌可以棄");
+          this.discardRandom(ms, pid, 1);
           ms.used[pid].pianist = ms.turnNo; F.seen[pid] = 1;
-          this.say(room, this.nm(ms, pid) + "（琴師・辨音）偷聽了這份密電", { by: pid, kind: "skill" });
+          this.say(room, this.nm(ms, pid) + "（琴師・辨音）棄 1 張牌，偷聽了這份密電", { by: pid, kind: "skill" });
           return;
         }
         if (a === "grab" || a === "skip" || a === "back" || a === "peek") return this.useFunc(room, pid, a, d);
@@ -334,6 +337,7 @@
         ms.probeShow = { by: by, t: t, pe: pe, res: res };
       } else if (P.f === "lock") {
         ms.lockT = t; this.hurtBy(ms, t, by);
+        if (ms.char[t] === "butler") { this.draw(room, t, 1); this.say(room, this.nm(ms, t) + "（管家・守口）被鎖定，摸 1 張牌", { by: t, kind: "skill" }); }
         if (ms.char[by] === "chief") { this.draw(room, by, 1); this.say(room, this.nm(ms, by) + "（特務長・部署）鎖定生效，摸 1 張牌", { by: by, kind: "skill" }); }
       }
       else if (P.f === "burn") {
@@ -446,20 +450,20 @@
       function myFake() { return ms.intel[pid].filter(function (x) { return x.c === "K"; })[0].id; }
       switch (ch) {
         case "nightingale": ms.encore = true; tell("這回合要傳兩份情報"); break;
-        case "postman": ms.seal = true; this.draw(room, pid, 1); tell("摸 1 張牌，這回合的情報是掛號信，不能被攔截或改變"); break;
+        case "postman": ms.seal = true; tell("這回合的情報是掛號信，不能被攔截或改變"); break;
         case "driver": ms.ban = t; this.draw(room, pid, 1); tell("摸 1 張牌，這回合不讓 " + this.nm(ms, t) + " 接收情報", t); break;
         case "student":
           this.living(ms).forEach(function (q) { if (q !== pid) self.discardRandom(ms, q, 1); });
-          tell("其他玩家各棄 1 張手牌"); break;
+          this.draw(room, pid, 1); tell("其他玩家各棄 1 張手牌，自己摸 1 張牌"); break;
         case "doctor": ms.dis.push(takeIntel(it.p, it.id)); tell("燒掉 " + this.nm(ms, it.p) + " 面前的一張假情報", it.p); break;
         case "gardener": ms.dis.push(takeIntel(it.p, it.id)); tell("燒掉 " + this.nm(ms, it.p) + " 面前的一張" + FS_COL[it.c] + "情報", it.p); break;
         case "blackcat": { var st = takeIntel(it.p, it.id); tell("把 " + this.nm(ms, it.p) + " 面前的一張" + FS_COL[it.c] + "情報拿到自己面前", it.p); this.gain(room, pid, st); break; }
         case "tailor": { var mv = takeIntel(pid, myFake()); tell("把一張假情報移到 " + this.nm(ms, t) + " 面前", t); this.gain(room, t, mv); break; }
         case "chief": ms.hand[pid].splice(ms.hand[pid].indexOf(card), 1); this.draw(room, pid, 1); tell("把一張假情報放到 " + this.nm(ms, t) + " 面前，再摸 1 張牌", t); this.gain(room, t, card); break;
         case "actress": ms.dis.push(takeIntel(pid, myFake())); tell("燒掉自己面前的一張假情報"); break;
-        case "priest": ms.secret[pid].push({ t: t, know: ms.id[t] }); tell("偷看了 " + this.nm(ms, t) + " 的身分", t); break;
+        case "priest": ms.secret[pid].push({ t: t, know: ms.id[t] }); this.draw(room, pid, 1); tell("偷看了 " + this.nm(ms, t) + " 的身分，摸 1 張牌", t); break;
         case "reporter":
-          if (ms.id[t] === fac) { ms.open = ms.open || {}; ms.open[t] = 1; tell("猜 " + this.nm(ms, t) + " 是" + FS_ID[fac] + "，猜中了！他的身分公開，棄 2 張牌", t); this.discardRandom(ms, t, 2); this.draw(room, pid, 1); bannerOf(room, "頭條！", this.nm(ms, t) + " 是" + FS_ID[fac]); }
+          if (ms.id[t] === fac) { ms.open = ms.open || {}; ms.open[t] = 1; tell("猜 " + this.nm(ms, t) + " 是" + FS_ID[fac] + "，猜中了！他的身分公開，棄 2 張牌", t); this.discardRandom(ms, t, 2); this.draw(room, pid, 2); bannerOf(room, "頭條！", this.nm(ms, t) + " 是" + FS_ID[fac]); }
           else { tell("猜 " + this.nm(ms, t) + " 是" + FS_ID[fac] + "，猜錯了，自己棄 1 張牌", t); this.discardRandom(ms, pid, 1); }
           break;
         case "shopkeeper":
@@ -529,7 +533,7 @@
       room.clearTimer();
       this.say(room, this.nm(ms, pid) + " 接收了情報：" + FS_COL[card.c] + "（" + FS_FUNC[card.f].n + "）", { by: pid, c: card.c, card: card, kind: "accept" });
       this.gain(room, pid, card);
-      if (card.c === "K" && F.from !== pid && ms.char[F.from] === "dancer" && ms.alive[F.from]) { this.draw(room, F.from, 1); this.say(room, this.nm(ms, F.from) + "（舞女・謝禮）假情報被收下，摸 1 張牌", { by: F.from, kind: "skill" }); }
+      if (F.from !== pid && ms.char[F.from] === "dancer" && ms.alive[F.from]) { this.draw(room, F.from, 1); this.say(room, this.nm(ms, F.from) + "（舞女・謝禮）情報被收下，摸 1 張牌", { by: F.from, kind: "skill" }); }
       if (ms.char[pid] === "shopkeeper" && card.c !== "K") { this.draw(room, pid, 1); this.say(room, this.nm(ms, pid) + "（掌櫃・記帳）收到" + FS_COL[card.c] + "情報，摸 1 張牌", { by: pid, kind: "skill" }); }
       if (F.m === "wen" && ms.char[F.from] === "student" && ms.alive[F.from]) { this.draw(room, F.from, 1); this.say(room, this.nm(ms, F.from) + "（學生・傳單）文本被接收，摸 1 張牌", { by: F.from, kind: "skill" }); }
       ms.afterTurn = true;
@@ -598,8 +602,8 @@
           if (mk === "collector") ok = I.length >= x;
           if (mk === "double") ok = r && b && r + b >= x;
           if (mk === "firewalker") ok = k >= 2 && r + b >= x;
-          if (mk === "redfall") ok = mine && dirty("R");
-          if (mk === "bluefall") ok = mine && dirty("B");
+          if (mk === "redfall") ok = mine && !k && r + b >= fsOwn(mk, ms.order.length) && dirty("R");
+          if (mk === "bluefall") ok = mine && !k && r + b >= fsOwn(mk, ms.order.length) && dirty("B");
           if (mk === "crow") ok = mine && dirty("");
           if (mk === "hoard") ok = mine && ms.hand[p].length >= x;
           if (mk === "loner") ok = mine && (ms.turns[p] || 0) >= x && I.length < 2;
@@ -755,21 +759,22 @@
         if (mk === "firewalker") return rb >= x && k === 1 ? 3 : 0.8;
         if (mk === "collector") return n + 1 >= x ? 3 : k ? -0.1 : 0.6;
         if (mk === "crow") return k ? 0.3 : 0.5;
-        return (k ? -1.25 : -0.55) - (mk === "loner" ? 0.5 : 0);
+        return (k ? -1.9 : -0.55) - (mk === "loner" || mk === "redfall" || mk === "bluefall" ? 0.5 : 0);
       }
       if (c === my) { var m = this.count(ms, b, c); return m >= 2 ? 3 : m ? 0.95 : 0.6; }
       if (mk === "collector") return n + 1 >= x ? 3 : 0.8;
       if (mk === "double") { var a = c === "R" ? r : bl, o = c === "R" ? bl : r; return rb + 1 >= x && o ? 3 : a < x - 1 ? 0.75 : o ? 0.5 : 0; }
       if (mk === "firewalker") return rb + 1 >= x && k >= 2 ? 3 : 0.7;
       if (mk === "loner") return n ? -1.2 : -0.5;
-      return 0.1; // 拿走對手的顏色，也算一點防守
+      if ((mk === "redfall" || mk === "bluefall") && rb < fsOwn(mk, ms.order.length)) return 0.6;
+      return 0.04; // 拿走對手的顏色，也算一點防守
     },
     valOf: function (ms, b, q, c) {
       if (q === b) return this.selfVal(ms, b, c);
       var my = ms.id[b], g = this.botGuess(ms, b, q), k = this.count(ms, q, "K"), tp = this.tpOf(ms, b);
       function gain(n) { return n >= 2 ? 3 : n ? 0.85 : 0.5; }
       if (c === "K") {
-        var hurt = k >= 2 ? 2.2 : k ? 0.65 : 0.28, foe = this.foe(ms, b, q);
+        var hurt = k >= 2 ? (ms.teams ? 1.6 : 0.7) : k ? 0.4 : 0.2, foe = this.foe(ms, b, q);
         var gr = this.grudgeOf(ms, b, q) * 1.6;
         if (my !== "G") return foe * hurt - (1 - foe) * hurt * 1.3 * tp.a + gr;
         var mk = fsMk(ms.mission[b]), x = fsNeed(mk, ms.order.length), self = this;
@@ -781,7 +786,7 @@
       }
       var n = this.count(ms, q, c);
       if (c === my) return g[my] * gain(n) * tp.a - (1 - g[my]) * 0.12;
-      return -g[c] * gain(n) - (my === "G" && this.wantsAny(ms.mission[b]) ? 0.1 : 0);
+      return -g[c] * (n >= 2 ? 3 : n ? 0.5 : 0.18) - (my === "G" && this.wantsAny(ms.mission[b]) ? 0.1 : 0);
     },
     wantsAny: function (mk) { return mk === "collector" || mk === "double" || mk === "firewalker"; },
     // 傳遞中的情報是什麼顏色的機率
@@ -931,18 +936,18 @@
       return false;
     },
     // 這回合可以怎麼傳：每張牌、每種傳法、每個對象各算一個分數
-    repOf: function (ms, p, m, c) {
-      var my = ms.id[p], t = FS_REP[m], base = my === "G" ? t.G[c === "K" ? 1 : 0] : t.T[c === "K" ? 2 : c === my ? 0 : 1], o = ms.obs && ms.obs[p];
+    repOf: function (ms, p, m, c, lock) {
+      var my = ms.id[p], t = FS_REP[m === "zhi" && lock ? "lock" : m], base = my === "G" ? t.G[c === "K" ? 1 : 0] : t.T[c === "K" ? 2 : c === my ? 0 : 1], o = ms.obs && ms.obs[p];
       if (!o || m === "wen") return base;
       // 這局自己用過的傳法：同樣的組合連用就扣分
       var n = o.s[m].R + o.s[m].B + o.s[m].K, same = c === "K" ? o.s[m].K : n - o.s[m].K;
       return base + (n ? 0.3 * (0.5 - same / n) * Math.min(1, n / 2) : 0);
     },
     sendPlans: function (ms, p) {
-      var self = this, bl = this.lvOf(ms, p).bluff, H = ms.hand[p], ch = ms.char[p], out = [], open = this.living(ms).filter(function (q) { return q !== p && q !== ms.ban; });
+      var self = this, bl = this.lvOf(ms, p).rep, H = ms.hand[p], ch = ms.char[p], out = [], open = this.living(ms).filter(function (q) { return q !== p && q !== ms.ban; });
       var keep = { deny: 0.14, grab: 0.1, burn: this.count(ms, p, "K") ? 0.2 : 0.06, lock: 0.06, skip: 0.06, back: 0.06 };
       function add(x, m, dir, t, lock) {
-        var F = { from: p, m: m, dir: dir, must: null, lock: lock ? lock.t : null }, st = t || self.nextOpen(ms, p, dir), v = self.flowEV(ms, p, F, st, x.c) - (keep[x.f] || 0) - (lock ? 0.2 : 0) + bl * self.repOf(ms, p, m, x.c);
+        var F = { from: p, m: m, dir: dir, must: null, lock: lock ? lock.t : null }, st = t || self.nextOpen(ms, p, dir), v = self.flowEV(ms, p, F, st, x.c) - (keep[x.f] || 0) - (lock ? 0.28 : 0) + bl * self.repOf(ms, p, m, x.c, t && (lock ? lock.t : ms.lockT) === t);
         out.push({ v: v, card: x, m: m, dir: dir, t: t || null, lock: lock || null, trick: (m === "zhi" && x.c !== "K") || (m === "mi" && x.c === "K") });
       }
       H.forEach(function (x) {
@@ -992,7 +997,7 @@
       var ms = room.ms, F = ms.flow, self = this, H = ms.hand[p], k = this.count(ms, p, "K"), ch = ms.char[p], lv = this.lvOf(ms, p), tp = this.tpOf(ms, p), forced = this.forced(ms), known = this.known(F, p), U = this.ultInfo(ms, p);
       // 先想辦法看內容
       if (!known && F.from !== p) {
-        if (ch === "pianist" && F.m === "mi" && ms.used[p].pianist !== ms.turnNo) { this.act(room, p, "listen", {}); return this.botPass(room, p); }
+        if (ch === "pianist" && F.m === "mi" && ms.used[p].pianist !== ms.turnNo && H.length >= 2 && !forced) { this.act(room, p, "listen", {}); return this.botPass(room, p); }
         var pk = H.filter(function (x) { return self.asOk(ms, p, x, "peek"); })[0];
         if (pk && !(F.peeked && F.peeked[p]) && Math.random() < (k >= 1 || forced ? 0.85 : 0.5) + tp.p * 0.2 - 0.1 - lv.miss) { F.peeked = F.peeked || {}; F.peeked[p] = 1; return this.useFunc(room, p, "peek", { card: pk.id }); }
         if (U.ok && ch === "decoder" && !forced) return this.ult(room, p, {});
@@ -1001,7 +1006,7 @@
       if (F.at === F.from && F.from === p) return this.acceptSafe(room, p, pr);
       // 不收的話會怎樣（一定要收的時候，不收就不是選項）
       var pass = forced ? take : this.mix(pr, function (c) { return self.flowEV(ms, p, F, F.m === "zhi" ? F.from : self.nextOpen(ms, p, F.dir), c); }), best = Math.max(take, pass), acts = [];
-      if (U.ok && ch === "butler") acts.push({ v: this.mix(pr, function (c) { return self.valOf(ms, p, F.from, c); }) - 0.15, go: function () { self.ult(room, p, {}); } });
+      if (U.ok && ch === "butler") acts.push({ v: this.mix(pr, function (c) { return self.valOf(ms, p, F.from, c); }) + 0.15, go: function () { self.ult(room, p, {}); } });
       if (U.ok && ch === "pianist") H.forEach(function (x) { acts.push({ v: (F.m === "zhi" ? self.valOf(ms, p, F.from, x.c) : self.flowEV(ms, p, F, self.nextOpen(ms, p, F.dir), x.c)) - 0.15, go: function () { self.ult(room, p, { card: x.id }); } }); });
       if (!F.seal && F.m !== "zhi" && F.from !== p && ms.lockT !== p) {
         var bk = H.filter(function (x) { return self.asOk(ms, p, x, "back"); }).sort(function (x, y) { return (y.f === "back") - (x.f === "back"); })[0], Rv = { from: F.from, m: F.m, dir: -F.dir, must: null, open: F.open };
