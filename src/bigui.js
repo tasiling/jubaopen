@@ -1,0 +1,641 @@
+// 娛樂聚寶盆：禁制之島、瘟疫危機、演化論、風聲的遊戲畫面（主程式 app.js 透過 MK_VIEWS 呼叫）
+(function () {
+  var U = window.MK_UI, V = (window.MK_VIEWS = window.MK_VIEWS || {});
+  var esc = U.esc, GI = U.GI;
+  function S() { return U.S(); }
+  function me() { return S().me; }
+  function send(a, d) { U.send(a, d); }
+  function rr() { U.render(); }
+  function btn(a, label, v, cls, dis) { return '<button class="btn ' + (cls || "") + '" data-a="x.' + a + '"' + (v != null ? ' data-v="' + esc(v) + '"' : "") + (dis ? " disabled" : "") + ">" + label + "</button>"; }
+
+  // ═════════ 禁制之島 ═════════
+  var fi = { mode: null, sel: [], role: null, card: null, key: null };
+  var FI_SHORT = { pilot: "飛", engineer: "工", explorer: "探", diver: "潛", navigator: "領", messenger: "信" };
+  var FI_IC = { earth: "e-fi_earth", wind: "e-fi_wind", fire: "e-fi_fire", ocean: "e-fi_ocean", heli: "e-heli", sand: "e-sandbag", rise: "e-waterrise" };
+  function fiCard(P, c, attrs, on) {
+    return '<span class="fi-card k-' + c.k + (on ? " on" : "") + '"' + (attrs || "") + ">" + GI(FI_IC[c.k], "e") + "<b>" + esc(P.cardName[c.k]) + "</b></span>";
+  }
+  V.island = {
+    view: function (P) {
+      var h = "", R = P.roles[P.turn], mine = P.step === "act" && R.owner === me(), info = P.roleInfo;
+      var key = P.step + "|" + P.turn + "|" + P.left + "|" + (P.need == null ? "" : P.need);
+      if (key !== fi.key) { fi.key = key; fi.mode = null; fi.sel = []; fi.role = null; fi.card = null; }
+      var needMe = P.need != null && P.roles[P.need] && P.roles[P.need].owner === me();
+      var head = P.step === "act" ? (mine ? "輪到你的" + info[R.r].n + "：還有 " + P.left + " 個行動" : "輪到 " + esc(R.ownerName) + " 的" + info[R.r].n) :
+        P.step === "discard" ? (needMe ? "手牌超過 5 張：丟掉一張（或用掉特殊卡）" : "等 " + info[P.roles[P.need].r].n + " 丟牌…") :
+        P.step === "swim" ? (needMe ? "腳下的地沉了！點一塊地游過去" : "等 " + info[P.roles[P.need].r].n + " 游泳…") : P.win ? "成功逃離！" : "探險結束";
+      h += '<div class="head">' + head + "</div>";
+      // 狀態列：水位、寶物
+      var wl = "";
+      for (var i = 1; i <= 10; i++) wl += '<i class="' + (i <= P.water ? "on" : "") + (i === 10 ? " skull" : "") + '">' + (i === 10 ? GI("e-skull", "e") : "") + "</i>";
+      h += '<div class="fi-status"><div class="fi-water"><span>水位 ' + P.water + '</span><div class="fi-wbar">' + wl + "</div><small>每次淹 " + (P.draw >= 99 ? "—" : P.draw) + " 塊</small></div>";
+      h += '<div class="fi-tr">' + ["earth", "wind", "fire", "ocean"].map(function (t) { return '<span class="' + (P.captured[t] ? "got" : "") + '">' + GI(FI_IC[t], "e") + "<small>" + P.trName[t] + "</small></span>"; }).join("") + "</div></div>";
+      if (P.last) h += '<div class="desc">' + esc(P.last.text) + "</div>";
+      h += U.timerBar();
+      // 可以點的地
+      var hot = {}, can = "";
+      if (mine && fi.mode === "move") (P.moves || []).forEach(function (j) { hot[j] = 1; });
+      if (mine && fi.mode === "shore") (P.shores || []).forEach(function (j) { hot[j] = 1; });
+      if (mine && fi.mode === "nav" && fi.role != null) ((P.navMoves || {})[fi.role] || []).forEach(function (j) { hot[j] = 1; });
+      if (fi.mode === "sand") P.tiles.forEach(function (t, j) { if (t.st === "flood") hot[j] = 1; });
+      if (fi.mode === "heli" && fi.sel.length) P.tiles.forEach(function (t, j) { if (t.st !== "sunk" && j !== P.roles[fi.sel[0]].pos) hot[j] = 1; });
+      if (P.step === "swim" && needMe) (P.swimOpts || []).forEach(function (j) { hot[j] = 1; });
+      // 島
+      h += '<div class="fi-island">' + P.tiles.map(function (t, j) {
+        var pawns = P.roles.filter(function (X) { return X.pos === j; });
+        var cls = "fi-tile st-" + t.st + (t.t ? " tr-" + t.t : "") + (t.k === "landing" ? " landing" : "") + (hot[j] ? " hot" : "") + (fi.sel.indexOf(j) >= 0 && fi.mode === "shore" ? " picked" : "") + (P.flooded.indexOf(j) >= 0 ? " just" : "");
+        var inner = t.st === "sunk" ? "" : (t.t ? '<span class="fi-tic">' + GI(FI_IC[t.t], "e") + "</span>" : t.k === "landing" ? '<span class="fi-tic">' + GI("e-heli", "e") + "</span>" : "") + "<b>" + esc(t.n) + "</b>" +
+          '<span class="fi-pawns">' + pawns.map(function (X) { return '<i style="--pc:' + P.roleInfo[X.r].c + '" class="' + (X.i === P.turn ? "cur" : "") + '">' + FI_SHORT[X.r] + "</i>"; }).join("") + "</span>";
+        return "<" + (hot[j] ? 'button data-a="x.tile" data-v="' + j + '"' : "div") + ' class="' + cls + '" style="grid-column:' + (t.x + 1) + ";grid-row:" + (t.y + 1) + '">' + inner + "</" + (hot[j] ? "button" : "div") + ">";
+      }).join("") + "</div>";
+      // 行動按鈕
+      if (mine) {
+        var Rr = R, tile = P.tiles[Rr.pos], capOk = tile.t && !P.captured[tile.t] && Rr.hand.filter(function (c) { return c.k === tile.t; }).length >= 4;
+        h += '<div class="fi-acts">' + btn("mode", GI("e-point", "bi") + "移動", "move", fi.mode === "move" ? "cyan" : "", !(P.moves || []).length) +
+          btn("mode", GI("e-sandbag", "bi") + "補強" + (Rr.r === "engineer" ? "（可選 2 塊）" : ""), "shore", fi.mode === "shore" ? "cyan" : "", !(P.shores || []).length) +
+          (Rr.r === "navigator" ? btn("mode", "帶隊友走", "nav", fi.mode === "nav" ? "cyan" : "") : "") +
+          btn("mode", "交寶物卡", "give", fi.mode === "give" ? "cyan" : "", !Rr.hand.some(function (c) { return P.trName[c.k]; })) +
+          (capOk ? btn("capture", GI(FI_IC[tile.t], "bi") + "拿「" + P.trName[tile.t] + "」", null, "primary") : "") +
+          btn("end", "結束行動", null, "ghost") + "</div>";
+        if (fi.mode === "shore" && Rr.r === "engineer") h += '<div class="row" style="justify-content:center">' + btn("shoreGo", "補強選好的 " + fi.sel.length + " 塊", null, "primary", !fi.sel.length) + "</div>";
+        if (fi.mode === "nav") h += '<div class="muted small-t">先選要帶的隊友，再點亮起來的地</div><div class="seg wrap">' + P.roles.filter(function (X) { return X.i !== Rr.i; }).map(function (X) { return '<button data-a="x.navRole" data-v="' + X.i + '" class="' + (fi.role === X.i ? "on" : "") + '">' + P.roleInfo[X.r].n + "</button>"; }).join("") + "</div>";
+        if (fi.mode === "give") {
+          var mates = P.roles.filter(function (X) { return X.i !== Rr.i && (Rr.r === "messenger" || X.pos === Rr.pos); });
+          h += '<div class="muted small-t">' + (mates.length ? "選一張寶物卡，再選要交給誰" : "要和隊友站在同一塊地上才能交牌") + '</div><div class="fi-hand">' + Rr.hand.filter(function (c) { return P.trName[c.k]; }).map(function (c) { return fiCard(P, c, ' data-a="x.giveCard" data-v="' + c.id + '"', fi.card === c.id); }).join("") + "</div>";
+          if (fi.card) h += '<div class="seg wrap">' + mates.map(function (X) { return '<button data-a="x.giveTo" data-v="' + X.i + '">交給' + P.roleInfo[X.r].n + "</button>"; }).join("") + "</div>";
+        }
+        if (fi.mode === "move" && Rr.r === "pilot" && !Rr.flew) h += '<div class="muted small-t" style="text-align:center">飛行員這回合還能飛一次：任何亮起來的地都能去</div>';
+      }
+      if (fi.mode === "heli") h += '<div class="fi-heli"><div class="muted small-t">選要載的人（同一塊地上的），再點要降落的地</div><div class="seg wrap">' + P.roles.map(function (X) { return '<button data-a="x.heliWho" data-v="' + X.i + '" class="' + (fi.sel.indexOf(X.i) >= 0 ? "on" : "") + '">' + P.roleInfo[X.r].n + "</button>"; }).join("") + '</div><p style="text-align:center">' + btn("cancel", "取消", null, "ghost small") + "</p></div>";
+      if (fi.mode === "sand") h += '<p style="text-align:center" class="muted small-t">點一塊淹水的地用沙包補強　' + btn("cancel", "取消", null, "ghost small") + "</p>";
+      // 角色和手牌
+      var allIn = Object.keys(P.captured).length === 4 && P.roles.every(function (X) { return P.tiles[X.pos].k === "landing"; });
+      h += '<div class="fi-roles">' + P.roles.map(function (X) {
+        var mineR = X.owner === me(), disc = P.step === "discard" && P.need === X.i && mineR;
+        return '<div class="fi-role' + (X.i === P.turn && P.step === "act" ? " turn" : "") + (mineR ? " mine" : "") + '" style="--pc:' + P.roleInfo[X.r].c + '"><div class="fi-rh"><i>' + FI_SHORT[X.r] + "</i><b>" + P.roleInfo[X.r].n + "</b><small>" + esc(X.ownerName) + "・" + esc(P.tiles[X.pos].n) + "</small></div><small class=\"fi-rd\">" + esc(P.roleInfo[X.r].d) + '</small><div class="fi-hand">' +
+          X.hand.map(function (c) {
+            var sp = (c.k === "heli" || c.k === "sand") && mineR && P.step !== "over";
+            var a = disc ? ' data-a="x.discard" data-v="' + c.id + '"' : sp ? ' data-a="x.special" data-v="' + X.i + ":" + c.id + ":" + c.k + '"' : "";
+            return fiCard(P, c, a, fi.card === c.id);
+          }).join("") + (X.hand.length ? "" : '<small class="muted">沒有牌</small>') + "</div>" +
+          (mineR && allIn && X.hand.some(function (c) { return c.k === "heli"; }) ? '<p>' + btn("win", GI("e-heli", "bi") + "全員搭直升機離開！", X.i + ":" + X.hand.filter(function (c) { return c.k === "heli"; })[0].id, "primary") + "</p>" : "") + "</div>";
+      }).join("") + "</div>";
+      h += '<div class="muted small-t" style="text-align:center">寶物牌堆 ' + P.deckN + " 張・淹水牌堆 " + P.floodN + " 張</div>";
+      return '<div class="xg xg-fi">' + h + "</div>";
+    },
+    click: function (a, v) {
+      var P = S().party;
+      if (a === "mode") { fi.mode = fi.mode === v ? null : v; fi.sel = []; fi.role = null; fi.card = null; return rr(); }
+      if (a === "cancel") { fi.mode = null; fi.sel = []; fi.card = null; return rr(); }
+      if (a === "end") return send("end");
+      if (a === "capture") return send("capture");
+      if (a === "navRole") { fi.role = Number(v); return rr(); }
+      if (a === "giveCard") { fi.card = v; return rr(); }
+      if (a === "giveTo") { send("give", { role: Number(v), card: fi.card }); fi.card = null; fi.mode = null; return; }
+      if (a === "discard") return send("discard", { card: v });
+      if (a === "shoreGo") { send("shore", { tiles: fi.sel.join(",") }); fi.sel = []; fi.mode = null; return; }
+      if (a === "win") { var w = v.split(":"); return send("heli", { role: Number(w[0]), card: w[1], win: 1 }); }
+      if (a === "special") {
+        var p = v.split(":");
+        fi.mode = p[2]; fi.card = p[1]; fi.role = Number(p[0]); fi.sel = [];
+        return rr();
+      }
+      if (a === "heliWho") { var x = Number(v), i = fi.sel.indexOf(x); if (i >= 0) fi.sel.splice(i, 1); else fi.sel.push(x); return rr(); }
+      if (a === "tile") {
+        var j = Number(v);
+        if (P.step === "swim") return send("swim", { tile: j });
+        if (fi.mode === "move") { fi.mode = null; return send("move", { tile: j }); }
+        if (fi.mode === "shore") {
+          var R = P.roles[P.turn];
+          if (R.r !== "engineer") { fi.mode = null; return send("shore", { tiles: String(j) }); }
+          var k = fi.sel.indexOf(j);
+          if (k >= 0) fi.sel.splice(k, 1); else if (fi.sel.length < 2) fi.sel.push(j);
+          return rr();
+        }
+        if (fi.mode === "nav") { fi.mode = null; return send("nav", { role: fi.role, tile: j }); }
+        if (fi.mode === "sand") { fi.mode = null; return send("sand", { role: fi.role, card: fi.card, tile: j }); }
+        if (fi.mode === "heli") { var who = fi.sel.join(","); fi.mode = null; fi.sel = []; return send("heli", { role: fi.role, card: fi.card, who: who, tile: j }); }
+      }
+    },
+  };
+
+  // ═════════ 瘟疫危機 ═════════
+  var pd = { key: null, sel: null, mover: null, mode: null, ev: null, cure: [], fc: [], zoom: 2.4, rmFor: null, centered: null };
+  var PD_HEX = { B: "#5b95ff", Y: "#ffd23f", K: "#a7adc4", R: "#ff4d6d" };
+  var PD_DK = { B: "#173a9a", Y: "#a37200", K: "#2b2e40", R: "#9c0d26" };
+  var PD_SHORT = { planner: "規", dispatcher: "調", medic: "醫", ops: "營", quarantine: "檢", researcher: "研", scientist: "科" };
+  function cn(P, k) { return P.city[k] ? P.city[k][0] : k; }
+  function pdHere(P, k) { return P.roles.filter(function (X) { return X.pos === k; }); }
+  function pdCubeList(P, k) { var c = P.cubes[k] || {}, out = []; ["B", "Y", "K", "R"].forEach(function (col) { for (var i = 0; i < (c[col] || 0); i++) out.push(col); }); return out; }
+  function pdMoves(P, R, T, to) {
+    var o = [], C = P.city, st = P.stations;
+    if (!to || to === T.pos) return o;
+    if (C[T.pos][4].split(" ").indexOf(to) >= 0) o.push({ how: "drive", label: "走過去（相鄰）" });
+    var dc = R.hand.filter(function (c) { return c.t === "city" && c.c === to; })[0];
+    if (dc) o.push({ how: "direct", card: dc.id, label: "直飛（丟「" + cn(P, to) + "」卡）" });
+    var cc = R.hand.filter(function (c) { return c.t === "city" && c.c === T.pos; })[0];
+    if (cc) o.push({ how: "charter", card: cc.id, label: "包機（丟「" + cn(P, T.pos) + "」卡）" });
+    if (st.indexOf(T.pos) >= 0 && st.indexOf(to) >= 0) o.push({ how: "shuttle", label: "研究站接駁機" });
+    if (R.r === "dispatcher" && P.roles.some(function (X) { return X.i !== T.i && X.pos === to; })) o.push({ how: "pawn", label: "調到隊友身邊" });
+    if (R.r === "ops" && T.i === R.i && !P.opsUsed && st.indexOf(R.pos) >= 0 && R.hand.some(function (c) { return c.t === "city"; })) o.push({ how: "ops", label: "營運專機（丟任一張城市卡）" });
+    return o;
+  }
+  function pdCard(P, c, attrs, on) {
+    if (c.t === "event") return '<span class="pd-card ev' + (on ? " on" : "") + '"' + (attrs || "") + ">" + GI("e-star", "e") + "<b>" + esc(P.events[c.c].n) + "</b></span>";
+    var col = P.city[c.c][1];
+    return '<span class="pd-card" style="--cc:' + PD_HEX[col] + ";--cd:" + PD_DK[col] + '"' + (attrs || "") + (on ? ' data-on="1"' : "") + "><i></i><b>" + esc(cn(P, c.c)) + "</b></span>";
+  }
+  function pdVial(col, st) {
+    return '<span class="pd-vial st' + (st || 0) + '" style="color:' + PD_HEX[col] + '"><svg viewBox="0 0 24 32"><path d="M8 2 H16 V10 L22 26 Q23 30 19 30 H5 Q1 30 2 26 L8 10 Z" fill="rgba(255,255,255,.1)" stroke="currentColor" stroke-width="1.6"/>' +
+      (st ? '<path d="M5.2 19 H18.8 L21 26 Q21.6 28.4 19 28.4 H5 Q2.4 28.4 3 26 Z" fill="currentColor"/>' : "") + '<path d="M7 2 H17" stroke="#e6e8f5" stroke-width="2.4" stroke-linecap="round"/>' +
+      (st === 2 ? '<path d="M7 14 L11 18 L18 9" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' : "") + "</svg></span>";
+  }
+  function pdMap(P, hot, mover) {
+    var C = P.city, keys = Object.keys(C), s = '<svg class="pd-svg" viewBox="0 0 1210 560" style="width:' + Math.round(pd.zoom * 100) + '%">';
+    s += '<defs><radialGradient id="pdbg" cx=".5" cy=".45" r=".75"><stop offset="0" stop-color="#1d2350"/><stop offset="1" stop-color="#0a0b1e"/></radialGradient>';
+    ["B", "Y", "K", "R"].forEach(function (c) {
+      s += '<radialGradient id="pdc' + c + '" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="' + PD_HEX[c] + '"/><stop offset="1" stop-color="' + PD_DK[c] + '"/></radialGradient>';
+      s += '<radialGradient id="pdr' + c + '"><stop offset="0" stop-color="' + PD_HEX[c] + '" stop-opacity=".13"/><stop offset="1" stop-color="' + PD_HEX[c] + '" stop-opacity="0"/></radialGradient>';
+    });
+    s += "</defs>";
+    s += '<rect width="1210" height="560" rx="18" fill="url(#pdbg)"/><g stroke="#3ef2ff" stroke-opacity=".07" stroke-width="1">';
+    for (var gx = 55; gx < 1210; gx += 110) s += '<path d="M' + gx + ' 0 V560"/>';
+    for (var gy = 40; gy < 560; gy += 80) s += '<path d="M0 ' + gy + ' H1210"/>';
+    s += "</g><g>";
+    keys.forEach(function (k) { s += '<circle cx="' + C[k][2] + '" cy="' + C[k][3] + '" r="78" fill="url(#pdr' + C[k][1] + ')"/>'; });
+    s += '</g><g stroke="#cfd6ff" stroke-opacity=".28" stroke-width="2" fill="none">';
+    keys.forEach(function (a) {
+      C[a][4].split(" ").forEach(function (b) {
+        if (a > b) return;
+        var x1 = C[a][2], y1 = C[a][3], x2 = C[b][2], y2 = C[b][3];
+        if (Math.abs(x1 - x2) > 600) {
+          var L = x1 < x2 ? [x1, y1, x2, y2] : [x2, y2, x1, y1], mid = (L[1] + L[3]) / 2;
+          s += '<path d="M' + L[0] + " " + L[1] + " L0 " + mid + '" stroke-dasharray="6 6"/><path d="M' + L[2] + " " + L[3] + " L1210 " + mid + '" stroke-dasharray="6 6"/>';
+        } else s += '<path d="M' + x1 + " " + y1 + " L" + x2 + " " + y2 + '"/>';
+      });
+    });
+    s += "</g>";
+    keys.forEach(function (k) {
+      var c = C[k], x = c[2], y = c[3], col = c[1], cubes = pdCubeList(P, k), here = pdHere(P, k), st = P.stations.indexOf(k) >= 0;
+      var cls = "pd-c" + (hot[k] ? " hot" : "") + (pd.sel === k ? " sel" : "") + (P.lastInfect.indexOf(k) >= 0 ? " hit" : "") + (mover && mover.pos === k ? " me" : "");
+      s += '<g class="' + cls + '" data-a="x.city" data-v="' + k + '" transform="translate(' + x + " " + y + ')"><circle r="26" fill="transparent"/>';
+      if (hot[k] || pd.sel === k || (mover && mover.pos === k)) s += '<circle class="ring" r="19"/>';
+      if (cubes.length) s += '<circle r="' + (16 + cubes.length * 3) + '" fill="' + PD_HEX[cubes[0]] + '" opacity="' + Math.min(0.42, 0.12 + cubes.length * 0.09).toFixed(2) + '" class="halo"/>';
+      s += '<circle r="12" fill="url(#pdc' + col + ')" stroke="#0a0b1e" stroke-width="2"/>';
+      if (st) s += '<g transform="translate(-23 -24)"><path d="M0 7 L7 1 L14 7 V15 H0 Z" fill="#f4f6ff" stroke="#0a0b1e" stroke-width="1.4"/><path d="M5.5 8 H8.5 M7 6.5 V9.5" stroke="#d61f3c" stroke-width="2"/></g>';
+      if (cubes.length) {
+        var n = cubes.length, w = Math.min(n, 6);
+        cubes.forEach(function (cc, i) { var row = Math.floor(i / 6), col2 = i % 6, cnt = row ? n - 6 : w; s += '<rect x="' + (col2 * 15 - cnt * 7.5 + 1) + '" y="' + (-44 - row * 15) + '" width="13" height="13" rx="3" fill="' + PD_HEX[cc] + '" stroke="#0a0b1e" stroke-width="1.6"/><path d="M' + (col2 * 15 - cnt * 7.5 + 3.5) + " " + (-41 - row * 15) + ' h6" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".6"/>'; });
+      }
+      here.forEach(function (X, i) { s += '<g transform="translate(' + (23 + i * 19) + ' 1)"><circle r="9.5" fill="' + P.roleInfo[X.r].c + '" stroke="#0a0b1e" stroke-width="2"/><text y="4.4" font-size="12.5" font-weight="900" text-anchor="middle" fill="#0a0b1e">' + PD_SHORT[X.r] + "</text></g>"; });
+      s += '<text y="29" class="pd-lab">' + esc(c[0]) + "</text></g>";
+    });
+    return s + "</svg>";
+  }
+  V.pandemic = {
+    view: function (P) {
+      var h = "", R = P.roles[P.turn], mine = P.step === "act" && R.owner === me(), info = P.roleInfo;
+      var key = P.step + "|" + P.turn + "|" + P.left + "|" + (P.need == null ? "" : P.need);
+      if (key !== pd.key) { pd.key = key; pd.mode = null; pd.ev = null; pd.cure = []; pd.rmFor = null; pd.mover = null; if (P.step !== "forecast") pd.fc = []; }
+      var needMe = P.need != null && P.roles[P.need] && P.roles[P.need].owner === me();
+      var T = pd.mover != null && R.r === "dispatcher" ? P.roles[pd.mover] : R;
+      var head = P.step === "act" ? (mine ? "輪到你的" + info[R.r].n + "：還有 " + P.left + " 個行動" : "輪到 " + esc(R.ownerName) + " 的" + info[R.r].n + "（剩 " + P.left + " 個行動）") :
+        P.step === "discard" ? (needMe ? "手牌超過 7 張：丟掉一張（也可以打出事件卡）" : "等 " + info[P.roles[P.need].r].n + " 丟牌…") :
+        P.step === "forecast" ? (needMe ? "預報：照你想要的順序排好感染牌" : "等 " + info[P.roles[P.need].r].n + " 排預報…") : P.win ? "拯救世界！" : "疫情失控";
+      h += '<div class="head">' + head + "</div>";
+      // 狀態列
+      var ob = "";
+      for (var i = 0; i <= P.maxOut; i++) ob += '<i class="' + (i === P.outbreaks ? "on" : i < P.outbreaks ? "past" : "") + (i === P.maxOut ? " end" : "") + '">' + i + "</i>";
+      h += '<div class="pd-status"><div class="pd-track"><span>爆發</span><div class="pd-ob">' + ob + "</div></div>" +
+        '<div class="pd-track"><span>感染率</span><div class="pd-rate">' + P.rates.map(function (r, j) { return '<i class="' + (j === P.rateIdx ? "on" : j < P.rateIdx ? "past" : "") + '">' + r + "</i>"; }).join("") + "</div></div>" +
+        '<div class="pd-cures">' + ["B", "Y", "K", "R"].map(function (c) { return '<span title="' + P.col[c] + '">' + pdVial(c, P.cured[c]) + "<small>" + P.supply[c] + "</small></span>"; }).join("") + "</div>" +
+        '<div class="pd-decks"><span>' + GI("e-cardback", "e") + "牌堆 " + P.pdeckN + "</span><span>" + GI("e-boom", "e") + "流行病 " + P.epiLeft + "</span>" + (P.quiet ? "<span>" + GI("e-moon", "e") + "寧靜之夜</span>" : "") + "</div></div>";
+      if (P.last) h += '<div class="desc">' + esc(P.last.text) + "</div>";
+      h += U.timerBar();
+      // 地圖上要亮起來的城市
+      var hot = {};
+      if (mine && !pd.mode) {
+        P.city[T.pos][4].split(" ").forEach(function (k) { hot[k] = 1; });
+        if (P.stations.indexOf(T.pos) >= 0) P.stations.forEach(function (k) { if (k !== T.pos) hot[k] = 1; });
+        R.hand.forEach(function (c) { if (c.t === "city" && c.c !== T.pos) hot[c.c] = 1; });
+      }
+      h += '<div class="pd-zoom">' + btn("zoom", pd.zoom > 1 ? "看全圖" : "放大地圖", null, "ghost small") + '<small class="muted">點城市看詳情' + (mine ? "、移動" : "") + "</small></div>";
+      h += '<div class="pd-mapbox">' + pdMap(P, hot, mine ? T : R) + "</div>";
+      if (P.lastInfect.length) h += '<div class="pd-hit">剛剛感染：' + P.lastInfect.map(function (k) { return '<span style="--cc:' + PD_HEX[P.city[k][1]] + '">' + esc(cn(P, k)) + "</span>"; }).join("") + "</div>";
+      // 預報
+      if (P.step === "forecast" && P.forecast) {
+        var rest = P.forecast.filter(function (k) { return pd.fc.indexOf(k) < 0; });
+        h += '<div class="pd-panel"><b>依序點選：第一張會最先被翻開</b><div class="pd-fc">' + pd.fc.map(function (k, j) { return '<span class="pd-chip on">' + (j + 1) + ". " + esc(cn(P, k)) + "</span>"; }).join("") + "</div>" +
+          '<div class="pd-fc">' + rest.map(function (k) { return '<button class="pd-chip" data-a="x.fc" data-v="' + k + '" style="--cc:' + PD_HEX[P.city[k][1]] + '">' + esc(cn(P, k)) + "</button>"; }).join("") + "</div>" +
+          '<div class="row">' + btn("fcReset", "重排", null, "ghost small", !pd.fc.length) + btn("fcGo", "確定順序", null, "primary", rest.length > 0) + "</div></div>";
+      }
+      // 選到的城市
+      if (pd.sel && P.city[pd.sel]) {
+        var k = pd.sel, c = P.city[k], cubes = P.cubes[k] || {}, here = pdHere(P, k);
+        h += '<div class="pd-panel pd-city" style="--cc:' + PD_HEX[c[1]] + '"><div class="pd-ch"><i></i><b>' + esc(c[0]) + "</b><small>" + P.col[c[1]] + "地區" + (P.stations.indexOf(k) >= 0 ? "・有研究站" : "") + "</small>" + btn("unsel", "關閉", null, "ghost small") + "</div>" +
+          '<div class="pd-cl">' + (["B", "Y", "K", "R"].filter(function (x) { return cubes[x]; }).map(function (x) { return '<span style="--cc:' + PD_HEX[x] + '"><i></i>' + P.col[x] + " × " + cubes[x] + "</span>"; }).join("") || "<span>沒有疫情</span>") +
+          (here.length ? "<span>在這裡：" + here.map(function (X) { return info[X.r].n; }).join("、") + "</span>" : "") + "</div>";
+        if (pd.mode === "airlift" && pd.ev && pd.ev.role != null) h += '<div class="row">' + btn("evGo", "空運" + info[P.roles[pd.ev.role].r].n + "到這裡", null, "primary", P.roles[pd.ev.role].pos === k) + "</div>";
+        else if (pd.mode === "grant") h += '<div class="row">' + btn("evGo", "在這裡蓋研究站", null, "primary", P.stations.indexOf(k) >= 0) + "</div>";
+        else if (mine && !pd.mode) {
+          var mv = pdMoves(P, R, T, k);
+          if (mv.length) h += '<div class="pd-mv"><small>' + (T.i !== R.i ? "讓" + info[T.r].n : "") + "前往" + esc(c[0]) + "：</small>" + mv.map(function (o) { return '<button class="btn small' + (o.how === "drive" ? " cyan" : "") + '" data-a="x.go" data-v="' + o.how + ":" + (o.card || "") + '">' + esc(o.label) + "</button>"; }).join("") + "</div>";
+          else if (k !== T.pos) h += '<small class="muted">' + (T.i !== R.i ? info[T.r].n : "你") + "現在到不了這裡</small>";
+        }
+        h += "</div>";
+      }
+      // 行動
+      if (mine) {
+        var here2 = pdHere(P, R.pos).filter(function (X) { return X.i !== R.i; }), cubes2 = P.cubes[R.pos] || {};
+        var stationHere = P.stations.indexOf(R.pos) >= 0, need = R.r === "scientist" ? 4 : 5;
+        var canBuild = !stationHere && (R.r === "ops" || R.hand.some(function (c) { return c.t === "city" && c.c === R.pos; }));
+        var cureCol = ["B", "Y", "K", "R"].filter(function (x) { return !P.cured[x] && R.hand.filter(function (c) { return c.t === "city" && P.city[c.c][1] === x; }).length >= need; });
+        if (R.r === "dispatcher") h += '<div class="muted small-t">調度員要移動誰？</div><div class="seg wrap">' + P.roles.map(function (X) { return '<button data-a="x.mover" data-v="' + X.i + '" class="' + (T.i === X.i ? "on" : "") + '">' + (X.i === R.i ? "自己" : info[X.r].n) + "</button>"; }).join("") + "</div>";
+        h += '<div class="pd-acts">' + ["B", "Y", "K", "R"].filter(function (x) { return cubes2[x]; }).map(function (x) { return '<button class="btn" data-a="x.treat" data-v="' + x + '" style="--cc:' + PD_HEX[x] + '">' + GI("e-flask", "bi") + "治療" + P.col[x] + "</button>"; }).join("") +
+          (canBuild ? btn("build", GI("e-station", "bi") + "蓋研究站" + (R.r === "ops" ? "" : "（丟「" + cn(P, R.pos) + "」）"), null) : "") +
+          (here2.length ? btn("mode", GI("e-swapcard", "bi") + "分享知識", "share", pd.mode === "share" ? "cyan" : "") : "") +
+          (stationHere ? cureCol.map(function (x) { return '<button class="btn primary" data-a="x.cureMode" data-v="' + x + '">' + GI("e-sparkles", "bi") + "研發" + P.col[x] + "解藥</button>"; }).join("") : "") +
+          (R.r === "planner" && !R.stored && P.pdisEvents.length ? btn("mode", "拿回事件卡", "plan", pd.mode === "plan" ? "cyan" : "") : "") +
+          btn("end", "結束行動", null, "ghost") + "</div>";
+        if (pd.mode === "share") {
+          var opts = [];
+          here2.forEach(function (O) {
+            R.hand.forEach(function (c) { if (c.t === "city" && (c.c === R.pos || R.r === "researcher")) opts.push('<button class="btn small" data-a="x.share" data-v="' + O.i + ":" + c.id + ':give">把「' + esc(cn(P, c.c)) + "」交給" + info[O.r].n + "</button>"); });
+            O.hand.forEach(function (c) { if (c.t === "city" && (c.c === R.pos || O.r === "researcher")) opts.push('<button class="btn small" data-a="x.share" data-v="' + O.i + ":" + c.id + ':take">向' + info[O.r].n + "拿「" + esc(cn(P, c.c)) + "」</button>"); });
+          });
+          h += '<div class="pd-panel">' + (opts.length ? opts.join("") : '<small class="muted">要有「' + esc(cn(P, R.pos)) + "」這張卡才能交換（研究員除外）</small>") + "</div>";
+        }
+        if (pd.mode === "plan") h += '<div class="pd-panel"><small>從棄牌堆拿回一張事件卡</small>' + P.pdisEvents.map(function (c) { return '<button class="btn small" data-a="x.plan" data-v="' + c.id + '">' + esc(P.events[c.c].n) + "</button>"; }).join("") + "</div>";
+        if (pd.mode === "cure") h += '<div class="pd-panel"><small>選 ' + need + " 張" + P.col[pd.col] + "城市卡（點下面的手牌增減）</small>" + '<div class="row">' + btn("cureGo", "研發解藥（已選 " + pd.cure.length + "）", null, "primary", pd.cure.length !== need) + btn("cancel", "取消", null, "ghost small") + "</div></div>";
+        if (pd.mode === "ops") h += '<div class="pd-panel"><small>選一張城市卡丟掉，飛到「' + esc(cn(P, pd.sel)) + "」</small>" + R.hand.filter(function (c) { return c.t === "city"; }).map(function (c) { return pdCard(P, c, ' data-a="x.opsGo" data-v="' + c.id + '"'); }).join("") + btn("cancel", "取消", null, "ghost small") + "</div>";
+      }
+      if (pd.rmFor) h += '<div class="pd-panel"><small>研究站最多 6 座，選一座拆掉</small>' + P.stations.map(function (k) { return '<button class="btn small" data-a="x.rm" data-v="' + k + '">拆掉' + esc(cn(P, k)) + "</button>"; }).join("") + btn("cancel", "取消", null, "ghost small") + "</div>";
+      // 事件卡進行中
+      if (pd.ev) {
+        var E = pd.ev, en = P.events[E.k].n;
+        h += '<div class="pd-panel pd-evp"><b>' + GI("e-star", "bi") + esc(en) + "</b><small>" + esc(P.events[E.k].d) + "</small>";
+        if (E.k === "airlift") h += '<div class="seg wrap">' + P.roles.map(function (X) { return '<button data-a="x.evRole" data-v="' + X.i + '" class="' + (E.role === X.i ? "on" : "") + '">' + info[X.r].n + "</button>"; }).join("") + "</div><small>" + (E.role == null ? "先選要空運的隊友" : "再點地圖上的目的地") + "</small>";
+        if (E.k === "grant") h += "<small>點地圖上要蓋研究站的城市</small>";
+        if (E.k === "resilient") h += '<div class="pd-fc">' + (P.idis.length ? P.idis.map(function (k) { return '<button class="pd-chip" data-a="x.res" data-v="' + k + '" style="--cc:' + PD_HEX[P.city[k][1]] + '">' + esc(cn(P, k)) + "</button>"; }).join("") : "<small>感染棄牌堆是空的</small>") + "</div>";
+        h += btn("cancel", "取消", null, "ghost small") + "</div>";
+      }
+      // 角色和手牌
+      h += '<div class="pd-roles">' + P.roles.map(function (X) {
+        var mineR = X.owner === me(), cur = X.i === P.turn && P.step === "act", disc = P.step === "discard" && P.need === X.i && mineR;
+        var evOk = mineR && P.step !== "forecast" && P.step !== "over";
+        return '<div class="pd-role' + (cur ? " turn" : "") + (mineR ? " mine" : "") + '" style="--pc:' + info[X.r].c + '"><div class="fi-rh"><i>' + PD_SHORT[X.r] + "</i><b>" + info[X.r].n + "</b><small>" + esc(X.ownerName) + "・" + esc(cn(P, X.pos)) + "・" + X.hand.length + "/7</small></div><small class=\"fi-rd\">" + esc(info[X.r].d) + '</small><div class="pd-hand">' +
+          X.hand.map(function (c) {
+            var a = "";
+            if (disc) a = ' data-a="x.disc" data-v="' + c.id + '"';
+            else if (c.t === "event" && evOk) a = ' data-a="x.ev" data-v="' + X.i + ":" + c.id + ":" + c.c + '"';
+            else if (pd.mode === "cure" && cur && mineR && c.t === "city" && P.city[c.c][1] === pd.col) a = ' data-a="x.cureCard" data-v="' + c.id + '"';
+            else if (c.t === "city") a = ' data-a="x.city" data-v="' + c.c + '"';
+            return pdCard(P, c, a, pd.cure.indexOf(c.id) >= 0);
+          }).join("") + (X.stored ? pdCard(P, X.stored, evOk ? ' data-a="x.ev" data-v="' + X.i + ":" + X.stored.id + ":" + X.stored.c + '"' : "") : "") + (X.hand.length || X.stored ? "" : '<small class="muted">沒有牌</small>') + "</div></div>";
+      }).join("") + "</div>";
+      // 地圖初次出現或換人時，把畫面捲到目前角色附近
+      var ck = P.turn + "|" + P.step;
+      if (pd.centered !== ck) { pd.centered = ck; setTimeout(function () { pdCenter(P.city[(mine ? T : R).pos]); }, 60); }
+      return '<div class="xg xg-pd">' + h + "</div>";
+    },
+    click: function (a, v, b) {
+      var P = S().party, R = P.roles[P.turn], p;
+      if (a === "zoom") { pd.zoom = pd.zoom > 1 ? 1 : 2.4; rr(); var Rp = P.city[R.pos]; return setTimeout(function () { pdCenter(Rp); }, 30); }
+      if (a === "city") {
+        if (pd.mode === "airlift" && pd.ev && pd.ev.role == null) return U.toast("先選要空運的隊友");
+        pd.sel = pd.sel === v && !pd.mode ? null : v; return rr();
+      }
+      if (a === "unsel") { pd.sel = null; return rr(); }
+      if (a === "cancel") { pd.mode = null; pd.ev = null; pd.cure = []; pd.rmFor = null; return rr(); }
+      if (a === "mover") { pd.mover = Number(v); return rr(); }
+      if (a === "mode") { pd.mode = pd.mode === v ? null : v; return rr(); }
+      if (a === "end") return send("end");
+      if (a === "treat") return send("treat", { color: v });
+      if (a === "go") {
+        p = v.split(":");
+        var T = pd.mover != null && R.r === "dispatcher" ? pd.mover : R.i;
+        if (p[0] === "ops") { pd.mode = "ops"; return rr(); }
+        send("move", { to: pd.sel, how: p[0], card: p[1] || "", role: T });
+        pd.sel = null; return;
+      }
+      if (a === "opsGo") { send("move", { to: pd.sel, how: "ops", card: v, role: R.i }); pd.mode = null; pd.sel = null; return; }
+      if (a === "build") {
+        var bc = R.hand.filter(function (c) { return c.t === "city" && c.c === R.pos; })[0];
+        if (P.stations.length >= 6) { pd.rmFor = { a: "build", card: bc ? bc.id : "" }; return rr(); }
+        return send("build", { card: bc ? bc.id : "" });
+      }
+      if (a === "rm") {
+        var f = pd.rmFor; pd.rmFor = null;
+        if (f.a === "build") return send("build", { card: f.card, remove: v });
+        send("event", { by: f.by, card: f.card, to: f.to, remove: v }); pd.ev = null; pd.mode = null; return;
+      }
+      if (a === "share") { p = v.split(":"); send("share", { role: Number(p[0]), card: p[1], dir: p[2] }); pd.mode = null; return; }
+      if (a === "plan") { pd.mode = null; return send("plan", { card: v }); }
+      if (a === "cureMode") {
+        pd.mode = "cure"; pd.col = v; pd.cure = [];
+        var need = R.r === "scientist" ? 4 : 5;
+        R.hand.forEach(function (c) { if (c.t === "city" && P.city[c.c][1] === v && pd.cure.length < need) pd.cure.push(c.id); });
+        return rr();
+      }
+      if (a === "cureCard") { var j = pd.cure.indexOf(v); if (j >= 0) pd.cure.splice(j, 1); else pd.cure.push(v); return rr(); }
+      if (a === "cureGo") { send("cure", { cards: pd.cure.join(",") }); pd.mode = null; pd.cure = []; return; }
+      if (a === "disc") return send("discard", { card: v });
+      if (a === "ev") {
+        p = v.split(":");
+        var E = { by: Number(p[0]), card: p[1], k: p[2] };
+        if (E.k === "quiet" || E.k === "forecast") return send("event", { by: E.by, card: E.card });
+        pd.ev = E; pd.mode = E.k === "airlift" ? "airlift" : E.k === "grant" ? "grant" : "res"; pd.sel = null;
+        return rr();
+      }
+      if (a === "evRole") { pd.ev.role = Number(v); return rr(); }
+      if (a === "res") { send("event", { by: pd.ev.by, card: pd.ev.card, to: v }); pd.ev = null; pd.mode = null; return; }
+      if (a === "evGo") {
+        var E2 = pd.ev;
+        if (E2.k === "airlift") send("event", { by: E2.by, card: E2.card, role: E2.role, to: pd.sel });
+        else if (E2.k === "grant") {
+          if (P.stations.length >= 6) { pd.rmFor = { a: "grant", by: E2.by, card: E2.card, to: pd.sel }; return rr(); }
+          send("event", { by: E2.by, card: E2.card, to: pd.sel });
+        }
+        pd.ev = null; pd.mode = null; pd.sel = null; return;
+      }
+      if (a === "fc") { pd.fc.push(v); return rr(); }
+      if (a === "fcReset") { pd.fc = []; return rr(); }
+      if (a === "fcGo") { send("forecast", { order: pd.fc.join(",") }); pd.fc = []; return; }
+    },
+  };
+  function pdCenter(c) {
+    var box = document.querySelector(".pd-mapbox");
+    if (!box || !c) return;
+    var sw = box.scrollWidth, sh = box.scrollHeight;
+    box.scrollLeft = Math.max(0, (c[2] / 1210) * sw - box.clientWidth / 2);
+    box.scrollTop = Math.max(0, (c[3] / 560) * sh - box.clientHeight / 2);
+  }
+
+  // ═════════ 演化論 ═════════
+  var ev = { key: null, card: null, hunter: null, rep: null };
+  function evName(P, id) { return esc(P.names[id] || "?"); }
+  function evChip(P, t, cls, attrs) {
+    var T = P.traits[t.t];
+    if (!T) return '<span class="ev-chip q"' + (attrs || "") + ">?</span>";
+    return '<span class="ev-chip' + (t.t === "carnivore" ? " carn" : T.def ? " def" : "") + (cls ? " " + cls : "") + '"' + (attrs || "") + ">" + esc(T.n) + "</span>";
+  }
+  function evSp(P, owner, s, opts) {
+    var h = '<div class="ev-sp' + (opts.cls || "") + '">';
+    h += '<div class="ev-trs">' + s.traits.map(function (t) { return evChip(P, t, "", opts.rep ? ' data-a="x.rep" data-v="' + t.id + '"' : ""); }).join("") +
+      s.hidden.map(function (t) { return evChip(P, t, "hid", opts.rep ? ' data-a="x.rep" data-v="' + t.id + '"' : ""); }).join("") + (s.traits.length + s.hidden.length ? "" : '<span class="ev-chip none">沒有特性</span>') + "</div>";
+    var dots = "";
+    for (var i = 0; i < s.pop; i++) dots += '<i class="' + (i < s.food ? "on" : "") + '"></i>';
+    for (var j = 0; j < s.fat; j++) dots += '<i class="fat"></i>';
+    h += '<div class="ev-stat"><span class="bs"><small>體型</small><b>' + s.bs + '</b></span><div class="ev-dots">' + dots + '</div><span class="pop"><small>族群</small><b>' + s.pop + "</b></span></div>";
+    if (opts.btns) h += '<div class="ev-btns">' + opts.btns + "</div>";
+    return h + "</div>";
+  }
+  V.evolution = {
+    view: function (P) {
+      var h = "", M = me(), myTurn = P.turn === M, mp = P.players[M];
+      var key = P.step + "|" + P.turn + "|" + P.round + "|" + (P.last ? P.last.seq : 0);
+      if (key !== ev.key) { ev.key = key; ev.hunter = null; ev.rep = null; if (P.step !== "play" || !myTurn) ev.card = null; }
+      var head = P.step === "food" ? (P.myFood ? "等其他人選食物卡…" : "選一張手牌當食物卡（蓋著，上面的數字會變成水源區的植物）") :
+        P.step === "play" ? (myTurn ? "輪到你出牌：選一張手牌，再決定怎麼用" : "輪到 " + evName(P, P.turn) + " 出牌") :
+        P.step === "feed" ? (myTurn ? "輪到你餵一個物種" : "輪到 " + evName(P, P.turn) + " 進食") : "演化結束";
+      h += '<div class="head">' + head + "</div>";
+      if (P.last) h += '<div class="desc">' + esc(P.last.text) + "</div>";
+      h += U.timerBar();
+      // 水源區
+      var plants = "";
+      for (var i = 0; i < Math.min(P.hole, 24); i++) plants += GI("e-sprout", "e");
+      h += '<div class="ev-hole"><div class="ev-ht"><b>水源區</b><span>' + P.hole + " 個植物</span><small>牌堆 " + P.deckN + (P.lastRound ? "・最後一回合" : "") + "</small></div><div class=\"ev-plants\">" + (plants || '<small class="muted">空的</small>') + "</div>" +
+        (P.foodCards ? '<div class="ev-fc">' + P.foodCards.map(function (f) { return "<span>" + evName(P, f.pid) + "<b>" + (f.f > 0 ? "+" : "") + f.f + "</b></span>"; }).join("") + "</div>" : "") + "</div>";
+      // 可以獵捕的目標
+      var tg = {};
+      if (ev.hunter && P.targets && P.targets[ev.hunter]) P.targets[ev.hunter].forEach(function (x) { tg[x] = 1; });
+      var others = P.order.filter(function (o) { return o !== M; });
+      h += '<div class="ev-others">' + others.map(function (o) {
+        var X = P.players[o];
+        return '<div class="ev-pl' + (P.turn === o ? " turn" : "") + '"><div class="ev-ph"><b>' + evName(P, o) + "</b><small>手牌 " + X.hand + (P.step === "food" ? (X.chose ? "・已選食物" : "・選食物中") : "") + (X.score != null ? "・" + X.score + " 分" : "") + '</small></div><div class="ev-row">' +
+          X.sp.map(function (s) { var t = tg[o + "|" + s.id]; return t ? '<button class="ev-tgt" data-a="x.hunt" data-v="' + o + "|" + s.id + '">' + evSp(P, o, s, { cls: " target" }) + "</button>" : evSp(P, o, s, { cls: s.eat ? " eat" : "" }); }).join("") + "</div></div>";
+      }).join("") + "</div>";
+      // 我的物種
+      if (mp) {
+        var card = ev.card && P.hand.filter(function (c) { return c.id === ev.card; })[0];
+        h += '<div class="ev-pl mine' + (myTurn ? " turn" : "") + '"><div class="ev-ph"><b>我的物種</b><small>食物袋 ' + (mp.bag || 0) + "・目前 " + (mp.score || 0) + " 分</small></div>";
+        if (card && P.step === "play" && myTurn) h += '<div class="row">' + btn("newsp", "← 新物種放左邊", "left", "small") + btn("newsp", "新物種放右邊 →", "right", "small") + "</div>";
+        h += '<div class="ev-row">' + mp.sp.map(function (s) {
+          var b = "";
+          if (card && P.step === "play" && myTurn) {
+            var full = s.traits.length + s.hidden.length >= P.maxTraits, dup = s.traits.concat(s.hidden).some(function (t) { return t.t === card.t; });
+            b += '<button class="btn small cyan" data-a="x.trait" data-v="' + s.id + '"' + (dup ? " disabled" : "") + ">" + (full ? "換掉一個特性" : "加上特性") + "</button>" +
+              '<button class="btn small" data-a="x.bs" data-v="' + s.id + '"' + (s.bs >= 6 ? " disabled" : "") + ">體型 +1</button>" +
+              '<button class="btn small" data-a="x.pop" data-v="' + s.id + '"' + (s.pop >= 6 ? " disabled" : "") + ">族群 +1</button>";
+          }
+          if (P.step === "feed" && myTurn && s.eat) {
+            var carn = s.traits.some(function (t) { return t.t === "carnivore"; }), smart = s.traits.some(function (t) { return t.t === "intelligence"; });
+            if (carn) b += '<button class="btn small primary" data-a="x.hunter" data-v="' + s.id + '">' + (ev.hunter === s.id ? "點上面亮起來的物種" : "獵捕") + "</button>" + '<button class="btn small ghost" data-a="x.stop" data-v="' + s.id + '">不再獵捕</button>';
+            else {
+              if (P.hole > 0) b += '<button class="btn small primary" data-a="x.eat" data-v="' + s.id + '">吃植物</button>';
+              if (smart && P.hand.length) b += '<button class="btn small" data-a="x.smart" data-v="' + s.id + '">丟 1 張牌拿 2 個植物</button>';
+            }
+          }
+          var mineTg = tg[M + "|" + s.id];
+          var inner = evSp(P, M, s, { cls: (s.eat && P.step === "feed" && myTurn ? " eat" : "") + (ev.rep === s.id ? " sel" : "") + (mineTg ? " target" : ""), btns: b, rep: ev.rep === s.id });
+          return mineTg ? '<div class="ev-tgt" data-a="x.hunt" data-v="' + M + "|" + s.id + '">' + inner + "</div>" : inner;
+        }).join("") + "</div>";
+        if (ev.rep) h += '<p class="muted small-t" style="text-align:center">點這個物種上要換掉的特性　' + btn("cancel", "取消", null, "ghost small") + "</p>";
+        h += "</div>";
+        // 手牌
+        var canPick = (P.step === "food" && !P.myFood) || (P.step === "play" && myTurn);
+        h += '<div class="ev-hand">' + P.hand.map(function (c) {
+          var T = P.traits[c.t];
+          return '<div class="ev-card' + (c.t === "carnivore" ? " carn" : T.def ? " def" : "") + (ev.card === c.id ? " on" : "") + '"' + (canPick ? ' data-a="x.card" data-v="' + c.id + '"' : "") + '><b class="ev-f' + (c.f < 0 ? " neg" : "") + '">' + (c.f > 0 ? "+" : "") + c.f + "</b><h4>" + esc(T.n) + "</h4><small>" + esc(T.d) + "</small></div>";
+        }).join("") + (P.hand.length ? "" : '<small class="muted">沒有手牌</small>') + "</div>";
+        if (P.myFood) h += '<p class="muted small-t" style="text-align:center">你蓋的食物卡：' + esc(P.traits[P.myFood.t].n) + "（" + (P.myFood.f > 0 ? "+" : "") + P.myFood.f + "）</p>";
+        if (P.step === "play" && myTurn) h += '<div class="row" style="justify-content:center">' + btn("done", "這回合不出了", null, "ghost") + "</div>";
+      }
+      h += '<details class="ev-help"><summary>特性一覽</summary>' + Object.keys(P.traits).map(function (k) { return "<p><b>" + esc(P.traits[k].n) + "</b>：" + esc(P.traits[k].d) + "</p>"; }).join("") + "</details>";
+      return '<div class="xg xg-ev">' + h + "</div>";
+    },
+    click: function (a, v) {
+      var P = S().party;
+      if (a === "card") {
+        if (P.step === "food") return send("food", { card: v });
+        ev.card = ev.card === v ? null : v; ev.rep = null; return rr();
+      }
+      if (a === "cancel") { ev.rep = null; return rr(); }
+      if (a === "newsp") { send("newsp", { card: ev.card, side: v }); ev.card = null; return; }
+      if (a === "bs" || a === "pop") { send(a, { card: ev.card, sp: v }); ev.card = null; return; }
+      if (a === "trait") {
+        var s = P.players[me()].sp.filter(function (x) { return x.id === v; })[0];
+        if (s && s.traits.length + s.hidden.length >= P.maxTraits) { ev.rep = v; return rr(); }
+        send("trait", { card: ev.card, sp: v }); ev.card = null; return;
+      }
+      if (a === "rep") { send("trait", { card: ev.card, sp: ev.rep, replace: v }); ev.card = null; ev.rep = null; return; }
+      if (a === "done") return send("done");
+      if (a === "eat") return send("eat", { sp: v });
+      if (a === "smart") return send("eat", { sp: v, smart: 1 });
+      if (a === "stop") return send("stop", { sp: v });
+      if (a === "hunter") { ev.hunter = ev.hunter === v ? null : v; return rr(); }
+      if (a === "hunt") { var q = v.split("|"); send("eat", { sp: ev.hunter, owner: q[0], target: q[1] }); ev.hunter = null; return; }
+    },
+  };
+
+  // ═════════ 風聲 ═════════
+  var fs = { key: null, card: null, need: null, tailor: [] };
+  var FS_FC = { R: "#ff4d6d", B: "#4f8bff", K: "#2b2e40", G: "#b06bff" };
+  var FS_MIC = { mi: "e-lock", zhi: "e-point", wen: "e-letter" };
+  function fsN(P, p) { return esc(P.names[p] || "?"); }
+  function fsAs(P, card, f) {
+    if (card.f === f) return true;
+    var M = P.me, ch = M.char, t = M.turnNo, u = M.used || {};
+    if (f === "grab" && ch === "blackcat" && card.c === "K" && u.blackcat !== t) return true;
+    if (f === "back" && ch === "captain" && u.captain !== t) return true;
+    if (f === "skip" && ch === "gardener" && card.c !== "K" && u.gardener !== t) return true;
+    if (ch === "decoder" && ((f === "deny" && card.f === "peek") || (f === "peek" && card.f === "deny"))) return true;
+    if (f === "lock" && ch === "chief" && u.chief !== t) return true;
+    return false;
+  }
+  function fsCard(P, c, attrs, on, big) {
+    return '<div class="fs-card c' + c.c + (on ? " on" : "") + (big ? " big" : "") + '"' + (attrs || "") + '><span class="fs-m">' + GI(FS_MIC[c.m], "e") + P.methodName[c.m] + "</span><b>" + esc(P.funcs[c.f].n) + "</b>" +
+      (c.q ? '<small class="fs-q" style="--qc:' + FS_FC[c.q] + '">問：' + P.idName[c.q] + "？</small>" : "") + '<i class="fs-col">' + P.colName[c.c] + "</i></div>";
+  }
+  function fsIntel(P, arr) { return '<div class="fs-intel">' + arr.map(function (c) { return '<i class="c' + c.c + '" title="' + P.colName[c.c] + '"></i>'; }).join("") + "</div>"; }
+  V.fengsheng = {
+    view: function (P) {
+      var h = "", M = me(), Me = P.me, F = P.flow, myTurn = P.turn === M && P.step === "play";
+      var key = P.step + "|" + P.turn + "|" + (F ? F.at + F.dir : "") + "|" + (P.pend ? P.pend.f + P.pend.denies : "") + "|" + (P.last ? P.last.seq : 0);
+      if (key !== fs.key) { fs.key = key; fs.need = null; fs.tailor = []; if (Me && !Me.hand.some(function (c) { return c.id === fs.card; })) fs.card = null; }
+      var steps = {
+        pick: Me && Me.opts ? "挑一個角色" : "等大家挑角色…",
+        play: myTurn ? "你的回合：可以先出功能牌，再傳出一張情報" : "輪到 " + fsN(P, P.turn) + " 出牌",
+        pass: F ? (F.at === M ? "情報傳到你面前：要不要接收？" : "情報傳到 " + fsN(P, F.at) + " 面前") : "",
+        counter: P.pend ? fsN(P, P.pend.by) + " 打出【" + esc(P.funcs[P.pend.f].n) + "】" + (P.pend.t ? "→ " + fsN(P, P.pend.t) : "") : "",
+        rumor: P.rumor ? (P.rumor.who === M ? "真偽莫辨：挑一張收到面前" : "等 " + fsN(P, P.rumor.who) + " 挑牌") : "",
+        rescue: P.rescue ? (P.rescue.doc === M ? fsN(P, P.rescue.p) + " 快死了！要不要用急救？" : "醫生正在決定要不要急救…") : "",
+        after: "結算中…", over: "遊戲結束",
+      };
+      h += '<div class="head">' + (steps[P.step] || "") + "</div>";
+      if (P.last) h += '<div class="desc">' + esc(P.last.text) + "</div>";
+      h += U.timerBar();
+      // 我的身分
+      if (Me) {
+        var ch = Me.char && P.chars[Me.char];
+        h += '<div class="fs-me" style="--fc:' + FS_FC[Me.id] + '"><div class="fs-id"><span>你的身分</span><b>' + P.idName[Me.id] + "</b>" + (Me.id === "G" && Me.missionInfo ? "<small>任務「" + esc(Me.missionInfo.n) + "」：" + esc(Me.missionInfo.d) + "</small>" : "<small>同陣營有人收到 3 張" + P.colName[Me.id] + "情報就獲勝</small>") + "</div>" +
+          (ch ? '<div class="fs-ch"><span>' + esc(ch.n) + "・" + esc(ch.s) + "</span><small>" + esc(ch.d) + "</small></div>" : "") + "</div>";
+        if (Me.secret && Me.secret.length) h += '<details class="fs-sec"><summary>你的試探紀錄（' + Me.secret.length + "）</summary>" + Me.secret.map(function (x) { return "<p>問 " + fsN(P, x.t) + " 是不是" + P.idName[x.q] + "：他" + (x.res === "draw" ? "摸了牌（不是）" : "棄了牌（是）") + "</p>"; }).join("") + "</details>";
+      }
+      if (P.step === "pick" && Me && Me.opts) {
+        h += '<div class="fs-picks">' + Me.opts.map(function (k) { var c = P.chars[k]; return '<button class="fs-pick" data-a="x.pick" data-v="' + k + '"><b>' + esc(c.n) + "</b><span>技能「" + esc(c.s) + "」</span><small>" + esc(c.d) + "</small></button>"; }).join("") + "</div>";
+      }
+      // 玩家座位
+      var tgtMode = fs.need && (fs.need.k === "probe" || fs.need.k === "lock" || fs.need.k === "zhi" || fs.need.k === "priest");
+      h += '<div class="fs-seats">' + P.order.map(function (p) {
+        var X = P.players[p], idc = X.id ? FS_FC[X.id] : null, can = tgtMode && X.alive && p !== M && !(fs.need.k === "priest" && !X.hand);
+        var tags = (P.turn === p && P.step !== "pick" ? '<em class="t">回合</em>' : "") + (F && F.at === p ? '<em class="at">' + GI("e-letter", "e") + "情報</em>" : "") + (F && F.from === p ? '<em>傳出</em>' : "") + (P.lockT === p ? '<em class="lk">' + GI("e-lock", "e") + "鎖定</em>" : "");
+        var inner = '<div class="fs-sh"><b>' + fsN(P, p) + (p === M ? "（你）" : "") + "</b>" + tags + "</div>" + '<div class="fs-sc">' + (X.char ? esc(P.chars[X.char].n) : "挑角色中") + "・手牌 " + X.hand + (X.id && p !== M ? '・<span style="color:' + idc + '">' + P.idName[X.id] + "</span>" : "") + "</div>" + fsIntel(P, X.intel) + (X.alive ? "" : '<div class="fs-dead">' + GI("e-skull", "e") + "出局</div>");
+        return "<" + (can ? 'button data-a="x.tgt" data-v="' + p + '"' : "div") + ' class="fs-seat' + (X.alive ? "" : " dead") + (can ? " can" : "") + (F && F.at === p ? " at" : "") + (P.turn === p ? " turn" : "") + '">' + inner + "</" + (can ? "button" : "div") + ">";
+      }).join("") + "</div>";
+      if (tgtMode) h += '<p class="muted small-t" style="text-align:center">點上面一位玩家當目標　' + btn("cancel", "取消", null, "ghost small") + "</p>";
+      // 傳遞中的情報
+      if (F) {
+        var forcedTxt = F.forced ? (F.at === F.from ? "回到傳出的人，一定要收" : "一定要收") : "";
+        h += '<div class="fs-flow"><div class="fs-env">' + (F.card ? fsCard(P, F.card, "", false, true) : '<div class="fs-back">' + GI(FS_MIC[F.m], "e") + "<b>" + P.methodName[F.m] + "</b><small>看不到內容</small></div>") + '</div><div class="fs-ft"><b>' + fsN(P, F.from) + " → " + fsN(P, F.at) + "</b><small>" + P.methodName[F.m] + (F.m !== "zhi" ? (F.dir > 0 ? "・往下家傳" : "・往上家傳") : "") + (forcedTxt ? "・" + forcedTxt : "") + "</small></div></div>";
+      }
+      if (P.pend) h += '<div class="fs-pend">' + GI("e-bolt", "bi") + "<b>【" + esc(P.funcs[P.pend.f].n) + "】</b>" + (P.pend.denies ? "已被識破 " + P.pend.denies + " 次" + (P.pend.denies % 2 ? "（目前失效）" : "（目前有效）") : "可以打出【識破】讓它失效") + "</div>";
+      if (P.probeShow) { var ps = P.probeShow; h += '<div class="desc">' + (ps.by === M ? "你問 " + fsN(P, ps.t) + " 是不是" + P.idName[ps.q] + "，他" + (ps.res === "draw" ? "摸了 1 張牌" : "棄了 1 張牌") : fsN(P, ps.by) + " 試探 " + fsN(P, ps.t) + "：他" + (ps.res === "draw" ? "摸了 1 張牌" : "棄了 1 張牌")) + "</div>"; }
+      if (P.rumor) h += '<div class="fs-rumor">' + P.rumor.cards.map(function (c) { return fsCard(P, c, P.rumor.who === M ? ' data-a="x.rumor" data-v="' + c.id + '"' : ""); }).join("") + "</div>";
+      if (P.rescue && P.rescue.doc === M) h += '<div class="row" style="justify-content:center">' + btn("rescue", "急救！燒掉一張假情報", "1", "primary") + btn("rescue", "不救", "0", "ghost") + "</div>";
+      // 行動按鈕
+      if (Me && P.step === "pick") h += '<div class="fs-hand">' + Me.hand.map(function (c) { return fsCard(P, c, "", false); }).join("") + "</div>";
+      if (Me && Me.alive && P.step !== "over" && P.step !== "pick") {
+        var acts = "";
+        if (P.step === "pass" && F) {
+          if (F.at === M) {
+            acts += btn("accept", GI("e-check", "bi") + "接收", null, "primary") + btn("decline", "不收，往下傳", null, "", F.forced);
+            if (Me.char === "pianist" && Me.used.pianist !== Me.turnNo && !F.card) acts += btn("listen", "辨音（偷看）", null, "cyan");
+          } else if (Me.char === "dancer" && (Me.uses.dancer || 0) < 2 && Me.hand.length && !F.forced) acts += btn("dance", "迷魂：讓他一定要收（棄 1 張）", null, "");
+        }
+        if (myTurn && Me.char === "tailor" && Me.used.tailor !== Me.turnNo && Me.hand.length >= 2) acts += btn("tailorMode", "縫補：棄 2 張燒假情報", null, fs.need && fs.need.k === "tailor" ? "cyan" : "");
+        if (myTurn && Me.char === "priest" && Me.used.priest !== Me.turnNo) acts += btn("priestMode", "告解：拿走一張牌", null, fs.need && fs.need.k === "priest" ? "cyan" : "");
+        if (acts) h += '<div class="fs-acts">' + acts + "</div>";
+        // 選到的手牌可以做什麼
+        var card = fs.card && Me.hand.filter(function (c) { return c.id === fs.card; })[0], opts = "";
+        if (card && !(fs.need && fs.need.k === "tailor")) {
+          var o = function (a, label, cls) { opts += '<button class="btn small ' + (cls || "") + '" data-a="x.' + a + '">' + label + "</button>"; };
+          if (myTurn) {
+            if (card.m === "zhi") o("sendZhi", "直達傳給…", "primary");
+            else { o("sendGo", "用" + P.methodName[card.m] + "往下家傳", "primary"); if (Me.char === "driver") o("sendBack", "往上家傳"); if (Me.char === "postman") o("sendZhi", "改成直達傳給…"); }
+            if (fsAs(P, card, "probe")) o("probe", "當【試探】");
+            if (fsAs(P, card, "lock") && !P.lockT) o("lock", "當【鎖定】");
+            if (fsAs(P, card, "rumor")) o("rumor", "當【真偽莫辨】");
+          }
+          if ((P.step === "play" || P.step === "pass") && fsAs(P, card, "burn")) o("burn", "當【燒毀】");
+          if (P.step === "pass" && F) {
+            if (F.at === M) {
+              if (fsAs(P, card, "back") && F.m !== "zhi" && P.lockT !== M && F.from !== M) o("back", "當【退回】");
+              if (fsAs(P, card, "peek") && !F.card) o("peek", "當【破譯】偷看");
+            } else {
+              if (P.turn !== M && fsAs(P, card, "grab")) o("grab", "當【截獲】搶過來");
+              if (fsAs(P, card, "skip") && F.m !== "zhi" && F.at !== F.from && F.at !== P.lockT) o("skip", "當【調虎離山】讓他跳過");
+            }
+          }
+          if (P.step === "counter" && P.pend && P.pend.lastBy !== M && fsAs(P, card, "deny")) o("deny", "當【識破】", "primary");
+          h += '<div class="fs-opts"><small>' + esc(P.funcs[card.f].n) + "：" + esc(P.funcs[card.f].d) + "</small>" + (opts || '<small class="muted">現在不能用這張</small>') + "</div>";
+        }
+        // 燒毀／縫補：選一張假情報
+        if (fs.need && (fs.need.k === "burn" || (fs.need.k === "tailor" && fs.tailor.length === 2))) {
+          var bl = [];
+          P.order.forEach(function (p) { if (P.players[p].alive) P.players[p].intel.forEach(function (c) { if (c.c === "K") bl.push('<button class="btn small" data-a="x.burnGo" data-v="' + p + ":" + c.id + '">燒掉 ' + fsN(P, p) + " 的假情報</button>"); }); });
+          h += '<div class="fs-opts">' + (bl.length ? bl.join("") : '<small class="muted">沒有人有假情報</small>') + btn("cancel", "取消", null, "ghost small") + "</div>";
+        }
+        if (fs.need && fs.need.k === "tailor" && fs.tailor.length < 2) h += '<p class="muted small-t" style="text-align:center">選 2 張要棄掉的手牌（' + fs.tailor.length + "/2）　" + btn("cancel", "取消", null, "ghost small") + "</p>";
+        // 手牌
+        var denyNow = P.step === "counter" && P.pend && P.pend.lastBy !== M;
+        h += '<div class="fs-hand">' + Me.hand.map(function (c) {
+          var on = fs.card === c.id || fs.tailor.indexOf(c.id) >= 0;
+          return fsCard(P, c, ' data-a="x.card" data-v="' + c.id + '"', on);
+        }).join("") + (Me.hand.length ? "" : '<small class="muted">沒有手牌' + (myTurn ? "：時間到就會出局" : "") + "</small>") + "</div>";
+        if (denyNow) { var dc = Me.hand.filter(function (c) { return fsAs(P, c, "deny"); })[0]; if (dc) h += '<div class="row" style="justify-content:center"><button class="btn primary" data-a="x.denyQuick" data-v="' + dc.id + '">' + GI("e-shield", "bi") + "打出【識破】</button></div>"; }
+      }
+      h += '<details class="ev-help"><summary>功能牌一覽</summary>' + Object.keys(P.funcs).map(function (k) { return "<p><b>" + esc(P.funcs[k].n) + "</b>（" + P.methodName[P.funcs[k].m] + "）：" + esc(P.funcs[k].d) + "</p>"; }).join("") + "</details>";
+      return '<div class="xg xg-fs">' + h + "</div>";
+    },
+    click: function (a, v) {
+      var P = S().party, card = fs.card;
+      function done() { fs.card = null; fs.need = null; }
+      if (a === "pick") return send("pickChar", { c: v });
+      if (a === "card") {
+        if (fs.need && fs.need.k === "tailor") { var i = fs.tailor.indexOf(v); if (i >= 0) fs.tailor.splice(i, 1); else if (fs.tailor.length < 2) fs.tailor.push(v); return rr(); }
+        fs.card = fs.card === v ? null : v; fs.need = null; return rr();
+      }
+      if (a === "cancel") { fs.need = null; fs.tailor = []; return rr(); }
+      if (a === "accept") return send("accept");
+      if (a === "decline") return send("decline");
+      if (a === "listen") return send("listen");
+      if (a === "dance") return send("dance");
+      if (a === "rescue") return send("rescue", { yes: v === "1" ? 1 : 0 });
+      if (a === "rumor") { if (v) return send("rumorPick", { card: v }); send("rumor", { card: card }); return done(); }
+      if (a === "sendGo") { send("send", { card: card }); return done(); }
+      if (a === "sendBack") { send("send", { card: card, dir: -1 }); return done(); }
+      if (a === "sendZhi") { fs.need = { k: "zhi", card: card }; return rr(); }
+      if (a === "probe" || a === "lock") { fs.need = { k: a, card: card }; return rr(); }
+      if (a === "priestMode") { fs.need = fs.need && fs.need.k === "priest" ? null : { k: "priest" }; return rr(); }
+      if (a === "tailorMode") { fs.need = fs.need && fs.need.k === "tailor" ? null : { k: "tailor" }; fs.tailor = []; fs.card = null; return rr(); }
+      if (a === "tgt") {
+        var N2 = fs.need;
+        if (!N2) return;
+        if (N2.k === "zhi") send("send", { card: N2.card, target: v, zhi: P.me.char === "postman" && P.me.hand.filter(function (c) { return c.id === N2.card; })[0].m !== "zhi" ? 1 : 0 });
+        else if (N2.k === "priest") send("priest", { target: v });
+        else send(N2.k, { card: N2.card, target: v });
+        return done();
+      }
+      if (a === "burn") { fs.need = { k: "burn", card: card }; return rr(); }
+      if (a === "burnGo") {
+        var q = v.split(":");
+        if (fs.need.k === "tailor") send("tailor", { cards: fs.tailor.join(","), target: q[0], intel: q[1] });
+        else send("burn", { card: fs.need.card, target: q[0], intel: q[1] });
+        fs.tailor = []; return done();
+      }
+      if (a === "grab" || a === "skip" || a === "back" || a === "peek" || a === "deny") { send(a, { card: card }); return done(); }
+      if (a === "denyQuick") { send("deny", { card: v }); return done(); }
+    },
+  };
+})();

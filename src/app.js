@@ -53,6 +53,10 @@
     draw: { name: "你畫我猜", group: "draw", min: 2, songs: "maybe", counts: [1, 2, 3], label: "每人畫幾次", unit: " 次", desc: "輪到的人在手機上畫，其他人即時看到筆畫，打字搶答。" },
     telephone: { name: "傳情畫意", group: "draw", min: 3, songs: "maybe", desc: "畫圖、猜字輪流傳下去，最後一起看題目怎麼變得面目全非。" },
     undercover: { name: "誰是臥底", group: "talk", min: 3, songs: false, counts: [3, 5, 7], label: "局數", unit: " 局", desc: "大家拿到同一個詞，只有臥底不一樣。輪流描述、投票把臥底找出來。" },
+    fengsheng: { name: "風聲", group: "talk", min: 1, max: 7, seats: [3, 7], songs: false, desc: "每人一個祕密身分：潛伏戰線（紅）、軍情處（藍）或神秘人。輪流傳出情報，傳到誰面前誰決定收不收；用試探、鎖定、截獲、識破等功能牌互相算計。同陣營有人收到 3 張自己顏色的情報就獲勝，收到 3 張假情報的人死亡。每人挑一個有技能的角色，人不夠可以加電腦。" },
+    evolution: { name: "演化論", group: "cards", min: 1, max: 6, seats: [2, 6], songs: false, desc: "經營自己的物種：打出特性（覓食、硬殼、攀爬、肉食…）、長大、繁衍，在水源區搶植物，肉食動物還能獵捕別人的物種。吃到的食物、族群數和特性數加起來，分數最高的人贏。人不夠可以加電腦。" },
+    island: { name: "禁制之島", group: "cards", min: 1, max: 4, songs: false, coop: true, desc: "合作遊戲：島正在下沉！大家扮演不同專長的探險家，補強淹水的地、交換寶物卡，拿到四件寶物後全員回到降落場搭直升機離開。一個人也能操作好幾個角色。" },
+    pandemic: { name: "瘟疫危機", group: "cards", min: 1, max: 4, songs: false, coop: true, desc: "合作遊戲：四種疾病在世界各地擴散。大家扮演醫生、科學家、調度員等專家，搭飛機到處治療、蓋研究站、收集同色城市卡研發解藥；爆發太多次或方塊用完就輸。一個人也能操作好幾個角色。" },
     justone: { name: "一字提示", group: "talk", min: 3, songs: false, counts: [7, 10, 13], label: "卡片張數", unit: " 張", desc: "大家同一隊，各寫一個詞當提示讓一個人猜；和別人重複的提示會被抵消。" }
   };
   var MODE_NAME = {}, MODE_DESC = {};
@@ -764,6 +768,12 @@
       }
       if (S.mode === "blackjack" || S.mode === "tenhalf") h += '<div class="muted small-t">莊家</div><div class="seg"><button data-a="setBanker" data-v="cpu" class="' + (S.banker === "rotate" ? "" : "on") + '">🤖 電腦當莊家</button><button data-a="setBanker" data-v="rotate" class="' + (S.banker === "rotate" ? "on" : "") + '">大家輪流當</button></div>';
       if (S.mode === "masq") h += '<div class="muted small-t">面具組合</div><div class="seg"><button data-a="setMasqSet" data-v="classic" class="' + (S.masqSet === "random" ? "" : "on") + '">經典</button><button data-a="setMasqSet" data-v="random" class="' + (S.masqSet === "random" ? "on" : "") + '">隨機</button></div><div class="muted small-t">' + (S.masqSet === "random" ? "每場隨機挑面具，一定有法官；可能出現騙子、審判官、寡婦、農夫。" : "依人數用固定的面具：國王、皇后、法官、主教、小偷等。") + "</div>";
+      if (MODES[S.mode].coop) {
+        var nr = Math.max(2, Math.min(4, Math.max(Number(S.coopRoles) || 0, S.players.length)));
+        h += '<div class="muted small-t">角色數</div><div class="seg">' + [2, 3, 4].map(function (n) { return '<button data-a="setRoles" data-v="' + n + '" class="' + (nr === n ? "on" : "") + '"' + (n < S.players.length ? " disabled" : "") + ">" + n + " 個角色</button>"; }).join("") + '</div><div class="muted small-t">' + (nr > S.players.length ? "人比角色少：有人會同時操作 " + Math.ceil(nr / Math.max(1, S.players.length)) + " 個角色，輪到哪個角色就由他行動。" : "每人操作 1 個角色。") + "</div>";
+      }
+      if (S.mode === "island") h += '<div class="muted small-t">難度（開局水位）</div><div class="seg">' + [[1, "新手"], [2, "普通"], [3, "菁英"], [4, "傳奇"]].map(function (o) { return '<button data-a="setIslandLv" data-v="' + o[0] + '" class="' + ((Number(S.islandLevel) || 2) === o[0] ? "on" : "") + '">' + o[1] + "</button>"; }).join("") + "</div>";
+      if (S.mode === "pandemic") h += '<div class="muted small-t">難度（疫情擴散卡）</div><div class="seg">' + [[4, "入門・4 張"], [5, "標準・5 張"], [6, "英雄・6 張"]].map(function (o) { return '<button data-a="setPdLv" data-v="' + o[0] + '" class="' + ((Number(S.pandemicLevel) || 4) === o[0] ? "on" : "") + '">' + o[1] + "</button>"; }).join("") + "</div>";
       if (S.mode === "bingo") h += '<div class="muted small-t">道具牌：換歌卡</div><div class="seg">' + [[0, "不用"], [1, "每人 1 張"], [2, "每人 2 張"], [3, "每人 3 張"]].map(function (o) { return '<button data-a="setBgSwaps" data-v="' + o[0] + '" class="' + ((S.bingoSwaps === undefined ? 2 : S.bingoSwaps) === o[0] ? "on" : "") + '">' + o[1] + "</button>"; }).join("") + '</div><div class="muted small-t">' + ((S.bingoSwaps === undefined ? 2 : S.bingoSwaps) ? "卡上的歌已經放過、你又沒圈到時，可以用一張換歌卡把那一格換成一首後面才會放的新歌。" : "這局不用道具牌。") + "</div>";
       if (S.mode === "clues13") h += '<div class="muted small-t">每回合的行動</div><div class="seg wrap"><button data-a="setC13Acts" data-v="turn" class="' + (S.c13Acts === "glass" ? "" : "on") + '">輪流制：每人每回合 1 次</button><button data-a="setC13Acts" data-v="glass" class="' + (S.c13Acts === "glass" ? "on" : "") + '">原版：放大鏡</button></div><div class="muted small-t">' + (S.c13Acts === "glass" ? "原版規則：問誰就把放大鏡給誰，放大鏡越多、下回合行動越多（被問很多次的人會連問好幾題）" : "大家輪流，一回合做一件事（問一題、看線人牌或指控），不會有人一直問") + "</div>";
       if (S.mode === "uno") h += '<div class="muted small-t">+2／+4 疊加</div><div class="seg"><button data-a="setUnoStack" data-v="on" class="' + (S.unoStack === "off" ? "" : "on") + '">可以疊加</button><button data-a="setUnoStack" data-v="off" class="' + (S.unoStack === "off" ? "on" : "") + '">不疊加</button></div><div class="muted small-t">' + (S.unoStack === "off" ? "被 +2／+4 的人直接抽牌、跳過。" : "被 +2 的人可以再出 +2 或 +4 丟給下一位，被 +4 的人只能再疊 +4；接不下去的人把累積的張數全部抽走。") + "</div>";
@@ -915,9 +925,9 @@
       var tie = relay && tops.length > 1;
       var FIN = S.party && S.party.final;
       if (FIN) tie = FIN.winners.length > 1;
-      var winText = FIN ? FIN.winners.join("、") : tie ? tops.map(function (p) { return p.name; }).join("、") : (P(S.winnerId) || { name: "?" }).name;
-      h += '<div class="overlay"><div class="trophy">' + GI("trophy") + '</div><div class="big warm' + (winText.length > 5 ? " long" : "") + '">' + esc(winText) + '</div><div class="small">' + (tie ? "平手！" : "獲勝！") + "</div>";
-      if (FIN) h += '<div class="ranklist">' + FIN.rank.map(function (r, i) { return "<div><span>" + (i + 1) + ". " + esc(r.name) + "</span><b>" + r.score + " " + FIN.unit + "</b></div>"; }).join("") + "</div>";
+      var winText = FIN && FIN.big ? FIN.big : FIN ? FIN.winners.join("、") : tie ? tops.map(function (p) { return p.name; }).join("、") : (P(S.winnerId) || { name: "?" }).name;
+      h += '<div class="overlay"><div class="trophy">' + GI("trophy") + '</div><div class="big warm' + (winText.length > 5 ? " long" : "") + '">' + esc(winText) + '</div><div class="small">' + (FIN && FIN.small ? esc(FIN.small) : tie ? "平手！" : "獲勝！") + "</div>";
+      if (FIN && FIN.rank && FIN.rank.length) h += '<div class="ranklist">' + FIN.rank.map(function (r, i) { return "<div><span>" + (i + 1) + ". " + esc(r.name) + "</span><b>" + r.score + (FIN.unit ? " " + FIN.unit : "") + "</b></div>"; }).join("") + "</div>";
       else if (relay) {
         var rank = S.players.slice().sort(function (a, b) { return scoreOf(b.id) - scoreOf(a.id); });
         h += '<div class="ranklist">' + rank.map(function (p, i) { return "<div><span>" + (i + 1) + ". " + esc(p.name) + "</span><b>" + scoreOf(p.id) + (S.mode === "dice" ? " 顆骰子" : " 分") + "</b></div>"; }).join("") + "</div>";
@@ -2532,7 +2542,8 @@
   function partyView() {
     var P = S.party;
     if (!P) return '<div class="head">準備中…</div>';
-    var html = { timeline: timelineView, undercover: undercoverView, justone: justoneView, hum: humView, keyword: keywordView, draw: drawView, telephone: telephoneView, dice: diceView, cards: cardsView, kwchain: kwchainView, halli: halliView, uno: unoView, emoji: emojiView, quiz: quizView, fill: fillView, bingo: bingoView, liarbar: liarbarView, nimmt: nimmtView, roach: roachView, letter: letterView, muffin: muffinView, masq: masqView, brew: brewView, big2: big2View, sevens: sevensView, fishing: fishingView, chinese: chineseView, holdem: holdemView, blackjack: bankView, tenhalf: bankView, mahjong: mjView, abraca: abracaView, clues13: clues13View, cheaty: cheatyView, quacks: quacksView, phantom: phantomView }[P.kind](P);
+    var fn = { timeline: timelineView, undercover: undercoverView, justone: justoneView, hum: humView, keyword: keywordView, draw: drawView, telephone: telephoneView, dice: diceView, cards: cardsView, kwchain: kwchainView, halli: halliView, uno: unoView, emoji: emojiView, quiz: quizView, fill: fillView, bingo: bingoView, liarbar: liarbarView, nimmt: nimmtView, roach: roachView, letter: letterView, muffin: muffinView, masq: masqView, brew: brewView, big2: big2View, sevens: sevensView, fishing: fishingView, chinese: chineseView, holdem: holdemView, blackjack: bankView, tenhalf: bankView, mahjong: mjView, abraca: abracaView, clues13: clues13View, cheaty: cheatyView, quacks: quacksView, phantom: phantomView }[P.kind];
+    var html = fn ? fn(P) : window.MK_VIEWS && MK_VIEWS[P.kind] ? MK_VIEWS[P.kind].view(P) : "";
     var pc = partyAnsClip() || (P.kind === "cards" && P.step === "reveal" ? P.clip : null);
     return html + (pc ? ansReplayBtn(pc) : "");
   }
@@ -2924,6 +2935,8 @@
     var b = e.target.closest("[data-a]");
     if (!b || b.disabled) return;
     var a = b.getAttribute("data-a"), id = b.getAttribute("data-id"), v = b.getAttribute("data-v");
+    // 外掛的遊戲畫面（src/bigui.js）：data-a 以 "x." 開頭
+    if (a.indexOf("x.") === 0) { var xm = S && S.party && window.MK_VIEWS && MK_VIEWS[S.party.kind]; if (xm && xm.click) xm.click(a.slice(2), v, b, e); return; }
     if (a === "setDemo") return send({ t: "settings", demo: v === "1" });
     if (a === "setTheme") {
       var curT = ((S.lib && S.lib.themes) || ["hot"]).slice(), j = curT.indexOf(v);
@@ -3124,6 +3137,9 @@
     if (a === "setUnoStack") return send({ t: "settings", unoStack: v });
     if (a === "setC13Acts") return send({ t: "settings", c13Acts: v });
     if (a === "setBgSwaps") return send({ t: "settings", bingoSwaps: Number(v) });
+    if (a === "setIslandLv") return send({ t: "settings", islandLevel: Number(v) });
+    if (a === "setPdLv") return send({ t: "settings", pandemicLevel: Number(v) });
+    if (a === "setRoles") return send({ t: "settings", coopRoles: Number(v) });
     if (a === "bgSwapMode") { bgSwapMode = v === "1"; return render(); }
     if (a === "bgSwap") { bgSwapMode = false; return send({ t: "act", a: "swap", i: Number(v) }); }
     if (a === "reloadApp") { location.reload(); return; }
@@ -3276,6 +3292,11 @@
     r.clearTimer(); r.status = "ended"; r.winnerId = r.players[0].id; r.addLog("測試：直接結束");
     host.flush();
     return true;
+  };
+  // 給外掛的遊戲畫面用的小工具（src/bigui.js）
+  window.MK_UI = {
+    N: N, esc: esc, GI: GI, timerBar: timerBar, toast: function (t) { toast(t); }, render: function () { render(); },
+    S: function () { return S; }, send: function (a, d) { var o = { t: "act", a: a }; for (var k in d || {}) o[k] = d[k]; send(o); },
   };
   // 只在本機測試環境：直接改主機上的房間狀態（e2e 用來快轉計時）
   window.MK_TEST_ROOM = function (fn) {

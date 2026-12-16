@@ -1,0 +1,162 @@
+"""瀏覽器整合測試：禁制之島、瘟疫危機、演化論、風聲。先執行：bun test/fakefb.js 8800 /tmp/mk2dist"""
+import sys, time, urllib.request
+from playwright.sync_api import sync_playwright
+
+BASE = "http://localhost:8800"
+SHOTS = "/home/claude/musickill2/shots/"
+errs, fails = [], []
+def check(c, label):
+    print(("✔ " if c else "✘ ") + label, flush=True)
+    if not c: fails.append(label)
+
+with sync_playwright() as pw:
+    br = pw.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox", "--autoplay-policy=no-user-gesture-required"])
+    def page():
+        p = br.new_context(viewport={"width": 390, "height": 844}).new_page()
+        p.on("pageerror", lambda e: errs.append(str(e)))
+        p.on("console", lambda m: errs.append("console: " + m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
+        p.goto(BASE)
+        return p
+    def wait_for(fn, ms=8000):
+        t0 = time.time()
+        while time.time() - t0 < ms / 1000:
+            try:
+                if fn(): return True
+            except Exception: pass
+            time.sleep(0.2)
+        return False
+    def setup(mode, n, bots=0, roles=0):
+        urllib.request.urlopen(BASE + "/_reset")
+        names = ("全零", "弟弟", "妹妹", "表哥")[:n]
+        ps = [page() for _ in names]
+        a = ps[0]
+        a.evaluate("m => localStorage.setItem('mk_lastMode', m)", mode); a.fill("#name", names[0]); a.click("[data-a=create]")
+        a.wait_for_selector(".lobby-code", timeout=8000)
+        code = a.inner_text(".lobby-code").strip()
+        for p, nm in zip(ps[1:], names[1:]):
+            p.fill("#name", nm); p.fill("#room", code); p.click("[data-a=join]"); p.wait_for_selector(".lobby-code", timeout=8000)
+        wait_for(lambda: a.locator(".list-pl").count() == n)
+        if bots: a.click("[data-a=setBots][data-v=\"%d\"]" % bots); a.wait_for_timeout(400)
+        if roles: a.click("[data-a=setRoles][data-v=\"%d\"]" % roles); a.wait_for_timeout(400)
+        a.click("[data-a=start]")
+        return ps
+    def close(ps):
+        for p in ps: p.close()
+    def head(p):
+        return p.inner_text(".stage .head") if p.locator(".stage .head").count() else ""
+
+    # ── 禁制之島 ──
+    ps = setup("island", 1, roles=3); a = ps[0]
+    a.wait_for_selector(".fi-island", timeout=8000)
+    check(a.locator(".fi-tile").count() == 24, "禁制之島：島上有 24 塊地")
+    check(a.locator(".fi-role").count() == 3, "禁制之島：一個人可以操作 3 個角色")
+    check(a.locator(".fi-tile.st-flood").count() == 6, "禁制之島：開局有 6 塊地淹水")
+    a.click("[data-a=\"x.mode\"][data-v=move]")
+    check(wait_for(lambda: a.locator("button.fi-tile.hot").count() > 0), "禁制之島：按移動後，走得到的地會亮起來")
+    a.locator("button.fi-tile.hot").first.click()
+    check(wait_for(lambda: "還有 2 個行動" in head(a)), "禁制之島：移動後剩 2 個行動")
+    if a.locator("[data-a=\"x.mode\"][data-v=shore]:not([disabled])").count():
+        a.click("[data-a=\"x.mode\"][data-v=shore]")
+        if a.locator("button.fi-tile.hot").count():
+            a.locator("button.fi-tile.hot").first.click()
+            if a.locator("[data-a=\"x.shoreGo\"]").count(): a.click("[data-a=\"x.shoreGo\"]")
+            check(wait_for(lambda: "還有 1 個行動" in head(a)), "禁制之島：補強淹水的地")
+    a.wait_for_timeout(300); a.screenshot(path=SHOTS + "big_island.png", full_page=True)
+    first = a.inner_text(".fi-role.turn .fi-rh b")
+    a.click("[data-a=\"x.end\"]")
+    check(wait_for(lambda: a.locator(".fi-role.turn .fi-rh b").count() and a.inner_text(".fi-role.turn .fi-rh b") != first, 6000), "禁制之島：結束行動後輪到下一個角色")
+    a.evaluate("() => MK_TEST_ROOM((r, M) => { M.island.finish(r, true, '全員搭直升機離開了禁制之島！'); })")
+    check(wait_for(lambda: "成功逃離" in a.inner_text("body"), 6000), "禁制之島：勝利畫面")
+    a.wait_for_timeout(300); a.screenshot(path=SHOTS + "big_island_end.png")
+    close(ps)
+
+    # ── 瘟疫危機 ──
+    ps = setup("pandemic", 2, roles=2); a, b = ps
+    a.wait_for_selector(".pd-svg", timeout=8000)
+    check(a.locator(".pd-c").count() == 48, "瘟疫危機：地圖上有 48 座城市")
+    check(a.locator(".pd-role").count() == 2, "瘟疫危機：兩個角色")
+    t = a if "輪到你的" in head(a) else b
+    o = b if t is a else a
+    check("輪到你的" in head(t), "瘟疫危機：有一個人輪到行動")
+    t.wait_for_timeout(300)
+    t.locator(".pd-c.hot").first.click()
+    check(wait_for(lambda: t.locator("[data-a=\"x.go\"]").count() > 0), "瘟疫危機：點亮起來的城市會出現移動方式")
+    btns = t.locator("[data-a=\"x.go\"][data-v^=drive]")
+    (btns.first if btns.count() else t.locator("[data-a=\"x.go\"]").first).click()
+    check(wait_for(lambda: "還有 3 個行動" in head(t)), "瘟疫危機：移動後剩 3 個行動")
+    check(wait_for(lambda: "剩 3 個行動" in head(o)), "瘟疫危機：隊友看到剩幾個行動")
+    if t.locator("[data-a=\"x.treat\"]").count():
+        t.locator("[data-a=\"x.treat\"]").first.click()
+        check(wait_for(lambda: "還有 2 個行動" in head(t)), "瘟疫危機：治療方塊")
+    o.locator(".pd-c").nth(5).click()
+    check(wait_for(lambda: o.locator(".pd-city").count() == 1), "瘟疫危機：隊友點城市可以看詳情")
+    t.wait_for_timeout(300); t.screenshot(path=SHOTS + "big_pandemic.png", full_page=True)
+    t.click("[data-a=\"x.zoom\"]"); t.wait_for_timeout(300); t.screenshot(path=SHOTS + "big_pandemic_all.png")
+    t.click("[data-a=\"x.end\"]")
+    check(wait_for(lambda: "輪到你的" in head(o) or "丟" in head(t) or "丟" in head(o), 6000), "瘟疫危機：結束行動後抽牌、感染，換下一位")
+    a.evaluate("() => MK_TEST_ROOM((r, M) => { M.pandemic.finish(r, false, '爆發太多次，疫情失控了…'); })")
+    check(wait_for(lambda: "疫情失控" in a.inner_text("body"), 6000), "瘟疫危機：失敗畫面")
+    close(ps)
+
+    # ── 演化論 ──
+    ps = setup("evolution", 1, bots=2); a = ps[0]
+    a.wait_for_selector(".ev-hand .ev-card", timeout=8000)
+    check(a.locator(".ev-pl").count() == 3, "演化論：自己加 2 位電腦，共 3 個板子")
+    n0 = a.locator(".ev-hand .ev-card").count()
+    a.locator(".ev-hand .ev-card").first.click()
+    check(wait_for(lambda: a.locator(".ev-hand .ev-card").count() == n0 - 1), "演化論：選好食物卡")
+    check(wait_for(lambda: a.locator("[data-a=\"x.done\"]").count() > 0, 15000), "演化論：輪到自己出牌")
+    a.locator(".ev-hand .ev-card").first.click()
+    check(wait_for(lambda: a.locator("[data-a=\"x.bs\"]").count() > 0), "演化論：選手牌後物種上出現選項")
+    a.locator("[data-a=\"x.bs\"]").first.click()
+    check(wait_for(lambda: a.locator(".mine .ev-stat .bs b").first.inner_text() == "2"), "演化論：體型 +1")
+    a.locator(".ev-hand .ev-card").first.click()
+    a.locator("[data-a=\"x.trait\"]:not([disabled])").first.click()
+    check(wait_for(lambda: a.locator(".mine .ev-chip.hid").count() == 1), "演化論：蓋一張特性（只有自己看得到）")
+    a.wait_for_timeout(300); a.screenshot(path=SHOTS + "big_evolution.png", full_page=True)
+    a.click("[data-a=\"x.done\"]")
+    check(wait_for(lambda: "進食" in head(a) or "餵" in head(a) or "選一張手牌當食物卡" in head(a), 20000), "演化論：出牌結束後進入進食")
+    if wait_for(lambda: a.locator("[data-a=\"x.eat\"]").count() > 0, 15000):
+        a.locator("[data-a=\"x.eat\"]").first.click()
+        check(wait_for(lambda: a.locator(".mine .ev-dots i.on").count() >= 1), "演化論：物種吃到植物")
+    a.wait_for_timeout(300); a.screenshot(path=SHOTS + "big_evolution_feed.png", full_page=True)
+    close(ps)
+
+    # ── 風聲 ──
+    ps = setup("fengsheng", 2, bots=3); a, b = ps
+    for p in ps: p.wait_for_selector(".fs-pick", timeout=8000)
+    check(a.locator(".fs-pick").count() == 2, "風聲：從 2 個角色裡挑 1 個")
+    check(a.locator(".fs-id b").count() == 1, "風聲：看得到自己的身分")
+    a.screenshot(path=SHOTS + "big_fs_pick.png", full_page=True)
+    for p in ps: p.locator(".fs-pick").first.click()
+    check(wait_for(lambda: a.locator(".fs-seat").count() == 5, 8000), "風聲：大家挑完，5 個座位")
+    sent = accepted = 0
+    t0 = time.time()
+    while time.time() - t0 < 45 and not (sent and accepted):
+        for p in ps:
+            try:
+                if p.locator("[data-a=\"x.accept\"]").count():
+                    p.click("[data-a=\"x.accept\"]"); accepted += 1; p.wait_for_timeout(300); continue
+                if "你的回合" in head(p) and p.locator(".fs-hand .fs-card").count():
+                    p.locator(".fs-hand .fs-card").first.click(); p.wait_for_timeout(150)
+                    if p.locator("[data-a=\"x.sendGo\"]").count(): p.click("[data-a=\"x.sendGo\"]")
+                    elif p.locator("[data-a=\"x.sendZhi\"]").count():
+                        p.click("[data-a=\"x.sendZhi\"]"); p.wait_for_timeout(150); p.locator("button.fs-seat.can").first.click()
+                    sent += 1; p.wait_for_timeout(300)
+            except Exception as e:
+                pass
+        time.sleep(0.3)
+    check(sent > 0, "風聲：輪到自己時可以傳出情報")
+    check(accepted > 0, "風聲：情報傳到面前時可以接收")
+    check(wait_for(lambda: sum(a.locator(".fs-intel i").count() for _ in [0]) > 0, 5000), "風聲：收到的情報顯示在座位上")
+    a.wait_for_timeout(300); a.screenshot(path=SHOTS + "big_fs.png", full_page=True)
+    a.evaluate("() => MK_TEST_ROOM((r, M) => { const ms = r.ms; M.fengsheng.finish(r, ms.order.filter(p => ms.id[p] === 'R'), '測試：潛伏戰線獲勝！'); })")
+    check(wait_for(lambda: "潛伏戰線獲勝" in a.inner_text("body"), 6000), "風聲：結束畫面顯示獲勝陣營")
+    a.wait_for_timeout(300); a.screenshot(path=SHOTS + "big_fs_end.png")
+    close(ps)
+    br.close()
+
+errs = [e for e in errs if "favicon" not in e]
+check(not errs, "沒有 JS 錯誤" + ("：" + " | ".join(errs[:5]) if errs else ""))
+print("失敗：" + "、".join(fails) if fails else "全部通過")
+sys.exit(1 if fails else 0)

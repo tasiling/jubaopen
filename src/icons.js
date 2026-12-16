@@ -487,6 +487,69 @@
   })();
 
   // ═════════ 取代 emoji 的小圖示（e- 開頭）═════════
+
+  // ── 禁制之島：下沉中的小島、棕櫚樹、紫水晶 ──
+  I.island = (function () {
+    var sea = lin("is-sea", "v", [[0, "#8ff6ff"], [0.5, "#1fb6e6"], [1, "#0a4a8a"]]);
+    var sand = rad("is-sand", ".4", ".2", ".9", [[0, "#fff3c2"], [0.6, "#f0c070"], [1, "#a8742e"]]);
+    var grass = lin("is-gr", "v", [[0, "#a7ffb8"], [1, "#1f9f55"]]);
+    var leaf = lin("is-lf", "d", [[0, "#c2ffd6"], [0.5, "#2fd47a"], [1, "#0b6d3c"]]);
+    var trunk = lin("is-tr", "h", [[0, "#8a5a2b"], [0.5, "#d9a066"], [1, "#6b4018"]]);
+    var gem = lin("is-gm", "d", [[0, "#f2e0ff"], [0.5, "#b06bff"], [1, "#4a1a9e"]]);
+    return '<g ' + SH + '>' +
+      '<path d="M8 46 Q14 30 30 29 Q48 28 56 46 Z" fill="' + sand + '"/>' +
+      '<path d="M13 38 Q20 31 30 30.5 Q44 30 51 38 Q42 34 30 35 Q20 35 13 38 Z" fill="' + grass + '" opacity=".9"/>' +
+      '<path d="M40 32 Q41 21 46 13" fill="none" stroke="' + trunk + '" stroke-width="3.4" stroke-linecap="round"/>' +
+      '<path d="M46 13 Q38 7 30 12 Q39 11 45 15 Z" fill="' + leaf + '"/><path d="M46 13 Q50 4 58 6 Q51 9 47 15 Z" fill="' + leaf + '"/><path d="M46 13 Q57 12 60 20 Q53 15 46 15 Z" fill="' + leaf + '"/><path d="M46 13 Q39 15 36 23 Q42 16 47 14 Z" fill="' + leaf + '"/>' +
+      '<path d="M20 32 L25 19 L30 32 L25 36 Z" fill="' + gem + '" stroke="#3a0f7a" stroke-width=".8" stroke-linejoin="round"/><path d="M25 19 L25 36 L20 32 Z" fill="#fff" opacity=".35"/>' +
+      '<path d="M2 44 Q8 40 14 44 T26 44 T38 44 T50 44 T62 44 V56 Q32 62 2 56 Z" fill="' + sea + '"/>' +
+      '<path d="M6 48 Q11 45 16 48 M28 50 Q33 47 38 50 M46 47 Q51 44 56 47" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".75"/>' +
+      "</g>" + spark(25, 13, 5, "#fff3a8") + spark(13, 24, 3, "#e6d0ff");
+  })();
+  // ── 瘟疫危機：地球和病毒 ──
+  I.pandemic = (function () {
+    var globe = rad("pd-g", ".35", ".3", ".85", [[0, "#cfe9ff"], [0.45, "#2f7fe6"], [1, "#0b2a6b"]]);
+    var land = lin("pd-l", "d", [[0, "#b8ffcf"], [1, "#1f9f55"]]);
+    var red = rad("pd-r", ".35", ".3", ".85", [[0, "#ffd0da"], [0.5, "#ff3355"], [1, "#8a0a22"]]);
+    var yel = rad("pd-y", ".35", ".3", ".85", [[0, "#fff6c2"], [0.5, "#ffc21a"], [1, "#a36a00"]]);
+    function virus(cx, cy, r, fill, stroke) {
+      var s = "";
+      for (var i = 0; i < 8; i++) {
+        var a = (i * Math.PI) / 4, x1 = cx + Math.cos(a) * r, y1 = cy + Math.sin(a) * r, x2 = cx + Math.cos(a) * (r + 3.4), y2 = cy + Math.sin(a) * (r + 3.4);
+        s += '<path d="M' + x1.toFixed(1) + " " + y1.toFixed(1) + " L" + x2.toFixed(1) + " " + y2.toFixed(1) + '" stroke="' + stroke + '" stroke-width="1.6"/><circle cx="' + x2.toFixed(1) + '" cy="' + y2.toFixed(1) + '" r="1.7" fill="' + stroke + '"/>';
+      }
+      return s + ball(cx, cy, r, fill);
+    }
+    defs.push('<clipPath id="pd-clip"><circle cx="30" cy="34" r="22"/></clipPath>');
+    return '<g ' + SH + '><circle cx="30" cy="34" r="22" fill="' + globe + '"/>' +
+      '<g clip-path="url(#pd-clip)" fill="' + land + '"><path d="M10 22 Q16 14 26 17 Q30 22 24 26 Q22 32 15 31 Q9 29 10 22 Z"/><path d="M33 14 Q42 13 47 20 Q44 24 38 23 Q34 20 33 14 Z"/><path d="M30 32 Q38 29 44 35 Q46 44 39 50 Q33 47 33 41 Q28 38 30 32 Z"/><path d="M14 40 Q20 38 22 44 Q20 52 14 50 Z"/></g>' +
+      '<path d="M13 25 A20 20 0 0 1 26 15" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>' +
+      '<ellipse cx="30" cy="34" rx="29" ry="9" transform="rotate(-20 30 34)" fill="none" stroke="#3ef2ff" stroke-width="1.4" stroke-dasharray="3 3" opacity=".75"/>' +
+      virus(50, 15, 6.5, red, "#ff5a78") + virus(52, 49, 5, yel, "#ffb300") + virus(9, 51, 4, red, "#ff5a78") + "</g>";
+  })();
+  // ── 演化論：DNA 雙螺旋和葉子 ──
+  I.evolution = (function () {
+    var a = lin("ev-a", "v", PINK), b = lin("ev-b", "v", CYAN), leaf = lin("ev-lf", "d", [[0, "#d9ffe3"], [0.5, "#2fd47a"], [1, "#0b6d3c"]]);
+    var A = [], B = [], rungs = "";
+    for (var i = 0; i <= 28; i++) {
+      var t = i / 28, y = 6 + t * 50, ph = t * Math.PI * 2.5, x = 30 + Math.sin(ph) * 11, x2 = 30 - Math.sin(ph) * 11;
+      A.push(x.toFixed(1) + " " + y.toFixed(1)); B.push(x2.toFixed(1) + " " + y.toFixed(1));
+      if (i % 2 === 1) rungs += '<path d="M' + x.toFixed(1) + " " + y.toFixed(1) + " L" + x2.toFixed(1) + " " + y.toFixed(1) + '" stroke="#e6e8f5" stroke-width="1.8" stroke-linecap="round" opacity="' + (0.4 + 0.45 * Math.abs(Math.cos(ph))).toFixed(2) + '"/>';
+    }
+    return '<g ' + SH + ' transform="rotate(-24 32 32)">' + rungs +
+      '<path d="M' + A.join(" L") + '" fill="none" stroke="' + a + '" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M' + B.join(" L") + '" fill="none" stroke="' + b + '" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></g>' +
+      '<g ' + SH + '><path d="M40 59 Q39 43 57 36 Q61 53 44 59 Z" fill="' + leaf + '"/><path d="M41 58 Q47 48 56 39" fill="none" stroke="#0b6d3c" stroke-width="1.3" opacity=".7"/>' + shine(50, 45, 3, 1.4, -40, 0.55) + "</g>" + spark(12, 12, 4.5, "#fff3a8");
+  })();
+  // ── 風聲：蠟封的密信和風 ──
+  I.fengsheng = (function () {
+    var env = lin("fs-e", "d", [[0, "#fffaf0"], [0.6, "#f3e2c2"], [1, "#c9a774"]]), flap = lin("fs-f", "v", [[0, "#fff6e0"], [1, "#e0c79a"]]);
+    var wax = rad("fs-w", ".35", ".3", ".85", [[0, "#ffb3b3"], [0.5, "#e0203e"], [1, "#7a0a1c"]]), wind = lin("fs-wd", "h", [[0, "#3ef2ff"], [1, "#a46bff"]]);
+    return '<g fill="none" stroke="' + wind + '" stroke-width="3" stroke-linecap="round" opacity=".95"><path d="M4 17 Q16 11 26 15 Q32 18 30 23 Q27 26 24 23"/><path d="M3 29.5 Q8 27 14 28.5"/><path d="M40 54 Q52 58 60 50 Q63 45 58 43 Q54 43 55 47"/></g>' +
+      '<g ' + SH + ' transform="rotate(-10 34 37)"><rect x="12" y="23" width="44" height="30" rx="4" fill="' + env + '" stroke="#a8844c" stroke-width="1"/>' +
+      '<path d="M12 51 L30 37 M56 51 L38 37" stroke="#c9a774" stroke-width="1.4" fill="none"/><path d="M12 25 L34 41 L56 25 Z" fill="' + flap + '" stroke="#a8844c" stroke-width="1" stroke-linejoin="round"/>' +
+      ball(34, 40, 7.5, wax) + '<path d="M34 35.5 L35.4 38.6 L38.6 38.8 L36.1 40.8 L37 44 L34 42.2 L31 44 L31.9 40.8 L29.4 38.8 L32.6 38.6 Z" fill="#ffd6d6" opacity=".9"/></g>';
+  })();
   var SKIN = [[0, "#ffe0bd"], [0.6, "#ffc48f"], [1, "#d98c52"]];
   var YEL = [[0, "#fff6b0"], [0.55, "#ffd23c"], [1, "#e09a00"]];
   var RED = [[0, "#ffb3b3"], [0.5, "#ff3b4e"], [1, "#a50f26"]];
@@ -787,6 +850,39 @@
     '<path d="M16 7 L24 23 H3 Z" fill="#ffb3e6" opacity=".7"/><path d="M48 7 L40 23 H61 Z" fill="#c21a84" opacity=".55"/><path d="M24 23 L32 7 L40 23 Z" fill="#ffe0f6" opacity=".65"/>' +
     '<path d="M3 23 L32 59 L24 23 Z" fill="#ff7ad4" opacity=".55"/><path d="M61 23 L32 59 L40 23 Z" fill="#8a0a5c" opacity=".5"/>' +
     '<path d="M3 23 H61 M16 7 L24 23 L32 59 L40 23 L48 7 M24 23 L32 7 L40 23" stroke="#fff" stroke-opacity=".6" stroke-width="1.1" fill="none"/>' + shine(19, 13, 4.5, 1.8, -20, 0.85) + spark(46, 14, 3, "#fff"));
+
+  // ── 禁制之島的寶物、直升機、沙包、水位上升 ──
+  E.fi_earth = g('<path d="M8 50 L18 22 L34 9 L50 20 L58 48 L40 58 L22 58 Z" fill="' + L("fie", [[0, "#e8d8ff"], [0.5, "#9a72d6"], [1, "#3f2a7a"]]) + '" stroke="#2a1a55" stroke-width="1.2" stroke-linejoin="round"/>' +
+    '<path d="M18 22 L30 31 L34 9 Z" fill="#fff" opacity=".38"/><path d="M30 31 L50 20 L58 48 Z" fill="#2a1a55" opacity=".25"/><path d="M30 31 L22 58 L8 50 L18 22 Z" fill="#fff" opacity=".12"/><path d="M30 31 L40 58 M30 31 L58 48" fill="none" stroke="#2a1a55" stroke-width="1" opacity=".45"/>' +
+    '<path d="M32 35 L39 47 H25 Z" fill="none" stroke="#ffd84d" stroke-width="2.4" stroke-linejoin="round"/><circle cx="32" cy="43" r="1.8" fill="#ffd84d"/>' + spark(47, 14, 4, "#fff3a8"));
+  E.fi_wind = g('<rect x="14" y="51" width="36" height="8" rx="2.5" fill="' + L("fiwp", WHT, "v") + '"/><rect x="21" y="45" width="22" height="7" rx="2" fill="' + L("fiwp2", [[0, "#eafff6"], [1, "#8fd9b8"]], "v") + '"/>' +
+    '<path d="M32 45 C17 41 13 26 23 18 C31 12 44 15 43 26 C42 33 31 33 31 26 C31 22 36 22 36 26" fill="none" stroke="' + L("fiws", [[0, "#eafff6"], [0.5, "#3fd99a"], [1, "#0b7d55"]]) + '" stroke-width="6" stroke-linecap="round"/>' +
+    '<path d="M24 20 C28 16 34 15 38 17" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".7"/>' +
+    '<path d="M46 9 Q53 7 59 11 M48 17 Q55 16 61 21 M5 29 Q9 23 15 23" fill="none" stroke="#9ff5d0" stroke-width="2.2" stroke-linecap="round" opacity=".9"/>');
+  E.fi_fire = g('<ellipse cx="32" cy="57" rx="24" ry="3.5" fill="#3a0f05" opacity=".45"/>' +
+    '<path d="M14 25 L22 34 L22 56 H12 L9 36 Z" fill="' + L("fif2", [[0, "#ffd0b0"], [0.5, "#ff4d2a"], [1, "#7a0f05"]]) + '" stroke="#6a1205" stroke-width="1" stroke-linejoin="round"/>' +
+    '<path d="M50 21 L55 35 L52 56 H42 L42 33 Z" fill="' + L("fif3", [[0, "#ffe6a0"], [0.5, "#ff8a1a"], [1, "#8a2a05"]]) + '" stroke="#6a1205" stroke-width="1" stroke-linejoin="round"/>' +
+    '<path d="M32 4 L42 22 L38 56 H26 L22 22 Z" fill="' + L("fif1", [[0, "#ffe0c2"], [0.45, "#ff6a2a"], [1, "#9c1a0a"]]) + '" stroke="#6a1205" stroke-width="1" stroke-linejoin="round"/>' +
+    '<path d="M32 4 L32 56 H26 L22 22 Z" fill="#fff" opacity=".22"/>' +
+    '<path d="M32 47 C25 43 26 35 31 29 C31 35 34 35 34 31 C39 36 39 44 32 47 Z" fill="#fff3a8" opacity=".92"/>' + spark(47, 12, 4, "#fff3a8"));
+  E.fi_ocean = g('<path d="M12 10 H52 Q52 34 36 38 V48 Q44 50 46 56 H18 Q20 50 28 48 V38 Q12 34 12 10 Z" fill="' + L("fio", [[0, "#e0f2ff"], [0.5, "#3d8bff"], [1, "#0f2a7a"]]) + '" stroke="#0a1f5a" stroke-width="1.2" stroke-linejoin="round"/>' +
+    '<path d="M14 15 Q20 11 26 15 T38 15 T50 15 Q49 28 36 32 Q30 34 22 31 Q15 26 14 15 Z" fill="' + L("fiow", CYAN, "v") + '" opacity=".9"/>' +
+    '<path d="M17 18 Q22 15 27 18 M33 18 Q38 15 43 18" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>' +
+    '<rect x="16" y="54" width="32" height="5" rx="2" fill="' + L("fiob", GOLD, "h") + '"/><rect x="10" y="8" width="44" height="4.5" rx="2" fill="' + L("fiot", GOLD, "h") + '"/>' + shine(21, 25, 2.4, 6, 0, 0.5));
+  E.heli = g('<rect x="6" y="9" width="52" height="3.6" rx="1.8" fill="' + L("hlr", SILV, "h") + '"/><rect x="25" y="11" width="4" height="9" fill="#6b6f8a"/>' +
+    '<path d="M36 28 H56 L59 21 H55 L51 25 H38 Z" fill="' + L("hlt", ORG, "v") + '" stroke="#7a3000" stroke-width="1" stroke-linejoin="round"/>' +
+    '<path d="M8 33 Q8 19 24 19 H34 Q43 19 43 29 V35 Q43 42 35 42 H17 Q8 42 8 33 Z" fill="' + L("hlb", ORG) + '" stroke="#7a3000" stroke-width="1"/>' +
+    '<path d="M12 31 Q12 23 22 23 H27 V33 H12 Z" fill="' + L("hlw", CYAN) + '" stroke="#0b5d76" stroke-width="1"/>' + shine(17, 26, 3, 1.6, -20, 0.8) +
+    '<path d="M12 50 H44 M17 42 L15 50 M37 42 L39 50" stroke="#3a3d52" stroke-width="2.8" stroke-linecap="round"/><circle cx="57" cy="21" r="4.5" fill="none" stroke="#a9aecb" stroke-width="1.3" opacity=".85"/>');
+  E.sandbag = g(["M6 50 Q6 40 20 40 Q34 40 34 50 Q34 58 20 58 Q6 58 6 50 Z", "M30 50 Q30 40 44 40 Q58 40 58 50 Q58 58 44 58 Q30 58 30 50 Z", "M18 33 Q18 23 32 23 Q46 23 46 33 Q46 41 32 41 Q18 41 18 33 Z"].map(function (d, i) { return '<path d="' + d + '" fill="' + L("sb" + i, [[0, "#f5ddb0"], [0.55, "#c99a5a"], [1, "#7a5226"]]) + '" stroke="#5b3a1e" stroke-width="1.2"/>'; }).join("") +
+    '<path d="M11 46 Q20 43 29 46 M35 46 Q44 43 53 46 M23 29 Q32 26 41 29" fill="none" stroke="#5b3a1e" stroke-width="1.3" stroke-dasharray="2 2"/>' + shine(14, 47, 4, 1.8, -15, 0.45) + shine(26, 29, 4, 1.8, -15, 0.45));
+  E.waterrise = g('<path d="M32 4 L48 22 H38 V36 H26 V22 H16 Z" fill="' + L("wra", RED, "v") + '" stroke="#7a0a1c" stroke-width="1" stroke-linejoin="round"/>' +
+    '<path d="M4 40 Q11 34 18 40 T32 40 T46 40 T60 40 V58 Q32 62 4 58 Z" fill="' + L("wrw", [[0, "#c2fbff"], [0.5, "#1fb6e6"], [1, "#0a4a8a"]], "v") + '"/>' +
+    '<path d="M8 46 Q13 42 18 46 M26 48 Q31 44 36 48 M44 46 Q49 42 54 46" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>');
+  // 瘟疫危機的研究站
+  E.station = g('<path d="M8 28 L32 10 L56 28 V56 H8 Z" fill="' + L("stn", WHT) + '" stroke="#6b6f8a" stroke-width="1.2" stroke-linejoin="round"/>' +
+    '<path d="M4 30 L32 8 L60 30" fill="none" stroke="' + L("stnr", RED, "h") + '" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<rect x="27" y="25" width="10" height="24" rx="2" fill="#ff3b4e"/><rect x="20" y="32" width="24" height="10" rx="2" fill="#ff3b4e"/>' + shine(15, 36, 2.5, 8, 0, 0.5));
   // 音樂賓果的道具牌：換歌卡（兩張牌加上循環箭頭）
   E.swapcard = g('<g transform="rotate(-12 22 34)"><rect x="6" y="14" width="26" height="36" rx="5" fill="' + L("swc1", PURP) + '"/><rect x="9" y="17" width="20" height="30" rx="3" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.4"/>' + '<path d="M15 38 V26 L23 24 V35" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="13.5" cy="38" r="2.6" fill="#fff"/><circle cx="21.5" cy="35.5" r="2.6" fill="#fff"/></g>' +
     '<g transform="rotate(12 42 34)"><rect x="32" y="14" width="26" height="36" rx="5" fill="' + L("swc2", PINK) + '"/><rect x="35" y="17" width="20" height="30" rx="3" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.4"/>' + spark(45, 32, 7, "#fff3a8") + '</g>' +

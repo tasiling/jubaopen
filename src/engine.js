@@ -1481,6 +1481,7 @@ class Room {
       c13Acts: this.settings.c13Acts === "glass" ? "glass" : "turn",
       bingoSwaps: [0, 1, 2, 3].indexOf(this.settings.bingoSwaps) >= 0 ? this.settings.bingoSwaps : 2,
       masqSet: this.settings.masqSet || "classic",
+      islandLevel: this.settings.islandLevel || 2, pandemicLevel: this.settings.pandemicLevel || 4, coopRoles: this.settings.coopRoles || 0,
       bots: Number(this.settings.bots) || 0,
       banker: this.settings.banker || "cpu",
       guessLevel: this.settings.guessLevel || "auto",

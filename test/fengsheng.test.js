@@ -1,0 +1,199 @@
+// 用法：bun test/fengsheng.test.js
+const { Room } = require("../src/engine.js");
+const FSX = require("../src/fengsheng.js");
+let timers = [], T = 1e6;
+const opts = (mode) => ({ mode, now: () => T, schedule: (ms, fn) => { const h = { ms, fn, done: false }; timers.push(h); return h; }, cancel: (h) => { h.done = true; } });
+function fire() { const live = timers.filter((t) => !t.done); timers = []; for (const t of live) { t.done = true; t.fn(); } }
+let passed = 0;
+function ok(cond, msg) { if (!cond) throw new Error("失敗：" + msg); passed++; }
+function expectErr(fn, msg) { let e = null; try { fn(); } catch (x) { e = x; } ok(e && e.name !== "TypeError" && e.name !== "ReferenceError", msg + "（應該要報錯）" + (e ? "：" + e.message : "")); }
+function room(n, settings) {
+  timers = [];
+  const r = new Room("1234", opts("fengsheng"));
+  Object.assign(r.settings, settings || {});
+  for (let i = 0; i < n; i++) r.addPlayer("玩家" + i);
+  r.start(r.players[0].id, []);
+  return r;
+}
+const M = Room.modes.fengsheng;
+const act = (r, id, a, d) => M.act(r, id, a, d || {});
+let cid = 0;
+const card = (f, c, m) => ({ id: "t" + (cid++), f, c, m: m || FSX.FS_FUNC[f].m });
+function pickAll(r) { const ms = r.ms; ms.order.forEach((p) => { if (!ms.char[p]) act(r, p, "pickChar", { c: ms.opts[p][0] }); }); }
+// 牌組
+{
+  const d = FSX.fsDeck();
+  ok(d.length === 81 && d.filter((c) => c.c === "K").length === 31 && d.filter((c) => c.c === "R").length === 25, "牌組 81 張：假情報 31、紅 25、藍 25");
+  ok(d.filter((c) => c.m === "mi").length === 32 && d.filter((c) => c.m === "zhi").length === 32 && d.filter((c) => c.m === "wen").length === 17, "密電 32、直達 32、文本 17");
+  ok(Object.keys(FSX.FS_CHARS).length >= 14, "至少 14 個原創角色");
+}
+{
+  const r = room(5), ms = r.ms;
+  const ids = ms.order.map((p) => ms.id[p]).sort().join("");
+  ok(ids === "BBGRR" && ms.order.every((p) => ms.hand[p].length === 3 && ms.opts[p].length === 2), "5 人：紅 2、藍 2、神秘人 1；每人 3 張牌、2 個角色可挑");
+  ok(ms.order.filter((p) => ms.mission[p]).length === 1, "神秘人有祕密任務");
+  pickAll(r);
+  ok(ms.step === "play" && ms.hand[ms.turn].length === 5 + (ms.char[ms.turn] === "nightingale" ? 1 : 0), "挑好角色開始，第一位抽 2 張");
+}
+{
+  // 密電往下傳、拒收、回到傳出的人一定要收
+  const r = room(3), ms = r.ms;
+  pickAll(r);
+  ms.order.forEach((p) => { ms.char[p] = "shopkeeper"; ms.id[p] = "G"; ms.mission[p] = "hoard"; });
+  const [a, b, c] = [ms.turn, M.next(ms, ms.turn, 1), M.next(ms, M.next(ms, ms.turn, 1), 1)];
+  ms.hand[a] = [card("peek", "K", "mi")];
+  act(r, a, "send", { card: ms.hand[a][0].id });
+  ok(ms.step === "pass" && ms.flow.at === b, "密電傳到下家");
+  ok(!M.view(r, b).flow.card && M.view(r, a).flow.card, "密電：收到的人看不到內容，傳的人看得到");
+  act(r, b, "decline");
+  ok(ms.flow.at === c, "不收就傳給下一位");
+  act(r, c, "decline");
+  ok(ms.flow.at === a && M.view(r, a).flow.forced, "回到傳出的人：一定要收");
+  expectErr(() => act(r, a, "decline"), "回到自己面前不能拒收");
+  act(r, a, "accept");
+  ok(ms.intel[a].length === 1 && ms.turn === b, "收下後換下一位的回合");
+}
+{
+  // 直達、鎖定、識破
+  const r = room(3), ms = r.ms;
+  pickAll(r);
+  ms.order.forEach((p) => { ms.char[p] = "shopkeeper"; });
+  const a = ms.turn, b = M.next(ms, a, 1), c = M.next(ms, b, 1);
+  ms.hand[a] = [card("lock", "K"), card("burn", "K", "zhi")];
+  ms.hand[b] = [card("deny", "R")];
+  act(r, a, "lock", { card: ms.hand[a][0].id, target: c });
+  ok(ms.step === "counter" && ms.pend.f === "lock", "打出鎖定，先等大家識破");
+  act(r, b, "deny", { card: ms.hand[b][0].id });
+  fire();
+  ok(ms.step === "play" && !ms.lockT, "被識破，鎖定失效");
+  ms.hand[a].push(card("lock", "R"));
+  act(r, a, "lock", { card: ms.hand[a][1].id, target: c }); fire();
+  ok(ms.lockT === c, "鎖定生效");
+  act(r, a, "send", { card: ms.hand[a][0].id, target: c });
+  ok(ms.flow.at === c && ms.flow.m === "zhi" && M.view(r, c).flow.forced, "直達給被鎖定的人：一定要收");
+  expectErr(() => act(r, c, "decline"), "被鎖定不能拒收");
+  act(r, c, "accept");
+  ok(ms.intel[c].length === 1, "收到直達情報");
+}
+{
+  // 截獲、調虎離山、退回、破譯
+  const r = room(4), ms = r.ms;
+  pickAll(r);
+  ms.order.forEach((p) => { ms.char[p] = "shopkeeper"; });
+  const a = ms.turn, b = M.next(ms, a, 1), c = M.next(ms, b, 1), d = M.next(ms, c, 1);
+  ms.hand[a] = [card("probe", "R", "mi")];
+  ms.hand[b] = [card("peek", "B"), card("back", "B")];
+  ms.hand[c] = [card("skip", "K")];
+  ms.hand[d] = [card("grab", "K")];
+  act(r, a, "send", { card: ms.hand[a][0].id });
+  act(r, b, "peek", { card: ms.hand[b][0].id }); fire();
+  ok(M.view(r, b).flow.card && M.view(r, b).flow.card.c === "R", "破譯後看得到情報內容");
+  act(r, b, "back", { card: ms.hand[b][0].id }); fire();
+  ok(ms.flow.at === a && ms.flow.dir === -1, "退回：改往反方向，回到傳出的人");
+  ok(M.forced(ms), "退回到傳出的人一定要收");
+  // 換一輪測截獲
+  act(r, a, "accept");
+  const t = ms.turn;
+  ms.hand[t] = [card("lock", "R", "wen")];
+  act(r, t, "send", { card: ms.hand[t][0].id });
+  const at = ms.flow.at, other = ms.order.find((p) => p !== t && p !== at && ms.hand[p].some((x) => x.f === "grab" || x.f === "skip"));
+  if (other) {
+    const g = ms.hand[other].find((x) => x.f === "grab" || x.f === "skip");
+    if (g.f === "grab") { act(r, other, "grab", { card: g.id }); fire(); ok(ms.intel[other].some((x) => x.f === "lock"), "截獲：情報直接收到截獲的人面前"); }
+    else { act(r, other, "skip", { card: g.id }); fire(); ok(ms.flow && ms.flow.at !== at, "調虎離山：正要決定的人被跳過"); }
+  }
+}
+{
+  // 試探：只有出牌的人知道問的陣營
+  const r = room(3), ms = r.ms;
+  pickAll(r);
+  ms.order.forEach((p) => { ms.char[p] = "shopkeeper"; });
+  const a = ms.turn, b = M.next(ms, a, 1);
+  ms.id[b] = "R";
+  const pc = card("probe", "K"); pc.q = "R";
+  ms.hand[a] = [pc]; ms.hand[b] = [card("burn", "R"), card("burn", "B")];
+  act(r, a, "probe", { card: pc.id, target: b }); fire();
+  ok(ms.hand[b].length === 1 && ms.secret[a][0].real === true && ms.secret[a][0].q === "R", "猜中：對方棄 1 張，結果只有出牌的人知道");
+  ok(M.view(r, b).probeShow.q === null && M.view(r, a).probeShow.q === "R", "被試探的人看不到問的是哪個陣營");
+  // 管家：猜中也改成摸牌
+  ms.char[b] = "butler";
+  const pc2 = card("probe", "K"); pc2.q = "R";
+  ms.hand[a].push(pc2);
+  act(r, a, "probe", { card: pc2.id, target: b }); fire();
+  ok(ms.hand[b].length === 2 && ms.uses[b].butler === 1, "管家守口：被猜中也改成摸 1 張");
+}
+{
+  // 三張假情報死亡、醫生急救、勝利
+  const r = room(3), ms = r.ms;
+  pickAll(r);
+  const a = ms.turn, b = M.next(ms, a, 1), c = M.next(ms, b, 1);
+  ms.order.forEach((p) => { ms.char[p] = "shopkeeper"; });
+  ms.id[a] = "R"; ms.id[b] = "B"; ms.id[c] = "G"; ms.mission[c] = "hoard";
+  ms.intel[b] = [card("lock", "K"), card("lock", "K")];
+  ms.hand[a] = [card("burn", "K", "zhi")];
+  act(r, a, "send", { card: ms.hand[a][0].id, target: b });
+  act(r, b, "accept");
+  ok(!ms.alive[b] && ms.intel[b].length === 0, "第三張假情報：死亡");
+  // 醫生
+  const r2 = room(3), m2 = r2.ms;
+  pickAll(r2);
+  const x = m2.turn, y = M.next(m2, x, 1), z = M.next(m2, y, 1);
+  m2.order.forEach((p) => { m2.char[p] = "shopkeeper"; });
+  m2.char[z] = "doctor"; m2.id[x] = "R"; m2.id[y] = "B"; m2.id[z] = "G"; m2.mission[z] = "hoard";
+  m2.intel[y] = [card("lock", "K"), card("lock", "K")];
+  m2.hand[x] = [card("burn", "K", "zhi")];
+  act(r2, x, "send", { card: m2.hand[x][0].id, target: y });
+  act(r2, y, "accept");
+  if (z.startsWith("bot")) fire(); else { ok(m2.step === "rescue", "醫生可以選擇急救"); act(r2, z, "rescue", { yes: 1 }); }
+  ok(m2.alive[y] && M.count(m2, y, "K") === 2, "醫生急救：燒掉假情報，不會死");
+  // 紅方勝利
+  const r3 = room(3), m3 = r3.ms;
+  pickAll(r3);
+  const p = m3.turn, q = M.next(m3, p, 1);
+  m3.order.forEach((u) => { m3.char[u] = "shopkeeper"; });
+  m3.id[p] = "B"; m3.id[q] = "R";
+  m3.order.forEach((u) => { if (u !== p && u !== q) { m3.id[u] = "G"; m3.mission[u] = "hoard"; } });
+  m3.intel[q] = [card("lock", "R"), card("lock", "R")];
+  m3.hand[p] = [card("lock", "R", "zhi")];
+  act(r3, p, "send", { card: m3.hand[p][0].id, target: q });
+  act(r3, q, "accept");
+  ok(r3.status === "ended" && m3.winners.indexOf(q) >= 0, "收齊 3 張紅色情報：潛伏戰線獲勝");
+}
+{
+  // 角色技能：黑貓夜襲、郵差快遞、車夫繞路、真偽莫辨
+  const r = room(4), ms = r.ms;
+  pickAll(r);
+  ms.order.forEach((p) => { ms.char[p] = "shopkeeper"; });
+  const a = ms.turn, b = M.next(ms, a, 1), c = M.next(ms, b, 1), d = M.next(ms, c, 1);
+  ms.char[a] = "postman"; ms.char[d] = "blackcat";
+  ms.hand[a] = [card("peek", "R", "mi")];
+  ms.hand[d] = [card("deny", "K", "zhi")];
+  act(r, a, "send", { card: ms.hand[a][0].id, zhi: 1, target: c });
+  ok(ms.flow.m === "zhi" && ms.flow.at === c, "郵差：密電改成直達");
+  act(r, d, "grab", { card: ms.hand[d][0].id }); fire();
+  ok(ms.intel[d].length === 1, "黑貓：黑色手牌當截獲");
+  const t = ms.turn;
+  ms.char[t] = "driver";
+  ms.hand[t] = [card("lock", "B", "mi"), card("rumor", "R")];
+  act(r, t, "rumor", { card: ms.hand[t][1].id }); fire();
+  ok(ms.step === "rumor" && ms.rumor.cards.length === M.living(ms).length, "真偽莫辨：翻開存活人數張牌");
+  for (let k = 0; k < 10 && ms.step === "rumor"; k++) { const w = ms.rumor.order[ms.rumor.k]; act(r, w, "rumorPick", { card: ms.rumor.cards[0].id }); }
+  ok(ms.step === "play" || r.status === "ended", "大家挑完回到出牌");
+  if (ms.step === "play") {
+    act(r, t, "send", { card: ms.hand[t][0].id, dir: -1 });
+    ok(ms.flow.at === M.next(ms, t, -1), "車夫：往上家方向傳");
+  }
+}
+{
+  // 加電腦：整局能跑完
+  for (let g = 0; g < 5; g++) {
+    const r = room(1, { bots: 4 }), ms = r.ms, me = r.players[0].id;
+    ok(ms.order.length === 5, "1 人 + 4 電腦");
+    for (let i = 0; i < 4000 && r.status === "playing"; i++) {
+      if (ms.step === "pick" && !ms.char[me]) act(r, me, "pickChar", { c: ms.opts[me][0] });
+      else fire();
+    }
+    ok(r.status === "ended", "電腦和真人能把整局玩完（第 " + ms.turnNo + " 回合結束）：" + ms.final.small);
+  }
+}
+console.log("全部通過：" + passed + " 項檢查");
