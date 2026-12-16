@@ -1125,8 +1125,16 @@
     return h;
   }
 
+  // 電腦在想的時候寫「○○ 思考中」，不要顯示倒數（一看就知道幾秒後會出手，很像機器）
+  function thinker() {
+    var P = S.party || {}, id = P.step === "pass" && P.flow ? P.flow.at : P.step === "rumor" && P.rumor ? P.rumor.who : P.step === "claim" || P.step === "rescue" ? null : P.turn;
+    if (P.step === "bank") return (P.bankName || "莊家") + " 思考中";
+    if (!id || !P.names || !P.names[id]) return "電腦思考中";
+    return P.names[id] + (String(id).indexOf("bot") === 0 ? " 思考中" : P.players && P.players[id] && P.players[id].auto ? " 自動餵食中" : "（電腦代打）思考中");
+  }
   function timerBar() {
     if (!S.timerEndsAt) return "";
+    if (S.botTime) return '<div class="timer think"><i></i></div><div class="timer-t think">' + esc(thinker()) + '<span class="dots" aria-hidden="true"><b>・</b><b>・</b><b>・</b></span></div>';
     var start = S.timerStartsAt || S.now, total = Math.max(1, S.timerEndsAt - start);
     return '<div class="timer"><i data-ends="' + S.timerEndsAt + '" data-total="' + total + '"></i></div><div class="timer-t" data-ends-t="' + S.timerEndsAt + '" data-start="' + start + '"></div>';
   }

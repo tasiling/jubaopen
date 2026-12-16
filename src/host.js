@@ -502,6 +502,13 @@ MKHost.prototype.artistExtras = function (names, bankSongs) {
 
 // 開場標題停多久：音樂類要等大家靜下來聽，停 15 秒；其他遊戲 8 秒。測試站（localhost）預設不停
 var MK_INTRO_MUSIC = ["kill", "relay", "guess", "keyword", "kwchain", "timeline", "hum", "cards", "emoji", "quiz", "fill", "bingo"];
+// 電腦玩家的思考時間：正式站照 engine.js 的 THINK；測試站預設想快一點，build.py --think 1 可以用原本的速度
+function mkThinkScale() {
+  var cfg = window.MK_CONFIG || {};
+  if (cfg.think != null) return Number(cfg.think);
+  return /localhost/.test(cfg.firebaseUrl || "") ? 0.5 : 1;
+}
+
 function mkIntroMs(mode) {
   var cfg = window.MK_CONFIG || {};
   if (/localhost/.test(cfg.firebaseUrl || "") && !cfg.intro) return 0;
@@ -512,6 +519,7 @@ MKHost.prototype.makeRoom = function (opts) {
   return new Room(this.code, {
     introMs: mkIntroMs,
     clipSync: true,
+    thinkScale: mkThinkScale(),
     onFail: function (msg) { self.room.players.forEach(function (p) { self.notice(p.id, msg); }); },
     mode: opts.mode,
     demo: opts.demo,

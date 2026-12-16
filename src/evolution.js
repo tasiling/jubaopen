@@ -12,7 +12,7 @@
   function gone(room, id) { if (isBot(id)) return false; var p = room.player(id); return !p || !!p.left; }
 
   var EV = {
-    food: 60, play: 150, feed: 60, huntMs: 1700, eatMs: 750, easy: 22, maxStat: 6, slots: 3, hand: 3, extra: 1.4,
+    food: 60, play: 150, feed: 60, autoMs: 900, easy: 22, maxStat: 6, slots: 3, hand: 3, extra: 1.4,
     shell: 3, sentinel: 2, big: 3, small: 2, herd: 3, packPop: 3, pack: 2, // 獵捕和防禦
     neckAt: 2, neck2: 4, bite: 2, fat: 2, left: 1, // 長頸、搶食、儲糧、每次獵捕多留下的殘骸
     copies: { 2: 4, 3: 6, 4: 8, 5: 10, 6: 12 }, // 每種特性的張數：人越多牌越多，每局都大約 6～7 回合
@@ -119,7 +119,8 @@
       ms.step = "food";
       this.say(room, (ms.lastRound ? "最後一回合！" : "第 " + ms.round + " 回合：") + "每人蓋一張食物卡");
       if (ms.lastRound) bannerOf(room, "最後一回合", "這回合結束就計分");
-      ms.order.forEach(function (pid) { if (isBot(pid) || gone(room, pid)) self.botFood(room, pid); });
+      // 離開的人直接幫他選；電腦各自想一下再選
+      ms.order.forEach(function (pid) { if (gone(room, pid)) self.botFood(room, pid); else if (isBot(pid)) room.later(room.think("pick"), "ev_food", { p: pid, n: ms.round }); });
       if (this.allFood(ms)) return this.toPlay(room);
       room.setTimer(EV.food * 1000, "p_food");
     },
@@ -150,16 +151,29 @@
         ms.snap[pid] = JSON.parse(JSON.stringify(P.sp)); ms.back[pid] = JSON.stringify({ hand: P.hand, sp: P.sp });
       });
       this.say(room, "大家一起出牌，都好了就同時翻開");
-      ms.order.forEach(function (pid) { if (isBot(pid) || gone(room, pid)) { self.botPlay(room, pid); ms.P[pid].done = true; } });
+      ms.order.forEach(function (pid) { if (gone(room, pid)) { self.botPlay(room, pid); ms.P[pid].done = true; } else if (isBot(pid)) room.later(room.think("plan"), "ev_play", { p: pid, n: ms.round }); });
       if (this.allDone(ms)) return this.toFeed(room);
       room.setTimer(EV.play * 1000, "p_turn");
     },
     allDone: function (ms) { return ms.order.every(function (pid) { return ms.P[pid].done; }); },
     turnTimer: function (room, sec) {
       var ms = room.ms, pid = ms.turn, auto = isBot(pid) || gone(room, pid) || (ms.step === "feed" && ms.P[pid].auto);
-      var ms1 = ms.step !== "feed" ? 1400 : this.willHunt(ms, pid) ? EV.huntMs : EV.eatMs;
-      room.setTimer(auto ? ms1 + Math.floor(Math.random() * 300) : sec * 1000, auto ? "p_bot" : "p_turn");
+      var hunt = ms.step === "feed" && this.willHunt(ms, pid), self = ms.step === "feed" && !isBot(pid) && !gone(room, pid); // 真人自己按了「自動餵食」，就不用演
+      var busy = ms.step === "feed" && this.humanHungry(room), wait = ms.step !== "feed" ? "board" : hunt ? (busy ? "hunt" : "small") : busy ? "small" : "idle";
+      room.setTimer(!auto ? sec * 1000 : self && !hunt ? EV.autoMs : room.think(wait), auto ? "p_bot" : "p_turn");
     },
+    later: function (room, kind, d) {
+      var ms = room.ms, P = d && ms.P[d.p];
+      this.fix(ms);
+      if (!P || ms.round !== d.n) return;
+      if (kind === "ev_food" && ms.step === "food" && !P.food) {
+        this.botFood(room, d.p);
+        if (this.allFood(ms)) { room.clearTimer(); this.toPlay(room); }
+      }
+      if (kind === "ev_play" && ms.step === "play" && !ms.turns && !P.done) { this.botPlay(room, d.p); this.playDone(room, d.p); }
+    },
+    // 還有沒有真人等著餵物種
+    humanHungry: function (room) { var ms = room.ms, me = this; return ms.order.some(function (p) { return !isBot(p) && !gone(room, p) && !ms.P[p].auto && ms.P[p].sp.some(function (s) { return me.canEat(ms, p, s); }); }); },
     willHunt: function (ms, pid) { var self = this; return ms.P[pid].sp.some(function (s) { return has(s, "carnivore") && self.canEat(ms, pid, s); }); },
     act: function (room, pid, a, d) {
       var ms = room.ms, P = ms.P[pid];

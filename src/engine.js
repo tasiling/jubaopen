@@ -350,6 +350,19 @@ function demoSongs() {
 // 同一個人連續 solo 首都載不到就不再為他換歌；連續換 row 首還是不行就照常播
 const GATE = { check: 700, step: 1500, lead: 900, max: 9000, solo: 3, row: 4 };
 
+// ───────── 電腦玩家的思考時間（毫秒：最短、最長）─────────
+// 每款遊戲的電腦都用 room.think("…") 取時間，要調快調慢只改這裡。
+const THINK = {
+  board: [3200, 5400], // 桌遊的一個回合：花磚物語、璀璨寶石、演化論出牌、風聲出牌
+  pass: [3400, 4800],  // 風聲：情報傳到面前，收不收
+  card: [2600, 4400],  // 撲克牌、麻將出一張
+  small: [1900, 2900], // 一個回合裡的小動作：餵一口食物、莊家補一張牌、麻將吃碰胡、立直後摸打
+  idle: [1100, 1500],  // 真人這一段已經沒事可做（吃飽了、棄牌了），電腦彼此之間快一點，免得大家乾等
+  hunt: [2800, 4200],  // 演化論獵捕
+  pick: [4000, 9000],  // 大家同時選：選食物卡、挑角色
+  plan: [7000, 15000], // 大家同時安排：十三支排牌、演化論一起出牌
+};
+
 // ───────── 房間與遊戲引擎 ─────────
 class Room {
   constructor(code, opts = {}) {
@@ -364,6 +377,7 @@ class Room {
     this.timerKind = null;
     this.onLearn = opts.onLearn || null;
     this.onFail = opts.onFail || null;
+    this.thinkScale = opts.thinkScale == null ? 1 : Number(opts.thinkScale); // 測試站可以讓電腦想快一點
     this.clipSync = !!opts.clipSync; // 聽歌作答的題目：等大家的手機都載好原曲才開始播
     this.deadSongs = {}; // 這個房間裡放不出來的歌：{ 歌 id: 原因 }
     this.introMs = opts.introMs || null; // 開場標題停多久：(玩法) => 毫秒，沒給就直接開始
@@ -804,6 +818,10 @@ class Room {
     else if (kind === "gtime") { if (pd && pd.kind === "guess" && pd.step === "answer") this.guessReveal(); }
   }
   // 回合倒數以外的小排程（公布提示、開放四選一、結算按鈴）：記在存檔裡，房主換人後才接得下去
+  think(kind) {
+    const r = THINK[kind] || THINK.card;
+    return Math.round((r[0] + Math.random() * (r[1] - r[0])) * this.thinkScale);
+  }
   later(ms, kind, data) {
     const it = { at: this.now() + ms, kind, data: data === undefined ? null : data, gid: this.gid };
     this.laters.push(it);
@@ -1641,6 +1659,7 @@ class Room {
       hand: me ? me.hand : [],
       pending,
       timerEndsAt: this.timerEndsAt,
+      botTime: /bot/.test(this.timerKind || ""),
       timerStartsAt: this.timerStartsAt,
       now: this.now(),
       log: this.log.slice(-15),

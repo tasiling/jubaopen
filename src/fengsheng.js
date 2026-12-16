@@ -10,7 +10,7 @@
   // 遊戲中途離開的人：輪到他時由電腦代打，免得整局卡住
   function gone(room, id) { if (isBot(id)) return false; var p = room.player(id); return !p || !!p.left; }
 
-  var FS = { pick: 40, play: 75, pass: 15, counter: 6, rumor: 20, rescue: 10, look: 25, bot: 2400, hand: 3, draw: 2 };
+  var FS = { pick: 40, play: 75, pass: 15, counter: 6, rumor: 20, rescue: 10, look: 25, hand: 3, draw: 2 };
   var FS_ID = { R: "潛伏戰線", B: "軍情處", G: "神秘人" };
   var FS_COL = { R: "紅色", B: "藍色", K: "假情報" };
   var FS_METHOD = { mi: "密電", zhi: "直達", wen: "文本" };
@@ -137,7 +137,7 @@
       ms.order.forEach(function (p) { this.draw(room, p, FS.hand); }, this);
       ms.turnNo = 0; ms.turn = ms.order[0];
       ms.step = "pick";
-      ms.order.forEach(function (p) { if (isBot(p)) ms.char[p] = ms.opts[p][Math.floor(Math.random() * 2)]; });
+      ms.order.forEach(function (p) { if (isBot(p)) room.later(room.think("pick"), "fs_pick", p); });
       bannerOf(room, "風聲", "每人一個祕密身分，傳情報、收情報：收到 3 張自己顏色的情報就獲勝！");
       this.say(room, "風聲開始！每人從 2 個角色裡挑 1 個");
       if (this.allPicked(ms)) return this.startTurn(room, ms.order[0]);
@@ -213,7 +213,7 @@
       this.say(room, "輪到 " + this.nm(ms, p) + exT + "：先出功能牌，再傳出一張情報", { by: p, kind: "turn" });
       this.timerFor(room, p, FS.play, "p_play");
     },
-    timerFor: function (room, p, sec, kind) { var ms = room.ms, auto = isBot(p) || gone(room, p); room.setTimer(auto ? Math.round((FS.bot + Math.floor(Math.random() * 900)) * (1 - 0.2 * this.tpOf(ms, p).u)) : sec * 1000, auto ? kind + "_bot" : kind); },
+    timerFor: function (room, p, sec, kind) { var ms = room.ms, auto = isBot(p) || gone(room, p); room.setTimer(auto ? Math.round(room.think(kind === "p_play" ? "board" : "pass") * (1 - 0.2 * this.tpOf(ms, p).u)) : sec * 1000, auto ? kind + "_bot" : kind); },
     act: function (room, pid, a, d) {
       var ms = room.ms, self = this;
       if (ms.step === "over") fail("遊戲結束了");
@@ -547,7 +547,7 @@
         var p = dying[0], doc = ms.order.filter(function (q) { return ms.alive[q] && ms.char[q] === "doctor" && self.nerve(ms, q) >= FS_CHARS.doctor.u.c && !(ms.noSave && ms.noSave[p] === ms.turnNo); })[0];
         if (doc) {
           ms.step = "rescue"; ms.rescue = { p: p, doc: doc, rest: who };
-          if (isBot(doc) || gone(room, doc)) { ms.rescue.bot = true; room.setTimer(FS.bot, "p_rescue_bot"); }
+          if (isBot(doc) || gone(room, doc)) { ms.rescue.bot = true; room.setTimer(room.think("pass"), "p_rescue_bot"); }
           else room.setTimer(FS.rescue * 1000, "p_rescue");
           return;
         }
@@ -839,6 +839,7 @@
     },
     later: function (room, kind, seq) {
       var ms = room.ms;
+      if (kind === "fs_pick" && ms.step === "pick" && !ms.char[seq]) return this.act(room, seq, "pickChar", { c: ms.opts[seq][Math.floor(Math.random() * 2)] });
       if (kind === "fs_bots" && ms.step === "pass" && ms.flowSeq === seq) this.botsInterrupt(room);
       if (kind === "fs_deny" && ms.step === "counter" && ms.denySeq === seq) this.botsDeny(room);
     },
@@ -885,7 +886,7 @@
     askDeny: function (room) {
       var ms = room.ms;
       ms.denySeq = (ms.denySeq || 0) + 1;
-      if (ms.order.some(function (b) { return isBot(b) && ms.alive[b]; })) room.later(1300 + Math.floor(Math.random() * 1500), "fs_deny", ms.denySeq);
+      if (ms.order.some(function (b) { return isBot(b) && ms.alive[b]; })) room.later(room.think("small"), "fs_deny", ms.denySeq);
     },
     botsDeny: function (room) {
       var ms = room.ms, P = ms.pend, self = this;

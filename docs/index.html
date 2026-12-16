@@ -1053,6 +1053,10 @@
   .fs-cl { padding: 10px 0; border-top: 1px dashed rgba(255,255,255,.12); } .fs-cl > b { color: var(--warn); font-size: 14px; } .fs-cl p { margin: 4px 0 0; }
   /* 沒聲音時的補救按鈕：黏在畫面上方，捲到哪裡都看得到 */
   .snd-fix { position: sticky; top: 8px; z-index: 20; margin-bottom: 12px; } .bg-sound { display: flex; justify-content: center; min-height: 38px; margin: 2px 0 12px; } .bg-sound .btn { min-height: 38px; }
+  /* 電腦思考中：光條來回跑，不顯示剩幾秒 */
+  .timer.think i { width: 34%; animation: thinkRun 1.7s ease-in-out infinite alternate; transition: none; } @keyframes thinkRun { from { transform: translateX(0); } to { transform: translateX(194%); } }
+  .timer-t .dots b { font-weight: 900; animation: thinkDot 1.2s infinite; } .timer-t .dots b:nth-child(2) { animation-delay: .2s; } .timer-t .dots b:nth-child(3) { animation-delay: .4s; } @keyframes thinkDot { 0%, 100% { opacity: .2; } 40% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .timer.think i, .timer-t .dots b { animation: none; } }
 /* 魔女的佳釀：復古彩色版畫風格。所有樣式都限制在 .bwx 裡，不影響其他遊戲 */
 @font-face { font-family: "BW Serif"; font-weight: 900; font-display: swap; src: url(brew/fonts/serif-black.woff) format("woff"); }
 @font-face { font-family: "BW Serif"; font-weight: 700; font-display: swap; src: url(brew/fonts/serif-bold.woff) format("woff"); }
@@ -1746,7 +1750,7 @@ body.qk-on { background: #FAF3E6; padding: 0; } .qk-on #banner, .qk-on #turnTip 
 @media (max-width: 680px) { .qkx .pv { grid-template-columns: 1fr; gap: 8px; } .qkx .pv dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; } .qkx .qk-dlg { --bh: 54px; --bf: 20px; } .qkx .db { padding: 10px 8px; } }
 @media (prefers-reduced-motion: reduce) { .qkx *, .qkx *::before { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition: none !important; } }
 </style>
-<script>window.MK_VERSION="aad2b48f2e";</script>
+<script>window.MK_VERSION="36c901367a";</script>
 </head>
 <body>
 <div id="app" class="wrap"></div>
@@ -2438,6 +2442,19 @@ function demoSongs() {
 // 同一個人連續 solo 首都載不到就不再為他換歌；連續換 row 首還是不行就照常播
 const GATE = { check: 700, step: 1500, lead: 900, max: 9000, solo: 3, row: 4 };
 
+// ───────── 電腦玩家的思考時間（毫秒：最短、最長）─────────
+// 每款遊戲的電腦都用 room.think("…") 取時間，要調快調慢只改這裡。
+const THINK = {
+  board: [3200, 5400], // 桌遊的一個回合：花磚物語、璀璨寶石、演化論出牌、風聲出牌
+  pass: [3400, 4800],  // 風聲：情報傳到面前，收不收
+  card: [2600, 4400],  // 撲克牌、麻將出一張
+  small: [1900, 2900], // 一個回合裡的小動作：餵一口食物、莊家補一張牌、麻將吃碰胡、立直後摸打
+  idle: [1100, 1500],  // 真人這一段已經沒事可做（吃飽了、棄牌了），電腦彼此之間快一點，免得大家乾等
+  hunt: [2800, 4200],  // 演化論獵捕
+  pick: [4000, 9000],  // 大家同時選：選食物卡、挑角色
+  plan: [7000, 15000], // 大家同時安排：十三支排牌、演化論一起出牌
+};
+
 // ───────── 房間與遊戲引擎 ─────────
 class Room {
   constructor(code, opts = {}) {
@@ -2452,6 +2469,7 @@ class Room {
     this.timerKind = null;
     this.onLearn = opts.onLearn || null;
     this.onFail = opts.onFail || null;
+    this.thinkScale = opts.thinkScale == null ? 1 : Number(opts.thinkScale); // 測試站可以讓電腦想快一點
     this.clipSync = !!opts.clipSync; // 聽歌作答的題目：等大家的手機都載好原曲才開始播
     this.deadSongs = {}; // 這個房間裡放不出來的歌：{ 歌 id: 原因 }
     this.introMs = opts.introMs || null; // 開場標題停多久：(玩法) => 毫秒，沒給就直接開始
@@ -2892,6 +2910,10 @@ class Room {
     else if (kind === "gtime") { if (pd && pd.kind === "guess" && pd.step === "answer") this.guessReveal(); }
   }
   // 回合倒數以外的小排程（公布提示、開放四選一、結算按鈴）：記在存檔裡，房主換人後才接得下去
+  think(kind) {
+    const r = THINK[kind] || THINK.card;
+    return Math.round((r[0] + Math.random() * (r[1] - r[0])) * this.thinkScale);
+  }
   later(ms, kind, data) {
     const it = { at: this.now() + ms, kind, data: data === undefined ? null : data, gid: this.gid };
     this.laters.push(it);
@@ -3729,6 +3751,7 @@ class Room {
       hand: me ? me.hand : [],
       pending,
       timerEndsAt: this.timerEndsAt,
+      botTime: /bot/.test(this.timerKind || ""),
       timerStartsAt: this.timerStartsAt,
       now: this.now(),
       log: this.log.slice(-15),
@@ -7998,8 +8021,8 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
     return out;
   }
   // 輪到電腦就排個短短的計時器，到時由 botMove 出手；輪到真人就用正常的時間
-  function turnTimer(room, id, sec) {
-    if (isBot(id)) room.setTimer(1600 + Math.floor(Math.random() * 1200), "p_bot"); // 電腦想一下再出牌，看得清楚
+  function turnTimer(room, id, sec, kind) {
+    if (isBot(id)) room.setTimer(room.think(kind || "card"), "p_bot"); // 電腦想一下再出牌，看得清楚
     else room.setTimer(sec * 1000, "p_turn");
   }
 
@@ -8511,7 +8534,8 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       ms.seats.forEach(function (id, i) { ms.hands[id] = d.slice(i * 13, i * 13 + 13).sort(function (a, b) { return pkr(a) - pkr(b) || SUITS.indexOf(cs(a)) - SUITS.indexOf(cs(b)); }); });
       ms.step = "arrange";
       var self = this;
-      ms.seats.forEach(function (id) { if (isBot(id)) ms.arr[id] = cpAuto(ms.hands[id]); });
+      // 電腦也要花時間排，不會一發牌就全部排好
+      ms.seats.forEach(function (id) { if (isBot(id)) room.later(room.think("plan"), "cp_bot", { id: id, n: ms.round }); });
       say(room, "第 " + ms.round + " 局：請排牌");
       room.setTimer(CP.arrange * 1000, "p_arrange");
     },
@@ -8527,6 +8551,13 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       if (!cpValid(arr)) fail("倒水了！要尾道 ≥ 中道 ≥ 頭道");
       ms.arr[pid] = arr;
       say(room, seatName(room, pid) + " 排好了");
+      if (ms.seats.every(function (id) { return ms.arr[id]; })) this.reveal(room);
+    },
+    later: function (room, kind, d) {
+      var ms = room.ms;
+      if (kind !== "cp_bot" || ms.step !== "arrange" || ms.round !== d.n || ms.arr[d.id]) return;
+      ms.arr[d.id] = cpAuto(ms.hands[d.id]);
+      say(room, seatName(room, d.id) + " 排好了");
       if (ms.seats.every(function (id) { return ms.arr[id]; })) this.reveal(room);
     },
     reveal: function (room) {
@@ -8644,7 +8675,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
     canAct: function (ms, id) { return ms.inHand.indexOf(id) >= 0 && !ms.folded[id] && !ms.allin[id]; },
     nextActor: function (ms, from) { var o = this.order(ms, from); for (var i = 0; i < o.length; i++) if (this.canAct(ms, o[i])) return o[i]; return null; },
     active: function (ms) { return ms.inHand.filter(function (id) { return !ms.folded[id]; }); },
-    setTurn: function (room, id) { var ms = room.ms; ms.turn = id; turnTimer(room, id, HD.turn); },
+    setTurn: function (room, id) { var ms = room.ms; ms.turn = id; var me = this; turnTimer(room, id, HD.turn, ms.seats.some(function (p) { return !isBot(p) && me.canAct(ms, p); }) ? "card" : "idle"); }, // 真人都棄牌了就快一點
     act: function (room, pid, a, d) {
       var ms = room.ms, self = this;
       if (ms.step !== "bet" || pid !== ms.turn) fail("還沒輪到你");
@@ -8859,12 +8890,11 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
         ms.bankOpen = true;
         var alive = ms.players.filter(function (id) { return !spec.value(ms.hands[id]).bust; });
         if (!alive.length) { say(room, "閒家都爆了，莊家不用要牌"); return this.settle(room); }
-        if (ms.banker === "cpu") {
-          while (spec.cpuHit(ms.bankHand)) ms.bankHand.push(ms.deck.pop());
-          say(room, "莊家的牌：" + ms.bankHand.map(ctxt).join(" "));
-          return this.settle(room);
-        }
         ms.step = "bank";
+        if (ms.banker === "cpu") { // 先翻開底牌，再一張一張補
+          say(room, "莊家翻牌：" + ms.bankHand.map(ctxt).join(" "));
+          return room.setTimer(room.think("small"), "p_bot");
+        }
         if (spec.value(ms.bankHand).stop) return this.settle(room);
         room.setTimer(BK.bank * 1000, "p_bank");
       },
@@ -8888,6 +8918,12 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
         if (kind === "p_bet" && ms.step === "bet") return this.startPlay(room);
         if (kind === "p_turn" && ms.step === "play") return this.playerMove(room, ms.turn, "stand");
         if (kind === "p_bank" && ms.step === "bank") return this.settle(room);
+        if (kind === "p_bot" && ms.step === "bank" && ms.banker === "cpu") {
+          if (!spec.cpuHit(ms.bankHand)) return this.settle(room);
+          ms.bankHand.push(ms.deck.pop());
+          say(room, "莊家補一張：" + ctxt(ms.bankHand[ms.bankHand.length - 1]));
+          return room.setTimer(room.think("small"), "p_bot");
+        }
         if (kind === "p_next" && ms.step === "settle") return this.newRound(room);
       },
       view: function (room, pid) {
@@ -9345,7 +9381,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
         var ms = room.ms;
         ms.turn = id; ms.drawn = drawn; ms.flags = flags || {}; ms.step = "turn"; ms.claim = null;
         ms.opts = this.selfOptions(room, id);
-        if (isBot(id)) room.setTimer(1700 + Math.floor(Math.random() * 1300), "p_bot"); // 電腦想一下再出牌，看得清楚
+        if (isBot(id)) room.setTimer(room.think(ms.riichi[id] ? "small" : "card"), "p_bot"); // 電腦想一下再出牌，看得清楚
         else room.setTimer((ms.riichi[id] && !ms.opts.tsumo ? 1.2 : MG.turn) * 1000, "p_turn");
       },
       ctx: function (room, id, tsumo, extra) {
@@ -9465,11 +9501,17 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
           if (o.ron || o.pon || o.kan || o.chi) { opts[id] = o; any = true; }
         }
         if (!any) return this.afterOffer(room, from, t, kakan);
-        ms.claim = { tile: t, from: from, kakan: kakan, opts: opts, choice: {} };
+        ms.claim = { tile: t, from: from, kakan: kakan, opts: opts, choice: {}, at: room.now() + room.think("small") };
         ms.step = "claim";
         Object.keys(opts).forEach(function (id) { if (isBot(id)) ms.claim.choice[id] = self.botClaim(room, id, opts[id], t); });
-        if (Object.keys(opts).every(function (id) { return ms.claim.choice[id]; })) return this.resolve(room);
+        if (Object.keys(opts).every(function (id) { return ms.claim.choice[id]; })) return this.settleClaim(room);
         room.setTimer(MG.claim * 1000, "p_claim");
+      },
+      // 大家都決定好了。電腦要吃碰胡的話先停一下，讓人看清楚打出來的是哪一張
+      settleClaim: function (room) {
+        var ms = room.ms, C = ms.claim, wait = (C.at || 0) - room.now();
+        if (wait > 0 && Object.keys(C.choice).some(function (id) { return isBot(id) && C.choice[id] !== "pass"; })) return room.setTimer(wait, "p_claim_bot");
+        this.resolve(room);
       },
       afterOffer: function (room, from, t, kakan) {
         var ms = room.ms;
@@ -9494,7 +9536,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
         if (choice === "kan" && !o.kan) fail("不能槓");
         if (choice.indexOf("chi:") === 0 && !(o.chi || []).some(function (p) { return "chi:" + p.join(",") === choice; })) fail("不能這樣吃");
         C.choice[pid] = choice;
-        if (Object.keys(C.opts).every(function (id) { return C.choice[id]; })) this.resolve(room);
+        if (Object.keys(C.opts).every(function (id) { return C.choice[id]; })) this.settleClaim(room);
       },
       resolve: function (room) {
         var ms = room.ms, C = ms.claim, self = this, n = ms.n;
@@ -9647,7 +9689,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       timer: function (room, kind) {
         var ms = room.ms;
         if (kind === "p_next" && ms.step === "result") return this.nextHand(room);
-        if (kind === "p_claim" && ms.step === "claim") {
+        if ((kind === "p_claim" || kind === "p_claim_bot") && ms.step === "claim") {
           var C = ms.claim;
           Object.keys(C.opts).forEach(function (id) { if (!C.choice[id]) C.choice[id] = C.opts[id].ron ? "ron" : "pass"; });
           return this.resolve(room);
@@ -11628,7 +11670,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
   function gone(room, id) { if (isBot(id)) return false; var p = room.player(id); return !p || !!p.left; }
 
   var EV = {
-    food: 60, play: 150, feed: 60, huntMs: 1700, eatMs: 750, easy: 22, maxStat: 6, slots: 3, hand: 3, extra: 1.4,
+    food: 60, play: 150, feed: 60, autoMs: 900, easy: 22, maxStat: 6, slots: 3, hand: 3, extra: 1.4,
     shell: 3, sentinel: 2, big: 3, small: 2, herd: 3, packPop: 3, pack: 2, // 獵捕和防禦
     neckAt: 2, neck2: 4, bite: 2, fat: 2, left: 1, // 長頸、搶食、儲糧、每次獵捕多留下的殘骸
     copies: { 2: 4, 3: 6, 4: 8, 5: 10, 6: 12 }, // 每種特性的張數：人越多牌越多，每局都大約 6～7 回合
@@ -11735,7 +11777,8 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       ms.step = "food";
       this.say(room, (ms.lastRound ? "最後一回合！" : "第 " + ms.round + " 回合：") + "每人蓋一張食物卡");
       if (ms.lastRound) bannerOf(room, "最後一回合", "這回合結束就計分");
-      ms.order.forEach(function (pid) { if (isBot(pid) || gone(room, pid)) self.botFood(room, pid); });
+      // 離開的人直接幫他選；電腦各自想一下再選
+      ms.order.forEach(function (pid) { if (gone(room, pid)) self.botFood(room, pid); else if (isBot(pid)) room.later(room.think("pick"), "ev_food", { p: pid, n: ms.round }); });
       if (this.allFood(ms)) return this.toPlay(room);
       room.setTimer(EV.food * 1000, "p_food");
     },
@@ -11766,16 +11809,29 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
         ms.snap[pid] = JSON.parse(JSON.stringify(P.sp)); ms.back[pid] = JSON.stringify({ hand: P.hand, sp: P.sp });
       });
       this.say(room, "大家一起出牌，都好了就同時翻開");
-      ms.order.forEach(function (pid) { if (isBot(pid) || gone(room, pid)) { self.botPlay(room, pid); ms.P[pid].done = true; } });
+      ms.order.forEach(function (pid) { if (gone(room, pid)) { self.botPlay(room, pid); ms.P[pid].done = true; } else if (isBot(pid)) room.later(room.think("plan"), "ev_play", { p: pid, n: ms.round }); });
       if (this.allDone(ms)) return this.toFeed(room);
       room.setTimer(EV.play * 1000, "p_turn");
     },
     allDone: function (ms) { return ms.order.every(function (pid) { return ms.P[pid].done; }); },
     turnTimer: function (room, sec) {
       var ms = room.ms, pid = ms.turn, auto = isBot(pid) || gone(room, pid) || (ms.step === "feed" && ms.P[pid].auto);
-      var ms1 = ms.step !== "feed" ? 1400 : this.willHunt(ms, pid) ? EV.huntMs : EV.eatMs;
-      room.setTimer(auto ? ms1 + Math.floor(Math.random() * 300) : sec * 1000, auto ? "p_bot" : "p_turn");
+      var hunt = ms.step === "feed" && this.willHunt(ms, pid), self = ms.step === "feed" && !isBot(pid) && !gone(room, pid); // 真人自己按了「自動餵食」，就不用演
+      var busy = ms.step === "feed" && this.humanHungry(room), wait = ms.step !== "feed" ? "board" : hunt ? (busy ? "hunt" : "small") : busy ? "small" : "idle";
+      room.setTimer(!auto ? sec * 1000 : self && !hunt ? EV.autoMs : room.think(wait), auto ? "p_bot" : "p_turn");
     },
+    later: function (room, kind, d) {
+      var ms = room.ms, P = d && ms.P[d.p];
+      this.fix(ms);
+      if (!P || ms.round !== d.n) return;
+      if (kind === "ev_food" && ms.step === "food" && !P.food) {
+        this.botFood(room, d.p);
+        if (this.allFood(ms)) { room.clearTimer(); this.toPlay(room); }
+      }
+      if (kind === "ev_play" && ms.step === "play" && !ms.turns && !P.done) { this.botPlay(room, d.p); this.playDone(room, d.p); }
+    },
+    // 還有沒有真人等著餵物種
+    humanHungry: function (room) { var ms = room.ms, me = this; return ms.order.some(function (p) { return !isBot(p) && !gone(room, p) && !ms.P[p].auto && ms.P[p].sp.some(function (s) { return me.canEat(ms, p, s); }); }); },
     willHunt: function (ms, pid) { var self = this; return ms.P[pid].sp.some(function (s) { return has(s, "carnivore") && self.canEat(ms, pid, s); }); },
     act: function (room, pid, a, d) {
       var ms = room.ms, P = ms.P[pid];
@@ -12334,7 +12390,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
   // 遊戲中途離開的人：輪到他時由電腦代打，免得整局卡住
   function gone(room, id) { if (isBot(id)) return false; var p = room.player(id); return !p || !!p.left; }
 
-  var FS = { pick: 40, play: 75, pass: 15, counter: 6, rumor: 20, rescue: 10, look: 25, bot: 2400, hand: 3, draw: 2 };
+  var FS = { pick: 40, play: 75, pass: 15, counter: 6, rumor: 20, rescue: 10, look: 25, hand: 3, draw: 2 };
   var FS_ID = { R: "潛伏戰線", B: "軍情處", G: "神秘人" };
   var FS_COL = { R: "紅色", B: "藍色", K: "假情報" };
   var FS_METHOD = { mi: "密電", zhi: "直達", wen: "文本" };
@@ -12461,7 +12517,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       ms.order.forEach(function (p) { this.draw(room, p, FS.hand); }, this);
       ms.turnNo = 0; ms.turn = ms.order[0];
       ms.step = "pick";
-      ms.order.forEach(function (p) { if (isBot(p)) ms.char[p] = ms.opts[p][Math.floor(Math.random() * 2)]; });
+      ms.order.forEach(function (p) { if (isBot(p)) room.later(room.think("pick"), "fs_pick", p); });
       bannerOf(room, "風聲", "每人一個祕密身分，傳情報、收情報：收到 3 張自己顏色的情報就獲勝！");
       this.say(room, "風聲開始！每人從 2 個角色裡挑 1 個");
       if (this.allPicked(ms)) return this.startTurn(room, ms.order[0]);
@@ -12537,7 +12593,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       this.say(room, "輪到 " + this.nm(ms, p) + exT + "：先出功能牌，再傳出一張情報", { by: p, kind: "turn" });
       this.timerFor(room, p, FS.play, "p_play");
     },
-    timerFor: function (room, p, sec, kind) { var ms = room.ms, auto = isBot(p) || gone(room, p); room.setTimer(auto ? Math.round((FS.bot + Math.floor(Math.random() * 900)) * (1 - 0.2 * this.tpOf(ms, p).u)) : sec * 1000, auto ? kind + "_bot" : kind); },
+    timerFor: function (room, p, sec, kind) { var ms = room.ms, auto = isBot(p) || gone(room, p); room.setTimer(auto ? Math.round(room.think(kind === "p_play" ? "board" : "pass") * (1 - 0.2 * this.tpOf(ms, p).u)) : sec * 1000, auto ? kind + "_bot" : kind); },
     act: function (room, pid, a, d) {
       var ms = room.ms, self = this;
       if (ms.step === "over") fail("遊戲結束了");
@@ -12871,7 +12927,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
         var p = dying[0], doc = ms.order.filter(function (q) { return ms.alive[q] && ms.char[q] === "doctor" && self.nerve(ms, q) >= FS_CHARS.doctor.u.c && !(ms.noSave && ms.noSave[p] === ms.turnNo); })[0];
         if (doc) {
           ms.step = "rescue"; ms.rescue = { p: p, doc: doc, rest: who };
-          if (isBot(doc) || gone(room, doc)) { ms.rescue.bot = true; room.setTimer(FS.bot, "p_rescue_bot"); }
+          if (isBot(doc) || gone(room, doc)) { ms.rescue.bot = true; room.setTimer(room.think("pass"), "p_rescue_bot"); }
           else room.setTimer(FS.rescue * 1000, "p_rescue");
           return;
         }
@@ -13163,6 +13219,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
     },
     later: function (room, kind, seq) {
       var ms = room.ms;
+      if (kind === "fs_pick" && ms.step === "pick" && !ms.char[seq]) return this.act(room, seq, "pickChar", { c: ms.opts[seq][Math.floor(Math.random() * 2)] });
       if (kind === "fs_bots" && ms.step === "pass" && ms.flowSeq === seq) this.botsInterrupt(room);
       if (kind === "fs_deny" && ms.step === "counter" && ms.denySeq === seq) this.botsDeny(room);
     },
@@ -13209,7 +13266,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
     askDeny: function (room) {
       var ms = room.ms;
       ms.denySeq = (ms.denySeq || 0) + 1;
-      if (ms.order.some(function (b) { return isBot(b) && ms.alive[b]; })) room.later(1300 + Math.floor(Math.random() * 1500), "fs_deny", ms.denySeq);
+      if (ms.order.some(function (b) { return isBot(b) && ms.alive[b]; })) room.later(room.think("small"), "fs_deny", ms.denySeq);
     },
     botsDeny: function (room) {
       var ms = room.ms, P = ms.pend, self = this;
@@ -13437,7 +13494,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
   // 遊戲中途離開的人：輪到他時由電腦代打
   function gone(room, id) { if (isBot(id)) return false; var p = room.player(id); return !p || !!p.left; }
 
-  var SP = { turn: 90, discard: 45, bot: 1200, goal: 15, maxTokens: 10, maxReserve: 3 };
+  var SP = { turn: 90, discard: 45, goal: 15, maxTokens: 10, maxReserve: 3 };
   var SP_COL = ["w", "u", "g", "r", "k"]; // 鑽石、藍寶石、祖母綠、紅寶石、黑瑪瑙；黃金是 y
   var SP_NAME = { w: "鑽石", u: "藍寶石", g: "祖母綠", r: "紅寶石", k: "黑瑪瑙", y: "黃金" };
   // 發展卡：[等級, 分數, {相對顏色: 數量}]；相對顏色 0 是卡片本身的顏色，1～4 依序往後數
@@ -13494,7 +13551,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
     nm: function (ms, p) { return ms.names[p] || "?"; },
     turnTimer: function (room, sec) {
       var ms = room.ms, auto = isBot(ms.turn) || gone(room, ms.turn);
-      room.setTimer(auto ? SP.bot + Math.floor(Math.random() * 600) : sec * 1000, auto ? "p_bot" : ms.step === "discard" ? "p_discard" : "p_turn");
+      room.setTimer(auto ? room.think(ms.step === "discard" ? "small" : "board") : sec * 1000, auto ? "p_bot" : ms.step === "discard" ? "p_discard" : "p_turn");
     },
     bonus: function (P) { var b = { w: 0, u: 0, g: 0, r: 0, k: 0 }; P.cards.forEach(function (c) { b[c.c]++; }); return b; },
     points: function (P) { var s = 0; P.cards.forEach(function (c) { s += c.pt; }); return s + P.nobles.length * 3; },
@@ -13706,7 +13763,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
   function isBot(id) { return String(id).indexOf("bot") === 0; }
   function gone(room, id) { if (isBot(id)) return false; var p = room.player(id); return !p || !!p.left; }
 
-  var AZ = { turn: 60, bot: 1100 };
+  var AZ = { turn: 60 };
   var AZ_NAME = ["藍", "黃", "紅", "黑", "冰藍"];
   var AZ_FLOOR = [-1, -1, -2, -2, -2, -3, -3];
   var AZ_FAC = { 2: 5, 3: 7, 4: 9 };
@@ -13752,7 +13809,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
     },
     turnTimer: function (room) {
       var ms = room.ms, auto = isBot(ms.turn) || gone(room, ms.turn);
-      room.setTimer(auto ? AZ.bot + Math.floor(Math.random() * 600) : AZ.turn * 1000, auto ? "p_bot" : "p_turn");
+      room.setTimer(auto ? room.think("board") : AZ.turn * 1000, auto ? "p_bot" : "p_turn");
     },
     // 這一行能不能放這個顏色
     lineOk: function (P, r, color) {
@@ -14413,6 +14470,13 @@ MKHost.prototype.artistExtras = function (names, bankSongs) {
 
 // 開場標題停多久：音樂類要等大家靜下來聽，停 15 秒；其他遊戲 8 秒。測試站（localhost）預設不停
 var MK_INTRO_MUSIC = ["kill", "relay", "guess", "keyword", "kwchain", "timeline", "hum", "cards", "emoji", "quiz", "fill", "bingo"];
+// 電腦玩家的思考時間：正式站照 engine.js 的 THINK；測試站預設想快一點，build.py --think 1 可以用原本的速度
+function mkThinkScale() {
+  var cfg = window.MK_CONFIG || {};
+  if (cfg.think != null) return Number(cfg.think);
+  return /localhost/.test(cfg.firebaseUrl || "") ? 0.5 : 1;
+}
+
 function mkIntroMs(mode) {
   var cfg = window.MK_CONFIG || {};
   if (/localhost/.test(cfg.firebaseUrl || "") && !cfg.intro) return 0;
@@ -14423,6 +14487,7 @@ MKHost.prototype.makeRoom = function (opts) {
   return new Room(this.code, {
     introMs: mkIntroMs,
     clipSync: true,
+    thinkScale: mkThinkScale(),
     onFail: function (msg) { self.room.players.forEach(function (p) { self.notice(p.id, msg); }); },
     mode: opts.mode,
     demo: opts.demo,
@@ -19432,8 +19497,16 @@ MKHost.prototype.flush = function () {
     return h;
   }
 
+  // 電腦在想的時候寫「○○ 思考中」，不要顯示倒數（一看就知道幾秒後會出手，很像機器）
+  function thinker() {
+    var P = S.party || {}, id = P.step === "pass" && P.flow ? P.flow.at : P.step === "rumor" && P.rumor ? P.rumor.who : P.step === "claim" || P.step === "rescue" ? null : P.turn;
+    if (P.step === "bank") return (P.bankName || "莊家") + " 思考中";
+    if (!id || !P.names || !P.names[id]) return "電腦思考中";
+    return P.names[id] + (String(id).indexOf("bot") === 0 ? " 思考中" : P.players && P.players[id] && P.players[id].auto ? " 自動餵食中" : "（電腦代打）思考中");
+  }
   function timerBar() {
     if (!S.timerEndsAt) return "";
+    if (S.botTime) return '<div class="timer think"><i></i></div><div class="timer-t think">' + esc(thinker()) + '<span class="dots" aria-hidden="true"><b>・</b><b>・</b><b>・</b></span></div>';
     var start = S.timerStartsAt || S.now, total = Math.max(1, S.timerEndsAt - start);
     return '<div class="timer"><i data-ends="' + S.timerEndsAt + '" data-total="' + total + '"></i></div><div class="timer-t" data-ends-t="' + S.timerEndsAt + '" data-start="' + start + '"></div>';
   }
