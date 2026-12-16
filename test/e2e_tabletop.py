@@ -99,22 +99,25 @@ with sync_playwright() as pw:
 
     # ── 郎中闖江湖 ──
     ps = setup("quacks", 2); a, b = ps
-    for p in ps: p.wait_for_selector("[data-a=qkDraw]", timeout=8000)
+    for p in ps: p.wait_for_selector("#qka-draw", timeout=8000)
+    def blue(p):
+        if p.locator(".qk-blue").count(): p.locator('.qk-blue [data-a="x.blue"]').last.click(); p.wait_for_timeout(250)
     for p in ps:
         for _ in range(3):
-            if p.locator("[data-a=qkBlue]").count(): p.locator("[data-a=qkBlue]").first.click()
-            if p.locator("[data-a=qkDraw]").count(): p.click("[data-a=qkDraw]"); p.wait_for_timeout(200)
-    check(a.locator(".qk-svg .qk-chips > g").count() >= 1 and a.locator(".qk-svg .qk-next").count() == 1 and a.locator(".qk-gauge .pips i").count() == 7, "郎中：抽的材料畫在鍋子的螺旋格上，下一格有標示，旁邊有櫻桃炸彈壓力計")
+            blue(p)
+            if p.locator("#qka-draw:not([disabled])").count(): p.click("#qka-draw"); p.wait_for_timeout(300)
+    check(a.locator(".qk-pot .ch").count() >= 1 and a.locator(".qk-pot .nx").count() == 1 and a.locator(".qk-gauge .fu").count() == 1, "郎中：抽的材料畫在鍋子的螺旋格上，下一格有標示，旁邊有櫻桃炸彈引信（完整檢查在 e2e_quacks.py）")
     a.screenshot(path=SHOTS + "tt_quacks.png", full_page=True)
     for p in ps:
-        if p.locator("[data-a=qkBlue]").count(): p.locator("[data-a=qkBlue]").first.click(); p.wait_for_timeout(200)
-        if p.locator("[data-a=qkStop]").count(): p.click("[data-a=qkStop]")
-    check(wait_for(lambda: a.locator(".qk-eval").count() == 1, 8000), "郎中：停手後結算")
+        blue(p)
+        if p.locator("#qka-stop:not([disabled])").count(): p.click("#qka-stop")
+    check(wait_for(lambda: a.locator(".qk-res").count() == 1, 8000), "郎中：停手後結算")
     a.screenshot(path=SHOTS + "tt_quacks_buy.png", full_page=True)
     for p in ps:
-        if p.locator("[data-a=qkChoose]").count(): p.locator("[data-a=qkChoose]").first.click(); p.wait_for_timeout(200)
-        p.click("[data-a=qkDone]")
-    check(wait_for(lambda: "第 2／9 回合" in a.inner_text("#app"), 8000), "郎中：進入第 2 回合")
+        p.wait_for_selector(".s-buy", timeout=8000)
+        if p.locator("#qkc-vp").count(): p.click("#qkc-vp"); p.wait_for_timeout(300)
+        p.click("#qka-done")
+    check(wait_for(lambda: "2 / 9" in a.inner_text(".qk-top .rd"), 8000), "郎中：進入第 2 回合")
     close(ps)
 
     # ── 幽靈筆跡（4 人兩隊）──

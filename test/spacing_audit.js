@@ -3,7 +3,7 @@
   const out = [], lines = [];
   const vis = (el) => { for (let e = el; e && e !== document.documentElement; e = e.parentElement) { const s = getComputedStyle(e); if (s.display === "none" || s.visibility === "hidden" || +s.opacity === 0) return false; if (e.tagName === "DETAILS" && !e.open && !el.closest("summary")) return false; } return true; };
   const sel = (e) => { const p = []; for (let k = 0; e && k < 3 && e.id !== "app" && e.tagName !== "BODY"; k++, e = e.parentElement) p.unshift(e.tagName.toLowerCase() + (typeof e.className === "string" && e.className.trim() ? "." + e.className.trim().split(/\s+/).filter(c => !/^(on|me|sel|ok|off|g-\w+|c\d|t[PLW]|f\d|n\d|rd|bk|hs|turn|dead|out)$/.test(c)).slice(0, 2).join(".") : "")); return p.join(">"); };
-  const FACE = ".uno-card,.pc,.mj,.nm-card,.lb-card,.hg-card,.ll-card,.mf-card,.ck-card,.cl-card,.qk-chip,.qk-svg,svg,.bingo-cell,.ab-stone,.die,.bw-card,.bw-strip,.mq-face,.mq-back,canvas,.fi-tile,.ev-card,.fs-card,.fs-back";
+  const FACE = ".uno-card,.pc,.mj,.nm-card,.lb-card,.hg-card,.ll-card,.mf-card,.ck-card,.cl-card,.qm,.qk-pot,.it,.bn,svg,.bingo-cell,.ab-stone,.die,.bw-card,.bw-strip,.mq-face,.mq-back,canvas,.fi-tile,.ev-card,.fs-card,.fs-back";
   const roots = [document.getElementById("app") || document.body];
   const ov = document.querySelector(".overlay:not(#banner)") || document.querySelector(".bw-drawer");
   const w = document.createTreeWalker(ov || roots[0], NodeFilter.SHOW_TEXT);
