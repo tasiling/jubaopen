@@ -585,7 +585,9 @@
     else if (S.status === "intro") html = ownIntro() ? ownIntro().intro() : introView();
     else html = gameView();
     if (newVer) html = '<div class="update-bar"><span>✨ 網站有新版本了</span><button class="btn small primary" data-a="reloadApp">更新</button></div>' + html;
-    var next = document.createElement("div"), fv = session && (fullView() || ownIntro()), fvCls = fv ? fv.cls || "bw-on" : "";
+    // 整頁畫面的樣式開關：skin 掛在 html（出包魔法師），cls 掛在 body（13道線索 cl-on），都沒寫就是魔女的佳釀的 bw-on
+    var next = document.createElement("div"), own = session && S ? fullView() || ownIntro() : null, fvCls = own && !own.skin ? own.cls || "bw-on" : "";
+    setSkin(own);
     if (fvCls !== fvOn) { if (fvOn) document.body.classList.remove(fvOn); if (fvCls) document.body.classList.add(fvCls); fvOn = fvCls; window.scrollTo(0, 0); }
     next.innerHTML = emo(html);
     app.querySelectorAll("[data-mk]").forEach(function (el) { el.removeAttribute("data-mk"); });
@@ -603,6 +605,7 @@
     var ph = !session || !S ? "home" : S.status === "ended" ? lastPh : (S.status === "lobby" ? "lobby" : S.status + "|" + (S.gid || ""));
     if (ph !== lastPh) { lastPh = ph; window.scrollTo(0, 0); }
     turnTipSoon();
+    if (own && own.after) own.after();
   }
   var lastPh = "home", fvOn = "";
   // 輪到我、可是能按的東西都在畫面外：浮出「輪到你了」，點一下捲過去
@@ -893,13 +896,26 @@
   }
 
   // 這些遊戲的桌面上已經有每個人的名字和分數，上面不重複列（手機才不用一直往下滑），只留下離線、離開的人
-  var SEATS_BELOW = { abraca: 1, halli: 1, masq: 1, fengsheng: 1, evolution: 1, island: 1, pandemic: 1, clues13: 1, big2: 1, sevens: 1, fishing: 1, holdem: 1, blackjack: 1, tenhalf: 1, mjtw: 1, mjjp: 1, splendor: 1, azul: 1 };
+  var SEATS_BELOW = { halli: 1, masq: 1, fengsheng: 1, evolution: 1, island: 1, pandemic: 1, clues13: 1, big2: 1, sevens: 1, fishing: 1, holdem: 1, blackjack: 1, tenhalf: 1, mjtw: 1, mjjp: 1, splendor: 1, azul: 1 };
   function endButtons() {
     if (S.hostId !== S.me) return '<p class="muted">等房主決定：再玩一次，或回房間換一款</p>';
     return '<div class="end-btns"><button class="btn primary" data-a="again">' + GI("again", "bi") + '再玩一次' + esc(MODE_NAME[S.mode]) + '</button><button class="btn cyan" data-a="restart">' + GI("tent", "bi") + '回房間換遊戲</button></div>';
   }
-  // 有自己全螢幕畫面的遊戲（魔女的佳釀 src/brew/view.js、13道線索 src/clues/view.js）：從開場到結束都由它接手，不畫共用的外框
+  // 有自己全螢幕畫面的遊戲（魔女的佳釀 src/brew/view.js、出包魔法師 src/abraca/view.js、13道線索 src/clues/view.js）：從開場到結束都由它接手，不畫共用的外框
   function fullView() { var v = S && (S.status === "playing" || S.status === "ended") && S.party && window.MK_VIEWS && MK_VIEWS[S.party.kind]; return v && v.full && v.full(S.party) ? v : null; }
+  // 整頁畫面有自己的樣式時（skin，例如出包魔法師的 wz-on）：畫面打開才掛上 class，離開就拿掉；選到那款遊戲就先載圖
+  var skinNow = "";
+  function setSkin(own) {
+    var mv = session && S && window.MK_VIEWS && MK_VIEWS[S.mode], skin = (own && own.skin) || "";
+    if (mv && mv.preload) mv.preload();
+    if (skin === skinNow) return;
+    var root = document.documentElement, tc = document.querySelector('meta[name="theme-color"]');
+    if (skinNow) root.classList.remove(skinNow);
+    if (skin) root.classList.add(skin);
+    if (tc) tc.setAttribute("content", skin && own.theme ? own.theme : "#0a0614");
+    skinNow = skin;
+    window.scrollTo(0, 0);
+  }
   function ownIntro() { var v = S && S.status === "intro" && window.MK_VIEWS && MK_VIEWS[S.mode]; return v && v.intro ? v : null; }
   function gameView() {
     var relay = S.mode !== "kill", party = !!S.party, FV = fullView();
@@ -1927,40 +1943,6 @@
 
   // ═════════ 新桌遊：出包魔法師、13道線索、詐賭巫師、郎中闖江湖、幽靈筆跡 ═════════
   function hp(n, max) { var s = ""; for (var i = 0; i < max; i++) s += GI(i < n ? "e-heart" : "e-heartx", "e"); return s; }
-  // ── 出包魔法師 ──
-  // 勝利條件＋每個人的進度（出包魔法師等用）
-  function goalBar(title, ids, val, goal, unit, how) {
-    return '<div class="goal-bar"><div class="gb-head">🏆 ' + esc(title) + '</div><div class="gb-rows">' + ids.map(function (id) {
-      var v = val(id), pct = Math.max(0, Math.min(100, v / goal * 100));
-      return '<div class="gb-row' + (id === S.me ? " me" : "") + '"><span>' + N(id) + '</span><div class="gb-track"><i style="width:' + pct + '%"></i></div><b>' + v + " / " + goal + (unit ? " " + unit : "") + "</b></div>";
-    }).join("") + "</div>" + (how ? '<div class="gb-how">' + esc(how) + "</div>" : "") + "</div>";
-  }
-  function abracaView(P) {
-    var me = S.me, mine = P.step === "turn" && P.turn === me, h = "", ov = P.step === "roundEnd";
-    h += '<div class="head">' + (ov ? "這一輪結束！" : mine ? (P.casts ? "繼續施法，或收手" : "輪到你：喊一個咒語") : "輪到 " + N(P.turn)) + "</div>";
-    h += goalBar("先拿到 " + P.goal + " 分的人贏", P.order, function (id) { return P.pts[id] || 0; }, P.goal, "分", "得分：打倒別人 +3・回合結束時其他活著的人各 +1・一口氣用完手上的石頭 +3（每輪最多 3 分）");
-    h += '<div class="ab-info">第 ' + P.roundNo + " 輪・石堆剩 " + P.pile + " 顆・秘密石 " + P.secret + " 顆" + (P.roll ? "・🎲 擲出 " + P.roll : "") + "</div>";
-    if (P.last) h += '<div class="desc">' + esc(P.last.text) + "</div>";
-    h += timerBar();
-    // 每種咒語：總數、用掉、看得到的
-    var seenN = {}; for (var k = 1; k <= 8; k++) seenN[k] = 0;
-    P.order.forEach(function (id) { if (id !== me) P.racks[id].forEach(function (x) { if (x) seenN[x]++; }); });
-    (P.myOwls || []).forEach(function (x) { seenN[x]++; });
-    h += '<div class="ab-seats">' + P.order.map(function (id) {
-      var rack = P.racks[id].map(function (x) { return '<span class="ab-st' + (x ? " s" + x : " hid") + '">' + (x || "?") + "</span>"; }).join("");
-      return '<div class="ab-seat' + (P.turn === id && !ov ? " turn" : "") + (id === me ? " me" : "") + '"><div class="ab-who"><b>' + N(id) + (id === me ? "（你）" : "") + '</b><span class="ab-hp">' + hp(P.life[id], 6) + "</span><small>" + P.pts[id] + " 分" + (P.owlN[id] ? "・🦉" + P.owlN[id] : "") + '</small></div><div class="ab-rack">' + rack + "</div>" +
-        (ov && P.result && P.result.gain[id] ? '<div class="ab-gain">+' + P.result.gain[id] + " 分</div>" : "") + "</div>";
-    }).join("") + "</div>";
-    if ((P.myOwls || []).length) h += '<div class="heard">🦉 你偷看的秘密石：' + P.myOwls.map(function (x) { return x + " 號"; }).join("、") + "</div>";
-    h += '<div class="ab-book">' + P.spells.map(function (s, i) {
-      var k = i + 1, left = k - P.used[k] - seenN[k], can = mine && k >= P.chain;
-      return '<button class="ab-sp s' + k + (can ? "" : " off") + '"' + (can ? ' data-a="abCast" data-v="' + k + '"' : " disabled") + '><span class="no">' + k + '</span><b>' + esc(s.n) + "</b><small>" + esc(s.d) + '</small><i>共 ' + k + "・用掉 " + P.used[k] + "・你看不到的 " + Math.max(0, left) + "</i></button>";
-    }).join("") + "</div>";
-    if (mine && P.casts) h += '<div class="row" style="justify-content:center"><button class="btn" data-a="abStop">收手，換下一位</button></div>';
-    if (mine && P.chain) h += '<div class="muted small-t" style="text-align:center">接下來只能喊 ' + P.chain + " 號以上</div>";
-    return h;
-  }
-
   // ── 詐賭巫師 ──
   var cmBet = [], cmSel = null, cmKey = null, cmDetect = false;
   function cmSpellName(P, k) { var s = P.spells[k]; return s.n; }
@@ -2570,7 +2552,7 @@
   function partyView() {
     var P = S.party;
     if (!P) return '<div class="head">準備中…</div>';
-    var fn = { timeline: timelineView, undercover: undercoverView, justone: justoneView, hum: humView, keyword: keywordView, draw: drawView, telephone: telephoneView, dice: diceView, cards: cardsView, kwchain: kwchainView, halli: halliView, uno: unoView, emoji: emojiView, quiz: quizView, fill: fillView, bingo: bingoView, liarbar: liarbarView, nimmt: nimmtView, roach: roachView, letter: letterView, muffin: muffinView, masq: masqView, big2: big2View, sevens: sevensView, fishing: fishingView, chinese: chineseView, holdem: holdemView, blackjack: bankView, tenhalf: bankView, mahjong: mjView, abraca: abracaView, cheaty: cheatyView, quacks: quacksView, phantom: phantomView }[P.kind];
+    var fn = { timeline: timelineView, undercover: undercoverView, justone: justoneView, hum: humView, keyword: keywordView, draw: drawView, telephone: telephoneView, dice: diceView, cards: cardsView, kwchain: kwchainView, halli: halliView, uno: unoView, emoji: emojiView, quiz: quizView, fill: fillView, bingo: bingoView, liarbar: liarbarView, nimmt: nimmtView, roach: roachView, letter: letterView, muffin: muffinView, masq: masqView, big2: big2View, sevens: sevensView, fishing: fishingView, chinese: chineseView, holdem: holdemView, blackjack: bankView, tenhalf: bankView, mahjong: mjView, cheaty: cheatyView, quacks: quacksView, phantom: phantomView }[P.kind];
     var html = fn ? fn(P) : window.MK_VIEWS && MK_VIEWS[P.kind] ? MK_VIEWS[P.kind].view(P) : "";
     var pc = partyAnsClip() || (P.kind === "cards" && P.step === "reveal" ? P.clip : null);
     return html + (pc ? ansReplayBtn(pc) : "");
@@ -3179,8 +3161,6 @@
     if (a === "setMasqSet") return send({ t: "settings", masqSet: v });
     if (a === "setBots") return send({ t: "settings", bots: Number(v) });
     if (a === "setBanker") return send({ t: "settings", banker: v });
-    if (a === "abCast") return send({ t: "act", a: "cast", n: Number(v) });
-    if (a === "abStop") return send({ t: "act", a: "stop" });
     if (a === "cmBet") { var bi3 = cmBet.indexOf(Number(v)); if (bi3 >= 0) cmBet.splice(bi3, 1); else if (cmBet.length < 3) cmBet.push(Number(v)); return render(); }
     if (a === "cmBetGo") return send({ t: "act", a: "bet", fighters: cmBet.join(",") });
     if (a === "cmSel") { cmSel = cmSel === Number(v) ? null : Number(v); return render(); }
@@ -3335,7 +3315,10 @@
   // 給外掛的遊戲畫面用的小工具（src/bigui.js）
   window.MK_UI = {
     N: N, esc: esc, GI: GI, timerBar: timerBar, vol: function () { return volControl() + (soundHelp ? soundHelpBox() : ""); }, toast: function (t) { toast(t); }, render: function () { render(); },
-    now: function () { return fb.now(); }, volPct: function () { return Math.round(vol * 100); }, S: function () { return S; }, send: function (a, d) { var o = { t: "act", a: a }; for (var k in d || {}) o[k] = d[k]; send(o); },
+    S: function () { return S; }, send: function (a, d) { var o = { t: "act", a: a }; for (var k in d || {}) o[k] = d[k]; send(o); },
+    // 整頁版面共用的零件：遊戲廳標誌、音量面板、目前打開了哪些面板
+    now: function () { return fb.now(); }, volPct: function () { return Math.round(vol * 100); }, logoMini: logoMini, volControl: volControl, soundHelpBox: soundHelpBox,
+    state: function () { return { vol: vol, volOpen: volOpen, soundHelp: soundHelp, rulesOpen: rulesOpen, leaveAsk: leaveAsk }; },
   };
   // 只在本機測試環境：直接改主機上的房間狀態（e2e 用來快轉計時）
   window.MK_TEST_ROOM = function (fn) {

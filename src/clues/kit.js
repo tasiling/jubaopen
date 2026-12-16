@@ -1,6 +1,6 @@
 // 13道線索：共用元件（牌框、牌背、線索牌、記號、圖示、按鈕）。圖案都是向量，文字一律是網頁文字
 (function () {
-  var K = window.MK_CLUES, BASE = "clues/art/", VER = "1";
+  var K = window.MK_CLUES, BASE = "clues/art/", VER = "@@CLUES_V@@";
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function r1(v) { return Math.round(v * 10) / 10; }
   // ── 牌框輪廓：人物圓拱、地點階梯、兇器八角；N 是牌背和橫牌用的缺角框 ──

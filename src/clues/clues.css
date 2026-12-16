@@ -1,8 +1,8 @@
 /* 13道線索：1930 年代裝飾藝術風格。所有樣式都限制在 .clx 裡，不影響其他遊戲 */
-@font-face { font-family: "CL Serif"; font-weight: 900; font-display: swap; src: url(clues/fonts/serif-900.woff) format("woff"); }
-@font-face { font-family: "CL Serif"; font-weight: 700; font-display: swap; src: url(clues/fonts/serif-700.woff) format("woff"); }
-@font-face { font-family: "CL Sans"; font-weight: 700; font-display: swap; src: url(clues/fonts/sans-700.woff) format("woff"); }
-@font-face { font-family: "CL Sans"; font-weight: 400; font-display: swap; src: url(clues/fonts/sans-400.woff) format("woff"); }
+@font-face { font-family: "CL Serif"; font-weight: 900; font-display: swap; src: url(clues/fonts/serif-900.woff?v=@@CLUES_V@@) format("woff"); }
+@font-face { font-family: "CL Serif"; font-weight: 700; font-display: swap; src: url(clues/fonts/serif-700.woff?v=@@CLUES_V@@) format("woff"); }
+@font-face { font-family: "CL Sans"; font-weight: 700; font-display: swap; src: url(clues/fonts/sans-700.woff?v=@@CLUES_V@@) format("woff"); }
+@font-face { font-family: "CL Sans"; font-weight: 400; font-display: swap; src: url(clues/fonts/sans-400.woff?v=@@CLUES_V@@) format("woff"); }
 
 .clx {
   --navy: #082D38; --navy2: #0E3B48; --green: #176858; --green-h: #126153; --jade: #328D72; --gold: #EAB854; --ivory: #FFF0CD; --paper: #FFFAEC; --line: #A7B4AB; --mint: #D7EED8; --red: #B94737; --red-h: #9F3A2C; --amber: #805400; --best: #11613E; --soft: #4B646B; --struck: #5E7278;

@@ -348,19 +348,7 @@
   .mq-rules { margin-top: 12px; background: rgba(10,6,20,.4); border-radius: 12px; padding: 8px 12px; } .mq-rules summary { cursor: pointer; color: var(--mute); }
   .mq-rule { display: grid; grid-template-columns: 30px 70px 1fr; align-items: center; gap: 6px; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,.06); font-size: 13px; } .mq-rule span { font-size: 20px; } .mq-rule small { color: var(--mute); }
   /* 出包魔法師 */
-  .ab-info { text-align: center; font-size: 12px; color: var(--mute); margin: 2px 0 6px; }
-  .ab-seats { display: grid; gap: 6px; margin: 6px 0; }
-  .ab-seat { border-radius: 12px; padding: 6px 8px; background: rgba(10,6,20,.5); border: 2px solid transparent; } .ab-seat.turn { border-color: var(--accent); box-shadow: var(--glow-p); } .ab-seat.me { background: rgba(61,255,168,.07); }
-  .ab-who { display: flex; align-items: center; gap: 8px; font-size: 14px; } .ab-who small { margin-left: auto; color: var(--warn); font-weight: 700; } .ab-hp { color: #ff5577; letter-spacing: 1px; font-size: 13px; }
-  .ab-rack { display: flex; gap: 4px; margin-top: 5px; flex-wrap: wrap; } .ab-gain { color: var(--good); font-weight: 800; font-size: 13px; margin-top: 3px; }
-  .ab-st { width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 900; font-size: 15px; color: #fff; box-shadow: inset 0 -3px 0 rgba(0,0,0,.3), 0 2px 4px rgba(0,0,0,.4); }
-  .ab-st.hid { background: repeating-linear-gradient(45deg, #3b2a6b 0 4px, #2a1d4d 4px 8px); color: #cdbfff; }
   .s1 { --sc: #e8432b; } .s2 { --sc: #5b3a8c; } .s3 { --sc: #ff8ac6; } .s4 { --sc: #8a6a3d; } .s5 { --sc: #3d6bff; } .s6 { --sc: #4fc3e8; } .s7 { --sc: #ff7a1a; } .s8 { --sc: #2fbf71; }
-  .ab-st[class*=" s"] { background: var(--sc); }
-  .ab-book { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; margin: 8px 0; }
-  .ab-sp { text-align: left; border-radius: 12px; padding: 7px 8px; border: 2px solid var(--sc); background: color-mix(in srgb, var(--sc) 18%, #120a24); color: var(--ink, #fff); display: grid; grid-template-columns: 28px 1fr; gap: 0 6px; cursor: pointer; }
-  .ab-sp .no { grid-row: span 3; width: 26px; height: 26px; border-radius: 50%; background: var(--sc); display: flex; align-items: center; justify-content: center; font-weight: 900; }
-  .ab-sp b { font-size: 14px; } .ab-sp small { font-size: 11px; opacity: .85; } .ab-sp i { font-style: normal; font-size: 10.5px; color: var(--mute); } .ab-sp.off { opacity: .45; cursor: default; }
   /* 13道線索 */
     display: inline-flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; font: inherit; overflow: hidden; vertical-align: top;
     background: radial-gradient(circle at 50% 38%, rgba(var(--cr), .38), rgba(var(--cr), 0) 58%), linear-gradient(172deg, var(--t1), var(--t2));
@@ -420,16 +408,6 @@
   button.mj.legal { box-shadow: 0 0 0 2px var(--good), 0 0 12px rgba(61,255,168,.6); }
   .update-bar { position: sticky; top: 8px; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; padding: 10px 12px 10px 16px; border-radius: 14px;
     background: linear-gradient(100deg, #3a1f6e, #5a1f6e); border: 1px solid rgba(255,210,63,.6); box-shadow: 0 6px 18px rgba(0,0,0,.45); font-weight: 800; font-size: 14px; color: #fff3c4; }
-  .goal-bar { margin: 4px 0 10px; padding: 10px 12px; border-radius: 14px; background: linear-gradient(100deg, rgba(255,216,77,.13), rgba(255,216,77,.03)); border: 1px solid rgba(255,216,77,.4); }
-  .goal-bar .gb-head { font-size: 16px; font-weight: 900; color: #fff3c4; letter-spacing: 1px; margin-bottom: 8px; }
-  .goal-bar .gb-head svg.ic.e { width: 22px; height: 22px; }
-  .goal-bar .gb-rows { display: grid; gap: 5px; }
-  .goal-bar .gb-row { display: grid; grid-template-columns: minmax(48px, auto) 1fr auto; align-items: center; gap: 8px; font-size: 13px; }
-  .goal-bar .gb-row span { color: #e9e2ff; white-space: nowrap; } .goal-bar .gb-row.me span { color: var(--good); font-weight: 800; }
-  .goal-bar .gb-row b { font-variant-numeric: tabular-nums; color: #ffe39a; font-size: 13px; }
-  .goal-bar .gb-track { height: 8px; border-radius: 99px; background: rgba(255,255,255,.1); overflow: hidden; }
-  .goal-bar .gb-track i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #ffd23f, #ff9a3c); }
-  .goal-bar .gb-how { margin-top: 8px; font-size: 12px; line-height: 1.6; color: var(--muted); }
   .mj-dora { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px 14px; margin: 4px auto 10px; padding: 10px 12px; border-radius: 14px; max-width: 420px;
     background: linear-gradient(100deg, rgba(255,210,63,.14), rgba(255,210,63,.04)); border: 1px solid rgba(255,210,63,.45); }
   .mj-dora .md-col { display: grid; justify-items: center; gap: 4px; } .mj-dora small { font-size: 12px; color: #ffe39a; font-weight: 700; letter-spacing: 1px; }
@@ -675,9 +653,8 @@
   .ranklist div { display: flex; justify-content: space-between; gap: 20px; padding: 6px 0; font-size: 20px; border-bottom: 1px solid var(--line); }
 
   /* ── 統一風格：玻璃面板、霓虹卡牌 ── */
-  .ab-seat, .mf-seat, .mf-stack, .mf-last, .ll-seat, .hg-seat, .ck-front, .mq-seat, .cm-f, .qk-me, .qk-others > div, .ph-team, .nm-row, .uno-seats span, .dice-bid, .ph-q, .ph-obj, .mq-opt, .mq-rules, .ck-btn, .dice-faces button, .qk-item { background: linear-gradient(180deg, rgba(40,28,82,.72), rgba(15,9,32,.78)); border: 1px solid var(--line); box-shadow: inset 0 1px 0 rgba(255,255,255,.09); }
-  .ab-seat.turn, .mf-seat.turn, .ll-seat.turn, .hg-seat.turn, .ck-front.turn, .mq-seat.turn { border-color: var(--accent); box-shadow: var(--glow-p), inset 0 1px 0 rgba(255,255,255,.09); }
-  .ab-seat.me { border-color: rgba(62,242,255,.6); }
+  .mf-seat, .mf-stack, .mf-last, .ll-seat, .hg-seat, .ck-front, .mq-seat, .cm-f, .qk-me, .qk-others > div, .ph-team, .nm-row, .uno-seats span, .dice-bid, .ph-q, .ph-obj, .mq-opt, .mq-rules, .ck-btn, .dice-faces button, .qk-item { background: linear-gradient(180deg, rgba(40,28,82,.72), rgba(15,9,32,.78)); border: 1px solid var(--line); box-shadow: inset 0 1px 0 rgba(255,255,255,.09); }
+  .mf-seat.turn, .ll-seat.turn, .hg-seat.turn, .ck-front.turn, .mq-seat.turn { border-color: var(--accent); box-shadow: var(--glow-p), inset 0 1px 0 rgba(255,255,255,.09); }
   .uno-seats span.turn { background: linear-gradient(180deg, #ff7ae4, #ff2fc4); border-color: #ff9be9; color: #2a0022; box-shadow: var(--glow-p); }
   .ck-btn.on, .dice-faces button.on { border-color: var(--cyan); background: rgba(62,242,255,.14); box-shadow: var(--glow-c); }
   .nm-row { padding: 5px 7px; border-radius: 12px; }
@@ -729,10 +706,8 @@
   .mq-face b { color: #ffe39a; } .mq-face span svg.ic.e { filter: drop-shadow(0 2px 2px rgba(0,0,0,.45)); }
   .mq-face.true { border-color: var(--good); box-shadow: 0 0 16px rgba(61,255,168,.75), inset 0 0 0 3px rgba(22,11,44,.85); } .mq-face.lie { border-color: var(--bad); box-shadow: 0 0 16px rgba(255,85,119,.75), inset 0 0 0 3px rgba(22,11,44,.85); }
   .mq-back { border: 1.5px solid rgba(255,210,63,.85); background: radial-gradient(circle at 50% 50%, rgba(255,79,216,.45), transparent 55%), repeating-linear-gradient(45deg, rgba(255,255,255,.08) 0 2px, transparent 2px 9px), repeating-linear-gradient(-45deg, rgba(255,255,255,.08) 0 2px, transparent 2px 9px), linear-gradient(160deg, #6a33c2, #2a1260); box-shadow: inset 0 0 0 3px #2a1260, inset 0 0 0 4px rgba(255,210,63,.5), 0 0 10px rgba(164,107,255,.5), 0 4px 10px rgba(0,0,0,.5); }
-  /* 出包魔法師的咒語石、郎中的材料：加上光澤 */
-  .ab-st { position: relative; } .ab-st::after, .qk-chip::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 34% 26%, rgba(255,255,255,.8), rgba(255,255,255,0) 36%); pointer-events: none; }
-  .ab-st[class*=" s"] { box-shadow: inset 0 -4px 6px rgba(0,0,0,.35), 0 0 8px var(--sc), 0 2px 4px rgba(0,0,0,.45); }
-  .ab-sp .no { background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.6), transparent 40%), var(--sc); box-shadow: 0 0 8px var(--sc); }
+  /* 郎中的材料：加上光澤 */
+  .qk-chip::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 34% 26%, rgba(255,255,255,.8), rgba(255,255,255,0) 36%); pointer-events: none; }
   .qk-chip { box-shadow: inset 0 -4px 6px rgba(0,0,0,.3), 0 2px 4px rgba(0,0,0,.45); }
   /* 幽靈筆跡的紙 */
   .ph-col { background: radial-gradient(circle at 50% 0%, rgba(62,242,255,.16), transparent 60%), linear-gradient(170deg, #2a1d4d, #150c2c); color: #efe8ff; border: 1px solid rgba(62,242,255,.4); box-shadow: 0 0 12px rgba(62,242,255,.15), inset 0 1px 0 rgba(255,255,255,.1); }
@@ -936,7 +911,7 @@
   h1, h2, h3, h4, .now-name, .rules-title { line-height: 1.5; }
   .btn, .seg button, .tab, .pill, .ar-chip, .ar-langs button, .ar-more, .ar-amq { line-height: 1.5; }
   .bigbtn, .lobby-code, .overlay .big { line-height: 1.35; }
-  .pc, .uno-card, .mj, .nm-card, .lb-card, .hg-card, .bingo-cell, .qk-chip, .mq-face, .mq-back, .ab-st, .sp-card, .sp-noble, .sp-pile, .sp-bn { line-height: 1.35; }
+  .pc, .uno-card, .mj, .nm-card, .lb-card, .hg-card, .bingo-cell, .qk-chip, .mq-face, .mq-back, .sp-card, .sp-noble, .sp-pile, .sp-bn { line-height: 1.35; }
   .toast { line-height: 1.6; }
   .overlay .small { line-height: 1.7; margin-top: 12px; }
   .ranklist div { padding: 8px 0; line-height: 1.5; }
@@ -981,7 +956,6 @@
   .nm-rows { gap: 8px; margin: 12px 0; } .nm-row { padding: 6px 8px; row-gap: 8px; } .nm-hand, .nm-shown { gap: 12px 6px; margin: 14px 0 12px; } .nm-shown small { line-height: 1.6; margin-top: 6px; } .nm-warn { line-height: 1.6; } .nm-card i { margin-top: 3px; }
   .ll-seats { gap: 8px; margin: 10px 0 14px; } .ll-seat { padding: 9px 12px; } .ll-played { margin-top: 4px; } .ll-played i { line-height: 1.6; padding: 2px 8px; margin: 4px 6px 2px 0; } .ll-hand { margin: 14px 0 12px; } .ll-card { gap: 6px; padding: 10px 8px; line-height: 1.5; } .ll-card small { line-height: 1.6; }
   .mf-seats { gap: 8px; margin: 10px 0 12px; } .mf-seat { padding: 6px 12px; } .mf-hand { gap: 12px 8px; margin: 14px 0 12px; } .mf-card { gap: 6px; padding: 8px; line-height: 1.5; } .mf-card small { line-height: 1.6; } .mf-card.wide small { line-height: 1.7; } .mf-play { gap: 8px; } .mf-play + .mf-play { margin-top: 10px; padding-top: 12px; } .mf-last { margin: 12px 0; padding: 10px 12px; } .mf-stack { margin: 12px 0; }
-  .ab-seats { gap: 8px; margin: 12px 0; } .ab-seat { padding: 9px 10px; } .ab-rack { margin-top: 8px; gap: 6px 4px; } .ab-gain { margin-top: 8px; } .ab-book { gap: 8px; margin: 12px 0; } .ab-sp { gap: 5px 6px; padding: 9px; align-content: start; } .ab-sp b { line-height: 1.5; } .ab-sp small, .ab-sp i { line-height: 1.7; }
   .cm-judge { padding: 10px 12px; margin: 10px 0 14px; } .cm-judge small { margin-top: 4px; } .cm-fighters { gap: 8px; margin: 12px 0; } .cm-f { padding: 9px 11px; } .cm-f > small { margin-top: 4px; } .cm-sps { gap: 6px; margin-top: 8px; } .cm-sp { line-height: 1.6; } button.cm-sp.tg { min-height: 36px; padding: 6px 14px; font-size: 13px; font-family: inherit; } .cm-res { margin-top: 8px; } .cm-players { gap: 8px 10px; margin: 12px 0; } .cm-hand { gap: 8px; margin: 12px 0; } .cm-card { padding: 8px 10px; } .cm-card small { display: block; line-height: 1.7; margin-top: 2px; }
   .qk-fortune { padding: 8px 12px; margin: 10px 0 12px; } .qk-me { padding: 10px; margin: 12px 0; } .qk-stat { gap: 8px 12px; margin: 12px 0; align-items: center; } .qk-mine, .qk-bag { margin: 10px 0; } .qk-eval { padding: 10px; margin: 12px 0; line-height: 1.8; } .qk-shop { gap: 8px; margin: 12px 0; } .qk-item { gap: 6px; padding: 9px 4px; line-height: 1.5; } .qk-others { gap: 8px; margin: 12px 0; } .qk-others > div { padding: 6px 10px; } .qk-help div { line-height: 1.8; margin: 10px 0; }
 
