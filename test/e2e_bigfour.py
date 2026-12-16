@@ -43,7 +43,9 @@ with sync_playwright() as pw:
     def close(ps):
         for p in ps: p.close()
     def head(p):
-        return p.inner_text(".stage .head") if p.locator(".stage .head").count() else ""
+        for q in (".tb-say", ".stage .head"):
+            if p.locator(q).count(): return p.inner_text(q)
+        return ""
 
     # ── 禁制之島 ──
     ps = setup("island", 1, roles=3); a = ps[0]
@@ -105,17 +107,18 @@ with sync_playwright() as pw:
     n0 = a.locator(".ev-hand .ev-card").count()
     a.locator(".ev-hand .ev-card").first.click()
     check(wait_for(lambda: a.locator(".ev-hand .ev-card").count() == n0 - 1), "演化論：選好食物卡")
+    check("出牌" in a.inner_text(".tb-rail span.on") or "選食物" in a.inner_text(".tb-rail span.on"), "演化論：最上面標出現在走到哪一步")
     check(wait_for(lambda: a.locator("[data-a=\"x.done\"]").count() > 0, 15000), "演化論：輪到自己出牌")
     a.locator(".ev-hand .ev-card").first.click()
-    check(wait_for(lambda: a.locator("[data-a=\"x.bs\"]").count() > 0), "演化論：選手牌後物種上出現選項")
-    a.locator("[data-a=\"x.bs\"]").first.click()
-    check(wait_for(lambda: a.locator(".mine .ev-stat .bs b").first.inner_text() == "2"), "演化論：體型 +1")
+    check(wait_for(lambda: a.locator("[data-a=\"x.put\"]").count() > 0), "演化論：選手牌後物種亮起來")
+    a.click("[data-a=\"x.mode\"][data-v=bs]"); a.locator("[data-a=\"x.put\"]").first.click()
+    check(wait_for(lambda: a.locator(".mine .ev-stat b.bs").first.inner_text() == "2"), "演化論：體型 +1")
     a.locator(".ev-hand .ev-card").first.click()
-    a.locator("[data-a=\"x.trait\"]:not([disabled])").first.click()
+    a.locator("[data-a=\"x.put\"]").first.click()
     check(wait_for(lambda: a.locator(".mine .ev-chip.hid").count() == 1), "演化論：蓋一張特性（只有自己看得到）")
     a.wait_for_timeout(300); a.screenshot(path=SHOTS + "big_evolution.png", full_page=True)
     a.click("[data-a=\"x.done\"]")
-    check(wait_for(lambda: "進食" in head(a) or "餵" in head(a) or "選一張手牌當食物卡" in head(a), 20000), "演化論：出牌結束後進入進食")
+    check(wait_for(lambda: "進食" in a.inner_text(".tb-rail span.on") or "放進水源區" in head(a), 20000), "演化論：出牌結束後進入進食")
     if wait_for(lambda: a.locator("[data-a=\"x.eat\"]").count() > 0, 15000):
         a.locator("[data-a=\"x.eat\"]").first.click()
         check(wait_for(lambda: a.locator(".mine .ev-dots i.on").count() >= 1), "演化論：物種吃到植物")
@@ -126,10 +129,10 @@ with sync_playwright() as pw:
     ps = setup("fengsheng", 2, bots=3); a, b = ps
     for p in ps: p.wait_for_selector(".fs-pick", timeout=8000)
     check(a.locator(".fs-pick").count() == 2, "風聲：從 2 個角色裡挑 1 個")
-    check(a.locator(".fs-id b").count() == 1, "風聲：看得到自己的身分")
+    check("你是" in a.inner_text(".goal"), "風聲：看得到自己的身分")
     a.screenshot(path=SHOTS + "big_fs_pick.png", full_page=True)
     for p in ps: p.locator(".fs-pick").first.click()
-    check(wait_for(lambda: a.locator(".fs-seat").count() == 5, 8000), "風聲：大家挑完，5 個座位")
+    check(wait_for(lambda: a.locator(".fs-seat").count() == 4, 8000), "風聲：大家挑完，看得到其他 4 個人")
     check(wait_for(lambda: a.locator(".fs-intro").count() == 1, 5000), "風聲：開局顯示「這局你要做什麼」")
     for p in ps:
         if p.locator("[data-a=\"x.introOk\"]").count(): p.click("[data-a=\"x.introOk\"]")
@@ -140,7 +143,7 @@ with sync_playwright() as pw:
             try:
                 if p.locator("[data-a=\"x.accept\"]").count():
                     p.click("[data-a=\"x.accept\"]"); accepted += 1; p.wait_for_timeout(300); continue
-                if "你的回合" in head(p) and p.locator(".fs-hand .fs-card").count():
+                if "當情報傳出去" in head(p) and p.locator(".fs-hand .fs-card").count():
                     p.locator(".fs-hand .fs-card").first.click(); p.wait_for_timeout(150)
                     if p.locator("[data-a=\"x.sendGo\"]").count(): p.click("[data-a=\"x.sendGo\"]")
                     elif p.locator("[data-a=\"x.sendZhi\"]").count():

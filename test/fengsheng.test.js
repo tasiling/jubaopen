@@ -559,4 +559,18 @@ function setup(n, ch, nerve, o) {
     ok(mi > 0.34 && mi < 0.6 && zhi > 0.24 && zhi < 0.48, (lv === "hard" ? "高手" : "新手") + "：密電假情報 " + Math.round(mi * 100) + "%、直達 " + Math.round(zhi * 100) + "%，沒有固定習慣");
   }
 }
+{
+  // 電腦決定收不收：有人能插手就多等；說了「不插手」就不用等
+  const r = room(2, { bots: 2 }), ms = r.ms; pickAll(r);
+  const [h, h2] = r.players.map((p) => p.id), [b1, b2] = ms.order.filter((p) => p !== h && p !== h2);
+  ms.order = [h2, b1, b2, h]; ms.order.forEach((p) => { ms.char[p] = "postman"; ms.hand[p] = []; ms.nerve[p] = 0; });
+  const left = () => r.timerEndsAt - T, send = (hand) => { M.startTurn(r, h2); ms.hand[h] = hand; ms.hand[h2] = [card("lock", "K", "mi")]; ms.nerve[h2] = 0; act(r, h2, "send", { card: ms.hand[h2][0].id }); };
+  send([card("grab", "R", "mi")]); ok(ms.flow.at === b1 && M.canCut(r) && left() > 6000, "手上有截獲：電腦會多等，來得及按（" + left() + " 毫秒）");
+  act(r, h, "letgo"); ok(!M.canCut(r) && left() < 4500 && M.view(r, h).flow.let && !M.view(r, h2).flow.let, "按「不插手」後電腦不用再等"); ok(act(r, h, "letgo") === undefined, "重複按沒關係");
+  act(r, h, "grab", { card: ms.hand[h][0].id }); ok(ms.step === "counter", "說了不插手，反悔還是可以截獲");
+  let slow = 0; for (let i = 0; i < 300; i++) { send([card("probe", "R", "mi")]); ok(!M.canCut(r), "沒有能插手的牌"); if (left() > 6000) slow++; }
+  ok(slow > 40 && slow < 115, "沒人能插手時偶爾也多等，看不出誰有截獲（300 次裡 " + slow + " 次）");
+  send([]); ms.flow.at = h; expectErr(() => act(r, h, "letgo"), "情報在自己面前不能說不插手");
+  ms.id[h] = "G"; FSX.FS_MISSIONS && Object.keys(FSX.FS_MISSIONS).forEach((k) => { ms.mission[h] = k; const g = M.view(r, h).me.prog; ok(g && !/undefined|NaN/.test(g), "祕密任務看得到進度：" + k + " " + g); });
+}
 console.log("全部通過：" + passed + " 項檢查");

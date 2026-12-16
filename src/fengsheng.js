@@ -10,21 +10,21 @@
   // 遊戲中途離開的人：輪到他時由電腦代打，免得整局卡住
   function gone(room, id) { if (isBot(id)) return false; var p = room.player(id); return !p || !!p.left; }
 
-  var FS = { pick: 40, play: 75, pass: 15, counter: 6, rumor: 20, rescue: 10, look: 25, bot: 2400, hand: 3, draw: 2 };
+  var FS = { pick: 40, play: 75, pass: 15, counter: 8, rumor: 20, rescue: 10, look: 25, bot: 2400, hand: 3, draw: 2 };
   var FS_ID = { R: "潛伏戰線", B: "軍情處", G: "神秘人" };
   var FS_COL = { R: "紅色", B: "藍色", K: "假情報" };
   var FS_METHOD = { mi: "密電", zhi: "直達", wen: "文本" };
   // 功能牌：n 名稱、m 傳遞方式、cnt 紅／藍／黑 張數、d 說明
   var FS_FUNC = {
-    lock: { n: "鎖定", m: "zhi", cnt: [3, 3, 6], d: "你的出牌階段：指定一位玩家，這回合你傳出的情報到他面前時，他一定要接收。" },
-    skip: { n: "調虎離山", m: "wen", cnt: [2, 2, 2], d: "情報傳遞中：讓正要決定的玩家這次直接跳過（不能用在被鎖定的人或傳出的人身上）。" },
-    grab: { n: "截獲", m: "mi", cnt: [1, 1, 6], d: "別人的回合，情報傳遞中：把這份情報搶過來，直接收到你面前。" },
-    back: { n: "退回", m: "wen", cnt: [3, 3, 2], d: "情報傳到你面前時：讓密電或文本改往反方向傳（被鎖定時不能用）。" },
-    peek: { n: "破譯", m: "mi", cnt: [2, 2, 2], d: "情報傳到你面前時：先偷看內容，再決定要不要收。" },
-    burn: { n: "燒毀", m: "zhi", cnt: [2, 2, 2], d: "任何時候：燒掉任一位玩家面前的一張假情報。" },
-    deny: { n: "識破", m: "zhi", cnt: [5, 5, 4], d: "讓剛剛打出的一張功能牌失效（也可以識破別人的識破）。" },
-    probe: { n: "試探", m: "mi", cnt: [6, 6, 6], d: "你的出牌階段：對一位玩家使用。每張試探都寫著三個陣營各要做什麼（摸 1 張或棄 1 張），他照自己的身分做。大家都看得到他摸還是棄，但只有你知道牌上寫什麼，可以推理他的身分。" },
-    rumor: { n: "真偽莫辨", m: "wen", cnt: [1, 1, 1], d: "你的出牌階段：翻開和存活人數一樣多的牌，從你開始每人挑一張，直接收到面前當情報。" },
+    lock: { s: "這回合情報傳到他面前，他一定要收", n: "鎖定", m: "zhi", cnt: [3, 3, 6], d: "你的出牌階段：指定一位玩家，這回合你傳出的情報到他面前時，他一定要接收。" },
+    skip: { s: "正要決定的人直接跳過，不能收", n: "調虎離山", m: "wen", cnt: [2, 2, 2], d: "情報傳遞中：讓正要決定的玩家這次直接跳過（不能用在被鎖定的人或傳出的人身上）。" },
+    grab: { s: "把這份情報搶走，收到自己面前", n: "截獲", m: "mi", cnt: [1, 1, 6], d: "別人的回合，情報傳遞中：把這份情報搶過來，直接收到你面前。" },
+    back: { s: "情報改往反方向傳", n: "退回", m: "wen", cnt: [3, 3, 2], d: "情報傳到你面前時：讓密電或文本改往反方向傳（被鎖定時不能用）。" },
+    peek: { s: "先偷看內容，再決定要不要收", n: "破譯", m: "mi", cnt: [2, 2, 2], d: "情報傳到你面前時：先偷看內容，再決定要不要收。" },
+    burn: { s: "燒掉一張假情報", n: "燒毀", m: "zhi", cnt: [2, 2, 2], d: "任何時候：燒掉任一位玩家面前的一張假情報。" },
+    deny: { s: "讓剛剛那張牌失效", n: "識破", m: "zhi", cnt: [5, 5, 4], d: "讓剛剛打出的一張功能牌失效（也可以識破別人的識破）。" },
+    probe: { s: "他要照牌上寫的摸牌或棄牌，看得出身分線索", n: "試探", m: "mi", cnt: [6, 6, 6], d: "你的出牌階段：對一位玩家使用。每張試探都寫著三個陣營各要做什麼（摸 1 張或棄 1 張），他照自己的身分做。大家都看得到他摸還是棄，但只有你知道牌上寫什麼，可以推理他的身分。" },
+    rumor: { s: "翻開幾張牌，每人挑一張收下", n: "真偽莫辨", m: "wen", cnt: [1, 1, 1], d: "你的出牌階段：翻開和存活人數一樣多的牌，從你開始每人挑一張，直接收到面前當情報。" },
   };
   // 膽量：絕招的代價。每次輪到自己 +1，收到假情報也 +1（越危險越有本錢反擊），一回合最多用一次絕招
   var FS_NERVE = { start: 1, turn: 1, fake: 1, max: 4 };
@@ -213,7 +213,21 @@
       this.say(room, "輪到 " + this.nm(ms, p) + exT + "：先出功能牌，再傳出一張情報", { by: p, kind: "turn" });
       this.timerFor(room, p, FS.play, "p_play");
     },
-    timerFor: function (room, p, sec, kind) { var ms = room.ms, auto = isBot(p) || gone(room, p); room.setTimer(auto ? Math.round((FS.bot + Math.floor(Math.random() * 900)) * (1 - 0.2 * this.tpOf(ms, p).u)) : sec * 1000, auto ? kind + "_bot" : kind); },
+    // 有沒有真人現在可以插手（截獲、調虎離山、絕招）
+    canCut: function (room) {
+      var ms = room.ms, F = ms.flow, self = this;
+      return !!F && ms.order.some(function (q) {
+        if (isBot(q) || gone(room, q) || !ms.alive[q] || q === F.at || (F.let && F.let[q])) return false;
+        var H = ms.hand[q], U = ms.char[q] ? self.ultInfo(ms, q) : null;
+        return (!F.seal && q !== ms.turn && q !== ms.ban && H.some(function (x) { return self.asOk(ms, q, x, "grab"); })) || (!F.seal && F.m !== "zhi" && !self.forced(ms) && H.some(function (x) { return self.asOk(ms, q, x, "skip"); })) || !!(U && U.ok);
+      });
+    },
+    timerFor: function (room, p, sec, kind) {
+      var ms = room.ms, auto = isBot(p) || gone(room, p), t = (FS.bot + Math.floor(Math.random() * 900)) * (1 - 0.2 * this.tpOf(ms, p).u);
+      ms.slow = false;
+      if (auto && kind === "p_pass" && ms.order.some(function (q) { return !isBot(q) && !gone(room, q); })) { ms.slow = this.canCut(room) || (!(ms.flow && ms.flow.let) && Math.random() < 0.25); if (ms.slow) t = 6200 + Math.random() * 1200; }
+      room.setTimer(auto ? Math.round(t) : sec * 1000, auto ? kind + "_bot" : kind);
+    },
     act: function (room, pid, a, d) {
       var ms = room.ms, self = this;
       if (ms.step === "over") fail("遊戲結束了");
@@ -242,6 +256,12 @@
       }
       if (ms.step === "pass") {
         var F = ms.flow;
+        if (a === "letgo") { // 這份情報不插手：還在等的電腦就不用等了
+          if (F.at === pid) fail("情報在你面前，要決定收不收"); if (F.let && F.let[pid]) return;
+          F.let = F.let || {}; F.let[pid] = 1;
+          if (ms.slow && (isBot(F.at) || gone(room, F.at)) && !this.canCut(room)) { this.timerFor(room, F.at, FS.pass, "p_pass"); this.arrived(room); }
+          return;
+        }
         if (a === "accept") { if (F.at !== pid) fail("情報不在你面前"); return this.accept(room, pid); }
         if (a === "decline") {
           if (F.at !== pid) fail("情報不在你面前");
@@ -835,7 +855,7 @@
     arrived: function (room) {
       var ms = room.ms;
       ms.flowSeq = (ms.flowSeq || 0) + 1;
-      if (ms.order.some(function (b) { return (isBot(b) || gone(room, b)) && ms.alive[b]; })) room.later(1600 + Math.floor(Math.random() * 900), "fs_bots", ms.flowSeq);
+      if (ms.order.some(function (b) { return (isBot(b) || gone(room, b)) && ms.alive[b]; })) room.later((ms.slow ? 4300 : 1600) + Math.floor(Math.random() * 900), "fs_bots", ms.flowSeq); // 讓真人先有機會插手
     },
     later: function (room, kind, seq) {
       var ms = room.ms;
@@ -1068,6 +1088,17 @@
         return this.rescue(room, Rs.doc, yes);
       }
     },
+    // 祕密任務做到哪裡（只算自己看得到的）
+    progOf: function (ms, p) {
+      var mk = fsMk(ms.mission[p]), n = ms.order.length, x = fsNeed(mk, n), self = this, r = this.count(ms, p, "R"), b = this.count(ms, p, "B"), k = this.count(ms, p, "K");
+      if (mk === "hoard") return "手牌 " + ms.hand[p].length + "/" + x;
+      if (mk === "collector") return "情報 " + ms.intel[p].length + "/" + x;
+      if (mk === "double") return "紅藍 " + (r + b) + "/" + x + (r && b ? "" : "，還缺" + (r ? "藍色" : b ? "紅色" : "兩種顏色"));
+      if (mk === "firewalker") return "假 " + k + "/2，紅藍 " + (r + b) + "/" + x;
+      if (mk === "loner") return "第 " + ((ms.turns && ms.turns[p]) || 0) + "/" + x + " 次輪到你";
+      if (mk === "crow") return "全場假情報 " + ms.order.reduce(function (t, q) { return t + (ms.alive[q] ? self.count(ms, q, "K") : 3); }, 0) + "/" + x;
+      return "真情報 " + (r + b) + "/" + fsOwn(mk, n) + (k ? "，要先清掉假情報" : "");
+    },
     view: function (room, pid) {
       var ms = room.ms, self = this, F = ms.flow;
       var pub = {};
@@ -1085,9 +1116,9 @@
       };
       if (pid in ms.alive) {
         v.me = { id: ms.id[pid], mission: ms.mission[pid] || null, hand: ms.hand[pid], char: ms.char[pid] || null, opts: ms.step === "pick" && !ms.char[pid] ? ms.opts[pid] : null, alive: ms.alive[pid], secret: ms.secret[pid], used: ms.used[pid], uses: ms.uses[pid], turnNo: ms.turnNo, nerve: this.nerve(ms, pid), turns: (ms.turns && ms.turns[pid]) || 0, ult: ms.char[pid] ? this.ultInfo(ms, pid) : null };
-        if (ms.mission[pid]) v.me.missionInfo = fsMission(ms.mission[pid], ms.order.length);
+        if (ms.mission[pid]) { v.me.missionInfo = fsMission(ms.mission[pid], ms.order.length); v.me.prog = this.progOf(ms, pid); }
       }
-      if (F) v.flow = { from: F.from, m: F.m, at: F.at, dir: F.dir, must: F.must || null, forced: this.forced(ms), card: this.known(F, pid) ? F.card : null, open: !!F.open, seal: !!F.seal };
+      if (F) v.flow = { from: F.from, m: F.m, at: F.at, dir: F.dir, must: F.must || null, forced: this.forced(ms), card: this.known(F, pid) ? F.card : null, open: !!F.open, seal: !!F.seal, let: !!(F.let && F.let[pid]) };
       if (ms.look) { v.look = { by: ms.look.by, t: ms.look.t }; if (ms.look.by === pid) v.look.hand = ms.hand[ms.look.t]; }
       if (ms.ultShow && ms.last.seq - ms.ultShow.seq <= 2) v.ultShow = ms.ultShow;
       if (ms.pend) v.pend = { f: ms.pend.f, by: ms.pend.by, t: ms.pend.t, denies: ms.pend.denies.length, lastBy: ms.pend.denies.length ? ms.pend.denies[ms.pend.denies.length - 1].by : ms.pend.by, card: { f: ms.pend.card.f, c: ms.pend.card.c, m: ms.pend.card.m }, as: ms.pend.f };

@@ -41,7 +41,9 @@ with sync_playwright() as pw:
         a.click("[data-a=start]")
         return ps
     def head(p):
-        return p.inner_text(".stage .head") if p.locator(".stage .head").count() else ""
+        for q in (".tb-say", ".stage .head"):
+            if p.locator(q).count(): return p.inner_text(q)
+        return ""
     def close(ps):
         for p in ps: p.close()
 
@@ -99,8 +101,8 @@ with sync_playwright() as pw:
       ms.step = 'feed'; ms.turn = me; ms.k = (ms.order.indexOf(me) - ms.first + ms.order.length) % ms.order.length; ms.hole = 0; })""")
     check(wait_for(lambda: a.locator("[data-a=\"x.hunter\"]").count() == 1), "演化論：肉食動物有獵捕按鈕")
     a.click("[data-a=\"x.hunter\"]")
-    check(wait_for(lambda: a.locator(".ev-tgt[data-a=\"x.hunt\"]").count() >= 1), "演化論：可以攻擊的物種亮起來")
-    a.locator(".ev-tgt[data-a=\"x.hunt\"]").first.click()
+    check(wait_for(lambda: a.locator(".ev-sp.target[data-a=\"x.hunt\"]").count() >= 1), "演化論：可以攻擊的物種亮起來")
+    a.locator(".ev-sp.target[data-a=\"x.hunt\"]").first.click(position={"x": 60, "y": 45})
     check(wait_for(lambda: a.evaluate("() => MK_TEST_ROOM((r) => r.ms.P[r.players[0].id].sp[0].food)") >= 1), "演化論：獵捕成功拿到肉")
     a.wait_for_timeout(300); a.screenshot(path=SHOTS + "big_evolution_hunt.png", full_page=True)
     close(ps)
@@ -116,9 +118,9 @@ with sync_playwright() as pw:
       ms.step = 'feed'; ms.turn = me; ms.k = (ms.order.indexOf(me) - ms.first + ms.order.length) % ms.order.length; ms.hole = 0; })""")
     check(wait_for(lambda: a.locator("[data-a=\"x.hunter\"]").count() == 1), "演化論：有智力的肉食動物可以獵捕")
     a.click("[data-a=\"x.hunter\"]")
-    check(wait_for(lambda: "智力：丟 1 張" in a.inner_text(".ev-others")), "演化論：有硬殼的目標標出要丟幾張牌")
-    a.locator(".ev-tgt[data-a=\"x.hunt\"]").first.click()
-    check(wait_for(lambda: a.locator(".ev-pay").count() == 1 and "硬殼" in a.inner_text(".ev-pay")), "演化論：出現選牌面板，寫出要繞過硬殼")
+    check(wait_for(lambda: "丟 1 張" in a.inner_text(".ev-others")), "演化論：有硬殼的目標標出要丟幾張牌")
+    a.locator(".ev-sp.target[data-a=\"x.hunt\"]").first.click(position={"x": 60, "y": 45})
+    check(wait_for(lambda: "丟 1 張" in head(a) and "硬殼" in head(a)), "演化論：最上面寫出要丟幾張、繞過硬殼")
     check(a.locator("[data-a=\"x.payGo\"][disabled]").count() == 1, "演化論：還沒選牌時不能確定")
     a.locator(".ev-hand [data-v=k2]").click()
     a.click("[data-a=\"x.payGo\"]")
@@ -139,15 +141,15 @@ with sync_playwright() as pw:
       M.fengsheng.startTurn(r, pa);
       ms.hand[pa].push({ id: 'pz', f: 'probe', c: 'R', m: 'mi', pe: 'dxx' });
       ms.hand[pb].push({ id: 'dz', f: 'deny', c: 'B', m: 'zhi' }); })""", [me_a, me_b])
-    check(wait_for(lambda: "你的回合" in head(a)), "風聲：輪到全零")
+    check(wait_for(lambda: "當情報傳出去" in head(a)), "風聲：輪到全零")
     a.locator(".fs-hand [data-v=pz]").click()
-    a.click("[data-a=\"x.probe\"]")
+    a.click("[data-a=\"x.play1\"][data-v=probe]")
     check(wait_for(lambda: a.locator("button.fs-seat.can").count() >= 1), "風聲：試探要選目標，座位會亮起來")
     a.locator("button.fs-seat.can").filter(has_text="弟弟").click()
     check(wait_for(lambda: b.locator("[data-a=\"x.denyQuick\"]").count() == 1, 4000), "風聲：弟弟看到可以打【識破】")
     b.click("[data-a=\"x.denyQuick\"]")
-    check(wait_for(lambda: "識破 1 次" in a.inner_text(".fs-pend") if a.locator(".fs-pend").count() else False, 3000), "風聲：大家看到試探被識破")
-    check(wait_for(lambda: "你的回合" in head(a), 9000), "風聲：識破後回到出牌")
+    check(wait_for(lambda: "已經被識破" in head(a), 3000), "風聲：大家看到試探被識破")
+    check(wait_for(lambda: "當情報傳出去" in head(a), 9000), "風聲：識破後回到出牌")
     a.locator(".fs-hand .fs-card").first.click()
     if a.locator("[data-a=\"x.sendGo\"]").count(): a.click("[data-a=\"x.sendGo\"]")
     else:
