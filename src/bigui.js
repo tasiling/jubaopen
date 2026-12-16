@@ -447,7 +447,7 @@
       function tgTag(x) { return x.pay ? '<span class="ev-need">' + GI("e-bulb", "e") + "智力：丟 " + x.pay + " 張</span>" : ""; }
       function spCard(o, s, opts) {
         var t = tg[s.id], pick = ev.hunt && ev.hunt.t === s.id;
-        if (t) { opts.cls = (opts.cls || "") + " target" + (pick ? " sel" : ""); opts.mute = true; opts.tag = (o === M ? "自己的" + (t.pay ? "・" : "物種") : "") + (tgTag(t) || (o === M ? "" : "抓得到")); return '<div class="ev-tgt" role="button" data-a="x.hunt" data-v="' + o + "|" + s.id + '">' + evSp(P, s, opts) + "</div>"; }
+        if (t) { opts.cls = (opts.cls || "") + " target" + (pick ? " sel" : ""); opts.mute = true; opts.tag = o === M ? "自己的" + (t.pay ? "・丟 " + t.pay + " 張" : "物種") : tgTag(t) || "抓得到"; return '<div class="ev-tgt" role="button" data-a="x.hunt" data-v="' + o + "|" + s.id + '">' + evSp(P, s, opts) + "</div>"; }
         if (ev.hunter && why[s.id]) { opts.cls = (opts.cls || "") + " dim"; opts.tag = esc(why[s.id]); }
         return evSp(P, s, opts);
       }
