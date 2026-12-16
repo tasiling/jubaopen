@@ -42,11 +42,11 @@
     else if (k === "menu") {
       t = "選單";
       var off = s.players.filter(function (p) { return p.left || p.connected === false; });
-      b = '<p>房號 <b class="rm">' + esc(s.code) + "</b></p>" + (off.length ? "<p>" + off.map(function (p) { return esc(p.name) + (p.left ? "（已離開）" : "（離線）"); }).join("、") + "</p>" : "") + '<div class="vl">' + U.vol() + "</div>" +
-        '<div class="tb-acts">' + (s.hostId === s.me ? T.btn("sheet", "結束這一局", "abort", "line") : "") + T.btn("sheet", "離開房間", "leave", "line") + "</div>";
+      b = '<p>房號 <b class="rm">' + esc(s.code) + "</b></p>" + (off.length ? "<p>" + off.map(function (p) { return esc(p.name) + (p.left ? "（已離開）" : "（離線）"); }).join("、") + "</p>" : "") + '<div class="vl">' + (mode === "fengsheng" ? U.vol().replace("🔊", window.MK_FS.ic("vol")) : U.vol()) + "</div>" +
+        '<div class="tb-acts">' + (s.hostId === s.me && s.status !== "ended" ? T.btn("sheet", "結束這一局", "abort", "line") : "") + T.btn("sheet", "離開房間", "leave", "line") + "</div>";
     }
     else if (k === "abort") { t = "要結束這一局嗎？"; b = '<p>大家會一起回到等待室，這一局不算結果。</p><div class="tb-acts">' + T.btn("sheet", "繼續玩", "", "line") + '<button type="button" class="tbb bad" data-a="abortYes"><span>結束這一局</span></button></div>'; }
-    else if (k === "leave") { t = "要離開房間嗎？"; b = "<p>這局還沒結束。離開後用這台裝置輸入房號 " + esc(s.code) + '，可以回到這一局。</p><div class="tb-acts">' + T.btn("sheet", "留下", "", "line") + '<button type="button" class="tbb bad" data-a="leaveYes"><span>離開</span></button></div>'; }
+    else if (k === "leave") { t = "要離開房間嗎？"; b = "<p>" + (s.status === "ended" ? "這一局已經結束。" : "這局還沒結束。離開後用這台裝置輸入房號 " + esc(s.code) + "，可以回到這一局。") + '</p><div class="tb-acts">' + T.btn("sheet", "留下", "", "line") + '<button type="button" class="tbb bad" data-a="leaveYes"><span>離開</span></button></div>'; }
     else { var x = extra && extra(k, a); if (!x) return ""; t = x.t; b = x.b; }
     return '<div class="tbx-layer"><button type="button" class="veil" tabindex="-1" data-a="x.sheet" data-v="" aria-label="關閉"></button><div class="tb-dlg k-' + k + '" role="dialog" aria-modal="true" aria-label="' + esc(t) + '"><div class="dh"><h3>' + esc(t) + '</h3><button type="button" data-a="x.sheet" data-v="">關閉</button></div><div class="db">' + b + "</div></div></div>";
   }

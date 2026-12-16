@@ -1,49 +1,24 @@
-// 風聲：圖片登記表和圖示。換圖時把同名檔案放進 src/fs/img/，再把名字加進 HAVE；還沒有圖的先用程式畫的代替
+// 風聲：圖片和圖示。圖檔由 tools/fs_art.py 從美術原圖整理出來（src/fs/img/），圖示的向量在 icons.js
 (function () {
-  var D = "fs/img/", Q = "?v=@@FS_V@@";
-  // 人像 c-<角色>.webp（方形、臉在中間）；功能牌 f-<牌>.webp（白色圖案、透明底，顏色由網頁上）
-  var HAVE = { c: "doctor captain blackcat pianist nightingale".split(" "), f: "lock peek back grab deny".split(" ") };
-  var INK = { gardener: "花", tailor: "裁", postman: "郵", driver: "車", shopkeeper: "櫃", reporter: "記", dancer: "舞", butler: "管", student: "學", decoder: "譯", priest: "神", chief: "特", actress: "伶" };
-  // 小圖示：24×24，單色
-  var I = {
-    mi: '<path d="M8 10V8a4 4 0 0 1 8 0v2h1v10H7V10zm2.2 0h3.6V8a1.8 1.8 0 0 0-3.6 0zM12 13a1.4 1.4 0 0 0-.7 2.6V17h1.4v-1.4A1.4 1.4 0 0 0 12 13zM3.6 11h1.6v7H3.6zM.8 13h1.6v3H.8zm18 -2h1.6v7h-1.6zm2.8 2h1.6v3h-1.6z"/>',
-    zhi: '<path d="M1 10.8h8.2L6.4 8 8 6.4l5.6 5.6L8 17.6 6.4 16l2.8-2.8H1zM12 4h2V2h1.8v2h1.6V2h1.8v2H21v2h2v1.8h-2v1.6h2v1.8h-2v1.6h2v1.8h-2V20h-1.8v2h-1.8v-2h-1.6v2H14v-2h-2v-2.2h6.8V6.200H12z"/>',
-    wen: '<path d="M3 3h18v11l-3 3H6l-3-3zm2.200 2.200v8l1.700 1.600h10.200l1.700-1.600v-8zM7 7.500h10v1.700H7zm0 3.200h6v1.700H7zM6 18.800h12v1.600H6zm3 2.600h6V23H9z"/>',
-    R: '<path d="M12 2l3 5.200-3 5.200-3-5.200zM1.500 7.500l6.800 3.800 3.700 6.200-6.600-3zM22.500 7.500l-6.800 3.800-3.700 6.200 6.600-3zM6.500 17l5.500 1.800L17.500 17 12 22z"/>',
-    B: '<path d="M12 1.500l9.500 8L12 17.500l-9.500-8zm0 4L7.300 9.500l4.700 4 4.700-4zM2.500 13.500L12 21.500l9.500-8v3.200L12 24l-9.500-7.300z" transform="scale(.96) translate(.5 -.3)"/>',
-    K: '<path d="M8 4h8v3H8zm10 0h4v3h-4zM2 10h5v3H2zm7 0h11v3H9zM4 16h3v3H4zm5 0h6v3H9zm8 0h5v3h-5z"/>',
-    G: '<path d="M12 2c5 0 9 2 9 7 0 7-5 13-9 13S3 16 3 9c0-5 4-7 9-7zM6 9.500c0 2 1.500 3 4.500 3 0-2.500-2-3.500-4.500-3zm12 0c-2.500-.5-4.500.5-4.500 3 3 0 4.500-1 4.500-3z" fill-rule="evenodd"/>',
-    cards: '<path d="M9 2h12v16H9zm2.200 2.200v11.600h7.600V4.200zM3 6h4v2.200H5.200V20H14v2H3z"/>',
-    bolt: '<path d="M13.500 1.500L4 13.500h6.500L9 22.500l10.500-13H13z"/>',
-    target: '<path d="M11 1h2v3.100A8 8 0 0 1 19.900 11H23v2h-3.100A8 8 0 0 1 13 19.900V23h-2v-3.100A8 8 0 0 1 4.100 13H1v-2h3.100A8 8 0 0 1 11 4.100zm1 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12zm0 3.500a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5z"/>',
-    timer: '<path d="M9 1h6v2H9zm3 3.500a9 9 0 1 1 0 18 9 9 0 0 1 0-18zm0 2a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM11 9h2v4.300l2.800 1.700-1 1.700L11 14.400z"/>',
-    menu: '<path d="M3 5h18v2.200H3zm0 5.900h18v2.200H3zm0 5.900h18V19H3z"/>',
-    log: '<path d="M3 3h2v18h15v2H3zM8 4h12v2H8zm0 4.500h9v2H8zM8 13h12v2H8z"/>',
-    warn: '<path d="M12 2l11 19.500H1zm-1.200 7v6h2.400V9zm0 7.500V19h2.400v-2.500z" fill-rule="evenodd"/>',
-    shield: '<path d="M12 1.500l9 3V12c0 5.500-4 9-9 10.500C7 21 3 17.500 3 12V4.500zm0 2.300L5 6.100V12c0 4.200 2.900 7 7 8.400 4.100-1.400 7-4.200 7-8.400V6.100zM8.200 11l2.800 2.800L16 8.600l1.400 1.500L11 16.800l-4.200-4.200z"/>',
-    no: '<path d="M2 6l8 6-8 6zm8 0l8 6-8 6zM19.500 5H22v14h-2.500z"/>',
-    take: '<path d="M12 1l5 5-5 5-5-5zM2 14h3l4 3.500h3.500L21 12l1.500 1.800L13 22H8l-6-3z"/>',
-    pass: '<path d="M8 5l7 7-7 7-7-7zm3-1h12l-2 3h-7zm5 5h6l-2 3h-3zm1 5h3l-2 3h-3.500z"/>',
-    eye: '<path d="M12 4.500c5 0 9 3.500 11 7.500-2 4-6 7.500-11 7.500S3 16 1 12c2-4 6-7.500 11-7.500zm0 2c-3.700 0-6.800 2.300-8.700 5.500 1.900 3.200 5 5.500 8.700 5.500s6.800-2.300 8.700-5.500c-1.900-3.200-5-5.500-8.700-5.500zM12 8.500a3.500 3.500 0 1 1 0 7 3.500 3.500 0 0 1 0-7z"/>',
-    wave: '<path d="M1 10h2v4H1zm4-3h2v10H5zm4-4h2v18H9zm4 3h2v12h-2zm4-2h2v16h-2zm4 5h2v6h-2z"/>',
-    down: '<path d="M4 8l8 8 8-8-1.600-1.600L12 12.800 5.600 6.400z"/>',
-  };
-  // 還沒有正式插圖的功能牌：線稿
-  var L = {
-    skip: '<path d="M20 22l10 8h36l10-8 2 24c0 20-14 34-30 34S18 66 18 46z"/><path d="M30 46l12 5M66 46l-12 5M40 64h16M48 54v7M34 30l4 10M62 30l-4 10M48 30v9M25 52l9 2M71 52l-9 2"/><path d="M74 28q10-14 18-18" stroke-dasharray="3 4"/>',
-    burn: '<rect x="18" y="36" width="42" height="42"/><rect x="28" y="46" width="22" height="22"/><path d="M26 78v8M39 78v8M52 78v8M18 46h-8M18 58h-8M18 70h-8"/><path d="M60 62c16-4 20-18 14-30-2 6-5 8-8 8 2-12-4-22-14-28 2 12-8 14-10 24"/><path d="M62 52c6-4 7-9 5-14"/>',
-    probe: '<path d="M52 8v34c0 4 0 18-14 18S22 48 24 40l8 8"/><circle cx="52" cy="8" r="3"/><rect x="54" y="52" width="28" height="28"/><rect x="61" y="59" width="14" height="14"/><path d="M52 42l8 10M60 80v6M68 80v6M76 80v6M82 58h6M82 66h6M82 74h6"/>',
-    rumor: '<path d="M14 30l24-8 14 46-24 8zM82 30l-24-8-14 46 24 8z" opacity=".75"/><path d="M34 16h28v14h6v6h-6v30H34V52h-6v-6h6z" fill="#101719"/><path d="M40 24h16M40 32h10M62 44h10M24 60h8M66 52h6M42 44h12v12H42z"/>',
-  };
+  var D = "fs/img/", Q = "?v=@@FS_V@@", IC = window.MK_FS_ICONS || {};
   var LOGO = "M27 6 21 42C18 57 14 77 1 90C4 92 10 96 12 98C25 83 31 59 34 42L39 19H85C77 62 71 98 87 98C93 98 97 92 101 80C99 77 96 72 95 68C93 76 92 82 91 82C87 82 94 46 102 6ZM46 50H50L48 58H44ZM62 50H66L64 58H61ZM40 22 38 34H52L52 39H37L32 69H46L45 77L26 78L25 91L63 88C64 90 64 92 64 94L76 90C76 84 75 76 73 69H74L79 39H64L65 34H80L82 22ZM61 71 62 76 57 76 59 69H69ZM139 2 138 6H122L121 13H137L136 15H123L122 22H161L162 15H149L150 13H165L167 6H151L152 2ZM108 81 107 91H169L167 98H182L183 91H196L198 81H185L189 58H200L201 48H199C201 45 204 41 206 39C202 39 198 38 194 38C198 34 202 30 205 25L200 23H203C205 23 207 23 209 22C209 20 209 17 210 14C208 14 205 15 204 15C203 15 202 15 202 15C200 15 200 14 201 12L202 4H173L172 9C172 13 170 16 162 18C163 19 164 21 166 23L164 30H172L166 32C168 34 169 36 171 38C167 38 163 39 159 39C160 41 161 45 162 48H124C126 46 128 44 129 41H158L161 24H122L121 31C120 35 119 40 113 45C114 45 116 46 118 48H117L115 58H126L122 81ZM132 31H135L135 35H131L132 31ZM145 31H149L148 35H145ZM188 30C186 31 184 33 182 34C180 33 179 31 178 30ZM175 23C179 20 181 17 182 14H189C188 18 189 22 193 23ZM181 44C184 46 188 47 192 48H169C173 47 177 46 181 44ZM140 58H175L174 60H140ZM138 68H173L172 70H138ZM137 79H171L170 81H136Z";
+  // 圖示放成一份共用的圖庫，畫面上只引用名字，重畫時比較輕
+  var lib = document.createElement("div"); lib.hidden = true; lib.style.display = "none";
+  lib.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg">' + Object.keys(IC).map(function (k) { return '<symbol id="fzi-' + k + '" viewBox="0 0 240 240"><path fill-rule="evenodd" d="' + IC[k] + '"/></symbol>'; }).join("") + "</svg>";
+  document.body.appendChild(lib);
+  // 中心狀態框後面的刻度環：外圈、內圈各自慢慢轉
+  function arc(r, a, b) { function q(t) { t = t * Math.PI / 180; return (100 + r * Math.cos(t)).toFixed(1) + " " + (100 + r * Math.sin(t)).toFixed(1); } return "M" + q(a) + "A" + r + " " + r + " 0 " + (b - a > 180 ? 1 : 0) + " 1 " + q(b); }
+  var RING = '<svg class="fz-rg a" viewBox="0 0 200 200" aria-hidden="true"><circle r="94" cx="100" cy="100" stroke-width="1"/><path stroke-width="5" d="' + arc(94, -62, -28) + arc(94, 58, 92) + arc(94, 178, 212) + '"/><path stroke-width="2" d="' + arc(98.5, -20, 44) + arc(98.5, 220, 284) + '"/></svg>' +
+    '<svg class="fz-rg b" viewBox="0 0 200 200" aria-hidden="true"><circle r="84" cx="100" cy="100" stroke-width="6" stroke-dasharray="1.4 5.93"/><path stroke-width="1.5" d="' + arc(77, 10, 100) + arc(77, 130, 220) + arc(77, 250, 340) + '"/></svg>';
   window.MK_FS = {
-    ic: function (n, c) { return '<svg class="fi' + (c ? " " + c : "") + '" viewBox="0 0 24 24" aria-hidden="true">' + (I[n] || "") + "</svg>"; },
-    face: function (k) {
-      return HAVE.c.indexOf(k) >= 0 ? '<span class="fz-face"><img src="' + D + "c-" + k + ".webp" + Q + '" alt="" draggable="false"></span>' : '<span class="fz-face ink"><i>' + (INK[k] || "？") + "</i></span>";
-    },
-    art: function (f) {
-      return HAVE.f.indexOf(f) >= 0 ? '<span class="fz-art" style="--u:url(' + D + "f-" + f + ".webp" + Q + ')"></span>' : '<svg class="fz-art ln" viewBox="0 0 96 96" aria-hidden="true">' + (L[f] || "") + "</svg>";
-    },
+    ic: function (n, c) { return '<svg class="fi' + (c ? " " + c : "") + '" viewBox="0 0 240 240" aria-hidden="true"><use href="#fzi-' + n + '"/></svg>'; },
+    // 座位用的頭像（圓形、臉在中間）；還沒挑角色時是問號
+    face: function (k) { return k ? '<span class="fz-face"><img src="' + D + "c-" + k + ".webp" + Q + '" alt="" draggable="false"></span>' : '<span class="fz-face ink"><i>？</i></span>'; },
+    // 挑角色、角色資料用的大圖
+    pic: function (k) { return '<span class="fz-pic"><img src="' + D + "p-" + k + ".webp" + Q + '" alt="" draggable="false"></span>'; },
+    // 功能牌圖：白色圖案、透明底，顏色由網頁上
+    art: function (f) { return '<span class="fz-art" style="--u:url(' + D + "f-" + f + ".webp" + Q + ')"></span>'; },
+    ring: function () { return RING; },
     logo: function () { return '<svg class="fz-lg" viewBox="0 0 262 100" role="img" aria-label="風聲"><path d="M30 14H66L53 30H37L26 43H6zM40 88H4L17 72H33L44 59H64zM20 47H46L50 55H24z"/><g transform="translate(72 2) skewX(-9) translate(8 0)"><path d="' + LOGO + '"/></g></svg>'; },
   };
 })();

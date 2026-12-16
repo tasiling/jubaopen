@@ -1174,7 +1174,7 @@
       var v = {
         kind: "fengsheng", step: ms.step, order: ms.order, turn: ms.turn, players: pub, names: ms.names, bots: ms.botNames, lockT: ms.lockT,
         funcs: FS_FUNC, chars: FS_CHARS, idName: FS_ID, colName: FS_COL, methodName: FS_METHOD, deckN: ms.deck.length,
-        last: ms.last, final: ms.final || null, progress: ms.turnNo ? "第 " + ms.turnNo + " 回合" : "挑角色", feed: (ms.feed || []).slice(-8), turnNo: ms.turnNo,
+        last: ms.last, final: ms.final || null, win: ms.step === "over" ? ms.winners || [] : null, progress: ms.turnNo ? "第 " + ms.turnNo + " 回合" : "挑角色", feed: (ms.feed || []).slice(-8), turnNo: ms.turnNo,
         split: ms.split || FS_SPLIT[ms.order.length], teams: !!ms.teams, botLv: ms.order.some(isBot) ? self.lvOf(ms).n : null, ban: ms.ban || null, nerveMax: FS_NERVE.max,
       };
       if (pid in ms.alive) {

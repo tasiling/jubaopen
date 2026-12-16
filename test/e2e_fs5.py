@@ -45,6 +45,11 @@ with sync_playwright() as pw:
     check(wait_for(lambda: "已經決定了" in a.inner_text(".tb-say") and a.locator('[data-a="x.use"][data-v=grab]').count() == 1), "我還來得及截獲，也看得到他已經決定了"); a.screenshot(path=str(SHOTS / "4_他決定了.png"))
     a.click('[data-a="x.use"][data-v=grab]'); check(wait_for(lambda: J("return ms.step==='counter'&&ms.pend.f==='grab';")), "截獲成功打出")
     check(wait_for(lambda: J("return ms.intel[pa].length===1;"), 15000), "情報收到我面前"); check(wait_for(lambda: a.locator(".fs-take").count() == 1 and "你收下了" in a.inner_text(".fs-take")), "牌桌上寫出剛剛是誰收下、內容是什麼"); time.sleep(.5); a.screenshot(path=str(SHOTS / "5_剛剛的結果.png"))
+    # 結束畫面：贏家、每個人的身分，房主能再玩一次、其他人等房主；圖片都載得到
+    J("ms.id[pa]='R';ms.mission[pa]=null;ms.id[pb]='B';ms.mission[pb]=null;ms.alive[bot]=false;F.finish(r,[pa],'收到第 3 張紅色情報');")
+    check(wait_for(lambda: "你贏了" in a.inner_text(".fz-end h2") and "潛伏戰線獲勝" in b.inner_text(".fz-end h2")), "結束畫面：贏的人看到「你贏了」，其他人看到哪一方獲勝"); check(a.locator(".fz-end li").count() == 3 and a.locator(".fz-end li.win").count() == 1 and "死亡" in a.inner_text(".fz-end .rs"), "結束畫面：列出每個人的身分、獲勝和死亡"); time.sleep(.5); a.screenshot(path=str(SHOTS / "5_結束.png"))
+    check(a.evaluate("[...document.images].filter(i=>/fs\\/img/.test(i.src)).every(i=>i.complete&&i.naturalWidth>0)"), "人像圖片都載入了")
+    check(b.locator('[data-a="again"]').count() == 0 and "等房主" in b.inner_text(".fz-again"), "不是房主：寫出等房主決定"); a.click('[data-a="again"]'); check(wait_for(lambda: a.locator(".fs-pick").count() > 0 and b.locator(".fs-pick").count() > 0, 8000), "房主按「再玩一次」，兩個人都回到挑角色")
     br.close()
 check(not errs, "沒有 JS 錯誤" + ("：" + " | ".join(errs[:5]) if errs else ""))
 print("失敗：" + "、".join(fails) if fails else "全部通過"); sys.exit(1 if fails else 0)
