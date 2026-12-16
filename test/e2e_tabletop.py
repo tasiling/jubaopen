@@ -47,13 +47,13 @@ with sync_playwright() as pw:
 
     # ── 出包魔法師 ──
     ps = setup("abraca", 2); a, b = ps
-    for p in ps: p.wait_for_selector(".ab-book", timeout=8000)
-    check(a.locator(".ab-st.hid").count() == 5 and a.locator(".ab-st:not(.hid)").count() == 5, "出包：自己的石頭看不到、對手的看得到")
-    t = who(ps, ".ab-sp:not(.off)")
+    for p in ps: p.wait_for_selector(".wz-grid", timeout=8000)
+    check(a.locator(".wz-p.me .wz-rack b").all_inner_texts() == ["?"] * 5 and "?" not in a.locator(".wz-p:not(.me) .wz-rack").inner_text(), "出包：自己的石頭看不到、對手的看得到")
+    t = who(ps, ".wz-sp.on")
     check(t is not None, "出包：輪到的人可以喊咒語")
     if t:
-        t.click(".ab-sp[data-v=\"8\"]")
-        check(wait_for(lambda: "魔法藥水" in a.inner_text(".desc")), "出包：喊咒語後大家看到結果")
+        t.click(".wz-sp[data-v=\"8\"]")
+        check(wait_for(lambda: "魔法藥水" in a.inner_text(".wz-ev")), "出包：喊咒語後大家看到結果")
     a.wait_for_timeout(500); a.screenshot(path=SHOTS + "tt_abraca.png", full_page=True)
     close(ps)
 

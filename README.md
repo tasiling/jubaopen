@@ -14,6 +14,17 @@
 - `data/bank.txt`、`data/previews.json`：內建歌單（取自 songla 的歌單與 Apple 試聽連結），`data/make_bank.py` 轉成 `bank.json`
 - `build.py`：組成網站（含 `bank.json`）
 
+### 有自己整頁版面的遊戲
+
+`src/abraca/` 是出包魔法師的剪紙版畫面，和遊戲廳其他畫面分開：
+
+- `assets.js` 素材登記表（換圖改這裡或直接換同檔名的圖）、`parts.js` 小元件（咒語石、頭像、生命、玩家列、咒語按鈕）、`view.js` 各種狀態的整頁畫面、`fx.js` 動畫、`abraca.css` 樣式
+- `img/` 圖片、`fonts/` 標題與數字字體（只含用到的字；改了畫面文字要重跑 `python3 tools/abraca_fonts.py`）
+- 樣式全部限定在 `html.wz-on` 底下，主程式只有在這款遊戲的畫面打開時才加上這個 class，離開就拿掉
+- 主程式的掛勾和魔女的佳釀共用：`MK_VIEWS[玩法].full` 回傳 true 時由 `.view` 畫整頁、`.intro` 畫開場標題；另外可選 `.skin`（畫面打開時掛在 html 上的 class）、`.preload`（選到這款就先載圖）、`.after`（畫好之後播動畫）
+- 測試：`python3 test/e2e_abraca.py 截圖資料夾`（2～5 人 × 7 種尺寸 × 4 種狀態的版面檢查，加上一整局的操作）
+- 這款遊戲要在一頁內放完，行距比下面的全站標準緊；說明視窗仍照標準
+
 ## 部署
 
 1. Firebase 主控台建立專案 → 建立 Realtime Database → Authentication 開啟「電子郵件／密碼」並新增一個管理員帳號。

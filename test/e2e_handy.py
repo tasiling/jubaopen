@@ -68,21 +68,26 @@ with sync_playwright() as pw:
     check(wait_for(lambda: a.evaluate("() => MK_TEST_ROOM((r) => !r.pending)")), "音樂殺：點手上的閃就躲過了")
     close(ps)
 
-    # ── 出包魔法師：能按的在畫面外時，浮出「輪到你了」 ──
-    ps = setup("abraca", 3)
-    mine = lambda: [p for p in ps if p.locator("[data-a=abCast]:not([disabled])").count()]
+    # ── 能按的在畫面外時，浮出「輪到你了」（用吹牛骰子、壓低螢幕來測；出包魔法師已經改成一頁放得完）──
+    ps = setup("dice", 3)
+    for p in ps: p.set_viewport_size({"width": 390, "height": 300})
+    mine = lambda: [p for p in ps if p.locator("[data-a=dQty]").count()]
     wait_for(lambda: len(mine()) == 1)
     p = mine()[0]
     p.evaluate("window.scrollTo(0, 0)")
     check(wait_for(lambda: p.locator("#turnTip").is_visible()) and "輪到你了" in p.inner_text("#turnTip"), "輪到你但按鈕在下面：浮出提示")
     check(all(not o.locator("#turnTip").is_visible() for o in ps if o is not p), "沒輪到的人不會看到提示")
     p.click("#turnTip")
-    seen = "() => [...document.querySelectorAll('[data-a=abCast]')].some(b => { const r = b.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })"
+    seen = "() => [...document.querySelectorAll('.stage [data-a]')].some(b => { const r = b.getBoundingClientRect(); return !b.disabled && r.top >= 0 && r.bottom <= innerHeight; })"
     check(wait_for(lambda: p.evaluate(seen)) and wait_for(lambda: not p.locator("#turnTip").is_visible()), "點提示就捲到可以按的地方，提示跟著消失")
-    # 桌面上已經有每個人的資料，上面不重複；但有人離線要看得到
-    check(ps[0].locator(".players .pl").count() == 0, "出包魔法師：上面不重複列玩家")
+    close(ps)
+
+    # ── 出包魔法師：不用捲動就能施法；有人離開要看得到 ──
+    ps = setup("abraca", 3)
+    check(wait_for(lambda: sum(p.locator(".wz-sp.on").count() for p in ps) == 8), "出包魔法師：只有輪到的人能施法")
+    check(all(p.evaluate("document.documentElement.scrollHeight <= innerHeight") and not p.locator("#turnTip").is_visible() for p in ps), "出包魔法師：一頁放得完，不用提示")
     ps[0].evaluate("() => { MK_TEST_ROOM((r) => { r.leaveMid(r.players[2].id); }); }")
-    check(wait_for(lambda: "已離開" in ps[0].inner_text(".players")), "有人離開時，上面會標出來")
+    check(wait_for(lambda: ps[0].locator(".wz-p.offline .wz-off").inner_text() == "已離開"), "有人離開時，他那一列會標出來")
     close(ps)
 
     # ── 德國心臟病：鈴一直在畫面上 ──

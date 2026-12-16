@@ -1,0 +1,156 @@
+"""瀏覽器整合測試：出包魔法師的剪紙版畫面。
+先建測試站並啟動假的 Firebase（見 README），再執行：python3 test/e2e_abraca.py [截圖資料夾]"""
+import os, sys, time, urllib.request
+from playwright.sync_api import sync_playwright
+
+BASE = os.environ.get("BASE", "http://localhost:8800")
+SHOTS = sys.argv[1] if len(sys.argv) > 1 else "/tmp/abraca/"
+os.makedirs(SHOTS, exist_ok=True)
+NAMES = ["玩家 A", "玩家 B", "玩家 C", "玩家 D", "玩家 E"]
+LONG = ["超級無敵長的玩家名字十二", "Wwwmmm Wwwmm", "Christopher", "表哥", "小全零"]
+SIZES = [(390, 664), (360, 640), (375, 667), (390, 844), (430, 932), (768, 1024), (1440, 900)]
+errs, fails = [], []
+
+# 固定的牌局：照座位順序，玩家 A 先施法
+REF = """ms.order=ids.slice();ms.turn=ids[0];ms.step='turn';ms.chain=0;ms.casts=0;ms.result=null;ms.roll=null;
+var S=[[1,4,6,7,8],[5,7,7,7,8],[2,3,3,6,8],[5,6,6,7,8],[4,5,7,8,8]];ids.forEach(function(id,i){ms.stones[id]=S[i].slice();ms.life[id]=6;ms.pts[id]=0;ms.owls[id]=[];});
+ms.secret=[2,3,4,5];ms.pile=ms.pile.slice();for(var u=1;u<=8;u++)ms.used[u]=0;ms.last={text:'第 1 輪開始，由 '+r.players[0].name+' 先施法',seq:(ms.last?ms.last.seq:0)+1};r.setTimer(45000,'p_turn');return 1;"""
+# 量版面：有沒有超出、字太小、文字互相重疊、按鈕點得到的高度
+AUDIT = """(()=>{const out=[],W=innerWidth,H=innerHeight,de=document.documentElement,vis=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0};
+if(de.scrollWidth>W)out.push('水平捲軸 '+de.scrollWidth);if(de.scrollHeight>H)out.push('要上下捲動 '+(de.scrollHeight-H)+'px');
+document.querySelectorAll('.wz *').forEach(e=>{if(!vis(e)||e.closest('.brand-mini'))return;const r=e.getBoundingClientRect();
+if((r.right>W+.5||r.left<-1.5)&&!e.closest('.wz-bar'))out.push('超出邊界 '+e.className);if(!e.children.length&&e.textContent.trim()&&parseFloat(getComputedStyle(e).fontSize)<13)out.push('字太小 '+e.textContent.slice(0,8));
+if(e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).overflow!=='visible')out.push('被裁掉 '+e.className);});
+const T=[...document.querySelectorAll('.wz-nm b,.wz-tag,.wz-hp,.wz-rack .wz-st,.wz-pt,.wz-eye,.wz-gain,.wz-t strong,.wz-sec-t,.wz-stop,.wz-ev span,.wz-tx b,.wz-cnt,.wz-bh h2,.wz-fx,.wz-my,.wz-lg,.wz-head h1,.wz-rule,.wz-round,.wz-info span,.wz-how,.wz-res li')].filter(vis);
+for(let i=0;i<T.length;i++)for(let j=i+1;j<T.length;j++){if(T[i].contains(T[j])||T[j].contains(T[i]))continue;const a=T[i].getBoundingClientRect(),b=T[j].getBoundingClientRect();
+if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>1.5&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>2.5)out.push('重疊 '+T[i].textContent.slice(0,6)+'×'+T[j].textContent.slice(0,6));}
+document.querySelectorAll('.wz button:not(:disabled)').forEach(b=>{const r=b.getBoundingClientRect(),x=r.left+r.width/2;let n=0;for(let y=Math.max(0,r.top-25);y<Math.min(H,r.bottom+25);y++){const e=document.elementFromPoint(x,y);if(e&&e.closest('button')===b)n++;}if(n<43.5)out.push('觸控高度 '+n+' '+b.textContent.slice(0,6));});
+return [...new Set(out)];})()"""
+
+
+def check(c, label):
+    print(("✔ " if c else "✘ ") + label)
+    if not c: fails.append(label)
+
+
+with sync_playwright() as pw:
+    br = pw.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
+
+    def page(size=(390, 664), reduced=False, ctx=None):
+        c = ctx or br.new_context(viewport={"width": size[0], "height": size[1]}, device_scale_factor=2, has_touch=True, reduced_motion="reduce" if reduced else "no-preference")
+        p = c.new_page()
+        p.on("pageerror", lambda e: errs.append(str(e)))
+        p.on("console", lambda m: errs.append("console: " + m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
+        p.on("response", lambda r: errs.append("缺檔 " + r.url) if "/abraca/" in r.url and r.status >= 400 else None)
+        p.goto(BASE)
+        return p
+
+    def wait(fn, ms=8000):
+        t = time.time()
+        while time.time() - t < ms / 1000:
+            try:
+                if fn(): return True
+            except Exception: pass
+            time.sleep(.1)
+        return False
+
+    def room(n, names=NAMES, reduced=False):
+        urllib.request.urlopen(BASE + "/_reset")
+        ps = [page(reduced=reduced) for _ in range(n)]; a = ps[0]
+        a.evaluate("localStorage.setItem('mk_lastMode','abraca')"); a.fill("#name", names[0]); a.click("[data-a=create]"); a.wait_for_selector(".lobby-code", timeout=8000)
+        code = a.inner_text(".lobby-code").strip()
+        for p, nm in zip(ps[1:], names[1:]):
+            p.fill("#name", nm); p.fill("#room", code); p.click("[data-a=join]"); p.wait_for_selector(".lobby-code", timeout=8000)
+        wait(lambda: a.locator(".list-pl").count() == n); a.click("[data-a=start]")
+        for p in ps: p.wait_for_selector(".wz", timeout=10000)
+        return ps
+
+    def setr(p, js):
+        r = p.evaluate("(b)=>window.MK_TEST_ROOM(function(r,M){var ms=r.ms,ids=r.players.map(function(p){return p.id});return (new Function('r','M','ms','ids',b))(r,M,ms,ids);})", js)
+        time.sleep(.4); return r
+
+    def close(ps):
+        for p in ps: p.context.close()
+
+    tx = lambda p, s: p.locator(s).first.inner_text()
+    racks = lambda p, i: p.locator(".wz-p").nth(i).locator(".wz-rack .wz-st b").all_inner_texts()
+
+    # ── 各人數、各尺寸、一般與長名字：量版面 ──
+    for n in (2, 3, 4, 5):
+        for names, lab in ((NAMES, ""), (LONG, "長名字")):
+            ps = room(n, names); p = ps[0]; setr(p, REF); p.wait_for_timeout(2600); bad = []
+            for w, h in SIZES:
+                p.set_viewport_size({"width": w, "height": h})
+                for st, js in (("自己的回合", REF), ("施法成功", "M.abraca.act(r,ids[0],'cast',{n:6});ms.owls[ids[0]]=[3,7,8,8];return 1"), ("別人的回合", "M.abraca.act(r,ids[0],'stop',{});return 1"), ("一輪結束", "ms.turn=ids[0];ms.casts=0;ms.chain=0;ms.life[ids[1]]=1;ms.stones[ids[0]]=[6,7,8];M.abraca.act(r,ids[0],'cast',{n:6});return 1")):
+                    setr(p, js); p.wait_for_timeout(900 if st == "一輪結束" else 0); bad += [f"{w}x{h} {st}：{x}" for x in p.evaluate(AUDIT)]
+                setr(p, REF)
+            check(not bad, f"版面：{n} 人{lab}，{len(SIZES)} 種尺寸 × 4 種狀態都放得下" + ("　" + "；".join(bad[:6]) if bad else ""))
+            p.set_viewport_size({"width": 390, "height": 664}); p.wait_for_timeout(700); p.screenshot(path=f"{SHOTS}{n}p{'_long' if lab else ''}.png"); close(ps)
+
+    # ── 四人局：照真的操作玩 ──
+    ps = room(4); a, b, c, d = ps; setr(a, REF); a.wait_for_timeout(2700)
+    check([x.strip() for x in a.locator(".wz-nm b").all_inner_texts()] == NAMES[:4] and [x.strip() for x in c.locator(".wz-nm b").all_inner_texts()] == ["玩家 C", "玩家 D", "玩家 A", "玩家 B"], "自己排第一列，其他人照輪流順序")
+    check(a.locator(".wz-p").nth(1).locator(".wz-tag").inner_text() == "左鄰" and a.locator(".wz-p").nth(3).locator(".wz-tag").inner_text() == "右鄰" and a.locator(".wz-p").nth(2).locator(".wz-tag").count() == 0, "左鄰＝下一位、右鄰＝上一位")
+    check(racks(a, 0) == ["?"] * 5 and racks(a, 1) == list("57778") and racks(b, 3) == list("14678"), "自己的石頭是問號，別人的看得到")
+    leak = a.evaluate("(()=>{const v=document.getElementById('wz-p-'+MK_UI.S().me).outerHTML;return {dom:/0[1-8]-(dragon|ghost|dream|owl|lightning|blizzard|fireball|potion)/.test(v)||/aria-label=\"[1-8] 號/.test(v),data:MK_UI.S().party.racks[MK_UI.S().me]}})()")
+    check(not leak["dom"] and leak["data"] == [0] * 5, "自己的石頭號碼沒有出現在網頁原始碼或資料裡")
+    check([x.replace(" ", "") for x in a.locator(".wz-cnt").all_inner_texts()] == ["1/0/1", "2/0/1", "3/0/1", "4/0/4", "5/0/3", "6/0/3", "7/0/3", "8/0/5"], "共計／已用／看不到的數量和設計圖相同")
+    avs = [x.get_attribute("src") for x in a.locator(".wz-avi").all()]
+    check(b.locator(".wz-sp.on").count() == 0 and "輪到 玩家 A" in tx(b, ".wz-t strong"), "別人的回合：看得到資訊、不能施法")
+    b.evaluate("document.querySelector('.wz-sp').click()"); time.sleep(.4)
+    check(a.evaluate("MK_UI.S().party.casts") == 0, "別人的回合點咒語沒有作用")
+    a.screenshot(path=SHOTS + "turn_mine.png"); b.screenshot(path=SHOTS + "turn_other.png")
+    a.click("[data-a='x.sheet'][data-v=spells]"); check(a.locator(".wz-sheet .wz-spl li").count() == 8 and a.evaluate("MK_UI.S().party.casts") == 0, "看咒語效果不會施法"); a.screenshot(path=SHOTS + "sheet_spells.png"); a.click(".wz-sheet [data-a='x.close']")
+    a.click("[data-a=rulesToggle]"); check("怎麼贏" in tx(a, ".wz-sheet"), "規則打得開"); a.screenshot(path=SHOTS + "sheet_rules.png"); a.click(".wz-sheet [data-a=rulesToggle]")
+    a.click("[data-a=volToggle]"); check(a.locator("#volRange").count() == 1, "音量打得開"); a.click(".wz-sheet [data-a=volToggle]")
+
+    setr(a, "ms.stones[ids[0]]=[4,5,6,7,8];return 1"); a.click(".wz-sp[data-v='5']"); a.wait_for_timeout(420); a.screenshot(path=SHOTS + "cast_flying.png")
+    check(wait(lambda: "閃電暴風雨" in tx(c, ".wz-ev") and "成功" in tx(c, ".wz-ev")), "施法成功：大家都看到結果")
+    a.wait_for_timeout(1700)
+    life = lambda p, i: p.locator(".wz-p").nth(i).locator(".wz-hp .on").count()
+    check([life(a, i) for i in range(4)] == [6, 5, 6, 5], "左右鄰各少一顆愛心")
+    check("avatar-01-success" in a.locator(".wz-avi").first.get_attribute("src"), "施法成功：角色換成成功表情")
+    check(a.locator(".wz-sp.lock").count() == 4 and a.locator(".wz-sp.on").count() == 4 and "5 號以上" in tx(a, ".wz-t strong"), "比 5 小的咒語鎖住")
+    check("5" in tx(b, ".wz-chain"), "別人看得到目前喊到幾號"); a.screenshot(path=SHOTS + "cast_ok.png"); b.screenshot(path=SHOTS + "cast_ok_other.png")
+    a.click(".wz-sp[data-v='6']"); check(wait(lambda: life(a, 1) == 4), "繼續施法：暴風雪打左鄰")
+    check(a.locator(".wz-cnt").nth(4).inner_text().replace(" ", "") == "5/1/2", "已用數量即時更新")
+    a.click("[data-a='x.stop']"); check(wait(lambda: "輪到你" in tx(b, ".wz-t strong")), "收手：換下一位")
+    check(racks(a, 0) == ["?"] * 5, "收手後補回 5 顆")
+
+    setr(a, "ms.stones[ids[1]]=[5,7,7,7,8];return 1"); b.click(".wz-sp[data-v='6']"); b.wait_for_timeout(230); b.screenshot(path=SHOTS + "fail_boom.png")
+    check(wait(lambda: "出包了" in tx(a, ".wz-ev")), "出包：大家看到")
+    check("-fail" in b.locator(".wz-avi").first.get_attribute("src") and "輪到 玩家 C" in tx(b, ".wz-t strong"), "出包：炸黑表情、換下一位"); b.wait_for_timeout(1500); b.screenshot(path=SHOTS + "fail.png")
+
+    # 貓頭鷹：自己看得到號碼，別人只看到數量
+    setr(a, "ms.stones[ids[2]]=[4,5,6,7,8];ms.secret=[3,7];return 1"); c.click(".wz-sp[data-v='4']"); check(wait(lambda: c.locator(".wz-my .wz-sec b").all_inner_texts() == ["3"]), "貓頭鷹：自己看得到偷看的秘密石")
+    check(a.locator(".wz-my").count() == 0 and a.evaluate("MK_UI.S().party.myOwls.length") == 0 and a.locator(".wz-p").nth(2).locator(".wz-eye b").inner_text() == "1", "貓頭鷹：別人只看到數量"); c.screenshot(path=SHOTS + "owl.png")
+
+    # 重新整理、斷線重連
+    before = (a.locator(".wz-ps").inner_text(), avs); a.reload(); a.wait_for_selector(".wz-p", timeout=15000); wait(lambda: a.locator(".wz-p").count() == 4)
+    check([x.get_attribute("src").split("-")[1] for x in a.locator(".wz-avi").all()] == [x.split("-")[1] for x in avs], "重新整理後角色不變")
+    b.context.set_offline(True); b.wait_for_timeout(600); b.context.set_offline(False); b.reload(); b.wait_for_selector(".wz-p", timeout=15000); check("輪到" in tx(b, ".wz-t strong"), "斷線重連後回到牌局")
+
+    # 骰子、倒下、結算、下一輪
+    setr(a, REF); setr(a, "ms.pts[ids[0]]=2;ms.life[ids[2]]=1;return 1"); a.click(".wz-sp[data-v='1']"); check(wait(lambda: a.locator(".wz-res").count() == 1), "古代巨龍打倒人：進入結算"); a.wait_for_timeout(350); a.screenshot(path=SHOTS + "dice.png")
+    roll = a.evaluate("MK_UI.S().party.roll"); check(roll in (1, 2, 3) and f"dice-{roll}" in a.locator(".wz-how .wz-die img").get_attribute("src"), "骰子圖和點數一致")
+    check("-down" in a.locator(".wz-avi").nth(2).get_attribute("src") and racks(a, 0) == list("4678"), "倒下表情、翻開自己的石頭"); check(tx(a, ".wz-gain") == "+3" and tx(a, ".wz-pt").replace(" ", "") == "5/8", "當輪得分與累積分數"); a.wait_for_timeout(1300); a.screenshot(path=SHOTS + "round_end.png"); c.screenshot(path=SHOTS + "round_end_down.png")
+    check(wait(lambda: "第 2 輪" in tx(a, ".wz-round").replace("\n", " "), 14000), "時間到自動進下一輪")
+
+    # 結束這一局的確認、離開的確認
+    a.click("[data-a=abort]"); check("要結束這一局嗎" in tx(a, ".wz-sheet.ask"), "結束這一局要先確認"); a.screenshot(path=SHOTS + "ask.png"); a.click(".wz-sheet [data-a=leaveNo]"); check(b.locator("[data-a=abort]").count() == 0, "只有房主看得到結束這一局"); b.click("[data-a=leave]"); check("要離開嗎" in tx(b, ".wz-sheet.ask"), "離開房間要先確認"); b.click(".wz-sheet [data-a=leaveNo]")
+    a.click("[data-a='x.sheet'][data-v=log]"); check(a.locator(".wz-log div").count() > 3, "對局紀錄打得開"); a.screenshot(path=SHOTS + "sheet_log.png"); a.click(".wz-sheet [data-a='x.close']")
+
+    # 遊戲結束
+    setr(a, REF); setr(a, "ms.pts[ids[0]]=6;ms.pts[ids[3]]=4;ms.life[ids[1]]=1;return 1"); a.click(".wz-sp[data-v='6']"); check(wait(lambda: a.locator(".wz-end").count() == 1 and b.locator(".wz-end").count() == 1), "先到 8 分：遊戲結束")
+    check(tx(a, ".wz-wn") == "玩家 A" and [x.strip() for x in a.locator(".wz-rank li span").all_inner_texts()] == ["玩家 A", "玩家 D", "玩家 C", "玩家 B"], "獲勝者與排名"); check(b.locator("[data-a=again]").count() == 0 and a.locator("[data-a=again]").count() == 1, "再玩一次只有房主能按"); a.wait_for_timeout(2100); a.screenshot(path=SHOTS + "game_over.png")
+    a.click("[data-a=again]"); check(wait(lambda: a.locator(".wz-end").count() == 0 and a.locator(".wz-p").count() == 4), "再玩一次")
+    a.click("[data-a=abort]"); a.click("[data-a=abortYes]"); check(wait(lambda: a.locator(".lobby-code").count() == 1) and not a.evaluate("document.documentElement.classList.contains('wz-on')") and a.evaluate("getComputedStyle(document.body,'::before').display") != "none", "回到等待室：遊戲廳恢復原本樣式")
+    close(ps)
+
+    # 減少動態效果：不播飛行動畫，結果照樣更新
+    ps = room(2, reduced=True); a, b = ps; setr(a, REF); check(a.locator(".wz-p").nth(1).locator(".wz-tag").inner_text() == "左右鄰", "兩人局：對手同時是左鄰和右鄰")
+    a.click(".wz-sp[data-v='6']"); check(wait(lambda: a.locator(".wz-p").nth(1).locator(".wz-hp .on").count() == 5) and a.locator(".wz-fxl").count() == 0, "減少動態效果：沒有動畫、血量照樣更新"); close(ps)
+    br.close()
+print("頁面錯誤", errs[:5]); check(not errs, "沒有頁面錯誤、沒有缺圖")
+print("\n" + ("全部通過" if not fails else f"失敗 {len(fails)} 項：" + "、".join(fails)))
+sys.exit(1 if fails else 0)
