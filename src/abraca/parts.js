@@ -16,7 +16,7 @@
     return '<span class="wz-sec' + (k ? " seen" : "") + (cls ? " " + cls : "") + '" role="img" aria-label="' + (k ? "秘密石：" + k + " 號" + NAMES[k] : "秘密石") + '">' + img(A.secret(true), "", 30, 33) + (k ? "<b>" + k + "</b>" : "") + "</span>";
   }
   function glyph(k, cls) { return img(A.glyph(k), "wz-gl" + (cls ? " " + cls : ""), 32, 32); }
-  function avatar(i, mood, small) { var wide = mood === "success" || mood === "fail"; return img(A.avatar(i, mood, small), "wz-avi" + (wide ? " wide" : ""), small ? (wide ? 264 : 228) : 450, small ? (wide ? 224 : mood === "down" ? 228 : 202) : 600); }
+  function avatar(i, mood, small) { var wide = mood !== "idle" && mood !== "down"; return img(A.avatar(i, mood, small), "wz-avi" + (wide ? " wide" : ""), small ? (wide ? 264 : 228) : 450, small ? (wide ? 224 : mood === "down" ? 228 : 202) : 600); }
   function health(n, max) {
     var h = "";
     for (var i = 0; i < max; i++) h += img(A.url(i < n ? "heart-full" : "heart-empty"), i < n ? "on" : "off", 24, 22);

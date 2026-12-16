@@ -25,19 +25,30 @@
     P.order.forEach(function (id) { o.life[id] = P.life[id]; });
     return o;
   }
-  // 咒語石從施法的人手上翻開、放大，再飛向目標
-  function castStone(k, who, targets, rollMs) {
-    var row = $(who), rk = row && row.querySelector(".wz-rack"), r = box(rk); if (!r) return 0;
-    var w = 44, x = r.left + r.width / 2 - w / 2, y = r.top + r.height / 2 - 25;
-    var s = put(C.stone(k, false, "fly"), x, y, w);
-    var flip = 300, hold = 120 + rollMs, go = 420;
-    run(s, [{ transform: "rotateY(90deg) scale(.7)", opacity: 0 }, { transform: "rotateY(0) scale(1.35)", opacity: 1, offset: flip / (flip + hold + 200) }, { transform: "scale(1.35)", opacity: 1, offset: (flip + hold) / (flip + hold + 200) }, { transform: "scale(1.1)", opacity: 0 }], { duration: flip + hold + 200, easing: "ease-out" });
+  // 咒語石從施法的人手上翻開、放大，再從魔杖（自己施法時從上面的紙帶）飛向目標，後面拖著幾張淡掉的影子。at：打到人的時間
+  var FLY = 340;
+  function castStone(k, who, targets, at, from) {
+    var row = $(who), rk = row && row.querySelector(".wz-rack"), r = box(rk); if (!r) return;
+    var w = 44, x = r.left + r.width / 2 - w / 2, y = r.top + r.height / 2 - 25, s = put(C.stone(k, false, "fly"), x, y, w), T = targets.length ? at - FLY + 60 : 700;
+    run(s, [{ transform: "rotateY(90deg) scale(.7)", opacity: 0 }, { transform: "rotateY(0) scale(1.35)", opacity: 1, offset: 0.35 }, { transform: "scale(1.35)", opacity: 1, offset: 0.8 }, { transform: "scale(.5)", opacity: 0 }], { duration: T, easing: "ease-out" });
+    var av = row.querySelector(".wz-av"); nudge(av, [{ transform: "none" }, { transform: "translateX(-5px) rotate(-5deg)", offset: 0.45 }, { transform: "translateX(13px) rotate(7deg) scale(1.1)", offset: 0.72 }, { transform: "none" }], { duration: 460, delay: Math.max(0, at - FLY - 300), easing: "ease-in-out" });
     targets.forEach(function (id) {
-      var t = $(id), a = box(t && t.querySelector(".wz-av")); if (!a) return; var m = mid(a);
-      var g = put(C.glyph(k, "fly"), x - 2, y, 48);
-      run(g, [{ transform: "translate(0,0) scale(.5)", opacity: 0 }, { transform: "translate(0,0) scale(1.15)", opacity: 1, offset: .18 }, { transform: "translate(" + (m.x - x - 22) + "px," + (m.y - y - 24) + "px) scale(.95)", opacity: 1, offset: .9 }, { transform: "translate(" + (m.x - x - 22) + "px," + (m.y - y - 24) + "px) scale(1.5)", opacity: 0 }], { duration: go + 80, delay: flip + hold - 60, easing: "cubic-bezier(.5,.05,.6,1)" });
+      var a = box($(id) && $(id).querySelector(".wz-av")), v = box(av); if (!a || !v) return;
+      var m = mid(a), o = (from && from()) || { x: v.right + 2, y: v.top + 10 }, up = Math.abs(m.y - o.y) > 150, mx = (o.x + m.x) / 2 + (up ? 46 : 64), my = (o.y + m.y) / 2 - (up ? 0 : 12);
+      var p = function (q, z, d) { return "translate(" + (q[0] - 24) + "px," + (q[1] - 24) + "px) scale(" + z + ") rotate(" + d + "deg)"; };
+      for (var n = 3; n >= 0; n--) {
+        var g = put('<span class="wz-sht' + (n ? " tr" : "") + '">' + C.glyph(k, "fly") + "</span>", 0, 0, 48), op = n ? 0.42 - n * 0.1 : 1;
+        run(g, [{ transform: p([o.x, o.y], 0.5, 0), opacity: 0 }, { transform: p([o.x, o.y], 1.25 - n * 0.14, -8), opacity: op, offset: 0.16 }, { transform: p([mx, my], 1.2 - n * 0.16, -16), opacity: op, offset: 0.6 }, { transform: p([m.x, m.y], 1 - n * 0.16, 4), opacity: op, offset: 0.95 }, { transform: p([m.x, m.y], n ? 0.3 : 1.6, 4), opacity: 0 }], { duration: FLY + 20, delay: at - FLY + n * 26, easing: "cubic-bezier(.4,0,.8,.8)" });
+      }
+      smack(k, id, at);
     });
-    return flip + hold + (targets.length ? go - 60 : 0);
+  }
+  // 打中：那個人身上爆出一圈咒語顏色的紙星芒，整列亮一下
+  function smack(k, id, at) {
+    var row = $(id), a = box(row.querySelector(".wz-av")), r = box(row), m = mid(a);
+    var b = put('<span class="wz-smk">' + B.burst(10, 0.28, "#FFF6E2", B.INK[k][0]) + "</span>", m.x - 40, m.y - 40, 80), l = put('<span class="wz-lit" style="height:' + r.height + "px;--k:" + B.INK[k][0] + '"></span>', r.left, r.top, r.width);
+    run(b, [{ transform: "scale(0)", opacity: 1 }, { transform: "scale(1.05) rotate(12deg)", opacity: 1, offset: 0.35 }, { transform: "scale(1.25) rotate(22deg)", opacity: 0 }], { duration: 300, delay: at - 10, easing: "ease-out" });
+    run(l, [{ opacity: 0 }, { opacity: 1, offset: 0.12 }, { opacity: 1, offset: 0.6 }, { opacity: 0 }], { duration: 900, delay: at, easing: "linear" });
   }
   function rollDice(n, who) {
     var r = box($(who)); if (!r) return;
@@ -79,11 +90,11 @@
   }
   // ── 看出發生了什麼、排好時間（畫面更新前先算好，分數和表情才不會先露出結果）──
   // play：正在演的事。hit＝誰在哪段時間露出「被打中」的表情；pts＝分數還沒加完的人；job＝等畫面更新後要播的動畫
-  var play = { hit: {}, pts: {} }, job = null, timers = [];
+  var play = { hit: {}, cast: {}, pts: {} }, job = null, timers = [];
   function clock() { return window.performance && performance.now ? performance.now() : Date.now(); }
   function later(fn, ms) { timers.push(setTimeout(fn, Math.max(0, ms))); }
   function repaint() { if (window.MK_UI) MK_UI.render(); }
-  function stop() { timers.forEach(clearTimeout); timers = []; play = { hit: {}, pts: {} }; job = null; B.clear(); document.documentElement.style.removeProperty("--wz-endwait"); }
+  function stop() { timers.forEach(clearTimeout); timers = []; play = { hit: {}, cast: {}, pts: {} }; job = null; B.clear(); document.documentElement.style.removeProperty("--wz-endwait"); }
   function nameOf(S, id) { var p = (S.players || []).filter(function (x) { return x.id === id; })[0]; return p ? p.name : ""; }
   function plan(S) {
     var P = S.party; if (!P || P.kind !== "abraca") { prev = null; return; }
@@ -97,9 +108,11 @@
     var text = (S.log || []).slice(-3).map(function (l) { return l.text; }), fail = null;
     if (!k) for (i = text.length - 1; i >= 0; i--) if (text[i].indexOf("出包了") > 0) { fail = text[i].match(/沒有 (\d) 號/); break; }
     var rolled = (k === 1 || k === 3 || (fail && fail[1] === "1")) && now.roll, hurt = k ? hit.filter(function (x) { return x !== who; }) : [];
-    var at = k ? 420 + (rolled ? 520 : 0) + (hurt.length ? 360 : 0) : fail && d[who] < 0 ? (rolled ? 700 : 260) : 0; // 打到人的時間點
+    var at = k ? (rolled ? 560 : 0) + (hurt.length ? 1060 : 700) : fail && d[who] < 0 ? (rolled ? 700 : 260) : 0; // 打到人的時間點
     job = { k: k, who: who, d: d, was: was, now: now, fail: fail, rolled: rolled, hurt: hurt, at: at, any: any };
     hurt.forEach(function (id) { var end = at + (now.life[id] > 0 ? 1300 : 900); play.hit[id] = [t + at, t + end]; later(repaint, at + 4); later(repaint, end + 4); });
+    if (k) { play.cast[who] = [t, t + at - (hurt.length ? 240 : 250)]; later(repaint, at - 236); } // 出手前是施法的姿勢，咒語飛出去後變成得意的表情
+    if (k && who === me) { var sub = hurt.length ? "打中 " + (hurt.length > 2 ? "其他所有人" : hurt.map(function (id) { return nameOf(S, id); }).join("、")) + "！" : "施放成功！"; job.mine = { spell: k, role: V().roleOf(me), sub: sub, fly: hurt.length ? at - FLY : 0, until: at + (hurt.length ? 560 : 620) }; }
     var free = at + 620; // 可以開始演得分的時間
     if (hurt.indexOf(me) >= 0) { job.hitAt = Math.max(0, at - B.IM); free = job.hitAt + B.HIT - 100; }
     if (now.step === was.step || now.step === "turn" || !P.result) return;
@@ -141,7 +154,8 @@
     var j = job; job = null; if (!j) return;
     var P = S.party, now = j.now, was = j.was;
     if (now.step === "over") A.preloadBig(S.code);
-    if (j.k) castStone(j.k, j.who, j.hurt, j.rolled ? 520 : 0);
+    var from = j.mine ? B.cast(j.mine) : null;
+    if (j.k) castStone(j.k, j.who, j.hurt, j.at, from && function () { return from; });
     else if (j.fail && j.d[j.who] < 0) boom(j.who, Number(j.fail[1]));
     if (j.rolled) rollDice(now.roll, j.who);
     if (j.any) P.order.forEach(function (id) { if (j.d[id]) hearts(id, was.life[id], now.life[id], j.at); });
@@ -151,7 +165,7 @@
   }
   window.MK_ABRACA_FX = {
     plan: plan, update: update, reset: function () { prev = null; stop(); if (layer) { layer.remove(); layer = null; } },
-    mood: function (id) { var h = play.hit[id], t = clock(); return !!h && t >= h[0] && t < h[1]; },
+    mood: function (id) { var t = clock(), on = function (h) { return !!h && t >= h[0] && t < h[1]; }; return on(play.hit[id]) ? "hit" : on(play.cast[id]) ? "cast" : ""; },
     pts: function (id, real) { var p = play.pts[id], t = clock(); return p ? p.from + p.land.filter(function (x) { return t >= x; }).length : real; },
     shown: function (id) { var p = play.pts[id]; return !p || clock() >= p.show; },
   };

@@ -20,14 +20,15 @@
   function el(html) { var d = document.createElement("div"); d.innerHTML = html; return d.firstChild; }
   function go(e, frames, delay, dur, ease, fill) { return e ? e.animate(frames, { delay: delay, duration: dur, easing: ease || "ease-out", fill: fill || "both" }) : null; }
   function each(l, fn) { Array.prototype.forEach.call(l, fn); }
-  function clear() { clearTimeout(gone); if (root) root.remove(); root = null; }
+  function busy(on) { document.documentElement.classList.toggle("wz-busy", on); } // 演出時先停下標題的星星閃爍，讓動畫順一點
+  function clear() { clearTimeout(gone); if (root) root.remove(); root = null; busy(false); }
   // 紙帶：從標題列下面到玩家列上面，大小照這支手機量出來的
   function open(ink, cls, right) {
     clear();
     var bar = document.querySelector(".wz-bar"), ps = document.querySelector(".wz-ps"); if (!bar || !ps) return null;
     var top = bar.getBoundingClientRect().bottom + 5, h = Math.max(120, Math.min(250, ps.getBoundingClientRect().top - top + 2)), w = Math.min(620, window.innerWidth), u = Math.min(h / 152, w / 390, 1.5);
     root = el('<div class="wz-show ' + cls + '" aria-hidden="true" style="--u:' + u.toFixed(3) + "px;--h:" + h + "px;--c:" + Math.min(h * 1.48, w * 0.62).toFixed(1) + "px;--k:" + ink[0] + ";--kd:" + ink[1] + ';top:' + top + 'px"><div class="wz-band"><i class="wz-bs"><b class="wz-be" style="' + torn(77) + '"></b></i><i class="wz-bf" style="' + torn(86) + '"><b class="wz-rays"></b><b class="wz-sh"></b></i></div><div class="wz-st-in"></div></div>');
-    document.body.appendChild(root);
+    document.body.appendChild(root); busy(true);
     var off = right ? "inset(-20px 0 -20px 100%)" : "inset(-20px 100% -20px 0)", on = right ? "inset(-20px 0 -20px -5%)" : "inset(-20px -5% -20px 0)";
     go(root.querySelector(".wz-band"), [{ clipPath: off }, { clipPath: on }], 0, 170);
     return root.querySelector(".wz-st-in");
@@ -76,6 +77,29 @@
     scraps(who.querySelector(".wz-imp").parentNode, IM, 20, [k[0], "#FFF6E2", k[1], "#FFD66B"]); shake(9, 3, IM, 330); close(HIT - 210);
   }
 
+  // 攻擊（施法成功）。o：{ spell, role, name, sub（打誰、或效果）, fly（第幾毫秒咒語飛出去）, until }；回傳咒語圖的位置，咒語從那裡飛向對方
+  function cast(o) {
+    var k = INK[o.spell], box = open(k, "cast", false); if (!box) return null;
+    var g = A.glyph(o.spell), nm = C.NAMES[o.spell];
+    var lines = el('<div class="wz-lines go">' + [[10, 18], [27, 4], [44, 22], [62, 8], [79, 20], [91, 2]].map(function (q, j) { return '<i style="top:' + q[0] + "%;left:" + q[1] + "%;width:" + (38 + j % 3 * 10) + '%"></i>'; }).join("") + "</div>");
+    var who = el('<div class="wz-hero"><img class="a" src="' + A.avatar(o.role, "cast", false) + '" alt=""><img class="b" src="' + A.avatar(o.role, "success", false) + '" alt=""></div>');
+    var tx = el('<div class="wz-say"><span class="wz-aim"><i class="wz-bst">' + burst(11, 0.3, "#FFF6E2", "#FFD98A") + '</i><i class="wz-glh"><img src="' + g + '" alt=""></i></span><strong>' + nm.split("").map(function (c) { return "<i>" + c + "</i>"; }).join("") + "</strong><em>" + C.esc(o.sub) + "</em></div>");
+    box.appendChild(lines); box.appendChild(tx); box.appendChild(who);
+    var a = who.querySelector(".a"), b = who.querySelector(".b"), gl = tx.querySelector(".wz-glh"), aim = tx.querySelector(".wz-aim").getBoundingClientRect(), w = box.getBoundingClientRect().width, GO = 450;
+    rays(330, 1500);
+    each(lines.children, function (q, j) { go(q, [{ transform: "translateX(-60px) scaleX(.1)", opacity: 0 }, { transform: "none", opacity: 0.85, offset: 0.45 }, { transform: "translateX(90px) scaleX(.5)", opacity: 0 }], 110 + j * 26, 360); });
+    go(a, [{ transform: "translateX(-110%) rotate(-12deg)" }, { transform: "translateX(5%) rotate(3deg)", offset: 0.7 }, { transform: "none" }], 40, 230); go(a, [{ opacity: 1 }, { opacity: 0 }], GO + 5, 20, "linear", "forwards"); go(b, [{ opacity: 0 }, { opacity: 1 }], GO - 10, 20, "linear");
+    go(b, [{ transform: "scale(.82) translateY(16px) rotate(6deg)" }, { transform: "scale(1.09) translateY(-5px) rotate(-3deg)", offset: 0.5 }, { transform: "none" }], GO - 10, 280);
+    var tip = -w * 0.2 + "px, 26%"; // 起手時咒語先在魔杖前面成形
+    go(gl, [{ transform: "translate(" + tip + ") scale(0) rotate(-90deg)", opacity: 0 }, { transform: "translate(" + tip + ") scale(.72)", opacity: 1, offset: 0.26 }, { transform: "translate(" + tip + ") scale(.9)", opacity: 1, offset: 0.62 }, { transform: "scale(1.5)", opacity: 1, offset: 0.82 }, { transform: "none", opacity: 1 }], 120, 510, "ease-in-out");
+    go(tx.querySelector(".wz-bst"), [{ transform: "scale(0) rotate(-40deg)" }, { transform: "scale(1.25) rotate(6deg)", offset: 0.55 }, { transform: "none" }], GO, 260);
+    if (o.fly) go(gl, [{ transform: "none" }, { transform: "scale(1.35) rotate(-10deg)", offset: 0.4 }, { transform: "scale(.9)" }], o.fly - 60, 240, "ease-out", "none");
+    each(tx.querySelectorAll("strong i"), function (c, j) { go(c, [{ transform: "translateY(-26px) scale(1.7)", opacity: 0 }, { transform: "translateY(2px) scale(.94)", opacity: 1, offset: 0.7 }, { transform: "none", opacity: 1 }], GO + 50 + j * 34, 170); });
+    go(tx.querySelector("em"), [{ transform: "scale(2) rotate(6deg)", opacity: 0 }, { transform: "scale(.94) rotate(-3deg)", opacity: 1, offset: 0.65 }, { transform: "rotate(-2deg)", opacity: 1 }], GO + 240, 180);
+    scraps(tx.querySelector(".wz-aim"), GO, 12, [k[0], "#FFF6E2", "#FFD66B", k[1]]); close(o.until);
+    return { x: aim.left + aim.width / 2, y: aim.top + aim.height / 2 };
+  }
+
   // 得分。o：{ role, gain, note, until（紙帶收起的時間） }；回傳「+3」的位置，星星從那裡飛出去
   function score(o) {
     var box = open(["#EFAA2A", "#8F2D12"], "pts", false); if (!box) return null;
@@ -91,5 +115,5 @@
     scraps(tx.querySelector(".wz-plus"), 480, 28, ["#FFF6E2", "#D6482F", "#FFD66B", "#287A50", "#376BC0"]); shake(0, 5, 485, 200); close(o.until);
     return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
   }
-  window.MK_ABRACA_SHOW = { hit: hit, score: score, clear: clear, burst: burst, go: go, IM: IM, HIT: HIT };
+  window.MK_ABRACA_SHOW = { hit: hit, cast: cast, score: score, clear: clear, burst: burst, INK: INK, go: go, IM: IM, HIT: HIT };
 })();

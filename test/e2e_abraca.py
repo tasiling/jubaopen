@@ -24,6 +24,7 @@ if(e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).overflow!=='visible')out.p
 const T=[...document.querySelectorAll('.wz-nm b,.wz-tag,.wz-hp,.wz-rack .wz-st,.wz-pt,.wz-eye,.wz-gain,.wz-t strong,.wz-sec-t,.wz-stop,.wz-ev span,.wz-tx b,.wz-cnt,.wz-bh h2,.wz-fx,.wz-my,.wz-lg,.wz-head h1,.wz-rule,.wz-round,.wz-info span,.wz-how,.wz-res li')].filter(vis);
 for(let i=0;i<T.length;i++)for(let j=i+1;j<T.length;j++){if(T[i].contains(T[j])||T[j].contains(T[i]))continue;const a=T[i].getBoundingClientRect(),b=T[j].getBoundingClientRect();
 if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>1.5&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>2.5)out.push('重疊 '+T[i].textContent.slice(0,6)+'×'+T[j].textContent.slice(0,6));}
+document.querySelectorAll('.wz-p').forEach(p=>{if(p.querySelector('.wz-av').getAnimations().length)return;const i=p.querySelector('.wz-avi').getBoundingClientRect(),n=p.querySelector('.wz-nm b').getBoundingClientRect();if(i.right>n.left+1.5&&i.top<n.bottom)out.push('角色蓋到名字 '+(i.right-n.left).toFixed(1)+' '+p.id.slice(-3));});
 document.querySelectorAll('.wz button:not(:disabled)').forEach(b=>{const r=b.getBoundingClientRect(),x=r.left+r.width/2;let n=0;for(let y=Math.max(0,r.top-25);y<Math.min(H,r.bottom+25);y++){const e=document.elementFromPoint(x,y);if(e&&e.closest('button')===b)n++;}if(n<43.5)out.push('觸控高度 '+n+' '+b.textContent.slice(0,6));});
 return [...new Set(out)];})()"""
 
@@ -83,7 +84,7 @@ with sync_playwright() as pw:
                 p.set_viewport_size({"width": w, "height": h})
                 for st, js in (("自己的回合", REF), ("施法成功", "M.abraca.act(r,ids[0],'cast',{n:6});ms.owls[ids[0]]=[3,7,8,8];return 1"), ("別人的回合", "M.abraca.act(r,ids[0],'stop',{});return 1"), ("一輪結束", "ms.turn=ids[0];ms.casts=0;ms.chain=0;ms.life[ids[1]]=1;ms.stones[ids[0]]=[6,7,8];M.abraca.act(r,ids[0],'cast',{n:6});return 1")):
                     setr(p, js); p.wait_for_timeout(900 if st == "一輪結束" else 0); bad += [f"{w}x{h} {st}：{x}" for x in p.evaluate(AUDIT)]
-                setr(p, REF)
+                p.evaluate("MK_ABRACA_FX.reset()"); setr(p, REF)  # 還在演的動畫先收掉（打中時畫面會震動 1～2px），再量下一種尺寸
             check(not bad, f"版面：{n} 人{lab}，{len(SIZES)} 種尺寸 × 4 種狀態都放得下" + ("　" + "；".join(bad[:6]) if bad else ""))
             p.set_viewport_size({"width": 390, "height": 664}); p.wait_for_timeout(700); p.screenshot(path=f"{SHOTS}{n}p{'_long' if lab else ''}.png"); close(ps)
 
@@ -166,8 +167,8 @@ with sync_playwright() as pw:
     setr(a, "ms.stones[ids[0]]=[4,5,6,7,8];return 1"); a.click(".wz-sp[data-v='6']")
     check(wait(lambda: b.locator(".wz-show.hit").count() == 1) and "-hit" in b.locator(".wz-hero .b").get_attribute("src"), "被打中：自己的手機出現紙帶和被打中的角色")
     check("玩家 A 的暴風雪" in b.locator(".wz-say em").inner_text() and b.locator(".wz-hh .lf").count() == 1 and b.locator(".wz-hh > b").inner_text() == "−1", "寫出是誰的哪個咒語、少幾點")
-    check(wait(lambda: "-hit-s" in src(b, 0)) and wait(lambda: "-hit-s" in src(c, 3)), "每支手機的玩家列都換成被打中的表情"); c.screenshot(path=SHOTS + "hit_other.png"); b.screenshot(path=SHOTS + "hit_me.png")
     check(b.evaluate("(()=>{const r=document.querySelector('.wz-show').getBoundingClientRect(),q=document.querySelector('.wz-ps').getBoundingClientRect(),e=document.elementFromPoint(195,90);return r.bottom<=q.top+4&&!e.closest('.wz-show')})()"), "紙帶不蓋到玩家列、也不擋點擊")
+    check(wait(lambda: "-hit-s" in src(b, 0)) and wait(lambda: "-hit-s" in src(c, 3)), "每支手機的玩家列都換成被打中的表情"); c.screenshot(path=SHOTS + "hit_other.png"); b.screenshot(path=SHOTS + "hit_me.png")
     check(wait(lambda: b.locator(".wz-show").count() == 0, 3500) and wait(lambda: "-idle" in src(b, 0) and "-idle" in src(c, 3)), "演完自動收起，表情恢復")
     check(not any("hit" in k for p in (a, c, d) for k in p.evaluate("Object.keys(window.__seen)")), "別人被打：不會擋住我的畫面")
     setr(a, REF); setr(a, "ms.pts[ids[0]]=2;ms.pts[ids[2]]=1;ms.life[ids[1]]=1;return 1"); pt = lambda p, i: p.locator(".wz-pt b").nth(i).inner_text(); a.click(".wz-sp[data-v='6']"); check(wait(lambda: a.locator(".wz-res").count() == 1) and pt(a, 0) == "2" and "later" in a.locator(".wz-res li strong").first.get_attribute("class"), "得分：先停在加分前的分數")
@@ -180,15 +181,33 @@ with sync_playwright() as pw:
         time.sleep(.03)
     check(vals[-1] == "5" and len(vals) >= 3 and vals == sorted(vals), f"分數一分一分往上跳 {vals}"); check([len(x.locator(".wz-star i.on").all()) for x in a.locator(".wz-res li").all()] == [5, 0, 2, 1] and a.locator(".wz-star i").count() == 32 and tx(a, ".wz-star em") == "還差 3 分", "分數條：星星數量正確、寫出還差幾分")
     check([pt(p, 0) for p in (b, c, d)] == ["0", "2", "1"] and a.locator(".wz .later").count() == 0 and any("pts" in k and "+1" in k for k in c.evaluate("Object.keys(window.__seen)")) and not any("pts" in k for k in b.evaluate("Object.keys(window.__seen)")), "其他人：有得分才有得分畫面，最後分數正確"); a.screenshot(path=SHOTS + "score.png")
-    bg = lambda p: p.evaluate("getComputedStyle(document.body).backgroundColor"); lit = bg(a); a.click("[data-wz=night]"); a.wait_for_timeout(200)
-    check(a.evaluate("document.documentElement.classList.contains('wz-dark')") and bg(a) == "rgb(18, 27, 51)" and bg(b) == lit, "暗版：只換自己的手機，底色是深藍"); check(a.evaluate("document.querySelector('meta[name=theme-color]').content") == "#0B1122", "暗版：手機最上面的顏色一起換")
-    a.reload(); a.wait_for_selector(".wz-p", timeout=15000); check(bg(a) == "rgb(18, 27, 51)", "暗版：重新整理後記得")
+    bg = lambda p: p.evaluate("getComputedStyle(document.body).backgroundColor"); theme = lambda p: p.evaluate("document.querySelector('meta[name=theme-color]').content"); NAVY = "rgb(18, 27, 51)"; edges = lambda p: [x.get_attribute("src").split("?")[0].endswith("-w.webp") for x in p.locator(".wz-avi").all()]
+    check(all(bg(p) == NAVY for p in ps) and theme(a) == "#0B1122" and a.evaluate("localStorage.getItem('mk_wz_dark')") is None, "沒選過的人：預設就是深藍暗版"); check(all(all(edges(p)) for p in ps), "暗版：每個角色都有白邊紙框")
+    a.click("[data-wz=night]"); a.wait_for_timeout(500); check(bg(a) != NAVY and bg(b) == NAVY and theme(a) == "#103D3D", "換成亮版：只換自己的手機，最上面的顏色一起換"); check(not any(edges(a)) and all(edges(b)), "亮版：用沒有白邊的角色"); a.screenshot(path=SHOTS + "light.png")
+    a.reload(); a.wait_for_selector(".wz-p", timeout=15000); check(bg(a) != NAVY, "選過亮版的人：重新整理後還是亮版")
+    a.click("[data-wz=night]"); a.wait_for_timeout(300); a.reload(); a.wait_for_selector(".wz-p", timeout=15000); check(bg(a) == NAVY, "換回暗版：重新整理後記得")
     # 暗版的文字對比：一般文字 4.5 以上，大字 3 以上
     CON = """(()=>{const L=c=>{const v=c.map(x=>{x/=255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2]},P=s=>{const m=s.match(/[\\d.]+/g).map(Number);return m.length<4?[...m,1]:m},bad=[];
       document.querySelectorAll('.wz *,.wz-ov *').forEach(e=>{if(![...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())||e.closest('.wz-st,.wz-sec,.brand-mini,.lock,.later'))return;const s=getComputedStyle(e),r=e.getBoundingClientRect();if(!r.width)return;let bg=[18,27,51],st=[],q=e;while(q&&q!==document.documentElement){const c=P(getComputedStyle(q).backgroundColor);if(c[3]>0)st.push(c);q=q.parentElement}
       st.reverse().forEach(c=>{bg=bg.map((x,i)=>x*(1-c[3])+c[i]*c[3])});const f=P(s.color),fg=bg.map((x,i)=>x*(1-f[3])+f[i]*f[3]),a=L(fg),b=L(bg),k=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);if(k<(parseFloat(s.fontSize)>=18.5?3:4.5))bad.push(e.className+' '+e.textContent.trim().slice(0,8)+' '+k.toFixed(2))});return [...new Set(bad)]})()"""
     low = a.evaluate(CON); setr(a, REF); a.wait_for_timeout(2700); low += a.evaluate(CON); a.screenshot(path=SHOTS + "dark_turn.png"); a.click("[data-a='x.sheet'][data-v=spells]"); a.wait_for_timeout(300); low += a.evaluate(CON); a.screenshot(path=SHOTS + "dark_sheet.png"); a.click(".wz-sheet [data-a='x.close']"); check(not low, f"暗版：文字都看得清楚 {low[:6]}")
     a.click("[data-a=abort]"); a.click("[data-a=abortYes]"); check(wait(lambda: a.locator(".lobby-code").count() == 1) and bg(a) == bg(b), "暗版：回到等待室不影響遊戲廳"); close(ps)
+
+    # ── 攻擊動畫：施法的人、被打的人、旁邊的人 ──
+    TRACE = """()=>{const o=window.__tr=[],t0=performance.now();const t=()=>{const s=document.querySelector('.wz-show'),a=document.querySelectorAll('.wz-p .wz-avi');o.push({t:Math.round(performance.now()-t0),show:s?s.className:'',say:s?(s.querySelector('.wz-say')||s).textContent:'',av:[...a].map(e=>(e.src.match(/-(idle|success|fail|down|hit|cast)/)||[])[1]),id:[...a].map(e=>e.closest('.wz-p').id),fly:document.querySelectorAll('.wz-sht').length,smk:document.querySelectorAll('.wz-smk').length,hp:[...document.querySelectorAll('.wz-p')].map(e=>e.querySelectorAll('.wz-hp .on').length)});if(performance.now()-t0<6000)requestAnimationFrame(t)};t()}"""
+    ps = room(4); a, b, c, d = ps; setr(a, REF); a.wait_for_timeout(2600); setr(a, "ms.stones[ids[0]]=[4,5,6,7,8];return 1")
+    for p in ps: p.evaluate(TRACE)
+    a.click(".wz-sp[data-v='5']"); a.wait_for_timeout(300); a.screenshot(path=SHOTS + "cast_me.png"); check(a.evaluate("document.elementFromPoint(195,90).closest('.wz-show')===null"), "攻擊動畫：紙帶不擋點擊"); a.wait_for_timeout(4200)
+    ta, tb, tc = (p.evaluate("window.__tr") for p in (a, b, c)); has = lambda tr, f: any(f(x) for x in tr)
+    check(has(ta, lambda x: "cast" in x["show"]) and has(ta, lambda x: "閃電暴風雨" in x["say"] and "打中 玩家 B、玩家 D！" in x["say"]), "施法的人：紙帶寫出咒語和打中誰")
+    check(has(tb, lambda x: "hit" in x["show"]) and not has(tb, lambda x: "cast" in x["show"]), "被打的人：只出現被打中"); check(not has(tc, lambda x: x["show"]), "旁邊的人：沒有紙帶擋住畫面")
+    for lab, tr, me_i, tgt in (("施法的人", ta, 0, (1, 3)), ("被打的人", tb, 3, (0, 2)), ("旁邊的人", tc, 2, (1, 3))):
+        av = [x["av"][me_i] for x in tr if len(x["av"]) == 4]; first = lambda m: next((i for i, q in enumerate(av) if q == m), -1)
+        hit = next((i for i, x in enumerate(tr) if len(x["av"]) == 4 and all(x["av"][q] == "hit" for q in tgt)), -1)
+        check(0 <= first("cast") < first("success") <= hit and has(tr, lambda x: x["fly"] >= 8) and has(tr, lambda x: x["smk"] == 2), f"{lab}看到：揮魔杖 → 咒語飛向兩個目標 → 兩個人一起被打中")
+    check(a.locator(".wz-sht").count() == 0 and a.locator(".wz-show").count() == 0 and not a.evaluate("document.documentElement.classList.contains('wz-busy')"), "演完沒有殘留的圖")
+    setr(a, "ms.stones[ids[0]]=[4,5,6,7,8];ms.chain=0;return 1"); [p.evaluate(TRACE) for p in ps]; a.click(".wz-sp[data-v='8']"); a.wait_for_timeout(3000); ta = a.evaluate("window.__tr"); check(has(ta, lambda x: "魔法藥水" in x["say"] and "施放成功！" in x["say"]) and not has(ta, lambda x: x["fly"]), "沒有打到人的咒語：寫施放成功、不會飛出去")
+    close(ps)
 
     # 減少動態效果：不播飛行動畫，結果照樣更新
     ps = room(2, reduced=True); a, b = ps; setr(a, REF); check(a.locator(".wz-p").nth(1).locator(".wz-tag").inner_text() == "左右鄰", "兩人局：對手同時是左鄰和右鄰")
