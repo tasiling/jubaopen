@@ -93,8 +93,9 @@ def build():
                 continue
             f = [c.strip() for c in line.split("|")]
             titles = [t.strip() for t in f[0].split("/") if t.strip()]
-            audio = D / "own" / lst / f[5]
-            if not audio.exists():
+            files = [x.strip() for x in f[5].split(",") if x.strip()]  # 可以有好幾段片段，遊戲每局隨機挑一段
+            files = [x for x in files if (D / "own" / lst / x).exists()]
+            if not files:
                 missing += 1
                 continue
             tags = [lst, "x"] + [t for t in (f[3].split(",") if f[3] else []) if t not in (lst, "x")]
@@ -103,7 +104,8 @@ def build():
                 "t": titles[0], **({"x": titles[1:]} if len(titles) > 1 else {}), "a": f[1],
                 "y": int(f[2]) if f[2].isdigit() else 0, "c": cat, "g": ",".join(tags),
                 **({"s": f[4]} if f[4] else {}),
-                "p": "own/" + lst + "/" + f[5], "o": 1,
+                "p": "own/" + lst + "/" + files[0], "o": 1,
+                **({"v": ["own/" + lst + "/" + x for x in files[1:]]} if len(files) > 1 else {}),
                 **({"r": "own/" + lst + "/cover.svg"} if cover.exists() else {}),
                 "k": "b" + format(fnv(titles[0] + "|" + f[1] + "|" + lst), "x"),
             })

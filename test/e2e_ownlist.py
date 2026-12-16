@@ -39,6 +39,8 @@ with sync_playwright() as pw:
     check("這局的歌：真珠美人魚" in a.inner_text("#app"), "只選專屬歌單時，不寫「華語的」")
     a.click("[data-a=start]")
     check(wait_for(lambda: any("own/mermaid/" in s for s in a.evaluate("window.__srcs")), 20000), "出題播放的是專屬歌單的音檔")
+    import re as _re
+    check(wait_for(lambda: any(_re.search(r"own/mermaid/m\d\d[bc]\.m4a", s) for s in a.evaluate("window.__srcs")), 60000), "每首有好幾段片段，出題時會播到開頭或後段（" + ", ".join(sorted(set(x.split("/")[-1] for x in a.evaluate("window.__srcs") if "own/" in x))) + "）")
     a.screenshot(path="/tmp/bigshots/own_quiz.png")
     check(not errs, "沒有 JS 錯誤" + (": " + "; ".join(errs[:3]) if errs else ""))
     br.close()

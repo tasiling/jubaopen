@@ -1681,7 +1681,7 @@ body.qk-on { background: #FAF3E6; padding: 0; } .qk-on #banner, .qk-on #turnTip 
 @media (max-width: 680px) { .qkx .pv { grid-template-columns: 1fr; gap: 8px; } .qkx .pv dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; } .qkx .qk-dlg { --bh: 54px; --bf: 20px; } .qkx .db { padding: 10px 8px; } }
 @media (prefers-reduced-motion: reduce) { .qkx *, .qkx *::before { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition: none !important; } }
 </style>
-<script>window.MK_VERSION="33b2ea6d39";</script>
+<script>window.MK_VERSION="3abff7d89e";</script>
 </head>
 <body>
 <div id="app" class="wrap"></div>
@@ -13575,6 +13575,13 @@ MKHost.prototype.loadBank = function () {
           stopAt: 12 + (h % 121) / 10,
           artistFirst: first[x.a] || 0, artistCount: cnt[x.a] || 0
         };
+        // 自家音檔有好幾段片段：每段有自己的 id（學到的旋律跟著片段走），選歌時每局隨機挑一段
+        if (x.v && x.v.length) {
+          s.variants = [{ id: s.id, preview: s.preview, stopAt: s.stopAt }].concat(x.v.map(function (p, i) {
+            var vid = x.k + (i + 1), vh = parseInt(vid.slice(-7), 16) || 0;
+            return { id: vid, preview: (cfg.ownBase || "") + p, stopAt: 12 + (vh % 121) / 10 };
+          }));
+        }
         if (!x.p) {
           s.search = { kw: x.q || "" };
           if (x.st) s.store = x.st;
@@ -13612,6 +13619,7 @@ MKHost.prototype.library = function (room) {
     var bank = [];
     r[0].forEach(function (s) {
       if (byArtist ? !mkArtistOk(s, byArtist) : !mkThemeOk(s, themes, cats)) return;
+      if (s.variants) { var v = s.variants[Math.floor(Math.random() * s.variants.length)]; s = Object.assign({}, s, { id: v.id, preview: v.preview, stopAt: v.stopAt }); delete s.variants; }
       if (!s.preview) { if (s.search && !s.search.failed) pending.push(s); return; }
       var m = mel[s.id + "_v2"]; // 舊的自動旋律（可能是從亂唱學來的）不再使用
       if (typeof m === "string") { try { s = Object.assign({}, s, { melody: JSON.parse(m) }); } catch (e) {} }

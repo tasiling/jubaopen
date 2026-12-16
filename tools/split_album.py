@@ -7,6 +7,7 @@
   [開始時間] 歌名/異寫|歌手|年份|標籤|出處|副歌起點
   - 開始時間（選填）：0:00、3:41、1:02:15。每一行都有時間，就照時間切；沒有就找歌和歌之間的停頓。
   - 副歌起點（選填）：這首歌裡面的時間（例如 0:58），想指定片段從哪裡開始時才填。
+  - 加 --variants 3：每首切三段（副歌、開頭、後段），遊戲每局隨機挑一段播。
   - 年份、標籤、出處都可以空著，例如：  0:00 Legend of Mermaid|中田あすみ、寺門仁美、浅野まゆみ|2003||動畫:真珠美人魚
 
 產出：data/own/<name>/m01.m4a…（每首 --clip 秒，淡入淡出、音量拉齊），並把歌名寫進 data/own.txt 的 @<cat> <name> 段。
@@ -111,6 +112,43 @@ def pick_clip(db, a, b, clip):
     return best
 
 
+def clip_set(db, a, b, clip, n, first=None):
+    """一首歌挑 n 段：副歌（最飽滿的一段）、開頭（前奏進主歌）、後段（最後一次副歌左右）。
+    三段彼此重疊不超過 8 秒；歌太短排不下就少給幾段。回傳 [(開始秒數, 代號)]，第一個是主要片段。"""
+    main = first if first is not None else pick_clip(db, a, b, clip)
+    out = [(main, "")]
+    if n < 2:
+        return out
+    def free(t):
+        return all(abs(t - x) >= clip - 8 for x, _ in out)
+    # 開頭：跳過最前面的空白
+    med = float(np.median(db[int(a / HOP):int(b / HOP)]))
+    i = int(a / HOP)
+    while i < int(b / HOP) and db[i] < med - 22:
+        i += 1
+    op = max(a, i * HOP - 0.3)
+    if op + clip <= b and free(op):
+        out.append((op, "b"))
+    if n >= 3:
+        # 後段：主要片段之後最飽滿的一段，盡量不碰到結尾
+        lo = max(main + clip - 6, a + (b - a) * 0.5)
+        best, bs = None, -1
+        w = int(clip / HOP)
+        e = 10 ** (db / 10)
+        cs = np.concatenate([[0], np.cumsum(e)])
+        t = lo
+        while t <= b - clip - min(8.0, (b - a) * 0.05):  # 避開最後的淡出
+            if free(t):
+                k = int(t / HOP)
+                v = (cs[min(k + w, len(e))] - cs[k]) / w
+                if v > bs:
+                    bs, best = v, t
+            t += 0.5
+        if best is not None:
+            out.append((best, "c"))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--in", dest="inp", required=True)
@@ -118,6 +156,7 @@ def main():
     ap.add_argument("--name", required=True)
     ap.add_argument("--cat", default="jp")
     ap.add_argument("--clip", type=float, default=30)
+    ap.add_argument("--variants", type=int, default=1, help="每首切幾段（1～3：副歌、開頭、後段），遊戲每局隨機挑一段")
     ap.add_argument("--dry", action="store_true", help="只列出切點，不產生音檔")
     a = ap.parse_args()
 
@@ -140,18 +179,26 @@ def main():
     if not a.dry:
         out_dir.mkdir(parents=True, exist_ok=True)
     lines = []
+    names = {"": "副歌", "b": "開頭", "c": "後段"}
     for n, (r, s, e) in enumerate(zip(rows, starts, ends), 1):
-        c = s + r["chorus"] if r["chorus"] is not None else pick_clip(db, s, e, a.clip)
-        c = min(max(c, s), max(s, e - a.clip))
-        fn = f"m{n:02d}.m4a"
-        print(f"{n:2d}. {fmt(s)}–{fmt(e)}（{fmt(e - s)}）片段從 {fmt(c)}（歌裡第 {fmt(c - s)}）  {r['title']}", file=sys.stderr)
-        if not a.dry:
-            dur = min(a.clip, e - c)
-            subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{c:.2f}", "-t", f"{dur:.2f}", "-i", a.inp, "-vn",
-                            "-af", f"afade=t=in:d=0.6,afade=t=out:st={max(0, dur - 1.8):.2f}:d=1.8,loudnorm=I=-16:TP=-1.5:LRA=11",
-                            "-ar", "44100", "-ac", "2", "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart",
-                            str(out_dir / fn)], check=True)
-        lines.append("|".join([r["title"], r["artist"], r["year"], r["tags"], r["src"], fn]))
+        c0 = s + r["chorus"] if r["chorus"] is not None else None
+        if c0 is not None:
+            c0 = min(max(c0, s), max(s, e - a.clip))
+        clips = clip_set(db, s, e, a.clip, max(1, min(3, a.variants)), c0)
+        files = []
+        print(f"{n:2d}. {fmt(s)}–{fmt(e)}（{fmt(e - s)}）  {r['title']}", file=sys.stderr)
+        for c, tag in clips:
+            c = min(max(c, s), max(s, e - a.clip))
+            fn = f"m{n:02d}{tag}.m4a"
+            files.append(fn)
+            print(f"      {names[tag]}：歌裡第 {fmt(c - s)} 起", file=sys.stderr)
+            if not a.dry:
+                dur = min(a.clip, e - c)
+                subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{c:.2f}", "-t", f"{dur:.2f}", "-i", a.inp, "-vn",
+                                "-af", f"afade=t=in:d=0.6,afade=t=out:st={max(0, dur - 1.8):.2f}:d=1.8,loudnorm=I=-16:TP=-1.5:LRA=11",
+                                "-ar", "44100", "-ac", "2", "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart",
+                                str(out_dir / fn)], check=True)
+        lines.append("|".join([r["title"], r["artist"], r["year"], r["tags"], r["src"], ",".join(files)]))
     if a.dry:
         return
     own = ROOT / "data" / "own.txt"
