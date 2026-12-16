@@ -1390,18 +1390,18 @@ body.cl-on { background: #082D38; } .cl-on #banner, .cl-on #turnTip { display: n
 
   /* ═════════ 出包魔法師：陽光下的魔法學校（立體剪紙）═════════
      所有樣式都掛在 html.wz-on 底下，只有這款遊戲的畫面打開時才有作用，離開就恢復遊戲廳原本的樣子。 */
-  @font-face { font-family: "WZ Title"; src: url("abraca/fonts/title.woff2?v=0a364822") format("woff2"); font-weight: 900; font-display: swap; }
-  @font-face { font-family: "WZ Num"; src: url("abraca/fonts/num.woff2?v=0a364822") format("woff2"); font-weight: 900; font-display: swap; }
+  @font-face { font-family: "WZ Title"; src: url("abraca/fonts/title.woff2?v=92f6f0de") format("woff2"); font-weight: 900; font-display: swap; }
+  @font-face { font-family: "WZ Num"; src: url("abraca/fonts/num.woff2?v=92f6f0de") format("woff2"); font-weight: 900; font-display: swap; }
   .wz-on {
     --paper-bg: #FAF5EB; --paper-surface: #FFFDF6; --paper-shadow: #D9CBB5; --paper-divider: #C8BDAA;
     --ink-primary: #103D3D; --ink-secondary: #425953; --teal-primary: #155D59; --teal-active: #D2EAE3;
     --turn-highlight: #FFD66B; --success: #287A50; --danger: #BD3825; --heart: #E94D32; --disabled: #A49D90;
     --spell-1: #D6482F; --spell-2: #79528F; --spell-3: #EB8EAB; --spell-4: #98643C; --spell-5: #376BC0; --spell-6: #65BBD9; --spell-7: #EF751E; --spell-8: #339B56; --stone-back: #20494D;
-    --grain: url("abraca/img/paper-texture.webp?v=0a364822");
+    --grain: url("abraca/img/paper-texture.webp?v=92f6f0de");
     --lift: 0 2px 0 rgba(106,77,42,.16), 0 3px 5px rgba(77,54,30,.10);
     --cut: drop-shadow(0 1px 0 rgba(90,62,30,.28)) drop-shadow(0 2px 2px rgba(77,54,30,.22));
     --ui: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", -apple-system, sans-serif; --tt: "WZ Title", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; --nm: "WZ Num", Georgia, serif;
-    --vh: var(--wz-vh, 100vh);
+    --vh: var(--wz-vh, 100vh); --mine: rgba(237,179,68,.24); --star: polygon(50% 0, 64.7% 29.8%, 97.6% 34.5%, 73.8% 57.7%, 79.4% 90.5%, 50% 75%, 20.6% 90.5%, 26.2% 57.7%, 2.4% 34.5%, 35.3% 29.8%);
   }
   @supports (height: 100dvh) { .wz-on { --vh: 100dvh; } }
   html.wz-on, .wz-on body { background: var(--paper-bg); color: var(--ink-primary); font-family: var(--ui); }
@@ -1427,6 +1427,7 @@ body.cl-on { background: #082D38; } .cl-on #banner, .cl-on #turnTip { display: n
   .wz-in > i { width: 1px; height: 14px; margin: 0 12px; background: rgba(255,248,232,.45); }
   .wz-vol { position: relative; display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0; background: none; color: inherit; font-size: 13px; font-weight: 700; line-height: 1; }
   .wz-vol::after { content: ""; position: absolute; left: -12px; right: -10px; top: 0; height: 44px; } .wz-spk { width: 18px; height: 15px; }
+  .wz-night { width: 18px; margin-right: 16px; } .wz-night svg { display: block; width: 17px; height: 17px; } .wz-night::after { left: -4px; right: -8px; }
 
   .wz-head { display: flex; align-items: center; gap: 10px; min-height: 30px; padding: 4px 12px 0; }
   .wz-head h1 { position: relative; top: -2px; font-size: 25px; letter-spacing: -.3px; white-space: nowrap; } /* 這套標題字偏低，往上 2px 才和按鈕對齊 */
@@ -1479,7 +1480,7 @@ body.cl-on { background: #082D38; } .cl-on #banner, .cl-on #turnTip { display: n
   .wz-sc { display: flex; flex-direction: column; align-items: center; gap: 3px; height: 40px; justify-content: center; border-left: 1px solid var(--paper-divider); padding-left: 4px; line-height: 1; }
   .wz-pt { font-family: var(--tt); font-size: 18px; font-weight: 900; white-space: nowrap; } .wz-pt b { color: var(--danger); font-size: 21px; font-weight: 900; }
   .wz-eye { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; } .wz-eye img { width: 18px; height: 12px; } .wz-eye b { font-weight: 800; }
-  .wz-gain { padding: 1px 6px; border-radius: 4px; font-size: 15px; font-weight: 900; background: var(--success); color: #FFFDF6; } .wz-gain.zero { background: none; color: var(--ink-secondary); font-weight: 700; }
+  .wz-gain { padding: 1px 6px; border-radius: 4px; font-size: 15px; font-weight: 900; background: var(--success); color: #FFFDF6; } .wz-gain, .wz-gain.zero { transition: opacity .15s; } .wz-gain.zero { background: none; color: var(--ink-secondary); font-weight: 700; }
   .wz-on .wz-p[id] { scroll-margin: 0; }
 
   /* ── 咒語 ── */
@@ -1501,8 +1502,14 @@ body.cl-on { background: #082D38; } .cl-on #banner, .cl-on #turnTip { display: n
   /* 一輪得分 */
   .wz-how { display: flex; align-items: center; gap: 7px; margin: 0 2px 7px; font-size: 14px; line-height: 1.3; } .wz-how .wz-die { width: 26px; flex: none; }
   .wz-res ul { list-style: none; margin: 0; padding: 0 2px; flex: 1; display: flex; flex-direction: column; justify-content: flex-start; } .wz-res { animation: wzIn .36s ease-out both; }
-  .wz-res li { flex: 1; max-height: 52px; min-height: 34px; display: grid; grid-template-columns: minmax(64px, 47%) 1fr auto; align-items: center; gap: 8px; border-top: 1px solid var(--paper-divider); font-size: 15px; line-height: 1.2; } .wz-res li b { overflow-wrap: anywhere; word-break: break-word; } .wz-res li span { display: flex; align-items: center; flex-wrap: wrap; gap: 3px; font-size: 14px; } .wz-res li .wz-sec { --st: 24px; } .wz-res li strong { font-size: 22px; font-weight: 900; color: var(--success); } .wz-res li.zero strong { color: var(--ink-secondary); font-size: 17px; }
-  .wz.n5 .wz-res li { min-height: 26px; font-size: 14px; grid-template-columns: minmax(64px, 49%) 1fr auto; gap: 5px; } .wz.n5 .wz-res li b { font-size: 13px; } .wz.n5 .wz-how { margin-bottom: 1px; font-size: 13px; line-height: 1.2; }
+  .wz-res li { position: relative; flex: 1; max-height: 54px; min-height: 35px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; align-items: center; column-gap: 8px; padding: 0 6px 0 8px; border-radius: 6px; line-height: 1.2; } .wz-res li + li::before { content: ""; position: absolute; left: 4px; right: 4px; top: 0; height: 1px; background: var(--paper-divider); }
+  .wz-res li.me { background: var(--mine); } .wz-res li.me::before, .wz-res li.me + li::before { display: none; }
+  .wz-ln { display: flex; align-items: center; gap: 8px; min-width: 0; } .wz-ln b { font-size: 14px; line-height: 1.15; overflow-wrap: anywhere; word-break: break-word; } .wz-ln > span { flex: none; display: flex; align-items: center; gap: 3px; font-size: 13px; color: var(--ink-secondary); } .wz-star > span { display: flex; gap: 1px; margin-left: 5px; } .wz-star .wz-sec { --st: 20px; margin: -3px 0; } .wz-star .wz-sec b { font-size: 13px; }
+  .wz-res li strong { grid-column: 2; grid-row: 1 / 3; min-width: 34px; text-align: right; font-family: var(--tt); font-size: 25px; font-weight: 900; line-height: 1; color: var(--success); transition: opacity .15s; } .wz-res li.zero strong { font-size: 18px; color: var(--ink-secondary); } .wz .later { opacity: 0; } /* 得分還沒公布 */
+  /* 分數條：一分一顆星，這一輪拿到的是橘邊亮星 */
+  .wz-star { grid-column: 1; display: flex; align-items: center; gap: 2px; height: 17px; } .wz-star i { --a: rgba(130,110,80,.30); --b: rgba(130,110,80,.13); position: relative; display: block; width: 16px; height: 16px; } .wz-star i::before, .wz-star i::after { content: ""; position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: var(--a); -webkit-clip-path: var(--star); clip-path: var(--star); } .wz-star i::after { left: 17%; right: 17%; top: 18%; bottom: 16%; background: var(--b); }
+  .wz-star i.on { --a: #C98A1B; --b: #F2B53C; } .wz-star i.new { --a: #E2502B; --b: #FFC94F; } .wz-star em { margin-left: 6px; font-style: normal; font-size: 13px; font-weight: 800; line-height: 1; white-space: nowrap; color: var(--danger); transition: opacity .2s; }
+  .wz.n5 .wz-res li { min-height: 33px; } .wz.n5 .wz-star { height: 16px; } .wz.n5 .wz-ln b { font-size: 13px; } .wz.n5 .wz-how { margin-bottom: 1px; font-size: 13px; line-height: 1.2; }
   @keyframes wzIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
   .wz-foot { display: flex; align-items: center; min-height: 44px; padding: 0 4px; } .wz-foot > span { flex: 1; } .wz-foot > i { width: 1px; height: 17px; background: var(--paper-divider); }
@@ -1520,7 +1527,7 @@ body.cl-on { background: #082D38; } .cl-on #banner, .cl-on #turnTip { display: n
   .wz-on .vol-row { padding: 10px 0; gap: 12px; } .wz-on .vol-row > span { display: none; } .wz-on .vol-row input { accent-color: var(--teal-primary); height: 44px; } .wz-on .wz-body .btn { min-height: 44px; padding: 8px 14px; border-radius: 7px; font-size: 15px; color: var(--ink-primary); background: var(--paper-surface); border: 1px solid rgba(120,95,60,.25); box-shadow: var(--lift); } .wz-on .wz-body .muted, .wz-on .wz-body .heard { color: var(--ink-secondary); background: none; border: 0; padding: 0; font-size: 14px; }
 
   /* ── 遊戲結束 ── */
-  .wz-end { position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: 40; overflow-y: auto; background: var(--grain) 0 0 / 220px, var(--paper-bg); animation: wzIn .4s ease-out 1.25s both; }  /* 慢一點出現，先看完最後一擊 */
+  .wz-end { position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: 40; overflow-y: auto; background: var(--grain) 0 0 / 220px, var(--paper-bg); animation: wzIn .4s ease-out var(--wz-endwait, 1.25s) both; }  /* 慢一點出現，先看完最後一擊 */
   .wz-endin { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100%; max-width: 460px; margin: 0 auto; padding: 18px 20px calc(18px + env(safe-area-inset-bottom)); text-align: center; }
   .wz-win { position: relative; display: flex; justify-content: center; height: clamp(170px, calc(var(--vh) * .33), 300px); } .wz-win .wz-avi { width: auto; height: 100%; filter: drop-shadow(0 2px 0 rgba(90,62,30,.25)) drop-shadow(0 5px 6px rgba(77,54,30,.28)); } .wz-win.n2 .wz-avi, .wz-win.n3 .wz-avi { height: 82%; align-self: flex-end; margin: 0 -14px; } .wz-win.n3 .wz-avi { height: 66%; } .wz-win.n4 .wz-avi, .wz-win.n5 .wz-avi { height: 50%; align-self: flex-end; margin: 0 -10px; } .wz-ros { position: absolute; left: calc(50% - 118px); bottom: 4px; width: 56px; height: auto; filter: var(--cut); transform: rotate(-8deg); }
   .wz-wn { margin-top: 6px !important; font-size: 34px; } .wz-wn.long { font-size: 24px; } .wz-endin > p { margin: 2px 0 8px; font-size: 19px; font-weight: 900; color: var(--danger); }
@@ -1544,8 +1551,8 @@ body.cl-on { background: #082D38; } .cl-on #banner, .cl-on #turnTip { display: n
   /* ── 各種寬高 ── */
   .wz-r2 { display: none; }
   @media (max-height: 662px) and (max-width: 639px) { .wz.n5 .wz-top { display: grid; grid-template-columns: auto 1fr; align-items: center; padding: clamp(2px, calc((var(--vh) - 634px) / 4), 6px) 12px clamp(5px, calc((var(--vh) - 620px) / 4), 9px) 0; } .wz.n5 .wz-head { gap: 8px; min-height: 34px; padding-top: 0; padding-right: 0; } .wz.n5 .wz-head h1 { font-size: 22px; } .wz.n5 .wz-round { display: none; } .wz.n5 .wz-info { flex-wrap: wrap; justify-content: flex-end; align-content: center; gap: 1px 7px; min-height: 0; margin: 0; padding: 0; background: none; box-shadow: none; font-size: 13px; line-height: 1.25; } .wz.n5 .wz-info b { font-size: 15px; } .wz.n5 .wz-info i { height: 12px; } .wz.n5 .wz-info .wz-d2 { width: 100%; height: 0; } .wz.n5 .wz-r2 { display: block; } }
-  @media (max-height: 720px) and (max-width: 639px) { .wz-p:first-child .wz-avi.wide { width: auto; height: calc(100% + 4px); } .wz-how { margin-bottom: 3px; line-height: 1.2; } .wz-res li b { line-height: 1.1; } .wz.n5 .wz-how { margin-bottom: 0; line-height: 1.15; } .wz.n5 .wz-res li { line-height: 1.12; } } /* 螢幕矮的時候，第一列的煙和魔杖不要蓋到上面的字 */
-  @media (max-width: 374px) { .wz { --av: min(17.2vw, calc(var(--row) * 1.3)); --st: clamp(28px, 8vw, 30px); } .wz-p { column-gap: 5px; grid-template-columns: var(--av) minmax(0, 1fr) auto 39px; } .wz-art { padding-right: 4px; margin-right: 5px; gap: 1px; } .wz-art .wz-st { --st: 34px; } .wz-gl { width: 30px; height: 30px; } .wz-bh { gap: 5px; } .wz-bh h2 { font-size: 17px; } .wz-fx { padding: 0 6px !important; } .wz-my .wz-sec + .wz-sec { margin-left: -2px; } .wz-info { padding: 0 10px; } .wz-my .wz-sec { --st: 22px; } .wz-foot button { padding: 0 8px; } }
+  @media (max-height: 720px) and (max-width: 639px) { .wz-p:first-child .wz-avi.wide { width: auto; height: calc(100% + 4px); } .wz-how { margin-bottom: 3px; line-height: 1.2; } .wz-ln b { line-height: 1.1; } .wz.n5 .wz-how { margin-bottom: 0; line-height: 1.15; } .wz.n5 .wz-res li { min-height: 31px; } .wz-win { height: clamp(150px, calc(var(--vh) * .25), 180px); } .wz-rank li { height: 46px; } .wz-rank .wz-avi { width: 47px; } .wz-rank .wz-avi.wide { width: 54px; } } /* 螢幕矮的時候，第一列的煙和魔杖不要蓋到上面的字 */
+  @media (max-width: 374px) { .wz-in > i { margin: 0 8px; } .wz-night { margin-right: 12px; } .wz-night::after { left: 0; right: -6px; } .wz { --av: min(17.2vw, calc(var(--row) * 1.3)); --st: clamp(28px, 8vw, 30px); } .wz-p { column-gap: 5px; grid-template-columns: var(--av) minmax(0, 1fr) auto 39px; } .wz-art { padding-right: 4px; margin-right: 5px; gap: 1px; } .wz-art .wz-st { --st: 34px; } .wz-gl { width: 30px; height: 30px; } .wz-bh { gap: 5px; } .wz-bh h2 { font-size: 17px; } .wz-fx { padding: 0 6px !important; } .wz-my .wz-sec + .wz-sec { margin-left: -2px; } .wz-info { padding: 0 10px; } .wz-my .wz-sec { --st: 22px; } .wz-foot button { padding: 0 8px; } }
   @media (min-width: 420px) { .wz-nm { font-size: 15px; } .wz-hp img { width: 13px; height: 12px; } .wz-tx > b { font-size: 16px; } .wz-head h1 { font-size: 26px; line-height: 1.12; } }
   @media (min-height: 760px) { .wz-turn { padding: 7px 10px 9px 14px; } .wz-tl { min-height: 42px; } .wz-ev { font-size: 15px; } .wz-ev.sm { font-size: 14px; } .wz-info { min-height: 30px; } .wz-grid { gap: 7px 8px; } .wz-art .wz-st { --st: 40px; } .wz-gl { width: 36px; height: 36px; } .wz-lock { left: 34px; } .wz-cnt { font-size: 15px; } }
   @media (min-width: 640px) and (min-height: 830px) {
@@ -1554,8 +1561,58 @@ body.cl-on { background: #082D38; } .cl-on #banner, .cl-on #turnTip { display: n
     .wz-head { padding-top: 12px; } .wz-head h1 { font-size: 30px; } .wz-round { font-size: 21px; } .wz-round b { font-size: 28px; } .wz-info { min-height: 38px; margin: 8px 4px 5px; width: auto; font-size: 16px; padding: 0 28px; } .wz-info b { font-size: 20px; }
     .wz-t { font-size: 24px; } .wz-sec-t b { font-size: 28px; } .wz-time { height: 8px; } .wz-ev { font-size: 16px; } .wz-ev.sm { font-size: 16px; }
     .wz-p { grid-template-columns: var(--av) minmax(0, 1fr) auto 62px; column-gap: 12px; } .wz-nm { font-size: 17px; gap: 8px; } .wz-p.long .wz-nm b { font-size: 16px; } .wz-tag { font-size: 14px; padding: 1px 8px; } .wz-hp { gap: 2px; } .wz-hp img { width: 18px; height: 16px; } .wz-sc { height: 54px; } .wz-pt { font-size: 22px; } .wz-pt b { font-size: 26px; } .wz-eye img { width: 24px; height: 16px; } .wz-eye { font-size: 16px; }
+    .wz-ln b, .wz.n5 .wz-ln b { font-size: 16px; } .wz-ln > span, .wz-star em { font-size: 15px; } .wz-star, .wz.n5 .wz-star { gap: 4px; height: 21px; } .wz-star i { width: 20px; height: 20px; } .wz-star .wz-sec { --st: 24px; } .wz-res li strong { font-size: 30px; } .wz-res li { max-height: 62px; }
     .wz-book { max-height: 380px; } .wz-bh { min-height: 34px; } .wz-bh h2 { font-size: 21px; } .wz-fx { min-height: 28px !important; } .wz-lg { font-size: 15px; } .wz-sp { padding: 4px 12px; } .wz-art { gap: 10px; padding-right: 14px; margin-right: 14px; } .wz-art .wz-st { --st: 48px; } .wz-gl { width: 46px; height: 46px; } .wz-tx > b { font-size: 18px; } .wz-cnt { font-size: 16px; } .wz-cnt strong { font-size: 18px; } .wz-lock { left: 46px; } .wz-foot button { font-size: 15px; padding: 0 14px; } .wz-my .wz-sec { --st: 28px; }
   }
+
+  /* ── 登場演出：被打中、得分（紙帶；--u 是縮放後的 1px、--h 紙帶高、--c 角色高）── */
+  .wz-show { position: fixed; left: 0; width: 100%; height: var(--h); z-index: 43; pointer-events: none; font-family: var(--tt); font-weight: 900; } .wz-show img { display: block; }
+  .wz-band { position: absolute; left: -6px; right: -6px; top: 0; bottom: 0; } .wz-band > i, .wz-be { position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: block; } .wz-bs { filter: drop-shadow(0 3px 0 rgba(10,16,30,.28)) drop-shadow(0 6px 7px rgba(10,16,30,.32)); } .wz-be { background: #FFF6E2; } .wz-band > .wz-bf { top: 3px; bottom: 3px; overflow: hidden; background: var(--k); } /* 陰影只掛在不會動的紙邊上，會轉的光線和角色各自一層，手機才順 */ .wz-rays, .wz-hero img, .wz-bst, .wz-fst { will-change: transform; }
+  .wz-rays { position: absolute; left: 66%; top: 46%; --r: max(1100px, 230vw); width: var(--r); height: var(--r); margin: calc(var(--r) / -2); background: repeating-conic-gradient(rgba(255,248,226,.24) 0 9deg, transparent 9deg 20deg); -webkit-mask: radial-gradient(circle, #000 0 200px, rgba(0,0,0,.35) 520px); mask: radial-gradient(circle, #000 0 200px, rgba(0,0,0,.35) 520px); } .hit .wz-rays { left: 42%; top: 40%; }
+  .wz-sh { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background: var(--grain) 0 0 / 220px, linear-gradient(100deg, rgba(8,14,28,.26), transparent 46%, transparent 78%, rgba(8,14,28,.16)); }
+  .wz-st-in { position: absolute; left: 50%; top: 0; width: min(100%, 620px); height: 100%; transform: translateX(-50%); }
+  .wz-hero { position: absolute; left: 0; top: max(calc(var(--h) - var(--c) * .865), calc(var(--u) * -36)); width: calc(var(--c) * .75); height: var(--c); clip-path: inset(-80px -900px calc(var(--c) - var(--h) + max(calc(var(--h) - var(--c) * .865), calc(var(--u) * -36)) + 2px) -80px); }
+  .wz-hero img { position: absolute; left: -1%; top: 0; width: 100%; height: 100%; filter: drop-shadow(0 0 .8px #FFF3D6) drop-shadow(0 0 .8px #FFF3D6) drop-shadow(2px 4px 2px rgba(8,14,28,.4)); transform-origin: 45% 80%; }
+  .wz-say { position: absolute; left: 46%; right: 2%; top: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 7); color: #FFF8E6; text-align: center; }
+  .wz-say strong { font-size: calc(var(--u) * 37); line-height: 1.1; white-space: nowrap; text-shadow: 0 2px 0 rgba(8,14,28,.55), 0 0 1px rgba(8,14,28,.6), 0 4px 6px rgba(8,14,28,.35); } .wz-say i { display: inline-block; font-style: normal; }
+  .wz-say em { max-width: 100%; padding: 3px 10px 4px; border-radius: 5px; font: 800 max(14px, calc(var(--u) * 14.5))/1.25 var(--ui); text-wrap: balance; overflow-wrap: anywhere; background: #FFF6E2; color: #17233F; box-shadow: 0 2px 0 rgba(8,14,28,.35), 0 3px 6px rgba(8,14,28,.3); }
+  .wz-hh { display: flex; align-items: center; gap: 2px; margin-top: calc(var(--u) * 3); } .wz-hh > i { position: relative; width: calc(var(--u) * 23); height: calc(var(--u) * 21); } .wz-hh img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; } .wz-hh > i > img:first-child { filter: drop-shadow(0 0 .6px #FFF3D6) drop-shadow(0 1px 1px rgba(8,14,28,.5)); } .wz-hh b { margin-left: 5px; font-size: calc(var(--u) * 25); line-height: 1; text-shadow: 0 2px 0 rgba(8,14,28,.6); }
+  .wz-hh .lf { -webkit-clip-path: polygon(0 0,50% 0,42% 30%,58% 52%,46% 100%,0 100%); clip-path: polygon(0 0,50% 0,42% 30%,58% 52%,46% 100%,0 100%); } .wz-hh .rt { -webkit-clip-path: polygon(50% 0,100% 0,100% 100%,46% 100%,58% 52%,42% 30%); clip-path: polygon(50% 0,100% 0,100% 100%,46% 100%,58% 52%,42% 30%); }
+  .wz-lines { position: absolute; left: 44%; right: 0; top: 8px; bottom: 8px; } .wz-lines i { position: absolute; height: calc(var(--u) * 8); background: rgba(255,248,226,.85); -webkit-clip-path: polygon(0 50%, 90% 0, 100% 50%, 90% 100%); clip-path: polygon(0 50%, 90% 0, 100% 50%, 90% 100%); }
+  .wz-imp, .wz-glh, .wz-bit { position: absolute; left: 97%; top: 41%; } .wz-imp { width: calc(var(--u) * 150); height: calc(var(--u) * 150); margin: calc(var(--u) * -75); } .wz-imp svg, .wz-bst svg, .wz-bit svg, .wz-fst svg { display: block; width: 100%; height: 100%; overflow: visible; } .wz-imp svg, .wz-bst svg { filter: drop-shadow(0 3px 2px rgba(8,14,28,.35)); }
+  .wz-glh { width: calc(var(--u) * 74); height: calc(var(--u) * 74); margin: calc(var(--u) * -37); } .wz-glh::before { content: ""; position: absolute; left: -35%; right: -35%; top: -35%; bottom: -35%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,246,214,.85), rgba(255,246,214,.35) 55%, transparent); } .wz-hero .wz-glh img { left: 0; filter: drop-shadow(0 0 1px #FFF6E2) drop-shadow(0 0 1.2px #FFF6E2) drop-shadow(0 3px 2px rgba(8,14,28,.4)); transform-origin: center; }
+  .wz-bit { display: block; } .wz-bit b { display: block; width: 100%; height: 100%; } .wz-plus .wz-bit { left: 50%; top: 50%; }
+  .wz-rim, .wz-flash { position: fixed; left: 0; top: 0; width: 100vw; height: var(--vh); opacity: 0; } .wz-rim { box-shadow: inset 0 0 60px 10px var(--kd), inset 0 0 16px 4px var(--kd); } .wz-flash { background: #FFF6E2; }
+  .wz-plus { position: relative; display: block; } .wz-plus > b { position: relative; display: block; font-size: calc(var(--u) * 86); line-height: 1; letter-spacing: -2px; white-space: nowrap; color: #C93A1D; text-shadow: -2px -2px 0 #FFF6E2, 2px -2px 0 #FFF6E2, -2px 2px 0 #FFF6E2, 2px 2px 0 #FFF6E2, 0 5px 0 #7E2410, 0 8px 8px rgba(60,20,5,.4); } .wz-plus small { margin-left: 4px; font-size: .4em; letter-spacing: 0; } .wz-bst { position: absolute; left: 50%; top: 58%; width: calc(var(--u) * 190); height: calc(var(--u) * 190); margin: calc(var(--u) * -95); }
+  .pts .wz-say em { font-family: var(--tt); font-weight: 900; font-size: calc(var(--u) * 19); color: #8F2D12; } .wz-fst { display: block; width: 18px; height: 18px; filter: drop-shadow(0 1px 1px rgba(80,40,0,.5)); }
+
+  /* ── 暗版：熄燈後的魔法學校。深藍厚紙，文字和剪紙邊是燭光的米黃 ── */
+  .wz-on.wz-dark {
+    --paper-bg: #121B33; --paper-surface: #1F2C4F; --paper-shadow: #080D1A; --paper-divider: #3A4A73; --ink-primary: #F7EDD7; --ink-secondary: #B6C1DA; --teal-primary: #7FB4EA; --teal-active: #2A3F70;
+    --turn-highlight: #EDB344; --success: #7EDBA2; --danger: #FF9A78; --heart: #F2654A; --disabled: #7E89A3; --mine: rgba(74,106,176,.42); color-scheme: dark;
+    --lift: 0 2px 0 rgba(3,6,16,.55), 0 4px 7px rgba(3,6,16,.35), inset 0 1px 0 rgba(255,240,208,.07); --cut: drop-shadow(0 0 .5px rgba(255,236,196,.55)) drop-shadow(0 2px 1px rgba(2,4,12,.6));
+  }
+  .wz-dark .wz-bar { background: var(--grain) 0 0 / 220px, #0B1122; color: #F7EDD7; box-shadow: 0 1px 0 rgba(255,236,196,.08), 0 2px 5px rgba(0,0,0,.45); }
+  .wz-dark .wz-info { background: rgba(31,44,79,.75); box-shadow: 0 0 0 1px rgba(130,150,200,.22), 0 1px 1px rgba(0,0,0,.3); }
+  .wz-dark .wz-btn { border-color: rgba(255,236,196,.16); } .wz-dark .wz-rule, .wz-dark .wz-btn.small { border-color: #93A7D3; background: #1A2543; }
+  .wz-dark .wz-btn.main { background: var(--grain) 0 0 / 220px, #EDB344; border-color: #b9821f; color: #17203A; box-shadow: 0 3px 0 #9c6f1d, 0 5px 9px rgba(0,0,0,.4); } .wz-dark .wz-btn.danger { background: var(--grain) 0 0 / 220px, #B23A27; border-color: #7f2417; box-shadow: 0 3px 0 #6b1f13, 0 5px 9px rgba(0,0,0,.4); }
+  .wz-dark .wz-turn { box-shadow: var(--lift), 0 0 0 1px rgba(130,150,200,.2); } .wz-dark .wz-sec-t { color: #FFB08F; } .wz-dark .wz-time { background: rgba(255,240,208,.16); }
+  .wz-dark .wz-turn.mine, .wz-dark .wz-turn.over { color: #17203A; box-shadow: 0 2px 0 #9c6f1d, 0 4px 14px rgba(237,179,68,.26), inset 0 1px 0 rgba(255,250,225,.5); } .wz-dark .wz-turn.mine .wz-sec-t, .wz-dark .wz-turn.over .wz-sec-t { color: #8A1F0F; } .wz-dark .wz-turn.mine .wz-sec-t small, .wz-dark .wz-turn.over .wz-sec-t small { color: #17203A; }
+  .wz-dark .wz-turn.mine .wz-time, .wz-dark .wz-turn.over .wz-time { background: rgba(18,27,51,.25); } .wz-dark .wz-turn.mine .wz-time i, .wz-dark .wz-turn.over .wz-time i { background: #1B3468; }
+  .wz-dark .wz-p + .wz-p::before { box-shadow: 0 1px 0 rgba(0,0,0,.35); } .wz-dark .wz-p.turn { box-shadow: 0 1px 2px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,240,208,.12); } .wz-dark .wz-p.ko { background: rgba(4,8,20,.4); }
+  .wz-dark .wz-avi { filter: drop-shadow(0 0 .7px rgba(255,236,196,.9)) drop-shadow(0 0 .5px rgba(255,236,196,.6)) drop-shadow(0 2px 2px rgba(0,0,0,.5)) !important; } .wz-dark .wz-p.offline .wz-avi { filter: grayscale(1) opacity(.5) !important; } .wz-dark .wz-off { background: #55658C; }
+  .wz-dark .wz-tag { background: #3C5288; color: #F7EDD7; } .wz-dark .wz-p.turn .wz-tag:not(.me) { background: #121B33; } .wz-dark .wz-tag.me { background: #BF431F; color: #FFF6E4; }
+  .wz-dark .wz-st[aria-label^="看不到"] img { filter: hue-rotate(38deg) brightness(1.55) saturate(.85) drop-shadow(0 0 .6px rgba(255,236,196,.8)) drop-shadow(0 2px 1px rgba(2,4,12,.6)); }
+  .wz-dark .wz-hp .off { filter: brightness(.5) sepia(.2); } .wz-dark .wz-eye img { filter: brightness(2.6) saturate(.4); } .wz-dark .wz-gain { color: #10282A; } .wz-dark .wz-gain.zero { color: var(--ink-secondary); }
+  .wz-dark .wz-sp { border-color: rgba(255,236,196,.1); } .wz-dark .wz-sp.wait { background: rgba(31,44,79,.55); box-shadow: 0 0 0 1px rgba(130,150,200,.14); } .wz-dark .wz-sp.lock { background: rgba(8,13,28,.5); }
+  .wz-dark .wz-art { border-right-color: #55679A; } .wz-dark .wz-gl { filter: brightness(1.12) drop-shadow(0 0 .7px rgba(255,236,196,.95)) drop-shadow(0 0 .6px rgba(255,236,196,.7)) drop-shadow(0 2px 1px rgba(0,0,0,.45)); } .wz-dark .wz-sp.sent { background-color: var(--teal-active); }
+  .wz-dark .wz-star i { --a: rgba(255,236,196,.26); --b: rgba(255,236,196,.08); } .wz-dark .wz-star i.on { --a: #F1C35A; --b: #D9962B; } .wz-dark .wz-star i.new { --a: #FFF0C4; --b: #FFB53A; filter: drop-shadow(0 0 4px rgba(255,190,80,.8)); }
+  .wz-dark .wz-back { background: rgba(2,5,14,.68); } .wz-dark .wz-sheet { box-shadow: 0 -1px 0 rgba(255,236,196,.16), 0 -8px 26px rgba(0,0,0,.5); } .wz-dark .wz-spl li, .wz-dark .wz-log div { border-top-color: rgba(58,74,115,.9); }
+  .wz-dark .wz-num { background: #F7EDD7; } .wz-dark .wz-num.bad { color: #B4321E; } .wz-dark .wz-num.good { color: #1F7A4A; }
+  .wz-on.wz-dark .wz-body .btn { border-color: rgba(255,236,196,.2); } .wz-on.wz-dark .vol-row input { accent-color: #EDB344; } .wz-on.wz-dark .toast { background: #F7EDD7; color: #17203A; box-shadow: 0 3px 0 #b9a983, 0 8px 16px rgba(0,0,0,.45); }
+  .wz-on.wz-dark #banner { background: rgba(18,27,51,.95); } .wz-on.wz-dark #banner .big { text-shadow: 0 2px 0 #080D1A; } .wz-on.wz-dark .update-bar .btn { color: #17203A; background: #EDB344; border-color: #b9821f; }
+  .wz-dark .wz-intro h1 { text-shadow: 0 2px 0 #080D1A, 0 4px 5px rgba(0,0,0,.5); } .wz-dark .wz-rd li { background: rgba(58,74,115,.55); } .wz-dark .wz-rd li.ok { background: #35549A; }
+  .wz-dark .wz-intro .wz-cast { position: relative; } .wz-dark .wz-intro .wz-cast::before, .wz-dark .wz-win::before { content: ""; position: absolute; left: 50%; bottom: -8%; width: 340px; height: 120%; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(255,205,110,.28), rgba(255,205,110,.09) 55%, transparent); } .wz-dark .wz-win > * { position: relative; } .wz-dark .wz-win .wz-ros { position: absolute; }
   @media (prefers-reduced-motion: reduce) { .wz *, .wz-ov *, .wz-end, .wz-res { animation: none !important; transition: none !important; } }
 /* 郎中闖江湖：中世紀手抄本風格。所有樣式都限制在 .qkx 裡，不影響其他遊戲 */
 @font-face { font-family: "QK Serif"; font-weight: 900; font-display: swap; src: url(quacks/fonts/serif-900.woff?v=f0dfb70a) format("woff"); }
@@ -1683,7 +1740,7 @@ body.qk-on { background: #FAF3E6; padding: 0; } .qk-on #banner, .qk-on #turnTip 
 @media (max-width: 680px) { .qkx .pv { grid-template-columns: 1fr; gap: 8px; } .qkx .pv dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; } .qkx .qk-dlg { --bh: 54px; --bf: 20px; } .qkx .db { padding: 10px 8px; } }
 @media (prefers-reduced-motion: reduce) { .qkx *, .qkx *::before { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition: none !important; } }
 </style>
-<script>window.MK_VERSION="a8150b1208";</script>
+<script>window.MK_VERSION="8b3a82da46";</script>
 </head>
 <body>
 <div id="app" class="wrap"></div>
@@ -17358,7 +17415,7 @@ MKHost.prototype.flush = function () {
 // 角色大圖 450×600（直式 3:4、透明背景），檔名加 -s 的是玩家列用的頭肩小圖（平常 228×202、倒下 228×228；成功、出包要放下魔杖和煙，264×224，頭的大小一樣）；
 // 咒語石大圖 300×330、-s 是玩家列用的小圖 120×132（淡淡壓印簡化圖騰）。數字由網頁疊上去。
 (function () {
-  var BASE = "abraca/img/", V = "0a364822";
+  var BASE = "abraca/img/", V = "92f6f0de";
   var SPELL = [null, "01-dragon", "02-ghost", "03-dream", "04-owl", "05-lightning", "06-blizzard", "07-fireball", "08-potion"];
   // 角色：g 是男（m）或女（f），分配時用來男女交錯。要加新角色，放好四種表情的圖、在這裡加一行就好
   var ROLES = [
@@ -17382,7 +17439,7 @@ MKHost.prototype.flush = function () {
     while (f.length || m.length) { out.push((lady && f.length) || !m.length ? f.shift() : m.shift()); lady = !lady; }
     return (lineups[code] = out);
   }
-  var MOODS = ["idle", "success", "fail", "down"];
+  var MOODS = ["idle", "success", "fail", "down", "hit"];
   function url(f) { return BASE + f + ".webp?v=" + V; }
   var loaded = {};
   function load(list) { list.forEach(function (f) { if (loaded[f]) return; var im = loaded[f] = new Image(); im.src = url(f); }); }
@@ -17394,10 +17451,11 @@ MKHost.prototype.flush = function () {
     avatar: function (i, mood, small) { return url((ROLES[i] || ROLES[0]).f + "-" + (MOODS.indexOf(mood) < 0 ? "idle" : mood) + (small ? "-s" : "")); },
     dice: function (n) { return url("dice-" + n); },
     // 先載好會突然出現的圖，換表情、翻石頭時才不會閃白。角色只載這個房間會用到的五位
-    preload: function (code) {
+    preload: function (code, mine) {
       var l = ["stone-back-s", "stone-secret-s", "heart-full", "heart-empty", "eye-secret", "burst", "dice-1", "dice-2", "dice-3"];
       for (var k = 1; k <= 8; k++) l.push(SPELL[k], SPELL[k] + "-s", "glyph-" + SPELL[k]);
       lineup(code).slice(0, 5).forEach(function (i) { MOODS.forEach(function (m) { l.push(ROLES[i].f + "-" + m + "-s"); }); });
+      if (mine != null) ["idle", "hit", "success"].forEach(function (m) { l.push(ROLES[mine].f + "-" + m); }); // 自己的大圖：被打中、得分時登場
       load(l);
     },
     preloadBig: function (code) { load(["rosette", "stone-back"].concat(lineup(code).slice(0, 5).map(function (i) { return ROLES[i].f + "-success"; }))); },
@@ -17431,7 +17489,7 @@ MKHost.prototype.flush = function () {
   }
   function dice(n, cls) { return '<span class="wz-die' + (cls ? " " + cls : "") + '" role="img" aria-label="骰子 ' + n + ' 點">' + img(A.dice(n), "", 45, 49) + "</span>"; }
 
-  // 玩家列。p：{ id, i（哪個角色，見 assets.js）, name, mood, tag, tagHint, off, me, turn, down, life, max, rack, pts, goal, owls, gain, owlStones }
+  // 玩家列。p：{ id, i（哪個角色，見 assets.js）, name, mood, tag, tagHint, off, me, turn, down, life, max, rack, pts, goal, owls, gain, later（得分還沒公布） }
   function playerRow(p) {
     var tagW = p.tag ? Array.from(p.tag).length * 13 + 11 : 0, long = units(p.name) * 14 + tagW > 79, pack = long && String(p.name).split(" ").some(function (w) { return units(w) * 13 > 76; });
     var tag = p.tag ? '<em class="wz-tag' + (p.me ? " me" : "") + '"' + (p.tagHint ? ' title="' + esc(p.tagHint) + '"' : "") + ">" + esc(p.tag) + "</em>" : "";
@@ -17440,7 +17498,7 @@ MKHost.prototype.flush = function () {
       '<span class="wz-who"><span class="wz-nm"><b>' + esc(p.name) + "</b>" + (long ? "" : tag) + "</span>" + health(p.life, p.max) + "</span>" +
       '<span class="wz-rack n' + p.rack.length + '">' + p.rack.map(function (k) { return stone(k, true); }).join("") + (p.rack.length ? "" : '<small class="wz-none">' + (p.empty || "") + "</small>") + "</span>" +
       '<span class="wz-sc"><span class="wz-pt" aria-label="' + p.pts + " 分，" + p.goal + ' 分獲勝"><b>' + p.pts + "</b>/" + p.goal + "</span>" +
-      (p.gain != null ? '<span class="wz-gain' + (p.gain ? "" : " zero") + '">+' + p.gain + "</span>" : '<span class="wz-eye" title="這輪偷看了幾顆秘密石">' + img(A.url("eye-secret"), "", 30, 20) + "<b>" + p.owls + "</b></span>") + "</span></li>";
+      (p.gain != null ? '<span class="wz-gain' + (p.gain ? "" : " zero") + (p.later ? " later" : "") + '">+' + p.gain + "</span>" : '<span class="wz-eye" title="這輪偷看了幾顆秘密石">' + img(A.url("eye-secret"), "", 30, 20) + "<b>" + p.owls + "</b></span>") + "</span></li>";
   }
 
   // 咒語按鈕。s：{ k, n, total, used, left, state: "on" 可施法 | "lock" 這回合鎖住 | "wait" 還不能施法, sent }
@@ -17457,10 +17515,107 @@ MKHost.prototype.flush = function () {
 })();
 
 ;
+// 出包魔法師：兩段登場演出——「被打中了！」和「+3 分」。畫面上方展開一條紙帶，蓋住標題和回合列，不蓋玩家列、不擋點擊。
+// 這裡只負責畫面和時間軸；什麼時候播由 fx.js 決定。
+(function () {
+  var A = window.MK_ABRACA_ASSETS, C = window.MK_ABRACA_PARTS, root = null, gone = 0;
+  // 每種咒語的紙帶顏色：[亮面, 暗面]
+  var INK = [null, ["#C9432A", "#9A2A16"], ["#7A5394", "#553470"], ["#DB7396", "#A9436A"], ["#98643C", "#6B3F1E"], ["#376BC0", "#1F4791"], ["#3D9DC0", "#1F6F92"], ["#E0661A", "#A9440A"], ["#339B56", "#1C6636"]];
+  var CLIP = ["polygon(0 20%,70% 0,100% 80%,30% 100%)", "polygon(50% 0,100% 100%,0 80%)", "polygon(10% 0,100% 30%,80% 100%,0 70%)"];
+  function rng(s) { return function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
+  // 剪紙星芒：n 個角，r 是內圈；兩層顏色疊出厚度
+  function burst(n, r, c1, c2) {
+    for (var p = "", i = 0; i < n * 2; i++) { var a = i / n * Math.PI - Math.PI / 2, R = i % 2 ? r : n > 6 && i % 4 ? 0.44 : 0.5; p += (i ? "L" : "M") + (0.5 + Math.cos(a) * R).toFixed(3) + " " + (0.5 + Math.sin(a) * R).toFixed(3); }
+    return '<svg viewBox="0 0 1 1" aria-hidden="true"><path d="' + p + 'Z" fill="' + c1 + '"/><path d="' + p + 'Z" fill="' + c2 + '" transform="translate(' + (n > 6 ? ".11 .11) scale(.78" : ".17 .18) scale(.66") + ')"/></svg>';
+  }
+  function torn(seed) { // 撕紙邊
+    var r = rng(seed), a = [], n = 26, i;
+    for (i = 0; i <= n; i++) a.push((i / n * 100).toFixed(2) + "% " + (r() * 5).toFixed(1) + "px");
+    for (i = n; i >= 0; i--) a.push((i / n * 100).toFixed(2) + "% calc(100% - " + (r() * 5).toFixed(1) + "px)");
+    a = "polygon(" + a.join(",") + ")"; return "clip-path:" + a + ";-webkit-clip-path:" + a;
+  }
+  function el(html) { var d = document.createElement("div"); d.innerHTML = html; return d.firstChild; }
+  function go(e, frames, delay, dur, ease, fill) { return e ? e.animate(frames, { delay: delay, duration: dur, easing: ease || "ease-out", fill: fill || "both" }) : null; }
+  function each(l, fn) { Array.prototype.forEach.call(l, fn); }
+  function clear() { clearTimeout(gone); if (root) root.remove(); root = null; }
+  // 紙帶：從標題列下面到玩家列上面，大小照這支手機量出來的
+  function open(ink, cls, right) {
+    clear();
+    var bar = document.querySelector(".wz-bar"), ps = document.querySelector(".wz-ps"); if (!bar || !ps) return null;
+    var top = bar.getBoundingClientRect().bottom + 5, h = Math.max(120, Math.min(250, ps.getBoundingClientRect().top - top + 2)), w = Math.min(620, window.innerWidth), u = Math.min(h / 152, w / 390, 1.5);
+    root = el('<div class="wz-show ' + cls + '" aria-hidden="true" style="--u:' + u.toFixed(3) + "px;--h:" + h + "px;--c:" + Math.min(h * 1.48, w * 0.62).toFixed(1) + "px;--k:" + ink[0] + ";--kd:" + ink[1] + ';top:' + top + 'px"><div class="wz-band"><i class="wz-bs"><b class="wz-be" style="' + torn(77) + '"></b></i><i class="wz-bf" style="' + torn(86) + '"><b class="wz-rays"></b><b class="wz-sh"></b></i></div><div class="wz-st-in"></div></div>');
+    document.body.appendChild(root);
+    var off = right ? "inset(-20px 0 -20px 100%)" : "inset(-20px 100% -20px 0)", on = right ? "inset(-20px 0 -20px -5%)" : "inset(-20px -5% -20px 0)";
+    go(root.querySelector(".wz-band"), [{ clipPath: off }, { clipPath: on }], 0, 170);
+    return root.querySelector(".wz-st-in");
+  }
+  function close(at) {
+    go(root, [{ transform: "none" }, { transform: "translateY(-" + (root.offsetTop + root.offsetHeight + 60) + "px)" }], at, 210, "cubic-bezier(.6,0,.9,.4)");
+    var me = root; gone = setTimeout(function () { if (root === me) clear(); }, at + 230);
+  }
+  function scraps(box, at, n, col) {
+    var r = rng(5), u = parseFloat(root.style.getPropertyValue("--u"));
+    for (var i = 0; i < n; i++) {
+      var a = r() * Math.PI * 2, d = (60 + r() * 115) * u, z = (7 + r() * 11) * u, x = Math.cos(a) * d, y = Math.sin(a) * d * 0.62;
+      var e = el('<i class="wz-bit" style="width:' + z + "px;height:" + z + "px;margin:" + -z / 2 + 'px">' + (i % 3 ? '<b style="background:' + col[i % col.length] + ";clip-path:" + CLIP[i % 3] + ";-webkit-clip-path:" + CLIP[i % 3] + '"></b>' : burst(4, 0.17, "#FFE9A8", "#FFF6E2")) + "</i>");
+      box.appendChild(e);
+      go(e, [{ transform: "scale(0)", opacity: 0 }, { transform: "translate(" + x * 0.75 + "px," + y * 0.75 + "px) rotate(" + r() * 200 + "deg) scale(1.15)", opacity: 1, offset: 0.35 }, { transform: "translate(" + x + "px," + (y + 34 * u) + "px) rotate(" + r() * 400 + "deg)", opacity: 0 }], at, 950, "cubic-bezier(.15,.7,.5,1)");
+    }
+  }
+  function rays(at, dur) { go(root.querySelector(".wz-rays"), [{ transform: "rotate(0) scale(.2)", opacity: 0 }, { transform: "rotate(5deg)", opacity: 1, offset: 0.12 }, { transform: "rotate(" + dur / 55 + "deg)", opacity: 1 }], at, dur, "linear"); }
+  function shake(x, y, at, dur) { go(document.querySelector(".wz"), [{ transform: "none" }, { transform: "translate(" + -x + "px," + y + "px)" }, { transform: "translate(" + x * 0.8 + "px," + -y + "px)" }, { transform: "translate(" + -x * 0.55 + "px," + y * 0.6 + "px)" }, { transform: "none" }], at, dur, "linear", "none"); }
+
+  // 被打中。o：{ spell, role, from（誰打的）, before（打之前的生命）, lose, max, dead }；第 IM 毫秒打中
+  var IM = 430, HIT = 1990;
+  function hit(o) {
+    var k = INK[o.spell], box = open([k[1], k[0]], "hit", true); if (!box) return;
+    var g = A.glyph(o.spell), left = o.before - o.lose, hp = "", words = o.dead ? "倒下了！" : "被打中了！";
+    for (var i = 0; i < o.max; i++) hp += "<i>" + C.img(A.url(i < left ? "heart-full" : "heart-empty"), "", 24, 22) + (i >= left && i < o.before ? C.img(A.url("heart-full"), "lf", 24, 22) + C.img(A.url("heart-full"), "rt", 24, 22) : "") + "</i>";
+    var lines = el('<div class="wz-lines">' + [[14, 34], [30, 14], [48, 28], [66, 10], [84, 30]].map(function (q, j) { return '<i style="top:' + q[0] + "%;left:" + q[1] + "%;width:" + (34 + j % 3 * 9) + '%"></i>'; }).join("") + "</div>");
+    var who = el('<div class="wz-hero"><div class="wz-imp">' + burst(12, 0.29, "#FFF6E2", k[0]) + '</div><img class="a" src="' + A.avatar(o.role, "idle", false) + '" alt=""><img class="b" src="' + A.avatar(o.role, "hit", false) + '" alt=""><div class="wz-glh"><img src="' + g + '" alt=""></div></div>');
+    var tx = el('<div class="wz-say"><strong>' + words.split("").map(function (c) { return "<i>" + c + "</i>"; }).join("") + '</strong><em>' + C.esc(o.from) + " 的" + C.NAMES[o.spell] + '</em><span class="wz-hh">' + hp + "<b>−" + o.lose + "</b></span></div>");
+    box.appendChild(lines); box.appendChild(who); box.appendChild(tx);
+    var rim = el('<div class="wz-rim"></div>'), flash = el('<div class="wz-flash"></div>'); root.appendChild(rim); root.appendChild(flash);
+    rays(IM, 1500);
+    each(lines.children, function (q, j) { go(q, [{ transform: "translateX(90px) scaleX(.1)", opacity: 0 }, { transform: "none", opacity: 0.8, offset: 0.5 }, { transform: "translateX(-90px) scaleX(.5)", opacity: 0 }], 120 + j * 30, 340); });
+    var a = who.querySelector(".a"), b = who.querySelector(".b"), gl = who.querySelector(".wz-glh");
+    go(a, [{ transform: "translateX(-110%)" }, { transform: "translateX(3%)", offset: 0.75 }, { transform: "none" }], 40, 210); go(a, [{ opacity: 1 }, { opacity: 0 }], IM + 5, 15, "linear", "forwards"); go(b, [{ opacity: 0 }, { opacity: 1 }], IM, 15, "linear");
+    go(b, [{ transform: "translateX(26px) rotate(7deg)" }, { transform: "translateX(-22px) rotate(-13deg)", offset: 0.28 }, { transform: "translateX(6px) rotate(4deg)", offset: 0.55 }, { transform: "translateX(-4px) rotate(-3deg)", offset: 0.78 }, { transform: "none" }], IM, 620);
+    go(gl, [{ transform: "translate(280%,-80%) scale(.5) rotate(40deg)", opacity: 0 }, { transform: "translate(200%,-46%) scale(.8) rotate(26deg)", opacity: 1, offset: 0.25 }, { transform: "scale(1.5)", opacity: 1, offset: 0.86 }, { transform: "translate(-6%,2%) scale(1.15)", opacity: 1 }], 170, 290, "ease-in");
+    go(gl, [{ transform: "translate(-6%,2%) scale(1.15)", opacity: 1 }, { opacity: 1, offset: 0.55 }, { transform: "translate(34%,-44%) scale(.7) rotate(60deg)", opacity: 0 }], IM + 30, 330, "ease-in", "forwards");
+    go(who.querySelector(".wz-imp"), [{ transform: "scale(0) rotate(-30deg)", opacity: 1 }, { transform: "scale(1.35) rotate(8deg)", opacity: 1, offset: 0.3 }, { transform: "scale(1)", opacity: 1, offset: 0.55 }, { transform: "scale(.5) rotate(30deg)", opacity: 0 }], IM, 520);
+    go(flash, [{ opacity: 0 }, { opacity: 0.34, offset: 0.25 }, { opacity: 0 }], IM - 10, 150, "linear"); go(rim, [{ opacity: 0 }, { opacity: 1, offset: 0.12 }, { opacity: 0.7, offset: 0.6 }, { opacity: 0 }], IM, 1150, "linear");
+    each(tx.querySelectorAll("strong i"), function (c, j) { go(c, [{ transform: "translateX(40px) scale(1.9) rotate(12deg)", opacity: 0 }, { transform: "translateX(-3px) scale(.94) rotate(-5deg)", opacity: 1, offset: 0.65 }, { transform: "rotate(" + [-3, 2, -2, 3, 0][j] + "deg)", opacity: 1 }], IM + 70 + j * 34, 170); });
+    go(tx.querySelector("em"), [{ transform: "scale(1.5)", opacity: 0 }, { transform: "none", opacity: 1 }], IM + 250, 130);
+    each(tx.querySelectorAll(".wz-hh > i"), function (q, j) { go(q, [{ transform: "scale(0)" }, { transform: "scale(1.15)", offset: 0.7 }, { transform: "none" }], IM + 280 + j * 16, 130); });
+    ["lf", "rt"].forEach(function (c, s) { var d = s ? 1 : -1; each(tx.querySelectorAll("." + c), function (q, j) { go(q, [{ transform: "none", opacity: 1 }, { transform: "scale(1.7)", opacity: 1, offset: 0.3 }, { transform: "translate(" + 7 * d + "px,-4px) scale(1.5) rotate(" + 20 * d + "deg)", opacity: 1, offset: 0.5 }, { transform: "translate(" + 20 * d + "px,34px) rotate(" + 80 * d + "deg)", opacity: 0 }], IM + 540 + j * 110, 520, "ease-in"); }); });
+    go(tx.querySelector(".wz-hh b"), [{ transform: "scale(2.4)", opacity: 0 }, { transform: "scale(.9)", opacity: 1, offset: 0.65 }, { transform: "none", opacity: 1 }], IM + 660, 180);
+    scraps(who.querySelector(".wz-imp").parentNode, IM, 20, [k[0], "#FFF6E2", k[1], "#FFD66B"]); shake(9, 3, IM, 330); close(HIT - 210);
+  }
+
+  // 得分。o：{ role, gain, note, until（紙帶收起的時間） }；回傳「+3」的位置，星星從那裡飛出去
+  function score(o) {
+    var box = open(["#EFAA2A", "#8F2D12"], "pts", false); if (!box) return null;
+    var who = el('<div class="wz-hero"><img class="b" src="' + A.avatar(o.role, "success", false) + '" alt=""></div>'), tx = el('<div class="wz-say"><span class="wz-plus"><i class="wz-bst">' + burst(13, 0.34, "#FFF6E2", "#FFD36A") + "</i><b>+" + o.gain + "<small>分</small></b></span><em>" + C.esc(o.note) + "</em></div>");
+    box.appendChild(tx); box.appendChild(who);
+    var b = who.querySelector(".b"), big = tx.querySelector(".wz-plus > b"), r = tx.querySelector(".wz-plus").getBoundingClientRect();
+    rays(120, o.until);
+    go(b, [{ transform: "translateY(90%) rotate(-8deg)" }, { transform: "translateY(-5%) rotate(3deg)", offset: 0.65 }, { transform: "none" }], 90, 300);
+    [640, 900].forEach(function (d, i) { go(b, [{ transform: "none" }, { transform: "translateY(-" + (11 - i * 4) + "px) rotate(" + (i ? 2 : -2) + "deg)", offset: 0.45 }, { transform: "none" }], d, 240, "ease-out", "none"); });
+    go(tx.querySelector(".wz-bst"), [{ transform: "scale(0) rotate(-50deg)" }, { transform: "scale(1.2) rotate(8deg)", offset: 0.6 }, { transform: "none" }], 360, 260);
+    go(big, [{ transform: "scale(3.2) rotate(14deg)", opacity: 0 }, { transform: "scale(.86) rotate(-6deg)", opacity: 1, offset: 0.62 }, { transform: "scale(1.06) rotate(-3deg)", opacity: 1, offset: 0.82 }, { transform: "rotate(-4deg)", opacity: 1 }], 330, 250, "cubic-bezier(.4,0,.5,1)");
+    go(tx.querySelector("em"), [{ transform: "scale(1.8)", opacity: 0 }, { transform: "scale(.95)", opacity: 1, offset: 0.65 }, { transform: "none", opacity: 1 }], 600, 180);
+    scraps(tx.querySelector(".wz-plus"), 480, 28, ["#FFF6E2", "#D6482F", "#FFD66B", "#287A50", "#376BC0"]); shake(0, 5, 485, 200); close(o.until);
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }
+  window.MK_ABRACA_SHOW = { hit: hit, score: score, clear: clear, burst: burst, go: go, IM: IM, HIT: HIT };
+})();
+
+;
 // 出包魔法師：動畫。比對前後兩次的遊戲狀態，看出發生了什麼再播；全部疊在畫面上面、不擋點擊，
 // 也不影響同步和倒數。分頁在背景、剛進房、或手機設定「減少動態效果」時就不播飛行和震動。
 (function () {
-  var C = window.MK_ABRACA_PARTS, A = window.MK_ABRACA_ASSETS, prev = null, layer = null;
+  var C = window.MK_ABRACA_PARTS, A = window.MK_ABRACA_ASSETS, B = window.MK_ABRACA_SHOW, prev = null, layer = null;
   function still() { return !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) || !document.body.animate; }
   function $(id) { return document.getElementById("wz-p-" + id); }
   function box(el) { return el ? el.getBoundingClientRect() : null; }
@@ -17513,8 +17668,8 @@ MKHost.prototype.flush = function () {
         run(h, [{ transform: "none", opacity: 1 }, { transform: "scale(1.5)", opacity: 1, offset: .25 }, { transform: "translate(" + (i % 2 ? 7 : -7) + "px,26px) rotate(" + (i % 2 ? 50 : -50) + "deg)", opacity: 0 }], { duration: 380, delay: delay + (from - 1 - i) * 60, easing: "ease-in" });
       } else nudge(hp[i], [{ transform: "scale(0)" }, { transform: "scale(1.55)", offset: .6 }, { transform: "none" }], { duration: 340, delay: delay + (i - from) * 60, fill: "backwards", easing: "ease-out" });
     }
-    var a = box(row.querySelector(".wz-av"));
-    var n = put('<span class="wz-num ' + (to < from ? "bad" : "good") + '">' + (to < from ? "−" : "+") + Math.abs(to - from) + "</span>", a.right - 30, a.bottom - 27);
+    var a = box(hp[hp.length - 1]); // 數字放在愛心右邊，不擋臉上的表情
+    var n = put('<span class="wz-num ' + (to < from ? "bad" : "good") + '">' + (to < from ? "−" : "+") + Math.abs(to - from) + "</span>", a.right + 3, a.top - 8);
     run(n, [{ transform: "translateY(8px)", opacity: 0 }, { transform: "none", opacity: 1, offset: .25 }, { transform: "translateY(-4px)", opacity: 1, offset: .75 }, { transform: "translateY(-14px)", opacity: 0 }], { duration: 950, delay: delay, easing: "ease-out" });
     if (to < from) nudge(row.querySelector(".wz-av"), [{ transform: "none" }, { transform: "translateX(-4px) rotate(-3deg)" }, { transform: "translateX(4px) rotate(3deg)" }, { transform: "translateX(-2px)" }, { transform: "none" }], { duration: 300, delay: delay });
   }
@@ -17536,24 +17691,84 @@ MKHost.prototype.flush = function () {
     var row = $(me), st = row && row.querySelectorAll(".wz-rack .wz-st"); if (!st) return;
     for (var i = 0; i < st.length; i++) nudge(st[i], [{ transform: "rotateY(90deg) scale(.9)" }, { transform: "rotateY(0) scale(1.12)", offset: .7 }, { transform: "none" }], { duration: 320, delay: 120 + i * 70, fill: "backwards", easing: "ease-out" });
   }
-  function update(S) {
+  // ── 看出發生了什麼、排好時間（畫面更新前先算好，分數和表情才不會先露出結果）──
+  // play：正在演的事。hit＝誰在哪段時間露出「被打中」的表情；pts＝分數還沒加完的人；job＝等畫面更新後要播的動畫
+  var play = { hit: {}, pts: {} }, job = null, timers = [];
+  function clock() { return window.performance && performance.now ? performance.now() : Date.now(); }
+  function later(fn, ms) { timers.push(setTimeout(fn, Math.max(0, ms))); }
+  function repaint() { if (window.MK_UI) MK_UI.render(); }
+  function stop() { timers.forEach(clearTimeout); timers = []; play = { hit: {}, pts: {} }; job = null; B.clear(); document.documentElement.style.removeProperty("--wz-endwait"); }
+  function nameOf(S, id) { var p = (S.players || []).filter(function (x) { return x.id === id; })[0]; return p ? p.name : ""; }
+  function plan(S) {
     var P = S.party; if (!P || P.kind !== "abraca") { prev = null; return; }
     var now = snap(S), was = prev; prev = now;
+    if (was && (was.gid !== now.gid || now.round !== was.round)) stop();
     if (!was || was.gid !== now.gid || now.seq <= was.seq || now.round !== was.round || document.hidden || still()) return;
-    if (now.step === "over") A.preloadBig(S.code);
-    var k = 0, who = was.turn, d = {}, hit = [], any = false;
+    var k = 0, who = was.turn, d = {}, hit = [], any = false, t = clock(), me = S.me;
+    delete play.hit[who]; // 輪到他出手了，表情以這次的結果為準
     for (var i = 1; i <= 8; i++) if (now.used[i] > was.used[i]) k = i;
     P.order.forEach(function (id) { d[id] = now.life[id] - was.life[id]; if (d[id]) any = true; if (d[id] < 0) hit.push(id); });
     var text = (S.log || []).slice(-3).map(function (l) { return l.text; }), fail = null;
     if (!k) for (i = text.length - 1; i >= 0; i--) if (text[i].indexOf("出包了") > 0) { fail = text[i].match(/沒有 (\d) 號/); break; }
-    var delay = 0, rolled = (k === 1 || k === 3 || (fail && fail[1] === "1")) && now.roll;
-    if (k) delay = castStone(k, who, hit.filter(function (x) { return x !== who; }), rolled ? 520 : 0);
-    else if (fail && d[who] < 0) { boom(who, Number(fail[1])); delay = rolled ? 700 : 260; }
-    if (rolled) rollDice(now.roll, who);
-    if (any) P.order.forEach(function (id) { if (d[id]) hearts(id, was.life[id], now.life[id], delay); });
-    if (now.step !== was.step && now.step !== "turn") reveal(S.me);
+    var rolled = (k === 1 || k === 3 || (fail && fail[1] === "1")) && now.roll, hurt = k ? hit.filter(function (x) { return x !== who; }) : [];
+    var at = k ? 420 + (rolled ? 520 : 0) + (hurt.length ? 360 : 0) : fail && d[who] < 0 ? (rolled ? 700 : 260) : 0; // 打到人的時間點
+    job = { k: k, who: who, d: d, was: was, now: now, fail: fail, rolled: rolled, hurt: hurt, at: at, any: any };
+    hurt.forEach(function (id) { var end = at + (now.life[id] > 0 ? 1300 : 900); play.hit[id] = [t + at, t + end]; later(repaint, at + 4); later(repaint, end + 4); });
+    var free = at + 620; // 可以開始演得分的時間
+    if (hurt.indexOf(me) >= 0) { job.hitAt = Math.max(0, at - B.IM); free = job.hitAt + B.HIT - 100; }
+    if (now.step === was.step || now.step === "turn" || !P.result) return;
+    // 一輪結束：分數先停在加分前，等星星飛到才一分一分往上跳
+    var R = P.result, order = P.order.slice(), m = order.indexOf(me), tick = {}, last = 0; if (m > 0) order = order.slice(m).concat(order.slice(0, m));
+    var mine = m >= 0 ? R.gain[me] || 0 : 0, until = 820 + mine * 170 + 210 + 600;
+    job.score = { at: free, until: until, stars: [] };
+    order.forEach(function (id, n) {
+      var g = R.gain[id] || 0, own = id === me && mine > 0, go = free + (own ? 820 : mine ? 1330 + n * 70 : 260 + n * 110), dur = own ? 380 : 240, land = [];
+      for (var j = 0; j < g; j++) { var s0 = go + j * (own ? 170 : 110); land.push(t + s0 + dur); tick[s0 + dur] = 1; last = Math.max(last, s0 + dur); job.score.stars.push({ id: id, j: j, at: s0, dur: dur, own: own, slot: (P.pts[id] || 0) - g + j }); }
+      var show = own ? free + 620 : go - 160; tick[show] = 1; last = Math.max(last, show); play.pts[id] = { from: (P.pts[id] || 0) - g, land: land, show: t + show };
+    });
+    Object.keys(tick).forEach(function (x) { later(repaint, Number(x) + 3); });
+    var end = Math.max(last + 350, mine ? free + until + 260 : 0); later(function () { play.pts = {}; repaint(); }, end);
+    if (S.status === "ended") document.documentElement.style.setProperty("--wz-endwait", (end + 350) + "ms"); // 結算頁等得分演完再出現
   }
-  window.MK_ABRACA_FX = { update: update, reset: function () { prev = null; if (layer) { layer.remove(); layer = null; } } };
+  // 得分的星星：從「+3」飛進那個人的分數條
+  function starFly(q, from) {
+    var li = document.getElementById("wz-g-" + q.id), sl = li && li.querySelectorAll(".wz-star i")[q.slot], a = box(sl), g = from || (li && mid(box(li.querySelector("strong")))); if (!g) return;
+    if (!a || !a.width) return; var to = mid(a), big = q.own ? 2.5 : 1.3, x = q.own ? Math.max(g.x, to.x) + 46 - q.j * 16 : (g.x + to.x) / 2, y = q.own ? g.y + (to.y - g.y) * 0.42 : Math.min(g.y, to.y) - 16;
+    var s = put('<i class="wz-fst">' + B.burst(5, 0.25, "#FFF6E2", "#F4B63A") + "</i>", 0, 0, 18), p = function (px, py, z, r) { return "translate(" + (px - 9) + "px," + (py - 9) + "px) scale(" + z + ") rotate(" + r + "deg)"; };
+    run(s, [{ transform: p(g.x, g.y, 0.5, 0), opacity: 0 }, { transform: p(g.x + 6, g.y + 6, big, 40), opacity: 1, offset: 0.18 }, { transform: p(x, y, big * 0.85, 170), opacity: 1, offset: 0.58 }, { transform: p(to.x, to.y, 1, 360), opacity: 1, offset: 0.97 }, { transform: p(to.x, to.y, 1, 360), opacity: 0 }], { duration: q.dur, easing: "cubic-bezier(.35,0,.7,1)" });
+    later(function () {
+      var l = document.getElementById("wz-g-" + q.id), e = l && l.querySelectorAll(".wz-star i")[q.slot], n = $(q.id) && $(q.id).querySelector(".wz-pt b");
+      nudge(e, [{ transform: "none" }, { transform: "scale(2)", offset: 0.3 }, { transform: "none" }], { duration: 260 }); nudge(n, [{ transform: "none" }, { transform: "scale(1.7)", offset: 0.4 }, { transform: "none" }], { duration: 240 });
+    }, q.dur + 6);
+  }
+  function scoreShow(S, q) {
+    var P = S.party, R = P && P.result; if (!R) return;
+    var g = R.gain[S.me] || 0, from = null;
+    if (g) {
+      var mine = R.who === S.me, dead = (R.dead || []).map(function (id) { return nameOf(S, id); }).join("、"), base = R.why === "empty" || mine ? 3 : 1;
+      from = B.score({ role: V().roleOf(S.me), gain: g, until: q.until, note: (R.why === "empty" ? "石頭全部用完" : mine ? "打倒 " + dead : "還站著") + (g > base ? "＋秘密石" : "") + "！" });
+    }
+    q.stars.forEach(function (s) { later(function () { starFly(s, s.own ? from : null); }, s.at - q.at); });
+  }
+  function V() { return window.MK_ABRACA; }
+  function update(S) {
+    var j = job; job = null; if (!j) return;
+    var P = S.party, now = j.now, was = j.was;
+    if (now.step === "over") A.preloadBig(S.code);
+    if (j.k) castStone(j.k, j.who, j.hurt, j.rolled ? 520 : 0);
+    else if (j.fail && j.d[j.who] < 0) boom(j.who, Number(j.fail[1]));
+    if (j.rolled) rollDice(now.roll, j.who);
+    if (j.any) P.order.forEach(function (id) { if (j.d[id]) hearts(id, was.life[id], now.life[id], j.at); });
+    if (now.step !== was.step && now.step !== "turn") reveal(S.me);
+    if (j.hitAt != null) { var o = { spell: j.k, role: V().roleOf(S.me), from: nameOf(S, j.who), before: was.life[S.me], lose: was.life[S.me] - now.life[S.me], max: 6, dead: now.life[S.me] <= 0 }; later(function () { B.hit(o); }, j.hitAt); }
+    if (j.score) later(function () { scoreShow(S, j.score); }, j.score.at);
+  }
+  window.MK_ABRACA_FX = {
+    plan: plan, update: update, reset: function () { prev = null; stop(); if (layer) { layer.remove(); layer = null; } },
+    mood: function (id) { var h = play.hit[id], t = clock(); return !!h && t >= h[0] && t < h[1]; },
+    pts: function (id, real) { var p = play.pts[id], t = clock(); return p ? p.from + p.land.filter(function (x) { return t >= x; }).length : real; },
+    shown: function (id) { var p = play.pts[id]; return !p || clock() >= p.show; },
+  };
 })();
 
 ;
@@ -17564,6 +17779,7 @@ MKHost.prototype.flush = function () {
   var V = (window.MK_VIEWS = window.MK_VIEWS || {});
   function U() { return window.MK_UI; }
   function S() { return U().S(); }
+  function FX() { return window.MK_ABRACA_FX; }
   var sheet = null, sent = null; // sheet：打開的說明（"spells"、"log"）；sent：剛送出的咒語（等主機回應前先擋住重複點）
 
   // ── 座位 ──
@@ -17612,9 +17828,19 @@ MKHost.prototype.flush = function () {
 
   // ── 各區塊 ──
   var SPK = '<svg class="wz-spk" viewBox="0 0 24 20" aria-hidden="true"><path d="M2 7h4l6-5v16l-6-5H2z" fill="currentColor"/><path d="M15 6.5a5 5 0 0 1 0 7M18 3.5a9.5 9.5 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  // 亮版／暗版：每支手機自己選，記在這支手機裡
+  var MOON = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.8 1.8a8.4 8.4 0 1 0 5.4 11.3A7.3 7.3 0 0 1 12.8 1.8z" fill="currentColor"/></svg>', SUN = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0l1.8 3.4L15.4 2l-.1 3.9 3.9.6-2.6 2.9 2.6 2.9-3.9.6.1 3.9-3.6-1.4L10 20l-1.8-4.6-3.6 1.4.1-3.9-3.9-.6 2.6-2.9L.8 6.5l3.9-.6L4.6 2l3.6 1.4z" fill="currentColor"/></svg>';
+  var dark = false; try { dark = localStorage.getItem("mk_wz_dark") === "1"; } catch (e) {}
+  function barColor() { return dark ? "#0B1122" : "#103D3D"; }
+  function paintTheme() { document.documentElement.classList.toggle("wz-dark", dark); }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest('[data-wz="night"]'), m = document.querySelector('meta[name="theme-color"]'); if (!b) return;
+    dark = !dark; try { localStorage.setItem("mk_wz_dark", dark ? "1" : "0"); } catch (x) {}
+    if (m) m.setAttribute("content", barColor()); U().render();
+  });
   function topBar() {
     var u = U().state();
-    return '<div class="wz-bar"><div class="wz-in">' + U().logoMini() + '<button class="wz-vol" data-a="volToggle" aria-label="音量">' + SPK + '<span data-vol-label>' + Math.round(u.vol * 100) + '%</span></button><i></i><span class="wz-room">房號 ' + esc(S().code) + "</span></div></div>";
+    return '<div class="wz-bar"><div class="wz-in">' + U().logoMini() + '<button class="wz-vol wz-night" data-wz="night" aria-pressed="' + dark + '" aria-label="' + (dark ? "換成亮版" : "換成暗版") + '">' + (dark ? SUN : MOON) + '</button><button class="wz-vol" data-a="volToggle" aria-label="音量">' + SPK + '<span data-vol-label>' + Math.round(u.vol * 100) + '%</span></button><i></i><span class="wz-room">房號 ' + esc(S().code) + "</span></div></div>";
   }
   function head(P) {
     return '<div class="wz-top"><div class="wz-head"><h1>出包魔法師</h1><button class="wz-btn wz-rule" data-a="rulesToggle">規則</button><span class="wz-round">第 <b>' + P.roundNo + "</b> 輪</span></div>" +
@@ -17646,8 +17872,8 @@ MKHost.prototype.flush = function () {
     var over = ended(P), R = over ? P.result : null;
     return '<ol class="wz-ps">' + seatsFromMe(P, me).map(function (id) {
       var p = playerOf(id), tg = neighborTag(P, me, id);
-      return C.playerRow({ id: id, i: roleOf(id), name: nameOf(id), mood: moodOf(P, id), tag: tg[0], tagHint: tg[1], off: !p || p.left ? "已離開" : p.connected ? "" : "離線",
-        me: id === me, turn: P.step === "turn" && P.turn === id, down: P.life[id] <= 0, life: P.life[id], max: 6, rack: P.racks[id], empty: over ? "石頭全部用完" : "", pts: P.pts[id] || 0, goal: P.goal, owls: P.owlN[id], gain: R ? R.gain[id] || 0 : null });
+      return C.playerRow({ id: id, i: roleOf(id), name: nameOf(id), mood: FX().mood(id) ? "hit" : moodOf(P, id), tag: tg[0], tagHint: tg[1], off: !p || p.left ? "已離開" : p.connected ? "" : "離線",
+        me: id === me, turn: P.step === "turn" && P.turn === id, down: P.life[id] <= 0, life: P.life[id], max: 6, rack: P.racks[id], empty: over ? "石頭全部用完" : "", pts: FX().pts(id, P.pts[id] || 0), goal: P.goal, owls: P.owlN[id], gain: R ? R.gain[id] || 0 : null, later: !FX().shown(id) });
     }).join("") + "</ol>";
   }
   function book(P, me, mine) {
@@ -17677,8 +17903,10 @@ MKHost.prototype.flush = function () {
       return t + (R.gain[id] > base ? "＋秘密石" : "");
     };
     return '<section class="wz-book wz-res"><div class="wz-bh"><h2>這一輪得分</h2><span class="wz-lg">每輪最多 3 分</span></div>' + (how ? '<p class="wz-how">' + (P.roll && how.indexOf("擲骰") >= 0 ? C.dice(P.roll) : "") + "<span>" + esc(how) + "</span></p>" : "") + "<ul>" + seatsFromMe(P, S().me).map(function (id) {
-      var o = (R.owls && R.owls[id]) || [];
-      return "<li" + (R.gain[id] ? "" : ' class="zero"') + "><b>" + esc(nameOf(id)) + "</b><span>" + why(id) + (o.length ? o.map(function (k) { return C.secret(k); }).join("") : "") + "</span><strong>+" + (R.gain[id] || 0) + "</strong></li>";
+      var o = (R.owls && R.owls[id]) || [], g = R.gain[id] || 0, all = P.pts[id] || 0, n = FX().pts(id, all), me = id === S().me, ok = FX().shown(id), st = "";
+      for (var i = 0; i < P.goal; i++) st += '<i class="' + (i < all - g ? "on" : i < n ? "on new" : "") + '"></i>'; // 分數條：一分一顆星
+      return '<li id="wz-g-' + esc(id) + '" class="' + (g ? "" : "zero") + (me ? " me" : "") + '"><div class="wz-ln"><b>' + esc(nameOf(id)) + "</b><span>" + why(id) + "</span></div>" +
+        '<div class="wz-star" role="img" aria-label="' + all + " 分，" + P.goal + ' 分獲勝">' + st + (me ? '<em class="' + (n < all ? "later" : "") + '">' + (all < P.goal ? "還差 " + (P.goal - all) + " 分" : "達到 " + P.goal + " 分！") + "</em>" : "") + (o.length ? "<span>" + o.map(function (k) { return C.secret(k); }).join("") + "</span>" : "") + '</div><strong class="' + (ok ? "" : "later") + '">+' + g + "</strong></li>";
     }).join("") + "</ul></section>";
   }
   function foot() {
@@ -17721,11 +17949,12 @@ MKHost.prototype.flush = function () {
   }
 
   V.abraca = {
-    skin: "wz-on", theme: "#103D3D", full: function () { return true; },
-    preload: function () { A.preload(S().code); },
+    skin: "wz-on", get theme() { return barColor(); }, full: function () { return true; },
+    preload: function () { A.preload(S().code, S().me ? roleOf(S().me) : null); },
     reset: function () { sheet = null; sent = null; if (window.MK_ABRACA_FX) MK_ABRACA_FX.reset(); },
     // 遊戲中、一輪結束、遊戲結束
     view: function () {
+      paintTheme(); FX().plan(S()); // 先看出發生了什麼，下面畫的分數和表情才對得上動畫
       var P = S().party, me = S().me, mine = P.step === "turn" && P.turn === me, over = ended(P);
       var h = '<div class="wz n' + P.order.length + (mine ? " mine" : "") + (over ? " rest" : "") + '">' + topBar() + head(P) + '<div class="wz-now">' + turnBanner(P, mine) + eventLine(P) + "</div>" + players(P, me) + (over ? roundResult(P) : book(P, me, mine)) + foot() + "</div>";
       h += overlays(P);
@@ -17734,6 +17963,7 @@ MKHost.prototype.flush = function () {
     },
     // 開場標題：大家按「準備好了」的那一頁（流程和其他遊戲相同）
     intro: function () {
+      paintTheme();
       var s = S(), I = s.intro || { ready: [] }, R = (window.MK_RULES || {}).abraca || {}, P = s.party, isHost = s.hostId === s.me, u = U().state();
       var ready = I.ready.indexOf(s.me) >= 0, left = Math.max(0, Math.ceil((s.timerEndsAt - U().now()) / 1000));
       var ord = P && P.order ? P.order : s.players.map(function (p) { return p.id; });
