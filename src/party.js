@@ -3619,7 +3619,7 @@
   // 其他人手上有同一張就一定要出：喊「我才是○○！」搶走角色，或說「就這樣吧」拿比較小的好處。
   // 最後喊的人執行完整能力，並帶下一輪。用材料買鍋子（藥水）得分，試管每支 1 分。
   // 某一組結束時，桌上有 4 張以上帶烏鴉的牌，遊戲結束。
-  var WB = { pick: 90, lead: 30, follow: 20, ask: 25, pause: 2.8 };
+  var WB = { pick: 90, lead: 30, follow: 20, ask: 25, pause: 4 };
   var WB_ING = { r: "狼血", w: "蛇毒", g: "藥草汁" };
   var WB_ROLES = {
     wolf: { n: "狼血看守", c: "green", full: "拿 3 份狼血", fav: "拿 1 份狼血" },
@@ -3683,13 +3683,27 @@
     ravens: function (ms) { var n = 0; ms.order.forEach(function (id) { ms.cards[id].forEach(function (c) { if (c.raven) n++; }); }); return n; },
     score: function (room) { var ms = room.ms, self = this; ms.order.forEach(function (id) { room.scores[id] = self.points(ms, id); }); },
     ings: function (R) { return R.r + R.w + R.g; },
+    // 以下三個只給畫面用：記住這一輪開始時的數量，結束時算出每個人多了、少了什麼
+    snap: function (ms) { var o = {}; ms.order.forEach(function (id) { var R = ms.res[id]; o[id] = { r: R.r, w: R.w, g: R.g, gold: R.gold, vial: R.vial, n: ms.cards[id].length }; }); return o; },
+    gains: function (ms) {
+      var R0 = ms.round, o = {};
+      if (!R0 || !R0.snap) return o;
+      ms.order.forEach(function (id) {
+        var a = R0.snap[id], R = ms.res[id], d = { cards: a ? ms.cards[id].slice(a.n) : [], miss: (R0.miss || {})[id] || "" };
+        ["r", "w", "g", "gold", "vial"].forEach(function (k) { d[k] = a ? R[k] - a[k] : 0; });
+        o[id] = d;
+      });
+      return o;
+    },
+    nextLeader: function (ms) { var n = ms.order.length, i0 = ms.order.indexOf(ms.leader); for (var i = 0; i < n; i++) { var id = ms.order[(i0 + i) % n]; if (ms.hands[id].length) return id; } return null; },
+    miss: function (room, pid, text, why) { var R0 = room.ms.round; this.say(room, text); if (R0) (R0.miss = R0.miss || {})[pid] = why; return false; },
     startSet: function (room) {
       var ms = room.ms, k = ms.order.length === 3 ? 2 : ms.order.length === 4 ? 1 : 0;
       ms.set++;
       room.qIdx = ms.set;
       if (ms.blockDeck.length < k) ms.blockDeck = shuffle(WB_KEYS.slice());
       ms.blocked = ms.blockDeck.splice(0, k);
-      ms.hands = {}; ms.picked = {};
+      ms.hands = {}; ms.picked = {}; ms.five = {};
       ms.order.forEach(function (id) { ms.hands[id] = []; });
       ms.step = "pick"; ms.round = null; ms.ask = null;
       if (ms.blocked.length) this.say(room, "第 " + ms.set + " 組：這組不能挑「" + ms.blocked.map(function (r) { return WB_ROLES[r].n; }).join("」「") + "」");
@@ -3700,7 +3714,7 @@
       for (var i = 0; i < n; i++) {
         var id = ms.order[(i0 + i) % n];
         if (ms.hands[id].length) {
-          ms.round = { leader: id, role: null, holder: null, queue: [], qi: 0, table: [], protect: {} };
+          ms.round = { leader: id, role: null, holder: null, queue: [], qi: 0, table: [], protect: {}, snap: this.snap(ms), miss: {} };
           ms.step = "lead";
           return room.setTimer(WB.lead * 1000, "p_lead");
         }
@@ -3718,6 +3732,7 @@
         var tops = best.filter(function (id) { return key(id) === key(best[0]); });
         finish(room, "桌上有 " + rv + " 張烏鴉牌，遊戲結束！" + tops.map(function (id) { return name(room, id); }).join("、") + " 以 " + self.points(ms, best[0]) + " 分獲勝！");
         room.winnerId = best[0];
+        ms.result = { winners: tops, rank: best };
         ms.step = "over";
         return;
       }
@@ -3730,7 +3745,7 @@
         if (ms.step !== "pick") fail("現在不是挑角色的時候");
         var roles = listOf(d.roles);
         if (roles.length !== 5 || roles.some(function (r, i) { return WB_KEYS.indexOf(r) < 0 || roles.indexOf(r) !== i || ms.blocked.indexOf(r) >= 0; })) fail("請挑 5 張不同的角色（灰掉的這組不能用）");
-        ms.hands[pid] = roles.slice(); ms.picked[pid] = true;
+        ms.hands[pid] = roles.slice(); (ms.five = ms.five || {})[pid] = roles.slice(); ms.picked[pid] = true;
         if (ms.order.every(function (id) { return ms.picked[id]; })) { room.clearTimer(); this.say(room, "大家都挑好了！由 " + name(room, ms.leader) + " 先出"); return this.beginRound(room, ms.leader); }
         return;
       }
@@ -3805,19 +3820,19 @@
       if (role === "wolf" || role === "snake" || role === "herb") { R[{ wolf: "r", snake: "w", herb: "g" }[role]] += full ? 3 : 1; return false; }
       if (role === "alch") {
         var have = ["r", "w", "g"].filter(function (c) { return R[c] > 0; });
-        if (!have.length) { this.say(room, name(room, pid) + " 沒有材料可以換"); return false; }
+        if (!have.length) return this.miss(room, pid, name(room, pid) + " 沒有材料可以換", "沒有材料可以換");
         if (have.length === 1) { R[have[0]]--; R.gold += full ? 5 : 2; return false; }
         return this.ask(room, pid, "pick1", Object.assign(base, { colors: have }));
       }
-      if (role === "fort") { if (R.gold < 1) { this.say(room, name(room, pid) + " 沒有金塊"); return false; } R.gold--; R.vial += full ? 2 : 1; return false; }
+      if (role === "fort") { if (R.gold < 1) return this.miss(room, pid, name(room, pid) + " 沒有金塊", "沒有金塊"); R.gold--; R.vial += full ? 2 : 1; return false; }
       if (role === "assist") {
-        if (R.gold < 1) { this.say(room, name(room, pid) + " 沒有金塊"); return false; }
+        if (R.gold < 1) return this.miss(room, pid, name(room, pid) + " 沒有金塊", "沒有金塊");
         return this.ask(room, pid, "gain", Object.assign(base, { n: full ? 3 : 1, src: "assist" }));
       }
       if (info.stack) {
         var top = ms.stacks[info.stack][0];
-        if (!top) { this.say(room, WB_STACKS[info.stack] + "已經賣完了"); return false; }
-        if (!this.canPay(R, top, full ? 0 : 2)) { this.say(room, name(room, pid) + " 的材料" + (full ? "" : "或金塊") + "不夠，買不起" + WB_STACKS[info.stack]); return false; }
+        if (!top) return this.miss(room, pid, WB_STACKS[info.stack] + "已經賣完了", WB_STACKS[info.stack] + "賣完了");
+        if (!this.canPay(R, top, full ? 0 : 2)) return this.miss(room, pid, name(room, pid) + " 的材料" + (full ? "" : "或金塊") + "不夠，買不起" + WB_STACKS[info.stack], "材料" + (full ? "" : "或金塊") + "不夠");
         this.buy(room, pid, info.stack, full ? 0 : 2);
         if (this.ings(R)) return this.ask(room, pid, "vial", base);
         return false;
@@ -3833,18 +3848,18 @@
         if (sp === "copia") return this.ask(room, pid, "gain", Object.assign(base, { n: 3, src: "copia" }));
         if (sp === "herba" || sp === "lupus" || sp === "serpens") {
           var col = { herba: "g", lupus: "r", serpens: "w" }[sp];
-          if (R[col] < 1) { this.say(room, name(room, pid) + " 沒有" + WB_ING[col]); return false; }
+          if (R[col] < 1) return this.miss(room, pid, name(room, pid) + " 沒有" + WB_ING[col], "沒有" + WB_ING[col]);
           R[col]--; R.vial += 2; return false;
         }
         if (sp === "optio") {
           var ok = ["copper", "iron", "silver"].filter(function (s) { return ms.stacks[s][0] && self.canPay(R, ms.stacks[s][0], 0); });
-          if (!ok.length) { this.say(room, name(room, pid) + " 哪個鍋子都買不起"); return false; }
+          if (!ok.length) return this.miss(room, pid, name(room, pid) + " 哪個鍋子都買不起", "哪個鍋子都買不起");
           return this.ask(room, pid, "stack", Object.assign(base, { stacks: ok }));
         }
         var st = { magus: "copper", strix: "iron", sanatio: "silver" }[sp], tp = ms.stacks[st][0];
-        if (!tp) { this.say(room, WB_STACKS[st] + "已經賣完了"); return false; }
+        if (!tp) return this.miss(room, pid, WB_STACKS[st] + "已經賣完了", WB_STACKS[st] + "賣完了");
         var need = tp.r + tp.w + tp.g;
-        if (this.ings(R) < need) { this.say(room, name(room, pid) + " 的材料不到 " + need + " 份"); return false; }
+        if (this.ings(R) < need) return this.miss(room, pid, name(room, pid) + " 的材料不到 " + need + " 份", "材料不到 " + need + " 份");
         return this.ask(room, pid, "pay", Object.assign(base, { n: need, stack: st }));
       }
       return false;
@@ -3944,7 +3959,7 @@
       if (kind === "p_pick" && ms.step === "pick") {
         ms.order.forEach(function (id) {
           if (ms.picked[id]) return;
-          ms.hands[id] = shuffle(WB_KEYS.filter(function (r) { return ms.blocked.indexOf(r) < 0; })).slice(0, 5); ms.picked[id] = true;
+          ms.hands[id] = shuffle(WB_KEYS.filter(function (r) { return ms.blocked.indexOf(r) < 0; })).slice(0, 5); (ms.five = ms.five || {})[id] = ms.hands[id].slice(); ms.picked[id] = true;
         });
         this.say(room, "時間到，沒挑完的人自動挑了 5 張");
         return this.beginRound(room, ms.leader);
@@ -3963,11 +3978,13 @@
       Object.keys(ms.stacks).forEach(function (k) { tops[k] = { top: ms.stacks[k][0] || null, left: ms.stacks[k].length }; });
       return {
         kind: "brew", step: ms.step, order: ms.order, set: ms.set, roles: WB_ROLES, keys: WB_KEYS, ing: WB_ING, stackNames: WB_STACKS,
-        blocked: ms.blocked, hand: ms.hands && ms.hands[pid] ? ms.hands[pid] : [], picked: !!(ms.picked && ms.picked[pid]), players: players,
+        blocked: ms.blocked, hand: ms.hands && ms.hands[pid] ? ms.hands[pid] : [], five: (ms.five && ms.five[pid]) || null, picked: !!(ms.picked && ms.picked[pid]), players: players,
         tops: tops, pool: ms.pool, spell: { key: ms.spells[0], n: WB_SPELLS[ms.spells[0]].n, d: WB_SPELLS[ms.spells[0]].d }, ravens: this.ravens(ms),
         round: R0 ? { leader: R0.leader, role: R0.role, holder: R0.holder, table: R0.table, current: ms.step === "follow" ? R0.queue[R0.qi] : null } : null,
         mustFollow: ms.step === "follow" && R0 && R0.queue[R0.qi] === pid,
-        ask: A ? { pid: A.pid, kind: A.kind } : null,
+        // 只給畫面用：一輪結束時每個人的增減、下一位帶頭的人，還有結束時的名次
+        gains: ms.step === "pause" || ms.step === "over" ? this.gains(ms) : null, next: ms.step === "pause" ? this.nextLeader(ms) : null, result: ms.result || null,
+        ask: A ? { pid: A.pid, kind: A.kind, mode: A.mode } : null,
         myAsk: A && A.pid === pid ? { kind: A.kind, n: A.n || 0, colors: A.colors || null, stacks: A.stacks || null, stack: A.stack || null, role: A.role, mode: A.mode } : null,
         last: ms.last, progress: "第 " + ms.set + " 組・烏鴉 " + this.ravens(ms) + "/4",
       };

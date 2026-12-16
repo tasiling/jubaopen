@@ -32,9 +32,10 @@
     res: function (k, n) { return '<span class="bw-res' + (n === 0 ? " zero" : "") + '"><img src="' + A.url(A.res[k][0]) + '" alt="' + A.res[k][1] + '">' + (n == null ? "" : "<b>" + n + "</b>") + "</span>"; },
     resBig: function (k) { return '<span class="bw-resbig"><img src="' + A.url(A.res[k][0]) + '" alt="">' + A.res[k][1] + "</span>"; },
     // 名字長、分數或材料到兩三位數時，名字和分數改成上下兩行，數字才放得下
+    // fx：剛剛變動的數量（例如 { r: 3 }），數字會彈一下並飄出 +3；seq 每次變動加 1，動畫才會重播
     bar: function (p) {
-      var K = ["r", "w", "g", "gold", "vial"], tall = String(p.name).length > 3 || p.pts > 99 || K.some(function (k) { return p.res[k] > 9; });
-      return '<div class="bw-bar' + (tall ? " tall" : "") + '"><span class="id"><span class="who">' + esc(p.name) + "</span>" + (tall ? "" : '<i class="bw-vline"></i>') + '<span class="pts">' + p.pts + "分</span></span>" + K.map(function (k) { return '<i class="bw-vline"></i>' + B.res(k, p.res[k]); }).join("") + "</div>";
+      var fx = p.fx || {}, K = ["r", "w", "g", "gold", "vial"], tall = String(p.name).length > 3 || p.pts > 99 || K.some(function (k) { return p.res[k] > 9; });
+      return '<div class="bw-bar' + (tall ? " tall" : "") + '"><span class="id"><span class="who">' + esc(p.name) + "</span>" + (tall ? "" : '<i class="bw-vline"></i>') + '<span class="pts">' + p.pts + "分</span></span>" + K.map(function (k) { return '<i class="bw-vline"></i>' + (fx[k] ? '<span class="bw-res bump" id="bwb-' + k + "-" + p.seq + '"><img src="' + A.url(A.res[k][0]) + '" alt="' + A.res[k][1] + '"><b>' + p.res[k] + '</b><i class="fly' + (fx[k] < 0 ? " dn" : "") + '">' + (fx[k] > 0 ? "+" : "−") + Math.abs(fx[k]) + "</i></span>" : B.res(k, p.res[k])); }).join("") + "</div>";
     },
     // 固定四個位置；同一組可能超過 4 隻，數字照實寫
     ravens: function (n, big, fresh) { var h = '<span class="bw-ravens' + (big ? " big" : "") + '" role="img" aria-label="烏鴉 ' + n + ' 隻，滿 4 隻這組打完就結束">', i; for (i = 0; i < 4; i++) h += '<i class="' + (i < n ? "on" : "") + (fresh && i === n - 1 ? " new" : "") + '"></i>'; return h + "</span><b>" + n + "/4</b>"; },
@@ -49,17 +50,17 @@
       if (!u) return '<span class="bw-ava ph f-' + r.fam + '"' + s + "><i></i>" + glyph(r.fam, "") + "</span>";
       var f = r.face, z = f[2] * 100; return '<span class="bw-ava"' + s + '><i style="background-image:url(' + u + ");background-size:" + z + "% auto;background-position:" + ((f[0] * f[2] - 50) / (f[2] - 1)).toFixed(1) + "% " + ((f[1] * f[2] * 1.21 - 50) / (f[2] * 1.21 - 1)).toFixed(1) + '%"></i></span>';
     },
-    // mode：hero 大牌、compact 選角、hand 手牌。state：can 可選、sel 已選、off 不可選、used 已使用、hot 爭奪中、hold 持有、got 已獲得、gave 已讓出
+    // mode：hero 大牌、compact 選角、hand 手牌、pic 只有圖（旁邊另外寫名字）。label：名稱區改寫別的字（榮譽榜寫玩家名字，已跳脫）。state：can 可選、sel 已選、off 不可選、used 已使用、hot 爭奪中、hold 持有、got 已獲得、gave 已讓出
     card: function (k, o) {
-      o = o || {}; var r = A.roles[k], m = o.mode || "compact", T = o.attrs ? "button" : "div", u = A.role(k, m === "hero" ? "l" : "s"), st = o.state || "";
-      return "<" + T + " " + (o.attrs || "") + ' class="bw-card m-' + m + " f-" + r.fam + (st ? " s-" + st : "") + (r.n.length > 3 ? " long" : r.n.length > 2 ? " mid" : "") + '"><span class="in">' +
-        (u ? '<span class="art"><img src="' + u + '" alt="' + (m === "hand" ? "" : esc(r.alt)) + '" style="object-position:' + r.focus[0] + "% " + r.focus[1] + '%"></span>' : '<span class="art ph">' + medal(r.fam) + "<em>插畫待補</em></span>") +
-        '<span class="plate">' + (m === "hero" ? orn(r.fam, "l") + orn(r.fam, "r") : "") + (m === "hand" ? "" : glyph(r.fam)) + "<b>" + r.n + '</b></span></span><i class="fr"></i>' +
+      o = o || {}; var r = A.roles[k], m = o.mode || "compact", T = o.attrs ? "button" : "div", u = A.role(k, m === "hero" ? "l" : "s"), st = o.state || "", nm = o.label || r.n;
+      return "<" + T + " " + (o.attrs || "") + ' class="bw-card m-' + m + " f-" + r.fam + (st ? " s-" + st : "") + (nm.length > 5 ? " long xl" : nm.length > 3 ? " long" : nm.length > 2 ? " mid" : "") + '"><span class="in">' +
+        (u ? '<span class="art"><img src="' + u + '" alt="' + (m === "hand" ? "" : esc(r.alt)) + '" style="object-position:' + r.focus[0] + "% " + r.focus[1] + '%"></span>' : '<span class="art ph">' + medal(r.fam) + "" + (m === "hero" || m === "view" ? "<em>插畫待補</em>" : "") + "</span>") +
+        '<span class="plate">' + (m === "hero" ? orn(r.fam, "l") + orn(r.fam, "r") : "") + (m === "hand" || o.label ? "" : glyph(r.fam)) + "<b>" + nm + '</b></span></span><i class="fr"></i>' +
         (st === "sel" ? '<i class="seal" aria-label="已選">' + (o.order || "✓") + "</i>" : "") + (STAMP[st] ? '<i class="stamp">' + STAMP[st] + "</i>" : "") + (BAND[st] ? '<i class="band' + (st === "gave" ? " y" : "") + '">' + BAND[st] + "</i>" : "") + (st === "hold" ? '<img class="crown" src="' + A.url("crown") + '" alt="目前持有">' : "") + "</" + T + ">";
     },
     ability: function (full, fav) { return '<span class="bw-ab"><i>搶</i><span>' + esc(full) + '</span></span><span class="bw-ab y"><i>讓</i><span>' + esc(fav) + "</span></span>"; },
-    full: function (k, ab, o) { o = o || {}; var r = A.roles[k], T = o.attrs ? "button" : "div"; return "<" + T + " " + (o.attrs || "") + ' class="bw-full f-' + r.fam + '">' + B.card(k, { state: o.state }) + "<span><h3>" + r.n + "<small>" + A.fam[r.fam].n + "</small></h3>" + B.ability(ab[0], ab[1]) + "</span></" + T + ">"; },
-    preview: function (k, ab) { var r = A.roles[k]; return '<div class="bw-sheet f-' + r.fam + '"><div class="pv">' + B.card(k, { state: "can" }) + '<div><div class="kin">' + A.fam[r.fam].n + "</div><h3>" + r.n + "</h3>" + B.ability(ab[0], ab[1]) + "</div></div></div>"; },
+    full: function (k, ab, o) { o = o || {}; var r = A.roles[k], T = o.attrs ? "button" : "div"; return "<" + T + " " + (o.attrs || "") + ' class="bw-full f-' + r.fam + '">' + B.card(k, { mode: "pic", state: o.state }) + "<span><h3>" + r.n + "<small>" + A.fam[r.fam].n + (o.note ? "・" + o.note : "") + "</small></h3>" + B.ability(ab[0], ab[1]) + "</span></" + T + ">"; },
+    preview: function (k, ab) { var r = A.roles[k]; return '<div class="bw-sheet f-' + r.fam + '"><div class="pv">' + B.card(k, { mode: "view", state: "can" }) + '<div><div class="kin">' + A.fam[r.fam].n + "</div><h3>" + r.n + "</h3>" + B.ability(ab[0], ab[1]) + "</div></div></div>"; },
   };
   window.MK_BREW = B;
 })();

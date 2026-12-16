@@ -54,7 +54,7 @@ with sync_playwright() as pw:
                 # 亂點幾下，讓各種面板都打開
                 for p in ps:
                     for _ in range(2):
-                        ids = p.evaluate("() => { const b = [...document.querySelectorAll('.stage [data-a], .card [data-a]')].filter(x => !x.disabled && x.offsetParent && !/leave|abort|volToggle|rulesToggle|reloadApp|soundTest|kick|restart|again/.test(x.getAttribute('data-a'))); if (!b.length) return 0; b[Math.floor(Math.random() * b.length)].click(); return b.length; }")
+                        ids = p.evaluate("() => { const b = [...document.querySelectorAll('.stage [data-a], .card [data-a], .bw-screen [data-a]')].filter(x => !x.disabled && x.offsetParent && !/leave|abort|volToggle|rulesToggle|reloadApp|soundTest|kick|restart|again/.test(x.getAttribute('data-a'))); if (!b.length) return 0; b[Math.floor(Math.random() * b.length)].click(); return b.length; }")
                         if not ids: break
                         time.sleep(.06); rec(p, g + "/" + str(st) + "/點")
                 time.sleep(.15)

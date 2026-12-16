@@ -584,6 +584,7 @@ const yearSongs = () => {
   r.act(b, "pick", { roles: ["wolf", "herb", "wizard", "cutpurse", "fort"] });
   r.act(c, "pick", { roles: ["wolf", "assist", "alch", "monk", "warlock"] });
   ok(ms.step === "lead" && ms.round.leader === ms.leader, "魔女的佳釀：大家挑好後開始第一輪");
+  ok(r.view(a).party.five.join() === "wolf,snake,wizard,cutpurse,warlock" && !JSON.stringify(r.view(b).party).includes('"wolf","snake","wizard","cutpurse","warlock"'), "魔女的佳釀：自己挑的 5 張只有自己看得到");
   ms.round.leader = a;
   r.act(a, "lead", { role: "wolf" });
   ok(ms.step === "follow" && r.view(b).party.mustFollow, "魔女的佳釀：手上有同一張就一定要出");
@@ -591,6 +592,7 @@ const yearSongs = () => {
   ok(ms.round.holder === b, "魔女的佳釀：喊「我才是」搶走角色");
   r.act(c, "follow", { claim: false });
   ok(ms.res[c].r === 2 && ms.res[b].r === 4 && ms.res[a].r === 1, "魔女的佳釀：就這樣吧拿 1 份，最後喊的人拿 3 份，被搶的人什麼都沒有");
+  { const G = r.view(a).party; ok(ms.step === "pause" && G.gains[b].r === 3 && G.gains[c].r === 1 && G.gains[a].r === 0 && G.next === b, "魔女的佳釀：一輪結束時看得到每個人的增減和下一位帶頭的人"); }
   fire();
   ok(ms.step === "lead" && ms.round.leader === b, "魔女的佳釀：拿到完整能力的人帶下一輪");
   // 沒人有的角色直接執行；巫師買銅鍋，多交 1 份換試管
@@ -600,6 +602,7 @@ const yearSongs = () => {
   ms.res[a] = { r: 0, w: 0, g: 0, gold: 5, vial: 0 };
   r.act(a, "follow", { claim: false });
   ok(ms.cards[a].length === 0 && ms.res[a].gold === 5, "魔女的佳釀：買不起就沒有效果");
+  ok(ms.round.miss[a] === "材料或金塊不夠", "魔女的佳釀：買不起時會記下原因");
   ok(ms.cards[b].length === 1 && ms.cards[b][0].pts === 2 && ms.res[b].r === 1 && ms.res[b].w === 1, "魔女的佳釀：巫師用材料買下最便宜的銅鍋");
   ok(ms.step === "ask" && ms.ask.kind === "vial", "魔女的佳釀：買鍋後可以多交 1 份材料換試管");
   r.act(b, "ans", { color: "g" });
@@ -643,6 +646,7 @@ const yearSongs = () => {
   ms.order.forEach((id) => { ms.hands[id] = []; });
   Room.modes.brew.beginRound(r, a);
   ok(r.status === "ended" && r.winnerId === a, "魔女的佳釀：桌上 4 張烏鴉，組結束時遊戲結束，分數最高的人贏");
+  ok(r.view(b).party.result.winners.join() === a && r.view(b).party.result.rank.length === 4, "魔女的佳釀：結束時有完整名次");
 }
 {
   // 自動：時間到會幫忙挑、出牌、選擇

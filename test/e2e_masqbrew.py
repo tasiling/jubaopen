@@ -79,53 +79,68 @@ with sync_playwright() as pw:
     ps = setup("brew")
     a = ps[0]
     a.click("[data-a=start]")
-    for p in ps: p.wait_for_selector(".wb-grid", timeout=8000)
-    check(all(p.locator(".wb-grid .wb-role").count() == 12 and p.locator(".wb-grid .wb-role.blocked").count() == 2 for p in ps), "魔女的佳釀：12 張角色，3 人時 2 張不能挑")
-    check(a.locator(".wb-grid .wb-art svg use").count() == 12 and a.locator(".wb-shelf .wb-pic > svg").count() >= 6, "魔女的佳釀：12 張角色都有插圖，桌上有三種鍋子、金櫃、藥櫃、魔咒書")
-    check(a.locator(".wb-rv").count() == 4 and a.locator(".wb-rv.on").count() == 0, "魔女的佳釀：樹枝上有 4 個烏鴉位置，開局都還沒停上來")
-    check(all(p.evaluate("document.documentElement.scrollWidth") <= 390 for p in ps), "魔女的佳釀：手機寬度不會左右捲動")
-    a.screenshot(path=SHOTS + "wb_pick.png", full_page=True)
+    for p in ps: p.wait_for_selector(".bw-grid", timeout=8000)
+    fits = lambda p: p.evaluate("document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight + 1")
+    check(all(p.locator(".bw-grid .bw-card").count() == 12 and p.locator(".bw-grid .bw-card.s-off").count() == 2 for p in ps), "魔女的佳釀：12 張角色，3 人時 2 張不能挑")
+    check(a.locator(".bw-strip .pt0").count() == 6 and a.locator(".bw-ravens i").count() == 4 and a.locator(".bw-ravens i.on").count() == 0, "魔女的佳釀：挑角色時看得到三種鍋子、金櫃、藥櫃、魔咒書，烏鴉進度有 4 格")
+    check(all(fits(p) for p in ps), "魔女的佳釀：挑角色一頁看完，不會左右或上下捲動")
+    off = a.locator(".bw-grid .bw-card.s-off").first.get_attribute("data-v"); a.evaluate("k => document.querySelector('#bwp-' + k).click()", off); time.sleep(0.3)
+    check(a.locator(".bw-slots .on").count() == 0 and "這組停用" in a.inner_text(".bw-look"), "魔女的佳釀：停用的角色不能選，但看得到能力")
+    a.click(".bw-look .bw-link"); time.sleep(0.3)
+    check(a.locator(".bw-drawer .bw-full").count() == 12, "魔女的佳釀：能力表列出 12 張角色"); a.click(".bw-drawer [data-v=table]"); time.sleep(0.2)
+    check(a.locator(".bw-drawer .bw-prop").count() == 6, "魔女的佳釀：抽屜可以切換到桌面"); a.locator(".bw-drawer .dh .bw-link").click(); time.sleep(0.3)
     for p in ps:
-        for el in p.locator("[data-a=wbToggle]").all()[:5]: el.click()
-        if p is a: check(p.locator(".wb-slots i:not(.em)").count() == 5, "魔女的佳釀：挑好的 5 張放進下面的格子")
-        p.click("[data-a=wbPick]")
-    check(wait_for(lambda: any(p.locator("[data-a=wbLead]").count() for p in ps)), "魔女的佳釀：大家挑好後，帶頭的人出牌")
-    seen_grab = False
+        free = [c.get_attribute("data-v") for c in p.locator(".bw-grid .bw-card:not(.s-off)").all()]
+        for k in free[:5]: p.click("#bwp-" + k)
+        if p is a:
+            check(p.locator(".bw-slots .on").count() == 5, "魔女的佳釀：挑好的 5 張放進下面的格子")
+            p.evaluate("k => document.querySelector('#bwp-' + k).click()", free[5]); time.sleep(0.2); check(p.locator(".bw-slots .on").count() == 5, "魔女的佳釀：選滿之後不會多選")
+            p.locator(".bw-slots .on").first.click(); time.sleep(0.2); check(p.locator(".bw-slots .on").count() == 4 and p.locator("[data-a='x.pickGo'][disabled]").count() == 1, "魔女的佳釀：點格子可以取消，沒選滿不能確定"); p.click("#bwp-" + free[0])
+        p.click("[data-a='x.pickGo']")
+        if p is a: p.wait_for_selector(".bw-five"); check(p.locator(".bw-five .bw-card").count() == 5 and p.locator(".bw-done .ok").count() == 1, "魔女的佳釀：送出後看到自己帶的 5 張和誰還在挑")
+    L_ = "[data-a='x.leadGo']"
+    check(wait_for(lambda: any(p.locator(L_).count() for p in ps)), "魔女的佳釀：大家挑好後，帶頭的人出牌")
+    seen_grab = seen_pause = False
     for rnd in range(3):
-        wait_for(lambda: any(p.locator("[data-a=wbLead]").count() for p in ps))
-        L = [p for p in ps if p.locator("[data-a=wbLead]").count()][0]
-        L.locator("[data-a=wbLead]").first.click()
-        check(wait_for(lambda: a.locator(".wb-table, .bw-grab").count() == 1), f"魔女的佳釀：第 {rnd + 1} 輪桌上顯示出的角色")
-        for _ in range(6):
+        wait_for(lambda: any(p.locator(L_).count() for p in ps))
+        L = [p for p in ps if p.locator(L_).count()][0]
+        if rnd == 0:
+            check(L.locator(".bw-row").count() == 5 and L.locator(".bw-row .ab").count() == 10 and L.locator(L_ + "[disabled]").count() == 1 and fits(L), "魔女的佳釀：帶頭的人看到 5 張角色和兩種能力，先選再出")
+            check(all(p.locator(".bw-lead1").count() == 1 for p in ps if p is not L), "魔女的佳釀：其他人看到正在等誰帶頭")
+        if rnd == 1: check(1 <= L.locator(".bw-used i").count() == 5 - L.locator(".bw-row").count(), "魔女的佳釀：帶頭的人看得到這組已經出過哪些角色")
+        L.locator(".bw-row").first.click(); L.click(L_)
+        check(wait_for(lambda: a.locator(".bw-grab .bw-card, .bw-ask").count() >= 1), f"魔女的佳釀：第 {rnd + 1} 輪桌上顯示出的角色")
+        for _ in range(14):
             time.sleep(0.4)
-            f = [p for p in ps if p.locator(".bw-acts").count()]
+            f = [p for p in ps if p.locator("[data-a='x.claim']:not([disabled])").count()]
             if f:
                 x = f[0]
                 if not seen_grab:
                     seen_grab = True
                     check(x.locator(".bw-heroin .bw-card").count() == 1 and x.locator(".bw-holder b").inner_text() != "" and x.locator(".bw-call").count() == 2, "魔女的佳釀：搶角色畫面有大牌、目前持有者、其他兩人的喊話")
-                    check(x.evaluate("document.documentElement.scrollHeight <= innerHeight + 1 && document.querySelector('.bw-acts').getBoundingClientRect().bottom <= innerHeight"), "魔女的佳釀：搶角色的兩個按鈕都在畫面裡，不用捲動")
+                    check(fits(x) and x.evaluate("document.querySelector('.bw-acts').getBoundingClientRect().bottom <= innerHeight"), "魔女的佳釀：搶角色的兩個按鈕都在畫面裡，不用捲動")
                     x.click("[data-a='x.sheet'][data-v=table]"); check(x.locator(".bw-pots .bw-prop").count() == 3 and x.locator(".bw-vaults .bw-prop").count() == 2, "魔女的佳釀：可以打開桌面看鍋子和櫃子"); x.locator(".bw-drawer .dh .bw-link").click()
                     w = [q for q in ps if q is not x][0]
                     check(w.locator(".bw-acts").count() == 0 and w.locator(".bw-wait").count() == 1, "魔女的佳釀：沒輪到的人看到等待畫面，沒有按鈕")
                 x.click("[data-a='x.%s']" % ("claim" if rnd % 2 else "favor")); continue
-            q = [p for p in ps if p.locator("[data-a=wbSkip], [data-a=wbColor], [data-a=wbAns], [data-a=wbYes], [data-a=wbStack]").count()]
+            q = [p for p in ps if p.locator(".bw-ask").count()]
             if q:
                 x = q[0]
-                if x.locator("[data-a=wbColor]").count(): x.locator("[data-a=wbColor]").first.click()
-                elif x.locator("[data-a=wbAdj]").count():
-                    for _ in range(3):
-                        en = x.locator("[data-a=wbAdj]:not([disabled])")
-                        if x.locator("[data-a=wbAns]:not([disabled])").count() or not en.count(): break
-                        en.nth(1).click() if en.count() > 1 else en.first.click()
-                    x.click("[data-a=wbAns]") if x.locator("[data-a=wbAns]:not([disabled])").count() else x.click("[data-a=wbSkip]")
-                elif x.locator("[data-a=wbSkip]").count(): x.click("[data-a=wbSkip]")
-                elif x.locator("[data-a=wbYes]").count(): x.click("[data-a=wbYes][data-v=\"0\"]")
-                elif x.locator("[data-a=wbStack]").count(): x.locator("[data-a=wbStack]").first.click()
+                if x.locator("[data-a='x.one']").count(): x.locator("[data-a='x.one']:not([disabled])").first.click(); x.locator("[data-a='x.oneGo'], [data-a='x.stackGo']").click()
+                elif x.locator("[data-a='x.ansGo']").count():
+                    while x.locator("[data-a='x.ansGo'][disabled]").count(): x.locator("[data-a='x.adj'][data-v$=':1']:not([disabled])").first.click()
+                    x.click("[data-a='x.ansGo']")
+                else: x.click("[data-a='x.skip']")
                 continue
-            if any(p.locator("[data-a=wbLead]").count() for p in ps): break
-        if rnd == 0: a.screenshot(path=SHOTS + "wb_round.png", full_page=True)
-    check(wait_for(lambda: "完成了" in a.inner_text(".head") or any(p.locator("[data-a=wbLead]").count() for p in ps), 6000), "魔女的佳釀：一輪結束後換下一輪")
+            if not seen_pause and a.locator(".bw-results").count():
+                seen_pause = True; check(a.locator(".bw-res1").count() == 3 and "帶頭" in a.inner_text(".bw-next") and fits(a), "魔女的佳釀：一輪結束列出三個人的結果和下一位帶頭的人")
+            if any(p.locator(L_).count() for p in ps): break
+    check(seen_pause, "魔女的佳釀：一輪結束後有結果畫面")
+    a.evaluate("""window.MK_TEST_ROOM(function (r, M) { var ms = r.ms, o = ms.order; ms.cards[o[0]] = [{ t: "copper", pts: 4, raven: true }, { t: "iron", pts: 6, raven: true }]; ms.cards[o[1]] = [{ t: "gold", pts: 3, raven: true }, { t: "ing", pts: 5, raven: true }]; ms.cards[o[2]] = []; o.forEach(function (id) { ms.hands[id] = []; ms.res[id].vial = 0; }); M.brew.beginRound(r, o[0]); })""")
+    check(wait_for(lambda: all(p.locator(".bw-paper li").count() == 3 for p in ps)), "魔女的佳釀：結束時大家看到榮譽榜和三個人的名次")
+    check("10 分" in a.inner_text(".bw-paper li.win") and a.locator(".bw-win .w").count() == 1 and a.locator("[data-a=again]").count() == 1 and ps[1].locator("[data-a=again]").count() == 0, "魔女的佳釀：榮譽榜寫出贏家和得分來源，只有房主能再玩一次")
+    a.click("[data-a=restart]")
+    check(wait_for(lambda: all(p.locator(".lobby-code").count() == 1 and not p.evaluate("document.body.classList.contains('bw-on')") for p in ps)), "魔女的佳釀：回到房間後，其他畫面恢復原本的樣子")
     for p in ps: p.close()
     br.close()
 print("頁面錯誤：", errs or "沒有")
