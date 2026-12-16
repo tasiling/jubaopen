@@ -333,6 +333,7 @@
       ms.step = "pass";
       this.say(room, this.nm(ms, pid) + " 用" + FS_METHOD[m] + "傳出一份情報" + (m === "wen" ? "（" + FS_COL[card.c] + "・" + FS_FUNC[card.f].n + "）" : "") + "，傳到 " + this.nm(ms, ms.flow.at));
       this.timerFor(room, ms.flow.at, FS.pass, "p_pass");
+      this.arrived(room);
     },
     // 情報往下一個人（skipped：被跳過或退回，不算拒收）
     moveOn: function (room, skipped) {
@@ -346,6 +347,7 @@
       if (F.at === F.from && !skipped) this.say(room, "情報回到 " + this.nm(ms, F.from) + " 面前，他一定要接收");
       else this.say(room, "情報傳到 " + this.nm(ms, F.at));
       this.timerFor(room, F.at, FS.pass, "p_pass");
+      this.arrived(room);
     },
     accept: function (room, pid) {
       var ms = room.ms, F = ms.flow, card = F.card;
@@ -487,6 +489,44 @@
     },
     // ── 電腦 ──
     teamOf: function (ms, p) { return ms.id[p]; },
+    // 情報到了某人面前：過一下子讓電腦看要不要出手（截獲、調虎離山）
+    arrived: function (room) {
+      var ms = room.ms;
+      ms.flowSeq = (ms.flowSeq || 0) + 1;
+      if (ms.order.some(function (b) { return (isBot(b) || gone(room, b)) && ms.alive[b]; })) room.later(700 + Math.floor(Math.random() * 600), "fs_bots", ms.flowSeq);
+    },
+    later: function (room, kind, seq) {
+      var ms = room.ms;
+      if (kind === "fs_bots" && ms.step === "pass" && ms.flowSeq === seq) this.botsInterrupt(room);
+    },
+    // 這份情報的顏色，電腦想不想要（神秘人看自己的任務）
+    botWants: function (ms, b, c) {
+      if (c === "K") return false;
+      var my = ms.id[b];
+      if (my === "R" || my === "B") return c === my;
+      var mk = ms.mission[b];
+      if (mk === "collector" || mk === "double" || mk === "firewalker") return true;
+      return Math.random() < 0.3;
+    },
+    botsInterrupt: function (room) {
+      var ms = room.ms, F = ms.flow, self = this;
+      if (!F || ms.step !== "pass") return;
+      var bots = shuffle(ms.order.filter(function (b) { return (isBot(b) || gone(room, b)) && ms.alive[b] && F.at !== b; }));
+      for (var i = 0; i < bots.length; i++) {
+        var b = bots[i], H = ms.hand[b], my = ms.id[b], known = F.m === "wen" || F.seen[b], c = known ? F.card.c : null;
+        // 別人快要湊齊另一個顏色了（自己陣營的顏色就不擋）
+        var danger = known && c !== "K" && c !== my && this.count(ms, F.at, c) >= 2;
+        if (b !== ms.turn) {
+          var g = H.filter(function (x) { return self.asOk(ms, b, x, "grab"); })[0];
+          var grab = g && ((known && (this.botWants(ms, b, c) || danger)) || (!known && this.count(ms, b, "K") === 0 && Math.random() < 0.12));
+          if (grab && this.count(ms, b, "K") < 2) return this.useFunc(room, b, "grab", { card: g.id });
+        }
+        if (danger && F.m !== "zhi" && F.at !== F.from && F.at !== ms.lockT && !this.forced(ms)) {
+          var s = H.filter(function (x) { return self.asOk(ms, b, x, "skip"); })[0];
+          if (s) return this.useFunc(room, b, "skip", { card: s.id });
+        }
+      }
+    },
     botsDeny: function (room) {
       var ms = room.ms, P = ms.pend, self = this;
       // 電腦只會識破針對自己的試探、鎖定或燒自己的好情報
@@ -529,7 +569,11 @@
     botPass: function (room, p) {
       var ms = room.ms, F = ms.flow, my = ms.id[p];
       if (this.forced(ms)) return this.accept(room, p);
-      var known = F.m === "wen" || F.seen[p], c = F.card.c, k = this.count(ms, p, "K");
+      var known = F.m === "wen" || F.seen[p], c = F.card.c, k = this.count(ms, p, "K"), self = this;
+      if (!known && !(F.peeked && F.peeked[p])) {
+        var pk = ms.hand[p].filter(function (x) { return self.asOk(ms, p, x, "peek"); })[0];
+        if (pk && (k >= 1 || Math.random() < 0.5)) { F.peeked = F.peeked || {}; F.peeked[p] = 1; return this.useFunc(room, p, "peek", { card: pk.id }); }
+      }
       if (known) {
         if (c === "K") return this.moveOn(room, false);
         if ((my === "R" && c === "R") || (my === "B" && c === "B") || (my === "G" && Math.random() < 0.5)) return this.accept(room, p);

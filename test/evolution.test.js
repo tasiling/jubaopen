@@ -100,4 +100,40 @@ ok(EVX.evDeck().length === 129 && EVX.evDeck().filter((c) => c.t === "carnivore"
   }
   ok(r.status === "ended" && ms.final.winners.length >= 1, "電腦和真人能把整局玩完（" + ms.round + " 回合）");
 }
+{
+  // 智力：丟手牌忽略防禦特性
+  const r = room(2), ms = r.ms, [a, b] = ms.order;
+  r.clearTimer();
+  const A = sp({ id: "A", bs: 3, pop: 3, traits: [tr("carnivore"), tr("intelligence")] });
+  const V = sp({ id: "V", bs: 2, pop: 2, traits: [tr("shell")] });
+  const W = sp({ id: "W", bs: 1, pop: 1, traits: [tr("climbing")] });
+  ms.P[a].sp = [A]; ms.P[b].sp = [V, W];
+  ms.P[a].hand = [tr("fat"), tr("horns"), tr("pack")];
+  ms.step = "feed"; ms.turn = a; ms.k = (ms.order.indexOf(a) - ms.first + 2) % 2; ms.hole = 0;
+  ok(JSON.stringify(M.needIgnore(ms, a, A, b, V)) === '["shell"]', "智力：攻擊有硬殼的物種，要忽略硬殼");
+  ok(JSON.stringify(M.needIgnore(ms, a, A, b, W)) === '["climbing"]', "智力：攻擊會攀爬的物種，要忽略攀爬");
+  const v = M.view(r, a);
+  ok(v.targets.A.length === 2 && v.targets.A.every((x) => x.need.length === 1), "畫面列出目標和要丟幾張牌");
+  expectErr(() => act(r, a, "eat", { sp: "A", owner: b, target: "V" }), "沒用智力不能攻擊硬殼");
+  expectErr(() => act(r, a, "eat", { sp: "A", owner: b, target: "V", ignore: "shell", cards: "nope" }), "丟的牌要在手上");
+  const pay = ms.P[a].hand[2].id;
+  act(r, a, "eat", { sp: "A", owner: b, target: "V", ignore: "shell", cards: pay });
+  ok(A.food === 2 && V.pop === 1 && ms.P[a].hand.length === 2 && !ms.P[a].hand.some((c) => c.id === pay), "丟指定的牌、繞過硬殼、拿到 2 塊肉");
+  ok(r.log.some((x) => /智力/.test(x.text || x)), "紀錄寫出用了智力");
+  // 沒手牌就不能用智力
+  const A2 = sp({ id: "A2", bs: 3, pop: 1, traits: [tr("carnivore"), tr("intelligence")] });
+  ms.P[a].sp = [A2]; ms.P[a].hand = []; ms.P[b].sp = [sp({ id: "V2", bs: 2, pop: 1, traits: [tr("shell")] })];
+  ok(!M.canEat(ms, a, A2), "沒有手牌時，只靠智力才打得到的目標不算能吃");
+}
+{
+  // 電腦也會用智力
+  const r = room(1, { bots: 1 }), ms = r.ms, h = r.players[0].id, bot = ms.order.filter((x) => x !== h)[0];
+  r.clearTimer();
+  const B = sp({ id: "B", bs: 3, pop: 1, traits: [tr("carnivore"), tr("intelligence")] });
+  ms.P[bot].sp = [B]; ms.P[bot].hand = [tr("fat")];
+  ms.P[h].sp = [sp({ id: "H", bs: 2, pop: 2, traits: [tr("shell")] })];
+  ms.step = "feed"; ms.turn = bot; ms.hole = 0;
+  M.botFeed(r, bot);
+  ok(r.log.some((x) => x.text.indexOf(ms.names[bot]) === 0 && /智力.*硬殼/.test(x.text)), "電腦丟牌繞過硬殼去獵捕");
+}
 console.log("全部通過：" + passed + " 項檢查");

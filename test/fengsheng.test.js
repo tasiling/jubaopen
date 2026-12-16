@@ -206,4 +206,43 @@ function pickAll(r) { const ms = r.ms; ms.order.forEach((p) => { if (!ms.char[p]
   fire();
   ok(ms.turn !== gonePid || ms.step !== "play", "電腦幫離開的人出完牌");
 }
+{
+  // 電腦：截獲自己顏色的情報
+  const r = room(1, { bots: 2 }), ms = r.ms; pickAll(r);
+  const h = r.players[0].id, [b1, b2] = ms.order.filter((p) => p !== h);
+  ms.order = [h, b2, b1]; ms.id[h] = "B"; ms.id[b2] = "B"; ms.id[b1] = "R";
+  ms.char[b1] = "nightingale"; ms.char[b2] = "nightingale";
+  M.startTurn(r, h);
+  const red = card("lock", "R", "wen"), g = card("grab", "B");
+  ms.hand[h] = [red]; ms.hand[b1] = [g]; ms.hand[b2] = [];
+  act(r, h, "send", { card: red.id });
+  ok(ms.flow.at === b2, "文本傳到下家");
+  M.botsInterrupt(r);
+  ok(ms.step === "counter" && ms.pend.f === "grab" && ms.pend.by === b1, "電腦看到自己顏色的情報，打出截獲");
+  fire();
+  ok(ms.intel[b1].some((c) => c.id === red.id), "截獲成功，情報到電腦面前");
+}
+{
+  // 電腦：別人快湊齊另一個顏色時，用調虎離山擋下
+  const r = room(1, { bots: 2 }), ms = r.ms; pickAll(r);
+  const h = r.players[0].id, [b1, b2] = ms.order.filter((p) => p !== h);
+  ms.order = [h, b2, b1]; ms.id[h] = "R"; ms.id[b2] = "R"; ms.id[b1] = "B";
+  ms.char[b1] = "nightingale"; ms.char[b2] = "nightingale";
+  ms.intel[b2] = [card("lock", "R"), card("lock", "R")];
+  M.startTurn(r, h);
+  const red = card("burn", "R", "wen"), sk = card("skip", "K");
+  ms.hand[h] = [red]; ms.hand[b1] = [sk]; ms.hand[b2] = [];
+  act(r, h, "send", { card: red.id });
+  M.botsInterrupt(r);
+  ok(ms.step === "counter" && ms.pend.f === "skip" && ms.pend.by === b1, "電腦用調虎離山，不讓別人湊齊 3 張");
+  fire();
+  ok(ms.intel[b2].length === 2 && (!ms.flow || ms.flow.at !== b2), "被調虎離山的人沒收到情報");
+}
+{
+  // 情報到了面前，稍後會讓電腦看要不要出手（不會打斷流程）
+  const r = room(2, { bots: 2 }), ms = r.ms; pickAll(r);
+  let rounds = 0;
+  while (r.status === "playing" && rounds < 3000) { fire(); rounds++; if (ms.step === "pass" && !M.forced(ms) && !String(ms.flow.at).startsWith("bot")) act(r, ms.flow.at, "decline"); else if (ms.step === "pass" && !String(ms.flow.at).startsWith("bot")) act(r, ms.flow.at, "accept"); else if (ms.step === "play" && !String(ms.turn).startsWith("bot")) { const H = ms.hand[ms.turn]; if (!H.length) { fire(); continue; } const others = ms.order.filter((p) => p !== ms.turn && ms.alive[p]); act(r, ms.turn, "send", { card: H[0].id, target: others[0] }); } else if (ms.step === "rumor" && !String(ms.rumor.order[ms.rumor.k]).startsWith("bot")) act(r, ms.rumor.order[ms.rumor.k], "rumorPick", { card: ms.rumor.cards[0].id }); else if (ms.step === "rescue" && !String(ms.rescue.doc).startsWith("bot")) act(r, ms.rescue.doc, "rescue", { yes: 1 }); }
+  ok(r.status === "ended", "加了截獲、調虎離山的電腦，整局還是能玩完（" + rounds + " 步）");
+}
 console.log("全部通過：" + passed + " 項檢查");

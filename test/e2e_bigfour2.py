@@ -105,6 +105,28 @@ with sync_playwright() as pw:
     a.wait_for_timeout(300); a.screenshot(path=SHOTS + "big_evolution_hunt.png", full_page=True)
     close(ps)
 
+    # ── 演化論：智力丟牌繞過防禦 ──
+    ps = setup("evolution", 1, bots=1); a = ps[0]
+    a.wait_for_selector(".ev-hand .ev-card", timeout=8000)
+    a.evaluate("""() => MK_TEST_ROOM((r, M) => { const ms = r.ms, me = r.players[0].id, bot = ms.order.filter(x => x !== me)[0];
+      r.clearTimer();
+      ms.P[me].sp = [{ id: 'm1', bs: 3, pop: 3, food: 0, fat: 0, traits: [{ id: 'tc', t: 'carnivore', f: 0 }, { id: 'ti', t: 'intelligence', f: 0 }], hidden: [] }];
+      ms.P[me].hand = [{ id: 'k1', t: 'fat', f: 2 }, { id: 'k2', t: 'horns', f: 1 }];
+      ms.P[bot].sp = [{ id: 'b1', bs: 2, pop: 2, food: 0, fat: 0, traits: [{ id: 'ts', t: 'shell', f: 0 }], hidden: [] }];
+      ms.step = 'feed'; ms.turn = me; ms.k = (ms.order.indexOf(me) - ms.first + ms.order.length) % ms.order.length; ms.hole = 0; })""")
+    check(wait_for(lambda: a.locator("[data-a=\"x.hunter\"]").count() == 1), "演化論：有智力的肉食動物可以獵捕")
+    a.click("[data-a=\"x.hunter\"]")
+    check(wait_for(lambda: "智力：丟 1 張" in a.inner_text(".ev-others")), "演化論：有硬殼的目標標出要丟幾張牌")
+    a.locator(".ev-tgt[data-a=\"x.hunt\"]").first.click()
+    check(wait_for(lambda: a.locator(".ev-pay").count() == 1 and "硬殼" in a.inner_text(".ev-pay")), "演化論：出現選牌面板，寫出要繞過硬殼")
+    check(a.locator("[data-a=\"x.payGo\"][disabled]").count() == 1, "演化論：還沒選牌時不能確定")
+    a.locator(".ev-hand [data-v=k2]").click()
+    a.click("[data-a=\"x.payGo\"]")
+    check(wait_for(lambda: a.evaluate("() => MK_TEST_ROOM((r) => r.ms.P[r.players[0].id].sp[0].food)") == 2), "演化論：丟牌後獵捕成功，拿到 2 塊肉")
+    check(a.evaluate("() => MK_TEST_ROOM((r) => r.ms.P[r.players[0].id].hand.map(c => c.id).join())") == "k1", "演化論：丟掉的是自己選的那張")
+    a.wait_for_timeout(300); a.screenshot(path=SHOTS + "big_evolution_smart.png", full_page=True)
+    close(ps)
+
     # ── 風聲：試探、識破 ──
     ps = setup("fengsheng", 2, bots=1); a, b = ps
     for p in ps: p.wait_for_selector(".fs-pick", timeout=8000)

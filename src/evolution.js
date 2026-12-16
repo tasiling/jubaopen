@@ -39,6 +39,8 @@
     return shuffle(d);
   }
   function has(sp, t) { return sp.traits.some(function (x) { return x.t === t; }); }
+  // 智力可以忽略的防禦特性
+  var EV_DEF = ["shell", "climbing", "burrowing", "herding", "warning", "symbiosis"];
 
   Room.modes.evolution = {
     name: "演化論", minPlayers: 1, needsSongs: false,
@@ -232,14 +234,26 @@
       if (has(V, "symbiosis") && !ig("symbiosis") && L[j + 1] && L[j + 1].bs > V.bs) return "對方有共生保護";
       return null;
     },
+    // 要攻擊這個物種，最少得忽略哪些防禦特性（[] 表示直接就能攻擊；null 表示怎樣都不行）
+    needIgnore: function (ms, apid, A, vpid, V) {
+      if (!this.canAttack(ms, apid, A, vpid, V)) return [];
+      if (!has(A, "intelligence") || this.canAttack(ms, apid, A, vpid, V, EV_DEF)) return null;
+      var best = null;
+      for (var m = 1; m < 1 << EV_DEF.length; m++) {
+        var set = EV_DEF.filter(function (t, i) { return m & (1 << i); });
+        if (best && set.length >= best.length) continue;
+        if (!this.canAttack(ms, apid, A, vpid, V, set)) best = set;
+      }
+      return best;
+    },
     // 某個物種現在能不能吃東西
     canEat: function (ms, pid, s) {
       if (s.done) return false;
       if (!this.hungry(s) && !this.wantsFat(s)) return false;
       if (has(s, "carnivore")) {
         if (!this.hungry(s)) return false;
-        var self = this;
-        return ms.order.some(function (v) { return ms.P[v].sp.some(function (t) { return !self.canAttack(ms, pid, s, v, t); }); });
+        var self = this, cards = ms.P[pid].hand.length;
+        return ms.order.some(function (v) { return ms.P[v].sp.some(function (t) { var need = self.needIgnore(ms, pid, s, v, t); return need && need.length <= cards; }); });
       }
       return ms.hole > 0 || (has(s, "intelligence") && ms.P[pid].hand.length > 0);
     },
@@ -267,8 +281,12 @@
         if (ignore.length > P.hand.length) fail("手牌不夠");
         var why = this.canAttack(ms, pid, s, vpid, V, ignore);
         if (why) fail("不能攻擊：" + why);
-        for (var i = 0; i < ignore.length; i++) ms.dis.push(P.hand.shift());
-        var text = this.nm(ms, pid) + " 的肉食動物獵捕了" + (vpid === pid ? "自己" : " " + this.nm(ms, vpid) + " ") + "的物種";
+        var pay = String(d.cards || "").split(",").filter(Boolean);
+        if (pay.length) {
+          if (pay.length !== ignore.length || pay.some(function (id, k) { return pay.indexOf(id) !== k || !P.hand.some(function (c) { return c.id === id; }); })) fail("要丟 " + ignore.length + " 張手牌");
+          pay.forEach(function (id) { ms.dis.push(self.takeCard(ms, pid, id)); });
+        } else for (var i = 0; i < ignore.length; i++) ms.dis.push(P.hand.shift());
+        var text = this.nm(ms, pid) + " 的肉食動物" + (ignore.length ? "用智力（丟 " + ignore.length + " 張牌）繞過" + ignore.map(function (t) { return "「" + EV_TRAITS[t].n + "」"; }).join("") + "，" : "") + "獵捕了" + (vpid === pid ? "自己" : " " + this.nm(ms, vpid) + " ") + "的物種";
         if (has(V, "horns")) { s.pop--; text += "，被犄角撞傷（族群 -1）"; if (s.food > s.pop) { P.bag += s.food - s.pop; s.food = s.pop; } }
         V.pop--;
         if (V.food > V.pop) { ms.P[vpid].bag += V.food - V.pop; V.food = V.pop; }
@@ -370,8 +388,8 @@
         return this.eat(room, pid, { sp: herb.id, smart: 1 });
       }
       var C = eaters[0], best = null;
-      ms.order.forEach(function (v) { ms.P[v].sp.forEach(function (t) { if (!self.canAttack(ms, pid, C, v, t)) { var sc = t.bs * 10 + (v === pid ? -100 : 0); if (!best || sc > best.sc) best = { v: v, t: t, sc: sc }; } }); });
-      if (best && (best.v !== pid || C.food === 0)) return this.eat(room, pid, { sp: C.id, owner: best.v, target: best.t.id });
+      ms.order.forEach(function (v) { ms.P[v].sp.forEach(function (t) { var need = self.needIgnore(ms, pid, C, v, t); if (need && need.length <= P.hand.length) { var sc = t.bs * 10 + (v === pid ? -100 : 0) - need.length * 12; if (!best || sc > best.sc) best = { v: v, t: t, sc: sc, need: need }; } }); });
+      if (best && (best.v !== pid || C.food === 0)) return this.eat(room, pid, { sp: C.id, owner: best.v, target: best.t.id, ignore: best.need.join(",") });
       C.done = true;
       return this.nextFeed(room);
     },
@@ -410,7 +428,7 @@
         me.sp.forEach(function (s) {
           if (!has(s, "carnivore") || !self.canEat(ms, pid, s)) return;
           var list = [];
-          ms.order.forEach(function (o) { ms.P[o].sp.forEach(function (t) { var why = self.canAttack(ms, pid, s, o, t); if (!why) list.push(o + "|" + t.id); }); });
+          ms.order.forEach(function (o) { ms.P[o].sp.forEach(function (t) { var need = self.needIgnore(ms, pid, s, o, t); if (need && need.length <= me.hand.length) list.push({ o: o, t: t.id, need: need }); }); });
           v.targets[s.id] = list;
         });
       }

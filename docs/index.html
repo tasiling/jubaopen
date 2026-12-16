@@ -941,7 +941,10 @@
   .ev-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
   .ev-sp { flex: none; width: 128px; padding: 6px; border-radius: 12px; background: linear-gradient(180deg, rgba(61,255,168,.1), rgba(10,6,20,.5)); border: 1px solid rgba(61,255,168,.35); display: flex; flex-direction: column; gap: 5px; }
   .ev-sp.eat { border-color: var(--good); box-shadow: 0 0 10px rgba(61,255,168,.4); } .ev-sp.sel { border-color: var(--accent); } .ev-sp.target { border-color: #ff5577; box-shadow: 0 0 12px rgba(255,85,119,.7); animation: fiHot 1s ease-in-out infinite alternate; }
-  .ev-tgt { all: unset; cursor: pointer; display: block; flex: none; }
+  .ev-tgt { all: unset; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; flex: none; }
+  .ev-need { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: rgba(255,216,77,.2); border: 1px solid var(--warn); color: #fff3c2; }
+  .ev-pay { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 9px 11px; margin: 8px 0 2px; border-radius: 14px; background: rgba(255,216,77,.1); border: 1px solid rgba(255,216,77,.55); box-shadow: 0 0 12px rgba(255,216,77,.2); }
+  .ev-pay b { color: #fff3c2; } .ev-pay small { flex-basis: 100%; color: var(--mute); }
   .ev-trs { display: flex; flex-wrap: wrap; gap: 3px; min-height: 22px; }
   .ev-chip { font-size: 11.5px; font-weight: 700; padding: 2px 7px; border-radius: 8px; background: rgba(164,107,255,.28); border: 1px solid rgba(164,107,255,.7); } .ev-chip.carn { background: rgba(255,85,119,.3); border-color: #ff5577; } .ev-chip.def { background: rgba(79,139,255,.28); border-color: #5b95ff; }
   .ev-chip.hid { opacity: .6; border-style: dashed; } .ev-chip.hid::after { content: "・蓋著"; font-weight: 400; font-size: 10px; } .ev-chip.q { background: repeating-linear-gradient(45deg, #3b2a6b 0 4px, #2a1d4d 4px 8px); color: var(--mute); } .ev-chip.none { opacity: .5; background: none; border-style: dashed; }
@@ -984,7 +987,7 @@
   .fs-rumor, .fs-hand { display: flex; gap: 6px; overflow-x: auto; padding: 8px 2px 4px; } .fs-rumor { justify-content: center; flex-wrap: wrap; }
   .fs-opts { padding: 8px 10px; margin: 6px 0; display: flex; flex-wrap: wrap; gap: 6px; } .fs-opts > small { flex-basis: 100%; font-size: 12px; color: var(--mute); }
 </style>
-<script>window.MK_VERSION="b192cf3f0a";</script>
+<script>window.MK_VERSION="a90c139cee";</script>
 </head>
 <body>
 <div id="app" class="wrap"></div>
@@ -10657,6 +10660,8 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
     return shuffle(d);
   }
   function has(sp, t) { return sp.traits.some(function (x) { return x.t === t; }); }
+  // 智力可以忽略的防禦特性
+  var EV_DEF = ["shell", "climbing", "burrowing", "herding", "warning", "symbiosis"];
 
   Room.modes.evolution = {
     name: "演化論", minPlayers: 1, needsSongs: false,
@@ -10850,14 +10855,26 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       if (has(V, "symbiosis") && !ig("symbiosis") && L[j + 1] && L[j + 1].bs > V.bs) return "對方有共生保護";
       return null;
     },
+    // 要攻擊這個物種，最少得忽略哪些防禦特性（[] 表示直接就能攻擊；null 表示怎樣都不行）
+    needIgnore: function (ms, apid, A, vpid, V) {
+      if (!this.canAttack(ms, apid, A, vpid, V)) return [];
+      if (!has(A, "intelligence") || this.canAttack(ms, apid, A, vpid, V, EV_DEF)) return null;
+      var best = null;
+      for (var m = 1; m < 1 << EV_DEF.length; m++) {
+        var set = EV_DEF.filter(function (t, i) { return m & (1 << i); });
+        if (best && set.length >= best.length) continue;
+        if (!this.canAttack(ms, apid, A, vpid, V, set)) best = set;
+      }
+      return best;
+    },
     // 某個物種現在能不能吃東西
     canEat: function (ms, pid, s) {
       if (s.done) return false;
       if (!this.hungry(s) && !this.wantsFat(s)) return false;
       if (has(s, "carnivore")) {
         if (!this.hungry(s)) return false;
-        var self = this;
-        return ms.order.some(function (v) { return ms.P[v].sp.some(function (t) { return !self.canAttack(ms, pid, s, v, t); }); });
+        var self = this, cards = ms.P[pid].hand.length;
+        return ms.order.some(function (v) { return ms.P[v].sp.some(function (t) { var need = self.needIgnore(ms, pid, s, v, t); return need && need.length <= cards; }); });
       }
       return ms.hole > 0 || (has(s, "intelligence") && ms.P[pid].hand.length > 0);
     },
@@ -10885,8 +10902,12 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
         if (ignore.length > P.hand.length) fail("手牌不夠");
         var why = this.canAttack(ms, pid, s, vpid, V, ignore);
         if (why) fail("不能攻擊：" + why);
-        for (var i = 0; i < ignore.length; i++) ms.dis.push(P.hand.shift());
-        var text = this.nm(ms, pid) + " 的肉食動物獵捕了" + (vpid === pid ? "自己" : " " + this.nm(ms, vpid) + " ") + "的物種";
+        var pay = String(d.cards || "").split(",").filter(Boolean);
+        if (pay.length) {
+          if (pay.length !== ignore.length || pay.some(function (id, k) { return pay.indexOf(id) !== k || !P.hand.some(function (c) { return c.id === id; }); })) fail("要丟 " + ignore.length + " 張手牌");
+          pay.forEach(function (id) { ms.dis.push(self.takeCard(ms, pid, id)); });
+        } else for (var i = 0; i < ignore.length; i++) ms.dis.push(P.hand.shift());
+        var text = this.nm(ms, pid) + " 的肉食動物" + (ignore.length ? "用智力（丟 " + ignore.length + " 張牌）繞過" + ignore.map(function (t) { return "「" + EV_TRAITS[t].n + "」"; }).join("") + "，" : "") + "獵捕了" + (vpid === pid ? "自己" : " " + this.nm(ms, vpid) + " ") + "的物種";
         if (has(V, "horns")) { s.pop--; text += "，被犄角撞傷（族群 -1）"; if (s.food > s.pop) { P.bag += s.food - s.pop; s.food = s.pop; } }
         V.pop--;
         if (V.food > V.pop) { ms.P[vpid].bag += V.food - V.pop; V.food = V.pop; }
@@ -10988,8 +11009,8 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
         return this.eat(room, pid, { sp: herb.id, smart: 1 });
       }
       var C = eaters[0], best = null;
-      ms.order.forEach(function (v) { ms.P[v].sp.forEach(function (t) { if (!self.canAttack(ms, pid, C, v, t)) { var sc = t.bs * 10 + (v === pid ? -100 : 0); if (!best || sc > best.sc) best = { v: v, t: t, sc: sc }; } }); });
-      if (best && (best.v !== pid || C.food === 0)) return this.eat(room, pid, { sp: C.id, owner: best.v, target: best.t.id });
+      ms.order.forEach(function (v) { ms.P[v].sp.forEach(function (t) { var need = self.needIgnore(ms, pid, C, v, t); if (need && need.length <= P.hand.length) { var sc = t.bs * 10 + (v === pid ? -100 : 0) - need.length * 12; if (!best || sc > best.sc) best = { v: v, t: t, sc: sc, need: need }; } }); });
+      if (best && (best.v !== pid || C.food === 0)) return this.eat(room, pid, { sp: C.id, owner: best.v, target: best.t.id, ignore: best.need.join(",") });
       C.done = true;
       return this.nextFeed(room);
     },
@@ -11028,7 +11049,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
         me.sp.forEach(function (s) {
           if (!has(s, "carnivore") || !self.canEat(ms, pid, s)) return;
           var list = [];
-          ms.order.forEach(function (o) { ms.P[o].sp.forEach(function (t) { var why = self.canAttack(ms, pid, s, o, t); if (!why) list.push(o + "|" + t.id); }); });
+          ms.order.forEach(function (o) { ms.P[o].sp.forEach(function (t) { var need = self.needIgnore(ms, pid, s, o, t); if (need && need.length <= me.hand.length) list.push({ o: o, t: t.id, need: need }); }); });
           v.targets[s.id] = list;
         });
       }
@@ -11375,6 +11396,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       ms.step = "pass";
       this.say(room, this.nm(ms, pid) + " 用" + FS_METHOD[m] + "傳出一份情報" + (m === "wen" ? "（" + FS_COL[card.c] + "・" + FS_FUNC[card.f].n + "）" : "") + "，傳到 " + this.nm(ms, ms.flow.at));
       this.timerFor(room, ms.flow.at, FS.pass, "p_pass");
+      this.arrived(room);
     },
     // 情報往下一個人（skipped：被跳過或退回，不算拒收）
     moveOn: function (room, skipped) {
@@ -11388,6 +11410,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       if (F.at === F.from && !skipped) this.say(room, "情報回到 " + this.nm(ms, F.from) + " 面前，他一定要接收");
       else this.say(room, "情報傳到 " + this.nm(ms, F.at));
       this.timerFor(room, F.at, FS.pass, "p_pass");
+      this.arrived(room);
     },
     accept: function (room, pid) {
       var ms = room.ms, F = ms.flow, card = F.card;
@@ -11529,6 +11552,44 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
     },
     // ── 電腦 ──
     teamOf: function (ms, p) { return ms.id[p]; },
+    // 情報到了某人面前：過一下子讓電腦看要不要出手（截獲、調虎離山）
+    arrived: function (room) {
+      var ms = room.ms;
+      ms.flowSeq = (ms.flowSeq || 0) + 1;
+      if (ms.order.some(function (b) { return (isBot(b) || gone(room, b)) && ms.alive[b]; })) room.later(700 + Math.floor(Math.random() * 600), "fs_bots", ms.flowSeq);
+    },
+    later: function (room, kind, seq) {
+      var ms = room.ms;
+      if (kind === "fs_bots" && ms.step === "pass" && ms.flowSeq === seq) this.botsInterrupt(room);
+    },
+    // 這份情報的顏色，電腦想不想要（神秘人看自己的任務）
+    botWants: function (ms, b, c) {
+      if (c === "K") return false;
+      var my = ms.id[b];
+      if (my === "R" || my === "B") return c === my;
+      var mk = ms.mission[b];
+      if (mk === "collector" || mk === "double" || mk === "firewalker") return true;
+      return Math.random() < 0.3;
+    },
+    botsInterrupt: function (room) {
+      var ms = room.ms, F = ms.flow, self = this;
+      if (!F || ms.step !== "pass") return;
+      var bots = shuffle(ms.order.filter(function (b) { return (isBot(b) || gone(room, b)) && ms.alive[b] && F.at !== b; }));
+      for (var i = 0; i < bots.length; i++) {
+        var b = bots[i], H = ms.hand[b], my = ms.id[b], known = F.m === "wen" || F.seen[b], c = known ? F.card.c : null;
+        // 別人快要湊齊另一個顏色了（自己陣營的顏色就不擋）
+        var danger = known && c !== "K" && c !== my && this.count(ms, F.at, c) >= 2;
+        if (b !== ms.turn) {
+          var g = H.filter(function (x) { return self.asOk(ms, b, x, "grab"); })[0];
+          var grab = g && ((known && (this.botWants(ms, b, c) || danger)) || (!known && this.count(ms, b, "K") === 0 && Math.random() < 0.12));
+          if (grab && this.count(ms, b, "K") < 2) return this.useFunc(room, b, "grab", { card: g.id });
+        }
+        if (danger && F.m !== "zhi" && F.at !== F.from && F.at !== ms.lockT && !this.forced(ms)) {
+          var s = H.filter(function (x) { return self.asOk(ms, b, x, "skip"); })[0];
+          if (s) return this.useFunc(room, b, "skip", { card: s.id });
+        }
+      }
+    },
     botsDeny: function (room) {
       var ms = room.ms, P = ms.pend, self = this;
       // 電腦只會識破針對自己的試探、鎖定或燒自己的好情報
@@ -11571,7 +11632,11 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
     botPass: function (room, p) {
       var ms = room.ms, F = ms.flow, my = ms.id[p];
       if (this.forced(ms)) return this.accept(room, p);
-      var known = F.m === "wen" || F.seen[p], c = F.card.c, k = this.count(ms, p, "K");
+      var known = F.m === "wen" || F.seen[p], c = F.card.c, k = this.count(ms, p, "K"), self = this;
+      if (!known && !(F.peeked && F.peeked[p])) {
+        var pk = ms.hand[p].filter(function (x) { return self.asOk(ms, p, x, "peek"); })[0];
+        if (pk && (k >= 1 || Math.random() < 0.5)) { F.peeked = F.peeked || {}; F.peeked[p] = 1; return this.useFunc(room, p, "peek", { card: pk.id }); }
+      }
       if (known) {
         if (c === "K") return this.moveOn(room, false);
         if ((my === "R" && c === "R") || (my === "B" && c === "B") || (my === "G" && Math.random() < 0.5)) return this.accept(room, p);
@@ -17805,7 +17870,7 @@ MKHost.prototype.flush = function () {
   }
 
   // ═════════ 演化論 ═════════
-  var ev = { key: null, card: null, hunter: null, rep: null };
+  var ev = { key: null, card: null, hunter: null, rep: null, hunt: null, pay: [] };
   function evName(P, id) { return esc(P.names[id] || "?"); }
   function evChip(P, t, cls, attrs) {
     var T = P.traits[t.t];
@@ -17824,11 +17889,11 @@ MKHost.prototype.flush = function () {
     return h + "</div>";
   }
   V.evolution = {
-    reset: function () { ev = { key: null, card: null, hunter: null, rep: null }; },
+    reset: function () { ev = { key: null, card: null, hunter: null, rep: null, hunt: null, pay: [] }; },
     view: function (P) {
       var h = "", M = me(), myTurn = P.turn === M, mp = P.players[M];
       var key = P.step + "|" + P.turn + "|" + P.round + "|" + (P.last ? P.last.seq : 0);
-      if (key !== ev.key) { ev.key = key; ev.hunter = null; ev.rep = null; if (P.step !== "play" || !myTurn) ev.card = null; }
+      if (key !== ev.key) { ev.key = key; ev.hunter = null; ev.rep = null; ev.hunt = null; ev.pay = []; if (P.step !== "play" || !myTurn) ev.card = null; }
       var head = P.step === "food" ? (P.myFood ? "等其他人選食物卡…" : "選一張手牌當食物卡（蓋著，上面的數字會變成水源區的植物）") :
         P.step === "play" ? (myTurn ? "輪到你出牌：選一張手牌，再決定怎麼用" : "輪到 " + evName(P, P.turn) + " 出牌") :
         P.step === "feed" ? (myTurn ? "輪到你餵一個物種" : "輪到 " + evName(P, P.turn) + " 進食") : "演化結束";
@@ -17842,12 +17907,13 @@ MKHost.prototype.flush = function () {
         (P.foodCards ? '<div class="ev-fc">' + P.foodCards.map(function (f) { return "<span>" + evName(P, f.pid) + "<b>" + (f.f > 0 ? "+" : "") + f.f + "</b></span>"; }).join("") + "</div>" : "") + "</div>";
       // 可以獵捕的目標
       var tg = {};
-      if (ev.hunter && P.targets && P.targets[ev.hunter]) P.targets[ev.hunter].forEach(function (x) { tg[x] = 1; });
+      if (ev.hunter && P.targets && P.targets[ev.hunter]) P.targets[ev.hunter].forEach(function (x) { tg[x.o + "|" + x.t] = x; });
+      function tgTag(x) { return x && x.need.length ? '<span class="ev-need">' + GI("e-bulb", "e") + "智力：丟 " + x.need.length + " 張</span>" : ""; }
       var others = P.order.filter(function (o) { return o !== M; });
       h += '<div class="ev-others">' + others.map(function (o) {
         var X = P.players[o];
         return '<div class="ev-pl' + (P.turn === o ? " turn" : "") + '"><div class="ev-ph"><b>' + evName(P, o) + "</b><small>手牌 " + X.hand + (P.step === "food" ? (X.chose ? "・已選食物" : "・選食物中") : "") + (X.score != null ? "・" + X.score + " 分" : "") + '</small></div><div class="ev-row">' +
-          X.sp.map(function (s) { var t = tg[o + "|" + s.id]; return t ? '<button class="ev-tgt" data-a="x.hunt" data-v="' + o + "|" + s.id + '">' + evSp(P, o, s, { cls: " target" }) + "</button>" : evSp(P, o, s, { cls: s.eat ? " eat" : "" }); }).join("") + "</div></div>";
+          X.sp.map(function (s) { var t = tg[o + "|" + s.id], pick = ev.hunt && ev.hunt.o === o && ev.hunt.t === s.id; return t ? '<button class="ev-tgt" data-a="x.hunt" data-v="' + o + "|" + s.id + '">' + tgTag(t) + evSp(P, o, s, { cls: " target" + (pick ? " sel" : "") }) + "</button>" : evSp(P, o, s, { cls: s.eat ? " eat" : "" }); }).join("") + "</div></div>";
       }).join("") + "</div>";
       // 我的物種
       if (mp) {
@@ -17872,15 +17938,20 @@ MKHost.prototype.flush = function () {
           }
           var mineTg = tg[M + "|" + s.id];
           var inner = evSp(P, M, s, { cls: (s.eat && P.step === "feed" && myTurn ? " eat" : "") + (ev.rep === s.id ? " sel" : "") + (mineTg ? " target" : ""), btns: b, rep: ev.rep === s.id });
-          return mineTg ? '<div class="ev-tgt" data-a="x.hunt" data-v="' + M + "|" + s.id + '">' + inner + "</div>" : inner;
+          return mineTg ? '<div class="ev-tgt" data-a="x.hunt" data-v="' + M + "|" + s.id + '">' + tgTag(mineTg) + inner + "</div>" : inner;
         }).join("") + "</div>";
         if (ev.rep) h += '<p class="muted small-t" style="text-align:center">點這個物種上要換掉的特性　' + btn("cancel", "取消", null, "ghost small") + "</p>";
         h += "</div>";
+        if (ev.hunt) {
+          var nn = ev.hunt.need.length;
+          h += '<div class="ev-pay">' + GI("e-bulb", "bi") + "<b>用智力繞過" + ev.hunt.need.map(function (t) { return "「" + esc(P.traits[t].n) + "」"; }).join("") + "</b><small>選 " + nn + " 張手牌丟掉（已選 " + ev.pay.length + "）</small>" +
+            '<div class="row">' + btn("payGo", "丟牌並獵捕", null, "primary", ev.pay.length !== nn) + btn("payCancel", "取消", null, "ghost small") + "</div></div>";
+        }
         // 手牌
-        var canPick = (P.step === "food" && !P.myFood) || (P.step === "play" && myTurn);
+        var canPick = (P.step === "food" && !P.myFood) || (P.step === "play" && myTurn) || !!ev.hunt;
         h += '<div class="ev-hand">' + P.hand.map(function (c) {
           var T = P.traits[c.t];
-          return '<div class="ev-card' + (c.t === "carnivore" ? " carn" : T.def ? " def" : "") + (ev.card === c.id ? " on" : "") + '"' + (canPick ? ' data-a="x.card" data-v="' + c.id + '"' : "") + '><b class="ev-f' + (c.f < 0 ? " neg" : "") + '">' + (c.f > 0 ? "+" : "") + c.f + "</b><h4>" + esc(T.n) + "</h4><small>" + esc(T.d) + "</small></div>";
+          return '<div class="ev-card' + (c.t === "carnivore" ? " carn" : T.def ? " def" : "") + (ev.card === c.id || ev.pay.indexOf(c.id) >= 0 ? " on" : "") + '"' + (canPick ? ' data-a="x.card" data-v="' + c.id + '"' : "") + '><b class="ev-f' + (c.f < 0 ? " neg" : "") + '">' + (c.f > 0 ? "+" : "") + c.f + "</b><h4>" + esc(T.n) + "</h4><small>" + esc(T.d) + "</small></div>";
         }).join("") + (P.hand.length ? "" : '<small class="muted">沒有手牌</small>') + "</div>";
         if (P.myFood) h += '<p class="muted small-t" style="text-align:center">你蓋的食物卡：' + esc(P.traits[P.myFood.t].n) + "（" + (P.myFood.f > 0 ? "+" : "") + P.myFood.f + "）</p>";
         if (P.step === "play" && myTurn) h += '<div class="row" style="justify-content:center">' + btn("done", "這回合不出了", null, "ghost") + "</div>";
@@ -17892,6 +17963,7 @@ MKHost.prototype.flush = function () {
       var P = S().party;
       if (a === "card") {
         if (P.step === "food") return send("food", { card: v });
+        if (ev.hunt) { var pi = ev.pay.indexOf(v); if (pi >= 0) ev.pay.splice(pi, 1); else if (ev.pay.length < ev.hunt.need.length) ev.pay.push(v); return rr(); }
         ev.card = ev.card === v ? null : v; ev.rep = null; return rr();
       }
       if (a === "cancel") { ev.rep = null; return rr(); }
@@ -17907,8 +17979,14 @@ MKHost.prototype.flush = function () {
       if (a === "eat") return send("eat", { sp: v });
       if (a === "smart") return send("eat", { sp: v, smart: 1 });
       if (a === "stop") return send("stop", { sp: v });
-      if (a === "hunter") { ev.hunter = ev.hunter === v ? null : v; return rr(); }
-      if (a === "hunt") { var q = v.split("|"); send("eat", { sp: ev.hunter, owner: q[0], target: q[1] }); ev.hunter = null; return; }
+      if (a === "hunter") { ev.hunter = ev.hunter === v ? null : v; ev.hunt = null; ev.pay = []; return rr(); }
+      if (a === "hunt") {
+        var q = v.split("|"), x = (P.targets[ev.hunter] || []).filter(function (y) { return y.o === q[0] && y.t === q[1]; })[0];
+        if (x && x.need.length) { ev.hunt = x; ev.pay = []; return rr(); }
+        send("eat", { sp: ev.hunter, owner: q[0], target: q[1] }); ev.hunter = null; return;
+      }
+      if (a === "payCancel") { ev.hunt = null; ev.pay = []; return rr(); }
+      if (a === "payGo") { send("eat", { sp: ev.hunter, owner: ev.hunt.o, target: ev.hunt.t, ignore: ev.hunt.need.join(","), cards: ev.pay.join(",") }); ev.hunter = null; ev.hunt = null; ev.pay = []; return; }
     },
   };
 
