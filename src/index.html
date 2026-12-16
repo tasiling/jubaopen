@@ -1051,6 +1051,8 @@
   .fs-pick { display: flex; flex-direction: column; justify-content: flex-start; } .fs-fid { flex-basis: 100%; font-weight: 800; }
   .fs-pick p { margin: 5px 0 0; font-size: 12px; line-height: 1.7; color: var(--mute); } .fs-pick .fs-sk { margin: 8px 0 0; } .fs-pick .fs-sk span { display: inline; margin: 0; font-size: 13px; } .fs-pick .fs-sk em { line-height: 1.6; }
   .fs-cl { padding: 10px 0; border-top: 1px dashed rgba(255,255,255,.12); } .fs-cl > b { color: var(--warn); font-size: 14px; } .fs-cl p { margin: 4px 0 0; }
+  /* 沒聲音時的補救按鈕：黏在畫面上方，捲到哪裡都看得到 */
+  .snd-fix { position: sticky; top: 8px; z-index: 20; margin-bottom: 12px; } .bg-sound { display: flex; justify-content: center; min-height: 38px; margin: 2px 0 12px; } .bg-sound .btn { min-height: 38px; }
 </style>
 </head>
 <body>

@@ -346,6 +346,10 @@ function demoSongs() {
   return out;
 }
 
+// 等大家載好原曲：開播前 check 毫秒檢查，還有人沒好就每次往後移 step，最多等 max；都好了再過 lead 開播。
+// 同一個人連續 solo 首都載不到就不再為他換歌；連續換 row 首還是不行就照常播
+const GATE = { check: 700, step: 1500, lead: 900, max: 9000, solo: 3, row: 4 };
+
 // ───────── 房間與遊戲引擎 ─────────
 class Room {
   constructor(code, opts = {}) {
@@ -360,6 +364,8 @@ class Room {
     this.timerKind = null;
     this.onLearn = opts.onLearn || null;
     this.onFail = opts.onFail || null;
+    this.clipSync = !!opts.clipSync; // 聽歌作答的題目：等大家的手機都載好原曲才開始播
+    this.deadSongs = {}; // 這個房間裡放不出來的歌：{ 歌 id: 原因 }
     this.introMs = opts.introMs || null; // 開場標題停多久：(玩法) => 毫秒，沒給就直接開始
     this.lastResult = null;
     this.players = [];
@@ -393,6 +399,10 @@ class Room {
     this.ms = null; // 派對玩法自己的狀態
     this.gid = ""; // 這一局的代號：畫面用它分辨「換了一局」，清掉上一局留下的選取與記號
     this.laters = [];
+    this.gate = null;
+    this.deaf = {};
+    this.swapRow = 0;
+    this.preSid = null;
     this.waitOff = null;
     this.intro = null;
     this.clearTimer();
@@ -804,11 +814,133 @@ class Room {
       const i = this.laters.indexOf(it);
       if (i < 0 || it.gid !== this.gid) return;
       this.laters.splice(i, 1);
+      if (it.kind === "clipgate") { if (this.status === "playing" && this.gateCheck(it.data)) this.onChange(this); return; }
       const M = Room.modes[this.mode];
       if (this.status !== "playing" || !M || !M.later) return;
       try { M.later(this, it.kind, it.data); } catch (e) { if (!(e instanceof GameError)) console.error(e); }
       this.onChange(this);
     });
+  }
+  // ── 聽原曲作答的題目：大家的手機都載好了才開始播 ──
+  // 每支手機載好原曲會回報；還有人沒載好就先不開始（倒數也一起往後移），最多等 GATE.max。
+  // 有人載不到（歌檔不見、他那個地區不能聽…）就換一首，不算任何人錯過。
+  // 玩法要提供 clipStep(room)：正在聽歌作答時回傳 { sid, clip, move(毫秒), swap() }，其他時候回傳 null
+  clipStep() {
+    const M = Room.modes[this.mode];
+    if (M) return M.clipStep && this.ms ? M.clipStep(this) : null;
+    const pd = this.pending;
+    if (!pd || !pd.clip || !((pd.kind === "guess" && pd.step === "answer") || (pd.kind === "relay" && pd.step === "listen"))) return null;
+    return {
+      sid: pd.song.id, clip: pd.clip, locked: !!(pd.answers && Object.keys(pd.answers).length),
+      move: (d) => { if (pd.openAt) pd.openAt += d; },
+      swap: () => { this.qIdx--; this.pending = null; this.nextQuestion(); },
+    };
+  }
+  openGate() {
+    this.gate = null;
+    if (!this.clipSync || this.status !== "playing") return;
+    const c = this.clipStep();
+    if (!c || !c.clip) return;
+    this.gateN = (this.gateN || 0) + 1;
+    this.gate = { id: this.gid + "-" + this.gateN + "-" + rid(3), sid: c.sid, ok: {}, bad: {}, wait: false, done: false, by: this.now() + GATE.max };
+    this.later(Math.max(0, c.clip.at - this.now() - GATE.check), "clipgate", this.gate.id);
+  }
+  gatePeople() { return this.players.filter((p) => p.connected !== false && !p.left); }
+  gateWaiting() {
+    const g = this.gate;
+    // 連續兩首都沒回報的人（畫面停在舊版、手機收起來了）先不等他，他一回報就恢復
+    return this.gatePeople().filter((p) => !g.ok[p.id] && !g.bad[p.id] && ((this.deaf[p.id] || {}).miss || 0) < 2);
+  }
+  gateMove(c, d) {
+    c.clip.at += d;
+    c.move(d);
+    if (this.timerKind && this.timerEndsAt) this.setTimer(Math.max(0, this.timerEndsAt - this.now() + d), this.timerKind, c.clip.at);
+  }
+  gateCheck(id) {
+    const g = this.gate, c = g && g.id === id && !g.done ? this.clipStep() : null;
+    if (!c || c.sid !== g.sid) return false;
+    if (this.gateBad(c)) return true;
+    const w = this.gateWaiting();
+    if (w.length && this.now() < g.by) {
+      g.wait = true;
+      this.gateMove(c, GATE.step);
+      this.later(GATE.step, "clipgate", g.id);
+      return true;
+    }
+    g.done = true;
+    for (const p of w) { const x = this.deaf[p.id] || (this.deaf[p.id] = { miss: 0, bad: 0 }); x.miss++; }
+    if (!Object.keys(g.bad).length) this.swapRow = 0;
+    return g.wait;
+  }
+  // 有人載不到：要不要換一首
+  gateBad(c) {
+    const g = this.gate, bad = Object.keys(g.bad), all = this.gatePeople();
+    if (!bad.length || c.locked || this.swapRow >= GATE.row) return false;
+    // 連續好幾首都只有同一個人載不到，是他的網路或手機有狀況，不要讓大家一直換歌
+    const fresh = bad.filter((id) => ((this.deaf[id] || {}).bad || 0) < GATE.solo);
+    if (!fresh.length && bad.length < all.length) return false;
+    if (g.done && bad.length * 2 < all.length) return false; // 已經開始播了：至少一半的人沒聲音才換
+    for (const id of bad) { const x = this.deaf[id] || (this.deaf[id] = { miss: 0, bad: 0 }); x.bad++; }
+    this.swapRow++;
+    this.markDead(g.sid, g.bad[bad[0]]);
+    this.gate = null;
+    c.swap();
+    return true;
+  }
+  markDead(sid, why) {
+    const s = this.songs.find((x) => x.id === sid);
+    this.deadSongs[sid] = why || "net";
+    if (s) this.addLog("〈" + s.title + "〉的原曲放不出來，換一首（不算錯過）");
+    // Deezer 的試聽有地區限制：有人的地區不能聽，這個房間就都不要再用 Deezer 的歌
+    if (!s || why !== "gone" || String(s.preview).indexOf("dz:") !== 0 || this.noDz) return;
+    const isDz = (x) => String(x.preview).indexOf("dz:") === 0;
+    if (this.songs.filter((x) => x.preview && !isDz(x)).length < 20) return;
+    this.noDz = true;
+    const M = Room.modes[this.mode];
+    for (const x of this.songs) {
+      if (!isDz(x) || x.id === sid) continue;
+      this.deadSongs[x.id] = "dz";
+      if (M) { if (M.dropSong && this.ms) M.dropSong(this, x.id); } else this.usedSongIds.add(x.id);
+    }
+  }
+  // 手機回報：原曲載好了沒。回傳 true 代表畫面有變、要通知大家
+  clipReport(pid, d) {
+    if (this.status !== "playing" || !this.player(pid)) return false;
+    // 下一首歌（大家先偷偷下載）確定放不出來：還沒輪到就先換掉
+    if (d.nx) {
+      const M = Room.modes[this.mode], sid = String(d.nx);
+      if (d.ok || sid !== this.nextSid() || ((this.deaf[pid] || {}).bad || 0) >= GATE.solo) return false;
+      const x = this.deaf[pid] || (this.deaf[pid] = { miss: 0, bad: 0 }); x.bad++;
+      this.markDead(sid, String(d.why || "gone").slice(0, 12));
+      if (M) { if (M.dropSong) M.dropSong(this, sid); } else { this.usedSongIds.add(sid); this.preSid = null; this.preSid = (this.chooseSong() || {}).id || null; }
+      return true;
+    }
+    const g = this.gate;
+    if (!g || String(d.id) !== g.id) return false;
+    const c = this.clipStep();
+    if (!c || c.sid !== g.sid) return false;
+    const x = this.deaf[pid] || (this.deaf[pid] = { miss: 0, bad: 0 });
+    x.miss = 0;
+    if (d.ok) { g.ok[pid] = 1; delete g.bad[pid]; x.bad = 0; }
+    else { g.bad[pid] = String(d.why || "net").slice(0, 12); delete g.ok[pid]; if (this.gateBad(c)) return true; }
+    if (g.done || !g.wait || this.gateWaiting().length) return g.wait && !g.done;
+    // 剛剛在等的人都好了：馬上開始，不用等滿
+    g.done = true;
+    if (!Object.keys(g.bad).length) this.swapRow = 0;
+    this.gateMove(c, this.now() + GATE.lead - c.clip.at);
+    return true;
+  }
+  // 下一首要放的歌：讓大家的手機先下載好
+  nextSid() {
+    if (this.status !== "playing") return null;
+    const M = Room.modes[this.mode];
+    return (M ? (M.nextSid && this.ms ? M.nextSid(this) : null) : this.preSid) || null;
+  }
+  gateView() {
+    const g = this.gate, nx = this.clipSync ? this.nextSid() : null, s = nx && this.songs.find((x) => x.id === nx);
+    if (!g && !s) return null;
+    const on = g && this.clipStep();
+    return { id: on ? g.id : null, wait: on && g.wait && !g.done ? this.gateWaiting().map((p) => p.id) : [], nx: s && s.preview ? nx : null, nu: s && s.preview ? s.preview : null };
   }
   rearm() {
     if (this.timerKind && this.timerEndsAt) {
@@ -1201,15 +1333,20 @@ class Room {
       this.addLog("進入" + PHASES[target].name + "！");
     }
   }
+  chooseSong() {
+    const withClip = this.songs.filter((s) => s.preview && Number(s.stopAt) > 0 && !this.usedSongIds.has(s.id));
+    const d = pick(PHASES[this.phase].diffs);
+    const sameDiff = withClip.filter((s) => Number(s.difficulty) === d);
+    return sameDiff.length ? pick(sameDiff) : withClip.length ? pick(withClip) : null;
+  }
   nextQuestion() {
     this.clearTimer();
     if (this.qIdx >= this.qTotal) return this.endRelay();
     this.qIdx++;
     this.relayPhaseUpdate();
-    const withClip = this.songs.filter((s) => s.preview && Number(s.stopAt) > 0 && !this.usedSongIds.has(s.id));
-    const d = pick(PHASES[this.phase].diffs);
-    const sameDiff = withClip.filter((s) => Number(s.difficulty) === d);
-    const song = sameDiff.length ? pick(sameDiff) : withClip.length ? pick(withClip) : this.pickSongs(1)[0];
+    const pre = this.preSid && !this.usedSongIds.has(this.preSid) ? this.songs.find((s) => s.id === this.preSid) : null;
+    const song = pre || this.chooseSong() || this.pickSongs(1)[0];
+    this.preSid = null;
     if (!song) return this.endRelay();
     this.usedSongIds.add(song.id);
     if (this.mode === "guess") return this.startGuess(song);
@@ -1218,6 +1355,7 @@ class Room {
     this.pending = { kind: "relay", step: "listen", song, clip, tried: [] };
     this.addLog("第 " + this.qIdx + " 題");
     this.setTimer(clip ? 3000 + (clip.to - clip.from) * 1000 : 4000, "listen", clip ? clip.at : null);
+    this.openGate();
   }
   openGrab(sec) {
     const pd = this.pending;
@@ -1268,6 +1406,7 @@ class Room {
     let fresh = false;
     if (!pd.ansPlayed && pd.song) { pd.ansPlayed = true; fresh = this.playAnswer(pd.song, pd.kind === "guess" ? "around" : "after"); }
     this.setTimer((fresh ? ANSWER_REVEAL_SEC : RELAY_REVEAL_SEC) * 1000, "reveal");
+    if (this.clipSync && this.qIdx < this.qTotal) this.preSid = (this.chooseSong() || {}).id || null;
   }
   endRelay() {
     this.clearTimer();
@@ -1306,6 +1445,7 @@ class Room {
     this.pending = { kind: "guess", step: "answer", song, clip, options: this.guessOptions(song, G.opts), openAt: at, window: G.answer * 1000, answers: {} };
     this.addLog("第 " + this.qIdx + " 題");
     this.setTimer(at - this.now() + G.answer * 1000, "gtime", at);
+    this.openGate();
   }
   guessAnswer(pid, optId) {
     const pd = this.pending;
@@ -1349,7 +1489,7 @@ class Room {
       turnIdx: this.turnIdx, round: this.round, phase: this.phase, stage: this.stage, pending: this.pending,
       usedSongIds: Array.from(this.usedSongIds), winnerId: this.winnerId, scores: this.scores, streak: this.streak,
       qIdx: this.qIdx, qTotal: this.qTotal, timerKind: this.timerKind, timerEndsAt: this.timerEndsAt, timerStartsAt: this.timerStartsAt,
-      ms: this.ms, gid: this.gid, laters: this.laters, intro: this.intro, keepSongs: this.keepSongs(),
+      ms: this.ms, gid: this.gid, laters: this.laters, intro: this.intro, keepSongs: this.keepSongs(), preSid: this.preSid, deadSongs: this.deadSongs, noDz: !!this.noDz, deaf: this.deaf,
     };
   }
   // 這一局正在用到的歌（賓果卡、題目、手上的歌卡…）。新房主查到的歌單可能少幾首，沒有這份的話畫面會整個壞掉
@@ -1372,7 +1512,7 @@ class Room {
   }
   restore(snap, songs) {
     const keys = ["mode", "settings", "useDemo", "players", "hostId", "status", "log", "logSeq", "banner", "lastResult", "deck", "discardPile",
-      "turnIdx", "round", "phase", "stage", "pending", "winnerId", "scores", "streak", "qIdx", "qTotal", "ms", "gid", "intro"];
+      "turnIdx", "round", "phase", "stage", "pending", "winnerId", "scores", "streak", "qIdx", "qTotal", "ms", "gid", "intro", "preSid", "deadSongs", "noDz", "deaf"];
     for (const k of keys) if (snap[k] !== undefined) this[k] = snap[k];
     this.players = this.players || [];
     this.log = this.log || [];
@@ -1388,6 +1528,8 @@ class Room {
     // 還沒輪到的歌：新房主手上沒有的就從待播清單拿掉
     const M = Room.modes[this.mode];
     if (M && this.ms && this.songs.length) for (const k of M.songLists || []) if (Array.isArray(this.ms[k])) this.ms[k] = this.ms[k].filter((id) => have.has(id));
+    this.deadSongs = this.deadSongs || {};
+    this.deaf = this.deaf || {};
     this.laters = snap.laters || [];
     for (const it of this.laters.slice()) this.armLater(it);
     this.timerKind = snap.timerKind || null;
@@ -1459,6 +1601,7 @@ class Room {
     return {
       code: this.code,
       gid: this.gid,
+      gate: this.gateView(),
       intro: this.intro ? { ready: Object.keys(this.intro.ready), text: this.intro.text, sub: this.intro.sub } : null,
       status: this.status,
       hostId: this.hostId,

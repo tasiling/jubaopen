@@ -1051,6 +1051,8 @@
   .fs-pick { display: flex; flex-direction: column; justify-content: flex-start; } .fs-fid { flex-basis: 100%; font-weight: 800; }
   .fs-pick p { margin: 5px 0 0; font-size: 12px; line-height: 1.7; color: var(--mute); } .fs-pick .fs-sk { margin: 8px 0 0; } .fs-pick .fs-sk span { display: inline; margin: 0; font-size: 13px; } .fs-pick .fs-sk em { line-height: 1.6; }
   .fs-cl { padding: 10px 0; border-top: 1px dashed rgba(255,255,255,.12); } .fs-cl > b { color: var(--warn); font-size: 14px; } .fs-cl p { margin: 4px 0 0; }
+  /* 沒聲音時的補救按鈕：黏在畫面上方，捲到哪裡都看得到 */
+  .snd-fix { position: sticky; top: 8px; z-index: 20; margin-bottom: 12px; } .bg-sound { display: flex; justify-content: center; min-height: 38px; margin: 2px 0 12px; } .bg-sound .btn { min-height: 38px; }
 /* 魔女的佳釀：復古彩色版畫風格。所有樣式都限制在 .bwx 裡，不影響其他遊戲 */
 @font-face { font-family: "BW Serif"; font-weight: 900; font-display: swap; src: url(brew/fonts/serif-black.woff) format("woff"); }
 @font-face { font-family: "BW Serif"; font-weight: 700; font-display: swap; src: url(brew/fonts/serif-bold.woff) format("woff"); }
@@ -1744,7 +1746,7 @@ body.qk-on { background: #FAF3E6; padding: 0; } .qk-on #banner, .qk-on #turnTip 
 @media (max-width: 680px) { .qkx .pv { grid-template-columns: 1fr; gap: 8px; } .qkx .pv dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; } .qkx .qk-dlg { --bh: 54px; --bf: 20px; } .qkx .db { padding: 10px 8px; } }
 @media (prefers-reduced-motion: reduce) { .qkx *, .qkx *::before { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition: none !important; } }
 </style>
-<script>window.MK_VERSION="acd791d754";</script>
+<script>window.MK_VERSION="aad2b48f2e";</script>
 </head>
 <body>
 <div id="app" class="wrap"></div>
@@ -2432,6 +2434,10 @@ function demoSongs() {
   return out;
 }
 
+// 等大家載好原曲：開播前 check 毫秒檢查，還有人沒好就每次往後移 step，最多等 max；都好了再過 lead 開播。
+// 同一個人連續 solo 首都載不到就不再為他換歌；連續換 row 首還是不行就照常播
+const GATE = { check: 700, step: 1500, lead: 900, max: 9000, solo: 3, row: 4 };
+
 // ───────── 房間與遊戲引擎 ─────────
 class Room {
   constructor(code, opts = {}) {
@@ -2446,6 +2452,8 @@ class Room {
     this.timerKind = null;
     this.onLearn = opts.onLearn || null;
     this.onFail = opts.onFail || null;
+    this.clipSync = !!opts.clipSync; // 聽歌作答的題目：等大家的手機都載好原曲才開始播
+    this.deadSongs = {}; // 這個房間裡放不出來的歌：{ 歌 id: 原因 }
     this.introMs = opts.introMs || null; // 開場標題停多久：(玩法) => 毫秒，沒給就直接開始
     this.lastResult = null;
     this.players = [];
@@ -2479,6 +2487,10 @@ class Room {
     this.ms = null; // 派對玩法自己的狀態
     this.gid = ""; // 這一局的代號：畫面用它分辨「換了一局」，清掉上一局留下的選取與記號
     this.laters = [];
+    this.gate = null;
+    this.deaf = {};
+    this.swapRow = 0;
+    this.preSid = null;
     this.waitOff = null;
     this.intro = null;
     this.clearTimer();
@@ -2890,11 +2902,133 @@ class Room {
       const i = this.laters.indexOf(it);
       if (i < 0 || it.gid !== this.gid) return;
       this.laters.splice(i, 1);
+      if (it.kind === "clipgate") { if (this.status === "playing" && this.gateCheck(it.data)) this.onChange(this); return; }
       const M = Room.modes[this.mode];
       if (this.status !== "playing" || !M || !M.later) return;
       try { M.later(this, it.kind, it.data); } catch (e) { if (!(e instanceof GameError)) console.error(e); }
       this.onChange(this);
     });
+  }
+  // ── 聽原曲作答的題目：大家的手機都載好了才開始播 ──
+  // 每支手機載好原曲會回報；還有人沒載好就先不開始（倒數也一起往後移），最多等 GATE.max。
+  // 有人載不到（歌檔不見、他那個地區不能聽…）就換一首，不算任何人錯過。
+  // 玩法要提供 clipStep(room)：正在聽歌作答時回傳 { sid, clip, move(毫秒), swap() }，其他時候回傳 null
+  clipStep() {
+    const M = Room.modes[this.mode];
+    if (M) return M.clipStep && this.ms ? M.clipStep(this) : null;
+    const pd = this.pending;
+    if (!pd || !pd.clip || !((pd.kind === "guess" && pd.step === "answer") || (pd.kind === "relay" && pd.step === "listen"))) return null;
+    return {
+      sid: pd.song.id, clip: pd.clip, locked: !!(pd.answers && Object.keys(pd.answers).length),
+      move: (d) => { if (pd.openAt) pd.openAt += d; },
+      swap: () => { this.qIdx--; this.pending = null; this.nextQuestion(); },
+    };
+  }
+  openGate() {
+    this.gate = null;
+    if (!this.clipSync || this.status !== "playing") return;
+    const c = this.clipStep();
+    if (!c || !c.clip) return;
+    this.gateN = (this.gateN || 0) + 1;
+    this.gate = { id: this.gid + "-" + this.gateN + "-" + rid(3), sid: c.sid, ok: {}, bad: {}, wait: false, done: false, by: this.now() + GATE.max };
+    this.later(Math.max(0, c.clip.at - this.now() - GATE.check), "clipgate", this.gate.id);
+  }
+  gatePeople() { return this.players.filter((p) => p.connected !== false && !p.left); }
+  gateWaiting() {
+    const g = this.gate;
+    // 連續兩首都沒回報的人（畫面停在舊版、手機收起來了）先不等他，他一回報就恢復
+    return this.gatePeople().filter((p) => !g.ok[p.id] && !g.bad[p.id] && ((this.deaf[p.id] || {}).miss || 0) < 2);
+  }
+  gateMove(c, d) {
+    c.clip.at += d;
+    c.move(d);
+    if (this.timerKind && this.timerEndsAt) this.setTimer(Math.max(0, this.timerEndsAt - this.now() + d), this.timerKind, c.clip.at);
+  }
+  gateCheck(id) {
+    const g = this.gate, c = g && g.id === id && !g.done ? this.clipStep() : null;
+    if (!c || c.sid !== g.sid) return false;
+    if (this.gateBad(c)) return true;
+    const w = this.gateWaiting();
+    if (w.length && this.now() < g.by) {
+      g.wait = true;
+      this.gateMove(c, GATE.step);
+      this.later(GATE.step, "clipgate", g.id);
+      return true;
+    }
+    g.done = true;
+    for (const p of w) { const x = this.deaf[p.id] || (this.deaf[p.id] = { miss: 0, bad: 0 }); x.miss++; }
+    if (!Object.keys(g.bad).length) this.swapRow = 0;
+    return g.wait;
+  }
+  // 有人載不到：要不要換一首
+  gateBad(c) {
+    const g = this.gate, bad = Object.keys(g.bad), all = this.gatePeople();
+    if (!bad.length || c.locked || this.swapRow >= GATE.row) return false;
+    // 連續好幾首都只有同一個人載不到，是他的網路或手機有狀況，不要讓大家一直換歌
+    const fresh = bad.filter((id) => ((this.deaf[id] || {}).bad || 0) < GATE.solo);
+    if (!fresh.length && bad.length < all.length) return false;
+    if (g.done && bad.length * 2 < all.length) return false; // 已經開始播了：至少一半的人沒聲音才換
+    for (const id of bad) { const x = this.deaf[id] || (this.deaf[id] = { miss: 0, bad: 0 }); x.bad++; }
+    this.swapRow++;
+    this.markDead(g.sid, g.bad[bad[0]]);
+    this.gate = null;
+    c.swap();
+    return true;
+  }
+  markDead(sid, why) {
+    const s = this.songs.find((x) => x.id === sid);
+    this.deadSongs[sid] = why || "net";
+    if (s) this.addLog("〈" + s.title + "〉的原曲放不出來，換一首（不算錯過）");
+    // Deezer 的試聽有地區限制：有人的地區不能聽，這個房間就都不要再用 Deezer 的歌
+    if (!s || why !== "gone" || String(s.preview).indexOf("dz:") !== 0 || this.noDz) return;
+    const isDz = (x) => String(x.preview).indexOf("dz:") === 0;
+    if (this.songs.filter((x) => x.preview && !isDz(x)).length < 20) return;
+    this.noDz = true;
+    const M = Room.modes[this.mode];
+    for (const x of this.songs) {
+      if (!isDz(x) || x.id === sid) continue;
+      this.deadSongs[x.id] = "dz";
+      if (M) { if (M.dropSong && this.ms) M.dropSong(this, x.id); } else this.usedSongIds.add(x.id);
+    }
+  }
+  // 手機回報：原曲載好了沒。回傳 true 代表畫面有變、要通知大家
+  clipReport(pid, d) {
+    if (this.status !== "playing" || !this.player(pid)) return false;
+    // 下一首歌（大家先偷偷下載）確定放不出來：還沒輪到就先換掉
+    if (d.nx) {
+      const M = Room.modes[this.mode], sid = String(d.nx);
+      if (d.ok || sid !== this.nextSid() || ((this.deaf[pid] || {}).bad || 0) >= GATE.solo) return false;
+      const x = this.deaf[pid] || (this.deaf[pid] = { miss: 0, bad: 0 }); x.bad++;
+      this.markDead(sid, String(d.why || "gone").slice(0, 12));
+      if (M) { if (M.dropSong) M.dropSong(this, sid); } else { this.usedSongIds.add(sid); this.preSid = null; this.preSid = (this.chooseSong() || {}).id || null; }
+      return true;
+    }
+    const g = this.gate;
+    if (!g || String(d.id) !== g.id) return false;
+    const c = this.clipStep();
+    if (!c || c.sid !== g.sid) return false;
+    const x = this.deaf[pid] || (this.deaf[pid] = { miss: 0, bad: 0 });
+    x.miss = 0;
+    if (d.ok) { g.ok[pid] = 1; delete g.bad[pid]; x.bad = 0; }
+    else { g.bad[pid] = String(d.why || "net").slice(0, 12); delete g.ok[pid]; if (this.gateBad(c)) return true; }
+    if (g.done || !g.wait || this.gateWaiting().length) return g.wait && !g.done;
+    // 剛剛在等的人都好了：馬上開始，不用等滿
+    g.done = true;
+    if (!Object.keys(g.bad).length) this.swapRow = 0;
+    this.gateMove(c, this.now() + GATE.lead - c.clip.at);
+    return true;
+  }
+  // 下一首要放的歌：讓大家的手機先下載好
+  nextSid() {
+    if (this.status !== "playing") return null;
+    const M = Room.modes[this.mode];
+    return (M ? (M.nextSid && this.ms ? M.nextSid(this) : null) : this.preSid) || null;
+  }
+  gateView() {
+    const g = this.gate, nx = this.clipSync ? this.nextSid() : null, s = nx && this.songs.find((x) => x.id === nx);
+    if (!g && !s) return null;
+    const on = g && this.clipStep();
+    return { id: on ? g.id : null, wait: on && g.wait && !g.done ? this.gateWaiting().map((p) => p.id) : [], nx: s && s.preview ? nx : null, nu: s && s.preview ? s.preview : null };
   }
   rearm() {
     if (this.timerKind && this.timerEndsAt) {
@@ -3287,15 +3421,20 @@ class Room {
       this.addLog("進入" + PHASES[target].name + "！");
     }
   }
+  chooseSong() {
+    const withClip = this.songs.filter((s) => s.preview && Number(s.stopAt) > 0 && !this.usedSongIds.has(s.id));
+    const d = pick(PHASES[this.phase].diffs);
+    const sameDiff = withClip.filter((s) => Number(s.difficulty) === d);
+    return sameDiff.length ? pick(sameDiff) : withClip.length ? pick(withClip) : null;
+  }
   nextQuestion() {
     this.clearTimer();
     if (this.qIdx >= this.qTotal) return this.endRelay();
     this.qIdx++;
     this.relayPhaseUpdate();
-    const withClip = this.songs.filter((s) => s.preview && Number(s.stopAt) > 0 && !this.usedSongIds.has(s.id));
-    const d = pick(PHASES[this.phase].diffs);
-    const sameDiff = withClip.filter((s) => Number(s.difficulty) === d);
-    const song = sameDiff.length ? pick(sameDiff) : withClip.length ? pick(withClip) : this.pickSongs(1)[0];
+    const pre = this.preSid && !this.usedSongIds.has(this.preSid) ? this.songs.find((s) => s.id === this.preSid) : null;
+    const song = pre || this.chooseSong() || this.pickSongs(1)[0];
+    this.preSid = null;
     if (!song) return this.endRelay();
     this.usedSongIds.add(song.id);
     if (this.mode === "guess") return this.startGuess(song);
@@ -3304,6 +3443,7 @@ class Room {
     this.pending = { kind: "relay", step: "listen", song, clip, tried: [] };
     this.addLog("第 " + this.qIdx + " 題");
     this.setTimer(clip ? 3000 + (clip.to - clip.from) * 1000 : 4000, "listen", clip ? clip.at : null);
+    this.openGate();
   }
   openGrab(sec) {
     const pd = this.pending;
@@ -3354,6 +3494,7 @@ class Room {
     let fresh = false;
     if (!pd.ansPlayed && pd.song) { pd.ansPlayed = true; fresh = this.playAnswer(pd.song, pd.kind === "guess" ? "around" : "after"); }
     this.setTimer((fresh ? ANSWER_REVEAL_SEC : RELAY_REVEAL_SEC) * 1000, "reveal");
+    if (this.clipSync && this.qIdx < this.qTotal) this.preSid = (this.chooseSong() || {}).id || null;
   }
   endRelay() {
     this.clearTimer();
@@ -3392,6 +3533,7 @@ class Room {
     this.pending = { kind: "guess", step: "answer", song, clip, options: this.guessOptions(song, G.opts), openAt: at, window: G.answer * 1000, answers: {} };
     this.addLog("第 " + this.qIdx + " 題");
     this.setTimer(at - this.now() + G.answer * 1000, "gtime", at);
+    this.openGate();
   }
   guessAnswer(pid, optId) {
     const pd = this.pending;
@@ -3435,7 +3577,7 @@ class Room {
       turnIdx: this.turnIdx, round: this.round, phase: this.phase, stage: this.stage, pending: this.pending,
       usedSongIds: Array.from(this.usedSongIds), winnerId: this.winnerId, scores: this.scores, streak: this.streak,
       qIdx: this.qIdx, qTotal: this.qTotal, timerKind: this.timerKind, timerEndsAt: this.timerEndsAt, timerStartsAt: this.timerStartsAt,
-      ms: this.ms, gid: this.gid, laters: this.laters, intro: this.intro, keepSongs: this.keepSongs(),
+      ms: this.ms, gid: this.gid, laters: this.laters, intro: this.intro, keepSongs: this.keepSongs(), preSid: this.preSid, deadSongs: this.deadSongs, noDz: !!this.noDz, deaf: this.deaf,
     };
   }
   // 這一局正在用到的歌（賓果卡、題目、手上的歌卡…）。新房主查到的歌單可能少幾首，沒有這份的話畫面會整個壞掉
@@ -3458,7 +3600,7 @@ class Room {
   }
   restore(snap, songs) {
     const keys = ["mode", "settings", "useDemo", "players", "hostId", "status", "log", "logSeq", "banner", "lastResult", "deck", "discardPile",
-      "turnIdx", "round", "phase", "stage", "pending", "winnerId", "scores", "streak", "qIdx", "qTotal", "ms", "gid", "intro"];
+      "turnIdx", "round", "phase", "stage", "pending", "winnerId", "scores", "streak", "qIdx", "qTotal", "ms", "gid", "intro", "preSid", "deadSongs", "noDz", "deaf"];
     for (const k of keys) if (snap[k] !== undefined) this[k] = snap[k];
     this.players = this.players || [];
     this.log = this.log || [];
@@ -3474,6 +3616,8 @@ class Room {
     // 還沒輪到的歌：新房主手上沒有的就從待播清單拿掉
     const M = Room.modes[this.mode];
     if (M && this.ms && this.songs.length) for (const k of M.songLists || []) if (Array.isArray(this.ms[k])) this.ms[k] = this.ms[k].filter((id) => have.has(id));
+    this.deadSongs = this.deadSongs || {};
+    this.deaf = this.deaf || {};
     this.laters = snap.laters || [];
     for (const it of this.laters.slice()) this.armLater(it);
     this.timerKind = snap.timerKind || null;
@@ -3545,6 +3689,7 @@ class Room {
     return {
       code: this.code,
       gid: this.gid,
+      gate: this.gateView(),
       intro: this.intro ? { ready: Object.keys(this.intro.ready), text: this.intro.text, sub: this.intro.sub } : null,
       status: this.status,
       hostId: this.hostId,
@@ -3826,7 +3971,15 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       room.addLog("輪到 " + p.name + "（時間軸 " + ms.lines[p.id].length + " 首）");
       var at = ms.cur.clip ? ms.cur.clip.at : room.now();
       room.setTimer(at - room.now() + TL.place * 1000, "p_place", at);
+      room.openGate();
     },
+    clipStep: function (room) {
+      var ms = room.ms, self = this;
+      if (ms.step !== "place" || !ms.cur || !ms.cur.clip) return null;
+      return { sid: ms.cur.songId, clip: ms.cur.clip, move: function () {}, swap: function () { ms.turn--; room.qIdx--; self.next(room); } };
+    },
+    nextSid: function (room) { return room.ms.deck[0] || null; },
+    dropSong: function (room, sid) { room.ms.deck = room.ms.deck.filter(function (id) { return id !== sid; }); },
     act: function (room, pid, a, d) {
       var ms = room.ms, cur = ms.cur;
       if (a === "place") {
@@ -5783,6 +5936,12 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       ms.window = (q.clip ? QZ.listen : QZ.answer) * 1000;
       ms.step = "answer";
       room.setTimer(ms.openAt - room.now() + ms.window, "p_ans", ms.openAt);
+      room.openGate();
+    },
+    clipStep: function (room) {
+      var ms = room.ms, self = this;
+      if (ms.step !== "answer" || !ms.q || !ms.q.clip) return null;
+      return { sid: ms.q.sid, clip: ms.q.clip, locked: !!Object.keys(ms.answers || {}).length, move: function (d) { ms.openAt += d; }, swap: function () { ms.done--; self.next(room); } };
     },
     act: function (room, pid, a, d) {
       var ms = room.ms;
@@ -6010,10 +6169,48 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       room.qIdx = ms.ci + 1;
       var s = songById(room, ms.calls[ms.ci]);
       ms.cur = { id: s.id, clip: clipOf(room, s, 10, 2, 2000) };
+      ms.again = false; ms.mute = {};
       ms.hits = [];
       ms.step = "listen";
       var at = ms.cur.clip ? ms.cur.clip.at : room.now();
       room.setTimer(at - room.now() + BG.listen * 1000, "p_call", at);
+      room.openGate();
+    },
+    clipStep: function (room) {
+      var ms = room.ms, self = this;
+      if (ms.step !== "listen" || !ms.cur || !ms.cur.clip) return null;
+      return { sid: ms.cur.id, clip: ms.cur.clip, move: function () {}, swap: function () { self.dropSong(room, ms.cur.id); self.next(room); } };
+    },
+    nextSid: function (room) { return room.ms.calls[room.ms.ci + 1] || null; },
+    // 放不出來的歌：從待播清單拿掉，卡上有這首、還沒圈到的人換成後面才會放的歌
+    dropSong: function (room, sid) {
+      var ms = room.ms, at = ms.calls.indexOf(sid), now = at === ms.ci, show = ms.ci, used = {};
+      if (at < 0) return;
+      ms.calls.splice(at, 1);
+      if (at <= ms.ci) ms.ci--;
+      if (now) { // 正在放的這首不算：點錯的鎖定也一起取消
+        ms.wrong = {};
+        for (var q in ms.locks) for (var k in ms.locks[q]) if (ms.locks[q][k] >= show) delete ms.locks[q][k];
+        ms.swapped = show;
+      }
+      ms.calls.forEach(function (id) { var x = songById(room, id); if (x) used[norm(x.title)] = 1; });
+      for (var p in ms.cards) {
+        var card = ms.cards[p], i = card.indexOf(sid);
+        if (i < 0 || ms.marks[p][i]) continue;
+        var later = ms.calls.slice(ms.ci + 1).filter(function (id) { return card.indexOf(id) < 0; });
+        if (!later.length) {
+          // 後面沒有新歌了：從歌單再補一首進來
+          var more = shuffle(room.songs.filter(function (x) { return x.preview && !room.deadSongs[x.id] && ms.pool.indexOf(x.id) < 0 && !used[norm(x.title)]; }))[0];
+          if (!more) continue;
+          used[norm(more.title)] = 1;
+          ms.pool.push(more.id);
+          ms.calls.splice(ms.ci + 2 + Math.floor(Math.random() * Math.max(1, ms.calls.length - ms.ci - 1)), 0, more.id);
+          later = [more.id];
+        }
+        card[i] = pick(later);
+        delete ms.locks[p][i];
+        ms.fresh[p] = { i: i, ci: show };
+      }
     },
     // 這一格的歌已經放過、而且沒圈到（播放中的那首還不算錯過）
     missed: function (room, pid, i) {
@@ -6024,6 +6221,25 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       var ms = room.ms;
       var card = ms.cards[pid];
       if (!card) fail("你沒有賓果卡");
+      // 沒聽到：第一次全部的人一起從頭再聽一次；還是沒聲音，一半的人按了就換一首
+      if (a === "again") {
+        if (ms.step !== "listen" || !ms.cur.clip) fail("等下一首歌");
+        if (ms.again) fail("這首已經重播過了");
+        if (room.now() < ms.cur.clip.at) fail("歌還沒開始播");
+        ms.again = true;
+        ms.cur.clip.at = room.now() + 1200;
+        room.addLog(name(room, pid) + " 沒聽到，這首從頭再播一次");
+        return room.setTimer(1200 + BG.listen * 1000, "p_call", ms.cur.clip.at);
+      }
+      if (a === "nosound") {
+        if (ms.step !== "listen" || !ms.again) fail("等下一首歌");
+        ms.mute[pid] = 1;
+        var on = room.players.filter(function (p) { return p.connected !== false && !p.left; });
+        if (on.filter(function (p) { return ms.mute[p.id]; }).length < Math.ceil(on.length / 2)) return;
+        room.markDead(ms.cur.id, "vote");
+        this.dropSong(room, ms.cur.id);
+        return this.next(room);
+      }
       var i = Math.floor(Number(d.i));
       if (!(i >= 0 && i < card.length)) fail("沒有這一格");
       if (a === "swap") {
@@ -6080,6 +6296,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
         playClip: ms.step === "listen" && ms.cur ? ms.cur.clip : null,
         last: rev && cur ? { title: cur.title, artist: cur.artist, onCard: card.indexOf(cur.id) >= 0, hits: ms.hits } : null,
         wrongNow: ms.wrong[pid] === ms.ci, prog: prog,
+        again: !!ms.again, mute: Object.keys(ms.mute || {}), swapped: ms.swapped != null && ms.swapped === ms.ci && ms.step === "listen",
         progress: "第 " + (ms.ci + 1) + " / " + ms.calls.length + " 首",
       };
     },
@@ -13799,10 +14016,13 @@ MKHost.prototype.loadBank = function () {
             return { id: vid, preview: (cfg.ownBase || "") + p, stopAt: 12 + (vh % 121) / 10 };
           }));
         }
-        if (!x.p) {
-          s.search = { kw: x.q || "" };
+        // 內建的 Apple 片段已經下架（有人玩的時候發現、房主也確認過）：當成沒有片段，重新查一個
+        var gone = x.p && !x.o && typeof cached["bad1_" + x.k] === "string";
+        if (gone) { s.preview = ""; s.art = ""; }
+        if (!x.p || gone) {
+          s.search = { kw: x.q || "", redo: gone };
           if (x.st) s.store = x.st;
-          var c = cached["v3_" + x.k];
+          var c = cached[(gone ? "r1_" : "v3_") + x.k];
           if (typeof c !== "string" && typeof cached["v2_" + x.k] === "string" && cached["v2_" + x.k] !== "nf2") c = cached["v2_" + x.k];
           if (typeof c !== "string" && typeof cached[x.k] === "string" && cached[x.k] !== "none") c = cached[x.k];
           if (typeof c === "string") {
@@ -13866,6 +14086,10 @@ MKHost.prototype.library = function (room) {
     });
     extra.forEach(function (s) { s.artistFirst = firstY[s.artist] || 0; s.artistCount = cntA[s.artist] || 0; });
     var all = bank.concat(extra).concat(mine);
+    // 這個房間裡放不出來的歌先不要再出（剩太少首時例外）
+    var dead = (self.room && self.room.deadSongs) || {}, noDz = self.room && self.room.noDz;
+    var ok = all.filter(function (s) { return !dead[s.id] && !(noDz && String(s.preview).indexOf("dz:") === 0); });
+    if (ok.length >= 30 && ok.length < all.length) all = ok;
     all.amCount = extra.length;
     all.mineCount = mine.length;
     all.pending = pending;
@@ -13950,7 +14174,12 @@ function mkResolveAudio(url) {
   if (c && c.exp - now > 90000) return Promise.resolve(c.url);
   return mkJsonp(mkDzBase() + "/track/" + encodeURIComponent(id) + "?output=jsonp").then(function (d) {
     var u = d && !d.error && d.preview;
-    if (!u) throw new Error("這首在你這裡沒有試聽");
+    if (!u) {
+      // why：gone＝真的沒有（下架、地區限制），net＝一時連不上或查太多次，可以再試
+      var err = new Error("這首在你這裡沒有試聽");
+      err.why = d && d.error && Number(d.error.code) === 4 ? "net" : "gone";
+      throw err;
+    }
     var m = /exp=(\d+)/.exec(u);
     mkDzCache[id] = { url: u, exp: m ? Number(m[1]) * 1000 : now + 10 * 60000 };
     return u;
@@ -14019,13 +14248,13 @@ MKHost.prototype.resolvePreviews = function (list) {
       if (found && (found.u || found.dz)) {
         s.preview = found.dz ? "dz:" + found.dz : found.u; s.art = found.a; st.ok++;
         if (found.dz) st.dz = (st.dz || 0) + 1;
-        self.fb.put("previews/v3_" + s.id, JSON.stringify(found.dz ? { dz: found.dz, a: found.a } : { u: found.u, a: found.a })).catch(function () {});
+        self.fb.put("previews/" + (s.search.redo ? "r1_" : "v3_") + s.id, JSON.stringify(found.dz ? { dz: found.dz, a: found.a } : { u: found.u, a: found.a })).catch(function () {});
       } else if (found && found.err) {
         // 連不上 Apple：這次先跳過，不記成「找不到」，下次開房再試
         s.search.failed = true; st.err++; st.lastErr = found.err;
       } else {
         s.search.failed = true; st.nf++;
-        self.fb.put("previews/v3_" + s.id, "nf3").catch(function () {});
+        self.fb.put("previews/" + (s.search.redo ? "r1_" : "v3_") + s.id, "nf3").catch(function () {});
       }
       var info = self.room && self.room.libInfo;
       if (info) {
@@ -14193,6 +14422,7 @@ MKHost.prototype.makeRoom = function (opts) {
   var self = this;
   return new Room(this.code, {
     introMs: mkIntroMs,
+    clipSync: true,
     onFail: function (msg) { self.room.players.forEach(function (p) { self.notice(p.id, msg); }); },
     mode: opts.mode,
     demo: opts.demo,
@@ -14302,14 +14532,43 @@ MKHost.prototype.onActions = function (all) {
   this.queue = this.queue.then(function () { return self.confirmHost(); }).then(function (ok) {
     // 已經不是房主（或剛醒來還連不上）：不要處理，也不要刪掉，留給現在的房主
     if (!ok || self.stopped) { keys.forEach(function (k) { delete self.done[k]; }); return; }
-    var chain = Promise.resolve();
-    keys.forEach(function (k) { chain = chain.then(function () { return self.handle(all[k] || {}); }); });
+    var chain = Promise.resolve(), loud = false;
+    keys.forEach(function (k) {
+      var a = all[k] || {};
+      // 手機回報「原曲載好了」：畫面沒有變就不用通知大家
+      if (a.t === "clip") chain = chain.then(function () { try { if (self.room.clipReport(a.pid, a)) loud = true; } catch (e) { console.error(e); } });
+      else { loud = true; chain = chain.then(function () { return self.handle(a); }); }
+    });
     return chain.then(function () {
       var del = {};
       keys.forEach(function (k) { del[k] = null; });
       self.fb.patch(self.base + "/actions", del).catch(function () {});
-      return self.flush();
+      self.checkDead();
+      // 不要等寫完才處理下一個：大家同時按的時候會排成長隊，晚處理到的就變成「來不及」。
+      // 寫入會自己合併，寫的時候一定是最新的狀態
+      if (loud) self.flush();
     });
+  });
+};
+
+// 有人說某首歌放不出來：房主自己也抓一次，確定檔案真的不見了才記下來，之後大家都會自動改用新查到的片段
+MKHost.prototype.checkDead = function () {
+  var self = this, dead = this.room.deadSongs || {};
+  this.deadSeen = this.deadSeen || {};
+  Object.keys(dead).forEach(function (id) {
+    if (self.deadSeen[id]) return;
+    self.deadSeen[id] = 1;
+    if (!/^b[0-9a-f]+$/.test(id) || dead[id] === "dz" || dead[id] === "vote" || !window.fetch) return;
+    self.loadBank().then(function (list) {
+      var s = list.filter(function (x) { return x.id === id; })[0];
+      if (!s || !/^https?:/.test(s.preview) || s.search) return;
+      return fetch(s.preview, { credentials: "omit", cache: "no-store" }).then(function (r) {
+        if (r.status !== 403 && r.status !== 404 && r.status !== 410) return;
+        self.fb.put("previews/bad1_" + id, "1").catch(function () {});
+        s.preview = ""; s.search = { kw: "", redo: true };
+        self.resolvePreviews([s]);
+      });
+    }).catch(function () {});
   });
 };
 
@@ -17193,7 +17452,7 @@ MKHost.prototype.flush = function () {
       how: ["每人一張 4×4 的歌名賓果卡，每個人的卡都不一樣。", "播歌的時候不顯示歌名，聽出來而且卡上有，就點那一格。", "點錯的格子會被鎖住一首歌的時間。"],
       win: ["先達成房主設定的條件（一條線、兩條線或全滿）的人贏。"],
       extra: ["道具牌", [["換歌卡", "卡上的歌已經放過、你又沒圈到（標著「錯過」），可以用換歌卡把那一格換成一首後面才會放的新歌。換掉的格子如果被鎖住也會解鎖。"]], "e-swapcard"],
-      tips: ["每人有幾張換歌卡由房主在等待室設定（不用、1～3 張），預設 2 張。", "大家看得到每個人還剩幾張換歌卡，用的時候也會記在對局紀錄裡。"],
+      tips: ["每人有幾張換歌卡由房主在等待室設定（不用、1～3 張），預設 2 張。", "大家看得到每個人還剩幾張換歌卡，用的時候也會記在對局紀錄裡。", "每首歌都會等大家的手機載好才開始播。沒聽到可以按「沒聽到，大家再聽一次」，每首一次；還是沒聲音，一半的人按了就換一首，不算錯過。"],
     },
     big2: {
       intro: "台灣最經典的撲克牌遊戲，比誰先把手牌出完！",
@@ -18171,16 +18430,118 @@ MKHost.prototype.flush = function () {
   function unlockAudio() {
     if (audioUnlocked) return;
     audioUnlocked = true;
+    // 重新整理後的第一下：這首歌已經準備好了，直接用它解鎖（換成無聲檔的話，這首就聽不到了）
+    if (nowClip && clipKey === nowClip.key && nowClip.loaded) {
+      if (nowClip.started) return startClip(nowClip.c, nowClip.key);
+      var nc = nowClip;
+      audio.muted = true;
+      try { var q = audio.play(); if (q && q.then) q.then(function () { if (!nc.started) audio.pause(); }, function () {}).then(function () { audio.muted = false; }); } catch (e) { audio.muted = false; }
+      return;
+    }
     try { audio.src = SILENT; var p = audio.play(); if (p && p.then) p.then(function () { audio.pause(); }).catch(function () {}); } catch (e) {}
   }
-  function stopClip() { clipTimers.forEach(clearTimeout); clipTimers = []; blocked = null; try { audio.pause(); } catch (e) {} }
+  function stopClip() { clipTimers.forEach(clearTimeout); clipTimers = []; blocked = null; clipBad = null; nowClip = null; try { audio.pause(); } catch (e) {} }
+
+  // ── 原曲先整段下載到手機裡再播：播的時候不用等網路，失敗會自動重試 ──
+  var clips = {}, clipOrder = [], noCors = {}, nowClip = null, clipBad = null;
+  function clipErr(why) { var e = new Error("原曲載不到"); e.why = why; return e; }
+  function waitMs(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
+  function loadClip(url) {
+    var it = clips[url];
+    if (it) return it.p;
+    it = clips[url] = { src: "", direct: "", blob: false };
+    clipOrder.push(url);
+    while (clipOrder.length > 8) {
+      var k = clipOrder[0] === url || (clips[clipOrder[0]] && clips[clipOrder[0]].src === audio.src) ? 1 : 0, old = clips[clipOrder[k]];
+      if (old && old.blob) try { URL.revokeObjectURL(old.src); } catch (e) {}
+      delete clips[clipOrder[k]]; clipOrder.splice(k, 1);
+    }
+    it.p = tryClip(url, 0).then(function (r) { it.src = r.src; it.direct = r.direct; it.blob = r.blob; return it.src; }, function (e) {
+      if (clips[url] === it) { delete clips[url]; clipOrder.splice(clipOrder.indexOf(url), 1); }
+      throw e;
+    });
+    return it.p;
+  }
+  function tryClip(url, n) {
+    var dz = String(url).indexOf("dz:") === 0, linked = false;
+    // Deezer 的歌存的是編號（dz:…），下載前才換成新的試聽連結
+    return mkResolveAudio(url).then(function (u) { linked = true; return fetchClip(u); }).catch(function (e) {
+      if (n >= 2 || (e.why === "gone" && !(dz && linked && !n))) throw e.why ? e : clipErr("net");
+      if (dz) delete mkDzCache[String(url).slice(3)]; // 連結可能過期了，換一個新的再試
+      return waitMs(n ? 1500 : 400).then(function () { return tryClip(url, n + 1); });
+    });
+  }
+  function fetchClip(u) {
+    var host = String(u).split("/")[2] || "";
+    if (/^(data|blob):/.test(u) || !window.fetch || !window.AbortController || noCors[host] > 1) return probeClip(u);
+    var ctrl = new AbortController(), late = false, t = setTimeout(function () { late = true; ctrl.abort(); }, 8000);
+    return fetch(u, { signal: ctrl.signal, credentials: "omit" }).then(function (r) {
+      if (!r.ok) throw clipErr(r.status >= 500 || r.status === 429 ? "net" : "gone");
+      return r.arrayBuffer();
+    }).then(function (buf) {
+      clearTimeout(t);
+      if (buf.byteLength < 1000) throw clipErr("gone");
+      return { src: URL.createObjectURL(new Blob([buf], { type: /\.mp3(\?|$)/i.test(u) ? "audio/mpeg" : "audio/mp4" })), direct: u, blob: true };
+    }).catch(function (e) {
+      clearTimeout(t);
+      if (e.why) throw e;
+      if (late) throw clipErr("net");
+      // 網路斷了一下，或是對方不准網頁直接下載：改讓播放器自己載載看
+      return probeClip(u).then(function (r) { noCors[host] = (noCors[host] || 0) + 1; return r; });
+    });
+  }
+  function probeClip(u) {
+    if (/^(data|blob):/.test(u)) return Promise.resolve({ src: u, direct: u, blob: false });
+    return new Promise(function (ok, no) {
+      var a = document.createElement("audio"), t = setTimeout(function () { end(ok, { src: u, direct: u, blob: false }); }, IS_IOS ? 2500 : 6000);
+      function end(f, v) { clearTimeout(t); a.onloadedmetadata = a.onerror = null; f(v); }
+      a.preload = "auto"; a.muted = true;
+      a.onloadedmetadata = function () { end(ok, { src: u, direct: u, blob: false }); };
+      a.onerror = function () { end(no, clipErr("net")); };
+      a.src = u;
+      try { a.load(); } catch (e) {}
+    });
+  }
+  // 告訴房主「這首載好了／載不到」，大家都好了才會開始播；下一首也先偷偷載
+  var gateTold = "", nextTold = {};
+  function syncGate() {
+    var G = S && S.gate, c = currentClip();
+    if (!G) return;
+    if (G.id && c && gateTold !== G.id) {
+      var gid = gateTold = G.id;
+      loadClip(c.url).then(function () { send({ t: "clip", id: gid, ok: true }); }, function (e) { send({ t: "clip", id: gid, ok: false, why: e.why || "net" }); });
+    }
+    if (G.nu) loadClip(G.nu).catch(function (e) {
+      if (e.why !== "gone" || nextTold[G.nx]) return; // 只是網路慢的話，輪到那首時會再試
+      nextTold[G.nx] = 1;
+      send({ t: "clip", nx: G.nx, ok: false, why: "gone" });
+    });
+  }
 
   // ── 音量、聲音測試、被瀏覽器擋住時的補救 ──
   var IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   var vol = 0.7, volOpen = false, blocked = null, toneUrl = null;
   try { var sv = parseFloat(localStorage.getItem("mk_vol")); if (sv >= 0 && sv <= 1) vol = sv; } catch (e) {}
   audio.volume = vol;
-  audio.addEventListener("error", function () { localLoad = ""; if (audio.src && audio.src.indexOf("data:") !== 0 && audio.src.indexOf("blob:") !== 0) toast("原曲載入失敗，可能是網路不穩"); });
+  audio.addEventListener("error", function () {
+    var src = audio.src || "", nc = nowClip;
+    if (!src || src.indexOf("data:") === 0) return;
+    // 有些手機放不了下載好的檔：改直接播網址
+    for (var u in clips) if (clips[u].blob && clips[u].src === src) {
+      clips[u].blob = false; clips[u].src = clips[u].direct;
+      audio.src = clips[u].direct;
+      try { audio.load(); } catch (e) {}
+      if (nc && clipKey === nc.key && nc.started) startClip(nc.c, nc.key);
+      return;
+    }
+    localLoad = "";
+    if (nc && clipKey === nc.key) { clipBad = nc.key; render(); } else toast("原曲載入失敗，可能是網路不穩");
+  });
+  // 手機鎖屏、切到別的 App 再回來：這首還沒播完就接著播
+  document.addEventListener("visibilitychange", function () {
+    var nc = nowClip;
+    if (document.visibilityState === "visible" && nc && clipKey === nc.key && nc.started && !nc.over && audio.paused && !blocked) startClip(nc.c, nc.key);
+  });
   function setVol(v) {
     vol = Math.max(0, Math.min(1, v));
     audio.volume = vol;
@@ -18253,29 +18614,37 @@ MKHost.prototype.flush = function () {
     clipKey = key;
     stopClip();
     if (!c) return;
-    var dur = (c.to - c.from) * 1000, startIn = c.at - fb.now();
-    if (startIn + dur < 300) return;
-    // Deezer 的歌存的是編號（dz:…），播放前才換成新的試聽連結
-    var srcReady = mkResolveAudio(c.url).then(function (u) {
-      if (clipKey !== key) throw 0;
-      audio.src = u;
-      try { audio.load(); } catch (e) {}
-    });
-    srcReady.catch(function (e) { if (e !== 0 && clipKey === key) toast("這首的原曲片段暫時放不出來"); });
-    function go() {
+    if (c.at - fb.now() + (c.to - c.from) * 1000 < 300) return;
+    var nc = nowClip = { c: c, key: key, loaded: false, started: false, over: false };
+    loadClip(c.url).then(function (src) {
+      if (clipKey !== key || nowClip !== nc) return;
+      if (audio.src !== src) { audio.src = src; try { audio.load(); } catch (e) {} }
+      nc.loaded = true;
+      clipTimers.push(setTimeout(function () { startClip(c, key); }, Math.max(0, c.at - fb.now())));
+    }, function () {
       if (clipKey !== key) return;
-      var late = Math.max(0, fb.now() - c.at) / 1000;
-      try { audio.currentTime = c.from + late; } catch (e) {}
-      var p = audio.play();
-      if (p && p.catch) p.catch(function () { blocked = { c: c, key: key }; render(); });
-      clipTimers.push(setTimeout(function () { try { audio.pause(); } catch (e) {} blocked = null; }, Math.max(0, dur - late * 1000)));
-    }
-    clipTimers.push(setTimeout(function () {
-      srcReady.then(function () {
-        if (clipKey !== key) return;
-        if (audio.readyState >= 1) go(); else audio.addEventListener("loadedmetadata", go, { once: true });
-      }, function () {});
-    }, Math.max(0, startIn)));
+      clipBad = key;
+      render();
+    });
+  }
+  function startClip(c, key) {
+    var nc = nowClip;
+    if (!nc || nc.key !== key || clipKey !== key) return;
+    var dur = c.to - c.from, late = Math.max(0, fb.now() - c.at) / 1000;
+    if (late > 1.2) late = 0; // 太晚才載好、才按播放：從頭播，不要只聽到尾巴
+    var want = c.from + late, began = Date.now();
+    nc.started = true; nc.over = false; blocked = null;
+    audio.muted = false;
+    function seek() { if (clipKey === key && Math.abs(audio.currentTime - want) > 0.3) try { audio.currentTime = want; } catch (e) {} }
+    if (audio.readyState >= 1) seek(); else audio.addEventListener("loadedmetadata", seek, { once: true });
+    function stuck() { if (clipKey !== key || nowClip !== nc || blocked) return; blocked = { c: c, key: key }; render(); }
+    // 有些手機要先呼叫播放才肯載入，所以不等載入完成就先按播放
+    var p = null;
+    try { p = audio.play(); } catch (e) {}
+    if (p && p.catch) p.catch(function (e) { if (!e || e.name !== "AbortError") stuck(); });
+    clipTimers.push(setTimeout(function () { if (clipKey !== key) return; nc.over = true; try { audio.pause(); } catch (e) {} if (blocked) { blocked = null; render(); } }, Math.max(0, dur - late) * 1000));
+    // 兩秒半後還是沒在播（沒有錯誤訊息的那種）：請他點一下
+    clipTimers.push(setTimeout(function () { if (clipKey === key && nowClip === nc && Date.now() - began > 2000 && (audio.paused || audio.readyState < 2)) stuck(); }, 2500));
   }
 
   // ── 連線 ──
@@ -18303,7 +18672,7 @@ MKHost.prototype.flush = function () {
       if (S.status !== "playing") { sel = null; discardSel = {}; }
       if (sel && !(S.hand || []).some(function (c) { return c.id === sel; })) sel = null;
       if (S.stage !== "discard" || S.turnId !== S.me) discardSel = {};
-      checkBanner(); checkResult(); syncRecording(); syncClip(); render();
+      checkBanner(); checkResult(); syncRecording(); syncClip(); syncGate(); render();
     }));
     listeners.push(fb.listen(roomPath("meta"), function (m) {
       meta = m;
@@ -18990,7 +19359,8 @@ MKHost.prototype.flush = function () {
     else h += gpill + (relay ? '<span class="pill">第 ' + S.qIdx + " / " + S.qTotal + " 題</span>" : '<span class="pill">第 ' + S.round + " 輪</span>") + '<span class="pill ' + S.phase + '">' + esc(S.phaseName) + "</span>" + (relay ? "" : '<span class="pill">牌堆 ' + S.deckCount + "</span>") + "</div>";
     if (volOpen) h += '<div class="card">' + volControl() + (soundHelp ? soundHelpBox() : "") + "</div>";
     if (rulesOpen) h += rulesCard(S.mode, true);
-    if (blocked) h += '<button class="bigbtn" data-a="playBlocked">🔊 瀏覽器擋住了原曲，點這裡播放</button>';
+    if (blocked) h += '<button class="bigbtn snd-fix" data-a="playBlocked">🔊 沒有聲音嗎？點這裡播放</button>';
+    else if (clipBad && clipBad === clipKey) h += '<button class="bigbtn snd-fix" data-a="clipRetry">📶 你的手機載不到這首，點這裡再試一次</button>';
     var targetMode = !relay && !!sel && S.turnId === S.me && !S.pending;
     var dupSeats = party && SEATS_BELOW[S.mode];
     h += '<div class="players' + (party ? " mini" : "") + '">';
@@ -19697,10 +20067,18 @@ MKHost.prototype.flush = function () {
       h += '<div class="head">換歌卡：點一格錯過的歌</div><div class="desc">那一格會換成一首後面才會放的新歌</div>';
     } else {
       h += '<div class="head">' + (rev ? "剛剛是〈" + esc(P.last.title) + "〉" : "🔊 聽出是哪首歌，卡上有就點它") + "</div>";
-      h += '<div class="desc">' + (rev ? esc(P.last.artist) + (P.last.onCard ? "・你的卡上有這首" : "・你的卡上沒有這首") : "先" + goal + "的人贏") + "</div>";
+      h += '<div class="desc">' + (rev ? esc(P.last.artist) + (P.last.onCard ? "・你的卡上有這首" : "・你的卡上沒有這首") : P.swapped ? "剛剛那首放不出來，換了一首，不算錯過" : "先" + goal + "的人贏") + "</div>";
     }
     if (P.wrongNow && !rev && !swapping) h += '<div class="desc" style="color:var(--bad)">點錯了！那一格鎖住到下一首歌結束</div>';
     h += timerBar();
+    // 這一列一直留著位置：不然公布答案時整張卡會往上跳，容易點錯格
+    if (playing) h += '<div class="bg-sound">';
+    if (!rev && playing && !swapping && P.playClip) {
+      var mutedMe = (P.mute || []).indexOf(S.me) >= 0, onN = S.players.filter(function (p) { return p.connected && !p.left; }).length;
+      h += (!P.again ? '<button class="btn small" data-a="bgAgain" data-wait="' + P.playClip.at + '"' + (fb.now() < P.playClip.at ? " disabled" : "") + '>🔁 沒聽到，大家再聽一次</button>' :
+        '<button class="btn small" data-a="bgNoSound"' + (mutedMe ? " disabled" : "") + ">🔇 還是沒聲音，換一首（" + P.mute.length + "/" + Math.ceil(onN / 2) + "）</button>");
+    }
+    if (playing) h += "</div>";
     h += '<div class="bingo-card' + (swapping ? " swapping" : "") + '">' + P.card.map(function (c, i) {
       var cls = "bingo-cell" + (c.on ? " on" : "") + (c.lock ? " lock" : "") + (c.missed ? " missed" : "") + (c.fresh ? " fresh" : "");
       var attr = swapping ? (c.missed ? 'data-a="bgSwap" data-v="' + i + '"' : "disabled") : (!rev && !c.on && !c.lock && playing ? 'data-a="bgMark" data-v="' + i + '"' : "disabled");
@@ -20490,10 +20868,9 @@ MKHost.prototype.flush = function () {
     var late = setTimeout(function () { if (localLoad === myKey) { localLoad = ""; if (clipKey === myKey) toast("網路有點慢，原曲還沒載好，可以再按一次"); } }, 12000);
     clipTimers.push(slow, late);
     function done() { if (localLoad === myKey) localLoad = ""; clearTimeout(slow); clearTimeout(late); }
-    mkResolveAudio(url).then(function (u) {
+    loadClip(url).then(function (u) {
       if (clipKey !== myKey) return done();
-      audio.src = u;
-      try { audio.load(); } catch (e) {}
+      if (audio.src !== u) { audio.src = u; try { audio.load(); } catch (e) {} }
       if (audio.readyState >= 1) go(); else audio.addEventListener("loadedmetadata", go, { once: true });
     }, function () { done(); toast("這首的原曲片段暫時放不出來"); });
     function go() {
@@ -20879,6 +21256,13 @@ MKHost.prototype.flush = function () {
     return h + "</div>";
   }
 
+  // 還在等誰把歌載好
+  function gateWait() {
+    var w = (S && S.gate && S.gate.wait) || [];
+    if (!w.length) return "";
+    var names = w.map(function (id) { var p = P(id); return id === S.me ? "你" : p ? p.name : ""; }).filter(Boolean);
+    return "等" + names.slice(0, 3).join("、") + (names.length > 3 ? " 等人" : "") + "的手機把歌載好…";
+  }
   function tick() {
     var now = fb.now();
     if (rec && !rec.sending && S && S.timerEndsAt && now > S.timerEndsAt - 1500) recStop();
@@ -20888,11 +21272,12 @@ MKHost.prototype.flush = function () {
       var ends = +el.getAttribute("data-ends"), total = +el.getAttribute("data-total") || 1;
       el.style.width = Math.max(0, Math.min(100, ((ends - now) / total) * 100)) + "%";
     });
+    document.querySelectorAll("[data-wait]").forEach(function (el) { el.disabled = now < +el.getAttribute("data-wait"); }); // 歌開始播了才能按
     document.querySelectorAll("[data-low]").forEach(function (el) { el.classList.toggle("low", +el.getAttribute("data-low") - now <= 5000); });
     document.querySelectorAll("[data-left]").forEach(function (el) { el.textContent = Math.max(0, Math.ceil((+el.getAttribute("data-left") - now) / 1000)); });
     document.querySelectorAll("[data-ends-t]").forEach(function (el) {
       var st = +el.getAttribute("data-start") || 0;
-      el.textContent = now < st ? "音樂播放後開始倒數" : "剩 " + Math.max(0, Math.ceil((+el.getAttribute("data-ends-t") - now) / 1000)) + " 秒";
+      el.textContent = now < st ? gateWait() || "音樂播放後開始倒數" : "剩 " + Math.max(0, Math.ceil((+el.getAttribute("data-ends-t") - now) / 1000)) + " 秒";
     });
   }
   setInterval(tick, 250);
@@ -21048,6 +21433,8 @@ MKHost.prototype.flush = function () {
     if (a === "emOpt") return send({ t: "act", a: "opt", id: id });
     if (a === "qzAns") { document.querySelectorAll('[data-a="qzAns"]').forEach(function (x) { x.disabled = true; }); b.classList.add("picked"); return send({ t: "act", a: "ans", i: Number(v) }); }
     if (a === "flAns") { var fa = document.getElementById("flAns"), fv = (fa.value || "").trim(); if (!fv) return; fa.value = ""; return send({ t: "act", a: "fill", text: fv }); }
+    if (a === "bgAgain") return send({ t: "act", a: "again" });
+    if (a === "bgNoSound") return send({ t: "act", a: "nosound" });
     if (a === "bgMark") { b.disabled = true; return send({ t: "act", a: "mark", i: Number(v) }); }
     if (a === "hgRing") {
       var HP = S.party;
@@ -21088,15 +21475,10 @@ MKHost.prototype.flush = function () {
     if (a === "rulesJump") { if (e && e.preventDefault) e.preventDefault(); var rj = document.getElementById("rules"); if (rj) rj.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
     if (a === "soundTest") return testTone();
     if (a === "soundHelp") { e.preventDefault(); soundHelp = true; return render(); }
+    if (a === "clipRetry") { clipBad = null; clipKey = null; gateTold = ""; syncClip(); syncGate(); return render(); }
     if (a === "playBlocked") {
       var bk = blocked; blocked = null;
-      if (bk && clipKey === bk.key) {
-        var late = Math.max(0, fb.now() - bk.c.at) / 1000, left = (bk.c.to - bk.c.from) - late;
-        if (left > 0.5) {
-          try { audio.currentTime = bk.c.from + late; } catch (x) {}
-          audio.play().catch(function () { toast("還是播不出來，請看聲音設定的檢查方法"); soundHelp = true; volOpen = true; render(); });
-        } else playLocal(bk.c.url, bk.c.from, bk.c.to, bk.c.url + "|" + bk.c.at);
-      }
+      if (bk && clipKey === bk.key && nowClip) startClip(bk.c, bk.key);
       return render();
     }
     if (a === "padColor") { if (pad) { pad.color = v; pad.eraser = false; } return render(); }

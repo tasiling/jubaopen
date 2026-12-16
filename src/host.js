@@ -105,10 +105,13 @@ MKHost.prototype.loadBank = function () {
             return { id: vid, preview: (cfg.ownBase || "") + p, stopAt: 12 + (vh % 121) / 10 };
           }));
         }
-        if (!x.p) {
-          s.search = { kw: x.q || "" };
+        // 內建的 Apple 片段已經下架（有人玩的時候發現、房主也確認過）：當成沒有片段，重新查一個
+        var gone = x.p && !x.o && typeof cached["bad1_" + x.k] === "string";
+        if (gone) { s.preview = ""; s.art = ""; }
+        if (!x.p || gone) {
+          s.search = { kw: x.q || "", redo: gone };
           if (x.st) s.store = x.st;
-          var c = cached["v3_" + x.k];
+          var c = cached[(gone ? "r1_" : "v3_") + x.k];
           if (typeof c !== "string" && typeof cached["v2_" + x.k] === "string" && cached["v2_" + x.k] !== "nf2") c = cached["v2_" + x.k];
           if (typeof c !== "string" && typeof cached[x.k] === "string" && cached[x.k] !== "none") c = cached[x.k];
           if (typeof c === "string") {
@@ -172,6 +175,10 @@ MKHost.prototype.library = function (room) {
     });
     extra.forEach(function (s) { s.artistFirst = firstY[s.artist] || 0; s.artistCount = cntA[s.artist] || 0; });
     var all = bank.concat(extra).concat(mine);
+    // 這個房間裡放不出來的歌先不要再出（剩太少首時例外）
+    var dead = (self.room && self.room.deadSongs) || {}, noDz = self.room && self.room.noDz;
+    var ok = all.filter(function (s) { return !dead[s.id] && !(noDz && String(s.preview).indexOf("dz:") === 0); });
+    if (ok.length >= 30 && ok.length < all.length) all = ok;
     all.amCount = extra.length;
     all.mineCount = mine.length;
     all.pending = pending;
@@ -256,7 +263,12 @@ function mkResolveAudio(url) {
   if (c && c.exp - now > 90000) return Promise.resolve(c.url);
   return mkJsonp(mkDzBase() + "/track/" + encodeURIComponent(id) + "?output=jsonp").then(function (d) {
     var u = d && !d.error && d.preview;
-    if (!u) throw new Error("這首在你這裡沒有試聽");
+    if (!u) {
+      // why：gone＝真的沒有（下架、地區限制），net＝一時連不上或查太多次，可以再試
+      var err = new Error("這首在你這裡沒有試聽");
+      err.why = d && d.error && Number(d.error.code) === 4 ? "net" : "gone";
+      throw err;
+    }
     var m = /exp=(\d+)/.exec(u);
     mkDzCache[id] = { url: u, exp: m ? Number(m[1]) * 1000 : now + 10 * 60000 };
     return u;
@@ -325,13 +337,13 @@ MKHost.prototype.resolvePreviews = function (list) {
       if (found && (found.u || found.dz)) {
         s.preview = found.dz ? "dz:" + found.dz : found.u; s.art = found.a; st.ok++;
         if (found.dz) st.dz = (st.dz || 0) + 1;
-        self.fb.put("previews/v3_" + s.id, JSON.stringify(found.dz ? { dz: found.dz, a: found.a } : { u: found.u, a: found.a })).catch(function () {});
+        self.fb.put("previews/" + (s.search.redo ? "r1_" : "v3_") + s.id, JSON.stringify(found.dz ? { dz: found.dz, a: found.a } : { u: found.u, a: found.a })).catch(function () {});
       } else if (found && found.err) {
         // 連不上 Apple：這次先跳過，不記成「找不到」，下次開房再試
         s.search.failed = true; st.err++; st.lastErr = found.err;
       } else {
         s.search.failed = true; st.nf++;
-        self.fb.put("previews/v3_" + s.id, "nf3").catch(function () {});
+        self.fb.put("previews/" + (s.search.redo ? "r1_" : "v3_") + s.id, "nf3").catch(function () {});
       }
       var info = self.room && self.room.libInfo;
       if (info) {
@@ -499,6 +511,7 @@ MKHost.prototype.makeRoom = function (opts) {
   var self = this;
   return new Room(this.code, {
     introMs: mkIntroMs,
+    clipSync: true,
     onFail: function (msg) { self.room.players.forEach(function (p) { self.notice(p.id, msg); }); },
     mode: opts.mode,
     demo: opts.demo,
@@ -608,14 +621,43 @@ MKHost.prototype.onActions = function (all) {
   this.queue = this.queue.then(function () { return self.confirmHost(); }).then(function (ok) {
     // 已經不是房主（或剛醒來還連不上）：不要處理，也不要刪掉，留給現在的房主
     if (!ok || self.stopped) { keys.forEach(function (k) { delete self.done[k]; }); return; }
-    var chain = Promise.resolve();
-    keys.forEach(function (k) { chain = chain.then(function () { return self.handle(all[k] || {}); }); });
+    var chain = Promise.resolve(), loud = false;
+    keys.forEach(function (k) {
+      var a = all[k] || {};
+      // 手機回報「原曲載好了」：畫面沒有變就不用通知大家
+      if (a.t === "clip") chain = chain.then(function () { try { if (self.room.clipReport(a.pid, a)) loud = true; } catch (e) { console.error(e); } });
+      else { loud = true; chain = chain.then(function () { return self.handle(a); }); }
+    });
     return chain.then(function () {
       var del = {};
       keys.forEach(function (k) { del[k] = null; });
       self.fb.patch(self.base + "/actions", del).catch(function () {});
-      return self.flush();
+      self.checkDead();
+      // 不要等寫完才處理下一個：大家同時按的時候會排成長隊，晚處理到的就變成「來不及」。
+      // 寫入會自己合併，寫的時候一定是最新的狀態
+      if (loud) self.flush();
     });
+  });
+};
+
+// 有人說某首歌放不出來：房主自己也抓一次，確定檔案真的不見了才記下來，之後大家都會自動改用新查到的片段
+MKHost.prototype.checkDead = function () {
+  var self = this, dead = this.room.deadSongs || {};
+  this.deadSeen = this.deadSeen || {};
+  Object.keys(dead).forEach(function (id) {
+    if (self.deadSeen[id]) return;
+    self.deadSeen[id] = 1;
+    if (!/^b[0-9a-f]+$/.test(id) || dead[id] === "dz" || dead[id] === "vote" || !window.fetch) return;
+    self.loadBank().then(function (list) {
+      var s = list.filter(function (x) { return x.id === id; })[0];
+      if (!s || !/^https?:/.test(s.preview) || s.search) return;
+      return fetch(s.preview, { credentials: "omit", cache: "no-store" }).then(function (r) {
+        if (r.status !== 403 && r.status !== 404 && r.status !== 410) return;
+        self.fb.put("previews/bad1_" + id, "1").catch(function () {});
+        s.preview = ""; s.search = { kw: "", redo: true };
+        self.resolvePreviews([s]);
+      });
+    }).catch(function () {});
   });
 };
 

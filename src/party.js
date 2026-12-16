@@ -113,7 +113,15 @@
       room.addLog("輪到 " + p.name + "（時間軸 " + ms.lines[p.id].length + " 首）");
       var at = ms.cur.clip ? ms.cur.clip.at : room.now();
       room.setTimer(at - room.now() + TL.place * 1000, "p_place", at);
+      room.openGate();
     },
+    clipStep: function (room) {
+      var ms = room.ms, self = this;
+      if (ms.step !== "place" || !ms.cur || !ms.cur.clip) return null;
+      return { sid: ms.cur.songId, clip: ms.cur.clip, move: function () {}, swap: function () { ms.turn--; room.qIdx--; self.next(room); } };
+    },
+    nextSid: function (room) { return room.ms.deck[0] || null; },
+    dropSong: function (room, sid) { room.ms.deck = room.ms.deck.filter(function (id) { return id !== sid; }); },
     act: function (room, pid, a, d) {
       var ms = room.ms, cur = ms.cur;
       if (a === "place") {
@@ -2070,6 +2078,12 @@
       ms.window = (q.clip ? QZ.listen : QZ.answer) * 1000;
       ms.step = "answer";
       room.setTimer(ms.openAt - room.now() + ms.window, "p_ans", ms.openAt);
+      room.openGate();
+    },
+    clipStep: function (room) {
+      var ms = room.ms, self = this;
+      if (ms.step !== "answer" || !ms.q || !ms.q.clip) return null;
+      return { sid: ms.q.sid, clip: ms.q.clip, locked: !!Object.keys(ms.answers || {}).length, move: function (d) { ms.openAt += d; }, swap: function () { ms.done--; self.next(room); } };
     },
     act: function (room, pid, a, d) {
       var ms = room.ms;
@@ -2297,10 +2311,48 @@
       room.qIdx = ms.ci + 1;
       var s = songById(room, ms.calls[ms.ci]);
       ms.cur = { id: s.id, clip: clipOf(room, s, 10, 2, 2000) };
+      ms.again = false; ms.mute = {};
       ms.hits = [];
       ms.step = "listen";
       var at = ms.cur.clip ? ms.cur.clip.at : room.now();
       room.setTimer(at - room.now() + BG.listen * 1000, "p_call", at);
+      room.openGate();
+    },
+    clipStep: function (room) {
+      var ms = room.ms, self = this;
+      if (ms.step !== "listen" || !ms.cur || !ms.cur.clip) return null;
+      return { sid: ms.cur.id, clip: ms.cur.clip, move: function () {}, swap: function () { self.dropSong(room, ms.cur.id); self.next(room); } };
+    },
+    nextSid: function (room) { return room.ms.calls[room.ms.ci + 1] || null; },
+    // 放不出來的歌：從待播清單拿掉，卡上有這首、還沒圈到的人換成後面才會放的歌
+    dropSong: function (room, sid) {
+      var ms = room.ms, at = ms.calls.indexOf(sid), now = at === ms.ci, show = ms.ci, used = {};
+      if (at < 0) return;
+      ms.calls.splice(at, 1);
+      if (at <= ms.ci) ms.ci--;
+      if (now) { // 正在放的這首不算：點錯的鎖定也一起取消
+        ms.wrong = {};
+        for (var q in ms.locks) for (var k in ms.locks[q]) if (ms.locks[q][k] >= show) delete ms.locks[q][k];
+        ms.swapped = show;
+      }
+      ms.calls.forEach(function (id) { var x = songById(room, id); if (x) used[norm(x.title)] = 1; });
+      for (var p in ms.cards) {
+        var card = ms.cards[p], i = card.indexOf(sid);
+        if (i < 0 || ms.marks[p][i]) continue;
+        var later = ms.calls.slice(ms.ci + 1).filter(function (id) { return card.indexOf(id) < 0; });
+        if (!later.length) {
+          // 後面沒有新歌了：從歌單再補一首進來
+          var more = shuffle(room.songs.filter(function (x) { return x.preview && !room.deadSongs[x.id] && ms.pool.indexOf(x.id) < 0 && !used[norm(x.title)]; }))[0];
+          if (!more) continue;
+          used[norm(more.title)] = 1;
+          ms.pool.push(more.id);
+          ms.calls.splice(ms.ci + 2 + Math.floor(Math.random() * Math.max(1, ms.calls.length - ms.ci - 1)), 0, more.id);
+          later = [more.id];
+        }
+        card[i] = pick(later);
+        delete ms.locks[p][i];
+        ms.fresh[p] = { i: i, ci: show };
+      }
     },
     // 這一格的歌已經放過、而且沒圈到（播放中的那首還不算錯過）
     missed: function (room, pid, i) {
@@ -2311,6 +2363,25 @@
       var ms = room.ms;
       var card = ms.cards[pid];
       if (!card) fail("你沒有賓果卡");
+      // 沒聽到：第一次全部的人一起從頭再聽一次；還是沒聲音，一半的人按了就換一首
+      if (a === "again") {
+        if (ms.step !== "listen" || !ms.cur.clip) fail("等下一首歌");
+        if (ms.again) fail("這首已經重播過了");
+        if (room.now() < ms.cur.clip.at) fail("歌還沒開始播");
+        ms.again = true;
+        ms.cur.clip.at = room.now() + 1200;
+        room.addLog(name(room, pid) + " 沒聽到，這首從頭再播一次");
+        return room.setTimer(1200 + BG.listen * 1000, "p_call", ms.cur.clip.at);
+      }
+      if (a === "nosound") {
+        if (ms.step !== "listen" || !ms.again) fail("等下一首歌");
+        ms.mute[pid] = 1;
+        var on = room.players.filter(function (p) { return p.connected !== false && !p.left; });
+        if (on.filter(function (p) { return ms.mute[p.id]; }).length < Math.ceil(on.length / 2)) return;
+        room.markDead(ms.cur.id, "vote");
+        this.dropSong(room, ms.cur.id);
+        return this.next(room);
+      }
       var i = Math.floor(Number(d.i));
       if (!(i >= 0 && i < card.length)) fail("沒有這一格");
       if (a === "swap") {
@@ -2367,6 +2438,7 @@
         playClip: ms.step === "listen" && ms.cur ? ms.cur.clip : null,
         last: rev && cur ? { title: cur.title, artist: cur.artist, onCard: card.indexOf(cur.id) >= 0, hits: ms.hits } : null,
         wrongNow: ms.wrong[pid] === ms.ci, prog: prog,
+        again: !!ms.again, mute: Object.keys(ms.mute || {}), swapped: ms.swapped != null && ms.swapped === ms.ci && ms.step === "listen",
         progress: "第 " + (ms.ci + 1) + " / " + ms.calls.length + " 首",
       };
     },

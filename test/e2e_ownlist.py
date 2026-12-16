@@ -12,7 +12,9 @@ urllib.request.urlopen(BASE + "/_reset")
 with sync_playwright() as pw:
     br = pw.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox", "--autoplay-policy=no-user-gesture-required"])
     ctx = br.new_context(viewport={"width": 390, "height": 844})
-    ctx.add_init_script("window.__srcs=[];const _p=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){window.__srcs.push(this.currentSrc||this.src);return _p.apply(this,arguments)};")
+    # 原曲是先下載到手機裡再播（播放器看到的是 blob:），所以記的是下載的網址；真的有播才算
+    ctx.add_init_script("window.__got=[];const _f=window.fetch;window.fetch=function(u){if(/\\.m4a/.test(String(u)))window.__got.push(String(u));return _f.apply(window,arguments)};Object.defineProperty(window,'__srcs',{get(){return (window.__plays||[]).length?window.__got.concat(window.__plays):[]}});window.__plays=[];")
+    ctx.add_init_script("const _p=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){window.__plays.push(this.currentSrc||this.src);return _p.apply(this,arguments)};")
     a = ctx.new_page()
     a.on("pageerror", lambda e: errs.append(str(e)))
     a.goto(BASE)
