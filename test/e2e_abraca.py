@@ -8,7 +8,7 @@ SHOTS = sys.argv[1] if len(sys.argv) > 1 else "/tmp/abraca/"
 os.makedirs(SHOTS, exist_ok=True)
 NAMES = ["玩家 A", "玩家 B", "玩家 C", "玩家 D", "玩家 E"]
 LONG = ["超級無敵長的玩家名字十二", "Wwwmmm Wwwmm", "Christopher", "表哥", "小全零"]
-SIZES = [(390, 664), (360, 640), (375, 667), (390, 844), (430, 932), (768, 1024), (1440, 900)]
+SIZES = [(390, 664), (393, 659), (360, 640), (375, 667), (390, 844), (430, 932), (768, 1024), (1280, 720), (1440, 900)]
 errs, fails = [], []
 
 # 固定的牌局：照座位順序，玩家 A 先施法
@@ -86,6 +86,18 @@ with sync_playwright() as pw:
                 setr(p, REF)
             check(not bad, f"版面：{n} 人{lab}，{len(SIZES)} 種尺寸 × 4 種狀態都放得下" + ("　" + "；".join(bad[:6]) if bad else ""))
             p.set_viewport_size({"width": 390, "height": 664}); p.wait_for_timeout(700); p.screenshot(path=f"{SHOTS}{n}p{'_long' if lab else ''}.png"); close(ps)
+
+    # 上方的呼吸空間：標題、資訊列、回合列、事件文字、玩家列之間不能貼在一起（390×664 是 iPhone Safari 看得到的大小）
+    GAP = """(()=>{const q=s=>document.querySelector(s).getBoundingClientRect(),r=document.createRange();r.selectNodeContents(document.querySelector('.wz-ev span'));const b=q('.wz-bar'),l=q('.wz-rule'),i=q('.wz-info'),t=q('.wz-turn'),e=r.getBoundingClientRect(),p=q('.wz-ps');return [l.top-b.bottom,i.top-l.bottom,t.top-i.bottom,e.top-t.bottom,p.top-e.bottom].map(x=>Math.round(x*10)/10)})()"""
+    ps = room(5); p = ps[0]; setr(p, REF); p.wait_for_timeout(2600)
+    for w, h in ((390, 664), (375, 667), (390, 844), (430, 932)):
+        p.set_viewport_size({"width": w, "height": h}); p.wait_for_timeout(350); g = p.evaluate(GAP); check(min(g) >= 7, f"上方間距 {w}×{h}：都有 7px 以上 {g}")
+    over = []
+    for w in (360, 375, 390, 393, 402, 430):
+        for h in list(range(640, 700, 5)) + [659, 664, 720, 760, 852]:
+            p.set_viewport_size({"width": w, "height": h}); o = p.evaluate("document.documentElement.scrollHeight-innerHeight")
+            if o > 0: over.append((w, h, o))
+    check(not over, f"五人局：各種手機高度都不用捲動 {over[:5]}"); close(ps)
 
     # ── 四人局：照真的操作玩 ──
     ps = room(4); a, b, c, d = ps; setr(a, REF); a.wait_for_timeout(2700)

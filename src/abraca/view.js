@@ -78,7 +78,10 @@
   }
   function eventLine(P) {
     var tx = P.last ? P.last.text : "", roll = P.roll && tx.indexOf("擲骰") >= 0;
-    return '<div class="wz-ev" aria-live="polite">' + (roll ? C.dice(P.roll) : "") + "<span>" + esc(tx) + "</span></div>";
+    // 愛心就在下面，這裡寫短一點（對局紀錄仍是完整句子）；一行放不下的長句子，字小一點，盡量還是一行
+    tx = tx.replace(/失去 (\d+) 點生命/g, "失去 $1 點").replace("……", "…");
+    var w = 0; for (var i = 0; i < tx.length; i++) w += tx.charCodeAt(i) > 255 ? 1 : .56;
+    return '<div class="wz-ev' + (w > 25 ? " sm" : "") + '" aria-live="polite">' + (roll ? C.dice(P.roll) : "") + "<span>" + esc(tx).replace(/「[^」]{1,8}」/g, "<u>$&</u>") + "</span></div>";
   }
   function players(P, me) {
     var over = ended(P), R = over ? P.result : null;
