@@ -235,6 +235,7 @@
     hgSeen = {}; hgRang = {}; lbHeardShot = 0; unoWild = null; bgSwapMode = false; diceSel = null; tlOpt = null;
     lbSelKey = ckKey = llKey = mfKey = mqKey = wbKey = c13Key = cmKey = qkKey = phKey = mjKey = b2Key = fsKey = cpKey = null;
     wbSel = []; cmBet = []; c13Sel = []; c13Mode = null; c13LogF = "all";
+    if (window.MK_VIEWS) for (var xk in MK_VIEWS) if (MK_VIEWS[xk].reset) MK_VIEWS[xk].reset();
   }
   function attach() {
     listeners.forEach(function (l) { l.close(); });

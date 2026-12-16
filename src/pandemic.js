@@ -370,7 +370,7 @@
       var ms = room.ms;
       ms.turn = (ms.turn + 1) % ms.roles.length;
       if (ms.turn === 0) { ms.turnNo++; room.qIdx = ms.turnNo; }
-      var here = room.players.map(function (p) { return p.id; });
+      var here = room.players.filter(function (p) { return !p.left; }).map(function (p) { return p.id; });
       if (here.length) ms.roles.forEach(function (X, k) { if (here.indexOf(X.owner) < 0) X.owner = here[k % here.length]; });
       ms.left = PD.actions; ms.step = "act"; ms.opsUsed = false; ms.need = null;
       room.setTimer(PD.turn * 1000, "p_turn");

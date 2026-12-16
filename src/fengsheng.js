@@ -7,6 +7,8 @@
   function bannerOf(room, text, sub) { room.banner = { seq: (room.banner ? room.banner.seq : 0) + 1, text: text, sub: sub || "" }; }
   var BOT_NAMES = ["🤖阿財", "🤖小福", "🤖旺旺", "🤖招財", "🤖進寶", "🤖如意"];
   function isBot(id) { return String(id).indexOf("bot") === 0; }
+  // 遊戲中途離開的人：輪到他時由電腦代打，免得整局卡住
+  function gone(room, id) { if (isBot(id)) return false; var p = room.player(id); return !p || !!p.left; }
 
   var FS = { pick: 40, play: 75, pass: 15, counter: 5, rumor: 20, rescue: 10, bot: 1300, hand: 3, draw: 2 };
   var FS_ID = { R: "潛伏戰線", B: "軍情處", G: "神秘人" };
@@ -142,7 +144,7 @@
       this.say(room, "輪到 " + this.nm(ms, p) + "：先出功能牌，再傳出一張情報");
       this.timerFor(room, p, FS.play, "p_play");
     },
-    timerFor: function (room, p, sec, kind) { room.setTimer(isBot(p) ? FS.bot + Math.floor(Math.random() * 700) : sec * 1000, isBot(p) ? kind + "_bot" : kind); },
+    timerFor: function (room, p, sec, kind) { var auto = isBot(p) || gone(room, p); room.setTimer(auto ? FS.bot + Math.floor(Math.random() * 700) : sec * 1000, auto ? kind + "_bot" : kind); },
     act: function (room, pid, a, d) {
       var ms = room.ms, self = this;
       if (ms.step === "over") fail("遊戲結束了");
@@ -364,7 +366,7 @@
         var p = dying[0], doc = ms.order.filter(function (q) { return ms.alive[q] && ms.char[q] === "doctor" && !ms.uses[q].doctor; })[0];
         if (doc) {
           ms.step = "rescue"; ms.rescue = { p: p, doc: doc, rest: who };
-          if (isBot(doc)) { ms.rescue.bot = true; room.setTimer(FS.bot, "p_rescue_bot"); }
+          if (isBot(doc) || gone(room, doc)) { ms.rescue.bot = true; room.setTimer(FS.bot, "p_rescue_bot"); }
           else room.setTimer(FS.rescue * 1000, "p_rescue");
           return;
         }
@@ -552,7 +554,7 @@
       }
       if ((kind === "p_pass" || kind === "p_pass_bot") && ms.step === "pass") {
         var at = ms.flow.at;
-        if (isBot(at)) return this.botPass(room, at);
+        if (kind === "p_pass_bot" || isBot(at)) return this.botPass(room, at);
         if (this.forced(ms)) return this.accept(room, at);
         return this.moveOn(room, false);
       }

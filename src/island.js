@@ -365,7 +365,7 @@
       ms.turn = (ms.turn + 1) % ms.roles.length;
       if (ms.turn === 0) { ms.turnNo++; room.qIdx = ms.turnNo; }
       // 有人離開房間：他的角色交給還在的人
-      var here = room.players.map(function (p) { return p.id; });
+      var here = room.players.filter(function (p) { return !p.left; }).map(function (p) { return p.id; });
       if (here.length) ms.roles.forEach(function (X, k) { if (here.indexOf(X.owner) < 0) X.owner = here[k % here.length]; });
       ms.left = FI.actions; ms.step = "act";
       ms.roles[ms.turn].flew = false;

@@ -132,6 +132,7 @@ function fixedIsland(ms) {
   act(r, p, "nav", { role: 2, tile: two });
   ok(X.pos === two, "領航員帶隊友走 2 格");
   expectErr(() => act(r, p, "nav", { role: 2, tile: M.at(ms, 0, 2) }), "領航員最多帶 2 格");
+  ms.deck = [{ id: "d1", k: "earth" }, { id: "d2", k: "wind" }, { id: "d3", k: "fire" }]; // 不要抽到水位上升，免得有地沉掉
   act(r, p, "end"); fire();
   ms.turn = 1; ms.step = "act"; ms.left = 3;
   Ms.hand = [{ id: "m1", k: "ocean" }, { id: "m2", k: "heli" }];
@@ -150,5 +151,12 @@ function fixedIsland(ms) {
   X.hand.push({ id: "h9", k: "heli" });
   act(r, p, "heli", { role: 2, card: "h9", win: 1 });
   ok(r.status === "ended" && ms.win && ms.final.big === "成功逃離！", "四件寶物、全員在降落場、用直升機：勝利");
+}
+{
+  // 中途離開的人：輪到他的角色時，交給還在的人操作
+  const r = room(2, { coopRoles: 2 }), ms = r.ms, a = r.players[0].id, b = r.players[1].id;
+  r.leaveMid(b);
+  ms.turn = 0; M.nextTurn(r);
+  ok(ms.roles.every((R) => R.owner === a), "中途離開的人，他的角色交給還在房裡的人");
 }
 console.log("全部通過：" + passed + " 項檢查");

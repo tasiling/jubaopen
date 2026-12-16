@@ -7,6 +7,8 @@
   function bannerOf(room, text, sub) { room.banner = { seq: (room.banner ? room.banner.seq : 0) + 1, text: text, sub: sub || "" }; }
   var BOT_NAMES = ["🤖阿財", "🤖小福", "🤖旺旺", "🤖招財", "🤖進寶", "🤖如意"];
   function isBot(id) { return String(id).indexOf("bot") === 0; }
+  // 遊戲中途離開的人：輪到他時由電腦代打，免得整局卡住
+  function gone(room, id) { if (isBot(id)) return false; var p = room.player(id); return !p || !!p.left; }
 
   var EV = { food: 60, play: 150, feed: 60, botMs: 1400, maxStat: 6 };
   // 特性：n 名稱、d 說明、def 是否為防禦特性（智力可以忽略）
@@ -80,7 +82,7 @@
       ms.order.forEach(function (pid) { ms.P[pid].food = null; self.draw(room, pid, 3 + ms.P[pid].sp.length); });
       ms.step = "food";
       this.say(room, "第 " + ms.round + " 回合：每人挑一張牌蓋在水源區當食物卡");
-      ms.order.forEach(function (pid) { if (isBot(pid)) self.botFood(room, pid); });
+      ms.order.forEach(function (pid) { if (isBot(pid) || gone(room, pid)) self.botFood(room, pid); });
       if (this.allFood(ms)) return this.toPlay(room);
       room.setTimer(EV.food * 1000, "p_food");
     },
@@ -103,7 +105,8 @@
     },
     turnTimer: function (room, sec) {
       var ms = room.ms;
-      room.setTimer(isBot(ms.turn) ? EV.botMs + Math.floor(Math.random() * 600) : sec * 1000, isBot(ms.turn) ? "p_bot" : "p_turn");
+      var auto = isBot(ms.turn) || gone(room, ms.turn);
+      room.setTimer(auto ? EV.botMs + Math.floor(Math.random() * 600) : sec * 1000, auto ? "p_bot" : "p_turn");
     },
     act: function (room, pid, a, d) {
       var ms = room.ms, P = ms.P[pid], self = this;
@@ -378,12 +381,12 @@
         ms.order.forEach(function (pid) { if (!ms.P[pid].food) self.botFood(room, pid); });
         return this.toPlay(room);
       }
-      if (ms.step === "play" && (kind === "p_turn" || (kind === "p_bot" && isBot(ms.turn)))) {
+      if (ms.step === "play" && (kind === "p_turn" || kind === "p_bot")) {
         if (kind === "p_bot") return this.botPlay(room, ms.turn);
         this.say(room, this.nm(ms, ms.turn) + " 時間到");
         return this.nextPlay(room);
       }
-      if (ms.step === "feed" && (kind === "p_turn" || (kind === "p_bot" && isBot(ms.turn)))) return this.botFeed(room, ms.turn);
+      if (ms.step === "feed" && (kind === "p_turn" || kind === "p_bot")) return this.botFeed(room, ms.turn);
     },
     view: function (room, pid) {
       var ms = room.ms, self = this, players = {};

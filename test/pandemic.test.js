@@ -88,6 +88,9 @@ ok(Object.keys(PD.PD_CITY).length === 48 && ["B", "Y", "K", "R"].every((c) => Ob
   const R = ms.roles[0];
   R.r = "scientist"; ms.roles[1].r = "medic";
   ms.roles.forEach((X) => { X.pos = "santiago"; });
+  // 清空地圖：開局隨機的方塊可能讓連鎖爆發用光方塊，測試要固定
+  Object.keys(ms.cubes).forEach((k) => { ms.cubes[k] = { B: 0, Y: 0, K: 0, R: 0 }; });
+  ms.supply = { B: 24, Y: 24, K: 24, R: 24 }; ms.outbreaks = 0; ms.ideck = ms.ideck.concat(ms.idis); ms.idis = [];
   const bottom = ms.ideck[0];
   ms.pdeck.push({ id: "e9", t: "epi" }, city("cairo", "c9"));
   R.hand = [1, 2, 3, 4, 5, 6, 7].map((i) => city(Object.keys(PD.PD_CITY)[i], "h" + i));
@@ -95,7 +98,7 @@ ok(Object.keys(PD.PD_CITY).length === 48 && ["B", "Y", "K", "R"].every((c) => Ob
   ok(ms.rate === 1 && ms.cubes[bottom][PD.PD_CITY[bottom][1]] >= 3 || ms.outbreaks > 0, "疫情擴散：感染速度上升、最下面的城市放 3 個方塊");
   ok(ms.step === "discard" && R.hand.length === 8, "手牌超過 7 張要丟牌");
   act(r, p, "discard", { card: "h1" });
-  ok(ms.step === "act" && ms.turn === 1, "丟完牌、感染城市、換人");
+  ok(ms.step === "act" && ms.turn === 1, "丟完牌、感染城市、換人（" + ms.step + "/" + ms.turn + "/" + (ms.lose || "") + "/" + (ms.last && ms.last.text) + "）");
   ms.outbreaks = 7;
   ms.cubes.paris.B = 3;
   ms.ideck.push("paris");

@@ -16,6 +16,7 @@
     return '<span class="fi-card k-' + c.k + (on ? " on" : "") + '"' + (attrs || "") + ">" + GI(FI_IC[c.k], "e") + "<b>" + esc(P.cardName[c.k]) + "</b></span>";
   }
   V.island = {
+    reset: function () { fi = { mode: null, sel: [], role: null, card: null, key: null }; },
     view: function (P) {
       var h = "", R = P.roles[P.turn], mine = P.step === "act" && R.owner === me(), info = P.roleInfo;
       var key = P.step + "|" + P.turn + "|" + P.left + "|" + (P.need == null ? "" : P.need);
@@ -193,6 +194,7 @@
     return s + "</svg>";
   }
   V.pandemic = {
+    reset: function () { pd = { key: null, sel: null, mover: null, mode: null, ev: null, cure: [], fc: [], zoom: pd.zoom, rmFor: null, centered: null }; },
     view: function (P) {
       var h = "", R = P.roles[P.turn], mine = P.step === "act" && R.owner === me(), info = P.roleInfo;
       var key = P.step + "|" + P.turn + "|" + P.left + "|" + (P.need == null ? "" : P.need);
@@ -391,6 +393,7 @@
     return h + "</div>";
   }
   V.evolution = {
+    reset: function () { ev = { key: null, card: null, hunter: null, rep: null }; },
     view: function (P) {
       var h = "", M = me(), myTurn = P.turn === M, mp = P.players[M];
       var key = P.step + "|" + P.turn + "|" + P.round + "|" + (P.last ? P.last.seq : 0);
@@ -499,6 +502,7 @@
   }
   function fsIntel(P, arr) { return '<div class="fs-intel">' + arr.map(function (c) { return '<i class="c' + c.c + '" title="' + P.colName[c.c] + '"></i>'; }).join("") + "</div>"; }
   V.fengsheng = {
+    reset: function () { fs = { key: null, card: null, need: null, tailor: [] }; },
     view: function (P) {
       var h = "", M = me(), Me = P.me, F = P.flow, myTurn = P.turn === M && P.step === "play";
       var key = P.step + "|" + P.turn + "|" + (F ? F.at + F.dir : "") + "|" + (P.pend ? P.pend.f + P.pend.denies : "") + "|" + (P.last ? P.last.seq : 0);

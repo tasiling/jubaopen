@@ -984,7 +984,7 @@
   .fs-rumor, .fs-hand { display: flex; gap: 6px; overflow-x: auto; padding: 8px 2px 4px; } .fs-rumor { justify-content: center; flex-wrap: wrap; }
   .fs-opts { padding: 8px 10px; margin: 6px 0; display: flex; flex-wrap: wrap; gap: 6px; } .fs-opts > small { flex-basis: 100%; font-size: 12px; color: var(--mute); }
 </style>
-<script>window.MK_VERSION="e5763eb436";</script>
+<script>window.MK_VERSION="b192cf3f0a";</script>
 </head>
 <body>
 <div id="app" class="wrap"></div>
@@ -10128,7 +10128,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       ms.turn = (ms.turn + 1) % ms.roles.length;
       if (ms.turn === 0) { ms.turnNo++; room.qIdx = ms.turnNo; }
       // 有人離開房間：他的角色交給還在的人
-      var here = room.players.map(function (p) { return p.id; });
+      var here = room.players.filter(function (p) { return !p.left; }).map(function (p) { return p.id; });
       if (here.length) ms.roles.forEach(function (X, k) { if (here.indexOf(X.owner) < 0) X.owner = here[k % here.length]; });
       ms.left = FI.actions; ms.step = "act";
       ms.roles[ms.turn].flew = false;
@@ -10565,7 +10565,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       var ms = room.ms;
       ms.turn = (ms.turn + 1) % ms.roles.length;
       if (ms.turn === 0) { ms.turnNo++; room.qIdx = ms.turnNo; }
-      var here = room.players.map(function (p) { return p.id; });
+      var here = room.players.filter(function (p) { return !p.left; }).map(function (p) { return p.id; });
       if (here.length) ms.roles.forEach(function (X, k) { if (here.indexOf(X.owner) < 0) X.owner = here[k % here.length]; });
       ms.left = PD.actions; ms.step = "act"; ms.opsUsed = false; ms.need = null;
       room.setTimer(PD.turn * 1000, "p_turn");
@@ -10625,6 +10625,8 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
   function bannerOf(room, text, sub) { room.banner = { seq: (room.banner ? room.banner.seq : 0) + 1, text: text, sub: sub || "" }; }
   var BOT_NAMES = ["🤖阿財", "🤖小福", "🤖旺旺", "🤖招財", "🤖進寶", "🤖如意"];
   function isBot(id) { return String(id).indexOf("bot") === 0; }
+  // 遊戲中途離開的人：輪到他時由電腦代打，免得整局卡住
+  function gone(room, id) { if (isBot(id)) return false; var p = room.player(id); return !p || !!p.left; }
 
   var EV = { food: 60, play: 150, feed: 60, botMs: 1400, maxStat: 6 };
   // 特性：n 名稱、d 說明、def 是否為防禦特性（智力可以忽略）
@@ -10698,7 +10700,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       ms.order.forEach(function (pid) { ms.P[pid].food = null; self.draw(room, pid, 3 + ms.P[pid].sp.length); });
       ms.step = "food";
       this.say(room, "第 " + ms.round + " 回合：每人挑一張牌蓋在水源區當食物卡");
-      ms.order.forEach(function (pid) { if (isBot(pid)) self.botFood(room, pid); });
+      ms.order.forEach(function (pid) { if (isBot(pid) || gone(room, pid)) self.botFood(room, pid); });
       if (this.allFood(ms)) return this.toPlay(room);
       room.setTimer(EV.food * 1000, "p_food");
     },
@@ -10721,7 +10723,8 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
     },
     turnTimer: function (room, sec) {
       var ms = room.ms;
-      room.setTimer(isBot(ms.turn) ? EV.botMs + Math.floor(Math.random() * 600) : sec * 1000, isBot(ms.turn) ? "p_bot" : "p_turn");
+      var auto = isBot(ms.turn) || gone(room, ms.turn);
+      room.setTimer(auto ? EV.botMs + Math.floor(Math.random() * 600) : sec * 1000, auto ? "p_bot" : "p_turn");
     },
     act: function (room, pid, a, d) {
       var ms = room.ms, P = ms.P[pid], self = this;
@@ -10996,12 +10999,12 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
         ms.order.forEach(function (pid) { if (!ms.P[pid].food) self.botFood(room, pid); });
         return this.toPlay(room);
       }
-      if (ms.step === "play" && (kind === "p_turn" || (kind === "p_bot" && isBot(ms.turn)))) {
+      if (ms.step === "play" && (kind === "p_turn" || kind === "p_bot")) {
         if (kind === "p_bot") return this.botPlay(room, ms.turn);
         this.say(room, this.nm(ms, ms.turn) + " 時間到");
         return this.nextPlay(room);
       }
-      if (ms.step === "feed" && (kind === "p_turn" || (kind === "p_bot" && isBot(ms.turn)))) return this.botFeed(room, ms.turn);
+      if (ms.step === "feed" && (kind === "p_turn" || kind === "p_bot")) return this.botFeed(room, ms.turn);
     },
     view: function (room, pid) {
       var ms = room.ms, self = this, players = {};
@@ -11046,6 +11049,8 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
   function bannerOf(room, text, sub) { room.banner = { seq: (room.banner ? room.banner.seq : 0) + 1, text: text, sub: sub || "" }; }
   var BOT_NAMES = ["🤖阿財", "🤖小福", "🤖旺旺", "🤖招財", "🤖進寶", "🤖如意"];
   function isBot(id) { return String(id).indexOf("bot") === 0; }
+  // 遊戲中途離開的人：輪到他時由電腦代打，免得整局卡住
+  function gone(room, id) { if (isBot(id)) return false; var p = room.player(id); return !p || !!p.left; }
 
   var FS = { pick: 40, play: 75, pass: 15, counter: 5, rumor: 20, rescue: 10, bot: 1300, hand: 3, draw: 2 };
   var FS_ID = { R: "潛伏戰線", B: "軍情處", G: "神秘人" };
@@ -11181,7 +11186,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       this.say(room, "輪到 " + this.nm(ms, p) + "：先出功能牌，再傳出一張情報");
       this.timerFor(room, p, FS.play, "p_play");
     },
-    timerFor: function (room, p, sec, kind) { room.setTimer(isBot(p) ? FS.bot + Math.floor(Math.random() * 700) : sec * 1000, isBot(p) ? kind + "_bot" : kind); },
+    timerFor: function (room, p, sec, kind) { var auto = isBot(p) || gone(room, p); room.setTimer(auto ? FS.bot + Math.floor(Math.random() * 700) : sec * 1000, auto ? kind + "_bot" : kind); },
     act: function (room, pid, a, d) {
       var ms = room.ms, self = this;
       if (ms.step === "over") fail("遊戲結束了");
@@ -11403,7 +11408,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
         var p = dying[0], doc = ms.order.filter(function (q) { return ms.alive[q] && ms.char[q] === "doctor" && !ms.uses[q].doctor; })[0];
         if (doc) {
           ms.step = "rescue"; ms.rescue = { p: p, doc: doc, rest: who };
-          if (isBot(doc)) { ms.rescue.bot = true; room.setTimer(FS.bot, "p_rescue_bot"); }
+          if (isBot(doc) || gone(room, doc)) { ms.rescue.bot = true; room.setTimer(FS.bot, "p_rescue_bot"); }
           else room.setTimer(FS.rescue * 1000, "p_rescue");
           return;
         }
@@ -11591,7 +11596,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       }
       if ((kind === "p_pass" || kind === "p_pass_bot") && ms.step === "pass") {
         var at = ms.flow.at;
-        if (isBot(at)) return this.botPass(room, at);
+        if (kind === "p_pass_bot" || isBot(at)) return this.botPass(room, at);
         if (this.forced(ms)) return this.accept(room, at);
         return this.moveOn(room, false);
       }
@@ -14347,6 +14352,7 @@ MKHost.prototype.flush = function () {
     hgSeen = {}; hgRang = {}; lbHeardShot = 0; unoWild = null; bgSwapMode = false; diceSel = null; tlOpt = null;
     lbSelKey = ckKey = llKey = mfKey = mqKey = wbKey = c13Key = cmKey = qkKey = phKey = mjKey = b2Key = fsKey = cpKey = null;
     wbSel = []; cmBet = []; c13Sel = []; c13Mode = null; c13LogF = "all";
+    if (window.MK_VIEWS) for (var xk in MK_VIEWS) if (MK_VIEWS[xk].reset) MK_VIEWS[xk].reset();
   }
   function attach() {
     listeners.forEach(function (l) { l.close(); });
@@ -17441,6 +17447,7 @@ MKHost.prototype.flush = function () {
     return '<span class="fi-card k-' + c.k + (on ? " on" : "") + '"' + (attrs || "") + ">" + GI(FI_IC[c.k], "e") + "<b>" + esc(P.cardName[c.k]) + "</b></span>";
   }
   V.island = {
+    reset: function () { fi = { mode: null, sel: [], role: null, card: null, key: null }; },
     view: function (P) {
       var h = "", R = P.roles[P.turn], mine = P.step === "act" && R.owner === me(), info = P.roleInfo;
       var key = P.step + "|" + P.turn + "|" + P.left + "|" + (P.need == null ? "" : P.need);
@@ -17618,6 +17625,7 @@ MKHost.prototype.flush = function () {
     return s + "</svg>";
   }
   V.pandemic = {
+    reset: function () { pd = { key: null, sel: null, mover: null, mode: null, ev: null, cure: [], fc: [], zoom: pd.zoom, rmFor: null, centered: null }; },
     view: function (P) {
       var h = "", R = P.roles[P.turn], mine = P.step === "act" && R.owner === me(), info = P.roleInfo;
       var key = P.step + "|" + P.turn + "|" + P.left + "|" + (P.need == null ? "" : P.need);
@@ -17816,6 +17824,7 @@ MKHost.prototype.flush = function () {
     return h + "</div>";
   }
   V.evolution = {
+    reset: function () { ev = { key: null, card: null, hunter: null, rep: null }; },
     view: function (P) {
       var h = "", M = me(), myTurn = P.turn === M, mp = P.players[M];
       var key = P.step + "|" + P.turn + "|" + P.round + "|" + (P.last ? P.last.seq : 0);
@@ -17924,6 +17933,7 @@ MKHost.prototype.flush = function () {
   }
   function fsIntel(P, arr) { return '<div class="fs-intel">' + arr.map(function (c) { return '<i class="c' + c.c + '" title="' + P.colName[c.c] + '"></i>'; }).join("") + "</div>"; }
   V.fengsheng = {
+    reset: function () { fs = { key: null, card: null, need: null, tailor: [] }; },
     view: function (P) {
       var h = "", M = me(), Me = P.me, F = P.flow, myTurn = P.turn === M && P.step === "play";
       var key = P.step + "|" + P.turn + "|" + (F ? F.at + F.dir : "") + "|" + (P.pend ? P.pend.f + P.pend.denies : "") + "|" + (P.last ? P.last.seq : 0);

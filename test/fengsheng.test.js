@@ -196,4 +196,14 @@ function pickAll(r) { const ms = r.ms; ms.order.forEach((p) => { if (!ms.char[p]
     ok(r.status === "ended", "電腦和真人能把整局玩完（第 " + ms.turnNo + " 回合結束）：" + ms.final.small);
   }
 }
+{
+  // 中途離開的人：輪到他時由電腦代打
+  const r = room(3), ms = r.ms, gonePid = r.players[1].id;
+  for (const p of ms.order) if (!ms.char[p]) M.act(r, p, "pickChar", { c: ms.opts[p][0] });
+  r.leaveMid(gonePid);
+  M.startTurn(r, gonePid);
+  ok(r.timerKind === "p_play_bot", "離開的人輪到時，用電腦的短倒數");
+  fire();
+  ok(ms.turn !== gonePid || ms.step !== "play", "電腦幫離開的人出完牌");
+}
 console.log("全部通過：" + passed + " 項檢查");
