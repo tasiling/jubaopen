@@ -1482,6 +1482,7 @@ class Room {
       bingoSwaps: [0, 1, 2, 3].indexOf(this.settings.bingoSwaps) >= 0 ? this.settings.bingoSwaps : 2,
       masqSet: this.settings.masqSet || "classic",
       fsSplit: this.settings.fsSplit === "teams" ? "teams" : "mystery",
+      evPlay: this.settings.evPlay === "turns" ? "turns" : "together", evBot: this.settings.evBot === "easy" ? "easy" : "hard",
       islandLevel: this.settings.islandLevel || 2, pandemicLevel: this.settings.pandemicLevel || 4, coopRoles: this.settings.coopRoles || 0,
       bots: Number(this.settings.bots) || 0,
       banker: this.settings.banker || "cpu",

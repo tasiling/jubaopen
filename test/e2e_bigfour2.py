@@ -111,7 +111,7 @@ with sync_playwright() as pw:
     a.evaluate("""() => MK_TEST_ROOM((r, M) => { const ms = r.ms, me = r.players[0].id, bot = ms.order.filter(x => x !== me)[0];
       r.clearTimer();
       ms.P[me].sp = [{ id: 'm1', bs: 3, pop: 3, food: 0, fat: 0, traits: [{ id: 'tc', t: 'carnivore', f: 0 }, { id: 'ti', t: 'intelligence', f: 0 }], hidden: [] }];
-      ms.P[me].hand = [{ id: 'k1', t: 'fat', f: 2 }, { id: 'k2', t: 'horns', f: 1 }];
+      ms.P[me].hand = [{ id: 'k1', t: 'fat', f: 2 }, { id: 'k2', t: 'venom', f: 1 }];
       ms.P[bot].sp = [{ id: 'b1', bs: 2, pop: 2, food: 0, fat: 0, traits: [{ id: 'ts', t: 'shell', f: 0 }], hidden: [] }];
       ms.step = 'feed'; ms.turn = me; ms.k = (ms.order.indexOf(me) - ms.first + ms.order.length) % ms.order.length; ms.hole = 0; })""")
     check(wait_for(lambda: a.locator("[data-a=\"x.hunter\"]").count() == 1), "演化論：有智力的肉食動物可以獵捕")
