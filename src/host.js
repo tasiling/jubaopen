@@ -476,9 +476,18 @@ MKHost.prototype.artistExtras = function (names, bankSongs) {
   return chain.then(function () { return out; });
 };
 
+// 開場標題停多久：音樂類要等大家靜下來聽，停 15 秒；其他遊戲 8 秒。測試站（localhost）預設不停
+var MK_INTRO_MUSIC = ["kill", "relay", "guess", "keyword", "kwchain", "timeline", "hum", "cards", "emoji", "quiz", "fill", "bingo"];
+function mkIntroMs(mode) {
+  var cfg = window.MK_CONFIG || {};
+  if (/localhost/.test(cfg.firebaseUrl || "") && !cfg.intro) return 0;
+  return MK_INTRO_MUSIC.indexOf(mode) >= 0 ? 15000 : 8000;
+}
 MKHost.prototype.makeRoom = function (opts) {
   var self = this;
   return new Room(this.code, {
+    introMs: mkIntroMs,
+    onFail: function (msg) { self.room.players.forEach(function (p) { self.notice(p.id, msg); }); },
     mode: opts.mode,
     demo: opts.demo,
     now: function () { return self.fb.now(); },
@@ -555,7 +564,7 @@ MKHost.prototype.handOver = function () {
   var seen = this.seen || {};
   var next = room.players.filter(function (p) { return p.id !== self.me && !p.left && seen[p.id] && now - (seen[p.id].seen || 0) < 25000; })
     .sort(function (a, b) { return (seen[a.id].joined || 0) - (seen[b.id].joined || 0); })[0];
-  if (room.status === "lobby") room.removePlayer(self.me, self.me); else room.leaveMid(self.me);
+  if (room.status === "lobby" || room.status === "intro") room.removePlayer(self.me, self.me); else room.leaveMid(self.me);
   return this.flush().then(function () {
     self.stop();
     if (next) return self.fb.patch(self.base + "/meta", { host: next.id, hb: FB.SV });
@@ -636,6 +645,8 @@ MKHost.prototype.handle = function (a) {
           if (pickArtist && songs.length < 5) fail("這幾位歌手目前能用的歌只有 " + songs.length + " 首" + (songs.pending && songs.pending.length ? "（還有 " + songs.pending.length + " 首在找試聽，稍等一下）" : "") + "，至少要 5 首，請再多選幾位歌手");
           room.start(pid, songs);
         });
+      case "introReady": return room.introReady(pid);
+      case "introGo": return room.introGo(pid);
       case "play": return room.play(pid, a.cardId, a.target);
       case "endPlay": return room.endPlay(pid);
       case "discard": return room.discard(pid, Array.isArray(a.ids) ? a.ids : Object.values(a.ids || {}));
@@ -652,7 +663,7 @@ MKHost.prototype.handle = function (a) {
         return;
       case "wish": return room.wish(pid, typeof a.mode === "string" && (a.mode === "kill" || a.mode === "relay" || a.mode === "guess" || Room.modes[a.mode]) ? a.mode : "");
       case "leave":
-        if (room.status === "lobby") room.removePlayer(pid, pid); else room.leaveMid(pid);
+        if (room.status === "lobby" || room.status === "intro") room.removePlayer(pid, pid); else room.leaveMid(pid);
         self.fb.del(self.base + "/players/" + pid).catch(function () {});
         return;
       case "settings":

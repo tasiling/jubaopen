@@ -19,6 +19,7 @@ ap.add_argument("--itunes-base", default="", help="測試用：替換 Apple 搜�
 ap.add_argument("--deezer-base", default="", help="測試用：替換 Deezer 網址")
 ap.add_argument("--preview-base", default="", help="測試用：替換內建歌單的試聽網址開頭")
 ap.add_argument("--resolve-gap", type=int, default=0, help="測試用：查試聽的間隔毫秒")
+ap.add_argument("--intro", action="store_true", help="測試用：測試站也顯示開場標題（預設不顯示，測試才不用等）")
 ap.add_argument("--lrclib-base", default="", help="測試用：替換歌詞庫網址")
 ap.add_argument("--kwidx", default="", help="測試用：關鍵字歌詞索引的資料夾")
 ap.add_argument("--out", default=str(DIST))
@@ -53,6 +54,8 @@ for k, v in (("authBase", args.auth_base), ("tokenBase", args.token_base), ("itu
 if args.lrclib_base:
     cfg["lrclibBase"] = args.lrclib_base.rstrip("/")
     cfg["openccUrl"] = args.lrclib_base.rstrip("/") + "/no-opencc.js"
+if args.intro:
+    cfg["intro"] = True
 if args.resolve_gap:
     cfg["resolveGapMs"] = args.resolve_gap
 (out / "config.js").write_text(

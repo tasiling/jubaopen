@@ -150,4 +150,63 @@ for (const mode of ["bingo", "timeline", "cards", "hum", "emoji", "quiz"]) {
   r.act(md, "eye", { clue: 0 });
   ok(r.view(md).party.pad[0].text === "一二三" && !ms.pad[0].capped, "幽靈筆跡：全部看完就不再是沒寫完");
 }
+// ── 開不起來就退回等待室，不會卡在半開的狀態 ──
+for (const mode of ["bingo", "cards", "timeline", "quiz", "fill"]) {
+  timers = [];
+  const r = new Room("1234", opts(mode));
+  for (let i = 0; i < 3; i++) r.addPlayer("玩家" + i, "p" + i);
+  let e = null; try { r.start("p0", songs(8).map((s) => ({ ...s, cat: "jp" }))); } catch (x) { e = x; }
+  ok(e && r.status === "lobby" && !r.view("p0").party && !timers.some((t) => !t.done), mode + "：歌太少開不起來，房間留在等待室");
+  r.start("p0", songs(90).map((s) => ({ ...s, lyricsAll: "" })));
+  ok(r.status === "playing", mode + "：換好歌之後可以正常開始");
+}
+// ── 開場標題 ──
+function introRoom(mode, n, lib) {
+  timers = [];
+  const r = new Room("1234", { ...opts(mode), introMs: () => 15000 });
+  for (let i = 0; i < n; i++) r.addPlayer("玩家" + i, "p" + i);
+  let e = null; try { r.start("p0", lib || []); } catch (x) { e = x; }
+  return { r, e };
+}
+{
+  const { r } = introRoom("guess", 3, songs(60));
+  ok(r.status === "intro" && !r.pending && r.view("p1").intro.sub, "開場標題：先停在標題，題目還沒開始");
+  pass(14000); ok(r.status === "intro", "開場標題：14 秒還在標題");
+  const b = r.banner;
+  pass(1500); ok(r.status === "playing" && r.pending.kind === "guess", "開場標題：15 秒後開始第一題");
+  ok(r.banner === b, "開場標題：開始後不再跳一次大字蓋住畫面");
+}
+{
+  const { r } = introRoom("guess", 3, songs(60));
+  r.player("p2").connected = false;
+  r.introReady("p0"); pass(4000); ok(r.status === "intro", "開場標題：還有人沒準備好，繼續等");
+  r.introReady("p1"); pass(2000); ok(r.status === "intro", "開場標題：都準備好了（離線的不算），倒數 3 秒");
+  pass(1500); ok(r.status === "playing", "開場標題：3 秒後開始");
+}
+{
+  const { r } = introRoom("uno", 2);
+  let e = null; try { r.introGo("p1"); } catch (x) { e = x; }
+  ok(e && r.status === "intro", "開場標題：只有房主可以直接開始");
+  r.introGo("p0"); pass(3500); ok(r.status === "playing", "開場標題：房主直接開始");
+}
+{
+  const { r, e } = introRoom("bingo", 2, songs(8));
+  ok(e && r.status === "lobby", "開場標題：歌太少馬上告訴房主，不用等 15 秒");
+}
+{
+  let { r } = introRoom("undercover", 3), msg = "";
+  r.onFail = (m) => { msg = m; };
+  r.removePlayer("p2", "p2"); pass(16000);
+  ok(r.status === "lobby" && /至少需要 3/.test(msg), "開場標題：有人這時離開、人數不夠，退回等待室並說明原因");
+}
+{
+  let { r } = introRoom("timeline", 2, songs(60));
+  pass(5000); r = takeover(r, songs(60)); pass(11000);
+  ok(r.status === "playing" && r.ms.step === "place", "開場標題：這時換房主，一樣會準時開始");
+}
+{
+  const { r } = introRoom("kill", 2, songs(60));
+  r.abort("p0"); pass(20000);
+  ok(r.status === "lobby", "開場標題：房主可以先不玩，回到等待室");
+}
 console.log("全部通過：" + passed + " 項檢查");

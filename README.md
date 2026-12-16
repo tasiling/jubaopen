@@ -31,3 +31,9 @@ python3 build.py --url http://localhost:8800 --key test-key \
 bun test/fakefb.js 8800 /tmp/mk2dist &       # 假的 Firebase
 python3 test/e2e.py                          # 瀏覽器整合測試
 ```
+
+測試站（localhost）預設不顯示開場標題，測試才不用每局等 15 秒；要測開場標題時，`build.py` 加 `--intro`，再跑 `test/e2e_intro.py`。
+
+```
+sh test/run_intro.sh                         # 開場標題的整合測試
+```

@@ -850,6 +850,8 @@ class Room {
     this.settings = { questions: 10 };
     this.timerKind = null;
     this.onLearn = opts.onLearn || null;
+    this.onFail = opts.onFail || null;
+    this.introMs = opts.introMs || null; // 開場標題停多久：(玩法) => 毫秒，沒給就直接開始
     this.lastResult = null;
     this.players = [];
     this.hostId = null;
@@ -883,6 +885,7 @@ class Room {
     this.gid = ""; // 這一局的代號：畫面用它分辨「換了一局」，清掉上一局留下的選取與記號
     this.laters = [];
     this.waitOff = null;
+    this.intro = null;
     this.clearTimer();
   }
 
@@ -909,7 +912,7 @@ class Room {
   }
 
   removePlayer(byId, pid) {
-    if (this.status !== "lobby") fail("遊戲進行中無法移除玩家");
+    if (this.status !== "lobby" && this.status !== "intro") fail("遊戲進行中無法移除玩家");
     if (byId !== pid && byId !== this.hostId) fail("只有房主可以移除其他玩家");
     const p = this.player(pid);
     if (!p) return;
@@ -923,6 +926,57 @@ class Room {
   start(byId, librarySongs) {
     if (this.status !== "lobby") fail("遊戲已經開始");
     if (byId !== this.hostId) fail("只有房主可以開始遊戲");
+    const M = Room.modes[this.mode];
+    const minP = M ? M.minPlayers : this.mode === "kill" ? 2 : 1;
+    if (this.players.length < minP) fail("這個玩法至少需要 " + minP + " 位玩家");
+    const ms = this.introMs ? this.introMs(this.mode) : 0;
+    if (!ms) return this.launch(librarySongs);
+    // 先用分身試開一次：人數不對、歌太少這類問題馬上告訴房主，不用等標題跑完才發現
+    const dry = new Room(this.code, { mode: this.mode, demo: this.useDemo, now: this.now, schedule: () => 0, cancel: () => {} });
+    dry.settings = JSON.parse(JSON.stringify(this.settings));
+    dry.players = this.players.map((p) => ({ ...p, hand: [] }));
+    dry.hostId = this.hostId;
+    dry.launch(librarySongs);
+    const b = dry.banner || {};
+    this.resetGame();
+    this.gid = rid(6);
+    this.songs = librarySongs || [];
+    this.status = "intro";
+    this.log = [];
+    this.intro = { ready: {}, text: b.text || "", sub: b.sub || "" };
+    this.setTimer(ms, "intro");
+  }
+  // 開場標題：大家都按「準備好了」，或房主按「直接開始」，就剩 3 秒倒數
+  introReady(pid) {
+    if (this.status !== "intro") return;
+    if (!this.player(pid)) fail("找不到玩家");
+    this.intro.ready[pid] = true;
+    if (this.players.every((p) => p.connected === false || this.intro.ready[p.id])) this.introSoon();
+  }
+  introGo(byId) {
+    if (byId !== this.hostId) fail("只有房主可以直接開始");
+    if (this.status === "intro") this.introSoon();
+  }
+  introSoon() { if (this.timerEndsAt - this.now() > 3000) this.setTimer(3000, "intro"); }
+  introEnd() {
+    const songs = this.songs, before = this.banner;
+    try { this.launch(songs); } catch (e) {
+      if (!(e instanceof GameError)) console.error(e);
+      this.addLog("沒辦法開始：" + e.message);
+      if (this.onFail) this.onFail("沒辦法開始：" + e.message);
+      return;
+    }
+    this.banner = before; // 標題和說明剛剛已經看過，不要再跳一次蓋住畫面
+  }
+  // 真正開局。開不起來（歌太少、人數不對）就退回等待室，不會卡在半開的狀態
+  launch(librarySongs) {
+    try { return this.deal(librarySongs); } catch (e) {
+      this.resetGame();
+      this.status = "lobby";
+      throw e;
+    }
+  }
+  deal(librarySongs) {
     const M = Room.modes[this.mode];
     const minP = M ? M.minPlayers : this.mode === "kill" ? 2 : 1;
     if (this.players.length < minP) fail("這個玩法至少需要 " + minP + " 位玩家");
@@ -977,7 +1031,7 @@ class Room {
   // 房主中途結束這一局（有人離開、卡住時的出口）
   abort(byId) {
     if (byId !== this.hostId) fail("只有房主可以結束這一局");
-    if (this.status !== "playing") fail("遊戲沒有在進行");
+    if (this.status !== "playing" && this.status !== "intro") fail("遊戲沒有在進行");
     this.backToLobby("房主結束了這一局，回到等待室");
   }
   backToLobby(text) {
@@ -1217,6 +1271,7 @@ class Room {
   }
   // 計時器到時的處理（用名稱分派，房主交接後才能重新排程）
   fireTimer(kind) {
+    if (kind === "intro") { if (this.status === "intro") this.introEnd(); return; }
     if (Room.modes[this.mode]) { if (this.status === "playing") Room.modes[this.mode].timer(this, kind); return; }
     const pd = this.pending;
     if (kind === "grab") {
@@ -1785,7 +1840,7 @@ class Room {
       turnIdx: this.turnIdx, round: this.round, phase: this.phase, stage: this.stage, pending: this.pending,
       usedSongIds: Array.from(this.usedSongIds), winnerId: this.winnerId, scores: this.scores, streak: this.streak,
       qIdx: this.qIdx, qTotal: this.qTotal, timerKind: this.timerKind, timerEndsAt: this.timerEndsAt, timerStartsAt: this.timerStartsAt,
-      ms: this.ms, gid: this.gid, laters: this.laters, keepSongs: this.keepSongs(),
+      ms: this.ms, gid: this.gid, laters: this.laters, intro: this.intro, keepSongs: this.keepSongs(),
     };
   }
   // 這一局正在用到的歌（賓果卡、題目、手上的歌卡…）。新房主查到的歌單可能少幾首，沒有這份的話畫面會整個壞掉
@@ -1808,7 +1863,7 @@ class Room {
   }
   restore(snap, songs) {
     const keys = ["mode", "settings", "useDemo", "players", "hostId", "status", "log", "logSeq", "banner", "lastResult", "deck", "discardPile",
-      "turnIdx", "round", "phase", "stage", "pending", "winnerId", "scores", "streak", "qIdx", "qTotal", "ms", "gid"];
+      "turnIdx", "round", "phase", "stage", "pending", "winnerId", "scores", "streak", "qIdx", "qTotal", "ms", "gid", "intro"];
     for (const k of keys) if (snap[k] !== undefined) this[k] = snap[k];
     this.players = this.players || [];
     this.log = this.log || [];
@@ -1895,6 +1950,7 @@ class Room {
     return {
       code: this.code,
       gid: this.gid,
+      intro: this.intro ? { ready: Object.keys(this.intro.ready), text: this.intro.text, sub: this.intro.sub } : null,
       status: this.status,
       hostId: this.hostId,
       me: pid,

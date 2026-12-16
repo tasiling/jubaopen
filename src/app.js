@@ -570,6 +570,7 @@
     var html;
     if (!session || !S) html = homeView();
     else if (S.status === "lobby") html = lobbyView();
+    else if (S.status === "intro") html = introView();
     else html = gameView();
     if (newVer) html = '<div class="update-bar"><span>✨ 網站有新版本了</span><button class="btn small primary" data-a="reloadApp">更新</button></div>' + html;
     var next = document.createElement("div");
@@ -824,6 +825,26 @@
         (m === shown ? '<i class="now-badge">現在</i>' : "") + (who.length ? '<i class="wish-badge">🙋' + who.map(function (pid) { return P(pid).name; }).map(esc).join("、") + "</i>" : "") + "</button>";
     }).join("") + "</div></div>";
     h += '<p><button class="btn ghost small" data-a="leave">離開房間</button></p>';
+    return h;
+  }
+
+  // 開場標題：先讓大家看清楚要玩什麼、準備好，再開始
+  function introView() {
+    var I = S.intro || { ready: [] }, MD = MODES[S.mode] || {}, R = RULES[S.mode] || {}, iAmHost = S.hostId === S.me;
+    var ready = I.ready.indexOf(S.me) >= 0, left = Math.max(0, Math.ceil((S.timerEndsAt - fb.now()) / 1000));
+    var sub = (I.text && I.text !== MD.name ? I.text + "：" : "") + (I.sub || "");
+    var h = '<div class="topbar">' + logoMini() + '<button class="pill pill-btn" data-a="volToggle">🔊 <span data-vol-label>' + Math.round(vol * 100) + '%</span></button><span class="pill">房號 ' + esc(S.code) + "</span></div>";
+    if (volOpen) h += '<div class="card">' + volControl() + (soundHelp ? soundHelpBox() : "") + "</div>";
+    h += '<div class="card intro-card g-' + (MD.group || "sing") + '"><span class="gicon">' + GI(S.mode) + '</span><div class="intro-title' + (Array.from(MD.name || "").length > 5 ? " long" : "") + '">' + esc(MD.name || "") + "</div>";
+    if (MD.variant) h += '<div class="intro-var">' + (S.mode === "kwchain" ? "接力版" : "搶答版") + "</div>";
+    h += '<div class="intro-text">' + esc(introOf(S.mode)) + "</div>";
+    if (sub) h += '<div class="intro-sub">' + esc(sub) + "</div>";
+    if (R.win && R.win.length) h += '<div class="intro-win"><b>🏆 怎麼贏</b>' + esc(R.win[0]) + "</div>";
+    h += '<div class="intro-count"><b data-left="' + S.timerEndsAt + '">' + left + "</b><small>秒後開始</small></div>";
+    h += '<div class="intro-who">' + S.players.map(function (p) { var ok = I.ready.indexOf(p.id) >= 0; return '<span class="' + (ok ? "ok" : "") + (p.connected ? "" : " off") + '">' + (ok ? "✅ " : "") + esc(p.name) + (p.connected ? "" : "（離線）") + "</span>"; }).join("") + "</div>";
+    h += '<button class="btn primary full go" data-a="introReady"' + (ready ? " disabled" : "") + ">" + (ready ? "等大家準備好…" : "準備好了") + "</button>";
+    h += '<div class="muted small-t">' + (MD.songs === true ? "把音量打開。" : "") + "大家都準備好，就會提早開始。</div></div>";
+    h += '<p class="intro-foot">' + (iAmHost ? '<button class="btn ghost small" data-a="introGo">直接開始</button> <button class="btn ghost small" data-a="abortYes">先不玩，回房間</button>' : '<button class="btn ghost small" data-a="leave">離開房間</button>') + "</p>";
     return h;
   }
 
@@ -2889,6 +2910,7 @@
       var ends = +el.getAttribute("data-ends"), total = +el.getAttribute("data-total") || 1;
       el.style.width = Math.max(0, Math.min(100, ((ends - now) / total) * 100)) + "%";
     });
+    document.querySelectorAll("[data-left]").forEach(function (el) { el.textContent = Math.max(0, Math.ceil((+el.getAttribute("data-left") - now) / 1000)); });
     document.querySelectorAll("[data-ends-t]").forEach(function (el) {
       var st = +el.getAttribute("data-start") || 0;
       el.textContent = now < st ? "音樂播放後開始倒數" : "剩 " + Math.max(0, Math.ceil((+el.getAttribute("data-ends-t") - now) / 1000)) + " 秒";
@@ -2947,6 +2969,8 @@
       if (S.hostId === S.me) return send({ t: "settings", mode: v });
       return send({ t: "wish", mode: (S.wishes || {})[S.me] === v ? "" : v });
     }
+    if (a === "introReady") { b.disabled = true; return send({ t: "introReady" }); }
+    if (a === "introGo") { b.disabled = true; return send({ t: "introGo" }); }
     if (a === "again") { libCount = null; return send({ t: "again" }); }
     if (a === "forget") { clearSession(); S = null; return render(); }
     if (a === "create" || a === "join") {
