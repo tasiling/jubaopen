@@ -682,6 +682,7 @@ MKHost.prototype.handle = function (a) {
         if (a.c13Acts === "turn" || a.c13Acts === "glass") room.settings.c13Acts = a.c13Acts;
         if (a.bingoSwaps !== undefined && [0, 1, 2, 3].indexOf(Number(a.bingoSwaps)) >= 0) room.settings.bingoSwaps = Number(a.bingoSwaps);
         if (a.masqSet === "classic" || a.masqSet === "random") room.settings.masqSet = a.masqSet;
+        if (a.fsSplit === "mystery" || a.fsSplit === "teams") room.settings.fsSplit = a.fsSplit;
         if ([1, 2, 3, 4].indexOf(Number(a.islandLevel)) >= 0) room.settings.islandLevel = Number(a.islandLevel);
         if ([4, 5, 6].indexOf(Number(a.pandemicLevel)) >= 0) room.settings.pandemicLevel = Number(a.pandemicLevel);
         if ([2, 3, 4].indexOf(Number(a.coopRoles)) >= 0) room.settings.coopRoles = Number(a.coopRoles);

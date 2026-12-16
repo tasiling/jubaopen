@@ -804,6 +804,10 @@
         h += '<div class="muted small-t">電腦玩家</div><div class="seg">' + bopts.map(function (n) { return '<button data-a="setBots" data-v="' + n + '" class="' + (bnow === n ? "on" : "") + '">' + (n ? "🤖 " + n + " 位" : "不加") + "</button>"; }).join("") + "</div><div class=\"muted small-t\">" + (S.players.length + bnow) + " 個位子" + (S.mode === "big2" && S.players.length + bnow === 3 ? "（三人版：每人 17 張）" : "") + (S.mode === "mjjp" && S.players.length + bnow === 3 ? "（三麻）" : "") + "</div>";
       }
       if (S.mode === "blackjack" || S.mode === "tenhalf") h += '<div class="muted small-t">莊家</div><div class="seg"><button data-a="setBanker" data-v="cpu" class="' + (S.banker === "rotate" ? "" : "on") + '">🤖 電腦當莊家</button><button data-a="setBanker" data-v="rotate" class="' + (S.banker === "rotate" ? "on" : "") + '">大家輪流當</button></div>';
+      if (S.mode === "fengsheng") {
+        var fsSeat = S.players.length + Math.min(Number(S.bots) || 0, Math.max(0, MD.seats[1] - S.players.length)), fsT = S.fsSplit === "teams";
+        if (fsSeat === 4) h += '<div class="muted small-t">4 個位子的陣營</div><div class="seg wrap"><button data-a="setFsSplit" data-v="mystery" class="' + (fsT ? "" : "on") + '">1 紅、1 藍、2 神秘人</button><button data-a="setFsSplit" data-v="teams" class="' + (fsT ? "on" : "") + '">2 紅對 2 藍</button></div><div class="muted small-t">' + (fsT ? "兩兩一隊，沒有神秘人：同隊有人收到 3 張自己顏色的情報，或對方兩人都陣亡，就獲勝。隊友是誰要自己推理。" : "紅方、藍方各一人，兩位神秘人各有祕密任務。") + "</div>";
+      }
       if (S.mode === "masq") h += '<div class="muted small-t">面具組合</div><div class="seg"><button data-a="setMasqSet" data-v="classic" class="' + (S.masqSet === "random" ? "" : "on") + '">經典</button><button data-a="setMasqSet" data-v="random" class="' + (S.masqSet === "random" ? "on" : "") + '">隨機</button></div><div class="muted small-t">' + (S.masqSet === "random" ? "每場隨機挑面具，一定有法官；可能出現騙子、審判官、寡婦、農夫。" : "依人數用固定的面具：國王、皇后、法官、主教、小偷等。") + "</div>";
       if (MODES[S.mode].coop) {
         var nr = Math.max(2, Math.min(4, Math.max(Number(S.coopRoles) || 0, S.players.length)));
@@ -830,7 +834,7 @@
         }
       }
     }
-    else { var extra = ((MODES[S.mode].counts ? "，" + MODES[S.mode].label + " " + (MODES[S.mode].countLabels ? MODES[S.mode].countLabels[S.qTotalSetting] || S.qTotalSetting : S.qTotalSetting + MODES[S.mode].unit) : "") + (S.mode === "hum" ? "，" + (S.humStyle === "zhuyin" ? "隨機注音" : "用哼的") : "") + (S.mode === "liarbar" ? (S.liarDevil === "on" ? "，有惡魔牌" : "，沒有惡魔牌") : "") + (S.mode === "uno" ? (S.unoStack === "off" ? "，+2／+4 不疊加" : "，+2／+4 可以疊加") : "") + (S.mode === "masq" ? (S.masqSet === "random" ? "，隨機面具" : "，經典面具") : "") + (MODES[S.mode].seats && Number(S.bots) ? "，電腦 " + S.bots + " 位" : "") + (S.mode === "blackjack" || S.mode === "tenhalf" ? (S.banker === "rotate" ? "，輪流當莊" : "，電腦當莊") : "") + (S.mode === "guess" ? "，難度：" + guessLvName(S.guessLevel) + "（" + guessLvDesc(S.guessLevel) + "）" : "")); if (extra) h += '<div class="setting-sum">房主的設定：' + extra.replace(/^，/, "") + "</div>"; }
+    else { var extra = ((MODES[S.mode].counts ? "，" + MODES[S.mode].label + " " + (MODES[S.mode].countLabels ? MODES[S.mode].countLabels[S.qTotalSetting] || S.qTotalSetting : S.qTotalSetting + MODES[S.mode].unit) : "") + (S.mode === "hum" ? "，" + (S.humStyle === "zhuyin" ? "隨機注音" : "用哼的") : "") + (S.mode === "liarbar" ? (S.liarDevil === "on" ? "，有惡魔牌" : "，沒有惡魔牌") : "") + (S.mode === "uno" ? (S.unoStack === "off" ? "，+2／+4 不疊加" : "，+2／+4 可以疊加") : "") + (S.mode === "masq" ? (S.masqSet === "random" ? "，隨機面具" : "，經典面具") : "") + (S.mode === "fengsheng" && S.fsSplit === "teams" && S.players.length + (Number(S.bots) || 0) === 4 ? "，2 紅對 2 藍" : "") + (MODES[S.mode].seats && Number(S.bots) ? "，電腦 " + S.bots + " 位" : "") + (S.mode === "blackjack" || S.mode === "tenhalf" ? (S.banker === "rotate" ? "，輪流當莊" : "，電腦當莊") : "") + (S.mode === "guess" ? "，難度：" + guessLvName(S.guessLevel) + "（" + guessLvDesc(S.guessLevel) + "）" : "")); if (extra) h += '<div class="setting-sum">房主的設定：' + extra.replace(/^，/, "") + "</div>"; }
     function nameOf(list, k) { return (list.filter(function (x) { return x[0] === k; })[0] || [k, k])[1]; }
     var lib = S.lib || {}, thNames = (lib.cats || ["zh"]).map(function (c) { return nameOf(CATS, c); }).join("、") + "的" + (lib.themes || ["hot"]).map(function (t) { return nameOf(THEMES, t); }).join("、");
     if (lib.pickBy === "artist") thNames = (lib.artists || []).length ? (lib.artists.length > 4 ? lib.artists.slice(0, 4).join("、") + " 等 " + lib.artists.length + " 位歌手" : lib.artists.join("、")) + "的歌" : "還沒選歌手";
@@ -3159,6 +3163,7 @@
     if (a === "bgSwap") { bgSwapMode = false; return send({ t: "act", a: "swap", i: Number(v) }); }
     if (a === "reloadApp") { location.reload(); return; }
     if (a === "setMasqSet") return send({ t: "settings", masqSet: v });
+    if (a === "setFsSplit") return send({ t: "settings", fsSplit: v });
     if (a === "setBots") return send({ t: "settings", bots: Number(v) });
     if (a === "setBanker") return send({ t: "settings", banker: v });
     if (a === "cmBet") { var bi3 = cmBet.indexOf(Number(v)); if (bi3 >= 0) cmBet.splice(bi3, 1); else if (cmBet.length < 3) cmBet.push(Number(v)); return render(); }

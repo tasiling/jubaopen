@@ -256,4 +256,32 @@ function pickAll(r) { const ms = r.ms; ms.order.forEach((p) => { if (!ms.char[p]
   while (r.status === "playing" && rounds < 3000) { fire(); rounds++; if (ms.step === "pass" && !M.forced(ms) && !String(ms.flow.at).startsWith("bot")) act(r, ms.flow.at, "decline"); else if (ms.step === "pass" && !String(ms.flow.at).startsWith("bot")) act(r, ms.flow.at, "accept"); else if (ms.step === "play" && !String(ms.turn).startsWith("bot")) { const H = ms.hand[ms.turn]; if (!H.length) { fire(); continue; } const others = ms.order.filter((p) => p !== ms.turn && ms.alive[p]); act(r, ms.turn, "send", { card: H[0].id, target: others[0] }); } else if (ms.step === "rumor" && !String(ms.rumor.order[ms.rumor.k]).startsWith("bot")) act(r, ms.rumor.order[ms.rumor.k], "rumorPick", { card: ms.rumor.cards[0].id }); else if (ms.step === "rescue" && !String(ms.rescue.doc).startsWith("bot")) act(r, ms.rescue.doc, "rescue", { yes: 1 }); }
   ok(r.status === "ended", "加了截獲、調虎離山的電腦，整局還是能玩完（" + rounds + " 步）");
 }
+{
+  // 4 個位子：預設 1 紅 1 藍 2 神秘人；房主可改 2 紅對 2 藍
+  const r0 = room(1, { bots: 3 }), m0 = r0.ms;
+  ok(m0.order.map((p) => m0.id[p]).sort().join("") === "BGGR", "4 人預設：紅 1、藍 1、神秘人 2");
+  const r = room(1, { bots: 3, fsSplit: "teams" }), ms = r.ms, me = r.players[0].id;
+  ok(ms.order.map((p) => ms.id[p]).sort().join("") === "BBRR" && !Object.keys(ms.mission).length, "2 紅對 2 藍：沒有神秘人、沒有祕密任務");
+  const probes = ms.deck.concat(...ms.order.map((p) => ms.hand[p])).filter((c) => c.f === "probe");
+  ok(probes.length && probes.every((c) => c.pe.charAt(0) !== c.pe.charAt(1)), "2 紅對 2 藍的試探牌：紅藍一定一摸一棄");
+  const v = M.view(r, me);
+  ok(v.teams && v.split.join(",") === "2,2,0", "畫面拿得到陣營分配");
+  const r5 = room(1, { bots: 4, fsSplit: "teams" });
+  ok(r5.ms.order.map((p) => r5.ms.id[p]).sort().join("") === "BBGRR", "5 人不受 2 紅對 2 藍設定影響");
+  // 對方兩人都陣亡：活著的這隊獲勝
+  pickAll(r);
+  const reds = ms.order.filter((p) => ms.id[p] === "R"), blues = ms.order.filter((p) => ms.id[p] === "B");
+  ms.alive[blues[0]] = false; ok(!M.checkEnd(r), "藍方還有一人活著，遊戲繼續");
+  ms.alive[blues[1]] = false; ok(M.checkEnd(r) && r.status === "ended" && ms.winners.join() === reds.join(), "藍方全部陣亡，紅方獲勝");
+}
+{
+  // 2 紅對 2 藍：電腦整局能玩完
+  let ends = 0;
+  for (let g = 0; g < 20; g++) {
+    const r = room(1, { bots: 3, fsSplit: "teams" }), ms = r.ms; let k = 0;
+    while (r.status === "playing" && k < 4000) { fire(); k++; }
+    if (r.status === "ended") ends++;
+  }
+  ok(ends === 20, "2 紅對 2 藍：20 局電腦對打都能結束（" + ends + "）");
+}
 console.log("全部通過：" + passed + " 項檢查");

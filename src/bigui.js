@@ -515,10 +515,11 @@
     return false;
   }
   // 試探牌上的指示：紅、藍、神秘人各要摸還是棄
-  function fsPe(pe) { return '<small class="fs-pe">' + FS_IDS.map(function (id, i) { var d = pe.charAt(i) === "d"; return '<i class="' + (d ? "d" : "x") + '">' + FS_IDN[id] + (d ? "摸" : "棄") + "</i>"; }).join("") + "</small>"; }
+  function fsIdsIn(P) { return FS_IDS.filter(function (id, i) { return !P || !P.split || P.split[i] > 0; }); }
+  function fsPe(pe, P) { return '<small class="fs-pe">' + fsIdsIn(P).map(function (id) { var i = FS_IDS.indexOf(id); var d = pe.charAt(i) === "d"; return '<i class="' + (d ? "d" : "x") + '">' + FS_IDN[id] + (d ? "摸" : "棄") + "</i>"; }).join("") + "</small>"; }
   function fsCard(P, c, attrs, on, big) {
     return '<div class="fs-card c' + c.c + (on ? " on" : "") + (big ? " big" : "") + '"' + (attrs || "") + '><span class="fs-m">' + GI(FS_MIC[c.m], "e") + P.methodName[c.m] + "</span><b>" + esc(P.funcs[c.f].n) + "</b>" +
-      (c.pe ? fsPe(c.pe) : "") + '<i class="fs-col">' + P.colName[c.c] + "</i></div>";
+      (c.pe ? fsPe(c.pe, P) : "") + '<i class="fs-col">' + P.colName[c.c] + "</i></div>";
   }
   function fsChip(P, c) { return '<span class="fs-chip c' + c.c + '">' + esc(P.funcs[c.f].n) + "</span>"; }
   function fsIntel(P, arr) { return '<div class="fs-intel">' + arr.map(function (c) { return '<i class="c' + c.c + '" title="' + P.colName[c.c] + '"></i>'; }).join("") + "</div>"; }
@@ -531,7 +532,7 @@
     return "";
   }
   // 試探的結果代表他可能是哪些陣營
-  function fsGuess(pe, res) { return FS_IDS.filter(function (id, i) { return (pe.charAt(i) === "d") === (res === "draw"); }).map(function (id) { return FS_IDN[id]; }).join("或"); }
+  function fsGuess(pe, res, P) { return fsIdsIn(P).filter(function (id) { return (pe.charAt(FS_IDS.indexOf(id)) === "d") === (res === "draw"); }).map(function (id) { return FS_IDN[id]; }).join("或"); }
   function fsFeed(P) {
     var list = (P.feed || []).slice().reverse().slice(0, 6);
     if (!list.length) return "";
@@ -574,7 +575,7 @@
         var ch = Me.char && P.chars[Me.char], st = Me.char ? fsSkillState(P) : "";
         h += '<div class="fs-me" style="--fc:' + FS_FC[Me.id] + '"><div class="fs-id"><span>你的身分</span><b>' + P.idName[Me.id] + "</b>" + (Me.id === "G" && Me.missionInfo ? "<small>任務「" + esc(Me.missionInfo.n) + "」：" + esc(Me.missionInfo.d) + "</small>" : "<small>同陣營有人收到 3 張" + P.colName[Me.id] + "情報就獲勝</small>") + "</div>" +
           (ch ? '<div class="fs-ch"><span>' + esc(ch.n) + "「" + esc(ch.s) + "」</span><em>" + FS_SKN[FS_SKT[Me.char]] + (st ? "・" + st : "") + "</em><small>" + esc(ch.d) + "</small></div>" : "") + "</div>";
-        if (Me.secret && Me.secret.length) h += '<details class="fs-sec"><summary>你的試探紀錄（' + Me.secret.length + "）</summary>" + Me.secret.map(function (x) { return x.pe ? "<p>試探 " + fsN(P, x.t) + "（" + FS_IDS.map(function (id, i) { return FS_IDN[id] + (x.pe.charAt(i) === "d" ? "摸" : "棄"); }).join("、") + "）：他" + (x.res === "draw" ? "摸牌" : "棄牌") + "，所以他是<b>" + fsGuess(x.pe, x.res) + "</b></p>" : ""; }).join("") + '<p class="muted">管家的技能可以騙過試探一次以上，別全信。</p></details>';
+        if (Me.secret && Me.secret.length) h += '<details class="fs-sec"><summary>你的試探紀錄（' + Me.secret.length + "）</summary>" + Me.secret.map(function (x) { return x.pe ? "<p>試探 " + fsN(P, x.t) + "（" + fsIdsIn(P).map(function (id) { return FS_IDN[id] + (x.pe.charAt(FS_IDS.indexOf(id)) === "d" ? "摸" : "棄"); }).join("、") + "）：他" + (x.res === "draw" ? "摸牌" : "棄牌") + "，所以他是<b>" + fsGuess(x.pe, x.res, P) + "</b></p>" : ""; }).join("") + '<p class="muted">管家的技能可以騙過試探一次以上，別全信。</p></details>';
       }
       if (P.step === "pick" && Me && Me.opts) {
         h += '<div class="fs-picks">' + Me.opts.map(function (k) { var c = P.chars[k]; return '<button class="fs-pick" data-a="x.pick" data-v="' + k + '"><b>' + esc(c.n) + "</b><span>技能「" + esc(c.s) + "」・" + FS_SKN[FS_SKT[k]] + "</span><small>" + esc(c.d) + "</small></button>"; }).join("") + "</div>";
@@ -603,7 +604,7 @@
         h += '<div class="fs-flow"><div class="fs-env">' + (F.card ? fsCard(P, F.card, "", false, true) : '<div class="fs-back">' + GI(FS_MIC[F.m], "e") + "<b>" + P.methodName[F.m] + "</b><small>看不到內容</small></div>") + '</div><div class="fs-ft"><b>' + fsN(P, F.from) + " → " + fsN(P, F.at) + "</b><small>" + P.methodName[F.m] + (F.m !== "zhi" ? (F.dir > 0 ? "・往下家傳" : "・往上家傳") : "") + (forcedTxt ? "・" + forcedTxt : "") + "</small></div></div>";
       }
       if (pd) h += '<div class="fs-pend">' + fsChip(P, pd.card) + "<div><b>" + fsN(P, pd.by) + " 打出【" + esc(P.funcs[pd.f].n) + "】" + (pd.t ? "→ " + fsN(P, pd.t) : "") + "</b><small>" + esc(P.funcs[pd.f].d) + "</small><small>" + (pd.denies ? "已被識破 " + pd.denies + " 次" + (pd.denies % 2 ? "（目前失效）" : "（目前有效）") : "其他人可以在幾秒內打出【識破】讓它失效") + "</small></div></div>";
-      if (P.probeShow) { var ps = P.probeShow; h += '<div class="desc">' + (ps.by === M ? "你的試探：" + fsN(P, ps.t) + (ps.res === "draw" ? " 摸了牌" : " 棄了牌") + "，所以他是 <b>" + fsGuess(ps.pe, ps.res) + "</b>" : fsN(P, ps.by) + " 試探 " + fsN(P, ps.t) + "：他" + (ps.res === "draw" ? "摸了 1 張牌" : "棄了 1 張牌")) + "</div>"; }
+      if (P.probeShow) { var ps = P.probeShow; h += '<div class="desc">' + (ps.by === M ? "你的試探：" + fsN(P, ps.t) + (ps.res === "draw" ? " 摸了牌" : " 棄了牌") + "，所以他是 <b>" + fsGuess(ps.pe, ps.res, P) + "</b>" : fsN(P, ps.by) + " 試探 " + fsN(P, ps.t) + "：他" + (ps.res === "draw" ? "摸了 1 張牌" : "棄了 1 張牌")) + "</div>"; }
       if (P.rumor) h += '<div class="fs-rumor">' + P.rumor.cards.map(function (c) { return fsCard(P, c, P.rumor.who === M ? ' data-a="x.rumor" data-v="' + c.id + '"' : ""); }).join("") + "</div>";
       if (P.rescue && P.rescue.doc === M) h += '<div class="row" style="justify-content:center">' + btn("rescue", "急救！燒掉一張假情報", "1", "primary") + btn("rescue", "不救", "0", "ghost") + "</div>";
       h += fsFeed(P);

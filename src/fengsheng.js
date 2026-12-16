@@ -61,14 +61,18 @@
   var FS_SPLIT = { 3: [1, 1, 1], 4: [1, 1, 2], 5: [2, 2, 1], 6: [2, 2, 2], 7: [3, 3, 1] };
   // 試探牌上的指示（依序是 紅、藍、神秘人；d 摸 1、x 棄 1）
   var FS_PROBE = ["dxx", "xdx", "xxd", "xdd", "dxd", "ddx"];
-  function fsDeck() {
+  // 2 紅對 2 藍（沒有神秘人）時用的試探：紅藍一定一摸一棄，才看得出身分
+  var FS_PROBE_T = ["dxx", "xdx", "dxd", "xdd", "dxx", "xdx"];
+  // 4 個位子時可以選「2 紅對 2 藍」
+  function fsSplitOf(n, mode) { return n === 4 && mode === "teams" ? [2, 2, 0] : FS_SPLIT[n]; }
+  function fsDeck(teams) {
     var d = [], n = 0;
     Object.keys(FS_FUNC).forEach(function (f) {
       var F = FS_FUNC[f];
       ["R", "B", "K"].forEach(function (c, ci) {
         for (var i = 0; i < F.cnt[ci]; i++) {
           var card = { id: "k" + (n++), f: f, c: c, m: F.m };
-          if (f === "probe") card.pe = FS_PROBE[i % FS_PROBE.length];
+          if (f === "probe") card.pe = (teams ? FS_PROBE_T : FS_PROBE)[i % FS_PROBE.length];
           d.push(card);
         }
       });
@@ -87,7 +91,8 @@
       var bn = shuffle(BOT_NAMES.slice());
       for (var i = 1; i <= bots; i++) { var id = "bot" + i; ms.botNames[id] = bn[i - 1]; ms.order.splice(Math.floor(Math.random() * (ms.order.length + 1)), 0, id); }
       ms.order.forEach(function (p) { ms.names[p] = isBot(p) ? ms.botNames[p] : (room.player(p) || {}).name; });
-      var n = ms.order.length, sp = FS_SPLIT[n], ids = [];
+      var n = ms.order.length, sp = fsSplitOf(n, room.settings.fsSplit), ids = [];
+      ms.split = sp; ms.teams = !sp[2];
       ["R", "B", "G"].forEach(function (f, k) { for (var j = 0; j < sp[k]; j++) ids.push(f); });
       ids = shuffle(ids);
       ms.id = {}; ms.mission = {}; ms.alive = {}; ms.hand = {}; ms.intel = {}; ms.char = {}; ms.opts = {}; ms.used = {}; ms.uses = {}; ms.secret = {};
@@ -97,7 +102,7 @@
         if (ids[k] === "G") ms.mission[p] = missions.pop();
         ms.opts[p] = [chars.pop(), chars.pop()];
       });
-      ms.deck = fsDeck(); ms.dis = [];
+      ms.deck = fsDeck(ms.teams); ms.dis = [];
       ms.order.forEach(function (p) { this.draw(room, p, FS.hand); }, this);
       ms.turnNo = 0; ms.turn = ms.order[0];
       ms.step = "pick";
@@ -439,6 +444,14 @@
           if (ok) { win = [p]; why = self.nm(ms, p) + " 是神秘人，完成任務「" + FS_MISSIONS[mk].n + "」：" + FS_MISSIONS[mk].d; }
         });
       }
+      // 2 紅對 2 藍：對方整隊都死了，活著的這隊獲勝
+      if (!win && ms.teams) {
+        ["R", "B"].forEach(function (f) {
+          if (win) return;
+          var o = f === "R" ? "B" : "R";
+          if (ms.order.every(function (q) { return ms.id[q] !== o || !ms.alive[q]; }) && live.some(function (q) { return ms.id[q] === f; })) { win = ms.order.filter(function (q) { return ms.id[q] === f; }); why = FS_ID[o] + "全部陣亡，" + FS_ID[f] + "獲勝！"; }
+        });
+      }
       if (!win && live.length <= 1) { win = live; why = live.length ? "只剩 " + this.nm(ms, live[0]) + " 活著" : "大家都死了"; }
       if (!win) return false;
       this.finish(room, win, why);
@@ -647,7 +660,7 @@
         kind: "fengsheng", step: ms.step, order: ms.order, turn: ms.turn, players: pub, names: ms.names, bots: ms.botNames, lockT: ms.lockT,
         funcs: FS_FUNC, chars: FS_CHARS, missions: FS_MISSIONS, idName: FS_ID, colName: FS_COL, methodName: FS_METHOD, deckN: ms.deck.length,
         last: ms.last, final: ms.final || null, progress: ms.turnNo ? "第 " + ms.turnNo + " 回合" : "挑角色", feed: (ms.feed || []).slice(-8), turnNo: ms.turnNo,
-        split: FS_SPLIT[ms.order.length],
+        split: ms.split || FS_SPLIT[ms.order.length], teams: !!ms.teams,
       };
       if (pid in ms.alive) {
         v.me = { id: ms.id[pid], mission: ms.mission[pid] || null, hand: ms.hand[pid], char: ms.char[pid] || null, opts: ms.step === "pick" && !ms.char[pid] ? ms.opts[pid] : null, alive: ms.alive[pid], secret: ms.secret[pid], used: ms.used[pid], uses: ms.uses[pid], turnNo: ms.turnNo };
@@ -661,6 +674,6 @@
       return v;
     },
   };
-  var FS_API = { FS: FS, FS_FUNC: FS_FUNC, FS_CHARS: FS_CHARS, FS_MISSIONS: FS_MISSIONS, FS_PROBE: FS_PROBE, fsDeck: fsDeck };
+  var FS_API = { FS: FS, FS_FUNC: FS_FUNC, FS_CHARS: FS_CHARS, FS_MISSIONS: FS_MISSIONS, FS_PROBE: FS_PROBE, FS_PROBE_T: FS_PROBE_T, fsDeck: fsDeck, fsSplitOf: fsSplitOf };
   if (typeof module !== "undefined") module.exports = FS_API;
 })(typeof Room !== "undefined" ? { Room: Room, shuffle: shuffle, pick: pick, fail: fail } : require("./engine.js"));

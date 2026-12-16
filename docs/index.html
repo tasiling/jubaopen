@@ -1602,7 +1602,7 @@ body.cl-on { background: #FFFAEC; } .cl-on #banner, .cl-on #turnTip { display: n
   }
   @media (prefers-reduced-motion: reduce) { .wz *, .wz-ov *, .wz-end, .wz-res { animation: none !important; transition: none !important; } }
 </style>
-<script>window.MK_VERSION="45c0666e97";</script>
+<script>window.MK_VERSION="64b2ec6427";</script>
 </head>
 <body>
 <div id="app" class="wrap"></div>
@@ -3425,6 +3425,7 @@ class Room {
       c13Acts: this.settings.c13Acts === "glass" ? "glass" : "turn",
       bingoSwaps: [0, 1, 2, 3].indexOf(this.settings.bingoSwaps) >= 0 ? this.settings.bingoSwaps : 2,
       masqSet: this.settings.masqSet || "classic",
+      fsSplit: this.settings.fsSplit === "teams" ? "teams" : "mystery",
       islandLevel: this.settings.islandLevel || 2, pandemicLevel: this.settings.pandemicLevel || 4, coopRoles: this.settings.coopRoles || 0,
       bots: Number(this.settings.bots) || 0,
       banker: this.settings.banker || "cpu",
@@ -11757,14 +11758,18 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
   var FS_SPLIT = { 3: [1, 1, 1], 4: [1, 1, 2], 5: [2, 2, 1], 6: [2, 2, 2], 7: [3, 3, 1] };
   // 試探牌上的指示（依序是 紅、藍、神秘人；d 摸 1、x 棄 1）
   var FS_PROBE = ["dxx", "xdx", "xxd", "xdd", "dxd", "ddx"];
-  function fsDeck() {
+  // 2 紅對 2 藍（沒有神秘人）時用的試探：紅藍一定一摸一棄，才看得出身分
+  var FS_PROBE_T = ["dxx", "xdx", "dxd", "xdd", "dxx", "xdx"];
+  // 4 個位子時可以選「2 紅對 2 藍」
+  function fsSplitOf(n, mode) { return n === 4 && mode === "teams" ? [2, 2, 0] : FS_SPLIT[n]; }
+  function fsDeck(teams) {
     var d = [], n = 0;
     Object.keys(FS_FUNC).forEach(function (f) {
       var F = FS_FUNC[f];
       ["R", "B", "K"].forEach(function (c, ci) {
         for (var i = 0; i < F.cnt[ci]; i++) {
           var card = { id: "k" + (n++), f: f, c: c, m: F.m };
-          if (f === "probe") card.pe = FS_PROBE[i % FS_PROBE.length];
+          if (f === "probe") card.pe = (teams ? FS_PROBE_T : FS_PROBE)[i % FS_PROBE.length];
           d.push(card);
         }
       });
@@ -11783,7 +11788,8 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       var bn = shuffle(BOT_NAMES.slice());
       for (var i = 1; i <= bots; i++) { var id = "bot" + i; ms.botNames[id] = bn[i - 1]; ms.order.splice(Math.floor(Math.random() * (ms.order.length + 1)), 0, id); }
       ms.order.forEach(function (p) { ms.names[p] = isBot(p) ? ms.botNames[p] : (room.player(p) || {}).name; });
-      var n = ms.order.length, sp = FS_SPLIT[n], ids = [];
+      var n = ms.order.length, sp = fsSplitOf(n, room.settings.fsSplit), ids = [];
+      ms.split = sp; ms.teams = !sp[2];
       ["R", "B", "G"].forEach(function (f, k) { for (var j = 0; j < sp[k]; j++) ids.push(f); });
       ids = shuffle(ids);
       ms.id = {}; ms.mission = {}; ms.alive = {}; ms.hand = {}; ms.intel = {}; ms.char = {}; ms.opts = {}; ms.used = {}; ms.uses = {}; ms.secret = {};
@@ -11793,7 +11799,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
         if (ids[k] === "G") ms.mission[p] = missions.pop();
         ms.opts[p] = [chars.pop(), chars.pop()];
       });
-      ms.deck = fsDeck(); ms.dis = [];
+      ms.deck = fsDeck(ms.teams); ms.dis = [];
       ms.order.forEach(function (p) { this.draw(room, p, FS.hand); }, this);
       ms.turnNo = 0; ms.turn = ms.order[0];
       ms.step = "pick";
@@ -12135,6 +12141,14 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
           if (ok) { win = [p]; why = self.nm(ms, p) + " 是神秘人，完成任務「" + FS_MISSIONS[mk].n + "」：" + FS_MISSIONS[mk].d; }
         });
       }
+      // 2 紅對 2 藍：對方整隊都死了，活著的這隊獲勝
+      if (!win && ms.teams) {
+        ["R", "B"].forEach(function (f) {
+          if (win) return;
+          var o = f === "R" ? "B" : "R";
+          if (ms.order.every(function (q) { return ms.id[q] !== o || !ms.alive[q]; }) && live.some(function (q) { return ms.id[q] === f; })) { win = ms.order.filter(function (q) { return ms.id[q] === f; }); why = FS_ID[o] + "全部陣亡，" + FS_ID[f] + "獲勝！"; }
+        });
+      }
       if (!win && live.length <= 1) { win = live; why = live.length ? "只剩 " + this.nm(ms, live[0]) + " 活著" : "大家都死了"; }
       if (!win) return false;
       this.finish(room, win, why);
@@ -12343,7 +12357,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
         kind: "fengsheng", step: ms.step, order: ms.order, turn: ms.turn, players: pub, names: ms.names, bots: ms.botNames, lockT: ms.lockT,
         funcs: FS_FUNC, chars: FS_CHARS, missions: FS_MISSIONS, idName: FS_ID, colName: FS_COL, methodName: FS_METHOD, deckN: ms.deck.length,
         last: ms.last, final: ms.final || null, progress: ms.turnNo ? "第 " + ms.turnNo + " 回合" : "挑角色", feed: (ms.feed || []).slice(-8), turnNo: ms.turnNo,
-        split: FS_SPLIT[ms.order.length],
+        split: ms.split || FS_SPLIT[ms.order.length], teams: !!ms.teams,
       };
       if (pid in ms.alive) {
         v.me = { id: ms.id[pid], mission: ms.mission[pid] || null, hand: ms.hand[pid], char: ms.char[pid] || null, opts: ms.step === "pick" && !ms.char[pid] ? ms.opts[pid] : null, alive: ms.alive[pid], secret: ms.secret[pid], used: ms.used[pid], uses: ms.uses[pid], turnNo: ms.turnNo };
@@ -12357,7 +12371,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       return v;
     },
   };
-  var FS_API = { FS: FS, FS_FUNC: FS_FUNC, FS_CHARS: FS_CHARS, FS_MISSIONS: FS_MISSIONS, FS_PROBE: FS_PROBE, fsDeck: fsDeck };
+  var FS_API = { FS: FS, FS_FUNC: FS_FUNC, FS_CHARS: FS_CHARS, FS_MISSIONS: FS_MISSIONS, FS_PROBE: FS_PROBE, FS_PROBE_T: FS_PROBE_T, fsDeck: fsDeck, fsSplitOf: fsSplitOf };
   if (typeof module !== "undefined") module.exports = FS_API;
 })(typeof Room !== "undefined" ? { Room: Room, shuffle: shuffle, pick: pick, fail: fail } : require("./engine.js"));
 
@@ -13529,6 +13543,7 @@ MKHost.prototype.handle = function (a) {
         if (a.c13Acts === "turn" || a.c13Acts === "glass") room.settings.c13Acts = a.c13Acts;
         if (a.bingoSwaps !== undefined && [0, 1, 2, 3].indexOf(Number(a.bingoSwaps)) >= 0) room.settings.bingoSwaps = Number(a.bingoSwaps);
         if (a.masqSet === "classic" || a.masqSet === "random") room.settings.masqSet = a.masqSet;
+        if (a.fsSplit === "mystery" || a.fsSplit === "teams") room.settings.fsSplit = a.fsSplit;
         if ([1, 2, 3, 4].indexOf(Number(a.islandLevel)) >= 0) room.settings.islandLevel = Number(a.islandLevel);
         if ([4, 5, 6].indexOf(Number(a.pandemicLevel)) >= 0) room.settings.pandemicLevel = Number(a.pandemicLevel);
         if ([2, 3, 4].indexOf(Number(a.coopRoles)) >= 0) room.settings.coopRoles = Number(a.coopRoles);
@@ -16170,7 +16185,7 @@ MKHost.prototype.flush = function () {
     fengsheng: {
       intro: "諜戰身分遊戲：每人一個祕密身分，傳情報、收情報，靠推理找出隊友！",
       how: ["身分有潛伏戰線（紅）、軍情處（藍）和神秘人，只有自己知道；每人再從 2 個角色裡挑 1 個，各有技能。", "輪到你時先摸 2 張牌，可以出功能牌（試探、鎖定…），最後一定要傳出一張情報。", "密電、文本依序往下家傳（文本大家看得到內容），直達直接傳給指定的人；傳到誰面前，誰決定收不收。", "情報繞一圈沒人收，就回到傳出的人，他一定要收。"],
-      win: ["同陣營有人收到 3 張自己顏色的情報，整個陣營獲勝。", "收到 3 張假情報（黑）的人死亡；神秘人完成自己的祕密任務就獲勝。"],
+      win: ["同陣營有人收到 3 張自己顏色的情報，整個陣營獲勝。", "收到 3 張假情報（黑）的人死亡；神秘人完成自己的祕密任務就獲勝。", "4 個位子時，房主可以改成「2 紅對 2 藍」：沒有神秘人，兩兩一隊；對方兩人都陣亡也算獲勝。"],
       tips: ["【試探】牌上寫著紅方、藍方、神秘人各要摸 1 張還是棄 1 張；看他摸還是棄，就能縮小他的身分範圍。", "功能牌打出後，其他人有幾秒可以打【識破】讓它失效。", "點任何一個座位，可以看那個人的角色技能；畫面中間的「最近發生的事」會列出大家剛剛出了什麼。", "人不夠可以加電腦玩家一起玩。"],
     },
     phantom: {
@@ -17496,6 +17511,10 @@ MKHost.prototype.flush = function () {
         h += '<div class="muted small-t">電腦玩家</div><div class="seg">' + bopts.map(function (n) { return '<button data-a="setBots" data-v="' + n + '" class="' + (bnow === n ? "on" : "") + '">' + (n ? "🤖 " + n + " 位" : "不加") + "</button>"; }).join("") + "</div><div class=\"muted small-t\">" + (S.players.length + bnow) + " 個位子" + (S.mode === "big2" && S.players.length + bnow === 3 ? "（三人版：每人 17 張）" : "") + (S.mode === "mjjp" && S.players.length + bnow === 3 ? "（三麻）" : "") + "</div>";
       }
       if (S.mode === "blackjack" || S.mode === "tenhalf") h += '<div class="muted small-t">莊家</div><div class="seg"><button data-a="setBanker" data-v="cpu" class="' + (S.banker === "rotate" ? "" : "on") + '">🤖 電腦當莊家</button><button data-a="setBanker" data-v="rotate" class="' + (S.banker === "rotate" ? "on" : "") + '">大家輪流當</button></div>';
+      if (S.mode === "fengsheng") {
+        var fsSeat = S.players.length + Math.min(Number(S.bots) || 0, Math.max(0, MD.seats[1] - S.players.length)), fsT = S.fsSplit === "teams";
+        if (fsSeat === 4) h += '<div class="muted small-t">4 個位子的陣營</div><div class="seg wrap"><button data-a="setFsSplit" data-v="mystery" class="' + (fsT ? "" : "on") + '">1 紅、1 藍、2 神秘人</button><button data-a="setFsSplit" data-v="teams" class="' + (fsT ? "on" : "") + '">2 紅對 2 藍</button></div><div class="muted small-t">' + (fsT ? "兩兩一隊，沒有神秘人：同隊有人收到 3 張自己顏色的情報，或對方兩人都陣亡，就獲勝。隊友是誰要自己推理。" : "紅方、藍方各一人，兩位神秘人各有祕密任務。") + "</div>";
+      }
       if (S.mode === "masq") h += '<div class="muted small-t">面具組合</div><div class="seg"><button data-a="setMasqSet" data-v="classic" class="' + (S.masqSet === "random" ? "" : "on") + '">經典</button><button data-a="setMasqSet" data-v="random" class="' + (S.masqSet === "random" ? "on" : "") + '">隨機</button></div><div class="muted small-t">' + (S.masqSet === "random" ? "每場隨機挑面具，一定有法官；可能出現騙子、審判官、寡婦、農夫。" : "依人數用固定的面具：國王、皇后、法官、主教、小偷等。") + "</div>";
       if (MODES[S.mode].coop) {
         var nr = Math.max(2, Math.min(4, Math.max(Number(S.coopRoles) || 0, S.players.length)));
@@ -17522,7 +17541,7 @@ MKHost.prototype.flush = function () {
         }
       }
     }
-    else { var extra = ((MODES[S.mode].counts ? "，" + MODES[S.mode].label + " " + (MODES[S.mode].countLabels ? MODES[S.mode].countLabels[S.qTotalSetting] || S.qTotalSetting : S.qTotalSetting + MODES[S.mode].unit) : "") + (S.mode === "hum" ? "，" + (S.humStyle === "zhuyin" ? "隨機注音" : "用哼的") : "") + (S.mode === "liarbar" ? (S.liarDevil === "on" ? "，有惡魔牌" : "，沒有惡魔牌") : "") + (S.mode === "uno" ? (S.unoStack === "off" ? "，+2／+4 不疊加" : "，+2／+4 可以疊加") : "") + (S.mode === "masq" ? (S.masqSet === "random" ? "，隨機面具" : "，經典面具") : "") + (MODES[S.mode].seats && Number(S.bots) ? "，電腦 " + S.bots + " 位" : "") + (S.mode === "blackjack" || S.mode === "tenhalf" ? (S.banker === "rotate" ? "，輪流當莊" : "，電腦當莊") : "") + (S.mode === "guess" ? "，難度：" + guessLvName(S.guessLevel) + "（" + guessLvDesc(S.guessLevel) + "）" : "")); if (extra) h += '<div class="setting-sum">房主的設定：' + extra.replace(/^，/, "") + "</div>"; }
+    else { var extra = ((MODES[S.mode].counts ? "，" + MODES[S.mode].label + " " + (MODES[S.mode].countLabels ? MODES[S.mode].countLabels[S.qTotalSetting] || S.qTotalSetting : S.qTotalSetting + MODES[S.mode].unit) : "") + (S.mode === "hum" ? "，" + (S.humStyle === "zhuyin" ? "隨機注音" : "用哼的") : "") + (S.mode === "liarbar" ? (S.liarDevil === "on" ? "，有惡魔牌" : "，沒有惡魔牌") : "") + (S.mode === "uno" ? (S.unoStack === "off" ? "，+2／+4 不疊加" : "，+2／+4 可以疊加") : "") + (S.mode === "masq" ? (S.masqSet === "random" ? "，隨機面具" : "，經典面具") : "") + (S.mode === "fengsheng" && S.fsSplit === "teams" && S.players.length + (Number(S.bots) || 0) === 4 ? "，2 紅對 2 藍" : "") + (MODES[S.mode].seats && Number(S.bots) ? "，電腦 " + S.bots + " 位" : "") + (S.mode === "blackjack" || S.mode === "tenhalf" ? (S.banker === "rotate" ? "，輪流當莊" : "，電腦當莊") : "") + (S.mode === "guess" ? "，難度：" + guessLvName(S.guessLevel) + "（" + guessLvDesc(S.guessLevel) + "）" : "")); if (extra) h += '<div class="setting-sum">房主的設定：' + extra.replace(/^，/, "") + "</div>"; }
     function nameOf(list, k) { return (list.filter(function (x) { return x[0] === k; })[0] || [k, k])[1]; }
     var lib = S.lib || {}, thNames = (lib.cats || ["zh"]).map(function (c) { return nameOf(CATS, c); }).join("、") + "的" + (lib.themes || ["hot"]).map(function (t) { return nameOf(THEMES, t); }).join("、");
     if (lib.pickBy === "artist") thNames = (lib.artists || []).length ? (lib.artists.length > 4 ? lib.artists.slice(0, 4).join("、") + " 等 " + lib.artists.length + " 位歌手" : lib.artists.join("、")) + "的歌" : "還沒選歌手";
@@ -19851,6 +19870,7 @@ MKHost.prototype.flush = function () {
     if (a === "bgSwap") { bgSwapMode = false; return send({ t: "act", a: "swap", i: Number(v) }); }
     if (a === "reloadApp") { location.reload(); return; }
     if (a === "setMasqSet") return send({ t: "settings", masqSet: v });
+    if (a === "setFsSplit") return send({ t: "settings", fsSplit: v });
     if (a === "setBots") return send({ t: "settings", bots: Number(v) });
     if (a === "setBanker") return send({ t: "settings", banker: v });
     if (a === "cmBet") { var bi3 = cmBet.indexOf(Number(v)); if (bi3 >= 0) cmBet.splice(bi3, 1); else if (cmBet.length < 3) cmBet.push(Number(v)); return render(); }
@@ -20542,10 +20562,11 @@ MKHost.prototype.flush = function () {
     return false;
   }
   // 試探牌上的指示：紅、藍、神秘人各要摸還是棄
-  function fsPe(pe) { return '<small class="fs-pe">' + FS_IDS.map(function (id, i) { var d = pe.charAt(i) === "d"; return '<i class="' + (d ? "d" : "x") + '">' + FS_IDN[id] + (d ? "摸" : "棄") + "</i>"; }).join("") + "</small>"; }
+  function fsIdsIn(P) { return FS_IDS.filter(function (id, i) { return !P || !P.split || P.split[i] > 0; }); }
+  function fsPe(pe, P) { return '<small class="fs-pe">' + fsIdsIn(P).map(function (id) { var i = FS_IDS.indexOf(id); var d = pe.charAt(i) === "d"; return '<i class="' + (d ? "d" : "x") + '">' + FS_IDN[id] + (d ? "摸" : "棄") + "</i>"; }).join("") + "</small>"; }
   function fsCard(P, c, attrs, on, big) {
     return '<div class="fs-card c' + c.c + (on ? " on" : "") + (big ? " big" : "") + '"' + (attrs || "") + '><span class="fs-m">' + GI(FS_MIC[c.m], "e") + P.methodName[c.m] + "</span><b>" + esc(P.funcs[c.f].n) + "</b>" +
-      (c.pe ? fsPe(c.pe) : "") + '<i class="fs-col">' + P.colName[c.c] + "</i></div>";
+      (c.pe ? fsPe(c.pe, P) : "") + '<i class="fs-col">' + P.colName[c.c] + "</i></div>";
   }
   function fsChip(P, c) { return '<span class="fs-chip c' + c.c + '">' + esc(P.funcs[c.f].n) + "</span>"; }
   function fsIntel(P, arr) { return '<div class="fs-intel">' + arr.map(function (c) { return '<i class="c' + c.c + '" title="' + P.colName[c.c] + '"></i>'; }).join("") + "</div>"; }
@@ -20558,7 +20579,7 @@ MKHost.prototype.flush = function () {
     return "";
   }
   // 試探的結果代表他可能是哪些陣營
-  function fsGuess(pe, res) { return FS_IDS.filter(function (id, i) { return (pe.charAt(i) === "d") === (res === "draw"); }).map(function (id) { return FS_IDN[id]; }).join("或"); }
+  function fsGuess(pe, res, P) { return fsIdsIn(P).filter(function (id) { return (pe.charAt(FS_IDS.indexOf(id)) === "d") === (res === "draw"); }).map(function (id) { return FS_IDN[id]; }).join("或"); }
   function fsFeed(P) {
     var list = (P.feed || []).slice().reverse().slice(0, 6);
     if (!list.length) return "";
@@ -20601,7 +20622,7 @@ MKHost.prototype.flush = function () {
         var ch = Me.char && P.chars[Me.char], st = Me.char ? fsSkillState(P) : "";
         h += '<div class="fs-me" style="--fc:' + FS_FC[Me.id] + '"><div class="fs-id"><span>你的身分</span><b>' + P.idName[Me.id] + "</b>" + (Me.id === "G" && Me.missionInfo ? "<small>任務「" + esc(Me.missionInfo.n) + "」：" + esc(Me.missionInfo.d) + "</small>" : "<small>同陣營有人收到 3 張" + P.colName[Me.id] + "情報就獲勝</small>") + "</div>" +
           (ch ? '<div class="fs-ch"><span>' + esc(ch.n) + "「" + esc(ch.s) + "」</span><em>" + FS_SKN[FS_SKT[Me.char]] + (st ? "・" + st : "") + "</em><small>" + esc(ch.d) + "</small></div>" : "") + "</div>";
-        if (Me.secret && Me.secret.length) h += '<details class="fs-sec"><summary>你的試探紀錄（' + Me.secret.length + "）</summary>" + Me.secret.map(function (x) { return x.pe ? "<p>試探 " + fsN(P, x.t) + "（" + FS_IDS.map(function (id, i) { return FS_IDN[id] + (x.pe.charAt(i) === "d" ? "摸" : "棄"); }).join("、") + "）：他" + (x.res === "draw" ? "摸牌" : "棄牌") + "，所以他是<b>" + fsGuess(x.pe, x.res) + "</b></p>" : ""; }).join("") + '<p class="muted">管家的技能可以騙過試探一次以上，別全信。</p></details>';
+        if (Me.secret && Me.secret.length) h += '<details class="fs-sec"><summary>你的試探紀錄（' + Me.secret.length + "）</summary>" + Me.secret.map(function (x) { return x.pe ? "<p>試探 " + fsN(P, x.t) + "（" + fsIdsIn(P).map(function (id) { return FS_IDN[id] + (x.pe.charAt(FS_IDS.indexOf(id)) === "d" ? "摸" : "棄"); }).join("、") + "）：他" + (x.res === "draw" ? "摸牌" : "棄牌") + "，所以他是<b>" + fsGuess(x.pe, x.res, P) + "</b></p>" : ""; }).join("") + '<p class="muted">管家的技能可以騙過試探一次以上，別全信。</p></details>';
       }
       if (P.step === "pick" && Me && Me.opts) {
         h += '<div class="fs-picks">' + Me.opts.map(function (k) { var c = P.chars[k]; return '<button class="fs-pick" data-a="x.pick" data-v="' + k + '"><b>' + esc(c.n) + "</b><span>技能「" + esc(c.s) + "」・" + FS_SKN[FS_SKT[k]] + "</span><small>" + esc(c.d) + "</small></button>"; }).join("") + "</div>";
@@ -20630,7 +20651,7 @@ MKHost.prototype.flush = function () {
         h += '<div class="fs-flow"><div class="fs-env">' + (F.card ? fsCard(P, F.card, "", false, true) : '<div class="fs-back">' + GI(FS_MIC[F.m], "e") + "<b>" + P.methodName[F.m] + "</b><small>看不到內容</small></div>") + '</div><div class="fs-ft"><b>' + fsN(P, F.from) + " → " + fsN(P, F.at) + "</b><small>" + P.methodName[F.m] + (F.m !== "zhi" ? (F.dir > 0 ? "・往下家傳" : "・往上家傳") : "") + (forcedTxt ? "・" + forcedTxt : "") + "</small></div></div>";
       }
       if (pd) h += '<div class="fs-pend">' + fsChip(P, pd.card) + "<div><b>" + fsN(P, pd.by) + " 打出【" + esc(P.funcs[pd.f].n) + "】" + (pd.t ? "→ " + fsN(P, pd.t) : "") + "</b><small>" + esc(P.funcs[pd.f].d) + "</small><small>" + (pd.denies ? "已被識破 " + pd.denies + " 次" + (pd.denies % 2 ? "（目前失效）" : "（目前有效）") : "其他人可以在幾秒內打出【識破】讓它失效") + "</small></div></div>";
-      if (P.probeShow) { var ps = P.probeShow; h += '<div class="desc">' + (ps.by === M ? "你的試探：" + fsN(P, ps.t) + (ps.res === "draw" ? " 摸了牌" : " 棄了牌") + "，所以他是 <b>" + fsGuess(ps.pe, ps.res) + "</b>" : fsN(P, ps.by) + " 試探 " + fsN(P, ps.t) + "：他" + (ps.res === "draw" ? "摸了 1 張牌" : "棄了 1 張牌")) + "</div>"; }
+      if (P.probeShow) { var ps = P.probeShow; h += '<div class="desc">' + (ps.by === M ? "你的試探：" + fsN(P, ps.t) + (ps.res === "draw" ? " 摸了牌" : " 棄了牌") + "，所以他是 <b>" + fsGuess(ps.pe, ps.res, P) + "</b>" : fsN(P, ps.by) + " 試探 " + fsN(P, ps.t) + "：他" + (ps.res === "draw" ? "摸了 1 張牌" : "棄了 1 張牌")) + "</div>"; }
       if (P.rumor) h += '<div class="fs-rumor">' + P.rumor.cards.map(function (c) { return fsCard(P, c, P.rumor.who === M ? ' data-a="x.rumor" data-v="' + c.id + '"' : ""); }).join("") + "</div>";
       if (P.rescue && P.rescue.doc === M) h += '<div class="row" style="justify-content:center">' + btn("rescue", "急救！燒掉一張假情報", "1", "primary") + btn("rescue", "不救", "0", "ghost") + "</div>";
       h += fsFeed(P);
