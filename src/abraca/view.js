@@ -19,6 +19,13 @@
     return L && R ? ["左右鄰", "兩人局：他是你的左鄰，也是右鄰"] : L ? ["左鄰", "左鄰（你的下一位）"] : R ? ["右鄰", "右鄰（你的上一位）"] : ["", ""];
   }
   function playerOf(id) { return (S().players || []).filter(function (p) { return p.id === id; })[0]; }
+  // 這個人是哪個角色：照加入房間的順序對到這個房間的角色表，從開場到再玩一次都是同一位
+  function roleOf(id) {
+    var ps = S().players || [], i = -1, L = A.lineup(S().code);
+    for (var k = 0; k < ps.length; k++) if (ps[k].id === id) i = k;
+    if (i < 0 && S().party && S().party.order) i = S().party.order.indexOf(id);
+    return L[(i < 0 ? 0 : i) % L.length];
+  }
   function nameOf(id) { var p = playerOf(id); return p ? p.name : (S().party && S().party.names && S().party.names[id]) || "?"; }
 
   // ── 從遊戲狀態看出剛剛發生的事（不改主機送來的資料格式）──
@@ -77,7 +84,7 @@
     var over = ended(P), R = over ? P.result : null;
     return '<ol class="wz-ps">' + seatsFromMe(P, me).map(function (id) {
       var p = playerOf(id), tg = neighborTag(P, me, id);
-      return C.playerRow({ id: id, i: seatOf(P, id), name: nameOf(id), mood: moodOf(P, id), tag: tg[0], tagHint: tg[1], off: !p || p.left ? "已離開" : p.connected ? "" : "離線",
+      return C.playerRow({ id: id, i: roleOf(id), name: nameOf(id), mood: moodOf(P, id), tag: tg[0], tagHint: tg[1], off: !p || p.left ? "已離開" : p.connected ? "" : "離線",
         me: id === me, turn: P.step === "turn" && P.turn === id, down: P.life[id] <= 0, life: P.life[id], max: 6, rack: P.racks[id], empty: over ? "石頭全部用完" : "", pts: P.pts[id] || 0, goal: P.goal, owls: P.owlN[id], gain: R ? R.gain[id] || 0 : null });
     }).join("") + "</ol>";
   }
@@ -143,9 +150,9 @@
     var s = S(), top = Math.max.apply(null, P.order.map(function (id) { return P.pts[id] || 0; }));
     var wins = P.final ? P.order.filter(function (id) { return P.pts[id] === top; }) : [s.winnerId].filter(function (id) { return seatOf(P, id) >= 0; });
     var rank = P.order.slice().sort(function (a, b) { return P.pts[b] - P.pts[a]; });
-    var h = '<div class="wz-end"><div class="wz-endin"><div class="wz-win n' + wins.length + '">' + wins.map(function (id) { return C.avatar(seatOf(P, id), "success", false); }).join("") + C.img(A.url("rosette"), "wz-ros", 60, 78) + "</div>" +
+    var h = '<div class="wz-end"><div class="wz-endin"><div class="wz-win n' + wins.length + '">' + wins.map(function (id) { return C.avatar(roleOf(id), "success", false); }).join("") + C.img(A.url("rosette"), "wz-ros", 60, 78) + "</div>" +
       '<h2 class="wz-wn' + (wins.map(nameOf).join("、").length > 7 ? " long" : "") + '">' + esc(wins.map(nameOf).join("、")) + "</h2><p>" + (wins.length > 1 ? "平手！" : "獲勝！") + '</p><ol class="wz-rank">' +
-      rank.map(function (id) { var no = 1 + rank.filter(function (x) { return P.pts[x] > P.pts[id]; }).length; return '<li><em>' + no + "</em>" + C.avatar(seatOf(P, id), wins.indexOf(id) >= 0 ? "success" : P.life[id] <= 0 ? "down" : "idle", true) + "<span>" + esc(nameOf(id)) + "</span><b>" + (P.pts[id] || 0) + " 分</b></li>"; }).join("") + "</ol>";
+      rank.map(function (id) { var no = 1 + rank.filter(function (x) { return P.pts[x] > P.pts[id]; }).length; return '<li><em>' + no + "</em>" + C.avatar(roleOf(id), wins.indexOf(id) >= 0 ? "success" : P.life[id] <= 0 ? "down" : "idle", true) + "<span>" + esc(nameOf(id)) + "</span><b>" + (P.pts[id] || 0) + " 分</b></li>"; }).join("") + "</ol>";
     if (s.hostId === s.me) h += '<div class="wz-endb"><button class="wz-btn main" data-a="again">再玩一次</button><button class="wz-btn" data-a="restart">回房間換遊戲</button></div>';
     else h += '<p class="wz-wait">等房主決定：再玩一次，或回房間換一款</p>';
     return h + "</div></div>";
@@ -153,7 +160,7 @@
 
   V.abraca = {
     skin: "wz-on", theme: "#103D3D", full: function () { return true; },
-    preload: function () { A.preload(); },
+    preload: function () { A.preload(S().code); },
     reset: function () { sheet = null; sent = null; if (window.MK_ABRACA_FX) MK_ABRACA_FX.reset(); },
     // 遊戲中、一輪結束、遊戲結束
     view: function () {
@@ -168,7 +175,7 @@
       var s = S(), I = s.intro || { ready: [] }, R = (window.MK_RULES || {}).abraca || {}, P = s.party, isHost = s.hostId === s.me, u = U().state();
       var ready = I.ready.indexOf(s.me) >= 0, left = Math.max(0, Math.ceil((s.timerEndsAt - U().now()) / 1000));
       var ord = P && P.order ? P.order : s.players.map(function (p) { return p.id; });
-      var h = '<div class="wz wz-intro">' + topBar() + '<div class="wz-cast n' + ord.length + '">' + ord.map(function (id, i) { return C.avatar(i, I.ready.indexOf(id) >= 0 ? "success" : "idle", false); }).join("") + "</div>";
+      var h = '<div class="wz wz-intro">' + topBar() + '<div class="wz-cast n' + ord.length + '">' + ord.map(function (id) { return C.avatar(roleOf(id), I.ready.indexOf(id) >= 0 ? "success" : "idle", false); }).join("") + "</div>";
       h += "<h1>出包魔法師</h1><p class=\"wz-it\">" + esc(R.intro || I.sub || "") + "</p>";
       if (R.win && R.win.length) h += '<div class="wz-iw"><b>怎麼贏</b>' + esc(R.win[0]) + "</div>";
       h += '<div class="wz-ic"><b data-left="' + s.timerEndsAt + '">' + left + "</b>秒後開始</div>";
@@ -192,7 +199,7 @@
       if (a === "close") { sheet = null; return U().render(); }
     },
   };
-  window.MK_ABRACA = { counts: counts, seatsFromMe: seatsFromMe, neighborTag: neighborTag, moodOf: moodOf };
+  window.MK_ABRACA = { counts: counts, seatsFromMe: seatsFromMe, neighborTag: neighborTag, moodOf: moodOf, roleOf: roleOf };
   // 舊版 iOS 沒有 dvh：自己量可視高度，網址列收起、展開時跟著變
   if (!(window.CSS && CSS.supports && CSS.supports("height", "100dvh"))) {
     var setVh = function () { document.documentElement.style.setProperty("--wz-vh", window.innerHeight + "px"); };

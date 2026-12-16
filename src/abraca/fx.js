@@ -81,7 +81,7 @@
     var P = S.party; if (!P || P.kind !== "abraca") { prev = null; return; }
     var now = snap(S), was = prev; prev = now;
     if (!was || was.gid !== now.gid || now.seq <= was.seq || now.round !== was.round || document.hidden || still()) return;
-    if (now.step === "over") A.preloadBig();
+    if (now.step === "over") A.preloadBig(S.code);
     var k = 0, who = was.turn, d = {}, hit = [], any = false;
     for (var i = 1; i <= 8; i++) if (now.used[i] > was.used[i]) k = i;
     P.order.forEach(function (id) { d[id] = now.life[id] - was.life[id]; if (d[id]) any = true; if (d[id] < 0) hit.push(id); });

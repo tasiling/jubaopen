@@ -4,29 +4,46 @@
 (function () {
   var BASE = "abraca/img/", V = "@@ABRACA_V@@";
   var SPELL = [null, "01-dragon", "02-ghost", "03-dream", "04-owl", "05-lightning", "06-blizzard", "07-fireball", "08-potion"];
-  // 座位 → 角色：照這一局的座位順序固定，重新整理、斷線重連都不會換人
+  // 角色：g 是男（m）或女（f），分配時用來男女交錯。要加新角色，放好四種表情的圖、在這裡加一行就好
   var ROLES = [
-    { f: "avatar-01", n: "炸髮男孩" }, { f: "avatar-02", n: "瞌睡女孩" }, { f: "avatar-03", n: "小書呆" },
-    { f: "avatar-04", n: "自信大個子" }, { f: "avatar-05", n: "老留級生" },
+    { f: "avatar-01", g: "m", n: "炸髮男孩" }, { f: "avatar-02", g: "f", n: "瞌睡女孩" }, { f: "avatar-03", g: "m", n: "小書呆" },
+    { f: "avatar-04", g: "m", n: "自信大個子" }, { f: "avatar-05", g: "m", n: "老留級生" },
+    { f: "avatar-06", g: "f", n: "掃帚冒失鬼" }, { f: "avatar-07", g: "f", n: "魔藥點子王" },
   ];
+  // 這個房間的角色順序：用房號洗牌，所以每支手機算出來都一樣，重新整理、斷線重連、再玩一次都不會換人；
+  // 男女交錯排，不管幾個人玩，男女最多差一位
+  var lineups = {};
+  function lineup(code) {
+    code = String(code || "");
+    if (lineups[code]) return lineups[code];
+    var h = 2166136261, i;
+    for (i = 0; i < code.length; i++) h = Math.imul(h ^ code.charCodeAt(i), 16777619) >>> 0;
+    function rnd(n) { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; h = (h + 0x9e3779b9) >>> 0; return ((h ^ (h >>> 13)) >>> 0) % n; }
+    function mix(a) { for (var j = a.length - 1; j > 0; j--) { var k = rnd(j + 1), t = a[j]; a[j] = a[k]; a[k] = t; } return a; }
+    var f = [], m = [], out = [], lady = rnd(2) === 0;
+    ROLES.forEach(function (r, n) { (r.g === "f" ? f : m).push(n); });
+    mix(f); mix(m);
+    while (f.length || m.length) { out.push((lady && f.length) || !m.length ? f.shift() : m.shift()); lady = !lady; }
+    return (lineups[code] = out);
+  }
   var MOODS = ["idle", "success", "fail", "down"];
   function url(f) { return BASE + f + ".webp?v=" + V; }
   var loaded = {};
   function load(list) { list.forEach(function (f) { if (loaded[f]) return; var im = loaded[f] = new Image(); im.src = url(f); }); }
   window.MK_ABRACA_ASSETS = {
-    url: url, roles: ROLES,
+    url: url, roles: ROLES, lineup: lineup,
     stone: function (k, small) { return url((k ? SPELL[k] : "stone-back") + (small ? "-s" : "")); },
     secret: function (small) { return url("stone-secret" + (small ? "-s" : "")); },
     glyph: function (k) { return url("glyph-" + SPELL[k]); },
-    avatar: function (i, mood, small) { return url(ROLES[((i % 5) + 5) % 5].f + "-" + (MOODS.indexOf(mood) < 0 ? "idle" : mood) + (small ? "-s" : "")); },
+    avatar: function (i, mood, small) { return url((ROLES[i] || ROLES[0]).f + "-" + (MOODS.indexOf(mood) < 0 ? "idle" : mood) + (small ? "-s" : "")); },
     dice: function (n) { return url("dice-" + n); },
-    // 先載好會突然出現的圖，換表情、翻石頭時才不會閃白
-    preload: function () {
+    // 先載好會突然出現的圖，換表情、翻石頭時才不會閃白。角色只載這個房間會用到的五位
+    preload: function (code) {
       var l = ["stone-back-s", "stone-secret-s", "heart-full", "heart-empty", "eye-secret", "burst", "dice-1", "dice-2", "dice-3"];
       for (var k = 1; k <= 8; k++) l.push(SPELL[k], SPELL[k] + "-s", "glyph-" + SPELL[k]);
-      ROLES.forEach(function (r) { MOODS.forEach(function (m) { l.push(r.f + "-" + m + "-s"); }); });
+      lineup(code).slice(0, 5).forEach(function (i) { MOODS.forEach(function (m) { l.push(ROLES[i].f + "-" + m + "-s"); }); });
       load(l);
     },
-    preloadBig: function () { load(["rosette", "stone-back"].concat(ROLES.map(function (r) { return r.f + "-success"; }))); },
+    preloadBig: function (code) { load(["rosette", "stone-back"].concat(lineup(code).slice(0, 5).map(function (i) { return ROLES[i].f + "-success"; }))); },
   };
 })();

@@ -109,7 +109,7 @@ with sync_playwright() as pw:
     a.wait_for_timeout(1700)
     life = lambda p, i: p.locator(".wz-p").nth(i).locator(".wz-hp .on").count()
     check([life(a, i) for i in range(4)] == [6, 5, 6, 5], "左右鄰各少一顆愛心")
-    check("avatar-01-success" in a.locator(".wz-avi").first.get_attribute("src"), "施法成功：角色換成成功表情")
+    check("-".join(avs[0].split("/")[-1].split("-")[:2]) + "-success" in a.locator(".wz-avi").first.get_attribute("src"), "施法成功：同一個角色換成成功表情")
     check(a.locator(".wz-sp.lock").count() == 4 and a.locator(".wz-sp.on").count() == 4 and "5 號以上" in tx(a, ".wz-t strong"), "比 5 小的咒語鎖住")
     check("5" in tx(b, ".wz-chain"), "別人看得到目前喊到幾號"); a.screenshot(path=SHOTS + "cast_ok.png"); b.screenshot(path=SHOTS + "cast_ok_other.png")
     a.click(".wz-sp[data-v='6']"); check(wait(lambda: life(a, 1) == 4), "繼續施法：暴風雪打左鄰")
