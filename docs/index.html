@@ -354,7 +354,6 @@
     background: radial-gradient(circle at 50% 38%, rgba(var(--cr), .38), rgba(var(--cr), 0) 58%), linear-gradient(172deg, var(--t1), var(--t2));
     box-shadow: 0 0 10px rgba(var(--cr), .35), inset 0 1px 0 rgba(255,255,255,.22), inset 0 -10px 18px rgba(0,0,0,.35), 0 4px 10px rgba(0,0,0,.45); transition: transform .12s, box-shadow .2s, opacity .2s, filter .2s; }
     background: radial-gradient(circle at 50% 40%, rgba(255,255,255,.14), rgba(10,6,20,.55) 70%); box-shadow: 0 0 0 2px rgba(var(--cr), .9), 0 0 10px rgba(var(--cr), .6), inset 0 2px 6px rgba(0,0,0,.5); }
-  .qk-bag summary, .qk-help summary { color: var(--mute); cursor: pointer; text-align: center; font-size: 13px; }
   /* 詐賭巫師 */
   .cm-judge { text-align: center; padding: 6px 10px; border-radius: 12px; background: rgba(62,242,255,.08); border: 1px solid rgba(62,242,255,.35); font-size: 13px; margin: 4px 0 8px; } .cm-judge b { display: block; font-size: 15px; color: var(--cyan); } .cm-judge small { display: block; color: var(--mute); }
   .cm-fighters { display: grid; gap: 6px; }
@@ -367,21 +366,6 @@
   .cm-hand { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 5px; margin: 6px 0; }
   .cm-card { text-align: left; border-radius: 10px; padding: 6px 8px; background: linear-gradient(160deg, #2a1d4d, #1a1030); border: 2px solid #6b5aa8; color: #fff; font: inherit; } .cm-card b { display: block; font-size: 13px; } .cm-card small { font-size: 10.5px; color: #cdbfff; }
   button.cm-card { cursor: pointer; } .cm-card.sel { border-color: var(--accent); box-shadow: 0 0 12px rgba(255,79,216,.6); transform: translateY(-3px); } .cm-card.ban { opacity: .45; } .cm-card.forb { border-color: #ff5577; }
-  /* 郎中闖江湖 */
-  .qk-fortune { text-align: center; font-size: 13px; padding: 5px 10px; border-radius: 10px; background: rgba(164,107,255,.15); margin: 2px 0 6px; }
-  .qk-me { border-radius: 12px; padding: 8px; background: rgba(10,6,20,.55); margin: 6px 0; }
-  .qk-stat { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: center; font-size: 13px; } .qk-stat .hot { color: #ff5577; font-weight: 800; }
-  .qk-pot { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; margin: 8px 0 4px; min-height: 40px; align-items: center; }
-  .qk-cell { display: inline-flex; flex-direction: column; align-items: center; } .qk-cell small { font-size: 9px; color: var(--mute); } .qk-start { font-size: 12px; color: var(--cyan); margin-right: 4px; } .qk-boom { font-size: 26px; }
-  .qk-chip { width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 900; font-size: 12px; color: #1b1530; position: relative; box-shadow: inset 0 -3px 0 rgba(0,0,0,.25), 0 2px 4px rgba(0,0,0,.4); vertical-align: middle; }
-  .qk-chip i { font-style: normal; font-size: 13px; margin-right: 1px; }
-  .qk-chip.cw { background: #f4f4f8; } .qk-chip.co { background: #ff9a3d; } .qk-chip.cg { background: #4cd97b; } .qk-chip.cb { background: #5aa0ff; } .qk-chip.cr { background: #ff5a5a; } .qk-chip.cy { background: #ffd84d; } .qk-chip.cp { background: #b07cff; } .qk-chip.ck { background: #3a3a48; color: #fff; }
-  .qk-mine { text-align: center; font-size: 13px; margin: 4px 0; } .qk-bag { margin: 4px 0; text-align: center; font-size: 13px; }
-  .qk-eval { text-align: center; font-size: 13px; padding: 6px; border-radius: 10px; background: rgba(255,216,77,.1); margin: 6px 0; }
-  .qk-shop { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 5px; margin: 6px 0; }
-  .qk-item { display: grid; justify-items: center; gap: 2px; padding: 6px 4px; border-radius: 10px; background: rgba(255,255,255,.06); border: 2px solid transparent; color: inherit; font: inherit; cursor: pointer; } .qk-item b { color: var(--warn); } .qk-item small { font-size: 10px; color: var(--mute); } .qk-item.sel { border-color: var(--accent); } .qk-item:disabled { opacity: .4; cursor: default; }
-  .qk-others { display: grid; gap: 3px; margin: 8px 0; } .qk-others > div { display: grid; grid-template-columns: 1fr repeat(4, auto); gap: 8px; font-size: 13px; padding: 4px 8px; border-radius: 8px; background: rgba(255,255,255,.05); } .qk-others .me { background: rgba(61,255,168,.08); }
-  .qk-help div { font-size: 12px; margin: 4px 0; text-align: left; }
   /* 幽靈筆跡 */
   .ph-teams { display: flex; gap: 6px; margin: 4px 0; } .ph-team { flex: 1; font-size: 12px; padding: 6px 8px; border-radius: 10px; background: rgba(255,255,255,.05); border: 2px solid transparent; } .ph-team b { display: block; font-size: 14px; } .ph-team.on { border-color: var(--warn); }
   .ph-objs { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 8px 0; } .ph-obj { padding: 6px 12px; border-radius: 10px; background: rgba(255,255,255,.08); }
@@ -653,7 +637,7 @@
   .ranklist div { display: flex; justify-content: space-between; gap: 20px; padding: 6px 0; font-size: 20px; border-bottom: 1px solid var(--line); }
 
   /* ── 統一風格：玻璃面板、霓虹卡牌 ── */
-  .mf-seat, .mf-stack, .mf-last, .ll-seat, .hg-seat, .ck-front, .mq-seat, .cm-f, .qk-me, .qk-others > div, .ph-team, .nm-row, .uno-seats span, .dice-bid, .ph-q, .ph-obj, .mq-opt, .mq-rules, .ck-btn, .dice-faces button, .qk-item { background: linear-gradient(180deg, rgba(40,28,82,.72), rgba(15,9,32,.78)); border: 1px solid var(--line); box-shadow: inset 0 1px 0 rgba(255,255,255,.09); }
+  .mf-seat, .mf-stack, .mf-last, .ll-seat, .hg-seat, .ck-front, .mq-seat, .cm-f, .ph-team, .nm-row, .uno-seats span, .dice-bid, .ph-q, .ph-obj, .mq-opt, .mq-rules, .ck-btn, .dice-faces button { background: linear-gradient(180deg, rgba(40,28,82,.72), rgba(15,9,32,.78)); border: 1px solid var(--line); box-shadow: inset 0 1px 0 rgba(255,255,255,.09); }
   .mf-seat.turn, .ll-seat.turn, .hg-seat.turn, .ck-front.turn, .mq-seat.turn { border-color: var(--accent); box-shadow: var(--glow-p), inset 0 1px 0 rgba(255,255,255,.09); }
   .uno-seats span.turn { background: linear-gradient(180deg, #ff7ae4, #ff2fc4); border-color: #ff9be9; color: #2a0022; box-shadow: var(--glow-p); }
   .ck-btn.on, .dice-faces button.on { border-color: var(--cyan); background: rgba(62,242,255,.14); box-shadow: var(--glow-c); }
@@ -706,9 +690,6 @@
   .mq-face b { color: #ffe39a; } .mq-face span svg.ic.e { filter: drop-shadow(0 2px 2px rgba(0,0,0,.45)); }
   .mq-face.true { border-color: var(--good); box-shadow: 0 0 16px rgba(61,255,168,.75), inset 0 0 0 3px rgba(22,11,44,.85); } .mq-face.lie { border-color: var(--bad); box-shadow: 0 0 16px rgba(255,85,119,.75), inset 0 0 0 3px rgba(22,11,44,.85); }
   .mq-back { border: 1.5px solid rgba(255,210,63,.85); background: radial-gradient(circle at 50% 50%, rgba(255,79,216,.45), transparent 55%), repeating-linear-gradient(45deg, rgba(255,255,255,.08) 0 2px, transparent 2px 9px), repeating-linear-gradient(-45deg, rgba(255,255,255,.08) 0 2px, transparent 2px 9px), linear-gradient(160deg, #6a33c2, #2a1260); box-shadow: inset 0 0 0 3px #2a1260, inset 0 0 0 4px rgba(255,210,63,.5), 0 0 10px rgba(164,107,255,.5), 0 4px 10px rgba(0,0,0,.5); }
-  /* 郎中的材料：加上光澤 */
-  .qk-chip::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 34% 26%, rgba(255,255,255,.8), rgba(255,255,255,0) 36%); pointer-events: none; }
-  .qk-chip { box-shadow: inset 0 -4px 6px rgba(0,0,0,.3), 0 2px 4px rgba(0,0,0,.45); }
   /* 幽靈筆跡的紙 */
   .ph-col { background: radial-gradient(circle at 50% 0%, rgba(62,242,255,.16), transparent 60%), linear-gradient(170deg, #2a1d4d, #150c2c); color: #efe8ff; border: 1px solid rgba(62,242,255,.4); box-shadow: 0 0 12px rgba(62,242,255,.15), inset 0 1px 0 rgba(255,255,255,.1); }
   .ph-col > b { color: #ffe39a; } .ph-line { border-bottom-color: rgba(255,255,255,.16); } .ph-line small { color: var(--mute); }
@@ -733,53 +714,7 @@
   .bg-item .bg-it { flex: 1; min-width: 0; display: grid; gap: 1px; } .bg-item b { font-size: 15px; } .bg-item b em { font-style: normal; color: #ffd23f; text-shadow: 0 0 6px rgba(255,210,63,.6); margin-left: 2px; } .bg-item small { font-size: 12px; color: var(--mute); }
   .bg-item .btn { min-height: 38px; padding: 6px 14px; }
 
-  /* 郎中闖江湖：鍋子 */
-  .qk-cauldron { position: relative; max-width: 340px; margin: 4px auto 6px; filter: drop-shadow(0 8px 18px rgba(0,0,0,.6)); }
-  .qk-cauldron::before { content: ""; position: absolute; inset: 6%; border-radius: 50%; box-shadow: 0 0 40px rgba(86,240,192,.25); pointer-events: none; }
-  .qk-svg { width: 100%; height: auto; display: block; overflow: visible; }
-  .qk-liq { transition: fill .4s; }
-  .qk-bub { fill: rgba(255,255,255,.25); animation: qkBub 3.2s ease-in infinite; transform-box: fill-box; transform-origin: center; }
-  @keyframes qkBub { 0% { transform: translateY(8px) scale(.4); opacity: 0; } 30% { opacity: .9; } 100% { transform: translateY(-26px) scale(1.2); opacity: 0; } }
-  .qk-cell { fill: rgba(255,255,255,.07); stroke: rgba(255,230,170,.22); stroke-width: 1; } .qk-cell.before { fill: rgba(62,242,255,.08); stroke: rgba(62,242,255,.25); }
-  .qk-coin { font-size: 8.5px; font-weight: 800; text-anchor: middle; fill: rgba(255,226,140,.55); font-family: -apple-system, "Helvetica Neue", sans-serif; }
-  .qk-ruby { fill: #ff3b6b; stroke: #ffd0dc; stroke-width: .8; filter: drop-shadow(0 0 2px #ff3b6b); }
-  .qk-next { fill: none; stroke: #ffd23f; stroke-width: 2.5; filter: drop-shadow(0 0 4px #ffd23f); animation: qkNext 1.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-  @keyframes qkNext { 50% { transform: scale(1.18); opacity: .55; } }
-  .qk-val { font-size: 8.5px; font-weight: 900; text-anchor: middle; fill: #3a1d00; font-family: -apple-system, "Helvetica Neue", sans-serif; }
-  .qk-chipg { transform-box: fill-box; transform-origin: center; filter: drop-shadow(0 2px 2px rgba(0,0,0,.6)); }
-  .qk-chipg.new { animation: qkDrop .75s cubic-bezier(.3,1.4,.5,1) both; }
-  @keyframes qkDrop { 0% { transform: translateY(-46px) scale(1.7); opacity: 0; } 55% { transform: translateY(2px) scale(.9); opacity: 1; } 78% { transform: translateY(-3px) scale(1.05); } 100% { transform: none; } }
-  .qk-splash { fill: none; stroke: #bff8ff; stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; animation: qkSplash .8s ease-out .35s 1; }
-  @keyframes qkSplash { 0% { transform: scale(.7); opacity: .95; } 100% { transform: scale(2.4); opacity: 0; } }
-  .qk-cauldron.boom svg { animation: qkShake .55s ease-in-out 2; }
-  @keyframes qkShake { 20% { transform: translate(-5px, 2px) rotate(-1.5deg); } 40% { transform: translate(5px, -2px) rotate(1.5deg); } 60% { transform: translate(-4px, 1px) rotate(-1deg); } 80% { transform: translate(3px, -1px) rotate(1deg); } }
-  .qk-boomfx { animation: qkBoom .6s cubic-bezier(.3,1.5,.5,1) both; transform-box: fill-box; transform-origin: center; }
-  @keyframes qkBoom { 0% { transform: scale(.2); opacity: 0; } 100% { transform: none; opacity: 1; } }
-  .qk-boomtxt { font-size: 30px; font-weight: 900; text-anchor: middle; fill: #fff3a8; stroke: #7a1a00; stroke-width: 4px; paint-order: stroke; letter-spacing: 4px; }
-  .qk-gauge { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 2px auto 8px; padding: 6px 12px; border-radius: 99px; width: fit-content; background: rgba(10,6,20,.6); border: 1px solid var(--line); font-size: 13px; }
-  .qk-gauge .lb { display: inline-flex; align-items: center; gap: 3px; color: var(--mute); } .qk-gauge .lb svg.ic.e { width: 18px; height: 18px; }
-  .qk-gauge .pips { display: inline-flex; gap: 4px; } .qk-gauge .pips i { width: 13px; height: 13px; border-radius: 50%; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); }
-  .qk-gauge .pips i.on { background: radial-gradient(circle at 35% 30%, #fff, #ffe08a 50%, #f0b400); border-color: transparent; box-shadow: 0 0 5px rgba(255,210,63,.7); }
-  .qk-gauge .pips i.on.amber { background: radial-gradient(circle at 35% 30%, #fff, #ffb36b 50%, #ff7a1f); box-shadow: 0 0 6px rgba(255,122,31,.8); }
-  .qk-gauge .pips i.on.red { background: radial-gradient(circle at 35% 30%, #fff, #ff7a7a 50%, #e0193d); box-shadow: 0 0 8px rgba(255,59,78,.9); }
-  .qk-gauge b { color: #ffe39a; } .qk-gauge.hot { border-color: #ff5577; box-shadow: 0 0 12px rgba(255,85,119,.45); animation: qkHot 1s ease-in-out infinite; } .qk-gauge.hot b { color: #ff5577; }
-  @keyframes qkHot { 50% { box-shadow: 0 0 2px rgba(255,85,119,.2); } }
-  .qk-stat .qk-lastc { display: inline-flex; align-items: center; gap: 4px; } 
-  .qk-others > div { position: relative; overflow: hidden; } .qk-others > div::after { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: var(--qp, 0%); background: linear-gradient(90deg, #3ef2ff, #ff4fd8); box-shadow: 0 0 6px rgba(62,242,255,.6); transition: width .5s; }
-  .qk-others > div.boom::after { background: #ff5577; }
 
-  /* 郎中的材料籌碼（商店、袋子、剛放進去） */
-  .qk-chip { --c1: #fff; --c2: #c9cde2; width: 34px; height: 34px; border-radius: 50%; display: inline-grid; place-items: center; position: relative; vertical-align: middle; color: #1b1530;
-    background: radial-gradient(circle at 35% 30%, var(--c1), var(--c2) 72%); box-shadow: 0 0 0 2.5px rgba(0,0,0,.35), inset 0 0 0 2px rgba(255,255,255,.35), inset 0 -4px 6px rgba(0,0,0,.28), 0 3px 6px rgba(0,0,0,.5); }
-  .qk-chip.cw { --c1: #ffffff; --c2: #c9cde2; background: radial-gradient(circle at 35% 30%, var(--c1), var(--c2) 72%); } .qk-chip.co { --c1: #ffc98a; --c2: #ff8a1f; background: radial-gradient(circle at 35% 30%, var(--c1), var(--c2) 72%); }
-  .qk-chip.cg { --c1: #9af5b2; --c2: #22a24b; background: radial-gradient(circle at 35% 30%, var(--c1), var(--c2) 72%); } .qk-chip.cb { --c1: #a8ccff; --c2: #2f6fe0; background: radial-gradient(circle at 35% 30%, var(--c1), var(--c2) 72%); }
-  .qk-chip.cr { --c1: #ffa3a3; --c2: #de2b2b; background: radial-gradient(circle at 35% 30%, var(--c1), var(--c2) 72%); } .qk-chip.cy { --c1: #fff3a8; --c2: #efb200; background: radial-gradient(circle at 35% 30%, var(--c1), var(--c2) 72%); }
-  .qk-chip.cp { --c1: #dcb8ff; --c2: #8a3ef0; background: radial-gradient(circle at 35% 30%, var(--c1), var(--c2) 72%); } .qk-chip.ck { --c1: #8a8fa6; --c2: #1e202c; background: radial-gradient(circle at 35% 30%, var(--c1), var(--c2) 72%); }
-  .qk-chip i { margin: 0; line-height: 0; } .qk-chip i svg.ic.e { width: 24px; height: 24px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
-  .qk-chip b { position: absolute; right: -4px; bottom: -4px; min-width: 15px; height: 15px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; font-weight: 900; color: #3a1d00; background: radial-gradient(circle at 35% 30%, #fff6c0, #ffc21a 55%, #c27a00); box-shadow: 0 0 0 1px #7a4a00, 0 1px 3px rgba(0,0,0,.5); }
-  .qk-chip::after { z-index: 0; } .qk-chip i { position: relative; z-index: 1; } .qk-chip b { z-index: 2; }
-  .qk-stat .qk-lastc .qk-chip { width: 28px; height: 28px; } .qk-stat .qk-lastc .qk-chip i svg.ic.e { width: 20px; height: 20px; } .qk-stat .qk-lastc .qk-chip b { min-width: 13px; height: 13px; font-size: 9px; }
-  .qk-item .qk-chip { width: 40px; height: 40px; } .qk-item .qk-chip i svg.ic.e { width: 28px; height: 28px; }
 
   /* ── 禁制之島／瘟疫危機／演化論／風聲 ── */
   .xg svg.ic.e { display: inline-block; width: 1.25em; height: 1.25em; vertical-align: -.25em; }
@@ -911,7 +846,7 @@
   h1, h2, h3, h4, .now-name, .rules-title { line-height: 1.5; }
   .btn, .seg button, .tab, .pill, .ar-chip, .ar-langs button, .ar-more, .ar-amq { line-height: 1.5; }
   .bigbtn, .lobby-code, .overlay .big { line-height: 1.35; }
-  .pc, .uno-card, .mj, .nm-card, .lb-card, .hg-card, .bingo-cell, .qk-chip, .mq-face, .mq-back, .sp-card, .sp-noble, .sp-pile, .sp-bn { line-height: 1.35; }
+  .pc, .uno-card, .mj, .nm-card, .lb-card, .hg-card, .bingo-cell, .mq-face, .mq-back, .sp-card, .sp-noble, .sp-pile, .sp-bn { line-height: 1.35; }
   .toast { line-height: 1.6; }
   .overlay .small { line-height: 1.7; margin-top: 12px; }
   .ranklist div { padding: 8px 0; line-height: 1.5; }
@@ -929,7 +864,7 @@
   /* 遊戲畫面：標題、說明、倒數、按鈕列 */
   .stage .head { line-height: 1.6; margin-bottom: 10px; } .stage .desc { margin-top: 8px; margin-bottom: 14px; }
   .stage > .small-t, .cg-table > .small-t, .mf-last > .small-t { margin-top: 10px; margin-bottom: 10px; }
-  .stage > .row, .stage > p, .qk-me > .row, .ph-pad + .row { margin-top: 12px; margin-bottom: 12px; } .stage > .row:last-child, .stage > p:last-child { margin-bottom: 0; }
+  .stage > .row, .stage > p, .ph-pad + .row { margin-top: 12px; margin-bottom: 12px; } .stage > .row:last-child, .stage > p:last-child { margin-bottom: 0; }
   .stage > .btn, .stage > .bigbtn, .stage > .card { margin-top: 12px; margin-bottom: 12px; }
   .stage .timer { margin: 14px 0 8px; } .stage .timer-t { line-height: 1.5; margin-bottom: 12px; }
   .bigbtn + .players { margin-top: 12px; }
@@ -957,7 +892,6 @@
   .ll-seats { gap: 8px; margin: 10px 0 14px; } .ll-seat { padding: 9px 12px; } .ll-played { margin-top: 4px; } .ll-played i { line-height: 1.6; padding: 2px 8px; margin: 4px 6px 2px 0; } .ll-hand { margin: 14px 0 12px; } .ll-card { gap: 6px; padding: 10px 8px; line-height: 1.5; } .ll-card small { line-height: 1.6; }
   .mf-seats { gap: 8px; margin: 10px 0 12px; } .mf-seat { padding: 6px 12px; } .mf-hand { gap: 12px 8px; margin: 14px 0 12px; } .mf-card { gap: 6px; padding: 8px; line-height: 1.5; } .mf-card small { line-height: 1.6; } .mf-card.wide small { line-height: 1.7; } .mf-play { gap: 8px; } .mf-play + .mf-play { margin-top: 10px; padding-top: 12px; } .mf-last { margin: 12px 0; padding: 10px 12px; } .mf-stack { margin: 12px 0; }
   .cm-judge { padding: 10px 12px; margin: 10px 0 14px; } .cm-judge small { margin-top: 4px; } .cm-fighters { gap: 8px; margin: 12px 0; } .cm-f { padding: 9px 11px; } .cm-f > small { margin-top: 4px; } .cm-sps { gap: 6px; margin-top: 8px; } .cm-sp { line-height: 1.6; } button.cm-sp.tg { min-height: 36px; padding: 6px 14px; font-size: 13px; font-family: inherit; } .cm-res { margin-top: 8px; } .cm-players { gap: 8px 10px; margin: 12px 0; } .cm-hand { gap: 8px; margin: 12px 0; } .cm-card { padding: 8px 10px; } .cm-card small { display: block; line-height: 1.7; margin-top: 2px; }
-  .qk-fortune { padding: 8px 12px; margin: 10px 0 12px; } .qk-me { padding: 10px; margin: 12px 0; } .qk-stat { gap: 8px 12px; margin: 12px 0; align-items: center; } .qk-mine, .qk-bag { margin: 10px 0; } .qk-eval { padding: 10px; margin: 12px 0; line-height: 1.8; } .qk-shop { gap: 8px; margin: 12px 0; } .qk-item { gap: 6px; padding: 9px 4px; line-height: 1.5; } .qk-others { gap: 8px; margin: 12px 0; } .qk-others > div { padding: 6px 10px; } .qk-help div { line-height: 1.8; margin: 10px 0; }
 
   /* 撲克牌、麻將 */
   .cg-seats { gap: 8px; margin: 12px 0; } .cg-seat { gap: 5px; padding: 9px 10px; line-height: 1.5; } .cg-seat small { line-height: 1.6; }
@@ -1060,7 +994,6 @@
   .hg-card { gap: 4px 2px; } .hg-card i { flex: 0 0 calc(50% - 3px); line-height: 0; text-align: center; } .hg-card i svg.ic.e { width: min(34px, 100%); height: auto; aspect-ratio: 1; margin: 0; vertical-align: top; }
   .hg-card.n1 i { flex-basis: 60%; } .hg-card.n1 i svg.ic.e { width: min(48px, 100%); } .hg-card.n2 i { flex-basis: 100%; } .hg-card.n5 i svg.ic.e { width: min(30px, 100%); }
   .many .hg-card { padding: 5px; gap: 2px; } .many .hg-card i svg.ic.e { width: min(25px, 100%); } .many .hg-card.n1 i svg.ic.e { width: min(36px, 100%); } .many .hg-card.n5 i svg.ic.e { width: min(22px, 100%); } .many .small-t { font-size: 12px; }
-  .qk-shop { grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); } .qk-item small { line-height: 1.8; }
   .fi-card[data-a], .pd-card[data-a], .stage .btn.small, .ev-btns .btn { min-height: 36px; } .ev-btns { gap: 8px; }
 
   /* ── 手牌排序、牌型挑選 ── */
@@ -1602,8 +1535,133 @@ body.cl-on { background: #FFFAEC; } .cl-on #banner, .cl-on #turnTip { display: n
     .wz-book { max-height: 380px; } .wz-bh { min-height: 34px; } .wz-bh h2 { font-size: 21px; } .wz-fx { min-height: 28px !important; } .wz-lg { font-size: 15px; } .wz-sp { padding: 4px 12px; } .wz-art { gap: 10px; padding-right: 14px; margin-right: 14px; } .wz-art .wz-st { --st: 48px; } .wz-gl { width: 46px; height: 46px; } .wz-tx > b { font-size: 18px; } .wz-cnt { font-size: 16px; } .wz-cnt strong { font-size: 18px; } .wz-lock { left: 46px; } .wz-foot button { font-size: 15px; padding: 0 14px; } .wz-my .wz-sec { --st: 28px; }
   }
   @media (prefers-reduced-motion: reduce) { .wz *, .wz-ov *, .wz-end, .wz-res { animation: none !important; transition: none !important; } }
+/* 郎中闖江湖：中世紀手抄本風格。所有樣式都限制在 .qkx 裡，不影響其他遊戲 */
+@font-face { font-family: "QK Serif"; font-weight: 900; font-display: swap; src: url(quacks/fonts/serif-900.woff?v=f0dfb70a) format("woff"); }
+@font-face { font-family: "QK Serif"; font-weight: 600; font-display: swap; src: url(quacks/fonts/serif-600.woff?v=f0dfb70a) format("woff"); }
+@font-face { font-family: "QK Num"; font-weight: 700; font-display: swap; src: url(quacks/fonts/num-700.woff?v=f0dfb70a) format("woff"); }
+
+.qkx {
+  --u: 1px; --ink: #2A1B12; --red: #98211B; --lap: #173E82; --gold: #A66A14; --soft: #604730; --grn: #2E6A3D; --line: #A8743A; --paper: #FAF3E6; --cream: #FFF7E4;
+  --serif: "QK Serif", "Noto Serif TC", "Noto Serif CJK TC", "Songti TC", "PMingLiU", serif; --num: "QK Num", "Cormorant Garamond", "Times New Roman", "QK Serif", "Noto Serif TC", serif;
+  --fb: 16px; --fs: 14px; --fn: 1.28em; --bh: 58px; --bf: 23px;
+  color: var(--ink); font: 600 var(--fb)/1.4 var(--serif); text-align: left; letter-spacing: 0;
+}
+.qkx *, .qkx *::before, .qkx *::after { box-sizing: border-box; }
+.qkx button { font: inherit; color: inherit; background: none; border: 0; border-radius: 0; padding: 0; margin: 0; cursor: pointer; text-shadow: none; box-shadow: none; letter-spacing: inherit; -webkit-tap-highlight-color: transparent; touch-action: manipulation; } .qkx button:disabled { cursor: default; }
+.qkx h1, .qkx h2, .qkx h3, .qkx h4, .qkx p, .qkx ul, .qkx ol, .qkx dl, .qkx dd { margin: 0; padding: 0; letter-spacing: 0; } .qkx ul, .qkx ol { list-style: none; } .qkx i, .qkx em { font-style: normal; } .qkx small { font-size: var(--fs); } .qkx img { display: block; flex: none; -webkit-user-select: none; user-select: none; }
+.qkx h1, .qkx h2, .qkx h3, .qkx h4, .qkx b, .qkx strong { font-weight: 900; } .qkx .n { font-family: var(--num); font-weight: 700; font-size: var(--fn); line-height: 1; font-variant-numeric: lining-nums tabular-nums; } .qkx .k { color: var(--soft); }
+.qkx .qi { width: 20px; height: 20px; flex: none; } .qkx [hidden] { display: none !important; } .qkx .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.qkx :focus-visible { outline: 3px solid #1F5FC4; outline-offset: 2px; } .qkx [tabindex="-1"]:focus { outline: none; }
+body.qk-on { background: #FAF3E6; padding: 0; } .qk-on #banner, .qk-on #turnTip { display: none !important; } body.qk-on::before, body.qk-on::after { display: none; } .qk-on #app { max-width: none; padding: 0; margin: 0; } .qk-on .update-bar { position: static; margin: 0; border-radius: 0; background: #173E82; border: 0; border-bottom: 2px solid #C48A29; color: #FFF7E4; box-shadow: none; } .qk-on .update-bar .btn { background: #FFF7E4; border-color: #C48A29; color: #2A1B12; box-shadow: none; border-radius: 2px; } .qk-on .toast { background: #2A1B12; border: 2px solid #C48A29; border-radius: 2px; color: #FFF7E4; bottom: calc(170px + env(safe-area-inset-bottom)); }
+
+/* ── 籌碼、旗幟按鈕、次要按鈕 ── */
+.qkx .qm { position: relative; display: inline-block; width: var(--cs, 34px); height: var(--cs, 34px); flex: none; filter: drop-shadow(0 2px 1.5px rgba(60, 30, 5, .35)); } .qkx .qm img { width: 100%; height: 100%; } .qkx .qm b { position: absolute; right: 9%; bottom: 3%; font: 700 calc(var(--cs, 34px) * .42)/1 var(--num); color: var(--ink); text-shadow: 0 0 2px var(--hl, #FFF8E8), 0 0 2px var(--hl, #FFF8E8), 0 0 3px var(--hl, #FFF8E8); } .qkx .qm.qc-k { --hl: #1c1510; } .qkx .qm.qc-k b { color: #FFF1CC; }
+.qkx .bn { position: relative; display: flex; align-items: center; justify-content: center; gap: .3em; height: var(--bh); width: 100%; max-width: calc(var(--bh) * 6.2); justify-self: center; min-width: 0; padding: 0 calc(var(--bh) * .5); color: var(--cream); font: 900 var(--bf)/1.1 var(--serif); letter-spacing: .06em; white-space: nowrap; transition: transform .12s ease-out; }
+/* 左半張旗幟，再鏡射成右半張：寬度怎麼變，尾端都不會變形 */
+.qkx .bn::before, .qkx .bn::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: calc(50% + 1px); background: url(quacks/img/banner-blue.webp?v=f0dfb70a) 0 0 / auto 100% no-repeat; pointer-events: none; } .qkx .bn::after { left: auto; right: 0; transform: scaleX(-1); } .qkx .bn.red::before, .qkx .bn.red::after { background-image: url(quacks/img/banner-red.webp?v=f0dfb70a); }
+.qkx .bn > * { position: relative; z-index: 1; } .qkx .bn img { height: calc(var(--bh) * .6); width: auto; } .qkx .bn .n { font-size: 1.25em; } .qkx .bn.lng { font-size: calc(var(--bf) * .84); letter-spacing: .02em; } .qkx .bn:not(:disabled):active { transform: scale(.97); } .qkx .bn:disabled::before, .qkx .bn:disabled::after { filter: grayscale(.82) contrast(.62) brightness(1.5); } .qkx .bn:disabled { color: #FFFDF6; text-shadow: 0 0 3px rgba(42, 27, 18, .9), 0 1px 2px rgba(42, 27, 18, .9); } .qkx .bn:disabled img { opacity: .75; }
+.qkx .sb { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 4px 14px; background: #FFFAF0; border: 1.5px solid var(--ink); border-radius: 2px; box-shadow: inset 0 0 0 2px #FFFAF0, inset 0 0 0 3px #C79A55; font-weight: 900; } .qkx .sb:disabled { color: #6f5b48; border-color: #a8957f; background: #F3EADA; box-shadow: none; } .qkx .sb:disabled img { filter: grayscale(.7); opacity: .6; }
+.qkx .qk-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: center; } .qkx .qk-acts.one, .qkx .qk-acts > :only-child { grid-column: 1 / -1; } .qkx .qk-acts .sb { min-height: max(44px, calc(var(--bh) - 8px)); }
+
+/* ── 版面骨架 ── */
+.qk-app { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; height: 100vh; height: 100dvh; background: var(--paper) url(quacks/img/paper.webp?v=f0dfb70a); overflow: hidden; } .update-bar + .qk-app { height: calc(100dvh - 58px); }
+.qkx .qk-main { min-height: 0; min-width: 0; } .qkx .bd { min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.qkx .qk-top { display: flex; align-items: center; gap: 10px; min-width: 0; border-bottom: 1.5px solid var(--line); padding: env(safe-area-inset-top) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); } .qkx .qk-top h1 { display: flex; align-items: center; gap: .16em; font-size: 22px; line-height: 1; white-space: nowrap; letter-spacing: .03em; } .qkx .qk-top nav { margin-left: auto; display: flex; align-items: center; white-space: nowrap; } .qkx .qk-top nav > * { min-height: 44px; display: inline-flex; align-items: center; gap: 4px; padding: 0 10px; } .qkx .qk-top .ru { color: var(--red); font-weight: 900; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
+.qkx .qk-foot { display: flex; align-items: center; border-top: 1.5px solid var(--line); padding: 0 max(6px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(6px, env(safe-area-inset-left)); } .qkx .qk-foot > span { flex: 1; } .qkx .qk-foot button { min-height: 44px; padding: 0 10px; white-space: nowrap; } .qkx .qk-foot button + button { background: linear-gradient(var(--line), var(--line)) 0 50% / 1px 18px no-repeat; } .qkx .qk-foot button:hover, .qkx .qk-top nav button:hover { color: var(--red); }
+
+/* ── 鍋子 ── */
+.qkx .qk-pot { position: relative; aspect-ratio: 1; } .qkx .qk-pot svg { width: 100%; height: 100%; display: block; overflow: visible; } .qkx .qk-pot text { text-anchor: middle; font-family: var(--num); font-weight: 700; font-variant-numeric: lining-nums; fill: var(--ink); } .qkx .qk-pot .pre { opacity: .42; }
+.qkx .mid text { font-size: 30px; fill: var(--lap); } .qkx .nx text { font-size: 30px; fill: #FFF4D6; } .qkx .big .nx text { font-size: 33px; } .qkx .ch text { font-size: 23px; paint-order: stroke; stroke: #FFF8E8; stroke-width: 4.5px; stroke-linejoin: round; } .qkx .big .ch text { font-size: 29px; } .qkx .ch.qc-k text { fill: #FFF1CC; stroke: #1c1510; }
+.qkx .ch .dp { animation: qkDrop .42s cubic-bezier(.3, 1.35, .5, 1) both; } @keyframes qkDrop { from { transform: translateY(-46px) scale(1.5); opacity: 0; } 60% { opacity: 1; } to { transform: none; opacity: 1; } }
+.qkx .nx .ar { animation: qkAr 1.4s ease-in-out infinite; } @keyframes qkAr { 50% { opacity: .45; } }
+.qkx .qk-pot.boom svg { animation: qkShake .5s ease-in-out 2; transform-origin: 50% 60%; } @keyframes qkShake { 15% { transform: translate(-1.2%, .6%) rotate(-1.6deg); } 35% { transform: translate(1.3%, -.5%) rotate(1.8deg); } 55% { transform: translate(-1%, .4%) rotate(-1.2deg); } 78% { transform: translate(.8%, 0) rotate(.8deg); } }
+.qkx .fx { position: absolute; inset: 0; container-type: size; pointer-events: none; } .qkx .smk img { position: absolute; width: 46%; left: 27%; top: 20%; opacity: 0; animation: qkSmk 2.3s .2s ease-out both; } .qkx .smk img:nth-child(2) { width: 33%; left: 9%; top: 36%; animation-delay: .35s; } .qkx .smk img:nth-child(3) { width: 35%; left: 57%; top: 34%; animation-delay: .45s; } @keyframes qkSmk { 0% { transform: translateY(45%) scale(.3); opacity: 0; } 22% { opacity: 1; } 60% { transform: none; opacity: .96; } 100% { transform: translateY(-46%) scale(1.15); opacity: 0; } }
+/* 印章先蓋在鍋子正中央，再移到上緣，不擋住籌碼和結算格 */
+.qkx .stamp { position: absolute; left: 50%; top: 5.5%; padding: .02em .22em .06em; font-size: 46px; font-size: 10cqw; line-height: 1.12; letter-spacing: .08em; text-indent: .08em; white-space: nowrap; color: var(--red); background: rgba(255, 247, 228, .95); border: .085em solid var(--red); outline: .03em solid var(--red); outline-offset: -.17em; transform: translate(-50%, -50%) rotate(-5deg); animation: qkStamp 2.5s .45s both; } @keyframes qkStamp { 0% { transform: translate(-50%, -50%) translateY(46cqh) rotate(-14deg) scale(3.6); opacity: 0; } 9%, 66% { transform: translate(-50%, -50%) translateY(46cqh) rotate(-8deg) scale(1.9); opacity: 1; } 100% { transform: translate(-50%, -50%) rotate(-5deg); opacity: 1; } }
+
+/* ── 煮藥的每一塊 ── */
+.qkx .qk-ttl { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-width: 0; } .qkx .qk-ttl h2 { font-size: 30px; line-height: 1.2; white-space: nowrap; letter-spacing: .04em; } .qkx .qk-ttl h2.rd { color: var(--red); }
+.qkx .qk-time { display: flex; align-items: center; gap: 8px; white-space: nowrap; } .qkx .qk-time .t .n { font-size: 1.7em; } .qkx .qk-time .bar { position: relative; width: 160px; height: 12px; border: 1.5px solid var(--ink); background: #EBDDC0; overflow: hidden; } .qkx .qk-time .bar i { position: absolute; inset: 0; background: linear-gradient(#B3362A, #8E1F18); transform-origin: 0 50%; } .qkx .qk-time.low .t { color: var(--red); font-weight: 900; }
+.qkx .qk-fort { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; min-height: 44px; text-align: left; white-space: nowrap; } .qkx .qk-fort img { width: 40px; height: auto; } .qkx .qk-fort b { color: var(--lap); } .qkx .qk-fort .d { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.qkx .qk-gauge { position: relative; display: flex; align-items: center; gap: 12px; } .qkx .qk-gauge .q { display: flex; align-items: baseline; color: var(--red); line-height: .86; white-space: nowrap; } .qkx .qk-gauge .q .n { font-size: 44px; line-height: .86; } .qkx .qk-gauge .q i { font: 700 30px/1 var(--num); margin: 0 4px; } .qkx .qk-gauge .q .s { font-size: 32px; }
+.qkx .qk-gauge .fz { flex: 1; min-width: 0; } .qkx .fz p { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; } .qkx .fz p span { color: var(--soft); } .qkx .fu { position: relative; aspect-ratio: 560 / 97; max-width: 100%; } .qkx .fu img { position: absolute; inset: 0; width: 100%; height: 100%; } .qkx .fu .on { position: absolute; inset: 0; transition: clip-path .3s ease-out; } .qkx .fu .spk { inset: auto; left: 98%; top: -6%; width: 13%; height: auto; transform: translate(-50%, -50%); animation: qkSpk .9s steps(2) infinite; } @keyframes qkSpk { 50% { transform: translate(-50%, -50%) rotate(24deg) scale(1.14); } }
+.qkx .qk-gauge .wyv { width: 66px; height: auto; } .qkx .hot .q b:first-child { animation: qkHot .9s ease-in-out infinite; transform-origin: 50% 70%; } @keyframes qkHot { 50% { transform: scale(1.09); } }
+.qkx .qk-last { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; } .qkx .ls { display: flex; align-items: center; gap: 8px; min-width: 0; } .qkx .ls > span:not(.qm):not(.nt) { white-space: nowrap; } .qkx .ls .nt { color: var(--lap); font-weight: 900; line-height: 1.25; }
+.qkx .qk-flask { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 2px 12px 2px 6px; white-space: nowrap; font-weight: 900; flex: none; } .qkx .qk-flask img { height: 36px; width: auto; } .qkx .qk-flask:not(:disabled) { color: var(--grn); background: #FFFAF0; border: 1.5px solid var(--grn); border-radius: 2px; } .qkx .qk-flask:disabled { color: var(--soft); font-weight: 600; } .qkx .qk-flask:disabled:not(.em) img { opacity: .62; }
+.qkx .qk-pay { display: flex; align-items: center; gap: 8px; white-space: nowrap; } .qkx .qk-pay img, .qkx .qk-res .g img { height: 1.6em; width: auto; } .qkx .v { color: var(--red); } .qkx .qk-pay .v, .qkx .qk-res .v { font-size: 1.7em; } .qkx .qk-pay .rb { height: 22px; } .qkx .fin { margin-left: auto; color: var(--soft); font-size: var(--fs); }
+.qkx .qk-wait { display: grid; align-content: center; justify-items: center; gap: 2px; min-height: var(--bh); padding: 6px 14px; text-align: center; border: solid var(--line); border-width: 1.5px 0; } .qkx .qk-wait b { font-size: calc(var(--bf) * .88); line-height: 1.25; } .qkx .qk-wait.bm b { color: var(--red); } .qkx .qk-wait span { color: var(--soft); }
+.qkx .qk-blue { border: solid var(--lap); border-width: 2px 0; padding: 5px 0 6px; } .qkx .qk-blue p { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; } .qkx .qk-blue p b { color: var(--lap); } .qkx .qk-blue .op { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; align-items: stretch; margin-top: 4px; } .qkx .qk-blue .op button { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 76px; padding: 4px 2px; } .qkx .qk-blue .op button:not(.sb) { background: #E7ECF3; border: 1.5px solid var(--lap); border-radius: 2px; --cs: 46px; } .qkx .qk-blue .op .bad { background: #F8E3DA; border-color: var(--red); } .qkx .qk-blue .bad small { color: var(--red); font-weight: 900; } .qkx .qk-blue .op small { white-space: nowrap; line-height: 1.2; }
+
+/* ── 玩家 ── */
+.qkx .shd { width: auto; height: 30px; } .qkx .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .qkx .go { color: var(--lap); } .qkx .dn { color: var(--grn); } .qkx .bm { color: var(--red); font-weight: 900; } .qkx .of { color: var(--soft); }
+.qkx .qk-tb > button { display: grid; width: 100%; min-height: 44px; align-items: center; column-gap: 10px; grid-template-columns: 34px minmax(0, 1fr) auto 1px 6.6em 1px 5.4em 1px 4em; text-align: center; white-space: nowrap; } .qkx .qk-tb i { width: 1px; height: 22px; background: var(--line); } .qkx .qk-tb .nm { text-align: left; font-weight: 900; } .qkx .qk-tb .sc .n { color: var(--red); font-size: 1.75em; } .qkx .qk-tb .st { font-weight: 900; } .qkx .qk-tb > button:hover, .qkx .qk-strip > button:hover { background: rgba(196, 138, 41, .14); }
+.qkx .qk-strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; } .qkx .qk-strip > button { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 46px; padding: 2px 4px; text-align: left; line-height: 1.2; border-top: 1.5px solid #D9BD8E; } .qkx .qk-strip > .me { border-top-color: var(--lap); border-top-width: 3px; padding-top: 1px; } .qkx .qk-strip .x { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; flex: 1; } .qkx .qk-strip .x span:not(.nm) { flex: none; } .qkx .qk-strip .x > span { min-width: 0; } .qkx .qk-strip .l1, .qkx .qk-strip .l2 { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; white-space: nowrap; } .qkx .qk-strip .l1 { font-weight: 900; } .qkx .qk-strip .l1 .n { color: var(--red); } .qkx .qk-strip .l2 { font-size: var(--fs); } .qkx .qk-strip .l2 .n { font-size: 1.12em; }
+
+/* ── 結算與進貨 ── */
+.qkx .qk-res .g { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 8px; } .qkx .ev { display: flex; flex-wrap: wrap; gap: 4px 8px; margin: 2px 0 6px; } .qkx .ev li { padding: 1px 10px; border: 1px solid #C79A55; background: #FFFAF0; font-size: var(--fs); }
+.qkx .qk-choose { margin: 8px 0; padding: 8px 0 10px; border: solid var(--red); border-width: 2px 0; text-align: center; } .qkx .qk-choose p { margin-bottom: 6px; color: var(--red); } .qkx .sp { padding: 12px 0; }
+.qkx .qk-shop { margin-top: 6px; border-top: 1.5px solid var(--line); } .qkx .rw { display: grid; align-items: center; column-gap: 10px; border-bottom: 1px solid #DDC59C; } .qkx .rw .br { text-wrap: balance; color: var(--soft); font-size: var(--fs); line-height: 1.3; } .qkx .rw .its { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; } .qkx .rw .lk { grid-column: 1 / -1; align-self: center; text-align: center; color: var(--soft); } .qkx .rw.lock .cn { color: var(--soft); }
+.qkx .it { position: relative; display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 44px; border: 1.5px solid transparent; border-radius: 2px; } .qkx .it .pr { display: inline-flex; align-items: center; gap: 2px; } .qkx .it .pr img { height: 1.02em; width: auto; } .qkx .it .pr .n { font-size: 1.35em; } .qkx .it small { font-size: max(13px, .78em); white-space: nowrap; } .qkx .it:not(:disabled) { background: #FFFAF0; border-color: #C79A55; } .qkx .it:not(:disabled):hover { border-color: var(--lap); } .qkx .it.on { background: #DCE6F5 !important; border-color: var(--lap) !important; box-shadow: inset 0 0 0 1px var(--lap); } .qkx .it.got { border-color: var(--grn); background: #E4EEDD; } .qkx .it.poor { color: #7A5140; } .qkx .it.poor .qm, .qkx .it.full .qm, .qkx .off .it:not(.got) .qm { opacity: .48; filter: saturate(.55); } .qkx .it.full, .qkx .off .it:not(.got) { color: var(--soft); } .qkx .it.full .pr img, .qkx .off .it:not(.got) .pr img { opacity: .5; } .qkx .it .tk { position: absolute; right: -5px; top: -5px; width: 19px; height: 19px; display: grid; place-items: center; border-radius: 50%; background: var(--lap); color: #fff; } .qkx .it.got .tk { background: var(--grn); } .qkx .tk .qi { width: 13px; height: 13px; }
+.qkx .qk-ruby { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0 6px; } .qkx .qk-ruby p { display: flex; align-items: center; gap: 5px; white-space: nowrap; } .qkx .qk-ruby p > img { height: 1.5em; width: auto; } .qkx .qk-ruby p .n { color: var(--red); font-size: 1.6em; } .qkx .qk-ruby > div { display: flex; gap: 8px; } .qkx .qk-ruby .sb { padding: 4px 10px; white-space: nowrap; } .qkx .c2 { display: inline-flex; gap: 1px; } .qkx .c2 img { height: 1.05em; width: auto; }
+.qkx .qk-bar p { text-wrap: balance; } .qkx .qk-bar { border-top: 1.5px solid var(--line); padding-top: 6px; } .qkx .qk-bar .qk-wait { border: 0; }
+
+/* ── 排名、開場 ── */
+.qkx .qk-end .kk { color: var(--soft); } .qkx .qk-end h2 { color: var(--red); font-size: 30px; line-height: 1.3; } .qkx .rk { margin: 8px 0 14px; border-top: 1.5px solid var(--line); } .qkx .rk li { display: grid; grid-template-columns: 1.4em 34px minmax(0, 1fr) auto; align-items: center; column-gap: 10px; padding: 8px 4px; border-bottom: 1px solid #DDC59C; } .qkx .rk .plc { font-size: 1.9em; text-align: center; color: var(--soft); } .qkx .rk .fst .plc { color: var(--gold); } .qkx .rk .nm { display: grid; white-space: normal; } .qkx .rk .nm b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.12em; } .qkx .rk small { display: flex; flex-wrap: wrap; gap: 0 .9em; color: var(--soft); line-height: 1.35; } .qkx .rk small span { white-space: nowrap; } .qkx .rk .sc { white-space: nowrap; } .qkx .rk .sc .n { font-size: 2.2em; color: var(--red); } .qkx .rk .fst { background: rgba(255, 223, 141, .34); } .qkx .wt { padding: 12px 0; text-align: center; color: var(--soft); }
+.qkx .qk-in { text-align: center; } .qkx .qk-in h2 { display: flex; align-items: center; justify-content: center; gap: .14em; font-size: 40px; line-height: 1; letter-spacing: .04em; } .qkx .qk-in h2 img { height: 1.6em; width: auto; } .qkx .qk-in .vn { width: 74%; height: auto; margin: 12px auto; } .qkx .qk-in .q { font-weight: 900; font-size: 1.12em; } .qkx .qk-in .w { color: var(--soft); } .qkx .rdy { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; margin: 12px 0; text-align: left; } .qkx .rdy li { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 36px; border-bottom: 1px solid #DDC59C; min-width: 0; } .qkx .rdy span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 900; } .qkx .rdy small { flex: none; color: var(--soft); } .qkx .rdy .ok small { color: var(--grn); font-weight: 900; } .qkx .cd { margin-top: 6px; color: var(--soft); }
+
+/* ── 浮層 ── */
+.qkx.qk-layer { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 12px; } .qkx .veil { position: absolute; inset: 0; width: 100%; height: 100%; background: rgba(42, 27, 18, .55); }
+.qkx .qk-dlg { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); width: min(560px, 100%); max-height: min(88dvh, 720px); background: var(--paper) url(quacks/img/paper.webp?v=f0dfb70a); border: 2px solid var(--ink); box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 5px #C48A29, 0 14px 34px rgba(30, 15, 3, .4); padding: 8px; } .qkx .dh { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 2px 14px; border-bottom: 1.5px solid var(--line); } .qkx .dh h3 { font-size: 22px; } .qkx .dh button { width: 44px; height: 44px; display: grid; place-items: center; } .qkx .db { overflow: auto; padding: 12px 14px 12px; overscroll-behavior: contain; }
+.qkx .ru h4, .qkx .vl h4 { font-size: 18px; color: var(--red); margin: 10px 0 4px; } .qkx .ru h4:first-child { margin-top: 0; } .qkx .ru li { padding-left: 1.4em; position: relative; margin: 5px 0; } .qkx .ru li::before { content: "◆"; position: absolute; left: 0; color: #B57A34; font-size: .8em; top: .25em; } .qkx .lg li { padding: 6px 0; border-bottom: 1px solid #DDC59C; } .qkx .nt { color: var(--soft); } .qkx .ft { display: flex; align-items: center; gap: 10px; font-size: 1.3em; color: var(--lap); margin-bottom: 6px; } .qkx .ft img { width: 54px; } .qkx .k-fort .nt { margin-top: 10px; }
+.qkx .mt li { display: flex; gap: 12px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid #DDC59C; --cs: 42px; } .qkx .mt li > span:last-child b { display: block; } .qkx .mt small { margin-left: 8px; font-weight: 600; color: var(--soft); } .qkx .bg { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0 18px; margin: 8px 0; } .qkx .bg li { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 10px; padding: 7px 0; border-bottom: 1px solid #DDC59C; align-items: center; --cs: 42px; } .qkx .bg .qm { grid-row: 1 / 3; } .qkx .bg li > span, .qkx .bg li > b { line-height: 1.25; } .qkx .bg .no .qm { opacity: .42; filter: saturate(.5); } .qkx .bg .no b { color: var(--soft); }
+.qkx .k-pot.qk-dlg { width: min(720px, 100%); } .qkx .pv { display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 16px; align-items: center; } .qkx .pv dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 5px 0; border-bottom: 1px solid #DDC59C; } .qkx .pv dt { color: var(--soft); white-space: nowrap; } .qkx .pv dd { text-align: right; font-weight: 900; } .qkx .pv dd small { display: block; font-weight: 600; color: var(--soft); } .qkx .k-pot .ev { margin-top: 10px; } .qkx .db > .qk-acts { margin-top: 16px; }
+.qkx .vl { color: var(--ink); } .qkx .vl .btn { background: #FFFAF0; color: var(--ink); border: 1.5px solid var(--ink); border-radius: 2px; box-shadow: none; min-height: 44px; } .qkx .vl .muted, .qkx .vl .small-t { color: var(--soft); } .qkx .vl input[type="range"] { accent-color: #98211B; } .qkx .vl .card { background: none; border: 1px solid #C79A55; border-radius: 2px; color: var(--ink); box-shadow: none; }
+
+/* ── 電腦：以 1280×720 為準等比例縮放，鍋在左、操作在右 ── */
+.m-desk { --u: clamp(.82px, min(calc(100vw / 1280), calc(100dvh / 720)), 1.72px); --fb: max(15px, calc(17 * var(--u))); --fs: max(13px, calc(14.5 * var(--u))); --bh: calc(80 * var(--u)); --bf: calc(33 * var(--u)); --pad: max(calc(24 * var(--u)), calc((100vw - 1232 * var(--u)) / 2)); }
+.m-desk .qk-top { height: calc(58 * var(--u)); padding: 0 var(--pad); } .m-desk .qk-top .book { width: calc(60 * var(--u)); height: auto; } .m-desk .qk-top h1 { font-size: calc(35 * var(--u)); margin-left: calc(4 * var(--u)); } .m-desk .qk-top .cap { width: calc(76 * var(--u)); height: auto; margin: calc(8 * var(--u)) 0 calc(-8 * var(--u)); position: relative; z-index: 2; } .m-desk .qk-top .vine { height: calc(42 * var(--u)); width: auto; margin-left: calc(26 * var(--u)); } .m-desk .qk-top nav > * { padding: 0 calc(14 * var(--u)); } .m-desk .qk-top nav > * + * { background: linear-gradient(var(--line), var(--line)) 0 50% / 1px 22px no-repeat; } .m-desk .qk-top nav > :last-child { padding-right: 0; } .m-desk .qk-foot { min-height: calc(48 * var(--u)); padding: 0 calc(var(--pad) - 10px); }
+.m-desk .qk-main { display: grid; grid-template-columns: calc(664 * var(--u)) minmax(0, 1fr); width: calc(1280 * var(--u)); margin: 0 auto; padding-right: calc(24 * var(--u)); }
+.m-desk .lf { position: relative; min-height: 0; } .m-desk .lf .art img { position: absolute; } .m-desk .lf .mgn { left: 0; top: calc(2 * var(--u)); width: calc(346 * var(--u)); height: auto; pointer-events: none; } .m-desk .lf .qk-pot { position: absolute; left: calc(93 * var(--u)); top: calc(22 * var(--u)); width: calc(541 * var(--u)); } .m-desk .lf .ear { width: calc(51 * var(--u)); height: calc(107 * var(--u)); top: calc(230 * var(--u)); left: calc(64 * var(--u)); } .m-desk .lf .ear.r { left: calc(611 * var(--u)); transform: scaleX(-1); } 
+.m-desk .rt { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: calc(8 * var(--u)) 0 calc(4 * var(--u)) calc(8 * var(--u)); } .m-desk .rt > * { flex: none; }
+.m-desk .qk-ttl { height: calc(56 * var(--u)); } .m-desk .qk-ttl h2 { font-size: calc(44 * var(--u)); } .m-desk .qk-time .bar { width: calc(190 * var(--u)); }
+.m-desk .qk-fort { border: solid var(--line); border-width: 1.5px 0; min-height: max(44px, calc(46 * var(--u))); } .m-desk .qk-fort img { width: calc(46 * var(--u)); } .m-desk .qk-fort b { font-size: 1.14em; }
+.m-desk .qk-gauge { height: calc(106 * var(--u)); gap: calc(16 * var(--u)); } .m-desk .qk-gauge .q .n { font-size: calc(98 * var(--u)); } .m-desk .qk-gauge .q i { font-size: calc(62 * var(--u)); } .m-desk .qk-gauge .q .s { font-size: calc(72 * var(--u)); } .m-desk .qk-gauge .fz p b { font-size: calc(24 * var(--u)); } .m-desk .qk-gauge .wyv { width: calc(142 * var(--u)); margin: calc(-10 * var(--u)) 0 0 calc(6 * var(--u)); } .m-desk .fu { margin-top: calc(2 * var(--u)); }
+.m-desk .qk-last { min-height: max(46px, calc(48 * var(--u))); border: solid var(--line); border-width: 1.5px 0; } .m-desk .qk-last .ls { --cs: calc(36 * var(--u)); } .m-desk .qk-pay { height: calc(56 * var(--u)); gap: calc(10 * var(--u)); } .m-desk .qk-pay .k { color: var(--ink); font-weight: 900; font-size: 1.16em; margin-right: calc(8 * var(--u)); } .m-desk .qk-pay .v { font-size: calc(46 * var(--u)); } .m-desk .qk-pay img { height: calc(34 * var(--u)); } .m-desk .qk-pay img ~ img { margin-left: calc(14 * var(--u)); }
+.m-desk .s-brew .qk-acts, .m-desk .qk-acts { gap: calc(6 * var(--u)); } .m-desk .qk-wait { min-height: calc(80 * var(--u)); } .m-desk .qk-tb { margin-top: calc(8 * var(--u)); } .m-desk .qk-tb .shd, .m-desk .rk .shd { height: calc(34 * var(--u)); } .m-desk .qk-tb > button { grid-template-columns: calc(38 * var(--u)) minmax(0, 1fr) auto 1px 6.6em 1px 5.4em 1px 4em; min-height: max(44px, calc(44 * var(--u))); } .m-desk .qk-strip .shd { height: calc(30 * var(--u)); } .m-desk .qk-strip > button { min-height: max(46px, calc(46 * var(--u))); } .m-desk .rk li { grid-template-columns: 1.4em calc(38 * var(--u)) minmax(0, 1fr) auto; } .m-desk .qk-flask { min-height: max(44px, calc(44 * var(--u))); } .m-desk .qk-flask img { height: calc(36 * var(--u)); } .m-desk .qi { width: 1.2em; height: 1.2em; } .m-desk .sb { min-height: max(44px, calc(44 * var(--u))); } .m-desk .qk-strip { margin-top: 8px; } .m-desk .qk-blue { padding: calc(4 * var(--u)) 0 calc(5 * var(--u)); } .m-desk .qk-blue .op button { min-height: calc(70 * var(--u)); } .m-desk .qk-blue .op button:not(.sb) { --cs: calc(42 * var(--u)); } .m-desk .qk-blue + .qk-tb { margin-top: 0; }
+.m-desk.s-buy .bd { flex: 1 1 0; } .m-desk.s-buy { --bh: calc(60 * var(--u)); --bf: calc(25 * var(--u)); } .m-desk .rw { grid-template-columns: 5em minmax(0, 1fr) calc(300 * var(--u)); } .m-desk .qk-strip + .qk-shop { margin-top: calc(4 * var(--u)); } .m-desk .qk-bar { display: grid; grid-template-columns: minmax(0, 1fr) calc(400 * var(--u)); align-items: center; gap: 12px; } .m-desk .qk-bar:has(> :only-child) { display: block; } .m-desk .qk-bar .qk-wait { min-height: var(--bh); } .m-desk .it { --cs: calc(36 * var(--u)); gap: 3px; min-height: max(44px, calc(44 * var(--u))); } .m-desk.s-buy .qk-ttl { height: calc(50 * var(--u)); } .m-desk.s-buy .qk-ttl h2 { font-size: calc(36 * var(--u)); }
+.m-desk.s-end .rt, .m-desk.s-intro .rt { justify-content: center; overflow: auto; } .m-desk .qk-end h2 { font-size: calc(44 * var(--u)); } .m-desk .rk li { padding: calc(10 * var(--u)) 6px; } .m-desk .qk-in h2 { font-size: calc(62 * var(--u)); } .m-desk .qk-in { font-size: 1.1em; } .m-desk.s-end, .m-desk.s-intro { --bh: calc(72 * var(--u)); --bf: calc(28 * var(--u)); }
+
+/* ── 橫放的平板、手機 ── */
+.m-wide:not(.tiny) { --bh: 66px; --bf: 26px; } .m-wide:not(.tiny) .rt { gap: 10px; } .m-wide.s-buy:not(.tiny) { --bh: 56px; --bf: 22px; } .m-wide .qk-tb > button { grid-template-columns: 30px minmax(0, 1fr) auto 1px 5.4em 1px 4.2em 1px 3.2em; column-gap: 6px; }
+.m-wide .qk-top .vine, .m-wide .qk-top .book, .m-phone .qk-top .vine, .m-phone .qk-top .book { display: none; } .m-wide .qk-top .cap, .m-phone .qk-top .cap { height: 38px; width: auto; }
+.m-wide .qk-main { display: grid; grid-template-columns: min(52vw, calc(100dvh - 96px)) minmax(0, 1fr); gap: 16px; padding: 0 max(14px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left)); } .m-wide .lf { display: grid; align-items: center; min-height: 0; } .m-wide .lf .qk-pot { width: min(100%, calc(100dvh - 96px)); margin: auto; } .m-wide .rt { display: flex; flex-direction: column; justify-content: center; gap: 8px; min-width: 0; min-height: 0; padding: 6px 0; } .m-wide .rt > * { flex: none; } .m-wide .qk-fort { border: solid var(--line); border-width: 1.5px 0; } .m-wide .qk-gauge .wyv { width: 92px; } .m-wide .qk-last { border-bottom: 1.5px solid var(--line); border-top: 1.5px solid var(--line); min-height: 48px; } .m-wide .qk-time .bar { width: 90px; } .m-wide.s-buy .rt { justify-content: flex-start; } .m-wide.s-buy .bd { flex: 1 1 0; }
+.m-wide.s-end .rt, .m-wide.s-intro .rt { overflow: auto; justify-content: safe center; } .m-wide .rw, .m-phone .rw { grid-template-columns: minmax(0, 1fr) minmax(186px, 56%); padding: 5px 0; } .m-wide .rw .cn, .m-phone .rw .cn { grid-column: 1; align-self: end; line-height: 1.25; } .m-wide .rw .br, .m-phone .rw .br { grid-column: 1; align-self: start; } .m-wide .rw .its, .m-phone .rw .its { grid-column: 2; grid-row: 1 / 3; } .m-wide .it, .m-phone .it { min-height: 50px; gap: 4px; --cs: 32px; } .m-wide .it .pr, .m-phone .it .pr { display: grid; justify-items: center; gap: 1px; } .m-wide .it .pr img, .m-phone .it .pr img { height: 14px; } .m-wide .it small, .m-phone .it small { line-height: 1; }
+.tiny.m-wide { --bh: 50px; --bf: 20px; --fb: 15px; } .tiny.m-wide .rt { gap: 3px; padding: 2px 0; } .tiny.s-brew .rt { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; } .tiny.s-brew .rt > * { grid-column: 1 / -1; } .tiny.s-brew .qk-ttl { grid-column: 2; grid-row: 1; } .tiny.s-brew .qk-fort { grid-column: 1; grid-row: 1; border: 0; } .tiny .qk-ttl h2 { font-size: 20px; } .tiny.s-brew .qk-ttl h2, .tiny .qk-time .bar { display: none; } .tiny .qk-gauge .wyv { width: 62px; } .tiny .qk-gauge .fz { max-width: 250px; } .tiny .qk-last { min-height: 44px; } .tiny .qk-pay { margin: 0; height: 30px; } .tiny.bl .qk-pay, .tiny.bl .qk-strip { display: none; } .tiny.s-intro .qk-in .vn, .tiny.s-intro .qk-in .w { display: none; } .tiny.s-intro .qk-in h2 { font-size: 30px; margin-bottom: 8px; } .tiny .rdy { margin: 6px 0; } .tiny .rk li { padding: 3px 4px; } .tiny .qk-end h2 { font-size: 22px; } .tiny .qk-end .kk { display: none; } .tiny .rk { margin: 2px 0 6px; }
+@media (max-width: 1100px) { .m-wide .n4 .shd { display: none; } }
+@media (max-height: 375px) { .tiny.m-wide { --bh: 47px; } .tiny .qk-gauge { height: 50px; } .tiny .qk-gauge .fz { max-width: 212px; } .tiny .qk-strip { margin: 0; } .tiny .qk-strip > button { min-height: 44px; } .tiny.s-brew .rt { gap: 1px 8px; padding: 0; } .tiny .qk-pay { margin: 0; height: 27px; } .tiny .qk-blue { padding: 2px 0; } .tiny .qk-blue .op { margin-top: 1px; } .tiny .qk-blue .op button { min-height: 70px; } }
+
+/* ── 手機、直放平板：鍋在上、操作固定在下 ── */
+.m-phone { --fb: 15px; --fs: 13px; } .m-phone .qk-top { gap: 4px; padding-left: 8px; padding-right: 4px; } .m-phone .qk-top h1 { font-size: 20px; } .m-phone .qk-top nav > * { padding: 0 6px; min-width: 44px; justify-content: center; } .m-phone .qk-top .rm, .m-phone .qk-top .w { display: none; } .m-phone .qk-foot { justify-content: space-between; } .m-phone .qk-foot button { flex: 1 1 auto; padding: 0 4px; font-size: 14px; }
+.m-phone.s-brew .qk-main { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto auto auto; padding: 4px 10px 2px; row-gap: 2px; } 
+.m-phone .qk-gauge { height: 58px; gap: 8px; } .m-phone .fz p { font-size: 13px; line-height: 1.2; gap: 6px; } .m-phone .fz p .n { font-size: 1.15em; } .m-phone .fu { width: min(100%, 250px); }
+@media (max-width: 350px) { .m-phone .qk-top { gap: 0; } .m-phone .qk-top h1 { font-size: 17px; } .m-phone .qk-top nav > * { padding: 0 2px; } .m-phone .qk-top .rd { font-size: 14px; } .m-phone .qk-foot button { font-size: 13px; padding: 0 1px; } .m-phone.s-brew .qk-main { padding-left: 6px; padding-right: 6px; } .m-phone .qk-flask span, .m-phone .fz p { font-size: 13px; } .m-phone .fz p > b { display: none; } .m-phone .fin { display: none; } .m-phone, .m-phone.s-buy { --bf: 19px; } }
+@media (min-height: 740px) { .m-phone { --bh: 66px; --bf: 26px; } .m-phone .qk-gauge { height: 70px; } .m-phone .qk-gauge .q .n { font-size: 52px; } .m-phone .qk-gauge .q .s { font-size: 38px; } .m-phone .qk-gauge .wyv { width: 78px; } .m-phone .qk-last { min-height: 36px; } .m-phone .qk-last .ls { --cs: 34px; } .m-phone .qk-pay { min-height: 36px; } .m-phone.s-brew .qk-main { row-gap: 5px; } }
+@media (min-width: 600px) { .m-phone { --fb: 18px; --fs: 15px; --bh: 78px; --bf: 32px; } .m-phone.s-buy { --bh: 64px; --bf: 25px; } .m-phone .qk-gauge { height: 100px; } .m-phone .fz p { font-size: 18px; } .m-phone .fu { width: min(100%, 420px); } .m-phone .qk-gauge .q .n { font-size: 74px; } .m-phone .qk-gauge .q .s { font-size: 54px; } .m-phone .qk-gauge .wyv { width: 120px; } .m-phone .n4 .shd { display: block; } .m-phone .qk-foot button { font-size: 16px; } .m-phone.s-brew .qk-main, .m-phone.s-buy .qk-main { padding-left: 20px; padding-right: 20px; } }
+@media (max-width: 370px) { .m-phone .it { --cs: 26px; gap: 2px; } .m-phone .rw { grid-template-columns: minmax(0, 1fr) minmax(186px, 60%); column-gap: 6px; } }
+/* 圓鍋的四個角落剛好放倒數、算命卡、藥瓶、紅寶石 */
+.m-phone .pz { position: relative; container-type: size; margin: 0 -6px; min-height: 0; } .m-phone .pz .qk-pot { position: absolute; left: 50%; top: 50%; width: min(100cqw, 100cqh); transform: translate(-50%, -50%); }
+.m-phone .pz .qk-time { position: absolute; left: 4px; top: 0; } .m-phone .pz .qk-time .bar { display: none; } .m-phone .pz .qk-time .n { font-size: 2em; color: var(--red); } .m-phone .pz .qk-fort { position: absolute; right: 0; top: 0; width: auto; display: grid; justify-items: end; align-content: start; gap: 0; padding: 0 4px; min-width: 60px; min-height: 48px; line-height: 1.2; } .m-phone .pz .qk-fort img { width: 34px; } .m-phone .pz .qk-fort .k, .m-phone .pz .qk-fort .d { display: none; }
+.m-phone .pz .qk-flask { position: absolute; left: 0; bottom: 0; display: grid; justify-items: center; gap: 0; width: 56px; min-height: 56px; padding: 2px 0; line-height: 1.15; font-size: 14px; } .m-phone .pz .qk-flask img { height: 34px; } .m-phone .pz .rbs { position: absolute; right: 6px; bottom: 2px; display: flex; align-items: center; gap: 3px; } .m-phone .rbs img { height: 22px; width: auto; } .m-phone .rbs .n { color: var(--red); font-size: 1.7em; }
+
+.m-phone .qk-last { min-height: 26px; } .m-phone .qk-last .ls { --cs: 26px; min-height: 26px; } .m-phone .qk-pay { min-height: 28px; gap: 5px; } .m-phone .qk-pay img { height: 22px; } .m-phone .qk-pay .v { font-size: 1.6em; } .m-phone .qk-pay img ~ img { margin-left: 8px; } .m-phone .qk-pay .rb { height: 18px; } .m-phone .qk-acts { gap: 6px; }
+.m-phone .qk-strip { margin-top: 4px; gap: 4px; } .m-phone .qk-strip .shd { height: 24px; } .m-phone .n4 .shd { display: none; } .m-phone .qk-strip > button { padding: 2px; } .m-phone .qk-strip .l1 .n { font-size: 1.3em; }
+.m-phone.s-buy .qk-main { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; padding: 4px 12px 4px; } .m-phone .qk-ttl h2 { font-size: 23px; } .m-phone .qk-ttl .bar { width: 70px; } .m-phone.s-buy { --bh: 54px; --bf: 21px; } .m-phone .qk-bar p { text-align: center; margin-bottom: 4px; min-height: 1.4em; } .m-phone .qk-ruby { flex-wrap: wrap; } .m-phone .qk-ruby > div { flex: 1 1 100%; } .m-phone .qk-ruby .sb { flex: 1; }
+.m-phone.s-end .qk-main, .m-phone.s-intro .qk-main { overflow: auto; padding: 6px 16px 12px; } .m-phone .art2 { position: relative; } .m-phone.s-end .art2 img { height: clamp(96px, 20dvh, 190px); width: auto; margin: 0 auto -8px; } .m-phone.s-end h2 { font-size: 26px; } .m-phone .qk-in .vn { width: 62%; margin: 8px auto; } .m-phone .qk-in .q { text-wrap: balance; } .m-phone.s-intro .art2 { width: min(78vw, 31dvh); margin: 0 auto 8px; transform: translateX(22px); } .m-phone.s-intro .rab { position: absolute; height: 76%; width: auto; left: -33%; bottom: -5%; }
+.m-phone .pv { grid-template-columns: 1fr; gap: 8px; } .m-phone .qk-in h2 { font-size: 32px; } .m-phone .rdy { margin: 8px 0; }
+@media (max-width: 680px) { .qkx .pv { grid-template-columns: 1fr; gap: 8px; } .qkx .pv dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; } .qkx .qk-dlg { --bh: 54px; --bf: 20px; } .qkx .db { padding: 10px 8px; } }
+@media (prefers-reduced-motion: reduce) { .qkx *, .qkx *::before { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition: none !important; } }
 </style>
-<script>window.MK_VERSION="274df5cfc7";</script>
+<script>window.MK_VERSION="d5da1ee7e0";</script>
 </head>
 <body>
 <div id="app" class="wrap"></div>
@@ -14562,12 +14620,6 @@ MKHost.prototype.flush = function () {
       '<path d="M' + (cx + r * 0.2) + " " + (cy + r * 0.9) + " A" + r + " " + r + " 0 0 0 " + (cx + r * 0.92) + " " + (cy + r * 0.15) + '" fill="none" stroke="#ff8fa3" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>' +
       shine(cx - r * 0.38, cy - r * 0.3, r * 0.34, r * 0.2, -35, 0.85) + '<circle cx="' + (cx + r * 0.05) + '" cy="' + (cy - r * 0.55) + '" r="' + r * 0.09 + '" fill="#fff" opacity=".9"/>';
   }
-  E.qkw = g('<path d="M19 33 Q22 18 34 9" fill="none" stroke="#1f5a2a" stroke-width="4" stroke-linecap="round"/><path d="M43 35 Q42 20 34 9" fill="none" stroke="#1f5a2a" stroke-width="4" stroke-linecap="round"/>' +
-    '<path d="M19 33 Q22 18 34 9 M43 35 Q42 20 34 9" fill="none" stroke="#6fcf6a" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>' +
-    '<path d="M34 10 Q44 2 55 7 Q50 17 38 14 Z" fill="' + L("qkwl", GRN) + '" stroke="#1f6a35" stroke-width="1"/><path d="M36 12 Q45 8 53 8" fill="none" stroke="#e6ffe9" stroke-width="1" opacity=".7"/>' +
-    cherryBall("qkw1", 18, 44, 13) + cherryBall("qkw2", 44, 46, 12.5) +
-    '<circle cx="31" cy="8" r="5" fill="#ffb020" opacity=".45"/>' + spark(31, 8, 7, "#fff3a8") + '<circle cx="31" cy="8" r="1.8" fill="#ff7a1f"/>' +
-    '<circle cx="24" cy="4" r="1.1" fill="#ffd23f"/><circle cx="38" cy="2.5" r=".9" fill="#ffd23f"/><circle cx="25.5" cy="13" r=".8" fill="#ffd23f"/>');
   E.qko = (function () {
     var lobe = function (id, cx, rx, ry, st, cy) { return '<ellipse cx="' + cx + '" cy="' + (cy || 40) + '" rx="' + rx + '" ry="' + ry + '" fill="' + rad("e-" + id, ".42", ".3", ".78", st) + '"/>'; };
     var OUT = [[0, "#ffb868"], [0.45, "#f2841f"], [0.88, "#c24e08"], [1, "#8a3204"]];
@@ -14586,85 +14638,6 @@ MKHost.prototype.flush = function () {
       '');
   })();
   E.pumpkin = E.qko;
-  E.qkg = (function () {
-    var body = [[0, "#9a88c8"], [0.4, "#3a2a5e"], [1, "#0e0820"]];
-    var L1 = [[26, 26, 12, 8, 5, 20], [25, 30, 8, 22, 2, 31], [25, 34, 8, 38, 3, 45], [27, 38, 13, 50, 9, 58]];
-    var legs = L1.map(function (l) { return "M" + l[0] + " " + l[1] + " Q" + l[2] + " " + l[3] + " " + l[4] + " " + l[5] + " M" + (64 - l[0]) + " " + l[1] + " Q" + (64 - l[2]) + " " + l[3] + " " + (64 - l[4]) + " " + l[5]; }).join(" ");
-    return g('<path d="' + legs + '" fill="none" stroke="#150c28" stroke-width="4.2" stroke-linecap="round"/>' +
-      '<path d="' + legs + '" fill="none" stroke="#7d6cb0" stroke-width="1.3" stroke-linecap="round" opacity=".7" transform="translate(-.4 -.6)"/>' +
-      '<circle cx="32" cy="46" r="13.5" fill="' + rad("e-qkgb2", ".36", ".3", ".8", body) + '"/>' +
-      '<path d="M32 38.5 C35.5 38.5 36.5 42 32 45.5 C27.5 42 28.5 38.5 32 38.5 Z M32 46.5 C36.5 50 35.5 53.5 32 53.5 C28.5 53.5 27.5 50 32 46.5 Z" fill="' + L("qkgm2", [[0, "#d6ffe4"], [0.5, "#3dff8a"], [1, "#0b8a45"]], "v") + '"/>' +
-      shine(26, 40, 4.5, 2.4, -35, 0.5) +
-      '<circle cx="32" cy="27" r="10.5" fill="' + rad("e-qkgh2", ".36", ".3", ".8", body) + '"/>' +
-      '<circle cx="27.6" cy="27.5" r="3.9" fill="#fff"/><circle cx="36.4" cy="27.5" r="3.9" fill="#fff"/><circle cx="28.2" cy="28.2" r="2.3" fill="#1b0f2e"/><circle cx="35.8" cy="28.2" r="2.3" fill="#1b0f2e"/>' +
-      '<circle cx="27.3" cy="27.2" r=".9" fill="#fff"/><circle cx="34.9" cy="27.2" r=".9" fill="#fff"/>' +
-      '<circle cx="29.6" cy="21.6" r="1.3" fill="#ff3b5c"/><circle cx="34.4" cy="21.6" r="1.3" fill="#ff3b5c"/>' +
-      '<path d="M29.8 34 Q29.4 37 31 37.6 M34.2 34 Q34.6 37 33 37.6" fill="none" stroke="#c2ffd6" stroke-width="1.5" stroke-linecap="round"/>' +
-      shine(28, 20.5, 3.2, 1.6, -30, 0.6));
-  })();
-  E.qkb = (function () {
-    var bone = [[0, "#fffef8"], [0.55, "#efe3c4"], [1, "#a8946a"]];
-    return g('<path d="M25 40 C17 46 10 52 5 61 C12 57 20 53 27 47 Z" fill="' + L("qkbf2", [[0, "#a9b8ff"], [0.45, "#4656b8"], [1, "#1a2060"]]) + '" stroke="#141a4a" stroke-width=".8"/>' +
-      '<path d="M25 41 C18 47 11 53 6 60" fill="none" stroke="#e0e6ff" stroke-width="1" opacity=".9"/><path d="M15 50.5 L11 49.5 M19.5 47.5 L16 45.5 M11.5 54.5 L8.5 54.8" stroke="#141a4a" stroke-width="1.3" stroke-linecap="round"/>' +
-      '<path d="M43 24 C48 25 56 29 61 34 C62 35.5 61 37 59 36.6 C54 35.6 48 35 43 35.4 Z" fill="' + L("qkbk2", [[0, "#fff8e0"], [0.6, "#e8d6a8"], [1, "#a88e58"]], "v") + '" stroke="#7a6640" stroke-width="1" stroke-linejoin="round"/>' +
-      '<path d="M43 36.6 C48 36.6 53 37.2 57 38.6 C54 40.6 48 41 43 40.2 Z" fill="' + L("qkbj2", [[0, "#efe3c4"], [1, "#9a845a"]], "v") + '" stroke="#7a6640" stroke-width=".9" stroke-linejoin="round"/>' +
-      '<path d="M45 26 C51 27.5 56 30.5 59.5 34" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity=".75"/>' +
-      '<ellipse cx="49.5" cy="30" rx="2.4" ry="1" transform="rotate(18 49.5 30)" fill="#5a4a30"/>' +
-      '<path d="M45 33 C45 41 38 46 29 46 C17 46 10 39 10 30 C10 19 18 12 28 12 C37 12 45 18 45 26 Z" fill="' + rad("e-qkbs2", ".36", ".3", ".85", bone) + '" stroke="#7a6640" stroke-width="1"/>' +
-      '<path d="M18 16 Q21 19 19 22 Q22 24 21 27" fill="none" stroke="#a8946a" stroke-width=".9" stroke-linecap="round" opacity=".8"/>' +
-      '<ellipse cx="30" cy="28.5" rx="8.2" ry="8.6" fill="' + rad("e-qkbe2", ".55", ".45", ".65", [[0, "#05030a"], [0.75, "#1b1530"], [1, "#5a4a30"]]) + '"/>' +
-      '<circle cx="31.5" cy="29.5" r="4" fill="#3ef2ff" opacity=".25"/><circle cx="31.5" cy="29.5" r="2" fill="#bff8ff"/>' +
-      '<path d="M16 38 Q22 43 30 43" fill="none" stroke="#a8946a" stroke-width="1.4" stroke-linecap="round" opacity=".6"/>' + shine(19, 18, 5, 2.6, -30, 0.85));
-  })();
-  E.qkr = g('<path d="M7 61 L9 51 L11.5 61 Z M11 61 L15 49 L16.5 61 Z M15.5 61 L18.5 54 L20 61 Z M44 61 L46 53 L48.5 61 Z M48 61 L51.5 49 L53 61 Z M52.5 61 L56 54 L57 61 Z" fill="' + L("qkrgr", [[0, "#9affb0"], [1, "#16843a"]], "v") + '"/>' +
-    '<path d="M25 36 Q24 50 21 59 H43 Q40 50 39 36 Z" fill="' + L("qkrs", [[0, "#d6c8a8"], [0.35, "#fffaf0"], [1, "#c9b48a"]], "h") + '"/>' +
-    '<path d="M24 43 Q32 47 40 43 L41 47 Q32 52 23 47 Z" fill="' + L("qkrk", [[0, "#fffaf0"], [1, "#d6c4a0"]], "v") + '" stroke="#b8a27a" stroke-width=".8"/>' +
-    '<ellipse cx="32" cy="35.5" rx="25" ry="5" fill="' + L("qkrg", [[0, "#f0e2c0"], [1, "#b89a6a"]], "v") + '"/><path d="M12 35 L18 37 M20 34 L24 38 M28 34 L29 39 M36 34 L35 39 M44 34 L40 38 M52 35 L46 37" stroke="#9a7c4c" stroke-width=".8" opacity=".7"/>' +
-    '<path d="M6 35 Q6 7 32 7 Q58 7 58 35 Q32 29 6 35 Z" fill="' + rad("e-qkrc", ".38", ".28", ".85", [[0, "#ff9a9a"], [0.45, "#f0283c"], [0.85, "#9e0a1e"], [1, "#6a0010"]]) + '" stroke="#6a0010" stroke-width="1"/>' +
-    [[20, 20, 4.5, 3.4, -20], [33, 13, 3.6, 2.6, 0], [45, 21, 4.2, 3.2, 20], [28, 27, 2.8, 2, -5], [12, 29, 2.4, 1.6, -40], [52, 30, 2.4, 1.6, 40], [39, 28, 2, 1.5, 10]].map(function (d, i) {
-      return '<ellipse cx="' + d[0] + '" cy="' + d[1] + '" rx="' + d[2] + '" ry="' + d[3] + '" transform="rotate(' + d[4] + " " + d[0] + " " + d[1] + ')" fill="' + L("qkrd" + i, [[0, "#ffffff"], [1, "#f3d6d6"]], "v") + '"/>';
-    }).join("") + shine(18, 14, 5, 2.2, -30, 0.55));
-  E.qky = (function () {
-    var root = [[0, "#fff1d6"], [0.5, "#dba25e"], [1, "#8a5424"]];
-    var rf = rad("e-qkyb2", ".4", ".3", ".85", root), lf = L("qkyb3", [[0, "#f0c88a"], [1, "#8a5a28"]], "v");
-    return g('<path d="M32 21 Q20 4 9 10 Q16 22 30 23 Z" fill="' + L("qkyl4", GRN) + '"/><path d="M32 21 Q44 4 55 10 Q48 22 34 23 Z" fill="' + L("qkyl5", GRN) + '"/>' +
-      '<path d="M32 23 Q27 8 32 1 Q37 8 32 23 Z" fill="' + L("qkyl6", [[0, "#e0ffe8"], [0.5, "#4fe08a"], [1, "#1a8a4a"]]) + '"/>' +
-      '<path d="M30 22 Q20 12 12 11 M34 22 Q44 12 52 11 M32 21 V5" stroke="#e6ffec" stroke-width=".9" fill="none" opacity=".75"/>' +
-      '<path d="M19 35 C14 37 10 41 8 46 C8 48 10 48 11 46 C13 42 16 40 20 39 Z" fill="' + lf + '" stroke="#4a2a0a" stroke-width="1.2" stroke-linejoin="round"/><path d="M45 35 C50 37 54 41 56 46 C56 48 54 48 53 46 C51 42 48 40 44 39 Z" fill="' + lf + '" stroke="#4a2a0a" stroke-width="1.2" stroke-linejoin="round"/>' +
-      '<path d="M26 49 C24 54 22 58 20 61 C21.5 62.5 23 62 24 61 C26 57 28 54 30 51 Z" fill="' + lf + '" stroke="#4a2a0a" stroke-width="1.2" stroke-linejoin="round"/><path d="M38 49 C40 54 42 58 44 61 C42.5 62.5 41 62 40 61 C38 57 36 54 34 51 Z" fill="' + lf + '" stroke="#4a2a0a" stroke-width="1.2" stroke-linejoin="round"/>' +
-      '<path d="M32 20 C42 20 47 28 47 37 C47 46 40 52 32 52 C24 52 17 46 17 37 C17 28 22 20 32 20 Z" fill="' + rf + '" stroke="#4a2a0a" stroke-width="1.8"/>' +
-      '<path d="M20 31 Q22 33 21 35 M43 30 Q42 32 44 34 M24 47 Q25 49 23 50 M40 47 Q39 49 41 50" stroke="#9a6630" stroke-width=".9" fill="none" stroke-linecap="round"/>' +
-      '<path d="M23.5 31.5 L27 33 L23.5 34.5 M40.5 31.5 L37 33 L40.5 34.5" fill="none" stroke="#3a220e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>' +
-      '<ellipse cx="32" cy="40.5" rx="4" ry="4.8" fill="#3a1408"/><ellipse cx="32" cy="42.6" rx="2.4" ry="2" fill="#ff5c7a"/>' +
-      '<ellipse cx="22.5" cy="38" rx="2.6" ry="1.5" fill="#ff8fa3" opacity=".6"/><ellipse cx="41.5" cy="38" rx="2.6" ry="1.5" fill="#ff8fa3" opacity=".6"/>' +
-      shine(24, 26, 3.6, 2, -30, 0.65));
-  })();
-  E.qkp = g('<ellipse cx="29" cy="32" rx="26" ry="27" fill="' + rad("e-qkpa2", ".5", ".5", ".5", [[0, "rgba(190,140,255,.5)"], [1, "rgba(140,62,240,0)"]]) + '"/>' +
-    '<path d="M28 6 C41 6 47 16 47 28 V49 C47 53 44 55 41.5 52.5 C39.5 50.5 37 50.5 35 53 C33 55.5 30 55.5 28 53 C26 50.5 23 50.5 21 53 C19 55.5 15.5 55 15 51 C14 47 9 44 9 36 V28 C9 16 15 6 28 6 Z" fill="' + rad("e-qkpb2", ".38", ".28", ".85", [[0, "#ffffff"], [0.55, "#ece0ff"], [1, "#a983f0"]]) + '" stroke="#8a5ce0" stroke-width="1" stroke-opacity=".6"/>' +
-    '<path d="M9.5 31 Q3 32 3.5 26 Q7 25.5 9.5 27 Z M46.5 31 Q53 30 53 24 Q49.5 23.5 46.5 26 Z" fill="' + L("qkph2", [[0, "#ffffff"], [1, "#cdb8ff"]]) + '"/>' +
-    '<ellipse cx="21.5" cy="24" rx="3.8" ry="5.2" fill="#2a1660"/><ellipse cx="34.5" cy="24" rx="3.8" ry="5.2" fill="#2a1660"/><circle cx="20.4" cy="22" r="1.5" fill="#fff"/><circle cx="33.4" cy="22" r="1.5" fill="#fff"/>' +
-    '<ellipse cx="16.5" cy="31" rx="2.6" ry="1.5" fill="#ff8fd0" opacity=".55"/><ellipse cx="39.5" cy="31" rx="2.6" ry="1.5" fill="#ff8fd0" opacity=".55"/>' +
-    '<ellipse cx="30.5" cy="34" rx="2.6" ry="2.8" fill="#2a1660"/>' +
-    '<g opacity=".92"><circle cx="45" cy="39" r="4.2" fill="' + rad("e-qkpc1", ".4", ".35", ".8", [[0, "#ffffff"], [1, "#c9b0ff"]]) + '"/><circle cx="52" cy="37" r="5.4" fill="' + rad("e-qkpc2", ".4", ".35", ".8", [[0, "#ffffff"], [1, "#c9b0ff"]]) + '"/>' +
-    '<circle cx="58.5" cy="41" r="4" fill="' + rad("e-qkpc3", ".4", ".35", ".8", [[0, "#ffffff"], [1, "#c9b0ff"]]) + '"/><circle cx="52" cy="43" r="3.6" fill="' + rad("e-qkpc4", ".4", ".35", ".8", [[0, "#ffffff"], [1, "#c9b0ff"]]) + '"/></g>' +
-    '<path d="M33.5 35 Q38 36 41 38" fill="none" stroke="#e6d9ff" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="1.5 2.2"/>' +
-    spark(52, 12, 4, "#fff3a8") + spark(7, 13, 2.6, "#e6d9ff") + shine(18, 13, 5, 2.4, -30, 0.7));
-  E.qkk = (function () {
-    var pairs = [[51, 10, 4.2, 0], [43, 9.2, 3.9, 1], [35, 8.2, 3.5, 2], [27, 7, 3.1, 3], [19.5, 5.6, 2.6, 4]];
-    var stem = function (y) { return 30 + (60 - y) * 0.12; };
-    var lv = pairs.map(function (q) {
-      var y = q[0], rx = q[1], ry = q[2], x = stem(y), f = L("qkkl2" + q[3], [[0, "#e6ffb8"], [0.45, "#66e050"], [1, "#1c6a26"]]);
-      return '<ellipse cx="' + (x - rx - 0.5) + '" cy="' + (y - 2) + '" rx="' + rx + '" ry="' + ry + '" transform="rotate(22 ' + x + " " + y + ')" fill="' + f + '" stroke="#174f1c" stroke-width=".8"/>' +
-        '<ellipse cx="' + (x + rx + 0.5) + '" cy="' + (y - 2) + '" rx="' + rx + '" ry="' + ry + '" transform="rotate(-22 ' + x + " " + y + ')" fill="' + f + '" stroke="#174f1c" stroke-width=".8"/>' +
-        '<path d="M' + (x - 0.8) + " " + (y - 2) + " h-" + (rx * 1.6) + '" transform="rotate(22 ' + x + " " + y + ')" stroke="#f0ffd8" stroke-width=".8" opacity=".85"/>' +
-        '<path d="M' + (x + 0.8) + " " + (y - 2) + " h" + (rx * 1.6) + '" transform="rotate(-22 ' + x + " " + y + ')" stroke="#f0ffd8" stroke-width=".8" opacity=".85"/>';
-    }).join("");
-    var fl = [[35, 14, -40], [27.5, 13, 40], [35, 8, -25], [28, 7, 25], [31.5, 3, 0]].map(function (f, i) {
-      return '<ellipse cx="' + f[0] + '" cy="' + f[1] + '" rx="3.4" ry="4.4" transform="rotate(' + f[2] + " " + f[0] + " " + f[1] + ')" fill="' + rad("e-qkkf2" + i, ".4", ".3", ".85", [[0, "#ffe6ff"], [0.5, "#d65cff"], [1, "#6a1aa0"]]) + '" stroke="#4a0a70" stroke-width=".6"/>';
-    }).join("");
-    return g('<path d="M37.2 62 Q34 40 31.3 12" fill="none" stroke="' + L("qkks2", [[0, "#b6ff7a"], [1, "#2a7a2a"]], "v") + '" stroke-width="2.6" stroke-linecap="round"/>' + lv + fl +
-      shine(30, 4, 1.4, .8, 0, 0.8));
-  })();
   // 鍋子畫面用到的一般圖示也修細一點
   E.drop = g('<path d="M32 3 Q53 29 53 41 A21 21 0 0 1 11 41 Q11 29 32 3 Z" fill="' + rad("e-dp2", ".38", ".35", ".85", [[0, "#e6feff"], [0.45, "#3fd9f0"], [1, "#0a6a8a"]]) + '" stroke="#06506a" stroke-width="1" stroke-opacity=".6"/>' +
     '<path d="M17 42 Q17 52 27 56" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".75"/><path d="M44 30 Q49 38 48 45" fill="none" stroke="#0a6a8a" stroke-width="2" stroke-linecap="round" opacity=".45"/>' +
@@ -15774,6 +15747,364 @@ MKHost.prototype.flush = function () {
   document.addEventListener("click", function (e) { if (pop && U && !(e.target.closest && e.target.closest(".flt"))) { pop = false; U.render(); } });
   var lay = layout(), rt = 0;
   window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { var n = layout(); if (n !== lay) { lay = n; if (U && document.querySelector(".cl-app")) { U.render(); keepScroll(); } } }, 80); });
+})();
+
+;
+// 郎中闖江湖：鍋面 54 格的位置、材料的短說明。位置由美術稿算好（鍋心是 0,0，鍋子半徑 353），格子外框已經畫在 img/pot.webp 裡
+// 每格：[x, y, 外框種類（A B C 一般、D 有紅寶石、E 最後一格）, 箭頭的角度]
+(function () {
+  window.MK_QUACKS = {
+    lay: [
+      [60.1, 15.3, "A", 315], [27.0, 67.0, "A", 135], [-43.7, 69.9, "A", 45], [-84.7, 29.8, "A", 225], [-90.0, -38.4, "A", 45], [-57.8, -86.7, "D", 45],
+      [3.9, -110.9, "A", 315], [71.0, -93.8, "A", 135], [110.9, -52.9, "A", 135], [128.1, 9.2, "D", 315], [112.8, 72.0, "A", 315], [75.5, 116.1, "A", 135],
+      [14.4, 143.0, "A", 225], [-56.2, 138.0, "D", 315], [-113.5, 103.9, "B", 315], [-149.6, 51.8, "B", 225], [-162.1, -17.2, "B", 45], [-146.3, -81.3, "D", 135],
+      [-111.5, -130.0, "B", 315], [-50.0, -168.6, "B", 315], [17.6, -179.2, "B", 225], [83.0, -164.3, "D", 135], [137.9, -127.8, "B", 135], [176.0, -75.9, "B", 45],
+      [195.2, -10.8, "B", 45], [190.4, 59.3, "D", 315], [165.8, 116.8, "B", 45], [120.9, 167.3, "B", 135], [56.8, 202.4, "B", 135], [-9.1, 213.5, "D", 225],
+      [-75.1, 203.6, "B", 135], [-138.6, 171.6, "C", 135], [-187.1, 123.1, "C", 135], [-216.0, 69.4, "D", 135], [-230.0, 4.7, "C", 225], [-224.5, -63.3, "C", 225],
+      [-201.0, -124.2, "C", 225], [-165.0, -173.1, "D", 225], [-115.1, -212.9, "C", 225], [-54.7, -238.7, "C", 225], [15.2, -247.6, "C", 225], [82.0, -237.3, "D", 225],
+      [139.4, -212.0, "C", 315], [193.3, -168.9, "C", 315], [232.0, -116.1, "C", 315], [256.0, -56.2, "D", 45], [264.7, 10.4, "C", 135], [256.0, 78.3, "C", 315],
+      [232.0, 138.7, "C", 225], [198.6, 186.8, "D", 225], [152.2, 229.3, "C", 225], [93.6, 261.6, "C", 135], [29.5, 278.9, "C", 315], [-44.3, 279.8, "E", 225]
+    ],
+    cols: ["o", "g", "b", "r", "y", "p", "k"],
+    // 商店裡的短說明（完整說明用遊戲引擎給的 P.desc，在「材料說明」看）
+    brief: {
+      o: "沒有特別效果，最便宜", g: "煮完時是最後兩顆之一，得 1 顆紅寶石", b: "照點數再看幾顆，可挑一顆下鍋", r: "鍋裡有南瓜多走 1 格，3 顆以上走 2 格",
+      y: "前一顆是櫻桃炸彈，就放回袋子", p: "煮完時得分：1 顆 1 分，越多越好", k: "比鄰座多，煮完時水滴往前",
+    },
+  };
+})();
+
+;
+// 郎中闖江湖：遊戲畫面（中世紀手抄本風格）。主程式 app.js 透過 MK_VIEWS.quacks 呼叫，從開場到最終排名都是自己的整頁畫面
+// 版面：desk 電腦、wide 橫放的平板和手機（鍋在左、操作在右）、phone 直放（鍋在上、操作在下）。
+// 規則、倒數、權限都以房主的遊戲引擎為準，這裡只負責顯示和送出動作
+(function () {
+  var U = null, K = window.MK_QUACKS, V = (window.MK_VIEWS = window.MK_VIEWS || {});
+  var sheet = "", back = "", sel = [], key = "", sent = "", sentN = 0, gid = "", scr = {}, loaded = false, bang = 0, wasB = false; // 畫面狀態，只留在自己的裝置上
+  var LAY = K.lay, LAST = LAY.length - 1, SH = "abcd";
+  function esc(x) { return U.esc(x); }
+  function S() { return U.S(); }
+  function ply(id) { return S().players.filter(function (p) { return p.id === id; })[0] || {}; }
+  function off(id) { var p = ply(id); return p.left ? "已離開" : p.connected === false ? "離線" : ""; }
+  function nm(id) { return id === S().me ? "我" : U.N(id); }
+  function A(n) { return "quacks/img/" + n + ".webp?v=f0dfb70a"; }
+  function img(n, cls) { return '<img class="' + (cls || "") + '" src="' + A(n) + '" alt="" draggable="false">'; }
+  function layout() { var w = innerWidth, h = innerHeight; return w >= 1120 && h >= 600 ? "desk" : w >= 680 && w > h * 1.15 ? "wide" : "phone"; }
+  function names(ids) { return ids.map(function (id) { return U.N(id); }).join("、"); }
+  function num(x) { return '<b class="n">' + x + "</b>"; }
+
+  // ── 小零件 ──
+  var IC = { close: "M6 6l12 12M18 6L6 18", down: "M5 9l7 7 7-7", ok: "M4.5 12.5l5 5L19.5 7", vol: "M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" };
+  function ic(n) { return '<svg class="qi" viewBox="0 0 24 24" aria-hidden="true"><path d="' + IC[n] + '" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'; }
+  function chip(c, cls) { return '<span class="qm qc-' + c.charAt(0) + " " + (cls || "") + '" aria-hidden="true">' + img("chip-" + c.charAt(0)) + "<b>" + c.charAt(1) + "</b></span>"; }
+  function cname(P, c) { return P.col[c.charAt(0)] + " " + c.charAt(1); }
+  function bn(kind, label, attrs, icon, cls) { return '<button type="button" class="bn ' + kind + " " + (cls || "") + '" ' + attrs + ">" + (icon ? img(icon) : "") + "<span>" + label + "</span></button>"; }
+  function btn(label, attrs, cls) { return '<button type="button" class="sb ' + (cls || "") + '" ' + attrs + ">" + label + "</button>"; }
+  function shield(P, id) { return img("shield-" + SH.charAt(Math.max(0, P.order.indexOf(id)) % 4), "shd"); }
+
+  // ── 算出目前位置（只用引擎給的資料）──
+  function at(p) { return p.pot.length ? p.pot[p.pot.length - 1].at : p.start; }
+  function next(p) { return Math.min(LAST, at(p) + 1); }
+  function fort(P) { var i = (P.fortune || "").indexOf("："); return i < 0 ? { n: P.fortune || "", d: "" } : { n: P.fortune.slice(0, i), d: P.fortune.slice(i + 1) }; }
+  function gain(P, p) { // 現在停手可以拿到什麼
+    var c = P.pot[next(p)], bonus = /多 2 枚金幣/.test(P.fortune || "") ? 2 : 0;
+    return { coin: c.coin + bonus, bonus: bonus, vp: c.vp, ruby: c.ruby };
+  }
+  function brewing(P) { var p = P.players[S().me]; return P.step === "brew" && S().status === "playing" && P.me && p && !p.done; }
+
+  // ── 鍋子：格子外框烙在底圖裡，數字、紅寶石格、籌碼都是即時畫的 ──
+  function pot(P, id, o) {
+    o = o || {};
+    var p = P.players[id], big = o.big, fs = big ? 31 : 27, nx = next(p), taken = {}, s = "", cells = "", i, L;
+    p.pot.forEach(function (x) { taken[x.at] = 1; });
+    for (i = 0; i <= LAST; i++) {
+      L = LAY[i]; if (taken[i] || i === nx) continue;
+      if (L[2] > "C") cells += '<image href="' + A(L[2] === "E" ? "cell-last" : "cell-ruby") + '" x="' + (L[0] - 42) + '" y="' + (L[1] - 42) + '" width="84" height="84"/>';
+      s += '<text x="' + L[0] + '" y="' + (L[1] + (L[2] > "C" ? 5.5 : 9)) + '"' + (i < p.start ? ' class="pre"' : "") + ">" + P.pot[i].coin + "</text>";
+    }
+    // 起點：水滴在自己的格子，有老鼠尾巴時起點再往前
+    var tok = "", mk = function (n, i, w, h) { L = LAY[i]; return '<image href="' + A(n) + '" x="' + (L[0] - w * 0.78) + '" y="' + (L[1] - 36) + '" width="' + w + '" height="' + h + '"/>'; };
+    if (p.drop > 0 && !taken[p.drop]) tok += mk("drop", p.drop, 21, 27);
+    if (p.rats > 0 && !taken[p.start]) tok += mk("rat", p.start, 36, 19);
+    var chips = p.pot.map(function (x, j) {
+      L = LAY[x.at];
+      return '<g class="ch qc-' + x.chip.charAt(0) + '" transform="translate(' + L[0] + " " + L[1] + ')"><g class="dp"><ellipse cx="1.6" cy="5" rx="28.6" ry="27.6" fill="#5a3005" opacity=".38"/><image href="' + A("chip-" + x.chip.charAt(0)) + '" x="-29" y="-29" width="58" height="58"/><text x="13.5" y="' + (big ? 22 : 21) + '">' + x.chip.charAt(1) + "</text></g></g>";
+    }).join("");
+    L = LAY[nx]; var a = L[3] * Math.PI / 180, ax = L[0] + 53 * Math.cos(a), ay = L[1] + 53 * Math.sin(a), fr = "";
+    fr = '<g class="nx"><rect x="' + (L[0] - 26) + '" y="' + (L[1] - 24) + '" width="56" height="56" fill="#5a3005" opacity=".34"/><image href="' + A("next") + '" x="' + (L[0] - 29) + '" y="' + (L[1] - 28.5) + '" width="58" height="57"/><text x="' + L[0] + '" y="' + (L[1] + 9.5) + '">' + P.pot[nx].coin + "</text>" + (P.step === "brew" && !p.done ? '<image class="ar" href="' + A("arrow") + '" x="-10.5" y="-14" width="21" height="28" transform="translate(' + ax.toFixed(1) + " " + ay.toFixed(1) + ") rotate(" + (L[3] + 90) + ')"/>' : "") + "</g>";
+    var g = P.pot[nx], lab = (id === S().me ? "我的鍋" : U.N(id) + "的鍋") + "：起點第 " + p.start + " 格，放了 " + p.pot.length + " 顆，" + (p.boom ? "爆鍋了，" : "") + "結算格是第 " + nx + " 格，" + g.coin + " 金幣、" + g.vp + " 分" + (g.ruby ? "、有紅寶石" : "");
+    return '<div class="qk-pot' + (p.boom ? " boom" : "") + (big ? " big" : "") + '"><svg viewBox="-353 -353 706 706" role="img" aria-label="' + lab + '"><image href="' + A("pot") + '" x="-353" y="-353" width="706" height="706"/>' +
+      (p.boom ? '<circle r="317" fill="#3a1606" opacity=".3"/>' : "") + cells + '<g class="num" font-size="' + fs + '">' + s + '</g><g class="mid"><ellipse cx="-6" cy="34" rx="22" ry="6" fill="#8a4a10" opacity=".35"/><image href="' + A("drop") + '" x="-39" y="-46" width="66" height="84.7"/><text x="-6" y="17">' + p.start + "</text></g>" + tok + fr + chips + "</svg>" +
+      (p.boom ? '<div class="fx"><span class="smk" aria-hidden="true">' + img("smoke") + img("smoke") + img("smoke") + '</span><strong class="stamp">爆鍋</strong></div>' : "") + "</div>";
+  }
+  function pot0() { // 開場用的空鍋
+    var s = ""; LAY.forEach(function (L) { if (L[2] > "C") s += '<image href="' + A(L[2] === "E" ? "cell-last" : "cell-ruby") + '" x="' + (L[0] - 42) + '" y="' + (L[1] - 42) + '" width="84" height="84"/>'; });
+    [[1, "o"], [2, "w"], [4, "g"], [6, "b"], [7, "r"], [9, "w"], [12, "y"], [13, "p"], [14, "k"]].forEach(function (c) { var L = LAY[c[0]]; s += '<image href="' + A("chip-" + c[1]) + '" x="' + (L[0] - 29) + '" y="' + (L[1] - 29) + '" width="58" height="58"/>'; });
+    return '<div class="qk-pot"><svg viewBox="-353 -353 706 706" aria-hidden="true"><image href="' + A("pot") + '" x="-353" y="-353" width="706" height="706"/>' + s + '<image href="' + A("drop") + '" x="-39" y="-46" width="66" height="84.7"/></svg></div>';
+  }
+  function stage(inner) { return '<div class="lf"><div class="art" aria-hidden="true">' + img("ear", "ear l") + img("ear", "ear r") + "</div>" + inner + '<div class="art" aria-hidden="true">' + img("margin", "mgn") + "</div></div>"; }
+
+  // ── 倒數 ──
+  function secs(end) { return Math.max(0, Math.ceil((end - U.now()) / 1000)); }
+  function timer() {
+    var s = S(); if (!s.timerEndsAt || s.status === "ended") return "";
+    var all = Math.max(1, s.timerEndsAt - (s.timerStartsAt || s.now)), left = s.timerEndsAt - U.now(), r = Math.max(0, Math.min(1, left / all)).toFixed(3);
+    return '<div class="qk-time' + (left < 15500 ? " low" : "") + '" data-qk-end="' + s.timerEndsAt + '" data-qk-all="' + all + '" role="timer" aria-label="剩餘時間"><span class="t"><b class="n">' + secs(s.timerEndsAt) + '</b> 秒</span><span class="bar"><i style="transform:scaleX(' + r + ')"></i></span></div>';
+  }
+  setInterval(function () {
+    if (!U) return;
+    document.querySelectorAll(".qkx [data-qk-end]").forEach(function (el) {
+      var end = +el.getAttribute("data-qk-end"), left = end - U.now(), b = el.querySelector("b"), t = String(secs(end)), i = el.querySelector("i");
+      if (b && b.textContent !== t) b.textContent = t;
+      if (i) i.style.transform = "scaleX(" + Math.max(0, Math.min(1, left / +el.getAttribute("data-qk-all"))).toFixed(3) + ")";
+      el.classList.toggle("low", left < 15500);
+    });
+  }, 250);
+
+  // ── 頁首、頁尾 ──
+  function head(P) {
+    var s = S();
+    return '<header class="qk-top">' + img("book", "book") + '<h1><span class="sr-only">郎</span>' + img("cap", "cap") + "<span>中闖江湖</span></h1>" + img("vine", "vine") + "<nav>" +
+      (P ? '<span class="rd">第 ' + num(P.roundNo + " / " + P.rounds) + " 回合</span>" : "") + '<span class="rm">房號 ' + num(esc(s.code)) + "</span>" +
+      '<button type="button" id="qkb-vol" data-a="x.sheet" data-v="vol" aria-label="音量 ' + U.volPct() + '%">' + ic("vol") + '<span class="w">' + num(U.volPct()) + '%</span></button><button type="button" id="qkb-rules" class="ru" data-a="x.sheet" data-v="rules">規則</button></nav></header>';
+  }
+  function foot(P) {
+    var s = S(), host = s.hostId === s.me && s.status === "playing", l = function (v, t) { return '<button type="button" id="qkb-' + v + '" data-a="x.sheet" data-v="' + v + '">' + t + "</button>"; };
+    return '<footer class="qk-foot">' + (P && P.me ? l("bag", "袋中材料") : "") + l("mats", "材料說明") + l("log", "對局紀錄") + "<span></span>" + (host ? l("abort", "結束這一局") : "") + l("leave", "離開房間") + "</footer>";
+  }
+
+  // ── 煮藥：右側（或下方）的每一塊 ──
+  function fortune(P) {
+    var f = fort(P);
+    return '<button type="button" class="qk-fort" id="qkb-fort" data-a="x.sheet" data-v="fort" aria-label="算命卡：' + esc(P.fortune) + '">' + img("eye") + '<span class="k">算命卡</span><b>' + esc(f.n) + '</b><span class="d">' + esc(f.d) + "</span></button>";
+  }
+  var CUT = [0, 0.138, 0.2827, 0.4283, 0.5752, 0.7182, 0.8607, 1]; // 引信圖上，第幾顆櫻桃的右邊界
+  function gauge(P, p) {
+    var w = Math.min(7, p.white), lv = p.white > P.boom ? " over" : p.white >= P.boom - 1 ? " hot" : "";
+    return '<section class="qk-gauge' + lv + '" aria-label="櫻桃炸彈 ' + p.white + "，超過 " + P.boom + ' 就爆鍋"><p class="q"><b class="n">' + p.white + '</b><i>/</i><b class="n s">' + P.boom + '</b></p><div class="fz"><p><b>櫻桃炸彈</b><span>超過 ' + num(P.boom) + ' 就爆鍋</span></p><div class="fu" aria-hidden="true">' + img("fuse-none") + '<span class="on" style="clip-path:inset(0 ' + ((1 - CUT[w]) * 100).toFixed(2) + '% 0 0)">' + img("fuse-full") + "</span>" + img("spark", "spk") + "</div></div>" + img("wyvern", "wyv") + "</section>";
+  }
+  function lastLine(P, p) {
+    var m = P.me, l = p.pot[p.pot.length - 1], t;
+    if (m.note && !/^烏鴉頭骨/.test(m.note)) t = '<span class="nt">' + esc(m.note) + "</span>";
+    else if (l) t = '<span class="k">剛抽到</span>' + chip(l.chip) + "<b>" + P.col[l.chip.charAt(0)] + "</b>" + '<span class="g">第 ' + num(l.at) + " 格</span>";
+    else t = '<span class="k">還沒抽，從第 ' + num(p.start) + " 格開始" + (p.rats ? "（老鼠尾巴 +" + num(p.rats) + "）" : "") + "</span>";
+    return '<div class="ls" aria-live="polite">' + t + "</div>";
+  }
+  function flaskBtn(P, p) {
+    var m = P.me, can = brewing(P) && !m.blue && m.flask && m.lastWhite && p.pot.length, lk = sent && sent === key;
+    return '<button type="button" class="qk-flask' + (m.flask ? "" : " em") + '" id="qka-flask" data-a="x.flask"' + (can && !lk ? "" : " disabled") + ' aria-label="' + (m.flask ? "用藥瓶把剛抽到的櫻桃炸彈放回袋子" : "藥瓶已經用掉了") + '">' + img(m.flask ? "flask" : "flask-empty") + "<span>" + (layout() === "phone" ? (m.flask ? "放回" : "空瓶") : m.flask ? "用藥瓶放回" : "藥瓶是空的") + "</span></button>";
+  }
+  function payoff(P, p, t) {
+    var g = gain(P, p);
+    return '<div class="qk-pay"><span class="k">' + t + "</span>" + img("coins") + '<span><b class="n v">' + g.coin + '</b> 金幣</span>' + img("star") + '<span><b class="n v">' + g.vp + "</b> 分</span>" + (g.ruby ? img("ruby", "rb") + '<span class="rbt">紅寶石</span>' : "") + (P.roundNo >= P.rounds ? '<span class="fin">每 ' + num(5) + " 金幣換 " + num(1) + " 分</span>" : "") + "</div>";
+  }
+  function waiting(P) { return P.order.filter(function (id) { return id !== S().me && !off(id) && !(P.step === "brew" ? P.players[id].done : P.players[id].ready); }); }
+  function actBox(P, p) { // 抽／停、烏鴉頭骨選材、等待
+    var m = P.me, lk = sent && sent === key;
+    if (m && m.blue) {
+      return '<section class="qk-blue" aria-label="烏鴉頭骨選材"><p><b>烏鴉頭骨</b><span>點一顆放進鍋，其他放回袋子</span></p><div class="op">' + m.blue.map(function (c, i) {
+        var bad = c.charAt(0) === "w" && p.white + Number(c.charAt(1)) > P.boom;
+        return '<button type="button" class="' + (bad ? "bad" : "") + '" id="qkbl-' + i + '" data-a="x.blue" data-v="' + i + '"' + (lk ? " disabled" : "") + ' aria-label="放進 ' + cname(P, c) + (bad ? "，會爆鍋" : "") + '">' + chip(c, "lg") + "<small>" + (bad ? "會爆鍋" : P.col[c.charAt(0)]) + "</small></button>";
+      }).join("") + btn("都不要", 'id="qkbl-none" data-a="x.blue" data-v="none"' + (lk ? " disabled" : "")) + "</div></section>";
+    }
+    if (p.done) {
+      var w = waiting(P), t = p.boom ? "爆鍋了！櫻桃炸彈加到 " + p.white : /滿/.test(m.note || "") ? "鍋子滿了！" : /空/.test(m.note || "") ? "袋子抽空了" : "你停手了";
+      return '<section class="qk-wait' + (p.boom ? " bm" : "") + '" aria-live="polite"><b>' + t + "</b><span>" + (p.boom ? (P.roundNo >= P.rounds ? "最後一回合，自動取比較多的分數。" : "結算時，分數和買材料只能選一個。") : "") + (w.length ? "等 " + names(w) + " 煮完" : "馬上結算") + "</span></section>";
+    }
+    return '<div class="qk-acts">' + bn("blue", "抽一顆", 'id="qka-draw" data-a="x.draw"' + (lk ? " disabled" : ""), "bag") + bn("red", "停手", 'id="qka-stop" data-a="x.stop"' + (lk ? " disabled" : ""), "hand") + "</div>";
+  }
+  function stat(P, id) {
+    var p = P.players[id], o = off(id);
+    if (o) return [o, "of"];
+    if (P.step === "brew") return p.boom ? ["爆鍋", "bm"] : p.done ? ["停手", "dn"] : ["煮中", "go"];
+    return p.ready ? ["好了", "dn"] : [p.boom && id === S().me && !P.me.choice ? "待選" : "進貨", "go"];
+  }
+  function table(P) { // 電腦：每位玩家一列，點了看他的鍋
+    return '<section class="qk-tb" aria-label="玩家">' + P.order.map(function (id) {
+      var p = P.players[id], st = stat(P, id), me = id === S().me;
+      return '<button type="button" id="qkp-' + P.order.indexOf(id) + '" class="' + (me ? "me" : "") + '" data-a="x.sheet" data-v="pot:' + esc(id) + '" aria-label="看' + (me ? "我" : U.N(id)) + "的鍋，" + p.vp + " 分，" + st[0] + '">' + shield(P, id) + '<span class="nm">' + nm(id) + '</span><span class="sc"><b class="n">' + p.vp + "</b> 分</span><i></i>" +
+        (me ? '<span class="a">紅寶石 ' + num(p.ruby) + '</span><i></i><span class="b">起點 ' + num(p.start) + "</span>" : '<span class="a">第 ' + num(P.step === "brew" ? at(p) : P.result[id].space) + ' 格</span><i></i><span class="b">' + num(p.white + " / " + P.boom) + "</span>") + '<i></i><span class="st ' + st[1] + '">' + st[0] + "</span></button>";
+    }).join("") + "</section>";
+  }
+  function strip(P) { // 手機、結算：橫排小格
+    return '<section class="qk-strip n' + P.order.length + '" aria-label="玩家">' + P.order.map(function (id) {
+      var p = P.players[id], st = stat(P, id), me = id === S().me, R = P.step !== "brew" && P.result && P.result[id];
+      return '<button type="button" id="qks-' + P.order.indexOf(id) + '" class="' + (me ? "me" : "") + '" data-a="x.sheet" data-v="pot:' + esc(id) + '" aria-label="看' + (me ? "我" : U.N(id)) + "的鍋，" + p.vp + " 分，" + st[0] + '">' + shield(P, id) + '<span class="x"><span class="l1"><span class="nm">' + nm(id) + '</span><span><b class="n">' + p.vp + '</b>分</span></span><span class="l2"><span>' + num(R ? R.space : at(p)) + " 格</span>" + (R && R.boom ? '<span class="bm">爆鍋</span>' : '<span class="' + st[1] + '">' + st[0] + "</span>") + "</span></span></button>";
+    }).join("") + "</section>";
+  }
+
+  // ── 結算與進貨 ──
+  function cost(P, cs) { return cs.reduce(function (n, c) { return n + P.price[c]; }, 0); }
+  function canBuy(P) { var m = P.me, p = P.players[S().me]; return P.step === "buy" && S().status === "playing" && m && !p.ready && !m.bought && (!p.boom || m.choice === "buy"); }
+  function result(P) {
+    var m = P.me, p = P.players[S().me], e = m.eval, ev = e.events || [];
+    return '<section class="qk-res" aria-label="這回合的結果"><p class="g"><span class="k">' + (p.boom ? "爆鍋，停在" : "停在") + "第 " + num(e.space) + " 格</span>" + img("coins") + '<span><b class="n v">' + e.coins + "</b> 金幣</span>" + img("star") + '<span><b class="n v">' + (p.boom ? "" : "+") + e.vp + "</b> 分</span></p>" + (ev.length ? '<ul class="ev">' + ev.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "") + "</section>";
+  }
+  function choose(P) {
+    var m = P.me, e = m.eval, lk = sent && sent === key;
+    return '<section class="qk-choose" aria-label="爆鍋二選一"><p><b>爆鍋了，只能選一個</b></p><div class="qk-acts">' + bn("red", "拿 " + num(e.vp) + " 分", 'id="qkc-vp" data-a="x.choose" data-v="vp"' + (lk ? " disabled" : ""), "star") + bn("blue", "買材料", 'id="qkc-buy" data-a="x.choose" data-v="buy"' + (lk ? " disabled" : ""), "coins") + "</div></section>";
+  }
+  function shop(P) {
+    var m = P.me, on = canBuy(P), lk = sent && sent === key, coins = m.eval.coins, used = cost(P, sel), got = m.bought || [];
+    return '<section class="qk-shop' + (on ? "" : " off") + '" aria-label="買材料">' + K.cols.map(function (c) {
+      var list = Object.keys(P.price).filter(function (x) { return x.charAt(0) === c; }), lockd = (P.unlock[c] || 0) > P.roundNo, mine = sel.filter(function (x) { return x.charAt(0) === c; })[0];
+      return '<div class="rw r-' + c + (lockd ? " lock" : "") + '"><b class="cn">' + P.col[c] + '</b><span class="br">' + K.brief[c] + '</span><span class="its">' + (lockd ? '<span class="lk">第 ' + num(P.unlock[c]) + " 回合開放</span>" : list.map(function (x) {
+        var pick = sel.indexOf(x) >= 0, have = got.indexOf(x) >= 0, other = used - (mine ? P.price[mine] : 0), poor = P.price[x] + other > coins, full = !mine && sel.length >= 2;
+        var dis = !on || lk || (!pick && (poor || full)), say = cname(P, x) + "，" + P.price[x] + " 金幣" + (have ? "，買了" : pick ? "，已選" : !on ? "" : poor ? "，金幣不夠" : full ? "，最多選 2 顆" : "");
+        return '<button type="button" id="qki-' + x + '" class="it' + (pick ? " on" : "") + (have ? " got" : "") + (on && !pick && poor ? " poor" : "") + (on && !pick && !poor && full ? " full" : "") + '" data-a="x.pick" data-v="' + x + '" aria-pressed="' + (pick || have) + '"' + (dis ? " disabled" : "") + ' aria-label="' + say + '">' + chip(x) + '<span class="pr"><b class="n">' + P.price[x] + "</b>" + (on && !pick && poor ? "<small>不夠</small>" : img("coins")) + "</span>" + (pick || have ? '<i class="tk">' + ic("ok") + "</i>" : "") + "</button>";
+      }).join("")) + "</span></div>";
+    }).join("") + "</section>";
+  }
+  function rubyRow(P) {
+    var m = P.me, p = P.players[S().me], ok = P.step === "buy" && !p.ready && m.ruby >= 2 && !(sent && sent === key), two = '<span class="c2">' + img("ruby") + img("ruby") + "</span>";
+    return '<section class="qk-ruby" aria-label="用紅寶石"><p>' + img("ruby") + num(m.ruby) + '<span>顆紅寶石</span></p><div>' + btn(two + (p.drop >= 20 ? "起點到底了" : "起點前進 1 格"), 'id="qkr-drop" data-a="x.ruby" data-v="drop"' + (ok && p.drop < 20 ? "" : " disabled")) + btn(two + (m.flask ? "藥瓶是滿的" : "裝滿藥瓶"), 'id="qkr-flask" data-a="x.ruby" data-v="flask"' + (ok && !m.flask ? "" : " disabled")) + "</div></section>";
+  }
+  function buyBar(P) {
+    var m = P.me, p = P.players[S().me], lk = sent && sent === key, left = m.eval.coins - cost(P, sel);
+    if (p.ready) { var w = waiting(P); return '<div class="qk-bar"><section class="qk-wait" aria-live="polite"><b>你好了</b><span>' + (w.length ? "等 " + names(w) : "馬上開始下一回合") + "</span></section></div>"; }
+    if (p.boom && !m.choice) return "";
+    var d = lk ? " disabled" : "", t = m.bought ? "買好了：" + m.bought.map(function (c) { return cname(P, c); }).join("、") : p.boom && m.choice === "vp" ? "拿了 " + num(m.eval.vp) + " 分，這回合不買材料" : sel.length ? "選了 " + sel.map(function (c) { return cname(P, c); }).join("、") + "，剩 " + num(left) + " 金幣" : "最多 " + num(2) + " 顆，要不同顏色";
+    return '<div class="qk-bar"><p aria-live="polite">' + t + '</p><div class="qk-acts">' + (canBuy(P) ? bn("blue", "買下", 'id="qka-buy" data-a="x.buy"' + (sel.length ? d : " disabled"), "coins") : "") + (sel.length ? btn("取消選取", 'id="qka-clear" data-a="x.clear"' + d) : bn("red", canBuy(P) ? "不買，完成" : "完成", 'id="qka-done" data-a="x.done"' + d, "", canBuy(P) ? "lng" : "")) + "</div></div>";
+  }
+
+  // ── 各步驟的整頁 ──
+  function screen(m, cls, html) { return '<div class="qkx qk-app m-' + m + " " + cls + (innerHeight < 480 ? " tiny" : "") + '">' + html + "</div>"; }
+  function title(t, red) { return '<div class="qk-ttl"><h2' + (red ? ' class="rd"' : "") + ">" + t + "</h2>" + timer() + "</div>"; }
+  function brewView(P) {
+    var m = layout(), me = P.me ? S().me : P.order[0], p = P.players[me], t = !P.me ? "旁觀中" : P.me.blue ? "挑一顆下鍋" : p.boom ? "爆鍋了" : p.done ? "等大家煮好" : "抽材料煮藥", deco = m === "desk";
+    var info = P.me ? '<div class="qk-last">' + lastLine(P, p) + (m === "phone" ? "" : flaskBtn(P, p)) + "</div>" : '<div class="qk-last"><div class="ls"><span class="k">你不在這一局，正在看 ' + U.N(me) + " 的鍋</span></div></div>";
+    var pay = payoff(P, p, p.done ? (p.boom ? "結算格" : "停在這裡") : "現在停手"), act = P.me ? actBox(P, p) : "", pt = pot(P, me, { big: m === "phone" || innerHeight < 480 });
+    if (m === "phone") return screen(m, "s-brew" + (P.me && P.me.blue ? " bl" : ""), head(P) + '<main class="qk-main">' + gauge(P, p) + '<div class="pz">' + pt + timer() + fortune(P) + (P.me ? flaskBtn(P, p) + '<p class="rbs" aria-label="紅寶石 ' + p.ruby + ' 顆">' + img("ruby") + num(p.ruby) + "</p>" : "") + "</div>" + info + pay + act + (P.me && P.me.blue ? "" : strip(P)) + "</main>" + foot(P));
+    return screen(m, "s-brew" + (P.me && P.me.blue ? " bl" : ""), head(P) + '<main class="qk-main">' + (deco ? stage(pt) : '<div class="lf">' + pt + "</div>") + '<div class="rt">' + title(t, true) + fortune(P) + gauge(P, p) + info + pay + act + (innerHeight >= (P.me && P.me.blue ? 700 : deco ? 645 : 700) ? table(P) : strip(P)) + "</div></main>" + foot(P));
+  }
+  function buyView(P) {
+    var m = layout(), me = P.me ? S().me : P.order[0], p = P.players[me], ch = P.me && p.boom && !P.me.choice && !p.ready;
+    var body = P.me ? result(P) + strip(P) + (ch ? choose(P) : "") + shop(P) + (ch ? "" : rubyRow(P)) : '<p class="sp">大家正在用金幣買材料。</p>' + strip(P), bar = P.me ? buyBar(P) : "";
+    if (m === "phone") return screen(m, "s-buy", head(P) + '<main class="qk-main">' + title("結算與進貨") + '<div class="bd" data-scr="buy">' + body + "</div>" + bar + "</main>" + foot(P));
+    return screen(m, "s-buy", head(P) + '<main class="qk-main">' + (m === "desk" ? stage(pot(P, me)) : '<div class="lf">' + pot(P, me, { big: innerHeight < 480 }) + "</div>") + '<div class="rt">' + title("結算與進貨") + '<div class="bd" data-scr="buy">' + body + "</div>" + bar + "</div></main>" + foot(P));
+  }
+  function endView(P) {
+    var m = layout(), s = S(), host = s.hostId === s.me, ids = P.order.slice().sort(function (a, b) { return P.players[b].vp - P.players[a].vp; }), top = P.players[ids[0]].vp, win = ids.filter(function (id) { return P.players[id].vp === top; }), done = P.roundNo >= P.rounds && P.result;
+    var rows = ids.map(function (id) {
+      var p = P.players[id], R = done && P.result[id], pl = 1 + ids.filter(function (x) { return P.players[x].vp > p.vp; }).length, cv = R ? Math.floor(R.coins / 5) : 0, rv = Math.floor(p.ruby / 2);
+      var d = R ? (R.boom ? "<span>最後一鍋爆鍋 +" + num(Math.max(R.vp, cv)) + "</span>" : "<span>最後一鍋 +" + num(R.vp) + "</span>" + (cv ? "<span>金幣 +" + num(cv) + "</span>" : "")) + (rv ? "<span>紅寶石 +" + num(rv) + "</span>" : "") : "";
+      return '<li class="' + (pl === 1 ? "fst" : "") + (id === s.me ? " me" : "") + '"><b class="n plc">' + pl + "</b>" + shield(P, id) + '<span class="nm"><b>' + U.N(id) + (id === s.me ? "（我）" : "") + "</b>" + (d ? "<small>" + d + "</small>" : "") + '</span><span class="sc"><b class="n">' + p.vp + "</b> 分</span></li>";
+    }).join("");
+    var me = P.me ? s.me : ids[0], won = win.indexOf(s.me) >= 0;
+    var res = '<section class="qk-end" aria-label="最終排名"><p class="kk">' + (done ? "九個回合結束" : "這一局結束了") + "</p><h2>" + (won ? (win.length > 1 ? "你和 " + names(win.filter(function (x) { return x !== s.me; })) + " 並列第一！" : "你贏了！") : names(win) + (win.length > 1 ? " 並列第一！" : " 贏了！")) + '</h2><ol class="rk">' + rows + "</ol>" + (host ? '<div class="qk-acts">' + bn("blue", "再玩一次", 'id="qke-again" data-a="again"', "", "lng") + btn("回房間換遊戲", 'id="qke-room" data-a="restart"') + "</div>" : '<p class="wt">等房主決定：再玩一次，或回房間換遊戲</p>') + "</section>";
+    if (m === "phone") return screen(m, "s-end", head(P) + '<main class="qk-main" data-scr="end"><div class="art2" aria-hidden="true">' + img("rabbit") + "</div>" + res + "</main>" + foot(P));
+    return screen(m, "s-end", head(P) + '<main class="qk-main">' + (m === "desk" ? stage(pot(P, me)) : '<div class="lf">' + pot(P, me) + "</div>") + '<div class="rt" data-scr="end">' + res + "</div></main>" + foot(P));
+  }
+  function intro() {
+    var s = S(), I = s.intro || { ready: [] }, host = s.hostId === s.me, ready = I.ready.indexOf(s.me) >= 0, R = (window.MK_RULES || {}).quacks || {}, m = layout();
+    var txt = '<div class="qk-in"><h2>' + img("cap") + '<span>中闖江湖</span></h2>' + img("vine", "vn") + '<p class="q">' + esc(R.intro || "") + '</p><p class="w">' + esc((R.win || [""])[0]) + '</p><ul class="rdy">' + s.players.map(function (p) { var ok = I.ready.indexOf(p.id) >= 0; return '<li class="' + (ok ? "ok" : "") + '"><span>' + esc(p.name) + "</span><small>" + (ok ? "準備好了" : p.connected === false ? "離線" : "還沒好") + "</small></li>"; }).join("") + "</ul>" +
+      '<div class="qk-acts one">' + bn("blue", ready ? "等大家準備好" : "準備好了", 'id="qkn-go" data-a="introReady"' + (ready ? " disabled" : ""), "", "lng") + '</div><p class="cd"><b class="n" data-left="' + s.timerEndsAt + '">' + secs(s.timerEndsAt) + "</b> 秒後開始，大家都好就提早開始</p></div>";
+    return screen(m, "s-intro", head(null) + '<main class="qk-main">' + (m === "phone" ? '<div class="art2" aria-hidden="true">' + pot0() + img("rabbit", "rab") + "</div>" + txt : (m === "desk" ? stage(pot0()) : '<div class="lf">' + pot0() + "</div>") + '<div class="rt">' + txt + "</div>") + '</main><footer class="qk-foot"><span></span>' + (host ? '<button type="button" data-a="introGo">直接開始</button><button type="button" data-a="abortYes">先不玩，回房間</button>' : '<button type="button" data-a="leave">離開房間</button>') + "</footer>") + sheetHtml(null);
+  }
+
+  // ── 浮層 ──
+  function sheetHtml(P) {
+    if (!sheet) return "";
+    var i0 = sheet.indexOf(":"), k = i0 < 0 ? sheet : sheet.slice(0, i0), a = i0 < 0 ? "" : sheet.slice(i0 + 1), s = S(), b = "", t = { rules: "遊戲規則", vol: "音量", log: "對局紀錄", bag: "袋中材料", mats: "材料說明", fort: "算命卡", abort: "要結束這一局嗎？", leave: "要離開房間嗎？" }[k] || "", col = P && P.col;
+    if (k === "rules") b = rules();
+    else if (k === "vol") b = '<div class="vl">' + U.vol() + "</div>";
+    else if (k === "log") b = '<ol class="lg">' + s.log.slice().reverse().map(function (l) { return "<li>" + esc(l.text) + "</li>"; }).join("") + "</ol>";
+    else if (k === "fort" && P) { var f = fort(P); b = '<p class="ft">' + img("eye") + "<b>" + esc(f.n) + "</b></p><p>" + esc(f.d) + '</p><p class="nt">每回合開始時翻一張，大家都適用。</p>'; }
+    else if (k === "mats" && P) b = '<ul class="mt">' + ["w"].concat(K.cols).map(function (c) { return "<li>" + chip(c + (c === "w" ? "1" : Object.keys(P.price).filter(function (x) { return x.charAt(0) === c; })[0].charAt(1))) + "<span><b>" + col[c] + (P.unlock[c] > P.roundNo ? "<small>第 " + num(P.unlock[c]) + " 回合開放</small>" : "") + "</b>" + esc(P.desc[c]) + "</span></li>"; }).join("") + "</ul>";
+    else if (k === "bag" && P && P.me) {
+      var all = {}, inb = P.me.bagCount, n = 0, buy = P.step !== "brew"; P.me.bag.forEach(function (c) { all[c] = (all[c] || 0) + 1; }); Object.keys(inb).forEach(function (c) { n += inb[c]; if (!all[c]) all[c] = inb[c]; });
+      b = '<p class="nt">' + (buy ? "下一回合會全部放回袋子，一共 " + num(P.me.bag.length) + " 顆。" : "袋子裡還有 " + num(n) + " 顆，其他的已經在鍋裡。") + '</p><ul class="bg">' + Object.keys(all).sort(function (x, y) { var o = "wogbrypk"; return o.indexOf(x.charAt(0)) - o.indexOf(y.charAt(0)) || x.charAt(1) - y.charAt(1); }).map(function (c) { var r = buy ? all[c] : inb[c] || 0; return '<li class="' + (r ? "" : "no") + '">' + chip(c, "lg") + "<span>" + col[c.charAt(0)] + "</span><b>" + (buy ? "× " + num(r) : "剩 " + num(r) + " 顆") + "</b></li>"; }).join("") + "</ul>" + '<p class="nt">只有你看得到自己的袋子。</p>';
+    }
+    else if (k === "pot" && P && P.players[a]) {
+      var p = P.players[a], st = P.step === "over" ? ["", ""] : stat(P, a); t = (a === s.me ? "我" : U.N(a)) + "的鍋";
+      b = '<div class="pv">' + pot(P, a, { big: layout() === "phone" }) + '<dl><div><dt>分數</dt><dd>' + num(p.vp) + "</dd></div><div><dt>紅寶石</dt><dd>" + num(p.ruby) + "</dd></div><div><dt>櫻桃炸彈</dt><dd>" + num(p.white + " / " + P.boom) + "</dd></div><div><dt>起點</dt><dd>第 " + num(p.start) + " 格" + (p.rats ? "<small>含老鼠尾巴 " + num(p.rats) + "</small>" : "") + "</dd></div><div><dt>藥瓶</dt><dd>" + (p.flask ? "滿的" : "空的") + "</dd></div><div><dt>材料</dt><dd>" + num(p.bagN) + " 顆</dd></div>" + (st[0] ? '<div><dt>狀態</dt><dd class="' + st[1] + '">' + st[0] + "</dd></div>" : "") + "</dl></div>" + (P.step !== "brew" && P.result && P.result[a] && P.result[a].events.length ? '<ul class="ev">' + P.result[a].events.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "");
+    }
+    else if (k === "abort") b = "<p>大家會一起回到等待室，這一局不算結果。</p>" + '<div class="qk-acts">' + btn("繼續玩", 'data-a="x.sheet" data-v=""') + bn("red", "結束這一局", 'data-a="abortYes"', "", "lng") + "</div>";
+    else if (k === "leave") b = "<p>" + (s.status === "ended" ? "這一局已經結束。" : "這局還沒結束。離開後用這台裝置輸入房號 " + esc(s.code) + "，可以回到這一局。") + '</p><div class="qk-acts">' + btn("留下", 'data-a="x.sheet" data-v=""') + bn("red", "離開", 'data-a="' + (s.status === "ended" ? "leave" : "leaveYes") + '"') + "</div>";
+    else return "";
+    return '<div class="qkx qk-layer"><button type="button" class="veil" tabindex="-1" data-a="x.sheet" data-v="" aria-label="關閉"></button><div class="qk-dlg k-' + k + '" role="dialog" aria-modal="true" aria-labelledby="qkdt"><div class="dh"><h3 id="qkdt" tabindex="-1">' + t + '</h3><button type="button" id="qkdx" data-a="x.sheet" data-v="" aria-label="關閉">' + ic("close") + '</button></div><div class="db" data-scr="dlg">' + b + "</div></div></div>";
+  }
+  function rules() {
+    var R = (window.MK_RULES || {}).quacks || {}, li = function (x) { return "<li>" + esc(x) + "</li>"; };
+    return '<div class="ru"><h4>怎麼玩</h4><ol>' + (R.how || []).map(li).join("") + "</ol><h4>怎麼贏</h4><ul>" + (R.win || []).map(li).join("") + "</ul><h4>小提醒</h4><ul>" + (R.tips || []).map(li).join("") + "</ul></div>";
+  }
+
+  // ── 狀態變化、送出 ──
+  function watch(P) {
+    var s = S(), g = s.gid || "", p = P.players[s.me], m = P.me || {};
+    if (gid !== g) { reset(); gid = g; }
+    if (s.notice && s.notice.seq !== sentN && sent) sent = ""; // 被遊戲退回（原因會跳提示），可以再按
+    var nk = [g, s.status, P.step, P.roundNo, p ? [p.pot.length, p.white, p.done, p.ready, p.ruby, p.drop, p.flask, p.vp].join() : "", m.blue ? "b" + m.blue.join() : "", m.note || "", m.choice || "", m.bought ? "y" : ""].join("|");
+    if (nk !== key) {
+      var k0 = key.split("|"), k1 = nk.split("|"), turn = k0[2] !== k1[2] || k0[3] !== k1[3];
+      // 最後一個爆鍋的人會馬上進結算，手機的進貨頁沒有鍋子：先停在爆鍋那一鍋，讓人看到發生什麼事
+      if (k0[2] === "brew" && k1[2] === "buy" && p && p.boom && !wasB) { bang = Date.now() + 2600; setTimeout(function () { if (U && document.querySelector(".qk-app")) U.render(); }, 2650); }
+      if (turn) { sel = []; scr.buy = 0; if (/^(pot|fort)/.test(sheet)) sheet = ""; if (s.status === "ended" && sheet !== "leave") sheet = ""; }
+      if (m.bought) sel = [];
+      key = nk; sent = ""; wasB = !!(p && p.boom);
+    }
+  }
+  function reset() { sheet = ""; sel = []; key = ""; sent = ""; scr = {}; bang = 0; }
+  function act(a, d) { // 送出後鎖住，避免重複；太久沒回應就讓人再按一次
+    if (sent === key) return;
+    var k0 = key; sent = key; sentN = S().notice ? S().notice.seq : 0; U.send(a, d); U.render();
+    setTimeout(function () { if (sent === k0 && key === k0) { sent = ""; U.toast("還沒送到，請再按一次"); U.render(); } }, 7000);
+  }
+  function load() { // 先載好會突然出現的圖，爆鍋和換畫面時才不會閃
+    if (loaded) return; loaded = true;
+    ["pot", "cell-ruby", "cell-last", "next", "arrow", "drop", "rat", "smoke", "banner-blue", "banner-red", "fuse-none", "fuse-full", "flask", "flask-empty", "ruby", "coins", "star"].concat("wogbrypk".split("").map(function (c) { return "chip-" + c; })).forEach(function (n) { new Image().src = A(n); });
+  }
+  function focus(id) { setTimeout(function () { var e = document.getElementById(id); if (e) e.focus({ preventScroll: true }); }, 0); }
+  document.addEventListener("scroll", function (e) { var k = e.target.getAttribute && e.target.getAttribute("data-scr"); if (k && e.target.closest(".qkx")) scr[k] = e.target.scrollTop; }, true);
+
+  V.quacks = {
+    cls: "qk-on",
+    full: function () { return true; },
+    intro: function () { U = window.MK_UI; load(); return intro(); },
+    view: function (P) {
+      U = window.MK_UI; load(); watch(P);
+      return (S().status === "ended" || P.step === "over" ? endView(P) : P.step === "buy" ? (bang > Date.now() && layout() === "phone" ? brewView(Object.assign({}, P, { step: "brew" })) : buyView(P)) : brewView(P)) + sheetHtml(P);
+    },
+    reset: reset,
+    click: function (a, v) {
+      U = window.MK_UI; var P = S().party;
+      if (a === "sheet") {
+        if (v) { back = document.activeElement && document.activeElement.id; sheet = v; scr.dlg = 0; U.render(); return focus("qkdt"); }
+        sheet = ""; U.render(); return back && focus(back);
+      }
+      if (!P || !P.me || (sent && sent === key)) return;
+      var p = P.players[S().me];
+      if (P.step === "brew") {
+        if (!brewing(P)) return;
+        if (a === "blue") return P.me.blue && act("blue", { i: v === "none" ? "none" : Number(v) });
+        if (P.me.blue) return;
+        if (a === "draw" || a === "stop" || a === "flask") return act(a);
+        return;
+      }
+      if (P.step !== "buy" || p.ready) return;
+      if (a === "choose") return p.boom && !P.me.choice && act("choose", { c: v });
+      if (a === "pick") {
+        if (!canBuy(P) || !P.price[v]) return;
+        if (sel.indexOf(v) >= 0) sel = sel.filter(function (x) { return x !== v; });
+        else { var keep = sel.filter(function (x) { return x.charAt(0) !== v.charAt(0); }); if (keep.length >= 2 || cost(P, keep) + P.price[v] > P.me.eval.coins) return; sel = keep.concat([v]); }
+        return U.render();
+      }
+      if (a === "clear") { sel = []; return U.render(); }
+      if (a === "buy") return canBuy(P) && sel.length && act("buy", { chips: sel.join(",") });
+      if (a === "ruby") return act("ruby", { what: v });
+      if (a === "done") return !sel.length && act("done");
+    },
+  };
+
+  // ── 鍵盤：Esc 關閉浮層，Tab 留在浮層裡 ──
+  document.addEventListener("keydown", function (e) {
+    if (!document.querySelector(".qk-app")) return;
+    var dlg = document.querySelector(".qk-dlg");
+    if (e.key === "Escape" && sheet) { e.preventDefault(); return V.quacks.click("sheet", ""); }
+    if (e.key === "Tab" && dlg) { var f = [].filter.call(dlg.querySelectorAll("button,input,a[href]"), function (x) { return !x.disabled && x.getClientRects().length; }); if (!f.length) return; var i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); } }
+  });
+  var rt = 0;
+  window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { if (U && document.querySelector(".qk-app")) U.render(); }, 80); });
 })();
 
 ;
@@ -16946,7 +17277,7 @@ MKHost.prototype.flush = function () {
   function newGame(gid) {
     curGid = gid; leaveAsk = "";
     hgSeen = {}; hgRang = {}; lbHeardShot = 0; unoWild = null; bgSwapMode = false; diceSel = null; tlOpt = null;
-    lbSelKey = ckKey = llKey = mfKey = mqKey = cmKey = qkKey = phKey = mjKey = b2Key = fsKey = cpKey = null;
+    lbSelKey = ckKey = llKey = mfKey = mqKey = cmKey = phKey = mjKey = b2Key = fsKey = cpKey = null;
     cmBet = [];
     if (window.MK_VIEWS) for (var xk in MK_VIEWS) if (MK_VIEWS[xk].reset) MK_VIEWS[xk].reset();
   }
@@ -17296,7 +17627,7 @@ MKHost.prototype.flush = function () {
     else if (S.status === "intro") html = ownIntro() ? ownIntro().intro() : introView();
     else html = gameView();
     if (newVer) html = '<div class="update-bar"><span>✨ 網站有新版本了</span><button class="btn small primary" data-a="reloadApp">更新</button></div>' + html;
-    // 整頁畫面的樣式開關：skin 掛在 html（出包魔法師），cls 掛在 body（13道線索 cl-on），都沒寫就是魔女的佳釀的 bw-on
+    // 整頁畫面的樣式開關：skin 掛在 html（出包魔法師），cls 掛在 body（13道線索 cl-on、郎中闖江湖 qk-on），都沒寫就是魔女的佳釀的 bw-on
     var next = document.createElement("div"), own = session && S ? fullView() || ownIntro() : null, fvCls = own && !own.skin ? own.cls || "bw-on" : "";
     setSkin(own);
     if (fvCls !== fvOn) { if (fvOn) document.body.classList.remove(fvOn); if (fvCls) document.body.classList.add(fvCls); fvOn = fvCls; window.scrollTo(0, 0); }
@@ -17616,7 +17947,7 @@ MKHost.prototype.flush = function () {
     if (S.hostId !== S.me) return '<p class="muted">等房主決定：再玩一次，或回房間換一款</p>';
     return '<div class="end-btns"><button class="btn primary" data-a="again">' + GI("again", "bi") + '再玩一次' + esc(MODE_NAME[S.mode]) + '</button><button class="btn cyan" data-a="restart">' + GI("tent", "bi") + '回房間換遊戲</button></div>';
   }
-  // 有自己全螢幕畫面的遊戲（魔女的佳釀 src/brew/view.js、出包魔法師 src/abraca/view.js、13道線索 src/clues/view.js）：從開場到結束都由它接手，不畫共用的外框
+  // 有自己全螢幕畫面的遊戲（魔女的佳釀 src/brew/view.js、出包魔法師 src/abraca/view.js、13道線索 src/clues/view.js、郎中闖江湖 src/quacks/view.js）：從開場到結束都由它接手，不畫共用的外框
   function fullView() { var v = S && (S.status === "playing" || S.status === "ended") && S.party && window.MK_VIEWS && MK_VIEWS[S.party.kind]; return v && v.full && v.full(S.party) ? v : null; }
   // 整頁畫面有自己的樣式時（skin，例如出包魔法師的 wz-on）：畫面打開才掛上 class，離開就拿掉；選到那款遊戲就先載圖
   var skinNow = "";
@@ -18712,114 +19043,7 @@ MKHost.prototype.flush = function () {
     return h;
   }
 
-  // ── 郎中闖江湖 ──
-  var qkBuy = [], qkKey = null;
-  var QK_EMO = { w: "🍒", o: "🎃", g: "🕷️", b: "💀", r: "🍄", y: "🌱", p: "👻", k: "🌿" };
-  function qkChip(c, extra) { return '<span class="qk-chip c' + c.charAt(0) + '"' + (extra || "") + "><i>" + GI("e-qk" + c.charAt(0), "e") + "</i><b>" + c.charAt(1) + "</b></span>"; }
-  // 鍋子：0～53 格排成由內往外的螺旋（跟實體版的鍋子圖一樣），每格等距
-  var QK_SPIRAL = null, QK_IC = { w: "cherry", o: "pumpkin", g: "spider", b: "skull", r: "mushroom", y: "sprout", p: "ghost", k: "herb" };
-  var QK_GRAD = { w: ["#ffffff", "#c9cde2"], o: ["#ffc98a", "#ff8a1f"], g: ["#9af5b2", "#22a24b"], b: ["#a8ccff", "#2f6fe0"], r: ["#ffa3a3", "#de2b2b"], y: ["#fff3a8", "#efb200"], p: ["#dcb8ff", "#8a3ef0"], k: ["#8a8fa6", "#1e202c"] };
-  function qkSpiral() {
-    if (QK_SPIRAL) return QK_SPIRAL;
-    var pts = [], gap = 29, b = 30 / (2 * Math.PI), r0 = 18, th = 0, acc = 0, dt = 0.004;
-    var at = function (t) { var r = r0 + b * t, a = t - Math.PI / 2; return { x: 160 + r * Math.cos(a), y: 160 + r * Math.sin(a) }; };
-    pts.push(at(0));
-    while (pts.length < 54) { var r = r0 + b * th; acc += Math.sqrt(r * r + b * b) * dt; th += dt; if (acc >= gap) { acc -= gap; pts.push(at(th)); } }
-    QK_SPIRAL = pts.map(function (q) { return { x: Math.round(q.x * 10) / 10, y: Math.round(q.y * 10) / 10 }; });
-    return QK_SPIRAL;
-  }
-  function qkCauldron(P, mp) {
-    var S2 = qkSpiral(), pos = mp.pot.length ? mp.pot[mp.pot.length - 1].at : mp.start, next = Math.min(53, pos + 1);
-    var danger = Math.min(1, mp.white / P.boom), liq = mp.boom ? ["#ff6a3d", "#5a0f0f"] : danger >= 6 / 7 ? ["#ff9a5a", "#7a2410"] : danger >= 4 / 7 ? ["#ffd36b", "#6a4a0a"] : ["#56f0c0", "#0d4a3c"];
-    var h = '<svg class="qk-svg" viewBox="0 0 320 320" role="img" aria-label="我的鍋子"><defs>' +
-      '<radialGradient id="qkLiq" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="' + liq[0] + '" stop-opacity=".55"/><stop offset=".65" stop-color="' + liq[1] + '" stop-opacity=".9"/><stop offset="1" stop-color="#07040f"/></radialGradient>' +
-      '<linearGradient id="qkRim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a8fa6"/><stop offset=".45" stop-color="#3a3d52"/><stop offset="1" stop-color="#14151f"/></linearGradient>' +
-      '<radialGradient id="qkBadge" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#fff6c0"/><stop offset=".55" stop-color="#ffc21a"/><stop offset="1" stop-color="#c27a00"/></radialGradient>' +
-      Object.keys(QK_GRAD).map(function (c) { return '<radialGradient id="qkg-' + c + '" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="' + QK_GRAD[c][0] + '"/><stop offset="1" stop-color="' + QK_GRAD[c][1] + '"/></radialGradient>' +
-        '<linearGradient id="qkr-' + c + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + QK_GRAD[c][0] + '"/><stop offset=".5" stop-color="' + QK_GRAD[c][1] + '"/><stop offset="1" stop-color="#0c0818"/></linearGradient>'; }).join("") + "</defs>";
-    // 鍋身、鍋口、藥水
-    h += '<circle cx="160" cy="160" r="156" fill="url(#qkRim)"/><circle cx="160" cy="160" r="149" fill="#0c0818" stroke="#c9a96e" stroke-opacity=".55" stroke-width="2"/>';
-    h += '<circle class="qk-liq" cx="160" cy="160" r="146" fill="url(#qkLiq)"/>';
-    h += '<path d="M42 92 A140 140 0 0 1 118 26" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="5" stroke-linecap="round"/>';
-    // 泡泡
-    [[70, 220, 0], [240, 110, 1.2], [200, 250, 2.1], [110, 90, .6], [250, 200, 1.7]].forEach(function (q) { h += '<circle class="qk-bub" cx="' + q[0] + '" cy="' + q[1] + '" r="4" style="animation-delay:' + q[2] + 's"/>'; });
-    // 軌道與格子
-    h += '<polyline points="' + S2.map(function (q) { return q.x + "," + q.y; }).join(" ") + '" fill="none" stroke="#ffd23f" stroke-opacity=".16" stroke-width="3" stroke-linejoin="round"/>';
-    var used = {}; mp.pot.forEach(function (x) { used[x.at] = 1; });
-    h += "<g>" + S2.map(function (q, i) {
-      var c = P.pot[i], o = '<circle cx="' + q.x + '" cy="' + q.y + '" r="12" class="qk-cell' + (i === next && !mp.boom ? " next" : "") + (i < mp.start ? " before" : "") + '"/>';
-      if (!used[i]) o += '<text x="' + q.x + '" y="' + (q.y + 3) + '" class="qk-coin">' + c.coin + "</text>";
-      if (c.ruby) o += '<circle cx="' + (q.x + 8.5) + '" cy="' + (q.y - 8.5) + '" r="3.2" class="qk-ruby"/>';
-      return o;
-    }).join("") + "</g>";
-    // 水滴（起點）和老鼠尾巴
-    var dp = S2[Math.min(53, mp.drop)], sp = S2[Math.min(53, mp.start)];
-    h += '<use href="#ic-e-drop" x="' + (dp.x - 9) + '" y="' + (dp.y - 25) + '" width="18" height="18"/>';
-    if (mp.rats) h += '<use href="#ic-e-rat" x="' + (sp.x - 10) + '" y="' + (sp.y - 26) + '" width="20" height="20"/>';
-    // 下一格（結算格）
-    if (!mp.boom) { var nq = S2[next]; h += '<circle class="qk-next" cx="' + nq.x + '" cy="' + nq.y + '" r="15"/>'; }
-    // 材料：最後放進去的那顆有掉進鍋裡的動畫
-    h += '<g class="qk-chips">' + mp.pot.map(function (x, k) {
-      var q = S2[Math.min(53, x.at)], c = x.chip.charAt(0), v = x.chip.charAt(1), last = k === mp.pot.length - 1;
-      return '<g transform="translate(' + q.x + " " + q.y + ')"><g class="qk-chipg' + (last ? " new" : "") + (c === "w" ? " white" : "") + '">' + (last ? '<circle class="qk-splash" r="13"/>' : "") +
-        '<circle r="13.8" fill="url(#qkr-' + c + ')" stroke="rgba(0,0,0,.6)" stroke-width="1"/><circle r="11" fill="url(#qkg-' + c + ')"/><circle r="11" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>' +
-        '<path d="M-8 -6 A10 10 0 0 1 4 -10" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/>' +
-        '<use href="#ic-e-qk' + c + '" x="-9" y="-10" width="18" height="18"/>' +
-        '<circle cx="9" cy="9" r="5.6" fill="url(#qkBadge)" stroke="#7a4a00" stroke-width=".8"/><text x="9" y="11.8" class="qk-val">' + v + "</text></g></g>";
-    }).join("") + "</g>";
-    if (mp.boom) h += '<g class="qk-boomfx"><circle cx="160" cy="160" r="70" fill="#ff5a1f" opacity=".35"/><use href="#ic-e-boom" x="105" y="95" width="110" height="110"/><text x="160" y="232" class="qk-boomtxt">爆鍋！</text></g>';
-    h += "</svg>";
-    // 櫻桃炸彈壓力計
-    var g = '<div class="qk-gauge' + (mp.white >= P.boom - 1 ? " hot" : "") + '"><span class="lb">' + GI("e-cherry", "e") + "櫻桃炸彈</span><span class=\"pips\">";
-    for (var i = 1; i <= P.boom; i++) g += '<i class="' + (i <= mp.white ? (i >= P.boom - 1 ? "on red" : i >= P.boom - 3 ? "on amber" : "on") : "") + '"></i>';
-    g += "</span><b>" + mp.white + "／" + P.boom + "</b></div>";
-    return '<div class="qk-cauldron' + (mp.boom ? " boom" : "") + '">' + h + "</div>" + g;
-  }
-  function quacksView(P) {
-    var me = S.me, M = P.me, mp = P.players[me], h = "";
-    var key = P.step + "|" + P.roundNo; if (key !== qkKey) { qkKey = key; qkBuy = []; }
-    var head = P.step === "brew" ? (mp && mp.done ? (mp.boom ? "💥 爆鍋了！等其他人…" : "等其他人煮完…") : M && M.blue ? "烏鴉頭骨：挑一顆放進鍋" : "抽材料煮藥水") : P.step === "buy" ? "結算＆買材料" : "遊戲結束";
-    h += '<div class="head">' + head + "</div>";
-    h += '<div class="qk-fortune">🔮 ' + esc(P.fortune) + "</div>";
-    if (P.last) h += '<div class="desc">' + esc(P.last.text) + "</div>";
-    h += timerBar();
-    if (mp) {
-      var pos = mp.pot.length ? mp.pot[mp.pot.length - 1].at : mp.start, next = Math.min(53, pos + 1), cell = P.pot[next];
-      var lastChip = mp.pot.length ? mp.pot[mp.pot.length - 1].chip : null;
-      h += '<div class="qk-me">' + qkCauldron(P, mp);
-      h += '<div class="qk-stat">' + (lastChip ? '<span class="qk-lastc">剛放進去：' + qkChip(lastChip) + esc(P.col[lastChip.charAt(0)]) + "</span>" : '<span class="qk-lastc">鍋子還是空的</span>') + "<span>📍 第 " + pos + " 格</span><span>" + (mp.boom ? "爆鍋了" : "停手可拿：💰" + cell.coin + "・⭐" + cell.vp + (cell.ruby ? "・💎" : "")) + "</span></div>";
-      if (M && M.note) h += '<div class="heard">' + esc(M.note) + "</div>";
-      if (P.step === "brew" && !mp.done) {
-        if (M.blue) h += '<div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap">' + M.blue.map(function (c, i) { return '<button class="btn" data-a="qkBlue" data-v="' + i + '">' + qkChip(c) + "</button>"; }).join("") + '<button class="btn ghost" data-a="qkBlue" data-v="none">都不要</button></div>';
-        else h += '<div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn primary big" data-a="qkDraw">抽一顆</button><button class="btn" data-a="qkStop">停手</button>' + (M.flask && M.lastWhite ? '<button class="btn cyan" data-a="qkFlask">🧪 用藥瓶放回</button>' : "") + "</div>";
-      }
-      h += '<div class="qk-mine">⭐ ' + mp.vp + " 分・💎 " + mp.ruby + "・💧 起點 " + mp.drop + "・🧪 藥瓶" + (mp.flask ? "滿的" : "空了") + "</div>";
-      if (M) h += '<details class="qk-bag"><summary>袋子裡還有 ' + Object.keys(M.bagCount).reduce(function (t, k) { return t + M.bagCount[k]; }, 0) + " 顆</summary>" + Object.keys(M.bagCount).sort().map(function (c) { return qkChip(c) + "×" + M.bagCount[c]; }).join(" ") + "</details>";
-      if (P.step === "buy" && M && M.eval) {
-        var E = M.eval;
-        h += '<div class="qk-eval">得分格 ' + E.space + "：💰" + E.coins + "・⭐" + E.vp + (E.events.length ? "<br>" + E.events.map(esc).join("<br>") : "") + "</div>";
-        if (!mp.ready) {
-          var buyBtn = "";
-          if (mp.boom && !M.choice) h += '<div class="muted small-t" style="text-align:center">爆鍋了，只能二選一</div><div class="row" style="justify-content:center;gap:8px"><button class="btn primary" data-a="qkChoose" data-v="vp">拿 ' + E.vp + ' 分</button><button class="btn" data-a="qkChoose" data-v="buy">用 ' + E.coins + " 金幣買材料</button></div>";
-          else if (!mp.boom || M.choice === "buy") {
-            if (!M.bought) {
-              var spent = qkBuy.reduce(function (t, c) { return t + P.price[c]; }, 0);
-              h += '<div class="muted small-t">買材料（最多 2 顆、不同顏色）：已選 ' + spent + "／" + E.coins + " 金幣</div><div class=\"qk-shop\">" + Object.keys(P.price).map(function (c) {
-                var lock = (P.unlock[c.charAt(0)] || 0) > P.roundNo, sel = qkBuy.indexOf(c) >= 0, can = !lock && (sel || (qkBuy.length < 2 && spent + P.price[c] <= E.coins && qkBuy.every(function (x) { return x.charAt(0) !== c.charAt(0); })));
-                return '<button class="qk-item' + (sel ? " sel" : "") + '"' + (can ? ' data-a="qkPick" data-v="' + c + '"' : " disabled") + ">" + qkChip(c) + "<b>" + P.price[c] + "</b><small>" + (lock ? "第 " + P.unlock[c.charAt(0)] + " 回合開放" : esc(P.col[c.charAt(0)])) + "</small></button>";
-              }).join("") + "</div>";
-              buyBtn = '<button class="btn cyan" data-a="qkBuyGo"' + (qkBuy.length ? "" : " disabled") + ">" + (qkBuy.length ? "買下 " + qkBuy.length + " 顆" : "先選材料") + "</button>";
-            } else h += '<div class="heard">買了：' + M.bought.map(function (c) { return qkChip(c); }).join(" ") + "</div>";
-          }
-          if (M.ruby >= 2) h += '<div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn" data-a="qkRuby" data-v="drop">💎×2 → 水滴前進</button>' + (!M.flask ? '<button class="btn" data-a="qkRuby" data-v="flask">💎×2 → 裝滿藥瓶</button>' : "") + "</div>";
-          h += '<div class="stick-bar">' + buyBtn + '<button class="btn primary" data-a="qkDone"' + (mp.boom && !M.choice ? " disabled" : "") + ">" + (buyBtn ? "不買了，完成" : "完成") + "</button></div>";
-        } else h += '<div class="muted small-t" style="text-align:center">等其他人…</div>';
-      }
-    }
-    h += '<div class="qk-others">' + P.order.map(function (id) { var X = P.players[id], pos = X.pot.length ? X.pot[X.pot.length - 1].at : X.start; return '<div class="' + (id === me ? "me" : "") + (X.boom ? " boom" : "") + '" style="--qp:' + Math.round(pos / 53 * 100) + '%"><b>' + N(id) + "</b><span>⭐" + X.vp + "</span><span>📍" + pos + "</span><span>🍒" + X.white + "</span><span>" + (X.boom ? "💥 爆鍋" : X.done ? "✋ 停了" : P.step === "brew" ? "🫕 煮中" : X.ready ? "✓" : "") + "</span></div>"; }).join("") + "</div>";
-    h += '<details class="qk-help"><summary>材料說明</summary>' + Object.keys(P.desc).map(function (c) { return "<div>" + qkChip(c + (c === "w" ? "1" : "1")) + " <b>" + esc(P.col[c]) + "</b>：" + esc(P.desc[c]) + "</div>"; }).join("") + "</details>";
-    return h;
-  }
+  // 郎中闖江湖的畫面在 src/quacks/view.js（整頁，從開場到排名）
 
   // ── 幽靈筆跡 ──
   var phSel = [], phKey = null;
@@ -19267,7 +19491,7 @@ MKHost.prototype.flush = function () {
   function partyView() {
     var P = S.party;
     if (!P) return '<div class="head">準備中…</div>';
-    var fn = { timeline: timelineView, undercover: undercoverView, justone: justoneView, hum: humView, keyword: keywordView, draw: drawView, telephone: telephoneView, dice: diceView, cards: cardsView, kwchain: kwchainView, halli: halliView, uno: unoView, emoji: emojiView, quiz: quizView, fill: fillView, bingo: bingoView, liarbar: liarbarView, nimmt: nimmtView, roach: roachView, letter: letterView, muffin: muffinView, masq: masqView, big2: big2View, sevens: sevensView, fishing: fishingView, chinese: chineseView, holdem: holdemView, blackjack: bankView, tenhalf: bankView, mahjong: mjView, cheaty: cheatyView, quacks: quacksView, phantom: phantomView }[P.kind];
+    var fn = { timeline: timelineView, undercover: undercoverView, justone: justoneView, hum: humView, keyword: keywordView, draw: drawView, telephone: telephoneView, dice: diceView, cards: cardsView, kwchain: kwchainView, halli: halliView, uno: unoView, emoji: emojiView, quiz: quizView, fill: fillView, bingo: bingoView, liarbar: liarbarView, nimmt: nimmtView, roach: roachView, letter: letterView, muffin: muffinView, masq: masqView, big2: big2View, sevens: sevensView, fishing: fishingView, chinese: chineseView, holdem: holdemView, blackjack: bankView, tenhalf: bankView, mahjong: mjView, cheaty: cheatyView, phantom: phantomView }[P.kind];
     var html = fn ? fn(P) : window.MK_VIEWS && MK_VIEWS[P.kind] ? MK_VIEWS[P.kind].view(P) : "";
     var pc = partyAnsClip() || (P.kind === "cards" && P.step === "reveal" ? P.clip : null);
     return html + (pc ? ansReplayBtn(pc) : "");
@@ -19885,15 +20109,6 @@ MKHost.prototype.flush = function () {
     if (a === "cmTarget") { var cc4 = cmSel; cmSel = null; return send({ t: "act", a: "cast", card: cc4, target: Number(v) }); }
     if (a === "cmSupport") { var cc5 = cmSel; cmSel = null; return send({ t: "act", a: "cast", card: cc5 }); }
     if (a === "cmPass") return send({ t: "act", a: "pass" });
-    if (a === "qkDraw") return send({ t: "act", a: "draw" });
-    if (a === "qkStop") return send({ t: "act", a: "stop" });
-    if (a === "qkFlask") return send({ t: "act", a: "flask" });
-    if (a === "qkBlue") return send({ t: "act", a: "blue", i: v });
-    if (a === "qkChoose") return send({ t: "act", a: "choose", c: v });
-    if (a === "qkPick") { var qi = qkBuy.indexOf(v); if (qi >= 0) qkBuy.splice(qi, 1); else qkBuy.push(v); return render(); }
-    if (a === "qkBuyGo") { var qb = qkBuy.slice(); qkBuy = []; return send({ t: "act", a: "buy", chips: qb.join(",") }); }
-    if (a === "qkRuby") return send({ t: "act", a: "ruby", what: v });
-    if (a === "qkDone") return send({ t: "act", a: "done" });
     if (a === "phChoose") return send({ t: "act", a: "choose", i: Number(v) });
     if (a === "phQ") { var pq = phSel.indexOf(Number(v)); if (pq >= 0) phSel.splice(pq, 1); else { if (phSel.length >= 2) phSel.shift(); phSel.push(Number(v)); } return render(); }
     if (a === "phAsk") { var pa = phSel.slice(); phSel = []; return send({ t: "act", a: "ask", qs: pa.join(",") }); }
