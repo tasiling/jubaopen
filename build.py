@@ -39,8 +39,8 @@ if out.exists():
     shutil.rmtree(out)
 out.mkdir(parents=True)
 common = ["net.js", "audio.js", "engine.js", "kwbuild.js"]
-_index = bundle("index.html", common + ["party.js", "cardgames.js", "mahjong.js", "tabletop.js", "island.js", "pandemic.js", "evolution.js", "fengsheng.js", "splendor.js", "azul.js", "host.js", "icons.js", "brew/assets.js", "brew/kit.js", "brew/view.js", "logo.js", "mjtiles.js", "rules.js", "app.js", "bigui.js"])
-_index = _index.replace("</style>\n</head>", (SRC / "brew" / "brew.css").read_text(encoding="utf-8") + "</style>\n</head>", 1)  # 魔女的佳釀：獨立樣式，限制在 .bw 裡
+_index = bundle("index.html", common + ["party.js", "cardgames.js", "mahjong.js", "tabletop.js", "island.js", "pandemic.js", "evolution.js", "fengsheng.js", "splendor.js", "azul.js", "host.js", "icons.js", "brew/assets.js", "brew/kit.js", "brew/view.js", "clues/data.js", "clues/kit.js", "clues/view.js", "logo.js", "mjtiles.js", "rules.js", "app.js", "bigui.js"])
+_index = _index.replace("</style>\n</head>", (SRC / "brew" / "brew.css").read_text(encoding="utf-8") + (SRC / "clues" / "clues.css").read_text(encoding="utf-8") + "</style>\n</head>", 1)  # 魔女的佳釀 .bw、13道線索 .clx：各自獨立的樣式
 # 版本號：網站更新後，開著的頁面會發現 version.txt 不一樣，提示重新整理
 import hashlib
 _ver = hashlib.sha1(_index.encode("utf-8")).hexdigest()[:10]
@@ -69,6 +69,8 @@ for f in ("favicon.svg", "icon-180.png", "icon-512.png"):  # 網站小圖示與�
     shutil.copy(SRC / f, out / f)
 for d in ("img", "fonts"):  # 魔女的佳釀的圖片與字體
     shutil.copytree(SRC / "brew" / d, out / "brew" / d)
+for d in ("art", "fonts"):  # 13道線索的插畫與字體
+    shutil.copytree(SRC / "clues" / d, out / "clues" / d)
 kwidx = ROOT / "data" / "kwidx"  # 關鍵字接唱的歌詞索引（GitHub Actions 用 tools/build_kw_index.js 產生）
 if args.kwidx:
     kwidx = pathlib.Path(args.kwidx)
