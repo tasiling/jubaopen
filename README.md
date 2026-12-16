@@ -10,9 +10,21 @@
 - `src/audio.js`：錄音、音高偵測、語音辨識
 - `src/app.js`、`src/index.html`：遊戲畫面
 - `src/brew/`：魔女的佳釀的全部畫面（復古版畫風格）。`view.js` 從開場到榮譽榜的每個階段；`kit.js` 共用元件；`brew.css` 色彩與樣式，全部限制在 `.bwx` 裡；`assets.js` 圖片登記表，換插畫只改這裡；`img/`、`fonts/`。`app.js` 的 `fullView()`、`ownIntro()` 會把畫面整個交給它。`python3 tools/brew_kit.py` 產生元件展示頁；改了畫面文字後要跑 `tools/brew_fonts.py` 重新打包字體；插畫的生圖指令和換圖方法在 `dev/brew-art-prompts.md`
+- `src/clues/`：13道線索的全部畫面（1930 年代裝飾藝術偵探風格）。`data.js` 線索牌對照表（牌號順序＝引擎，不能調換）；`kit.js` 牌框、牌背、記號；`view.js` 從開場到破案的每個階段，電腦三欄、平板兩欄、手機三分頁；`clues.css` 色彩與樣式，全部限制在 `.clx` 裡；`art/` 30 張插畫（換圖只要同檔名覆蓋）；`fonts/`。改了畫面文字後要跑 `python3 tools/clues_fonts.py`。地點和兇器的圖由 `tools/clues_art/` 的程式產生，人物圖直接改 SVG。測試：`bun test/clues.test.js`、`python3 test/e2e_clues.py`
 - `src/admin.js`、`src/admin.html`：曲庫管理（登入、查 Apple 試聽、設停點、錄旋律、整批匯入匯出）
 - `data/bank.txt`、`data/previews.json`：內建歌單（取自 songla 的歌單與 Apple 試聽連結），`data/make_bank.py` 轉成 `bank.json`
 - `build.py`：組成網站（含 `bank.json`）
+
+### 有自己整頁版面的遊戲
+
+`src/abraca/` 是出包魔法師的剪紙版畫面，和遊戲廳其他畫面分開：
+
+- `assets.js` 素材登記表（換圖改這裡或直接換同檔名的圖）、`parts.js` 小元件（咒語石、頭像、生命、玩家列、咒語按鈕）、`view.js` 各種狀態的整頁畫面、`fx.js` 動畫、`abraca.css` 樣式
+- `img/` 圖片、`fonts/` 標題與數字字體（只含用到的字；改了畫面文字要重跑 `python3 tools/abraca_fonts.py`）
+- 樣式全部限定在 `html.wz-on` 底下，主程式只有在這款遊戲的畫面打開時才加上這個 class，離開就拿掉
+- 主程式的掛勾和魔女的佳釀共用：`MK_VIEWS[玩法].full` 回傳 true 時由 `.view` 畫整頁、`.intro` 畫開場標題；另外可選 `.skin`（畫面打開時掛在 html 上的 class）、`.preload`（選到這款就先載圖）、`.after`（畫好之後播動畫）
+- 測試：`python3 test/e2e_abraca.py 截圖資料夾`（2～5 人 × 7 種尺寸 × 4 種狀態的版面檢查，加上一整局的操作）
+- 這款遊戲要在一頁內放完，行距比下面的全站標準緊；說明視窗仍照標準
 
 ## 部署
 

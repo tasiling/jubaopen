@@ -47,30 +47,29 @@ with sync_playwright() as pw:
 
     # ── 出包魔法師 ──
     ps = setup("abraca", 2); a, b = ps
-    for p in ps: p.wait_for_selector(".ab-book", timeout=8000)
-    check(a.locator(".ab-st.hid").count() == 5 and a.locator(".ab-st:not(.hid)").count() == 5, "出包：自己的石頭看不到、對手的看得到")
-    t = who(ps, ".ab-sp:not(.off)")
+    for p in ps: p.wait_for_selector(".wz-grid", timeout=8000)
+    check(a.locator(".wz-p.me .wz-rack b").all_inner_texts() == ["?"] * 5 and "?" not in a.locator(".wz-p:not(.me) .wz-rack").inner_text(), "出包：自己的石頭看不到、對手的看得到")
+    t = who(ps, ".wz-sp.on")
     check(t is not None, "出包：輪到的人可以喊咒語")
     if t:
-        t.click(".ab-sp[data-v=\"8\"]")
-        check(wait_for(lambda: "魔法藥水" in a.inner_text(".desc")), "出包：喊咒語後大家看到結果")
+        t.click(".wz-sp[data-v=\"8\"]")
+        check(wait_for(lambda: "魔法藥水" in a.inner_text(".wz-ev")), "出包：喊咒語後大家看到結果")
     a.wait_for_timeout(500); a.screenshot(path=SHOTS + "tt_abraca.png", full_page=True)
     close(ps)
 
-    # ── 13道線索 ──
+    # ── 13道線索（完整測試在 e2e_clues.py）──
     ps = setup("clues13", 3)
-    for p in ps: p.wait_for_selector("[data-a=c13PickGo]", timeout=8000)
+    for p in ps: p.wait_for_selector(".cl-app.pick", timeout=8000)
     for p in ps:
-        for t0 in ("P", "L", "W"):
-            p.locator("[data-a=c13Pick][data-v^=\"%s\"]" % t0).first.click()
-        p.click("[data-a=c13PickGo]")
-    check(wait_for(lambda: ps[0].locator(".c13-cases").count() == 1, 8000), "13線索：大家挑完，開始調查")
-    a = ps[0]
-    check(a.locator(".c13-case .c13.back").count() == 3, "13線索：看不到自己的案件")
-    t = who(ps, "[data-a=c13Mode][data-v=ask]")
+        for t0 in ("P", "L", "W"): p.locator(".cl-deal [data-v^=\"%s\"]" % t0).first.click()
+        p.click("#cls")
+    check(wait_for(lambda: ps[0].locator(".cl-note").count() == 1, 8000), "13線索：大家挑完，開始調查")
+    a = ps[0]; a.click("#clv-case")
+    check(a.locator(".cl-case .rw.me [aria-label*=還不知道]").count() == 3, "13線索：看不到自己的案件")
+    t = who(ps, "#cla-ask:not([disabled])")
     if t:
-        t.click("[data-a=c13Mode][data-v=ask]"); t.locator("[data-a=c13To]").first.click(); t.click("[data-a=c13Ask][data-v=\"0\"]")
-        check(wait_for(lambda: a.locator(".c13-log .c13-q").count() == 1), "13線索：問問題，大家看得到答案")
+        t.click("#cla-ask"); t.locator("#clw-0").click(); t.click("#clk-0"); t.click("#cls")
+        check(wait_for(lambda: a.locator(".cl-qa .q").count() == 1), "13線索：問問題，大家看得到答案")
     a.wait_for_timeout(400); a.screenshot(path=SHOTS + "tt_clues13.png", full_page=True)
     close(ps)
 

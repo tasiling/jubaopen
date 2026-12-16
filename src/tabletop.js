@@ -165,14 +165,14 @@
   // ═════════ 13道線索（13 Clues）═════════
   var C13 = { turn: 60, pick: 60, glasses: 8 };
   var C13_COLORS = [["紅", "#ff4d5e"], ["黃", "#ffd43b"], ["綠", "#38d97a"], ["藍", "#3d8bff"], ["紫", "#a46bff"], ["粉", "#ff7ad9"], ["橙", "#ff9a3d"], ["白", "#f4f4f8"], ["棕", "#a86b3c"], ["灰", "#9aa0b4"]];
-  // 每色一張人物、地點、武器；類別：男／女、室內／室外、近戰／遠程
+  // 每色一張人物、地點、兇器；類別：男／女、室內／室外、近戰／遠程
   var C13_CARDS = {
     P: [["屠夫", "M"], ["女伯爵", "F"], ["船長", "M"], ["女僕", "F"], ["警官", "M"], ["歌手", "F"], ["園丁", "M"], ["護士", "F"], ["醫生", "M"], ["女管家", "F"]],
     L: [["公園", "O"], ["圖書館", "I"], ["碼頭", "O"], ["地窖", "I"], ["市場", "O"], ["劇院", "I"], ["墓園", "O"], ["酒館", "I"], ["火車站", "O"], ["博物館", "I"]],
     W: [["匕首", "C"], ["左輪手槍", "R"], ["斧頭", "C"], ["步槍", "R"], ["燭台", "C"], ["弓箭", "R"], ["繩索", "C"], ["毒鏢", "R"], ["劍", "C"], ["弩", "R"]],
   };
-  var C13_CAT = { M: "男性", F: "女性", I: "室內地點", O: "室外地點", C: "近戰武器", R: "遠程武器" };
-  var C13_TYPE = { P: "人物", L: "地點", W: "武器" };
+  var C13_CAT = { M: "男性", F: "女性", I: "室內地點", O: "室外地點", C: "近戰兇器", R: "遠程兇器" };
+  var C13_TYPE = { P: "人物", L: "地點", W: "兇器" };
   function c13card(id) { var t = id.charAt(0), i = Number(id.slice(1)), d = C13_CARDS[t][i]; return { id: id, t: t, color: i, name: d[0], cat: d[1] }; }
   function c13name(id) { var c = c13card(id); return C13_COLORS[c.color][0] + "色" + c.name; }
   function c13match(id, q) { var c = c13card(id); return /^\d+$/.test(String(q)) ? c.color === Number(q) : c.cat === q; }
@@ -199,7 +199,7 @@
       ms.glass = {}; ms.order.forEach(function (id) { ms.glass[id] = ms.noGlass ? 0 : 1; });
       ms.supply = ms.noGlass ? 0 : C13.glasses - n;
       ms.step = "pick";
-      room.addLog("13道線索開始！每個人從自己的 5 張牌裡，挑人物、地點、武器各一張，交給下一位當案件。");
+      room.addLog("13道線索開始！每個人從自己的 5 張牌裡，挑人物、地點、兇器各一張，交給下一位當案件。");
       bannerOf(room, "13道線索", "你看得到別人的案件，卻看不到自己的！");
       room.setTimer(C13.pick * 1000, "p_pick");
     },
@@ -273,7 +273,7 @@
         if (ms.step !== "pick") fail("已經開始調查了");
         var p = listOf(d.cards);
         if (p.length !== 3) fail("要挑 3 張");
-        if (["P", "L", "W"].some(function (t) { return p.filter(function (x) { return x.charAt(0) === t; }).length !== 1; })) fail("人物、地點、武器各挑一張");
+        if (["P", "L", "W"].some(function (t) { return p.filter(function (x) { return x.charAt(0) === t; }).length !== 1; })) fail("人物、地點、兇器各挑一張");
         if (!p.every(function (x) { return ms.deal[pid].indexOf(x) >= 0; })) fail("只能挑自己的牌");
         ms.pickOf[pid] = p;
         if (ms.order.every(function (id) { return ms.pickOf[id]; })) { room.clearTimer(); this.finishPick(room); }
@@ -303,7 +303,7 @@
       }
       if (a === "accuse") {
         var acc = listOf(d.cards);
-        if (acc.length !== 3 || ["P", "L", "W"].some(function (t) { return acc.filter(function (x) { return x.charAt(0) === t; }).length !== 1; })) fail("人物、地點、武器各選一個");
+        if (acc.length !== 3 || ["P", "L", "W"].some(function (t) { return acc.filter(function (x) { return x.charAt(0) === t; }).length !== 1; })) fail("人物、地點、兇器各選一個");
         var vis = this.seen(ms, pid, null);
         if (acc.some(function (x) { return vis.indexOf(x) >= 0; })) fail("不能指控你看得到的牌");
         var ok = acc.every(function (x) { return ms.case[pid].indexOf(x) >= 0; });

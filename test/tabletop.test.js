@@ -76,7 +76,7 @@ const act = (r, id, a, d) => Room.modes[r.mode].act(r, id, a, d || {});
 {
   const r = room("clues13", 4, { c13Acts: "glass" }), ms = r.ms;
   ok(ms.colors === 8 && ms.informant.length === 4 && ms.order.every((id) => ms.deal[id].length === 5), "13線索：4 人用 8 色、每人 5 張、線人 4 張");
-  ok(ms.order.every((id) => ["P", "L", "W"].every((t) => ms.deal[id].some((x) => x[0] === t))), "13線索：每人至少有人物、地點、武器各一");
+  ok(ms.order.every((id) => ["P", "L", "W"].every((t) => ms.deal[id].some((x) => x[0] === t))), "13線索：每人至少有人物、地點、兇器各一");
   const [a, b, c, d] = ms.order;
   const pickA = ["P", "L", "W"].map((t) => ms.deal[a].find((x) => x[0] === t));
   expectErr(() => act(r, a, "pick", { cards: ms.deal[a].slice(0, 2).join(",") }), "要挑三張");
