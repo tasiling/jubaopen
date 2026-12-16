@@ -81,9 +81,13 @@ with sync_playwright() as pw:
     a.click("[data-a=start]")
     for p in ps: p.wait_for_selector(".wb-grid", timeout=8000)
     check(all(p.locator(".wb-grid .wb-role").count() == 12 and p.locator(".wb-grid .wb-role.blocked").count() == 2 for p in ps), "魔女的佳釀：12 張角色，3 人時 2 張不能挑")
+    check(a.locator(".wb-grid .wb-art svg use").count() == 12 and a.locator(".wb-shelf .wb-pic > svg").count() >= 6, "魔女的佳釀：12 張角色都有插圖，桌上有三種鍋子、金櫃、藥櫃、魔咒書")
+    check(a.locator(".wb-rv").count() == 4 and a.locator(".wb-rv.on").count() == 0, "魔女的佳釀：樹枝上有 4 個烏鴉位置，開局都還沒停上來")
+    check(all(p.evaluate("document.documentElement.scrollWidth") <= 390 for p in ps), "魔女的佳釀：手機寬度不會左右捲動")
     a.screenshot(path=SHOTS + "wb_pick.png", full_page=True)
     for p in ps:
         for el in p.locator("[data-a=wbToggle]").all()[:5]: el.click()
+        if p is a: check(p.locator(".wb-slots i:not(.em)").count() == 5, "魔女的佳釀：挑好的 5 張放進下面的格子")
         p.click("[data-a=wbPick]")
     check(wait_for(lambda: any(p.locator("[data-a=wbLead]").count() for p in ps)), "魔女的佳釀：大家挑好後，帶頭的人出牌")
     for rnd in range(3):

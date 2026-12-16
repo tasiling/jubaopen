@@ -79,7 +79,7 @@
   .conn { margin-left: auto; font-size: 12px; color: var(--mute); }
   .conn.off { color: var(--bad); }
 
-  .players { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .players { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; } .players:empty { display: none; }
   .pl { background: var(--panel); border: 2px solid var(--line); border-radius: 16px; padding: 10px 12px; text-align: left; position: relative; }
   .pl.turn { border-color: var(--accent); box-shadow: var(--glow-p); }
   .pl.dead { opacity: .4; }
@@ -332,31 +332,6 @@
   .mq-spy { display: flex; gap: 22px; justify-content: center; margin: 10px 0; text-align: center; font-size: 13px; color: var(--mute); } .mq-spy .mq-face { margin-top: 6px; }
   .mq-rules { margin-top: 12px; background: rgba(10,6,20,.4); border-radius: 12px; padding: 8px 12px; } .mq-rules summary { cursor: pointer; color: var(--mute); }
   .mq-rule { display: grid; grid-template-columns: 30px 70px 1fr; align-items: center; gap: 6px; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,.06); font-size: 13px; } .mq-rule span { font-size: 20px; } .mq-rule small { color: var(--mute); }
-  /* 魔女的佳釀 */
-  .wb-board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 6px 0; }
-  .wb-pot { border-radius: 12px; padding: 7px 8px; background: rgba(10,6,20,.55); border: 1px solid var(--line); font-size: 13px; display: flex; flex-direction: column; gap: 3px; }
-  .wb-pot b { font-size: 13px; } .wb-pot small { color: var(--mute); font-size: 11px; line-height: 1.3; } .wb-pot .pts { font-weight: 800; color: var(--warn); }
-  .s-copper { border-color: #d98a4e; } .s-iron { border-color: #8b93b3; } .s-silver { border-color: #dfe6ff; } .s-gold { border-color: #ffd84d; } .s-ing { border-color: #3dffa8; } .s-spell { border-color: #a46bff; }
-  .wb-ing { display: inline-flex; align-items: center; gap: 3px; margin-right: 6px; font-weight: 700; }
-  .wb-ing::before { content: ""; width: 11px; height: 11px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); display: inline-block; box-shadow: inset -2px -2px 3px rgba(0,0,0,.35); }
-  .wb-ing.r::before { background: #ff4d5e; } .wb-ing.w::before { background: #f4f1ff; } .wb-ing.g::before { background: #3fd46b; }
-  .wb-gold, .wb-vial { margin-right: 6px; font-weight: 700; }
-  .wb-players { display: grid; gap: 6px; margin: 8px 0; }
-  .wb-pl { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 8px; padding: 7px 10px; border-radius: 12px; background: rgba(10,6,20,.45); border: 1px solid var(--line); }
-  .wb-pl.hold { border-color: var(--accent); box-shadow: var(--glow-p); } .wb-pl .wb-res { grid-column: 1 / -1; font-size: 13px; } .wb-pl small { grid-column: 1 / -1; color: var(--mute); font-size: 11px; }
-  .wb-pts { color: var(--warn); font-weight: 900; }
-  .wb-table { display: flex; gap: 12px; align-items: flex-start; margin: 10px 0; }
-  .wb-calls { display: grid; gap: 4px; flex: 1; font-size: 14px; } .wb-calls > div { padding: 5px 10px; border-radius: 10px; background: rgba(255,255,255,.05); }
-  .wb-calls .claim { color: #ffd6f6; } .wb-calls .favor { color: #dffcff; } .wb-calls .pass { color: var(--mute); font-size: 12px; } .wb-calls .hold { background: rgba(255,79,216,.18); border: 1px solid var(--accent); }
-  .wb-role { width: 100%; text-align: left; padding: 8px 10px; border-radius: 12px; background: rgba(36,26,74,.9); border: 2px solid var(--line); color: var(--ink); display: flex; flex-direction: column; gap: 2px; }
-  .wb-role b { font-size: 15px; } .wb-role small { font-size: 11px; color: #d8cff5; line-height: 1.3; }
-  .wb-role.c-green { border-color: #3fd46b; } .wb-role.c-gold { border-color: #ffd84d; } .wb-role.c-blue { border-color: #3ea7ff; } .wb-role.c-red { border-color: #ff5577; } .wb-role.c-gray { border-color: #a99cd6; }
-  .wb-role.sel { background: rgba(255,79,216,.22); box-shadow: var(--glow-p); } .wb-role.blocked { opacity: .3; }
-  .wb-role.big { width: 150px; flex: none; }
-  .wb-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin: 8px 0; }
-  .wb-hand { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; margin: 6px 0; }
-  .wb-hand.mini .wb-role small { display: none; }
-  .wb-picker { display: grid; gap: 6px; margin: 8px auto; max-width: 300px; } .wb-picker > div { display: grid; grid-template-columns: 1fr auto 30px auto; align-items: center; gap: 8px; } .wb-picker b { text-align: center; font-size: 18px; }
   /* 出包魔法師 */
   .ab-info { text-align: center; font-size: 12px; color: var(--mute); margin: 2px 0 6px; }
   .ab-seats { display: grid; gap: 6px; margin: 6px 0; }
@@ -732,9 +707,9 @@
   .ranklist div { display: flex; justify-content: space-between; gap: 20px; padding: 6px 0; font-size: 20px; border-bottom: 1px solid var(--line); }
 
   /* ── 統一風格：玻璃面板、霓虹卡牌 ── */
-  .ab-seat, .mf-seat, .mf-stack, .mf-last, .ll-seat, .hg-seat, .ck-front, .mq-seat, .wb-pot, .wb-pl, .cm-f, .qk-me, .qk-others > div, .ph-team, .nm-row, .uno-seats span, .dice-bid, .ph-q, .ph-obj, .mq-opt, .mq-rules, .ck-btn, .dice-faces button, .qk-item { background: linear-gradient(180deg, rgba(40,28,82,.72), rgba(15,9,32,.78)); border: 1px solid var(--line); box-shadow: inset 0 1px 0 rgba(255,255,255,.09); }
+  .ab-seat, .mf-seat, .mf-stack, .mf-last, .ll-seat, .hg-seat, .ck-front, .mq-seat, .cm-f, .qk-me, .qk-others > div, .ph-team, .nm-row, .uno-seats span, .dice-bid, .ph-q, .ph-obj, .mq-opt, .mq-rules, .ck-btn, .dice-faces button, .qk-item { background: linear-gradient(180deg, rgba(40,28,82,.72), rgba(15,9,32,.78)); border: 1px solid var(--line); box-shadow: inset 0 1px 0 rgba(255,255,255,.09); }
   .ab-seat.turn, .mf-seat.turn, .ll-seat.turn, .hg-seat.turn, .ck-front.turn, .mq-seat.turn { border-color: var(--accent); box-shadow: var(--glow-p), inset 0 1px 0 rgba(255,255,255,.09); }
-  .ab-seat.me, .wb-pl.me { border-color: rgba(62,242,255,.6); }
+  .ab-seat.me { border-color: rgba(62,242,255,.6); }
   .uno-seats span.turn { background: linear-gradient(180deg, #ff7ae4, #ff2fc4); border-color: #ff9be9; color: #2a0022; box-shadow: var(--glow-p); }
   .ck-btn.on, .dice-faces button.on { border-color: var(--cyan); background: rgba(62,242,255,.14); box-shadow: var(--glow-c); }
   .nm-row { padding: 5px 7px; border-radius: 12px; }
@@ -986,8 +961,89 @@
   .fs-pend { text-align: center; padding: 8px; margin: 6px 0; border-radius: 12px; background: rgba(255,216,77,.12); border: 1px solid rgba(255,216,77,.5); font-size: 13.5px; }
   .fs-rumor, .fs-hand { display: flex; gap: 6px; overflow-x: auto; padding: 8px 2px 4px; } .fs-rumor { justify-content: center; flex-wrap: wrap; }
   .fs-opts { padding: 8px 10px; margin: 6px 0; display: flex; flex-wrap: wrap; gap: 6px; } .fs-opts > small { flex-basis: 100%; font-size: 12px; color: var(--mute); }
+  /* ── 魔女的佳釀 ── */
+  .wb { --wc: 164,107,255; } svg.wba { display: block; width: 100%; height: auto; overflow: visible; } svg.wba.mi { display: inline-block; width: 1.9em; height: 1.65em; vertical-align: -.5em; }
+  .wb .c-green { --wc: 63,214,107; --w2: #123f30; --w3: #081c1c; } .wb .c-gold { --wc: 255,200,61; --w2: #4a3112; --w3: #1e120c; } .wb .c-blue { --wc: 78,168,255; --w2: #183166; --w3: #0a1230; } .wb .c-red { --wc: 255,93,119; --w2: #4f1530; --w3: #1e0a1a; } .wb .c-gray { --wc: 192,140,255; --w2: #38206e; --w3: #120a2c; }
+  .wb-n { display: inline-flex; align-items: center; gap: 1px; white-space: nowrap; } .wb-n b { font-weight: 800; }
+  .wb i.tg { font-style: normal; flex: none; display: inline-grid; place-items: center; width: 17px; height: 17px; border-radius: 5px; font-size: 11px; font-weight: 900; color: #2a0022; background: linear-gradient(180deg, #ff9bea, #ff3fc8); box-shadow: 0 0 6px rgba(255,79,216,.55); }
+  .wb .favor i.tg, .wb .fv i.tg { color: #00262b; background: linear-gradient(180deg, #a6fbff, #27cfe2); box-shadow: 0 0 6px rgba(62,242,255,.45); }
+  .wb-last { display: flex; align-items: center; min-height: 36px; margin: 2px 0 4px; padding: 7px 12px; border-radius: 10px; font-size: 14px; line-height: 1.4; color: #ffeccc; background: linear-gradient(90deg, rgba(255,200,90,.2), rgba(255,200,90,.05) 75%, transparent); border-left: 3px solid #ffc857; }
+  .wb-sec { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 14px 0 7px; font-size: 13px; font-weight: 700; color: #cfc2f5; } .wb-sec > svg.ic.e { width: 18px; height: 18px; margin-right: -6px; }
+  .wb-lg { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; } .wb-hint { text-align: center; font-size: 12px; color: var(--mute); margin: 6px 0; }
+  .wb-acts { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  /* 桌面：夜空、兩層架子 */
+  .wb-board { margin: 8px -9px 10px; border-radius: 18px; overflow: hidden; border: 1px solid rgba(201,150,255,.45); background: radial-gradient(ellipse 80% 60% at 50% 30%, rgba(196,92,200,.42), transparent 70%), repeating-linear-gradient(90deg, rgba(0,0,0,.2) 0 1.5px, transparent 1.5px 44px), linear-gradient(180deg, #43225c, #22102f); box-shadow: 0 0 22px rgba(164,107,255,.28), inset 0 0 30px rgba(0,0,0,.45); }
+  .wb-top { position: relative; border-bottom: 5px solid #6a3f72; box-shadow: 0 1px 0 #d9a0dc inset, 0 6px 12px rgba(0,0,0,.45); }
+  .wb-sky { display: block; width: 100%; height: auto; } .wb-rv { opacity: .3; } .wb-rv.on { opacity: 1; filter: drop-shadow(0 0 5px rgba(255,226,140,.75)); transform-box: fill-box; transform-origin: 50% 100%; animation: wbLand .7s cubic-bezier(.3,1.4,.5,1) both; }
+  @keyframes wbLand { 0% { transform: translate(34px, -40px) rotate(-16deg) scale(1.2); opacity: 0; } 70% { transform: translate(0, 2px) scale(1.06, .94); opacity: 1; } 100% { transform: none; } }
+  .wb-cap { display: flex; justify-content: space-between; gap: 8px; padding: 4px 11px; font-size: 12px; color: #d6c6f5; background: rgba(16,6,32,.82); } .wb-cap b { color: #ffe39a; font-size: 14px; } .wb-cap svg.ic.e { margin-right: 4px; }
+  .wb-shelf { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); padding: 8px 4px 0; }
+  .wb-it { position: relative; min-width: 0; text-align: center; } .wb-pic { position: relative; width: 90%; max-width: 140px; margin: 0 auto -3px; z-index: 1; }
+  .wb-nm { position: relative; z-index: 0; padding: 5px 2px 1px; font-size: 13px; font-weight: 800; letter-spacing: .5px; color: #fff3e0; text-shadow: 0 1px 2px #000; } .wb-nm small { margin-left: 4px; font-size: 11px; font-weight: 600; letter-spacing: 0; color: #e4c9ea; }
+  .wb-nm::before { content: ""; position: absolute; left: -4px; right: -4px; top: 0; bottom: -2px; z-index: -1; background: linear-gradient(180deg, #c58ac6 0 2px, #7e4a80 2px, #4a2650 88%, #250f2c); box-shadow: 0 7px 10px rgba(0,0,0,.5); }
+  .wb-it:first-child .wb-nm::before { left: -8px; } .wb-it:last-child .wb-nm::before { right: -8px; }
+  .wb-tag { display: inline-flex; gap: 5px; align-items: center; min-height: 25px; margin: 5px 0 8px; padding: 2px 8px; border-radius: 4px 4px 10px 10px; font-size: 14px; color: #fff; background: linear-gradient(180deg, #2b1440, #140822); border: 1px solid rgba(255,214,150,.4); box-shadow: 0 3px 6px rgba(0,0,0,.4); } .wb-tag svg.ic.e { width: 15px; height: 15px; margin: 0; }
+  .wb-pt { position: absolute; left: 50%; top: 68%; transform: translate(-50%, -50%); z-index: 2; display: flex; align-items: baseline; justify-content: center; gap: 1px; min-width: 34px; padding: 1px 7px 2px; border-radius: 99px; font-size: 19px; font-weight: 900; line-height: 1.15; color: #3a1d00; background: radial-gradient(circle at 35% 25%, #fffbe0, #ffd050 55%, #c98200); box-shadow: 0 0 0 1.5px #6a3c00, 0 2px 6px rgba(0,0,0,.55); } .wb-pt small { font-size: 10px; font-weight: 800; }
+  .v-gold .wb-pt, .v-ing .wb-pt { top: 79%; }
+  svg.wba.perch { position: absolute; right: -5%; top: -3%; width: 37%; z-index: 3; filter: drop-shadow(0 0 4px rgba(190,170,255,.95)); }
+  .v-gold svg.wba.perch, .v-ing svg.wba.perch { right: -8%; top: -7%; }
+  .wb-it.out .wb-pic > svg { filter: grayscale(1) brightness(.42); } .wb-sold { position: absolute; left: 50%; top: 60%; transform: translate(-50%, -50%) rotate(-9deg); z-index: 2; white-space: nowrap; padding: 2px 8px; font-size: 13px; color: #ffd5dd; background: rgba(90,10,36,.92); border: 1.5px solid #ff6f8c; border-radius: 6px; } .wb-it.out .wb-tag { opacity: .45; }
+  .wb-pic .bub { position: absolute; z-index: 1; left: 34%; top: 36%; width: 7px; height: 7px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, rgba(255,120,140,.55) 45%, rgba(255,120,140,.2)); animation: wbBub 2.8s ease-in infinite; opacity: 0; } .wb-pic .b2 { left: 56%; width: 10px; height: 10px; animation-delay: .9s; } .wb-pic .b3 { left: 69%; width: 5px; height: 5px; animation-delay: 1.8s; }
+  .s-iron .bub { background: radial-gradient(circle at 35% 30%, #fff, rgba(206,190,255,.65) 45%, rgba(206,190,255,.2)); animation-duration: 3.4s; } .s-silver .bub { background: radial-gradient(circle at 35% 30%, #fff, rgba(110,240,130,.6) 45%, rgba(110,240,130,.2)); animation-duration: 3.1s; }
+  @keyframes wbBub { 0% { transform: translateY(4px) scale(.3); opacity: 0; } 25% { opacity: 1; } 80% { opacity: .85; } 100% { transform: translateY(-30px) scale(1.25); opacity: 0; } }
+  .wb-shelf.two .wb-pic { width: 78%; } .wb-shelf.two { align-items: start; padding-bottom: 8px; }
+  .wb-pips { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; max-width: 92px; margin: 7px auto 0; } .wb-pips i { width: 19px; height: 19px; display: grid; place-items: center; border-radius: 6px; background: rgba(10,4,20,.6); border: 1px dashed rgba(255,220,180,.38); } .wb-pips i.on { border: 1px solid rgba(255,220,140,.75); background: rgba(255,210,120,.18); } .wb-pips svg.ic.e { width: 14px; height: 14px; margin: 0; }
+  .wb-sp { padding: 7px 5px 0; font-size: 11.5px; line-height: 1.38; color: #f1dcff; text-align: center; text-wrap: balance; } .v-book .wb-nm { color: #ffd6ff; }
+  .wb-halo { position: absolute; inset: -6% 4% 24%; border-radius: 50%; background: radial-gradient(circle, rgba(226,140,255,.75), transparent 68%); animation: wbHalo 2.6s ease-in-out infinite; } @keyframes wbHalo { 50% { opacity: .4; transform: scale(1.12); } }
+  /* 我的工作桌、其他人 */
+  .wb-bench, .wb-seat { border-radius: 15px; padding: 9px 11px; background: linear-gradient(180deg, rgba(58,34,92,.82), rgba(18,9,36,.86)); border: 1px solid var(--line); box-shadow: inset 0 1px 0 rgba(255,255,255,.1); } .wb-bench { margin: 10px 0; border-color: rgba(62,242,255,.55); }
+  .wb-bh { display: flex; align-items: center; gap: 6px; font-size: 15px; } .wb-bh > b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .wb-score { margin-left: auto; flex: none; font-size: 20px; font-weight: 900; line-height: 1; color: #ffd84d; text-shadow: 0 0 8px rgba(255,216,77,.5); } .wb-score small { font-size: 11px; margin-left: 2px; }
+  .wb-jars { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-top: 7px; } .wb-jars > div { --k: 164,107,255; display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 0 3px; padding: 5px 2px 4px; border-radius: 11px; background: radial-gradient(circle at 50% 20%, rgba(var(--k), .34), transparent 72%), rgba(10,4,22,.55); border: 1px solid rgba(var(--k), .5); } .wb-jars b { font-size: 20px; font-weight: 900; line-height: 1.1; } .wb-jars small { grid-column: 1 / -1; text-align: center; font-size: 11px; color: #cfc2ea; } .wb-jars svg.ic.e { width: 22px; height: 22px; margin: 0; } .wb-jars .zero { opacity: .45; }
+  .wb .k-r { --k: 255,77,94; } .wb .k-w { --k: 206,190,255; } .wb .k-g { --k: 74,210,104; } .wb .k-gold { --k: 255,200,61; } .wb .k-vial { --k: 255,79,200; }
+  .wb-gots { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 5px; margin-top: 7px; } .wb-gots > small { font-size: 11px; color: var(--mute); margin-right: 2px; }
+  .wb-got { position: relative; display: inline-flex; align-items: center; gap: 1px; padding: 1px 6px 1px 3px; border-radius: 99px; font-size: 13px; background: rgba(10,4,22,.6); border: 1px solid rgba(255,214,150,.35); } .wb-got b { color: #ffe39a; } .wb-got svg.wba.mi { width: 24px; height: 21px; } .wb-got svg.rv { width: 14px; height: 14px; margin: 0 -2px 0 1px; }
+  .wb-seats { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 8px; } .wb-seat.hold { border-color: var(--accent); box-shadow: var(--glow-p); }
+  .wb-row { display: flex; align-items: center; gap: 9px; margin-top: 5px; font-size: 15px; } .wb-row svg.ic.e { width: 16px; height: 16px; margin: 0 1px 0 0; } .wb-row small { margin-left: auto; font-size: 11px; color: var(--mute); white-space: nowrap; }
+  /* 角色牌 */
+  .wb-role { position: relative; display: flex; flex-direction: column; width: 100%; min-width: 0; padding: 0; overflow: hidden; text-align: center; color: var(--ink); border-radius: 13px; border: 1.5px solid rgba(var(--wc), .85); background: linear-gradient(180deg, var(--w2) 0 62%, var(--w3)); box-shadow: 0 0 9px rgba(var(--wc), .28), 0 4px 9px rgba(0,0,0,.45); transition: transform .14s, box-shadow .2s, opacity .2s; }
+  .wb-role::after { content: ""; position: absolute; inset: 2px; border-radius: 10px; border: 1px solid rgba(var(--wc), .38); pointer-events: none; z-index: 3; }
+  .wb-art { display: block; position: relative; width: 100%; line-height: 0; } .wb-art::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 52%; background: linear-gradient(180deg, transparent, var(--w2) 96%); } .wb-art svg.wba { overflow: hidden; }
+  .wb-body { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 3px; padding: 0 5px 7px; } .wb-body > b { margin: -19px -5px 2px; padding: 2px 2px; font-size: 14.5px; letter-spacing: 1px; line-height: 1.3; text-shadow: 0 1px 2px #000, 0 0 5px #000, 0 0 10px rgba(var(--wc), .9); }
+  .wb-fx { display: flex; align-items: center; gap: 3px; min-height: 21px; font-size: 13px; } .wb-fx .ics { flex: 1; display: flex; align-items: center; justify-content: center; white-space: nowrap; min-width: 0; } .wb-fx .ics svg.ic.e { width: 18px; height: 18px; margin: 0 .5px; } .wb-fx .ics svg.wba.mi { width: 23px; height: 20px; vertical-align: 0; } .wb-fx .ics.tight svg.ic.e { width: 15px; height: 15px; margin: 0; } .wb-fx .ics.tight svg.wba.mi { width: 20px; } .wb-fx .ics.tight .ar { margin: -2px 1px 0; } .wb-fx .ics.tight em { font-size: 10.5px; letter-spacing: -.5px; } .wb-fx em { font-style: normal; font-size: 11px; font-weight: 700; color: #f0e6ff; margin-right: 1px; } .wb-fx .ar { font-style: normal; font-size: 15px; font-weight: 900; line-height: 1; margin: -2px 2px 0; color: rgb(var(--wc)); }
+  .wb-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin: 0 -8px 8px; }
+  .wb-role.sel { transform: translateY(-3px); border-color: #ff9bea; box-shadow: 0 0 0 2px #ff4fd8, 0 0 18px rgba(255,79,216,.75), 0 8px 14px rgba(0,0,0,.5); } .wb-role.sel::before { content: "✓"; position: absolute; right: 5px; top: 5px; z-index: 4; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; font-size: 14px; font-weight: 900; color: #2a0022; background: linear-gradient(180deg, #ffb0ef, #ff3fc8); box-shadow: 0 0 0 2px #fff, 0 2px 6px rgba(0,0,0,.5); }
+  .wb-role.dim { opacity: .55; } .wb-role.blocked { opacity: .62; filter: grayscale(1) brightness(.62); box-shadow: none; } .wb-role.blocked::before { content: "這組不能挑"; position: absolute; left: 50%; top: 30%; z-index: 4; transform: translate(-50%, -50%) rotate(-10deg); white-space: nowrap; padding: 2px 7px; font-size: 12px; font-weight: 800; color: #fff; background: #1a1026; border: 1.5px solid #fff; border-radius: 6px; }
+  button.wb-role:not(:disabled):active { transform: scale(.97); }
+  .wb-tray { position: sticky; bottom: calc(6px + env(safe-area-inset-bottom)); z-index: 6; margin: 0 -9px; padding: 9px 10px 10px; border-radius: 17px; background: rgba(22,10,44,.95); border: 1px solid rgba(255,79,216,.55); box-shadow: 0 -8px 22px rgba(8,3,18,.75), 0 0 16px rgba(255,79,216,.25); }
+  .wb-slots { display: grid; grid-template-columns: repeat(5, 1fr) auto; gap: 5px; align-items: center; } .wb-slots .btn { min-height: 42px; min-width: 96px; margin-left: 3px; padding: 6px 10px; font-size: 15px; } .wb-slots i { display: grid; place-items: center; aspect-ratio: 120 / 92; overflow: hidden; border-radius: 9px; font-style: normal; font-size: 14px; font-weight: 800; border: 1.5px solid rgba(var(--wc), .9); box-shadow: 0 0 8px rgba(var(--wc), .4); animation: wbPop .3s cubic-bezier(.3,1.5,.5,1); } .wb-slots i.em { color: rgba(255,255,255,.3); border: 1.5px dashed rgba(255,255,255,.22); box-shadow: none; animation: none; }
+  @keyframes wbPop { 0% { transform: scale(.6); opacity: 0; } 100% { transform: none; opacity: 1; } }
+  .wb-look { display: grid; grid-template-columns: auto 1fr; gap: 3px 9px; align-items: center; margin-bottom: 8px; font-size: 13px; line-height: 1.35; } .wb-look b { grid-row: 1 / 3; max-width: 4.2em; font-size: 15px; color: rgb(var(--wc)); } .wb-look span { display: flex; align-items: center; gap: 6px; }
+  /* 手牌 */
+  .wb-hand { display: grid; gap: 8px; } .wb-role.wide { flex-direction: row; align-items: stretch; text-align: left; min-height: 88px; background: linear-gradient(90deg, var(--w3) 0 112px, var(--w2)); } .wb-role.wide .wb-art { flex: none; width: 112px; } .wb-role.wide .wb-art svg { height: 100%; width: 112px; } .wb-role.wide .wb-art::after { left: auto; right: 0; top: 0; width: 42%; height: auto; background: linear-gradient(90deg, transparent, var(--w3) 96%); }
+  .wb-role.wide .wb-body { flex: 1; justify-content: center; padding: 8px 12px 8px 6px; gap: 4px; } .wb-role.wide .wb-body > b { margin: 0; padding: 0; font-size: 17px; } .wb-role.wide .wb-fx, .wb-role.big .wb-fx { align-items: flex-start; min-height: 0; line-height: 1.4; gap: 6px; } .wb-role.wide .wb-fx.favor, .wb-role.big .wb-fx.favor { color: #cfe9f2; }
+  .wb-hand.mini { grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 0 -6px; } .wb-role.mini { border-radius: 10px; box-shadow: 0 3px 6px rgba(0,0,0,.4); } .wb-role.mini::after { display: none; } .wb-role.mini .wb-body { padding: 0 0 4px; } .wb-role.mini .wb-body > b { margin: -13px 0 0; font-size: 12px; letter-spacing: 0; } .wb-role.hot { border-color: #ffe27a; box-shadow: 0 0 14px rgba(255,226,122,.8); }
+  /* 搶角色 */
+  .wb-table { display: grid; grid-template-columns: 148px 1fr; gap: 12px; align-items: center; margin: 12px -9px; padding: 14px 11px; border-radius: 18px; background: radial-gradient(circle at 24% 46%, rgba(var(--wc), .5), transparent 58%), linear-gradient(180deg, rgba(26,12,54,.95), rgba(10,4,24,.95)); border: 1px solid rgba(var(--wc), .6); box-shadow: 0 0 20px rgba(var(--wc), .25); }
+  .wb-mid { animation: wbFlip .5s cubic-bezier(.3,1.3,.5,1) both; } @keyframes wbFlip { 0% { transform: perspective(500px) rotateY(90deg) scale(.85); opacity: 0; } 100% { transform: none; opacity: 1; } } .wb-role.big { box-shadow: 0 0 22px rgba(var(--wc), .65), 0 8px 18px rgba(0,0,0,.55); } .wb-role.big .wb-body { padding: 0 9px 10px; text-align: left; gap: 5px; } .wb-role.big .wb-body > b { margin: -27px -9px 4px; text-align: center; font-size: 18px; letter-spacing: 2px; } .wb-role.big .wb-fx { font-size: 12.5px; }
+  .wb-calls { display: grid; gap: 7px; min-width: 0; } .wb-call { display: grid; justify-items: start; gap: 1px; } .wb-call small { font-size: 11px; color: #cfc2ea; } .wb-call span { position: relative; padding: 6px 12px; border-radius: 4px 15px 15px 15px; font-size: 15px; font-weight: 800; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); }
+  .wb-call.claim span { color: #2a0022; background: linear-gradient(180deg, #ff9bea, #ff4fd0); border-color: #ffc4f2; } .wb-call.hold span { font-size: 17px; box-shadow: 0 0 18px rgba(255,79,216,.75); } .wb-call.hold small { color: #ffe39a; font-weight: 800; } .wb-call.lost span { color: #e8c0de; background: rgba(255,79,216,.16); border-color: rgba(255,79,216,.35); text-decoration: line-through; text-decoration-color: rgba(255,120,220,.8); }
+  .wb-call.favor span { color: #c9fbff; background: rgba(62,242,255,.14); border-color: rgba(62,242,255,.5); } .wb-call.pass span, .wb-call.wait span { padding: 3px 10px; font-size: 12px; font-weight: 600; color: var(--mute); background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.1); } .wb-call.now span { border-color: var(--cyan); min-height: 24px; display: grid; align-items: center; } .wb-call.new { animation: wbSay .4s cubic-bezier(.3,1.5,.5,1) both; } @keyframes wbSay { 0% { transform: translateX(-12px) scale(.8); opacity: 0; } 100% { transform: none; opacity: 1; } }
+  .wb-goal { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 4px 12px 4px 8px; border-radius: 13px; font-size: 14px; background: rgba(10,4,22,.62); border: 1px solid rgba(255,214,150,.35); } .wb-goal svg.wba { flex: none; width: 48px; } .wb-goal > span:not(.wb-cost) { flex: none; font-weight: 800; } .wb-goal .wb-cost { display: flex; flex: 1; flex-wrap: wrap; gap: 2px 8px; font-size: 15px; } .wb-goal .wb-cost svg.ic.e { width: 17px; height: 17px; margin: 0; } .wb-goal svg + span + .wb-cost:last-child { font-size: 12.5px; line-height: 1.35; color: #f1dcff; } .wb-goal .wb-gp { flex: none; color: #ffe39a; } .wb-goal em { margin-left: auto; font-style: normal; color: #ff9fb3; font-weight: 700; }
+  .wb-call .dots { display: inline-flex; gap: 4px; } .wb-call .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--cyan); animation: wbDot 1.1s infinite; } .wb-call .dots i:nth-child(2) { animation-delay: .18s; } .wb-call .dots i:nth-child(3) { animation-delay: .36s; } @keyframes wbDot { 0%, 70%, 100% { opacity: .25; } 35% { opacity: 1; transform: translateY(-2px); } }
+  .wb-duel { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: 0 -9px; } .wb-duel button { display: grid; align-content: center; gap: 3px; min-height: 74px; padding: 9px 8px; border-radius: 16px; line-height: 1.3; } .wb-duel b { font-size: 17px; font-weight: 900; } .wb-duel small { font-size: 12px; font-weight: 600; text-wrap: balance; } .wb-duel button:active { transform: scale(.97); }
+  .wb-duel .claim { color: #2a0022; background: linear-gradient(180deg, #ff9bea, #ff2fc4); border: 1px solid #ffc4f2; box-shadow: var(--glow-p); } .wb-duel .favor { color: #d8fdff; background: linear-gradient(180deg, rgba(30,120,140,.85), rgba(10,50,74,.9)); border: 1px solid rgba(62,242,255,.75); box-shadow: 0 0 12px rgba(62,242,255,.25); }
+  /* 選材料 */
+  .wb-picker, .wb-ings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 -9px; } .wb-ings { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }
+  .wb-picker > div, .wb-ingbtn { --k: 164,107,255; display: grid; justify-items: center; align-content: start; gap: 1px; padding: 10px 3px; border-radius: 16px; color: var(--ink); background: radial-gradient(circle at 50% 22%, rgba(var(--k), .42), transparent 66%), linear-gradient(180deg, rgba(44,26,82,.9), rgba(14,7,30,.92)); border: 1.5px solid rgba(var(--k), .6); } .wb-picker > div.on { box-shadow: 0 0 14px rgba(var(--k), .6); border-color: rgb(var(--k)); }
+  .wb-picker svg.ic.e, .wb-ingbtn > svg.ic.e { width: 42px; height: 42px; margin: 0; } .wb-picker .nm, .wb-ingbtn b { font-weight: 800; font-size: 14px; } .wb-picker small, .wb-ingbtn small { font-size: 11px; color: var(--mute); } .wb-picker .st { display: flex; align-items: center; justify-content: center; gap: 2px; margin-top: 6px; } .wb-picker .st b { min-width: 22px; text-align: center; font-size: 20px; } .wb-picker .btn.small { width: 35px; min-height: 38px; padding: 0; border-radius: 12px; }
+  .wb-ingbtn.pot svg.wba { width: 84px; } .wb-ingbtn.pot .wb-tag { margin: 4px 0 0; padding: 2px 6px; gap: 3px; } .wb-ingbtn:active { transform: scale(.97); }
+  @media (max-width: 379px) { .wb-fx .ics.tight { margin: 0 -2px; } .wb-fx .ics.tight svg.ic.e { width: 13px; height: 13px; } .wb-fx .ics.tight svg.wba.mi { width: 17px; } .wb-fx .ics.tight .ar { margin: -2px 0 0; font-size: 13px; } .wb-fx .ics.tight em { font-size: 9.5px; } .wb-tag { font-size: 13px; gap: 3px; padding: 2px 6px; } .wb-goal .wb-cost { gap: 2px 5px; font-size: 14px; } }
+  @media (max-width: 345px) { .wb-grid { grid-template-columns: repeat(2, 1fr); } .wb-table { grid-template-columns: 118px 1fr; } .wb-call.hold span { font-size: 15px; padding: 6px 9px; } .wb-goal svg.wba { width: 36px; } .wb-jars svg.ic.e { width: 17px; height: 17px; } .wb-jars b { font-size: 17px; } .wb-slots .btn { min-width: 84px; padding: 6px; font-size: 14px; } .wb-role.wide .wb-art, .wb-role.wide .wb-art svg { width: 96px; } .wb-hand.mini .wb-role .wb-body > b { font-size: 10.5px; } .wb-picker .st { gap: 0; } .wb-picker .btn.small { width: 28px; } .wb-picker .st b { min-width: 18px; } }
+  @media (min-width: 620px) { .wb-grid { grid-template-columns: repeat(4, 1fr); } .wb-hand:not(.mini) { grid-template-columns: 1fr 1fr; } .wb-hand.mini { max-width: 520px; } .wb-table { grid-template-columns: 180px 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .wb-pic .bub, .wb-halo, .wb-rv.on, .wb-mid, .wb-call.new, .wb-slots i { animation: none; } }
+  /* 魔女的佳釀（完） */
 </style>
-<script>window.MK_VERSION="a90c139cee";</script>
+<script>window.MK_VERSION="736b10fa39";</script>
 </head>
 <body>
 <div id="app" class="wrap"></div>
@@ -13257,7 +13313,21 @@ MKHost.prototype.flush = function () {
   E.bolt = g('<path d="M36 4 L12 36 H30 L24 60 L52 24 H34 Z" fill="' + L("bt", YEL) + '" stroke="#e09a00" stroke-width="1.5" stroke-linejoin="round"/>' + shine(30, 18, 2.5, 6, 30, 0.7));
   E.scales = g('<path d="M32 8 V52 M12 16 H52" stroke="' + L("scp", GOLD, "h") + '" stroke-width="4" stroke-linecap="round"/><path d="M14 18 L6 36 H22 Z M50 18 L42 36 H58 Z" fill="none" stroke="#c78a00" stroke-width="1.5"/>' + '<path d="M4 36 Q14 46 24 36 Z M40 36 Q50 46 60 36 Z" fill="' + L("scb", GOLD) + '"/><rect x="18" y="50" width="28" height="7" rx="3" fill="' + L("scf", GOLD) + '"/>' + ball(32, 8, 4, Rd("sct", GOLD)));
   E.dotr = g(ball(32, 32, 22, Rd("dr", RED))); E.dotw = g(ball(32, 32, 22, Rd("dw", WHT))); E.dotg = g(ball(32, 32, 22, Rd("dg", GRN)));
-  E.raven = g('<path d="M8 40 Q14 20 34 20 Q40 10 50 14 L60 18 L50 22 Q54 40 34 46 L22 56 L24 46 Q14 46 8 40 Z" fill="' + L("rv", DRK) + '"/><circle cx="46" cy="18" r="2.4" fill="#ffd84d"/><path d="M18 36 Q28 30 38 38" fill="none" stroke="#8a8fb0" stroke-width="2" opacity=".7"/>');
+  // 烏鴉：深色羽毛加淺紫外緣，放在深色底上才看得清楚
+  E.raven = (function () {
+    var b = L("rv", [[0, "#9a96f0"], [0.35, "#45418c"], [1, "#15122f"]]), w = L("rvw", [[0, "#c0caff"], [0.4, "#4d52ac"], [1, "#191640"]]);
+    var body = "M46 6 C38 4 31 9 30 16 C28 22 23 25 18 30 C11 37 9 45 13 51 C18 57 31 58 38 52 C45 46 47 36 46 27 C46 22 50 20 50 14 C50 10 49 7 46 6 Z", tail = "M15 46 L2 60 L8 60 L6 63 L22 56 Z", beak = "M49 10 C54 9.6 59 12 63 16.4 C58 16.4 53 17.6 49.6 17.4 Z";
+    return g('<g fill="none" stroke="#cfc6ff" stroke-width="3.6" stroke-linejoin="round"><path d="' + body + '"/><path d="' + tail + '"/><path d="' + beak + '"/></g><path d="' + tail + '" fill="' + w + '"/><path d="' + body + '" fill="' + b + '"/><path d="' + beak + '" fill="' + L("rvb", [[0, "#ffe08a"], [1, "#c77d12"]]) + '"/>' +
+      '<path d="M25 27 C16 33 11 43 11 53 C17 52 24 50 30 46 C36 41 38 34 35 29 C33 26 29 25 25 27 Z" fill="' + w + '"/><path d="M25 31 C20 36 17 42 16 48 M30 33 C26 38 23 43 22 47" fill="none" stroke="#e6eaff" stroke-width="1.6" stroke-linecap="round" opacity=".6"/>' +
+      '<circle cx="42" cy="13" r="3.4" fill="#120f28"/><circle cx="42" cy="13" r="2.3" fill="#ffd84d"/><circle cx="42.4" cy="13" r="1" fill="#1a0e00"/>');
+  })();
+  // 魔女的佳釀：狼血（血滴）、蛇毒（有豎瞳的乳白色毒液）、藥草汁（葉形），形狀不同，不只靠顏色分辨
+  E.wbr = g('<path d="M32 3 C42 17 52 28 52 41 A20 20 0 0 1 12 41 C12 28 22 17 32 3 Z" fill="' + rad("e-wbr1", ".36", ".34", ".8", [[0, "#ffb3b3"], [0.38, "#ff3b52"], [1, "#82061f"]]) + '" stroke="#5a0416" stroke-width="1.6"/><path d="M19 42 A13 13 0 0 0 27 54" fill="none" stroke="#ffc9cf" stroke-width="3.2" stroke-linecap="round" opacity=".75"/>' + shine(25, 29, 3.4, 8, 24, 0.85));
+  E.wbw = g('<path d="M32 3 C42 17 52 28 52 41 A20 20 0 0 1 12 41 C12 28 22 17 32 3 Z" fill="' + rad("e-wbw1", ".36", ".34", ".85", [[0, "#ffffff"], [0.5, "#e2d8ff"], [1, "#8b77d8"]]) + '" stroke="#4b3a94" stroke-width="1.6"/><path d="M20 41 Q32 27 44 41 Q32 55 20 41 Z" fill="#7b5fe0"/><path d="M32 33.4 Q36 41 32 48.6 Q28 41 32 33.4 Z" fill="#fff"/>' + shine(26, 23, 2.4, 6, 26, 0.95));
+  E.wbg = g('<path d="M32 3 C50 12 58 30 50 46 C46 55 39 60 32 61 C25 60 18 55 14 46 C6 30 14 12 32 3 Z" fill="' + rad("e-wbg1", ".36", ".3", ".85", [[0, "#dcffb0"], [0.4, "#4ad268"], [1, "#0a6234"]]) + '" stroke="#06391f" stroke-width="1.6"/><path d="M32 10 V57 M32 26 L21 18 M32 26 L43 18 M32 38 L18 29 M32 38 L46 29 M32 49 L22 42 M32 49 L42 42" fill="none" stroke="#eaffd0" stroke-width="2.4" stroke-linecap="round" opacity=".75"/>' + shine(21, 22, 3, 8, 28, 0.6));
+  E.wbany = g('<g transform="translate(16 1) scale(.5)"><path d="M32 3 C42 17 52 28 52 41 A20 20 0 0 1 12 41 C12 28 22 17 32 3 Z" fill="url(#e-wbw1)" stroke="#4b3a94" stroke-width="3"/></g><g transform="translate(-1 28) scale(.55)"><path d="M32 3 C42 17 52 28 52 41 A20 20 0 0 1 12 41 C12 28 22 17 32 3 Z" fill="url(#e-wbr1)" stroke="#5a0416" stroke-width="3"/></g><g transform="translate(30 28) scale(.55)"><path d="M32 3 C50 12 58 30 50 46 C46 55 39 60 32 61 C25 60 18 55 14 46 C6 30 14 12 32 3 Z" fill="url(#e-wbg1)" stroke="#06391f" stroke-width="3"/></g>' + shine(29, 13, 1.6, 4, 24, 0.9) + shine(12, 43, 1.6, 4, 24, 0.9) + shine(42, 40, 1.6, 4, 24, 0.7));
+  E.wbgold = g('<path d="M4 50 L12 24 H46 L54 50 Z" fill="' + L("wbgd1", [[0, "#fff0a6"], [0.5, "#ffc21a"], [1, "#c87f00"]], "v") + '" stroke="#7a4a00" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 24 L22 13 H54 L46 24 Z" fill="' + L("wbgd2", [[0, "#ffffff"], [1, "#ffe27a"]], "h") + '" stroke="#7a4a00" stroke-width="1.6" stroke-linejoin="round"/><path d="M46 24 L54 13 L62 37 L54 50 Z" fill="' + L("wbgd3", [[0, "#e09a10"], [1, "#8f5600"]], "v") + '" stroke="#7a4a00" stroke-width="1.6" stroke-linejoin="round"/><path d="M15 31 H42" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>');
+  E.wbvial = g('<g transform="rotate(24 32 32)"><path d="M23 8 H41 V48 A9 9 0 0 1 23 48 Z" fill="rgba(220,240,255,.28)" stroke="#e6f6ff" stroke-width="2.2"/><path d="M24.6 26 Q32 30 39.4 25 V48 A7.4 7.4 0 0 1 24.6 48 Z" fill="' + L("wbvl", [[0, "#ff9bea"], [0.5, "#ff3fbf"], [1, "#8a1ad6"]], "v") + '"/><rect x="20" y="4" width="24" height="6" rx="3" fill="' + L("wbvr", [[0, "#ffffff"], [1, "#a9c4e8"]], "v") + '"/><path d="M28 14 V44" stroke="#fff" stroke-width="2.8" stroke-linecap="round" opacity=".75"/><circle cx="34.6" cy="36" r="2.2" fill="#ffe3fa"/><circle cx="33" cy="46" r="1.6" fill="#ffe3fa"/></g>');
   E.book = g('<path d="M32 14 Q20 8 6 12 V52 Q20 48 32 54 Q44 48 58 52 V12 Q44 8 32 14 Z" fill="' + L("bk", PURP) + '"/><path d="M32 14 V54" stroke="#fff" stroke-width="2" opacity=".6"/><path d="M12 20 Q22 17 28 20 M12 28 Q22 25 28 28 M36 20 Q42 17 52 20 M36 28 Q42 25 52 28" stroke="#fff" stroke-width="2" opacity=".55" fill="none"/>');
   E.bulb = g('<circle cx="32" cy="26" r="20" fill="#ffe680" opacity=".35"/><path d="M32 8 Q48 8 48 26 Q48 34 41 40 Q39 42 39 46 H25 Q25 42 23 40 Q16 34 16 26 Q16 8 32 8 Z" fill="' + L("bu", YEL) + '"/>' +
     '<path d="M27 44 V34 Q27 30 30 30 Q32 30 32 33 Q32 30 34 30 Q37 30 37 34 V44" stroke="#b87400" stroke-width="2" fill="none" stroke-linecap="round"/>' +
@@ -13673,6 +13743,370 @@ MKHost.prototype.flush = function () {
     if (document.body) put(); else document.addEventListener("DOMContentLoaded", put);
   }
   if (typeof module !== "undefined") module.exports = { icon: icon, sprite: sprite, names: Object.keys(I) };
+})();
+
+;
+// 魔女的佳釀：角色插圖、鍋子、櫃子、魔咒書（自製向量圖）。
+// 全部畫在一個隱藏的 SVG sprite 裡，畫面上用 <use> 引用；會動的泡泡和蒸氣另外用 CSS 疊在上面。
+// 角色的共同畫法：臉藏在帽子的陰影裡，只看得到發亮的眼睛（誰才是真的？），用帽子、頭髮和道具分辨。
+(function () {
+  var defs = [], S = {};
+  function st(a) { return a.map(function (s) { return '<stop offset="' + s[0] + '" stop-color="' + s[1] + '"' + (s[2] !== undefined ? ' stop-opacity="' + s[2] + '"' : "") + "/>"; }).join(""); }
+  var n = 0;
+  function lin(dir, stops) {
+    var id = "wb" + (++n), xy = { v: 'x1="0" y1="0" x2="0" y2="1"', h: 'x1="0" y1="0" x2="1" y2="0"', d: 'x1="0" y1="0" x2="1" y2="1"', u: 'x1="1" y1="0" x2="0" y2="1"' }[dir];
+    defs.push('<linearGradient id="' + id + '" ' + xy + ">" + st(stops) + "</linearGradient>"); return "url(#" + id + ")";
+  }
+  function rad(cx, cy, r, stops) { var id = "wb" + (++n); defs.push('<radialGradient id="' + id + '" cx="' + cx + '" cy="' + cy + '" r="' + r + '">' + st(stops) + "</radialGradient>"); return "url(#" + id + ")"; }
+  function p(d, f, x) { return '<path d="' + d + '" fill="' + f + '"' + (x ? " " + x : "") + "/>"; }
+  function ln(d, c, w, o) { return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"' + (o !== undefined ? ' opacity="' + o + '"' : "") + "/>"; }
+  function el(cx, cy, rx, ry, f, rot, x) { return '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="' + f + '"' + (rot ? ' transform="rotate(' + rot + " " + cx + " " + cy + ')"' : "") + (x ? " " + x : "") + "/>"; }
+  function ci(cx, cy, r, f, x) { return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + f + '"' + (x ? " " + x : "") + "/>"; }
+  function mir(s) { return '<g transform="translate(120 0) scale(-1 1)">' + s + "</g>"; } // 左右對稱
+  function both(s) { return s + mir(s); }
+  function star(x, y, r, f, o) { var k = r * 0.24; return '<path d="M' + x + " " + (y - r) + " L" + (x + k) + " " + (y - k) + " L" + (x + r) + " " + y + " L" + (x + k) + " " + (y + k) + " L" + x + " " + (y + r) + " L" + (x - k) + " " + (y + k) + " L" + (x - r) + " " + y + " L" + (x - k) + " " + (y - k) + ' Z" fill="' + f + '"' + (o ? ' opacity="' + o + '"' : "") + "/>"; }
+  function leaf(x, y, l, w, rot, f, vein) { return '<g transform="translate(' + x + " " + y + ") rotate(" + rot + ')"><path d="M0 0 C' + w + " " + (-l * 0.25) + " " + w * 0.9 + " " + (-l * 0.75) + " 0 " + (-l) + " C" + (-w * 0.9) + " " + (-l * 0.75) + " " + (-w) + " " + (-l * 0.25) + ' 0 0 Z" fill="' + f + '"/><path d="M0 -1 V' + (-l * 0.82) + '" stroke="' + (vein || "#fff") + '" stroke-width=".7" opacity=".45"/></g>'; }
+  function drop(x, y, s, f) { return '<g transform="translate(' + x + " " + y + ") scale(" + s + ')"><path d="M0 -8 C4 -2 6 1 6 4.4 A6 6 0 0 1 -6 4.4 C-6 1 -4 -2 0 -8 Z" fill="' + f + '"/><ellipse cx="-2.2" cy="3.4" rx="1.3" ry="2.4" fill="#fff" opacity=".75" transform="rotate(18 -2.2 3.4)"/></g>'; }
+
+  // 共用色
+  var FACE = rad(".5", ".62", ".62", [[0, "#2c1b47"], [0.55, "#170c2b"], [1, "#070310"]]);
+  var GOLD = lin("d", [[0, "#fff4b8"], [0.45, "#ffc93c"], [1, "#a86a00"]]), GOLDH = lin("h", [[0, "#a86a00"], [0.45, "#fff0a6"], [1, "#b87900"]]);
+  var RED = rad(".36", ".3", ".85", [[0, "#ffb0b0"], [0.4, "#ff3b52"], [1, "#7c0620"]]), WHT = rad(".36", ".3", ".85", [[0, "#ffffff"], [0.45, "#dcd2ff"], [1, "#7e6cc4"]]), GRN = rad(".36", ".3", ".85", [[0, "#dcffb8"], [0.4, "#3fd467"], [1, "#0a6a36"]]);
+  var LEAF = lin("d", [[0, "#b9f58a"], [0.5, "#4cc465"], [1, "#146b3c"]]), LEAF2 = lin("d", [[0, "#7fdc8a"], [1, "#0f5a3a"]]);
+  var GLASS = lin("d", [[0, "#ffffff", 0.75], [0.4, "#dff4ff", 0.22], [1, "#a8c8ff", 0.4]]);
+
+  function eye(x, y, col, rx, ry, rot) { // 發亮的眼睛
+    var id = "wbey" + col.slice(1);
+    if (defs.join("").indexOf('id="' + id + '"') < 0) {
+      defs.push('<radialGradient id="' + id + '">' + st([[0, col, 0.85], [0.45, col, 0.28], [1, col, 0]]) + "</radialGradient>");
+      defs.push('<radialGradient id="' + id + 'c" cx=".5" cy=".45" r=".6">' + st([[0, "#ffffff"], [0.45, "#fffbe8"], [1, col]]) + "</radialGradient>");
+    }
+    rx = rx || 2.7; ry = ry || 3.6;
+    return ci(x, y, ry * 2.9, "url(#" + id + ")") + el(x, y, rx, ry, "url(#" + id + "c)", rot || 0);
+  }
+  function eyes(y, dx, col, rx, ry, rot) { return eye(60 - dx, y, col, rx, ry, rot ? rot : 0) + eye(60 + dx, y, col, rx, ry, rot ? -rot : 0); }
+  function bg(c1, c2, c3, extra) { // 背景：中間亮、四周暗
+    return '<rect width="120" height="104" fill="' + rad(".5", ".42", ".75", [[0, c1], [0.5, c2], [1, c3]]) + '"/>' + (extra || "");
+  }
+  function SC(k) { return '<g transform="translate(60 104) scale(' + k + ') translate(-60 -104)">'; } // 以下緣為準縮小
+  var CLOAK = "M2 106 C5 86 20 76 42 70 C50 68 54 66 60 66 C66 66 70 68 78 70 C100 76 115 86 118 106 Z";
+
+  // ── 狼血看守：披著狼皮，血月在後 ──
+  S.wolf = (function () {
+    var fur = lin("v", [[0, "#c9cde6"], [0.5, "#7d819f"], [1, "#34364f"]]), furD = lin("v", [[0, "#8a8eac"], [1, "#2b2c44"]]), furL = lin("v", [[0, "#f3f4ff"], [1, "#9ea3c2"]]);
+    var mane = "M0 106 L3 93 L9 95 L10 86 L17 88 L20 79 L28 82 L32 73 L40 77 L46 70 L60 74 L74 70 L80 77 L88 73 L92 82 L100 79 L103 88 L110 86 L111 95 L117 93 L120 106 Z";
+    return bg("#b3203f", "#4a0d2a", "#160716", ci(60, 42, 36, rad(".42", ".38", ".7", [[0, "#ffc4b0"], [0.5, "#ff5a5f"], [1, "#a3102f"]])) + el(46, 30, 6, 4, "#a3102f", -20, 'opacity=".25"') + el(80, 52, 5, 7, "#a3102f", 10, 'opacity=".22"') + el(76, 24, 3.4, 2.6, "#a3102f", 0, 'opacity=".2"')) +
+      p(mane, furD) + p("M8 106 L14 96 L21 98 L27 89 L35 92 L42 83 L50 86 L60 80 L70 86 L78 83 L85 92 L93 89 L99 98 L106 96 L112 106 Z", fur, 'opacity=".75"') +
+      // 耳朵
+      both(p("M37 34 C33 24 32 14 34 6 C42 10 50 17 53 25 Z", fur) + p("M39 30 C37 23 36.5 17 37.5 12.5 C42 16 46 20 48 25 Z", "#5a2440")) +
+      // 狼頭帽
+      p("M60 15 C76 15 88 26 90 44 C91 58 87 68 80 77 L73 70 L68 76 L60 70 L52 76 L47 70 L40 77 C33 68 29 58 30 44 C32 26 44 15 60 15 Z", fur) +
+      both(ln("M33 50 L38 47 M32 57 L38 54 M35 65 L41 61", "#2b2c44", 1.4, 0.55) + ln("M44 20 C42 23 41 26 41 29", "#fff", 1.3, 0.4)) +
+      // 帽子裡的臉
+      p("M60 41 C73 41 79 48 79 57 C79 66 71 74 60 74 C49 74 41 66 41 57 C41 48 47 41 60 41 Z", FACE) +
+      // 狼的吻部與獠牙蓋在額頭上
+      p("M46 27 C50 22 70 22 74 27 C74 35 71 43 66 47 C63 49 57 49 54 47 C49 43 46 35 46 27 Z", furL) + p("M60 23 L60 40", "none", 'stroke="#7d819f" stroke-width="1.2" opacity=".6"') +
+      p("M54 40 C56 37.4 64 37.4 66 40 C66 43.6 62.5 46 60 46 C57.5 46 54 43.6 54 40 Z", "#1b1426") + el(57.6, 40.6, 1.8, 1, "#fff", -12, 'opacity=".6"') +
+      both(p("M50.2 44 L51.4 53 L55.2 47.4 Z", "#fffdf2") + p("M41 31 C44 28.6 48 29.6 50 32.6 C47 33.6 43.4 33.4 41 31 Z", "#1b1426") + ln("M40 29 C44 26 48 27 51 30.6", "#e6e8f8", 1.4, 0.7)) +
+      eyes(60, 8, "#ff4a5e") +
+      ln("M44 76 C50 86 70 86 76 76", "#d9b25a", 1.6, 0.9) + ci(60, 92, 13, rad(".5", ".5", ".5", [[0, "#ff4a5e", 0.55], [1, "#ff4a5e", 0]])) + drop(60, 91, 1.15, RED) + el(60, 82.4, 2.4, 1.6, GOLD);
+  })();
+
+  // ── 捕蛇人：寬邊皮帽，白蛇繞在肩上 ──
+  S.snake = (function () {
+    var lea = lin("v", [[0, "#b98a5e"], [0.55, "#70482f"], [1, "#2d1814"]]), leaD = lin("v", [[0, "#8a5f40"], [1, "#2a1512"]]), coat = lin("v", [[0, "#5b7a5c"], [1, "#182a2a"]]);
+    var sn = lin("h", [[0, "#efe8ff"], [0.5, "#c9b8ff"], [1, "#9c84e8"]]);
+    var body = "M10 100 C20 78 44 74 62 81 C82 89 98 84 97 68 C96 58 88 56 86 48";
+    return bg("#6f5ac8", "#2a1d66", "#0d0824", ci(60, 40, 34, rad(".5", ".5", ".5", [[0, "#cfc2ff", 0.5], [1, "#cfc2ff", 0]])) + star(20, 22, 4, "#fff", 0.7) + star(102, 16, 3, "#fff", 0.6) + star(12, 54, 2.4, "#fff", 0.5)) +
+      p(CLOAK, coat) + both(p("M44 68 L60 82 L36 92 L30 76 Z", leaD) + ln("M35 89 L57 81", "#e6c08a", 0.9, 0.5)) +
+      p("M60 34 C74 34 79 46 78 56 C77 66 70 73 60 73 C50 73 43 66 42 56 C41 46 46 34 60 34 Z", FACE) +
+      p("M43 62 C48 66 54 68 60 68 C66 68 72 66 77 62 C78 70 74 79 60 80 C46 79 42 70 43 62 Z", lin("v", [[0, "#d9c79a"], [1, "#7d6440"]])) + ln("M46 70 C54 74 66 74 74 70", "#5d4628", 1, 0.5) +
+      p("M39 37 C39 20 44 9 53 10 C57 10.6 59 13 60 13 C61 13 63 10.6 67 10 C76 9 81 20 81 37 C70 43 50 43 39 37 Z", lea) + p("M53 12 C57 18 58 25 57 33", "none", 'stroke="#2d1814" stroke-width="1.6" opacity=".45"') +
+      p("M39.4 31 C50 37 70 37 80.6 31 L81 37.4 C70 43.4 50 43.4 39 37.4 Z", "#3a1d2c") + ln("M41 35 C52 40 68 40 79 35", "#e0b85a", 1.1, 0.9) +
+      p("M12 41 C24 33 34 35 39 37 C50 43 70 43 81 37 C86 35 96 33 108 41 C100 50 80 53 60 53 C40 53 20 50 12 41 Z", lea) + ln("M15 41 C28 35.4 35 37 40 39 C52 44.6 68 44.6 80 39 C85 37 94 36 105 41", "#f3c997", 1, 0.55) +
+      p("M74 34 C82 22 92 16 100 16 C97 26 88 33 76 37 Z", lin("u", [[0, "#ffffff"], [1, "#9f7cff"]])) + ln("M76 35 C84 27 91 21 97 18", "#5b3fb0", 0.8, 0.6) +
+      eyes(58, 7.6, "#d6c8ff", 2.8, 3.2) +
+      // 蛇
+      ln(body, "#1c1140", 14, 0.75) + ln(body, sn, 11.4) + '<path d="' + body + '" fill="none" stroke="#7a5fd6" stroke-width="5" stroke-dasharray="3.4 5.2" opacity=".75"/>' + ln("M12 96 C22 78 44 71.5 62 78.4 C80 86 94 82 93.6 69", "#fff", 1.6, 0.55) +
+      p("M80 50 C78 42 82 35 88 34 C95 33 100 39 98 46 C96 52 92 55 87 55 C84 55 81 54 80 50 Z", sn, 'stroke="#1c1140" stroke-width="1.3" stroke-opacity=".75"') + el(86, 42, 1.5, 2.1, "#3a0d5a") + el(93.6, 43, 1.5, 2.1, "#3a0d5a") + ci(85.6, 41.3, 0.6, "#fff") + ci(93.2, 42.3, 0.6, "#fff") +
+      ln("M89 50 V57 M89 57 L86.6 60.4 M89 57 L91.6 60.4", "#ff5a7a", 1.3) + el(86, 37.6, 2.8, 1.4, "#fff", -24, 'opacity=".6"');
+  })();
+
+  // ── 採藥人：綠斗篷、花葉頭冠、橘色髮辮，提著一籃藥草 ──
+  S.herb = (function () {
+    var hood = lin("v", [[0, "#7fe08a"], [0.45, "#2f9a55"], [1, "#0c4032"]]), cloak = lin("v", [[0, "#2f9a55"], [1, "#0a3028"]]), hair = lin("v", [[0, "#ffc47a"], [0.5, "#ec7f35"], [1, "#9a3d14"]]);
+    var bask = lin("v", [[0, "#e6b877"], [1, "#7a4a22"]]), braid = "";
+    for (var i = 0; i < 5; i++) braid += el(36 - i * 0.6, 62 + i * 6.4, 5.4 - i * 0.5, 4.6, hair, i % 2 ? 24 : -24);
+    function fl(x, y, r, c) { var s = ""; for (var k = 0; k < 5; k++) s += el(x + Math.cos(k * 1.2566 - 1.57) * r, y + Math.sin(k * 1.2566 - 1.57) * r, r * 0.72, r * 0.72, c); return s + ci(x, y, r * 0.55, "#ffd84d"); }
+    return bg("#58c46a", "#12583e", "#06201c", ci(60, 42, 38, rad(".5", ".5", ".5", [[0, "#e6ffb0", 0.55], [1, "#e6ffb0", 0]])) + '<g opacity=".5">' + leaf(12, 60, 30, 8, -18, LEAF2) + leaf(108, 60, 30, 8, 18, LEAF2) + leaf(4, 40, 22, 6, 12, LEAF2) + leaf(116, 40, 22, 6, -12, LEAF2) + "</g>") +
+      p(CLOAK, cloak) + both(ln("M24 80 C22 90 22 98 22 104", "#062a22", 2, 0.4)) +
+      p("M60 14 C80 14 90 30 90 50 C90 63 86 72 78 79 L42 79 C34 72 30 63 30 50 C30 30 40 14 60 14 Z", hood) +
+      p("M60 25 C74 25 81 38 81 52 C81 66 72 76 60 76 C48 76 39 66 39 52 C39 38 46 25 60 25 Z", "#093026") +
+      p("M60 30 C72 30 78 41 78 53 C78 65 70 74 60 74 C50 74 42 65 42 53 C42 41 48 30 60 30 Z", FACE) +
+      p("M60 28 C70 27 78 34 79 47 C74 45 68 40 64 33 C60 41 50 46 41 47 C42 34 50 28 60 28 Z", hair) + ln("M62 32 C56 39 50 42 44 44", "#ffe0a8", 1, 0.6) + ln("M66 34 C70 39 74 41 77 43", "#ffe0a8", 1, 0.5) +
+      both(braid + ci(33.4, 92, 2.8, "#ff6fb0") + el(33, 97, 3, 4.4, hair)) +
+      both(leaf(47, 24, 15, 5.4, -52, LEAF) + leaf(42, 31, 14, 5, -78, LEAF2) + leaf(53, 20, 14, 5, -26, LEAF2)) + fl(60, 18, 4.4, "#ffb3dc") + fl(47, 23.4, 3.1, "#fff") + fl(73, 23.4, 3.1, "#fff") +
+      eyes(54, 7.6, "#8dff7a", 2.9, 3.8) +
+      // 籃子
+      leaf(50, 90, 18, 5, -24, LEAF) + leaf(58, 90, 22, 5, -4, LEAF2) + leaf(66, 90, 18, 5, 16, LEAF) + leaf(73, 92, 14, 5, 40, LEAF2) + leaf(46, 93, 13, 5, -52, LEAF2) + ci(54, 84, 3, "#ff5a6e") + ci(67, 85, 2.6, "#c99bff") +
+      p("M40 89 H80 L76 106 H44 Z", bask) + ln("M42 95 H78 M43 101 H77 M48 90 L50 106 M56 90 L57 106 M64 90 L63 106 M72 90 L70 106", "#5a3416", 1.1, 0.5) + '<rect x="38" y="87" width="44" height="4.4" rx="2.2" fill="' + bask + '"/>' + ln("M40 88.4 H80", "#fff0cf", 1, 0.6);
+  })();
+
+  // ── 煉金術士：皮革飛行帽、發光護目鏡、翹鬍子，手邊一瓶金液 ──
+  S.alch = (function () {
+    var cap = lin("v", [[0, "#d99a5b"], [0.5, "#8a4e2a"], [1, "#3b1a14"]]), coat = lin("v", [[0, "#7a3f2c"], [1, "#24101a"]]), wh = lin("v", [[0, "#ffffff"], [1, "#b9b3d6"]]);
+    var lens = rad(".38", ".32", ".8", [[0, "#ffffff"], [0.3, "#fff3a0"], [0.7, "#ffb31f"], [1, "#a14a00"]]);
+    return bg("#e09a2a", "#6a3710", "#1c0c12", ci(60, 44, 40, rad(".5", ".5", ".5", [[0, "#ffe9a0", 0.6], [1, "#ffe9a0", 0]])) + '<g fill="none" stroke="#ffdf8a" opacity=".35"><circle cx="60" cy="46" r="43" stroke-width="1"/><path d="M60 5 L97 68 H23 Z" stroke-width="1"/></g>') +
+      p(CLOAK, coat) + both(p("M42 70 L60 86 L34 98 L26 78 Z", lin("v", [[0, "#b06a42"], [1, "#4a2119"]])) + ln("M34 95 L57 85", "#ffd9a0", 0.9, 0.5) + ci(30, 98, 2, GOLD)) +
+      // 兩側白髮
+      both(p("M40 44 C30 38 22 42 22 49 C14 49 13 58 20 60 C16 66 23 72 29 69 C33 75 42 73 43 66 Z", wh) + ln("M28 50 C31 51 34 53 36 56 M26 60 C30 59 33 60 36 62", "#8f87b8", 1.1, 0.5)) +
+      p("M60 30 C74 30 80 42 79 55 C78 67 70 75 60 75 C50 75 42 67 41 55 C40 42 46 30 60 30 Z", FACE) +
+      p("M60 12 C78 12 86 26 84 45 C76 38 68 36 60 36 C52 36 44 38 36 45 C34 26 42 12 60 12 Z", cap) + ln("M60 12 V35", "#3b1a14", 1.4, 0.5) + ln("M45 18 C41 24 39 31 39 38", "#ffd9a0", 1.6, 0.5) + both(p("M36 43 C33 50 34 58 38 64 L44 60 C41 55 41 48 43 42 Z", cap)) +
+      // 護目鏡
+      ln("M36 46 C44 42 76 42 84 46", "#2a1216", 5) +
+      both(ci(48.6, 49, 12.5, rad(".5", ".5", ".5", [[0, "#ffd24d", 0.75], [1, "#ffd24d", 0]])) + ci(48.6, 49, 9.6, GOLD) + ci(48.6, 49, 7.2, "#4a2400") + ci(48.6, 49, 6.4, lens) + p("M44.6 46 C45.8 43.8 48 42.8 50 43 L46 50.6 C44.6 49.4 44.2 47.6 44.6 46 Z", "#fff", 'opacity=".75"')) + '<rect x="57" y="46.6" width="6" height="4" rx="1.6" fill="' + GOLD + '"/>' +
+      p("M60 62 C54 57.6 45 60 39 68 C37 70.6 34.4 70 33.4 68 C33.6 74 41 76 47 73 C53 72 57.6 69.4 60 66 C62.4 69.4 67 72 73 73 C79 76 86.4 74 86.6 68 C85.6 70 83 70.6 81 68 C75 60 66 57.6 60 62 Z", wh) + both(ln("M57 64.6 C51 65.6 45 68 41 71", "#8f87b8", 1, 0.55)) +
+      // 燒瓶
+      ci(95, 86, 20, rad(".5", ".5", ".5", [[0, "#ffd24d", 0.6], [1, "#ffd24d", 0]])) + p("M91 62 H99 V74 C106 77 110 83 110 89 C110 98 103 104 95 104 C87 104 80 98 80 89 C80 83 84 77 91 74 Z", "#2a1216", 'opacity=".35"') + p("M82.6 87 C88 84 92 90 98 87 C102 85 105 86 107.4 88 C107.6 97 101.6 101.8 95 101.8 C88.4 101.8 82.2 96 82.6 87 Z", rad(".4", ".35", ".8", [[0, "#fff8c0"], [0.5, "#ffc21a"], [1, "#c06a00"]])) + p("M91 62 H99 V74 C106 77 110 83 110 89 C110 98 103 104 95 104 C87 104 80 98 80 89 C80 83 84 77 91 74 Z", GLASS, 'stroke="#fff" stroke-opacity=".75" stroke-width="1.1"') + '<rect x="89.6" y="59.6" width="10.8" height="4.2" rx="2" fill="#fff" opacity=".85"/>' + ci(92, 94, 1.8, "#fffbe0") + ci(99, 92, 1.2, "#fffbe0") + ci(96, 70, 1.3, "#ffe68a") + ln("M85 84 C86 80.6 88.4 78.6 91 77.6", "#fff", 1.8, 0.8);
+  })();
+
+  // ── 占卜師：金邊頭巾、面紗，水晶球發光 ──
+  S.fort = (function () {
+    var scarf = lin("v", [[0, "#ff8fd6"], [0.45, "#c02d9a"], [1, "#4d0f5c"]]), robe = lin("v", [[0, "#7a2fb0"], [1, "#220c3e"]]), hair = lin("v", [[0, "#4b2a6e"], [1, "#150a2a"]]);
+    return bg("#8a4fe0", "#371a78", "#0e0626", ci(60, 92, 48, rad(".5", ".5", ".5", [[0, "#7df3ff", 0.55], [1, "#7df3ff", 0]])) + star(18, 20, 5, "#ffe9a0", 0.9) + star(101, 25, 4, "#ffe9a0", 0.8) + star(30, 8, 2.4, "#fff", 0.7) + star(108, 54, 2.6, "#fff", 0.6) + star(10, 50, 2.6, "#fff", 0.6) + p("M98 8 A9 9 0 1 0 107 17 A7.4 7.4 0 0 1 98 8 Z", "#ffe9a0", 'opacity=".0"')) +
+      both(p("M40 36 C28 48 26 68 30 88 C36 92 44 90 48 84 C44 70 44 52 48 42 Z", hair) + ln("M36 48 C32 60 32 74 35 86", "#9a6fd0", 1, 0.5)) +
+      p(CLOAK, robe) + both(ln("M42 71 C46 80 53 85 60 86", "#ffd25a", 2.2, 0.95)) +
+      p("M60 26 C74 26 80 39 79 52 C78 65 70 74 60 74 C50 74 42 65 41 52 C40 39 46 26 60 26 Z", FACE) +
+      // 面紗
+      p("M41 55 C48 59 54 60 60 60 C66 60 72 59 79 55 C80 66 74 78 60 80 C46 78 40 66 41 55 Z", lin("v", [[0, "#ff9be6", 0.75], [1, "#7a2fb0", 0.85]])) + ln("M41 55 C48 59 54 60 60 60 C66 60 72 59 79 55", "#ffd25a", 1.5) + both(ln("M47 60 C48 67 51 73 55 77", "#ffd6f6", 0.8, 0.45)) +
+      // 頭巾
+      p("M60 11 C80 11 88 27 85 45 C79 35 70 31 60 31 C50 31 41 35 35 45 C32 27 40 11 60 11 Z", scarf) + both(ln("M54 12 C46 17 41 25 39 35", "#ffc9ee", 1.2, 0.55) + ln("M60 12 C53 18 49 24 48 31", "#4d0f5c", 1.2, 0.35)) +
+      p("M85 43 C94 46 100 56 99 70 C95 66 89 62 84 62 C86 56 86 49 85 43 Z", scarf) +
+      ln("M35.4 44 C42 34 50 31 60 31 C70 31 78 34 84.6 44", "#ffd25a", 3) + both(ci(41.4, 38.8, 1.9, "#fff3b8") + ci(47.4, 34.8, 1.9, "#fff3b8")) + ci(60, 30.5, 5.4, GOLD) + ci(60, 30.5, 3.6, rad(".35", ".3", ".8", [[0, "#e0fff8"], [0.5, "#25d9c2"], [1, "#06585c"]])) +
+      both(ci(38.6, 63, 5, "none", 'stroke="#ffd25a" stroke-width="1.8"')) +
+      eyes(47.5, 8, "#7df3ff", 3.8, 2.7, 10) + both(ln("M47 45.6 C49.4 43 54 43 56.6 46.4 M47 45.6 L44.8 43.6", "#e8b8ff", 1.3, 0.9)) +
+      // 袖子與水晶球
+      both(p("M8 106 C10 94 22 86 36 88 C42 90 44 97 42 106 Z", lin("v", [[0, "#a64fe0"], [1, "#3a1266"]])) + ln("M36 88.6 C42 91 43.6 98 41.8 105", "#ffd25a", 1.8)) +
+      ci(60, 90, 15, rad(".38", ".3", ".8", [[0, "#ffffff"], [0.25, "#c8fbff"], [0.6, "#4ac4f0"], [1, "#3b2aa8"]])) + p("M50 94 C54 87 60 97 66 90 C69 87 72 88 73 90 C72 98 66 103 60 103 C54 103 50 99 50 94 Z", "#e7b8ff", 'opacity=".5"') + star(64, 86, 4.6, "#fff") + el(53, 82.6, 4.6, 2.6, "#fff", -34, 'opacity=".85"');
+  })();
+
+  // ── 助手：軟帽、亂髮、黃圍巾，抱著一箱三色藥瓶 ──
+  S.assist = (function () {
+    var cap = lin("d", [[0, "#8fb4ff"], [0.5, "#3f63d6"], [1, "#1a2468"]]), hair = lin("v", [[0, "#c98a4b"], [1, "#5b2c17"]]), sc = lin("v", [[0, "#ffe27a"], [1, "#d98a10"]]), wood = lin("v", [[0, "#d79a5c"], [1, "#6b3a1c"]]);
+    function bot(x, f) { return p("M" + (x - 2.4) + " 74 H" + (x + 2.4) + " V80 C" + (x + 7) + " 82 " + (x + 7) + " 86 " + (x + 7) + " 90 V102 H" + (x - 7) + " V90 C" + (x - 7) + " 86 " + (x - 7) + " 82 " + (x - 2.4) + " 80 Z", f, 'stroke="#fff" stroke-opacity=".6" stroke-width=".9"') + '<rect x="' + (x - 3.4) + '" y="71.4" width="6.8" height="4" rx="1.4" fill="#e6c08a"/>' + ln("M" + (x - 4.2) + " 86 V96", "#fff", 1.6, 0.7); }
+    return bg("#f0b24a", "#7a4a1a", "#1e1018", ci(60, 42, 38, rad(".5", ".5", ".5", [[0, "#fff0b8", 0.6], [1, "#fff0b8", 0]])) + '<g fill="#3b1f14" opacity=".55"><rect y="26" width="22" height="3"/><rect x="98" y="26" width="22" height="3"/><rect x="3" y="12" width="6" height="14" rx="2"/><rect x="11" y="16" width="8" height="10" rx="3"/><rect x="101" y="14" width="7" height="12" rx="3"/><rect x="110" y="10" width="5" height="16" rx="2"/></g>') +
+      p(CLOAK, lin("v", [[0, "#5a7a9a"], [1, "#1c2440"]])) +
+      p("M60 28 C75 28 81 40 80 53 C79 66 71 74 60 74 C49 74 41 66 40 53 C39 40 45 28 60 28 Z", FACE) +
+      both(p("M42 34 C35 42 34 54 37 64 L41 58 L43 66 L46 54 C44 48 45 42 48 37 Z", hair)) +
+      p("M40 42 C42 30 52 26 60 27 C70 26 78 31 80 43 L75 38 L74 46 L68 38 L65 47 L59 38 L54 47 L51 39 L46 46 L45 39 Z", hair) + ln("M50 32 C47 34 45 36 44 38 M62 30 C66 31 69 33 71 35", "#f0c08a", 1.1, 0.6) +
+      p("M36 33 C33 18 48 7 66 8 C84 9 96 20 92 31 C90 35 85 34 82 32 C72 26 50 26 36 33 Z", cap) + p("M33 34 C46 25 72 25 87 34 C90 37 88 40 84 39 C72 32 50 32 37 39 C32 40 31 36.6 33 34 Z", lin("v", [[0, "#5f86f0"], [1, "#1c2a7a"]])) + ci(66, 8.4, 3, "#ffe27a") + ln("M44 21 C48 15 56 12.4 63 12.6", "#dfe9ff", 1.8, 0.65) +
+      eyes(54.5, 8.4, "#ffcf5a", 3.6, 4.6) +
+      p("M40 67 C48 74 72 74 80 67 C84 70 84 77 80 80 C70 86 50 86 40 80 C36 77 36 70 40 67 Z", sc) + ln("M41 74 C52 80 68 80 79 74", "#a85f00", 1.1, 0.5) +
+      ci(60, 88, 30, rad(".5", ".5", ".5", [[0, "#fff", 0.18], [1, "#fff", 0]])) + bot(42, RED) + bot(60, WHT) + bot(78, GRN) +
+      '<rect x="27" y="92" width="66" height="14" rx="2" fill="' + wood + '"/>' + ln("M28 98.6 H92", "#4a2410", 1, 0.5) + ln("M29 93.4 H91", "#ffe0b0", 1, 0.6) + both(ci(31.4, 96, 1.1, "#3a1c0c"));
+  })();
+
+  // ── 巫師：高高的星星帽、白色長鬍子、銅杖 ──
+  S.wizard = (function () {
+    var hat = lin("d", [[0, "#7fb2ff"], [0.45, "#2c55d8"], [1, "#101c66"]]), robe = lin("v", [[0, "#2f4fc4"], [1, "#0c1240"]]), wh = lin("v", [[0, "#ffffff"], [0.6, "#d5dcf7"], [1, "#98a3d6"]]);
+    var cop = lin("h", [[0, "#7a3314"], [0.4, "#ffc08a"], [1, "#9a4318"]]);
+    return bg("#3f7ff0", "#14317e", "#070c2a", ci(60, 44, 38, rad(".5", ".5", ".5", [[0, "#c8e2ff", 0.5], [1, "#c8e2ff", 0]])) + star(17, 24, 4.4, "#ffe9a0", 0.9) + star(30, 10, 2.4, "#fff", 0.7) + star(10, 56, 2.6, "#fff", 0.6) + star(84, 10, 2.6, "#fff", 0.6)) +
+      p(CLOAK, robe) + both(ln("M28 78 C24 88 23 97 23 104", "#060a2c", 2, 0.45)) + SC(0.87) +
+      // 法杖
+      ci(100, 26, 19, rad(".5", ".5", ".5", [[0, "#ffb27a", 0.75], [1, "#ffb27a", 0]])) + '<rect x="98" y="34" width="4.6" height="72" rx="2" fill="' + cop + '"/>' + ln("M100 38 C90 34 88 22 96 16 C104 11 113 18 111 27 C110 32 106 34 103 32", "#c46a33", 3.4) + ln("M99 37 C91 33 90 23 97 18", "#ffd2a6", 1, 0.8) + ci(100, 25.4, 5.6, rad(".36", ".3", ".8", [[0, "#fff"], [0.4, "#ffc48a"], [1, "#d1491a"]])) +
+      p("M60 36 C73 36 78 46 77 55 C76 66 69 72 60 72 C51 72 44 66 43 55 C42 46 47 36 60 36 Z", FACE) +
+      // 鬍子與眉毛
+      p("M41 54 C44 62 51 63 60 61 C69 63 76 62 79 54 C84 68 82 84 74 94 C70 100 64 105 60 108 C56 105 50 100 46 94 C38 84 36 68 41 54 Z", wh) + both(ln("M46 66 C46 76 50 88 56 97 M53 67 C53 77 56 88 59 96", "#7f8bc4", 1.2, 0.5)) +
+      p("M60 61.6 C55 58.4 48 60 45 65 C50 67.6 57 67 60 64.4 C63 67 70 67.6 75 65 C72 60 65 58.4 60 61.6 Z", "#fff") + both(p("M45 49 C47 44.6 53 44.4 57 48 C53 48.4 49 49 46 52 Z", "#fff")) +
+      eyes(52.6, 7.4, "#7fd4ff", 2.6, 3) +
+      // 帽子
+      p("M58 -12 C64 -4 70 4 73 14 C76 22 79 31 80 39 C68 34 52 34 40 39 C42 24 48 4 58 -12 Z", hat) + p("M66 1 C70 10 73 22 74 35 L80 37.6 C79 28 75 14 66 1 Z", "#0b1450", 'opacity=".45"') + star(57, 14, 5, "#ffe27a") + star(67, 26, 3.4, "#ffe27a") + star(50, 28, 2.6, "#fff", 0.85) +
+      p("M18 43 C32 33 46 33 60 33 C74 33 88 33 102 43 C92 49 78 46 60 46 C42 46 28 49 18 43 Z", hat) + p("M39.6 37 C52 32.4 68 32.4 80.4 37 L80.8 41 C68 37 52 37 39.2 41 Z", GOLDH) + ln("M22 43 C34 37 46 36 60 36", "#bcd6ff", 1, 0.0) + ln("M21 43.4 C34 45.6 46 43.6 60 43.6 C74 43.6 86 45.6 99 43.4", "#9cc4ff", 1, 0.6) + "</g>";
+  })();
+
+  // ── 女巫：歪尖帽、長捲髮，黑貓坐在肩上 ──
+  S.witch = (function () {
+    var hat = lin("d", [[0, "#8f6be0"], [0.45, "#3f2380"], [1, "#160a35"]]), hair = lin("v", [[0, "#ff9be6"], [0.45, "#e0419f"], [1, "#6a1470"]]), robe = lin("v", [[0, "#4a2a8c"], [1, "#140a30"]]);
+    var cat = "#150c26";
+    return bg("#a93fc0", "#42185f", "#100620", ci(62, 40, 37, rad(".4", ".36", ".7", [[0, "#fff9dc"], [0.55, "#ffe08a"], [1, "#e0953f"]])) + el(48, 26, 6, 4.4, "#c98a3a", -14, 'opacity=".3"') + el(84, 50, 5, 7, "#c98a3a", 12, 'opacity=".25"') + p("M8 24 q4 -4 7 0 q3 -4 7 0 q-4 -1 -7 4 q-3 -5 -7 -4 Z", "#1a0c30", 'opacity=".9"') + p("M100 12 q3 -3 5.4 0 q2.4 -3 5.4 0 q-3 -.8 -5.4 3 q-2.4 -3.8 -5.4 -3 Z", "#1a0c30", 'opacity=".9"')) +
+      // 後面的頭髮
+      p(CLOAK, robe) + SC(0.9) + both(p("M42 40 C30 48 25 62 27 76 C28 84 22 90 18 93 C28 99 42 98 50 90 C46 76 46 56 50 44 Z", hair) + ln("M38 50 C32 60 31 72 33 82 C34 87 31 91 27 93 M44 54 C39 64 38 76 40 88", "#ffd0f0", 1.1, 0.5)) +
+      p(CLOAK, robe, 'opacity=".98"') + both(p("M45 54 C37 61 34 70 37 79 C40 88 37 95 29 99 C32 103 38 106 45 105 C53 99 55 90 51 82 C47 74 46 66 49 58 Z", hair) + ln("M42 64 C40 72 43 80 43.6 87 C43.8 93 41 98 37 101 M46.6 70 C46.6 77 49.4 83 49 90", "#ffd0f0", 1, 0.5)) + both(ln("M44 71 C48 80 54 84 60 85", "#ff7ae4", 2.2, 0.9)) + ci(60, 87, 4.2, GOLD) + ci(60, 87, 2.6, rad(".35", ".3", ".8", [[0, "#ffd9f6"], [0.5, "#ff3fb8"], [1, "#7a0a5c"]])) +
+      p("M60 34 C73 34 78.6 45 78 56 C77 67 69 74 60 74 C51 74 43 67 42 56 C41.4 45 47 34 60 34 Z", FACE) +
+      p("M60 37 C51 45 45 50 41 62 C38 52 41 40 50 35 Z", hair) + p("M60 37 C66 44 74 48 79 62 C82 52 79 40 70 35 Z", hair) + ln("M56 40 C50 45 46 50 43 56", "#ffd0f0", 1, 0.6) +
+      // 帽子：尖端往右彎
+      p("M41 38 C43 24 49 10 58 2 C66 -5 80 -6 89 2 C92 5 92 9 89 9 C83 5 77 7 75 12 C77 20 79 29 80 38 C68 33 53 33 41 38 Z", hat) + ln("M58 8 C51 15 47 25 45 34", "#cdb5ff", 1.6, 0.5) + ln("M75 12 C72 14 68 14 65 12", "#160a35", 1.6, 0.6) +
+      p("M41.6 34 C53 29 68 29 79.4 34 L80.4 40 C68 35.4 53 35.4 40.6 40 Z", lin("h", [[0, "#a3146e"], [0.5, "#ff6fd0"], [1, "#a3146e"]])) + '<rect x="55" y="29.6" width="10" height="8" rx="1.4" fill="none" stroke="' + GOLD + '" stroke-width="2"/>' +
+      p("M13 44 C26 33 44 35 60 35 C76 35 94 33 107 44 C96 51 78 47.4 60 47.4 C42 47.4 24 51 13 44 Z", hat) + ln("M16 44.4 C28 47 44 45 60 45 C76 45 92 47 104 44.4", "#b99cff", 1.1, 0.6) +
+      eyes(57, 7.8, "#ff6fe0", 3.4, 3.6, 8) + both(ln("M47.6 54 C50 51.4 54 51.6 56.4 55 M47.6 54 L45.4 52.2", "#ffc2f0", 1.2, 0.85)) +
+      // 黑貓
+      p("M88 92 C84 84 86 76 92 73 C90 69 89.6 64 91 59.6 L96 64 H101 L106 59.6 C107.4 64 107 69 105 73 C112 77 113 88 110 96 C116 94 117 86 113 82 C111 79 114 76 116.6 79 C122 86 119 99 108 101 L92 101 Z", cat) + ln("M92 73 C86 77 85 84 88 91", "#b58bff", 1.3, 0.7) + ln("M91.4 61.4 L95.6 65 H101", "#b58bff", 1, 0.6) + el(95.4, 69, 1.7, 2.1, "#b7ff5a") + el(101.6, 69, 1.7, 2.1, "#b7ff5a") + '<rect x="95" y="67.4" width=".8" height="3.2" rx=".4" fill="#10240a"/><rect x="101.2" y="67.4" width=".8" height="3.2" rx=".4" fill="#10240a"/></g>';
+  })();
+
+  // ── 德魯伊：鹿角、青苔斗篷、灰綠鬍子、銀鐮刀 ──
+  S.druid = (function () {
+    var moss = lin("v", [[0, "#8fc7a8"], [0.45, "#3b7a68"], [1, "#0f3038"]]), horn = lin("v", [[0, "#fff6df"], [0.6, "#d0aa7a"], [1, "#7a5233"]]), bd = lin("v", [[0, "#eef7ee"], [0.6, "#aac7bd"], [1, "#5b8288"]]), sil = lin("d", [[0, "#ffffff"], [0.5, "#c3cbe8"], [1, "#6c769e"]]);
+    var mant = ""; [[14, 100, -62], [22, 92, -52], [31, 85, -40], [40, 80, -28], [20, 104, -40], [31, 98, -30], [41, 92, -18]].forEach(function (q, i) { mant += leaf(q[0], q[1] - 6, 20, 7, q[2] - 150, i % 2 ? LEAF2 : moss, "#d6ffe8"); });
+    return bg("#4fb0b8", "#175062", "#06161f", ci(60, 40, 38, rad(".5", ".5", ".5", [[0, "#dcfff6", 0.55], [1, "#dcfff6", 0]])) + '<g fill="#0b2c33" opacity=".6"><path d="M0 104 V30 L6 34 L5 104 Z M12 104 L14 40 L18 42 L19 104 Z M114 104 V34 L120 30 V104 Z M101 104 L103 44 L107 41 L108 104 Z"/></g>') + [[14, 22], [104, 18], [92, 8], [26, 10], [110, 62], [8, 66]].map(function (q) { return ci(q[0], q[1], 3.6, rad(".5", ".5", ".5", [[0, "#e8ffb0", 0.95], [0.3, "#b8ff8a", 0.6], [1, "#b8ff8a", 0]])); }).join("") +
+      // 鹿角
+      p(CLOAK, moss) + SC(0.92) + both(ln("M48 24 C42 18 36 14 32 4 M41 17.4 C35 18 29 16 25 11 M36.4 12 C37 7 39 3 42 0 M45 21.4 C39 24 32 24 27 22", "#5a3820", 5.2, 0.8) + ln("M48 24 C42 18 36 14 32 4", horn, 3.8) + ln("M41 17.4 C35 18 29 16 25 11", horn, 3) + ln("M36.4 12 C37 7 39 3 42 0", horn, 2.6) + ln("M45 21.4 C39 24 32 24 27 22", horn, 2.6)) +
+      p(CLOAK, moss) + both(mant) +
+      p("M60 16 C80 16 89 31 88 49 C87 62 83 71 76 78 L44 78 C37 71 33 62 32 49 C31 31 40 16 60 16 Z", moss) + both(ln("M42 25 C37 32 35 41 35.6 50", "#dcfff0", 1.6, 0.5)) +
+      p("M60 29 C73 29 79 41 78 53 C77 65 70 74 60 74 C50 74 43 65 42 53 C41 41 47 29 60 29 Z", FACE) +
+      leaf(60, 30, 13, 5, 0, LEAF) + both(leaf(54, 30, 12, 4.4, -44, LEAF2) + leaf(48, 33, 11, 4, -76, LEAF)) + ci(60, 29, 2.8, sil) +
+      p("M42 57 C46 63 52 63 60 61.6 C68 63 74 63 78 57 C82 68 80 80 74 88 C71 92 68 91 67 95 C65 100 62 102 60 105 C58 102 55 100 53 95 C52 91 49 92 46 88 C40 80 38 68 42 57 Z", bd) + both(ln("M47 67 C47 76 50 84 54 91 M54 67 C54 77 56 87 59 96", "#3f6a70", 1.2, 0.5)) + leaf(52, 82, 8, 3, -30, LEAF) + leaf(69, 78, 8, 3, 34, LEAF) +
+      p("M60 62 C55 59 49 60.4 46 65 C51 67.4 57 67 60 64.6 C63 67 69 67.4 74 65 C71 60.4 65 59 60 62 Z", "#f6fff8") + both(p("M45.6 48 C48 44 53 44 56.6 47.6 C53 47.8 49 48.4 46.4 51 Z", "#e3f2e8")) +
+      eyes(52.6, 7.6, "#9dfff0", 2.6, 3.2) +
+      // 銀鐮刀
+      '<g transform="translate(-3 2) rotate(8 98 78)">' + p("M96 78 C92 68 94 58 104 54 C112 51 119 55 121 61 C113 57 106 59 103 64 C100 69 100 74 101 78 Z", sil, 'stroke="#2f3a5c" stroke-width=".7" stroke-opacity=".6"') + ln("M98 72 C97 64 101 58 108 56", "#fff", 1.2, 0.85) + '<rect x="95.4" y="77" width="6.4" height="27" rx="2.6" fill="' + lin("h", [[0, "#5a3820"], [0.5, "#c99a66"], [1, "#4a2c18"]]) + '"/>' + ln("M95.6 82 L101.6 85 M95.6 87 L101.6 90", "#2c1a0e", 1.1, 0.5) + "</g></g>";
+  })();
+
+  // ── 扒手：尖兜帽、紅面罩，錢袋裡掉出金塊 ──
+  S.cutpurse = (function () {
+    var hood = lin("v", [[0, "#8c3148"], [0.45, "#4c1630"], [1, "#19081c"]]), mask = lin("v", [[0, "#ff7186"], [0.55, "#cc1f43"], [1, "#6a0824"]]), sack = lin("v", [[0, "#c98f5e"], [0.6, "#7d4a2a"], [1, "#3a1d14"]]);
+    function coin(x, y, r, rot) { return '<g transform="rotate(' + (rot || 0) + " " + x + " " + y + ')">' + el(x, y + 1.1, r, r * 0.62, "#8a5200") + el(x, y, r, r * 0.62, GOLD) + el(x, y, r * 0.62, r * 0.36, "none", 0, 'stroke="#a86a00" stroke-width=".9" opacity=".7"') + "</g>"; }
+    return bg("#d0405a", "#5a1230", "#17060f", ci(60, 44, 38, rad(".5", ".5", ".5", [[0, "#ffb0a0", 0.45], [1, "#ffb0a0", 0]])) + '<g fill="#22081a" opacity=".6"><path d="M0 70 V38 H10 V30 H20 V44 H28 V72 Z M120 70 V34 H110 V26 H102 V42 H94 V72 Z"/></g><g fill="#ffd36b" opacity=".75"><rect x="4" y="44" width="3" height="4"/><rect x="13" y="37" width="3" height="4"/><rect x="104" y="33" width="3" height="4"/><rect x="113" y="42" width="3" height="4"/><rect x="22" y="50" width="3" height="4"/></g>') +
+      p(CLOAK, hood) + both(ln("M26 80 C22 90 21 98 21 104", "#0d0410", 2, 0.5)) +
+      p("M60 6 C64 12 72 16 79 24 C87 33 90 45 88 57 C86 68 82 75 76 80 L44 80 C38 75 34 68 32 57 C30 45 33 33 41 24 C48 16 56 12 60 6 Z", hood) + both(ln("M44 26 C38 34 35 45 36 56", "#ff9aae", 1.6, 0.55)) + ln("M60 8 C61 14 61 20 60 25", "#0d0410", 1.4, 0.5) +
+      p("M60 26 C73 28 80 40 79 53 C78 66 70 75 60 75 C50 75 42 66 41 53 C40 40 47 28 60 26 Z", FACE) +
+      p("M41 54 C48 52 54 54.6 60 57 C66 54.6 72 52 79 54 C79 66 72 78 60 81 C48 78 41 66 41 54 Z", mask) + ln("M41.4 55 C48 53 54 55.6 60 58 C66 55.6 72 53 78.6 55", "#ffb8c2", 1.2, 0.75) + both(ln("M46 62 C49 64 54 65 58 64.6 M48 69 C51 71 55 72 58 71.6", "#5a0620", 1.1, 0.45)) +
+      eyes(47, 8, "#ffd84d", 4.2, 2.5, 16) + both(ln("M45.6 42.6 C49 42 53 43.4 56.4 46.2", "#0a0410", 2.2)) +
+      // 錢袋
+      ci(60, 94, 26, rad(".5", ".5", ".5", [[0, "#ffd24d", 0.4], [1, "#ffd24d", 0]])) + coin(40, 99, 6, -8) + coin(82, 98, 6, 10) + p("M52 84 C44 88 40 96 42 106 H78 C80 96 76 88 68 84 Z", sack) + p("M50 78 C54 81 57 79 60 80.6 C63 79 66 81 70 78 C71 81 69 84 67 86 H53 C51 84 49 81 50 78 Z", sack) + coin(56, 80.6, 4.6, -12) + coin(64.4, 80, 4.6, 14) + '<rect x="51" y="84.4" width="18" height="3.4" rx="1.7" fill="#ffd25a"/>' + ln("M47 94 C46 98 46 101 46.6 104", "#ffdcae", 1.4, 0.6) + ln("M60 93 V101 M57 95.4 C58 93.6 62 93.6 63 95.4 C63.4 97.4 56.8 97 57 99 C58 101 62 101 63 99", "#ffd25a", 1.3, 0.9) +
+      // 拋起的金幣
+      ci(99, 58, 11, rad(".5", ".5", ".5", [[0, "#ffe27a", 0.6], [1, "#ffe27a", 0]])) + ci(99, 58, 5.6, GOLD) + ci(99, 58, 3.6, "none", 'stroke="#a86a00" stroke-width="1" opacity=".7"') + star(104, 52, 3.4, "#fff");
+  })();
+
+  // ── 乞丐修士：棕色修士袍、木念珠、閉著眼，捧著木缽 ──
+  S.monk = (function () {
+    var hab = lin("v", [[0, "#c79067"], [0.45, "#7e4c36"], [1, "#2a1520"]]), bowl = lin("v", [[0, "#e2a86c"], [0.5, "#96592c"], [1, "#47230f"]]), slv = lin("v", [[0, "#a86f4c"], [1, "#3a1d20"]]), beads = "";
+    [[41, 79], [44.6, 84], [49, 88], [54.4, 90.6]].forEach(function (q) { beads += ci(q[0], q[1], 2.7, rad(".35", ".3", ".8", [[0, "#ffcf9a"], [0.6, "#8a4a22"], [1, "#3c1a0a"]])); });
+    return bg("#c86a52", "#5c2430", "#170a18", p("M42 0 H78 L108 104 H12 Z", lin("v", [[0, "#fff0c8", 0.38], [1, "#fff0c8", 0]])) + ci(60, 40, 34, rad(".5", ".5", ".5", [[0, "#ffe6b8", 0.5], [1, "#ffe6b8", 0]])) + '<g fill="none" stroke="#2a0e1c" stroke-width="2.4" opacity=".45"><path d="M6 104 V44 C6 30 24 30 24 44 V104 M15 104 V34 M96 104 V44 C96 30 114 30 114 44 V104 M105 104 V34"/></g>') +
+      p(CLOAK, hab) + both(ln("M26 80 C23 90 22 98 22 104", "#1c0c14", 2, 0.4)) +
+      p("M60 13 C82 13 92 30 91 50 C90 65 84 75 75 81 C66 84 54 84 45 81 C36 75 30 65 29 50 C28 30 38 13 60 13 Z", hab) + both(ln("M41 24 C35 32 33 42 33.6 52", "#ffd9b0", 1.8, 0.5) + ln("M50 15 C45 18 42 21 40 24", "#ffd9b0", 1.2, 0.35)) +
+      p("M60 27 C75 27 82 40 81 53 C80 67 71 77 60 77 C49 77 40 67 39 53 C38 40 45 27 60 27 Z", "#23101c") + p("M60 31 C73 31 79 42 78 54 C77 66 70 75 60 75 C50 75 43 66 42 54 C41 42 47 31 60 31 Z", FACE) +
+      // 眉毛、閉眼、鬍鬚
+      both(p("M45.4 46.4 C48 42.6 53 42.6 56.4 46 C53 46.2 49 47 46.2 49.2 Z", "#f1e6dc") + ci(51.6, 53, 9, rad(".5", ".5", ".5", [[0, "#ffc07a", 0.55], [1, "#ffc07a", 0]])) + ln("M47.4 52 C49.4 55.4 53.8 55.4 55.8 52", "#fff0cf", 2)) +
+      p("M44 61 C49 66 55 64.6 60 63 C65 64.6 71 66 76 61 C76 71 69 80 60 82 C51 80 44 71 44 61 Z", lin("v", [[0, "#f6ede4"], [1, "#b09a94"]])) + both(ln("M50 67 C51 72 54 76 57 79", "#7c6262", 1, 0.5)) +
+      both(beads) +
+      // 袖子與木缽
+      both(p("M10 106 C12 95 24 88 38 90 C43 92 44 99 42 106 Z", slv) + ln("M38 90.6 C42.6 92.6 43.6 99 42 105", "#ffd9b0", 1.2, 0.55)) +
+      drop(52, 85.6, 0.78, RED) + drop(60, 83, 0.86, WHT) + drop(68, 85.6, 0.78, GRN) + p("M38 91 H82 C82 101 72 108 60 108 C48 108 38 101 38 91 Z", bowl) + el(60, 91, 22, 3.4, "#3a1a0c", 0, 'opacity=".0"') + ln("M38.6 91.6 H81.4", "#ffe0b0", 2.2, 0.9) + ln("M44 97 C48 102 54 104.4 60 104.6", "#ffd9a8", 1.2, 0.5);
+  })();
+
+  // ── 術士：高領黑袍、尖角冠，紫焰與攤開的魔咒書 ──
+  S.warlock = (function () {
+    var robe = lin("v", [[0, "#4b3a86"], [0.5, "#241848"], [1, "#0a0618"]]), col = lin("v", [[0, "#7a5fd0"], [0.5, "#33206e"], [1, "#100829"]]), inn = lin("v", [[0, "#ff5fd2"], [1, "#4a1073"]]);
+    var flame = rad(".5", ".8", ".9", [[0, "#ffffff"], [0.3, "#e3b8ff"], [0.65, "#9a4dff"], [1, "#4a14b0"]]);
+    function fl(x, y, s) { return '<g transform="translate(' + x + " " + y + ") scale(" + s + ')">' + ci(0, -8, 17, rad(".5", ".5", ".5", [[0, "#a65cff", 0.65], [1, "#a65cff", 0]])) + p("M0 6 C-8 5 -11 -2 -8 -8 C-6 -12 -5 -14 -6 -19 C-1 -17 1 -13 1 -10 C3 -12 4 -15 3 -18 C9 -13 11 -5 8 1 C6 5 3 6 0 6 Z", flame) + "</g>"; }
+    return bg("#6a35c8", "#2a1362", "#08041a", '<g fill="none" stroke="#c89bff" opacity=".5"><circle cx="60" cy="44" r="42" stroke-width="1.2"/><circle cx="60" cy="44" r="36" stroke-width=".8" stroke-dasharray="3 4"/><path d="M60 2 L96.4 65 H23.6 Z M60 86 L23.6 23 H96.4 Z" stroke-width=".8"/></g>' + ci(60, 44, 36, rad(".5", ".5", ".5", [[0, "#e0b8ff", 0.5], [1, "#e0b8ff", 0]]))) +
+      p(CLOAK, robe) +
+      // 高領
+      both(p("M56 78 C44 74 36 64 30 36 C22 50 18 70 24 88 C34 92 48 90 58 86 Z", col) + p("M56 78 C45 73 37 62 31.6 42 C29 56 31 72 40 80 C46 83 52 82 57 81 Z", inn) + ln("M30 37 C23 50 19 69 24.6 87", "#c8a8ff", 1.4, 0.75)) +
+      p("M60 24 C75 24 82 37 81 51 C80 65 71 74 60 74 C49 74 40 65 39 51 C38 37 45 24 60 24 Z", col) + p("M60 31 C73 31 78 41 77.4 53 C76.6 65 69 73 60 73 C51 73 43.4 65 42.6 53 C42 41 47 31 60 31 Z", FACE) +
+      // 尖角冠
+      p("M37 42 C34 30 36 18 42 8 L48 24 L54 10 L60 2 L66 10 L72 24 L78 8 C84 18 86 30 83 42 C70 32 50 32 37 42 Z", lin("v", [[0, "#c9b6ff"], [0.5, "#5c3fb0"], [1, "#1c0f45"]])) + ln("M38.4 40.6 C50 31.6 70 31.6 81.6 40.6", "#e6d6ff", 1.4, 0.8) + both(ln("M42 12 C39 20 38 29 39 37", "#fff", 1, 0.5)) + p("M60 21 L64.4 27 L60 34 L55.6 27 Z", rad(".4", ".3", ".8", [[0, "#ffd9f6"], [0.5, "#ff3fb8"], [1, "#6a0a5c"]]), 'stroke="#ffd25a" stroke-width="1.1"') +
+      eyes(53, 8, "#c07aff", 4, 2.9, 14) + both(ln("M46 48.6 C49.6 48 53.6 49.4 57 52", "#08041a", 2)) +
+      p("M60 64 C57 66 56 70 57 75 L60 84 L63 75 C64 70 63 66 60 64 Z", "#140a2c") + ln("M60 66 V80", "#8f6be0", 1, 0.6) +
+      fl(19, 70, 0.95) + fl(101, 70, 0.95) +
+      // 書
+      ci(60, 88, 26, rad(".5", ".5", ".5", [[0, "#e0a8ff", 0.65], [1, "#e0a8ff", 0]])) + p("M60 94 C50 87 38 87 29 91 V106 H91 V91 C82 87 70 87 60 94 Z", "#3a1470") + p("M60 93 C51 86 40 86 32 89.6 V104 C42 101 52 102 60 107 C68 102 78 101 88 104 V89.6 C80 86 69 86 60 93 Z", lin("v", [[0, "#fff3da"], [1, "#d3b0e6"]])) + ln("M60 93 V106", "#7a4fb0", 1.2, 0.7) + ln("M37 93 C43 91.4 49 92 54 95 M37 97.6 C43 96 49 96.6 54 99.6 M83 93 C77 91.4 71 92 66 95 M83 97.6 C77 96 71 96.6 66 99.6", "#8a4fd0", 1.2, 0.75);
+  })();
+
+  // ═════════ 桌上的東西 ═════════
+  // 鍋子（viewBox 0 0 120 104）：三種材質，藥水顏色跟主要材料一樣
+  function pot(o) {
+    var body = rad(".34", ".22", "1", o.body), rim = lin("v", o.rim), liq = rad(".5", ".35", ".75", o.liq), drip = o.liq[1][1];
+    return el(60, 99, 42, 5, "#000", 0, 'opacity=".45"') +
+      // 火
+      ci(60, 98, 34, rad(".5", ".5", ".5", [[0, o.fire[1], 0.55], [1, o.fire[1], 0]])) +
+      [[40, 0.8], [52, 1.1], [64, 1.15], [77, 0.85]].map(function (q) { return '<g transform="translate(' + q[0] + " 101) scale(" + q[1] + ')">' + p("M0 0 C-5 -2 -5 -8 -2 -11 C-1 -13 -1 -15 -1.4 -17 C3 -14 6 -8 5 -4 C4 -1 2 0 0 0 Z", lin("v", [[0, o.fire[2]], [0.5, o.fire[1]], [1, o.fire[0]]])) + p("M0 0 C-2.4 -1 -2.6 -4 -.8 -6 C.4 -7.4 .6 -8.6 .6 -9.6 C3 -7 3.4 -3.6 2.4 -1.6 C1.8 -.4 1 0 0 0 Z", "#fffbe0", 'opacity=".9"') + "</g>"; }).join("") +
+      // 腳
+      both(p("M31 84 L24 101 H30 L41 90 Z", rim)) +
+      // 把手
+      both(o.handle) +
+      // 鍋身
+      p("M16 42 C13 66 26 96 60 96 C94 96 107 66 104 42 Z", body) + (o.deco || "") +
+      ln("M22 50 C22 66 30 80 42 88", "#fff", 3, 0.32) + ln("M100 52 C99 66 92 78 82 85", o.back, 2.4, 0.55) +
+      // 鍋口與藥水
+      el(60, 41, 47, 12.5, rim) + el(60, 40, 41.5, 9.4, "#0c0618") + el(60, 41.4, 40, 8.2, liq) +
+      el(45, 39.6, 13, 2.2, "#fff", -3, 'opacity=".35"') +
+      [[34, 41, 3.4], [43, 44.6, 2.4], [74, 43.6, 4], [83, 40, 2.6], [64, 38, 2.2], [56, 43.6, 1.8]].map(function (q) { return ci(q[0], q[1], q[2], o.bub, 'stroke="#fff" stroke-opacity=".55" stroke-width=".7"') + ci(q[0] - q[2] * 0.3, q[1] - q[2] * 0.35, q[2] * 0.28, "#fff"); }).join("") +
+      // 溢出來的藥水
+      p("M22 47 C24 49 27 50.6 30 51.8 C30 57 29.4 61 27 61 C24.6 61 24.6 56 23.6 53 C23 51 22 49 22 47 Z", drip) + p("M84 51.6 C87 50.6 90 49.6 92.6 48.4 C92.8 53 93 59 90.8 63 C89 66 86.4 65 86.2 61 C86 57 85 54 84 51.6 Z", drip) + ln("M26.6 53.6 V57.6 M89.4 53.6 V60", "#fff", 1, 0.55) +
+      ln("M15 44 C22 54 98 54 105 44", "#fff", 1.2, 0.35);
+  }
+  var ring = function (c1, c2) { return p("M17 50 C6 46 2 56 6 65 C9 71 16 70 19 65", "none", 'stroke="' + c2 + '" stroke-width="5.4" stroke-linecap="round"') + p("M17 50 C6 46 2 56 6 65 C9 71 16 70 19 65", "none", 'stroke="' + c1 + '" stroke-width="2.6" stroke-linecap="round"'); };
+  S.copper = pot({
+    body: [[0, "#ffdcb8"], [0.22, "#f09a5c"], [0.6, "#a8481e"], [1, "#3d120a"]], rim: [[0, "#ffd9b0"], [0.5, "#c8662f"], [1, "#5e2110"]], liq: [[0, "#ffd0c0"], [0.35, "#ff4f5e"], [1, "#8c0c2c"]], bub: "rgba(255,140,150,.75)",
+    fire: ["#ff5a1f", "#ff9a2e", "#ffd84d"], back: "#ffc090", handle: ring("#ffb27a", "#5e2110"),
+    deco: [[33, 60], [42, 64], [51, 67], [60, 68], [69, 67], [78, 64], [87, 60], [37, 71], [46, 75], [55, 77], [65, 77], [74, 75], [83, 71], [44, 84], [53, 87], [67, 87], [76, 84]].map(function (q) { return el(q[0], q[1], 3, 2.2, "#5a1c0c", 0, 'opacity=".2"') + el(q[0] - 0.4, q[1] + 1.1, 2.6, 1.3, "#ffd2a8", 0, 'opacity=".28"'); }).join(""),
+  });
+  S.iron = pot({
+    body: [[0, "#b6bbd6"], [0.2, "#646984"], [0.6, "#2c2f45"], [1, "#0b0c18"]], rim: [[0, "#c6cbe4"], [0.45, "#54586f"], [1, "#171926"]], liq: [[0, "#ffffff"], [0.4, "#d5c8ff"], [1, "#6a55c0"]], bub: "rgba(240,232,255,.8)",
+    fire: ["#5a2bd6", "#a06bff", "#f0c8ff"], back: "#9fa8ff", handle: ring("#9aa0bd", "#14151f"),
+    deco: ln("M19 58 C30 69 90 69 101 58", "#0b0c18", 5.4, 0.55) + ln("M19.4 56.6 C30 67.4 90 67.4 100.6 56.6", "#8a90ae", 1.2, 0.6) + both([[27, 62.6], [38, 65.8], [50, 67.2]].map(function (q) { return ci(q[0], q[1], 1.9, rad(".35", ".3", ".8", [[0, "#e6e9fa"], [1, "#4a4e66"]])); }).join("")),
+  });
+  S.silver = pot({
+    body: [[0, "#ffffff"], [0.25, "#d5dcf0"], [0.6, "#8089ab"], [1, "#2b3150"]], rim: [[0, "#ffffff"], [0.5, "#b3bbd8"], [1, "#4c547a"]], liq: [[0, "#f0ffc8"], [0.35, "#5ae070"], [1, "#0c6f42"]], bub: "rgba(170,255,170,.8)",
+    fire: ["#0f9aa8", "#3ee8d8", "#d6fff0"], back: "#e8f2ff",
+    handle: p("M17 49 C8 43 1 50 4 57 C6 62 12 61 11 56 C14 62 10 70 17 70", "none", 'stroke="#4c547a" stroke-width="5" stroke-linecap="round"') + p("M17 49 C8 43 1 50 4 57 C6 62 12 61 11 56 C14 62 10 70 17 70", "none", 'stroke="#eef2ff" stroke-width="2.3" stroke-linecap="round"'),
+    deco: both(ln("M24 60 C32 56 36 62 31 66 C27 68 25 64 28.4 63 M34 70 C42 64 48 70 43 75 C39 78 36 74 39.6 72.6", "#3b4468", 1.4, 0.6)) + both(leaf(52, 88, 12, 3.4, -58, "#5a6488", "#fff")),
+  });
+
+  // 金櫃：打開的寶箱，裡面堆著金塊
+  S.gold = (function () {
+    var wood = lin("v", [[0, "#d08a4a"], [0.5, "#8a4a20"], [1, "#3d1a0c"]]), lid = lin("v", [[0, "#f0b070"], [0.5, "#9a5426"], [1, "#4a200e"]]);
+    function bar(x, y, r) { return '<g transform="translate(' + x + " " + y + ") rotate(" + r + ')">' + p("M-8 4 L-5.4 -3 H5.4 L8 4 Z", GOLD) + p("M-5.4 -3 L-3.4 -5.6 H7 L5.4 -3 Z", "#fff6c4") + p("M5.4 -3 L7 -5.6 L10 1.4 L8 4 Z", "#a86a00") + "</g>"; }
+    return el(60, 98, 46, 5, "#000", 0, 'opacity=".45"') + ci(60, 46, 44, rad(".5", ".5", ".5", [[0, "#ffd84d", 0.6], [1, "#ffd84d", 0]])) +
+      p("M18 50 C16 22 30 10 60 10 C90 10 104 22 102 50 Z", lid) + p("M26 50 C25 30 36 20 60 20 C84 20 95 30 94 50 Z", "#2a0f08") + p("M26 50 C25 30 36 20 60 20 C84 20 95 30 94 50 Z", rad(".5", "1", ".9", [[0, "#ffd84d", 0.75], [1, "#ffd84d", 0]])) + ln("M20 46 C19 24 32 13 60 13 C88 13 101 24 100 46", "#ffe2b8", 1.6, 0.6) +
+      both(p("M36 14 L43 11.4 L47 21.6 L41 24.4 Z", GOLD)) +
+      bar(38, 50, -14) + bar(82, 49, 12) + bar(52, 44, 6) + bar(69, 43, -8) + bar(60, 37, 2) + bar(46, 52, 4) + bar(75, 52, -4) + bar(60, 51, 0) + star(74, 32, 5, "#fff") + star(40, 40, 3.6, "#fff", 0.9) +
+      '<rect x="15" y="54" width="90" height="42" rx="4" fill="' + wood + '"/>' + ln("M17 68 H103 M17 82 H103", "#2a0f08", 1.4, 0.5) + '<rect x="13" y="51" width="94" height="8" rx="3" fill="' + GOLDH + '"/><rect x="13" y="89" width="94" height="8" rx="3" fill="' + GOLDH + '"/><rect x="24" y="52" width="9" height="44" fill="' + GOLDH + '"/><rect x="87" y="52" width="9" height="44" fill="' + GOLDH + '"/>' + both(ci(28.5, 63, 1.5, "#7a4a00") + ci(28.5, 84, 1.5, "#7a4a00"));
+  })();
+
+  // 藥櫃：玻璃門的小櫥櫃，架上有三色藥瓶
+  S.ing = (function () {
+    var wood = lin("h", [[0, "#8a4f7a"], [0.5, "#5c2f66"], [1, "#2c1440"]]), woodL = lin("v", [[0, "#d59ad0"], [1, "#6a3878"]]);
+    function jar(x, y, f, s) { s = s || 1; return '<g transform="translate(' + x + " " + y + ") scale(" + s + ')">' + p("M-6 -12 H6 C8 -11 8.4 -9 8.4 -7 V-2 C8.4 -.6 7.4 0 6.4 0 H-6.4 C-7.4 0 -8.4 -.6 -8.4 -2 V-7 C-8.4 -9 -8 -11 -6 -12 Z", f, 'stroke="#fff" stroke-opacity=".55" stroke-width=".8"') + '<rect x="-5.6" y="-16" width="11.2" height="4.4" rx="1.4" fill="#e6c08a"/>' + ln("M-5.6 -9 V-3.6", "#fff", 1.5, 0.75) + "</g>"; }
+    return el(60, 99, 44, 4.6, "#000", 0, 'opacity=".45"') + p("M22 16 C34 4 46 10 60 3 C74 10 86 4 98 16 Z", woodL) + ci(60, 11.4, 3.4, GOLD) +
+      '<rect x="17" y="14" width="86" height="84" rx="5" fill="' + wood + '"/><rect x="23" y="20" width="74" height="60" rx="3" fill="#140822"/>' + '<rect x="23" y="20" width="74" height="60" rx="3" fill="' + rad(".5", ".4", ".7", [[0, "#ff9be6", 0.42], [1, "#ff9be6", 0]]) + '"/>' +
+      jar(36, 46, RED) + jar(60, 46, WHT) + jar(84, 46, GRN) + '<rect x="23" y="46" width="74" height="4" fill="' + woodL + '"/>' + jar(34, 76, GRN, 0.95) + jar(51, 76, RED, 0.95) + jar(69, 76, GRN, 0.95) + jar(86, 76, WHT, 0.95) + '<rect x="23" y="76" width="74" height="4" fill="' + woodL + '"/>' +
+      p("M23 20 H60 L34 80 H23 Z", "#fff", 'opacity=".07"') + '<rect x="17" y="14" width="86" height="84" rx="5" fill="none" stroke="#e0b0e6" stroke-opacity=".55" stroke-width="1.4"/>' + '<rect x="24" y="83.6" width="33" height="10.6" rx="2" fill="#3d1c50" stroke="#e0b0e6" stroke-opacity=".4"/><rect x="63" y="83.6" width="33" height="10.6" rx="2" fill="#3d1c50" stroke="#e0b0e6" stroke-opacity=".4"/>' + ci(40.5, 89, 1.8, GOLD) + ci(79.5, 89, 1.8, GOLD);
+  })();
+
+  // 魔咒書：攤開的大書，紙上浮出符文
+  S.book = (function () {
+    var page = lin("v", [[0, "#fff6e0"], [0.7, "#ecd3e8"], [1, "#bf98d6"]]), cov = lin("d", [[0, "#a45cff"], [0.5, "#5a22b0"], [1, "#240a58"]]);
+    return el(60, 96, 50, 5, "#000", 0, 'opacity=".45"') + ci(60, 44, 46, rad(".5", ".5", ".5", [[0, "#d98aff", 0.7], [1, "#d98aff", 0]])) +
+      p("M60 44 C44 32 22 32 5 40 V92 C24 86 44 88 60 97 C76 88 96 86 115 92 V40 C98 32 76 32 60 44 Z", cov) + both(p("M5 40 L14 37 L5 50 Z", GOLD) + p("M5 92 V80 L16 89.4 Z", GOLD)) +
+      p("M60 43 C46 31 26 31 11 37 V86 C28 81 46 83 60 92 C74 83 92 81 109 86 V37 C94 31 74 31 60 43 Z", page) + p("M60 43 C54 38 47 35 38 33.6 V81.4 C47 83 55 87 60 92 Z", lin("h", [[0, "#7a3fb0", 0], [1, "#5a2490", 0.5]])) + p("M60 43 C66 38 73 35 82 33.6 V81.4 C73 83 65 87 60 92 Z", lin("h", [[0, "#5a2490", 0.4], [1, "#7a3fb0", 0]])) + ln("M60 44 V91", "#8a5ab8", 1.4, 0.7) +
+      '<g fill="none" stroke="#8a2fd6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="34" cy="56" r="13"/><path d="M34 43 L45.2 62.6 H22.8 Z"/><circle cx="34" cy="56" r="3.4" fill="#ff5fd2" stroke="#8a2fd6"/></g>' + ln("M22 76 C30 74 40 75 50 79", "#8a5ab8", 1.4, 0.55) +
+      ln("M70 48 C80 43 91 42 101 44 M70 55 C80 50 91 49 101 51 M70 62 C80 57 91 56 101 58 M70 69 C80 64 91 63 101 65 M70 76 C78 72 85 71 92 71.4", "#8a5ab8", 1.6, 0.55) +
+      star(34, 22, 6, "#fff") + star(52, 14, 3.6, "#ffd6ff", 0.9) + star(80, 20, 4.6, "#fff", 0.9) + star(95, 12, 2.8, "#ffd6ff", 0.8) + ln("M44 28 C46 20 42 14 46 6", "#f0c8ff", 1.4, 0.5) + ln("M72 28 C68 22 74 14 69 6", "#f0c8ff", 1.4, 0.45);
+  })();
+
+  // 烏鴉：側身停著，羽毛有藍紫光澤（viewBox 0 0 120 104）
+  S.raven = (function () {
+    var b = lin("d", [[0, "#8f8ce0"], [0.3, "#3d3a78"], [1, "#0d0b22"]]), w = lin("d", [[0, "#a5b4ff"], [0.35, "#3f4494"], [1, "#100e2c"]]);
+    return p("M52 92 L50 103 M50 103 L44 104 M50 103 L56 104 M64 92 L64 103 M64 103 L58 104 M64 103 L70 104", "none", 'stroke="#c9a15a" stroke-width="3" stroke-linecap="round"') +
+      p("M34 76 L4 98 L14 98 L8 104 L22 102 L44 88 Z", w) +
+      p("M86 10 C74 6 62 12 59 24 C57 32 50 37 42 44 C28 56 24 72 32 84 C40 95 62 98 74 88 C86 78 88 62 86 48 C85 40 90 36 92 30 C94 26 94 22 93 19 C92 14 90 11 86 10 Z", b) +
+      p("M92 18 C100 17 109 21 116 29 C108 29 99 31 92 31 C93 27 93 22 92 18 Z", lin("v", [[0, "#8d90b0"], [0.5, "#3a3c58"], [1, "#12121f"]])) + ln("M93 25 C100 25 108 26.4 114 28.6", "#0b0a18", 1.1, 0.8) +
+      p("M50 42 C34 52 24 70 22 90 C30 88 34 84 38 82 C38 88 36 92 34 95 C44 92 50 86 54 82 C54 86 53 89 52 92 C64 84 70 68 68 54 C66 45 58 39 50 42 Z", w) + ln("M50 48 C40 56 33 67 30 79 M57 51 C50 60 45 70 43 81 M62 56 C59 66 57 73 54 80", "#c6ceff", 1.5, 0.45) +
+      ln("M62 18 C65 13 73 10 80 11", "#d6daff", 2, 0.6) + ln("M84 44 C88 60 84 76 74 85", "#b99cff", 2, 0.6) +
+      ci(82, 21, 4.4, "#0b0a18") + ci(82, 21, 3.2, rad(".4", ".35", ".8", [[0, "#fffbd0"], [0.5, "#ffd23f"], [1, "#d07a00"]])) + ci(82.6, 21, 1.5, "#140a00") + ci(81.4, 19.8, 0.8, "#fff");
+  })();
+
+  var sprite = '<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><defs>' + defs.join("") + "</defs>" +
+    Object.keys(S).map(function (k) { return '<symbol id="wba-' + k + '" viewBox="0 0 120 104"' + (/^(gold|ing|book|raven|copper|iron|silver)$/.test(k) ? ' overflow="visible"' : "") + ">" + S[k] + "</symbol>"; }).join("") + "</svg>";
+  function art(k, cls) { return S[k] ? '<svg class="wba' + (cls ? " " + cls : "") + '" viewBox="0 0 120 104" aria-hidden="true"><use href="#wba-' + k + '"/></svg>' : ""; }
+  if (typeof window !== "undefined") {
+    window.MK_WB = art;
+    var put = function () { if (!document.getElementById("mk-wb-sprite")) { var d = document.createElement("div"); d.id = "mk-wb-sprite"; d.innerHTML = sprite; document.body.insertBefore(d, document.body.firstChild); } };
+    if (document.body) put(); else document.addEventListener("DOMContentLoaded", put);
+  }
+  if (typeof module !== "undefined") module.exports = { art: art, sprite: sprite, names: Object.keys(S) };
 })();
 
 ;
@@ -15055,8 +15489,9 @@ MKHost.prototype.flush = function () {
     if (rulesOpen) h += rulesCard(S.mode, true);
     if (blocked) h += '<button class="bigbtn" data-a="playBlocked">🔊 瀏覽器擋住了原曲，點這裡播放</button>';
     var targetMode = !relay && !!sel && S.turnId === S.me && !S.pending;
+    // 魔女的佳釀的分數、材料都在自己的座位區，上面不重複列
     h += '<div class="players">';
-    S.players.forEach(function (p) {
+    if (S.mode !== "brew" || !party) S.players.forEach(function (p) {
       var cls = "pl" + (p.id === S.turnId ? " turn" : "") + (p.alive ? "" : " dead");
       var pickable = targetMode && p.alive && p.id !== S.me;
       if (pickable) cls += " pickable";
@@ -15064,7 +15499,6 @@ MKHost.prototype.flush = function () {
       h += '<div class="nm">' + esc(p.name) + (p.id === S.me ? ' <span class="tag me">你</span>' : "") + "</div>";
       if (S.party && S.party.score && S.party.seats && ["big2", "sevens", "fishing", "chinese", "holdem", "blackjack", "tenhalf", "mjtw", "mjjp"].indexOf(S.mode) >= 0) h += '<div class="hp" style="color:var(--warn)">' + (S.party.score[p.id] || 0) + ({ sevens: " 點", holdem: " 籌碼", blackjack: " 籌碼", tenhalf: " 籌碼", mjjp: " 點" }[S.mode] || " 分") + "</div>";
       else if (S.mode === "masq" && S.party) h += '<div class="hp" style="color:var(--warn)">💰 ' + (S.party.coins[p.id] || 0) + " / " + S.party.goal + "</div>";
-      else if (S.mode === "brew" && S.party && S.party.players[p.id]) h += '<div class="hp" style="color:var(--warn)">' + S.party.players[p.id].pts + " 分</div>";
       else if (S.mode === "nimmt" && S.party) h += '<div class="hp" style="color:var(--warn)">🐮 ' + (S.party.heads[p.id] || 0) + " 頭</div>";
       else if (S.mode === "roach" && S.party) h += '<div class="hp" style="color:var(--warn)">最多同種 ' + Math.max.apply(null, S.party.front[p.id] || [0]) + " / 4</div>";
       else if (S.mode === "letter" && S.party) h += '<div class="hp" style="color:var(--warn)">💌 ' + (S.party.tokens[p.id] || 0) + " / " + S.party.goal + (S.party.out[p.id] ? "・出局" : "") + "</div>";
@@ -16018,77 +16452,159 @@ MKHost.prototype.flush = function () {
   }
 
   // ── 魔女的佳釀 ──
-  var wbSel = [], wbCount = { r: 0, w: 0, g: 0 }, wbKey = null;
-  var WB_DOT = { r: "🔴", w: "⚪", g: "🟢" };
-  function wbCost(c) { return ["r", "w", "g"].map(function (k) { return c[k] ? '<span class="wb-ing ' + k + '">' + c[k] + "</span>" : ""; }).join(""); }
-  function wbRes(R) { return '<span class="wb-ing r">' + R.r + '</span><span class="wb-ing w">' + R.w + '</span><span class="wb-ing g">' + R.g + '</span><span class="wb-gold">🪙' + R.gold + '</span><span class="wb-vial">🧪' + R.vial + "</span>"; }
-  function wbRole(P, k, attrs, cls) {
-    var r = P.roles[k];
-    return "<" + (attrs ? "button " + attrs : "div") + ' class="wb-role c-' + r.c + (cls ? " " + cls : "") + '"><b>' + r.n + '</b><small>我才是：' + r.full + "</small><small>就這樣吧：" + r.fav + "</small></" + (attrs ? "button" : "div") + ">";
+  // 插圖在 wbart.js（角色、鍋子、櫃子、魔咒書、烏鴉），小圖示在 icons.js（e-wbr 狼血、e-wbw 蛇毒、e-wbg 藥草汁、e-wbgold、e-wbvial）
+  var wbSel = [], wbCount = { r: 0, w: 0, g: 0 }, wbKey = null, wbLook = null;
+  function WA(k, cls) { return window.MK_WB ? window.MK_WB(k, cls) : ""; }
+  function wbI(k) { return GI("e-wb" + k, "e"); }
+  function wbN(k, n) { return '<span class="wb-n">' + wbI(k) + "<b>" + n + "</b></span>"; }
+  function wbCost(c) { return ["r", "w", "g"].map(function (k) { return c[k] ? wbN(k, c[k]) : ""; }).join(""); }
+  // 能力的圖示寫法：左邊付出 → 右邊得到
+  var WB_AR = '<i class="ar">›</i>';
+  function wbFx(P, k, full) {
+    var r = P.roles[k], g3 = { wolf: "r", snake: "w", herb: "g" }[k];
+    if (g3) return full ? wbI(g3) + wbI(g3) + wbI(g3) : wbI(g3);
+    if (k === "alch") return wbI("any") + WB_AR + wbN("gold", full ? 5 : 2);
+    if (k === "fort") return wbI("gold") + WB_AR + (full ? wbI("vial") + wbI("vial") : wbI("vial"));
+    if (k === "assist") return wbI("gold") + WB_AR + wbN("any", full ? 3 : 1);
+    if (r.stack) return wbI("any") + (full ? "" : wbN("gold", 2)) + WB_AR + WA(r.stack, "mi");
+    if (k === "cutpurse") return full ? '<em>每人⅓</em>' + wbI("gold") + WB_AR + WA("gold", "mi") : "<em>少交</em>" + wbN("gold", 1);
+    if (k === "monk") return full ? '<em>每人¼</em>' + wbI("any") + WB_AR + WA("ing", "mi") : "<em>少交</em>" + wbN("any", 1);
+    return full ? WA("book", "mi") + "<em>施咒</em>" : wbI("gold");
+  }
+  // 角色牌。kind：""＝直式（圖示說明）、"wide"＝橫式（文字說明）、"big"＝桌上那張、"mini"＝只看名字
+  function wbRole(P, k, attrs, cls, kind) {
+    var r = P.roles[k], T = attrs ? "button" : "div", txt = kind === "wide" || kind === "big";
+    var aria = ' aria-label="' + r.n + "。搶：" + r.full + "。讓：" + r.fav + '"';
+    return "<" + T + (attrs ? " " + attrs + aria : "") + ' class="wb-role c-' + r.c + (kind ? " " + kind : "") + (cls ? " " + cls : "") + '"><span class="wb-art">' + WA(k) + '</span><span class="wb-body"><b>' + r.n + "</b>" +
+      (kind === "mini" ? "" : '<span class="wb-fx claim"><i class="tg">搶</i>' + (txt ? "<span>" + r.full + "</span>" : '<span class="ics' + (k === "cutpurse" || k === "monk" ? " tight" : "") + '">' + wbFx(P, k, true) + "</span>") + '</span><span class="wb-fx favor"><i class="tg">讓</i>' + (txt ? "<span>" + r.fav + "</span>" : '<span class="ics' + (r.stack ? " tight" : "") + '">' + wbFx(P, k, false) + "</span>") + "</span>") +
+      "</span></" + T + ">";
   }
   function wbPicker(P, A, mode) {
     var R = P.players[S.me].res, total = wbCount.r + wbCount.g + wbCount.w;
     var h = '<div class="wb-picker">' + ["r", "w", "g"].map(function (c) {
-      var max = mode === "pay" ? R[c] : 99;
-      return '<div><span class="wb-ing ' + c + '">' + P.ing[c] + '</span><button class="btn small" data-a="wbAdj" data-v="' + c + ':-1"' + (wbCount[c] ? "" : " disabled") + '>－</button><b>' + wbCount[c] + '</b><button class="btn small" data-a="wbAdj" data-v="' + c + ':1"' + (total < A.n && wbCount[c] < max ? "" : " disabled") + ">＋</button></div>";
+      var max = mode === "pay" || mode === "add" ? R[c] : 99;
+      return '<div class="k-' + c + (wbCount[c] ? " on" : "") + '"><span class="ic0">' + wbI(c) + "</span><span class=\"nm\">" + P.ing[c] + "</span><small>你有 " + R[c] + '</small><div class="st"><button class="btn small" data-a="wbAdj" data-v="' + c + ':-1" aria-label="少一份' + P.ing[c] + '"' + (wbCount[c] ? "" : " disabled") + ">－</button><b>" + wbCount[c] + '</b><button class="btn small" data-a="wbAdj" data-v="' + c + ':1" aria-label="多一份' + P.ing[c] + '"' + (total < A.n && wbCount[c] < max ? "" : " disabled") + ">＋</button></div></div>";
     }).join("") + "</div>";
-    return h + '<div class="row" style="justify-content:center;gap:8px"><button class="btn primary" data-a="wbAns"' + (total === A.n ? "" : " disabled") + ">確定（" + total + " / " + A.n + "）</button>" + (mode === "add" ? '<button class="btn ghost" data-a="wbSkip">不補了</button>' : "") + "</div>";
+    return h + '<div class="wb-acts"><button class="btn primary" data-a="wbAns"' + (total === A.n ? "" : " disabled") + ">確定（" + total + " / " + A.n + "）</button>" + (mode === "add" ? '<button class="btn ghost" data-a="wbSkip">不補了</button>' : "") + "</div>";
+  }
+  function wbIngBtn(P, c, have) { return '<button class="wb-ingbtn k-' + c + '" data-a="wbColor" data-v="' + c + '">' + wbI(c) + "<b>" + P.ing[c] + "</b><small>你有 " + have + "</small></button>"; }
+  // 夜空與樹枝：每出現一張烏鴉牌，就有一隻烏鴉停上來
+  function wbSky(P) {
+    var n = Math.max(4, Math.min(7, P.ravens)), w = 236 / n, h = '<svg class="wb-sky" viewBox="0 0 356 74" preserveAspectRatio="xMidYMid slice" role="img" aria-label="烏鴉 ' + P.ravens + ' 隻，到 4 隻這組打完就結束"><defs>' +
+      '<linearGradient id="wbsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1048"/><stop offset=".6" stop-color="#4a2580"/><stop offset="1" stop-color="#7a3590"/></linearGradient><radialGradient id="wbmo" cx=".4" cy=".36" r=".7"><stop offset="0" stop-color="#fffbe6"/><stop offset=".6" stop-color="#ffe59a"/><stop offset="1" stop-color="#e8a94a"/></radialGradient>' +
+      '<radialGradient id="wbmh"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".6"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient><linearGradient id="wbbr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4a8a"/><stop offset="1" stop-color="#1a0d2e"/></linearGradient></defs>' +
+      '<rect width="356" height="74" fill="url(#wbsk)"/><g fill="#fff">' + [[18, 14, 1], [52, 8, 0.8], [96, 16, 1.1], [140, 7, 0.8], [186, 13, 1], [226, 6, 0.7], [262, 20, 0.9], [338, 12, 1], [350, 40, 0.8], [8, 40, 0.8]].map(function (q) { return '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="' + q[2] + '" opacity=".8"/>'; }).join("") + "</g>" +
+      '<circle cx="306" cy="30" r="46" fill="url(#wbmh)"/><circle cx="306" cy="30" r="21" fill="url(#wbmo)"/><ellipse cx="299" cy="24" rx="4.4" ry="3" fill="#d79a3c" opacity=".3"/><ellipse cx="314" cy="36" rx="3.4" ry="4.4" fill="#d79a3c" opacity=".25"/>' +
+      '<path d="M0 74 V66 L12 58 L22 65 L34 50 L46 64 L58 58 L70 66 L90 60 L104 68 H220 L236 60 L250 66 L262 54 L276 64 L290 58 L306 67 L322 55 L338 65 L356 58 V74 Z" fill="#150a2c" opacity=".75"/>' +
+      '<path d="M0 50 C40 58 90 60 140 57 C190 54 226 56 262 49 C266 48 268 51 264 53 C230 62 190 60 142 63 C90 67 40 66 0 62 Z" fill="url(#wbbr)"/><path d="M34 56 C40 48 44 42 43 34 C48 42 46 50 42 57 Z M214 55 C224 50 232 42 234 33 C238 43 232 52 222 57 Z M118 61 C122 66 128 69 136 70 C128 72 118 69 112 62 Z" fill="#3d2560"/><path d="M2 51 C44 59 92 61 140 58 C190 55 226 57 258 50.4" fill="none" stroke="#c9a6ff" stroke-width="1" opacity=".6"/>';
+    for (var i = 0; i < n; i++) {
+      var x = 14 + i * w + w / 2 - 22, on = i < P.ravens, y = 18 + [0.6, 1.4, 0.6, 0, -0.6, -2, -3][i];
+      h += '<g id="wbrv' + i + (on ? "on" : "") + '" class="wb-rv' + (on ? " on" : "") + '"><use href="#wba-raven" x="' + x.toFixed(1) + '" y="' + y + '" width="46" height="40"/></g>';
+    }
+    return h + "</svg>";
+  }
+  function wbGot(c) { return '<span class="wb-got"' + (c.raven ? ' data-rv="1"' : "") + ">" + WA(c.t, "mi") + "<b>" + c.pts + "</b>" + (c.raven ? GI("e-raven", "e rv") : "") + "</span>"; }
+  function wbBoard(P) {
+    var bub = '<i class="bub b1"></i><i class="bub b2"></i><i class="bub b3"></i>';
+    var h = '<div class="wb-board"><div class="wb-top">' + wbSky(P) + '<div class="wb-cap"><span>' + GI("e-raven", "e") + "烏鴉 <b>" + P.ravens + "</b> / 4</span><span>這組打完滿 4 隻就結束</span></div></div>";
+    h += '<div class="wb-shelf">' + ["copper", "iron", "silver"].map(function (k) {
+      var t = P.tops[k], T = t.top;
+      return '<div class="wb-it s-' + k + (T ? "" : " out") + '"><div class="wb-pic">' + (T ? bub : "") + WA(k) + (T ? '<b class="wb-pt">' + T.pts + "<small>分</small></b>" + (T.raven ? WA("raven", "perch") : "") : '<b class="wb-sold">賣完了</b>') + '</div><div class="wb-nm">' + P.stackNames[k] + (T ? "<small>剩 " + t.left + "</small>" : "") + '</div><div class="wb-tag">' + (T ? wbCost(T) : "—") + "</div></div>";
+    }).join("") + "</div>";
+    h += '<div class="wb-shelf two">' + ["gold", "ing"].map(function (k) {
+      var t = P.tops[k], T = t.top, pool = [];
+      if (k === "gold") for (var i = 0; i < P.pool.gold; i++) pool.push("gold");
+      else ["r", "w", "g"].forEach(function (c) { for (var j = 0; j < P.pool.ing[c]; j++) pool.push(c); });
+      var pips = "";
+      if (T) for (var q = 0; q < T.need; q++) pips += pool[q] ? "<i class=\"on\">" + wbI(pool[q]) + "</i>" : "<i></i>";
+      return '<div class="wb-it v-' + k + (T ? "" : " out") + '"><div class="wb-pic">' + WA(k) + (T ? '<b class="wb-pt">' + T.pts + "<small>分</small></b>" + (T.raven ? WA("raven", "perch") : "") : '<b class="wb-sold">拿光了</b>') + '</div><div class="wb-nm">' + P.stackNames[k] + (T ? "<small>" + pool.length + " / " + T.need + "</small>" : "") + '</div><div class="wb-pips">' + pips + "</div></div>";
+    }).join("") + '<div class="wb-it v-book"><div class="wb-pic"><span class="wb-halo"></span>' + WA("book") + '</div><div class="wb-nm">' + esc(P.spell.n) + '</div><div class="wb-sp">' + esc(P.spell.d) + "</div></div></div></div>";
+    return h;
+  }
+  function wbOff(id) { var p = P(id); return p ? (p.left ? "已離開" : p.connected ? "" : "離線") : ""; }
+  function wbBench(P, id) { // 我的工作桌：材料、金塊、試管、收集到的藥水
+    var p = P.players[id], R = p.res;
+    return '<div class="wb-bench"><div class="wb-bh"><b>' + N(id) + '</b><span class="tag me">你</span><span class="wb-score">' + p.pts + "<small>分</small></span></div><div class=\"wb-jars\">" +
+      [["r", P.ing.r, R.r], ["w", P.ing.w, R.w], ["g", P.ing.g, R.g], ["gold", "金塊", R.gold], ["vial", "試管 1分", R.vial]].map(function (q) { return '<div class="k-' + q[0] + (q[2] ? "" : " zero") + '">' + wbI(q[0]) + "<b>" + q[2] + "</b><small>" + q[1] + "</small></div>"; }).join("") +
+      "</div>" + (p.cards.length ? '<div class="wb-gots"><small>收集到的藥水</small>' + p.cards.map(wbGot).join("") + "</div>" : "") + "</div>";
+  }
+  function wbSeat(P, id, hold) {
+    var p = P.players[id], R = p.res, off = wbOff(id);
+    return '<div class="wb-seat' + (hold ? " hold" : "") + '"><div class="wb-bh"><b>' + N(id) + '</b><span class="wb-score">' + p.pts + '<small>分</small></span></div><div class="wb-row">' + wbN("r", R.r) + wbN("w", R.w) + wbN("g", R.g) + '</div><div class="wb-row">' + wbN("gold", R.gold) + wbN("vial", R.vial) +
+      "<small>" + (off || (P.step === "pick" ? (p.picked ? "✓ 挑好了" : "挑選中…") : "手牌 " + p.hand)) + "</small></div>" + (p.cards.length ? '<div class="wb-gots">' + p.cards.map(wbGot).join("") + "</div>" : "") + "</div>";
+  }
+  // 這一輪：中間是被搶的角色，旁邊是每個人喊的話
+  function wbRound(P) {
+    var R0 = P.round, r = P.roles[R0.role], said = {}, last = R0.table.length - 1;
+    var h = '<div class="wb-table c-' + r.c + '"><div class="wb-mid" id="wbmid-' + R0.role + '">' + wbRole(P, R0.role, null, "", "big") + '</div><div class="wb-calls">';
+    R0.table.forEach(function (t, i) {
+      said[t.pid] = 1;
+      var hold = t.pid === R0.holder && t.kind === "claim";
+      h += '<div id="wbc-' + i + "-" + t.kind + '" class="wb-call ' + t.kind + (hold ? " hold" : t.kind === "claim" ? " lost" : "") + (i === last ? " new" : "") + '"><small>' + N(t.pid) + (hold ? " 👑" : t.kind === "claim" ? "・被搶走了" : "") + "</small><span>" + (t.kind === "claim" ? (t.pid === R0.leader ? "我是" : "我才是") + r.n + "！" : t.kind === "favor" ? "就這樣吧" : "沒有這張") + "</span></div>";
+    });
+    if (P.step === "follow") P.order.slice(P.order.indexOf(R0.leader)).concat(P.order.slice(0, P.order.indexOf(R0.leader))).forEach(function (id) {
+      if (said[id]) return;
+      h += '<div class="wb-call wait' + (id === R0.current ? " now" : "") + '"><small>' + N(id) + "</small><span>" + (id === R0.current ? '<i class="dots"><i></i><i></i><i></i></i>' : "還沒輪到") + "</span></div>";
+    });
+    return h + "</div>" + (P.step === "follow" || (P.step === "ask" && P.ask.kind !== "vial") ? wbGoal(P) : "") + "</div>"; // 買完之後就不再顯示，免得看起來像還沒買
+  }
+  function wbGoal(P) {
+    var k = P.round.role, st = P.roles[k].stack, t, T, have;
+    if (st) { T = P.tops[st].top; return '<div class="wb-goal">' + WA(st) + "<span>" + P.stackNames[st] + "</span>" + (T ? '<span class="wb-cost">' + wbCost(T) + '</span><b class="wb-gp">' + T.pts + " 分" + (T.raven ? GI("e-raven", "e") : "") + "</b>" : "<em>賣完了</em>") + "</div>"; }
+    if (k === "cutpurse" || k === "monk") {
+      t = k === "monk" ? "ing" : "gold"; T = P.tops[t].top; have = t === "gold" ? P.pool.gold : P.pool.ing.r + P.pool.ing.w + P.pool.ing.g;
+      return '<div class="wb-goal">' + WA(t) + "<span>" + P.stackNames[t] + "</span>" + (T ? '<span class="wb-cost">' + wbN(t === "gold" ? "gold" : "any", have + " / " + T.need) + '</span><b class="wb-gp">' + T.pts + " 分" + (T.raven ? GI("e-raven", "e") : "") + "</b>" : "<em>拿光了</em>") + "</div>";
+    }
+    if (k === "warlock") return '<div class="wb-goal">' + WA("book") + "<span>" + esc(P.spell.n) + '</span><span class="wb-cost">' + esc(P.spell.d) + "</span></div>";
+    return "";
   }
   function brewView(P) {
     var me = S.me, h = "", R0 = P.round, mine = P.players[me];
     var key = P.step + "|" + (P.myAsk ? P.myAsk.kind + P.myAsk.n : "") + "|" + P.set;
-    if (key !== wbKey) { if (P.step !== "pick") wbSel = []; wbCount = { r: 0, w: 0, g: 0 }; wbKey = key; }
-    var head = P.step === "pick" ? "第 " + P.set + " 組：從 12 張角色裡挑 5 張" : P.step === "lead" ? (R0.leader === me ? "輪到你帶頭：出一張角色" : N(R0.leader) + " 帶頭出牌中…") : P.step === "follow" ? (P.mustFollow ? "你也有這張！要搶還是拿小好處？" : "等 " + N(R0.current) + " 決定…") : P.step === "ask" ? (P.ask.pid === me ? "請你選擇" : N(P.ask.pid) + " 正在選擇…") : P.step === "pause" ? N(R0.holder) + " 完成了" + P.roles[R0.role].n + "的行動" : "";
-    h += '<div class="head">' + head + "</div>";
-    // 桌面：鍋子、藥櫃、魔咒書
-    h += '<div class="wb-board">' + ["copper", "iron", "silver"].map(function (k) {
-      var t = P.tops[k];
-      return '<div class="wb-pot s-' + k + '"><b>' + P.stackNames[k] + "</b>" + (t.top ? '<div class="cost">' + wbCost(t.top) + '</div><div class="pts">' + t.top.pts + " 分" + (t.top.raven ? " 🐦‍⬛" : "") + "</div>" : '<div class="muted">賣完了</div>') + '<small>剩 ' + t.left + " 個</small></div>";
-    }).join("") + ["gold", "ing"].map(function (k) {
-      var t = P.tops[k], have = k === "gold" ? P.pool.gold : P.pool.ing.r + P.pool.ing.w + P.pool.ing.g;
-      return '<div class="wb-pot s-' + k + '"><b>' + P.stackNames[k] + "</b>" + (t.top ? '<div class="cost">' + (k === "gold" ? "金塊" : "材料") + " " + have + " / " + t.top.need + '</div><div class="pts">' + t.top.pts + " 分" + (t.top.raven ? " 🐦‍⬛" : "") + "</div>" : '<div class="muted">拿光了</div>') + '<small>剩 ' + t.left + " 個</small></div>";
-    }).join("") + '<div class="wb-pot s-spell"><b>📖 魔咒書</b><div class="pts">' + esc(P.spell.n) + "</div><small>" + esc(P.spell.d) + "</small></div></div>";
-    h += '<div class="muted small-t" style="text-align:center">🐦‍⬛ 烏鴉 ' + P.ravens + " / 4・組結束時到 4 張就結束・試管每支 1 分</div>";
-    // 玩家
-    h += '<div class="wb-players">' + P.order.map(function (id) {
-      var p = P.players[id], rv = p.cards.filter(function (c) { return c.raven; }).length;
-      return '<div class="wb-pl' + (R0 && R0.holder === id && P.step !== "pick" ? " hold" : "") + '"><b>' + N(id) + (id === me ? "（你）" : "") + '</b><span class="wb-pts">' + p.pts + " 分</span><div class=\"wb-res\">" + wbRes(p.res) + '</div><small>藥水 ' + p.cards.length + " 張" + (rv ? "・🐦‍⬛" + rv : "") + (P.step === "pick" ? (p.picked ? "・已挑好" : "・挑選中") : "・手牌 " + p.hand) + "</small></div>";
-    }).join("") + "</div>";
-    if (P.last) h += '<div class="desc">' + esc(P.last.text) + "</div>";
+    if (key !== wbKey) { if (P.step !== "pick") wbSel = []; wbCount = { r: 0, w: 0, g: 0 }; wbLook = null; wbKey = key; }
+    var head = P.step === "pick" ? (P.picked ? "挑好了！等其他人…" : "第 " + P.set + " 組：從 12 張角色裡挑 5 張") : P.step === "lead" ? (R0.leader === me ? "輪到你帶頭：出一張角色" : N(R0.leader) + " 帶頭出牌中…") : P.step === "follow" ? (P.mustFollow ? "你也有這張！要搶還是拿小好處？" : "等 " + N(R0.current) + " 決定…") : P.step === "ask" ? (P.ask.pid === me ? "請你選擇" : N(P.ask.pid) + " 正在選擇…") : P.step === "pause" ? N(R0.holder) + " 完成了" + P.roles[R0.role].n + "的行動" : "這局的佳釀完成了";
+    h += '<div class="wb"><div class="head">' + head + "</div>";
+    if (P.last) h += '<div class="wb-last">' + esc(P.last.text) + "</div>";
     h += timerBar();
+    var table = wbBoard(P), bench = mine ? wbBench(P, me) : "";
+    if (P.step === "pick") h += table + bench;
     // 這一輪
-    if (R0 && R0.role && P.step !== "pick") {
-      h += '<div class="wb-table">' + wbRole(P, R0.role, null, "big") + '<div class="wb-calls">' + R0.table.map(function (t) {
-        return '<div class="' + t.kind + (t.pid === R0.holder ? " hold" : "") + '">' + N(t.pid) + "：" + (t.kind === "claim" ? (t.pid === R0.leader ? "我是" : "我才是") + P.roles[R0.role].n + "！" : t.kind === "favor" ? "就這樣吧" : "（沒有這張）") + "</div>";
-      }).join("") + "</div></div>";
-    }
+    if (R0 && R0.role && P.step !== "pick") h += wbRound(P);
     // 挑角色
-    if (P.step === "pick") {
-      if (P.picked) h += '<div class="waiting">挑好了！等其他人…</div><div class="wb-hand">' + P.hand.map(function (k) { return wbRole(P, k); }).join("") + "</div>";
+    if (P.step === "pick" && mine) {
+      if (P.picked) h += '<div class="wb-sec">這組你帶的 5 張</div><div class="wb-hand mini">' + P.hand.map(function (k) { return wbRole(P, k, null, "", "mini"); }).join("") + "</div>";
       else {
+        h += '<div class="wb-pickbox"><div class="wb-sec"><span class="wb-lg claim"><i class="tg">搶</i>喊「我才是」拿大好處</span><span class="wb-lg favor"><i class="tg">讓</i>說「就這樣吧」拿小好處</span></div>';
         h += '<div class="wb-grid">' + P.keys.map(function (k) {
           var blocked = P.blocked.indexOf(k) >= 0, on = wbSel.indexOf(k) >= 0;
-          return wbRole(P, k, blocked ? "disabled" : 'data-a="wbToggle" data-v="' + k + '"', (on ? "sel" : "") + (blocked ? " blocked" : ""));
+          return wbRole(P, k, blocked ? "disabled" : 'data-a="wbToggle" data-v="' + k + '" aria-pressed="' + on + '"', (on ? "sel" : "") + (blocked ? " blocked" : "") + (!on && !blocked && wbSel.length === 5 ? " dim" : ""));
         }).join("") + "</div>";
-        h += '<button class="btn primary full" data-a="wbPick"' + (wbSel.length === 5 ? "" : " disabled") + ">就用這 5 張（" + wbSel.length + " / 5）</button>";
+        var L = wbLook && P.roles[wbLook], slots = "";
+        for (var i = 0; i < 5; i++) slots += wbSel[i] ? '<i class="c-' + P.roles[wbSel[i]].c + '" id="wbsl-' + wbSel[i] + '">' + WA(wbSel[i]) + "</i>" : "<i class=\"em\">" + (i + 1) + "</i>";
+        h += '<div class="wb-tray">' + (L ? '<div class="wb-look c-' + L.c + '"><b>' + L.n + '</b><span><i class="tg">搶</i>' + L.full + '</span><span class="fv"><i class="tg">讓</i>' + L.fav + "</span></div>" : "") +
+          '<div class="wb-slots">' + slots + '<button class="btn primary" data-a="wbPick"' + (wbSel.length === 5 ? ">就這 5 張" : " disabled>還差 " + (5 - wbSel.length) + " 張") + "</button></div></div></div>";
       }
-      return h;
     }
-    if (P.step === "lead" && R0.leader === me) h += '<div class="muted small-t">點一張帶頭（你會說「我是○○」）</div><div class="wb-hand">' + P.hand.map(function (k) { return wbRole(P, k, 'data-a="wbLead" data-v="' + k + '"'); }).join("") + "</div>";
-    if (P.mustFollow) h += '<div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn bad" data-a="wbFollow" data-v="1">我才是' + P.roles[R0.role].n + "！</button><button class=\"btn\" data-a=\"wbFollow\" data-v=\"0\">就這樣吧（" + P.roles[R0.role].fav + "）</button></div><div class=\"muted small-t\" style=\"text-align:center\">搶了之後，後面的人還可以再搶走</div>";
+    if (P.step === "lead" && R0.leader === me) h += '<div class="wb-sec">點一張帶頭，你會說「我是○○」</div><div class="wb-hand">' + P.hand.map(function (k) { return wbRole(P, k, 'data-a="wbLead" data-v="' + k + '"', "", "wide"); }).join("") + "</div>";
+    if (P.mustFollow) h += '<div class="wb-duel"><button class="claim" data-a="wbFollow" data-v="1"><b>我才是' + P.roles[R0.role].n + "！</b><small>" + P.roles[R0.role].full + '</small></button><button class="favor" data-a="wbFollow" data-v="0"><b>就這樣吧</b><small>' + P.roles[R0.role].fav + '</small></button></div><div class="wb-hint">搶了之後，後面的人還可以再搶走</div>';
     var A = P.myAsk;
     if (A) {
       var R = mine.res;
-      if (A.kind === "pick1") h += '<div class="muted small-t">要用哪一種材料換金塊？</div><div class="row" style="justify-content:center;gap:8px">' + A.colors.map(function (c) { return '<button class="btn" data-a="wbColor" data-v="' + c + '"><span class="wb-ing ' + c + '">' + P.ing[c] + "</span></button>"; }).join("") + "</div>";
-      else if (A.kind === "vial") h += '<div class="muted small-t">買下鍋子了！要不要再交 1 份材料換 1 支試管？</div><div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap">' + ["r", "w", "g"].filter(function (c) { return R[c] > 0; }).map(function (c) { return '<button class="btn" data-a="wbColor" data-v="' + c + '"><span class="wb-ing ' + c + '">' + P.ing[c] + "</span></button>"; }).join("") + '<button class="btn ghost" data-a="wbSkip">不用了</button></div>';
-      else if (A.kind === "gain") h += '<div class="muted small-t">選 ' + A.n + " 份想要的材料</div>" + wbPicker(P, A, "gain");
-      else if (A.kind === "pay") h += '<div class="muted small-t">用魔咒買' + P.stackNames[A.stack] + "：交出任意 " + A.n + " 份材料</div>" + wbPicker(P, A, "pay");
-      else if (A.kind === "addIng") h += '<div class="muted small-t">藥櫃還差 ' + A.n + " 份，要自己補上拿走藥櫃嗎？</div>" + wbPicker(P, A, "add");
-      else if (A.kind === "stack") h += '<div class="muted small-t">抉擇咒：選一個鍋子買下（照卡面價格）</div><div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap">' + A.stacks.map(function (k) { var t = P.tops[k].top; return '<button class="btn" data-a="wbStack" data-v="' + k + '">' + P.stackNames[k] + " " + wbCost(t) + " → " + t.pts + " 分</button>"; }).join("") + "</div>";
-      else if (A.kind === "addGold") h += '<div class="muted small-t">金櫃還差 ' + A.n + ' 個金塊，要自己補上拿走金櫃嗎？</div><div class="row" style="justify-content:center;gap:8px"><button class="btn primary" data-a="wbYes" data-v="1">補 ' + A.n + ' 個，拿走</button><button class="btn ghost" data-a="wbYes" data-v="0">不補</button></div>';
+      h += '<div class="wb-ask">';
+      if (A.kind === "pick1") h += '<div class="wb-sec">要用哪一種材料換金塊？</div><div class="wb-ings">' + A.colors.map(function (c) { return wbIngBtn(P, c, R[c]); }).join("") + "</div>";
+      else if (A.kind === "vial") h += '<div class="wb-sec">' + wbI("vial") + '買下鍋子了！要不要再交 1 份材料換 1 支試管？</div><div class="wb-ings">' + ["r", "w", "g"].filter(function (c) { return R[c] > 0; }).map(function (c) { return wbIngBtn(P, c, R[c]); }).join("") + '</div><div class="wb-acts"><button class="btn ghost" data-a="wbSkip">不用了</button></div>';
+      else if (A.kind === "gain") h += '<div class="wb-sec">選 ' + A.n + " 份想要的材料</div>" + wbPicker(P, A, "gain");
+      else if (A.kind === "pay") h += '<div class="wb-sec">用魔咒買' + P.stackNames[A.stack] + "：交出任意 " + A.n + " 份材料</div>" + wbPicker(P, A, "pay");
+      else if (A.kind === "addIng") h += '<div class="wb-sec">藥櫃還差 ' + A.n + " 份，要自己補上拿走藥櫃嗎？</div>" + wbPicker(P, A, "add");
+      else if (A.kind === "stack") h += '<div class="wb-sec">抉擇咒：選一個鍋子買下（照卡面價格）</div><div class="wb-ings">' + A.stacks.map(function (k) { var t = P.tops[k].top; return '<button class="wb-ingbtn pot" data-a="wbStack" data-v="' + k + '">' + WA(k) + "<b>" + P.stackNames[k] + "・" + t.pts + " 分</b><span class=\"wb-tag\">" + wbCost(t) + "</span></button>"; }).join("") + "</div>";
+      else if (A.kind === "addGold") h += '<div class="wb-sec">金櫃還差 ' + A.n + ' 個金塊，要自己補上拿走金櫃嗎？</div><div class="wb-acts"><button class="btn primary" data-a="wbYes" data-v="1">補 ' + A.n + ' 個，拿走</button><button class="btn ghost" data-a="wbYes" data-v="0">不補</button></div>';
+      h += "</div>";
     }
-    if (P.step !== "pick" && !(P.step === "lead" && R0.leader === me)) h += '<div class="muted small-t">你的手牌</div><div class="wb-hand mini">' + (P.hand.length ? P.hand.map(function (k) { return wbRole(P, k); }).join("") : '<div class="muted">這組出完了</div>') + "</div>";
-    return h;
+    if (P.step !== "pick") h += bench + table;
+    if (mine && P.step !== "pick" && P.step !== "over" && !(P.step === "lead" && R0.leader === me)) h += '<div class="wb-sec">你的手牌</div>' + (P.hand.length ? '<div class="wb-hand mini">' + P.hand.map(function (k) { return wbRole(P, k, null, R0 && R0.role === k && P.mustFollow ? "hot" : "", "mini"); }).join("") + "</div>" : '<div class="wb-hint">這組出完了</div>');
+    // 其他人
+    h += '<div class="wb-sec">其他人</div><div class="wb-seats">' + P.order.filter(function (id) { return id !== me; }).map(function (id) { return wbSeat(P, id, R0 && R0.holder === id && P.step !== "pick"); }).join("") + "</div>";
+    return h + "</div>";
   }
 
   // ═════════ 新桌遊：出包魔法師、13道線索、詐賭巫師、郎中闖江湖、幽靈筆跡 ═════════
@@ -17409,7 +17925,7 @@ MKHost.prototype.flush = function () {
     if (a === "mqFool") { var fi = mqSel.two.indexOf(id); if (fi >= 0) mqSel.two.splice(fi, 1); else if (mqSel.two.length < 2) mqSel.two.push(id); return render(); }
     if (a === "mqFoolGo") return send({ t: "act", a: "ans", targets: mqSel.two, swap: v === "1" });
     if (a === "mqConfess") return send({ t: "act", a: "ans", mask: v });
-    if (a === "wbToggle") { var wi = wbSel.indexOf(v); if (wi >= 0) wbSel.splice(wi, 1); else if (wbSel.length < 5) wbSel.push(v); return render(); }
+    if (a === "wbToggle") { var wi = wbSel.indexOf(v); if (wi >= 0) wbSel.splice(wi, 1); else if (wbSel.length < 5) wbSel.push(v); wbLook = v; return render(); }
     if (a === "wbPick") return send({ t: "act", a: "pick", roles: wbSel.slice() });
     if (a === "wbLead") return send({ t: "act", a: "lead", role: v });
     if (a === "wbFollow") return send({ t: "act", a: "follow", claim: v === "1" });

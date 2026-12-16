@@ -873,8 +873,9 @@
     if (rulesOpen) h += rulesCard(S.mode, true);
     if (blocked) h += '<button class="bigbtn" data-a="playBlocked">🔊 瀏覽器擋住了原曲，點這裡播放</button>';
     var targetMode = !relay && !!sel && S.turnId === S.me && !S.pending;
+    // 魔女的佳釀的分數、材料都在自己的座位區，上面不重複列
     h += '<div class="players">';
-    S.players.forEach(function (p) {
+    if (S.mode !== "brew" || !party) S.players.forEach(function (p) {
       var cls = "pl" + (p.id === S.turnId ? " turn" : "") + (p.alive ? "" : " dead");
       var pickable = targetMode && p.alive && p.id !== S.me;
       if (pickable) cls += " pickable";
@@ -882,7 +883,6 @@
       h += '<div class="nm">' + esc(p.name) + (p.id === S.me ? ' <span class="tag me">你</span>' : "") + "</div>";
       if (S.party && S.party.score && S.party.seats && ["big2", "sevens", "fishing", "chinese", "holdem", "blackjack", "tenhalf", "mjtw", "mjjp"].indexOf(S.mode) >= 0) h += '<div class="hp" style="color:var(--warn)">' + (S.party.score[p.id] || 0) + ({ sevens: " 點", holdem: " 籌碼", blackjack: " 籌碼", tenhalf: " 籌碼", mjjp: " 點" }[S.mode] || " 分") + "</div>";
       else if (S.mode === "masq" && S.party) h += '<div class="hp" style="color:var(--warn)">💰 ' + (S.party.coins[p.id] || 0) + " / " + S.party.goal + "</div>";
-      else if (S.mode === "brew" && S.party && S.party.players[p.id]) h += '<div class="hp" style="color:var(--warn)">' + S.party.players[p.id].pts + " 分</div>";
       else if (S.mode === "nimmt" && S.party) h += '<div class="hp" style="color:var(--warn)">🐮 ' + (S.party.heads[p.id] || 0) + " 頭</div>";
       else if (S.mode === "roach" && S.party) h += '<div class="hp" style="color:var(--warn)">最多同種 ' + Math.max.apply(null, S.party.front[p.id] || [0]) + " / 4</div>";
       else if (S.mode === "letter" && S.party) h += '<div class="hp" style="color:var(--warn)">💌 ' + (S.party.tokens[p.id] || 0) + " / " + S.party.goal + (S.party.out[p.id] ? "・出局" : "") + "</div>";
@@ -1836,77 +1836,159 @@
   }
 
   // ── 魔女的佳釀 ──
-  var wbSel = [], wbCount = { r: 0, w: 0, g: 0 }, wbKey = null;
-  var WB_DOT = { r: "🔴", w: "⚪", g: "🟢" };
-  function wbCost(c) { return ["r", "w", "g"].map(function (k) { return c[k] ? '<span class="wb-ing ' + k + '">' + c[k] + "</span>" : ""; }).join(""); }
-  function wbRes(R) { return '<span class="wb-ing r">' + R.r + '</span><span class="wb-ing w">' + R.w + '</span><span class="wb-ing g">' + R.g + '</span><span class="wb-gold">🪙' + R.gold + '</span><span class="wb-vial">🧪' + R.vial + "</span>"; }
-  function wbRole(P, k, attrs, cls) {
-    var r = P.roles[k];
-    return "<" + (attrs ? "button " + attrs : "div") + ' class="wb-role c-' + r.c + (cls ? " " + cls : "") + '"><b>' + r.n + '</b><small>我才是：' + r.full + "</small><small>就這樣吧：" + r.fav + "</small></" + (attrs ? "button" : "div") + ">";
+  // 插圖在 wbart.js（角色、鍋子、櫃子、魔咒書、烏鴉），小圖示在 icons.js（e-wbr 狼血、e-wbw 蛇毒、e-wbg 藥草汁、e-wbgold、e-wbvial）
+  var wbSel = [], wbCount = { r: 0, w: 0, g: 0 }, wbKey = null, wbLook = null;
+  function WA(k, cls) { return window.MK_WB ? window.MK_WB(k, cls) : ""; }
+  function wbI(k) { return GI("e-wb" + k, "e"); }
+  function wbN(k, n) { return '<span class="wb-n">' + wbI(k) + "<b>" + n + "</b></span>"; }
+  function wbCost(c) { return ["r", "w", "g"].map(function (k) { return c[k] ? wbN(k, c[k]) : ""; }).join(""); }
+  // 能力的圖示寫法：左邊付出 → 右邊得到
+  var WB_AR = '<i class="ar">›</i>';
+  function wbFx(P, k, full) {
+    var r = P.roles[k], g3 = { wolf: "r", snake: "w", herb: "g" }[k];
+    if (g3) return full ? wbI(g3) + wbI(g3) + wbI(g3) : wbI(g3);
+    if (k === "alch") return wbI("any") + WB_AR + wbN("gold", full ? 5 : 2);
+    if (k === "fort") return wbI("gold") + WB_AR + (full ? wbI("vial") + wbI("vial") : wbI("vial"));
+    if (k === "assist") return wbI("gold") + WB_AR + wbN("any", full ? 3 : 1);
+    if (r.stack) return wbI("any") + (full ? "" : wbN("gold", 2)) + WB_AR + WA(r.stack, "mi");
+    if (k === "cutpurse") return full ? '<em>每人⅓</em>' + wbI("gold") + WB_AR + WA("gold", "mi") : "<em>少交</em>" + wbN("gold", 1);
+    if (k === "monk") return full ? '<em>每人¼</em>' + wbI("any") + WB_AR + WA("ing", "mi") : "<em>少交</em>" + wbN("any", 1);
+    return full ? WA("book", "mi") + "<em>施咒</em>" : wbI("gold");
+  }
+  // 角色牌。kind：""＝直式（圖示說明）、"wide"＝橫式（文字說明）、"big"＝桌上那張、"mini"＝只看名字
+  function wbRole(P, k, attrs, cls, kind) {
+    var r = P.roles[k], T = attrs ? "button" : "div", txt = kind === "wide" || kind === "big";
+    var aria = ' aria-label="' + r.n + "。搶：" + r.full + "。讓：" + r.fav + '"';
+    return "<" + T + (attrs ? " " + attrs + aria : "") + ' class="wb-role c-' + r.c + (kind ? " " + kind : "") + (cls ? " " + cls : "") + '"><span class="wb-art">' + WA(k) + '</span><span class="wb-body"><b>' + r.n + "</b>" +
+      (kind === "mini" ? "" : '<span class="wb-fx claim"><i class="tg">搶</i>' + (txt ? "<span>" + r.full + "</span>" : '<span class="ics' + (k === "cutpurse" || k === "monk" ? " tight" : "") + '">' + wbFx(P, k, true) + "</span>") + '</span><span class="wb-fx favor"><i class="tg">讓</i>' + (txt ? "<span>" + r.fav + "</span>" : '<span class="ics' + (r.stack ? " tight" : "") + '">' + wbFx(P, k, false) + "</span>") + "</span>") +
+      "</span></" + T + ">";
   }
   function wbPicker(P, A, mode) {
     var R = P.players[S.me].res, total = wbCount.r + wbCount.g + wbCount.w;
     var h = '<div class="wb-picker">' + ["r", "w", "g"].map(function (c) {
-      var max = mode === "pay" ? R[c] : 99;
-      return '<div><span class="wb-ing ' + c + '">' + P.ing[c] + '</span><button class="btn small" data-a="wbAdj" data-v="' + c + ':-1"' + (wbCount[c] ? "" : " disabled") + '>－</button><b>' + wbCount[c] + '</b><button class="btn small" data-a="wbAdj" data-v="' + c + ':1"' + (total < A.n && wbCount[c] < max ? "" : " disabled") + ">＋</button></div>";
+      var max = mode === "pay" || mode === "add" ? R[c] : 99;
+      return '<div class="k-' + c + (wbCount[c] ? " on" : "") + '"><span class="ic0">' + wbI(c) + "</span><span class=\"nm\">" + P.ing[c] + "</span><small>你有 " + R[c] + '</small><div class="st"><button class="btn small" data-a="wbAdj" data-v="' + c + ':-1" aria-label="少一份' + P.ing[c] + '"' + (wbCount[c] ? "" : " disabled") + ">－</button><b>" + wbCount[c] + '</b><button class="btn small" data-a="wbAdj" data-v="' + c + ':1" aria-label="多一份' + P.ing[c] + '"' + (total < A.n && wbCount[c] < max ? "" : " disabled") + ">＋</button></div></div>";
     }).join("") + "</div>";
-    return h + '<div class="row" style="justify-content:center;gap:8px"><button class="btn primary" data-a="wbAns"' + (total === A.n ? "" : " disabled") + ">確定（" + total + " / " + A.n + "）</button>" + (mode === "add" ? '<button class="btn ghost" data-a="wbSkip">不補了</button>' : "") + "</div>";
+    return h + '<div class="wb-acts"><button class="btn primary" data-a="wbAns"' + (total === A.n ? "" : " disabled") + ">確定（" + total + " / " + A.n + "）</button>" + (mode === "add" ? '<button class="btn ghost" data-a="wbSkip">不補了</button>' : "") + "</div>";
+  }
+  function wbIngBtn(P, c, have) { return '<button class="wb-ingbtn k-' + c + '" data-a="wbColor" data-v="' + c + '">' + wbI(c) + "<b>" + P.ing[c] + "</b><small>你有 " + have + "</small></button>"; }
+  // 夜空與樹枝：每出現一張烏鴉牌，就有一隻烏鴉停上來
+  function wbSky(P) {
+    var n = Math.max(4, Math.min(7, P.ravens)), w = 236 / n, h = '<svg class="wb-sky" viewBox="0 0 356 74" preserveAspectRatio="xMidYMid slice" role="img" aria-label="烏鴉 ' + P.ravens + ' 隻，到 4 隻這組打完就結束"><defs>' +
+      '<linearGradient id="wbsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1048"/><stop offset=".6" stop-color="#4a2580"/><stop offset="1" stop-color="#7a3590"/></linearGradient><radialGradient id="wbmo" cx=".4" cy=".36" r=".7"><stop offset="0" stop-color="#fffbe6"/><stop offset=".6" stop-color="#ffe59a"/><stop offset="1" stop-color="#e8a94a"/></radialGradient>' +
+      '<radialGradient id="wbmh"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".6"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient><linearGradient id="wbbr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4a8a"/><stop offset="1" stop-color="#1a0d2e"/></linearGradient></defs>' +
+      '<rect width="356" height="74" fill="url(#wbsk)"/><g fill="#fff">' + [[18, 14, 1], [52, 8, 0.8], [96, 16, 1.1], [140, 7, 0.8], [186, 13, 1], [226, 6, 0.7], [262, 20, 0.9], [338, 12, 1], [350, 40, 0.8], [8, 40, 0.8]].map(function (q) { return '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="' + q[2] + '" opacity=".8"/>'; }).join("") + "</g>" +
+      '<circle cx="306" cy="30" r="46" fill="url(#wbmh)"/><circle cx="306" cy="30" r="21" fill="url(#wbmo)"/><ellipse cx="299" cy="24" rx="4.4" ry="3" fill="#d79a3c" opacity=".3"/><ellipse cx="314" cy="36" rx="3.4" ry="4.4" fill="#d79a3c" opacity=".25"/>' +
+      '<path d="M0 74 V66 L12 58 L22 65 L34 50 L46 64 L58 58 L70 66 L90 60 L104 68 H220 L236 60 L250 66 L262 54 L276 64 L290 58 L306 67 L322 55 L338 65 L356 58 V74 Z" fill="#150a2c" opacity=".75"/>' +
+      '<path d="M0 50 C40 58 90 60 140 57 C190 54 226 56 262 49 C266 48 268 51 264 53 C230 62 190 60 142 63 C90 67 40 66 0 62 Z" fill="url(#wbbr)"/><path d="M34 56 C40 48 44 42 43 34 C48 42 46 50 42 57 Z M214 55 C224 50 232 42 234 33 C238 43 232 52 222 57 Z M118 61 C122 66 128 69 136 70 C128 72 118 69 112 62 Z" fill="#3d2560"/><path d="M2 51 C44 59 92 61 140 58 C190 55 226 57 258 50.4" fill="none" stroke="#c9a6ff" stroke-width="1" opacity=".6"/>';
+    for (var i = 0; i < n; i++) {
+      var x = 14 + i * w + w / 2 - 22, on = i < P.ravens, y = 18 + [0.6, 1.4, 0.6, 0, -0.6, -2, -3][i];
+      h += '<g id="wbrv' + i + (on ? "on" : "") + '" class="wb-rv' + (on ? " on" : "") + '"><use href="#wba-raven" x="' + x.toFixed(1) + '" y="' + y + '" width="46" height="40"/></g>';
+    }
+    return h + "</svg>";
+  }
+  function wbGot(c) { return '<span class="wb-got"' + (c.raven ? ' data-rv="1"' : "") + ">" + WA(c.t, "mi") + "<b>" + c.pts + "</b>" + (c.raven ? GI("e-raven", "e rv") : "") + "</span>"; }
+  function wbBoard(P) {
+    var bub = '<i class="bub b1"></i><i class="bub b2"></i><i class="bub b3"></i>';
+    var h = '<div class="wb-board"><div class="wb-top">' + wbSky(P) + '<div class="wb-cap"><span>' + GI("e-raven", "e") + "烏鴉 <b>" + P.ravens + "</b> / 4</span><span>這組打完滿 4 隻就結束</span></div></div>";
+    h += '<div class="wb-shelf">' + ["copper", "iron", "silver"].map(function (k) {
+      var t = P.tops[k], T = t.top;
+      return '<div class="wb-it s-' + k + (T ? "" : " out") + '"><div class="wb-pic">' + (T ? bub : "") + WA(k) + (T ? '<b class="wb-pt">' + T.pts + "<small>分</small></b>" + (T.raven ? WA("raven", "perch") : "") : '<b class="wb-sold">賣完了</b>') + '</div><div class="wb-nm">' + P.stackNames[k] + (T ? "<small>剩 " + t.left + "</small>" : "") + '</div><div class="wb-tag">' + (T ? wbCost(T) : "—") + "</div></div>";
+    }).join("") + "</div>";
+    h += '<div class="wb-shelf two">' + ["gold", "ing"].map(function (k) {
+      var t = P.tops[k], T = t.top, pool = [];
+      if (k === "gold") for (var i = 0; i < P.pool.gold; i++) pool.push("gold");
+      else ["r", "w", "g"].forEach(function (c) { for (var j = 0; j < P.pool.ing[c]; j++) pool.push(c); });
+      var pips = "";
+      if (T) for (var q = 0; q < T.need; q++) pips += pool[q] ? "<i class=\"on\">" + wbI(pool[q]) + "</i>" : "<i></i>";
+      return '<div class="wb-it v-' + k + (T ? "" : " out") + '"><div class="wb-pic">' + WA(k) + (T ? '<b class="wb-pt">' + T.pts + "<small>分</small></b>" + (T.raven ? WA("raven", "perch") : "") : '<b class="wb-sold">拿光了</b>') + '</div><div class="wb-nm">' + P.stackNames[k] + (T ? "<small>" + pool.length + " / " + T.need + "</small>" : "") + '</div><div class="wb-pips">' + pips + "</div></div>";
+    }).join("") + '<div class="wb-it v-book"><div class="wb-pic"><span class="wb-halo"></span>' + WA("book") + '</div><div class="wb-nm">' + esc(P.spell.n) + '</div><div class="wb-sp">' + esc(P.spell.d) + "</div></div></div></div>";
+    return h;
+  }
+  function wbOff(id) { var p = P(id); return p ? (p.left ? "已離開" : p.connected ? "" : "離線") : ""; }
+  function wbBench(P, id) { // 我的工作桌：材料、金塊、試管、收集到的藥水
+    var p = P.players[id], R = p.res;
+    return '<div class="wb-bench"><div class="wb-bh"><b>' + N(id) + '</b><span class="tag me">你</span><span class="wb-score">' + p.pts + "<small>分</small></span></div><div class=\"wb-jars\">" +
+      [["r", P.ing.r, R.r], ["w", P.ing.w, R.w], ["g", P.ing.g, R.g], ["gold", "金塊", R.gold], ["vial", "試管 1分", R.vial]].map(function (q) { return '<div class="k-' + q[0] + (q[2] ? "" : " zero") + '">' + wbI(q[0]) + "<b>" + q[2] + "</b><small>" + q[1] + "</small></div>"; }).join("") +
+      "</div>" + (p.cards.length ? '<div class="wb-gots"><small>收集到的藥水</small>' + p.cards.map(wbGot).join("") + "</div>" : "") + "</div>";
+  }
+  function wbSeat(P, id, hold) {
+    var p = P.players[id], R = p.res, off = wbOff(id);
+    return '<div class="wb-seat' + (hold ? " hold" : "") + '"><div class="wb-bh"><b>' + N(id) + '</b><span class="wb-score">' + p.pts + '<small>分</small></span></div><div class="wb-row">' + wbN("r", R.r) + wbN("w", R.w) + wbN("g", R.g) + '</div><div class="wb-row">' + wbN("gold", R.gold) + wbN("vial", R.vial) +
+      "<small>" + (off || (P.step === "pick" ? (p.picked ? "✓ 挑好了" : "挑選中…") : "手牌 " + p.hand)) + "</small></div>" + (p.cards.length ? '<div class="wb-gots">' + p.cards.map(wbGot).join("") + "</div>" : "") + "</div>";
+  }
+  // 這一輪：中間是被搶的角色，旁邊是每個人喊的話
+  function wbRound(P) {
+    var R0 = P.round, r = P.roles[R0.role], said = {}, last = R0.table.length - 1;
+    var h = '<div class="wb-table c-' + r.c + '"><div class="wb-mid" id="wbmid-' + R0.role + '">' + wbRole(P, R0.role, null, "", "big") + '</div><div class="wb-calls">';
+    R0.table.forEach(function (t, i) {
+      said[t.pid] = 1;
+      var hold = t.pid === R0.holder && t.kind === "claim";
+      h += '<div id="wbc-' + i + "-" + t.kind + '" class="wb-call ' + t.kind + (hold ? " hold" : t.kind === "claim" ? " lost" : "") + (i === last ? " new" : "") + '"><small>' + N(t.pid) + (hold ? " 👑" : t.kind === "claim" ? "・被搶走了" : "") + "</small><span>" + (t.kind === "claim" ? (t.pid === R0.leader ? "我是" : "我才是") + r.n + "！" : t.kind === "favor" ? "就這樣吧" : "沒有這張") + "</span></div>";
+    });
+    if (P.step === "follow") P.order.slice(P.order.indexOf(R0.leader)).concat(P.order.slice(0, P.order.indexOf(R0.leader))).forEach(function (id) {
+      if (said[id]) return;
+      h += '<div class="wb-call wait' + (id === R0.current ? " now" : "") + '"><small>' + N(id) + "</small><span>" + (id === R0.current ? '<i class="dots"><i></i><i></i><i></i></i>' : "還沒輪到") + "</span></div>";
+    });
+    return h + "</div>" + (P.step === "follow" || (P.step === "ask" && P.ask.kind !== "vial") ? wbGoal(P) : "") + "</div>"; // 買完之後就不再顯示，免得看起來像還沒買
+  }
+  function wbGoal(P) {
+    var k = P.round.role, st = P.roles[k].stack, t, T, have;
+    if (st) { T = P.tops[st].top; return '<div class="wb-goal">' + WA(st) + "<span>" + P.stackNames[st] + "</span>" + (T ? '<span class="wb-cost">' + wbCost(T) + '</span><b class="wb-gp">' + T.pts + " 分" + (T.raven ? GI("e-raven", "e") : "") + "</b>" : "<em>賣完了</em>") + "</div>"; }
+    if (k === "cutpurse" || k === "monk") {
+      t = k === "monk" ? "ing" : "gold"; T = P.tops[t].top; have = t === "gold" ? P.pool.gold : P.pool.ing.r + P.pool.ing.w + P.pool.ing.g;
+      return '<div class="wb-goal">' + WA(t) + "<span>" + P.stackNames[t] + "</span>" + (T ? '<span class="wb-cost">' + wbN(t === "gold" ? "gold" : "any", have + " / " + T.need) + '</span><b class="wb-gp">' + T.pts + " 分" + (T.raven ? GI("e-raven", "e") : "") + "</b>" : "<em>拿光了</em>") + "</div>";
+    }
+    if (k === "warlock") return '<div class="wb-goal">' + WA("book") + "<span>" + esc(P.spell.n) + '</span><span class="wb-cost">' + esc(P.spell.d) + "</span></div>";
+    return "";
   }
   function brewView(P) {
     var me = S.me, h = "", R0 = P.round, mine = P.players[me];
     var key = P.step + "|" + (P.myAsk ? P.myAsk.kind + P.myAsk.n : "") + "|" + P.set;
-    if (key !== wbKey) { if (P.step !== "pick") wbSel = []; wbCount = { r: 0, w: 0, g: 0 }; wbKey = key; }
-    var head = P.step === "pick" ? "第 " + P.set + " 組：從 12 張角色裡挑 5 張" : P.step === "lead" ? (R0.leader === me ? "輪到你帶頭：出一張角色" : N(R0.leader) + " 帶頭出牌中…") : P.step === "follow" ? (P.mustFollow ? "你也有這張！要搶還是拿小好處？" : "等 " + N(R0.current) + " 決定…") : P.step === "ask" ? (P.ask.pid === me ? "請你選擇" : N(P.ask.pid) + " 正在選擇…") : P.step === "pause" ? N(R0.holder) + " 完成了" + P.roles[R0.role].n + "的行動" : "";
-    h += '<div class="head">' + head + "</div>";
-    // 桌面：鍋子、藥櫃、魔咒書
-    h += '<div class="wb-board">' + ["copper", "iron", "silver"].map(function (k) {
-      var t = P.tops[k];
-      return '<div class="wb-pot s-' + k + '"><b>' + P.stackNames[k] + "</b>" + (t.top ? '<div class="cost">' + wbCost(t.top) + '</div><div class="pts">' + t.top.pts + " 分" + (t.top.raven ? " 🐦‍⬛" : "") + "</div>" : '<div class="muted">賣完了</div>') + '<small>剩 ' + t.left + " 個</small></div>";
-    }).join("") + ["gold", "ing"].map(function (k) {
-      var t = P.tops[k], have = k === "gold" ? P.pool.gold : P.pool.ing.r + P.pool.ing.w + P.pool.ing.g;
-      return '<div class="wb-pot s-' + k + '"><b>' + P.stackNames[k] + "</b>" + (t.top ? '<div class="cost">' + (k === "gold" ? "金塊" : "材料") + " " + have + " / " + t.top.need + '</div><div class="pts">' + t.top.pts + " 分" + (t.top.raven ? " 🐦‍⬛" : "") + "</div>" : '<div class="muted">拿光了</div>') + '<small>剩 ' + t.left + " 個</small></div>";
-    }).join("") + '<div class="wb-pot s-spell"><b>📖 魔咒書</b><div class="pts">' + esc(P.spell.n) + "</div><small>" + esc(P.spell.d) + "</small></div></div>";
-    h += '<div class="muted small-t" style="text-align:center">🐦‍⬛ 烏鴉 ' + P.ravens + " / 4・組結束時到 4 張就結束・試管每支 1 分</div>";
-    // 玩家
-    h += '<div class="wb-players">' + P.order.map(function (id) {
-      var p = P.players[id], rv = p.cards.filter(function (c) { return c.raven; }).length;
-      return '<div class="wb-pl' + (R0 && R0.holder === id && P.step !== "pick" ? " hold" : "") + '"><b>' + N(id) + (id === me ? "（你）" : "") + '</b><span class="wb-pts">' + p.pts + " 分</span><div class=\"wb-res\">" + wbRes(p.res) + '</div><small>藥水 ' + p.cards.length + " 張" + (rv ? "・🐦‍⬛" + rv : "") + (P.step === "pick" ? (p.picked ? "・已挑好" : "・挑選中") : "・手牌 " + p.hand) + "</small></div>";
-    }).join("") + "</div>";
-    if (P.last) h += '<div class="desc">' + esc(P.last.text) + "</div>";
+    if (key !== wbKey) { if (P.step !== "pick") wbSel = []; wbCount = { r: 0, w: 0, g: 0 }; wbLook = null; wbKey = key; }
+    var head = P.step === "pick" ? (P.picked ? "挑好了！等其他人…" : "第 " + P.set + " 組：從 12 張角色裡挑 5 張") : P.step === "lead" ? (R0.leader === me ? "輪到你帶頭：出一張角色" : N(R0.leader) + " 帶頭出牌中…") : P.step === "follow" ? (P.mustFollow ? "你也有這張！要搶還是拿小好處？" : "等 " + N(R0.current) + " 決定…") : P.step === "ask" ? (P.ask.pid === me ? "請你選擇" : N(P.ask.pid) + " 正在選擇…") : P.step === "pause" ? N(R0.holder) + " 完成了" + P.roles[R0.role].n + "的行動" : "這局的佳釀完成了";
+    h += '<div class="wb"><div class="head">' + head + "</div>";
+    if (P.last) h += '<div class="wb-last">' + esc(P.last.text) + "</div>";
     h += timerBar();
+    var table = wbBoard(P), bench = mine ? wbBench(P, me) : "";
+    if (P.step === "pick") h += table + bench;
     // 這一輪
-    if (R0 && R0.role && P.step !== "pick") {
-      h += '<div class="wb-table">' + wbRole(P, R0.role, null, "big") + '<div class="wb-calls">' + R0.table.map(function (t) {
-        return '<div class="' + t.kind + (t.pid === R0.holder ? " hold" : "") + '">' + N(t.pid) + "：" + (t.kind === "claim" ? (t.pid === R0.leader ? "我是" : "我才是") + P.roles[R0.role].n + "！" : t.kind === "favor" ? "就這樣吧" : "（沒有這張）") + "</div>";
-      }).join("") + "</div></div>";
-    }
+    if (R0 && R0.role && P.step !== "pick") h += wbRound(P);
     // 挑角色
-    if (P.step === "pick") {
-      if (P.picked) h += '<div class="waiting">挑好了！等其他人…</div><div class="wb-hand">' + P.hand.map(function (k) { return wbRole(P, k); }).join("") + "</div>";
+    if (P.step === "pick" && mine) {
+      if (P.picked) h += '<div class="wb-sec">這組你帶的 5 張</div><div class="wb-hand mini">' + P.hand.map(function (k) { return wbRole(P, k, null, "", "mini"); }).join("") + "</div>";
       else {
+        h += '<div class="wb-pickbox"><div class="wb-sec"><span class="wb-lg claim"><i class="tg">搶</i>喊「我才是」拿大好處</span><span class="wb-lg favor"><i class="tg">讓</i>說「就這樣吧」拿小好處</span></div>';
         h += '<div class="wb-grid">' + P.keys.map(function (k) {
           var blocked = P.blocked.indexOf(k) >= 0, on = wbSel.indexOf(k) >= 0;
-          return wbRole(P, k, blocked ? "disabled" : 'data-a="wbToggle" data-v="' + k + '"', (on ? "sel" : "") + (blocked ? " blocked" : ""));
+          return wbRole(P, k, blocked ? "disabled" : 'data-a="wbToggle" data-v="' + k + '" aria-pressed="' + on + '"', (on ? "sel" : "") + (blocked ? " blocked" : "") + (!on && !blocked && wbSel.length === 5 ? " dim" : ""));
         }).join("") + "</div>";
-        h += '<button class="btn primary full" data-a="wbPick"' + (wbSel.length === 5 ? "" : " disabled") + ">就用這 5 張（" + wbSel.length + " / 5）</button>";
+        var L = wbLook && P.roles[wbLook], slots = "";
+        for (var i = 0; i < 5; i++) slots += wbSel[i] ? '<i class="c-' + P.roles[wbSel[i]].c + '" id="wbsl-' + wbSel[i] + '">' + WA(wbSel[i]) + "</i>" : "<i class=\"em\">" + (i + 1) + "</i>";
+        h += '<div class="wb-tray">' + (L ? '<div class="wb-look c-' + L.c + '"><b>' + L.n + '</b><span><i class="tg">搶</i>' + L.full + '</span><span class="fv"><i class="tg">讓</i>' + L.fav + "</span></div>" : "") +
+          '<div class="wb-slots">' + slots + '<button class="btn primary" data-a="wbPick"' + (wbSel.length === 5 ? ">就這 5 張" : " disabled>還差 " + (5 - wbSel.length) + " 張") + "</button></div></div></div>";
       }
-      return h;
     }
-    if (P.step === "lead" && R0.leader === me) h += '<div class="muted small-t">點一張帶頭（你會說「我是○○」）</div><div class="wb-hand">' + P.hand.map(function (k) { return wbRole(P, k, 'data-a="wbLead" data-v="' + k + '"'); }).join("") + "</div>";
-    if (P.mustFollow) h += '<div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn bad" data-a="wbFollow" data-v="1">我才是' + P.roles[R0.role].n + "！</button><button class=\"btn\" data-a=\"wbFollow\" data-v=\"0\">就這樣吧（" + P.roles[R0.role].fav + "）</button></div><div class=\"muted small-t\" style=\"text-align:center\">搶了之後，後面的人還可以再搶走</div>";
+    if (P.step === "lead" && R0.leader === me) h += '<div class="wb-sec">點一張帶頭，你會說「我是○○」</div><div class="wb-hand">' + P.hand.map(function (k) { return wbRole(P, k, 'data-a="wbLead" data-v="' + k + '"', "", "wide"); }).join("") + "</div>";
+    if (P.mustFollow) h += '<div class="wb-duel"><button class="claim" data-a="wbFollow" data-v="1"><b>我才是' + P.roles[R0.role].n + "！</b><small>" + P.roles[R0.role].full + '</small></button><button class="favor" data-a="wbFollow" data-v="0"><b>就這樣吧</b><small>' + P.roles[R0.role].fav + '</small></button></div><div class="wb-hint">搶了之後，後面的人還可以再搶走</div>';
     var A = P.myAsk;
     if (A) {
       var R = mine.res;
-      if (A.kind === "pick1") h += '<div class="muted small-t">要用哪一種材料換金塊？</div><div class="row" style="justify-content:center;gap:8px">' + A.colors.map(function (c) { return '<button class="btn" data-a="wbColor" data-v="' + c + '"><span class="wb-ing ' + c + '">' + P.ing[c] + "</span></button>"; }).join("") + "</div>";
-      else if (A.kind === "vial") h += '<div class="muted small-t">買下鍋子了！要不要再交 1 份材料換 1 支試管？</div><div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap">' + ["r", "w", "g"].filter(function (c) { return R[c] > 0; }).map(function (c) { return '<button class="btn" data-a="wbColor" data-v="' + c + '"><span class="wb-ing ' + c + '">' + P.ing[c] + "</span></button>"; }).join("") + '<button class="btn ghost" data-a="wbSkip">不用了</button></div>';
-      else if (A.kind === "gain") h += '<div class="muted small-t">選 ' + A.n + " 份想要的材料</div>" + wbPicker(P, A, "gain");
-      else if (A.kind === "pay") h += '<div class="muted small-t">用魔咒買' + P.stackNames[A.stack] + "：交出任意 " + A.n + " 份材料</div>" + wbPicker(P, A, "pay");
-      else if (A.kind === "addIng") h += '<div class="muted small-t">藥櫃還差 ' + A.n + " 份，要自己補上拿走藥櫃嗎？</div>" + wbPicker(P, A, "add");
-      else if (A.kind === "stack") h += '<div class="muted small-t">抉擇咒：選一個鍋子買下（照卡面價格）</div><div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap">' + A.stacks.map(function (k) { var t = P.tops[k].top; return '<button class="btn" data-a="wbStack" data-v="' + k + '">' + P.stackNames[k] + " " + wbCost(t) + " → " + t.pts + " 分</button>"; }).join("") + "</div>";
-      else if (A.kind === "addGold") h += '<div class="muted small-t">金櫃還差 ' + A.n + ' 個金塊，要自己補上拿走金櫃嗎？</div><div class="row" style="justify-content:center;gap:8px"><button class="btn primary" data-a="wbYes" data-v="1">補 ' + A.n + ' 個，拿走</button><button class="btn ghost" data-a="wbYes" data-v="0">不補</button></div>';
+      h += '<div class="wb-ask">';
+      if (A.kind === "pick1") h += '<div class="wb-sec">要用哪一種材料換金塊？</div><div class="wb-ings">' + A.colors.map(function (c) { return wbIngBtn(P, c, R[c]); }).join("") + "</div>";
+      else if (A.kind === "vial") h += '<div class="wb-sec">' + wbI("vial") + '買下鍋子了！要不要再交 1 份材料換 1 支試管？</div><div class="wb-ings">' + ["r", "w", "g"].filter(function (c) { return R[c] > 0; }).map(function (c) { return wbIngBtn(P, c, R[c]); }).join("") + '</div><div class="wb-acts"><button class="btn ghost" data-a="wbSkip">不用了</button></div>';
+      else if (A.kind === "gain") h += '<div class="wb-sec">選 ' + A.n + " 份想要的材料</div>" + wbPicker(P, A, "gain");
+      else if (A.kind === "pay") h += '<div class="wb-sec">用魔咒買' + P.stackNames[A.stack] + "：交出任意 " + A.n + " 份材料</div>" + wbPicker(P, A, "pay");
+      else if (A.kind === "addIng") h += '<div class="wb-sec">藥櫃還差 ' + A.n + " 份，要自己補上拿走藥櫃嗎？</div>" + wbPicker(P, A, "add");
+      else if (A.kind === "stack") h += '<div class="wb-sec">抉擇咒：選一個鍋子買下（照卡面價格）</div><div class="wb-ings">' + A.stacks.map(function (k) { var t = P.tops[k].top; return '<button class="wb-ingbtn pot" data-a="wbStack" data-v="' + k + '">' + WA(k) + "<b>" + P.stackNames[k] + "・" + t.pts + " 分</b><span class=\"wb-tag\">" + wbCost(t) + "</span></button>"; }).join("") + "</div>";
+      else if (A.kind === "addGold") h += '<div class="wb-sec">金櫃還差 ' + A.n + ' 個金塊，要自己補上拿走金櫃嗎？</div><div class="wb-acts"><button class="btn primary" data-a="wbYes" data-v="1">補 ' + A.n + ' 個，拿走</button><button class="btn ghost" data-a="wbYes" data-v="0">不補</button></div>';
+      h += "</div>";
     }
-    if (P.step !== "pick" && !(P.step === "lead" && R0.leader === me)) h += '<div class="muted small-t">你的手牌</div><div class="wb-hand mini">' + (P.hand.length ? P.hand.map(function (k) { return wbRole(P, k); }).join("") : '<div class="muted">這組出完了</div>') + "</div>";
-    return h;
+    if (P.step !== "pick") h += bench + table;
+    if (mine && P.step !== "pick" && P.step !== "over" && !(P.step === "lead" && R0.leader === me)) h += '<div class="wb-sec">你的手牌</div>' + (P.hand.length ? '<div class="wb-hand mini">' + P.hand.map(function (k) { return wbRole(P, k, null, R0 && R0.role === k && P.mustFollow ? "hot" : "", "mini"); }).join("") + "</div>" : '<div class="wb-hint">這組出完了</div>');
+    // 其他人
+    h += '<div class="wb-sec">其他人</div><div class="wb-seats">' + P.order.filter(function (id) { return id !== me; }).map(function (id) { return wbSeat(P, id, R0 && R0.holder === id && P.step !== "pick"); }).join("") + "</div>";
+    return h + "</div>";
   }
 
   // ═════════ 新桌遊：出包魔法師、13道線索、詐賭巫師、郎中闖江湖、幽靈筆跡 ═════════
@@ -3227,7 +3309,7 @@
     if (a === "mqFool") { var fi = mqSel.two.indexOf(id); if (fi >= 0) mqSel.two.splice(fi, 1); else if (mqSel.two.length < 2) mqSel.two.push(id); return render(); }
     if (a === "mqFoolGo") return send({ t: "act", a: "ans", targets: mqSel.two, swap: v === "1" });
     if (a === "mqConfess") return send({ t: "act", a: "ans", mask: v });
-    if (a === "wbToggle") { var wi = wbSel.indexOf(v); if (wi >= 0) wbSel.splice(wi, 1); else if (wbSel.length < 5) wbSel.push(v); return render(); }
+    if (a === "wbToggle") { var wi = wbSel.indexOf(v); if (wi >= 0) wbSel.splice(wi, 1); else if (wbSel.length < 5) wbSel.push(v); wbLook = v; return render(); }
     if (a === "wbPick") return send({ t: "act", a: "pick", roles: wbSel.slice() });
     if (a === "wbLead") return send({ t: "act", a: "lead", role: v });
     if (a === "wbFollow") return send({ t: "act", a: "follow", claim: v === "1" });
