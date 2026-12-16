@@ -1274,10 +1274,10 @@ body.bw-on { background: #171210 url(brew/img/wood.webp) 0 0 / 304px; } body.bw-
 @media (max-width: 345px) { .bw-slots { gap: 4px; } .bw-slots > * { font-size: 13px !important; } .bw-grid { gap: 7px 5px !important; } .bw-grid.c4 .bw-card .plate b { font-size: 14px; letter-spacing: 0; margin: 0; } .bw-look .nm { font-size: 14px; } .bw-look .ab > span { font-size: 13px; gap: 4px; } .bw-row .ab { font-size: 13px; gap: 5px; } .bwx .bw-row { gap: 9px !important; } .bw-strip .cs img { height: 13px; } .bw-strip .cs > span { font-size: 13px; } .bw-mat { grid-template-columns: 42px minmax(0, 1fr) 44px 24px 44px; gap: 6px; } .bw-tiles { gap: 7px; } .bw-done b { font-size: 14px; } .bw-res1 { grid-template-columns: 36px minmax(0, 5em) minmax(0, 1fr); gap: 8px; } .bw-res1 .gs { gap: 1px 7px; } .ak .bw-acts.side .bw-btn b { font-size: 18px; } .bw-used { font-size: 13px; gap: 4px; } .bw-used i { padding: 1px 4px 2px; } .bw-five { gap: 4px; } .bw-five .bw-card .plate b { font-size: 13px; } .bw-intro h1 { font-size: 32px; letter-spacing: 2px; } }
 @media (prefers-reduced-motion: reduce) { .bwx *, .bwx *::before, .bwx *::after { animation: none !important; transition: none !important; } }
 /* 13道線索：1930 年代裝飾藝術風格。所有樣式都限制在 .clx 裡，不影響其他遊戲 */
-@font-face { font-family: "CL Serif"; font-weight: 900; font-display: swap; src: url(clues/fonts/serif-900.woff?v=dd2c25e1) format("woff"); }
-@font-face { font-family: "CL Serif"; font-weight: 700; font-display: swap; src: url(clues/fonts/serif-700.woff?v=dd2c25e1) format("woff"); }
-@font-face { font-family: "CL Sans"; font-weight: 700; font-display: swap; src: url(clues/fonts/sans-700.woff?v=dd2c25e1) format("woff"); }
-@font-face { font-family: "CL Sans"; font-weight: 400; font-display: swap; src: url(clues/fonts/sans-400.woff?v=dd2c25e1) format("woff"); }
+@font-face { font-family: "CL Serif"; font-weight: 900; font-display: swap; src: url(clues/fonts/serif-900.woff?v=2c707e33) format("woff"); }
+@font-face { font-family: "CL Serif"; font-weight: 700; font-display: swap; src: url(clues/fonts/serif-700.woff?v=2c707e33) format("woff"); }
+@font-face { font-family: "CL Sans"; font-weight: 700; font-display: swap; src: url(clues/fonts/sans-700.woff?v=2c707e33) format("woff"); }
+@font-face { font-family: "CL Sans"; font-weight: 400; font-display: swap; src: url(clues/fonts/sans-400.woff?v=2c707e33) format("woff"); }
 
 .clx {
   --navy: #082D38; --navy2: #0E3B48; --green: #176858; --green-h: #126153; --jade: #328D72; --gold: #EAB854; --ivory: #FFF0CD; --paper: #FFFAEC; --line: #A7B4AB; --mint: #D7EED8; --red: #B94737; --red-h: #9F3A2C; --amber: #805400; --best: #11613E; --soft: #4B646B; --struck: #5E7278;
@@ -1298,7 +1298,7 @@ body.cl-on { background: #FFFAEC; } .cl-on #banner, .cl-on #turnTip { display: n
 .clx .cl-card { position: relative; display: block; flex: none; container-type: inline-size; color: var(--bt); font-family: var(--serif); text-align: center; } .clx .zL { aspect-ratio: 144 / 200; width: var(--cw, 144px); } .clx .zM { aspect-ratio: 96 / 104; width: var(--cw, 96px); } .clx .zS { width: 100%; height: var(--ch, 66px); min-width: 96px; }
 .clx .cl-card .in { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--bd); overflow: hidden; } .clx .cl-card .fr { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .clx .cl-card .wn { position: relative; flex: 1 1 0; min-height: 0; background: var(--bg); overflow: hidden; } .clx .cl-card .wn img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 24%; } .clx .cl-card .ry { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--ry); opacity: .62; }
-.clx .tL .wn img { object-position: 50% 78%; } .clx .tW .wn img { object-fit: contain; padding: 6% 8% 7%; } .clx .zL.tW .wn img { padding: 8% 11% 8%; } .clx .zL .wn img { object-position: 50% 70%; } .clx .zL.tL .wn img { object-position: 50% 100%; }
+.clx .tL .wn img { object-position: 50% 78%; } .clx .tW .wn img { object-fit: contain; padding: 6% 8% 7%; } .clx .zL.tW .wn img { padding: 8% 11% 8%; } .clx .zL .wn img { object-position: 50% 30%; } .clx .zM.tP:not(.tiny) .wn img { inset: auto; left: 10%; top: -3%; width: 80%; height: auto; aspect-ratio: 1; object-fit: contain; } .clx .zL.tL .wn img { object-position: 50% 100%; }
 .clx .cl-card .tx { flex: none; display: block; } .clx .cl-card .plate { display: flex; align-items: center; justify-content: center; gap: 4px; line-height: 1.2; white-space: nowrap; } .clx .cl-card .ct { display: block; font: 400 13px/1.25 var(--sans); white-space: nowrap; }
 /* 大牌：象牙白名牌加色點 */
 .clx .zL .tx { position: relative; padding: 0 5.5% 14%; background: var(--bd); } .clx .zL .plate { position: relative; margin: -8% 0 5px; min-height: 30px; padding: 3px 2px; background: var(--ivory); color: var(--navy); font-size: 15px; font-size: clamp(14px, 12.2cqw, 19px); box-shadow: 0 0 0 1px var(--navy), 0 0 0 2.5px var(--gold), 0 0 0 3.5px var(--navy); } .clx .zL .dot { width: .62em; height: .62em; vertical-align: 0; } .clx .zL .ct { font-size: 13px; font-size: clamp(13px, 10cqw, 15px); }
@@ -1577,7 +1577,7 @@ body.cl-on { background: #FFFAEC; } .cl-on #banner, .cl-on #turnTip { display: n
   }
   @media (prefers-reduced-motion: reduce) { .wz *, .wz-ov *, .wz-end, .wz-res { animation: none !important; transition: none !important; } }
 </style>
-<script>window.MK_VERSION="894b42dc92";</script>
+<script>window.MK_VERSION="ad1c067416";</script>
 </head>
 <body>
 <div id="app" class="wrap"></div>
@@ -15269,7 +15269,7 @@ MKHost.prototype.flush = function () {
 ;
 // 13道線索：共用元件（牌框、牌背、線索牌、記號、圖示、按鈕）。圖案都是向量，文字一律是網頁文字
 (function () {
-  var K = window.MK_CLUES, BASE = "clues/art/", VER = "dd2c25e1";
+  var K = window.MK_CLUES, BASE = "clues/art/", VER = "2c707e33";
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function r1(v) { return Math.round(v * 10) / 10; }
   // ── 牌框輪廓：人物圓拱、地點階梯、兇器八角；N 是牌背和橫牌用的缺角框 ──
