@@ -132,6 +132,8 @@ body.bw-on { background: #171210 url(brew/img/wood.webp) 0 0 / 304px; } body.bw-
 .bw-go { flex: none; display: grid; padding: 0 0 8px; } .bw-go .bw-btn { min-height: 72px; } .bw-go .bw-btn.slim { min-height: 56px; } .bw-go .bw-btn > b { margin-top: -8px; } .bw-go .bw-btn > small { margin-bottom: -8px; } .tight .bw-go .bw-btn { min-height: 64px; } .tight .bw-go .bw-btn.slim { min-height: 52px; } .tight .bw-go .bw-btn:not(.slim) b { font-size: 24px; } .tight .bw-go { padding-bottom: 6px; }
 .bw-btn:disabled:not(.wait) { filter: none; border-image-source: url(brew/img/btn-teal.webp) !important; opacity: .62; } .bw-btn:disabled:not(.wait) b, .bw-btn:disabled:not(.wait) small { color: var(--color-parchment); } .bw-btn:disabled:not(.wait)::before, .bw-btn:disabled:not(.wait)::after { background: #8a7350; }
 
+.bwx .bw-btn > b:only-child { margin-top: 0 !important; margin-bottom: 0 !important; } /* 只有一行字的按鈕：置中 */
+
 /* 桌面摘要 */
 .bw-strips { flex: none; padding: 9px 0 0; } .bwx button.bw-strip { display: grid; min-height: 46px; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px 8px; width: 100%; text-align: left; } .bw-strip .c { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 5px; align-items: center; min-height: 42px; } .bw-strip .pt0 { display: block; width: 34px; height: 36px; object-fit: contain; } .bw-strip .c > span { display: grid; gap: 2px; }
 .bw-strip b { display: flex; align-items: center; gap: 5px; white-space: nowrap; font: 700 15px/1.3 var(--font-title); color: var(--color-ivory); } .bw-strip .rv { width: 16px; height: 14px; } .bw-strip .ok { width: 13px; height: 8px; margin-top: -4px; border: solid #A9C8A6; border-width: 0 0 2px 2px; transform: rotate(-45deg) scale(.8); }

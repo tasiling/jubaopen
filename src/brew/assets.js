@@ -21,8 +21,8 @@
     warlock:  { art: "warlock",        n: "術士",     fam: "purple", status: "final", hi: true, ar: AR34, alt: "戴尖角冠、穿高領黑袍的男子仰著下巴，手上燃著紫色火焰", focus: [53, 30], face: [53, 30, 1.3] },
   };
   var FAM = {
-    green:  { n: "拿材料", c: "#64866A" }, gold: { n: "做交換", c: "#C28B45" }, blue: { n: "買鍋子", c: "#386B80" },
-    red:    { n: "拿別人的東西", c: "#984B48" }, purple: { n: "施魔咒", c: "#795784" },
+    green:  { n: "拿材料", c: "#64866A" }, gold: { n: "換東西", c: "#C28B45" }, blue: { n: "買鍋子", c: "#386B80" },
+    red:    { n: "跟大家拿", c: "#984B48" }, purple: { n: "唸魔咒", c: "#795784" },
   };
   // 五種資源：形狀都不同（水滴、三角瓶、圓瓶、金條、試管），不靠顏色也分得出來
   var RES = { r: ["res-r", "狼血"], w: ["res-w", "蛇毒"], g: ["res-g", "藥草汁"], gold: ["res-gold", "金塊"], vial: ["res-vial", "試管"] };

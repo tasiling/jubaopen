@@ -591,7 +591,7 @@ const yearSongs = () => {
   r.act(b, "follow", { claim: true });
   ok(ms.round.holder === b, "魔女的佳釀：喊「我才是」搶走角色");
   r.act(c, "follow", { claim: false });
-  ok(ms.res[c].r === 2 && ms.res[b].r === 4 && ms.res[a].r === 1, "魔女的佳釀：就這樣吧拿 1 份，最後喊的人拿 3 份，被搶的人什麼都沒有");
+  ok(ms.res[c].r === 2 && ms.res[b].r === 4 && ms.res[a].r === 1, "魔女的佳釀：讓掉的人拿 1 份，最後喊的人拿 3 份，被搶的人什麼都沒有");
   { const G = r.view(a).party; ok(ms.step === "pause" && G.gains[b].r === 3 && G.gains[c].r === 1 && G.gains[a].r === 0 && G.next === b, "魔女的佳釀：一輪結束時看得到每個人的增減和下一位帶頭的人"); }
   fire();
   ok(ms.step === "lead" && ms.round.leader === b, "魔女的佳釀：拿到完整能力的人帶下一輪");
@@ -602,7 +602,7 @@ const yearSongs = () => {
   ms.res[a] = { r: 0, w: 0, g: 0, gold: 5, vial: 0 };
   r.act(a, "follow", { claim: false });
   ok(ms.cards[a].length === 0 && ms.res[a].gold === 5, "魔女的佳釀：買不起就沒有效果");
-  ok(ms.round.miss[a] === "材料或金塊不夠", "魔女的佳釀：買不起時會記下原因");
+  ok(ms.round.miss[a] === "買不起", "魔女的佳釀：買不起時會記下原因");
   ok(ms.cards[b].length === 1 && ms.cards[b][0].pts === 2 && ms.res[b].r === 1 && ms.res[b].w === 1, "魔女的佳釀：巫師用材料買下最便宜的銅鍋");
   ok(ms.step === "ask" && ms.ask.kind === "vial", "魔女的佳釀：買鍋後可以多交 1 份材料換試管");
   r.act(b, "ans", { color: "g" });
@@ -612,7 +612,7 @@ const yearSongs = () => {
   ms.res[a].gold = 9; ms.res[c].gold = 6; ms.res[b].gold = 7;
   r.act(b, "lead", { role: "cutpurse" });
   r.act(a, "follow", { claim: false });
-  ok(ms.round.protect[a], "魔女的佳釀：扒手的就這樣吧＝待會少交 1 個");
+  ok(ms.round.protect[a], "魔女的佳釀：讓掉扒手＝待會少交 1 個");
   ok(ms.res[a].gold === 7 && ms.res[c].gold === 4, "魔女的佳釀：a 交 3-1=2、c 交 2");
   ok(ms.cards[b].length === 2 && ms.cards[b][1].t === "gold" && ms.pool.gold === 0, "魔女的佳釀：湊滿 4 就拿走金櫃");
   fire();
@@ -637,7 +637,7 @@ const yearSongs = () => {
   ms.spells = ["serpens", "copia", "optio", "magus", "strix", "sanatio", "herba", "lupus"];
   r.act(a, "lead", { role: "warlock" });
   r.act(b, "follow", { claim: false }); r.act(c, "follow", { claim: false }); r.act(d, "follow", { claim: false });
-  ok(ms.res[b].gold === 3, "魔女的佳釀：術士的就這樣吧拿 1 金塊");
+  ok(ms.res[b].gold === 3, "魔女的佳釀：讓掉術士拿 1 金塊");
   ok(ms.res[a].w === 0 && ms.res[a].vial === 2, "魔女的佳釀：蛇毒咒，1 份蛇毒換 2 支試管");
   fire();
   // 烏鴉：把 4 張烏鴉牌放到大家面前，組結束時遊戲結束

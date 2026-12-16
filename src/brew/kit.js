@@ -25,7 +25,7 @@
     var ray = ""; for (i = 0; i < 32; i++) { var b = i * Math.PI / 16 + .05, q = i % 2 ? 74 : 70; ray += "M" + (100 + Math.cos(b) * 58).toFixed(1) + " " + (100 + Math.sin(b) * 58).toFixed(1) + "L" + (100 + Math.cos(b) * q).toFixed(1) + " " + (100 + Math.sin(b) * q).toFixed(1); }
     return '<svg viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="100" cy="100" r="96" stroke-width="2.4"/><circle cx="100" cy="100" r="80" stroke-width="1.2"/><circle cx="100" cy="100" r="52" stroke-width="1.6"/><path d="' + t + '" stroke-width="1.5"/><path d="' + ray + '" stroke-width="1.6" opacity=".75"/></g><svg x="62" y="62" width="76" height="76" viewBox="0 0 100 100">' + GLYPH[f] + "</svg></svg>";
   }
-  var STAMP = { off: "這組停用", used: "已出" }, BAND = { got: "得手", gave: "讓出" };
+  var STAMP = { off: "公休", used: "喊過了" }, BAND = { got: "到手", gave: "讓了" };
   var B = {
     esc: esc, glyph: glyph,
     rule: function (t) { return '<div class="bw-rule ' + (t ? "text" : "full") + '">' + (t ? esc(t) : "") + "</div>"; },
@@ -38,8 +38,8 @@
       return '<div class="bw-bar' + (tall ? " tall" : "") + '"><span class="id"><span class="who">' + esc(p.name) + "</span>" + (tall ? "" : '<i class="bw-vline"></i>') + '<span class="pts">' + p.pts + "分</span></span>" + K.map(function (k) { return '<i class="bw-vline"></i>' + (fx[k] ? '<span class="bw-res bump" id="bwb-' + k + "-" + p.seq + '"><img src="' + A.url(A.res[k][0]) + '" alt="' + A.res[k][1] + '"><b>' + p.res[k] + '</b><i class="fly' + (fx[k] < 0 ? " dn" : "") + '">' + (fx[k] > 0 ? "+" : "−") + Math.abs(fx[k]) + "</i></span>" : B.res(k, p.res[k])); }).join("") + "</div>";
     },
     // 固定四個位置；同一組可能超過 4 隻，數字照實寫
-    ravens: function (n, big, fresh) { var h = '<span class="bw-ravens' + (big ? " big" : "") + '" role="img" aria-label="烏鴉 ' + n + ' 隻，滿 4 隻這組打完就結束">', i; for (i = 0; i < 4; i++) h += '<i class="' + (i < n ? "on" : "") + (fresh && i === n - 1 ? " new" : "") + '"></i>'; return h + "</span><b>" + n + "/4</b>"; },
-    head: function (set, title, rv) { return '<div class="bw-head"><span class="set"><span>第 ' + set + ' 組</span><i class="bw-vline"></i></span><h2>' + esc(title) + '</h2><span class="end"><i class="bw-vline"></i><span>' + B.ravens(rv) + "</span></span></div>" + B.rule(); },
+    ravens: function (n, big, fresh) { var h = '<span class="bw-ravens' + (big ? " big" : "") + '" role="img" aria-label="烏鴉 ' + n + ' 隻，第 4 隻出現後打完這一回就算分">', i; for (i = 0; i < 4; i++) h += '<i class="' + (i < n ? "on" : "") + (fresh && i === n - 1 ? " new" : "") + '"></i>'; return h + "</span><b>" + n + "/4</b>"; },
+    head: function (set, title, rv) { return '<div class="bw-head"><span class="set"><span>第 ' + set + ' 回</span><i class="bw-vline"></i></span><h2>' + esc(title) + '</h2><span class="end"><i class="bw-vline"></i><span>' + B.ravens(rv) + "</span></span></div>" + B.rule(); },
     timer: function (sec, total) { return '<div class="bw-timer' + (sec <= 5 ? " low" : "") + '"><div class="tube"><div class="bed"><i style="width:' + Math.max(0, Math.min(100, sec / total * 100)) + '%"></i></div></div><span class="t">' + sec + "<small>秒</small></span></div>"; },
     // kind：""＝金（主要）、"teal"＝深綠（次要）、"slim"＝較矮
     btn: function (kind, label, sub, attrs) { return '<button class="bw-btn ' + (kind || "") + '" ' + (attrs || "") + "><b>" + esc(label) + "</b>" + (sub ? "<small>" + esc(sub).split("，").map(function (x, i, a) { return "<span>" + x + (i < a.length - 1 ? "，" : "") + "</span>"; }).join("") + "</small>" : "") + "</button>"; },
