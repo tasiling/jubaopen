@@ -10,7 +10,7 @@
   // 遊戲中途離開的人：輪到他時由電腦代打，免得整局卡住
   function gone(room, id) { if (isBot(id)) return false; var p = room.player(id); return !p || !!p.left; }
 
-  var FS = { pick: 40, play: 75, pass: 15, counter: 5, rumor: 20, rescue: 10, bot: 1300, hand: 3, draw: 2 };
+  var FS = { pick: 40, play: 75, pass: 15, counter: 6, rumor: 20, rescue: 10, bot: 2400, hand: 3, draw: 2 };
   var FS_ID = { R: "潛伏戰線", B: "軍情處", G: "神秘人" };
   var FS_COL = { R: "紅色", B: "藍色", K: "假情報" };
   var FS_METHOD = { mi: "密電", zhi: "直達", wen: "文本" };
@@ -23,7 +23,7 @@
     peek: { n: "破譯", m: "mi", cnt: [2, 2, 2], d: "情報傳到你面前時：先偷看內容，再決定要不要收。" },
     burn: { n: "燒毀", m: "zhi", cnt: [2, 2, 2], d: "任何時候：燒掉任一位玩家面前的一張假情報。" },
     deny: { n: "識破", m: "zhi", cnt: [5, 5, 4], d: "讓剛剛打出的一張功能牌失效（也可以識破別人的識破）。" },
-    probe: { n: "試探", m: "mi", cnt: [6, 6, 6], d: "你的出牌階段：偷偷問一位玩家「你是不是某個陣營」。是的話他棄 1 張牌，不是的話他摸 1 張牌；只有你知道問的是哪個陣營。" },
+    probe: { n: "試探", m: "mi", cnt: [6, 6, 6], d: "你的出牌階段：對一位玩家使用。每張試探都寫著三個陣營各要做什麼（摸 1 張或棄 1 張），他照自己的身分做。大家都看得到他摸還是棄，但只有你知道牌上寫什麼，可以推理他的身分。" },
     rumor: { n: "真偽莫辨", m: "wen", cnt: [1, 1, 1], d: "你的出牌階段：翻開和存活人數一樣多的牌，從你開始每人挑一張，直接收到面前當情報。" },
   };
   // 原創角色
@@ -40,7 +40,7 @@
     reporter: { n: "記者", g: "女", s: "追問", d: "你的【試探】生效後，你摸 1 張牌。" },
     doctor: { n: "醫生", g: "女", s: "急救", d: "每局一次：有人收到第三張假情報、就要死亡時，可以燒掉那張假情報救他（也能救自己）。" },
     dancer: { n: "舞女", g: "女", s: "迷魂", d: "每局兩次：情報傳到別人面前時，棄 1 張手牌，讓他一定要接收這份情報。" },
-    butler: { n: "管家", g: "男", s: "守口", d: "每局兩次：別人的【試探】要你棄牌時，自動改成摸 1 張牌，看起來就像沒猜中。" },
+    butler: { n: "管家", g: "男", s: "守口", d: "每局兩次：別人的【試探】要你棄牌時，自動改成摸 1 張牌，讓對方猜錯你的身分。" },
     student: { n: "學生", g: "男", s: "傳單", d: "你傳出的文本情報被任何人接收時，你摸 1 張牌。" },
     decoder: { n: "譯電員", g: "女", s: "拆封", d: "【破譯】可以當【識破】使用，【識破】也可以當【破譯】使用。" },
     priest: { n: "神父", g: "男", s: "告解", d: "出牌階段限一次：指定一位玩家，隨機拿走他一張手牌。" },
@@ -59,6 +59,8 @@
     reaper: { n: "送葬人", d: "有 2 位玩家死亡、而你還活著時獲勝。" },
   };
   var FS_SPLIT = { 3: [1, 1, 1], 4: [1, 1, 2], 5: [2, 2, 1], 6: [2, 2, 2], 7: [3, 3, 1] };
+  // 試探牌上的指示（依序是 紅、藍、神秘人；d 摸 1、x 棄 1）
+  var FS_PROBE = ["dxx", "xdx", "xxd", "xdd", "dxd", "ddx"];
   function fsDeck() {
     var d = [], n = 0;
     Object.keys(FS_FUNC).forEach(function (f) {
@@ -66,7 +68,7 @@
       ["R", "B", "K"].forEach(function (c, ci) {
         for (var i = 0; i < F.cnt[ci]; i++) {
           var card = { id: "k" + (n++), f: f, c: c, m: F.m };
-          if (f === "probe") card.q = ["R", "B", "G"][i % 3];
+          if (f === "probe") card.pe = FS_PROBE[i % FS_PROBE.length];
           d.push(card);
         }
       });
@@ -105,7 +107,15 @@
       if (this.allPicked(ms)) return this.startTurn(room, ms.order[0]);
       room.setTimer(FS.pick * 1000, "p_pick");
     },
-    say: function (room, text) { var ms = room.ms; ms.last = { text: text, seq: ((ms.last && ms.last.seq) || 0) + 1 }; room.addLog(text); },
+    say: function (room, text, ex) {
+      var ms = room.ms, seq = ((ms.last && ms.last.seq) || 0) + 1;
+      ms.last = { text: text, seq: seq }; room.addLog(text);
+      ms.feed = ms.feed || [];
+      var e = { seq: seq, text: text };
+      if (ex) { if (ex.by) e.by = ex.by; if (ex.to) e.to = ex.to; if (ex.kind) e.kind = ex.kind; if (ex.card) e.card = { f: ex.card.f, c: ex.card.c, m: ex.card.m }; if (ex.m) e.m = ex.m; if (ex.c) e.c = ex.c; }
+      ms.feed.push(e);
+      if (ms.feed.length > 12) ms.feed.shift();
+    },
     nm: function (ms, p) { return ms.names[p] || "?"; },
     allPicked: function (ms) { return ms.order.every(function (p) { return ms.char[p]; }); },
     living: function (ms) { return ms.order.filter(function (p) { return ms.alive[p]; }); },
@@ -141,10 +151,10 @@
       ms.turnNo++; room.qIdx = ms.turnNo;
       ms.turn = p; ms.step = "play"; ms.lockT = null; ms.flow = null; ms.pend = null; ms.probeShow = null;
       this.draw(room, p, FS.draw + (ms.char[p] === "nightingale" ? 1 : 0));
-      this.say(room, "輪到 " + this.nm(ms, p) + "：先出功能牌，再傳出一張情報");
+      this.say(room, "輪到 " + this.nm(ms, p) + (ms.char[p] === "nightingale" ? "（夜鶯・聽風：多摸 1 張）" : "") + "：先出功能牌，再傳出一張情報", { by: p, kind: "turn" });
       this.timerFor(room, p, FS.play, "p_play");
     },
-    timerFor: function (room, p, sec, kind) { var auto = isBot(p) || gone(room, p); room.setTimer(auto ? FS.bot + Math.floor(Math.random() * 700) : sec * 1000, auto ? kind + "_bot" : kind); },
+    timerFor: function (room, p, sec, kind) { var auto = isBot(p) || gone(room, p); room.setTimer(auto ? FS.bot + Math.floor(Math.random() * 900) : sec * 1000, auto ? kind + "_bot" : kind); },
     act: function (room, pid, a, d) {
       var ms = room.ms, self = this;
       if (ms.step === "over") fail("遊戲結束了");
@@ -181,7 +191,7 @@
         if (a === "listen") {
           if (F.at !== pid || ms.char[pid] !== "pianist" || ms.used[pid].pianist === ms.turnNo) fail("不能用辨音");
           ms.used[pid].pianist = ms.turnNo; F.seen[pid] = 1;
-          this.say(room, this.nm(ms, pid) + "（琴師）偷聽了這份情報");
+          this.say(room, this.nm(ms, pid) + "（琴師・辨音）偷聽了這份情報", { by: pid, kind: "skill" });
           return;
         }
         if (a === "grab" || a === "skip" || a === "back" || a === "peek") return this.useFunc(room, pid, a, d);
@@ -222,8 +232,8 @@
       if (f === "rumor" && ms.deck.length + ms.dis.length < this.living(ms).length) fail("牌不夠了");
       ms.hand[pid].splice(ms.hand[pid].indexOf(card), 1); ms.dis.push(card);
       if (how !== "card") ms.used[pid][how] = ms.turnNo;
-      var label = FS_FUNC[f].n + (how !== "card" ? "（" + FS_CHARS[ms.char[pid]].n + "的技能）" : "");
-      this.say(room, this.nm(ms, pid) + " 打出【" + label + "】" + (tgt && f !== "burn" ? "，目標：" + this.nm(ms, tgt) : f === "burn" ? "，要燒掉 " + this.nm(ms, tgt) + " 的假情報" : ""));
+      var label = FS_FUNC[f].n + (how !== "card" ? "（" + FS_CHARS[ms.char[pid]].n + "・" + FS_CHARS[ms.char[pid]].s + "）" : "");
+      this.say(room, this.nm(ms, pid) + " 打出【" + label + "】" + (tgt && f !== "burn" ? "，目標：" + this.nm(ms, tgt) : f === "burn" ? "，要燒掉 " + this.nm(ms, tgt) + " 的假情報" : ""), { by: pid, to: tgt, card: { f: f, c: card.c, m: card.m }, kind: "func" });
       ms.pend = { f: f, by: pid, t: tgt, card: card, intel: d.intel ? String(d.intel) : null, denies: [], back: ms.step };
       ms.step = "counter";
       this.botsDeny(room);
@@ -240,7 +250,7 @@
       if (!how) fail("這張牌不能當【識破】用");
       ms.hand[pid].splice(ms.hand[pid].indexOf(card), 1); ms.dis.push(card);
       P.denies.push({ by: pid });
-      this.say(room, this.nm(ms, pid) + " 打出【識破】！" + (P.denies.length % 2 ? "【" + FS_FUNC[P.f].n + "】失效" : "上一張識破失效"));
+      this.say(room, this.nm(ms, pid) + " 打出【識破】" + (how !== "card" ? "（譯電員・拆封）" : "") + "！" + (P.denies.length % 2 ? "【" + FS_FUNC[P.f].n + "】失效" : "上一張識破失效"), { by: pid, card: { f: "deny", c: card.c, m: card.m }, kind: "func" });
       room.setTimer(FS.counter * 1000, "p_counter");
     },
     resolvePend: function (room) {
@@ -249,15 +259,14 @@
       if (P.denies.length % 2) return this.resume(room);
       var by = P.by, t = P.t, F = ms.flow;
       if (P.f === "probe") {
-        var q = P.card.q, isQ = ms.id[t] === q;
-        var res;
-        if (isQ && ms.char[t] === "butler" && (ms.uses[t].butler || 0) < 2) { ms.uses[t].butler = (ms.uses[t].butler || 0) + 1; this.draw(room, t, 1); res = "draw"; }
-        else if (isQ) { if (ms.hand[t].length) { ms.dis.push(ms.hand[t].splice(Math.floor(Math.random() * ms.hand[t].length), 1)[0]); } res = "discard"; }
+        var pe = P.card.pe, want = pe.charAt({ R: 0, B: 1, G: 2 }[ms.id[t]]), res;
+        if (want === "x" && ms.char[t] === "butler" && (ms.uses[t].butler || 0) < 2) { ms.uses[t].butler = (ms.uses[t].butler || 0) + 1; this.draw(room, t, 1); res = "draw"; }
+        else if (want === "x") { if (ms.hand[t].length) { ms.dis.push(ms.hand[t].splice(Math.floor(Math.random() * ms.hand[t].length), 1)[0]); } res = "discard"; }
         else { this.draw(room, t, 1); res = "draw"; }
-        ms.secret[by].push({ t: t, q: q, res: res, real: isQ });
-        this.say(room, this.nm(ms, t) + (res === "draw" ? " 摸了 1 張牌" : " 棄了 1 張牌"));
-        if (ms.char[by] === "reporter") this.draw(room, by, 1);
-        ms.probeShow = { by: by, t: t, q: q, res: res };
+        ms.secret[by].push({ t: t, pe: pe, res: res });
+        this.say(room, this.nm(ms, t) + " 被試探，" + (res === "draw" ? "摸了 1 張牌" : "棄了 1 張牌"), { by: t, kind: "probe" });
+        if (ms.char[by] === "reporter") { this.draw(room, by, 1); this.say(room, this.nm(ms, by) + "（記者・追問）試探生效，摸 1 張牌", { by: by, kind: "skill" }); }
+        ms.probeShow = { by: by, t: t, pe: pe, res: res };
       } else if (P.f === "lock") ms.lockT = t;
       else if (P.f === "burn") {
         var arr = ms.intel[t], bi = -1;
@@ -299,7 +308,7 @@
       ids.forEach(function (id) { ms.dis.push(self.takeCard(ms, pid, id)); });
       ms.dis.push(ms.intel[t].splice(bi, 1)[0]);
       ms.used[pid].tailor = ms.turnNo;
-      this.say(room, this.nm(ms, pid) + "（老裁縫）棄 2 張牌，燒掉 " + this.nm(ms, t) + " 的一張假情報");
+      this.say(room, this.nm(ms, pid) + "（老裁縫・縫補）棄 2 張牌，燒掉 " + this.nm(ms, t) + " 的一張假情報", { by: pid, to: t, kind: "skill" });
     },
     skillPriest: function (room, pid, d) {
       var ms = room.ms, t = String(d.target);
@@ -308,7 +317,7 @@
       if (!ms.hand[t].length) fail("他沒有手牌");
       ms.hand[pid].push(ms.hand[t].splice(Math.floor(Math.random() * ms.hand[t].length), 1)[0]);
       ms.used[pid].priest = ms.turnNo;
-      this.say(room, this.nm(ms, pid) + "（神父）從 " + this.nm(ms, t) + " 手上拿走一張牌");
+      this.say(room, this.nm(ms, pid) + "（神父・告解）從 " + this.nm(ms, t) + " 手上拿走一張牌", { by: pid, to: t, kind: "skill" });
     },
     dance: function (room, pid) {
       var ms = room.ms, F = ms.flow;
@@ -318,7 +327,7 @@
       ms.dis.push(ms.hand[pid].shift());
       ms.uses[pid].dancer = (ms.uses[pid].dancer || 0) + 1;
       F.must = F.at;
-      this.say(room, this.nm(ms, pid) + "（舞女）迷魂：" + this.nm(ms, F.at) + " 一定要接收這份情報");
+      this.say(room, this.nm(ms, pid) + "（舞女・迷魂）棄 1 張牌：" + this.nm(ms, F.at) + " 一定要接收這份情報", { by: pid, to: F.at, kind: "skill" });
     },
     forced: function (ms) { var F = ms.flow; return F.at === F.from || F.at === ms.lockT || F.must === F.at; },
     send: function (room, pid, d) {
@@ -331,7 +340,7 @@
       ms.flow = { card: card, from: pid, m: m, dir: dir, at: m === "zhi" ? tgt : this.next(ms, pid, dir), seen: {}, hops: 0, must: null };
       ms.flow.seen[pid] = 1;
       ms.step = "pass";
-      this.say(room, this.nm(ms, pid) + " 用" + FS_METHOD[m] + "傳出一份情報" + (m === "wen" ? "（" + FS_COL[card.c] + "・" + FS_FUNC[card.f].n + "）" : "") + "，傳到 " + this.nm(ms, ms.flow.at));
+      this.say(room, this.nm(ms, pid) + " 用" + FS_METHOD[m] + "傳出一份情報" + (m === "wen" ? "（" + FS_COL[card.c] + "・" + FS_FUNC[card.f].n + "）" : "") + (m !== card.m ? "（郵差・快遞改成直達）" : dir < 0 ? "（車夫・繞路往上家）" : "") + "，傳到 " + this.nm(ms, ms.flow.at), { by: pid, to: ms.flow.at, m: m, card: m === "wen" ? card : null, kind: "send" });
       this.timerFor(room, ms.flow.at, FS.pass, "p_pass");
       this.arrived(room);
     },
@@ -354,9 +363,9 @@
       ms.intel[pid].push(card);
       ms.flow = null; ms.step = "after";
       room.clearTimer();
-      this.say(room, this.nm(ms, pid) + " 接收了情報：" + FS_COL[card.c]);
-      if (ms.char[pid] === "shopkeeper" && card.c !== "K") this.draw(room, pid, 1);
-      if (F.m === "wen" && ms.char[F.from] === "student" && ms.alive[F.from]) this.draw(room, F.from, 1);
+      this.say(room, this.nm(ms, pid) + " 接收了情報：" + FS_COL[card.c] + "（" + FS_FUNC[card.f].n + "）", { by: pid, c: card.c, card: card, kind: "accept" });
+      if (ms.char[pid] === "shopkeeper" && card.c !== "K") { this.draw(room, pid, 1); this.say(room, this.nm(ms, pid) + "（掌櫃・記帳）收到" + FS_COL[card.c] + "情報，摸 1 張牌", { by: pid, kind: "skill" }); }
+      if (F.m === "wen" && ms.char[F.from] === "student" && ms.alive[F.from]) { this.draw(room, F.from, 1); this.say(room, this.nm(ms, F.from) + "（學生・傳單）文本被接收，摸 1 張牌", { by: F.from, kind: "skill" }); }
       ms.afterTurn = true;
       return this.afterIntel(room, [pid]);
     },
@@ -389,7 +398,7 @@
         var arr = ms.intel[R.p], bi = -1;
         arr.forEach(function (x, k) { if (x.c === "K") bi = k; });
         if (bi >= 0) ms.dis.push(arr.splice(bi, 1)[0]);
-        this.say(room, this.nm(ms, pid) + "（醫生）急救，燒掉 " + this.nm(ms, R.p) + " 的一張假情報");
+        this.say(room, this.nm(ms, pid) + "（醫生・急救）燒掉 " + this.nm(ms, R.p) + " 的一張假情報，救了他", { by: pid, to: R.p, kind: "skill" });
       } else { ms.uses[pid].doctor = 0; this.kill(room, R.p); }
       if (this.checkEnd(room)) return;
       return this.afterIntel(room, R.rest);
@@ -397,7 +406,7 @@
     kill: function (room, p) {
       var ms = room.ms;
       ms.alive[p] = false;
-      this.say(room, this.nm(ms, p) + " 收到 3 張假情報，死亡了。身分是" + FS_ID[ms.id[p]]);
+      this.say(room, this.nm(ms, p) + " 收到 3 張假情報，死亡了。身分是" + FS_ID[ms.id[p]] + (ms.char[p] === "actress" ? "（女伶・謝幕：手牌交給下家）" : ""), { by: p, kind: "death" });
       bannerOf(room, this.nm(ms, p) + " 死亡", "身分是" + FS_ID[ms.id[p]]);
       if (ms.char[p] === "actress") { var nx = this.next(ms, p, 1); ms.hand[nx] = ms.hand[nx].concat(ms.hand[p]); }
       else ms.dis = ms.dis.concat(ms.hand[p]);
@@ -493,7 +502,7 @@
     arrived: function (room) {
       var ms = room.ms;
       ms.flowSeq = (ms.flowSeq || 0) + 1;
-      if (ms.order.some(function (b) { return (isBot(b) || gone(room, b)) && ms.alive[b]; })) room.later(700 + Math.floor(Math.random() * 600), "fs_bots", ms.flowSeq);
+      if (ms.order.some(function (b) { return (isBot(b) || gone(room, b)) && ms.alive[b]; })) room.later(1600 + Math.floor(Math.random() * 900), "fs_bots", ms.flowSeq);
     },
     later: function (room, kind, seq) {
       var ms = room.ms;
@@ -541,7 +550,8 @@
     botPlay: function (room, p) {
       var ms = room.ms, self = this, H = ms.hand[p], my = ms.id[p];
       // 快死了：燒自己的假情報
-      if (this.count(ms, p, "K") >= 2) { var bc = H.filter(function (x) { return x.f === "burn"; })[0]; var mine = ms.intel[p].filter(function (x) { return x.c === "K"; })[0]; if (bc && mine) return this.useFunc(room, p, "burn", { card: bc.id, target: p, intel: mine.id }); }
+      if (this.count(ms, p, "K") >= 1 && ms.char[p] === "tailor" && ms.used[p].tailor !== ms.turnNo && H.length >= 4) { var tk = ms.intel[p].filter(function (x) { return x.c === "K"; })[0]; return this.skillTailor(room, p, { cards: H.slice(0, 2).map(function (x) { return x.id; }).join(","), target: p, intel: tk.id }), this.timerFor(room, p, FS.play, "p_play"); }
+      if (this.count(ms, p, "K") >= 1) { var bc = H.filter(function (x) { return x.f === "burn"; })[0]; var mine = ms.intel[p].filter(function (x) { return x.c === "K"; })[0]; if (bc && mine) return this.useFunc(room, p, "burn", { card: bc.id, target: p, intel: mine.id }); }
       var others = this.living(ms).filter(function (q) { return q !== p; });
       if (!ms.botProbed || ms.botProbed !== ms.turnNo) {
         ms.botProbed = ms.turnNo;
@@ -553,7 +563,11 @@
       var mc = my === "R" ? "R" : my === "B" ? "B" : null;
       var good = H.filter(function (x) { return x.c === mc && x.m !== "zhi"; })[0];
       if (good) return this.send(room, p, { card: good.id });
-      var black = H.filter(function (x) { return x.c === "K"; })[0];
+      // 假情報用密電／文本傳，繞一圈沒人收會回到自己面前，所以自己快死時改傳別的
+      var myK = this.count(ms, p, "K");
+      var black = H.filter(function (x) { return x.c === "K" && (x.m === "zhi" || myK <= 1); })[0];
+      var safe = H.filter(function (x) { return x.c !== "K" && x.m !== "zhi"; })[0];
+      if (!black && safe) return this.send(room, p, { card: safe.id });
       if (black) {
         var tgt = others[Math.floor(Math.random() * others.length)];
         if (black.m === "zhi") {
@@ -567,8 +581,16 @@
       return this.send(room, p, { card: any.id, target: others[Math.floor(Math.random() * others.length)] });
     },
     botPass: function (room, p) {
-      var ms = room.ms, F = ms.flow, my = ms.id[p];
-      if (this.forced(ms)) return this.accept(room, p);
+      var ms = room.ms, F = ms.flow, my = ms.id[p], self0 = this;
+      if (this.forced(ms)) {
+        // 一定要收、又可能收到第三張假情報：先燒掉自己的一張假情報
+        var kk = this.count(ms, p, "K"), maybeBlack = (F.m === "wen" || F.seen[p]) ? F.card.c === "K" : true;
+        if (kk >= 2 && maybeBlack && !(F.burnTry && F.burnTry[p])) {
+          var bc2 = ms.hand[p].filter(function (x) { return self0.asOk(ms, p, x, "burn"); })[0], mk = ms.intel[p].filter(function (x) { return x.c === "K"; })[0];
+          if (bc2 && mk) { F.burnTry = F.burnTry || {}; F.burnTry[p] = 1; return this.useFunc(room, p, "burn", { card: bc2.id, target: p, intel: mk.id }); }
+        }
+        return this.accept(room, p);
+      }
       var known = F.m === "wen" || F.seen[p], c = F.card.c, k = this.count(ms, p, "K"), self = this;
       if (!known && !(F.peeked && F.peeked[p])) {
         var pk = ms.hand[p].filter(function (x) { return self.asOk(ms, p, x, "peek"); })[0];
@@ -580,7 +602,7 @@
         return this.moveOn(room, false);
       }
       if (ms.char[p] === "pianist" && ms.used[p].pianist !== ms.turnNo) { ms.used[p].pianist = ms.turnNo; F.seen[p] = 1; return this.botPass(room, p); }
-      var risk = k >= 2 ? 0.05 : k === 1 ? 0.25 : 0.4;
+      var risk = k >= 2 ? 0 : k === 1 ? 0.08 : 0.2;
       if (Math.random() < risk) return this.accept(room, p);
       return this.moveOn(room, false);
     },
@@ -624,20 +646,21 @@
       var v = {
         kind: "fengsheng", step: ms.step, order: ms.order, turn: ms.turn, players: pub, names: ms.names, bots: ms.botNames, lockT: ms.lockT,
         funcs: FS_FUNC, chars: FS_CHARS, missions: FS_MISSIONS, idName: FS_ID, colName: FS_COL, methodName: FS_METHOD, deckN: ms.deck.length,
-        last: ms.last, final: ms.final || null, progress: ms.turnNo ? "第 " + ms.turnNo + " 回合" : "挑角色",
+        last: ms.last, final: ms.final || null, progress: ms.turnNo ? "第 " + ms.turnNo + " 回合" : "挑角色", feed: (ms.feed || []).slice(-8), turnNo: ms.turnNo,
+        split: FS_SPLIT[ms.order.length],
       };
       if (pid in ms.alive) {
         v.me = { id: ms.id[pid], mission: ms.mission[pid] || null, hand: ms.hand[pid], char: ms.char[pid] || null, opts: ms.step === "pick" && !ms.char[pid] ? ms.opts[pid] : null, alive: ms.alive[pid], secret: ms.secret[pid], used: ms.used[pid], uses: ms.uses[pid], turnNo: ms.turnNo };
         if (ms.mission[pid]) v.me.missionInfo = FS_MISSIONS[ms.mission[pid]];
       }
       if (F) v.flow = { from: F.from, m: F.m, at: F.at, dir: F.dir, must: F.must || null, forced: this.forced(ms), card: F.m === "wen" || F.seen[pid] ? F.card : null, back: F.card.id && F.m !== "wen" ? { m: F.m } : null };
-      if (ms.pend) v.pend = { f: ms.pend.f, by: ms.pend.by, t: ms.pend.t, denies: ms.pend.denies.length, lastBy: ms.pend.denies.length ? ms.pend.denies[ms.pend.denies.length - 1].by : ms.pend.by };
+      if (ms.pend) v.pend = { f: ms.pend.f, by: ms.pend.by, t: ms.pend.t, denies: ms.pend.denies.length, lastBy: ms.pend.denies.length ? ms.pend.denies[ms.pend.denies.length - 1].by : ms.pend.by, card: { f: ms.pend.card.f, c: ms.pend.card.c, m: ms.pend.card.m }, as: ms.pend.f };
       if (ms.rumor) v.rumor = { cards: ms.rumor.cards, who: ms.rumor.order[ms.rumor.k] };
       if (ms.rescue) v.rescue = { p: ms.rescue.p, doc: ms.rescue.doc };
-      if (ms.probeShow) v.probeShow = { by: ms.probeShow.by, t: ms.probeShow.t, res: ms.probeShow.res, q: ms.probeShow.by === pid ? ms.probeShow.q : null };
+      if (ms.probeShow) v.probeShow = { by: ms.probeShow.by, t: ms.probeShow.t, res: ms.probeShow.res, pe: ms.probeShow.by === pid ? ms.probeShow.pe : null };
       return v;
     },
   };
-  var FS_API = { FS: FS, FS_FUNC: FS_FUNC, FS_CHARS: FS_CHARS, FS_MISSIONS: FS_MISSIONS, fsDeck: fsDeck };
+  var FS_API = { FS: FS, FS_FUNC: FS_FUNC, FS_CHARS: FS_CHARS, FS_MISSIONS: FS_MISSIONS, FS_PROBE: FS_PROBE, fsDeck: fsDeck };
   if (typeof module !== "undefined") module.exports = FS_API;
 })(typeof Room !== "undefined" ? { Room: Room, shuffle: shuffle, pick: pick, fail: fail } : require("./engine.js"));

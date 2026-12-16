@@ -132,10 +132,12 @@ with sync_playwright() as pw:
     for p in ps: p.wait_for_selector(".fs-pick", timeout=8000)
     for p in ps: p.locator(".fs-pick").first.click()
     a.wait_for_selector(".fs-seat", timeout=8000)
+    for p in ps:
+        if wait_for(lambda: p.locator("[data-a=\"x.introOk\"]").count() > 0, 4000): p.click("[data-a=\"x.introOk\"]")
     me_a = a.evaluate("() => MK_TEST_ROOM((r) => r.players[0].id)"); me_b = a.evaluate("() => MK_TEST_ROOM((r) => r.players[1].id)")
     a.evaluate("""([pa, pb]) => MK_TEST_ROOM((r, M) => { const ms = r.ms;
       M.fengsheng.startTurn(r, pa);
-      ms.hand[pa].push({ id: 'pz', f: 'probe', c: 'R', m: 'mi', q: 'B' });
+      ms.hand[pa].push({ id: 'pz', f: 'probe', c: 'R', m: 'mi', pe: 'dxx' });
       ms.hand[pb].push({ id: 'dz', f: 'deny', c: 'B', m: 'zhi' }); })""", [me_a, me_b])
     check(wait_for(lambda: "你的回合" in head(a)), "風聲：輪到全零")
     a.locator(".fs-hand [data-v=pz]").click()

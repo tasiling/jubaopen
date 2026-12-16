@@ -130,6 +130,9 @@ with sync_playwright() as pw:
     a.screenshot(path=SHOTS + "big_fs_pick.png", full_page=True)
     for p in ps: p.locator(".fs-pick").first.click()
     check(wait_for(lambda: a.locator(".fs-seat").count() == 5, 8000), "風聲：大家挑完，5 個座位")
+    check(wait_for(lambda: a.locator(".fs-intro").count() == 1, 5000), "風聲：開局顯示「這局你要做什麼」")
+    for p in ps:
+        if p.locator("[data-a=\"x.introOk\"]").count(): p.click("[data-a=\"x.introOk\"]")
     sent = accepted = 0
     t0 = time.time()
     while time.time() - t0 < 45 and not (sent and accepted):

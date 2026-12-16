@@ -104,23 +104,34 @@ function pickAll(r) { const ms = r.ms; ms.order.forEach((p) => { if (!ms.char[p]
   }
 }
 {
-  // 試探：只有出牌的人知道問的陣營
+  // 試探：牌上寫著三個陣營各要做什麼，被試探的人照自己的身分做
   const r = room(3), ms = r.ms;
   pickAll(r);
   ms.order.forEach((p) => { ms.char[p] = "shopkeeper"; });
   const a = ms.turn, b = M.next(ms, a, 1);
   ms.id[b] = "R";
-  const pc = card("probe", "K"); pc.q = "R";
+  ms.order.forEach((p) => { ms.mission[p] = "hoard"; }); // 改身分時不要剛好觸發神秘人的任務
+  const pc = card("probe", "K"); pc.pe = "xdd"; // 紅棄、藍摸、神秘摸
   ms.hand[a] = [pc]; ms.hand[b] = [card("burn", "R"), card("burn", "B")];
   act(r, a, "probe", { card: pc.id, target: b }); fire();
-  ok(ms.hand[b].length === 1 && ms.secret[a][0].real === true && ms.secret[a][0].q === "R", "猜中：對方棄 1 張，結果只有出牌的人知道");
-  ok(M.view(r, b).probeShow.q === null && M.view(r, a).probeShow.q === "R", "被試探的人看不到問的是哪個陣營");
-  // 管家：猜中也改成摸牌
-  ms.char[b] = "butler";
-  const pc2 = card("probe", "K"); pc2.q = "R";
+  ok(ms.hand[b].length === 1 && ms.secret[a][0].pe === "xdd" && ms.secret[a][0].res === "discard", "紅方照牌上寫的棄 1 張");
+  ok(M.view(r, b).probeShow.pe === null && M.view(r, a).probeShow.pe === "xdd", "只有出牌的人知道牌上寫什麼");
+  ok(r.log.some((x) => /被試探，棄了 1 張牌/.test(x.text)), "大家看得到他摸還是棄");
+  // 神秘人不會每次都摸牌
+  ms.id[b] = "G";
+  const pg = card("probe", "K"); pg.pe = "ddx";
+  ms.hand[a].push(pg);
+  const nb = ms.hand[b].length;
+  act(r, a, "probe", { card: pg.id, target: b }); fire();
+  ok(ms.hand[b].length === nb - 1, "神秘人遇到「神秘人棄 1」的試探就要棄牌");
+  ok(["R", "B", "G"].every((id, i) => FSX.FS_PROBE.filter((x) => x[i] === "d").length === FSX.FS_PROBE.length / 2), "每個陣營在試探牌上都是一半摸、一半棄");
+  // 管家：要棄牌時改成摸牌
+  ms.id[b] = "R"; ms.char[b] = "butler";
+  const pc2 = card("probe", "K"); pc2.pe = "xdd";
   ms.hand[a].push(pc2);
+  const nb2 = ms.hand[b].length;
   act(r, a, "probe", { card: pc2.id, target: b }); fire();
-  ok(ms.hand[b].length === 2 && ms.uses[b].butler === 1, "管家守口：被猜中也改成摸 1 張");
+  ok(ms.hand[b].length === nb2 + 1 && ms.uses[b].butler === 1, "管家守口：要棄牌時改成摸 1 張");
 }
 {
   // 三張假情報死亡、醫生急救、勝利
