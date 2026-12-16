@@ -550,6 +550,22 @@
       '<path d="M12 51 L30 37 M56 51 L38 37" stroke="#c9a774" stroke-width="1.4" fill="none"/><path d="M12 25 L34 41 L56 25 Z" fill="' + flap + '" stroke="#a8844c" stroke-width="1" stroke-linejoin="round"/>' +
       ball(34, 40, 7.5, wax) + '<path d="M34 35.5 L35.4 38.6 L38.6 38.8 L36.1 40.8 L37 44 L34 42.2 L31 44 L31.9 40.8 L29.4 38.8 L32.6 38.6 Z" fill="#ffd6d6" opacity=".9"/></g>';
   })();
+  // ── 璀璨寶石：一疊寶石籌碼和一顆大寶石 ──
+  I.splendor = (function () {
+    var gem = lin("spl-g", "d", [[0, "#ffd6f2"], [0.45, "#ff4fbf"], [1, "#8a0a5c"]]);
+    var chip = function (cx, cy, c1, c2, c3) { var id = "spl-" + cx + cy; return '<ellipse cx="' + cx + '" cy="' + (cy + 3) + '" rx="13" ry="5.5" fill="' + c3 + '"/><ellipse cx="' + cx + '" cy="' + cy + '" rx="13" ry="5.5" fill="' + rad(id, ".4", ".3", ".8", [[0, c1], [1, c2]]) + '"/><ellipse cx="' + cx + '" cy="' + cy + '" rx="9.5" ry="3.6" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.4" stroke-dasharray="3 3"/>'; };
+    return '<g ' + SH + '>' + chip(16, 52, "#9cc4ff", "#1f4fd6", "#0f2a7a") + chip(16, 46, "#a7ffcf", "#1fb36a", "#0b5a33") + chip(48, 53, "#fff6c2", "#ffc21a", "#a36a00") + chip(47, 47, "#ffffff", "#bfc4dc", "#6b6f8a") +
+      '<path d="M14 22 L22 10 H42 L50 22 L32 46 Z" fill="' + gem + '" stroke="#6a0845" stroke-width="1.2" stroke-linejoin="round"/>' +
+      '<path d="M14 22 H50 M22 10 L27 22 L32 10 L37 22 L42 10 M27 22 L32 46 L37 22" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.2"/>' +
+      '<path d="M22 10 L14 22 H27 Z" fill="#fff" opacity=".35"/>' + "</g>" + spark(52, 9, 6, "#fff3a8") + spark(10, 30, 3.5, "#c2fbff");
+  })();
+  // ── 花磚物語：斜放的磁磚拼花 ──
+  I.azul = (function () {
+    var t = function (x, y, c1, c2, motif) { var id = "azi" + x + y; return '<g transform="translate(' + x + " " + y + ') rotate(45)"><rect x="-10" y="-10" width="20" height="20" rx="3" fill="' + lin(id, "d", [[0, c1], [1, c2]]) + '" stroke="rgba(0,0,0,.35)" stroke-width="1"/>' + motif + "</g>"; };
+    return '<g ' + SH + '>' + t(32, 17, "#5b8cff", "#0b2266", '<circle r="4" fill="#e8f0ff"/>') + t(17, 32, "#fff1a0", "#c78a00", '<rect x="-4" y="-4" width="8" height="8" fill="#d6391e"/>') +
+      t(47, 32, "#ff8a8a", "#7a0a1c", '<circle r="4.5" fill="#ffd23c"/>') + t(32, 47, "#5a5d72", "#0a0b14", '<path d="M-5 0 H5 M0 -5 V5" stroke="#2fd4c4" stroke-width="2.4"/>') +
+      t(32, 32, "#ffffff", "#5ec7e6", '<path d="M-5 0 H5 M0 -5 V5 M-3.5 -3.5 L3.5 3.5 M-3.5 3.5 L3.5 -3.5" stroke="#1f6fb8" stroke-width="1.6"/>') + "</g>" + spark(54, 10, 5, "#fff3a8");
+  })();
   var SKIN = [[0, "#ffe0bd"], [0.6, "#ffc48f"], [1, "#d98c52"]];
   var YEL = [[0, "#fff6b0"], [0.55, "#ffd23c"], [1, "#e09a00"]];
   var RED = [[0, "#ffb3b3"], [0.5, "#ff3b4e"], [1, "#a50f26"]];
@@ -906,6 +922,34 @@
     '<rect x="7" y="22" width="20" height="22" rx="5" fill="' + L("erp", [[0, "#ffe6f0"], [0.5, "#ff8fb8"], [1, "#c23f70"]], "v") + '"/><rect x="23" y="22" width="4" height="22" fill="#c23f70" opacity=".35"/>' +
     '<path d="M31 27 H52" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".55"/>' + shine(14, 27, 4, 1.6, 0, 0.6) + "</g>" +
     '<path d="M4 59 H28" stroke="#c9cde6" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="1 5"/>');
+  // ── 璀璨寶石：寶石籌碼（外圈像籌碼，中間是切面寶石）──
+  function gemChip(id, ring, gemFill, gemShape, extra) {
+    return g('<circle cx="32" cy="32" r="29" fill="' + Rd(id + "r", ring) + '"/>' +
+      '<circle cx="32" cy="32" r="25.5" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3.2" stroke-dasharray="6.2 7.15"/>' +
+      '<circle cx="32" cy="32" r="20" fill="' + rad("e-" + id + "f", ".4", ".35", ".8", [[0, "#ffffff"], [1, "#d6d9ea"]]) + '" stroke="rgba(0,0,0,.25)" stroke-width="1"/>' +
+      '<g fill="' + gemFill + '" stroke="rgba(0,0,0,.35)" stroke-width=".9" stroke-linejoin="round">' + gemShape + "</g>" + (extra || "") + shine(23, 20, 5, 2.4, -30, 0.55));
+  }
+  var CUT_BRILLIANT = '<path d="M21 28 L26 21 H38 L43 28 L32 44 Z"/><path d="M21 28 H43 M26 21 L29 28 L32 21 L35 28 L38 21 M29 28 L32 44 L35 28" fill="none" stroke="#fff" stroke-opacity=".55"/>';
+  var CUT_OVAL = '<ellipse cx="32" cy="32" rx="10" ry="12.5"/><path d="M32 19.5 L36 28 L32 44.5 L28 28 Z M22 32 H42" fill="none" stroke="#fff" stroke-opacity=".5"/>';
+  var CUT_EMERALD = '<path d="M24 22 H40 L43 25 V39 L40 42 H24 L21 39 V25 Z"/><path d="M27 26 H37 V38 H27 Z M24 22 L27 26 M40 22 L37 26 M40 42 L37 38 M24 42 L27 38" fill="none" stroke="#fff" stroke-opacity=".55"/>';
+  var CUT_HEART = '<path d="M32 43 C20 35 19 27 23 23.5 C26.5 20.5 30.5 22 32 25 C33.5 22 37.5 20.5 41 23.5 C45 27 44 35 32 43 Z"/><path d="M32 25 V43 M24 27 L32 32 L40 27" fill="none" stroke="#fff" stroke-opacity=".45"/>';
+  var CUT_CABOCHON = '<ellipse cx="32" cy="32.5" rx="11" ry="11.5"/><ellipse cx="28.5" cy="28" rx="4" ry="2.6" transform="rotate(-30 28.5 28)" fill="#fff" stroke="none" opacity=".55"/>';
+  E.gw = gemChip("gw", [[0, "#ffffff"], [0.55, "#dfe3f5"], [1, "#8f96b3"]], L("gwg", [[0, "#ffffff"], [0.5, "#d9f4ff"], [1, "#8fc6e6"]]), CUT_BRILLIANT);
+  E.gu = gemChip("gu", [[0, "#9cc4ff"], [0.55, "#2f6fe6"], [1, "#0f2a7a"]], L("gug", [[0, "#c2dcff"], [0.5, "#2f6fe6"], [1, "#0b2266"]]), CUT_OVAL);
+  E.gg = gemChip("gg", [[0, "#a7ffcf"], [0.55, "#1fb36a"], [1, "#0b5a33"]], L("ggg", [[0, "#c2ffdc"], [0.5, "#1fbf6a"], [1, "#0a5a30"]]), CUT_EMERALD);
+  E.gr = gemChip("gr", [[0, "#ffb3c0"], [0.55, "#e0203e"], [1, "#7a0a1c"]], L("grg", [[0, "#ffc2cc"], [0.5, "#ff2a4a"], [1, "#8a0a22"]]), CUT_HEART);
+  E.gk = gemChip("gk", [[0, "#8a8fa8"], [0.55, "#3a3d52"], [1, "#0e0f18"]], L("gkg", [[0, "#6a6080"], [0.5, "#2a2438"], [1, "#0a0812"]]), CUT_CABOCHON);
+  E.gy = g('<circle cx="32" cy="32" r="29" fill="' + Rd("gyr", GOLD) + '"/><circle cx="32" cy="32" r="25.5" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3.2" stroke-dasharray="6.2 7.15"/>' +
+    '<circle cx="32" cy="32" r="20" fill="' + rad("e-gyf", ".4", ".35", ".8", [[0, "#fff6c2"], [1, "#e0a800"]]) + '" stroke="#a36a00" stroke-width="1"/>' +
+    '<path d="M21 38 L23 25 L28 31 L32 22 L36 31 L41 25 L43 38 Z" fill="' + L("gyc", [[0, "#fffbe0"], [1, "#ffc21a"]], "v") + '" stroke="#8a5a00" stroke-width="1.1" stroke-linejoin="round"/><rect x="21" y="38" width="22" height="4" rx="1.5" fill="#c78a00"/>' + shine(23, 20, 5, 2.4, -30, 0.6));
+  // ── 花磚物語的磁磚 ──
+  function azTile(id, base, motif) { return g('<rect x="5" y="5" width="54" height="54" rx="7" fill="' + L(id, base) + '" stroke="rgba(0,0,0,.35)" stroke-width="1.2"/>' + motif + '<rect x="8" y="8" width="48" height="48" rx="5" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.4"/>' + shine(17, 13, 7, 2.4, -20, 0.45)); }
+  E.az0 = azTile("az0", [[0, "#5b8cff"], [0.5, "#1f4fd6"], [1, "#0b2266"]], '<path d="M32 13 C37 22 42 27 51 32 C42 37 37 42 32 51 C27 42 22 37 13 32 C22 27 27 22 32 13 Z" fill="#e8f0ff"/><circle cx="32" cy="32" r="5" fill="#1f4fd6"/><circle cx="32" cy="32" r="2" fill="#e8f0ff"/>');
+  E.az1 = azTile("az1", [[0, "#fff1a0"], [0.5, "#ffc21a"], [1, "#c78a00"]], '<path d="M32 12 L52 32 L32 52 L12 32 Z" fill="none" stroke="#d6391e" stroke-width="3.4"/><path d="M32 22 L42 32 L32 42 L22 32 Z" fill="#d6391e"/><circle cx="32" cy="32" r="3" fill="#fff1a0"/>');
+  E.az2 = azTile("az2", [[0, "#ff8a8a"], [0.5, "#e0203e"], [1, "#7a0a1c"]], [0, 60, 120, 180, 240, 300].map(function (a) { return '<ellipse cx="32" cy="20" rx="5" ry="9" fill="#ffd23c" transform="rotate(' + a + ' 32 32)"/>'; }).join("") + '<circle cx="32" cy="32" r="6" fill="#7a0a1c"/><circle cx="32" cy="32" r="3" fill="#ffd23c"/>');
+  E.az3 = azTile("az3", [[0, "#5a5d72"], [0.5, "#24263a"], [1, "#0a0b14"]], '<path d="M27 12 H37 V27 H52 V37 H37 V52 H27 V37 H12 V27 H27 Z" fill="none" stroke="#2fd4c4" stroke-width="2.6" stroke-linejoin="round"/><path d="M32 24 L40 32 L32 40 L24 32 Z" fill="#2fd4c4"/>');
+  E.az4 = azTile("az4", [[0, "#ffffff"], [0.5, "#bff3ff"], [1, "#5ec7e6"]], '<g stroke="#1f6fb8" stroke-width="2.6" stroke-linecap="round">' + [0, 60, 120].map(function (a) { return '<path d="M32 15 V49 M32 20 L28 16 M32 20 L36 16 M32 44 L28 48 M32 44 L36 48" transform="rotate(' + a + ' 32 32)"/>'; }).join("") + '</g><circle cx="32" cy="32" r="3.2" fill="#1f6fb8"/>');
+  E.az1st = g('<rect x="5" y="5" width="54" height="54" rx="7" fill="' + L("az1st", WHT) + '" stroke="rgba(0,0,0,.35)" stroke-width="1.2"/><text x="32" y="44" font-family="Arial Black,Arial" font-weight="900" font-size="34" fill="#e0203e" text-anchor="middle">1</text>' + shine(17, 13, 7, 2.4, -20, 0.5));
   // 音樂賓果的道具牌：換歌卡（兩張牌加上循環箭頭）
   E.swapcard = g('<g transform="rotate(-12 22 34)"><rect x="6" y="14" width="26" height="36" rx="5" fill="' + L("swc1", PURP) + '"/><rect x="9" y="17" width="20" height="30" rx="3" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.4"/>' + '<path d="M15 38 V26 L23 24 V35" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="13.5" cy="38" r="2.6" fill="#fff"/><circle cx="21.5" cy="35.5" r="2.6" fill="#fff"/></g>' +
     '<g transform="rotate(12 42 34)"><rect x="32" y="14" width="26" height="36" rx="5" fill="' + L("swc2", PINK) + '"/><rect x="35" y="17" width="20" height="30" rx="3" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.4"/>' + spark(45, 32, 7, "#fff3a8") + '</g>' +

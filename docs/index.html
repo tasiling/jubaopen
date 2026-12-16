@@ -1064,7 +1064,7 @@
   h1, h2, h3, h4, .now-name, .rules-title { line-height: 1.5; }
   .btn, .seg button, .tab, .pill, .ar-chip, .ar-langs button, .ar-more, .ar-amq { line-height: 1.5; }
   .bigbtn, .lobby-code, .overlay .big { line-height: 1.35; }
-  .pc, .uno-card, .mj, .nm-card, .lb-card, .hg-card, .c13, .bingo-cell, .qk-chip, .mq-face, .mq-back, .ab-st { line-height: 1.35; }
+  .pc, .uno-card, .mj, .nm-card, .lb-card, .hg-card, .c13, .bingo-cell, .qk-chip, .mq-face, .mq-back, .ab-st, .sp-card, .sp-noble, .sp-pile, .sp-bn { line-height: 1.35; }
   .toast { line-height: 1.6; }
   .overlay .small { line-height: 1.7; margin-top: 12px; }
   .ranklist div { padding: 8px 0; line-height: 1.5; }
@@ -1143,8 +1143,70 @@
   .wb-grid { gap: 9px 7px; } .wb-body { gap: 6px; padding-bottom: 9px; } .wb-role.wide .wb-body { gap: 7px; padding-bottom: 8px; } .wb-role.wide .wb-fx, .wb-role.big .wb-fx { line-height: 1.65; } .wb-role.wide .wb-fx > .tg, .wb-role.big .wb-fx > .tg { margin-top: 2px; } .wb-role.mini .wb-body { padding-bottom: 5px; }
   .wb-calls { gap: 10px; } .wb-call { gap: 5px; } .wb-call small { line-height: 1.5; } .wb-look { gap: 7px 9px; line-height: 1.6; } .wb-duel button { gap: 6px; line-height: 1.5; } .wb-goal .wb-cost { row-gap: 6px; }
   .wb-picker > div, .wb-ingbtn { gap: 5px; } .wb-picker small, .wb-ingbtn small { line-height: 1.5; } .wb-picker .st { margin-top: 8px; }
+
+  /* ── 璀璨寶石 ── */
+  .sp-nobles { display: flex; gap: 5px; justify-content: center; flex-wrap: wrap; margin: 6px 0 10px; }
+  .sp-noble { width: 57px; padding: 5px 4px 4px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; gap: 3px; background: linear-gradient(160deg, #fff6d8, #e8c98a); color: #3a2a0a; border: 1.5px solid #ffd84d; box-shadow: 0 3px 0 #8a6a2a, 0 4px 10px rgba(0,0,0,.4); }
+  .sp-noble > span { display: flex; align-items: center; gap: 2px; } .sp-noble > span svg.ic.e { width: 18px; height: 18px; } .sp-noble > span b { font-size: 16px; font-weight: 900; }
+  .sp-noble small { font-size: 9px; font-weight: 700; line-height: 1.35; text-align: center; white-space: nowrap; letter-spacing: -.2px; }
+  .sp-cost { display: grid; grid-template-columns: repeat(2, 17px); gap: 2px; justify-content: start; }
+  .sp-noble .sp-cost { display: flex; } .sp-noble .sp-cost i { border-radius: 4px; }
+  .sp-cost i { width: 17px; height: 17px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 900; color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,.6); border: 1.5px solid rgba(255,255,255,.75); box-shadow: 0 1px 2px rgba(0,0,0,.4); }
+  .sp-cost i.cw { background: radial-gradient(circle at 35% 30%, #fff, #c9cde6); color: #1a1238; text-shadow: none; border-color: #9aa0bb; } .sp-cost i.cu { background: radial-gradient(circle at 35% 30%, #9cc4ff, #1f4fd6); } .sp-cost i.cg { background: radial-gradient(circle at 35% 30%, #a7ffcf, #128a4e); }
+  .sp-cost i.cr { background: radial-gradient(circle at 35% 30%, #ffb3c0, #c2183a); } .sp-cost i.ck { background: radial-gradient(circle at 35% 30%, #8a8fa8, #12131f); }
+  .sp-market { display: grid; gap: 9px; padding: 8px; border-radius: 16px; background: linear-gradient(180deg, rgba(40,28,82,.6), rgba(15,9,32,.75)); border: 1px solid var(--line); }
+  .sp-row { display: grid; grid-template-columns: 34px repeat(4, minmax(0, 1fr)); gap: 5px; }
+  .sp-deck { border-radius: 9px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: repeating-linear-gradient(45deg, #3b2a6b 0 5px, #2a1d4d 5px 10px); border: 1.5px solid #a46bff; color: #e6d8ff; }
+  .sp-deck b { font-size: 15px; } .sp-deck small { font-size: 10px; color: var(--mute); } .sp-deck.lv2 { border-color: #ffd84d; } .sp-deck.lv3 { border-color: #3ef2ff; } .sp-deck.can { cursor: pointer; }
+  .sp-card { position: relative; aspect-ratio: 5 / 7; border-radius: 9px; padding: 4px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; border: 1.5px solid rgba(255,255,255,.6); box-shadow: 0 2px 0 rgba(0,0,0,.4), 0 4px 8px rgba(0,0,0,.35); overflow: hidden; transition: transform .15s; }
+  .sp-card::after { content: ""; position: absolute; right: -14px; bottom: -14px; width: 56px; height: 56px; border-radius: 50%; background: rgba(255,255,255,.18); pointer-events: none; }
+  .sp-card.bw { background: linear-gradient(160deg, #ffffff, #cfd3e6); } .sp-card.bu { background: linear-gradient(160deg, #9cc4ff, #1f4fd6); } .sp-card.bg { background: linear-gradient(160deg, #a7ffcf, #128a4e); }
+  .sp-card.br { background: linear-gradient(160deg, #ffb3c0, #c2183a); } .sp-card.bk { background: linear-gradient(160deg, #8a8fa8, #1a1b28); }
+  .sp-card.empty { background: rgba(255,255,255,.04); border: 1.5px dashed rgba(255,255,255,.15); box-shadow: none; cursor: default; }
+  .sp-card.back { background: repeating-linear-gradient(45deg, #3b2a6b 0 5px, #2a1d4d 5px 10px); align-items: center; justify-content: center; cursor: default; } .sp-card.back b { font-size: 18px; color: #e6d8ff; }
+  .sp-top { display: flex; justify-content: space-between; align-items: flex-start; position: relative; z-index: 1; } .sp-top b { font-size: 20px; font-weight: 900; line-height: 1; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.7), 0 0 6px rgba(0,0,0,.4); } .sp-top svg.ic.e { width: 24px; height: 24px; }
+  .sp-card.bw .sp-top b { color: #1a1238; text-shadow: 0 1px 0 #fff; }
+  .sp-card .sp-cost { position: relative; z-index: 1; } .sp-card.buy { border-color: var(--good); box-shadow: 0 0 0 2px var(--good), 0 0 12px rgba(61,255,168,.6); } .sp-card.sel { transform: translateY(-4px); box-shadow: 0 0 0 3px var(--accent), var(--glow-p); }
+  .sp-panel { margin: 8px 0; padding: 9px 11px; border-radius: 14px; background: rgba(255,79,216,.1); border: 1px solid rgba(255,79,216,.5); display: grid; gap: 8px; }
+  .sp-pc { display: flex; align-items: center; gap: 10px; } .sp-pc .sp-card { width: 62px; flex: none; cursor: default; } .sp-pc b { display: block; } .sp-pc small { color: var(--mute); font-size: 12px; }
+  .sp-bank { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin: 10px 0 4px; }
+  .sp-pile { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px 0; border-radius: 12px; background: rgba(10,6,20,.45); border: 1px solid var(--line); color: var(--ink); font: inherit; }
+  .sp-pile svg.ic.e { width: 38px; height: 38px; } .sp-pile b { font-size: 13px; } .sp-pile[disabled] { opacity: .75; } .sp-pile:not([disabled]) { cursor: pointer; }
+  .sp-pile.on { border-color: var(--cyan); box-shadow: var(--glow-c); background: rgba(62,242,255,.1); } .sp-pile em { position: absolute; top: -6px; right: -2px; font-style: normal; font-size: 12px; font-weight: 900; padding: 1px 6px; border-radius: 99px; background: var(--cyan); color: #00262b; }
+  .sp-take { display: grid; gap: 6px; justify-items: center; text-align: center; margin: 6px 0; } .sp-take small { color: var(--mute); font-size: 12.5px; }
+  .sp-players { display: grid; gap: 8px; margin: 10px 0 6px; }
+  .sp-pl { padding: 8px 10px; border-radius: 14px; background: linear-gradient(180deg, rgba(40,28,82,.72), rgba(15,9,32,.8)); border: 1px solid var(--line); display: grid; gap: 6px; } .sp-pl.turn { border-color: var(--accent); box-shadow: var(--glow-p); } .sp-pl.mine { border-color: rgba(62,242,255,.55); }
+  .sp-ph { display: flex; justify-content: space-between; align-items: baseline; } .sp-pts { font-size: 22px; font-weight: 900; color: var(--warn); } .sp-pts small { font-size: 12px; color: var(--mute); font-weight: 400; }
+  .sp-line { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; } .sp-line > small { width: 2.4em; color: var(--mute); font-size: 11.5px; }
+  .sp-bn { width: 24px; height: 30px; border-radius: 5px; display: grid; place-items: center; border: 1.5px solid rgba(255,255,255,.6); } .sp-bn b { font-size: 13px; font-weight: 900; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.7); }
+  .sp-bn.cw { background: linear-gradient(160deg, #fff, #cfd3e6); } .sp-bn.cw b { color: #1a1238; text-shadow: none; } .sp-bn.cu { background: linear-gradient(160deg, #9cc4ff, #1f4fd6); } .sp-bn.cg { background: linear-gradient(160deg, #a7ffcf, #128a4e); } .sp-bn.cr { background: linear-gradient(160deg, #ffb3c0, #c2183a); } .sp-bn.ck { background: linear-gradient(160deg, #8a8fa8, #1a1b28); }
+  .sp-nb { display: inline-flex; align-items: center; gap: 2px; font-weight: 800; color: var(--warn); } .sp-nb svg.ic.e { width: 20px; height: 20px; }
+  .sp-tk { display: inline-flex; align-items: center; gap: 1px; } .sp-tk svg.ic.e { width: 22px; height: 22px; } .sp-tk b { font-size: 13px; min-width: 10px; } .sp-tk.can { cursor: pointer; padding: 1px 4px 1px 1px; border-radius: 99px; box-shadow: 0 0 0 1.5px var(--warn); }
+  .sp-res { display: flex; gap: 5px; align-items: center; } .sp-res > small { width: 2.4em; color: var(--mute); font-size: 11.5px; } .sp-res .sp-card { width: 58px; }
+  /* ── 花磚物語 ── */
+  .az-t { display: inline-block; width: 26px; height: 26px; line-height: 0; flex: none; } .az-t svg.ic.e { width: 100% !important; height: 100% !important; vertical-align: 0; }
+  .az-t.slot { border-radius: 5px; background: rgba(255,255,255,.06); border: 1px dashed rgba(255,255,255,.22); }
+  .az-t[data-a] { cursor: pointer; } .az-t.pick { transform: translateY(-3px); filter: drop-shadow(0 0 5px #3ef2ff); } .az-t.dim { opacity: .35; }
+  .az-facs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px 6px; margin: 8px 0; }
+  .az-fac .az-t { width: 24px; height: 24px; }
+  .az-fac { aspect-ratio: 1; border-radius: 50%; display: grid; grid-template-columns: 24px 24px; gap: 3px; place-content: center; background: radial-gradient(circle at 40% 35%, #f3e6cc, #c9a774 70%, #8a6a3a); box-shadow: 0 3px 0 #5b3a1e, 0 5px 12px rgba(0,0,0,.45), inset 0 2px 6px rgba(255,255,255,.4); }
+  .az-fac.empty { opacity: .35; } .az-fac.sel { box-shadow: 0 0 0 3px var(--cyan), 0 0 16px rgba(62,242,255,.6); }
+  .az-center { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 48px; padding: 8px 10px; border-radius: 14px; background: radial-gradient(ellipse at 50% 40%, rgba(201,167,116,.35), rgba(15,9,32,.85) 80%); border: 1px solid rgba(201,167,116,.45); margin: 6px 0 10px; }
+  .az-center > small { color: var(--mute); font-size: 12px; } .az-center.sel { border-color: var(--cyan); }
+  .az-grp { display: inline-flex; align-items: center; gap: 2px; cursor: pointer; } .az-grp b { font-size: 13px; }
+  .az-me, .az-op { padding: 8px 10px; border-radius: 16px; background: linear-gradient(180deg, rgba(40,28,82,.72), rgba(15,9,32,.8)); border: 1px solid var(--line); } .az-me.turn, .az-op.turn { border-color: var(--accent); box-shadow: var(--glow-p); }
+  .az-mh { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; } .az-score { font-size: 22px; font-weight: 900; color: var(--warn); } .az-score small { font-size: 12px; color: var(--mute); font-weight: 400; }
+  .az-board { display: flex; gap: 8px; justify-content: center; }
+  .az-lines { display: grid; gap: 3px; } .az-line { display: flex; justify-content: flex-end; gap: 2px; padding: 1px; border-radius: 6px; border: 1.5px solid transparent; background: none; font: inherit; }
+  .az-line.ok { cursor: pointer; border-color: var(--cyan); box-shadow: 0 0 8px rgba(62,242,255,.5); animation: fiHot 1s ease-in-out infinite alternate; } .az-line.no { opacity: .4; }
+  .az-wall { display: grid; grid-template-columns: repeat(5, 26px); gap: 2px; padding: 3px; border-radius: 8px; background: rgba(10,6,20,.55); align-self: start; margin-top: 1px; }
+  .az-w { width: 26px; height: 26px; line-height: 0; opacity: .17; filter: grayscale(.45); } .az-w svg.ic.e { width: 100% !important; height: 100% !important; } .az-w.on { opacity: 1; filter: drop-shadow(0 0 3px rgba(255,255,255,.45)); } .az-w.fresh { animation: azFresh 1.4s ease-out 2; }
+  @keyframes azFresh { 40% { transform: scale(1.2); filter: drop-shadow(0 0 6px #fff); } }
+  .az-floor { display: flex; justify-content: center; gap: 3px; margin-top: 8px; } .az-fs { display: flex; flex-direction: column; align-items: center; } .az-fs small { font-size: 10px; color: #ff8fa4; margin-top: 4px; line-height: 1.35; }
+  .az-others { display: grid; gap: 8px; margin: 10px 0 4px; }
+  .az-board.small .az-t, .az-board.small .az-w, .az-floor.small .az-t { width: 17px; height: 17px; } .az-board.small .az-wall { grid-template-columns: repeat(5, 17px); } .az-floor.small { margin-top: 4px; }
 </style>
-<script>window.MK_VERSION="a6dc7f547b";</script>
+<script>window.MK_VERSION="46e512bd1d";</script>
 </head>
 <body>
 <div id="app" class="wrap"></div>
@@ -11863,6 +11925,489 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
 })(typeof Room !== "undefined" ? { Room: Room, shuffle: shuffle, pick: pick, fail: fail } : require("./engine.js"));
 
 ;
+// 娛樂聚寶盆：璀璨寶石（對戰，可以加電腦）
+// 規則參考公開的遊戲規則；發展卡的花費照原版的結構排列，貴族的名字是這裡自己取的。
+// 拿寶石、買發展卡（卡片給永久的寶石折扣），湊齊條件會有貴族來訪；先到 15 分的那一輪結束時，分數最高的人贏。
+(function (E) {
+  var Room = E.Room, shuffle = E.shuffle, fail = E.fail;
+  function bannerOf(room, text, sub) { room.banner = { seq: (room.banner ? room.banner.seq : 0) + 1, text: text, sub: sub || "" }; }
+  var BOT_NAMES = ["🤖阿財", "🤖小福", "🤖旺旺", "🤖招財"];
+  function isBot(id) { return String(id).indexOf("bot") === 0; }
+  // 遊戲中途離開的人：輪到他時由電腦代打
+  function gone(room, id) { if (isBot(id)) return false; var p = room.player(id); return !p || !!p.left; }
+
+  var SP = { turn: 90, discard: 45, bot: 1200, goal: 15, maxTokens: 10, maxReserve: 3 };
+  var SP_COL = ["w", "u", "g", "r", "k"]; // 鑽石、藍寶石、祖母綠、紅寶石、黑瑪瑙；黃金是 y
+  var SP_NAME = { w: "鑽石", u: "藍寶石", g: "祖母綠", r: "紅寶石", k: "黑瑪瑙", y: "黃金" };
+  // 發展卡：[等級, 分數, {相對顏色: 數量}]；相對顏色 0 是卡片本身的顏色，1～4 依序往後數
+  var SP_PAT = [
+    [1, 0, { 1: 1, 2: 1, 3: 1, 4: 1 }], [1, 0, { 1: 1, 2: 2, 3: 1, 4: 1 }], [1, 0, { 1: 2, 2: 2, 4: 1 }], [1, 0, { 3: 1, 4: 3, 0: 1 }],
+    [1, 0, { 3: 2, 4: 1 }], [1, 0, { 1: 2, 3: 2 }], [1, 0, { 3: 3 }], [1, 1, { 2: 4 }],
+    [2, 1, { 1: 3, 2: 2, 3: 2 }], [2, 1, { 1: 3, 3: 3, 0: 2 }], [2, 2, { 2: 1, 3: 4, 4: 2 }], [2, 2, { 3: 5, 4: 3 }], [2, 2, { 1: 5 }], [2, 3, { 0: 6 }],
+    [3, 3, { 1: 3, 2: 3, 3: 5, 4: 3 }], [3, 4, { 4: 7 }], [3, 4, { 3: 3, 4: 6, 0: 3 }], [3, 5, { 4: 7, 0: 3 }],
+  ];
+  function spCards() {
+    var out = [], n = 0;
+    SP_COL.forEach(function (c, ci) {
+      SP_PAT.forEach(function (p) {
+        var cost = {};
+        Object.keys(p[2]).forEach(function (o) { cost[SP_COL[(ci + Number(o)) % 5]] = p[2][o]; });
+        out.push({ id: "d" + (n++), lv: p[0], pt: p[1], c: c, cost: cost });
+      });
+    });
+    return out;
+  }
+  // 貴族：湊齊這些顏色的發展卡就來訪，3 分
+  var SP_NOBLES = [
+    { n: "珍珠夫人", need: { w: 4, u: 4 } }, { n: "藍海總督", need: { u: 4, g: 4 } }, { n: "森林侯爵", need: { g: 4, r: 4 } }, { n: "紅寶石伯爵", need: { r: 4, k: 4 } }, { n: "夜幕大公", need: { k: 4, w: 4 } },
+    { n: "王室收藏家", need: { w: 3, u: 3, g: 3 } }, { n: "港口商會長", need: { u: 3, g: 3, r: 3 } }, { n: "翡翠公爵", need: { g: 3, r: 3, k: 3 } }, { n: "沙漠蘇丹", need: { r: 3, k: 3, w: 3 } }, { n: "金冠女王", need: { k: 3, w: 3, u: 3 } },
+  ];
+  var SP_TOKENS = { 2: 4, 3: 5, 4: 7 };
+
+  Room.modes.splendor = {
+    name: "璀璨寶石", minPlayers: 1, needsSongs: false,
+    start: function (room) {
+      var ms = room.ms, humans = shuffle(room.players.map(function (p) { return p.id; }));
+      if (humans.length > 4) fail("璀璨寶石最多 4 個人");
+      var bots = Math.min(Math.max(0, Number(room.settings.bots) || 0), 4 - humans.length);
+      if (humans.length + bots < 2) fail("璀璨寶石至少要 2 個位子，請加電腦玩家");
+      ms.order = humans.slice(); ms.names = {}; ms.botNames = {};
+      var bn = shuffle(BOT_NAMES.slice());
+      for (var i = 1; i <= bots; i++) { var id = "bot" + i; ms.botNames[id] = bn[i - 1]; ms.order.splice(Math.floor(Math.random() * (ms.order.length + 1)), 0, id); }
+      ms.order.forEach(function (p) { ms.names[p] = isBot(p) ? ms.botNames[p] : (room.player(p) || {}).name; });
+      var n = ms.order.length, all = spCards();
+      ms.deck = { 1: shuffle(all.filter(function (c) { return c.lv === 1; })), 2: shuffle(all.filter(function (c) { return c.lv === 2; })), 3: shuffle(all.filter(function (c) { return c.lv === 3; })) };
+      ms.row = { 1: [], 2: [], 3: [] };
+      [1, 2, 3].forEach(function (lv) { for (var k = 0; k < 4; k++) ms.row[lv].push(ms.deck[lv].pop()); });
+      ms.bank = { y: 5 };
+      SP_COL.forEach(function (c) { ms.bank[c] = SP_TOKENS[n]; });
+      ms.nobles = shuffle(SP_NOBLES.map(function (x, k) { return { id: "n" + k, n: x.n, need: x.need }; })).slice(0, n + 1);
+      ms.P = {};
+      ms.order.forEach(function (p) { ms.P[p] = { tok: { w: 0, u: 0, g: 0, r: 0, k: 0, y: 0 }, cards: [], res: [], nobles: [] }; });
+      ms.turn = ms.order[0]; ms.k = 0; ms.turnNo = 1; ms.lastRound = false; ms.step = "act";
+      bannerOf(room, "璀璨寶石", "拿寶石、買發展卡、等貴族來訪：先到 15 分的那一輪結束，分數最高的人贏！");
+      this.say(room, "璀璨寶石開始！從 " + this.nm(ms, ms.turn) + " 開始");
+      this.turnTimer(room, SP.turn);
+    },
+    say: function (room, text) { var ms = room.ms; ms.last = { text: text, seq: ((ms.last && ms.last.seq) || 0) + 1 }; room.addLog(text); },
+    nm: function (ms, p) { return ms.names[p] || "?"; },
+    turnTimer: function (room, sec) {
+      var ms = room.ms, auto = isBot(ms.turn) || gone(room, ms.turn);
+      room.setTimer(auto ? SP.bot + Math.floor(Math.random() * 600) : sec * 1000, auto ? "p_bot" : ms.step === "discard" ? "p_discard" : "p_turn");
+    },
+    bonus: function (P) { var b = { w: 0, u: 0, g: 0, r: 0, k: 0 }; P.cards.forEach(function (c) { b[c.c]++; }); return b; },
+    points: function (P) { var s = 0; P.cards.forEach(function (c) { s += c.pt; }); return s + P.nobles.length * 3; },
+    tokCount: function (P) { var n = 0; for (var k in P.tok) n += P.tok[k]; return n; },
+    // 買這張卡要付什麼（不夠就回傳 null）
+    payFor: function (P, card) {
+      var b = this.bonus(P), pay = { w: 0, u: 0, g: 0, r: 0, k: 0, y: 0 }, gold = P.tok.y;
+      for (var i = 0; i < 5; i++) {
+        var c = SP_COL[i], need = Math.max(0, (card.cost[c] || 0) - b[c]), use = Math.min(need, P.tok[c]);
+        pay[c] = use; need -= use;
+        if (need > gold) return null;
+        gold -= need; pay.y += need;
+      }
+      return pay;
+    },
+    findCard: function (ms, pid, id) {
+      var P = ms.P[pid];
+      for (var lv = 1; lv <= 3; lv++) for (var i = 0; i < ms.row[lv].length; i++) if (ms.row[lv][i] && ms.row[lv][i].id === id) return { card: ms.row[lv][i], lv: lv, i: i };
+      for (var j = 0; j < P.res.length; j++) if (P.res[j].id === id) return { card: P.res[j], res: j };
+      return null;
+    },
+    refill: function (ms, lv, i) { ms.row[lv][i] = ms.deck[lv].length ? ms.deck[lv].pop() : null; },
+    act: function (room, pid, a, d) {
+      var ms = room.ms, P = ms.P[pid], self = this;
+      if (!P) fail("你不在這局遊戲裡");
+      if (ms.step === "over") fail("遊戲結束了");
+      if (ms.turn !== pid) fail("還沒輪到你");
+      if (a === "discard") {
+        if (ms.step !== "discard") fail("現在不用還寶石");
+        var back = String(d.gems || "").split(",").filter(Boolean), over = this.tokCount(P) - SP.maxTokens;
+        if (back.length !== over) fail("要還 " + over + " 個寶石");
+        var cnt = {};
+        back.forEach(function (c) { cnt[c] = (cnt[c] || 0) + 1; });
+        Object.keys(cnt).forEach(function (c) { if (!(c in P.tok) || P.tok[c] < cnt[c]) fail("沒有那麼多" + (SP_NAME[c] || "寶石")); });
+        Object.keys(cnt).forEach(function (c) { P.tok[c] -= cnt[c]; ms.bank[c] += cnt[c]; });
+        this.say(room, this.nm(ms, pid) + " 還了 " + back.length + " 個寶石");
+        return this.endTurn(room);
+      }
+      if (ms.step !== "act") fail("現在不能行動");
+      if (a === "take") {
+        var gems = String(d.gems || "").split(",").filter(Boolean);
+        gems.forEach(function (c) { if (SP_COL.indexOf(c) < 0) fail("只能拿五色寶石（黃金要靠保留卡片）"); });
+        if (gems.length === 2 && gems[0] === gems[1]) {
+          if (ms.bank[gems[0]] < 4) fail("那一堆少於 4 個，不能拿 2 個一樣的");
+        } else {
+          if (!gems.length || gems.length > 3) fail("拿 3 個不同顏色，或 2 個同顏色");
+          if (gems.some(function (c, i) { return gems.indexOf(c) !== i; })) fail("拿 3 個時顏色要都不一樣");
+          var avail = SP_COL.filter(function (c) { return ms.bank[c] > 0; }).length;
+          if (gems.length < Math.min(3, avail)) fail("還有寶石可以拿，要拿 3 個不同顏色");
+          gems.forEach(function (c) { if (ms.bank[c] <= 0) fail(SP_NAME[c] + "沒有了"); });
+        }
+        gems.forEach(function (c) { ms.bank[c]--; P.tok[c]++; });
+        this.say(room, this.nm(ms, pid) + " 拿了 " + gems.map(function (c) { return SP_NAME[c]; }).join("、"));
+        return this.afterAction(room);
+      }
+      if (a === "reserve") {
+        if (P.res.length >= SP.maxReserve) fail("最多保留 3 張");
+        var card, src = String(d.card || ""), m = /^deck([123])$/.exec(src);
+        if (m) {
+          if (!ms.deck[m[1]].length) fail("這一疊沒有牌了");
+          card = ms.deck[m[1]].pop(); card.blind = true;
+        } else {
+          var f = this.findCard(ms, pid, src);
+          if (!f || f.res != null) fail("選一張桌上的卡片");
+          card = f.card; this.refill(ms, f.lv, f.i);
+        }
+        P.res.push(card);
+        var gold = ms.bank.y > 0;
+        if (gold) { ms.bank.y--; P.tok.y++; }
+        this.say(room, this.nm(ms, pid) + " 保留了一張" + (m ? "第 " + m[1] + " 級的牌堆卡" : "卡片") + (gold ? "，拿到 1 個黃金" : ""));
+        return this.afterAction(room);
+      }
+      if (a === "buy") {
+        var f2 = this.findCard(ms, pid, String(d.card || ""));
+        if (!f2) fail("選一張卡片");
+        var pay = this.payFor(P, f2.card);
+        if (!pay) fail("寶石不夠");
+        Object.keys(pay).forEach(function (c) { P.tok[c] -= pay[c]; ms.bank[c] += pay[c]; });
+        if (f2.res != null) P.res.splice(f2.res, 1); else this.refill(ms, f2.lv, f2.i);
+        delete f2.card.blind;
+        P.cards.push(f2.card);
+        this.say(room, this.nm(ms, pid) + " 買下一張" + SP_NAME[f2.card.c] + "卡" + (f2.card.pt ? "（" + f2.card.pt + " 分）" : ""));
+        return this.afterAction(room);
+      }
+      fail("無效的動作");
+    },
+    afterAction: function (room) {
+      var ms = room.ms, P = ms.P[ms.turn];
+      if (this.tokCount(P) > SP.maxTokens) { ms.step = "discard"; return this.turnTimer(room, SP.discard); }
+      return this.endTurn(room);
+    },
+    endTurn: function (room) {
+      var ms = room.ms, pid = ms.turn, P = ms.P[pid], self = this;
+      // 貴族來訪（一回合最多一位）
+      var b = this.bonus(P), nb = ms.nobles.filter(function (x) { return Object.keys(x.need).every(function (c) { return b[c] >= x.need[c]; }); })[0];
+      if (nb) { ms.nobles.splice(ms.nobles.indexOf(nb), 1); P.nobles.push(nb); this.say(room, nb.n + " 來拜訪 " + this.nm(ms, pid) + "（+3 分）"); bannerOf(room, nb.n + " 來訪", this.nm(ms, pid) + " +3 分"); }
+      if (!ms.lastRound && this.points(P) >= SP.goal) { ms.lastRound = true; this.say(room, this.nm(ms, pid) + " 到 " + this.points(P) + " 分了！這一輪結束遊戲就結束"); bannerOf(room, "最後一輪！", this.nm(ms, pid) + " 已經 " + this.points(P) + " 分"); }
+      ms.k = (ms.k + 1) % ms.order.length;
+      if (ms.k === 0) { if (ms.lastRound) return this.endGame(room); ms.turnNo++; room.qIdx = ms.turnNo; }
+      ms.turn = ms.order[ms.k]; ms.step = "act";
+      this.turnTimer(room, SP.turn);
+    },
+    endGame: function (room) {
+      var ms = room.ms, self = this, sc = {};
+      ms.order.forEach(function (p) { sc[p] = self.points(ms.P[p]); if (!isBot(p) && room.player(p)) room.scores[p] = sc[p]; });
+      var rank = ms.order.slice().sort(function (a, b) { return sc[b] - sc[a] || ms.P[a].cards.length - ms.P[b].cards.length; });
+      var top = rank[0], wins = rank.filter(function (p) { return sc[p] === sc[top] && ms.P[p].cards.length === ms.P[top].cards.length; });
+      ms.final = { winners: wins.map(function (p) { return self.nm(ms, p); }), unit: "分", rank: rank.map(function (p) { return { name: self.nm(ms, p), score: sc[p], bot: isBot(p) }; }) };
+      ms.step = "over";
+      room.clearTimer(); room.status = "ended";
+      room.winnerId = wins.filter(function (p) { return !isBot(p); })[0] || null;
+      this.say(room, "遊戲結束！" + ms.final.winners.join("、") + " 獲勝（" + sc[top] + " 分）");
+    },
+    // ── 電腦 ──
+    // 還差多少寶石才買得起（考慮折扣和黃金）
+    lack: function (P, card) {
+      var b = this.bonus(P), short = 0, per = {};
+      SP_COL.forEach(function (c) { var n = Math.max(0, (card.cost[c] || 0) - b[c] - P.tok[c]); per[c] = n; short += n; });
+      return { total: Math.max(0, short - P.tok.y), per: per };
+    },
+    botTurn: function (room, pid) {
+      var ms = room.ms, P = ms.P[pid], self = this;
+      if (ms.step === "discard") {
+        var over = this.tokCount(P) - SP.maxTokens, back = [], keep = this.wish(ms, P);
+        var order = SP_COL.slice().sort(function (a, b) { return (keep[a] || 0) - (keep[b] || 0) || P.tok[b] - P.tok[a]; });
+        for (var i = 0; i < order.length && back.length < over; i++) { var c = order[i], m = P.tok[c]; while (m-- > 0 && back.length < over) back.push(c); }
+        return this.act(room, pid, "discard", { gems: back.join(",") });
+      }
+      var b = this.bonus(P), cands = [];
+      [1, 2, 3].forEach(function (lv) { ms.row[lv].forEach(function (c) { if (c) cands.push(c); }); });
+      P.res.forEach(function (c) { cands.push(c); });
+      // 買得起的卡：分數高、幫忙湊貴族的優先
+      var buy = null, best = -1e9;
+      cands.forEach(function (c) {
+        if (!self.payFor(P, c)) return;
+        var v = c.pt * 10 + (ms.nobles.some(function (n) { return n.need[c.c] && b[c.c] < n.need[c.c]; }) ? 4 : 0) + 3 - c.lv;
+        if (v > best) { best = v; buy = c; }
+      });
+      if (buy) return this.act(room, pid, "buy", { card: buy.id });
+      // 挑一張目標卡，拿它缺的寶石
+      var target = this.target(ms, P);
+      if (target) {
+        var L = this.lack(P, target), want = SP_COL.filter(function (c) { return L.per[c] > 0 && ms.bank[c] > 0; });
+        if (want.length === 1 && L.per[want[0]] >= 2 && ms.bank[want[0]] >= 4 && this.tokCount(P) <= 8) return this.act(room, pid, "take", { gems: want[0] + "," + want[0] });
+        var more = SP_COL.filter(function (c) { return want.indexOf(c) < 0 && ms.bank[c] > 0; }).sort(function (x, y) { return ms.bank[y] - ms.bank[x]; });
+        var pick = want.concat(more).slice(0, 3);
+        if (pick.length) return this.act(room, pid, "take", { gems: pick.join(",") });
+      }
+      var any = SP_COL.filter(function (c) { return ms.bank[c] > 0; }).slice(0, 3);
+      if (any.length) return this.act(room, pid, "take", { gems: any.join(",") });
+      // 寶石都沒了：保留一張
+      if (P.res.length < SP.maxReserve) {
+        var r = cands.filter(function (c) { return P.res.indexOf(c) < 0; })[0];
+        if (r) return this.act(room, pid, "reserve", { card: r.id });
+        for (var lv = 1; lv <= 3; lv++) if (ms.deck[lv].length) return this.act(room, pid, "reserve", { card: "deck" + lv });
+      }
+      this.say(room, this.nm(ms, pid) + " 沒有事可以做，跳過");
+      return this.endTurn(room);
+    },
+    target: function (ms, P) {
+      var self = this, best = null, bv = -1e9;
+      [1, 2, 3].forEach(function (lv) { ms.row[lv].forEach(function (c) { if (!c) return; var L = self.lack(P, c); var v = c.pt * 3 - L.total * 2 - c.lv; if (v > bv) { bv = v; best = c; } }); });
+      P.res.forEach(function (c) { var L = self.lack(P, c); var v = c.pt * 3 - L.total * 2 + 1; if (v > bv) { bv = v; best = c; } });
+      return best;
+    },
+    wish: function (ms, P) { var t = this.target(ms, P); return t ? this.lack(P, t).per : {}; },
+    timer: function (room, kind) {
+      var ms = room.ms;
+      if (ms.step === "over") return;
+      if (kind === "p_bot") return this.botTurn(room, ms.turn);
+      if (kind === "p_turn" && ms.step === "act") { this.say(room, this.nm(ms, ms.turn) + " 時間到，電腦幫忙走一步"); return this.botTurn(room, ms.turn); }
+      if (kind === "p_discard" && ms.step === "discard") { this.say(room, this.nm(ms, ms.turn) + " 時間到，自動還寶石"); return this.botTurn(room, ms.turn); }
+    },
+    view: function (room, pid) {
+      var ms = room.ms, self = this, players = {};
+      ms.order.forEach(function (p) {
+        var P = ms.P[p];
+        players[p] = {
+          name: self.nm(ms, p), bot: isBot(p), tok: P.tok, bonus: self.bonus(P), points: self.points(P), cards: P.cards.length, nobles: P.nobles,
+          res: P.res.map(function (c) { return p === pid || !c.blind || ms.step === "over" ? c : { id: "x", lv: c.lv, hidden: true }; }),
+        };
+      });
+      var me = ms.P[pid];
+      var v = {
+        kind: "splendor", step: ms.step, order: ms.order, turn: ms.turn, names: ms.names, row: ms.row, deckN: { 1: ms.deck[1].length, 2: ms.deck[2].length, 3: ms.deck[3].length },
+        bank: ms.bank, nobles: ms.nobles, players: players, gemName: SP_NAME, colors: SP_COL, goal: SP.goal, lastRound: ms.lastRound,
+        last: ms.last, final: ms.final || null, progress: "第 " + ms.turnNo + " 輪" + (ms.lastRound ? "（最後一輪）" : ""),
+      };
+      if (me) {
+        v.canBuy = {};
+        [1, 2, 3].forEach(function (lv) { ms.row[lv].forEach(function (c) { if (c && self.payFor(me, c)) v.canBuy[c.id] = 1; }); });
+        me.res.forEach(function (c) { if (self.payFor(me, c)) v.canBuy[c.id] = 1; });
+      }
+      return v;
+    },
+  };
+  var SP_API = { SP: SP, SP_COL: SP_COL, SP_NOBLES: SP_NOBLES, spCards: spCards };
+  if (typeof module !== "undefined") module.exports = SP_API;
+})(typeof Room !== "undefined" ? { Room: Room, shuffle: shuffle, pick: pick, fail: fail } : require("./engine.js"));
+
+;
+// 娛樂聚寶盆：花磚物語（對戰，可以加電腦）
+// 規則參考公開的遊戲規則；說明文字是這裡自己寫的版本。
+// 從工坊拿同顏色的磁磚放到準備區，排滿一行就貼到牆上計分；有人貼滿牆上一整橫排，那一輪結束遊戲就結束。
+(function (E) {
+  var Room = E.Room, shuffle = E.shuffle, fail = E.fail;
+  function bannerOf(room, text, sub) { room.banner = { seq: (room.banner ? room.banner.seq : 0) + 1, text: text, sub: sub || "" }; }
+  var BOT_NAMES = ["🤖阿財", "🤖小福", "🤖旺旺", "🤖招財"];
+  function isBot(id) { return String(id).indexOf("bot") === 0; }
+  function gone(room, id) { if (isBot(id)) return false; var p = room.player(id); return !p || !!p.left; }
+
+  var AZ = { turn: 60, bot: 1100 };
+  var AZ_NAME = ["藍", "黃", "紅", "黑", "冰藍"];
+  var AZ_FLOOR = [-1, -1, -2, -2, -2, -3, -3];
+  var AZ_FAC = { 2: 5, 3: 7, 4: 9 };
+  // 牆上第 r 列、第 c 欄是哪個顏色；顏色 x 在第 r 列的哪一欄
+  function wallColor(r, c) { return (c - r + 5) % 5; }
+  function wallCol(r, x) { return (x + r) % 5; }
+
+  Room.modes.azul = {
+    name: "花磚物語", minPlayers: 1, needsSongs: false,
+    start: function (room) {
+      var ms = room.ms, humans = shuffle(room.players.map(function (p) { return p.id; }));
+      if (humans.length > 4) fail("花磚物語最多 4 個人");
+      var bots = Math.min(Math.max(0, Number(room.settings.bots) || 0), 4 - humans.length);
+      if (humans.length + bots < 2) fail("花磚物語至少要 2 個位子，請加電腦玩家");
+      ms.order = humans.slice(); ms.names = {}; ms.botNames = {};
+      var bn = shuffle(BOT_NAMES.slice());
+      for (var i = 1; i <= bots; i++) { var id = "bot" + i; ms.botNames[id] = bn[i - 1]; ms.order.splice(Math.floor(Math.random() * (ms.order.length + 1)), 0, id); }
+      ms.order.forEach(function (p) { ms.names[p] = isBot(p) ? ms.botNames[p] : (room.player(p) || {}).name; });
+      ms.bag = []; for (var c = 0; c < 5; c++) for (var k = 0; k < 20; k++) ms.bag.push(c);
+      ms.bag = shuffle(ms.bag); ms.lid = [];
+      ms.P = {};
+      ms.order.forEach(function (p) { ms.P[p] = { lines: [[], [], [], [], []], wall: [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]], floor: [], score: 0, gain: null }; });
+      ms.first = 0; ms.round = 0;
+      bannerOf(room, "花磚物語", "拿同顏色的磁磚排滿一行，貼到牆上計分；有人貼滿一整橫排就最後一輪！");
+      this.newRound(room);
+    },
+    say: function (room, text) { var ms = room.ms; ms.last = { text: text, seq: ((ms.last && ms.last.seq) || 0) + 1 }; room.addLog(text); },
+    nm: function (ms, p) { return ms.names[p] || "?"; },
+    draw: function (ms) {
+      if (!ms.bag.length) { ms.bag = shuffle(ms.lid); ms.lid = []; }
+      return ms.bag.length ? ms.bag.pop() : null;
+    },
+    newRound: function (room) {
+      var ms = room.ms, n = AZ_FAC[ms.order.length];
+      ms.round++; room.qIdx = ms.round;
+      ms.fac = [];
+      for (var f = 0; f < n; f++) { var t = []; for (var k = 0; k < 4; k++) { var x = this.draw(ms); if (x != null) t.push(x); } ms.fac.push(t.sort()); }
+      ms.center = []; ms.marker = true; // 先手標記還在中央
+      ms.k = ms.first; ms.turn = ms.order[ms.k]; ms.step = "pick";
+      ms.order.forEach(function (p) { ms.P[p].gain = null; });
+      this.say(room, "第 " + ms.round + " 輪：從 " + this.nm(ms, ms.turn) + " 開始拿磁磚");
+      this.turnTimer(room);
+    },
+    turnTimer: function (room) {
+      var ms = room.ms, auto = isBot(ms.turn) || gone(room, ms.turn);
+      room.setTimer(auto ? AZ.bot + Math.floor(Math.random() * 600) : AZ.turn * 1000, auto ? "p_bot" : "p_turn");
+    },
+    // 這一行能不能放這個顏色
+    lineOk: function (P, r, color) {
+      var L = P.lines[r];
+      if (L.length >= r + 1) return false;
+      if (L.length && L[0] !== color) return false;
+      if (P.wall[r][wallCol(r, color)]) return false;
+      return true;
+    },
+    act: function (room, pid, a, d) {
+      var ms = room.ms, P = ms.P[pid];
+      if (!P) fail("你不在這局遊戲裡");
+      if (ms.step !== "pick") fail(ms.step === "over" ? "遊戲結束了" : "現在不能拿磁磚");
+      if (ms.turn !== pid) fail("還沒輪到你");
+      if (a !== "take") fail("無效的動作");
+      var color = Number(d.color), line = Number(d.line), src = String(d.src);
+      if (!(color >= 0 && color < 5)) fail("選一個顏色");
+      if (!(line >= -1 && line < 5)) fail("選一行，或放到地板");
+      var tiles, fromCenter = src === "c";
+      if (line >= 0 && !this.lineOk(P, line, color)) fail("這一行不能放這個顏色");
+      if (fromCenter) {
+        if (ms.center.indexOf(color) < 0) fail("中央沒有這個顏色");
+        tiles = ms.center.filter(function (x) { return x === color; });
+        ms.center = ms.center.filter(function (x) { return x !== color; });
+      } else {
+        var F = ms.fac[Number(src)];
+        if (!F || F.indexOf(color) < 0) fail("這個工坊沒有這個顏色");
+        tiles = F.filter(function (x) { return x === color; });
+        F.filter(function (x) { return x !== color; }).forEach(function (x) { ms.center.push(x); });
+        ms.center.sort();
+        ms.fac[Number(src)] = [];
+      }
+      var first = false;
+      if (fromCenter && ms.marker) { ms.marker = false; first = true; P.floor.push("F"); }
+      var placed = 0, over = 0;
+      tiles.forEach(function (x) {
+        if (line >= 0 && P.lines[line].length < line + 1) { P.lines[line].push(x); placed++; }
+        else if (P.floor.length < 7) { P.floor.push(x); over++; }
+        else { ms.lid.push(x); over++; }
+      });
+      this.say(room, this.nm(ms, pid) + " 從" + (fromCenter ? "中央" : "工坊") + "拿了 " + tiles.length + " 塊" + AZ_NAME[color] + "磚" + (line >= 0 ? "，放到第 " + (line + 1) + " 行" : "，放到地板") + (over && line >= 0 ? "（" + over + " 塊掉到地板）" : "") + (first ? "，拿到先手標記" : ""));
+      return this.next(room);
+    },
+    empty: function (ms) { return !ms.center.length && ms.fac.every(function (f) { return !f.length; }); },
+    next: function (room) {
+      var ms = room.ms;
+      if (this.empty(ms)) return this.tile(room);
+      ms.k = (ms.k + 1) % ms.order.length; ms.turn = ms.order[ms.k];
+      this.turnTimer(room);
+    },
+    // 一個位置貼上去得幾分
+    placeScore: function (wall, r, c) {
+      var h = 1, v = 1, i;
+      for (i = c - 1; i >= 0 && wall[r][i]; i--) h++;
+      for (i = c + 1; i < 5 && wall[r][i]; i++) h++;
+      for (i = r - 1; i >= 0 && wall[i][c]; i--) v++;
+      for (i = r + 1; i < 5 && wall[i][c]; i++) v++;
+      if (h === 1 && v === 1) return 1;
+      return (h > 1 ? h : 0) + (v > 1 ? v : 0);
+    },
+    // 貼磚、計分、地板扣分
+    tile: function (room) {
+      var ms = room.ms, self = this, notes = [];
+      ms.step = "tile";
+      ms.order.forEach(function (p, idx) {
+        var P = ms.P[p], got = 0, put = [];
+        for (var r = 0; r < 5; r++) {
+          var L = P.lines[r];
+          if (L.length === r + 1) {
+            var col = wallCol(r, L[0]);
+            P.wall[r][col] = 1;
+            var s = self.placeScore(P.wall, r, col);
+            got += s; put.push({ r: r, c: col, s: s });
+            for (var k = 1; k < L.length; k++) ms.lid.push(L[k]);
+            P.lines[r] = [];
+          }
+        }
+        var pen = 0;
+        P.floor.forEach(function (x, i) { pen += AZ_FLOOR[i] || 0; if (x === "F") ms.first = idx; else ms.lid.push(x); });
+        P.floor = [];
+        var before = P.score;
+        P.score = Math.max(0, P.score + got + pen);
+        P.gain = { put: put, plus: got, pen: pen };
+        notes.push(self.nm(ms, p) + " " + (P.score - before >= 0 ? "+" : "") + (P.score - before));
+      });
+      this.say(room, "第 " + ms.round + " 輪結算：" + notes.join("、"));
+      var done = ms.order.some(function (p) { return ms.P[p].wall.some(function (row) { return row.every(Boolean); }); });
+      if (done) return this.endGame(room);
+      this.newRound(room);
+    },
+    bonus: function (P) {
+      var rows = 0, cols = 0, colors = 0, r, c;
+      for (r = 0; r < 5; r++) if (P.wall[r].every(Boolean)) rows++;
+      for (c = 0; c < 5; c++) { var all = true; for (r = 0; r < 5; r++) if (!P.wall[r][c]) all = false; if (all) cols++; }
+      for (var x = 0; x < 5; x++) { var ok = true; for (r = 0; r < 5; r++) if (!P.wall[r][wallCol(r, x)]) ok = false; if (ok) colors++; }
+      return { rows: rows, cols: cols, colors: colors, pts: rows * 2 + cols * 7 + colors * 10 };
+    },
+    endGame: function (room) {
+      var ms = room.ms, self = this, sc = {}, rowsOf = {};
+      ms.order.forEach(function (p) { var P = ms.P[p], B = self.bonus(P); P.score += B.pts; P.end = B; sc[p] = P.score; rowsOf[p] = B.rows; if (!isBot(p) && room.player(p)) room.scores[p] = sc[p]; });
+      var rank = ms.order.slice().sort(function (a, b) { return sc[b] - sc[a] || rowsOf[b] - rowsOf[a]; });
+      var top = rank[0], wins = rank.filter(function (p) { return sc[p] === sc[top] && rowsOf[p] === rowsOf[top]; });
+      ms.final = { winners: wins.map(function (p) { return self.nm(ms, p); }), unit: "分", rank: rank.map(function (p) { return { name: self.nm(ms, p), score: sc[p], bot: isBot(p) }; }) };
+      ms.step = "over";
+      room.clearTimer(); room.status = "ended";
+      room.winnerId = wins.filter(function (p) { return !isBot(p); })[0] || null;
+      this.say(room, "遊戲結束（加上橫排、直排、同色的獎勵分）！" + ms.final.winners.join("、") + " 獲勝");
+    },
+    // ── 電腦：把每一種拿法都試一次，挑最划算的 ──
+    moves: function (ms, pid) {
+      var P = ms.P[pid], out = [], self = this;
+      var srcs = ms.fac.map(function (f, i) { return { src: String(i), tiles: f }; }).concat([{ src: "c", tiles: ms.center }]);
+      srcs.forEach(function (S) {
+        var seen = {};
+        S.tiles.forEach(function (x) {
+          if (seen[x]) return; seen[x] = 1;
+          var n = S.tiles.filter(function (y) { return y === x; }).length, firstPen = S.src === "c" && ms.marker ? 1 : 0;
+          for (var r = -1; r < 5; r++) {
+            if (r >= 0 && !self.lineOk(P, r, x)) continue;
+            var space = r >= 0 ? r + 1 - P.lines[r].length : 0, fit = Math.min(n, space), over = n - fit + firstPen;
+            var v = fit * 1.2 - over * 1.6;
+            if (r >= 0 && P.lines[r].length + fit === r + 1) v += 2 + self.placeScore(P.wall.map(function (row, ri) { return row.map(function (w, ci) { return w || (ri === r && ci === wallCol(r, x)) ? 1 : 0; }); }), r, wallCol(r, x)) * 1.5;
+            if (r >= 0 && P.lines[r].length + fit < r + 1) v -= (r + 1 - P.lines[r].length - fit) * 0.35;
+            if (r < 0) v -= 3;
+            out.push({ src: S.src, color: x, line: r, v: v + Math.random() * 0.3 });
+          }
+        });
+      });
+      return out;
+    },
+    botTurn: function (room, pid) {
+      var ms = room.ms, mv = this.moves(ms, pid).sort(function (a, b) { return b.v - a.v; })[0];
+      if (!mv) return this.next(room);
+      return this.act(room, pid, "take", { src: mv.src, color: mv.color, line: mv.line });
+    },
+    timer: function (room, kind) {
+      var ms = room.ms;
+      if (ms.step !== "pick") return;
+      if (kind === "p_bot") return this.botTurn(room, ms.turn);
+      if (kind === "p_turn") { this.say(room, this.nm(ms, ms.turn) + " 時間到，電腦幫忙拿一次"); return this.botTurn(room, ms.turn); }
+    },
+    view: function (room, pid) {
+      var ms = room.ms, self = this, players = {};
+      ms.order.forEach(function (p) { var P = ms.P[p]; players[p] = { name: self.nm(ms, p), bot: isBot(p), lines: P.lines, wall: P.wall, floor: P.floor, score: P.score, gain: P.gain, end: P.end || null }; });
+      return {
+        kind: "azul", step: ms.step, order: ms.order, turn: ms.turn, names: ms.names, fac: ms.fac, center: ms.center, marker: ms.marker, round: ms.round,
+        players: players, colorName: AZ_NAME, floorPen: AZ_FLOOR, bagN: ms.bag.length, lidN: ms.lid.length,
+        last: ms.last, final: ms.final || null, progress: "第 " + ms.round + " 輪",
+      };
+    },
+  };
+  var AZ_API = { AZ: AZ, wallColor: wallColor, wallCol: wallCol };
+  if (typeof module !== "undefined") module.exports = AZ_API;
+})(typeof Room !== "undefined" ? { Room: Room, shuffle: shuffle, pick: pick, fail: fail } : require("./engine.js"));
+
+;
 // 房主：在房主的瀏覽器裡執行遊戲引擎，處理大家送來的動作，再把每個人的畫面寫回資料庫
 function MKHost(fb, code, me) {
   this.fb = fb;
@@ -13370,6 +13915,22 @@ MKHost.prototype.flush = function () {
       '<path d="M12 51 L30 37 M56 51 L38 37" stroke="#c9a774" stroke-width="1.4" fill="none"/><path d="M12 25 L34 41 L56 25 Z" fill="' + flap + '" stroke="#a8844c" stroke-width="1" stroke-linejoin="round"/>' +
       ball(34, 40, 7.5, wax) + '<path d="M34 35.5 L35.4 38.6 L38.6 38.8 L36.1 40.8 L37 44 L34 42.2 L31 44 L31.9 40.8 L29.4 38.8 L32.6 38.6 Z" fill="#ffd6d6" opacity=".9"/></g>';
   })();
+  // ── 璀璨寶石：一疊寶石籌碼和一顆大寶石 ──
+  I.splendor = (function () {
+    var gem = lin("spl-g", "d", [[0, "#ffd6f2"], [0.45, "#ff4fbf"], [1, "#8a0a5c"]]);
+    var chip = function (cx, cy, c1, c2, c3) { var id = "spl-" + cx + cy; return '<ellipse cx="' + cx + '" cy="' + (cy + 3) + '" rx="13" ry="5.5" fill="' + c3 + '"/><ellipse cx="' + cx + '" cy="' + cy + '" rx="13" ry="5.5" fill="' + rad(id, ".4", ".3", ".8", [[0, c1], [1, c2]]) + '"/><ellipse cx="' + cx + '" cy="' + cy + '" rx="9.5" ry="3.6" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.4" stroke-dasharray="3 3"/>'; };
+    return '<g ' + SH + '>' + chip(16, 52, "#9cc4ff", "#1f4fd6", "#0f2a7a") + chip(16, 46, "#a7ffcf", "#1fb36a", "#0b5a33") + chip(48, 53, "#fff6c2", "#ffc21a", "#a36a00") + chip(47, 47, "#ffffff", "#bfc4dc", "#6b6f8a") +
+      '<path d="M14 22 L22 10 H42 L50 22 L32 46 Z" fill="' + gem + '" stroke="#6a0845" stroke-width="1.2" stroke-linejoin="round"/>' +
+      '<path d="M14 22 H50 M22 10 L27 22 L32 10 L37 22 L42 10 M27 22 L32 46 L37 22" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.2"/>' +
+      '<path d="M22 10 L14 22 H27 Z" fill="#fff" opacity=".35"/>' + "</g>" + spark(52, 9, 6, "#fff3a8") + spark(10, 30, 3.5, "#c2fbff");
+  })();
+  // ── 花磚物語：斜放的磁磚拼花 ──
+  I.azul = (function () {
+    var t = function (x, y, c1, c2, motif) { var id = "azi" + x + y; return '<g transform="translate(' + x + " " + y + ') rotate(45)"><rect x="-10" y="-10" width="20" height="20" rx="3" fill="' + lin(id, "d", [[0, c1], [1, c2]]) + '" stroke="rgba(0,0,0,.35)" stroke-width="1"/>' + motif + "</g>"; };
+    return '<g ' + SH + '>' + t(32, 17, "#5b8cff", "#0b2266", '<circle r="4" fill="#e8f0ff"/>') + t(17, 32, "#fff1a0", "#c78a00", '<rect x="-4" y="-4" width="8" height="8" fill="#d6391e"/>') +
+      t(47, 32, "#ff8a8a", "#7a0a1c", '<circle r="4.5" fill="#ffd23c"/>') + t(32, 47, "#5a5d72", "#0a0b14", '<path d="M-5 0 H5 M0 -5 V5" stroke="#2fd4c4" stroke-width="2.4"/>') +
+      t(32, 32, "#ffffff", "#5ec7e6", '<path d="M-5 0 H5 M0 -5 V5 M-3.5 -3.5 L3.5 3.5 M-3.5 3.5 L3.5 -3.5" stroke="#1f6fb8" stroke-width="1.6"/>') + "</g>" + spark(54, 10, 5, "#fff3a8");
+  })();
   var SKIN = [[0, "#ffe0bd"], [0.6, "#ffc48f"], [1, "#d98c52"]];
   var YEL = [[0, "#fff6b0"], [0.55, "#ffd23c"], [1, "#e09a00"]];
   var RED = [[0, "#ffb3b3"], [0.5, "#ff3b4e"], [1, "#a50f26"]];
@@ -13726,6 +14287,34 @@ MKHost.prototype.flush = function () {
     '<rect x="7" y="22" width="20" height="22" rx="5" fill="' + L("erp", [[0, "#ffe6f0"], [0.5, "#ff8fb8"], [1, "#c23f70"]], "v") + '"/><rect x="23" y="22" width="4" height="22" fill="#c23f70" opacity=".35"/>' +
     '<path d="M31 27 H52" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".55"/>' + shine(14, 27, 4, 1.6, 0, 0.6) + "</g>" +
     '<path d="M4 59 H28" stroke="#c9cde6" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="1 5"/>');
+  // ── 璀璨寶石：寶石籌碼（外圈像籌碼，中間是切面寶石）──
+  function gemChip(id, ring, gemFill, gemShape, extra) {
+    return g('<circle cx="32" cy="32" r="29" fill="' + Rd(id + "r", ring) + '"/>' +
+      '<circle cx="32" cy="32" r="25.5" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3.2" stroke-dasharray="6.2 7.15"/>' +
+      '<circle cx="32" cy="32" r="20" fill="' + rad("e-" + id + "f", ".4", ".35", ".8", [[0, "#ffffff"], [1, "#d6d9ea"]]) + '" stroke="rgba(0,0,0,.25)" stroke-width="1"/>' +
+      '<g fill="' + gemFill + '" stroke="rgba(0,0,0,.35)" stroke-width=".9" stroke-linejoin="round">' + gemShape + "</g>" + (extra || "") + shine(23, 20, 5, 2.4, -30, 0.55));
+  }
+  var CUT_BRILLIANT = '<path d="M21 28 L26 21 H38 L43 28 L32 44 Z"/><path d="M21 28 H43 M26 21 L29 28 L32 21 L35 28 L38 21 M29 28 L32 44 L35 28" fill="none" stroke="#fff" stroke-opacity=".55"/>';
+  var CUT_OVAL = '<ellipse cx="32" cy="32" rx="10" ry="12.5"/><path d="M32 19.5 L36 28 L32 44.5 L28 28 Z M22 32 H42" fill="none" stroke="#fff" stroke-opacity=".5"/>';
+  var CUT_EMERALD = '<path d="M24 22 H40 L43 25 V39 L40 42 H24 L21 39 V25 Z"/><path d="M27 26 H37 V38 H27 Z M24 22 L27 26 M40 22 L37 26 M40 42 L37 38 M24 42 L27 38" fill="none" stroke="#fff" stroke-opacity=".55"/>';
+  var CUT_HEART = '<path d="M32 43 C20 35 19 27 23 23.5 C26.5 20.5 30.5 22 32 25 C33.5 22 37.5 20.5 41 23.5 C45 27 44 35 32 43 Z"/><path d="M32 25 V43 M24 27 L32 32 L40 27" fill="none" stroke="#fff" stroke-opacity=".45"/>';
+  var CUT_CABOCHON = '<ellipse cx="32" cy="32.5" rx="11" ry="11.5"/><ellipse cx="28.5" cy="28" rx="4" ry="2.6" transform="rotate(-30 28.5 28)" fill="#fff" stroke="none" opacity=".55"/>';
+  E.gw = gemChip("gw", [[0, "#ffffff"], [0.55, "#dfe3f5"], [1, "#8f96b3"]], L("gwg", [[0, "#ffffff"], [0.5, "#d9f4ff"], [1, "#8fc6e6"]]), CUT_BRILLIANT);
+  E.gu = gemChip("gu", [[0, "#9cc4ff"], [0.55, "#2f6fe6"], [1, "#0f2a7a"]], L("gug", [[0, "#c2dcff"], [0.5, "#2f6fe6"], [1, "#0b2266"]]), CUT_OVAL);
+  E.gg = gemChip("gg", [[0, "#a7ffcf"], [0.55, "#1fb36a"], [1, "#0b5a33"]], L("ggg", [[0, "#c2ffdc"], [0.5, "#1fbf6a"], [1, "#0a5a30"]]), CUT_EMERALD);
+  E.gr = gemChip("gr", [[0, "#ffb3c0"], [0.55, "#e0203e"], [1, "#7a0a1c"]], L("grg", [[0, "#ffc2cc"], [0.5, "#ff2a4a"], [1, "#8a0a22"]]), CUT_HEART);
+  E.gk = gemChip("gk", [[0, "#8a8fa8"], [0.55, "#3a3d52"], [1, "#0e0f18"]], L("gkg", [[0, "#6a6080"], [0.5, "#2a2438"], [1, "#0a0812"]]), CUT_CABOCHON);
+  E.gy = g('<circle cx="32" cy="32" r="29" fill="' + Rd("gyr", GOLD) + '"/><circle cx="32" cy="32" r="25.5" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3.2" stroke-dasharray="6.2 7.15"/>' +
+    '<circle cx="32" cy="32" r="20" fill="' + rad("e-gyf", ".4", ".35", ".8", [[0, "#fff6c2"], [1, "#e0a800"]]) + '" stroke="#a36a00" stroke-width="1"/>' +
+    '<path d="M21 38 L23 25 L28 31 L32 22 L36 31 L41 25 L43 38 Z" fill="' + L("gyc", [[0, "#fffbe0"], [1, "#ffc21a"]], "v") + '" stroke="#8a5a00" stroke-width="1.1" stroke-linejoin="round"/><rect x="21" y="38" width="22" height="4" rx="1.5" fill="#c78a00"/>' + shine(23, 20, 5, 2.4, -30, 0.6));
+  // ── 花磚物語的磁磚 ──
+  function azTile(id, base, motif) { return g('<rect x="5" y="5" width="54" height="54" rx="7" fill="' + L(id, base) + '" stroke="rgba(0,0,0,.35)" stroke-width="1.2"/>' + motif + '<rect x="8" y="8" width="48" height="48" rx="5" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.4"/>' + shine(17, 13, 7, 2.4, -20, 0.45)); }
+  E.az0 = azTile("az0", [[0, "#5b8cff"], [0.5, "#1f4fd6"], [1, "#0b2266"]], '<path d="M32 13 C37 22 42 27 51 32 C42 37 37 42 32 51 C27 42 22 37 13 32 C22 27 27 22 32 13 Z" fill="#e8f0ff"/><circle cx="32" cy="32" r="5" fill="#1f4fd6"/><circle cx="32" cy="32" r="2" fill="#e8f0ff"/>');
+  E.az1 = azTile("az1", [[0, "#fff1a0"], [0.5, "#ffc21a"], [1, "#c78a00"]], '<path d="M32 12 L52 32 L32 52 L12 32 Z" fill="none" stroke="#d6391e" stroke-width="3.4"/><path d="M32 22 L42 32 L32 42 L22 32 Z" fill="#d6391e"/><circle cx="32" cy="32" r="3" fill="#fff1a0"/>');
+  E.az2 = azTile("az2", [[0, "#ff8a8a"], [0.5, "#e0203e"], [1, "#7a0a1c"]], [0, 60, 120, 180, 240, 300].map(function (a) { return '<ellipse cx="32" cy="20" rx="5" ry="9" fill="#ffd23c" transform="rotate(' + a + ' 32 32)"/>'; }).join("") + '<circle cx="32" cy="32" r="6" fill="#7a0a1c"/><circle cx="32" cy="32" r="3" fill="#ffd23c"/>');
+  E.az3 = azTile("az3", [[0, "#5a5d72"], [0.5, "#24263a"], [1, "#0a0b14"]], '<path d="M27 12 H37 V27 H52 V37 H37 V52 H27 V37 H12 V27 H27 Z" fill="none" stroke="#2fd4c4" stroke-width="2.6" stroke-linejoin="round"/><path d="M32 24 L40 32 L32 40 L24 32 Z" fill="#2fd4c4"/>');
+  E.az4 = azTile("az4", [[0, "#ffffff"], [0.5, "#bff3ff"], [1, "#5ec7e6"]], '<g stroke="#1f6fb8" stroke-width="2.6" stroke-linecap="round">' + [0, 60, 120].map(function (a) { return '<path d="M32 15 V49 M32 20 L28 16 M32 20 L36 16 M32 44 L28 48 M32 44 L36 48" transform="rotate(' + a + ' 32 32)"/>'; }).join("") + '</g><circle cx="32" cy="32" r="3.2" fill="#1f6fb8"/>');
+  E.az1st = g('<rect x="5" y="5" width="54" height="54" rx="7" fill="' + L("az1st", WHT) + '" stroke="rgba(0,0,0,.35)" stroke-width="1.2"/><text x="32" y="44" font-family="Arial Black,Arial" font-weight="900" font-size="34" fill="#e0203e" text-anchor="middle">1</text>' + shine(17, 13, 7, 2.4, -20, 0.5));
   // 音樂賓果的道具牌：換歌卡（兩張牌加上循環箭頭）
   E.swapcard = g('<g transform="rotate(-12 22 34)"><rect x="6" y="14" width="26" height="36" rx="5" fill="' + L("swc1", PURP) + '"/><rect x="9" y="17" width="20" height="30" rx="3" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.4"/>' + '<path d="M15 38 V26 L23 24 V35" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="13.5" cy="38" r="2.6" fill="#fff"/><circle cx="21.5" cy="35.5" r="2.6" fill="#fff"/></g>' +
     '<g transform="rotate(12 42 34)"><rect x="32" y="14" width="26" height="36" rx="5" fill="' + L("swc2", PINK) + '"/><rect x="35" y="17" width="20" height="30" rx="3" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.4"/>' + spark(45, 32, 7, "#fff3a8") + '</g>' +
@@ -14596,6 +15185,18 @@ MKHost.prototype.flush = function () {
       win: ["9 回合後，分數最高的人贏。"],
       tips: ["藥瓶可以把剛抽到的櫻桃炸彈放回袋子；用過之後要花紅寶石裝滿才能再用。", "分數落後的人有老鼠尾巴，起點會往前。", "每種材料的效果，可以看遊戲中的「材料說明」。"],
     },
+    splendor: {
+      intro: "當個寶石商人：拿寶石、買發展卡、等貴族來訪，先拿到 15 分！",
+      how: ["輪到你時，做下面其中一件事：拿 3 個不同顏色的寶石；拿 2 個同顏色的寶石（那一堆要有 4 個以上）；保留一張卡片並拿 1 個黃金；或買下一張卡片。", "買卡要付卡片左下角的寶石；你已經有的卡片，每張都讓同顏色永遠少付 1 個。黃金可以當任何顏色用。", "保留的卡最多 3 張，之後可以買下。手上的寶石最多 10 個，多的要還回去。", "湊齊貴族要求的卡片顏色和數量，回合結束時貴族會來拜訪，給你 3 分。"],
+      win: ["有人到 15 分時，這一輪打完就結束，分數最高的人贏；同分時，買的卡比較少的人贏。"],
+      tips: ["點卡片可以看要付多少，買得起的卡會亮綠框。", "前期先買便宜的第一級卡累積折扣，後面買高分卡就輕鬆了。", "也可以點牌堆，保留一張看不到的卡。"],
+    },
+    azul: {
+      intro: "拿漂亮的磁磚，貼滿自己的牆，排得越連越高分！",
+      how: ["輪到你時，從一個工坊拿走某一種顏色的全部磁磚（其他的推到中央），或從中央拿某一種顏色的全部。", "第一個從中央拿的人，也要拿先手標記（放到地板，下一輪先拿）。", "拿到的磁磚放到準備區的一行：一行只能放同一種顏色，牆上那一列已經有這個顏色就不能放；放不下的掉到地板。", "工坊和中央都拿完後，排滿的行會貼一塊到牆上計分：和旁邊相連的磚越多分數越高；地板上的磚會扣分。"],
+      win: ["有人貼滿牆上一整橫排，那一輪結束後遊戲結束。", "最後加分：完整橫排 +2、直排 +7、同一種顏色貼滿 5 塊 +10，分數最高的人贏。"],
+      tips: ["先點工坊或中央的磁磚，可以放的行會亮起來。", "拿太多放不下會掉到地板扣分，拿之前先算一下。", "遊戲中可以打開「計分方式」看怎麼算分。"],
+    },
     island: {
       intro: "合作遊戲：島正在下沉，在它沉掉之前拿到四件寶物，全員搭直升機離開！",
       how: ["每位探險家有不同專長（飛行員、工程師、潛水員…），輪到你的角色時有 3 個行動：移動、補強淹水的地、交寶物卡給同一塊地上的隊友，或在對的地方拿寶物。", "行動完抽 2 張寶物卡；抽到「水位上升」，水位就會上漲，之前淹過的地會再被翻出來。", "接著依水位翻淹水卡：乾的地會淹水，已經淹水的地會直接沉沒。", "手上湊滿 4 張同一種寶物卡，站到有那件寶物圖示的地，就能花 1 個行動拿走寶物。"],
@@ -14781,6 +15382,8 @@ MKHost.prototype.flush = function () {
     undercover: { name: "誰是臥底", group: "talk", min: 3, songs: false, counts: [3, 5, 7], label: "局數", unit: " 局", desc: "大家拿到同一個詞，只有臥底不一樣。輪流描述、投票把臥底找出來。" },
     fengsheng: { name: "風聲", group: "talk", min: 1, max: 7, seats: [3, 7], songs: false, desc: "每人一個祕密身分：潛伏戰線（紅）、軍情處（藍）或神秘人。輪流傳出情報，傳到誰面前誰決定收不收；用試探、鎖定、截獲、識破等功能牌互相算計。同陣營有人收到 3 張自己顏色的情報就獲勝，收到 3 張假情報的人死亡。每人挑一個有技能的角色，人不夠可以加電腦。" },
     evolution: { name: "演化論", group: "cards", min: 1, max: 6, seats: [2, 6], songs: false, desc: "經營自己的物種：打出特性（覓食、硬殼、攀爬、肉食…）、長大、繁衍，在水源區搶植物，肉食動物還能獵捕別人的物種。吃到的食物、族群數和特性數加起來，分數最高的人贏。人不夠可以加電腦。" },
+    splendor: { name: "璀璨寶石", group: "cards", min: 1, max: 4, seats: [2, 4], songs: false, desc: "當個寶石商人：拿寶石、買發展卡（每張卡都是永久的寶石折扣），湊齊條件還會有貴族來拜訪。有人到 15 分時，那一輪打完分數最高的人贏。人不夠可以加電腦。" },
+    azul: { name: "花磚物語", group: "cards", min: 1, max: 4, seats: [2, 4], songs: false, desc: "輪流從工坊拿同一種顏色的磁磚，排滿準備區的一行就貼到自己的牆上，和旁邊的磚連起來越長分數越多；拿太多掉到地板會扣分。人不夠可以加電腦。" },
     island: { name: "禁制之島", group: "cards", min: 1, max: 4, songs: false, coop: true, desc: "合作遊戲：島正在下沉！大家扮演不同專長的探險家，補強淹水的地、交換寶物卡，拿到四件寶物後全員回到降落場搭直升機離開。一個人也能操作好幾個角色。" },
     pandemic: { name: "瘟疫危機", group: "cards", min: 1, max: 4, songs: false, coop: true, desc: "合作遊戲：四種疾病在世界各地擴散。大家扮演醫生、科學家、調度員等專家，搭飛機到處治療、蓋研究站、收集同色城市卡研發解藥；爆發太多次或方塊用完就輸。一個人也能操作好幾個角色。" },
     justone: { name: "一字提示", group: "talk", min: 3, songs: false, counts: [7, 10, 13], label: "卡片張數", unit: " 張", desc: "大家同一隊，各寫一個詞當提示讓一個人猜；和別人重複的提示會被抵消。" }
@@ -18815,6 +19418,175 @@ MKHost.prototype.flush = function () {
       }
       if (a === "grab" || a === "skip" || a === "back" || a === "peek" || a === "deny") { send(a, { card: card }); return done(); }
       if (a === "denyQuick") { send("deny", { card: v }); return done(); }
+    },
+  };
+
+  // ═════════ 璀璨寶石 ═════════
+  var sp = { key: null, take: [], card: null, back: [] };
+  var SP_IC = { w: "e-gw", u: "e-gu", g: "e-gg", r: "e-gr", k: "e-gk", y: "e-gy" };
+  var SP_HEX = { w: "#eef0fa", u: "#2f6fe6", g: "#1fb36a", r: "#e0203e", k: "#3a3d52", y: "#ffc21a" };
+  var SP_LV = { 1: "Ⅰ", 2: "Ⅱ", 3: "Ⅲ" };
+  function spCost(cost) { return '<div class="sp-cost">' + ["w", "u", "g", "r", "k"].filter(function (c) { return cost[c]; }).map(function (c) { return '<i class="c' + c + '">' + cost[c] + "</i>"; }).join("") + "</div>"; }
+  function spCardH(P, c, attrs, cls) {
+    if (!c) return '<div class="sp-card empty"></div>';
+    if (c.hidden) return '<div class="sp-card back lv' + c.lv + '"><b>' + SP_LV[c.lv] + "</b></div>";
+    return '<div class="sp-card b' + c.c + (cls || "") + '"' + (attrs || "") + '><div class="sp-top"><b>' + (c.pt || "") + "</b>" + GI(SP_IC[c.c], "e") + "</div>" + spCost(c.cost) + "</div>";
+  }
+  function spNoble(n) { return '<div class="sp-noble"><span>' + GI("e-crown", "e") + "<b>3</b></span>" + spCost(n.need) + "<small>" + esc(n.n) + "</small></div>"; }
+  function spFindCard(P, id) {
+    var out = null;
+    [1, 2, 3].forEach(function (lv) { P.row[lv].forEach(function (c) { if (c && c.id === id) out = c; }); });
+    var me = P.players[S().me];
+    if (!out && me) me.res.forEach(function (c) { if (c.id === id) out = c; });
+    return out;
+  }
+  V.splendor = {
+    reset: function () { sp = { key: null, take: [], card: null, back: [] }; },
+    view: function (P) {
+      var h = "", M = me(), mine = P.turn === M && P.step !== "over", mp = P.players[M];
+      var key = P.step + "|" + P.turn + "|" + (P.last ? P.last.seq : 0);
+      if (key !== sp.key) { sp.key = key; sp.take = []; sp.card = null; sp.back = []; }
+      var head = P.step === "over" ? "遊戲結束" : P.step === "discard" ? (mine ? "寶石超過 10 個：點你的寶石，選要還回去的" : "等 " + fsN(P, P.turn) + " 還寶石…") :
+        mine ? "輪到你：拿寶石、買卡片，或保留一張" : "輪到 " + fsN(P, P.turn);
+      h += '<div class="head">' + head + "</div>";
+      if (P.last) h += '<div class="desc">' + esc(P.last.text) + "</div>";
+      h += U.timerBar();
+      // 貴族
+      h += '<div class="sp-nobles">' + P.nobles.map(spNoble).join("") + "</div>";
+      // 市場
+      var act = mine && P.step === "act";
+      h += '<div class="sp-market">' + [3, 2, 1].map(function (lv) {
+        return '<div class="sp-row"><div class="sp-deck lv' + lv + (act && P.deckN[lv] && mp.res.length < 3 ? " can" : "") + '"' + (act && P.deckN[lv] ? ' data-a="x.deck" data-v="' + lv + '"' : "") + "><b>" + SP_LV[lv] + "</b><small>" + P.deckN[lv] + "</small></div>" +
+          P.row[lv].map(function (c) { return spCardH(P, c, c ? ' data-a="x.card" data-v="' + c.id + '"' : "", (c && act && P.canBuy && P.canBuy[c.id] ? " buy" : "") + (c && sp.card === c.id ? " sel" : "")); }).join("") + "</div>";
+      }).join("") + "</div>";
+      // 選到的卡
+      if (sp.card && act && /^deck/.test(sp.card)) {
+        var dl = Number(sp.card.slice(4));
+        h += '<div class="sp-panel"><div class="sp-pc"><div class="sp-card back lv' + dl + '"><b>' + SP_LV[dl] + "</b></div><div><b>保留第 " + dl + " 級牌堆最上面的一張</b><small>不知道會拿到哪張，只有你看得到" + (P.bank.y ? "；可以拿 1 個黃金" : "") + "</small></div></div>" +
+          '<div class="row">' + btn("reserve", "保留", null, "primary", mp.res.length >= 3) + btn("cancel", "取消", null, "ghost small") + "</div></div>";
+      } else if (sp.card && act) {
+        var c = spFindCard(P, sp.card), isRes = mp.res.some(function (x) { return x.id === sp.card; });
+        if (c) {
+          h += '<div class="sp-panel"><div class="sp-pc">' + spCardH(P, c, "", "") + "<div><b>" + (c.pt ? c.pt + " 分的" : "") + esc(P.gemName[c.c]) + "卡</b><small>買下後，以後買卡" + esc(P.gemName[c.c]) + "永遠少付 1 個</small></div></div>" +
+            '<div class="row">' + btn("buy", "買下", null, "primary", !(P.canBuy && P.canBuy[c.id])) + (isRes ? "" : btn("reserve", "保留" + (P.bank.y ? "（拿 1 個黃金）" : ""), null, "", mp.res.length >= 3)) + btn("cancel", "取消", null, "ghost small") + "</div></div>";
+        }
+      }
+      // 銀行
+      var tk = sp.take, two = tk.length === 2 && tk[0] === tk[1];
+      h += '<div class="sp-bank">' + ["w", "u", "g", "r", "k", "y"].map(function (c) {
+        var n = P.bank[c], picked = tk.filter(function (x) { return x === c; }).length, can = act && c !== "y" && n - picked > 0;
+        return '<button class="sp-pile' + (picked ? " on" : "") + '"' + (can ? ' data-a="x.gem" data-v="' + c + '"' : " disabled") + ">" + GI(SP_IC[c], "e") + "<b>" + n + "</b>" + (picked ? "<em>+" + picked + "</em>" : "") + "</button>";
+      }).join("") + "</div>";
+      if (act) {
+        var okTake = (tk.length === 3) || two || (tk.length && tk.length < 3 && ["w", "u", "g", "r", "k"].filter(function (c) { return P.bank[c] > 0 && tk.indexOf(c) < 0; }).length === 0);
+        h += '<div class="sp-take"><small>' + (tk.length ? "要拿：" + tk.map(function (c) { return esc(P.gemName[c]); }).join("、") : "點上面的寶石：3 個不同顏色，或 2 個同顏色（那堆要有 4 個以上）") + "</small>" +
+          (tk.length ? '<div class="row">' + btn("takeGo", "拿取", null, "primary", !okTake) + btn("takeClear", "重選", null, "ghost small") + "</div>" : "") + "</div>";
+      }
+      // 玩家
+      h += '<div class="sp-players">' + P.order.map(function (p) {
+        var X = P.players[p], isMe = p === M, disc = isMe && mine && P.step === "discard";
+        var over = disc ? Object.keys(X.tok).reduce(function (t, k) { return t + X.tok[k]; }, 0) - 10 : 0;
+        var tok = ["w", "u", "g", "r", "k", "y"].map(function (c) {
+          var left = X.tok[c] - sp.back.filter(function (x) { return x === c; }).length;
+          return X.tok[c] || c !== "y" ? '<span class="sp-tk' + (disc && left > 0 ? " can" : "") + '"' + (disc && left > 0 ? ' data-a="x.back" data-v="' + c + '"' : "") + ">" + GI(SP_IC[c], "e") + "<b>" + (disc ? left : X.tok[c]) + "</b></span>" : "";
+        }).join("");
+        var bon = ["w", "u", "g", "r", "k"].map(function (c) { return '<span class="sp-bn c' + c + '"><b>' + X.bonus[c] + "</b></span>"; }).join("");
+        return '<div class="sp-pl' + (P.turn === p ? " turn" : "") + (isMe ? " mine" : "") + '"><div class="sp-ph"><b>' + fsN(P, p) + (isMe ? "（你）" : "") + '</b><span class="sp-pts">' + X.points + "<small> 分</small></span></div>" +
+          '<div class="sp-line"><small>卡片</small>' + bon + (X.nobles.length ? '<span class="sp-nb">' + GI("e-crown", "e") + "×" + X.nobles.length + "</span>" : "") + "</div>" +
+          '<div class="sp-line"><small>寶石</small>' + tok + "</div>" +
+          (X.res.length ? '<div class="sp-res"><small>保留</small>' + X.res.map(function (c) { return spCardH(P, c, isMe && act && !c.hidden ? ' data-a="x.card" data-v="' + c.id + '"' : "", (isMe && act && P.canBuy && P.canBuy[c.id] ? " buy" : "") + (sp.card === c.id ? " sel" : "")); }).join("") + "</div>" : "") +
+          (disc ? '<div class="sp-take"><small>要還 ' + over + " 個（已選 " + sp.back.length + "）</small>" + '<div class="row">' + btn("backGo", "還回去", null, "primary", sp.back.length !== over) + btn("backClear", "重選", null, "ghost small") + "</div></div>" : "") + "</div>";
+      }).join("") + "</div>";
+      h += '<p class="muted small-t" style="text-align:center">先到 ' + P.goal + " 分的那一輪打完，分數最高的人贏</p>";
+      return '<div class="xg xg-sp">' + h + "</div>";
+    },
+    click: function (a, v) {
+      var P = S().party;
+      if (a === "gem") {
+        var tk = sp.take, same = tk.indexOf(v) >= 0;
+        if (same) { if (tk.length === 1 && P.bank[v] >= 4) tk.push(v); else tk.splice(tk.indexOf(v), 1); }
+        else if (tk.length === 2 && tk[0] === tk[1]) sp.take = [v];
+        else if (tk.length < 3) tk.push(v);
+        sp.card = null; return rr();
+      }
+      if (a === "takeClear") { sp.take = []; return rr(); }
+      if (a === "takeGo") { send("take", { gems: sp.take.join(",") }); sp.take = []; return; }
+      if (a === "card") { sp.card = sp.card === v ? null : v; sp.take = []; return rr(); }
+      if (a === "cancel") { sp.card = null; return rr(); }
+      if (a === "buy") { send("buy", { card: sp.card }); sp.card = null; return; }
+      if (a === "reserve") { send("reserve", { card: sp.card }); sp.card = null; return; }
+      if (a === "deck") { sp.card = sp.card === "deck" + v ? null : "deck" + v; sp.take = []; return rr(); }
+      if (a === "back") { sp.back.push(v); return rr(); }
+      if (a === "backClear") { sp.back = []; return rr(); }
+      if (a === "backGo") { send("discard", { gems: sp.back.join(",") }); sp.back = []; return; }
+    },
+  };
+
+  // ═════════ 花磚物語 ═════════
+  var az = { key: null, sel: null };
+  function azT(c, cls, attrs) { return '<span class="az-t' + (cls ? " " + cls : "") + '"' + (attrs || "") + ">" + GI(c === "F" ? "e-az1st" : "e-az" + c, "e") + "</span>"; }
+  function azBoard(P, X, opts) {
+    var h = '<div class="az-board' + (opts.small ? " small" : "") + '"><div class="az-lines">';
+    for (var r = 0; r < 5; r++) {
+      var L = X.lines[r], cells = "";
+      for (var i = r; i >= 0; i--) cells += i < L.length ? azT(L[i], "in") : '<span class="az-t slot"></span>';
+      var ok = opts.target && opts.target[r];
+      h += "<" + (ok ? 'button data-a="x.line" data-v="' + r + '"' : "div") + ' class="az-line' + (ok ? " ok" : opts.target ? " no" : "") + '">' + cells + "</" + (ok ? "button" : "div") + ">";
+    }
+    h += '</div><div class="az-wall">';
+    for (var r2 = 0; r2 < 5; r2++) for (var c2 = 0; c2 < 5; c2++) {
+      var col = (c2 - r2 + 5) % 5, on = X.wall[r2][c2], fresh = X.gain && X.gain.put.some(function (q) { return q.r === r2 && q.c === c2; });
+      h += '<span class="az-w' + (on ? " on" : "") + (fresh ? " fresh" : "") + '">' + GI("e-az" + col, "e") + "</span>";
+    }
+    h += '</div></div><div class="az-floor' + (opts.small ? " small" : "") + '">' + P.floorPen.map(function (pen, i) { var x = X.floor[i]; return '<span class="az-fs">' + (x != null ? azT(x, "in") : '<span class="az-t slot"></span>') + "<small>" + pen + "</small></span>"; }).join("") + "</div>";
+    return h;
+  }
+  V.azul = {
+    reset: function () { az = { key: null, sel: null }; },
+    view: function (P) {
+      var h = "", M = me(), mine = P.turn === M && P.step === "pick", mp = P.players[M];
+      var key = P.step + "|" + P.turn + "|" + P.round + "|" + (P.last ? P.last.seq : 0);
+      if (key !== az.key) { az.key = key; az.sel = null; }
+      var head = P.step === "over" ? "遊戲結束" : mine ? (az.sel ? "選一行放「" + P.colorName[az.sel.color] + "」磚（或放到地板）" : "輪到你：點工坊或中央的一種顏色") : "輪到 " + fsN(P, P.turn) + " 拿磁磚";
+      h += '<div class="head">' + head + "</div>";
+      if (P.last) h += '<div class="desc">' + esc(P.last.text) + "</div>";
+      h += U.timerBar();
+      // 工坊和中央
+      var sel = az.sel;
+      h += '<div class="az-facs">' + P.fac.map(function (f, i) {
+        return '<div class="az-fac' + (sel && sel.src === String(i) ? " sel" : "") + (f.length ? "" : " empty") + '">' + f.map(function (c) {
+          var on = sel && sel.src === String(i) && sel.color === c;
+          return azT(c, on ? "pick" : sel && sel.src === String(i) ? "dim" : "", mine ? ' data-a="x.pick" data-v="' + i + ":" + c + '"' : "");
+        }).join("") + "</div>";
+      }).join("") + "</div>";
+      var cg = {};
+      P.center.forEach(function (c) { cg[c] = (cg[c] || 0) + 1; });
+      h += '<div class="az-center' + (sel && sel.src === "c" ? " sel" : "") + '"><small>中央</small>' + (P.marker ? azT("F", "") : "") + Object.keys(cg).map(function (c) {
+        c = Number(c); var on = sel && sel.src === "c" && sel.color === c;
+        return '<span class="az-grp"' + (mine ? ' data-a="x.pick" data-v="c:' + c + '"' : "") + ">" + azT(c, on ? "pick" : "") + "<b>×" + cg[c] + "</b></span>";
+      }).join("") + (P.center.length || P.marker ? "" : '<small class="muted">空的</small>') + "</div>";
+      // 我的板子
+      if (mp) {
+        var target = null;
+        if (mine && sel) {
+          target = {};
+          for (var r = 0; r < 5; r++) { var L = mp.lines[r], wc = (sel.color + r) % 5; target[r] = L.length < r + 1 && (!L.length || L[0] === sel.color) && !mp.wall[r][wc]; }
+        }
+        h += '<div class="az-me' + (mine ? " turn" : "") + '"><div class="az-mh"><b>我的牆</b><span class="az-score">' + mp.score + "<small> 分</small></span></div>" + azBoard(P, mp, { target: target }) +
+          (mine && sel ? '<div class="row" style="justify-content:center">' + btn("line", "全部放到地板（扣分）", "-1", "ghost small") + btn("cancel", "重選", null, "ghost small") + "</div>" : "") + "</div>";
+      }
+      // 其他人
+      h += '<div class="az-others">' + P.order.filter(function (p) { return p !== M; }).map(function (p) {
+        var X = P.players[p];
+        return '<div class="az-op' + (P.turn === p ? " turn" : "") + '"><div class="az-mh"><b>' + fsN(P, p) + '</b><span class="az-score">' + X.score + "<small> 分</small></span></div>" + azBoard(P, X, { small: true }) + "</div>";
+      }).join("") + "</div>";
+      h += '<details class="ev-help"><summary>計分方式</summary><p>貼上一塊磚時：旁邊沒有磚得 1 分；有相連的磚，就數橫的連幾塊、直的連幾塊加起來。</p><p>地板上的磚依位置扣 1～3 分，先手標記也算一塊。</p><p>遊戲結束時：每個完整的橫排 +2、直排 +7、同一種顏色貼滿 5 塊 +10。</p></details>';
+      return '<div class="xg xg-az">' + h + "</div>";
+    },
+    click: function (a, v) {
+      if (a === "pick") { var q = v.split(":"); az.sel = az.sel && az.sel.src === q[0] && az.sel.color === Number(q[1]) ? null : { src: q[0], color: Number(q[1]) }; return rr(); }
+      if (a === "cancel") { az.sel = null; return rr(); }
+      if (a === "line") { if (!az.sel) return; send("take", { src: az.sel.src, color: az.sel.color, line: Number(v) }); az.sel = null; return; }
     },
   };
 })();
