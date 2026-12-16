@@ -850,7 +850,7 @@
   .qk-stat .qk-lastc .qk-chip { width: 28px; height: 28px; } .qk-stat .qk-lastc .qk-chip i svg.ic.e { width: 20px; height: 20px; } .qk-stat .qk-lastc .qk-chip b { min-width: 13px; height: 13px; font-size: 9px; }
   .qk-item .qk-chip { width: 40px; height: 40px; } .qk-item .qk-chip i svg.ic.e { width: 28px; height: 28px; }
 </style>
-<script>window.MK_VERSION="d2bb8d7e98";</script>
+<script>window.MK_VERSION="d99f5cb318";</script>
 </head>
 <body>
 <div id="app" class="wrap"></div>
@@ -921,7 +921,7 @@ var FB = (function () {
 
   // 監聽一個路徑；cb(資料) 會在每次變動時呼叫。串流連不上就改成每秒查一次
   FB.prototype.listen = function (path, cb) {
-    var self = this, data = null, es = null, poll = null, closed = false, fails = 0;
+    var self = this, data = null, es = null, poll = null, closed = false, fails = 0, lastAt = Date.now(), retry = null;
     function emit() { try { cb(data); } catch (e) { console.error(e); } }
     function startPolling() {
       if (poll || closed) return;
@@ -933,17 +933,27 @@ var FB = (function () {
         }).catch(function () {});
       }, 1000);
     }
+    // 串流整個斷掉時瀏覽器不會自己重連（手機鎖屏回來、換網路時常發生），要重開一條，不然畫面就停在那裡
+    function reopen(ms) {
+      if (closed || poll || retry) return;
+      retry = setTimeout(function () { retry = null; if (es) es.close(); open(); }, ms);
+    }
+    // Firebase 每 30 秒會送一次 keep-alive；太久沒消息就當作斷線
+    function wake() { if (!closed && !poll && typeof document !== "undefined" && !document.hidden && Date.now() - lastAt > 45000) { lastAt = Date.now(); reopen(0); } }
     function open() {
       if (closed) return;
       if (typeof EventSource === "undefined") return startPolling();
       try { es = new EventSource(self.url(path)); } catch (e) { return startPolling(); }
+      var mine = es;
+      es.addEventListener("keep-alive", function () { lastAt = Date.now(); });
       es.addEventListener("put", function (e) {
-        fails = 0;
+        fails = 0; lastAt = Date.now();
         var m = JSON.parse(e.data);
         data = setAt(data, m.path, m.data);
         emit();
       });
       es.addEventListener("patch", function (e) {
+        lastAt = Date.now();
         var m = JSON.parse(e.data);
         for (var k in m.data) data = setAt(data, (m.path === "/" ? "" : m.path) + "/" + k, m.data[k]);
         emit();
@@ -951,12 +961,19 @@ var FB = (function () {
       es.addEventListener("cancel", function () { es.close(); startPolling(); });
       es.addEventListener("auth_revoked", function () { es.close(); setTimeout(open, 1000); });
       es.onerror = function () {
+        if (mine !== es) return;
         fails++;
         if (fails >= 4) { es.close(); startPolling(); }
+        else if (es.readyState === 2) reopen(800 * fails);
       };
     }
     open();
-    return { close: function () { closed = true; if (es) es.close(); if (poll) clearInterval(poll); } };
+    var watch = setInterval(wake, 15000);
+    if (typeof document !== "undefined") document.addEventListener("visibilitychange", wake);
+    return { close: function () {
+      closed = true; if (es) es.close(); if (poll) clearInterval(poll); clearInterval(watch); clearTimeout(retry);
+      if (typeof document !== "undefined") document.removeEventListener("visibilitychange", wake);
+    } };
   };
 
   // Firebase 帳號登入（曲庫管理員用）
@@ -1563,6 +1580,9 @@ class Room {
     this.qIdx = 0;
     this.qTotal = 0;
     this.ms = null; // 派對玩法自己的狀態
+    this.gid = ""; // 這一局的代號：畫面用它分辨「換了一局」，清掉上一局留下的選取與記號
+    this.laters = [];
+    this.waitOff = null;
     this.clearTimer();
   }
 
@@ -1608,6 +1628,7 @@ class Room {
     if (this.players.length < minP) fail("這個玩法至少需要 " + minP + " 位玩家");
     if (M && !(typeof M.needsSongs === "function" ? M.needsSongs(this) : M.needsSongs)) {
       this.resetGame();
+      this.gid = rid(6);
       this.status = "playing";
       this.log = [];
       this.ms = {};
@@ -1616,6 +1637,7 @@ class Room {
     const songs = this.useDemo ? demoSongs() : (librarySongs || []).map((s) => ({ ...s, id: String(s.id) }));
     if (songs.length < 5) fail("曲庫至少需要五首歌（目前 " + songs.length + " 首）。可以先勾選示範曲庫試玩");
     this.resetGame();
+    this.gid = rid(6);
     this.songs = songs;
     if (M) {
       this.status = "playing";
@@ -1650,10 +1672,59 @@ class Room {
   restart(byId) {
     if (byId !== this.hostId) fail("只有房主可以重新開局");
     if (this.status !== "ended") fail("遊戲還沒結束");
+    this.backToLobby("回到等待室，房主可以重新開局");
+  }
+  // 房主中途結束這一局（有人離開、卡住時的出口）
+  abort(byId) {
+    if (byId !== this.hostId) fail("只有房主可以結束這一局");
+    if (this.status !== "playing") fail("遊戲沒有在進行");
+    this.backToLobby("房主結束了這一局，回到等待室");
+  }
+  backToLobby(text) {
     this.resetGame();
     this.status = "lobby";
-    this.players.forEach((p) => { p.hp = MAX_HP; p.hand = []; p.alive = true; });
-    this.addLog("回到等待室，房主可以重新開局");
+    // 遊戲中途按了「離開房間」的人，這時才真的移出名單
+    this.players = this.players.filter((p) => !p.left);
+    this.players.forEach((p, i) => { p.seat = i; p.hp = MAX_HP; p.hand = []; p.alive = true; });
+    this.addLog(text);
+  }
+  // 遊戲中途離開：座位先留著，同一台手機輸入房號就能回來
+  leaveMid(pid) {
+    const p = this.player(pid);
+    if (!p || p.left) return;
+    p.left = true;
+    p.connected = false;
+    this.addLog(p.name + " 離開了房間（輸入房號可以再回來）");
+  }
+
+  // ── 音樂殺沒有回合倒數：等的人離線了就自動幫他過，避免整局停住 ──
+  waitingFor() {
+    if (this.mode !== "kill" || this.status !== "playing" || this.timerKind) return null;
+    const pd = this.pending;
+    if (!pd) return this.current().id;
+    if (pd.kind === "music") return pd.target;
+    if (pd.kind === "duel" || pd.kind === "singer") return pd.turn;
+    return null;
+  }
+  skipOffline(graceMs) {
+    const id = this.waitingFor(), p = id && this.player(id);
+    if (!p || p.connected !== false) { this.waitOff = null; return false; }
+    if (!this.waitOff || this.waitOff.id !== id) this.waitOff = { id, at: this.now() };
+    if (!p.left && this.now() - this.waitOff.at < graceMs) return false;
+    this.waitOff = null;
+    const pd = this.pending;
+    if (pd) {
+      this.addLog(p.name + " 離線，自動回應");
+      if (pd.kind === "music" && pd.step === "respond") {
+        if (this.hasType(p, "dodge")) this.act(id, "dodge");
+        else this.endInteraction(p);
+      } else this.act(id, "giveup");
+      return true;
+    }
+    this.addLog(p.name + " 離線，自動結束回合");
+    if (this.stage === "play") this.endPlay(id);
+    if (this.status === "playing" && this.stage === "discard" && this.current().id === id) this.discard(id, p.hand.slice(0, p.hand.length - p.hp).map((c) => c.id));
+    return true;
   }
 
   draw(p, n) {
@@ -1858,6 +1929,23 @@ class Room {
     else if (kind === "reveal") { if (pd && (pd.kind === "relay" || pd.kind === "guess") && pd.step === "reveal") this.nextQuestion(); }
     else if (kind === "gtime") { if (pd && pd.kind === "guess" && pd.step === "answer") this.guessReveal(); }
   }
+  // 回合倒數以外的小排程（公布提示、開放四選一、結算按鈴）：記在存檔裡，房主換人後才接得下去
+  later(ms, kind, data) {
+    const it = { at: this.now() + ms, kind, data: data === undefined ? null : data, gid: this.gid };
+    this.laters.push(it);
+    this.armLater(it);
+  }
+  armLater(it) {
+    this.schedule(Math.max(0, it.at - this.now()), () => {
+      const i = this.laters.indexOf(it);
+      if (i < 0 || it.gid !== this.gid) return;
+      this.laters.splice(i, 1);
+      const M = Room.modes[this.mode];
+      if (this.status !== "playing" || !M || !M.later) return;
+      try { M.later(this, it.kind, it.data); } catch (e) { if (!(e instanceof GameError)) console.error(e); }
+      this.onChange(this);
+    });
+  }
   rearm() {
     if (this.timerKind && this.timerEndsAt) {
       const kind = this.timerKind;
@@ -2001,7 +2089,7 @@ class Room {
       if (!ok) return this.endInteraction(singer);
       pd.turn = pd.turn === pd.from ? pd.target : pd.from;
       pd.step = "pick";
-      delete pd.sing; delete pd.scores; delete pd.contour;
+      delete pd.sing; delete pd.scores; delete pd.contour; delete pd.ansPlayed; // 下一首也要播原曲
       this.clearTimer();
       if (pd.options.every((s) => pd.used.includes(s.id))) {
         pd.options = this.pickSongs(5);
@@ -2016,7 +2104,7 @@ class Room {
       pd.usedTitles.push(pd.sing.song.title);
       pd.turn = pd.turn === pd.from ? pd.target : pd.from;
       pd.step = "name";
-      delete pd.sing; delete pd.scores; delete pd.contour;
+      delete pd.sing; delete pd.scores; delete pd.contour; delete pd.ansPlayed;
       this.clearTimer();
       if (pd.usedTitles.length >= pd.total) {
         this.addLog(pd.artist + " 在曲庫裡的歌全部唱完了，歌手對決平手結束");
@@ -2397,12 +2485,30 @@ class Room {
       turnIdx: this.turnIdx, round: this.round, phase: this.phase, stage: this.stage, pending: this.pending,
       usedSongIds: Array.from(this.usedSongIds), winnerId: this.winnerId, scores: this.scores, streak: this.streak,
       qIdx: this.qIdx, qTotal: this.qTotal, timerKind: this.timerKind, timerEndsAt: this.timerEndsAt, timerStartsAt: this.timerStartsAt,
-      ms: this.ms,
+      ms: this.ms, gid: this.gid, laters: this.laters, keepSongs: this.keepSongs(),
     };
+  }
+  // 這一局正在用到的歌（賓果卡、題目、手上的歌卡…）。新房主查到的歌單可能少幾首，沒有這份的話畫面會整個壞掉
+  keepSongs() {
+    if (!this.ms || this.status === "lobby" || !this.songs.length) return [];
+    const want = new Set(), big = Room.BIG_LISTS;
+    (function walk(o, depth) {
+      if (typeof o === "string") { want.add(o); return; }
+      if (!o || typeof o !== "object" || depth > 5) return;
+      for (const k in o) if (!(depth === 0 && big.includes(k))) walk(o[k], depth + 1);
+    })(this.ms, 0);
+    const out = [];
+    for (const s of this.songs) {
+      if (!want.has(s.id)) continue;
+      out.push({ id: s.id, title: s.title, alts: s.alts || [], artist: s.artist, year: s.year || 0, cat: s.cat, difficulty: s.difficulty, tags: s.tags || [], src: s.src || "",
+        prompt: s.prompt || "", answer: s.answer || "", preview: s.preview || "", art: s.art || "", stopAt: s.stopAt == null ? null : s.stopAt, artistFirst: s.artistFirst || 0, artistCount: s.artistCount || 0 });
+      if (out.length >= 150) break;
+    }
+    return out;
   }
   restore(snap, songs) {
     const keys = ["mode", "settings", "useDemo", "players", "hostId", "status", "log", "logSeq", "banner", "lastResult", "deck", "discardPile",
-      "turnIdx", "round", "phase", "stage", "pending", "winnerId", "scores", "streak", "qIdx", "qTotal", "ms"];
+      "turnIdx", "round", "phase", "stage", "pending", "winnerId", "scores", "streak", "qIdx", "qTotal", "ms", "gid"];
     for (const k of keys) if (snap[k] !== undefined) this[k] = snap[k];
     this.players = this.players || [];
     this.log = this.log || [];
@@ -2413,6 +2519,13 @@ class Room {
     for (const p of this.players) { p.hand = p.hand || []; }
     this.usedSongIds = new Set(snap.usedSongIds || []);
     this.songs = songs || [];
+    const have = new Set(this.songs.map((s) => s.id));
+    for (const s of snap.keepSongs || []) if (!have.has(s.id)) { have.add(s.id); this.songs.push(s); }
+    // 還沒輪到的歌：新房主手上沒有的就從待播清單拿掉
+    const M = Room.modes[this.mode];
+    if (M && this.ms && this.songs.length) for (const k of M.songLists || []) if (Array.isArray(this.ms[k])) this.ms[k] = this.ms[k].filter((id) => have.has(id));
+    this.laters = snap.laters || [];
+    for (const it of this.laters.slice()) this.armLater(it);
     this.timerKind = snap.timerKind || null;
     this.timerEndsAt = snap.timerEndsAt || null;
     this.timerStartsAt = snap.timerStartsAt || null;
@@ -2481,6 +2594,7 @@ class Room {
     }
     return {
       code: this.code,
+      gid: this.gid,
       status: this.status,
       hostId: this.hostId,
       me: pid,
@@ -2511,7 +2625,7 @@ class Room {
       scores: this.mode !== "kill" ? this.players.map((p) => ({ id: p.id, score: this.scores[p.id] || 0, streak: this.streak[p.id] || 0 })) : null,
       stage: this.stage,
       deckCount: this.deck.length,
-      players: this.players.map((p) => ({ id: p.id, name: p.name, seat: p.seat, hp: p.hp, maxHp: MAX_HP, handCount: p.hand.length, alive: p.alive, connected: p.connected })),
+      players: this.players.map((p) => ({ id: p.id, name: p.name, seat: p.seat, hp: p.hp, maxHp: MAX_HP, handCount: p.hand.length, alive: p.alive, connected: p.connected, left: !!p.left })),
       hand: me ? me.hand : [],
       pending,
       timerEndsAt: this.timerEndsAt,
@@ -2530,6 +2644,7 @@ class Room {
 
 
 Room.modes = {}; // 派對玩法（party.js 會註冊進來）
+Room.BIG_LISTS = ["deck", "pool", "cands", "used", "lyricWant"]; // 整份歌單等級的清單，不用跟著存歌曲資料
 if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs, norm, PHASES, CARD_COUNTS, JUDGE, melodySim, melodyRef, lyricSim, lyricWithin, lyricScore, lyricTokens, titleMask, kwBigrams, kwRank, runMatch, verdict, shuffle, pick, fail, lyricNorm, lcsLen, STT_LANG };
 
 ;
@@ -2720,7 +2835,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
   // ═════════ 年代排排站（參考 HITSTER）═════════
   var TL = { place: 35, steal: 12, reveal: 6, tokens: 2, maxTokens: 5 };
   Room.modes.timeline = {
-    name: "年代排排站", minPlayers: 1, needsSongs: true,
+    name: "年代排排站", minPlayers: 1, needsSongs: true, songLists: ["deck"],
     start: function (room) {
       var pool = shuffle(room.songs.filter(function (s) { return s.year > 1900 && s.preview; }));
       if (pool.length < room.players.length * 3 + 5) fail("有年份和原曲片段的歌太少，請在等待室多選一些主題或歌手");
@@ -3462,7 +3577,6 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
   function canvasKey(prefix) { return prefix + Math.random().toString(36).slice(2, 8); }
   function drawNeedsSongs(room) { return (room.settings && room.settings.drawSource) === "songs"; }
   // 額外的計時（例如提示字），不影響主要倒數；交接後不會重新排程，沒關係
-  function aux(room, ms, fn) { return function () { fn(); room.onChange(room); }; }
 
   // ═════════ 你畫我猜 ═════════
   var DR = { choose: 15, draw: 80, reveal: 6 };
@@ -3517,15 +3631,14 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       var order = shuffle(chars);
       ms.hintOrder = order;
       room.setTimer(DR.draw * 1000, "p_draw");
-      var self = this, seq = ms.done;
-      [0.45, 0.75].forEach(function (f, lvl) {
-        room.schedule(DR.draw * 1000 * f, aux(room, ms, function () {
-          if (room.ms !== ms || ms.done !== seq || ms.step !== "draw") return;
-          var maxReveal = order.length <= 1 ? 0 : order.length === 2 ? lvl : lvl + 1;
-          ms.reveal = order.slice(0, Math.min(maxReveal, order.length - 1));
-          ms.hint = lvl + 1;
-        }));
-      });
+      [0.45, 0.75].forEach(function (f, lvl) { room.later(DR.draw * 1000 * f, "hint", { n: ms.done, lvl: lvl }); });
+    },
+    later: function (room, kind, d) {
+      var ms = room.ms, order = ms.hintOrder || [], lvl = d.lvl;
+      if (kind !== "hint" || ms.done !== d.n || ms.step !== "draw") return;
+      var maxReveal = order.length <= 1 ? 0 : order.length === 2 ? lvl : lvl + 1;
+      ms.reveal = order.slice(0, Math.min(maxReveal, order.length - 1));
+      ms.hint = lvl + 1;
     },
     act: function (room, pid, a, d) {
       var ms = room.ms;
@@ -3654,6 +3767,8 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       }
       if (a === "showNext" || a === "showPrev") {
         if (ms.step !== "show") fail("還沒到播放時間");
+        // 好幾個人同時按「下一頁」只算一次，不會一口氣跳過好幾頁
+        if (d.at !== undefined && d.at !== ms.showBook + ":" + ms.showPage) return;
         var b = ms.books[ms.showBook];
         if (a === "showPrev") {
           if (ms.showPage > -1) ms.showPage--;
@@ -3848,7 +3963,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
   ];
   var CARDS = { pick: 40, vote: 30, reveal: 10, hand: 5 };
   Room.modes.cards = {
-    name: "歌卡比大小", minPlayers: 2, needsSongs: true,
+    name: "歌卡比大小", minPlayers: 2, needsSongs: true, songLists: ["deck"],
     start: function (room) {
       var ms = room.ms;
       var pool = shuffle(room.songs.filter(function (s) { return s.year > 1900; }));
@@ -4194,14 +4309,12 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
         var rt = Number(d.rt);
         if (!(rt >= 0 && rt < 60000)) rt = 60000;
         ms.rings.push({ pid: pid, seq: seq, rt: rt, n: ms.rings.length });
-        if (ms.rings.length === 1) {
-          var self = this, at = ms.seq;
-          room.schedule(HG.window, aux(room, ms, function () { if (room.ms === ms && ms.step === "play" && ms.rings.length) self.resolve(room); }));
-        }
+        if (ms.rings.length === 1) room.later(HG.window, "ring");
         return;
       }
       fail("無效的動作");
     },
+    later: function (room, kind) { var ms = room.ms; if (kind === "ring" && ms.step === "play" && ms.rings.length) this.resolve(room); },
     resolve: function (room) {
       var ms = room.ms, self = this;
       var rings = ms.rings.slice().sort(function (x, y) { return x.rt - y.rt || x.n - y.n; });
@@ -4482,7 +4595,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
   }
   function songMatch(t, s) { return [s.title].concat(s.alts || []).some(function (w) { return sameWord(t, w); }); }
   Room.modes.emoji = {
-    name: "Emoji 猜歌", minPlayers: 2, needsSongs: true,
+    name: "Emoji 猜歌", minPlayers: 2, needsSongs: true, songLists: ["pool"],
     start: function (room) {
       var ms = room.ms;
       var withClip = room.songs.filter(function (s) { return s.preview; });
@@ -4497,6 +4610,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       bannerOf(room, "Emoji 猜歌", "出題的人只能用表情符號形容歌名，其他人猜！");
       this.next(room);
     },
+    later: function (room, kind, n) { var ms = room.ms; if (kind === "rescue" && ms.done === n && ms.step === "guess") ms.rescueOpen = true; },
     pickOptions: function (room, n) {
       var ms = room.ms, out = [];
       var free = ms.pool.filter(function (id) { return !ms.used[id]; });
@@ -4540,8 +4654,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
         ms.clue = raw;
         ms.step = "guess";
         ms.guessStart = room.now();
-        var self = this, tag = ms.done;
-        room.schedule(EM.rescue * 1000, aux(room, ms, function () { if (room.ms === ms && ms.done === tag && ms.step === "guess") ms.rescueOpen = true; }));
+        room.later(EM.rescue * 1000, "rescue", ms.done);
         ms.rescue = titleOptions(room, s, 4);
         room.addLog(name(room, pid) + " 的提示：" + raw);
         return room.setTimer(EM.guess * 1000, "p_guess");
@@ -4769,7 +4882,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
   // 從真正的歌詞挑一句挖掉幾個字，大家打出缺的字。只出華語和英文歌。10 秒後提示第一個字。
   var FL = { answer: 25, hint: 10, wait: 1.5, maxWait: 30 };
   Room.modes.fill = {
-    name: "歌詞填空", minPlayers: 1, needsSongs: true,
+    name: "歌詞填空", minPlayers: 1, needsSongs: true, songLists: ["cands"],
     start: function (room) {
       var ms = room.ms;
       var cands = shuffle(room.songs.filter(function (s) { return s.cat === "zh" || s.cat === "en"; }));
@@ -4785,6 +4898,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       bannerOf(room, "歌詞填空", "看歌詞，打出被挖掉的字");
       room.setTimer(FL.wait * 1000, "p_wait");
     },
+    later: function (room, kind, n) { var ms = room.ms; if (kind === "hint" && ms.done === n && ms.step === "answer") ms.hint = true; },
     wantMore: function (ms, n) { ms.want = Math.min(ms.cands.length, ms.want + n); ms.lyricWant = ms.cands.slice(0, ms.want); },
     level: function (ms) { var r = ms.done / ms.total; return r < 0.3 ? 2 : r < 0.7 ? 3 : 4; },
     makeQ: function (s, level) {
@@ -4845,8 +4959,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       ms.solved = {}; ms.tries = {}; ms.hint = false; ms.ansClip = null; ms.first = null;
       ms.openAt = room.now();
       ms.step = "answer";
-      var tag = ms.done;
-      room.schedule(FL.hint * 1000, aux(room, ms, function () { if (room.ms === ms && ms.done === tag && ms.step === "answer") ms.hint = true; }));
+      room.later(FL.hint * 1000, "hint", ms.done);
       room.setTimer(FL.answer * 1000, "p_ans");
     },
     same: function (q, t) {
@@ -9263,6 +9376,8 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
     var full = names.some(function (n) { return n.join("") === g.join(""); });
     return { ok: ok, len: g.length, full: full };
   }
+  // 還沒寫完的線索：被喊停、或寫到字數上限，後面還有字沒露出來
+  function phOpen(c) { return c.type === "clue" && c.shown < Array.from(c.text).length; }
   Room.modes.phantom = {
     name: "幽靈筆跡", minPlayers: 2, needsSongs: false,
     start: function (room) {
@@ -9302,7 +9417,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
     beginTurn: function (room) {
       var ms = room.ms;
       ms.step = "turn"; ms.ask = null; ms.eyeUsed = false;
-      ms.eye = PH.eyes.indexOf(ms.round) >= 0 && ms.pad.some(function (c) { return c.type === "clue" && !c.done; });
+      ms.eye = PH.eyes.indexOf(ms.round) >= 0 && ms.pad.some(function (c) { return phOpen(c); });
       room.qIdx = ms.round * 2 + (ms.active === "moon" ? 1 : 0);
       room.setTimer(PH.turn * 1000, "p_turn");
     },
@@ -9343,8 +9458,11 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       if (a === "eye") {
         if (ms.step !== "turn" || isSpirit || !ms.eye || ms.eyeUsed) fail("現在不能用眼睛");
         var ci = Number(d.clue), CL = ms.pad[ci];
-        if (!CL || CL.type !== "clue" || CL.done) fail("請選一條還沒寫完的線索");
-        CL.shown++; if (CL.shown >= Array.from(CL.text).length) CL.done = true;
+        if (!CL || !phOpen(CL)) fail("請選一條還沒寫完的線索");
+        var cc = Array.from(CL.text);
+        CL.shown++;
+        while (CL.shown < cc.length && cc[CL.shown - 1] === " ") CL.shown++;
+        if (CL.shown >= cc.length) CL.stopped = CL.capped = false; // 整句都看到了
         ms.eyeUsed = true;
         say(room, nm(room, pid) + " 用了眼睛：線索多寫一個字");
         return;
@@ -9468,6 +9586,9 @@ function MKHost(fb, code, me) {
   this.timers = [];
   this.flushing = false;
   this.stopped = false;
+  this.aliveAt = Date.now();
+  this.dirty = false; // 有更新還沒寫出去
+  this.sending = Promise.resolve();
 }
 
 var MK_COUNT_DEFAULT = { relay: 10, guess: 10, timeline: 8, undercover: 3, justone: 13, hum: 2, keyword: 10, draw: 2, dice: 5, cards: 8, kwchain: 5, halli: 5, uno: 1, emoji: 1, quiz: 10, fill: 10, bingo: 1, nimmt: 1, letter: 3, big2: 3, sevens: 3, fishing: 3, chinese: 5, holdem: 15, blackjack: 8, tenhalf: 8, mjtw: 1, mjjp: 1 };
@@ -9980,15 +10101,53 @@ MKHost.prototype.stop = function () {
   if (this.room) this.room.clearTimer();
 };
 
+// 手機鎖屏、切到別的 App 時，這個網頁會整個暫停。暫停超過這麼久，房主可能已經換人了，
+// 醒來要先確認自己還是房主才能寫資料，不然會把大家的畫面蓋回舊的
+var MK_NAP_MS = 15000;
+MKHost.prototype.confirmHost = function () {
+  var self = this;
+  if (Date.now() - this.aliveAt < MK_NAP_MS) { this.aliveAt = Date.now(); return Promise.resolve(true); }
+  if (this.confirming) return this.confirming;
+  var slow = new Promise(function (ok, no) { setTimeout(function () { no(new Error("逾時")); }, 5000); });
+  this.confirming = Promise.race([this.fb.get(this.base + "/meta/host"), slow]).then(function (h) {
+    self.confirming = null;
+    if (h && h !== self.me) { self.stop(); return false; }
+    self.aliveAt = Date.now();
+    return true;
+  }, function () { self.confirming = null; return false; });
+  return this.confirming;
+};
+
+// 房主自己離開：把最新狀態存好，馬上交給下一個在線上的人，不用等 20 幾秒
+MKHost.prototype.handOver = function () {
+  var self = this, room = this.room, now = this.fb.now();
+  if (!room || this.stopped) return Promise.resolve();
+  this.timers.forEach(function (t) { clearInterval(t); });
+  this.timers = [];
+  var seen = this.seen || {};
+  var next = room.players.filter(function (p) { return p.id !== self.me && !p.left && seen[p.id] && now - (seen[p.id].seen || 0) < 25000; })
+    .sort(function (a, b) { return (seen[a.id].joined || 0) - (seen[b.id].joined || 0); })[0];
+  if (room.status === "lobby") room.removePlayer(self.me, self.me); else room.leaveMid(self.me);
+  return this.flush().then(function () {
+    self.stop();
+    if (next) return self.fb.patch(self.base + "/meta", { host: next.id, hb: FB.SV });
+  }).catch(function (e) { console.error(e); self.stop(); });
+};
+
 MKHost.prototype.heartbeat = function () {
   if (this.stopped) return;
+  var self = this;
+  return this.confirmHost().then(function (ok) { if (ok && !self.stopped) self.beat(); });
+};
+MKHost.prototype.beat = function () {
   var changed = false, now = this.fb.now(), self = this;
   this.room.players.forEach(function (p) {
     var s = self.seen[p.id];
-    var on = p.id === self.me || !!(s && s.seen && now - s.seen < 25000);
+    var on = !p.left && (p.id === self.me || !!(s && s.seen && now - s.seen < 25000));
     if (p.connected !== on) { p.connected = on; changed = true; }
   });
-  if (changed) this.flush();
+  try { if (this.room.skipOffline(15000)) changed = true; } catch (e) { if (!(e instanceof GameError)) console.error(e); }
+  if (changed || this.dirty) this.flush();
   else this.fb.patch(this.base + "/meta", { hb: FB.SV }).catch(function () {});
 };
 
@@ -9997,7 +10156,9 @@ MKHost.prototype.onActions = function (all) {
   var keys = Object.keys(all).sort().filter(function (k) { return !self.done[k]; });
   if (!keys.length) return;
   keys.forEach(function (k) { self.done[k] = 1; });
-  this.queue = this.queue.then(function () {
+  this.queue = this.queue.then(function () { return self.confirmHost(); }).then(function (ok) {
+    // 已經不是房主（或剛醒來還連不上）：不要處理，也不要刪掉，留給現在的房主
+    if (!ok || self.stopped) { keys.forEach(function (k) { delete self.done[k]; }); return; }
     var chain = Promise.resolve();
     keys.forEach(function (k) { chain = chain.then(function () { return self.handle(all[k] || {}); }); });
     return chain.then(function () {
@@ -10011,7 +10172,8 @@ MKHost.prototype.onActions = function (all) {
 
 MKHost.prototype.notice = function (pid, msg) {
   var old = this.notices[pid];
-  this.notices[pid] = { seq: (old ? old.seq : 0) + 1, msg: msg };
+  // 用時間當序號：換房主後也不會倒退，不然大家會收不到錯誤提示
+  this.notices[pid] = { seq: Math.max(old ? old.seq + 1 : 0, Math.round(this.fb.now())), msg: msg };
 };
 
 MKHost.prototype.handle = function (a) {
@@ -10020,7 +10182,11 @@ MKHost.prototype.handle = function (a) {
   var p = Promise.resolve().then(function () {
     if (a.t === "join") {
       var me = room.player(pid);
-      if (me) { me.connected = true; return; }
+      if (me) {
+        if (me.left) { delete me.left; room.addLog(me.name + " 回來了"); }
+        me.connected = true;
+        return;
+      }
       room.addPlayer(a.name, pid);
       delete self.rejected[pid];
       return;
@@ -10047,9 +10213,20 @@ MKHost.prototype.handle = function (a) {
       case "discard": return room.discard(pid, Array.isArray(a.ids) ? a.ids : Object.values(a.ids || {}));
       case "act": return room.act(pid, a.a, a);
       case "restart": self.fb.del(self.base + "/canvas").catch(function () {}); return room.restart(pid);
-      case "kick": return room.removePlayer(pid, a.target);
+      case "abort": room.abort(pid); self.fb.del(self.base + "/canvas").catch(function () {}); return;
+      case "kick":
+        if (a.target === pid || !room.player(a.target)) return;
+        room.removePlayer(pid, a.target);
+        // 告訴被移除的人：不然他的畫面會一直停在等待室，還可能被選成下一任房主
+        self.notice(a.target, "房主把你移出房間了");
+        self.rejected[a.target] = true;
+        self.fb.del(self.base + "/players/" + a.target).catch(function () {});
+        return;
       case "wish": return room.wish(pid, typeof a.mode === "string" && (a.mode === "kill" || a.mode === "relay" || a.mode === "guess" || Room.modes[a.mode]) ? a.mode : "");
-      case "leave": if (room.status === "lobby") room.removePlayer(pid, pid); return;
+      case "leave":
+        if (room.status === "lobby") room.removePlayer(pid, pid); else room.leaveMid(pid);
+        self.fb.del(self.base + "/players/" + pid).catch(function () {});
+        return;
       case "settings":
         if (room.hostId !== pid) fail("只有房主可以改設定");
         if (room.status !== "lobby") fail("遊戲已經開始");
@@ -10307,23 +10484,28 @@ MKHost.prototype.prefetchLyrics = function () {
 MKHost.prototype.flush = function () {
   var self = this;
   if (this.flushing || this.stopped) return this.flushing || Promise.resolve();
-  this.flushing = Promise.resolve().then(function () {
+  // 等上一次寫完再寫下一次，避免兩次更新先後顛倒、舊畫面蓋掉新畫面（等的時候有新變化會併在同一次）
+  this.flushing = Promise.race([this.sending, new Promise(function (ok) { setTimeout(ok, 3000); })]).then(function () { return self.confirmHost(); }).then(function (ok) {
     self.flushing = false;
-    if (self.stopped) return;
+    self.dirty = !ok;
+    if (self.stopped || !ok) return;
     var room = self.room, patch = { engine: JSON.stringify(room.snapshot(), function (k, v) { return k === "lyricsAll" ? undefined : v; }), "meta/hb": FB.SV };
     self.prefetchLyrics();
     self.runSongCheck();
     var gc = room.ms && room.ms.gc;
     if (gc && gc.length) gc.splice(0).forEach(function (k) { self.fb.del(self.base + "/canvas/" + k).catch(function () {}); });
     room.players.forEach(function (p) {
-      var v = room.view(p.id);
+      // 一個人的畫面算不出來，不能連累其他人都收不到更新
+      var v;
+      try { v = room.view(p.id); } catch (e) { console.error(e); return; }
       v.notice = self.notices[p.id] || null;
       patch["view/" + p.id] = JSON.stringify(v);
     });
     Object.keys(self.rejected).forEach(function (pid) {
       if (!room.player(pid)) patch["view/" + pid] = JSON.stringify({ rejected: true, notice: self.notices[pid] || null });
     });
-    return self.fb.patch(self.base, patch).catch(function (e) { console.error(e); });
+    self.sending = self.fb.patch(self.base, patch).catch(function (e) { self.dirty = true; console.error(e); });
+    return self.sending;
   });
   return this.flushing;
 };
@@ -11828,8 +12010,15 @@ MKHost.prototype.flush = function () {
   function scoreOf(id) { var r = (S.scores || []).filter(function (x) { return x.id === id; })[0]; return r ? r.score : 0; }
   function roomPath(x) { return "rooms/" + session.room + (x ? "/" + x : ""); }
 
+  // 同一顆按鈕連點兩下：畫面還沒更新之前，一模一樣的動作只送一次（不然會多抽一顆、多跳一頁）
+  var viewTick = 0, lastSent = { key: "", tick: -1, at: 0 };
   function send(o) {
     if (!session) return;
+    if (o.t === "act") {
+      var key = JSON.stringify(o);
+      if (key === lastSent.key && viewTick === lastSent.tick && Date.now() - lastSent.at < 1200) return;
+      lastSent = { key: key, tick: viewTick, at: Date.now() };
+    }
     o.pid = session.pid;
     o.ts = FB.SV;
     fb.post(roomPath("actions"), o).catch(function (e) { toast("送出失敗：" + e.message); });
@@ -11947,14 +12136,25 @@ MKHost.prototype.flush = function () {
   }
 
   // ── 連線 ──
+  // 換了一局：清掉上一局留在畫面上的選取和記錄（很多是用「第幾張、第幾輪」當記號，新的一局會重複）
+  var curGid = null, leaveAsk = "";
+  function newGame(gid) {
+    curGid = gid; leaveAsk = "";
+    hgSeen = {}; hgRang = {}; lbHeardShot = 0; unoWild = null; bgSwapMode = false; diceSel = null; tlOpt = null;
+    lbSelKey = ckKey = llKey = mfKey = mqKey = wbKey = c13Key = cmKey = qkKey = phKey = mjKey = b2Key = fsKey = cpKey = null;
+    wbSel = []; cmBet = []; c13Sel = []; c13Mode = null; c13LogF = "all";
+  }
   function attach() {
     listeners.forEach(function (l) { l.close(); });
     listeners = [];
+    noticeSeq = fb.now() - 4000; // 進房前的舊訊息不要再跳出來
     listeners.push(fb.listen(roomPath("view/" + session.pid), function (d) {
       if (typeof d !== "string") return;
       var v = JSON.parse(d);
       if (v.notice && v.notice.seq > noticeSeq) { noticeSeq = v.notice.seq; toast(v.notice.msg); }
       if (v.rejected) { leaveRoom(true); return; }
+      viewTick++;
+      if ((v.gid || "") !== curGid) newGame(v.gid || "");
       S = v;
       if (S.status !== "playing") { sel = null; discardSel = {}; }
       if (sel && !(S.hand || []).some(function (c) { return c.id === sel; })) sel = null;
@@ -12020,7 +12220,10 @@ MKHost.prototype.flush = function () {
   function joinRoom(code, name, quiet) {
     if (!CFG.firebaseUrl) return toast("還沒設定 Firebase（config.js）");
     busy = true; render();
-    var reuse = session && session.room === code ? session.pid : null;
+    // 中途離開過這間房：用原來的身分回到自己的座位
+    var was = null;
+    try { was = JSON.parse(localStorage.getItem("mk_left") || "null"); } catch (e) {}
+    var reuse = session && session.room === code ? session.pid : was && was.room === code && Date.now() - was.at < 6 * 3600 * 1000 ? was.pid : null;
     var pid = reuse || rid(10);
     fb.syncClock(pid).then(function () { return fb.get("rooms/" + code + "/meta"); }).then(function (m) {
       if (!m) throw new Error("找不到這個房間，請確認房號");
@@ -12040,13 +12243,18 @@ MKHost.prototype.flush = function () {
   }
 
   function leaveRoom(rejected) {
-    if (session && !rejected) send({ t: "leave" });
+    try {
+      if (session && !rejected && S && S.status === "playing") localStorage.setItem("mk_left", JSON.stringify({ room: session.room, pid: session.pid, at: Date.now() }));
+      else localStorage.removeItem("mk_left");
+    } catch (e) {}
+    if (session && !rejected && !host) send({ t: "leave" });
     listeners.forEach(function (l) { l.close(); });
     listeners = [];
     clearInterval(beat);
-    if (host) { host.stop(); host = null; }
+    if (host) { if (rejected) host.stop(); else host.handOver(); host = null; }
     stopClip();
     clearSession();
+    leaveAsk = ""; curGid = null;
     S = null; meta = null; libCount = null; bannerSeq = null; resultSeq = null;
     render();
   }
@@ -12570,7 +12778,7 @@ MKHost.prototype.flush = function () {
       else if (S.mode === "timeline" && S.party) h += '<div class="hp" style="color:var(--warn)">' + ((S.party.lines[p.id] || []).length) + " 首・代幣 " + (S.party.tokens[p.id] || 0) + "</div>";
       else if (relay) h += '<div class="hp" style="color:var(--warn)">' + scoreOf(p.id) + " 分" + (S.mode === "undercover" && S.party && S.party.alive.indexOf(p.id) < 0 ? "・出局" : "") + "</div>";
       else h += '<div class="hp">' + (p.alive ? hearts(p) : "淘汰") + "</div>";
-      h += '<div class="meta">' + (relay ? "" : "手牌 " + p.handCount + (p.id === S.turnId ? " · 回合中" : "")) + (p.connected ? "" : " · 離線") + "</div>";
+      h += '<div class="meta">' + (relay ? "" : "手牌 " + p.handCount + (p.id === S.turnId ? " · 回合中" : "")) + (p.left ? " · 已離開" : p.connected ? "" : " · 離線") + "</div>";
       h += "</" + (pickable ? "button" : "div") + ">";
     });
     h += "</div>";
@@ -12578,7 +12786,12 @@ MKHost.prototype.flush = function () {
     if (S.mode === "timeline" && S.party) h += timelineBoard(S.party);
     if (!relay) h += handView();
     h += '<details class="card"><summary>對局紀錄</summary><div class="log">' + S.log.slice().reverse().map(function (l) { return "<div>" + esc(l.text) + "</div>"; }).join("") + "</div></details>";
-    h += '<p><button class="btn ghost small" data-a="leave">離開房間</button></p>';
+    var iHost = S.hostId === S.me && S.status === "playing";
+    if (leaveAsk && S.status === "playing") {
+      h += '<div class="card"><b>' + (leaveAsk === "abort" ? "要結束這一局嗎？" : "這局還沒結束，要離開嗎？") + '</b><div class="muted small-t">' +
+        (leaveAsk === "abort" ? "大家會一起回到等待室，這一局不算結果。" : "離開後用這台裝置輸入房號 " + esc(S.code) + "，可以再回到這一局。") + "</div>" +
+        '<div class="row" style="margin-top:8px"><button class="btn" data-a="leaveNo">繼續玩</button><button class="btn primary" data-a="' + (leaveAsk === "abort" ? "abortYes" : "leaveYes") + '">' + (leaveAsk === "abort" ? "結束這一局" : "離開") + "</button></div></div>";
+    } else h += '<p>' + (iHost ? '<button class="btn ghost small" data-a="abort">結束這一局</button> ' : "") + '<button class="btn ghost small" data-a="leave">離開房間</button></p>';
     if (S.status === "ended" && S.mode === "telephone") {
       h += '<div class="overlay"><div class="big warm">📞 傳情畫意</div><div class="small">全部看完了！</div>';
       h += endButtons();
@@ -13626,7 +13839,7 @@ MKHost.prototype.flush = function () {
   // 推理筆記的記號存在這台裝置（每一局分開）
   var c13Marks = {}, c13MarkKey = null, c13LogF = "all";
   function c13LoadMarks(P) {
-    var k = "mk_c13_" + (S.code || "") + "_" + P.inPlay.join("").length + "_" + P.order.join("").slice(0, 24) + "_" + P.inPlay.slice(0, 4).join("");
+    var k = "mk_c13_" + (S.code || "") + "_" + (S.gid || "") + "_" + P.inPlay.join("").length + "_" + P.order.join("").slice(0, 24) + "_" + P.inPlay.slice(0, 4).join("");
     if (k === c13MarkKey) return;
     c13MarkKey = k; c13Marks = {};
     try { c13Marks = JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch (e) {}
@@ -13896,8 +14109,8 @@ MKHost.prototype.flush = function () {
     h += '<div class="ph-pad">' + Object.keys(P.teams).map(function (t) {
       return '<div class="ph-col ' + t + '"><b>' + tn(t) + "</b>" + P.pad.filter(function (c) { return c.team === t; }).map(function (c) {
         if (c.type === "guess") { var ch = Array.from(c.text); return '<div class="ph-line guess' + (c.win ? " win" : "") + '"><small>猜</small>' + ch.map(function (x, i) { return i < c.ok ? "<span>" + esc(x) + "</span>" : '<s>' + esc(x) + "</s>"; }).join("") + (c.win ? " ✓" : "") + "</div>"; }
-        var eyeBtn = P.eye && active && med && !c.done;
-        return '<div class="ph-line"><span class="ph-ink">' + esc(c.text) + (c.done ? (c.stopped || c.capped ? "…" : "。") : '<i class="pen">✎</i>') + "</span>" + (c.q ? "<small>問：" + esc(c.q) + "</small>" : "") + (eyeBtn ? '<button class="btn ghost small" data-a="phEye" data-v="' + c.i + '">👁 多看一字</button>' : "") + "</div>";
+        var open = c.type === "clue" && c.shown < c.full, eyeBtn = P.eye && active && med && open;
+        return '<div class="ph-line"><span class="ph-ink">' + esc(c.text) + (c.done ? (open ? "…" : "。") : '<i class="pen">✎</i>') + "</span>" + (c.q ? "<small>問：" + esc(c.q) + "</small>" : "") + (eyeBtn ? '<button class="btn ghost small" data-a="phEye" data-v="' + c.i + '">👁 多看一字</button>' : "") + "</div>";
       }).join("") + "</div>";
     }).join("") + "</div>";
     if (P.step === "reveal" && active && med) h += '<div class="row" style="justify-content:center"><button class="btn primary big" data-a="phStop">停！</button></div>';
@@ -14665,7 +14878,11 @@ MKHost.prototype.flush = function () {
     if (a === "micTest") return runMicTest();
     if (a === "sttTest") return runSttTest();
     if (a === "kick") return send({ t: "kick", target: id });
-    if (a === "leave") return leaveRoom();
+    if (a === "leave" && S && S.status === "playing") { leaveAsk = "leave"; return render(); }
+    if (a === "abort") { leaveAsk = "abort"; return render(); }
+    if (a === "leaveNo") { leaveAsk = ""; return render(); }
+    if (a === "abortYes") { leaveAsk = ""; render(); return send({ t: "abort" }); }
+    if (a === "leave" || a === "leaveYes") return leaveRoom();
     if (a === "restart") { libCount = null; return send({ t: "restart" }); }
     if (a === "endPlay") return send({ t: "endPlay" });
     if (a === "cancelSel") { sel = null; return render(); }
@@ -14897,8 +15114,7 @@ MKHost.prototype.flush = function () {
     if (a === "drGuess") { var dg = document.getElementById("drGuess"); var dv = (dg.value || "").trim(); if (!dv) return; dg.value = ""; return send({ t: "act", a: "guess", text: dv }); }
     if (a === "tpDone") return send({ t: "act", a: "done" });
     if (a === "tpText") { var tt = (document.getElementById("tpText").value || "").trim(); if (!tt) return toast("請寫下你看到的"); return send({ t: "act", a: "text", text: tt }); }
-    if (a === "tpNext") return send({ t: "act", a: "showNext" });
-    if (a === "tpPrev") return send({ t: "act", a: "showPrev" });
+    if (a === "tpNext" || a === "tpPrev") return send({ t: "act", a: a === "tpNext" ? "showNext" : "showPrev", at: S.party.show.book + ":" + S.party.show.page });
     if (a === "relayGrab") { b.disabled = true; return send({ t: "act", a: "grab" }); }
     if (a === "choose" || a === "pick" || a === "grab") return send({ t: "act", a: a, songId: id });
     if (a === "sname") {

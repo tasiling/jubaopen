@@ -221,7 +221,7 @@ var FB = (function () {
 
   // 監聽一個路徑；cb(資料) 會在每次變動時呼叫。串流連不上就改成每秒查一次
   FB.prototype.listen = function (path, cb) {
-    var self = this, data = null, es = null, poll = null, closed = false, fails = 0;
+    var self = this, data = null, es = null, poll = null, closed = false, fails = 0, lastAt = Date.now(), retry = null;
     function emit() { try { cb(data); } catch (e) { console.error(e); } }
     function startPolling() {
       if (poll || closed) return;
@@ -233,17 +233,27 @@ var FB = (function () {
         }).catch(function () {});
       }, 1000);
     }
+    // 串流整個斷掉時瀏覽器不會自己重連（手機鎖屏回來、換網路時常發生），要重開一條，不然畫面就停在那裡
+    function reopen(ms) {
+      if (closed || poll || retry) return;
+      retry = setTimeout(function () { retry = null; if (es) es.close(); open(); }, ms);
+    }
+    // Firebase 每 30 秒會送一次 keep-alive；太久沒消息就當作斷線
+    function wake() { if (!closed && !poll && typeof document !== "undefined" && !document.hidden && Date.now() - lastAt > 45000) { lastAt = Date.now(); reopen(0); } }
     function open() {
       if (closed) return;
       if (typeof EventSource === "undefined") return startPolling();
       try { es = new EventSource(self.url(path)); } catch (e) { return startPolling(); }
+      var mine = es;
+      es.addEventListener("keep-alive", function () { lastAt = Date.now(); });
       es.addEventListener("put", function (e) {
-        fails = 0;
+        fails = 0; lastAt = Date.now();
         var m = JSON.parse(e.data);
         data = setAt(data, m.path, m.data);
         emit();
       });
       es.addEventListener("patch", function (e) {
+        lastAt = Date.now();
         var m = JSON.parse(e.data);
         for (var k in m.data) data = setAt(data, (m.path === "/" ? "" : m.path) + "/" + k, m.data[k]);
         emit();
@@ -251,12 +261,19 @@ var FB = (function () {
       es.addEventListener("cancel", function () { es.close(); startPolling(); });
       es.addEventListener("auth_revoked", function () { es.close(); setTimeout(open, 1000); });
       es.onerror = function () {
+        if (mine !== es) return;
         fails++;
         if (fails >= 4) { es.close(); startPolling(); }
+        else if (es.readyState === 2) reopen(800 * fails);
       };
     }
     open();
-    return { close: function () { closed = true; if (es) es.close(); if (poll) clearInterval(poll); } };
+    var watch = setInterval(wake, 15000);
+    if (typeof document !== "undefined") document.addEventListener("visibilitychange", wake);
+    return { close: function () {
+      closed = true; if (es) es.close(); if (poll) clearInterval(poll); clearInterval(watch); clearTimeout(retry);
+      if (typeof document !== "undefined") document.removeEventListener("visibilitychange", wake);
+    } };
   };
 
   // Firebase 帳號登入（曲庫管理員用）
@@ -863,6 +880,9 @@ class Room {
     this.qIdx = 0;
     this.qTotal = 0;
     this.ms = null; // 派對玩法自己的狀態
+    this.gid = ""; // 這一局的代號：畫面用它分辨「換了一局」，清掉上一局留下的選取與記號
+    this.laters = [];
+    this.waitOff = null;
     this.clearTimer();
   }
 
@@ -908,6 +928,7 @@ class Room {
     if (this.players.length < minP) fail("這個玩法至少需要 " + minP + " 位玩家");
     if (M && !(typeof M.needsSongs === "function" ? M.needsSongs(this) : M.needsSongs)) {
       this.resetGame();
+      this.gid = rid(6);
       this.status = "playing";
       this.log = [];
       this.ms = {};
@@ -916,6 +937,7 @@ class Room {
     const songs = this.useDemo ? demoSongs() : (librarySongs || []).map((s) => ({ ...s, id: String(s.id) }));
     if (songs.length < 5) fail("曲庫至少需要五首歌（目前 " + songs.length + " 首）。可以先勾選示範曲庫試玩");
     this.resetGame();
+    this.gid = rid(6);
     this.songs = songs;
     if (M) {
       this.status = "playing";
@@ -950,10 +972,59 @@ class Room {
   restart(byId) {
     if (byId !== this.hostId) fail("只有房主可以重新開局");
     if (this.status !== "ended") fail("遊戲還沒結束");
+    this.backToLobby("回到等待室，房主可以重新開局");
+  }
+  // 房主中途結束這一局（有人離開、卡住時的出口）
+  abort(byId) {
+    if (byId !== this.hostId) fail("只有房主可以結束這一局");
+    if (this.status !== "playing") fail("遊戲沒有在進行");
+    this.backToLobby("房主結束了這一局，回到等待室");
+  }
+  backToLobby(text) {
     this.resetGame();
     this.status = "lobby";
-    this.players.forEach((p) => { p.hp = MAX_HP; p.hand = []; p.alive = true; });
-    this.addLog("回到等待室，房主可以重新開局");
+    // 遊戲中途按了「離開房間」的人，這時才真的移出名單
+    this.players = this.players.filter((p) => !p.left);
+    this.players.forEach((p, i) => { p.seat = i; p.hp = MAX_HP; p.hand = []; p.alive = true; });
+    this.addLog(text);
+  }
+  // 遊戲中途離開：座位先留著，同一台手機輸入房號就能回來
+  leaveMid(pid) {
+    const p = this.player(pid);
+    if (!p || p.left) return;
+    p.left = true;
+    p.connected = false;
+    this.addLog(p.name + " 離開了房間（輸入房號可以再回來）");
+  }
+
+  // ── 音樂殺沒有回合倒數：等的人離線了就自動幫他過，避免整局停住 ──
+  waitingFor() {
+    if (this.mode !== "kill" || this.status !== "playing" || this.timerKind) return null;
+    const pd = this.pending;
+    if (!pd) return this.current().id;
+    if (pd.kind === "music") return pd.target;
+    if (pd.kind === "duel" || pd.kind === "singer") return pd.turn;
+    return null;
+  }
+  skipOffline(graceMs) {
+    const id = this.waitingFor(), p = id && this.player(id);
+    if (!p || p.connected !== false) { this.waitOff = null; return false; }
+    if (!this.waitOff || this.waitOff.id !== id) this.waitOff = { id, at: this.now() };
+    if (!p.left && this.now() - this.waitOff.at < graceMs) return false;
+    this.waitOff = null;
+    const pd = this.pending;
+    if (pd) {
+      this.addLog(p.name + " 離線，自動回應");
+      if (pd.kind === "music" && pd.step === "respond") {
+        if (this.hasType(p, "dodge")) this.act(id, "dodge");
+        else this.endInteraction(p);
+      } else this.act(id, "giveup");
+      return true;
+    }
+    this.addLog(p.name + " 離線，自動結束回合");
+    if (this.stage === "play") this.endPlay(id);
+    if (this.status === "playing" && this.stage === "discard" && this.current().id === id) this.discard(id, p.hand.slice(0, p.hand.length - p.hp).map((c) => c.id));
+    return true;
   }
 
   draw(p, n) {
@@ -1158,6 +1229,23 @@ class Room {
     else if (kind === "reveal") { if (pd && (pd.kind === "relay" || pd.kind === "guess") && pd.step === "reveal") this.nextQuestion(); }
     else if (kind === "gtime") { if (pd && pd.kind === "guess" && pd.step === "answer") this.guessReveal(); }
   }
+  // 回合倒數以外的小排程（公布提示、開放四選一、結算按鈴）：記在存檔裡，房主換人後才接得下去
+  later(ms, kind, data) {
+    const it = { at: this.now() + ms, kind, data: data === undefined ? null : data, gid: this.gid };
+    this.laters.push(it);
+    this.armLater(it);
+  }
+  armLater(it) {
+    this.schedule(Math.max(0, it.at - this.now()), () => {
+      const i = this.laters.indexOf(it);
+      if (i < 0 || it.gid !== this.gid) return;
+      this.laters.splice(i, 1);
+      const M = Room.modes[this.mode];
+      if (this.status !== "playing" || !M || !M.later) return;
+      try { M.later(this, it.kind, it.data); } catch (e) { if (!(e instanceof GameError)) console.error(e); }
+      this.onChange(this);
+    });
+  }
   rearm() {
     if (this.timerKind && this.timerEndsAt) {
       const kind = this.timerKind;
@@ -1301,7 +1389,7 @@ class Room {
       if (!ok) return this.endInteraction(singer);
       pd.turn = pd.turn === pd.from ? pd.target : pd.from;
       pd.step = "pick";
-      delete pd.sing; delete pd.scores; delete pd.contour;
+      delete pd.sing; delete pd.scores; delete pd.contour; delete pd.ansPlayed; // 下一首也要播原曲
       this.clearTimer();
       if (pd.options.every((s) => pd.used.includes(s.id))) {
         pd.options = this.pickSongs(5);
@@ -1316,7 +1404,7 @@ class Room {
       pd.usedTitles.push(pd.sing.song.title);
       pd.turn = pd.turn === pd.from ? pd.target : pd.from;
       pd.step = "name";
-      delete pd.sing; delete pd.scores; delete pd.contour;
+      delete pd.sing; delete pd.scores; delete pd.contour; delete pd.ansPlayed;
       this.clearTimer();
       if (pd.usedTitles.length >= pd.total) {
         this.addLog(pd.artist + " 在曲庫裡的歌全部唱完了，歌手對決平手結束");
@@ -1697,12 +1785,30 @@ class Room {
       turnIdx: this.turnIdx, round: this.round, phase: this.phase, stage: this.stage, pending: this.pending,
       usedSongIds: Array.from(this.usedSongIds), winnerId: this.winnerId, scores: this.scores, streak: this.streak,
       qIdx: this.qIdx, qTotal: this.qTotal, timerKind: this.timerKind, timerEndsAt: this.timerEndsAt, timerStartsAt: this.timerStartsAt,
-      ms: this.ms,
+      ms: this.ms, gid: this.gid, laters: this.laters, keepSongs: this.keepSongs(),
     };
+  }
+  // 這一局正在用到的歌（賓果卡、題目、手上的歌卡…）。新房主查到的歌單可能少幾首，沒有這份的話畫面會整個壞掉
+  keepSongs() {
+    if (!this.ms || this.status === "lobby" || !this.songs.length) return [];
+    const want = new Set(), big = Room.BIG_LISTS;
+    (function walk(o, depth) {
+      if (typeof o === "string") { want.add(o); return; }
+      if (!o || typeof o !== "object" || depth > 5) return;
+      for (const k in o) if (!(depth === 0 && big.includes(k))) walk(o[k], depth + 1);
+    })(this.ms, 0);
+    const out = [];
+    for (const s of this.songs) {
+      if (!want.has(s.id)) continue;
+      out.push({ id: s.id, title: s.title, alts: s.alts || [], artist: s.artist, year: s.year || 0, cat: s.cat, difficulty: s.difficulty, tags: s.tags || [], src: s.src || "",
+        prompt: s.prompt || "", answer: s.answer || "", preview: s.preview || "", art: s.art || "", stopAt: s.stopAt == null ? null : s.stopAt, artistFirst: s.artistFirst || 0, artistCount: s.artistCount || 0 });
+      if (out.length >= 150) break;
+    }
+    return out;
   }
   restore(snap, songs) {
     const keys = ["mode", "settings", "useDemo", "players", "hostId", "status", "log", "logSeq", "banner", "lastResult", "deck", "discardPile",
-      "turnIdx", "round", "phase", "stage", "pending", "winnerId", "scores", "streak", "qIdx", "qTotal", "ms"];
+      "turnIdx", "round", "phase", "stage", "pending", "winnerId", "scores", "streak", "qIdx", "qTotal", "ms", "gid"];
     for (const k of keys) if (snap[k] !== undefined) this[k] = snap[k];
     this.players = this.players || [];
     this.log = this.log || [];
@@ -1713,6 +1819,13 @@ class Room {
     for (const p of this.players) { p.hand = p.hand || []; }
     this.usedSongIds = new Set(snap.usedSongIds || []);
     this.songs = songs || [];
+    const have = new Set(this.songs.map((s) => s.id));
+    for (const s of snap.keepSongs || []) if (!have.has(s.id)) { have.add(s.id); this.songs.push(s); }
+    // 還沒輪到的歌：新房主手上沒有的就從待播清單拿掉
+    const M = Room.modes[this.mode];
+    if (M && this.ms && this.songs.length) for (const k of M.songLists || []) if (Array.isArray(this.ms[k])) this.ms[k] = this.ms[k].filter((id) => have.has(id));
+    this.laters = snap.laters || [];
+    for (const it of this.laters.slice()) this.armLater(it);
     this.timerKind = snap.timerKind || null;
     this.timerEndsAt = snap.timerEndsAt || null;
     this.timerStartsAt = snap.timerStartsAt || null;
@@ -1781,6 +1894,7 @@ class Room {
     }
     return {
       code: this.code,
+      gid: this.gid,
       status: this.status,
       hostId: this.hostId,
       me: pid,
@@ -1811,7 +1925,7 @@ class Room {
       scores: this.mode !== "kill" ? this.players.map((p) => ({ id: p.id, score: this.scores[p.id] || 0, streak: this.streak[p.id] || 0 })) : null,
       stage: this.stage,
       deckCount: this.deck.length,
-      players: this.players.map((p) => ({ id: p.id, name: p.name, seat: p.seat, hp: p.hp, maxHp: MAX_HP, handCount: p.hand.length, alive: p.alive, connected: p.connected })),
+      players: this.players.map((p) => ({ id: p.id, name: p.name, seat: p.seat, hp: p.hp, maxHp: MAX_HP, handCount: p.hand.length, alive: p.alive, connected: p.connected, left: !!p.left })),
       hand: me ? me.hand : [],
       pending,
       timerEndsAt: this.timerEndsAt,
@@ -1830,6 +1944,7 @@ class Room {
 
 
 Room.modes = {}; // 派對玩法（party.js 會註冊進來）
+Room.BIG_LISTS = ["deck", "pool", "cands", "used", "lyricWant"]; // 整份歌單等級的清單，不用跟著存歌曲資料
 if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs, norm, PHASES, CARD_COUNTS, JUDGE, melodySim, melodyRef, lyricSim, lyricWithin, lyricScore, lyricTokens, titleMask, kwBigrams, kwRank, runMatch, verdict, shuffle, pick, fail, lyricNorm, lcsLen, STT_LANG };
 
 ;
