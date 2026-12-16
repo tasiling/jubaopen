@@ -34,6 +34,8 @@ with sync_playwright() as pw:
     a.click("[data-a=setBots][data-v=\"2\"]"); a.wait_for_timeout(400); a.click("[data-a=start]")
     for p in (a, b): p.wait_for_selector(".fs-pick", timeout=8000)
     check("・" in a.inner_text(".fs-pick") and any(k in a.inner_text(".fs-picks") for k in ("自動發動", "按技能按鈕", "把手牌當", "傳情報時", "時機到了")), "挑角色時就寫出技能怎麼用")
+    # 座位固定成 弟弟、電腦、電腦、全零：弟弟傳的情報先到電腦面前，才輪得到全零的黑貓截獲
+    a.evaluate("() => MK_TEST_ROOM((r) => { const ms = r.ms, pa = r.players[0].id, pb = r.players[1].id; ms.order = [pb].concat(ms.order.filter(p => p !== pa && p !== pb), [pa]); })")
     for p in (a, b): p.locator(".fs-pick").first.click()
     check(wait_for(lambda: a.locator(".fs-intro").count() == 1, 6000), "開局顯示「這局你要做什麼」")
     txt = a.inner_text(".fs-intro")
