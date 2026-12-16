@@ -90,15 +90,25 @@ with sync_playwright() as pw:
         if p is a: check(p.locator(".wb-slots i:not(.em)").count() == 5, "魔女的佳釀：挑好的 5 張放進下面的格子")
         p.click("[data-a=wbPick]")
     check(wait_for(lambda: any(p.locator("[data-a=wbLead]").count() for p in ps)), "魔女的佳釀：大家挑好後，帶頭的人出牌")
+    seen_grab = False
     for rnd in range(3):
         wait_for(lambda: any(p.locator("[data-a=wbLead]").count() for p in ps))
         L = [p for p in ps if p.locator("[data-a=wbLead]").count()][0]
         L.locator("[data-a=wbLead]").first.click()
-        check(wait_for(lambda: a.locator(".wb-table").count() == 1), f"魔女的佳釀：第 {rnd + 1} 輪桌上顯示出的角色")
+        check(wait_for(lambda: a.locator(".wb-table, .bw-grab").count() == 1), f"魔女的佳釀：第 {rnd + 1} 輪桌上顯示出的角色")
         for _ in range(6):
             time.sleep(0.4)
-            f = [p for p in ps if p.locator("[data-a=wbFollow]").count()]
-            if f: f[0].click("[data-a=wbFollow][data-v=\"%d\"]" % (rnd % 2)); continue
+            f = [p for p in ps if p.locator(".bw-acts").count()]
+            if f:
+                x = f[0]
+                if not seen_grab:
+                    seen_grab = True
+                    check(x.locator(".bw-heroin .bw-card").count() == 1 and x.locator(".bw-holder b").inner_text() != "" and x.locator(".bw-call").count() == 2, "魔女的佳釀：搶角色畫面有大牌、目前持有者、其他兩人的喊話")
+                    check(x.evaluate("document.documentElement.scrollHeight <= innerHeight + 1 && document.querySelector('.bw-acts').getBoundingClientRect().bottom <= innerHeight"), "魔女的佳釀：搶角色的兩個按鈕都在畫面裡，不用捲動")
+                    x.click("[data-a='x.sheet'][data-v=table]"); check(x.locator(".bw-pots .bw-prop").count() == 3 and x.locator(".bw-vaults .bw-prop").count() == 2, "魔女的佳釀：可以打開桌面看鍋子和櫃子"); x.locator(".bw-drawer .dh .bw-link").click()
+                    w = [q for q in ps if q is not x][0]
+                    check(w.locator(".bw-acts").count() == 0 and w.locator(".bw-wait").count() == 1, "魔女的佳釀：沒輪到的人看到等待畫面，沒有按鈕")
+                x.click("[data-a='x.%s']" % ("claim" if rnd % 2 else "favor")); continue
             q = [p for p in ps if p.locator("[data-a=wbSkip], [data-a=wbColor], [data-a=wbAns], [data-a=wbYes], [data-a=wbStack]").count()]
             if q:
                 x = q[0]

@@ -39,7 +39,7 @@ if out.exists():
     shutil.rmtree(out)
 out.mkdir(parents=True)
 common = ["net.js", "audio.js", "engine.js", "kwbuild.js"]
-_index = bundle("index.html", common + ["party.js", "cardgames.js", "mahjong.js", "tabletop.js", "island.js", "pandemic.js", "evolution.js", "fengsheng.js", "host.js", "icons.js", "wbart.js", "brew/assets.js", "brew/kit.js", "logo.js", "mjtiles.js", "rules.js", "app.js", "bigui.js"])
+_index = bundle("index.html", common + ["party.js", "cardgames.js", "mahjong.js", "tabletop.js", "island.js", "pandemic.js", "evolution.js", "fengsheng.js", "host.js", "icons.js", "wbart.js", "brew/assets.js", "brew/kit.js", "brew/view.js", "logo.js", "mjtiles.js", "rules.js", "app.js", "bigui.js"])
 _index = _index.replace("</style>\n</head>", (SRC / "brew" / "brew.css").read_text(encoding="utf-8") + "</style>\n</head>", 1)  # 魔女的佳釀：獨立樣式，限制在 .bw 裡
 # 版本號：網站更新後，開著的頁面會發現 version.txt 不一樣，提示重新整理
 import hashlib

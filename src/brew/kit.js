@@ -41,7 +41,7 @@
     head: function (set, title, rv) { return '<div class="bw-head"><span class="set"><span>第 ' + set + ' 組</span><i class="bw-vline"></i></span><h2>' + esc(title) + '</h2><span class="end"><i class="bw-vline"></i><span>' + B.ravens(rv) + "</span></span></div>" + B.rule(); },
     timer: function (sec, total) { return '<div class="bw-timer' + (sec <= 5 ? " low" : "") + '"><div class="tube"><div class="bed"><i style="width:' + Math.max(0, Math.min(100, sec / total * 100)) + '%"></i></div></div><span class="t">' + sec + "<small>秒</small></span></div>"; },
     // kind：""＝金（主要）、"teal"＝深綠（次要）、"slim"＝較矮
-    btn: function (kind, label, sub, attrs) { return '<button class="bw-btn ' + (kind || "") + '" ' + (attrs || "") + "><b>" + esc(label) + "</b>" + (sub ? "<small>" + esc(sub) + "</small>" : "") + "</button>"; },
+    btn: function (kind, label, sub, attrs) { return '<button class="bw-btn ' + (kind || "") + '" ' + (attrs || "") + "><b>" + esc(label) + "</b>" + (sub ? "<small>" + esc(sub).split("，").map(function (x, i, a) { return "<span>" + x + (i < a.length - 1 ? "，" : "") + "</span>"; }).join("") + "</small>" : "") + "</button>"; },
     link: function (label, attrs) { return '<button class="bw-link" ' + (attrs || "") + ">" + esc(label) + "</button>"; },
     step: function (sign, attrs) { return '<button class="bw-step" ' + (attrs || "") + ">" + sign + "</button>"; },
     avatar: function (k, size) {
@@ -52,7 +52,7 @@
     // mode：hero 大牌、compact 選角、hand 手牌。state：can 可選、sel 已選、off 不可選、used 已使用、hot 爭奪中、hold 持有、got 已獲得、gave 已讓出
     card: function (k, o) {
       o = o || {}; var r = A.roles[k], m = o.mode || "compact", T = o.attrs ? "button" : "div", u = A.role(k, m === "hero" ? "l" : "s"), st = o.state || "";
-      return "<" + T + " " + (o.attrs || "") + ' class="bw-card m-' + m + " f-" + r.fam + (st ? " s-" + st : "") + (r.n.length > 3 ? " long" : "") + '"><span class="in">' +
+      return "<" + T + " " + (o.attrs || "") + ' class="bw-card m-' + m + " f-" + r.fam + (st ? " s-" + st : "") + (r.n.length > 3 ? " long" : r.n.length > 2 ? " mid" : "") + '"><span class="in">' +
         (u ? '<span class="art"><img src="' + u + '" alt="' + (m === "hand" ? "" : esc(r.alt)) + '" style="object-position:' + r.focus[0] + "% " + r.focus[1] + '%"></span>' : '<span class="art ph">' + medal(r.fam) + "<em>插畫待補</em></span>") +
         '<span class="plate">' + (m === "hero" ? orn(r.fam, "l") + orn(r.fam, "r") : "") + (m === "hand" ? "" : glyph(r.fam)) + "<b>" + r.n + '</b></span></span><i class="fr"></i>' +
         (st === "sel" ? '<i class="seal" aria-label="已選">' + (o.order || "✓") + "</i>" : "") + (STAMP[st] ? '<i class="stamp">' + STAMP[st] + "</i>" : "") + (BAND[st] ? '<i class="band' + (st === "gave" ? " y" : "") + '">' + BAND[st] + "</i>" : "") + (st === "hold" ? '<img class="crown" src="' + A.url("crown") + '" alt="目前持有">' : "") + "</" + T + ">";

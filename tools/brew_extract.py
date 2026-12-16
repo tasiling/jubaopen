@@ -127,3 +127,26 @@ art={"witch":P[298:1018,290:884],"snake_catcher":A[944:1202,17:236],"alchemist":
 for k,b in art.items():
     save("role-"+k,b,86)
     if b.shape[1]>400: save("role-"+k+"-s",cv2.resize(b,(330,round(330*b.shape[0]/b.shape[1])),interpolation=cv2.INTER_AREA),84)
+
+# ── 桌上道具：去掉木紋底（先放大 3 倍算遮罩，邊緣比較平順）──
+def prop(name,box,thr=66,k=13,poly=None,hole=True):
+    x0,y0,x1,y1=box; b=cv2.resize(A[y0:y1,x0:x1],None,fx=3,fy=3,interpolation=cv2.INTER_LANCZOS4); l=cv2.GaussianBlur(lum(b),(0,0),1.2); m=(l>thr).astype(np.uint8); m=cv2.morphologyEx(m,cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(k,k)))
+    n,lab,st,_=cv2.connectedComponentsWithStats(m,8); keep=[i for i in range(1,n) if st[i,4]>500]; m=np.isin(lab,keep).astype(np.uint8)
+    inv=np.pad(1-m,1,constant_values=1); cv2.floodFill(inv,None,(0,0),2); m=(inv[1:-1,1:-1]!=2).astype(np.float32); a=np.clip((cv2.GaussianBlur(m,(0,0),2)-.42)/.3,0,1)
+    if poly is not None: a=a*poly
+    o=np.dstack([b,(a*255).astype(np.uint8)]); ys,xs=np.where(a>.1); o=o[ys.min():ys.max()+1,xs.min():xs.max()+1]; o=cv2.resize(o,None,fx=.72,fy=.72,interpolation=cv2.INTER_AREA); save(name,o,88)
+prop("pot-copper",(26,1270,186,1432)); prop("pot-iron",(202,1272,364,1428),thr=62); prop("pot-silver",(380,1270,540,1428)); prop("cabinet",(748,1270,924,1426),thr=60); prop("spellbook",(928,1286,1154,1432))
+# 金櫃上的烏鴉分開：烏鴉自成一張，金櫃補回被遮住的蓋子
+bx=(545,1262,740,1428); C=A[bx[1]:bx[3],bx[0]:bx[2]].copy(); h,w=C.shape[:2]
+pl=(np.array([[212,118],[262,70],[312,38],[360,40],[392,74],[470,122],[566,188],[660,276],[640,290],[634,326],[606,332],[560,296],[520,256],[478,244],[462,262],[466,292],[436,302],[404,292],[368,276],[352,290],[322,286],[326,258],[368,246],[384,226],[336,196],[306,150],[302,106],[244,104],[222,120]])/4).astype(np.float32)
+M=np.zeros((h*4,w*4),np.uint8); cv2.fillPoly(M,[np.round(pl*4).astype(np.int32)],255); big=cv2.resize(C,None,fx=4,fy=4,interpolation=cv2.INTER_LANCZOS4); ra=cv2.GaussianBlur(M.astype(np.float32)/255,(0,0),2.2); ys,xs=np.where(ra>.1)
+save("raven-sit",cv2.resize(np.dstack([big,(ra*255).astype(np.uint8)])[ys.min():ys.max()+1,xs.min():xs.max()+1],None,fx=.6,fy=.6,interpolation=cv2.INTER_AREA),90)
+m1=cv2.dilate(cv2.resize(M,(w,h),interpolation=cv2.INTER_AREA),np.ones((3,3))); F=C.copy()
+# 蓋子以上是背景，直接填成木紋色；蓋子的部分用左邊乾淨的木板接過去
+F[:54][m1[:54]>0]=(11,14,27)
+for x in range(78,166):
+    t=(x-78)/88.; sx=52+int(round(abs(((x-78)%44)-22)))            # 從左邊 52～74 取樣，來回鋪
+    col=C[:,sx]; dy=0
+    for y in range(52,96):
+        if m1[y,x]>0: F[y,x]=col[min(h-1,y+dy)]
+A2=A.copy(); A2[bx[1]:bx[3],bx[0]:bx[2]]=F; A[:]=A2; prop("chest",(545,1274,740,1428),thr=64)

@@ -578,7 +578,8 @@
     else if (S.status === "intro") html = introView();
     else html = gameView();
     if (newVer) html = '<div class="update-bar"><span>✨ 網站有新版本了</span><button class="btn small primary" data-a="reloadApp">更新</button></div>' + html;
-    var next = document.createElement("div");
+    var next = document.createElement("div"), bwOn = !!(session && fullView());
+    if (document.body.classList.contains("bw-on") !== bwOn) { document.body.classList.toggle("bw-on", bwOn); window.scrollTo(0, 0); }
     next.innerHTML = emo(html);
     app.querySelectorAll("[data-mk]").forEach(function (el) { el.removeAttribute("data-mk"); });
     if (active) { mkMarkPath(app, activeEl); mkMarkPath(next, next.querySelector("#" + CSS.escape(active))); }
@@ -863,8 +864,11 @@
     if (S.hostId !== S.me) return '<p class="muted">等房主決定：再玩一次，或回房間換一款</p>';
     return '<div class="end-btns"><button class="btn primary" data-a="again">' + GI("again", "bi") + '再玩一次' + esc(MODE_NAME[S.mode]) + '</button><button class="btn cyan" data-a="restart">' + GI("tent", "bi") + '回房間換遊戲</button></div>';
   }
+  // 有自己全螢幕畫面的遊戲（目前是魔女的佳釀，src/brew/view.js）：接手這個階段時，不畫共用的外框
+  function fullView() { var v = S && S.status === "playing" && S.party && window.MK_VIEWS && MK_VIEWS[S.party.kind]; return v && v.full && v.full(S.party) ? v : null; }
   function gameView() {
-    var relay = S.mode !== "kill", party = !!S.party;
+    var relay = S.mode !== "kill", party = !!S.party, FV = fullView();
+    if (FV) return FV.view(S.party);
     var h = '<div class="topbar">' + logoMini() + '<button class="pill pill-btn" data-a="volToggle">🔊 <span data-vol-label>' + Math.round(vol * 100) + '%</span></button><span class="pill">房號 ' + esc(S.code) + "</span>";
     var gpill = '<button class="pill pill-btn game-pill" data-a="rulesToggle">' + GI(S.mode) + esc(MODE_NAME[S.mode]) + '<i class="rules-q">規則</i></button>';
     if (party) h += gpill + '<span class="pill">' + esc(S.party.progress || "") + "</span></div>";
@@ -3004,6 +3008,7 @@
       var ends = +el.getAttribute("data-ends"), total = +el.getAttribute("data-total") || 1;
       el.style.width = Math.max(0, Math.min(100, ((ends - now) / total) * 100)) + "%";
     });
+    document.querySelectorAll("[data-low]").forEach(function (el) { el.classList.toggle("low", +el.getAttribute("data-low") - now <= 5000); });
     document.querySelectorAll("[data-left]").forEach(function (el) { el.textContent = Math.max(0, Math.ceil((+el.getAttribute("data-left") - now) / 1000)); });
     document.querySelectorAll("[data-ends-t]").forEach(function (el) {
       var st = +el.getAttribute("data-start") || 0;
@@ -3378,7 +3383,7 @@
   };
   // 給外掛的遊戲畫面用的小工具（src/bigui.js）
   window.MK_UI = {
-    N: N, esc: esc, GI: GI, timerBar: timerBar, toast: function (t) { toast(t); }, render: function () { render(); },
+    N: N, esc: esc, GI: GI, timerBar: timerBar, vol: function () { return volControl() + (soundHelp ? soundHelpBox() : ""); }, toast: function (t) { toast(t); }, render: function () { render(); },
     S: function () { return S; }, send: function (a, d) { var o = { t: "act", a: a }; for (var k in d || {}) o[k] = d[k]; send(o); },
   };
   // 只在本機測試環境：直接改主機上的房間狀態（e2e 用來快轉計時）
