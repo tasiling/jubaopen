@@ -1,5 +1,5 @@
 // 風聲平衡模擬：全部由電腦對打，列出陣營、神秘人任務、角色的勝率。改了角色或任務後跑一次，看有沒有人太強或太弱
-// 用法：bun test/fs_balance.js [每種人數跑幾局]
+// 用法：bun test/fs_balance.js [每種人數跑幾局] [easy|hard]
 const repo = __dirname + "/..", N = Number(process.argv[2] || 3000);
 const { Room } = require(repo + "/src/engine.js"); const X = require(repo + "/src/fengsheng.js"); const M = Room.modes.fengsheng;
 let ults = {}; const ou = M.ult; if (ou) M.ult = function (r, p, d) { const c = r.ms.char[p]; ults[c] = (ults[c] || 0) + 1; return ou.call(this, r, p, d); };
@@ -7,7 +7,7 @@ const ore = M.rescue; M.rescue = function (r, p, y) { if (y) ults.doctor = (ults
 function play(n, split) {
   let q = [], T = 1e6;
   const r = new Room("1", { mode: "fengsheng", now: () => T, schedule: (ms, fn) => { const h = { t: T + ms, fn, done: false }; q.push(h); return h; }, cancel: h => { h.done = true; } });
-  r.settings.bots = n - 1; if (split) r.settings.fsSplit = split;
+  r.settings.bots = n - 1; r.settings.fsBotLv = process.argv[3] || "hard"; if (split) r.settings.fsSplit = split;
   r.addPlayer("A"); const me = r.players[0].id; r.start(me, []); r.players[0].left = true;
   const ms = r.ms; if (!ms.char[me]) M.act(r, me, "pickChar", { c: ms.opts[me][Math.floor(Math.random() * 2)] });
   let g = 0;

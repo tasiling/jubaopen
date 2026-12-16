@@ -150,13 +150,13 @@ function pickAll(r) { const ms = r.ms; ms.order.forEach((p) => { if (!ms.char[p]
   pickAll(r2);
   const x = m2.turn, y = M.next(m2, x, 1), z = M.next(m2, y, 1);
   m2.order.forEach((p) => { m2.char[p] = "shopkeeper"; });
-  m2.char[z] = "doctor"; m2.nerve[z] = 2; m2.id[x] = "R"; m2.id[y] = "B"; m2.id[z] = "G"; m2.mission[z] = "hoard";
+  m2.char[z] = "doctor"; m2.nerve[z] = 3; m2.id[x] = "R"; m2.id[y] = "B"; m2.id[z] = "G"; m2.mission[z] = "hoard";
   m2.intel[y] = [card("lock", "K"), card("lock", "K")];
   m2.hand[x] = [card("burn", "K", "zhi")];
   act(r2, x, "send", { card: m2.hand[x][0].id, target: y });
   act(r2, y, "accept");
   if (z.startsWith("bot")) fire(); else { ok(m2.step === "rescue", "醫生可以選擇急救"); act(r2, z, "rescue", { yes: 1 }); }
-  ok(m2.alive[y] && M.count(m2, y, "K") === 2 && m2.nerve[z] <= 1, "醫生急救：花 2 點膽量，燒掉假情報，不會死");
+  ok(m2.alive[y] && M.count(m2, y, "K") === 2 && m2.nerve[z] <= 1, "醫生急救：花 3 點膽量，燒掉假情報，不會死");
   // 紅方勝利
   const r3 = room(3), m3 = r3.ms;
   pickAll(r3);
@@ -218,26 +218,24 @@ function pickAll(r) { const ms = r.ms; ms.order.forEach((p) => { if (!ms.char[p]
   ok(ms.turn !== gonePid || ms.step !== "play", "電腦幫離開的人出完牌");
 }
 {
-  // 電腦：截獲自己顏色的情報
-  const r = room(1, { bots: 2 }), ms = r.ms; pickAll(r);
-  const h = r.players[0].id, [b1, b2] = ms.order.filter((p) => p !== h);
-  ms.order = [h, b2, b1]; ms.id[h] = "B"; ms.id[b2] = "B"; ms.id[b1] = "R";
-  ms.char[b1] = "nightingale"; ms.char[b2] = "nightingale";
+  // 電腦：差一張就贏，情報又不會傳到自己面前時，打出截獲
+  const r = room(1, { bots: 3, fsBotLv: "hard" }), ms = r.ms; pickAll(r);
+  const h = r.players[0].id, [b1, b2, b3] = ms.order.filter((p) => p !== h);
+  ms.order = [h, b1, b2, b3]; ms.order.forEach((p) => { ms.char[p] = "nightingale"; ms.id[p] = "G"; ms.mission[p] = "hoard"; }); ms.id[b1] = "R"; ms.mission[b1] = null;
   M.startTurn(r, h);
   const red = card("lock", "R", "wen"), g = card("grab", "B");
-  ms.hand[h] = [red]; ms.hand[b1] = [g]; ms.hand[b2] = [];
-  act(r, h, "send", { card: red.id });
-  ok(ms.flow.at === b2, "文本傳到下家");
+  ms.order.forEach((p) => { ms.hand[p] = []; }); ms.hand[h] = [red]; ms.hand[b1] = [g]; ms.intel[b1] = [card("lock", "R"), card("lock", "R")];
+  act(r, h, "send", { card: red.id }); ms.flow.at = b2;
   M.botsInterrupt(r);
-  ok(ms.step === "counter" && ms.pend.f === "grab" && ms.pend.by === b1, "電腦看到自己顏色的情報，打出截獲");
-  fire();
-  ok(ms.intel[b1].some((c) => c.id === red.id), "截獲成功，情報到電腦面前");
+  ok(ms.step === "counter" && ms.pend.f === "grab" && ms.pend.by === b1, "電腦差一張就贏：打出截獲");
+  for (let i = 0; i < 3 && r.status === "playing"; i++) fire();
+  ok(r.status === "ended" && ms.winners.includes(b1), "截獲成功，收齊 3 張獲勝");
 }
 {
   // 電腦：別人快湊齊另一個顏色時，用調虎離山擋下
-  const r = room(1, { bots: 2 }), ms = r.ms; pickAll(r);
+  const r = room(1, { bots: 2, fsBotLv: "hard" }), ms = r.ms; pickAll(r);
   const h = r.players[0].id, [b1, b2] = ms.order.filter((p) => p !== h);
-  ms.order = [h, b2, b1]; ms.id[h] = "R"; ms.id[b2] = "R"; ms.id[b1] = "B";
+  ms.order = [h, b2, b1]; ms.id[h] = "G"; ms.mission[h] = "hoard"; ms.id[b2] = "R"; ms.id[b1] = "B"; ms.mission[b1] = ms.mission[b2] = null;
   ms.char[b1] = "nightingale"; ms.char[b2] = "nightingale";
   ms.intel[b2] = [card("lock", "R"), card("lock", "R")];
   M.startTurn(r, h);
@@ -308,7 +306,7 @@ function setup(n, ch, nerve, o) {
   const { r, ms, L, me } = setup(4, "student", 1);
   expectErr(() => act(r, me, "ult"), "膽量不夠不能用絕招");
   ms.nerve[me] = 4; act(r, me, "ult");
-  ok(ms.nerve[me] === 2 && L.slice(1).every((p) => ms.hand[p].length === 1) && ms.hand[me].length === 2, "學生遊行：其他人各棄 1 張");
+  ok(ms.nerve[me] === 2 && L.slice(1).every((p) => ms.hand[p].length === 1) && ms.hand[me].length === 3, "學生遊行：其他人各棄 1 張，自己摸 1 張");
   expectErr(() => act(r, me, "ult"), "一回合只能用一次絕招");
   expectErr(() => act(r, L[1], "ult"), "還沒輪到的人不能用出牌階段的絕招");
 }
@@ -358,18 +356,18 @@ function setup(n, ch, nerve, o) {
   ok(M.view(r, L[2]).players[L[1]].id === null, "別人還是看不到他的身分");
   ms.hand[L[2]] = [card("peek", "R")];
   expectErr(() => act(r, me, "priest", { target: L[2] }), "告解：手牌沒有比自己多的人不能選");
-  ms.hand[L[1]].push(card("burn", "R")); act(r, me, "priest", { target: L[1] }); ok(ms.hand[me].length === 3 && ms.hand[L[1]].length === 2, "告解：拿走 1 張");
+  ok(ms.hand[me].length === 3, "懺悔後摸 1 張"); ms.hand[L[1]].push(card("burn", "R"), card("burn", "B")); act(r, me, "priest", { target: L[1] }); ok(ms.hand[me].length === 4 && ms.hand[L[1]].length === 3, "告解：拿走 1 張");
 }
 {
   const { r, ms, L, me } = setup(3, "reporter", 4);
   ms.id[L[1]] = "B";
   const n = ms.hand[me].length;
   act(r, me, "ult", { target: L[1], fac: "B" });
-  ok(ms.open[L[1]] && M.view(r, L[2]).players[L[1]].id === "B" && ms.hand[L[1]].length === 0 && ms.hand[me].length === n + 1, "記者頭條猜中：身分公開、棄 2 張");
+  ok(ms.open[L[1]] && M.view(r, L[2]).players[L[1]].id === "B" && ms.hand[L[1]].length === 0 && ms.hand[me].length === n + 2, "記者頭條猜中：身分公開、棄 2 張，自己摸 2 張");
   ms.used[me].ult = null;
   ok(M.ultInfo(ms, me).targets.length === 1, "已經公開的人不能再猜");
   act(r, me, "ult", { target: L[2], fac: "R" });
-  ok(!ms.open[L[2]] && ms.hand[me].length === n, "猜錯：自己棄 1 張，對方身分不公開");
+  ok(!ms.open[L[2]] && ms.hand[me].length === n + 1, "猜錯：自己棄 1 張，對方身分不公開");
 }
 {
   const { r, ms, L, me } = setup(3, "shopkeeper", 3);
@@ -424,11 +422,11 @@ function setup(n, ch, nerve, o) {
   act(r, L[0], "accept"); ok(M.count(ms, L[0], "K") === 1, "傳出的人自己收下");
 }
 {
-  const { r, ms, L, me } = setup(4, "pianist", 1, { at: 1 });
-  const z = card("burn", "K"); ms.hand[me] = [z];
+  const { r, ms, L, me } = setup(4, "pianist", 2, { at: 1 });
+  const z = card("burn", "K");
   const sent = ms.hand[L[0]][0];
   act(r, L[0], "send", { card: sent.id });
-  act(r, me, "listen"); ok(M.view(r, me).flow.card.id === sent.id, "琴師辨音：偷看密電");
+  act(r, me, "listen"); ok(M.view(r, me).flow.card.id === sent.id, "琴師辨音：偷看密電"); ok(ms.hand[me].length === 1, "辨音要棄 1 張"); ms.hand[me] = [z];
   act(r, me, "ult", { card: z.id });
   ok(ms.flow.at === L[2] && ms.flow.card.id === z.id && ms.hand[me][0].id === sent.id, "琴師變調：換掉情報再往下傳");
   ok(!M.view(r, L[0]).flow.card && M.view(r, me).flow.card, "傳出的人不知道換成什麼");
@@ -445,28 +443,30 @@ function setup(n, ch, nerve, o) {
   act(r, me, "ult"); expectErr(() => act(r, L[1], "decline"), "舞女迷魂：一定要收"); act(r, L[1], "accept"); ok(ms.intel[L[1]].length === 1, "收下了");
 }
 {
-  const { r, ms, L, me } = setup(3, "doctor", 2);
+  const { r, ms, L, me } = setup(3, "doctor", 3);
   ms.intel[L[1]] = [card("lock", "K"), card("lock", "R")];
   act(r, me, "ult", { intel: ms.intel[L[1]][0].id }); ok(M.count(ms, L[1], "K") === 0 && ms.intel[L[1]].length === 1, "醫生急救：出牌階段也能燒掉假情報");
 }
 {
   // 神秘人任務：門檻依人數，說明文字會寫出數字
-  for (const mk in FSX.FS_MISSIONS) for (let n = 3; n <= 7; n++) { const m = FSX.fsMission(mk, n); ok(m.d.indexOf(String(FSX.fsNeed(mk, n))) >= 0 && m.d.indexOf("{x}") < 0, m.n + " " + n + " 人說明有寫數字"); }
+  for (const mk in FSX.FS_MISSIONS) for (let n = 3; n <= 7; n++) { const m = FSX.fsMission(mk, n); ok(m.d.indexOf(String(FSX.fsNeed(mk, n))) >= 0 && m.d.indexOf("{") < 0, m.n + " " + n + " 人說明有寫數字"); }
   const chk = (mk, n, prep) => { const q = setup(n, "postman", 0); q.ms.order.forEach((p) => { q.ms.id[p] = p === q.me ? "G" : p === q.L[1] ? "R" : "B"; }); q.ms.mission[q.me] = mk; prep(q); q.ms.endCheck = q.me; return M.checkEnd(q.r) && q.ms.winners[0] === q.me; };
   const K = () => card("lock", "K"), R = () => card("lock", "R"), B = () => card("lock", "B");
-  ok(chk("redfall", 4, (q) => { q.ms.intel[q.L[1]] = [K(), K()]; }) && !chk("redfall", 4, (q) => { q.ms.intel[q.L[2]] = [K(), K()]; }), "收網人：只算潛伏戰線的假情報");
-  ok(chk("bluefall", 5, (q) => { q.ms.intel[q.L[2]] = [K(), K()]; q.ms.intel[q.L[3]] = [K()]; }) && !chk("bluefall", 5, (q) => { q.ms.intel[q.L[2]] = [K(), K()]; }), "清道夫：軍情處合計 3 張");
+  const good = (q, n) => { q.ms.intel[q.me] = []; for (let i = 0; i < n; i++) q.ms.intel[q.me].push(i % 2 ? B() : R()); };
+  ok(chk("redfall", 4, (q) => { good(q, 3); q.ms.intel[q.L[1]] = [K(), K()]; }) && !chk("redfall", 4, (q) => { good(q, 3); q.ms.intel[q.L[2]] = [K(), K()]; }), "收網人：只算潛伏戰線的假情報");
+  ok(!chk("redfall", 4, (q) => { good(q, 2); q.ms.intel[q.L[1]] = [K(), K()]; }) && !chk("redfall", 4, (q) => { good(q, 3); q.ms.intel[q.me].push(K()); q.ms.intel[q.L[1]] = [K(), K()]; }), "收網人：真情報不夠、或自己有假情報都不算");
+  ok(chk("bluefall", 5, (q) => { good(q, 2); q.ms.intel[q.L[2]] = [K()]; q.ms.intel[q.L[3]] = [K()]; }) && !chk("bluefall", 5, (q) => { good(q, 2); q.ms.intel[q.L[2]] = [K()]; }), "清道夫：軍情處合計 2 張");
   ok(chk("crow", 3, (q) => { q.ms.alive[q.L[1]] = false; q.ms.intel[q.L[2]] = [K(), K()]; }), "烏鴉：死亡的人算 3 張");
-  ok(chk("loner", 3, (q) => { q.ms.turns[q.me] = 4; q.ms.intel[q.me] = [R()]; }) && !chk("loner", 3, (q) => { q.ms.turns[q.me] = 3; }) && !chk("loner", 3, (q) => { q.ms.turns[q.me] = 5; q.ms.intel[q.me] = [R(), B()]; }), "局外人：第 4 回合起，情報不到 2 張");
-  ok(chk("double", 5, (q) => { q.ms.intel[q.me] = [R(), R(), R(), R(), B()]; }) && !chk("double", 5, (q) => { q.ms.intel[q.me] = [R(), R(), R(), R(), R()]; }), "雙面人：兩種顏色都要有");
+  ok(chk("loner", 3, (q) => { q.ms.turns[q.me] = 5; q.ms.intel[q.me] = [R()]; }) && !chk("loner", 3, (q) => { q.ms.turns[q.me] = 4; }) && !chk("loner", 3, (q) => { q.ms.turns[q.me] = 6; q.ms.intel[q.me] = [R(), B()]; }), "局外人：第 5 回合起，情報不到 2 張");
+  ok(chk("double", 5, (q) => { q.ms.intel[q.me] = [R(), R(), R(), R(), R(), B()]; }) && !chk("double", 5, (q) => { q.ms.intel[q.me] = [R(), R(), R(), R(), R(), R()]; }), "雙面人：兩種顏色都要有");
 }
 {
   // 亂按的玩家：任何時候做任何動作，都不能當掉、卡住、多牌或少牌，也不能靠技能直接獲勝
-  const rnd = (a) => a[Math.floor(Math.random() * a.length)], used = {};
+  const rnd = (a) => a[Math.floor(Math.random() * a.length)], used = {}; let maxSteps = 0, maxTurn = 0;
   for (let g = 0; g < 400; g++) {
     const n = 3 + (g % 5), humans = 1 + (g % n), r = room(humans, { bots: n - humans, fsSplit: g % 2 ? "teams" : "mystery" }), ms = r.ms, hs = r.players.map((p) => p.id);
     let steps = 0;
-    while (r.status === "playing" && steps++ < 6000) {
+    while (r.status === "playing" && steps++ < 60000) {
       const p = rnd(hs), H = ms.hand[p], I = ms.char[p] ? M.ultInfo(ms, p) : { ok: false }, all = ms.order.concat(["x"]);
       const anyIntel = ms.order.flatMap((q) => ms.intel[q]).map((x) => x.id);
       const a = rnd(["pickChar", "deny", "burn", "rescue", "rumorPick", "probe", "lock", "rumor", "tailor", "priest", "send", "send", "accept", "decline", "listen", "grab", "skip", "back", "peek", "ult", "ult", "ult", "lookTake", "wait"]);
@@ -480,21 +480,83 @@ function setup(n, ch, nerve, o) {
       ms.order.forEach((q) => { if (ms.nerve[q] < 0 || ms.nerve[q] > 4) throw new Error("膽量超出範圍"); });
       if (steps % 40 === 0) JSON.parse(JSON.stringify(M.view(r, p)));
     }
-    if (r.status !== "ended") throw new Error("亂按的局沒有結束：" + ms.step);
+    if (r.status !== "ended") throw new Error("亂按的局沒有結束：" + ms.step + "，第 " + ms.turnNo + " 回合"); maxSteps = Math.max(maxSteps, steps); maxTurn = Math.max(maxTurn, ms.turnNo);
     passed++;
   }
+  if (process.env.SHOW) console.log("最多步數", maxSteps, "最多回合", maxTurn);
   ok(Object.keys(used).length === Object.keys(FSX.FS_CHARS).length, "18 個角色的絕招在亂按測試裡都用過");
 }
 {
   // 更新前開到一半的局：沒有膽量資料、還留著舊任務，也不會卡住
   for (let g = 0; g < 60; g++) {
     const r = room(1, { bots: 3 }), ms = r.ms; pickAll(r);
-    delete ms.nerve; delete ms.open; delete ms.turns;
+    delete ms.nerve; delete ms.open; delete ms.turns; delete ms.lv; delete ms.temper; delete ms.obs; delete ms.grudge;
     ms.order.forEach((p, k) => { if (ms.mission[p]) ms.mission[p] = k % 2 ? "survivor" : "reaper"; if (g % 3 === 0) ms.char[p] = "reporter"; });
     M.view(r, r.players[0].id);
     for (let i = 0; i < 3000 && r.status === "playing"; i++) fire();
     if (r.status !== "ended") throw new Error("舊版存下來的局卡住了：" + ms.step);
   }
   ok(true, "舊版存下來的局可以接著玩完");
+}
+// ═════ 電腦：騙人、讀人、個性、難度 ═════
+{
+  const r = room(1, { bots: 6 }), ms = r.ms, T = FSX.FS_TEMPER;
+  ok(ms.lv === "easy" && M.lvOf(ms, "bot1").n === "新手", "沒選就是新手");
+  ok(new Set(ms.order.filter((p) => p.startsWith("bot")).map((p) => ms.temper[p])).size === 6, "六個電腦，六種個性");
+  const v = M.view(r, r.players[0].id);
+  ok(ms.order.every((p) => (p.startsWith("bot") ? v.players[p].tp.n === T[ms.temper[p]].n : v.players[p].tp === null)), "座位上看得到電腦的個性，真人沒有");
+  const r2 = room(1, { bots: 4, fsBotLv: "hard" }); ok(M.view(r2, r2.players[0].id).botLv === "高手", "房主可以選高手");
+  const w1 = Object.entries(ms.botNames).map(([id, n]) => n + ms.temper[id]).sort().join(), r3 = room(1, { bots: 6 }), w2 = Object.entries(r3.ms.botNames).map(([id, n]) => n + r3.ms.temper[id]).sort().join();
+  ok(w1 === w2, "同一個電腦每局都是同樣的個性");
+}
+{
+  // 不會偷看：把看不到的牌換顏色、把沒公開的身分對調，電腦的判斷都不能變
+  for (let g = 0; g < 60; g++) {
+    const r = room(1, { bots: 4, fsBotLv: g % 2 ? "hard" : "easy" }), ms = r.ms; pickAll(r);
+    for (let i = 0; i < 25 && r.status === "playing"; i++) {
+      fire();
+      const F = ms.flow;
+      for (const b of ms.order) {
+        if (!ms.alive[b]) continue;
+        if (F && !M.known(F, b)) { const c0 = F.card, a = JSON.stringify(M.odds(ms, b, F)); F.card = Object.assign({}, c0, { c: c0.c === "K" ? "R" : "K" }); ok(JSON.stringify(M.odds(ms, b, F)) === a, "看不到內容時，判斷和真正的顏色無關"); F.card = c0; }
+        const hid = ms.order.filter((q) => q !== b && !M.isOpen(ms, q)); if (hid.length < 2) continue;
+        const [x, y] = hid, a = JSON.stringify(hid.map((q) => M.botGuess(ms, b, q))), ix = ms.id[x]; ms.id[x] = ms.id[y]; ms.id[y] = ix;
+        ok(JSON.stringify(hid.map((q) => M.botGuess(ms, b, q))) === a, "猜身分時沒有偷看真正的身分"); ms.id[y] = ms.id[x]; ms.id[x] = ix;
+      }
+    }
+  }
+}
+{
+  // 讀人：看得到內容卻拒收，會被記住
+  const r = room(1, { bots: 3, fsBotLv: "hard", fsSplit: "teams" }), ms = r.ms; pickAll(r);
+  const h = r.players[0].id, [b1, b2, b3] = ms.order.filter((p) => p !== h); ms.order = [h, b1, b2, b3]; ms.order.forEach((p) => { ms.char[p] = "postman"; });
+  M.startTurn(r, h); ms.id[b3] = "R"; ms.id[b2] = "B"; ms.secret[b3] = [];
+  const red = card("lock", "R", "wen"); ms.hand[h].push(red);
+  const before = M.botGuess(ms, b3, b1).R; act(r, h, "send", { card: red.id }); ms.flow.at = b1; M.moveOn(r, false);
+  ok(M.botGuess(ms, b3, b1).R < before, "拒收紅色文本的人，看起來比較不像紅方");
+  M.accept(r, b2); const mid = M.botGuess(ms, b3, b2).R; ok(mid > M.botGuess(ms, b3, b1).R, "收下紅色文本的人，看起來比較像紅方");
+  ms.botLv = { [b3]: "easy" }; ms.obs[b1].L.R = -9; const e1 = M.botGuess(ms, b3, b1).R; ms.obs[b1].L.R = 0; ok(e1 === M.botGuess(ms, b3, b1).R, "新手不會記得大家拒收過什麼");
+}
+{
+  // 幫隊友識破：高手會、新手不會，講義氣的新手會
+  const tryIt = (lv, tp) => {
+    const r = room(1, { bots: 3, fsBotLv: lv, fsSplit: "teams" }), ms = r.ms; pickAll(r);
+    const h = r.players[0].id, [b1, b2, b3] = ms.order.filter((p) => p !== h); ms.order = [h, b1, b2, b3]; ms.order.forEach((p) => { ms.char[p] = "postman"; ms.hand[p] = []; ms.temper[p] = "careful"; });
+    ms.id[h] = "B"; ms.id[b1] = "R"; ms.id[b2] = "R"; ms.id[b3] = "B"; ms.open = { [h]: 1, [b1]: 1 }; ms.temper[b2] = tp;
+    M.startTurn(r, h); ms.hand[h] = [card("lock", "K"), card("burn", "K", "zhi")]; ms.hand[b2] = [card("deny", "B")]; ms.hand[b1] = []; ms.hand[b3] = [];
+    act(r, h, "lock", { card: ms.hand[h][0].id, target: b1 }); let d = 0; for (let i = 0; i < 40 && !d; i++) { M.botsDeny(r); d = ms.pend && ms.pend.denies.length; } return !!d;
+  };
+  ok(tryIt("hard", "loyal"), "高手會幫隊友識破鎖定"); ok(!tryIt("easy", "careful"), "新手不會幫隊友識破"); ok(tryIt("easy", "loyal"), "講義氣的新手會幫隊友識破");
+}
+{
+  // 傳法看不出顏色：直達和密電的假情報比例都接近牌組本身
+  for (const lv of ["easy", "hard"]) {
+    const c = { mi: [0, 0], zhi: [0, 0] }, os = M.send;
+    M.send = function (r, p, d) { const x = r.ms.hand[p].find((y) => y.id === String(d.card)), m = d.zhi ? "zhi" : x.m; if (c[m]) { c[m][0]++; if (x.c === "K") c[m][1]++; } return os.call(this, r, p, d); };
+    for (let g = 0; g < 250; g++) { const r = room(1, { bots: 4, fsBotLv: lv }), ms = r.ms; pickAll(r); r.players[0].left = true; for (let i = 0; i < 3000 && r.status === "playing"; i++) fire(); if (r.status !== "ended") throw new Error("電腦對局沒有結束"); }
+    M.send = os;
+    const mi = c.mi[1] / c.mi[0], zhi = c.zhi[1] / c.zhi[0];
+    ok(mi > 0.34 && mi < 0.6 && zhi > 0.24 && zhi < 0.48, (lv === "hard" ? "高手" : "新手") + "：密電假情報 " + Math.round(mi * 100) + "%、直達 " + Math.round(zhi * 100) + "%，沒有固定習慣");
+  }
 }
 console.log("全部通過：" + passed + " 項檢查");
