@@ -53,7 +53,7 @@
     draw: { name: "你畫我猜", group: "draw", min: 2, songs: "maybe", counts: [1, 2, 3], label: "每人畫幾次", unit: " 次", desc: "輪到的人在手機上畫，其他人即時看到筆畫，打字搶答。" },
     telephone: { name: "傳情畫意", group: "draw", min: 3, songs: "maybe", desc: "畫圖、猜字輪流傳下去，最後一起看題目怎麼變得面目全非。" },
     undercover: { name: "誰是臥底", group: "talk", min: 3, songs: false, counts: [3, 5, 7], label: "局數", unit: " 局", desc: "大家拿到同一個詞，只有臥底不一樣。輪流描述、投票把臥底找出來。" },
-    fengsheng: { name: "風聲", group: "talk", min: 1, max: 7, seats: [3, 7], songs: false, desc: "每人一個祕密身分：潛伏戰線（紅）、軍情處（藍）或神秘人。輪流傳出情報，傳到誰面前誰決定收不收；用試探、鎖定、截獲、識破等功能牌互相算計。同陣營有人收到 3 張自己顏色的情報就獲勝，收到 3 張假情報的人死亡。每人挑一個有技能的角色，人不夠可以加電腦。" },
+    fengsheng: { name: "風聲", group: "talk", min: 1, max: 7, seats: [3, 7], songs: false, desc: "每人一個祕密身分：潛伏戰線（紅）、軍情處（藍）或神秘人。輪流傳出情報，傳到誰面前誰決定收不收；用試探、鎖定、截獲、識破等功能牌互相算計。同陣營有人收到 3 張自己顏色的情報就獲勝，收到 3 張假情報的人死亡。每人挑一個角色，有平常就能用的技能，還有要存膽量才能放的絕招；人不夠可以加電腦。" },
     evolution: { name: "演化論", group: "cards", min: 1, max: 6, seats: [2, 6], songs: false, desc: "經營自己的物種：打出特性（覓食、硬殼、攀爬、肉食…）、長大、繁衍，在水源區搶植物，肉食動物還能獵捕別人的物種。吃到的食物、族群數和特性數加起來，分數最高的人贏。人不夠可以加電腦。" },
     splendor: { name: "璀璨寶石", group: "cards", min: 1, max: 4, seats: [2, 4], songs: false, desc: "當個寶石商人：拿寶石、買發展卡（每張卡都是永久的寶石折扣），湊齊條件還會有貴族來拜訪。有人到 15 分時，那一輪打完分數最高的人贏。人不夠可以加電腦。" },
     azul: { name: "花磚物語", group: "cards", min: 1, max: 4, seats: [2, 4], songs: false, desc: "輪流從工坊拿同一種顏色的磁磚，排滿準備區的一行就貼到自己的牆上，和旁邊的磚連起來越長分數越多；拿太多掉到地板會扣分。人不夠可以加電腦。" },

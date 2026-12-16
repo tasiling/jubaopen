@@ -44,10 +44,10 @@ with sync_playwright() as pw:
     me_a, me_b = a.evaluate("() => MK_TEST_ROOM((r) => r.players.map(p => p.id))")
     # 點別人的座位：角色卡
     a.locator(".fs-seat").filter(has_text="弟弟").first.click()
-    check(wait_for(lambda: a.locator(".fs-who").count() == 1 and "技能「" in a.inner_text(".fs-who")), "點別人的座位，看得到他的角色技能")
+    check(wait_for(lambda: a.locator(".fs-who").count() == 1 and "絕招「" in a.inner_text(".fs-who")), "點別人的座位，看得到他的角色技能")
     a.click("[data-a=\"x.whoClose\"]")
     # 讓全零出牌：新的試探牌
-    a.evaluate("""([pa, pb]) => MK_TEST_ROOM((r, M) => { const ms = r.ms; M.fengsheng.startTurn(r, pa); ms.id[pb] = 'G';
+    a.evaluate("""([pa, pb]) => MK_TEST_ROOM((r, M) => { const ms = r.ms; M.fengsheng.startTurn(r, pa); ms.id[pb] = 'G'; ms.char[pb] = 'shopkeeper';
       ms.hand[pa].push({ id: 'pz', f: 'probe', c: 'R', m: 'mi', pe: 'ddx' }); })""", [me_a, me_b])
     check(wait_for(lambda: "你的回合" in a.inner_text(".stage .head")), "輪到全零")
     pz = a.locator(".fs-hand [data-v=pz]")

@@ -40,11 +40,14 @@
 ```
 bun test/engine.test.js                      # 規則測試
 bun test/room.test.js                        # 房間穩定度（離線、換房主、再玩一次）
+bun test/fengsheng.test.js                   # 風聲的規則、18 個絕招、隨機亂按
+bun test/fs_balance.js 5000                  # 風聲的平衡模擬：角色和任務的勝率
 python3 build.py --url http://localhost:8800 --key test-key \
   --auth-base http://localhost:8800/auth --token-base http://localhost:8800/token \
   --itunes-base http://localhost:8800/itunes --out /tmp/mk2dist
 bun test/fakefb.js 8800 /tmp/mk2dist &       # 假的 Firebase
 python3 test/e2e.py                          # 瀏覽器整合測試
+python3 test/e2e_fs4.py                      # 風聲的膽量和絕招（從畫面上按）
 python3 test/e2e_handy.py                    # 手機操作（捲動、提示、固定按鈕列）
 python3 test/playthrough.py 8800 a uno,dice  # 三支手機亂玩，找卡住和按不到的地方
 ```
