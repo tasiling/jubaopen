@@ -498,6 +498,8 @@
       if ((focused && n === "value") || (det && n === "open")) continue;
       if (from.getAttribute(n) !== ta[i].value) from.setAttribute(n, ta[i].value);
     }
+    // 滑桿被拖過之後，value 屬性就不再決定位置，要直接設定（例如切換筆刷／橡皮擦時換成各自的粗細）
+    if (from.nodeName === "INPUT" && from.type === "range" && !focused && String(from.value) !== to.getAttribute("value")) from.value = to.getAttribute("value");
     if (from.nodeName === "INPUT" || from.nodeName === "TEXTAREA" || from.nodeName === "SELECT" || from.id === "padHost") return;
     morphChildren(from, to);
   }
@@ -571,7 +573,8 @@
     if (pad && pad.drawing) { pendingRender = true; return; }
     var app = document.getElementById("app");
     var keep = {}, activeEl = document.activeElement, active = activeEl && app.contains(activeEl) && activeEl.id;
-    app.querySelectorAll("input[id]").forEach(function (el) { keep[el.id] = el.type === "checkbox" ? el.checked : el.value; });
+    // 打到一半的字要留著；滑桿的位置則跟著畫面狀態走（不留）
+    app.querySelectorAll("input[id]").forEach(function (el) { if (el.type !== "range") keep[el.id] = el.type === "checkbox" ? el.checked : el.value; });
     var html;
     if (!session || !S) html = homeView();
     else if (S.status === "lobby") html = lobbyView();
@@ -1031,7 +1034,8 @@
   // 一筆畫會切成好幾段送出，每段格式：「筆畫代號|顏色|粗細|x,y x,y …」，座標換算成 0–1000
   var pad = null, pendingRender = false;
   var PAD_COLORS = ["#222222", "#e53935", "#1e88e5", "#43a047", "#fdd835", "#fb8c00", "#8e24aa", "#6d4c41"];
-  var PAD_SIZES = [[5, "細"], [12, "中"], [28, "粗"]];
+  // 粗細（單位是畫布寬度的千分之一）：筆刷和橡皮擦各記各的
+  var PAD_BRUSH = [2, 60, 12], PAD_ERASE = [10, 160, 40];
   function padPath(key) { return "rooms/" + session.room + "/canvas/" + key; }
   function createPad() {
     var el = document.createElement("div");
@@ -1039,15 +1043,32 @@
     var cv = document.createElement("canvas");
     cv.width = 800; cv.height = 800;
     el.appendChild(cv);
-    var P = { el: el, cv: cv, ctx: cv.getContext("2d"), key: null, mode: null, recs: {}, listener: null, drawing: false, color: PAD_COLORS[0], size: 12, eraser: false, sid: null, pts: [], sentFrom: 0, flushTimer: null, tmp: 0, posted: {} };
+    var P = { el: el, cv: cv, ctx: cv.getContext("2d"), key: null, mode: null, recs: {}, listener: null, drawing: false, color: PAD_COLORS[0], size: PAD_BRUSH[2], esize: PAD_ERASE[2], eraser: false, sid: null, peek: null, lastW: 0, pts: [], sentFrom: 0, flushTimer: null, tmp: 0, posted: {} };
     P.render = function () {
       var c = P.ctx;
       c.fillStyle = "#ffffff"; c.fillRect(0, 0, 800, 800);
       c.lineCap = "round"; c.lineJoin = "round";
       Object.keys(P.recs).sort().forEach(function (k) { drawRec(c, P.recs[k]); });
       if (P.drawing && P.pts.length - P.sentFrom >= 1) drawRec(c, segStr(P.pts.slice(Math.max(0, P.sentFrom - 1))));
+      // 只畫在自己的畫面上：擦的時候看得到橡皮擦的範圍；調粗細時在中間示範實際大小
+      var ring = null;
+      if (P.drawing && P.eraser && P.pts.length) ring = { x: P.pts[P.pts.length - 1][0], y: P.pts[P.pts.length - 1][1], s: P.esize, er: true };
+      else if (P.peek) ring = { x: 500, y: 500, s: P.peek.s, er: P.eraser };
+      if (ring) {
+        var rr = Math.max(1.5, ring.s * 0.4);
+        c.beginPath(); c.arc(ring.x * 0.8, ring.y * 0.8, rr, 0, Math.PI * 2);
+        if (!ring.er && P.peek) { c.fillStyle = P.color; c.fill(); }
+        c.lineWidth = 2; c.setLineDash([6, 5]); c.strokeStyle = "rgba(90,90,110,.85)"; c.stroke(); c.setLineDash([]);
+      }
     };
-    function segStr(pts) { return P.sid + "|" + (P.eraser ? "#ffffff" : P.color) + "|" + (P.eraser ? 40 : P.size) + "|" + pts.map(function (p) { return p[0] + "," + p[1]; }).join(" "); }
+    // 調整粗細時，在畫板中間短暫示範實際大小
+    P.showSize = function (s) {
+      P.peek = { s: s };
+      clearTimeout(P.peekTimer);
+      P.peekTimer = setTimeout(function () { P.peek = null; P.render(); }, 900);
+      P.render();
+    };
+    function segStr(pts) { return P.sid + "|" + (P.eraser ? "#ffffff" : P.color) + "|" + (P.eraser ? P.esize : P.size) + "|" + pts.map(function (p) { return p[0] + "," + p[1]; }).join(" "); }
     function drawRec(c, str) {
       if (typeof str !== "string") return;
       var f = str.split("|");
@@ -1142,13 +1163,23 @@
   // 畫面裡放一個 <div id="padHost">，render 完把同一個畫布搬進去（畫到一半不會被重繪打斷）
   function padSlot(key, mode) {
     var h = '<div id="padHost" data-key="' + esc(key) + '" data-mode="' + mode + '"></div>';
-    if (mode === "draw") {
-      var cur = pad || { color: PAD_COLORS[0], size: 12, eraser: false };
-      h += '<div class="pad-tools">' + PAD_COLORS.map(function (c) { return '<button class="sw' + (!cur.eraser && cur.color === c ? " on" : "") + '" style="background:' + c + '" data-a="padColor" data-v="' + c + '" aria-label="顏色"></button>'; }).join("") + "</div>";
-      h += '<div class="pad-tools">' + PAD_SIZES.map(function (s) { return '<button class="btn small tl-btn' + (!cur.eraser && cur.size === s[0] ? " on" : "") + '" data-a="padSize" data-v="' + s[0] + '">' + s[1] + "</button>"; }).join("") +
-        '<button class="btn small tl-btn' + (cur.eraser ? " on" : "") + '" data-a="padErase">橡皮擦</button><button class="btn small tl-btn" data-a="padUndo">復原</button><button class="btn small tl-btn" data-a="padClear">清除</button></div>';
-    }
+    if (mode === "draw") h += padBar();
     return h;
+  }
+  // 畫畫工具列（放在畫板下方）：筆刷／橡皮擦、粗細滑桿、顏色、復原、清除
+  function padSizeDot(cur) {
+    var er = !!cur.eraser, sz = er ? cur.esize : cur.size, w = (pad && pad.lastW) || 340, d = Math.max(3, Math.min(40, Math.round((sz / 1000) * w)));
+    return '<i class="pad-dot' + (er ? " er" : "") + '" style="width:' + d + "px;height:" + d + "px" + (er ? "" : ";background:" + cur.color) + '"></i>';
+  }
+  function padBar() {
+    var cur = pad || { color: PAD_COLORS[0], size: PAD_BRUSH[2], esize: PAD_ERASE[2], eraser: false }, er = !!cur.eraser, rg = er ? PAD_ERASE : PAD_BRUSH, sz = er ? cur.esize : cur.size;
+    var h = '<div class="pad-bar">';
+    h += '<div class="pad-row"><div class="pad-seg"><button class="' + (er ? "" : "on") + '" data-a="padTool" data-v="pen">' + GI("e-brush", "bi") + "筆刷</button>" +
+      '<button class="' + (er ? "on" : "") + '" data-a="padTool" data-v="eraser">' + GI("e-eraser", "bi") + "橡皮擦</button></div>" +
+      '<button class="pad-mini" data-a="padUndo">復原</button><button class="pad-mini" data-a="padClear">清除</button></div>';
+    h += '<div class="pad-size"><span class="pad-dotbox" id="padDot">' + padSizeDot(cur) + '</span><input type="range" id="padSizeR" min="' + rg[0] + '" max="' + rg[1] + '" step="1" value="' + sz + '" aria-label="' + (er ? "橡皮擦" : "筆刷") + '粗細"><b id="padSizeV">' + sz + "</b></div>";
+    h += '<div class="pad-colors' + (er ? " off" : "") + '">' + PAD_COLORS.map(function (c) { return '<button class="sw' + (!er && cur.color === c ? " on" : "") + '" style="background:' + c + '" data-a="padColor" data-v="' + c + '" aria-label="顏色"></button>'; }).join("") + "</div>";
+    return h + "</div>";
   }
   function mountPad() {
     var host = document.getElementById("padHost");
@@ -1157,6 +1188,8 @@
     var key = host.getAttribute("data-key"), mode = host.getAttribute("data-mode");
     if (pad.key !== key || pad.mode !== mode) pad.load(key, mode);
     if (pad.el.parentNode !== host) host.appendChild(pad.el);
+    var w = pad.cv.clientWidth;
+    if (w && w !== pad.lastW) { pad.lastW = w; var dot = document.getElementById("padDot"); if (dot) dot.innerHTML = padSizeDot(pad); }
   }
 
   // ── 你畫我猜 ──
@@ -1194,7 +1227,7 @@
     if (P.show) {
       var s = P.show;
       h += '<div class="head">' + N(s.owner) + " 的本子（第 " + (s.book + 1) + " / " + s.books + " 本）</div>";
-      if (s.page < 0) h += '<div class="word-card"><small>最一開始的題目</small><b>' + esc(s.word) + "</b></div>";
+      if (s.page < 0 || !s.cur) h += '<div class="word-card"><small>最一開始的題目</small><b>' + esc(s.word) + "</b></div>";
       else {
         var c = s.cur;
         h += '<div class="desc">第 ' + (s.page + 1) + " / " + s.pages + " 頁・" + N(c.by) + (c.type === "draw" ? " 畫的" : " 猜的") + "</div>";
@@ -3210,8 +3243,7 @@
       return render();
     }
     if (a === "padColor") { if (pad) { pad.color = v; pad.eraser = false; } return render(); }
-    if (a === "padSize") { if (pad) { pad.size = Number(v); pad.eraser = false; } return render(); }
-    if (a === "padErase") { if (pad) pad.eraser = !pad.eraser; return render(); }
+    if (a === "padTool") { if (pad) pad.eraser = v === "eraser"; return render(); }
     if (a === "padUndo") { if (pad) pad.undo(); return; }
     if (a === "padClear") { if (pad) pad.clear(); return; }
     if (a === "setDrawSrc") return send({ t: "settings", drawSource: v });
@@ -3338,6 +3370,14 @@
   });
   document.addEventListener("input", function (e) {
     if (e.target && e.target.id === "volRange") setVol(Number(e.target.value) / 100);
+    if (e.target && e.target.id === "padSizeR" && pad) {
+      var sv = Number(e.target.value);
+      if (pad.eraser) pad.esize = sv; else pad.size = sv;
+      var dot = document.getElementById("padDot"), lab = document.getElementById("padSizeV");
+      if (dot) dot.innerHTML = padSizeDot(pad);
+      if (lab) lab.textContent = sv;
+      pad.showSize(sv);
+    }
     if (e.target && e.target.id === "arQ") { artistQ = e.target.value; render(); }
   });
   document.addEventListener("keydown", function (e) {
