@@ -11,11 +11,11 @@
   function gone(room, id) { if (isBot(id)) return false; var p = room.player(id); return !p || !!p.left; }
 
   var FS = { pick: 40, hand: 3, draw: 2 };
-  // 節奏（秒）。有人手上有牌能插手時，要等他按「出牌」或「不插手」（最多等 cut／counter 秒）；沒有人能插手，也留 read 秒讓大家看清楚
-  // mask：沒有人能插手時，偶爾也等久一點，免得大家從快慢猜出誰有牌
+  // 節奏（秒）：真人有多久可以想。有人手上有牌能插手時，要等他按「出牌」或「不插手」（最多等 cut／counter 秒）；沒有人能識破，也留 read 秒讓大家看清楚
+  // mask：沒有人能插手時，偶爾也等久一點，免得大家從快慢猜出誰有牌。電腦自己想多久，是另一個設定（engine.js 的 THINK，用 room.think 取）
   var FS_PACE = {
-    slow: { n: "慢慢來", play: 90, pass: 30, cut: 20, counter: 20, rumor: 30, rescue: 20, look: 30, bot: [4, 5.5], read: [4.5, 6.5], mask: [8, 12], floor: 4, bots: [2.6, 3.4] },
-    fast: { n: "快一點", play: 75, pass: 15, cut: 8, counter: 8, rumor: 20, rescue: 10, look: 25, bot: [2.4, 3.3], read: [2.6, 3.6], mask: [5, 7], floor: 2.4, bots: [1.4, 2] },
+    slow: { n: "慢慢來", play: 90, pass: 30, cut: 20, counter: 20, rumor: 30, rescue: 20, look: 30, read: [4.5, 6.5], mask: [8, 12], floor: 4 },
+    fast: { n: "快一點", play: 75, pass: 15, cut: 8, counter: 8, rumor: 20, rescue: 10, look: 25, read: [2.6, 3.6], mask: [5, 7], floor: 2.4 },
   };
   function rnd(a) { return Math.round((a[0] + Math.random() * (a[1] - a[0])) * 1000); }
   var FS_ID = { R: "潛伏戰線", B: "軍情處", G: "神秘人" };
@@ -144,7 +144,7 @@
       ms.order.forEach(function (p) { this.draw(room, p, FS.hand); }, this);
       ms.turnNo = 0; ms.turn = ms.order[0];
       ms.step = "pick";
-      ms.order.forEach(function (p) { if (isBot(p)) ms.char[p] = ms.opts[p][Math.floor(Math.random() * 2)]; });
+      ms.order.forEach(function (p) { if (isBot(p)) room.later(room.think("pick"), "fs_pick", p); });
       bannerOf(room, "風聲", "每人一個祕密身分，傳情報、收情報：收到 3 張自己顏色的情報就獲勝！");
       this.say(room, "風聲開始！每人從 2 個角色裡挑 1 個");
       if (this.allPicked(ms)) return this.startTurn(room, ms.order[0]);
@@ -239,12 +239,15 @@
       return this.people(room).some(function (q) { return q !== last && !(P.no && P.no[q]) && ms.hand[q].some(function (x) { return self.asOk(ms, q, x, "deny"); }); });
     },
     timerFor: function (room, p, what, kind) {
-      var ms = room.ms, W = this.paceOf(room), auto = isBot(p) || gone(room, p), t = auto ? Math.round(rnd(W.bot) * (1 - 0.15 * this.tpOf(ms, p).u)) : W[what] * 1000;
+      var ms = room.ms, W = this.paceOf(room), auto = isBot(p) || gone(room, p), think = "fsPass", t;
+      if (kind === "p_play") { think = ms.thought === ms.turnNo ? "fsNext" : "fsPlay"; ms.thought = ms.turnNo; } // 同一回合接著出的，不用每張都從頭想
+      t = auto ? Math.round(room.think(think) * (1 - 0.2 * this.tpOf(ms, p).u)) : W[what] * 1000;
+      ms.waiting = false;
       if (kind === "p_pass") {
         var F = ms.flow, ppl = this.people(room).filter(function (q) { return q !== p; }).length;
         F.t0 = room.now(); F.hold = null;
-        F.wait = ppl && !F.let && Math.random() < 0.25 ? rnd(W.mask) : auto && ppl ? rnd(W.read) : W.floor * 1000; // 沒有人能插手時，至少停多久
-        if (auto) t = !ppl ? t : this.canCut(room) ? W.cut * 1000 : F.wait;
+        F.wait = Math.max(ppl && !F.let && Math.random() < 0.25 ? rnd(W.mask) : 0, auto ? t : W.floor * 1000); // 沒有人能插手時，至少停多久
+        if (auto) { ms.waiting = !!ppl && this.canCut(room); t = ms.waiting ? Math.max(W.cut * 1000, t) : F.wait; } // waiting：在等真人決定要不要插手，不是電腦在想
       }
       room.setTimer(t, auto ? kind + "_bot" : kind);
     },
@@ -275,10 +278,11 @@
     },
     // 開識破的時間窗：有真人能識破就等他按，沒有的話停一下讓大家看清楚
     openDeny: function (room) {
-      var ms = room.ms, W = this.paceOf(room), ppl = this.people(room).length;
+      var ms = room.ms, W = this.paceOf(room), ppl = this.people(room).length, slow = Math.min(9000, room.think("fsDeny")) + 900, win; // slow：電腦想得慢，就多等一下
       ms.pend.no = null;
-      this.askDeny(room);
-      room.setTimer(!ppl ? 3000 : this.canDeny(room) ? W.counter * 1000 : rnd(ppl > 1 && Math.random() < 0.25 ? W.mask : W.read), "p_counter");
+      win = !ppl ? Math.max(3000, slow) : this.canDeny(room) ? W.counter * 1000 : Math.max(slow, rnd(ppl > 1 && Math.random() < 0.25 ? W.mask : W.read));
+      this.askDeny(room, win);
+      room.setTimer(win, "p_counter");
     },
     act: function (room, pid, a, d) {
       var ms = room.ms, self = this;
@@ -321,7 +325,7 @@
           F.let = F.let || {}; F.let[pid] = d.all ? "all" : F.hops;
           if (!was || this.canCut(room)) return;
           if (F.hold) return this.holdOn(room);
-          if (isBot(F.at) || gone(room, F.at)) room.setTimer(Math.max(1500, (F.wait || 0) - (room.now() - (F.t0 || 0))), "p_pass_bot");
+          if (isBot(F.at) || gone(room, F.at)) ms.waiting = false, room.setTimer(Math.max(1500, (F.wait || 0) - (room.now() - (F.t0 || 0))), "p_pass_bot");
           return;
         }
         if (a === "accept") { if (F.at !== pid) fail("情報不在你面前"); return this.decide(room, pid, "accept"); }
@@ -627,7 +631,7 @@
         var p = dying[0], doc = ms.order.filter(function (q) { return ms.alive[q] && ms.char[q] === "doctor" && self.nerve(ms, q) >= FS_CHARS.doctor.u.c && !(ms.noSave && ms.noSave[p] === ms.turnNo); })[0];
         if (doc) {
           ms.step = "rescue"; ms.rescue = { p: p, doc: doc, rest: who };
-          if (isBot(doc) || gone(room, doc)) { ms.rescue.bot = true; room.setTimer(rnd(this.paceOf(room).bot), "p_rescue_bot"); }
+          if (isBot(doc) || gone(room, doc)) { ms.rescue.bot = true; room.setTimer(room.think("fsPass"), "p_rescue_bot"); }
           else room.setTimer(this.paceOf(room).rescue * 1000, "p_rescue");
           return;
         }
@@ -916,10 +920,11 @@
       var ms = room.ms;
       ms.flowSeq = (ms.flowSeq || 0) + 1;
       // 有真人能插手時，電腦等真人先決定（在時間到之前才看）
-      if (!this.canCut(room) && ms.order.some(function (b) { return (isBot(b) || gone(room, b)) && ms.alive[b]; })) room.later(rnd(this.paceOf(room).bots), "fs_bots", ms.flowSeq);
+      if (!this.canCut(room) && ms.order.some(function (b) { return (isBot(b) || gone(room, b)) && ms.alive[b]; })) room.later(Math.min(9000, room.think("fsReact")), "fs_bots", ms.flowSeq);
     },
     later: function (room, kind, seq) {
       var ms = room.ms;
+      if (kind === "fs_pick" && ms.step === "pick" && !ms.char[seq]) return this.act(room, seq, "pickChar", { c: ms.opts[seq][Math.floor(Math.random() * 2)] });
       if (kind === "fs_bots" && ms.step === "pass" && ms.flowSeq === seq) this.botsTurn(room);
       if (kind === "fs_deny" && ms.step === "counter" && ms.denySeq === seq) this.botsDeny(room);
     },
@@ -963,8 +968,8 @@
       var R = { from: F.from, m: F.m, dir: -F.dir, must: null, open: F.open };
       return this.mix(p, function (c) { return self.flowEV(ms, b, R, self.nextOpen(ms, F.at, -F.dir), c); }) - now;
     },
-    askDeny: function (room) {
-      var ms = room.ms, d = rnd(this.paceOf(room).bots);
+    askDeny: function (room, win) {
+      var ms = room.ms, d = Math.min(win - 900, room.think("fsDeny")); // 電腦要在時間到之前決定
       ms.denySeq = (ms.denySeq || 0) + 1; ms.pend.t1 = room.now() + d;
       if (ms.order.some(function (b) { return isBot(b) && ms.alive[b]; })) room.later(d, "fs_deny", ms.denySeq);
     },

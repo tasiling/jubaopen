@@ -949,6 +949,12 @@
 
   /* 沒聲音時的補救按鈕：黏在畫面上方，捲到哪裡都看得到 */
   .snd-fix { position: sticky; top: 8px; z-index: 20; margin-bottom: 12px; } .bg-sound { display: flex; justify-content: center; min-height: 38px; margin: 2px 0 12px; } .bg-sound .btn { min-height: 38px; }
+  /* 電腦思考中：光條來回跑，不顯示剩幾秒 */
+  .timer.think i { width: 34%; animation: thinkRun 1.7s ease-in-out infinite alternate; transition: none; } @keyframes thinkRun { from { transform: translateX(0); } to { transform: translateX(194%); } }
+  .timer-t .dots b { font-weight: 900; animation: thinkDot 1.2s infinite; } .timer-t .dots b:nth-child(2) { animation-delay: .2s; } .timer-t .dots b:nth-child(3) { animation-delay: .4s; } @keyframes thinkDot { 0%, 100% { opacity: .2; } 40% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .timer.think i, .timer-t .dots b { animation: none; } }
+  /* 遊戲中房主調整電腦的思考時間 */
+  .pace-in { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 14px 0 10px; } .pace-in .seg { flex: 1 1 220px; margin: 0; }
 </style>
 </head>
 <body>

@@ -244,7 +244,7 @@ for (const evPlay of ["together", "turns"]) for (const bots of [1, 3, 5]) for (c
   const r2 = Room.restore ? Room.restore(snap, [], opts("evolution")) : new Room("1234", opts("evolution")); if (!Room.restore) r2.restore(snap, []);
   ok(r2.ms.step === "play" && r2.ms.P[p].hand.length === ms.P[p].hand.length, "讀回來還在同一步");
   act(r2, p, "pop", { card: r2.ms.P[p].hand[0].id, sp: r2.ms.P[p].sp[0].id }); act(r2, p, "reset");
-  r2.players.forEach((x) => act(r2, x.id, "done")); ok(r2.ms.step === "feed" || r2.ms.round > 1, "接著出牌、翻開");
+  r2.players.forEach((x) => act(r2, x.id, "done")); ok(r2.ms.step === "play", "電腦還在想，先等他"); timers.filter((t) => !t.done && t.ms < 60000).forEach((t) => { t.done = true; t.fn(); }); ok(r2.ms.step === "feed" || r2.ms.round > 1, "接著出牌、翻開");
 }
 {
   // 更新前就開始的牌局：舊的特性代號不會讓畫面壞掉

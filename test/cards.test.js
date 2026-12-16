@@ -160,7 +160,8 @@ function runBots(r, max) { for (let i = 0; i < (max || 3000) && r.status === "pl
   const r = room("chinese", 2, { bots: 2, questions: 2 });
   const ms = r.ms, [p] = ms.seats.filter((id) => !id.startsWith("bot"));
   ok(ms.seats.length === 4 && ms.seats.every((id) => ms.hands[id].length === 13), "十三支：4 個位子各 13 張");
-  ok(ms.seats.filter((id) => id.startsWith("bot")).every((id) => ms.arr[id]), "十三支：電腦一開局就排好");
+  const cpus = ms.seats.filter((id) => id.startsWith("bot"));
+  ok(cpus.every((id) => !ms.arr[id]) && r.laters.filter((x) => x.kind === "cp_bot" && x.at - r.now() >= 7000).length === 2, "十三支：電腦也要花時間排（至少 7 秒），不會一發牌就排好");
   const hand = ms.hands[p];
   expectErr(() => r.act(p, "submit", { head: hand.slice(0, 3), mid: hand.slice(3, 8), tail: hand.slice(7, 12) }), "十三支：牌不對不能送出");
   r.act(p, "auto", {});
@@ -243,6 +244,8 @@ function runBots(r, max) { for (let i = 0; i < (max || 3000) && r.status === "pl
   ms.qi = -1; Room.modes.blackjack.nextPlayer(r);
   ok(ms.turn === a, "21 點：輪到第一位");
   r.act(a, "stand", {});
+  ok(ms.step === "bank" && r.view(a).botTime && !r.view(a).party.bankHand.includes("back") && r.timerEndsAt - r.now() >= 1900, "21 點：電腦莊家先翻底牌，想一下才決定要不要補");
+  while (ms.step === "bank") fire();
   ok(ms.step === "settle" && ms.result.res[a].delta === -100 && ms.result.res[b].delta === 75, "21 點：16 點輸給 17 點；黑傑克贏 1.5 倍（自動停牌）");
   ok(ms.score[a] === 900 && ms.score[b] === 1075, "21 點：籌碼更新");
   runBots(r);
@@ -284,6 +287,7 @@ function runBots(r, max) { for (let i = 0; i < (max || 3000) && r.status === "pl
   ms.deck.push("S3");
   r.act(b, "hit", {});
   r.act(b, "stand", {});
+  while (ms.step === "bank") fire();
   ok(ms.step === "settle" && ms.result.res[a].delta === 100 && ms.result.res[b].delta === -50, "10 點半：十點半贏 2 倍；8 點平手算莊家贏");
 }
 

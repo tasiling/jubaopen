@@ -8,7 +8,7 @@
   function isBot(id) { return String(id).indexOf("bot") === 0; }
   function gone(room, id) { if (isBot(id)) return false; var p = room.player(id); return !p || !!p.left; }
 
-  var AZ = { turn: 60, bot: 1100 };
+  var AZ = { turn: 60 };
   var AZ_NAME = ["藍", "黃", "紅", "黑", "冰藍"];
   var AZ_FLOOR = [-1, -1, -2, -2, -2, -3, -3];
   var AZ_FAC = { 2: 5, 3: 7, 4: 9 };
@@ -54,7 +54,7 @@
     },
     turnTimer: function (room) {
       var ms = room.ms, auto = isBot(ms.turn) || gone(room, ms.turn);
-      room.setTimer(auto ? AZ.bot + Math.floor(Math.random() * 600) : AZ.turn * 1000, auto ? "p_bot" : "p_turn");
+      room.setTimer(auto ? room.think("board") : AZ.turn * 1000, auto ? "p_bot" : "p_turn");
     },
     // 這一行能不能放這個顏色
     lineOk: function (P, r, color) {

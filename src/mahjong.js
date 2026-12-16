@@ -377,7 +377,7 @@
         var ms = room.ms;
         ms.turn = id; ms.drawn = drawn; ms.flags = flags || {}; ms.step = "turn"; ms.claim = null;
         ms.opts = this.selfOptions(room, id);
-        if (isBot(id)) room.setTimer(1700 + Math.floor(Math.random() * 1300), "p_bot"); // 電腦想一下再出牌，看得清楚
+        if (isBot(id)) room.setTimer(room.think(ms.riichi[id] ? "small" : "card"), "p_bot"); // 電腦想一下再出牌，看得清楚
         else room.setTimer((ms.riichi[id] && !ms.opts.tsumo ? 1.2 : MG.turn) * 1000, "p_turn");
       },
       ctx: function (room, id, tsumo, extra) {
@@ -497,11 +497,17 @@
           if (o.ron || o.pon || o.kan || o.chi) { opts[id] = o; any = true; }
         }
         if (!any) return this.afterOffer(room, from, t, kakan);
-        ms.claim = { tile: t, from: from, kakan: kakan, opts: opts, choice: {} };
+        ms.claim = { tile: t, from: from, kakan: kakan, opts: opts, choice: {}, at: room.now() + room.think("small") };
         ms.step = "claim";
         Object.keys(opts).forEach(function (id) { if (isBot(id)) ms.claim.choice[id] = self.botClaim(room, id, opts[id], t); });
-        if (Object.keys(opts).every(function (id) { return ms.claim.choice[id]; })) return this.resolve(room);
+        if (Object.keys(opts).every(function (id) { return ms.claim.choice[id]; })) return this.settleClaim(room);
         room.setTimer(MG.claim * 1000, "p_claim");
+      },
+      // 大家都決定好了。電腦要吃碰胡的話先停一下，讓人看清楚打出來的是哪一張
+      settleClaim: function (room) {
+        var ms = room.ms, C = ms.claim, wait = (C.at || 0) - room.now();
+        if (wait > 0 && Object.keys(C.choice).some(function (id) { return isBot(id) && C.choice[id] !== "pass"; })) return room.setTimer(wait, "p_claim_bot");
+        this.resolve(room);
       },
       afterOffer: function (room, from, t, kakan) {
         var ms = room.ms;
@@ -526,7 +532,7 @@
         if (choice === "kan" && !o.kan) fail("不能槓");
         if (choice.indexOf("chi:") === 0 && !(o.chi || []).some(function (p) { return "chi:" + p.join(",") === choice; })) fail("不能這樣吃");
         C.choice[pid] = choice;
-        if (Object.keys(C.opts).every(function (id) { return C.choice[id]; })) this.resolve(room);
+        if (Object.keys(C.opts).every(function (id) { return C.choice[id]; })) this.settleClaim(room);
       },
       resolve: function (room) {
         var ms = room.ms, C = ms.claim, self = this, n = ms.n;
@@ -679,7 +685,7 @@
       timer: function (room, kind) {
         var ms = room.ms;
         if (kind === "p_next" && ms.step === "result") return this.nextHand(room);
-        if (kind === "p_claim" && ms.step === "claim") {
+        if ((kind === "p_claim" || kind === "p_claim_bot") && ms.step === "claim") {
           var C = ms.claim;
           Object.keys(C.opts).forEach(function (id) { if (!C.choice[id]) C.choice[id] = C.opts[id].ron ? "ron" : "pass"; });
           return this.resolve(room);

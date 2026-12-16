@@ -352,7 +352,7 @@
     reset: function () { fs = { card: null, need: null, tailor: [], intro: null }; net = { svg: "", pk: "", id: "" }; cur = null; T.reset(); },
     view: function (P) {
       var s = T.S(), Me = P.me, M = me();
-      if (s.status === "ended" || P.step === "over") { T.watch("fengsheng", s.gid + "|over", "wait"); return '<div class="tbx fz end">' + bar(P) + endView(P) + "</div>" + T.sheets(sheet(P)); }
+      if (s.status === "ended" || P.step === "over") { T.watch("fengsheng", s.gid + "|over", "end"); return '<div class="tbx fz end">' + bar(P) + endView(P) + "</div>" + T.sheets(sheet(P)); }
       var key = [s.gid, P.step, P.turn, P.flow ? P.flow.at + P.flow.dir + (P.flow.card ? "k" : "") + (P.flow.let ? "l" : "") + (P.flow.held ? "h" + P.flow.hold : "") : "", P.pend ? P.pend.f + P.pend.denies + (P.pend.no ? "n" : "") : "", P.last ? P.last.seq : 0, Me ? Me.hand.length + "," + (Me.opts ? 1 : 0) : "", P.rumor ? P.rumor.who : ""].join("|");
       var O = Me && Me.alive && P.step !== "pick" ? options(P) : { main: [], more: [], use: [], hot: 0, pass: [] };
       // 換了狀況：還在同一步的選擇留著，其他的收掉

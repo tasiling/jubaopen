@@ -14,12 +14,12 @@
   var ST = { go: "輪到你", may: "可以插手", wait: "先等一下" };
   T.now = function (o) {
     var s = S(), end = s.timerEndsAt, left = end ? Math.max(0, Math.ceil((end - U.now()) / 1000)) : 0, all = end ? Math.max(1, end - (s.timerStartsAt || s.now)) : 1;
-    var busy = T.busy();
-    return '<section class="tb-now st-' + o.st + (busy ? " busy" : "") + '" role="status" aria-live="polite"' + (end ? ' data-low="' + end + '"' : "") + '>' +
+    var busy = T.busy(), think = s.botTime && o.st === "wait" && !!end; // 在等電腦想的時候不倒數，只寫思考中；換我能插手時才要看時間
+    return '<section class="tb-now st-' + o.st + (busy ? " busy" : "") + '" role="status" aria-live="polite"' + (end && !think ? ' data-low="' + end + '"' : "") + '>' +
       '<div class="tb-rail"><b class="tb-st">' + (busy ? "送出中…" : o.tag || ST[o.st]) + "</b>" + (o.rail || []).map(function (r, i) { return '<span class="' + (i === o.i ? "on" : i < o.i ? "ok" : "") + '">' + r + "</span>"; }).join("<i></i>") + "</div>" +
       '<div class="tb-say"><div><h2>' + o.title + "</h2>" + (o.sub ? "<p>" + o.sub + "</p>" : "") + "</div>" +
-      (end ? '<div class="tb-clock" role="timer" aria-label="剩餘秒數"><b data-left="' + end + '">' + left + "</b><small>秒</small></div>" : "") + "</div>" +
-      (end ? '<div class="tb-bar"><i data-ends="' + end + '" data-total="' + all + '" style="width:' + Math.max(0, Math.min(100, (end - U.now()) / all * 100)) + '%"></i></div>' : "") + "</section>";
+      (think ? '<div class="tb-clock think"><span>思考中</span><i></i><i></i><i></i></div>' : end ? '<div class="tb-clock" role="timer" aria-label="剩餘秒數"><b data-left="' + end + '">' + left + "</b><small>秒</small></div>" : "") + "</div>" +
+      (think ? '<div class="tb-bar think"><i></i></div>' : end ? '<div class="tb-bar"><i data-ends="' + end + '" data-total="' + all + '" style="width:' + Math.max(0, Math.min(100, (end - U.now()) / all * 100)) + '%"></i></div>' : "") + "</section>";
   };
   // ── 標題列 ──
   T.top = function (name, prog) {
@@ -43,6 +43,7 @@
       t = "選單";
       var off = s.players.filter(function (p) { return p.left || p.connected === false; });
       b = '<p>房號 <b class="rm">' + esc(s.code) + "</b></p>" + (off.length ? "<p>" + off.map(function (p) { return esc(p.name) + (p.left ? "（已離開）" : "（離線）"); }).join("、") + "</p>" : "") + '<div class="vl">' + (mode === "fengsheng" ? U.vol().replace("🔊", window.MK_FS.ic("vol")) : U.vol()) + "</div>" +
+        (s.hostId === s.me && s.status === "playing" && s.botPace && s.botPace.on ? '<div class="pace-in"><h4>電腦思考時間</h4>' + U.paceSeg() + "</div>" : "") +
         '<div class="tb-acts">' + (s.hostId === s.me && s.status !== "ended" ? T.btn("sheet", "結束這一局", "abort", "line") : "") + T.btn("sheet", "離開房間", "leave", "line") + "</div>";
     }
     else if (k === "abort") { t = "要結束這一局嗎？"; b = '<p>大家會一起回到等待室，這一局不算結果。</p><div class="tb-acts">' + T.btn("sheet", "繼續玩", "", "line") + '<button type="button" class="tbb bad" data-a="abortYes"><span>結束這一局</span></button></div>'; }
@@ -60,6 +61,7 @@
     if (S().notice && S().notice.seq !== sentN && sent) sent = ""; // 被遊戲退回（原因會跳提示），可以再按
     if (k === key) return false;
     key = k; sent = ""; top0 = true;
+    if (st === "end") sheet = ""; // 一局結束：打開的面板都收掉，才看得到結果
     if (/^(me|who)/.test(sheet) === false && st === "go" && sheet && !/^(menu|abort|leave)/.test(sheet)) sheet = "";
     if (st === "go" && navigator.vibrate) try { navigator.vibrate(35); } catch (e) {}
     return true;

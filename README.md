@@ -76,3 +76,13 @@ sh test/run_intro.sh                         # 開場標題的整合測試
 - 聽歌作答的玩法（賓果、猜歌、接歌、快問快答的聽歌題、年代排排站）要提供 `clipStep(room)`，並在設好倒數後呼叫 `room.openGate()`：大家的手機都載好才開始播，最多等 9 秒；載不到就換一首。能先知道下一首的，再加 `nextSid`、`dropSong`。
 - 房主也抓不到的內建片段會記在資料庫 `previews/bad1_<歌 id>`，之後自動改用重新查到的片段（`r1_<歌 id>`）。
 - 測試：`bun test/clip.test.js`、`python3 test/e2e_clip.py`。
+
+## 電腦玩家的思考時間
+
+- 全部集中在 `src/engine.js` 的 `THINK` 表，要調快調慢只改這裡；各遊戲用 `room.think("board")` 這種方式取時間，計時器名稱要含 `bot`（例如 `p_bot`），畫面就會自動顯示「○○ 思考中」而不是倒數。
+- 大家同時選的步驟（選食物卡、挑角色、排牌），電腦用 `room.later(room.think("pick"), …)` 各自想好再選，不要一開始就全部選完。
+- 真人已經沒事可做（吃飽了、棄牌了）用 `idle`，快一點，免得乾等。
+- 房主可以選「快、普通、慢、很慢」（`PACE`：0.6、1、1.6、2.4 倍），等待室和遊戲中都能改，下次開房間會記得。新遊戲要在等待室寫對大約幾秒，就把它加進 `PACE_KIND`。
+- 風聲有自己的時間（`fsPlay`、`fsNext`、`fsPass`、`fsReact`、`fsDeny`）：截獲一定要比收情報早決定，識破不能超過真人的 6 秒。
+- 測試站預設一半的時間，`python3 build.py … --think 1` 可以用正式站的速度。
+- 測試：`bun test/think.test.js`（會自動找出所有可以加電腦的遊戲）。

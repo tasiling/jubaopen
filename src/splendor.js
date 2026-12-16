@@ -9,7 +9,7 @@
   // 遊戲中途離開的人：輪到他時由電腦代打
   function gone(room, id) { if (isBot(id)) return false; var p = room.player(id); return !p || !!p.left; }
 
-  var SP = { turn: 90, discard: 45, bot: 1200, goal: 15, maxTokens: 10, maxReserve: 3 };
+  var SP = { turn: 90, discard: 45, goal: 15, maxTokens: 10, maxReserve: 3 };
   var SP_COL = ["w", "u", "g", "r", "k"]; // 鑽石、藍寶石、祖母綠、紅寶石、黑瑪瑙；黃金是 y
   var SP_NAME = { w: "鑽石", u: "藍寶石", g: "祖母綠", r: "紅寶石", k: "黑瑪瑙", y: "黃金" };
   // 發展卡：[等級, 分數, {相對顏色: 數量}]；相對顏色 0 是卡片本身的顏色，1～4 依序往後數
@@ -66,7 +66,7 @@
     nm: function (ms, p) { return ms.names[p] || "?"; },
     turnTimer: function (room, sec) {
       var ms = room.ms, auto = isBot(ms.turn) || gone(room, ms.turn);
-      room.setTimer(auto ? SP.bot + Math.floor(Math.random() * 600) : sec * 1000, auto ? "p_bot" : ms.step === "discard" ? "p_discard" : "p_turn");
+      room.setTimer(auto ? room.think(ms.step === "discard" ? "small" : "board") : sec * 1000, auto ? "p_bot" : ms.step === "discard" ? "p_discard" : "p_turn");
     },
     bonus: function (P) { var b = { w: 0, u: 0, g: 0, r: 0, k: 0 }; P.cards.forEach(function (c) { b[c.c]++; }); return b; },
     points: function (P) { var s = 0; P.cards.forEach(function (c) { s += c.pt; }); return s + P.nobles.length * 3; },

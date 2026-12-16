@@ -71,8 +71,8 @@
     return out;
   }
   // 輪到電腦就排個短短的計時器，到時由 botMove 出手；輪到真人就用正常的時間
-  function turnTimer(room, id, sec) {
-    if (isBot(id)) room.setTimer(1600 + Math.floor(Math.random() * 1200), "p_bot"); // 電腦想一下再出牌，看得清楚
+  function turnTimer(room, id, sec, kind) {
+    if (isBot(id)) room.setTimer(room.think(kind || "card"), "p_bot"); // 電腦想一下再出牌，看得清楚
     else room.setTimer(sec * 1000, "p_turn");
   }
 
@@ -584,7 +584,8 @@
       ms.seats.forEach(function (id, i) { ms.hands[id] = d.slice(i * 13, i * 13 + 13).sort(function (a, b) { return pkr(a) - pkr(b) || SUITS.indexOf(cs(a)) - SUITS.indexOf(cs(b)); }); });
       ms.step = "arrange";
       var self = this;
-      ms.seats.forEach(function (id) { if (isBot(id)) ms.arr[id] = cpAuto(ms.hands[id]); });
+      // 電腦也要花時間排，不會一發牌就全部排好
+      ms.seats.forEach(function (id) { if (isBot(id)) room.later(room.think("plan"), "cp_bot", { id: id, n: ms.round }); });
       say(room, "第 " + ms.round + " 局：請排牌");
       room.setTimer(CP.arrange * 1000, "p_arrange");
     },
@@ -600,6 +601,13 @@
       if (!cpValid(arr)) fail("倒水了！要尾道 ≥ 中道 ≥ 頭道");
       ms.arr[pid] = arr;
       say(room, seatName(room, pid) + " 排好了");
+      if (ms.seats.every(function (id) { return ms.arr[id]; })) this.reveal(room);
+    },
+    later: function (room, kind, d) {
+      var ms = room.ms;
+      if (kind !== "cp_bot" || ms.step !== "arrange" || ms.round !== d.n || ms.arr[d.id]) return;
+      ms.arr[d.id] = cpAuto(ms.hands[d.id]);
+      say(room, seatName(room, d.id) + " 排好了");
       if (ms.seats.every(function (id) { return ms.arr[id]; })) this.reveal(room);
     },
     reveal: function (room) {
@@ -717,7 +725,7 @@
     canAct: function (ms, id) { return ms.inHand.indexOf(id) >= 0 && !ms.folded[id] && !ms.allin[id]; },
     nextActor: function (ms, from) { var o = this.order(ms, from); for (var i = 0; i < o.length; i++) if (this.canAct(ms, o[i])) return o[i]; return null; },
     active: function (ms) { return ms.inHand.filter(function (id) { return !ms.folded[id]; }); },
-    setTurn: function (room, id) { var ms = room.ms; ms.turn = id; turnTimer(room, id, HD.turn); },
+    setTurn: function (room, id) { var ms = room.ms; ms.turn = id; var me = this; turnTimer(room, id, HD.turn, ms.seats.some(function (p) { return !isBot(p) && me.canAct(ms, p); }) ? "card" : "idle"); }, // 真人都棄牌了就快一點
     act: function (room, pid, a, d) {
       var ms = room.ms, self = this;
       if (ms.step !== "bet" || pid !== ms.turn) fail("還沒輪到你");
@@ -932,12 +940,11 @@
         ms.bankOpen = true;
         var alive = ms.players.filter(function (id) { return !spec.value(ms.hands[id]).bust; });
         if (!alive.length) { say(room, "閒家都爆了，莊家不用要牌"); return this.settle(room); }
-        if (ms.banker === "cpu") {
-          while (spec.cpuHit(ms.bankHand)) ms.bankHand.push(ms.deck.pop());
-          say(room, "莊家的牌：" + ms.bankHand.map(ctxt).join(" "));
-          return this.settle(room);
-        }
         ms.step = "bank";
+        if (ms.banker === "cpu") { // 先翻開底牌，再一張一張補
+          say(room, "莊家翻牌：" + ms.bankHand.map(ctxt).join(" "));
+          return room.setTimer(room.think("small"), "p_bot");
+        }
         if (spec.value(ms.bankHand).stop) return this.settle(room);
         room.setTimer(BK.bank * 1000, "p_bank");
       },
@@ -961,6 +968,12 @@
         if (kind === "p_bet" && ms.step === "bet") return this.startPlay(room);
         if (kind === "p_turn" && ms.step === "play") return this.playerMove(room, ms.turn, "stand");
         if (kind === "p_bank" && ms.step === "bank") return this.settle(room);
+        if (kind === "p_bot" && ms.step === "bank" && ms.banker === "cpu") {
+          if (!spec.cpuHit(ms.bankHand)) return this.settle(room);
+          ms.bankHand.push(ms.deck.pop());
+          say(room, "莊家補一張：" + ctxt(ms.bankHand[ms.bankHand.length - 1]));
+          return room.setTimer(room.think("small"), "p_bot");
+        }
         if (kind === "p_next" && ms.step === "settle") return this.newRound(room);
       },
       view: function (room, pid) {

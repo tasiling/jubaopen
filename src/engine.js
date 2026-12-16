@@ -350,6 +350,28 @@ function demoSongs() {
 // 同一個人連續 solo 首都載不到就不再為他換歌；連續換 row 首還是不行就照常播
 const GATE = { check: 700, step: 1500, lead: 900, max: 9000, solo: 3, row: 4 };
 
+// ───────── 電腦玩家的思考時間（毫秒：最短、最長）─────────
+// 每款遊戲的電腦都用 room.think("…") 取時間，要調快調慢只改這裡。
+const THINK = {
+  board: [3200, 5400], // 桌遊的一個回合：花磚物語、璀璨寶石、演化論出牌
+  fsPlay: [5000, 8000], // 風聲：輪到自己，想這回合怎麼走
+  fsNext: [3600, 5600], // 風聲：同一回合裡接著出下一張
+  fsPass: [4600, 6800], // 風聲：情報傳到面前，收不收
+  fsReact: [2200, 3400], // 風聲：要不要截獲、調虎離山（要比「收不收」早決定）
+  fsDeny: [2000, 3600], // 風聲：要不要識破（真人只有 6 秒可以識破，電腦也不能超過）
+  card: [2600, 4400],  // 撲克牌、麻將出一張
+  small: [1900, 2900], // 一個回合裡的小動作：餵一口食物、莊家補一張牌、麻將吃碰胡、立直後摸打
+  idle: [1100, 1500],  // 真人這一段已經沒事可做（吃飽了、棄牌了），電腦彼此之間快一點，免得大家乾等
+  hunt: [2800, 4200],  // 演化論獵捕
+  pick: [4000, 9000],  // 大家同時選：選食物卡、挑角色
+  plan: [7000, 15000], // 大家同時安排：十三支排牌、演化論一起出牌
+};
+
+// 房主可以選的速度：乘在上面的時間上。idle 不跟著變慢（那是真人已經沒事可做的時候）
+const PACE = { fast: 0.6, normal: 1, slow: 1.6, deep: 2.4 };
+// 等待室裡寫「這一款電腦每一步大約想幾秒」，用哪一種時間來算
+const PACE_KIND = { azul: "board", splendor: "board", fengsheng: "fsPlay", evolution: "small", blackjack: "small", tenhalf: "small" };
+
 // ───────── 房間與遊戲引擎 ─────────
 class Room {
   constructor(code, opts = {}) {
@@ -364,6 +386,7 @@ class Room {
     this.timerKind = null;
     this.onLearn = opts.onLearn || null;
     this.onFail = opts.onFail || null;
+    this.thinkScale = opts.thinkScale == null ? 1 : Number(opts.thinkScale); // 測試站可以讓電腦想快一點
     this.clipSync = !!opts.clipSync; // 聽歌作答的題目：等大家的手機都載好原曲才開始播
     this.deadSongs = {}; // 這個房間裡放不出來的歌：{ 歌 id: 原因 }
     this.introMs = opts.introMs || null; // 開場標題停多久：(玩法) => 毫秒，沒給就直接開始
@@ -804,6 +827,23 @@ class Room {
     else if (kind === "gtime") { if (pd && pd.kind === "guess" && pd.step === "answer") this.guessReveal(); }
   }
   // 回合倒數以外的小排程（公布提示、開放四選一、結算按鈴）：記在存檔裡，房主換人後才接得下去
+  think(kind) {
+    const r = THINK[kind] || THINK.card, p = this.pace();
+    return Math.round((r[0] + Math.random() * (r[1] - r[0])) * (kind === "idle" ? Math.max(0.8, Math.min(1, p)) : p) * this.thinkScale);
+  }
+  pace() { return PACE[this.settings.botPace] || 1; }
+  // 房主選電腦的思考時間：玩到一半也能改，正在想的那一步也跟著變快或變慢
+  setPace(v) {
+    if (!Object.prototype.hasOwnProperty.call(PACE, v)) fail("沒有這種速度");
+    const before = this.pace();
+    this.settings.botPace = v;
+    if (this.status === "playing" && /bot/.test(this.timerKind || "") && this.timerEndsAt && !(this.ms && this.ms.waiting)) this.setTimer(Math.max(400, Math.round((this.timerEndsAt - this.now()) * this.pace() / before)), this.timerKind, this.timerStartsAt);
+  }
+  paceView() {
+    const r = THINK[PACE_KIND[this.mode] || "card"], p = this.pace(), ms = this.ms;
+    return { v: PACE[this.settings.botPace] ? this.settings.botPace : "normal", lo: Math.max(1, Math.round(r[0] * p / 1000)), hi: Math.round(r[1] * p / 1000),
+      on: this.status === "playing" && !!ms && (Object.keys(ms.botNames || {}).length > 0 || (!!ms.botNames && ms.mode === "cpu")) };
+  }
   later(ms, kind, data) {
     const it = { at: this.now() + ms, kind, data: data === undefined ? null : data, gid: this.gid };
     this.laters.push(it);
@@ -1628,7 +1668,7 @@ class Room {
       evPlay: this.settings.evPlay === "turns" ? "turns" : "together", evBot: this.settings.evBot === "easy" ? "easy" : "hard",
       fsBotLv: this.settings.fsBotLv === "hard" ? "hard" : "easy", fsPace: this.settings.fsPace === "fast" ? "fast" : "slow",
       islandLevel: this.settings.islandLevel || 2, pandemicLevel: this.settings.pandemicLevel || 4, coopRoles: this.settings.coopRoles || 0,
-      bots: Number(this.settings.bots) || 0,
+      bots: Number(this.settings.bots) || 0, botPace: this.paceView(),
       banker: this.settings.banker || "cpu",
       guessLevel: this.settings.guessLevel || "auto",
       wishes: this.settings.wishes || {},
@@ -1641,6 +1681,7 @@ class Room {
       hand: me ? me.hand : [],
       pending,
       timerEndsAt: this.timerEndsAt,
+      botTime: /bot/.test(this.timerKind || ""),
       timerStartsAt: this.timerStartsAt,
       now: this.now(),
       log: this.log.slice(-15),
