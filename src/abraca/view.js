@@ -5,6 +5,7 @@
   var V = (window.MK_VIEWS = window.MK_VIEWS || {});
   function U() { return window.MK_UI; }
   function S() { return U().S(); }
+  function FX() { return window.MK_ABRACA_FX; }
   var sheet = null, sent = null; // sheet：打開的說明（"spells"、"log"）；sent：剛送出的咒語（等主機回應前先擋住重複點）
 
   // ── 座位 ──
@@ -53,9 +54,19 @@
 
   // ── 各區塊 ──
   var SPK = '<svg class="wz-spk" viewBox="0 0 24 20" aria-hidden="true"><path d="M2 7h4l6-5v16l-6-5H2z" fill="currentColor"/><path d="M15 6.5a5 5 0 0 1 0 7M18 3.5a9.5 9.5 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  // 亮版／暗版：每支手機自己選，記在這支手機裡
+  var MOON = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.8 1.8a8.4 8.4 0 1 0 5.4 11.3A7.3 7.3 0 0 1 12.8 1.8z" fill="currentColor"/></svg>', SUN = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0l1.8 3.4L15.4 2l-.1 3.9 3.9.6-2.6 2.9 2.6 2.9-3.9.6.1 3.9-3.6-1.4L10 20l-1.8-4.6-3.6 1.4.1-3.9-3.9-.6 2.6-2.9L.8 6.5l3.9-.6L4.6 2l3.6 1.4z" fill="currentColor"/></svg>';
+  var dark = false; try { dark = localStorage.getItem("mk_wz_dark") === "1"; } catch (e) {}
+  function barColor() { return dark ? "#0B1122" : "#103D3D"; }
+  function paintTheme() { document.documentElement.classList.toggle("wz-dark", dark); }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest('[data-wz="night"]'), m = document.querySelector('meta[name="theme-color"]'); if (!b) return;
+    dark = !dark; try { localStorage.setItem("mk_wz_dark", dark ? "1" : "0"); } catch (x) {}
+    if (m) m.setAttribute("content", barColor()); U().render();
+  });
   function topBar() {
     var u = U().state();
-    return '<div class="wz-bar"><div class="wz-in">' + U().logoMini() + '<button class="wz-vol" data-a="volToggle" aria-label="音量">' + SPK + '<span data-vol-label>' + Math.round(u.vol * 100) + '%</span></button><i></i><span class="wz-room">房號 ' + esc(S().code) + "</span></div></div>";
+    return '<div class="wz-bar"><div class="wz-in">' + U().logoMini() + '<button class="wz-vol wz-night" data-wz="night" aria-pressed="' + dark + '" aria-label="' + (dark ? "換成亮版" : "換成暗版") + '">' + (dark ? SUN : MOON) + '</button><button class="wz-vol" data-a="volToggle" aria-label="音量">' + SPK + '<span data-vol-label>' + Math.round(u.vol * 100) + '%</span></button><i></i><span class="wz-room">房號 ' + esc(S().code) + "</span></div></div>";
   }
   function head(P) {
     return '<div class="wz-top"><div class="wz-head"><h1>出包魔法師</h1><button class="wz-btn wz-rule" data-a="rulesToggle">規則</button><span class="wz-round">第 <b>' + P.roundNo + "</b> 輪</span></div>" +
@@ -87,8 +98,8 @@
     var over = ended(P), R = over ? P.result : null;
     return '<ol class="wz-ps">' + seatsFromMe(P, me).map(function (id) {
       var p = playerOf(id), tg = neighborTag(P, me, id);
-      return C.playerRow({ id: id, i: roleOf(id), name: nameOf(id), mood: moodOf(P, id), tag: tg[0], tagHint: tg[1], off: !p || p.left ? "已離開" : p.connected ? "" : "離線",
-        me: id === me, turn: P.step === "turn" && P.turn === id, down: P.life[id] <= 0, life: P.life[id], max: 6, rack: P.racks[id], empty: over ? "石頭全部用完" : "", pts: P.pts[id] || 0, goal: P.goal, owls: P.owlN[id], gain: R ? R.gain[id] || 0 : null });
+      return C.playerRow({ id: id, i: roleOf(id), name: nameOf(id), mood: FX().mood(id) ? "hit" : moodOf(P, id), tag: tg[0], tagHint: tg[1], off: !p || p.left ? "已離開" : p.connected ? "" : "離線",
+        me: id === me, turn: P.step === "turn" && P.turn === id, down: P.life[id] <= 0, life: P.life[id], max: 6, rack: P.racks[id], empty: over ? "石頭全部用完" : "", pts: FX().pts(id, P.pts[id] || 0), goal: P.goal, owls: P.owlN[id], gain: R ? R.gain[id] || 0 : null, later: !FX().shown(id) });
     }).join("") + "</ol>";
   }
   function book(P, me, mine) {
@@ -118,8 +129,10 @@
       return t + (R.gain[id] > base ? "＋秘密石" : "");
     };
     return '<section class="wz-book wz-res"><div class="wz-bh"><h2>這一輪得分</h2><span class="wz-lg">每輪最多 3 分</span></div>' + (how ? '<p class="wz-how">' + (P.roll && how.indexOf("擲骰") >= 0 ? C.dice(P.roll) : "") + "<span>" + esc(how) + "</span></p>" : "") + "<ul>" + seatsFromMe(P, S().me).map(function (id) {
-      var o = (R.owls && R.owls[id]) || [];
-      return "<li" + (R.gain[id] ? "" : ' class="zero"') + "><b>" + esc(nameOf(id)) + "</b><span>" + why(id) + (o.length ? o.map(function (k) { return C.secret(k); }).join("") : "") + "</span><strong>+" + (R.gain[id] || 0) + "</strong></li>";
+      var o = (R.owls && R.owls[id]) || [], g = R.gain[id] || 0, all = P.pts[id] || 0, n = FX().pts(id, all), me = id === S().me, ok = FX().shown(id), st = "";
+      for (var i = 0; i < P.goal; i++) st += '<i class="' + (i < all - g ? "on" : i < n ? "on new" : "") + '"></i>'; // 分數條：一分一顆星
+      return '<li id="wz-g-' + esc(id) + '" class="' + (g ? "" : "zero") + (me ? " me" : "") + '"><div class="wz-ln"><b>' + esc(nameOf(id)) + "</b><span>" + why(id) + "</span></div>" +
+        '<div class="wz-star" role="img" aria-label="' + all + " 分，" + P.goal + ' 分獲勝">' + st + (me ? '<em class="' + (n < all ? "later" : "") + '">' + (all < P.goal ? "還差 " + (P.goal - all) + " 分" : "達到 " + P.goal + " 分！") + "</em>" : "") + (o.length ? "<span>" + o.map(function (k) { return C.secret(k); }).join("") + "</span>" : "") + '</div><strong class="' + (ok ? "" : "later") + '">+' + g + "</strong></li>";
     }).join("") + "</ul></section>";
   }
   function foot() {
@@ -162,11 +175,12 @@
   }
 
   V.abraca = {
-    skin: "wz-on", theme: "#103D3D", full: function () { return true; },
-    preload: function () { A.preload(S().code); },
+    skin: "wz-on", get theme() { return barColor(); }, full: function () { return true; },
+    preload: function () { A.preload(S().code, S().me ? roleOf(S().me) : null); },
     reset: function () { sheet = null; sent = null; if (window.MK_ABRACA_FX) MK_ABRACA_FX.reset(); },
     // 遊戲中、一輪結束、遊戲結束
     view: function () {
+      paintTheme(); FX().plan(S()); // 先看出發生了什麼，下面畫的分數和表情才對得上動畫
       var P = S().party, me = S().me, mine = P.step === "turn" && P.turn === me, over = ended(P);
       var h = '<div class="wz n' + P.order.length + (mine ? " mine" : "") + (over ? " rest" : "") + '">' + topBar() + head(P) + '<div class="wz-now">' + turnBanner(P, mine) + eventLine(P) + "</div>" + players(P, me) + (over ? roundResult(P) : book(P, me, mine)) + foot() + "</div>";
       h += overlays(P);
@@ -175,6 +189,7 @@
     },
     // 開場標題：大家按「準備好了」的那一頁（流程和其他遊戲相同）
     intro: function () {
+      paintTheme();
       var s = S(), I = s.intro || { ready: [] }, R = (window.MK_RULES || {}).abraca || {}, P = s.party, isHost = s.hostId === s.me, u = U().state();
       var ready = I.ready.indexOf(s.me) >= 0, left = Math.max(0, Math.ceil((s.timerEndsAt - U().now()) / 1000));
       var ord = P && P.order ? P.order : s.players.map(function (p) { return p.id; });

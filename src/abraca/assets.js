@@ -26,7 +26,7 @@
     while (f.length || m.length) { out.push((lady && f.length) || !m.length ? f.shift() : m.shift()); lady = !lady; }
     return (lineups[code] = out);
   }
-  var MOODS = ["idle", "success", "fail", "down"];
+  var MOODS = ["idle", "success", "fail", "down", "hit"];
   function url(f) { return BASE + f + ".webp?v=" + V; }
   var loaded = {};
   function load(list) { list.forEach(function (f) { if (loaded[f]) return; var im = loaded[f] = new Image(); im.src = url(f); }); }
@@ -38,10 +38,11 @@
     avatar: function (i, mood, small) { return url((ROLES[i] || ROLES[0]).f + "-" + (MOODS.indexOf(mood) < 0 ? "idle" : mood) + (small ? "-s" : "")); },
     dice: function (n) { return url("dice-" + n); },
     // 先載好會突然出現的圖，換表情、翻石頭時才不會閃白。角色只載這個房間會用到的五位
-    preload: function (code) {
+    preload: function (code, mine) {
       var l = ["stone-back-s", "stone-secret-s", "heart-full", "heart-empty", "eye-secret", "burst", "dice-1", "dice-2", "dice-3"];
       for (var k = 1; k <= 8; k++) l.push(SPELL[k], SPELL[k] + "-s", "glyph-" + SPELL[k]);
       lineup(code).slice(0, 5).forEach(function (i) { MOODS.forEach(function (m) { l.push(ROLES[i].f + "-" + m + "-s"); }); });
+      if (mine != null) ["idle", "hit", "success"].forEach(function (m) { l.push(ROLES[mine].f + "-" + m); }); // 自己的大圖：被打中、得分時登場
       load(l);
     },
     preloadBig: function (code) { load(["rosette", "stone-back"].concat(lineup(code).slice(0, 5).map(function (i) { return ROLES[i].f + "-success"; }))); },

@@ -39,7 +39,7 @@ if out.exists():
     shutil.rmtree(out)
 out.mkdir(parents=True)
 common = ["net.js", "audio.js", "engine.js", "kwbuild.js"]
-_index = bundle("index.html", common + ["party.js", "cardgames.js", "mahjong.js", "tabletop.js", "island.js", "pandemic.js", "evolution.js", "fengsheng.js", "splendor.js", "azul.js", "host.js", "icons.js", "brew/assets.js", "brew/kit.js", "brew/view.js", "clues/data.js", "clues/kit.js", "clues/view.js", "quacks/data.js", "quacks/view.js", "logo.js", "mjtiles.js", "rules.js", "abraca/assets.js", "abraca/parts.js", "abraca/fx.js", "abraca/view.js", "app.js", "bigui.js"])
+_index = bundle("index.html", common + ["party.js", "cardgames.js", "mahjong.js", "tabletop.js", "island.js", "pandemic.js", "evolution.js", "fengsheng.js", "splendor.js", "azul.js", "host.js", "icons.js", "brew/assets.js", "brew/kit.js", "brew/view.js", "clues/data.js", "clues/kit.js", "clues/view.js", "quacks/data.js", "quacks/view.js", "logo.js", "mjtiles.js", "rules.js", "abraca/assets.js", "abraca/parts.js", "abraca/show.js", "abraca/fx.js", "abraca/view.js", "app.js", "bigui.js"])
 _index = _index.replace("</style>\n</head>", (SRC / "brew" / "brew.css").read_text(encoding="utf-8") + "</style>\n</head>", 1)  # 魔女的佳釀：獨立樣式，限制在 .bw 裡
 _index = _index.replace("</style>\n</head>", (SRC / "clues" / "clues.css").read_text(encoding="utf-8") + "</style>\n</head>", 1)  # 13道線索：獨立樣式，限制在 .clx 裡
 # 出包魔法師：獨立樣式，限制在 html.wz-on 裡；圖片和字體的網址帶內容雜湊，換圖後不會讀到舊的

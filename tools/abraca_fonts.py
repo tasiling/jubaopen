@@ -25,7 +25,7 @@ def save(font, chars, name):
     print(name, len(set(chars)), "字", (OUT / name).stat().st_size, "bytes")
 
 
-text = "".join(re.sub(r"//[^\n]*", "", (ROOT / "src" / "abraca" / f).read_text(encoding="utf-8")) for f in ("view.js", "parts.js"))
+text = "".join(re.sub(r"//[^\n]*", "", (ROOT / "src" / "abraca" / f).read_text(encoding="utf-8")) for f in ("view.js", "parts.js", "show.js", "fx.js"))
 tt = (ROOT / "src" / "tabletop.js").read_text(encoding="utf-8"); text += tt[tt.index("var AB_SPELLS"):tt.index("Room.modes.abraca")]
 chars = "".join(sorted({c for c in text if ord(c) > 0x2E7F} | set("玩家電腦全零弟弟妹妹") | {chr(i) for i in range(0x20, 0x7F)} | set("，。、！？：；／「」（）＋−・…")))
 OUT.mkdir(parents=True, exist_ok=True)

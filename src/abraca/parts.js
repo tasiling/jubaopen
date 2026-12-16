@@ -24,7 +24,7 @@
   }
   function dice(n, cls) { return '<span class="wz-die' + (cls ? " " + cls : "") + '" role="img" aria-label="骰子 ' + n + ' 點">' + img(A.dice(n), "", 45, 49) + "</span>"; }
 
-  // 玩家列。p：{ id, i（哪個角色，見 assets.js）, name, mood, tag, tagHint, off, me, turn, down, life, max, rack, pts, goal, owls, gain, owlStones }
+  // 玩家列。p：{ id, i（哪個角色，見 assets.js）, name, mood, tag, tagHint, off, me, turn, down, life, max, rack, pts, goal, owls, gain, later（得分還沒公布） }
   function playerRow(p) {
     var tagW = p.tag ? Array.from(p.tag).length * 13 + 11 : 0, long = units(p.name) * 14 + tagW > 79, pack = long && String(p.name).split(" ").some(function (w) { return units(w) * 13 > 76; });
     var tag = p.tag ? '<em class="wz-tag' + (p.me ? " me" : "") + '"' + (p.tagHint ? ' title="' + esc(p.tagHint) + '"' : "") + ">" + esc(p.tag) + "</em>" : "";
@@ -33,7 +33,7 @@
       '<span class="wz-who"><span class="wz-nm"><b>' + esc(p.name) + "</b>" + (long ? "" : tag) + "</span>" + health(p.life, p.max) + "</span>" +
       '<span class="wz-rack n' + p.rack.length + '">' + p.rack.map(function (k) { return stone(k, true); }).join("") + (p.rack.length ? "" : '<small class="wz-none">' + (p.empty || "") + "</small>") + "</span>" +
       '<span class="wz-sc"><span class="wz-pt" aria-label="' + p.pts + " 分，" + p.goal + ' 分獲勝"><b>' + p.pts + "</b>/" + p.goal + "</span>" +
-      (p.gain != null ? '<span class="wz-gain' + (p.gain ? "" : " zero") + '">+' + p.gain + "</span>" : '<span class="wz-eye" title="這輪偷看了幾顆秘密石">' + img(A.url("eye-secret"), "", 30, 20) + "<b>" + p.owls + "</b></span>") + "</span></li>";
+      (p.gain != null ? '<span class="wz-gain' + (p.gain ? "" : " zero") + (p.later ? " later" : "") + '">+' + p.gain + "</span>" : '<span class="wz-eye" title="這輪偷看了幾顆秘密石">' + img(A.url("eye-secret"), "", 30, 20) + "<b>" + p.owls + "</b></span>") + "</span></li>";
   }
 
   // 咒語按鈕。s：{ k, n, total, used, left, state: "on" 可施法 | "lock" 這回合鎖住 | "wait" 還不能施法, sent }
