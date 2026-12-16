@@ -552,6 +552,7 @@ MKHost.prototype.init = function (fresh, snap) {
     this.room.addPlayer(fresh.name, this.me);
     this.room.settings.cats = ["zh"];
     this.room.settings.themes = ["hot"];
+    try { var bp = localStorage.getItem("mk_botPace"); if (bp) this.room.setPace(bp); } catch (e) {} // 上次選的電腦思考時間
     if (MK_COUNT_DEFAULT[this.room.mode]) this.room.settings.questions = MK_COUNT_DEFAULT[this.room.mode];
     ready = Promise.resolve();
   }
@@ -732,6 +733,8 @@ MKHost.prototype.handle = function (a) {
         return;
       case "settings":
         if (room.hostId !== pid) fail("只有房主可以改設定");
+        // 電腦的思考時間：玩到一半也可以改
+        if (a.botPace) { room.setPace(String(a.botPace)); if (room.status !== "lobby") return; }
         if (room.status !== "lobby") fail("遊戲已經開始");
         if (a.mode && (a.mode === "kill" || a.mode === "relay" || a.mode === "guess" || Room.modes[a.mode]) && a.mode !== room.mode) {
           room.mode = a.mode;

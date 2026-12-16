@@ -1057,6 +1057,8 @@
   .timer.think i { width: 34%; animation: thinkRun 1.7s ease-in-out infinite alternate; transition: none; } @keyframes thinkRun { from { transform: translateX(0); } to { transform: translateX(194%); } }
   .timer-t .dots b { font-weight: 900; animation: thinkDot 1.2s infinite; } .timer-t .dots b:nth-child(2) { animation-delay: .2s; } .timer-t .dots b:nth-child(3) { animation-delay: .4s; } @keyframes thinkDot { 0%, 100% { opacity: .2; } 40% { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { .timer.think i, .timer-t .dots b { animation: none; } }
+  /* 遊戲中房主調整電腦的思考時間 */
+  .pace-in { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 14px 0 10px; } .pace-in .seg { flex: 1 1 220px; margin: 0; }
 /* 魔女的佳釀：復古彩色版畫風格。所有樣式都限制在 .bwx 裡，不影響其他遊戲 */
 @font-face { font-family: "BW Serif"; font-weight: 900; font-display: swap; src: url(brew/fonts/serif-black.woff) format("woff"); }
 @font-face { font-family: "BW Serif"; font-weight: 700; font-display: swap; src: url(brew/fonts/serif-bold.woff) format("woff"); }
@@ -1750,7 +1752,7 @@ body.qk-on { background: #FAF3E6; padding: 0; } .qk-on #banner, .qk-on #turnTip 
 @media (max-width: 680px) { .qkx .pv { grid-template-columns: 1fr; gap: 8px; } .qkx .pv dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; } .qkx .qk-dlg { --bh: 54px; --bf: 20px; } .qkx .db { padding: 10px 8px; } }
 @media (prefers-reduced-motion: reduce) { .qkx *, .qkx *::before { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition: none !important; } }
 </style>
-<script>window.MK_VERSION="36c901367a";</script>
+<script>window.MK_VERSION="1827c4250a";</script>
 </head>
 <body>
 <div id="app" class="wrap"></div>
@@ -2445,8 +2447,12 @@ const GATE = { check: 700, step: 1500, lead: 900, max: 9000, solo: 3, row: 4 };
 // ───────── 電腦玩家的思考時間（毫秒：最短、最長）─────────
 // 每款遊戲的電腦都用 room.think("…") 取時間，要調快調慢只改這裡。
 const THINK = {
-  board: [3200, 5400], // 桌遊的一個回合：花磚物語、璀璨寶石、演化論出牌、風聲出牌
-  pass: [3400, 4800],  // 風聲：情報傳到面前，收不收
+  board: [3200, 5400], // 桌遊的一個回合：花磚物語、璀璨寶石、演化論出牌
+  fsPlay: [5000, 8000], // 風聲：輪到自己，想這回合怎麼走
+  fsNext: [3600, 5600], // 風聲：同一回合裡接著出下一張
+  fsPass: [4600, 6800], // 風聲：情報傳到面前，收不收
+  fsReact: [2200, 3400], // 風聲：要不要截獲、調虎離山（要比「收不收」早決定）
+  fsDeny: [2000, 3600], // 風聲：要不要識破（真人只有 6 秒可以識破，電腦也不能超過）
   card: [2600, 4400],  // 撲克牌、麻將出一張
   small: [1900, 2900], // 一個回合裡的小動作：餵一口食物、莊家補一張牌、麻將吃碰胡、立直後摸打
   idle: [1100, 1500],  // 真人這一段已經沒事可做（吃飽了、棄牌了），電腦彼此之間快一點，免得大家乾等
@@ -2454,6 +2460,11 @@ const THINK = {
   pick: [4000, 9000],  // 大家同時選：選食物卡、挑角色
   plan: [7000, 15000], // 大家同時安排：十三支排牌、演化論一起出牌
 };
+
+// 房主可以選的速度：乘在上面的時間上。idle 不跟著變慢（那是真人已經沒事可做的時候）
+const PACE = { fast: 0.6, normal: 1, slow: 1.6, deep: 2.4 };
+// 等待室裡寫「這一款電腦每一步大約想幾秒」，用哪一種時間來算
+const PACE_KIND = { azul: "board", splendor: "board", fengsheng: "fsPlay", evolution: "small", blackjack: "small", tenhalf: "small" };
 
 // ───────── 房間與遊戲引擎 ─────────
 class Room {
@@ -2911,8 +2922,21 @@ class Room {
   }
   // 回合倒數以外的小排程（公布提示、開放四選一、結算按鈴）：記在存檔裡，房主換人後才接得下去
   think(kind) {
-    const r = THINK[kind] || THINK.card;
-    return Math.round((r[0] + Math.random() * (r[1] - r[0])) * this.thinkScale);
+    const r = THINK[kind] || THINK.card, p = this.pace();
+    return Math.round((r[0] + Math.random() * (r[1] - r[0])) * (kind === "idle" ? Math.max(0.8, Math.min(1, p)) : p) * this.thinkScale);
+  }
+  pace() { return PACE[this.settings.botPace] || 1; }
+  // 房主選電腦的思考時間：玩到一半也能改，正在想的那一步也跟著變快或變慢
+  setPace(v) {
+    if (!Object.prototype.hasOwnProperty.call(PACE, v)) fail("沒有這種速度");
+    const before = this.pace();
+    this.settings.botPace = v;
+    if (this.status === "playing" && /bot/.test(this.timerKind || "") && this.timerEndsAt) this.setTimer(Math.max(400, Math.round((this.timerEndsAt - this.now()) * this.pace() / before)), this.timerKind, this.timerStartsAt);
+  }
+  paceView() {
+    const r = THINK[PACE_KIND[this.mode] || "card"], p = this.pace(), ms = this.ms;
+    return { v: PACE[this.settings.botPace] ? this.settings.botPace : "normal", lo: Math.max(1, Math.round(r[0] * p / 1000)), hi: Math.round(r[1] * p / 1000),
+      on: this.status === "playing" && !!ms && (Object.keys(ms.botNames || {}).length > 0 || (!!ms.botNames && ms.mode === "cpu")) };
   }
   later(ms, kind, data) {
     const it = { at: this.now() + ms, kind, data: data === undefined ? null : data, gid: this.gid };
@@ -3738,7 +3762,7 @@ class Room {
       evPlay: this.settings.evPlay === "turns" ? "turns" : "together", evBot: this.settings.evBot === "easy" ? "easy" : "hard",
       fsBotLv: this.settings.fsBotLv === "hard" ? "hard" : "easy",
       islandLevel: this.settings.islandLevel || 2, pandemicLevel: this.settings.pandemicLevel || 4, coopRoles: this.settings.coopRoles || 0,
-      bots: Number(this.settings.bots) || 0,
+      bots: Number(this.settings.bots) || 0, botPace: this.paceView(),
       banker: this.settings.banker || "cpu",
       guessLevel: this.settings.guessLevel || "auto",
       wishes: this.settings.wishes || {},
@@ -12593,7 +12617,11 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       this.say(room, "輪到 " + this.nm(ms, p) + exT + "：先出功能牌，再傳出一張情報", { by: p, kind: "turn" });
       this.timerFor(room, p, FS.play, "p_play");
     },
-    timerFor: function (room, p, sec, kind) { var ms = room.ms, auto = isBot(p) || gone(room, p); room.setTimer(auto ? Math.round(room.think(kind === "p_play" ? "board" : "pass") * (1 - 0.2 * this.tpOf(ms, p).u)) : sec * 1000, auto ? kind + "_bot" : kind); },
+    timerFor: function (room, p, sec, kind) {
+      var ms = room.ms, auto = isBot(p) || gone(room, p), t = "fsPass";
+      if (kind === "p_play") { t = ms.thought === ms.turnNo ? "fsNext" : "fsPlay"; ms.thought = ms.turnNo; } // 同一回合接著出的，不用每張都從頭想
+      room.setTimer(auto ? Math.round(room.think(t) * (1 - 0.2 * this.tpOf(ms, p).u)) : sec * 1000, auto ? kind + "_bot" : kind);
+    },
     act: function (room, pid, a, d) {
       var ms = room.ms, self = this;
       if (ms.step === "over") fail("遊戲結束了");
@@ -12927,7 +12955,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
         var p = dying[0], doc = ms.order.filter(function (q) { return ms.alive[q] && ms.char[q] === "doctor" && self.nerve(ms, q) >= FS_CHARS.doctor.u.c && !(ms.noSave && ms.noSave[p] === ms.turnNo); })[0];
         if (doc) {
           ms.step = "rescue"; ms.rescue = { p: p, doc: doc, rest: who };
-          if (isBot(doc) || gone(room, doc)) { ms.rescue.bot = true; room.setTimer(room.think("pass"), "p_rescue_bot"); }
+          if (isBot(doc) || gone(room, doc)) { ms.rescue.bot = true; room.setTimer(room.think("fsPass"), "p_rescue_bot"); }
           else room.setTimer(FS.rescue * 1000, "p_rescue");
           return;
         }
@@ -13215,7 +13243,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
     arrived: function (room) {
       var ms = room.ms;
       ms.flowSeq = (ms.flowSeq || 0) + 1;
-      if (ms.order.some(function (b) { return (isBot(b) || gone(room, b)) && ms.alive[b]; })) room.later(1600 + Math.floor(Math.random() * 900), "fs_bots", ms.flowSeq);
+      if (ms.order.some(function (b) { return (isBot(b) || gone(room, b)) && ms.alive[b]; })) room.later(Math.min(9000, room.think("fsReact")), "fs_bots", ms.flowSeq);
     },
     later: function (room, kind, seq) {
       var ms = room.ms;
@@ -13266,7 +13294,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
     askDeny: function (room) {
       var ms = room.ms;
       ms.denySeq = (ms.denySeq || 0) + 1;
-      if (ms.order.some(function (b) { return isBot(b) && ms.alive[b]; })) room.later(room.think("small"), "fs_deny", ms.denySeq);
+      if (ms.order.some(function (b) { return isBot(b) && ms.alive[b]; })) room.later(Math.min(FS.counter * 1000 - 900, room.think("fsDeny")), "fs_deny", ms.denySeq);
     },
     botsDeny: function (room) {
       var ms = room.ms, P = ms.pend, self = this;
@@ -14520,6 +14548,7 @@ MKHost.prototype.init = function (fresh, snap) {
     this.room.addPlayer(fresh.name, this.me);
     this.room.settings.cats = ["zh"];
     this.room.settings.themes = ["hot"];
+    try { var bp = localStorage.getItem("mk_botPace"); if (bp) this.room.setPace(bp); } catch (e) {} // 上次選的電腦思考時間
     if (MK_COUNT_DEFAULT[this.room.mode]) this.room.settings.questions = MK_COUNT_DEFAULT[this.room.mode];
     ready = Promise.resolve();
   }
@@ -14700,6 +14729,8 @@ MKHost.prototype.handle = function (a) {
         return;
       case "settings":
         if (room.hostId !== pid) fail("只有房主可以改設定");
+        // 電腦的思考時間：玩到一半也可以改
+        if (a.botPace) { room.setPace(String(a.botPace)); if (room.status !== "lobby") return; }
         if (room.status !== "lobby") fail("遊戲已經開始");
         if (a.mode && (a.mode === "kill" || a.mode === "relay" || a.mode === "guess" || Room.modes[a.mode]) && a.mode !== room.mode) {
           room.mode = a.mode;
@@ -19287,6 +19318,8 @@ MKHost.prototype.flush = function () {
         h += '<div class="muted small-t">電腦玩家</div><div class="seg">' + bopts.map(function (n) { return '<button data-a="setBots" data-v="' + n + '" class="' + (bnow === n ? "on" : "") + '">' + (n ? "🤖 " + n + " 位" : "不加") + "</button>"; }).join("") + "</div><div class=\"muted small-t\">" + (S.players.length + bnow) + " 個位子" + (S.mode === "big2" && S.players.length + bnow === 3 ? "（三人版：每人 17 張）" : "") + (S.mode === "mjjp" && S.players.length + bnow === 3 ? "（三麻）" : "") + "</div>";
       }
       if (S.mode === "blackjack" || S.mode === "tenhalf") h += '<div class="muted small-t">莊家</div><div class="seg"><button data-a="setBanker" data-v="cpu" class="' + (S.banker === "rotate" ? "" : "on") + '">🤖 電腦當莊家</button><button data-a="setBanker" data-v="rotate" class="' + (S.banker === "rotate" ? "on" : "") + '">大家輪流當</button></div>';
+      if (S.botPace && ((MD.seats && bnow) || ((S.mode === "blackjack" || S.mode === "tenhalf") && S.banker !== "rotate")))
+        h += '<div class="muted small-t">電腦思考時間</div>' + paceSeg() + '<div class="muted small-t">這一款電腦' + (S.mode === "evolution" ? "餵一口食物" : S.mode === "blackjack" || S.mode === "tenhalf" ? "補一張牌" : "每一步") + "大約想 " + (S.botPace.lo === S.botPace.hi ? S.botPace.lo : S.botPace.lo + "～" + S.botPace.hi) + " 秒，玩到一半也可以改。</div>";
       if (S.mode === "fengsheng") {
         var fsSeat = S.players.length + Math.min(Number(S.bots) || 0, Math.max(0, MD.seats[1] - S.players.length)), fsT = S.fsSplit === "teams";
         if (fsSeat === 4) h += '<div class="muted small-t">4 個位子的陣營</div><div class="seg wrap"><button data-a="setFsSplit" data-v="mystery" class="' + (fsT ? "" : "on") + '">1 紅、1 藍、2 神秘人</button><button data-a="setFsSplit" data-v="teams" class="' + (fsT ? "on" : "") + '">2 紅對 2 藍</button></div><div class="muted small-t">' + (fsT ? "兩兩一隊，沒有神秘人：同隊有人收到 3 張自己顏色的情報，或對方兩人都陣亡，就獲勝。隊友是誰要自己推理。" : "紅方、藍方各一人，兩位神秘人各有祕密任務。") + "</div>";
@@ -19395,6 +19428,10 @@ MKHost.prototype.flush = function () {
 
   // 這些遊戲的桌面上已經有每個人的名字和分數，上面不重複列（手機才不用一直往下滑），只留下離線、離開的人
   var SEATS_BELOW = { halli: 1, masq: 1, fengsheng: 1, evolution: 1, island: 1, pandemic: 1, clues13: 1, big2: 1, sevens: 1, fishing: 1, holdem: 1, blackjack: 1, tenhalf: 1, mjtw: 1, mjjp: 1, splendor: 1, azul: 1 };
+  function paceSeg() {
+    var now = (S.botPace && S.botPace.v) || "normal";
+    return '<div class="seg pace">' + [["fast", "快"], ["normal", "普通"], ["slow", "慢"], ["deep", "很慢"]].map(function (x) { return '<button data-a="setPace" data-v="' + x[0] + '" class="' + (now === x[0] ? "on" : "") + '">' + x[1] + "</button>"; }).join("") + "</div>";
+  }
   function endButtons() {
     if (S.hostId !== S.me) return '<p class="muted">等房主決定：再玩一次，或回房間換一款</p>';
     return '<div class="end-btns"><button class="btn primary" data-a="again">' + GI("again", "bi") + '再玩一次' + esc(MODE_NAME[S.mode]) + '</button><button class="btn cyan" data-a="restart">' + GI("tent", "bi") + '回房間換遊戲</button></div>';
@@ -19464,6 +19501,7 @@ MKHost.prototype.flush = function () {
     if (!relay) h += handView();
     h += '<details class="card"><summary>對局紀錄</summary><div class="log">' + S.log.slice().reverse().map(function (l) { return "<div>" + esc(l.text) + "</div>"; }).join("") + "</div></details>";
     var iHost = S.hostId === S.me && S.status === "playing";
+    if (iHost && S.botPace && S.botPace.on) h += '<div class="pace-in"><span class="muted small-t">🤖 電腦思考時間</span>' + paceSeg() + "</div>";
     if (leaveAsk && S.status === "playing") {
       h += '<div class="card"><b>' + (leaveAsk === "abort" ? "要結束這一局嗎？" : "這局還沒結束，要離開嗎？") + '</b><div class="muted small-t">' +
         (leaveAsk === "abort" ? "大家會一起回到等待室，這一局不算結果。" : "離開後用這台裝置輸入房號 " + esc(S.code) + "，可以再回到這一局。") + "</div>" +
@@ -21575,6 +21613,7 @@ MKHost.prototype.flush = function () {
     if (a === "setEvPlay") return send({ t: "settings", evPlay: v });
     if (a === "setEvBot") return send({ t: "settings", evBot: v });
     if (a === "setFsBotLv") return send({ t: "settings", fsBotLv: v });
+    if (a === "setPace") { try { localStorage.setItem("mk_botPace", v); } catch (x) {} return send({ t: "settings", botPace: v }); }
     if (a === "setBots") return send({ t: "settings", bots: Number(v) });
     if (a === "setBanker") return send({ t: "settings", banker: v });
     if (a === "cmBet") { var bi3 = cmBet.indexOf(Number(v)); if (bi3 >= 0) cmBet.splice(bi3, 1); else if (cmBet.length < 3) cmBet.push(Number(v)); return render(); }

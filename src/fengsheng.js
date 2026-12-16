@@ -213,7 +213,11 @@
       this.say(room, "輪到 " + this.nm(ms, p) + exT + "：先出功能牌，再傳出一張情報", { by: p, kind: "turn" });
       this.timerFor(room, p, FS.play, "p_play");
     },
-    timerFor: function (room, p, sec, kind) { var ms = room.ms, auto = isBot(p) || gone(room, p); room.setTimer(auto ? Math.round(room.think(kind === "p_play" ? "board" : "pass") * (1 - 0.2 * this.tpOf(ms, p).u)) : sec * 1000, auto ? kind + "_bot" : kind); },
+    timerFor: function (room, p, sec, kind) {
+      var ms = room.ms, auto = isBot(p) || gone(room, p), t = "fsPass";
+      if (kind === "p_play") { t = ms.thought === ms.turnNo ? "fsNext" : "fsPlay"; ms.thought = ms.turnNo; } // 同一回合接著出的，不用每張都從頭想
+      room.setTimer(auto ? Math.round(room.think(t) * (1 - 0.2 * this.tpOf(ms, p).u)) : sec * 1000, auto ? kind + "_bot" : kind);
+    },
     act: function (room, pid, a, d) {
       var ms = room.ms, self = this;
       if (ms.step === "over") fail("遊戲結束了");
@@ -547,7 +551,7 @@
         var p = dying[0], doc = ms.order.filter(function (q) { return ms.alive[q] && ms.char[q] === "doctor" && self.nerve(ms, q) >= FS_CHARS.doctor.u.c && !(ms.noSave && ms.noSave[p] === ms.turnNo); })[0];
         if (doc) {
           ms.step = "rescue"; ms.rescue = { p: p, doc: doc, rest: who };
-          if (isBot(doc) || gone(room, doc)) { ms.rescue.bot = true; room.setTimer(room.think("pass"), "p_rescue_bot"); }
+          if (isBot(doc) || gone(room, doc)) { ms.rescue.bot = true; room.setTimer(room.think("fsPass"), "p_rescue_bot"); }
           else room.setTimer(FS.rescue * 1000, "p_rescue");
           return;
         }
@@ -835,7 +839,7 @@
     arrived: function (room) {
       var ms = room.ms;
       ms.flowSeq = (ms.flowSeq || 0) + 1;
-      if (ms.order.some(function (b) { return (isBot(b) || gone(room, b)) && ms.alive[b]; })) room.later(1600 + Math.floor(Math.random() * 900), "fs_bots", ms.flowSeq);
+      if (ms.order.some(function (b) { return (isBot(b) || gone(room, b)) && ms.alive[b]; })) room.later(Math.min(9000, room.think("fsReact")), "fs_bots", ms.flowSeq);
     },
     later: function (room, kind, seq) {
       var ms = room.ms;
@@ -886,7 +890,7 @@
     askDeny: function (room) {
       var ms = room.ms;
       ms.denySeq = (ms.denySeq || 0) + 1;
-      if (ms.order.some(function (b) { return isBot(b) && ms.alive[b]; })) room.later(room.think("small"), "fs_deny", ms.denySeq);
+      if (ms.order.some(function (b) { return isBot(b) && ms.alive[b]; })) room.later(Math.min(FS.counter * 1000 - 900, room.think("fsDeny")), "fs_deny", ms.denySeq);
     },
     botsDeny: function (room) {
       var ms = room.ms, P = ms.pend, self = this;

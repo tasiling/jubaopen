@@ -915,6 +915,8 @@
         h += '<div class="muted small-t">電腦玩家</div><div class="seg">' + bopts.map(function (n) { return '<button data-a="setBots" data-v="' + n + '" class="' + (bnow === n ? "on" : "") + '">' + (n ? "🤖 " + n + " 位" : "不加") + "</button>"; }).join("") + "</div><div class=\"muted small-t\">" + (S.players.length + bnow) + " 個位子" + (S.mode === "big2" && S.players.length + bnow === 3 ? "（三人版：每人 17 張）" : "") + (S.mode === "mjjp" && S.players.length + bnow === 3 ? "（三麻）" : "") + "</div>";
       }
       if (S.mode === "blackjack" || S.mode === "tenhalf") h += '<div class="muted small-t">莊家</div><div class="seg"><button data-a="setBanker" data-v="cpu" class="' + (S.banker === "rotate" ? "" : "on") + '">🤖 電腦當莊家</button><button data-a="setBanker" data-v="rotate" class="' + (S.banker === "rotate" ? "on" : "") + '">大家輪流當</button></div>';
+      if (S.botPace && ((MD.seats && bnow) || ((S.mode === "blackjack" || S.mode === "tenhalf") && S.banker !== "rotate")))
+        h += '<div class="muted small-t">電腦思考時間</div>' + paceSeg() + '<div class="muted small-t">這一款電腦' + (S.mode === "evolution" ? "餵一口食物" : S.mode === "blackjack" || S.mode === "tenhalf" ? "補一張牌" : "每一步") + "大約想 " + (S.botPace.lo === S.botPace.hi ? S.botPace.lo : S.botPace.lo + "～" + S.botPace.hi) + " 秒，玩到一半也可以改。</div>";
       if (S.mode === "fengsheng") {
         var fsSeat = S.players.length + Math.min(Number(S.bots) || 0, Math.max(0, MD.seats[1] - S.players.length)), fsT = S.fsSplit === "teams";
         if (fsSeat === 4) h += '<div class="muted small-t">4 個位子的陣營</div><div class="seg wrap"><button data-a="setFsSplit" data-v="mystery" class="' + (fsT ? "" : "on") + '">1 紅、1 藍、2 神秘人</button><button data-a="setFsSplit" data-v="teams" class="' + (fsT ? "on" : "") + '">2 紅對 2 藍</button></div><div class="muted small-t">' + (fsT ? "兩兩一隊，沒有神秘人：同隊有人收到 3 張自己顏色的情報，或對方兩人都陣亡，就獲勝。隊友是誰要自己推理。" : "紅方、藍方各一人，兩位神秘人各有祕密任務。") + "</div>";
@@ -1023,6 +1025,10 @@
 
   // 這些遊戲的桌面上已經有每個人的名字和分數，上面不重複列（手機才不用一直往下滑），只留下離線、離開的人
   var SEATS_BELOW = { halli: 1, masq: 1, fengsheng: 1, evolution: 1, island: 1, pandemic: 1, clues13: 1, big2: 1, sevens: 1, fishing: 1, holdem: 1, blackjack: 1, tenhalf: 1, mjtw: 1, mjjp: 1, splendor: 1, azul: 1 };
+  function paceSeg() {
+    var now = (S.botPace && S.botPace.v) || "normal";
+    return '<div class="seg pace">' + [["fast", "快"], ["normal", "普通"], ["slow", "慢"], ["deep", "很慢"]].map(function (x) { return '<button data-a="setPace" data-v="' + x[0] + '" class="' + (now === x[0] ? "on" : "") + '">' + x[1] + "</button>"; }).join("") + "</div>";
+  }
   function endButtons() {
     if (S.hostId !== S.me) return '<p class="muted">等房主決定：再玩一次，或回房間換一款</p>';
     return '<div class="end-btns"><button class="btn primary" data-a="again">' + GI("again", "bi") + '再玩一次' + esc(MODE_NAME[S.mode]) + '</button><button class="btn cyan" data-a="restart">' + GI("tent", "bi") + '回房間換遊戲</button></div>';
@@ -1092,6 +1098,7 @@
     if (!relay) h += handView();
     h += '<details class="card"><summary>對局紀錄</summary><div class="log">' + S.log.slice().reverse().map(function (l) { return "<div>" + esc(l.text) + "</div>"; }).join("") + "</div></details>";
     var iHost = S.hostId === S.me && S.status === "playing";
+    if (iHost && S.botPace && S.botPace.on) h += '<div class="pace-in"><span class="muted small-t">🤖 電腦思考時間</span>' + paceSeg() + "</div>";
     if (leaveAsk && S.status === "playing") {
       h += '<div class="card"><b>' + (leaveAsk === "abort" ? "要結束這一局嗎？" : "這局還沒結束，要離開嗎？") + '</b><div class="muted small-t">' +
         (leaveAsk === "abort" ? "大家會一起回到等待室，這一局不算結果。" : "離開後用這台裝置輸入房號 " + esc(S.code) + "，可以再回到這一局。") + "</div>" +
@@ -3203,6 +3210,7 @@
     if (a === "setEvPlay") return send({ t: "settings", evPlay: v });
     if (a === "setEvBot") return send({ t: "settings", evBot: v });
     if (a === "setFsBotLv") return send({ t: "settings", fsBotLv: v });
+    if (a === "setPace") { try { localStorage.setItem("mk_botPace", v); } catch (x) {} return send({ t: "settings", botPace: v }); }
     if (a === "setBots") return send({ t: "settings", bots: Number(v) });
     if (a === "setBanker") return send({ t: "settings", banker: v });
     if (a === "cmBet") { var bi3 = cmBet.indexOf(Number(v)); if (bi3 >= 0) cmBet.splice(bi3, 1); else if (cmBet.length < 3) cmBet.push(Number(v)); return render(); }

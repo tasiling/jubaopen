@@ -122,6 +122,33 @@ with sync_playwright() as pw:
     check(all("（你）" in p.inner_text(".sp-pl >> nth=0") for p in ps), "璀璨寶石：每個人都看到自己排第一個")
     close(ps)
 
+    # ── 房主選電腦的思考時間：等待室、玩到一半都能改，下次開房間還記得 ──
+    urllib.request.urlopen(BASE + "/_reset")
+    ps = []
+    for nm in ("全零", "弟弟"):
+        p = br.new_context(viewport={"width": 390, "height": 700}, has_touch=True, reduced_motion="reduce").new_page()
+        p.on("pageerror", lambda e: errs.append(str(e))); p.goto(BASE); p.evaluate("localStorage.setItem('mk_lastMode', 'fengsheng')"); p.fill("#name", nm)
+        if not ps: p.click("[data-a=create]"); p.wait_for_selector(".lobby-code", timeout=8000); code = p.inner_text(".lobby-code").strip()
+        else: p.fill("#room", code); p.click("[data-a=join]"); p.wait_for_selector(".lobby-code", timeout=8000)
+        ps.append(p)
+    a, b = ps
+    wait_for(lambda: a.locator(".list-pl").count() == 2)
+    a.click("[data-a=setBots][data-v='2']")
+    check(wait_for(lambda: a.locator("[data-a=setPace]").count() == 4) and "5～8 秒" in a.inner_text("#app"), "風聲：等待室可以選電腦思考時間，並寫大約幾秒")
+    a.click("[data-a=setPace][data-v=slow]")
+    check(wait_for(lambda: "8～13 秒" in a.inner_text("#app")), "選「慢」，秒數跟著變")
+    check(b.locator("[data-a=setPace]").count() == 0, "不是房主就沒有這個設定")
+    a.click("[data-a=start]"); wait_for(lambda: all(p.locator(".stage").count() for p in ps), 14000)
+    for p in ps: p.evaluate("() => { const x = document.querySelector('.overlay [data-a], .fs-brief [data-a]'); if (x) x.click(); }")
+    check(wait_for(lambda: a.locator(".pace-in [data-v=slow].on").count() == 1) and b.locator(".pace-in").count() == 0, "玩到一半房主也看得到，其他人沒有")
+    a.evaluate("document.querySelector('.pace-in [data-v=deep]').click()")
+    check(wait_for(lambda: a.evaluate("() => MK_TEST_ROOM((r) => r.settings.botPace)") == "deep"), "玩到一半可以改")
+    a.evaluate("window.MK_TEST_END()"); wait_for(lambda: a.locator("[data-a=restart]").count()); a.locator("[data-a=restart]").first.click(); a.wait_for_selector(".lobby-code", timeout=8000)
+    a.evaluate("() => { sessionStorage.clear(); for (const k of Object.keys(localStorage)) if (!/botPace|lastMode|name/i.test(k)) localStorage.removeItem(k); }"); a.goto(BASE); a.wait_for_selector("[data-a=create]", timeout=8000)
+    a.fill("#name", "全零"); a.click("[data-a=create]"); a.wait_for_selector(".lobby-code", timeout=8000)
+    check(wait_for(lambda: a.evaluate("() => MK_TEST_ROOM((r) => r.settings.botPace)") == "deep"), "下次開房間會記得上次選的")
+    close(ps)
+
     # ── 幽靈筆跡：都沒人猜到，結算要寫沒有人獲勝；大字提示不蓋在結算上 ──
     ps = setup("phantom", 3)
     ps[0].evaluate("""() => MK_TEST_ROOM((r) => { r.clearTimer(); r.ms.final = { winners: [], unit: "", rank: [], none: "大家都沒猜到，答案是「蘑菇」" }; r.status = "ended"; r.winnerId = null;
