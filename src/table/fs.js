@@ -63,8 +63,9 @@
       if (F.at === M) {
         var c = F.card ? F.card.c : null, X = P.players[M], n = c ? cnt(X, c) + 1 : 0, nx = route(P)[0];
         var sub = !c ? "放到你面前" : c === "K" ? (n >= 3 ? "第 3 張，會死亡！" : "假情報變成 " + n + " 張") : c === Me.id ? (n >= 3 ? "收下就獲勝！" : P.colName[c] + "變成 " + n + " 張") : P.colName[c] + "變成 " + n + " 張";
-        out.main.push(btn("accept", "接收", null, c === "K" ? "bad" : "go", false, sub));
-        if (!F.forced) out.main.push(btn("decline", "不收", null, "line", false, "傳給" + N(P, nx)));
+        // 已經決定、在等別人確認的時候，只留「改成另一個」
+        if (F.hold !== "accept") out.main.push(btn("accept", F.hold ? "改成接收" : "接收", null, F.hold ? "line" : c === "K" ? "bad" : "go", false, sub));
+        if (!F.forced && F.hold !== "decline") out.main.push(btn("decline", F.hold ? "改成不收" : "不收", null, "line", false, "傳給" + N(P, nx)));
         if (Me.char === "pianist" && u.pianist !== t && !F.card && F.m === "mi" && H.length) out.more.push(btn("listen", "「辨音」", null, "sk", false, "棄 1 張偷看"));
         if (!F.card) quick("peek", "破譯", "偷看內容");
         if (F.m !== "zhi" && !F.seal && P.lockT !== M && F.from !== M) quick("back", "退回", "反方向傳");
@@ -76,12 +77,15 @@
     }
     if (P.step === "counter" && pd && pd.lastBy !== M) {
       var dc = H.filter(function (x) { return as(P, x, "deny"); })[0];
-      if (dc) { out.use.push("deny"); out.main.push('<button type="button" class="tbb go" data-a="x.denyQuick" data-v="' + dc.id + '"><span>' + (dc.f === "deny" ? "打出【識破】" : "「拆封」：當【識破】") + "</span><small>" + (pd.denies % 2 ? "讓它恢復生效" : "讓它失效") + "</small></button>"); }
+      if (dc) { out.use.push("deny"); out.main.push('<button type="button" class="tbb go" data-a="x.denyQuick" data-v="' + dc.id + '"><span>' + (dc.f === "deny" ? "打出【識破】" : "「拆封」：當【識破】") + "</span><small>" + (pd.denies % 2 ? "讓它恢復生效" : "讓它失效") + "</small></button>"); if (pd.no) out.main = []; else out.main.push(btn("nodeny", "不識破", null, "line", false, "馬上繼續")); }
     }
     if (P.step === "rescue" && P.rescue.doc === M) out.main.push(btn("rescue", "急救！", "1", "go", false, "燒掉那張假情報"), btn("rescue", "不救", "0", "line"));
     if (F && F.let && F.at !== M && P.step === "pass") out.hot = -9; // 已經說過不插手
     if (UL.ok) { var uB = P.chars[Me.char].u; out.hot++; out.more.push(btn("ultGo", "「" + esc(uB.n) + "」", null, "ult", false, "絕招・" + uB.c + " 點膽量")); }
-    if (P.step === "pass" && F && F.at !== M && out.hot > 0) out.more.push(btn("letgo", "不插手", null, "line", false, "這份情報不管了"));
+    if (P.step === "pass" && F && F.at !== M && out.hot > 0) {
+      var far = F.m !== "zhi" && !F.forced;
+      out.main.push(btn("letgo", "不插手", null, "line", false, far ? "看下一位再說" : "馬上繼續")); if (far) out.main.push(btn("letgo", "整份不管", "all", "line", false, "這份不再問我"));
+    }
     return out;
   }
 
@@ -104,22 +108,23 @@
     if (P.step === "pass" && F) {
       o.i = F.at === F.from || F.forced ? 2 : 1;
       var c = F.card ? F.card.c : null, n;
-      if (F.at === M) {
+      if (F.at === M && F.hold) { o.title = F.hold === "accept" ? "你決定接收" : "你決定不收"; o.tag = "等大家確認"; o.sub = "等其他人看要不要插手" + (F.forced ? "" : "，現在還可以改"); }
+      else if (F.at === M) {
         o.st = "go"; n = c ? cnt(P.players[M], c) : 0;
         var end = c === "K" && n === 2 ? "會死亡" : c && c === Me.id && n === 2 ? "就獲勝" : "";
         o.title = end ? (F.forced ? "這份一定要收，收下" : "收下這張") + end + "！" : F.forced ? "這份情報你一定要收" : c ? "是" + (c === "K" ? "假情報" : P.colName[c] + "情報") + "，要收嗎？" : "看不到內容，要收嗎？";
         o.sub = F.forced ? (F.at === F.from ? "繞了一圈沒人收，回到你這裡" : "你被鎖定或被技能指定了") : c === "K" ? n === 2 ? "你已經有 2 張假情報" : "收滿 3 張會死亡，你已經有 " + n + " 張" : c ? (c === Me.id ? (n === 2 ? "你已經有 2 張" + P.colName[c] : "是你要的顏色") : Me.id === "G" ? "看看對你的任務有沒有幫助" : "不是你的顏色，但收下可以不讓別人拿到") : "可能是假情報。想想" + N(P, F.from) + "為什麼傳給你";
       } else {
         var r = route(P), who = N(P, F.at);
-        o.title = "情報在" + who + "面前"; o.sub = F.forced ? who + "一定要收" : P.lockT === M && r.indexOf(M) >= 0 ? "傳到你面前的話，你一定要收（被鎖定）" : r[0] === M ? who + "不收的話，就輪到你決定" : who + "正在決定要不要收";
-        if (O.hot > 0) { o.st = "may"; o.sub += "。要插手嗎？"; }
+        o.title = "情報在" + who + "面前"; o.sub = F.forced ? who + "一定要收" : P.lockT === M && r.indexOf(M) >= 0 ? "傳到你面前的話，你一定要收（被鎖定）" : r[0] === M ? who + "不收的話，就輪到你決定" : who + "正在決定要不要收"; if (F.held) o.sub = who + "已經決定了，等大家確認要不要插手";
+        if (O.hot > 0) { o.st = "may"; o.sub = F.held ? who + "已經決定了。你要插手嗎？" : o.sub + "。要插手嗎？"; }
       }
     }
     if (P.step === "counter" && pd) {
       var fn = "【" + esc(P.funcs[pd.f].n) + "】", off = pd.denies % 2; o.i = P.flow ? 1 : 0;
       o.title = N(P, pd.by) + "對" + (pd.t ? N(P, pd.t) : "大家") + "用" + fn; if (!pd.t) o.title = N(P, pd.by) + "用了" + fn;
       o.sub = off ? "已經被識破，目前失效" : pd.denies ? "識破又被識破，目前有效" : "幾秒後生效";
-      if (O.main.length) { o.st = pd.t === M && !off ? "go" : "may"; if (pd.t === M && !off) o.tag = "針對你"; o.sub += "。要用【識破】就現在"; } else if (pd.lastBy !== M) o.sub += "。你沒有【識破】";
+      if (O.main.length) { o.st = pd.t === M && !off ? "go" : "may"; if (pd.t === M && !off) o.tag = "針對你"; o.sub += "。要用【識破】就現在"; } else if (pd.lastBy !== M) o.sub += pd.no ? "。你選了不識破" : "。你沒有【識破】";
     }
     if (P.step === "rumor" && P.rumor) { o.st = P.rumor.who === M ? "go" : "wait"; o.title = P.rumor.who === M ? "挑一張，收到自己面前" : "等" + N(P, P.rumor.who) + "挑牌"; o.sub = "真偽莫辨：每個人都要挑一張當情報收下"; }
     if (P.step === "rescue" && P.rescue) { o.i = 2; o.st = P.rescue.doc === M ? "go" : "wait"; o.title = N(P, P.rescue.p) + "收到第 3 張假情報！"; o.sub = P.rescue.doc === M ? "要用急救救他嗎？" : "醫生正在決定要不要救"; }
@@ -163,6 +168,9 @@
       var r = route(P);
       h = '<div class="fs-ev fs-flow">' + (F.card ? cardHtml(P, F.card) : '<div class="fs-card back"><span class="m">' + GI(MIC[F.m], "e") + P.methodName[F.m] + "</span><b>？</b><em>看不到內容</em></div>") +
         "<div><b>" + N(P, F.from) + "傳出的" + P.methodName[F.m] + (F.seal ? "（掛號信）" : "") + (F.open && F.m !== "wen" ? "（已經翻開）" : "") + '</b><div class="fs-route"><span class="now">' + N(P, F.at) + "</span>" + (F.forced ? "<em>一定要收</em>" : routeHtml(P, r)) + "</div></div></div>";
+    }
+    else if (P.take) { // 上一份情報是誰收下的、內容是什麼
+      var tk = P.take; h = '<div class="fs-ev fs-take">' + cardHtml(P, tk.card) + "<div><small>剛剛的結果</small><b>" + N(P, tk.by) + "收下了" + (tk.from === tk.by ? "自己" : N(P, tk.from)) + "傳的情報</b><p>是" + (tk.card.c === "K" ? "假情報" : P.colName[tk.card.c] + "情報") + "，現在有 " + cnt(P.players[tk.by], tk.card.c) + " 張</p></div></div>";
     }
     if (P.ultShow) { var Us = P.ultShow; h += '<div class="fs-note u">' + GI("e-sparkles", "e") + "<p><b>" + N(P, Us.by) + "的絕招「" + esc(P.chars[Us.ch].u.n) + "」</b>" + esc(Us.text) + "</p></div>"; }
     if (P.probeShow) { var ps = P.probeShow, bt = P.players[ps.t] && P.players[ps.t].char === "butler"; h += '<div class="fs-note">' + GI("e-question", "e") + "<p>" + (ps.by === M ? "<b>試探結果</b>" + N(P, ps.t) + (ps.res === "draw" ? "摸牌" : "棄牌") + (bt ? "，但他是管家，看不出身分" : "，所以他是<b>" + guess(ps.pe, ps.res, P) + "</b>") : "<b>試探結果</b>" + N(P, ps.t) + (ps.res === "draw" ? "摸了 1 張牌" : "棄了 1 張牌")) + "</p></div>"; }
@@ -211,8 +219,9 @@
       h += '<div class="tb-acts need">' + b + btn("cancel", "取消", null, "line") + "</div>";
     } else if (card && P.step !== "pick") h += cardPanel(P, card, O);
     else {
-      if (O.main.length) h += '<div class="tb-acts big">' + O.main.join("") + "</div>";
-      if (O.more.length) h += '<div class="tb-acts more">' + O.more.join("") + "</div>";
+      var cut = P.step === "pass" && P.flow && P.flow.at !== M && O.hot > 0; // 可以插手：出牌的按鈕放前面，「不插手」在下面
+      var big = O.main.length ? '<div class="tb-acts' + (cut ? "" : " big") + '">' + O.main.join("") + "</div>" : "", more = O.more.length ? '<div class="tb-acts more' + (cut ? " cut" : "") + '">' + O.more.join("") + "</div>" : "";
+      h += cut ? more + big : big + more;
     }
     // 手牌：現在用得到的亮著，其他的變暗
     var hl = need && (need.k === "as" || need.k === "pickCard") ? function (c) { return need.k === "pickCard" ? c.f === need.f : as(P, c, need.f); } : need && need.k === "ult" && /^card/.test(need.p[need.i] || "") ? function (c) { return need.p[need.i] === "card" || c.c === "K"; } : need && need.k === "tailor" ? function () { return true; } : null;
@@ -276,7 +285,7 @@
     view: function (P) {
       var s = T.S(), Me = P.me, M = me();
       if (s.status === "ended" || P.step === "over") return overView(P);
-      var key = [s.gid, P.step, P.turn, P.flow ? P.flow.at + P.flow.dir + (P.flow.card ? "k" : "") + (P.flow.let ? "l" : "") : "", P.pend ? P.pend.f + P.pend.denies : "", P.last ? P.last.seq : 0, Me ? Me.hand.length + "," + (Me.opts ? 1 : 0) : "", P.rumor ? P.rumor.who : ""].join("|");
+      var key = [s.gid, P.step, P.turn, P.flow ? P.flow.at + P.flow.dir + (P.flow.card ? "k" : "") + (P.flow.let ? "l" : "") + (P.flow.held ? "h" + P.flow.hold : "") : "", P.pend ? P.pend.f + P.pend.denies + (P.pend.no ? "n" : "") : "", P.last ? P.last.seq : 0, Me ? Me.hand.length + "," + (Me.opts ? 1 : 0) : "", P.rumor ? P.rumor.who : ""].join("|");
       var O = Me && Me.alive && P.step !== "pick" ? options(P) : { main: [], more: [], use: [], hot: 0 };
       // 換了狀況：還在同一步的選擇留著，其他的收掉
       if (key !== fs.key) {
@@ -312,7 +321,8 @@
       function ultNext(k, val) { var n = fs.need; n.got[k] = val; n.i++; if (n.i < n.p.length) return rr(); go("ult", n.got); }
       if (a === "pick") return go("pickChar", { c: v });
       if (a === "cancel") { done(); return rr(); }
-      if (a === "accept" || a === "decline" || a === "listen" || a === "letgo") return go(a);
+      if (a === "accept" || a === "decline" || a === "listen" || a === "nodeny") return go(a);
+      if (a === "letgo") return go(a, v === "all" ? { all: 1 } : {});
       if (a === "rescue") return go("rescue", { yes: v === "1" ? 1 : 0 });
       if (a === "denyQuick") return go("deny", { card: v });
       if (a === "lookTake") return go("lookTake", { card: v });

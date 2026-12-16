@@ -16,7 +16,9 @@ function room(n, settings) {
   return r;
 }
 const M = Room.modes.fengsheng;
-const act = (r, id, a, d) => M.act(r, id, a, d || {});
+// 真人決定收不收之後，會等其他人確認要不要插手：一般的測試直接當作大家都確認完了
+const act0 = (r, id, a, d) => M.act(r, id, a, d || {});
+const act = (r, id, a, d) => { const x = act0(r, id, a, d), F = r.ms.flow; if ((a === "accept" || a === "decline") && F && F.hold) { F.botDone = F.hops; M.holdEnd(r); } return x; };
 let cid = 0;
 const card = (f, c, m) => ({ id: "t" + (cid++), f, c, m: m || FSX.FS_FUNC[f].m });
 function pickAll(r) { const ms = r.ms; ms.order.forEach((p) => { if (!ms.char[p]) act(r, p, "pickChar", { c: ms.opts[p][0] }); }); }
@@ -560,17 +562,36 @@ function setup(n, ch, nerve, o) {
   }
 }
 {
-  // 電腦決定收不收：有人能插手就多等；說了「不插手」就不用等
-  const r = room(2, { bots: 2 }), ms = r.ms; pickAll(r);
+  // 節奏：手上有牌能插手的人，要按過或時間到才往下走
+  const r = room(2, { bots: 2 }), ms = r.ms, W = FSX.FS_PACE.slow; pickAll(r);
   const [h, h2] = r.players.map((p) => p.id), [b1, b2] = ms.order.filter((p) => p !== h && p !== h2);
   ms.order = [h2, b1, b2, h]; ms.order.forEach((p) => { ms.char[p] = "postman"; ms.hand[p] = []; ms.nerve[p] = 0; });
-  const left = () => r.timerEndsAt - T, send = (hand) => { M.startTurn(r, h2); ms.hand[h] = hand; ms.hand[h2] = [card("lock", "K", "mi")]; ms.nerve[h2] = 0; act(r, h2, "send", { card: ms.hand[h2][0].id }); };
-  send([card("grab", "R", "mi")]); ok(ms.flow.at === b1 && M.canCut(r) && left() > 6000, "手上有截獲：電腦會多等，來得及按（" + left() + " 毫秒）");
-  act(r, h, "letgo"); ok(!M.canCut(r) && left() < 4500 && M.view(r, h).flow.let && !M.view(r, h2).flow.let, "按「不插手」後電腦不用再等"); ok(act(r, h, "letgo") === undefined, "重複按沒關係");
+  const left = () => r.timerEndsAt - T, send = (hand, from) => { const f = from || h2; M.startTurn(r, f); [b1, b2].forEach((b) => { ms.hand[b] = []; }); ms.hand[h2] = []; ms.hand[h] = hand || []; ms.nerve[f] = 0; ms.hand[f].push(card("lock", "K", "mi")); act(r, f, "send", { card: ms.hand[f][ms.hand[f].length - 1].id }); };
+  const cut = () => [card("grab", "R", "mi"), card("skip", "B", "wen")];
+  send(cut()); ok(ms.flow.at === b1 && M.canCut(r) && left() === 20000, "手上有截獲：電腦等他 20 秒");
+  T += 1000; act(r, h, "letgo"); ok(!M.canCut(r) && left() >= 1500 && left() < 12000 && M.view(r, h).flow.let && !M.view(r, h2).flow.let, "按「不插手」後馬上繼續"); ok(act(r, h, "letgo") === undefined, "重複按沒關係");
+  M.moveOn(r, false); ok(ms.flow.at === b2 && M.canCut(r) && left() === 20000 && !M.view(r, h).flow.let, "傳到下一位，再問一次要不要插手");
+  act(r, h, "letgo", { all: 1 }); ms.flow.hops++; ok(!M.canCut(r), "「整份不管」就不再問"); 
   act(r, h, "grab", { card: ms.hand[h][0].id }); ok(ms.step === "counter", "說了不插手，反悔還是可以截獲");
-  let slow = 0; for (let i = 0; i < 300; i++) { send([card("probe", "R", "mi")]); ok(!M.canCut(r), "沒有能插手的牌"); if (left() > 6000) slow++; }
-  ok(slow > 40 && slow < 115, "沒人能插手時偶爾也多等，看不出誰有截獲（300 次裡 " + slow + " 次）");
+  let slow = 0; for (let i = 0; i < 300; i++) { send([card("probe", "R", "mi")]); ok(!M.canCut(r) && left() >= 4500 && left() <= 12000, "沒有能插手的牌也會停一下，讓大家看清楚"); if (left() > 7000) slow++; }
+  ok(slow > 40 && slow < 115, "偶爾多等，看不出誰有截獲（300 次裡 " + slow + " 次）");
   send([]); ms.flow.at = h; expectErr(() => act(r, h, "letgo"), "情報在自己面前不能說不插手");
-  ms.id[h] = "G"; FSX.FS_MISSIONS && Object.keys(FSX.FS_MISSIONS).forEach((k) => { ms.mission[h] = k; const g = M.view(r, h).me.prog; ok(g && !/undefined|NaN/.test(g), "祕密任務看得到進度：" + k + " " + g); });
+
+  // 真人一下子就決定：其他能插手的人還是有時間想
+  send(cut(), b1); ms.flow.at = h2; ms.flow.let = null; M.timerFor(r, h2, "pass", "p_pass"); T += 500;
+  act0(r, h2, "accept"); ok(ms.step === "pass" && ms.flow.hold === "accept" && left() === 19500, "弟弟按了接收，先等全零確認要不要插手");
+  ok(M.view(r, h).flow.held && M.view(r, h).flow.hold === null && M.view(r, h2).flow.hold === "accept", "別人只知道他決定了，不知道決定什麼");
+  act0(r, h2, "decline"); ok(ms.flow.hold === "decline" && left() === 19500, "等的時候可以改"); act0(r, h2, "accept");
+  act0(r, h, "letgo"); ok(left() < 12000, "全零說不插手，時間縮短"); T += 12000; r.fireTimer("p_hold"); ok(ms.intel[h2].length === 1, "確認完才真的收下");
+  ms.intel[h2] = []; send(cut(), b1); ms.flow.at = h2; M.timerFor(r, h2, "pass", "p_pass"); act0(r, h2, "accept"); act0(r, h, "grab", { card: ms.hand[h][0].id });
+  ok(ms.step === "counter" && left() >= 4500, "他決定之後，全零還來得及截獲"); r.fireTimer("p_counter"); ok(ms.intel[h].length === 1 && !ms.intel[h2].length, "截獲成功"); ms.intel[h] = [];
+
+  // 識破：有人能識破就等他
+  send([]); M.startTurn(r, b1); ms.hand[h] = [card("deny", "R", "zhi")]; ms.hand[h2] = []; ms.hand[b2] = []; ms.hand[b1].push(card("lock", "K", "zhi"));
+  act(r, b1, "lock", { card: ms.hand[b1][ms.hand[b1].length - 1].id, target: h }); ok(M.canDeny(r) && left() === 20000, "手上有識破：等他 20 秒");
+  expectErr(() => act(r, h2, "deny", { card: "x" }), "沒有識破不能打"); act(r, h2, "nodeny"); ok(left() === 20000, "沒有識破的人按了不影響");
+  act(r, h, "nodeny"); ok(left() < 5000 && M.view(r, h).pend.no, "按「不識破」就馬上繼續"); r.fireTimer("p_counter"); ok(ms.lockT === h, "鎖定生效");
+  const rf = room(2, { bots: 1, fsPace: "fast" }); ok(rf.ms.pace === "fast" && M.paceOf(rf).cut === 8, "房主可以選快一點"); ok(M.paceOf(r) === W, "預設是慢慢來");
+  ms.id[h] = "G"; Object.keys(FSX.FS_MISSIONS).forEach((k) => { ms.mission[h] = k; const g = M.view(r, h).me.prog; ok(g && !/undefined|NaN/.test(g), "祕密任務看得到進度：" + k + " " + g); });
 }
 console.log("全部通過：" + passed + " 項檢查");

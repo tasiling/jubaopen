@@ -740,6 +740,7 @@ MKHost.prototype.handle = function (a) {
         if (a.evPlay === "together" || a.evPlay === "turns") room.settings.evPlay = a.evPlay;
         if (a.evBot === "easy" || a.evBot === "hard") room.settings.evBot = a.evBot;
         if (a.fsBotLv === "easy" || a.fsBotLv === "hard") room.settings.fsBotLv = a.fsBotLv;
+        if (a.fsPace === "slow" || a.fsPace === "fast") room.settings.fsPace = a.fsPace;
         if ([1, 2, 3, 4].indexOf(Number(a.islandLevel)) >= 0) room.settings.islandLevel = Number(a.islandLevel);
         if ([4, 5, 6].indexOf(Number(a.pandemicLevel)) >= 0) room.settings.pandemicLevel = Number(a.pandemicLevel);
         if ([2, 3, 4].indexOf(Number(a.coopRoles)) >= 0) room.settings.coopRoles = Number(a.coopRoles);

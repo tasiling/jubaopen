@@ -149,7 +149,7 @@ with sync_playwright() as pw:
     check(wait_for(lambda: b.locator("[data-a=\"x.denyQuick\"]").count() == 1, 4000), "風聲：弟弟看到可以打【識破】")
     b.click("[data-a=\"x.denyQuick\"]")
     check(wait_for(lambda: "已經被識破" in head(a), 3000), "風聲：大家看到試探被識破")
-    check(wait_for(lambda: "當情報傳出去" in head(a), 9000), "風聲：識破後回到出牌")
+    check(wait_for(lambda: "當情報傳出去" in head(a), 26000), "風聲：識破後回到出牌")
     a.locator(".fs-hand .fs-card").first.click()
     if a.locator("[data-a=\"x.sendGo\"]").count(): a.click("[data-a=\"x.sendGo\"]")
     else:

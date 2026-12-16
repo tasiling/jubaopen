@@ -1626,7 +1626,7 @@ class Room {
       masqSet: this.settings.masqSet || "classic",
       fsSplit: this.settings.fsSplit === "teams" ? "teams" : "mystery",
       evPlay: this.settings.evPlay === "turns" ? "turns" : "together", evBot: this.settings.evBot === "easy" ? "easy" : "hard",
-      fsBotLv: this.settings.fsBotLv === "hard" ? "hard" : "easy",
+      fsBotLv: this.settings.fsBotLv === "hard" ? "hard" : "easy", fsPace: this.settings.fsPace === "fast" ? "fast" : "slow",
       islandLevel: this.settings.islandLevel || 2, pandemicLevel: this.settings.pandemicLevel || 4, coopRoles: this.settings.coopRoles || 0,
       bots: Number(this.settings.bots) || 0,
       banker: this.settings.banker || "cpu",

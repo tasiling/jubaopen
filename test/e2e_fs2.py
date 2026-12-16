@@ -57,7 +57,7 @@ with sync_playwright() as pw:
     pz.click(); check("當情報傳出去" in a.inner_text(".fs-cp") and "打出【試探】" in a.inner_text(".fs-cp"), "點手牌：寫出這張能做的兩件事"); a.click("[data-a=\"x.play1\"][data-v=probe]")
     a.locator("button.fs-seat.can").filter(has_text="弟弟").click()
     check(wait_for(lambda: a.locator(".fs-ev .fs-fn").count() == 1, 4000), "打出的功能牌顯示牌面")
-    check(wait_for(lambda: "所以他是" in a.inner_text("#app"), 15000), "試探結果直接寫出他可能是哪個陣營")
+    check(wait_for(lambda: "所以他是" in a.inner_text("#app"), 26000), "試探結果直接寫出他可能是哪個陣營")
     check("神秘人" in a.inner_text(".fs-note"), "神秘人遇到「神秘人棄」就要棄牌，推得出來")
     check(wait_for(lambda: a.locator(".fs-feed p").count() >= 1), "牌桌下方有剛剛發生的事")
     a.click("[data-a=\"x.sheet\"][data-v=log]"); check(wait_for(lambda: "試探" in a.inner_text(".tb-dlg")), "紀錄裡看得到誰出了什麼牌"); a.click(".dh button")
