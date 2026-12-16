@@ -85,7 +85,28 @@ with sync_playwright() as pw:
     before = gs[1].evaluate(INK)
     dr.click("[data-a=padUndo]")
     check(wait_for(lambda: gs[1].evaluate(INK) < before), "你畫我猜：復原後別人那邊也少一筆")
-    dr.click("[data-a=padColor][data-v='#e53935']"); dr.click("[data-a=padSize][data-v='28']")
+    def set_size(p, v):
+        p.evaluate("v => { const r = document.getElementById('padSizeR'); r.value = v; r.dispatchEvent(new Event('input', { bubbles: true })); }", v)
+    def settle(p):
+        last = -1
+        for _ in range(20):
+            n = p.evaluate(INK)
+            if n == last: return n
+            last = n; p.wait_for_timeout(250)
+        return last
+    dr.click("[data-a=padColor][data-v='#e53935']")
+    i0 = settle(gs[0])
+    set_size(dr, 4); scribble(dr, 1); i1 = settle(gs[0])
+    set_size(dr, 50); scribble(dr, 3); i2 = settle(gs[0])
+    check(dr.inner_text("#padSizeV") == "50", "你畫我猜：拖滑桿調整筆刷粗細")
+    check(i2 - i1 > (i1 - i0) * 4, f"你畫我猜：粗筆刷畫出來比細筆刷粗很多（細 {i1 - i0}、粗 {i2 - i1}）")
+    check(dr.locator(".pad-bar").bounding_box()["y"] >= dr.locator(".pad canvas").bounding_box()["y"] + dr.locator(".pad canvas").bounding_box()["height"], "你畫我猜：工具列在畫板下面，不會擋到畫板")
+    dr.click("[data-a=padTool][data-v=eraser]")
+    check(dr.get_attribute("#padSizeR", "max") == "160" and dr.input_value("#padSizeR") == "40", "你畫我猜：橡皮擦有自己的粗細")
+    set_size(dr, 150); scribble(dr, 3); i3 = settle(gs[0])
+    check(i2 - i3 > (i2 - i1) * 0.6, f"你畫我猜：大橡皮擦一次擦掉粗線（擦掉 {i2 - i3}）")
+    dr.click("[data-a=padTool][data-v=pen]")
+    check(dr.input_value("#padSizeR") == "50", "你畫我猜：切回筆刷，粗細還是剛剛調的")
     scribble(dr, 4)
     dr.screenshot(path=SHOTS + "d_drawer.png", full_page=True)
     # 打字打到一半，別人送出答案、畫的人繼續畫：輸入框不能被換掉

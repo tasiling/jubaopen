@@ -897,6 +897,15 @@
   E.station = g('<path d="M8 28 L32 10 L56 28 V56 H8 Z" fill="' + L("stn", WHT) + '" stroke="#6b6f8a" stroke-width="1.2" stroke-linejoin="round"/>' +
     '<path d="M4 30 L32 8 L60 30" fill="none" stroke="' + L("stnr", RED, "h") + '" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
     '<rect x="27" y="25" width="10" height="24" rx="2" fill="#ff3b4e"/><rect x="20" y="32" width="24" height="10" rx="2" fill="#ff3b4e"/>' + shine(15, 36, 2.5, 8, 0, 0.5));
+  // 畫畫工具：筆刷、橡皮擦
+  E.brush = g('<g transform="rotate(38 32 32)"><rect x="28.5" y="1" width="7" height="31" rx="3.5" fill="' + L("brh", [[0, "#ffd9b0"], [0.5, "#e0904a"], [1, "#8a4a1a"]], "h") + '"/>' +
+    '<rect x="27" y="30" width="10" height="9" rx="1.8" fill="' + L("brf", SILV, "h") + '"/><path d="M27.5 33 H36.5" stroke="#7d84a3" stroke-width="1"/>' +
+    '<path d="M27 39 H37 Q38.5 51 32 63 Q25.5 51 27 39 Z" fill="' + L("brt", PINK, "v") + '"/><path d="M29.5 41 Q29.5 51 32 58" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".55"/>' + shine(30.5, 10, 1.3, 6, 0, 0.55) + "</g>" +
+    '<circle cx="20" cy="58" r="4.6" fill="#ff4fbf"/><circle cx="7" cy="49" r="2.8" fill="#3ef2ff"/><circle cx="12" cy="60" r="1.8" fill="#ffd23c"/>');
+  E.eraser = g('<g transform="rotate(-32 32 34)"><rect x="7" y="22" width="50" height="22" rx="5" fill="' + L("ers", BLU, "v") + '"/>' +
+    '<rect x="7" y="22" width="20" height="22" rx="5" fill="' + L("erp", [[0, "#ffe6f0"], [0.5, "#ff8fb8"], [1, "#c23f70"]], "v") + '"/><rect x="23" y="22" width="4" height="22" fill="#c23f70" opacity=".35"/>' +
+    '<path d="M31 27 H52" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".55"/>' + shine(14, 27, 4, 1.6, 0, 0.6) + "</g>" +
+    '<path d="M4 59 H28" stroke="#c9cde6" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="1 5"/>');
   // 音樂賓果的道具牌：換歌卡（兩張牌加上循環箭頭）
   E.swapcard = g('<g transform="rotate(-12 22 34)"><rect x="6" y="14" width="26" height="36" rx="5" fill="' + L("swc1", PURP) + '"/><rect x="9" y="17" width="20" height="30" rx="3" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.4"/>' + '<path d="M15 38 V26 L23 24 V35" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="13.5" cy="38" r="2.6" fill="#fff"/><circle cx="21.5" cy="35.5" r="2.6" fill="#fff"/></g>' +
     '<g transform="rotate(12 42 34)"><rect x="32" y="14" width="26" height="36" rx="5" fill="' + L("swc2", PINK) + '"/><rect x="35" y="17" width="20" height="30" rx="3" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.4"/>' + spark(45, 32, 7, "#fff3a8") + '</g>' +
