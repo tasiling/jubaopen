@@ -601,7 +601,7 @@
       (ch ? "<li>你的角色是<b>" + esc(ch.n) + "</b>，技能「" + esc(ch.s) + "」（" + FS_SKN[FS_SKT[Me.char]] + "）：" + esc(ch.d) + "</li>" +
         "<li>絕招<b>「" + esc(ch.u.n) + "」</b>（" + FS_WHEN[ch.u.w] + "，要花 " + ch.u.c + " 點膽量）：" + esc(ch.u.d) + "</li>" +
         "<li><b>膽量</b>：每次輪到你加 1 點，收到假情報也加 1 點，最多存 4 點。絕招一回合最多用一次。</li>" : "") +
-      "<li>點任何一個座位，可以看那個人的技能和膽量。</li></ul>" + btn("introOk", "知道了，開始", null, "primary") + "</div></div>";
+      "<li>點任何一個座位，可以看那個人的技能和膽量" + (P.botLv ? "；電腦名字旁邊寫著他的個性（這局的電腦是" + P.botLv + "）" : "") + "。</li></ul>" + btn("introOk", "知道了，開始", null, "primary") + "</div></div>";
   }
   V.fengsheng = {
     reset: function () { fs = { key: null, card: null, need: null, tailor: [], who: null, intro: null }; },
@@ -638,7 +638,7 @@
       var tgtMode = fs.need && (fs.need.k === "probe" || fs.need.k === "lock" || fs.need.k === "zhi" || fs.need.k === "priest" || (fs.need.k === "ult" && fs.need.p[fs.need.i] === "target"));
       h += '<div class="fs-seats">' + P.order.map(function (p) {
         var X = P.players[p], idc = X.id ? FS_FC[X.id] : null, can = tgtMode && X.alive && (fs.need.k === "ult" ? (UL.targets || []).indexOf(p) >= 0 : p !== M && !(fs.need.k === "priest" && X.hand <= Me.hand.length) && !((fs.need.k === "zhi" || fs.need.k === "lock") && P.ban === p));
-        var tags = (P.turn === p && P.step !== "pick" ? '<em class="t">回合</em>' : "") + (F && F.at === p ? '<em class="at">' + GI("e-letter", "e") + "情報</em>" : "") + (F && F.from === p ? "<em>傳出</em>" : "") + (P.lockT === p ? '<em class="lk">' + GI("e-lock", "e") + "鎖定</em>" : "") + (P.ban === p ? '<em class="tg">這回合不能收</em>' : "") + (pd && pd.t === p ? '<em class="tg">目標</em>' : "");
+        var tags = (X.tp ? '<em class="tp">' + esc(X.tp.n) + "</em>" : "") + (P.turn === p && P.step !== "pick" ? '<em class="t">回合</em>' : "") + (F && F.at === p ? '<em class="at">' + GI("e-letter", "e") + "情報</em>" : "") + (F && F.from === p ? "<em>傳出</em>" : "") + (P.lockT === p ? '<em class="lk">' + GI("e-lock", "e") + "鎖定</em>" : "") + (P.ban === p ? '<em class="tg">這回合不能收</em>' : "") + (pd && pd.t === p ? '<em class="tg">目標</em>' : "");
         var c = X.char && P.chars[X.char];
         var inner = '<div class="fs-sh"><b>' + fsN(P, p) + (p === M ? "（你）" : "") + "</b>" + tags + "</div>" + '<div class="fs-sc">' + (c ? esc(c.n) + "「" + esc(c.s) + "・" + esc(c.u.n) + "」" : "挑角色中") + '</div><div class="fs-sc fs-sn">手牌 ' + X.hand + "・膽量 " + fsNerve(X.nerve || 0, P.nerveMax) + (X.id && p !== M ? '<span class="fs-fid" style="color:' + idc + '">' + P.idName[X.id] + "</span>" : "") + "</div>" + fsIntel(P, X.intel) + (X.alive ? "" : '<div class="fs-dead">' + GI("e-skull", "e") + "出局</div>");
         var a = can ? 'data-a="x.tgt" data-v="' + p + '"' : 'data-a="x.who" data-v="' + p + '"';
@@ -650,7 +650,7 @@
         var W = P.players[fs.who], wc = W.char && P.chars[W.char];
         h += '<div class="fs-who"><div class="fs-wh"><b>' + fsN(P, fs.who) + (wc ? " 的角色：" + esc(wc.n) : "") + "</b>" + btn("whoClose", "關閉", null, "ghost small") + "</div>" +
           (wc ? fsSkills(wc, W.char) : "<p>還在挑角色</p>") +
-          '<p class="muted">收到的情報：' + (W.intel.length ? ["R", "B", "K"].map(function (c) { var n = W.intel.filter(function (x) { return x.c === c; }).length; return n ? P.colName[c] + " " + n + " 張" : ""; }).filter(Boolean).join("、") : "還沒有") + "・手牌 " + W.hand + " 張・膽量 " + (W.nerve || 0) + " 點</p></div>";
+          '<p class="muted">收到的情報：' + (W.intel.length ? ["R", "B", "K"].map(function (c) { var n = W.intel.filter(function (x) { return x.c === c; }).length; return n ? P.colName[c] + " " + n + " 張" : ""; }).filter(Boolean).join("、") : "還沒有") + "・手牌 " + W.hand + " 張・膽量 " + (W.nerve || 0) + " 點</p>" + (W.tp ? "<p>電腦的個性「" + esc(W.tp.n) + "」：" + esc(W.tp.d) + "</p>" : "") + "</div>";
       }
       var ultPanel = "";
       // 使用絕招：一步一步選

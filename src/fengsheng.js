@@ -73,6 +73,28 @@
   var FS_PROBE_T = ["dxx", "xdx", "dxd", "xdd", "dxx", "xdx"];
   // 4 個位子時可以選「2 紅對 2 藍」
   function fsSplitOf(n, mode) { return n === 4 && mode === "teams" ? [2, 2, 0] : FS_SPLIT[n]; }
+  // ── 電腦玩家 ──
+  // 難度：noise 判斷的誤差、tau 選擇的隨機程度、miss 沒注意到的機率、read 讀不讀大家的行為、bluff 唬人的程度、team 會不會幫隊友、forget 會不會忘記試探結果
+  var FS_LV = {
+    easy: { n: "新手", noise: 0.5, tau: 0.3, miss: 0.35, read: 0, bluff: 0.35, team: false, forget: true },
+    hard: { n: "高手", noise: 0.06, tau: 0.1, miss: 0, read: 1, bluff: 1, team: true, forget: false },
+  };
+  // 個性：r 敢不敢收看不到的情報、b 唬人、p 愛不愛試探、u 放絕招和出手的積極度、g 記仇、a 重視隊友
+  var FS_PLAIN = { r: 0, b: 0.2, p: 0.5, u: 0, g: 0, a: 1 };
+  var FS_TEMPER = {
+    careful: { n: "謹慎", d: "看不到內容的情報很少收，絕招會留到關鍵時刻才用。", r: -0.16, b: 0.1, p: 0.4, u: -0.6, g: 0, a: 1 },
+    rash: { n: "衝動", d: "動作快、敢收來路不明的情報，膽量一夠就放絕招。", r: 0.3, b: 0.15, p: 0.5, u: 1, g: 0, a: 0.8 },
+    bluffer: { n: "愛唬人", d: "常常故意用讓人猜錯的方式傳情報。", r: 0.04, b: 0.75, p: 0.4, u: 0.2, g: 0, a: 1 },
+    grudge: { n: "記仇", d: "誰害過他、鎖定過他，他就優先對付誰。", r: 0, b: 0.2, p: 0.4, u: 0.2, g: 0.3, a: 0.9 },
+    loyal: { n: "講義氣", d: "很看重隊友，會幫他覺得是隊友的人擋牌、送情報。", r: 0, b: 0.15, p: 0.6, u: 0, g: 0, a: 1.6 },
+    nosy: { n: "愛打聽", d: "特別愛試探和破譯，想知道每個人是誰。", r: 0.04, b: 0.2, p: 1, u: 0.2, g: 0, a: 1 },
+  };
+  // 每個電腦的個性固定，玩久了會認得他們的脾氣
+  var FS_WHO = { "🤖阿財": "careful", "🤖小福": "rash", "🤖旺旺": "bluffer", "🤖招財": "grudge", "🤖進寶": "loyal", "🤖如意": "nosy" };
+  // 各種傳法傳出什麼顏色的大概比例：T 紅藍方［自己的顏色、對方的顏色、假情報］、G 神秘人［紅藍各、假情報］
+  var FS_SENDS = { mi: { T: [0.48, 0.12, 0.4], G: [0.29, 0.42] }, wen: { T: [0.65, 0.13, 0.22], G: [0.3, 0.4] }, zhi: { T: [0.44, 0.17, 0.39], G: [0.29, 0.42] } };
+  // 名聲：大家本來會怎麼想某種傳法。越符合大家猜測的傳法扣分，反過來的加分，電腦才不會有固定習慣
+  var FS_REP = { zhi: { T: [-0.3, 0, 0.3], G: [-0.22, 0.12] }, mi: { T: [0.05, 0.05, -0.1], G: [0.15, -0.2] }, wen: { T: [0, 0, 0], G: [0, 0] } };
   function fsDeck(teams) {
     var d = [], n = 0;
     Object.keys(FS_FUNC).forEach(function (f) {
@@ -95,9 +117,9 @@
       if (humans.length > 7) fail("風聲最多 7 個人");
       var bots = Math.min(Math.max(0, Number(room.settings.bots) || 0), 7 - humans.length);
       if (humans.length + bots < 3) fail("風聲至少要 3 個位子，請加電腦玩家");
-      ms.order = humans.slice(); ms.botNames = {}; ms.names = {};
+      ms.order = humans.slice(); ms.lv = room.settings.fsBotLv === "hard" ? "hard" : "easy"; ms.temper = {}; ms.botNames = {}; ms.names = {};
       var bn = shuffle(BOT_NAMES.slice());
-      for (var i = 1; i <= bots; i++) { var id = "bot" + i; ms.botNames[id] = bn[i - 1]; ms.order.splice(Math.floor(Math.random() * (ms.order.length + 1)), 0, id); }
+      for (var i = 1; i <= bots; i++) { var id = "bot" + i; ms.botNames[id] = bn[i - 1]; ms.temper[id] = FS_WHO[bn[i - 1]]; ms.order.splice(Math.floor(Math.random() * (ms.order.length + 1)), 0, id); }
       ms.order.forEach(function (p) { ms.names[p] = isBot(p) ? ms.botNames[p] : (room.player(p) || {}).name; });
       var n = ms.order.length, sp = fsSplitOf(n, room.settings.fsSplit), ids = [];
       ms.split = sp; ms.teams = !sp[2];
@@ -190,7 +212,7 @@
       this.say(room, "輪到 " + this.nm(ms, p) + exT + "：先出功能牌，再傳出一張情報", { by: p, kind: "turn" });
       this.timerFor(room, p, FS.play, "p_play");
     },
-    timerFor: function (room, p, sec, kind) { var auto = isBot(p) || gone(room, p); room.setTimer(auto ? FS.bot + Math.floor(Math.random() * 900) : sec * 1000, auto ? kind + "_bot" : kind); },
+    timerFor: function (room, p, sec, kind) { var ms = room.ms, auto = isBot(p) || gone(room, p); room.setTimer(auto ? Math.round((FS.bot + Math.floor(Math.random() * 900)) * (1 - 0.2 * this.tpOf(ms, p).u)) : sec * 1000, auto ? kind + "_bot" : kind); },
     act: function (room, pid, a, d) {
       var ms = room.ms, self = this;
       if (ms.step === "over") fail("遊戲結束了");
@@ -278,7 +300,7 @@
       this.say(room, this.nm(ms, pid) + " 打出【" + label + "】" + (tgt && f !== "burn" ? "，目標：" + this.nm(ms, tgt) : f === "burn" ? "，要燒掉 " + this.nm(ms, tgt) + " 的假情報" : ""), { by: pid, to: tgt, card: { f: f, c: card.c, m: card.m }, kind: "func" });
       ms.pend = { f: f, by: pid, t: tgt, card: card, intel: d.intel ? String(d.intel) : null, denies: [], back: ms.step };
       ms.step = "counter";
-      this.botsDeny(room);
+      this.askDeny(room);
       room.setTimer(FS.counter * 1000, "p_counter");
     },
     playDeny: function (room, pid, d) {
@@ -294,6 +316,7 @@
       P.denies.push({ by: pid });
       this.say(room, this.nm(ms, pid) + " 打出【識破】" + (how !== "card" ? "（譯電員・拆封）" : "") + "！" + (P.denies.length % 2 ? "【" + FS_FUNC[P.f].n + "】失效" : "上一張識破失效"), { by: pid, card: { f: "deny", c: card.c, m: card.m }, kind: "func" });
       room.setTimer(FS.counter * 1000, "p_counter");
+      this.askDeny(room);
     },
     resolvePend: function (room) {
       var ms = room.ms, P = ms.pend, self = this;
@@ -305,12 +328,12 @@
         if (ms.char[t] === "butler") { this.draw(room, t, 1); res = "draw"; }
         else if (want === "x") { if (ms.hand[t].length) { ms.dis.push(ms.hand[t].splice(Math.floor(Math.random() * ms.hand[t].length), 1)[0]); } res = "discard"; }
         else { this.draw(room, t, 1); res = "draw"; }
-        ms.secret[by].push({ t: t, pe: pe, res: res, b: ms.char[t] === "butler" ? 1 : 0 });
+        ms.secret[by].push({ t: t, pe: pe, res: res, fg: Math.random() < 0.35 ? 1 : 0, b: ms.char[t] === "butler" ? 1 : 0 });
         this.say(room, this.nm(ms, t) + " 被試探，" + (res === "draw" ? "摸了 1 張牌" : "棄了 1 張牌"), { by: t, kind: "probe" });
         if (ms.char[by] === "reporter") { this.draw(room, by, 1); this.say(room, this.nm(ms, by) + "（記者・追問）試探生效，摸 1 張牌", { by: by, kind: "skill" }); }
         ms.probeShow = { by: by, t: t, pe: pe, res: res };
       } else if (P.f === "lock") {
-        ms.lockT = t;
+        ms.lockT = t; this.hurtBy(ms, t, by);
         if (ms.char[by] === "chief") { this.draw(room, by, 1); this.say(room, this.nm(ms, by) + "（特務長・部署）鎖定生效，摸 1 張牌", { by: by, kind: "skill" }); }
       }
       else if (P.f === "burn") {
@@ -418,7 +441,7 @@
       var fac = String(d.fac || "");
       if (ch === "reporter" && (!FS_ID[fac] || (ms.teams && fac === "G"))) fail("選一個身分");
       this.addNerve(ms, pid, -u.c); ms.used[pid].ult = ms.turnNo;
-      var who = this.nm(ms, pid) + "（" + FS_CHARS[ch].n + "・絕招「" + u.n + "」）", tell = function (text, to) { self.say(room, who + text, { by: pid, to: to || null, kind: "ult" }); ms.ultShow = { by: pid, t: to || null, ch: ch, text: text, seq: ms.last.seq }; };
+      var who = this.nm(ms, pid) + "（" + FS_CHARS[ch].n + "・絕招「" + u.n + "」）", tell = function (text, to) { self.say(room, who + text, { by: pid, to: to || null, kind: "ult" }); if (to && u.w === "turn") self.hurtBy(ms, to, pid); ms.ultShow = { by: pid, t: to || null, ch: ch, text: text, seq: ms.last.seq }; };
       function takeIntel(q, id) { var arr = ms.intel[q], i = arr.findIndex(function (x) { return x.id === id; }); return arr.splice(i, 1)[0]; }
       function myFake() { return ms.intel[pid].filter(function (x) { return x.c === "K"; })[0].id; }
       switch (ch) {
@@ -450,7 +473,7 @@
         case "pianist": {
           var old = F.card;
           ms.hand[pid].splice(ms.hand[pid].indexOf(card), 1); ms.hand[pid].push(old);
-          F.card = card; F.open = false; F.seen = {}; F.seen[pid] = 1;
+          F.card = card; F.swap = true; F.open = false; F.seen = {}; F.seen[pid] = 1;
           tell("換掉了面前的情報，再往下傳" + (F.m === "wen" ? "（現在是" + FS_COL[card.c] + "・" + FS_FUNC[card.f].n + "）" : ""));
           return this.moveOn(room, true);
         }
@@ -485,6 +508,7 @@
     // 情報往下一個人（skipped：被跳過或退回，不算拒收）
     moveOn: function (room, skipped) {
       var ms = room.ms, F = ms.flow;
+      if (!skipped) { if (F.m === "wen" || F.open) this.seeTake(ms, F.at, F.card.c, false); else this.obsOf(ms, F.at).d++; } // 大家都看得到他不收
       F.hops++; F.must = null;
       if (F.m === "zhi") { F.at = F.from; }
       else {
@@ -497,7 +521,10 @@
       this.arrived(room);
     },
     accept: function (room, pid) {
-      var ms = room.ms, F = ms.flow, card = F.card;
+      var ms = room.ms, F = ms.flow, card = F.card, own = F.at !== pid || !this.forced(ms);
+      if (own) { if (F.m === "wen" || F.open) this.seeTake(ms, pid, card.c, true); else if (F.at === pid) this.obsOf(ms, pid).a++; }
+      if (!F.swap) this.seeSend(ms, F.from, F.m, card.c);
+      if (card.c === "K" && F.from !== pid) this.hurtBy(ms, pid, F.from);
       ms.flow = null; ms.step = "after";
       room.clearTimer();
       this.say(room, this.nm(ms, pid) + " 接收了情報：" + FS_COL[card.c] + "（" + FS_FUNC[card.f].n + "）", { by: pid, c: card.c, card: card, kind: "accept" });
@@ -655,27 +682,52 @@
       return this.endTurn(room);
     },
     // ── 電腦 ──
-    // 電腦只用看得到的資訊推理：公開的身分、自己的試探紀錄、每個人面前的情報
+    // 電腦只用看得到的資訊：公開的身分、自己的試探紀錄、每個人面前的情報，還有大家傳過、收過、拒收過什麼
+    lvOf: function (ms, b) { return FS_LV[(ms.botLv && ms.botLv[b]) || ms.lv] || FS_LV.hard; },
+    tpOf: function (ms, b) { return FS_TEMPER[ms.temper && ms.temper[b]] || FS_PLAIN; },
+    noise: function (ms, b) { return (Math.random() + Math.random() - 1) * this.lvOf(ms, b).noise; },
+    // ── 公開紀錄：大家都看得到的行為 ──
+    obsOf: function (ms, q) {
+      ms.obs = ms.obs || {};
+      return ms.obs[q] = ms.obs[q] || { s: { mi: { R: 0, B: 0, K: 0 }, zhi: { R: 0, B: 0, K: 0 }, wen: { R: 0, B: 0, K: 0 } }, a: 0, d: 0, L: { R: 0, B: 0, G: 0 } };
+    },
+    // 某種傳法傳出某種顏色的可能性，依傳的人是哪個陣營
+    sendOdds: function (f, m, c) { var t = FS_SENDS[m]; return f === "G" ? t.G[c === "K" ? 1 : 0] : c === "K" ? t.T[2] : c === f ? t.T[0] : t.T[1]; },
+    seeSend: function (ms, q, m, c) { var o = this.obsOf(ms, q), self = this; o.s[m][c]++; ["R", "B", "G"].forEach(function (f) { o.L[f] += 0.8 * Math.log(self.sendOdds(f, m, c)); }); },
+    // 看得到內容時收下或拒收，會洩漏他想要什麼顏色
+    seeTake: function (ms, q, c, yes) {
+      var o = this.obsOf(ms, q);
+      ["R", "B", "G"].forEach(function (f) { var p = c === "K" ? (f === "G" ? 0.15 : 0.05) : f === "G" ? 0.45 : c === f ? 0.88 : 0.3; o.L[f] += 0.8 * Math.log(yes ? p : 1 - p); });
+    },
+    // 記仇：誰讓我收到假情報、鎖定我、對我放絕招
+    hurtBy: function (ms, b, q) { if (!q || q === b) return; ms.grudge = ms.grudge || {}; var g = ms.grudge[b] = ms.grudge[b] || {}; g[q] = Math.min(3, (g[q] || 0) + 1); },
+    // ── 猜身分 ──
     botGuess: function (ms, b, q) {
-      var out = { R: 0, B: 0, G: 0 }, self = this;
+      var out = { R: 0, B: 0, G: 0 }, self = this, F3 = ["R", "B", "G"], lv = this.lvOf(ms, b);
       if (q === b || this.isOpen(ms, q)) { out[ms.id[q]] = 1; return out; }
-      var left = { R: 0, B: 0, G: 0 };
-      ["R", "B", "G"].forEach(function (f, k) { left[f] = (ms.split || FS_SPLIT[ms.order.length])[k]; });
+      var left = { R: 0, B: 0, G: 0 }, sp = ms.split || FS_SPLIT[ms.order.length];
+      F3.forEach(function (f, k) { left[f] = sp[k]; });
       ms.order.forEach(function (o) { if (o === b || self.isOpen(ms, o)) left[ms.id[o]]--; });
-      ["R", "B"].forEach(function (f) { left[f] *= 1 + 0.9 * self.count(ms, q, f); });
+      ["R", "B"].forEach(function (f) { left[f] *= 1 + (lv.read ? 0.25 : 0.9) * self.count(ms, q, f); });
+      if (lv.read && ms.obs && ms.obs[q]) { var L = ms.obs[q].L, top = Math.max(L.R, L.B, L.G); F3.forEach(function (f) { left[f] *= Math.exp(lv.read * Math.max(-4, L[f] - top)); }); }
       (ms.secret[b] || []).forEach(function (x) {
-        if (x.t !== q) return;
-        if (x.know) { ["R", "B", "G"].forEach(function (f) { if (f !== x.know) left[f] = 0; }); return; }
+        if (x.t !== q || (x.fg && lv.forget)) return;
+        if (x.know) { F3.forEach(function (f) { if (f !== x.know) left[f] = 0; }); return; }
         if (x.b) return; // 管家騙得過試探
-        ["R", "B", "G"].forEach(function (f, k) { if ((x.pe.charAt(k) === "d") !== (x.res === "draw")) left[f] = 0; });
+        F3.forEach(function (f, k) { if ((x.pe.charAt(k) === "d") !== (x.res === "draw")) left[f] = 0; });
       });
       var sum = left.R + left.B + left.G;
       if (sum <= 0) return { R: 1 / 3, B: 1 / 3, G: 1 / 3 };
-      ["R", "B", "G"].forEach(function (f) { out[f] = Math.max(0, left[f]) / sum; });
+      F3.forEach(function (f) { out[f] = Math.max(0, left[f]) / sum; });
       return out;
     },
-    // 這個人是對手的可能性（神秘人沒有隊友）
-    foe: function (ms, b, q) { if (q === b) return 0; return ms.id[b] === "G" ? 1 : 1 - this.botGuess(ms, b, q)[ms.id[b]]; },
+    // 這個人是對手的可能性（神秘人沒有隊友）；記仇的人會把得罪過自己的人看得更像對手
+    foe: function (ms, b, q) {
+      if (q === b) return 0;
+      var v = ms.id[b] === "G" ? 1 : 1 - this.botGuess(ms, b, q)[ms.id[b]], gr = this.grudgeOf(ms, b, q);
+      return Math.min(1, v + gr * 0.6);
+    },
+    grudgeOf: function (ms, b, q) { return ((ms.grudge && ms.grudge[b] && ms.grudge[b][q]) || 0) * this.tpOf(ms, b).g; },
     // 快要湊齊 3 張的對手
     threat: function (ms, b) {
       var self = this, best = null;
@@ -689,18 +741,91 @@
       });
       return best;
     },
-    // 想讓誰收假情報：對手、已經有假情報的、符合自己任務的優先
+    // 想讓誰收假情報：從最好的開始排
     prey: function (ms, b, list) {
-      var self = this, mk = ms.mission[b];
-      return list.map(function (q) {
-        var g = self.botGuess(ms, b, q), v = self.foe(ms, b, q) * 2 + self.count(ms, q, "K") * 0.5 + Math.random() * 0.9;
-        if (mk === "redfall") v += g.R * 2; if (mk === "bluefall") v += g.B * 2;
-        if (ms.id[b] !== "R") v += self.count(ms, q, "R") >= 2 ? 0.8 : 0;
-        if (ms.id[b] !== "B") v += self.count(ms, q, "B") >= 2 ? 0.8 : 0;
-        return { q: q, v: v };
-      }).sort(function (x, y) { return y.v - x.v; }).map(function (x) { return x.q; });
+      var self = this;
+      return list.map(function (q) { return { q: q, v: self.valOf(ms, b, q, "K") + self.foe(ms, b, q) * 0.3 + self.noise(ms, b) + Math.random() * 0.05 }; }).sort(function (x, y) { return y.v - x.v; }).map(function (x) { return x.q; });
+    },
+    // ── 一張情報落在誰面前，對電腦有多好（正數是好事，3 分左右等於贏，-5 等於出局） ──
+    selfVal: function (ms, b, c) {
+      var my = ms.id[b], k = this.count(ms, b, "K"), n = ms.intel[b].length, mk = my === "G" ? fsMk(ms.mission[b]) : null, x = mk ? fsNeed(mk, ms.order.length) : 0, self = this;
+      var r = this.count(ms, b, "R"), bl = this.count(ms, b, "B"), rb = r + bl;
+      if (c === "K") {
+        if (k >= 2) return ms.hand[b].some(function (h) { return h.f === "burn"; }) ? -2 : -5;
+        if (mk === "firewalker") return rb >= x && k === 1 ? 3 : 0.8;
+        if (mk === "collector") return n + 1 >= x ? 3 : k ? -0.1 : 0.6;
+        if (mk === "crow") return k ? 0.3 : 0.5;
+        return (k ? -1.25 : -0.55) - (mk === "loner" ? 0.5 : 0);
+      }
+      if (c === my) { var m = this.count(ms, b, c); return m >= 2 ? 3 : m ? 0.95 : 0.6; }
+      if (mk === "collector") return n + 1 >= x ? 3 : 0.8;
+      if (mk === "double") { var a = c === "R" ? r : bl, o = c === "R" ? bl : r; return rb + 1 >= x && o ? 3 : a < x - 1 ? 0.75 : o ? 0.5 : 0; }
+      if (mk === "firewalker") return rb + 1 >= x && k >= 2 ? 3 : 0.7;
+      if (mk === "loner") return n ? -1.2 : -0.5;
+      return 0.1; // 拿走對手的顏色，也算一點防守
+    },
+    valOf: function (ms, b, q, c) {
+      if (q === b) return this.selfVal(ms, b, c);
+      var my = ms.id[b], g = this.botGuess(ms, b, q), k = this.count(ms, q, "K"), tp = this.tpOf(ms, b);
+      function gain(n) { return n >= 2 ? 3 : n ? 0.85 : 0.5; }
+      if (c === "K") {
+        var hurt = k >= 2 ? 2.2 : k ? 0.65 : 0.28, foe = this.foe(ms, b, q);
+        var gr = this.grudgeOf(ms, b, q) * 1.6;
+        if (my !== "G") return foe * hurt - (1 - foe) * hurt * 1.3 * tp.a + gr;
+        var mk = fsMk(ms.mission[b]), x = fsNeed(mk, ms.order.length), self = this;
+        function dirt(f) { return ms.order.reduce(function (t, o) { return t + (self.isOpen(ms, o) ? (ms.id[o] === f ? (ms.alive[o] ? self.count(ms, o, "K") : 3) : 0) : self.count(ms, o, "K") * self.botGuess(ms, b, o)[f]); }, 0); }
+        if (mk === "redfall") return gr + 0.1 + g.R * (dirt("R") + 1 >= x - 0.3 ? 2.2 : 1);
+        if (mk === "bluefall") return gr + 0.1 + g.B * (dirt("B") + 1 >= x - 0.3 ? 2.2 : 1);
+        if (mk === "crow") { var all = ms.order.reduce(function (t, o) { return t + (ms.alive[o] ? self.count(ms, o, "K") : 3); }, 0); return gr + (all + 1 >= x ? 2.4 : 0.6); }
+        return gr + 0.1 + (k >= 2 ? 0.3 : 0);
+      }
+      var n = this.count(ms, q, c);
+      if (c === my) return g[my] * gain(n) * tp.a - (1 - g[my]) * 0.12;
+      return -g[c] * gain(n) - (my === "G" && this.wantsAny(ms.mission[b]) ? 0.1 : 0);
     },
     wantsAny: function (mk) { return mk === "collector" || mk === "double" || mk === "firewalker"; },
+    // 傳遞中的情報是什麼顏色的機率
+    odds: function (ms, b, F) {
+      var p = { R: 0, B: 0, K: 0 };
+      if (this.known(F, b)) { p[F.card.c] = 1; return p; }
+      if (F.swap) return { R: 0.2, B: 0.2, K: 0.6 };
+      var self = this, g = this.botGuess(ms, b, F.from), lv = this.lvOf(ms, b), o = ms.obs && ms.obs[F.from], n = 0;
+      ["R", "B", "K"].forEach(function (c) {
+        ["R", "B", "G"].forEach(function (f) { p[c] += g[f] * self.sendOdds(f, F.m, c); });
+        // 高手會記得這個人以前用同一種傳法傳過什麼
+        if (lv.read && o) { p[c] = p[c] * 3 + o.s[F.m][c]; n = 1; }
+      });
+      var t = p.R + p.B + p.K; ["R", "B", "K"].forEach(function (c) { p[c] /= t; });
+      return p;
+    },
+    // 別人會不會收：看得到就看顏色，看不到就看他平常敢不敢收
+    pTake: function (ms, b, q, F, c, vis, last) {
+      if (q === (F.lock || ms.lockT) || F.must === q) return 1;
+      if (q === b) return this.selfVal(ms, b, c) > 0.15 ? 0.9 : 0.05;
+      var g = this.botGuess(ms, b, q);
+      if (vis) return c === "K" ? 0.04 + g.G * 0.1 : g[c] * 0.88 + (1 - g[c]) * 0.22;
+      var base = F.m === "zhi" ? 0.15 : 0.22, o = this.lvOf(ms, b).read && ms.obs && ms.obs[q], v = o ? (o.a + base * 5) / (o.a + o.d + 5) : base;
+      // 傳的人只差一張：大家會想收下來擋
+      if (F.m !== "zhi" && (this.count(ms, F.from, "R") >= 2 || this.count(ms, F.from, "B") >= 2)) v += last ? 0.35 : 0.15;
+      return this.count(ms, q, "K") >= 2 ? v * 0.25 : v;
+    },
+    // 從 start 開始傳下去，最後落在誰面前的期望值
+    flowEV: function (ms, b, F, start, c) {
+      var ev = 0, rem = 1, q = start, vis = F.m === "wen" || !!F.open, n = 0;
+      while (q !== F.from && n++ < 9) {
+        var nx = F.m === "zhi" ? F.from : this.nextOpen(ms, q, F.dir), p = this.pTake(ms, b, q, F, c, vis, nx === F.from);
+        ev += rem * p * this.valOf(ms, b, q, c); rem *= 1 - p; q = nx;
+        if (rem < 0.01) return ev;
+      }
+      return ev + rem * this.valOf(ms, b, F.from, c);
+    },
+    mix: function (p, fn) { return ["R", "B", "K"].reduce(function (t, c) { return t + (p[c] ? p[c] * fn(c) : 0); }, 0); },
+    // 分數高的比較常選，但不是每次都一樣
+    softPick: function (list, tau) {
+      var top = Math.max.apply(null, list.map(function (x) { return x.v; })), w = list.map(function (x) { return Math.exp((x.v - top) / tau); }), s = w.reduce(function (a, x) { return a + x; }, 0), r = Math.random() * s;
+      for (var i = 0; i < list.length; i++) { r -= w[i]; if (r <= 0) return list[i]; }
+      return list[list.length - 1];
+    },
     // 情報到了某人面前：過一下子讓電腦看要不要出手（截獲、調虎離山、絕招）
     arrived: function (room) {
       var ms = room.ms;
@@ -710,175 +835,194 @@
     later: function (room, kind, seq) {
       var ms = room.ms;
       if (kind === "fs_bots" && ms.step === "pass" && ms.flowSeq === seq) this.botsInterrupt(room);
-    },
-    // 這份情報的顏色，電腦想不想要（神秘人看自己的任務）
-    botWants: function (ms, b, c) {
-      var my = ms.id[b], mk = ms.mission[b], k = this.count(ms, b, "K");
-      if (c === "K") return k < 2 && (mk === "firewalker" || (mk === "collector" && k < 1));
-      if (my === "R" || my === "B") return c === my;
-      if (mk === "double") { var o = c === "R" ? "B" : "R"; return this.count(ms, b, c) < 3 || !this.count(ms, b, o); }
-      return this.wantsAny(mk);
+      if (kind === "fs_deny" && ms.step === "counter" && ms.denySeq === seq) this.botsDeny(room);
     },
     botsInterrupt: function (room) {
       var ms = room.ms, F = ms.flow, self = this;
       if (!F || ms.step !== "pass") return;
       var bots = shuffle(ms.order.filter(function (b) { return (isBot(b) || gone(room, b)) && ms.alive[b] && F.at !== b; }));
       for (var i = 0; i < bots.length; i++) {
-        var b = bots[i], H = ms.hand[b], my = ms.id[b], known = this.known(F, b), c = known ? F.card.c : null, at = F.at, foe = this.foe(ms, b, at);
-        // 別人快要湊齊另一個顏色了（自己陣營的顏色就不擋）
-        var danger = known && c !== "K" && c !== my && this.count(ms, at, c) >= 2;
-        var U = this.ultInfo(ms, b), ch = ms.char[b];
-        if (U.ok && ch === "dancer" && known) {
-          var ally = my !== "G" && c === my && foe < 0.35, hurt = c === "K" && foe > 0.55 && this.count(ms, at, "K") >= 1;
-          if (ally || hurt) return this.ult(room, b, {});
+        var b = bots[i], lv = this.lvOf(ms, b), tp = this.tpOf(ms, b);
+        if (Math.random() < lv.miss) continue; // 新手有時沒注意到
+        var H = ms.hand[b], p = this.odds(ms, b, F), now = this.mix(p, function (c) { return self.flowEV(ms, b, F, F.at, c); }), U = this.ultInfo(ms, b), ch = ms.char[b], acts = [], need = 0.45 - tp.u * 0.15;
+        if (U.ok && ch === "dancer") acts.push({ v: this.mix(p, function (c) { return self.valOf(ms, b, F.at, c); }) - now - need, go: function () { self.ult(room, b, {}); } });
+        if (U.ok && ch === "captain") U.targets.forEach(function (t) { acts.push({ v: self.mix(p, function (c) { return t === b ? Math.max(self.selfVal(ms, b, c), 0) : self.flowEV(ms, b, F, t, c); }) - now - need, go: function () { self.ult(room, b, { target: t }); } }); });
+        if (U.ok && ch === "decoder" && !this.known(F, b) && Math.random() < 0.3 + tp.u * 0.2) acts.push({ v: 0.05, go: function () { self.ult(room, b, {}); } });
+        if (!F.seal) {
+          if (b !== ms.turn && b !== ms.ban) {
+            var g = H.filter(function (x) { return self.asOk(ms, b, x, "grab"); })[0];
+            if (g) acts.push({ v: this.mix(p, function (c) { return self.selfVal(ms, b, c); }) - now - need + tp.r * 0.5, go: function () { self.useFunc(room, b, "grab", { card: g.id }); } });
+          }
+          if (F.m !== "zhi" && !this.forced(ms)) {
+            var s = H.filter(function (x) { return self.asOk(ms, b, x, "skip"); })[0];
+            if (s) acts.push({ v: this.mix(p, function (c) { return self.flowEV(ms, b, F, self.nextOpen(ms, F.at, F.dir), c); }) - now - need, go: function () { self.useFunc(room, b, "skip", { card: s.id }); } });
+          }
         }
-        if (U.ok && ch === "captain" && known) {
-          var to = null;
-          if (this.botWants(ms, b, c) && U.targets.indexOf(b) >= 0) to = b;
-          else if (danger) to = U.targets.filter(function (q) { return self.count(ms, q, c) < 2; })[0];
-          if (to) return this.ult(room, b, { target: to });
-        }
-        if (U.ok && ch === "decoder" && !known && this.nerve(ms, b) >= 2 && Math.random() < 0.25) return this.ult(room, b, {});
-        if (F.seal) continue;
-        if (b !== ms.turn && b !== ms.ban) {
-          var g = H.filter(function (x) { return self.asOk(ms, b, x, "grab"); })[0];
-          var grab = g && ((known && (this.botWants(ms, b, c) || danger)) || (!known && this.count(ms, b, "K") === 0 && ms.mission[b] !== "loner" && Math.random() < 0.12));
-          if (grab && (this.count(ms, b, "K") < 2 || (known && c !== "K"))) return this.useFunc(room, b, "grab", { card: g.id });
-        }
-        if (danger && F.m !== "zhi" && F.at !== F.from && F.at !== ms.lockT && !this.forced(ms)) {
-          var s = H.filter(function (x) { return self.asOk(ms, b, x, "skip"); })[0];
-          if (s) return this.useFunc(room, b, "skip", { card: s.id });
-        }
+        acts.forEach(function (x) { x.v += self.noise(ms, b); });
+        acts.sort(function (x, y) { return y.v - x.v; });
+        if (acts.length && acts[0].v > 0) return acts[0].go();
       }
+    },
+    // 這張還沒生效的牌，生效後對電腦是好是壞
+    pendVal: function (ms, b) {
+      var P = ms.pend, F = ms.flow, t = P.t, self = this, my = ms.id[b], ally = t && t !== b && my !== "G" ? 1 - this.foe(ms, b, t) : 0;
+      if (P.f === "probe") return t === b ? (ms.char[b] === "butler" ? 0.3 : -0.5) : P.by === b ? 0.35 : 0;
+      if (P.f === "lock") return t === b ? -0.6 : P.by === b ? 0.6 : ally > (this.tpOf(ms, b).a > 1.3 ? 0.45 : 0.6) ? -0.5 * ally * this.tpOf(ms, b).a : 0;
+      if (P.f === "burn") { var k = this.count(ms, t, "K"); return t === b ? (k >= 2 ? 2 : 0.6) : -this.valOf(ms, b, t, "K") * (k >= 2 ? 0.8 : 0.4); }
+      if (P.f === "rumor") return P.by === b ? 0.3 : 0;
+      if (!F || (P.f !== "grab" && P.f !== "skip" && P.f !== "back")) return P.by === b ? 0.2 : 0;
+      var p = this.odds(ms, b, F), now = this.mix(p, function (c) { return self.flowEV(ms, b, F, F.at, c); });
+      if (P.f === "grab") return this.mix(p, function (c) { return self.valOf(ms, b, P.by, c); }) - now;
+      if (P.f === "skip") return this.mix(p, function (c) { return self.flowEV(ms, b, F, self.nextOpen(ms, F.at, F.dir), c); }) - now;
+      var R = { from: F.from, m: F.m, dir: -F.dir, must: null, open: F.open };
+      return this.mix(p, function (c) { return self.flowEV(ms, b, R, self.nextOpen(ms, F.at, -F.dir), c); }) - now;
+    },
+    askDeny: function (room) {
+      var ms = room.ms;
+      ms.denySeq = (ms.denySeq || 0) + 1;
+      if (ms.order.some(function (b) { return isBot(b) && ms.alive[b]; })) room.later(1300 + Math.floor(Math.random() * 1500), "fs_deny", ms.denySeq);
     },
     botsDeny: function (room) {
       var ms = room.ms, P = ms.pend, self = this;
-      // 電腦只會識破針對自己的試探、鎖定，或有人要救快死的對手
-      ms.order.forEach(function (b) {
-        if (!isBot(b) || !ms.alive[b] || ms.step !== "counter" || P.by === b) return;
-        var bad = (P.f === "lock" && P.t === b) || (P.f === "probe" && P.t === b && ms.char[b] !== "butler" && Math.random() < 0.4);
-        if (!bad || P.denies.length) return;
-        var c = ms.hand[b].filter(function (x) { return self.asOk(ms, b, x, "deny"); })[0];
-        if (c) self.playDeny(room, b, { card: c.id });
+      if (!P || ms.step !== "counter") return;
+      var last = P.denies.length ? P.denies[P.denies.length - 1].by : P.by, on = P.denies.length % 2 === 0, best = null;
+      shuffle(ms.order.slice()).forEach(function (b) {
+        if (!isBot(b) || !ms.alive[b] || b === last) return;
+        var lv = self.lvOf(ms, b), tp = self.tpOf(ms, b), c = ms.hand[b].filter(function (x) { return self.asOk(ms, b, x, "deny"); })[0];
+        if (!c || Math.random() < lv.miss) return;
+        var pal = lv.team || tp.a > 1.3; // 新手只擋針對自己的牌，講義氣的例外
+        if (!pal && !(P.t === b && !P.denies.length)) return;
+        var v = self.pendVal(ms, b), gain = (on ? -v : v) - 0.4 + (tp.a > 1.3 && P.t !== b && P.by !== b ? 0.25 : 0) + self.noise(ms, b);
+        if (gain > 0 && (!best || gain > best.v)) best = { b: b, c: c, v: gain };
       });
+      if (best) this.playDeny(room, best.b, { card: best.c.id });
     },
     // 出牌階段的絕招：有用的時候才放，回傳 true 表示已經行動
     botUltPlay: function (room, p) {
-      var ms = room.ms, self = this, U = this.ultInfo(ms, p), ch = ms.char[p], H = ms.hand[p], K = this.count(ms, p, "K"), T = this.threat(ms, p), my = ms.id[p], mk = ms.mission[p];
-      if (!U.ok) return false;
+      var ms = room.ms, self = this, U = this.ultInfo(ms, p), ch = ms.char[p], H = ms.hand[p], K = this.count(ms, p, "K"), T = this.threat(ms, p), my = ms.id[p], mk = my === "G" ? fsMk(ms.mission[p]) : null, tp = this.tpOf(ms, p);
+      if (!U.ok || ms.botHold === ms.turnNo) return false;
+      // 新手常常忘記放；謹慎的人會先留著，除非有人快贏了
+      if (Math.random() < this.lvOf(ms, p).miss || (tp.u < 0 && !T && K < 2 && this.nerve(ms, p) < 4 && Math.random() < 0.5)) { ms.botHold = ms.turnNo; return false; }
       function go(d) { self.ult(room, p, d || {}); if (ms.step === "play" && ms.turn === p) self.timerFor(room, p, FS.play, "p_play"); return true; }
-      if (ch === "nightingale") { var nice = H.filter(function (x) { return (x.c === my && x.m !== "zhi") || (x.c === "K" && x.m === "zhi") || (my === "G" && self.wantsAny(mk) && x.m !== "zhi" && self.botWants(ms, p, x.c)); }).length; return nice >= 2 && mk !== "loner" && mk !== "hoard" && go(); }
-      if (ch === "postman") return H.some(function (x) { return x.c === my || x.c === "K"; }) && Math.random() < 0.7 && go();
+      if (ch === "nightingale") { var nice = this.sendPlans(ms, p).filter(function (x) { return x.v > 0.25; }).map(function (x) { return x.card; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).length; return nice >= 2 && mk !== "loner" && mk !== "hoard" && go(); }
+      if (ch === "postman") return H.length >= 1 && Math.random() < 0.75 && go();
       if (ch === "driver") { var bt = T && U.targets.indexOf(T.q) >= 0 ? T.q : U.targets.slice().sort(function (x, y) { return self.foe(ms, p, y) - self.foe(ms, p, x); })[0]; return (T || Math.random() < 0.6) && go({ target: bt }); }
-      if (ch === "student") return U.ok && this.living(ms).filter(function (q) { return q !== p && ms.hand[q].length; }).length >= 2 && go();
+      if (ch === "student") return this.living(ms).filter(function (q) { return q !== p && ms.hand[q].length; }).length >= 2 && go();
       if (ch === "gardener" || ch === "blackcat") {
         var L = U.intel, hit = T && L.filter(function (x) { return x.p === T.q && x.c === T.c; })[0];
-        if (!hit && ch === "blackcat") {
-          if (my !== "G") hit = L.filter(function (x) { return x.c === my && self.foe(ms, p, x.p) > 0.5; })[0];
-          else if (this.wantsAny(mk)) hit = L.filter(function (x) { return self.botWants(ms, p, x.c); })[0];
-        }
-        return hit && mk !== "loner" ? go({ intel: hit.id }) : hit && ch === "gardener" ? go({ intel: hit.id }) : false;
+        if (!hit && ch === "blackcat") hit = L.filter(function (x) { return self.selfVal(ms, p, x.c) > 0.5 && self.foe(ms, p, x.p) > 0.5; })[0];
+        return hit && !(mk === "loner" && ch === "blackcat") ? go({ intel: hit.id }) : false;
       }
       if (ch === "doctor") {
-        var sick = U.intel.filter(function (x) { var kn = self.count(ms, x.p, "K"); return (x.p === p && mk !== "firewalker" && (kn >= 2 || self.nerve(ms, p) >= 3)) || (x.p !== p && my !== "G" && kn >= 2 && self.foe(ms, p, x.p) < 0.4); })[0];
+        var sick = U.intel.filter(function (x) { var kn = self.count(ms, x.p, "K"); return (x.p === p && self.selfVal(ms, p, "K") < 0 && (kn >= 2 || self.nerve(ms, p) >= 3)) || (x.p !== p && my !== "G" && kn >= 2 && self.foe(ms, p, x.p) < 0.4); })[0];
         return sick ? go({ intel: sick.id }) : false;
       }
-      if (ch === "tailor") return K >= 1 && !(mk === "firewalker") && go({ target: this.prey(ms, p, U.targets)[0] });
-      if (ch === "actress") return K >= 1 && !(mk === "firewalker") && go();
-      if (ch === "chief") { var kc = H.filter(function (x) { return x.c === "K"; })[0], v = this.prey(ms, p, U.targets)[0]; return (my === "G" || this.foe(ms, p, v) > 0.5) && go({ card: kc.id, target: v }); }
-      if (ch === "shopkeeper") return go({ target: U.targets.slice().sort(function (x, y) { return ms.hand[y].length - ms.hand[x].length; })[0] });
+      var badK = K >= 1 && this.selfVal(ms, p, "K") < 0;
+      if (ch === "tailor") return badK && go({ target: this.prey(ms, p, U.targets)[0] });
+      if (ch === "actress") return badK && go();
+      if (ch === "chief") { var kc = H.filter(function (x) { return x.c === "K"; })[0], v = this.prey(ms, p, U.targets)[0]; return this.valOf(ms, p, v, "K") > 0.05 && go({ card: kc.id, target: v }); }
+      if (ch === "shopkeeper") return go({ target: U.targets.slice().sort(function (x, y) { return ms.hand[y].length + self.foe(ms, p, y) * 2 - ms.hand[x].length - self.foe(ms, p, x) * 2; })[0] });
       if (ch === "priest") { var pt = U.targets.slice().sort(function (x, y) { var gx = self.botGuess(ms, p, x), gy = self.botGuess(ms, p, y); return Math.max(gx.R, gx.B, gx.G) - Math.max(gy.R, gy.B, gy.G); })[0], gp = this.botGuess(ms, p, pt); return Math.max(gp.R, gp.B, gp.G) < 0.95 && go({ target: pt }); }
       if (ch === "reporter") {
         var bs = null;
         U.targets.forEach(function (q) { var g = self.botGuess(ms, p, q); ["R", "B", "G"].forEach(function (f) { if (ms.teams && f === "G") return; if (!bs || g[f] > bs.v) bs = { q: q, f: f, v: g[f] }; }); });
-        return bs && bs.v >= 0.6 && (my === "G" || bs.f !== my || Math.random() < 0.3) ? go({ target: bs.q, fac: bs.f }) : false;
+        return bs && bs.v >= 0.62 - tp.u * 0.08 && (my === "G" || bs.f !== my || Math.random() < 0.3) ? go({ target: bs.q, fac: bs.f }) : false;
       }
       return false;
     },
+    // 這回合可以怎麼傳：每張牌、每種傳法、每個對象各算一個分數
+    repOf: function (ms, p, m, c) {
+      var my = ms.id[p], t = FS_REP[m], base = my === "G" ? t.G[c === "K" ? 1 : 0] : t.T[c === "K" ? 2 : c === my ? 0 : 1], o = ms.obs && ms.obs[p];
+      if (!o || m === "wen") return base;
+      // 這局自己用過的傳法：同樣的組合連用就扣分
+      var n = o.s[m].R + o.s[m].B + o.s[m].K, same = c === "K" ? o.s[m].K : n - o.s[m].K;
+      return base + (n ? 0.3 * (0.5 - same / n) * Math.min(1, n / 2) : 0);
+    },
+    sendPlans: function (ms, p) {
+      var self = this, bl = this.lvOf(ms, p).bluff, H = ms.hand[p], ch = ms.char[p], out = [], open = this.living(ms).filter(function (q) { return q !== p && q !== ms.ban; });
+      var keep = { deny: 0.14, grab: 0.1, burn: this.count(ms, p, "K") ? 0.2 : 0.06, lock: 0.06, skip: 0.06, back: 0.06 };
+      function add(x, m, dir, t, lock) {
+        var F = { from: p, m: m, dir: dir, must: null, lock: lock ? lock.t : null }, st = t || self.nextOpen(ms, p, dir), v = self.flowEV(ms, p, F, st, x.c) - (keep[x.f] || 0) - (lock ? 0.2 : 0) + bl * self.repOf(ms, p, m, x.c);
+        out.push({ v: v, card: x, m: m, dir: dir, t: t || null, lock: lock || null, trick: (m === "zhi" && x.c !== "K") || (m === "mi" && x.c === "K") });
+      }
+      H.forEach(function (x) {
+        var lks = ms.lockT ? [] : H.filter(function (y) { return y !== x && self.asOk(ms, p, y, "lock"); }).sort(function (a, b) { return (b.f === "lock") - (a.f === "lock"); }), lk = lks[0];
+        function each(m, dir, t) { add(x, m, dir, t, null); if (lk) (t ? [t] : open).forEach(function (q) { add(x, m, dir, t, { card: lk, t: q }); }); }
+        if (x.m !== "zhi") { each(x.m, 1, null); if (ch === "driver") each(x.m, -1, null); }
+        if (x.m === "zhi" || ch === "postman") open.forEach(function (q) { each("zhi", 1, q); });
+      });
+      return out;
+    },
+    choosePlan: function (ms, p) {
+      var lv = this.lvOf(ms, p), tp = this.tpOf(ms, p), self = this, L = this.sendPlans(ms, p);
+      if (!L.length) return null;
+      L.forEach(function (x) { x.v += self.noise(ms, p); });
+      var top = Math.max.apply(null, L.map(function (x) { return x.v; }));
+      // 唬人：故意用大家以為相反的傳法，只要不會虧太多
+      if (Math.random() < tp.b * (tp.b > 0.5 ? 1 : lv.bluff)) { var tr = L.filter(function (x) { return x.trick && x.v > top - 0.45 && x.v > -0.6; }); if (tr.length) { var t = this.softPick(tr, 0.15); t.bluff = true; return t; } }
+      return this.softPick(L, lv.tau);
+    },
     botPlay: function (room, p) {
-      var ms = room.ms, self = this, H = ms.hand[p], my = ms.id[p], mk = ms.mission[p], K = this.count(ms, p, "K"), myFake = ms.intel[p].filter(function (x) { return x.c === "K"; })[0];
-      var others = this.living(ms).filter(function (q) { return q !== p; }), open = others.filter(function (q) { return q !== ms.ban; });
-      var keepK = mk === "firewalker" || (mk === "collector" && K < 2) || (mk === "crow" && K < 2);
+      var ms = room.ms, self = this, my = ms.id[p], mk = my === "G" ? fsMk(ms.mission[p]) : null, lv = this.lvOf(ms, p), tp = this.tpOf(ms, p), K = this.count(ms, p, "K");
+      function fakeOf(q) { return ms.intel[q].filter(function (x) { return x.c === "K"; })[0]; }
+      var others = this.living(ms).filter(function (q) { return q !== p; }), again = function () { self.timerFor(room, p, FS.play, "p_play"); };
       if (this.botUltPlay(room, p)) return;
-      H = ms.hand[p];
-      // 有假情報在面前：燒掉
-      if (K >= 1 && !keepK && ms.char[p] === "tailor" && ms.used[p].tailor !== ms.turnNo && H.length >= 4) return this.skillTailor(room, p, { cards: H.slice(0, 2).map(function (x) { return x.id; }).join(","), target: p, intel: myFake.id }), this.timerFor(room, p, FS.play, "p_play");
-      if (K >= 1 && !keepK) { var bc = H.filter(function (x) { return x.f === "burn"; })[0]; if (bc && H.length > 1) return this.useFunc(room, p, "burn", { card: bc.id, target: p, intel: myFake.id }); }
+      var H = ms.hand[p], badK = K >= 1 && this.selfVal(ms, p, "K") < 0 && mk !== "hoard";
+      // 燒掉自己的假情報；高手也會救快死的隊友
+      if (badK && ms.char[p] === "tailor" && ms.used[p].tailor !== ms.turnNo && H.length >= 4) return this.skillTailor(room, p, { cards: H.slice(0, 2).map(function (x) { return x.id; }).join(","), target: p, intel: fakeOf(p).id }), again();
+      var bc = H.filter(function (x) { return x.f === "burn"; })[0];
+      if (bc && H.length > 1 && badK && Math.random() >= lv.miss) return this.useFunc(room, p, "burn", { card: bc.id, target: p, intel: fakeOf(p).id });
+      if (bc && H.length > 1 && (lv.team || tp.a > 1.3) && my !== "G") { var pal = others.filter(function (q) { return self.count(ms, q, "K") >= (tp.a > 1.3 ? 1 : 2) && self.foe(ms, p, q) < (tp.a > 1.3 ? 0.45 : 0.35); })[0]; if (pal) return this.useFunc(room, p, "burn", { card: bc.id, target: pal, intel: fakeOf(pal).id }); }
       if (ms.char[p] === "priest" && ms.used[p].priest !== ms.turnNo) {
         var rich = others.filter(function (q) { return ms.hand[q].length > H.length; }).sort(function (x, y) { return self.foe(ms, p, y) - self.foe(ms, p, x); })[0];
-        if (rich) return this.skillPriest(room, p, { target: rich }), this.timerFor(room, p, FS.play, "p_play");
+        if (rich) return this.skillPriest(room, p, { target: rich }), again();
       }
       if (ms.botProbed !== ms.turnNo && H.length > 1 && mk !== "hoard") {
         ms.botProbed = ms.turnNo;
         var pc = H.filter(function (x) { return x.f === "probe"; })[0];
-        var unk = others.filter(function (q) { var g = self.botGuess(ms, p, q); return Math.max(g.R, g.B, g.G) < 0.95; });
-        if (pc && unk.length && Math.random() < (ms.char[p] === "reporter" ? 0.9 : 0.5)) return this.useFunc(room, p, "probe", { card: pc.id, target: unk[Math.floor(Math.random() * unk.length)] });
+        var unk = others.filter(function (q) { var g = self.botGuess(ms, p, q); return ms.char[q] !== "butler" && Math.max(g.R, g.B, g.G) < 0.93; });
+        if (pc && unk.length && Math.random() < (ms.char[p] === "reporter" ? 0.9 : tp.p)) return this.useFunc(room, p, "probe", { card: pc.id, target: unk[Math.floor(Math.random() * unk.length)] });
       }
-      H = ms.hand[p];
-      if (!H.length) return this.loseNoCard(room, p);
-      var ch = ms.char[p], mc = my === "G" ? null : my;
-      var lockCard = function (not) { return ms.lockT ? null : H.filter(function (x) { return x !== not && self.asOk(ms, p, x, "lock"); }).sort(function (x, y) { return (y.f === "lock") - (x.f === "lock"); })[0]; };
-      // 很可能是隊友、又只差一點：把自己顏色的情報鎖定給他
-      if (mc && open.length) {
-        var pal = open.filter(function (q) { return self.foe(ms, p, q) < 0.35 && self.count(ms, q, mc) >= 1; })[0], gz = H.filter(function (x) { return x.c === mc && (x.m === "zhi" || ch === "postman"); })[0];
-        if (pal && gz) return this.send(room, p, { card: gz.id, target: pal, zhi: gz.m !== "zhi" ? 1 : 0 });
-      }
-      // 傳情報：有自己顏色的用密電／文本傳，繞回來就自己收
-      var good = H.filter(function (x) { return x.m !== "zhi" && (x.c === mc || (!mc && self.wantsAny(mk) && self.botWants(ms, p, x.c))); })[0];
-      if (good && !(mk === "loner")) return this.send(room, p, { card: good.id, dir: ch === "driver" && Math.random() < 0.5 ? -1 : 1 });
-      // 假情報用密電／文本傳，繞一圈沒人收會回到自己面前，所以自己快死時改傳別的
-      var blacks = H.filter(function (x) { return x.c === "K"; });
-      var black = blacks.filter(function (x) { return x.m === "zhi" || ch === "postman"; })[0] || (K < 1 || keepK ? blacks[0] : null);
-      var safe = H.filter(function (x) { return x.c !== "K" && x.m !== "zhi" && !(mk === "loner"); })[0];
-      if (black && open.length) {
-        if (black.m === "zhi" || ch === "postman") {
-          var tgt = ms.lockT || this.prey(ms, p, open)[0], lk = lockCard(black);
-          if (lk && this.foe(ms, p, tgt) > 0.5 && this.count(ms, tgt, "K") >= (lk.f === "lock" ? 0 : 2) && Math.random() < (ch === "chief" ? 0.9 : 0.6)) return this.useFunc(room, p, "lock", { card: lk.id, target: tgt });
-          return this.send(room, p, { card: black.id, target: tgt, zhi: black.m !== "zhi" ? 1 : 0 });
-        }
-        if (!safe || Math.random() < 0.5) return this.send(room, p, { card: black.id });
-      }
-      if (safe) return this.send(room, p, { card: safe.id });
-      var any = H.filter(function (x) { return x.c !== "K"; })[0] || H[0];
-      return this.send(room, p, { card: any.id, target: (open.length ? open : others)[Math.floor(Math.random() * (open.length || others.length))] });
+      if (!ms.hand[p].length) return this.loseNoCard(room, p);
+      var plan = this.choosePlan(ms, p);
+      if (plan.lock) return this.useFunc(room, p, "lock", { card: plan.lock.card.id, target: plan.lock.t });
+      return this.send(room, p, { card: plan.card.id, target: plan.t, dir: plan.dir, zhi: plan.m === "zhi" && plan.card.m !== "zhi" ? 1 : 0 });
     },
     botPass: function (room, p) {
-      var ms = room.ms, F = ms.flow, my = ms.id[p], self = this, H = ms.hand[p], k = this.count(ms, p, "K"), mk = ms.mission[p], ch = ms.char[p];
-      var known = this.known(F, p), c = known ? F.card.c : null, want = known && this.botWants(ms, p, c), forced = this.forced(ms), foe = F.from === p ? 0 : this.foe(ms, p, F.from);
-      var U = this.ultInfo(ms, p), bad = known ? !want : forced || (F.m === "zhi" && foe > 0.6);
+      var ms = room.ms, F = ms.flow, self = this, H = ms.hand[p], k = this.count(ms, p, "K"), ch = ms.char[p], lv = this.lvOf(ms, p), tp = this.tpOf(ms, p), forced = this.forced(ms), known = this.known(F, p), U = this.ultInfo(ms, p);
       // 先想辦法看內容
       if (!known && F.from !== p) {
         if (ch === "pianist" && F.m === "mi" && ms.used[p].pianist !== ms.turnNo) { this.act(room, p, "listen", {}); return this.botPass(room, p); }
         var pk = H.filter(function (x) { return self.asOk(ms, p, x, "peek"); })[0];
-        if (pk && !(F.peeked && F.peeked[p]) && (k >= 1 || Math.random() < 0.5)) { F.peeked = F.peeked || {}; F.peeked[p] = 1; return this.useFunc(room, p, "peek", { card: pk.id }); }
-        if (U.ok && ch === "decoder" && !forced) { this.ult(room, p, {}); return; }
+        if (pk && !(F.peeked && F.peeked[p]) && Math.random() < (k >= 1 || forced ? 0.85 : 0.5) + tp.p * 0.2 - 0.1 - lv.miss) { F.peeked = F.peeked || {}; F.peeked[p] = 1; return this.useFunc(room, p, "peek", { card: pk.id }); }
+        if (U.ok && ch === "decoder" && !forced) return this.ult(room, p, {});
       }
-      // 不想收：送客、變調、退回
-      if (U.ok && bad && foe > 0.4) {
-        if (ch === "butler" && (known ? c === "K" || (c !== my && foe > 0.6 && forced) : forced || Math.random() < 0.6)) return this.ult(room, p, {});
-        if (ch === "pianist" && (forced || F.m === "zhi")) { var sw = H.filter(function (x) { return x.c === "K"; })[0] || H.filter(function (x) { return x.c !== my; })[0]; if (sw) return this.ult(room, p, { card: sw.id }); }
+      var pr = this.odds(ms, p, F), take = this.mix(pr, function (c) { return self.selfVal(ms, p, c); });
+      if (F.at === F.from && F.from === p) return this.acceptSafe(room, p, pr);
+      // 不收的話會怎樣（一定要收的時候，不收就不是選項）
+      var pass = forced ? take : this.mix(pr, function (c) { return self.flowEV(ms, p, F, F.m === "zhi" ? F.from : self.nextOpen(ms, p, F.dir), c); }), best = Math.max(take, pass), acts = [];
+      if (U.ok && ch === "butler") acts.push({ v: this.mix(pr, function (c) { return self.valOf(ms, p, F.from, c); }) - 0.15, go: function () { self.ult(room, p, {}); } });
+      if (U.ok && ch === "pianist") H.forEach(function (x) { acts.push({ v: (F.m === "zhi" ? self.valOf(ms, p, F.from, x.c) : self.flowEV(ms, p, F, self.nextOpen(ms, p, F.dir), x.c)) - 0.15, go: function () { self.ult(room, p, { card: x.id }); } }); });
+      if (!F.seal && F.m !== "zhi" && F.from !== p && ms.lockT !== p) {
+        var bk = H.filter(function (x) { return self.asOk(ms, p, x, "back"); }).sort(function (x, y) { return (y.f === "back") - (x.f === "back"); })[0], Rv = { from: F.from, m: F.m, dir: -F.dir, must: null, open: F.open };
+        if (bk) acts.push({ v: this.mix(pr, function (c) { return self.flowEV(ms, p, Rv, self.nextOpen(ms, p, -F.dir), c); }) - 0.35, go: function () { self.useFunc(room, p, "back", { card: bk.id }); } });
       }
-      if (!forced && !F.seal && F.m !== "zhi" && F.hops === 0 && known && c === "K" && !want && foe > 0.4) {
-        var bk = H.filter(function (x) { return self.asOk(ms, p, x, "back"); }).sort(function (x, y) { return (y.f === "back") - (x.f === "back"); })[0];
-        if (bk) return this.useFunc(room, p, "back", { card: bk.id });
+      acts.forEach(function (x) { x.v += self.noise(ms, p); });
+      acts.sort(function (x, y) { return y.v - x.v; });
+      if (acts.length && acts[0].v > best + 0.15 && Math.random() >= lv.miss) return acts[0].go();
+      if (forced) return this.acceptSafe(room, p, pr);
+      // 看不到內容時，大膽的人比較敢收；看得到就照分數
+      var v = take - pass + (known ? 0 : tp.r) + this.noise(ms, p);
+      return v > 0 && take > -3 ? this.accept(room, p) : this.moveOn(room, false);
+    },
+    // 一定要收、又可能收到第三張假情報：先燒掉自己的一張假情報
+    acceptSafe: function (room, p, pr) {
+      var ms = room.ms, F = ms.flow, self = this;
+      if (this.count(ms, p, "K") >= 2 && pr.K > 0 && !(F.burnTry && F.burnTry[p])) {
+        var bc = ms.hand[p].filter(function (x) { return self.asOk(ms, p, x, "burn"); })[0], mf = ms.intel[p].filter(function (x) { return x.c === "K"; })[0];
+        if (bc && mf) { F.burnTry = F.burnTry || {}; F.burnTry[p] = 1; return this.useFunc(room, p, "burn", { card: bc.id, target: p, intel: mf.id }); }
       }
-      if (forced) {
-        // 一定要收、又可能收到第三張假情報：先燒掉自己的一張假情報
-        if (k >= 2 && (!known || c === "K") && !(F.burnTry && F.burnTry[p])) {
-          var bc2 = H.filter(function (x) { return self.asOk(ms, p, x, "burn"); })[0], mf = ms.intel[p].filter(function (x) { return x.c === "K"; })[0];
-          if (bc2 && mf) { F.burnTry = F.burnTry || {}; F.burnTry[p] = 1; return this.useFunc(room, p, "burn", { card: bc2.id, target: p, intel: mf.id }); }
-        }
-        return this.accept(room, p);
-      }
-      // 傳出的人只差一張、又用會繞回自己的方式傳：收下來擋住他
-      var TH = this.threat(ms, p), block = TH && TH.q === F.from && F.m !== "zhi" && k < 2 && mk !== "loner";
-      if (known) return want || (block && c === TH.c) ? this.accept(room, p) : this.moveOn(room, false);
-      if (mk === "loner") return this.moveOn(room, false);
-      var risk = k >= 2 ? 0 : k === 1 ? 0.08 : this.wantsAny(mk) ? 0.4 : 0.2;
-      if (foe < 0.3 && k < 2) risk += 0.35;
-      if (block) risk += this.nextOpen(ms, p, F.dir) === F.from ? 0.65 : 0.3;
-      if (Math.random() < risk) return this.accept(room, p);
-      return this.moveOn(room, false);
+      return this.accept(room, p);
     },
     timer: function (room, kind) {
       var ms = room.ms, self = this;
@@ -901,6 +1045,10 @@
       }
       if ((kind === "p_rumor" || kind === "p_rumor_bot") && ms.step === "rumor") {
         var R = ms.rumor, who = R.order[R.k], my = ms.id[who];
+        if (kind === "p_rumor_bot") {
+          var rest = R.order.slice(R.k + 1), pr = R.cards.slice().sort(function (x, y) { function v(c) { return self.selfVal(ms, who, c) - Math.max.apply(null, [0].concat(rest.map(function (q) { return self.valOf(ms, who, q, c); }))) * 0.3 - Math.min.apply(null, [0].concat(rest.map(function (q) { return self.valOf(ms, who, q, c); }))) * 0.3; } return v(y.c) - v(x.c); });
+          return this.rumorPick(room, who, { card: pr[0].id });
+        }
         var pickc = R.cards.filter(function (x) { return (my === "R" && x.c === "R") || (my === "B" && x.c === "B"); })[0] || R.cards.filter(function (x) { return x.c !== "K"; })[0] || R.cards[0];
         return this.rumorPick(room, who, { card: pickc.id });
       }
@@ -920,7 +1068,7 @@
       var pub = {};
       ms.order.forEach(function (p) {
         pub[p] = {
-          name: self.nm(ms, p), bot: isBot(p), alive: ms.alive[p], char: ms.char[p] || null, hand: ms.hand[p].length, intel: ms.intel[p],
+          name: self.nm(ms, p), bot: isBot(p), tp: isBot(p) && FS_TEMPER[ms.temper && ms.temper[p]] ? { n: FS_TEMPER[ms.temper[p]].n, d: FS_TEMPER[ms.temper[p]].d } : null, alive: ms.alive[p], char: ms.char[p] || null, hand: ms.hand[p].length, intel: ms.intel[p],
           nerve: self.nerve(ms, p), open: !!(ms.open && ms.open[p]), id: self.isOpen(ms, p) || ms.step === "over" || p === pid ? ms.id[p] : null,
         };
       });
@@ -928,7 +1076,7 @@
         kind: "fengsheng", step: ms.step, order: ms.order, turn: ms.turn, players: pub, names: ms.names, bots: ms.botNames, lockT: ms.lockT,
         funcs: FS_FUNC, chars: FS_CHARS, idName: FS_ID, colName: FS_COL, methodName: FS_METHOD, deckN: ms.deck.length,
         last: ms.last, final: ms.final || null, progress: ms.turnNo ? "第 " + ms.turnNo + " 回合" : "挑角色", feed: (ms.feed || []).slice(-8), turnNo: ms.turnNo,
-        split: ms.split || FS_SPLIT[ms.order.length], teams: !!ms.teams, ban: ms.ban || null, nerveMax: FS_NERVE.max,
+        split: ms.split || FS_SPLIT[ms.order.length], teams: !!ms.teams, botLv: ms.order.some(isBot) ? self.lvOf(ms).n : null, ban: ms.ban || null, nerveMax: FS_NERVE.max,
       };
       if (pid in ms.alive) {
         v.me = { id: ms.id[pid], mission: ms.mission[pid] || null, hand: ms.hand[pid], char: ms.char[pid] || null, opts: ms.step === "pick" && !ms.char[pid] ? ms.opts[pid] : null, alive: ms.alive[pid], secret: ms.secret[pid], used: ms.used[pid], uses: ms.uses[pid], turnNo: ms.turnNo, nerve: this.nerve(ms, pid), turns: (ms.turns && ms.turns[pid]) || 0, ult: ms.char[pid] ? this.ultInfo(ms, pid) : null };
@@ -944,6 +1092,6 @@
       return v;
     },
   };
-  var FS_API = { FS: FS, FS_FUNC: FS_FUNC, FS_CHARS: FS_CHARS, FS_MISSIONS: FS_MISSIONS, FS_NERVE: FS_NERVE, fsNeed: fsNeed, fsMission: fsMission, FS_PROBE: FS_PROBE, FS_PROBE_T: FS_PROBE_T, fsDeck: fsDeck, fsSplitOf: fsSplitOf };
+  var FS_API = { FS: FS, FS_FUNC: FS_FUNC, FS_CHARS: FS_CHARS, FS_MISSIONS: FS_MISSIONS, FS_NERVE: FS_NERVE, FS_LV: FS_LV, FS_TEMPER: FS_TEMPER, FS_SENDS: FS_SENDS, fsNeed: fsNeed, fsMission: fsMission, FS_PROBE: FS_PROBE, FS_PROBE_T: FS_PROBE_T, fsDeck: fsDeck, fsSplitOf: fsSplitOf };
   if (typeof module !== "undefined") module.exports = FS_API;
 })(typeof Room !== "undefined" ? { Room: Room, shuffle: shuffle, pick: pick, fail: fail } : require("./engine.js"));
