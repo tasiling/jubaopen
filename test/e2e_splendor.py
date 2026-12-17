@@ -124,7 +124,10 @@ with sync_playwright() as pw:
             for c in "wug": a.click("#sxg-" + c)
             a.click("#sxb-go"); check(until(lambda: "最後一輪" in a.inner_text(".sx-ann")) and a.locator(".sx-fin").count() == 1, tag + "：有人到 15 分，提醒最後一輪"); shot(a, tag + "_最後一輪")
             room(a, "M.splendor.endGame(r);"); check(until(lambda: a.locator(".sx-rank li").count() == 3 and b.locator(".sx-rank li").count() == 3), tag + "：最後排名"); check(a.locator("#sxe-again").count() == 1 and b.locator("#sxe-again").count() == 0 and "等房主決定" in b.inner_text(".sx-end"), tag + "：只有房主有再玩一次"); shot(a, tag + "_排名")
-            a.click("#sxe-again"); check(until(lambda: a.locator(".sx-tbl").count() == 1 and b.locator(".sx-tbl").count() == 1, 9000), tag + "：再玩一次，回到牌桌"); close(ps)
+            face = lambda p: p.evaluate("(() => { const o = {}; document.querySelectorAll('.sx-rank li').forEach(l => { o[l.querySelector('.sx-nm').textContent] = l.querySelector('.sxav img').getAttribute('src').split('?')[0]; }); return JSON.stringify(o, Object.keys(o).sort()); })()")
+            f1 = face(a); check(f1 == face(b) and len(set(json.loads(f1).values())) == 3, tag + "：大家看到的頭像一樣，同一局不重複")
+            a.click("#sxe-again"); check(until(lambda: a.locator(".sx-tbl").count() == 1 and b.locator(".sx-tbl").count() == 1, 9000), tag + "：再玩一次，回到牌桌")
+            room(a, "M.splendor.endGame(r);"); until(lambda: a.locator(".sx-rank li").count() == 3); f2 = json.loads(face(a)); f1 = json.loads(f1); check(all(f1[n] == f2[n] for n in ("全零", "莉安")), tag + "：再玩一次，頭像還是同一張"); close(ps)
 
     if sec("info"):
         ps = game(2, 2); a, b = ps; put(a, BASIC)

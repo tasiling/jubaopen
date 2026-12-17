@@ -27,7 +27,17 @@
   function gem(c) { return img("gem-" + c, "sx-gm sx-g-" + c); } // 大小寶石用同一張圖
   function chips(o) { return ALL.filter(function (c) { return o[c]; }).map(function (c) { return '<span class="sx-chip">' + gem(c) + num(o[c]) + "</span>"; }).join(""); }
   function tile(c, x, cls) { return '<span class="sx-dt sx-d-' + c + (cls || "") + '"><b>' + x + "</b></span>"; } // 永久折扣：每種顏色的外形也不一樣
-  function ava(P, id) { return '<span class="sxav">' + img("merchant-" + P.order.indexOf(id) % 4, "") + "</span>"; }
+  // 頭像跟著人走：同一間房裡，從第一局到再玩一次都是同一張臉；真人先挑，撞到就換下一張，所以同一局不會重複
+  var FACES = 8;
+  function faces(P) {
+    var used = {}, out = {}, bot = function (id) { return P.players[id].bot ? 1 : 0; };
+    P.order.slice().sort(function (a, b) { return bot(a) - bot(b) || (a < b ? -1 : 1); }).forEach(function (id) {
+      var t = (S().code || "") + id, h = 7, i; for (i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 9973;
+      for (i = h % FACES; used[i]; i = (i + 1) % FACES); used[i] = 1; out[id] = i;
+    });
+    return out;
+  }
+  function ava(P, id) { return '<span class="sxav">' + img("player-" + faces(P)[id], "") + "</span>"; }
   function tick() { return '<span class="sx-tk">' + ic("ok") + "</span>"; }
   function btn(label, attrs, cls) { return '<button type="button" class="sx-bt ' + (cls || "") + '" ' + attrs + "><span>" + label + "</span></button>"; }
   function lnk(id, label, a, v, extra) { return '<button type="button" id="' + id + '" class="sx-row" data-a="' + a + '"' + (v == null ? "" : ' data-v="' + v + '"') + "><span>" + label + "</span>" + (extra || "") + ic("next") + "</button>"; }

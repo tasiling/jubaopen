@@ -1867,8 +1867,8 @@ body.qk-on { background: #FAF3E6; padding: 0; } .qk-on #banner, .qk-on #turnTip 
 @media (max-width: 680px) { .qkx .pv { grid-template-columns: 1fr; gap: 8px; } .qkx .pv dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; } .qkx .qk-dlg { --bh: 54px; --bf: 20px; } .qkx .db { padding: 10px 8px; } }
 @media (prefers-reduced-motion: reduce) { .qkx *, .qkx *::before { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition: none !important; } }
 /* 璀璨寶石：珠寶商的暗色絨布與金框風格。所有樣式都限制在 .spx（和 body.spx-on）裡，不影響其他遊戲 */
-@font-face { font-family: "SPX Serif"; font-weight: 600; font-display: swap; src: url(splendor/fonts/serif-600.woff2?v=8d30cbd0) format("woff2"); }
-@font-face { font-family: "SPX Serif"; font-weight: 700; font-display: swap; src: url(splendor/fonts/serif-700.woff2?v=8d30cbd0) format("woff2"); }
+@font-face { font-family: "SPX Serif"; font-weight: 600; font-display: swap; src: url(splendor/fonts/serif-600.woff2?v=faa18658) format("woff2"); }
+@font-face { font-family: "SPX Serif"; font-weight: 700; font-display: swap; src: url(splendor/fonts/serif-700.woff2?v=faa18658) format("woff2"); }
 
 /* 框線都是 SVG 九宮格：角落不變形，中間隨內容伸縮 */
 .spx {
@@ -1922,7 +1922,7 @@ body.spx-on .update-bar { position: static; margin: 0; border-radius: 0; backgro
 
 /* ── 卡片 ── */
 .spx .sx-mk { display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); min-height: 0; min-width: 0; }
-.spx .sx-dk { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; min-height: 0; border: 12px solid transparent; border-image: var(--xd) 14 fill stretch; white-space: nowrap; } .spx .sx-dk::before { content: ""; position: absolute; inset: -9px; z-index: -1; background: radial-gradient(ellipse 60% 44% at 50% 50%, rgba(38, 10, 22, .94) 55%, transparent 100%), url(splendor/img/card-back.webp?v=8d30cbd0) 50% / cover no-repeat #4E1228; clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px); } .spx .sx-dk { isolation: isolate; } .spx .sx-dk > * { margin: 0 -10px; text-shadow: 0 0 3px #1D0710, 0 1px 3px #1D0710; } .spx .sx-dk .sx-rn { color: #F0CE85; line-height: 1.15; } .spx .sx-dk:disabled { filter: grayscale(.6) brightness(.7); }
+.spx .sx-dk { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; min-height: 0; border: 12px solid transparent; border-image: var(--xd) 14 fill stretch; white-space: nowrap; } .spx .sx-dk::before { content: ""; position: absolute; inset: -9px; z-index: -1; background: radial-gradient(ellipse 60% 44% at 50% 50%, rgba(38, 10, 22, .94) 55%, transparent 100%), url(splendor/img/card-back.webp?v=faa18658) 50% / cover no-repeat #4E1228; clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px); } .spx .sx-dk { isolation: isolate; } .spx .sx-dk > * { margin: 0 -10px; text-shadow: 0 0 3px #1D0710, 0 1px 3px #1D0710; } .spx .sx-dk .sx-rn { color: #F0CE85; line-height: 1.15; } .spx .sx-dk:disabled { filter: grayscale(.6) brightness(.7); }
 .spx .sx-cd { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; min-height: 0; border: 1.5px solid #9B8770; border-radius: 7px; background: linear-gradient(#2A2120, #1D1514); box-shadow: 0 2px 5px rgba(0, 0, 0, .45); } .spx .sx-cd .sx-sn { position: relative; min-height: 0; overflow: hidden; border-radius: 5px 5px 0 0; border-bottom: 1px solid #7C6648; } .spx .sx-cd .sx-si { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .spx .sx-cd img.sx-si { object-position: 50% 56%; filter: sepia(.28) brightness(.86) contrast(1.04); } .spx .sx-cd .sx-sn::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 0 0, rgba(22, 14, 12, .82), transparent 46%), radial-gradient(circle at 100% 0, rgba(22, 14, 12, .6), transparent 44%), linear-gradient(transparent 70%, rgba(22, 14, 12, .45)); } .spx .sx-cd i.sx-si { border: 0; background-color: #2C2422; }
 .spx .sx-cd > .sx-pt { position: absolute; color: #FFF6DC; text-shadow: 0 0 3px #17100E, 0 1px 3px #17100E, 0 0 6px #17100E; } .spx .sx-cd > .sx-gm { position: absolute; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .7)); } .spx .sx-cd .sx-co { display: flex; justify-content: space-evenly; align-items: center; } .spx .sx-cd .sx-co > span { display: inline-flex; align-items: center; gap: 2px; } .spx .sx-cd:hover { border-color: #E2BF78; } .spx .sx-cd.sx-no { place-items: center; grid-template-rows: 1fr; border-style: dashed; background: none; box-shadow: none; color: var(--soft); }
 .spx .sx-cd.sx-can { border-color: transparent; box-shadow: 0 0 0 1px rgba(255, 224, 138, .3), 0 0 14px rgba(255, 213, 120, .55); } .spx .sx-cd.sx-can::after { content: ""; position: absolute; inset: -3px; border: 12px solid transparent; border-image: var(--xg) 12 stretch; pointer-events: none; } .spx .sx-cd > .sx-tk { position: absolute; z-index: 1; box-shadow: 0 1px 4px rgba(0, 0, 0, .6); }
@@ -2021,7 +2021,7 @@ body.spx-on .update-bar { position: static; margin: 0; border-radius: 0; backgro
 @media (max-width: 1179px) { .spx.m-desk .sx-me.sx-pk { display: flex; } .spx.m-desk .sx-me.sx-pk .sx-acts { flex-direction: column; } .spx.m-desk .sx-me .sx-cells { width: calc(470 * var(--u)); } }
 @media (prefers-reduced-motion: reduce) { .spx, .spx *, .spx *::before, .spx *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; } }
 </style>
-<script>window.MK_VERSION="94825e6a69";</script>
+<script>window.MK_VERSION="a35a8d442c";</script>
 </head>
 <body>
 <div id="app" class="wrap"></div>
@@ -24625,11 +24625,11 @@ menu:'<path d="M24 56h192v20H24zM24 110h192v20H24zM24 164h192v20H24z"/>',
   var taking = false, take = [], back = [], sheet = "", from = "", msg = "", key = "", sent = "", sentN = 0, gid = "", prev = null, jobs = [], ann = [], annT = 0;
   var COL = ["w", "u", "g", "r", "k"], ALL = COL.concat("y"), GEM = { w: "鑽石", u: "藍寶石", g: "祖母綠", r: "紅寶石", k: "黑瑪瑙", y: "黃金" }, LV = { 1: "I", 2: "II", 3: "III" }, LVN = { 1: "一", 2: "二", 3: "三" };
   // 已經放進 img/ 的圖（build.py 自動列出來）：沒有的圖先畫一個同樣大小、同樣比例的空位，檔案放進去就會自動換上
-  var ART = " card-back crown gem-g gem-k gem-r gem-u gem-w gem-y leaf-corner merchant-0 merchant-1 merchant-2 merchant-3 noble-0 noble-1 noble-2 noble-3 noble-4 noble-5 noble-6 noble-7 noble-8 noble-9 scene-1-1 scene-1-2 scene-1-3 scene-1-4 scene-2-1 scene-2-2 scene-2-3 scene-2-4 scene-3-1 scene-3-2 scene-3-3 scene-3-4 ";
+  var ART = " card-back crown gem-g gem-k gem-r gem-u gem-w gem-y leaf-corner noble-0 noble-1 noble-2 noble-3 noble-4 noble-5 noble-6 noble-7 noble-8 noble-9 player-0 player-1 player-2 player-3 player-4 player-5 player-6 player-7 scene-1-1 scene-1-2 scene-1-3 scene-1-4 scene-2-1 scene-2-2 scene-2-3 scene-2-4 scene-3-1 scene-3-2 scene-3-3 scene-3-4 ";
   function S() { return U.S(); }
   function esc(x) { return U.esc(x); }
   function has(n) { return ART.indexOf(" " + n + " ") >= 0; }
-  function A(n) { return "splendor/img/" + n + ".webp?v=8d30cbd0"; }
+  function A(n) { return "splendor/img/" + n + ".webp?v=faa18658"; }
   function img(n, cls) { return has(n) ? '<img class="' + cls + '" src="' + A(n) + '" alt="" draggable="false">' : '<i class="sx-slot ' + cls + '" data-art="' + n + '" aria-hidden="true"></i>'; }
   function layout() { return innerWidth >= 1000 && innerHeight >= 600 ? "desk" : "phone"; }
   function bare(t) { return String(t || "").replace(/🤖/g, ""); }
@@ -24644,7 +24644,17 @@ menu:'<path d="M24 56h192v20H24zM24 110h192v20H24zM24 164h192v20H24z"/>',
   function gem(c) { return img("gem-" + c, "sx-gm sx-g-" + c); } // 大小寶石用同一張圖
   function chips(o) { return ALL.filter(function (c) { return o[c]; }).map(function (c) { return '<span class="sx-chip">' + gem(c) + num(o[c]) + "</span>"; }).join(""); }
   function tile(c, x, cls) { return '<span class="sx-dt sx-d-' + c + (cls || "") + '"><b>' + x + "</b></span>"; } // 永久折扣：每種顏色的外形也不一樣
-  function ava(P, id) { return '<span class="sxav">' + img("merchant-" + P.order.indexOf(id) % 4, "") + "</span>"; }
+  // 頭像跟著人走：同一間房裡，從第一局到再玩一次都是同一張臉；真人先挑，撞到就換下一張，所以同一局不會重複
+  var FACES = 8;
+  function faces(P) {
+    var used = {}, out = {}, bot = function (id) { return P.players[id].bot ? 1 : 0; };
+    P.order.slice().sort(function (a, b) { return bot(a) - bot(b) || (a < b ? -1 : 1); }).forEach(function (id) {
+      var t = (S().code || "") + id, h = 7, i; for (i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 9973;
+      for (i = h % FACES; used[i]; i = (i + 1) % FACES); used[i] = 1; out[id] = i;
+    });
+    return out;
+  }
+  function ava(P, id) { return '<span class="sxav">' + img("player-" + faces(P)[id], "") + "</span>"; }
   function tick() { return '<span class="sx-tk">' + ic("ok") + "</span>"; }
   function btn(label, attrs, cls) { return '<button type="button" class="sx-bt ' + (cls || "") + '" ' + attrs + "><span>" + label + "</span></button>"; }
   function lnk(id, label, a, v, extra) { return '<button type="button" id="' + id + '" class="sx-row" data-a="' + a + '"' + (v == null ? "" : ' data-v="' + v + '"') + "><span>" + label + "</span>" + (extra || "") + ic("next") + "</button>"; }
