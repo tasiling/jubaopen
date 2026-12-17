@@ -112,14 +112,16 @@ with sync_playwright() as pw:
         check(not bad, "德國心臟病：1～5 個水果都沒有被切掉（%s）" % ("一排四張" if n == 3 else "一般") + str(bad[:3] or ""))
         close(ps)
 
-    # ── 花磚物語：磁磚旁邊一點也按得到；璀璨寶石：自己排第一個 ──
+    # ── 花磚物語：磁磚旁邊一點也按得到；璀璨寶石：自己的資源固定在下面 ──
     ps = setup("azul", 3)
     t = [p for p in ps if p.locator(".az-fac .az-t[data-a]").count()][0]
     hit = t.evaluate("""() => { const b = document.querySelector('.az-fac .az-t[data-a]'), r = b.getBoundingClientRect(); return document.elementFromPoint(r.left - 8, r.top - 8) === b && document.elementFromPoint(r.right - 2, r.bottom - 2) === b; }""")
     check(hit, "花磚物語：按在磁磚外側一點也算")
     close(ps)
     ps = setup("splendor", 3)
-    check(all("（你）" in p.inner_text(".sp-pl >> nth=0") for p in ps), "璀璨寶石：每個人都看到自己排第一個")
+    names = ("全零", "弟弟", "妹妹")
+    check(all(p.locator(".sx-me .sx-i").count() == 1 and p.evaluate("[...document.querySelectorAll('.sx-strip .sx-nm')].map(e => e.textContent).sort().join()") == ",".join(sorted(n for n in names if n != names[i])) for i, p in enumerate(ps)), "璀璨寶石：自己的資源固定在下面，上面一列是其他玩家")
+    check(all(p.evaluate("document.documentElement.scrollHeight <= innerHeight && document.querySelector('.sx-app').scrollHeight <= innerHeight") for p in ps), "璀璨寶石：手機一頁放得下，不用捲動")
     close(ps)
 
     # ── 房主選電腦的思考時間：等待室、玩到一半都能改，下次開房間還記得 ──
