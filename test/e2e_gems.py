@@ -3,7 +3,7 @@ import sys, time, urllib.request
 from playwright.sync_api import sync_playwright
 
 BASE = "http://localhost:8800"
-SHOTS = "/home/claude/musickill2/shots/"
+SHOTS = "/tmp/rshots/"; __import__("os").makedirs(SHOTS, exist_ok=True)
 errs, fails = [], []
 def check(c, label):
     print(("✔ " if c else "✘ ") + label, flush=True)
@@ -48,47 +48,46 @@ with sync_playwright() as pw:
     def close(ps):
         for p in ps: p.close()
 
-    # ── 璀璨寶石 ──
+    # ── 璀璨寶石（更完整的檢查在 test/e2e_splendor.py）──
+    def turn(p): return "輪到你" in (p.inner_text(".sx-turn") if p.locator(".sx-turn").count() else "")
+    def my_turn(ps, n=60):
+        for _ in range(n):
+            for p in ps:
+                if turn(p): return p
+            time.sleep(0.3)
+        return None
     ps = setup("splendor", 2, bots=1); a, b = ps
-    a.wait_for_selector(".sp-market", timeout=8000)
-    check(a.locator(".sp-market .sp-card:not(.empty)").count() == 12, "璀璨寶石：翻開 12 張發展卡")
-    check(a.locator(".sp-noble").count() == 4, "璀璨寶石：3 個位子，4 位貴族")
-    check(a.locator(".sp-pile").count() == 6, "璀璨寶石：6 堆寶石（含黃金）")
-    t = None
-    for _ in range(40):
-        t = mine(ps)
-        if t: break
-        time.sleep(0.4)
+    a.wait_for_selector(".sx-mk", timeout=8000)
+    check(a.locator(".sx-mk .sx-cd:not(.sx-no)").count() == 12, "璀璨寶石：翻開 12 張發展卡")
+    check(a.locator(".sx-nb").count() == 4, "璀璨寶石：3 個位子，4 位貴族")
+    check(a.locator(".sx-bk button").count() == 6, "璀璨寶石：6 堆寶石（含黃金）")
+    t = my_turn(ps)
     check(t is not None, "璀璨寶石：輪到真人")
     if t:
-        for c in ("w", "u", "g"): t.click("[data-a=\"x.gem\"][data-v=%s]" % c)
-        check("鑽石、藍寶石、祖母綠" in t.inner_text(".sp-take"), "璀璨寶石：選 3 個不同顏色")
-        t.click("[data-a=\"x.takeGo\"]")
-        check(wait_for(lambda: "拿了 鑽石、藍寶石、祖母綠" in t.inner_text(".desc")), "璀璨寶石：拿寶石，大家看到紀錄")
-        me = t.evaluate("() => MK_TEST_ROOM((r) => r.players.map(p => p.id))")
-    t2 = None
-    for _ in range(60):
-        t2 = mine(ps)
-        if t2: break
-        time.sleep(0.4)
+        for c in ("w", "u", "g"): t.click("#sxg-" + c)
+        check("3/3" in t.inner_text(".sx-cnt") and "".join(t.text_content(".sx-hold").split()) == "持有03／10", "璀璨寶石：選 3 個不同顏色，寫出拿完有幾個")
+        t.click("#sxb-go")
+        check(wait_for(lambda: "拿了 鑽石、藍寶石、祖母綠" in t.evaluate("() => (document.querySelector('.sx-ev') || {}).textContent || ''") or any("拿了 鑽石、藍寶石、祖母綠" in x for x in a.evaluate("() => MK_TEST_ROOM(r => r.log.map(l => l.text))"))), "璀璨寶石：拿寶石，留下紀錄")
+    t2 = my_turn(ps)
     if t2:
-        t2.locator(".sp-market .sp-card[data-a]").first.click()
-        check(wait_for(lambda: t2.locator(".sp-panel").count() == 1), "璀璨寶石：點卡片出現買下／保留")
-        t2.click("[data-a=\"x.reserve\"]")
-        check(wait_for(lambda: t2.locator(".sp-pl.mine .sp-res .sp-card").count() == 1), "璀璨寶石：保留的卡出現在自己的區域")
-    a.evaluate("""() => MK_TEST_ROOM((r, M) => { const ms = r.ms, p = r.players[0].id; ms.P[p].tok = { w: 4, u: 4, g: 2, r: 0, k: 0, y: 0 }; ms.turn = p; ms.k = ms.order.indexOf(p); ms.step = 'act'; r.clearTimer(); })""")
+        t2.locator(".sx-mk button.sx-cd").first.click()
+        check(wait_for(lambda: t2.locator("#sxq-card").count() == 1), "璀璨寶石：點卡片從下方拉出買下／保留")
+        t2.click("#sxb-rsv")
+        check(wait_for(lambda: "1/3" in t2.inner_text(".sx-rv1")), "璀璨寶石：保留之後，自己的保留變成 1/3")
+    a.evaluate("""() => MK_TEST_ROOM((r, M) => { const ms = r.ms, p = r.players[0].id; ms.P[p].tok = { w: 4, u: 4, g: 2, r: 0, k: 0, y: 0 }; 'wugrk'.split('').forEach(c => { ms.bank[c] = Math.max(ms.bank[c], 2); }); ms.turn = p; ms.k = ms.order.indexOf(p); ms.step = 'act'; r.clearTimer(); })""")
     a.wait_for_timeout(400)
-    for c in ("r", "k", "w"): a.click("[data-a=\"x.gem\"][data-v=%s]" % c)
-    a.click("[data-a=\"x.takeGo\"]")
-    check(wait_for(lambda: "還回去" in a.inner_text(".sp-pl.mine")), "璀璨寶石：超過 10 個要選寶石還回去")
-    check("要還 3 個" in a.inner_text(".sp-pl.mine"), "璀璨寶石：寫出要還幾個")
-    for c in ("w", "w", "u"): a.locator(".sp-pl.mine [data-a=\"x.back\"][data-v=%s]" % c).click()
+    for c in ("r", "k", "w"): a.click("#sxg-" + c)
+    check("要還 3 個" in a.inner_text(".sx-msg"), "璀璨寶石：拿之前就提醒會超過、要還幾個")
+    a.click("#sxb-go")
+    check(wait_for(lambda: "寶石超過 10 個" in a.inner_text(".sx-pick")), "璀璨寶石：超過 10 個要選寶石還回去")
+    check("還差 3 個" in a.inner_text(".sx-msg"), "璀璨寶石：寫出要還幾個")
+    for c in ("w", "w", "u"): a.click("#sxb-" + c)
     a.wait_for_timeout(300)
     a.screenshot(path=SHOTS + "gems_splendor.png", full_page=True)
-    a.click("[data-a=\"x.backGo\"]")
+    a.click("#sxb-go")
     check(wait_for(lambda: a.evaluate("() => MK_TEST_ROOM((r, M) => M.splendor.tokCount(r.ms.P[r.players[0].id]))") == 10), "璀璨寶石：還完剩 10 個")
     a.evaluate("() => MK_TEST_ROOM((r, M) => { M.splendor.endGame(r); })")
-    check(wait_for(lambda: a.locator(".ranklist").count() == 1, 6000), "璀璨寶石：結束畫面有排名")
+    check(wait_for(lambda: a.locator(".sx-rank li").count() == 3, 6000), "璀璨寶石：結束畫面有排名")
     close(ps)
 
     # ── 花磚物語 ──
