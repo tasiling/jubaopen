@@ -1227,128 +1227,131 @@ body.bw-on { background: #171210 url(brew/img/wood.webp) 0 0 / 304px; } body.bw-
   @media (min-height: 740px) { .tb-acts.more .tbb { min-height: 48px; } .ev-card { min-height: 118px; } .ev-card small { -webkit-line-clamp: 4; } .tb-main { gap: 10px; } }
   @media (min-width: 700px) and (min-height: 700px) { .tbx { max-width: 680px; padding-top: 10px; } .tb-say h2 { font-size: 22px; } .tb-dock { border: 1px solid var(--line); border-radius: 18px; margin: 0 0 12px; } .tb-now { margin: 0; } .tb-main { padding: 10px 0; } .tb-dlg { align-self: center; border-radius: 20px; border-bottom: 1px solid #4c3a8a; } .tbx-layer { align-items: center; } }
   @media (prefers-reduced-motion: reduce) { .ev-sp.lit, .tb-dlg, .tb-now .tb-clock, .tb-clock.think i, .tb-bar.think i { animation: none !important; } }
-  /* ═════ 風聲：賽博龐克（src/fs/）。薄荷綠＝現在該看、該按的；粉紅＝紅情報、藍＝藍情報、雜訊＝假情報 ═════ */
-  @font-face { font-family: "fzNum"; src: url("fs/fonts/num.woff2?v=6569feb6") format("woff2"); font-display: swap; unicode-range: U+2F-39; }
-  body.fz-on { --mint: #97ffdc; --pap: #edf2ee; --dk: #101719; --pn: #1a2325; --pn2: #1b2629; --lit: #142e27; --cR: #ff51ab; --cB: #3acaff; --ln2: #46575a; --tx: #eef4f0; --mt: #a9b8b3; background: var(--dk); color: var(--tx); padding: 0; overscroll-behavior: none; }
-  body.fz-on::before, .fz-on #turnTip, .fz-on #banner { display: none !important; } .fz-on #app { max-width: none; padding: 0; margin: 0; } .fz-on .update-bar { margin: 0; border-radius: 0; top: 0; height: 52px; padding: 6px 12px; } .fz-on .update-bar + .tbx.fz { height: calc(100vh - 52px); height: calc(100dvh - 52px); }
-  .fi { width: 1.15em; height: 1.15em; fill: currentColor; flex: none; vertical-align: -.2em; }
-  .tbx.fz { max-width: 720px; background: var(--dk); padding: env(safe-area-inset-top) 0 0; font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; min-height: 520px; }
-  .fz h1, .fz h2, .fz h3 { text-shadow: none; margin: 0; }
+  /* ═════ 風聲（src/fs/）。冷銀白＝現在該看、該按的；粉紅＝紅情報、藍＝藍情報、黑白雜訊＝假情報 ═════ */
+  @font-face { font-family: "fzNum"; src: url("fs/fonts/num.woff2?v=5872d324") format("woff2"); font-display: swap; unicode-range: U+2F-39; }
+  body.fz-on { --sv: #DDE5E8; --ink: #0A0F12; --p1: #10181B; --p2: #182225; --ln: #5C6C72; --tx: #EEF3F4; --mt: #A9B7BC; --cR: #FF4FA8; --cB: #3AC8FF; background: var(--ink); color: var(--tx); padding: 0; position: fixed; inset: 0; overflow: hidden; overscroll-behavior: none; }
+  html:has(body.fz-on) { background: #0A0F12; }
+  body.fz-on::before, .fz-on #turnTip, .fz-on #banner { display: none !important; } .fz-on #app { max-width: none; padding: 0; margin: 0; height: 100%; overflow: hidden auto; overscroll-behavior: none; }
+  .fz-on .update-bar { margin: 0; border-radius: 0; top: 0; height: 52px; padding: 6px 12px; } .fz-on .update-bar + .tbx.fz { height: calc(100vh - 52px); height: calc(100svh - 52px); }
+  .fi { width: 1.15em; height: 1.15em; fill: currentColor; flex: none; vertical-align: -.2em; } .fz-on button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  /* 高度用 svh：手機網址列伸縮時版面不會跟著跳 */
+  .tbx.fz { position: relative; max-width: 720px; height: 100vh; height: 100svh; min-height: 560px; background: var(--ink); padding: env(safe-area-inset-top) 0 0; font-family: "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", system-ui, sans-serif; }
+  .fz h1, .fz h2, .fz h3 { text-shadow: none; margin: 0; } .fz .dko { display: none !important; } .tb-dock.busy .fs-hand { opacity: .45; pointer-events: none; }
 
-  .goal { padding: 10px 12px; border-radius: 12px; border-left: 4px solid var(--fc); background: rgba(255,255,255,.06); font-size: 14.5px; } .goal > b { color: var(--fc); font-size: 17px; margin-right: 8px; }
-  .fs-sk b { font-size: 14.5px; } .fs-sk em { font-style: normal; font-size: 12px; color: #8cc4d0; margin-left: 2px; } .fs-sk.u em { color: #ffc98a; } .fs-sk p { font-size: 13.5px; color: #cfc5ee; line-height: 1.55; } .fs-who { display: grid; gap: 8px; } .fs-who .why { color: #ffc98a; } .fs-sec { padding: 8px 12px; border-radius: 12px; background: #10283c; } .fs-sec h4 { margin-top: 0; }
-  .fs-intro .db { padding-top: 18px; } .fs-intro small { color: var(--mute); } .fs-intro h3 { font-size: 24px; color: var(--fc); margin-top: 0; } .fs-intro .stp { list-style: none; padding: 0; counter-reset: s; } .fs-intro .stp li { display: grid; grid-template-columns: 26px 1fr; column-gap: 8px; } .fs-intro .stp li::before { counter-increment: s; content: counter(s); grid-row: span 2; width: 24px; height: 24px; border-radius: 50%; background: var(--warn); color: #241500; font-weight: 800; text-align: center; line-height: 24px; font-size: 13px; }
-  .tb-dock.busy .fs-hand { opacity: .45; pointer-events: none; }
+  /* 標題列 */
+  .fz-top { flex: none; height: 46px; display: flex; align-items: center; gap: 10px; background: var(--sv); color: var(--ink); font-size: 14.5px; padding-right: 4px; position: relative; z-index: 7; } .fz-top h1 { height: 100%; width: 95px; padding-left: 9px; display: flex; align-items: center; background: var(--ink); color: var(--sv); clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%); flex: none; } .fz-lg { width: 70px; height: 27px; fill: currentColor; }
+  .fz-top > span { white-space: nowrap; } .fz-top .pr { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; } .fz-top nav { display: flex; } .fz-top nav button { height: 44px; min-width: 42px; padding: 0 6px; border: 0; background: none; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer; } .fz-top .mn .fi, .fz-top .vo .fi { width: 22px; height: 22px; }
 
-  /* 標題列：深色斜角放標誌，其餘米白 */
-  .fz-top { flex: none; height: 44px; display: flex; align-items: center; gap: 10px; background: var(--pap); color: #10201c; font-size: 13px; font-weight: 700; padding-right: 6px; position: relative; z-index: 2; } .fz-top h1 { height: 100%; width: 106px; padding: 0 20px 0 8px; display: flex; align-items: center; background: var(--dk); color: var(--mint); clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%); } .fz-lg { width: 78px; height: 32px; fill: currentColor; }
-  .fz-top > span { white-space: nowrap; } .fz-top > span i { font-style: normal; font-weight: 400; } .fz-top .pr { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; } .fz-top nav { display: flex; } .fz-top nav button { min-height: 44px; min-width: 40px; padding: 0 7px; border: 0; background: none; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; } .fz-top .mn .fi { width: 22px; height: 22px; } .fz .dko { display: none !important; }
+  /* 頭像、人像 */
+  .fz-face { display: block; position: relative; width: var(--av, 44px); height: var(--av, 44px); border-radius: 50%; overflow: hidden; background: var(--sv); flex: none; } .fz-face img { width: 108%; height: 108%; margin: -4%; display: block; object-fit: cover; mix-blend-mode: multiply; } .fz-face.ink { background: #22302f; } .fz-face.ink i { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; font-weight: 900; font-size: calc(var(--av, 44px) * .5); color: #8fa1a6; }
+  .fs-nv { display: inline-flex; gap: 2.5px; vertical-align: middle; } .fs-nv i { width: 8px; height: 13px; background: #3C4B51; transform: skewX(-14deg); } .fs-nv i.on { background: var(--sv); }
+  .fs-intel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; height: 24px; } .fs-intel i { font-style: normal; font-weight: 800; font-size: 15px; line-height: 1; display: flex; align-items: center; justify-content: center; gap: 3px; border: 1px solid var(--c); color: var(--c); background: var(--k); } .fs-intel .fi { width: 1em; height: 1em; } .fs-intel .cR { --c: var(--cR); --k: #33132A; } .fs-intel .cB { --c: var(--cB); --k: #0D2A38; } .fs-intel .cK { --c: #7E8C91; --k: repeating-linear-gradient(-12deg, #1C2225 0 2px, #0A0D0F 2px 5px); color: #fff; } .fs-intel .zero { opacity: .62; } .fs-intel .hot { box-shadow: 0 0 0 2px var(--sv); z-index: 1; }
 
-  /* 牌桌 */
-  .fz-table.tb-main { position: relative; flex: 1 1 0; min-height: 250px; padding: 0; overflow: hidden; display: block; container-type: size; background: #0f1417 url("fs/img/bg.webp?v=6569feb6") center / cover; --av: 50px; --sw: 138px; }
-  .fz-net { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; } .fz-net path { fill: none; stroke: #b9c4c0; stroke-width: 1.6; opacity: .75; } .fz-net .ar { fill: #dfe7e3; stroke: none; opacity: .95; } .fz-net .on { stroke: var(--mint); stroke-width: 3; opacity: 1; } .fz-net .pd { stroke: var(--mint); stroke-width: 2; stroke-dasharray: 5 6; opacity: 1; animation: fzDash .8s linear infinite; } @keyframes fzDash { to { stroke-dashoffset: -11; } }
-  .fz-pk { position: absolute; z-index: 4; width: 30px; height: 30px; margin: -15px 0 0 -15px; display: grid; place-items: center; background: var(--dk); border: 2px solid var(--mint); color: var(--mint); box-shadow: 0 0 12px rgba(151,255,220,.75); font-size: 17px; transition: left .55s cubic-bezier(.5,0,.2,1), top .55s cubic-bezier(.5,0,.2,1); pointer-events: none; }
-  .fz-face { display: block; position: relative; width: var(--av, 72px); height: var(--av, 72px); border-radius: 50%; overflow: hidden; background: #eef2f0; flex: none; } .fz-face img { width: 108%; height: 108%; margin: -4%; display: block; object-fit: cover; } .fz-face.ink { background: #22302f; } .fz-face.ink i { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; font-weight: 900; font-size: calc(var(--av, 72px) * .5); color: #8fa8a1; }
-  .fz-pic { display: block; position: relative; overflow: hidden; aspect-ratio: 1; background: #eef2f0; clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px)); } .fz-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .tbx .fz-table .fs-seat { position: absolute; z-index: 2; width: var(--sw); transform: translate(-50%, -50%); padding: 0; border: 0; border-radius: 0; background: none; animation: none; display: grid; grid-template-columns: var(--av) minmax(0, 1fr); grid-template-rows: auto auto auto; text-align: left; cursor: pointer; gap: 0; overflow: visible; box-shadow: none; opacity: 1; }
-  .fs-seat .fz-face { grid-row: 1 / 3; z-index: 2; box-shadow: 0 0 0 2px var(--dk), 0 0 0 4px #c3cfcb; } .fz-table .fs-seat > span { max-width: none; }
-  .fs-seat .np { display: flex; align-items: center; gap: 5px; height: 25px; margin-left: -6px; padding: 0 12px 0 11px; background: var(--pap); color: #0f1d1a; clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); white-space: nowrap; overflow: hidden; } .fz-table .fs-seat .nm { font-size: 14.5px; font-weight: 800; flex: 0 0 auto; max-width: 76%; overflow: hidden; text-overflow: ellipsis; } .fz-table .fs-seat .ch { color: #33443f; font-size: 12px; flex: 1 1 0; overflow: hidden; } .tbx .fz-table .fs-seat.mine { width: calc(var(--sw) + 30px); } .fs-seat .ch s { display: none; } .fz-table .fs-seat .fid { font-size: 12px; background: #10201c; padding: 0 4px; }
-  .fz-table .fs-seat .hn { display: flex; justify-content: flex-start; align-items: center; gap: 4px; height: 23px; margin-left: -6px; padding: 0 8px 0 12px; background: rgba(13,20,21,.93); color: var(--tx); font-size: 13.5px; clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%); } .fs-seat .hn .fs-nv { margin-left: 5px; }
-  .fs-seat .bt { position: absolute; z-index: 3; left: calc(var(--av) - 17px); top: calc(var(--av) - 17px); width: 17px; height: 17px; display: grid; place-items: center; border-radius: 50%; background: var(--dk); font-size: 11px; } .fs-seat .bt .fi { width: 14px; height: 14px; color: var(--mint); }
-  .fz .fs-nv { display: inline-flex; gap: 1.5px; position: relative; padding: 1.5px; border: 1.5px solid #9fb2ac; margin-right: 3px; } .fz .fs-nv::after { content: ""; position: absolute; right: -4px; top: 25%; bottom: 25%; width: 2.5px; background: #9fb2ac; } .fz .fs-nv i { width: 4.5px; height: 8px; border: 0; border-radius: 0; background: #33443f; } .fz .fs-nv i.on { background: var(--mint); }
-  .fs-intel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; } .fz-table .fs-seat .fs-intel { grid-column: 1 / 3; height: 23px; margin: 4px 6px 0 4px; z-index: 3; } .fs-intel i { font-style: normal; font-weight: 800; font-size: 14.5px; line-height: 1; display: flex; align-items: center; justify-content: center; gap: 5px; border: 1.5px solid; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%); height: 100%; min-height: 21px; padding: 0 4px; }
-  .fs-intel .cR { color: #ff74bb; background: #2a1522; border-color: var(--cR); } .fs-intel .cB { color: #5dd3ff; background: #0b2433; border-color: var(--cB); } .fs-intel .cK { color: #fff; background: repeating-linear-gradient(165deg, #07090a 0 5px, #262b2c 5px 7px); border-color: #e4eae7; } .fs-intel .zero { opacity: .62; } .fs-intel .hot { border: 2.5px solid var(--mint); color: #fff; opacity: 1; }
-  .fz-table .fs-seat .st { position: absolute; z-index: 4; top: auto; right: auto; left: 50%; bottom: -14px; transform: translateX(-50%); padding: 0 12px; font-size: 12px; font-weight: 800; line-height: 18px; border-radius: 0; background: var(--pap); color: #0f1d1a; clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 6px 100%); white-space: nowrap; display: flex; align-items: center; gap: 3px; } .fs-seat .st .fi { width: 14px; height: 14px; }
-  .n5 .fs-seat .st, .n6 .fs-seat .st, .fs-seat.mine .st { bottom: auto !important; top: -9px !important; left: auto !important; right: 6px; transform: none !important; }
-  .n5 .fs-seat .st, .n6 .fs-seat .st { right: -4px; padding: 0 9px; font-size: 11.5px; line-height: 16px; } .n5 .fs-seat.can:not(.mine) .st, .n6 .fs-seat.can:not(.mine) .st { display: none; }
-  .fz-table .fs-seat.mine .st { top: -16px !important; right: 14px; }
-  .fs-seat.turn .fz-face, .fs-seat.at .fz-face, .fs-seat.can .fz-face { box-shadow: 0 0 0 2px var(--dk), 0 0 0 4.5px var(--mint), 0 0 14px 4px rgba(151,255,220,.45); } .fs-seat.turn .np, .fs-seat.at .np, .fs-seat.can .np, .fz-table .fs-seat.turn .st, .fz-table .fs-seat.at .st, .fz-table .fs-seat.can .st { background: var(--mint); } .fs-seat.hit .fz-face { box-shadow: 0 0 0 2px var(--dk), 0 0 0 4.5px #ffd36a; } .fz-table .fs-seat.hit .st, .fz-table .fs-seat.dying .st { background: #ffd36a; }
-  .tbx .fz-table .fs-seat.dead { filter: grayscale(1) brightness(.55); } .tbx .fz-table .fs-seat.off { opacity: .42; } .tbx .fz-table .fs-seat.can { z-index: 5; } .fs-seat.can .fz-face { animation: fzCan .8s ease-in-out infinite alternate; } @keyframes fzCan { from { box-shadow: 0 0 0 2px var(--dk), 0 0 0 4px var(--mint); } to { box-shadow: 0 0 0 2px var(--dk), 0 0 0 6px var(--mint), 0 0 18px 7px rgba(151,255,220,.6); } }
+  /* ── 牌桌 ──  所有尺寸乘上 --s（board.js 依桌面大小算） */
+  .fz-table.tb-main { position: relative; flex: 1 1 0; min-height: 0; padding: 0; overflow: hidden; display: block; background: #0D1418 url("fs/img/bg-m.webp?v=5872d324") center / cover; }
+  .fz-net { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } .fz-net path { fill: none; stroke-linejoin: bevel; }
+  .fz-net .a { stroke: #92A3AA; stroke-width: calc(6px * var(--s)); } .fz-net .b { stroke: #0C1215; stroke-width: calc(3.4px * var(--s)); } .fz-net .fl { stroke: #CBD6DA; stroke-width: 1.8; stroke-dasharray: 2.5 15.5; animation: fzFl 1.1s linear infinite; } .fz-net .fl.r { animation-direction: reverse; } @keyframes fzFl { from { stroke-dashoffset: 18; } to { stroke-dashoffset: 0; } }
+  .fz-net .tr { stroke: rgba(221,229,232,.5); stroke-width: calc(3.4px * var(--s)); } .fz-net .go { stroke: #fff; stroke-width: calc(4px * var(--s)); } .fz-net .go0 { stroke: rgba(221,229,232,.22); stroke-width: calc(12px * var(--s)); } .fz-net .nx { stroke: #0C1215; stroke-width: calc(7px * var(--s)); } .fz-net .nx2 { stroke: var(--sv); stroke-width: calc(2.6px * var(--s)); stroke-dasharray: 9 4 2.5 4; animation: fzNx .9s linear infinite; } @keyframes fzNx { from { stroke-dashoffset: 19.5; } to { stroke-dashoffset: 0; } } .fz-net .hd { fill: #fff; stroke: #0C1215; stroke-width: 1.5; } .fz-net .hd.n { fill: var(--sv); }
+  .fz-pk { position: absolute; z-index: 7; width: calc(30px * var(--s)); height: calc(28px * var(--s)); transform: translate(-50%, -50%); display: grid; place-items: center; background: var(--ink); border: 1.5px solid var(--sv); color: #fff; font-size: calc(19px * var(--s)); pointer-events: none; }
+  .tbx .fz-table .fs-seat { position: absolute; z-index: var(--z, 2); display: block; padding: 0; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; animation: none; transform: none; text-align: left; cursor: pointer; overflow: visible; opacity: 1; max-width: none; min-height: 0; --av: calc(44px * var(--s)); } .fs-seat > span { position: absolute; max-width: none; }
+  .fs-seat .fz-face { position: absolute; z-index: 1; left: 0; top: 0; box-shadow: 0 0 0 1.5px var(--sv), 0 0 0 4px var(--ink); }
+  .fs-seat .np { left: calc(24px * var(--s)); right: 0; top: 0; height: calc(22px * var(--s)); padding: 0 calc(9px * var(--s)) 0 calc(27px * var(--s)); background: var(--sv); color: var(--ink); clip-path: polygon(0 0, 100% 0, calc(100% - 8px * var(--s)) 100%, 0 100%); display: flex; align-items: center; gap: calc(4px * var(--s)); white-space: nowrap; overflow: hidden; } .fs-seat .nm { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: calc(14.5px * var(--s)); font-weight: 800; } .fs-seat .ch { flex: 0 1000 auto; min-width: 0; overflow: hidden; font-size: calc(12.5px * var(--s)); color: #26343a; } .fs-seat .ch s { display: none; text-decoration: none; } .fs-seat u { flex: none; text-decoration: none; background: var(--ink); color: var(--sv); font-size: calc(12.5px * var(--s)); font-weight: 800; padding: 0 calc(4px * var(--s)); line-height: calc(17px * var(--s)); } @media (max-width: 899px) { .fs-seat .fid em { display: none; } .fs-seat .fid .fi { width: 1.25em; height: 1.25em; } }
+  .fs-seat .fid em { font-style: normal; } .fs-seat .fid { flex: none; margin-left: auto; display: flex; align-items: center; gap: 2px; background: var(--ink); padding: 0 4px; font-size: calc(11.5px * var(--s)); line-height: calc(17px * var(--s)); font-weight: 700; }
+  .fs-seat .hn { left: calc(24px * var(--s)); right: 0; top: calc(22px * var(--s)); height: calc(18px * var(--s)); padding-left: calc(27px * var(--s)); background: var(--p1); border-bottom: 1px solid #8C9CA2; display: flex; align-items: center; gap: calc(4px * var(--s)); font-size: calc(13.5px * var(--s)); font-weight: 700; color: var(--tx); } .fs-seat .hn > i { font-style: normal; } .fs-seat .hn .fi { width: 1.05em; height: 1.05em; } .fs-seat .fs-nv { margin-left: calc(5px * var(--s)); } .fs-seat .fs-nv i { width: calc(5px * var(--s)); height: calc(10px * var(--s)); }
+  .fs-seat .fs-intel { left: 0; right: 0; top: calc(43px * var(--s)); height: calc(23px * var(--s)); } .fs-seat .fs-intel i { font-size: calc(15px * var(--s)); }
+  .fs-seat .bt { z-index: 2; left: calc(var(--av) - 15px * var(--s)); top: calc(var(--av) - 17px * var(--s)); width: calc(16px * var(--s)); height: calc(16px * var(--s)); display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: var(--sv); } .fs-seat .bt .fi { width: calc(13px * var(--s)); height: calc(13px * var(--s)); }
+  .fz-table .fs-seat .st { z-index: 3; right: calc(2px * var(--s)); top: calc(67px * var(--s)); height: calc(17px * var(--s)); padding: 0 calc(6px * var(--s)); background: var(--sv); color: var(--ink); font-size: calc(12.5px * var(--s)); font-weight: 800; display: flex; align-items: center; gap: calc(3px * var(--s)); white-space: nowrap; border-radius: 0; line-height: 1; } .fs-seat .st .fi { width: 1em; height: 1em; } .fz-table .fs-seat .st.B { background: var(--cB); } .fz-table .fs-seat .st.R { background: var(--cR); } .fz-table .fs-seat.mine .st { top: calc(-19px * var(--s)); right: calc(10px * var(--s)); }
+  .fz-table .fs-seat.mine.at .st { right: calc(-30px * var(--s)); }
+  @media (max-width: 899px) { .fz-table.n6 .fs-seat.mine.at .st { display: none; } }
+  .fs-seat.turn .fz-face, .fs-seat.at .fz-face { box-shadow: 0 0 0 3px #fff, 0 0 0 5.5px var(--ink), 0 0 14px 5px rgba(221,229,232,.65); } .fs-seat.hit .fz-face, .fs-seat.can .fz-face { animation: fzAim .9s steps(2) infinite; } @keyframes fzAim { 0%, 100% { box-shadow: 0 0 0 3px #fff, 0 0 0 5.5px var(--ink); } 50% { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--ink), 0 0 0 8.5px #fff; } }
+  .tbx .fz-table .fs-seat.dead .fz-face, .fs-seat.dead .hn, .fs-seat.dead .fs-intel, .fs-seat.dead .bt { filter: grayscale(1) brightness(.45); } .fs-seat.dead .np { background: #5C686D; color: var(--ink); } .fz-table .fs-seat.dead .st { background: #2A3439; color: var(--tx); } .tbx .fz-table .fs-seat.off { opacity: .38; } .tbx .fz-table .fs-seat.can { z-index: 8; }
 
-  /* 正中間：正在發生的事。由後往前：兩圈會轉的刻度環 → 四個角的鎖定框 → 切角加缺口的面板（.hd 是亮邊，.in 是深底） */
-  .fz-mid { --hc: var(--mint); --cut: 16px; --nt: 4px; --sh: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(50% - 6px), calc(100% - var(--nt)) calc(50% - 2px), calc(100% - var(--nt)) calc(50% + 18px), 100% calc(50% + 22px), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, calc(50% + 21px) 100%, calc(50% + 17px) calc(100% - var(--nt)), calc(50% - 17px) calc(100% - var(--nt)), calc(50% - 21px) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 calc(50% + 22px), var(--nt) calc(50% + 18px), var(--nt) calc(50% - 2px), 0 calc(50% - 6px), 0 var(--cut));
-    position: absolute; z-index: 1; left: 50%; top: 47%; width: min(26%, 260px); transform: translate(-50%, -50%); text-align: center; } .n2 .fz-mid { top: 36%; } .n3 .fz-mid { top: 50%; } .fz-mid.off { --hc: #c3cfca; }
-  .fz-mid::before { content: ""; position: absolute; inset: -34px -26px; background: radial-gradient(closest-side, rgba(9,15,16,.82) 60%, transparent); }
-  .fz-rg { position: absolute; left: 50%; top: 50%; width: calc(100% + 62px); aspect-ratio: 1; margin: calc(-50% - 31px) 0 0 calc(-50% - 31px); fill: none; stroke: var(--hc); opacity: .75; animation: fzSpin 40s linear infinite; } .fz-rg.b { opacity: .42; animation-duration: 26s; animation-direction: reverse; } .fz-mid.off .fz-rg { opacity: .45; } .fz-mid.off .fz-rg.b { opacity: .28; } @keyframes fzSpin { to { transform: rotate(360deg); } }
-  .fz-mid > i { --c: calc(var(--cut) + 6px); position: absolute; width: calc(var(--cut) + 17px); height: calc(var(--cut) + 17px); left: -7px; top: -7px; background: var(--hc); clip-path: polygon(var(--c) 0, 100% 0, 100% 2px, calc(var(--c) + 1px) 2px, 2px calc(var(--c) + 1px), 2px 100%, 0 100%, 0 var(--c)); } .fz-mid > i:nth-of-type(2n) { left: auto; right: -7px; transform: scaleX(-1); } .fz-mid > i:nth-of-type(n+3) { top: auto; bottom: -7px; transform: scaleY(-1); } .fz-mid > i:nth-of-type(4) { transform: scale(-1); }
-  .fz-mid .hd { position: relative; padding: 1.5px; background: var(--hc); clip-path: var(--sh); } .fz-mid .in { position: relative; padding-bottom: 13px; background: repeating-linear-gradient(0deg, rgba(151,255,220,.055) 0 1px, transparent 1px 4px), linear-gradient(#12302a, #0a1314 62%); clip-path: var(--sh); } .fz-mid .in::after { content: ""; position: absolute; left: 50%; bottom: 7px; width: 25px; height: 3px; margin-left: -12.5px; background: repeating-linear-gradient(90deg, var(--hc) 0 5px, transparent 5px 10px); }
-  .fz-mid h3 { font-size: 14.5px; line-height: 28px; white-space: nowrap; background: var(--hc); color: #08211a; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 3px; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px)); } .fz-mid .tx { position: relative; padding: 5px 7px 0; } .fz-mid b { display: block; font-size: 14.5px; line-height: 1.35; overflow-wrap: anywhere; } .fz-mid p { font-size: 13.5px; font-weight: 700; line-height: 1.5; margin: 0; color: var(--hc); } .fz-mid small { display: block; font-size: 12px; line-height: 1.4; color: #d3ded9; } .fz-mid .fz-art { position: absolute; left: 50%; top: 34px; bottom: 12px; width: 80%; min-height: 0; transform: translateX(-50%); color: var(--hc); opacity: .2; }
-  .fz-mid em, .fs-card em { font-style: normal; display: inline-flex; align-items: center; gap: 3px; font-weight: 800; color: #14070f; padding: 0 6px; } .fz em.cR, .fs-card.cR em { background: var(--cR); } .fz em.cB, .fs-card.cB em { background: var(--cB); color: #04202c; } .fz em.cK, .fs-card.cK em { color: #fff; background: repeating-linear-gradient(165deg, #07090a 0 6px, #2b3132 6px 9px); box-shadow: inset 0 0 0 1.5px #e4eae7; }
-  .fz-over { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; background: rgba(9,15,16,.84); overflow-y: auto; padding: 10px; } .fz-over .fs-row { gap: 8px; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; } .fz-over .fs-card { width: 82px; min-height: 138px; } .fz-over .fs-card .fz-art { width: 54px; min-height: 44px; }
-  @container (max-height: 322px) { .n5 .fs-seat, .n6 .fs-seat { --av: 40px; } .n5 .np, .n6 .np { height: 20px; } .fz-table.n5 .fs-seat .nm, .fz-table.n6 .fs-seat .nm { font-size: 13px; } .fz-table.n5 .fs-seat .hn, .fz-table.n6 .fs-seat .hn { height: 19px; font-size: 12px; } .fz-table.n5 .fs-intel, .fz-table.n6 .fs-intel { height: 19px; margin-top: 1px; } .n5 .fs-intel i, .n6 .fs-intel i { min-height: 19px; font-size: 13px; } .n5 .fz-mid small, .n6 .fz-mid small { display: none; } }
-  @container (max-height: 285px) { .fs-seat { --av: 42px; } .np { height: 21px !important; } .fz-table .fs-seat .hn { height: 20px; } .fz-table .fs-seat .fs-intel { height: 20px; margin-top: 2px; } .fs-intel i { min-height: 20px; font-size: 13px; } }
+  /* 正中間：正在發生的事 */
+  .fz-mid { position: absolute; z-index: 1; text-align: center; } .fz-mid .wv { display: none; } .fz-mid h3 { height: calc(31px * var(--s)); display: flex; align-items: center; justify-content: center; gap: calc(5px * var(--s)); font-size: calc(16px * var(--s)); font-weight: 900; white-space: nowrap; background: var(--sv); color: var(--ink); clip-path: polygon(calc(8px * var(--s)) 0, 100% 0, calc(100% - 8px * var(--s)) 100%, 0 100%); } .fz-mid h3.s2 { font-size: calc(14px * var(--s)); } .fz-mid h3 .fi { width: 1.25em; height: 1.25em; } .fz-mid.off h3 { background: #8E9DA3; }
+  .fz-mid .tx { margin: 0 calc(6px * var(--s)); height: calc(85px * var(--s)); padding-top: calc(7px * var(--s)); background: linear-gradient(rgba(12,18,21,.95), rgba(12,18,21,.82)); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 20px) 100%, 20px 100%, 0 calc(100% - 16px)); } .fz-mid b { display: block; font-size: calc(16px * var(--s)); line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .fz-mid b.s2 { font-size: calc(13.5px * var(--s)); line-height: 1.65; } .fz-mid b.s3 { font-size: calc(12px * var(--s)); line-height: 1.3; white-space: normal; overflow-wrap: anywhere; max-height: 2.6em; } .fz-mid p { margin: 0; font-size: calc(13.5px * var(--s)); line-height: 1.5; color: var(--tx); white-space: nowrap; } .fz-mid small { display: block; font-size: calc(12.5px * var(--s)); line-height: 1.5; color: #C5D0D4; white-space: nowrap; }
+  .fz-mid em, .fs-card em { font-style: normal; display: inline-flex; align-items: center; gap: 4px; font-weight: 800; color: var(--ink); padding: 0 7px; } .fz em.cR, .fs-card.cR em { background: var(--cR); } .fz em.cB, .fs-card.cB em { background: var(--cB); } .fz em.cK, .fs-card.cK em { color: #fff; background: repeating-linear-gradient(-12deg, #262D30 0 2px, #0A0D0F 2px 5px); box-shadow: inset 0 0 0 1px #7E8C91; }
+  .fz-over { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; background: rgba(8,12,15,.88); overflow-y: auto; padding: 10px; } .fz-over .fs-row { gap: 8px; display: flex; flex-wrap: wrap; justify-content: center; } .tbx .fz-over .fs-card { width: 82px; height: 126px; } .fz-over .fs-card .fz-art { height: 50px; width: 60px; }
 
-  /* 下面：身分、手牌、現在要做什麼 */
-  .tbx.fz .tb-dock { background: var(--dk); border: 0; padding: 0 0 calc(8px + env(safe-area-inset-bottom)); gap: 0; border-radius: 0; margin: 0; }
-  .fz-notes { background: #10312a; } .fz .fs-note { display: flex; gap: 7px; padding: 5px 12px; border-radius: 0; background: none; font-size: 13.5px; line-height: 1.45; } .fz .fs-note .fi { color: var(--mint); margin-top: 2px; } .fz .fs-note.u { background: #26323a; } .fs-note p > b:first-child { margin-right: 6px; color: var(--mint); } .fs-note p { margin: 0; }
-  .fz-id { background: var(--pn2); display: flex; align-items: center; padding-right: 8px; gap: 8px; } .tbx .fz-id .fs-me { flex: 1; min-width: 0; min-height: 40px; display: flex; align-items: center; gap: 10px; padding: 0 4px 0 12px; border: 0; border-radius: 0; background: none; font-size: 14px; cursor: pointer; text-align: left; } .fz-id .fs-me > b { color: var(--fc); font-size: 15px; white-space: nowrap; display: flex; align-items: center; gap: 5px; } .fz-id .pg { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fz-id .pg i { font-style: normal; font-weight: 800; margin-right: 7px; } .fs-me .dn { opacity: .7; width: 13px; height: 13px; margin-left: -3px; }
-  .fz-sk.tb-acts { flex: none; flex-wrap: nowrap; gap: 6px; max-width: 52%; overflow-x: auto; scrollbar-width: none; } .tbx .fz-sk .tbb { flex: 0 0 auto; min-height: 34px; padding: 1px 9px; border: 1.5px solid var(--mint); background: var(--lit); clip-path: none; } .fz-sk .tbb span { font-size: 13.5px !important; } .fz-sk .tbb small { font-size: 11px; white-space: nowrap; } .tbx .fz-sk .tbb.ult { background: var(--mint); color: #08211a; }
-  .fz-feed { display: none; } .fz-hand { padding: 8px 10px 4px; }
-  .fz .fs-hand { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); justify-items: center; gap: 6px; } .fz .fs-hand .no { grid-column: 1 / -1; } .fz .fs-hand.many { margin: 0 -10px; padding: 4px 10px; display: flex; overflow-x: auto; }
-  .tbx .fs-card { position: relative; width: 100%; max-width: 86px; min-height: 108px; padding: 4px 0 0; border: 1.5px solid #5d6e70; border-radius: 0; background: var(--pn2) !important; color: var(--tx); display: flex; flex-direction: column; align-items: center; gap: 0; clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px)); text-align: center; line-height: 1.25; box-shadow: none; opacity: 1; } .fz .fs-hand.many .fs-card { flex: 0 0 68px; width: 68px; }
-  .tbx .fs-card .m { font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 2px; opacity: 1; } .fs-card .m .fi { width: 17px; height: 17px; } .tbx .fs-card b { flex: none; display: block; font-size: 15px; font-weight: 800; padding: 1px 0 3px; word-break: keep-all; } .tbx .fs-card em { width: 100%; height: 22px; padding: 0; justify-content: center; font-size: 12.5px; margin-top: auto; border-radius: 0; } .fs-card em .fi { width: 14px; height: 14px; }
-  .fz-art { display: block; flex: 1 1 auto; width: 46px; min-height: 36px; color: #e3ebe7; background: currentColor; -webkit-mask: var(--u) center / contain no-repeat; mask: var(--u) center / contain no-repeat; } svg.fz-art { background: none; -webkit-mask: none; mask: none; fill: none; stroke: currentColor; stroke-width: 2.4; height: 38px; flex: 0 1 38px; } svg.fz-art path, svg.fz-art rect, svg.fz-art circle { vector-effect: none; }
-  .tbx .fs-card.dim { border-color: #364547; } .fs-card.dim > * { opacity: .55; } .tbx .fs-card.lit, .tbx .fs-card.on { border: 2.5px solid var(--mint); background: var(--lit) !important; } .fs-card.lit .fz-art, .fs-card.on .fz-art { color: var(--mint); } .tbx .fs-card.on { transform: translateY(-5px); } .fs-card.on::after { content: ""; position: absolute; top: 0; right: 0; border: 11px solid; border-color: var(--mint) var(--mint) transparent transparent; }
-  .fs-card.pe .fz-art { min-height: 22px; flex-basis: 22px; } .fz .fs-pe { display: flex; gap: 1px; font-size: 11px; line-height: 1.35; padding-bottom: 2px; white-space: nowrap; } .fz .fs-pe { gap: 2px; } .fz .fs-pe i { font-style: normal; padding: 0 3px; border-radius: 0; background: #0a1011; color: #cfdad5; } .fz .fs-pe i.d { background: var(--pap); color: #10201c; font-weight: 700; }
+  /* ── 下面三區：高度固定 ── */
+  .tbx.fz .tb-dock { flex: none; display: block; background: var(--ink); border: 0; padding: 0 0 env(safe-area-inset-bottom); margin: 0; border-radius: 0; }
+  .fz-id { position: relative; height: 44px; background: var(--p2); display: flex; align-items: center; overflow: hidden; } .tbx .fz-id .fs-me { flex: 1; min-width: 0; height: 44px; display: flex; align-items: center; gap: 12px; padding: 0 6px 0 15px; border: 0; background: none; font-size: 15px; cursor: pointer; text-align: left; } .fz-id .fs-me > b { color: var(--fc); font-size: 16px; white-space: nowrap; display: flex; align-items: center; gap: 6px; } .fz-id .fs-me > b .fi { width: 20px; height: 20px; } .fz-id .pg { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; } .fz-id .pg i { font-style: normal; margin-right: 10px; } .fz-id .pg.g2 { white-space: normal; font-size: 13px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } .fs-me .dn { flex: none; width: 14px; height: 14px; margin-left: -4px; }
+  .fz-id .lgb { flex: none; height: 44px; padding: 0 14px; border: 0; background: none; color: var(--sv); font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .fz-sk.tb-acts { flex: 0 1 auto; max-width: 66%; display: flex; flex-wrap: nowrap; gap: 6px; padding-right: 8px; overflow-x: auto; scrollbar-width: none; } .tbx .fz-sk .tbb { flex: none; min-height: 0; height: 38px; padding: 0 10px; clip-path: none; border: 1.5px solid var(--sv); background: #26343A; color: #fff; } .tbx .fz-sk .tbb.ult { background: var(--sv); color: var(--ink); } .tbx.fz .fz-sk .tbb > span { font-size: 13.5px; line-height: 1.25; gap: 3px; } .tbx.fz .fz-sk .tbb > span .fi { width: 16px; height: 16px; } .fz-sk .tbb small { font-size: 11px; line-height: 1.2; white-space: nowrap; }
+  .fz-nt { position: absolute; inset: 0 0 0 0; background: #26343A; display: flex; align-items: center; pointer-events: none; animation: fzIn .25s ease-out; } .fz-id.more .fz-nt { right: 34%; } @keyframes fzIn { from { opacity: 0; transform: translateX(-14px); } } .fs-note { display: flex; gap: 8px; align-items: center; padding: 0 12px; font-size: 13px; line-height: 1.4; } .fs-note .fi { width: 18px; height: 18px; } .fs-note p { margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } .fs-note p > b:first-child { margin-right: 6px; color: #fff; }
+  .fz-feed { display: none; }
+  .fz-hand { height: 118px; padding: 7px 8px 0; overflow: hidden; } .fz-hand > .no { padding: 40px 0 0; text-align: center; color: var(--mt); font-size: 14.5px; } .fz .fs-hand { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; } .fz .fs-hand .no { grid-column: 1 / -1; text-align: center; color: var(--mt); padding: 36px 0; } .fz .fs-hand.many { display: flex; overflow-x: auto; margin: -2px -8px 0; padding: 2px 8px 0; scrollbar-width: none; }
+  .tbx .fs-card { position: relative; width: 100%; height: 109px; min-height: 0; padding: 0; border: 1px solid #6C7C82; border-radius: 0; background: linear-gradient(#1B2629, #12191C) !important; color: #C9D4D8; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 8px 100%, 0 calc(100% - 8px)); text-align: center; box-shadow: none; opacity: 1; transform: none; cursor: pointer; } .fz .fs-hand.many .fs-card { flex: 0 0 68px; width: 68px; }
+  .tbx .fs-card .m { flex: none; height: 24px; font-size: 13.5px; font-weight: 700; display: flex; align-items: center; gap: 4px; white-space: nowrap; } .fs-card .m .fi { width: 17px; height: 17px; } .fz-art { display: block; flex: none; height: 37px; width: 46px; background: currentColor; -webkit-mask: var(--u) center / contain no-repeat; mask: var(--u) center / contain no-repeat; } .tbx .fs-card b { flex: none; font-size: 15.5px; line-height: 23px; font-weight: 800; white-space: nowrap; } .tbx .fs-card em { position: absolute; left: 0; right: 0; bottom: 0; height: 21px; padding: 0; justify-content: center; font-size: 13px; } .fs-card em .fi { width: 14px; height: 14px; }
+  .tbx .fs-card.lit { border: 2.5px solid #fff; color: #fff; background: linear-gradient(#2A373B, #161F22) !important; } .tbx .fs-card.on { border: 2.5px solid #fff; background: var(--sv) !important; color: var(--ink); } .tbx .fs-card.dim { border-color: #4B5A60; } .fs-card.dim > * { opacity: .74; }
+  .fs-card.pe .fz-art { height: 24px; } .tbx .fs-card.pe b { line-height: 19px; } .fs-pe { display: flex; gap: 2px; font-size: 11px; line-height: 15px; white-space: nowrap; } .fs-pe i { font-style: normal; padding: 0 3px; background: #0a1012; color: #cfdadd; box-shadow: inset 0 0 0 1px #56666c; } .fs-pe i.d { background: var(--sv); color: var(--ink); font-weight: 700; } .fs-card.on .fs-pe i.d { background: #fff; }
 
-  .fz-act { padding: 0 10px; } .fz .tb-now, .fz .tb-now.st-go, .fz .tb-now.st-may { margin: 0; padding: 4px 0 9px; border: 0; border-radius: 0; background: none; color: var(--tx); overflow: visible; }
-  .fz .tb-rail { font-size: 12px; color: #8fa09a; } .fz .tb-rail span.on { color: var(--tx); } .fz .tb-st { border-radius: 0; font-size: 12.5px; padding: 0 12px 0 8px; line-height: 19px; background: #34433f; color: #d9e3de; clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 100%, 0 100%); } .fz .st-go .tb-st { background: var(--mint); color: #08211a; } .fz .st-may .tb-st { background: var(--pap); color: #10201c; }
-  .fz .tb-say { margin-top: 2px; min-height: 42px; gap: 8px; } .fz .tb-say h2 { font-size: 18px; } .fz .tb-say p, .fz .st-go .tb-say p, .fz .st-may .tb-say p { color: var(--mt); font-size: 13.5px; line-height: 1.4; margin: 0; } .fz .tb-now.st-go .tb-say h2 { color: var(--mint); }
-  .fz .tb-clock { color: var(--mint); align-items: baseline; } .fz .tb-clock b { font-family: "fzNum", "Arial Narrow", sans-serif; font-weight: 400; font-size: 32px; } .fz .tb-now.st-wait .tb-clock { color: var(--mt); } .fz .tb-now.low .tb-clock b { color: #ffd36a !important; }
-  .fz .tb-bar { height: 4px; bottom: 3px; background: none; } .fz .tb-bar i, .fz .st-may .tb-bar i { background: var(--mint) !important; -webkit-mask: repeating-linear-gradient(90deg, #000 0 22px, transparent 22px 25px); mask: repeating-linear-gradient(90deg, #000 0 22px, transparent 22px 25px); } .fz .tb-now.st-wait .tb-bar i { background: #6f807a !important; } .fz .tb-now.low .tb-bar i { background: #ffd36a !important; }
-  .fz .tb-acts { gap: 8px; } .fz .fz-act .tb-acts.q { display: grid; grid-template-columns: 1fr 1fr; } .fz .tbb, .fz-on .tbx-layer .tbb { border-radius: 0; min-height: 48px; background: var(--pn2); border: 1.5px solid #7d918c; color: var(--tx); clip-path: polygon(0 0, calc(100% - 11px) 0, 100% 11px, 100% 100%, 11px 100%, 0 calc(100% - 11px)); } .fz .fs-cp.tb-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) 46px; gap: 7px; } .fz .fs-cp.c1, .fz .fs-cp.c2 { grid-template-columns: minmax(0, 1fr) 46px; } .fz .fs-cp.c4 { grid-template-columns: repeat(3, minmax(0, 1fr)) 40px; gap: 5px; } .fz .fs-cp.c4 .tbb span { font-size: 13.5px; } .fz .fs-cp.c4 .tbb small { font-size: 11.5px; } .fz .fs-cp .tbb { padding: 4px 4px; } .fz .fs-cp .tbb span { font-size: 14.5px; }
-  .tbx.fz .tbb.go, .fz-on .tbx-layer .tbb.go { background: var(--mint); border-color: var(--mint); color: #08211a; } .tbx.fz .tbb.bad, .fz-on .tbx-layer .tbb.bad { background: #ffd36a; border-color: #ffd36a; color: #2a1a00; } .tbx.fz .tbb.fn { background: var(--lit); border-color: var(--mint); } .tbx.fz .tbb.sk { background: var(--lit); border-color: var(--mint); } .tbx.fz .tbb.line, .fz-on .tbx-layer .tbb.line { background: transparent; border-color: #8ba09a; clip-path: none; }
-  .tbx.fz .tbb > span .fi { width: 1.25em; height: 1.25em; margin-right: 5px; } @media (max-width: 899px) { .fz .fs-cp.c4 .tbb > span .fi { display: none; } } @media (max-width: 379px) { .fz .fs-cp.c3 .tbb > span .fi { display: none; } }
-  .fz-idle { min-height: 48px; display: grid; align-content: center; gap: 1px; } .fz-idle p, .fs-feed p { display: flex; gap: 7px; align-items: flex-start; margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--mt); } .fz-idle .fi, .fz .fs-feed .fi { width: 15px; height: 15px; margin-top: 3px; } .fz-idle p.new, .fz .fs-feed p.new { color: var(--tx); } .fz-idle span { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; }
-  .fz .tb-dock .no { font-size: 13.5px; color: var(--mt); padding: 8px; align-self: center; }
+  /* 行動區：要做什麼（兩行說明的高度先留好）＋一列按鈕 */
+  .fz-act { height: 120px; padding: 0 10px; border-top: 1px solid #3B484D; } .fz .tb-now { position: relative; margin: 0; padding: 0; border: 0; border-radius: 0; background: none !important; color: var(--tx); overflow: visible; height: 63px; display: flex; align-items: center; gap: 10px; } .fz .tb-say { flex: 1; min-width: 0; margin: 0; min-height: 0; display: block; }
+  .fz .tb-say h2 { display: flex; align-items: center; gap: 8px; font-size: 17px; line-height: 24px; font-weight: 900; white-space: nowrap; color: var(--tx) !important; } .fz .tb-say h2 span { min-width: 0; overflow: hidden; text-overflow: ellipsis; } .fz .tb-st { flex: none; margin: 0; padding: 0 7px; border-radius: 0; font-size: 12.5px; line-height: 19px; font-weight: 800; background: #34434A; color: #D5DFE3; } .fz .st-go .tb-st, .fz .st-may .tb-st { background: var(--sv); color: var(--ink); }
+  .fz .tb-say p { margin: 1px 0 0; min-height: 18px; font-size: 13.5px; line-height: 17.5px; color: #C5D0D4 !important; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-wrap: wrap; }
+  .fz .tb-clock { flex: none; min-width: 52px; display: flex; align-items: baseline; justify-content: flex-end; gap: 3px; color: var(--mt); } .fz .tb-clock b, .fz-wait .num { font-family: "fzNum", "Arial Narrow", sans-serif; font-weight: 400; font-size: 29px; line-height: 1.15; color: var(--sv) !important; } .fz .tb-clock small { font-size: 13.5px; opacity: 1; } .fz .tb-now.low .tb-clock b { background: var(--sv); color: var(--ink) !important; padding: 0 5px; } .fz .tb-now.st-go.low .tb-clock { animation: none; } .fz .tb-clock.think { align-items: center; font-size: 13px; font-weight: 500; gap: 3px; opacity: 1; } .fz .tb-clock.think i { border-radius: 0; background: var(--sv); }
+  .fz .tb-bar { position: absolute; left: 0; right: 0; top: -2px; bottom: auto; height: 3px; background: none !important; overflow: hidden; } .fz .tb-bar i { display: block; height: 100%; background: #8FA0A6 !important; transition: width .25s linear; } .fz .st-go .tb-bar i, .fz .st-may .tb-bar i { background: var(--sv) !important; } .fz .tb-bar.think i { width: 30%; transition: none; }
+  .fz .tb-acts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; } .fz .tb-acts.many { grid-auto-columns: 84px; overflow-x: auto; margin: 0 -10px; padding: 0 10px; scrollbar-width: none; }
+  .tbx.fz .tbb, .fz-on .tbx-layer .tbb { min-height: 0; height: 49px; padding: 0 6px; border: 0; border-radius: 0; background: var(--sv); color: var(--ink); clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px)); line-height: 1.2; cursor: pointer; } .tbx.fz .tbb > span { display: flex; align-items: center; justify-content: center; gap: 7px; max-width: 100%; font-size: 16px; font-weight: 800; white-space: nowrap; } .tbx.fz .tbb > span .fi { width: 21px; height: 21px; } .tbx.fz .tbb small { font-size: 12px; line-height: 1.25; opacity: .85; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; } .fz .tbb:active { transform: none; filter: brightness(.82); }
+  .tbx.fz .tbb.line, .fz-on .tbx-layer .tbb.line { background: rgba(10,15,18,.4); color: var(--tx); border: 1.5px solid #9FB0B6; clip-path: none; } .tbx.fz .tbb.bad { color: #fff; background: repeating-linear-gradient(-12deg, #2A3235 0 3px, #0A0D0F 3px 7px); border: 2px solid #fff; clip-path: none; } .fz .tbb[disabled] { opacity: .4; }
+  .tbx.fz .fs-cp { grid-template-columns: repeat(var(--n, 1), minmax(0, 1fr)) 42px; grid-auto-flow: row; } .fs-cp.c2 { --n: 2; } .fs-cp.c3 { --n: 3; } .fs-cp.c4 { --n: 4; } .fs-cp .no { align-self: center; font-size: 14.5px; color: var(--mt); padding: 0 4px; }
+  @media (max-width: 899px) { .tbx.fz .c3 .tbb > span .fi, .tbx.fz .c4 .tbb > span .fi, .tbx.fz .many .tbb > span .fi { display: none; } .tbx.fz .c3 .tbb > span { font-size: 14.5px; } .tbx.fz .c4 .tbb > span, .tbx.fz .many .tbb > span { font-size: 13.5px; } .tbx.fz .c3 .tbb, .tbx.fz .c4 .tbb { padding: 0 3px; } .tbx.fz .c3 .tbb small, .tbx.fz .c4 .tbb small { font-size: 11.5px; } .tbx.fz .fs-cp.c3 .tbb > span, .tbx.fz .fs-cp.c4 .tbb > span { font-size: 13px; letter-spacing: -.02em; } .tbx.fz .fs-cp.c2 .tbb > span { font-size: 14.5px; gap: 4px; } .tbx.fz .fs-cp.c2 .tbb > span .fi { width: 18px; height: 18px; } }
+  .fz-idle { height: 49px; display: grid; align-content: start; } .fz-idle p, .fs-feed p { display: flex; gap: 8px; align-items: center; margin: 0; font-size: 14px; line-height: 24px; color: var(--mt); } .fz-idle .fi, .fs-feed .fi { width: 17px; height: 17px; } .fz-idle p.new, .fs-feed p.new { color: var(--tx); } .fz-idle span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-  /* 挑角色 */
-  .fz-pick.tb-main { padding: 12px; gap: 10px; background: linear-gradient(rgba(12,18,19,.78), rgba(12,18,19,.94)), url("fs/img/bg.webp?v=6569feb6") center / cover; } .fz-on .goal { border-radius: 0; border-left: 5px solid var(--fc); background: rgba(16,23,25,.92); font-size: 14.5px; line-height: 1.6; } .fz-on .goal > b { color: var(--fc); display: block; font-size: 19px; }
-  .fz .fs-picks { display: grid; gap: 12px; } .tbx .fs-pick { --av: 104px; display: grid; grid-template-columns: var(--av) minmax(0, 1fr); gap: 4px 12px; padding: 12px; border: 1.5px solid #8ba09a; border-radius: 0; background: rgba(27,38,41,.96); clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px)); text-align: left; cursor: pointer; } .fs-pick .fz-pic { grid-row: 1 / 3; width: var(--av); align-self: start; } .tbx .fs-pick .pn { align-self: center; display: flex; align-items: center; justify-content: space-between; } .tbx .fs-pick .pn strong { color: var(--tx); font-size: 24px; } .fs-pick .fs-sk.u { grid-column: 1 / 3; } .fs-pick .tbb { flex: none; min-height: 44px; padding: 0 24px; }
-  .fz-on .fs-sk b { color: var(--mint); } .fz-on .fs-sk em { color: #b9c8c2; } .fz-on .fs-sk p { color: #dbe5e0; } .fz .fs-wt { text-align: center; font-size: 17px; padding: 30px 0; }
+  /* ── 標題等待區 ── */
+  .fz-wait.tb-main { position: relative; padding: 0; overflow: hidden; background: #05080A url("fs/img/title-m.webp?v=5872d324") center 22% / cover; } .fz-wait::after { content: ""; position: absolute; inset: 52% 0 0; background: linear-gradient(transparent, rgba(5,9,12,.86) 46%, rgba(5,9,12,.96)); } .fz-wait > .mn { position: absolute; z-index: 2; right: 8px; top: 8px; width: 46px; height: 44px; border: 0; background: rgba(5,9,12,.5); color: var(--sv); display: grid; place-items: center; cursor: pointer; } .fz-wait > .mn .fi { width: 24px; height: 24px; }
+  .fz-wait .wt { position: absolute; z-index: 1; left: 16px; right: 16px; bottom: calc(12px + env(safe-area-inset-bottom)); display: grid; gap: 11px; } .fz-wait .hd { display: flex; align-items: baseline; justify-content: space-between; font-size: 15px; color: var(--mt); } .fz-wait .hd > b { color: var(--tx); font-size: 17px; } .fz-wait .num { font-size: 21px; }
+  .fz-wait ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(62px, 1fr)); gap: 6px; } .fz-wait li { height: 34px; padding: 0 5px; line-height: 32px; text-align: center; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border: 1px solid #42525A; color: var(--mt); background: rgba(10,16,19,.78); clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px)); } .fz-wait li.ok { background: var(--sv); border-color: var(--sv); color: var(--ink); font-weight: 700; }
+  .fz-wait .ld { height: 3px; background: #2B373C; overflow: hidden; } .fz-wait .ld i { display: block; height: 100%; background: var(--sv); transform-origin: 0 50%; transform: scaleX(.04); transition: transform .3s; } .fz-wait .sm { margin: 0; min-height: 20px; text-align: center; font-size: 13.5px; color: var(--mt); } .fz-wait .sm b { font-weight: 700; color: var(--tx); }
+  .tbx.fz .fz-wait .tbb > span, .tbx.fz .fz-ident .ft .tbb > span, .tbx.fz .fz-pick .ft .tbb > span { font-size: 17px; }
 
-  /* 面板 */
-  .fz-on .tb-dlg { background: var(--dk); border: 1.5px solid #7d918c; border-radius: 0; color: var(--tx); } .fz-on .tb-dlg .dh { background: var(--pap); color: #10201c; padding: 4px 6px 4px 16px; } .fz-on .tb-dlg .dh h3 { margin: 0; font-size: 17px; text-shadow: none; } .fz-on .tb-dlg .dh button { background: none; color: inherit; font-weight: 700; min-height: 44px; } .fz-on .tb-dlg .db { padding-top: 12px; } .fz-on .tb-dlg h4 { color: var(--mint); display: flex; align-items: center; gap: 10px; } .fz-on .tb-dlg h4 .fz-face { --av: 48px; } .fz-on .tb-dlg .fs-who > .fz-pic { width: 190px; max-width: 60%; } .fz-on .tb-dlg .rm { color: var(--mint); } .fz-on .tb-dlg .ex dt { display: flex; align-items: center; gap: 8px; } .fz-on .ex .fz-art { flex: 0 0 34px; width: 34px; height: 34px; min-height: 0; color: var(--mint); } .fz-on .tb-dlg .ex dd { color: #d3ded9; } .fz-on .fs-sec { border-radius: 0; background: #10312a; }
-  .fz-on .tbx-layer .veil { background: rgba(5,9,10,.78); } .fz-on .fs-intro h3 { display: flex; align-items: center; gap: 8px; font-size: 22px; } .fz-on .fs-intro .stp li::before { border-radius: 0; background: var(--mint); color: #08211a; }
-  .fz-on .pace-in .seg { flex-wrap: nowrap; gap: 6px; } .fz-on .pace-in .seg button { flex: 1; min-height: 44px; padding: 0 4px; border-radius: 0; background: var(--pn2); border: 1.5px solid #7d918c; color: var(--tx); box-shadow: none; } .fz-on .pace-in .seg button.on { background: var(--mint); border-color: var(--mint); color: #08211a; }
-  .fz .tb-clock.think i { border-radius: 0; } .fz .tb-now.st-wait .tb-bar.think i { width: 30%; background: var(--mint) !important; opacity: .7; -webkit-mask: none; mask: none; }
-  .fz-on .vl .fi { width: 24px; height: 24px; color: var(--mint); } .fz-on .tb-dlg input[type=range] { accent-color: var(--mint); } .fz-on .vl .btn, .fz-on .vl button { border-radius: 0; background: var(--pn2); border: 1.5px solid #7d918c; color: var(--tx); box-shadow: none; }
-  /* 結束畫面 */
-  .fz-end.tb-main { flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 18px 12px 14px; display: flex; flex-direction: column; gap: 16px; background: linear-gradient(rgba(12,18,19,.55), rgba(12,18,19,.93) 60%), url("fs/img/bg.webp?v=6569feb6") center / cover; }
-  .fz-end .hero { text-align: center; } .fz-end .ph { position: relative; display: flex; justify-content: center; gap: 12px; padding: 10px 0 14px; --pw: 158px; } .fz-end .ph.w2 { --pw: 138px; } .fz-end .ph.w3, .fz-end .ph.w4 { --pw: 100px; flex-wrap: wrap; } .fz-end figure { position: relative; margin: 0; width: var(--pw); } .fz-end figure .fz-pic { outline: 2px solid var(--fc); } .fz-end figcaption { position: relative; margin: -15px auto 0; width: max-content; max-width: 100%; padding: 1px 16px; background: var(--mint); color: #08211a; font-size: 15px; font-weight: 800; clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .fz-end .rw { position: absolute; inset: -40px 0 -60px; overflow: hidden; -webkit-mask: linear-gradient(#000 60%, transparent 76%); mask: linear-gradient(#000 60%, transparent 76%); } .fz-end .fz-rg { top: calc(50% - 12px); width: 250px; margin: -125px 0 0 -125px; stroke: var(--mint); } .fz-end h2 { font-size: 32px; line-height: 1.3; color: var(--mint); display: flex; align-items: center; justify-content: center; gap: 8px; } .fz-end h2 .fi { color: var(--fc); width: 1em; height: 1em; } .fz-end .hero p { margin: 4px 0 0; font-size: 15px; color: #dbe5e0; }
-  .fz-end .rs { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; } .fz-end li { --av: 50px; position: relative; display: grid; grid-template-columns: var(--av) minmax(0, 1fr) 132px; align-items: center; gap: 10px; padding: 7px 10px 7px 8px; background: rgba(27,38,41,.94); border: 1.5px solid #4a5c5e; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px)); } .fz-end li.win { border-color: var(--mint); background: rgba(20,46,39,.95); } .fz-end li.dead .fz-face { filter: brightness(.55); } .fz-end li b { font-size: 16px; } .fz-end li small { font-size: 12.5px; color: var(--mt); margin-left: 6px; } .fz-end li em { font-style: normal; display: flex; align-items: center; gap: 4px; font-size: 13.5px; font-weight: 700; } .fz-end li .fs-intel { height: 25px; } .fz-end li .tg { position: absolute; left: 4px; bottom: 3px; padding: 0 7px; font-size: 11.5px; line-height: 17px; font-weight: 800; background: var(--mint); color: #08211a; display: flex; align-items: center; gap: 2px; } .fz-end li .tg.x { background: #c3cfca; } .fz-end li .tg .fi { width: 12px; height: 12px; }
-  .tbx.fz .fz-again { padding: 10px 12px calc(12px + env(safe-area-inset-bottom)); } .fz-again .tb-acts { display: flex; } .fz-again .tbb, .fz-again .no { flex: 1; text-align: center; }
+  /* ── 身分、選角色 ── */
+  .fz-ident.tb-main, .fz-pick.tb-main { background: radial-gradient(90% 60% at 50% 34%, rgba(221,229,232,.09), transparent 70%), linear-gradient(rgba(221,229,232,.045) 1px, transparent 1px) 0 0 / 100% 26px, linear-gradient(90deg, rgba(221,229,232,.045) 1px, transparent 1px) 0 0 / 26px 100%, var(--ink); }
+  .fz .ft { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; } .fz-ident.tb-main { display: grid; grid-template-rows: minmax(0, 1fr) auto auto; gap: 0; padding: 14px 20px calc(16px + env(safe-area-inset-bottom)); text-align: center; overflow-y: auto; }
+  .fz-em { align-self: center; justify-self: center; width: min(62vw, 250px, 36svh); aspect-ratio: 1; overflow: visible; } .fz-em .w { fill: none; stroke: var(--c); stroke-opacity: .5; stroke-width: .8; } .fz-em .w2 { stroke: var(--c); stroke-opacity: .28; stroke-width: .7; } .fz-em circle { fill: var(--c); } .fz-em .bk { fill: var(--c); fill-opacity: .24; } .fz-em .ln { stroke: #fff; stroke-opacity: .75; stroke-width: 1.5; filter: drop-shadow(0 0 9px var(--c)); } .fz-ident small { font-size: 15px; color: var(--mt); } .fz-ident h2 { font-size: 38px; line-height: 1.3; font-weight: 900; color: var(--fc); } .fz-ident .tx p { font-size: 16.5px; line-height: 1.6; text-wrap: pretty; } .fz-ident .tx .sm { font-size: 14px; color: var(--mt); margin: 6px 0 20px; }
+  .fz-pick.tb-main { display: grid; grid-template-rows: 53px auto minmax(0, 1fr) 66px; gap: 0; padding: 0 14px env(safe-area-inset-bottom); overflow-y: auto; } .fz-pick .fz-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 10px; } .fz-pick .fz-tabs .me { grid-column: 1 / 3; display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 800; color: var(--fc); } .fz-pick .fz-tabs .me span { margin-left: auto; color: var(--tx); font-size: 15px; }
+  .tbx .fs-tab { height: 42px; padding: 0 8px 0 5px; display: flex; align-items: center; gap: 9px; border: 1px solid #42525A; border-radius: 0; background: #0D1417; color: var(--mt); font-size: 16px; cursor: pointer; } .fs-tab .fz-face { --av: 32px; border-radius: 0; filter: brightness(.6); } .tbx .fs-tab.on { background: var(--sv); border-color: var(--sv); color: var(--ink); } .fs-tab.on .fz-face { filter: none; }
+  .fz-ds { display: grid; grid-template-columns: var(--pw) minmax(0, 1fr); gap: 16px; padding: 12px 0 2px; --pw: min(206px, 52vw, 32svh); } .fz-scan { display: block; position: relative; width: 100%; aspect-ratio: 1; } .fz-scan .im { position: absolute; inset: 0; overflow: hidden; background: var(--sv); clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 46px), calc(100% - 20px) calc(100% - 26px), calc(100% - 20px) 100%, 0 100%, 0 20px); } .fz-scan img { display: block; width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; }
+  .fz-scan .im::before { content: ""; position: absolute; inset: 0; z-index: 1; background: repeating-linear-gradient(0deg, rgba(10,15,18,.1) 0 1px, transparent 1px 3px); } .fz-scan .im::after { content: ""; position: absolute; z-index: 2; left: 0; right: 0; top: -36%; height: 36%; background: linear-gradient(transparent, rgba(58,200,255,.2) 88%, rgba(255,255,255,.95) 98%, transparent); animation: fzSc 4.6s linear infinite; } @keyframes fzSc { 60%, 100% { transform: translateY(390%); } } .fz-hud { position: absolute; inset: -7px; width: calc(100% + 14px); height: calc(100% + 14px); overflow: visible; fill: none; stroke: var(--sv); pointer-events: none; }
+  .fz-ds .nf { display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 6px; } .fz-ds .nf small { font-size: 13.5px; color: var(--mt); } .fz-ds strong { font-size: 36px; line-height: 1.2; font-weight: 900; white-space: nowrap; } .fz-ds strong.l { font-size: 30px; } .fz-ds dl { margin: 8px 0 0; display: grid; gap: 7px; } .fz-ds dl div { border-top: 1px solid #3D4B51; padding-top: 5px; } .fz-ds dt { font-size: 13.5px; color: var(--mt); } .fz-ds dd { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.5; }
+  .fz-pick .mds { display: grid; grid-template-rows: 1fr 1fr; gap: 10px; padding: 12px 0 8px; min-height: 212px; } .fs-sk { position: relative; padding: 8px 14px 9px 50px; background: linear-gradient(90deg, rgba(221,229,232,.1), rgba(221,229,232,.025)); clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); } .fs-sk::before { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--sv), var(--sv)) 0 0 / 34px 1.5px no-repeat, linear-gradient(var(--sv), var(--sv)) 0 0 / 1.5px 34px no-repeat, linear-gradient(#4C5C62, #4C5C62) 0 0 / 100% 1px no-repeat, linear-gradient(#4C5C62, #4C5C62) 0 100% / 100% 1px no-repeat; pointer-events: none; } .fs-sk > .fi { position: absolute; left: 13px; top: 12px; width: 25px; height: 25px; color: var(--sv); } .fs-sk .h { display: flex; align-items: baseline; gap: 8px; } .fs-sk b { font-size: 17px; line-height: 1.45; margin-left: -8px; } .fs-sk em { margin-left: auto; font-style: normal; font-size: 13px; color: var(--mt); white-space: nowrap; } .fs-sk p { margin: 2px 0 0; font-size: 14.5px; line-height: 1.5; color: #D3DDE0; }
 
-  @media (max-width: 559px) { .n5 .fs-seat:not(.mine) .st .fi, .n6 .fs-seat:not(.mine) .st .fi { display: none; } .fz-pick .fs-pick { --av: 92px; padding: 9px 12px; gap: 2px 10px; } .fz-pick .fs-pick .fs-sk p { line-height: 1.45; } .fz-pick .goal { padding: 8px 12px; } }
-  @media (max-height: 640px) { .tbx .fs-card { min-height: 96px; } .fz-art { min-height: 28px; } svg.fz-art { height: 30px; flex-basis: 30px; } .fz .tbb { min-height: 44px; } .fz-idle { min-height: 44px; } .fz-top { height: 40px; } .fz-hand { padding-top: 6px; } .tbx .fz-id .fs-me { min-height: 36px; } }
-  @media (max-width: 899px) and (max-height: 720px) { .fz.sel .fz-notes { display: none; } .fz .fs-note p { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; } }
-  @media (max-height: 600px) { .tbx.fz { min-height: 440px; } .fz-table.tb-main { min-height: 170px; } .tbx .fs-card { min-height: 88px; } .fz .tb-say { min-height: 36px; } .fz .tb-say h2 { font-size: 16.5px; } .fz .tb-say p { font-size: 12.5px !important; } .fz .tb-clock b { font-size: 28px; } .fz .tbb small { font-size: 11.5px; } .tbx .fs-card .fz-art { min-height: 20px; } svg.fz-art { height: 22px; flex-basis: 22px; } }
-  @media (max-width: 374px) { .fz-table.tb-main { --sw: 128px; --av: 46px; } .fz-top { gap: 7px; font-size: 12px; } .fz-top nav button { padding: 0 5px; min-width: 36px; } .fz-top h1 { width: 96px; } .fz-mid b, .fz-mid p, .fz-mid h3 { font-size: 13px; } }
-  @media (max-width: 559px) and (min-height: 760px) { .fz-pick .fs-pick { --av: 136px; padding: 12px; gap: 4px 12px; } }
-  @media (min-height: 760px) { .tbx .fs-card { min-height: 122px; } .fz-art { min-height: 46px; width: 56px; } svg.fz-art { height: 48px; flex-basis: 48px; } .fz-table.tb-main { --av: 56px; --sw: 144px; } }
-  @media (min-width: 560px) and (max-width: 899px) { .fz-table.tb-main { --av: 76px; --sw: 200px; } .fs-seat .np { height: 34px; } .fz-table .fs-seat .nm { font-size: 18px; } .fz-table .fs-seat .ch { font-size: 14px; } .fz-table .fs-seat .hn { height: 30px; font-size: 15px; } .fz-table .fs-seat .fs-intel { height: 28px; } .tbx .fs-card { max-width: 120px; min-height: 140px; } .fz-mid { --cut: 24px; --nt: 5px; width: min(25%, 230px); } .fz-mid b { font-size: 19px; } .fz-mid h3 { font-size: 18px; line-height: 38px; } .fz-mid p { font-size: 16px; } .fz-mid small { font-size: 13.5px; } .fz-mid .tx { padding: 8px 10px 4px; } }
+  /* ── 面板 ── */
+  .fz-on .tbx-layer .veil { background: rgba(4,7,9,.8); } .fz-on .tb-dlg { background: var(--ink); border: 1.5px solid #7A8A90; border-bottom: 0; border-radius: 0; color: var(--tx); font-family: "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", system-ui, sans-serif; } .fz-on .tb-dlg .dh { background: var(--sv); color: var(--ink); padding: 3px 6px 3px 16px; min-height: 46px; } .fz-on .tb-dlg .dh h3 { margin: 0; font-size: 17px; font-weight: 900; text-shadow: none; } .fz-on .tb-dlg .dh button { background: none; color: inherit; font-weight: 700; min-height: 44px; } .fz-on .tb-dlg .db { padding-top: 12px; } .fz-on .tb-dlg h4 { color: var(--sv); display: flex; align-items: center; gap: 10px; } .fz-on .tb-dlg h4 .fz-face { --av: 48px; } .fz-on .tb-dlg .rm { color: var(--sv); } .fz-on .tb-dlg .ex dt { display: flex; align-items: center; gap: 8px; } .fz-on .ex .fz-art { width: 34px; height: 34px; color: var(--sv); } .fz-on .tb-dlg .ex dd { color: #D3DDE0; }
+  .fs-who { display: grid; gap: 10px; } .fs-who > p { margin: 0; } .fs-who .fz-ds { padding: 7px 7px 4px; --pw: min(190px, 48vw); } .fs-who .kv { margin: 0; display: grid; gap: 6px; } .fs-who .kv div { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid #2E3B40; padding-bottom: 6px; } .fs-who .kv dt { color: var(--mt); } .fs-who .kv dd { margin: 0; font-weight: 700; display: flex; align-items: center; gap: 8px; } .fs-who .kv .fs-intel { width: 168px; } .fs-who .why { color: #fff; }
+  .fz-on .goal { margin: 0; padding: 10px 12px; border-radius: 0; border-left: 4px solid var(--fc); background: rgba(221,229,232,.07); font-size: 15px; line-height: 1.6; } .fz-on .goal b { color: var(--fc); } .fs-sec { padding: 8px 12px; background: #1A262B; } .fs-sec h4 { margin: 0 0 2px !important; display: flex; align-items: center; gap: 7px; } .fs-sec p { margin: 0; }
+  .fs-intro .stp { list-style: none; padding: 0 !important; display: grid; gap: 8px; } .fs-intro .stp li { margin: 0; display: grid; grid-template-columns: 34px 1fr; align-items: center; column-gap: 10px; padding: 8px 12px; background: rgba(221,229,232,.07); border-left: 2px solid var(--sv); } .fs-intro .stp .fi { grid-row: 1 / 3; width: 30px; height: 30px; color: var(--sv); } .fs-intro .stp b { font-size: 16.5px; line-height: 1.4; } .fs-intro .stp span { font-size: 14px; line-height: 1.45; color: #C5D0D4; } .fs-intro .db > p { display: flex; gap: 8px; align-items: flex-start; } .fs-intro .db > p .fi { margin-top: 4px; } .fs-intro .db { padding-top: 14px !important; } .fs-intro .tbb span { font-size: 17px; }
+  .fz-on .tbx-layer .tb-acts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; } .fz-on .tbx-layer .tbb.bad { background: #fff; } .fz-on .pace-in .seg { display: flex; flex-wrap: nowrap; gap: 6px; } .fz-on .pace-in .seg button, .fz-on .vl .btn, .fz-on .vl button { min-height: 44px; padding: 0 8px; border-radius: 0; background: var(--p2); border: 1.5px solid #7A8A90; color: var(--tx); box-shadow: none; } .fz-on .pace-in .seg button { flex: 1; } .fz-on .pace-in .seg button.on { background: var(--sv); border-color: var(--sv); color: var(--ink); } .fz-on .vl .fi { width: 24px; height: 24px; color: var(--sv); } .fz-on .tb-dlg input[type=range] { accent-color: var(--sv); }
 
-  /* 電腦版：左欄身分、動態、按鈕；右邊牌桌和手牌 */
+  /* ── 結束畫面 ── */
+  .fz-end.tb-main { flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 20px 12px 14px; display: flex; flex-direction: column; gap: 16px; background: linear-gradient(rgba(10,15,18,.1), rgba(10,15,18,.88) 62%), #0D1418 url("fs/img/bg-m.webp?v=5872d324") center / cover; } .fz-end .hero { text-align: center; } .fz-end .ph { display: flex; justify-content: center; gap: 22px; padding: 4px 0 14px; --pw: 158px; } .fz-end .ph.w2 { --pw: 134px; } .fz-end .ph.w3, .fz-end .ph.w4 { --pw: 96px; gap: 18px; flex-wrap: wrap; } .fz-end figure { position: relative; margin: 0; width: var(--pw); } .fz-end figcaption { position: relative; z-index: 3; margin: -15px auto 0; width: max-content; max-width: 100%; padding: 1px 16px; background: var(--fc); color: var(--ink); font-size: 15px; font-weight: 800; clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fz-end h2 { font-size: 32px; line-height: 1.3; font-weight: 900; color: #fff; display: flex; align-items: center; justify-content: center; gap: 9px; } .fz-end h2 .fi { color: var(--fc); width: 1em; height: 1em; } .fz-end .hero p { margin: 4px 0 0; font-size: 15px; color: #D3DDE0; } .fz-end .rs { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; } .fz-end li { --av: 48px; position: relative; display: grid; grid-template-columns: var(--av) minmax(0, 1fr) 126px; align-items: center; gap: 10px; padding: 7px 10px 7px 8px; background: rgba(16,24,27,.94); border: 1px solid #4B5A60; } .fz-end li.win { border: 1.5px solid var(--sv); background: rgba(38,52,58,.95); } .fz-end li.dead .fz-face { filter: brightness(.5); } .fz-end li b { font-size: 16px; } .fz-end li small { font-size: 13px; color: var(--mt); margin-left: 6px; } .fz-end li em { font-style: normal; display: flex; align-items: center; gap: 5px; font-size: 14px; font-weight: 700; } .fz-end li .tg { position: absolute; left: 4px; bottom: 3px; padding: 0 6px; font-size: 12px; line-height: 17px; font-weight: 800; background: var(--sv); color: var(--ink); display: flex; align-items: center; gap: 2px; } .fz-end li .tg.x { background: #8E9DA3; } .fz-end li .tg .fi { width: 12px; height: 12px; }
+  .tbx.fz .fz-again { padding: 10px 12px calc(12px + env(safe-area-inset-bottom)); } .fz-again .no { margin: 0; padding: 12px 0; text-align: center; color: var(--mt); font-size: 15px; }
+
+  /* ── 小手機、平板 ── */
+  @media (max-width: 384px) { .fz-top { font-size: 13.5px; gap: 7px; } .fz-top nav button { min-width: 38px; } .tbx.fz .tbb > span { font-size: 15px; gap: 5px; } .fz .tb-say h2 { font-size: 16px; gap: 6px; } .fz .tb-say p { font-size: 13px; } .tbx .fs-card .m, .tbx .fs-card em { font-size: 12.5px; gap: 2px; } .fz .fs-hand { gap: 5px; } .fs-sk { padding-left: 44px; padding-right: 10px; } .fs-sk > .fi { left: 10px; } .fs-sk p { font-size: 14px; } .fs-sk em { font-size: 12px; } .fz-id .fs-me { gap: 8px !important; padding-left: 10px !important; font-size: 14px !important; } .fz-id .fs-me > b { font-size: 15px; } .fz-id .lgb { padding: 0 10px; font-size: 14px; } }
+  @media (max-width: 899px) and (max-height: 640px) { .fz-hand { height: 100px; padding-top: 5px; } .tbx .fs-card { height: 94px; } .fz-art { height: 27px; } .fs-card.pe .fz-art { height: 14px; } .fz-act { height: 112px; } .fz .tb-now { height: 58px; } .fz-pick.tb-main { grid-template-rows: 50px auto minmax(0, 1fr) 60px; } .fz-ds { --pw: min(170px, 46vw); } }
+  @media (min-width: 560px) and (max-width: 899px) { .fz-hand { height: 168px; padding: 10px 16px 0; } .fz .fs-hand { grid-template-columns: repeat(5, 116px); justify-content: center; gap: 12px; } .tbx .fs-card { height: 152px; } .fz .fs-hand.many { justify-content: flex-start; } .fz .fs-hand.many .fs-card { flex-basis: 104px; width: 104px; } .fz .fs-hand.many .fs-card:first-child { margin-left: auto; } .fz .fs-hand.many .fs-card:last-child { margin-right: auto; } .fz-hand .fz-art { height: 68px; width: 78px; } .fz-hand .fs-card.pe .fz-art { height: 50px; } .tbx .fs-card .m, .tbx .fs-card em { font-size: 15px; } .tbx .fs-card b { font-size: 18px; line-height: 30px; } .fz-act { padding: 0 20px; } .fz-ds { --pw: min(300px, 34svh); } .fz-ds strong { font-size: 52px !important; } .fz-pick.tb-main { padding-left: 40px; padding-right: 40px; } .fz-pick .mds { grid-template-rows: repeat(2, minmax(0, 170px)); gap: 16px; padding-top: 20px; } .fz-pick .fs-sk { padding: 16px 20px 14px 62px; } .fz-pick .fs-sk p { font-size: 17px; line-height: 1.6; } .fz-wait .wt { left: 60px; right: 60px; } }
+
+  /* ── 電腦版：左欄身分、動態、行動，右邊牌桌和手牌 ── */
   @media (min-width: 900px) {
-    .tbx.fz { max-width: none; display: grid; grid-template: "t t" 54px "i b" auto "n b" auto "f b" minmax(0, 1fr) "a h" auto / clamp(300px, 25.3vw, 380px) minmax(0, 1fr); padding: 0; min-height: 600px; } .tbx.fz .tb-dock { display: contents; } .fz .dko { display: flex !important; } .fz p.dko { display: block !important; }
-    .fz-top { grid-area: t; height: auto; font-size: 15px; gap: 22px; padding-right: 14px; } .fz-top h1 { width: 168px; padding: 0 30px 0 18px; } .fz-lg { width: 118px; height: 46px; } .fz-top nav { gap: 8px; } .fz-top nav button { padding: 0 11px; font-size: 15px; } .fz-top nav .fi { width: 19px; height: 19px; }
-    .fz-table.tb-main { grid-area: b; min-height: 0; --av: 92px; --sw: 264px; } .fz-id { grid-area: i; display: block; padding: 12px 18px 14px; border-right: 1px solid #33423f; } .fz-notes { grid-area: n; } .fz-feed { grid-area: f; display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow: hidden; padding: 12px 18px; background: #0e1316; border-right: 1px solid #33423f; } .fz-hand { grid-area: h; display: grid; place-items: center; padding: 14px 18px 18px; border-top: 1px solid #33423f; } .fz-act { grid-area: a; padding: 10px 16px 16px; border-top: 1px solid #33423f; border-right: 1px solid #33423f; min-height: 216px; display: flex; flex-direction: column; }
-    .tbx .fz-id .fs-me { width: 100%; padding: 0; min-height: 38px; } .fz-id .fs-me > b { font-size: 18px; } .fz-id .pg { margin-left: auto; } .fz-id p.dko { font-size: 13.5px; line-height: 1.55; color: var(--mt); margin-top: 4px; } .fz-id p.dko.sk b { color: var(--mint); margin-right: 4px; } .fz-sk.tb-acts { margin-top: 10px; max-width: none; flex-wrap: wrap; } .tbx .fz-sk .tbb { min-height: 44px; flex: 1 1 120px; } .fz-sk .tbb span { font-size: 14.5px !important; } .fz-sk .tbb small { font-size: 12px; }
-    .fz-feed h3 { font-size: 16px; display: flex; align-items: center; gap: 8px; } .fz-feed h3 > .fi { color: var(--mint); } .fz-feed h3 button { display: flex; align-items: center; gap: 5px; margin-left: auto; border: 0; background: none; color: var(--mt); font-size: 13.5px; min-height: 32px; cursor: pointer; } .fz .fs-feed { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 7px; padding: 0; } .fz .fs-feed p { font-size: 14px; } .fz-feed .fs-sec { flex: none; padding: 8px 12px; font-size: 13.5px; } .fz-feed .fs-sec h4 { margin: 0 0 2px; color: var(--mint); font-size: 13.5px; } .fz-feed .fs-sec p { margin: 0; }
-    .fs-seat .np { height: 36px; margin-left: -10px; padding: 0 18px 0 18px; gap: 9px; } .fz-table .fs-seat .nm { font-size: 19px; } .fz-table .fs-seat .ch { font-size: 14.5px; } .fs-seat .ch s { display: inline; text-decoration: none; } .fz-table .fs-seat .hn { height: 31px; font-size: 16px; margin-left: -10px; padding-left: 18px; gap: 7px; } .fz .fs-nv i { width: 7px; height: 12px; } .fz-table .fs-seat .fs-intel { grid-column: 2; height: 30px; gap: 5px; margin: 3px 8px 0 -4px; } .fs-seat .fz-face { grid-row: 1 / 4; align-self: center; } .fs-intel i { font-size: 18px; } .fz-table .fs-seat .st { bottom: -20px; left: 46%; font-size: 14px; line-height: 23px; padding: 0 18px; }
-    .fs-seat .bt { width: 26px; height: 26px; left: calc(var(--av) - 28px); top: calc(var(--av) - 22px); } .fs-seat .bt .fi { width: 21px; height: 21px; }
-    .fz-mid { --cut: 34px; --nt: 7px; width: 318px; top: 49%; } .fz-rg { width: calc(100% + 40px); margin: calc(-50% - 20px) 0 0 calc(-50% - 20px); } .fz-mid .in { padding-bottom: 22px; min-height: 178px; } .fz-mid .in::after { bottom: 11px; height: 4px; } .fz-mid h3 { font-size: 20px; line-height: 44px; gap: 8px; } .fz-mid .tx { padding: 16px 24px 4px; } .fz-mid b { font-size: 21px; } .fz-mid p { font-size: 17px; } .fz-mid small { font-size: 14px; }
-    .fz-mid .fz-art { position: static; transform: none; opacity: 1; width: 92px; height: 92px; margin: 12px 0 0 20px; } .fz-mid.pic .in { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-content: start; } .fz-mid.pic h3 { grid-column: 1 / 3; } .fz-mid.pic .tx { text-align: left; padding: 14px 22px 4px 12px; align-self: center; } .fz-pk { width: 44px; height: 44px; margin: -22px 0 0 -22px; font-size: 25px; }
-    .fz .fs-hand, .fz .fs-hand.many { display: flex; justify-content: center; gap: 14px; margin: 0; padding: 4px 0; width: 100%; } .fz .fs-hand.many { justify-content: safe center; } .tbx .fs-card, .fz .fs-hand.many .fs-card { flex: 0 1 146px; width: 146px; max-width: 146px; min-height: 166px; } .tbx .fs-card .m { font-size: 15px; padding-top: 4px; } .fs-card .m .fi { width: 19px; height: 19px; } .fz-hand .fz-art { width: 76px; min-height: 62px; } .fz-hand svg.fz-art { height: 66px; flex-basis: 66px; } .tbx .fs-card b { font-size: 19px; letter-spacing: 2px; } .tbx .fs-card em { height: 28px; font-size: 15px; } .fs-card.pe .fz-art { min-height: 40px; } .fz .fs-pe { font-size: 12.5px; gap: 3px; } .fz .fs-pe i { padding: 0 5px; } .k8 .fs-card, .k9 .fs-card { min-width: 92px; }
-    .fz .tb-say { min-height: 52px; } .fz .tb-say h2 { font-size: 19px; } .fz .tb-clock b { font-size: 42px; } .fz-act .tb-acts { margin-top: auto; } .fz-act .tb-acts.big { flex-direction: column; } .fz-act .tb-acts.big .tbb { flex: none; } .fz-idle { margin-top: auto; } .fz-idle span { -webkit-line-clamp: 2; } .fz-feed ~ .fz-act .fz-idle p { font-size: 14px; } .fz .tbb { cursor: pointer; } .tbx.fz .tbb.go:hover { filter: brightness(1.08); } .tbx.fz .tbb.line:hover { background: rgba(255,255,255,.07); }
-    .fz.end { grid-template: "t" 54px "b" minmax(0, 1fr) "a" auto / minmax(0, 1fr); } .fz-end.tb-main { grid-area: b; align-items: center; justify-content: safe center; gap: 26px; } .fz-end .ph { --pw: 190px; } .fz-end .ph.w2 { --pw: 180px; } .fz-end .ph.w3, .fz-end .ph.w4 { --pw: 150px; } .fz-end .fz-rg { width: 320px; margin: -160px 0 0 -160px; } .fz-end h2 { font-size: 42px; } .fz-end .hero p { font-size: 18px; } .fz-end .rs { width: min(1040px, 100%); grid-template-columns: 1fr 1fr; gap: 10px; } .fz-end li { --av: 62px; grid-template-columns: var(--av) minmax(0, 1fr) 170px; padding: 9px 14px 9px 10px; } .fz-end li b { font-size: 18px; } .fz-end li .fs-intel { height: 30px; } .fz-again { grid-area: a; } .tbx.fz.end .fz-again { display: block !important; } .fz-again .tb-acts { max-width: 640px; margin: 0 auto; }
-    .fz.pick { grid-template: "t" 54px "b" minmax(0, 1fr) "a" auto / minmax(0, 1fr); } .fz-pick.tb-main { grid-area: b; align-items: center; justify-content: center; } .fz-pick .goal { width: min(900px, 100%); } .fz .fs-picks { grid-template-columns: 1fr 1fr; width: min(900px, 100%); } .tbx .fs-pick { --av: 190px; padding: 18px; gap: 6px 16px; } .fz.pick .fz-act { min-height: 0; max-width: 932px; width: 100%; margin: 0 auto; border: 0; } .fz.pick .fz-act .tb-now { width: 100%; }
-    .fz-on .tbx-layer { align-items: center; } .fz-on .tb-dlg { max-width: 620px; } .n5 .fs-seat, .n6 .fs-seat { --av: 78px; } .n5 .fs-seat.can:not(.mine) .st, .n6 .fs-seat.can:not(.mine) .st { display: block; } .n5 .fs-seat .st, .n6 .fs-seat .st, .fs-seat.mine .st { top: -14px !important; right: 20px; } .fz-table .fs-seat.mine .st { top: -22px !important; } .fz .fs-cp.tb-acts, .fz .fs-cp.c4 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .fz .fs-cp .tbb.go:first-child { grid-column: 1 / -1; }
+    .tbx.fz { max-width: none; min-height: 620px; display: grid; grid-template: "t t" 54px "i b" 152px "f b" minmax(0, 1fr) "a b" 30px "a h" 190px / 324px minmax(0, 1fr); padding: 0; } .tbx.fz .tb-dock { display: contents; } .fz .dko { display: inline !important; } .fz svg.dko, .fz .fz-top button.dko { display: flex !important; } .fz p.dko { display: block !important; }
+    .fz-top { grid-area: t; height: auto; font-size: 16px; gap: 24px; padding-right: 14px; } .fz-top h1 { width: 170px; padding-left: 20px; clip-path: polygon(0 0, 100% 0, calc(100% - 27px) 100%, 0 100%); } .fz-lg { width: 116px; height: 44px; } .fz-top nav { gap: 4px; } .fz-top nav button { padding: 0 12px; font-size: 16px; } .fz-top nav .fi { width: 21px; height: 21px; } .fz-top nav button:hover { background: rgba(10,15,18,.1); }
+    .fz-table.tb-main { grid-area: b; background-image: url("fs/img/bg-pc.webp?v=5872d324"); } .fz-id { grid-area: i; height: auto; display: grid; grid-template: 30px 46px 44px / minmax(0, 1fr) auto; gap: 0 10px; align-content: center; padding: 0 18px; border-right: 1px solid #35434A; border-bottom: 1px solid #35434A; } .tbx .fz-id .fs-me { grid-column: 1 / 3; width: 100%; height: 30px; padding: 0; } .fz-id .fs-me > b { font-size: 18px; } .fz-id .pg { margin-left: auto; font-size: 14px; color: var(--mt); } .fz-id .pg i { display: none; } .fz-id p.gl { grid-column: 1 / 3; margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--mt); max-height: 42px; overflow: hidden; display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } .fz-id p.sk { grid-column: 1; grid-row: 3; margin: 0; align-self: center; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .fz-id p.sk b { margin-right: 4px; font-size: 16px; } .fz-id.more p.sk { display: none !important; } .fz-id .lgb { display: none; } .fz-sk.tb-acts { grid-column: 1 / 3; grid-row: 3; max-width: none; padding: 0; align-self: center; } .tbx .fz-sk .tbb { height: 42px; flex: 1 1 0; } .tbx.fz .fz-sk .tbb > span { font-size: 15px; } .fz-sk .tbb small { font-size: 12px; }
+    .fz-feed { grid-area: f; display: flex; flex-direction: column; min-height: 0; overflow: hidden; padding: 12px 18px; background: var(--p1); border-right: 1px solid #35434A; } .fz-feed h3 { flex: none; font-size: 17px; line-height: 34px; display: flex; align-items: center; gap: 10px; } .fz-feed h3 .fi { width: 22px; height: 22px; } .fz-feed h3 button { margin-left: auto; border: 0; background: none; color: var(--mt); font-size: 14px; min-height: 34px; cursor: pointer; } .fs-feed { flex: 1; min-height: 0; overflow: hidden; } .fs-feed p { font-size: 14.5px; line-height: 1.45; padding: 4px 0; align-items: flex-start; } .fs-feed .fi { margin-top: 2px; } .fz-feed .fs-sec { flex: none; max-height: 45%; overflow-y: auto; font-size: 14px; } .fz-feed .fs-note { flex: none; margin: 0 -18px 6px; padding: 8px 18px; background: #26343A; font-size: 14px; align-items: flex-start; } .fz-feed .fs-note p { -webkit-line-clamp: 4; }
+    .fz-hand { grid-area: h; height: auto; padding: 8px 18px 0; } .fz .fs-hand, .fz .fs-hand.many { display: flex; justify-content: center; gap: 14px; margin: 0; padding: 0; } .fz .fs-hand.many { justify-content: safe center; } .tbx .fs-card, .fz .fs-hand.many .fs-card { flex: 0 1 150px; width: 150px; min-width: 92px; height: 174px; clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 11px 100%, 0 calc(100% - 11px)); } .tbx .fs-card .m { height: 32px; font-size: 15px; align-self: flex-start; padding-left: 10px; } .fs-card .m .fi { width: 20px; height: 20px; } .fz-hand .fz-art { height: 76px; width: 86px; } .fz-hand .fs-card.pe .fz-art { height: 56px; } .tbx .fs-card b, .tbx .fs-card.pe b { font-size: 19px; line-height: 33px; letter-spacing: .05em; } .tbx .fs-card.pe b { line-height: 28px; } .fs-pe { font-size: 13px; line-height: 19px; gap: 4px; } .fs-pe i { padding: 0 5px; } .tbx .fs-card em { height: 28px; font-size: 15px; } .fs-hand .fs-card.lit:hover { filter: brightness(1.15); }
+    .fz-act { grid-area: a; height: auto; padding: 4px 18px 0; border-right: 1px solid #35434A; background: var(--ink); } .fz .tb-now { height: 84px; gap: 12px; } .fz .tb-clock { order: -1; min-width: 70px; height: 52px; align-items: center; justify-content: flex-start; border-right: 1px solid #43525A; } .fz .tb-clock b { font-size: 38px; } .fz .tb-clock.think { font-size: 14px; } .fz .tb-say h2 { font-size: 17px; line-height: 1.35; white-space: normal; } .fz .tb-st { display: none; } .fz .tb-say h2 span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } .fz .tb-say p { -webkit-line-clamp: 2; } .fz .tb-bar { top: -6px; left: -18px; right: -18px; }
+    .fz .fz-act .tb-acts { grid-auto-flow: row; grid-template-columns: 1fr; grid-auto-columns: auto; gap: 8px; max-height: 120px; } .fz .fz-act .tb-acts.c3, .fz .fz-act .tb-acts.c4, .fz .fz-act .tb-acts.many { grid-template-columns: 1fr 1fr; } .fz .fz-act .tb-acts.many { overflow-y: auto; margin: 0; padding: 0; } .fz .fz-act .fs-cp { grid-template-columns: minmax(0, 1fr) 46px !important; } .fz .fz-act .fs-cp .x { grid-column: 2; grid-row: 1 / 3; height: auto; } .fz .fz-act .fs-cp .x:nth-child(2) { grid-row: 1; } .fz .fz-act .fs-cp.c3, .fz .fz-act .fs-cp.c4 { grid-template-columns: 1fr 1fr 40px !important; } .fz .fz-act .fs-cp.c3 .x, .fz .fz-act .fs-cp.c4 .x { grid-column: 3; } .tbx.fz .fz-act .c3 .tbb > span, .tbx.fz .fz-act .c4 .tbb > span, .tbx.fz .fz-act .many .tbb > span { font-size: 14px; gap: 4px; } .tbx.fz .fz-act .c3 .tbb > span .fi, .tbx.fz .fz-act .c4 .tbb > span .fi { display: none; } .tbx.fz .tbb.go:not([disabled]):hover { background: #fff; } .tbx.fz .tbb.line:not([disabled]):hover { background: #26343A; } .fz-idle { height: 110px; } .fz-idle span { white-space: normal; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; }
+    .tbx .fz-table .fs-seat { background: rgba(14,21,24,.95); border-top: 1.5px solid var(--sv); --av: calc(98px * var(--s)); } .tbx .fz-table .fs-seat.mine { outline: 1.5px solid var(--sv); } .fs-seat .fz-face { left: calc(3px * var(--s)); top: calc(2px * var(--s)); } .fs-seat .np { left: calc(106px * var(--s)); top: calc(6px * var(--s)); height: calc(30px * var(--s)); background: none; color: var(--tx); padding: 0 calc(6px * var(--s)) 0 calc(4px * var(--s)); clip-path: none; gap: calc(8px * var(--s)); } .fs-seat .nm { font-size: calc(19px * var(--s)); } .fs-seat .ch { font-size: calc(14.5px * var(--s)); color: var(--mt); } .fs-seat .ch s { display: inline; } .fs-seat u { background: var(--sv); color: var(--ink); font-size: calc(13.5px * var(--s)); line-height: calc(20px * var(--s)); } .fs-seat .fid { font-size: calc(14px * var(--s)); } .fs-seat .hn { left: calc(106px * var(--s)); top: calc(36px * var(--s)); height: calc(24px * var(--s)); background: none; border: 0; padding-left: calc(4px * var(--s)); font-size: calc(16px * var(--s)); gap: calc(6px * var(--s)); } .fs-seat .fs-nv { margin-left: calc(12px * var(--s)); } .fs-seat .fs-nv i { width: calc(8px * var(--s)); height: calc(12px * var(--s)); } .fs-seat .fs-intel { left: calc(110px * var(--s)); right: calc(10px * var(--s)); top: calc(65px * var(--s)); height: calc(29px * var(--s)); gap: calc(5px * var(--s)); } .fs-seat .fs-intel i { font-size: calc(17px * var(--s)); gap: 5px; } .fz-table .fs-seat .st, .fz-table .fs-seat.mine .st { top: calc(-13px * var(--s)); right: calc(8px * var(--s)); height: calc(22px * var(--s)); font-size: calc(14px * var(--s)); padding: 0 calc(9px * var(--s)); } .fs-seat .bt { left: calc(var(--av) - 24px * var(--s)); top: calc(var(--av) - 24px * var(--s)); width: calc(26px * var(--s)); height: calc(26px * var(--s)); } .fs-seat .bt .fi { width: calc(20px * var(--s)); height: calc(20px * var(--s)); } .tbx .fz-table .fs-seat:hover { background: #1B272B; }
+    .fz-mid { background: rgba(9,14,18,.92); border-top: 1px solid #7C8C92; border-bottom: 1px solid #7C8C92; clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px); } .fz-mid .wv { display: flex; justify-content: center; align-items: center; gap: calc(12px * var(--s)); height: calc(46px * var(--s)); padding-top: calc(8px * var(--s)); } .fz-mid .wv .fi { width: calc(36px * var(--s)); height: calc(36px * var(--s)); } .fz-mid .w { width: calc(70px * var(--s)); height: calc(18px * var(--s)); stroke: var(--mt); stroke-width: 2.4; } .fz-mid h3, .fz-mid h3.s2, .fz-mid.off h3 { background: none; color: #fff; font-size: calc(23px * var(--s)); height: calc(34px * var(--s)); clip-path: none; } .fz-mid h3 .fi { display: none; } .fz-mid .tx { background: none; clip-path: none; height: auto; padding-top: 0; } .fz-mid b, .fz-mid b.s2, .fz-mid b.s3 { font-size: calc(18px * var(--s)); line-height: 1.45; white-space: nowrap; max-height: none; } .fz-mid p, .fz-mid small { display: inline; font-size: calc(14.5px * var(--s)); line-height: 1.6; } .fz-mid small::before { content: "・"; } .fz-mid em { vertical-align: middle; } .fz-pk { width: calc(50px * var(--s)); height: calc(38px * var(--s)); font-size: calc(26px * var(--s)); } .tbx .fz-over .fs-card { width: 138px; height: 174px; } .fz-over .fs-card .fz-art { height: 70px; width: 80px; } .fz-over .fs-row { gap: 14px; }
+    .tbx.fz.pick, .tbx.fz.end { grid-template: "t" 54px "b" minmax(0, 1fr) "a" auto / minmax(0, 1fr); } .tbx.fz.pick.wait { grid-template: "b" minmax(0, 1fr) / minmax(0, 1fr); } .fz-wait.tb-main, .fz-ident.tb-main, .fz-pick.tb-main, .fz-end.tb-main { grid-area: b; } .fz-wait.tb-main { background-image: url("fs/img/title-pc.webp?v=5872d324"); background-position: center; } .fz-wait .wt { left: 50%; right: auto; width: 620px; margin-left: -310px; bottom: 24px; }
+    .fz-ident.tb-main { grid-template: 1fr auto auto 1fr / minmax(0, 1fr) minmax(0, 1fr); column-gap: 50px; text-align: left; padding: 20px 8vw; } .fz-em { grid-row: 1 / 5; width: min(400px, 56svh); } .fz-ident .tx { grid-row: 2; } .fz-ident h2 { font-size: 58px; } .fz-ident .tx p { font-size: 18px; max-width: 26em; } .fz-ident .tx .sm { font-size: 15.5px; } .fz-ident .ft { grid-row: 3; grid-template-columns: 320px auto; justify-content: start; } .fz-ident .ft .tb-clock, .fz-pick .ft .tb-clock { order: 0; border: 0; }
+    .fz-pick.tb-main { grid-template: 74px minmax(0, 1fr) 92px / minmax(0, 570px) minmax(0, 520px); justify-content: center; column-gap: 44px; padding: 0 40px; } .fz-pick .fz-tabs { grid-column: 1 / 3; justify-self: center; width: 540px; padding-top: 18px; align-self: start; } .tbx .fs-tab { height: 46px; } .fz-pick .fz-ds { --pw: min(360px, 48svh); gap: 26px; align-self: center; align-items: end; } .fz-pick .fz-ds strong { font-size: 52px; } .fz-pick .fz-ds strong.l { font-size: 44px; } .fz-pick .mds { align-self: center; grid-template-rows: 150px 170px; gap: 18px; } .fz-pick .fs-sk { padding: 14px 20px 14px 64px; } .fz-pick .fs-sk > .fi { left: 17px; top: 17px; width: 32px; height: 32px; } .fz-pick .fs-sk b { font-size: 20px; } .fz-pick .fs-sk em { font-size: 14px; } .fz-pick .fs-sk p { font-size: 16px; line-height: 1.6; } .fz-pick .ft { grid-column: 1 / 3; justify-self: center; width: 500px; }
+    .fz-end.tb-main { align-items: center; justify-content: safe center; gap: 26px; background-image: linear-gradient(rgba(10,15,18,.1), rgba(10,15,18,.8) 70%), url("fs/img/bg-pc.webp?v=5872d324"); } .fz-end .ph { --pw: 190px; } .fz-end .ph.w2 { --pw: 180px; } .fz-end .ph.w3, .fz-end .ph.w4 { --pw: 150px; } .fz-end h2 { font-size: 42px; } .fz-end .hero p { font-size: 18px; } .fz-end .rs { width: min(1040px, 100%); grid-template-columns: 1fr 1fr; gap: 10px; } .fz-end li { --av: 60px; grid-template-columns: var(--av) minmax(0, 1fr) 170px; padding: 9px 14px 9px 10px; } .fz-end li b { font-size: 18px; } .fz-end li .fs-intel { height: 30px; } .fz-again { grid-area: a; } .tbx.fz.end .fz-again { display: block; } .fz-again .tb-acts { max-width: 640px; margin: 0 auto; }
+    .fz-on .tbx-layer { align-items: center; } .fz-on .tb-dlg { max-width: 640px; border-bottom: 1.5px solid #7A8A90; } .fs-who .fz-ds { --pw: 220px; gap: 24px; }
   }
-  @media (min-width: 900px) and (max-height: 820px) { .n5 .fs-seat.can:not(.mine) .st, .n6 .fs-seat.can:not(.mine) .st { display: none !important; } }
-  @media (min-width: 900px) and (max-height: 690px) { .fz-table.tb-main { --av: 76px; --sw: 236px; } .fs-seat .np { height: 30px; } .fz-table .fs-seat .hn { height: 26px; } .fz-table .fs-seat .fs-intel { height: 26px; } .fz-mid .fz-art { width: 70px; height: 70px; } .fz-mid .in { min-height: 0; } .tbx .fs-card, .fz .fs-hand.many .fs-card { min-height: 146px; } .fz-hand .fz-art { min-height: 46px; } .fz-act { min-height: 190px; } }
-  @media (prefers-reduced-motion: reduce) { .fz-pk { transition: none; } .fz-net .pd, .fs-seat.can .fz-face, .fz-rg { animation: none !important; } }
+  @media (min-width: 900px) and (max-height: 690px) { .tbx.fz { grid-template-rows: 54px 140px minmax(0, 1fr) 52px 168px; } .tbx.fz.pick, .tbx.fz.end { grid-template-rows: 54px minmax(0, 1fr) auto; } .tbx.fz.pick.wait { grid-template-rows: minmax(0, 1fr); } .tbx .fs-card, .fz .fs-hand.many .fs-card { height: 154px; } .fz-hand .fz-art { height: 58px; } .fz-hand .fs-card.pe .fz-art { height: 38px; } .fz-pick .mds { grid-template-rows: 126px 146px; } }
+  @media (prefers-reduced-motion: reduce) { .fz-net .fl, .fz-net .nx2, .fs-seat .fz-face, .fz-scan .im::after, .fz-nt { animation: none !important; } }
 /* 13道線索：1930 年代裝飾藝術風格，整頁深綠底（--navy）配象牙白字；選中的一律金底深字。所有樣式都限制在 .clx 裡，不影響其他遊戲 */
 @font-face { font-family: "CL Serif"; font-weight: 900; font-display: swap; src: url(clues/fonts/serif-900.woff?v=22e31f13) format("woff"); }
 @font-face { font-family: "CL Serif"; font-weight: 700; font-display: swap; src: url(clues/fonts/serif-700.woff?v=22e31f13) format("woff"); }
@@ -1894,7 +1897,7 @@ body.qk-on { background: #FAF3E6; padding: 0; } .qk-on #banner, .qk-on #turnTip 
 @media (max-width: 680px) { .qkx .pv { grid-template-columns: 1fr; gap: 8px; } .qkx .pv dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; } .qkx .qk-dlg { --bh: 54px; --bf: 20px; } .qkx .db { padding: 10px 8px; } }
 @media (prefers-reduced-motion: reduce) { .qkx *, .qkx *::before { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition: none !important; } }
 </style>
-<script>window.MK_VERSION="1b67861675";</script>
+<script>window.MK_VERSION="6bfba70e47";</script>
 </head>
 <body>
 <div id="app" class="wrap"></div>
@@ -2828,6 +2831,8 @@ class Room {
     p.left = true;
     p.connected = false;
     this.addLog(p.name + " 離開了房間（輸入房號可以再回來）");
+    const M = Room.modes[this.mode];
+    if (M && M.left && this.status === "playing") M.left(this, pid);
   }
 
   // ── 音樂殺沒有回合倒數：等的人離線了就自動幫他過，避免整局停住 ──
@@ -12565,7 +12570,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
   // 遊戲中途離開的人：輪到他時由電腦代打，免得整局卡住
   function gone(room, id) { if (isBot(id)) return false; var p = room.player(id); return !p || !!p.left; }
 
-  var FS = { pick: 40, hand: 3, draw: 2 };
+  var FS = { ready: 60, pick: 60, hand: 3, draw: 2 };
   // 節奏（秒）：真人有多久可以想。有人手上有牌能插手時，要等他按「出牌」或「不插手」（最多等 cut／counter 秒）；沒有人能識破，也留 read 秒讓大家看清楚
   // mask：沒有人能插手時，偶爾也等久一點，免得大家從快慢猜出誰有牌。電腦自己想多久，是另一個設定（engine.js 的 THINK，用 room.think 取）
   var FS_PACE = {
@@ -12699,11 +12704,26 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       ms.order.forEach(function (p) { this.draw(room, p, FS.hand); }, this);
       ms.turnNo = 0; ms.turn = ms.order[0];
       ms.step = "pick";
-      ms.order.forEach(function (p) { if (isBot(p)) room.later(room.think("pick"), "fs_pick", p); });
       bannerOf(room, "風聲", "每人一個祕密身分，傳情報、收情報：收到 3 張自己顏色的情報就獲勝！");
       this.say(room, "風聲開始！每人從 2 個角色裡挑 1 個");
-      if (this.allPicked(ms)) return this.startTurn(room, ms.order[0]);
+      // 先停在標題畫面，等真人都按「準備好了」（或時間到）才開始挑角色
+      ms.ready = {}; ms.go = false; this.tryGo(room);
+      if (!ms.go) room.setTimer(FS.ready * 1000, "p_ready");
+    },
+    tryGo: function (room, force) {
+      var ms = room.ms;
+      if (ms.step !== "pick" || ms.go !== false) return;
+      if (!force && !ms.order.every(function (p) { return isBot(p) || ms.ready[p] || gone(room, p); })) return;
+      ms.go = true;
+      ms.order.forEach(function (p) { if ((isBot(p) || gone(room, p)) && !ms.char[p]) room.later(room.think("pick"), "fs_pick", p); });
       room.setTimer(FS.pick * 1000, "p_pick");
+    },
+    // 有人在開局時離開：不用等他準備，角色也由電腦代挑
+    left: function (room, pid) {
+      var ms = room.ms;
+      if (!ms || ms.step !== "pick") return;
+      if (ms.go === false) this.tryGo(room);
+      else if (pid in ms.alive && !ms.char[pid]) room.later(room.think("pick"), "fs_pick", pid);
     },
     say: function (room, text, ex) {
       var ms = room.ms, seq = ((ms.last && ms.last.seq) || 0) + 1;
@@ -12844,6 +12864,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       var ms = room.ms, self = this;
       if (ms.step === "over") fail("遊戲結束了");
       if (!(pid in ms.alive)) fail("你不在這局遊戲裡");
+      if (a === "ready") { if (ms.step === "pick" && ms.go === false) { ms.ready[pid] = 1; this.tryGo(room); } return; }
       if (a === "pickChar") {
         if (ms.step !== "pick") fail("現在不是挑角色");
         if (ms.opts[pid].indexOf(String(d.c)) < 0) fail("沒有這個角色");
@@ -12974,7 +12995,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
         ms.secret[by].push({ t: t, pe: pe, res: res, fg: Math.random() < 0.35 ? 1 : 0, b: ms.char[t] === "butler" ? 1 : 0 });
         this.say(room, this.nm(ms, t) + " 被試探，" + (res === "draw" ? "摸了 1 張牌" : "棄了 1 張牌"), { by: t, kind: "probe" });
         if (ms.char[by] === "reporter") { this.draw(room, by, 1); this.say(room, this.nm(ms, by) + "（記者・追問）試探生效，摸 1 張牌", { by: by, kind: "skill" }); }
-        ms.probeShow = { by: by, t: t, pe: pe, res: res };
+        ms.probeShow = { by: by, t: t, pe: pe, res: res, seq: ms.last.seq };
       } else if (P.f === "lock") {
         ms.lockT = t; this.hurtBy(ms, t, by);
         if (ms.char[t] === "butler") { this.draw(room, t, 1); this.say(room, this.nm(ms, t) + "（管家・守口）被鎖定，摸 1 張牌", { by: t, kind: "skill" }); }
@@ -13673,6 +13694,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
     },
     timer: function (room, kind) {
       var ms = room.ms, self = this;
+      if (kind === "p_ready") return this.tryGo(room, true);
       if (kind === "p_pick" && ms.step === "pick") { ms.order.forEach(function (p) { if (!ms.char[p]) ms.char[p] = ms.opts[p][0]; }); return this.startTurn(room, ms.order[0]); }
       if (kind === "p_counter" && ms.step === "counter") return this.resolvePend(room);
       if ((kind === "p_play" || kind === "p_play_bot") && ms.step === "play") {
@@ -13735,7 +13757,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       var v = {
         kind: "fengsheng", step: ms.step, order: ms.order, turn: ms.turn, players: pub, names: ms.names, bots: ms.botNames, lockT: ms.lockT,
         funcs: FS_FUNC, chars: FS_CHARS, idName: FS_ID, colName: FS_COL, methodName: FS_METHOD, deckN: ms.deck.length,
-        last: ms.last, final: ms.final || null, win: ms.step === "over" ? ms.winners || [] : null, progress: ms.turnNo ? "第 " + ms.turnNo + " 回合" : "挑角色", feed: (ms.feed || []).slice(-8), turnNo: ms.turnNo,
+        last: ms.last, final: ms.final || null, win: ms.step === "over" ? ms.winners || [] : null, progress: ms.turnNo ? "第 " + ms.turnNo + " 回合" : "挑角色", ready: ms.step === "pick" && ms.go === false ? ms.order.filter(function (p) { return isBot(p) || ms.ready[p]; }) : null, feed: (ms.feed || []).slice(-8), turnNo: ms.turnNo,
         split: ms.split || FS_SPLIT[ms.order.length], teams: !!ms.teams, botLv: ms.order.some(isBot) ? self.lvOf(ms).n : null, ban: ms.ban || null, nerveMax: FS_NERVE.max,
       };
       if (pid in ms.alive) {
@@ -13749,7 +13771,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       if (ms.take && ms.step === "play" && ms.turnNo - ms.take.n <= 1) v.take = ms.take;
       if (ms.rumor) v.rumor = { cards: ms.rumor.cards, who: ms.rumor.order[ms.rumor.k] };
       if (ms.rescue) v.rescue = { p: ms.rescue.p, doc: ms.rescue.doc };
-      if (ms.probeShow) v.probeShow = { by: ms.probeShow.by, t: ms.probeShow.t, res: ms.probeShow.res, pe: ms.probeShow.by === pid ? ms.probeShow.pe : null };
+      if (ms.probeShow) v.probeShow = { by: ms.probeShow.by, t: ms.probeShow.t, res: ms.probeShow.res, fresh: ms.last.seq - ms.probeShow.seq <= 2, pe: ms.probeShow.by === pid ? ms.probeShow.pe : null };
       return v;
     },
   };
@@ -23421,6 +23443,7 @@ MKHost.prototype.flush = function () {
       var off = s.players.filter(function (p) { return p.left || p.connected === false; });
       b = '<p>房號 <b class="rm">' + esc(s.code) + "</b></p>" + (off.length ? "<p>" + off.map(function (p) { return esc(p.name) + (p.left ? "（已離開）" : "（離線）"); }).join("、") + "</p>" : "") + '<div class="vl">' + (mode === "fengsheng" ? U.vol().replace("🔊", window.MK_FS.ic("vol")) : U.vol()) + "</div>" +
         (s.hostId === s.me && s.status === "playing" && s.botPace && s.botPace.on ? '<div class="pace-in"><h4>電腦思考時間</h4>' + U.paceSeg() + "</div>" : "") +
+        (mode === "fengsheng" ? '<div class="tb-acts">' + T.btn("sheet", "對局紀錄", "log", "line") + T.btn("sheet", "遊戲規則", "rules", "line") + "</div>" : "") +
         '<div class="tb-acts">' + (s.hostId === s.me && s.status !== "ended" ? T.btn("sheet", "結束這一局", "abort", "line") : "") + T.btn("sheet", "離開房間", "leave", "line") + "</div>";
     }
     else if (k === "abort") { t = "要結束這一局嗎？"; b = '<p>大家會一起回到等待室，這一局不算結果。</p><div class="tb-acts">' + T.btn("sheet", "繼續玩", "", "line") + '<button type="button" class="tbb bad" data-a="abortYes"><span>結束這一局</span></button></div>'; }
@@ -23464,16 +23487,27 @@ window.MK_FS_ICONS = {"R":"M203 148l-26 13l-22 45l32-20zM36 148l17 38l31 20l-21-
 ;
 // 風聲：圖片和圖示。圖檔由 tools/fs_art.py 從美術原圖整理出來（src/fs/img/），圖示的向量在 icons.js
 (function () {
-  var D = "fs/img/", Q = "?v=6569feb6", IC = window.MK_FS_ICONS || {};
+  var D = "fs/img/", Q = "?v=5872d324", IC = window.MK_FS_ICONS || {};
   var LOGO = "M27 6 21 42C18 57 14 77 1 90C4 92 10 96 12 98C25 83 31 59 34 42L39 19H85C77 62 71 98 87 98C93 98 97 92 101 80C99 77 96 72 95 68C93 76 92 82 91 82C87 82 94 46 102 6ZM46 50H50L48 58H44ZM62 50H66L64 58H61ZM40 22 38 34H52L52 39H37L32 69H46L45 77L26 78L25 91L63 88C64 90 64 92 64 94L76 90C76 84 75 76 73 69H74L79 39H64L65 34H80L82 22ZM61 71 62 76 57 76 59 69H69ZM139 2 138 6H122L121 13H137L136 15H123L122 22H161L162 15H149L150 13H165L167 6H151L152 2ZM108 81 107 91H169L167 98H182L183 91H196L198 81H185L189 58H200L201 48H199C201 45 204 41 206 39C202 39 198 38 194 38C198 34 202 30 205 25L200 23H203C205 23 207 23 209 22C209 20 209 17 210 14C208 14 205 15 204 15C203 15 202 15 202 15C200 15 200 14 201 12L202 4H173L172 9C172 13 170 16 162 18C163 19 164 21 166 23L164 30H172L166 32C168 34 169 36 171 38C167 38 163 39 159 39C160 41 161 45 162 48H124C126 46 128 44 129 41H158L161 24H122L121 31C120 35 119 40 113 45C114 45 116 46 118 48H117L115 58H126L122 81ZM132 31H135L135 35H131L132 31ZM145 31H149L148 35H145ZM188 30C186 31 184 33 182 34C180 33 179 31 178 30ZM175 23C179 20 181 17 182 14H189C188 18 189 22 193 23ZM181 44C184 46 188 47 192 48H169C173 47 177 46 181 44ZM140 58H175L174 60H140ZM138 68H173L172 70H138ZM137 79H171L170 81H136Z";
+  // 小尺寸也看得清楚的簡化圖示：密電、直達、文本、手牌、音量、選單（照介面設計圖畫的），其餘用美術給的圖示
+  var SM = {mi:'<path d="M74 104V76a46 46 0 0 1 92 0v28h16v84l-14 14H72l-14-14v-84zm22 0h48V76a24 24 0 0 0-48 0zM120 130a13 13 0 0 0-7 24v22h14v-22a13 13 0 0 0-7-24z" fill-rule="evenodd"/><path d="M34 112h12v66H34zM12 130h12v30H12zM194 112h12v66h-12zM216 130h12v30h-12z"/>',
+zhi:'<path d="M8 110h92V82l46 38-46 38v-28H8z"/><path d="M80 34h104l22 22v128l-22 22H80l-18-18v-34h22v26l6 4h86l10-10V66l-10-10H90l-6 4v22H62V50z"/><path d="M104 10h16v28h-16zM148 10h16v28h-16zM104 202h16v28h-16zM148 202h16v28h-16zM202 84h28v16h-28zM202 140h28v16h-28z"/>',
+wen:'<path d="M30 26h180v118l-38 30H68l-38-30zm22 22v86l24 18h88l24-18V48z" fill-rule="evenodd"/><path d="M76 70h88v16H76zM76 104h60v16H76zM62 194h116l-18 20H80z"/>',
+cards:'<path d="M88 22h122v172H88zm20 20v132h82V42z" fill-rule="evenodd"/><path d="M66 46l-40 12 36 160 60-14-8-18-38 8L52 72l14-4z"/>',
+vol:'<path d="M18 86h46l58-46v160l-58-46H18z"/><path d="M150 78q34 42 0 84l14 12q44-54 0-108zM182 46q62 74 0 148l15 12q72-86 0-172z"/>',
+menu:'<path d="M24 56h192v20H24zM24 110h192v20H24zM24 164h192v20H24z"/>'};
   // 圖示放成一份共用的圖庫，畫面上只引用名字，重畫時比較輕
   var lib = document.createElement("div"); lib.hidden = true; lib.style.display = "none";
-  lib.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg">' + Object.keys(IC).map(function (k) { return '<symbol id="fzi-' + k + '" viewBox="0 0 240 240"><path fill-rule="evenodd" d="' + IC[k] + '"/></symbol>'; }).join("") + "</svg>";
+  lib.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg">' + Object.keys(Object.assign({}, IC, SM)).map(function (k) { return '<symbol id="fzi-' + k + '" viewBox="0 0 240 240">' + (SM[k] || '<path fill-rule="evenodd" d="' + IC[k] + '"/>') + "</symbol>"; }).join("") + "</svg>";
   document.body.appendChild(lib);
-  // 中心狀態框後面的刻度環：外圈、內圈各自慢慢轉
-  function arc(r, a, b) { function q(t) { t = t * Math.PI / 180; return (100 + r * Math.cos(t)).toFixed(1) + " " + (100 + r * Math.sin(t)).toFixed(1); } return "M" + q(a) + "A" + r + " " + r + " 0 " + (b - a > 180 ? 1 : 0) + " 1 " + q(b); }
-  var RING = '<svg class="fz-rg a" viewBox="0 0 200 200" aria-hidden="true"><circle r="94" cx="100" cy="100" stroke-width="1"/><path stroke-width="5" d="' + arc(94, -62, -28) + arc(94, 58, 92) + arc(94, 178, 212) + '"/><path stroke-width="2" d="' + arc(98.5, -20, 44) + arc(98.5, 220, 284) + '"/></svg>' +
-    '<svg class="fz-rg b" viewBox="0 0 200 200" aria-hidden="true"><circle r="84" cx="100" cy="100" stroke-width="6" stroke-dasharray="1.4 5.93"/><path stroke-width="1.5" d="' + arc(77, 10, 100) + arc(77, 130, 220) + arc(77, 250, 340) + '"/></svg>';
+  // 等待區先把圖載好，進到牌桌就不會一張一張跳出來
+  var want = {}, done = 0;
+  function img(n) { return D + n + ".webp" + Q; }
+  function load(L) { L.forEach(function (n) { if (want[n]) return; want[n] = 1; var m = new Image(); m.onload = m.onerror = function () { done++; tell(); }; m.src = img(n); }); tell(); }
+  function pct() { var n = Object.keys(want).length; return n ? done / n : 1; }
+  function tell() { var e = document.getElementById("fzLoad"); if (e) e.style.transform = "scaleX(" + Math.max(.04, pct()).toFixed(3) + ")"; }
+  // 角色大圖外面的掃描框
+  var HUD = '<svg class="fz-hud" viewBox="0 0 222 222" aria-hidden="true"><path stroke-width="2" d="M0 40V26L26 0H60M222 150V164M162 222H8L0 214V180M222 60V0H176"/><path stroke-width="1" stroke-opacity=".6" d="M0 60V160M76 0H160"/><path stroke-width="3" d="M0 92V128M100 0H134"/><g stroke="#0A0F12" stroke-opacity=".55" stroke-width="1.2"><path d="M58 70V56H72M164 56H178V70M178 150V164H164M72 164H58V150"/></g></svg>';
   window.MK_FS = {
     ic: function (n, c) { return '<svg class="fi' + (c ? " " + c : "") + '" viewBox="0 0 240 240" aria-hidden="true"><use href="#fzi-' + n + '"/></svg>'; },
     // 座位用的頭像（圓形、臉在中間）；還沒挑角色時是問號
@@ -23482,23 +23516,109 @@ window.MK_FS_ICONS = {"R":"M203 148l-26 13l-22 45l32-20zM36 148l17 38l31 20l-21-
     pic: function (k) { return '<span class="fz-pic"><img src="' + D + "p-" + k + ".webp" + Q + '" alt="" draggable="false"></span>'; },
     // 功能牌圖：白色圖案、透明底，顏色由網頁上
     art: function (f) { return '<span class="fz-art" style="--u:url(' + D + "f-" + f + ".webp" + Q + ')"></span>'; },
-    ring: function () { return RING; },
+    // 角色檔案的人像：掃描光＋定位框
+    scan: function (k) { return '<span class="fz-scan"><span class="im"><img src="' + img("p-" + k) + '" alt="" draggable="false"></span>' + HUD + "</span>"; },
+    // 身分的大標誌：外圈是六角網線
+    emblem: function (id, col) {
+      var P = "120,-14 214,38 238,132 196,214 120,254 44,214 2,132 26,38".split(" "), d = IC[id] || "";
+      return '<svg class="fz-em" viewBox="0 0 240 240" aria-hidden="true" style="--c:' + col + '"><defs><pattern id="fzSl" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 1h4" stroke="' + col + '" stroke-width="2.6"/></pattern></defs><path class="w" d="M' + P.join("L") + 'Z"/>' + P.map(function (p) { var q = p.split(","); return '<path class="w2" d="M' + p + 'L120 120"/><circle cx="' + q[0] + '" cy="' + q[1] + '" r="2.4"/>'; }).join("") + '<path class="bk" d="' + d + '"/><path class="ln" d="' + d + '" fill="url(#fzSl)"/></svg>';
+    },
+    load: load, loaded: tell,
     logo: function () { return '<svg class="fz-lg" viewBox="0 0 262 100" role="img" aria-label="風聲"><path d="M30 14H66L53 30H37L26 43H6zM40 88H4L17 72H33L44 59H64zM20 47H46L50 55H24z"/><g transform="translate(72 2) skewX(-9) translate(8 0)"><path d="' + LOGO + '"/></g></svg>'; },
   };
 })();
 
 ;
-// 風聲：遊戲畫面（賽博龐克版）。圖示和圖片在 art.js、樣式在 fs.css、面板和倒數用 table/kit.js。
-// 規則和倒數都以房主的引擎（fengsheng.js）為準，這裡只負責顯示和送出動作
-// 手機由上到下：標題列 → 牌桌（大家圍一圈，線路是情報傳的方向）→ 我的身分 → 手牌 → 現在要做什麼＋按鈕；電腦版左欄放身分、動態、按鈕，右邊放牌桌和手牌
+// 風聲：牌桌的位置和線路。只算座標，不碰畫面。
+// 手機以 390×336、電腦以 956×458 為準設計，實際大小照桌面等比例放大縮小；左右完全對稱，中間永遠是正中間
 (function () {
-  var T = window.MK_TB, U = window.MK_UI, V = (window.MK_VIEWS = window.MK_VIEWS || {}), esc = T.esc, btn = T.btn, A = window.MK_FS, ic = A.ic;
-  var fs = { card: null, need: null, tailor: [], intro: null, pass: null };
-  var FC = { R: "#ff6ab5", B: "#3acaff", K: "#dfe6e2", G: "#c9adff" }, IDS = ["R", "B", "G"], IDN = { R: "紅方", B: "藍方", G: "神秘人" }, CN = { R: "紅情報", B: "藍情報", K: "假情報" };
-  var RAIL = ["出牌", "傳情報", "收下"];
+  var B = (window.MK_FSB = {});
+  B.pc = function () { return window.matchMedia("(min-width: 900px)").matches; };
+  // n：除了我以外的人數。回傳每個座位的位置、中間狀態框的位置、放大倍數
+  B.layout = function (n, W, H, P) {
+    var up = n === 1 ? 1 : n === 2 ? 0 : n <= 4 ? n - 2 : n === 5 ? 3 : n - 4, sd = (n - up) / 2, rows = (up ? 1 : 0) + sd + 1; // up：上排幾個，sd：左右各幾個
+    var need = P ? 452 : rows >= 4 ? 322 : rows === 3 ? 278 : 250, s = Math.min(W / (P ? 956 : 390), H / need);
+    s = Math.max(P ? .7 : .78, Math.min(P ? 1.5 : 1.9, s));
+    var w = (P ? 268 : 118) * s, h = (P ? 104 : 66) * s, mw = (P ? 268 : 142) * s, X = (P ? 14 : 8) * s, y0 = (P ? (sd > 1 ? 14 : 22) : 8) * s, yM = H - h - (P ? 10 : 13) * s, a = y0 + h, L = [], k, ys = [];
+    if (!up) ys = [Math.max((P ? 60 : 50) * s, (yM - h) * .42)];
+    else { var gap = (yM - a - sd * h) / (sd + 1); for (k = 0; k < sd; k++) ys.push(a + gap * (k + 1) + h * k); }
+    var xs = up === 1 ? [(W - w) / 2] : up === 2 ? [W * (P ? .14 : .085), W - W * (P ? .14 : .085) - w] : up === 3 ? [X, (W - w) / 2, W - X - w] : [];
+    for (k = sd - 1; k >= 0; k--) L.push({ x: X, y: ys[k], s: "l" });
+    xs.forEach(function (x) { L.push({ x: x, y: y0, s: "t" }); });
+    for (k = 0; k < sd; k++) L.push({ x: W - X - w, y: ys[k], s: "r" });
+    L.forEach(function (q) { q.w = w; q.h = h; });
+    var cw = P ? Math.min(308 * s, W - 2 * X - 2 * w - 16 * s) : Math.min(128 * s, W - 2 * X - 2 * w - 6 * s), ch = (P ? 150 : 116) * s, cy = up ? a + (yM - a) / 2 : ys[0] + h / 2 + (P ? 6 : 12) * s;
+    if (!up) cw = P ? 308 * s : Math.min(128 * s, cw);
+    return { W: W, H: H, P: P, s: s, L: L, me: { x: (W - mw) / 2, y: yM, w: mw, h: h, s: "b" }, c: { x0: (W - cw) / 2, x1: (W + cw) / 2, y0: cy - ch / 2, y1: cy + ch / 2 } };
+  };
+  // 外圈線路：第 i 段是第 i 個座位到下一個座位（0 是我，接著順時針），直線加 45 度轉角
+  B.wires = function (Z) {
+    var W = Z.W, L = Z.L, me = Z.me, s = Z.s, P = Z.P, n = L.length, out = [], i, A, C;
+    var xc = (P ? 120 : 46) * s, xv = (P ? 60 : 22) * s, xo = (P ? 40 : 17) * s, e = (P ? 40 : 16) * s, cy = (P ? 52 : 31) * s, ci = (P ? 52 : 54) * s;
+    function mir(p) { return p.map(function (q) { return [W - q[0], q[1]]; }); }
+    function flip(q, sd) { return { x: W - q.x - q.w, y: q.y, w: q.w, h: q.h, s: sd || q.s }; }
+    function join(a, b) { // 左半邊：a 在下、b 在上
+      if (b.s === "l") return [[xv, a.y], [xv, b.y + b.h]];
+      var yc = b.y + ci, dx = b.x - xc, dy = a.y - yc, t = 10 * s;
+      if (dx > 6 && dy > 0 && dx >= dy) return [[xc, a.y], [xc + dy, yc], [b.x, yc]];
+      if (dx > 6 && dy > dx) return [[xc, a.y], [xc, yc + dx * .7], [xc + dx * .7, yc], [b.x, yc]];
+      if (b.x > xo + t * .6) return [[xo, a.y], [xo, yc + t], [xo + t, yc], [b.x, yc]];
+      return [[xv, a.y], [xv, b.y + b.h]];
+    }
+    function fromMe(b) {
+      var y0 = me.y + cy, y1 = b.y + b.h, d = Math.max(0, Math.min(me.x - e - xc, y0 - y1 - 6 * s));
+      if (b.s === "t") return [[me.x + me.w / 2, me.y], [b.x + b.w / 2, y1]]; // 只有兩個人
+      return [[me.x, y0], [xc + d, y0], [xc, y0 - d], [xc, y1]].filter(function (p, i, a) { return !i || Math.abs(p[0] - a[i - 1][0]) + Math.abs(p[1] - a[i - 1][1]) > .5; });
+    }
+    out.push(fromMe(L[0]));
+    for (i = 0; i < n - 1; i++) {
+      A = L[i]; C = L[i + 1];
+      if (A.s === "l" && C.s === "r") { var r = 16 * s, hi = Math.min(A.y - 14 * s, 42 * s); out.push([[xv, A.y], [xv, A.y - hi + r], [xv + r, A.y - hi], [W - xv - r, A.y - hi], [W - xv, A.y - hi + r], [W - xv, A.y]]); }
+      else if (A.s === "l") out.push(join(A, C));
+      else if (A.s === "t" && C.s === "t") out.push([[A.x + A.w, A.y + cy], [C.x, C.y + cy]]);
+      else out.push(mir(join(flip(C, "l"), flip(A, A.s === "r" ? "l" : "t"))).reverse());
+    }
+    out.push(n === 1 ? fromMe(L[0]).reverse() : mir(fromMe(flip(L[n - 1], "l"))).reverse());
+    return out;
+  };
+  // 從第 a 個座位沿外圈走到第 b 個：dir 是方向，回傳每一段
+  B.travel = function (ws, a, b, dir) {
+    var N = ws.length, L = [], i = a, g = 0;
+    do { if (dir < 0) { i = (i - 1 + N) % N; L.push(ws[i].slice().reverse()); } else { L.push(ws[i]); i = (i + 1) % N; } } while (i !== b && g++ < N);
+    return L;
+  };
+  // 穿過中間的路：座位 → 狀態框邊緣（直達、功能牌指定用）
+  B.hub = function (Z, q) {
+    var c = Z.c, s = Z.s, y = q.y + (Z.P ? 52 : 31) * s, m = 12 * s, x = q.x + q.w / 2, ey = Math.max(c.y0 + m, Math.min(c.y1 - m, y));
+    if (q.s === "l" || q.s === "r") { var x0 = q.s === "l" ? q.x + q.w : q.x, x1 = q.s === "l" ? c.x0 : c.x1; return Math.abs(ey - y) < 1 ? [[x0, y], [x1, y]] : [[x0, y], [(x0 + x1) / 2, y], [(x0 + x1) / 2, ey], [x1, ey]]; }
+    if (q.s === "b") return [[x, q.y], [x, c.y1]];
+    var ex = Math.max(c.x0 + m, Math.min(c.x1 - m, x)), sx = Math.max(q.x + m, Math.min(q.x + q.w - m, ex)); return [[sx, q.y + q.h], [ex, c.y0]];
+  };
+  B.d = function (p) { return "M" + p.map(function (q) { return q[0].toFixed(1) + " " + q[1].toFixed(1); }).join("L"); };
+  B.len = function (p) { for (var i = 1, t = 0; i < p.length; i++) t += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return t; };
+  B.at = function (p, t) { // 沿路走 t 的位置
+    for (var i = 1, k; i < p.length; i++) { k = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); if (t <= k || i === p.length - 1) { var q = k ? Math.max(0, Math.min(1, t / k)) : 0; return [p[i - 1][0] + (p[i][0] - p[i - 1][0]) * q, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * q, i]; } t -= k; }
+    return p[0];
+  };
+  B.cut = function (p, d) { var q = B.at(p, Math.max(1, B.len(p) - d)); return p.slice(0, q[2]).concat([[q[0], q[1]]]); }; // 尾巴剪短 d
+  B.arrow = function (p, cls, k) { var b = p[p.length - 1], a = p[p.length - 2]; return '<path class="hd ' + (cls || "") + '" d="M0 0L-13 -8L-10 0L-13 8Z" transform="translate(' + b[0].toFixed(1) + " " + b[1].toFixed(1) + ") rotate(" + (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI).toFixed(0) + ") scale(" + (k || 1).toFixed(2) + ')"/>'; };
+})();
+
+;
+// 風聲：遊戲畫面。主色冷銀白。圖示和圖片在 art.js、座位和線路的座標在 board.js、樣式在 fs.css、面板用 table/kit.js。
+// 規則和倒數都以房主的引擎（fengsheng.js）為準，這裡只負責顯示和送出動作
+// 流程：標題等待區 → 我的身分 → 選角色 → 牌桌 → 結束畫面
+// 牌桌每一區的高度都固定（標題列、牌桌、身分、手牌、行動區），內容怎麼換都不會推動版面
+(function () {
+  var T = window.MK_TB, U = window.MK_UI, V = (window.MK_VIEWS = window.MK_VIEWS || {}), esc = T.esc, btn = T.btn, A = window.MK_FS, B = window.MK_FSB, ic = A.ic;
+  var fs = { card: null, need: null, tailor: [], intro: null, seen: null, pk: 0 };
+  var FC = { R: "#FF4FA8", B: "#3AC8FF", K: "#DDE5E8", G: "#B98BFF" }, IDS = ["R", "B", "G"], IDN = { R: "紅方", B: "藍方", G: "神秘人" }, CN = { R: "紅情報", B: "藍情報", K: "假情報" };
   // 技能類型：要自己按、把牌當別的牌用、傳情報時用、自動發動
   var SKT = { pianist: "btn", tailor: "btn", priest: "btn", blackcat: "as", captain: "as", gardener: "as", decoder: "as", chief: "as", postman: "send", driver: "send", doctor: "auto", dancer: "auto", nightingale: "auto", shopkeeper: "auto", reporter: "auto", butler: "auto", student: "auto", actress: "auto" };
   var SKN = { btn: "按按鈕使用", as: "把手牌當別的牌用", send: "傳情報時使用", auto: "自動發動" }, WHEN = { turn: "你的回合", mine: "情報在你面前", flow: "情報在別人面前", pass: "情報傳遞中" };
+  var SKI = { pianist: "wave", tailor: "f-burn", priest: "f-peek", blackcat: "f-grab", captain: "f-back", gardener: "f-skip", decoder: "eye", chief: "f-lock", postman: "plane", driver: "f-back", doctor: "idok", dancer: "take", nightingale: "cards", shopkeeper: "cards", reporter: "f-probe", butler: "idok", student: "wen", actress: "G" };
+  // 狀態框裡用的短說明：一行放得下
+  var SH = { lock: "這回合他一定要收", skip: "他不能收", grab: "搶到自己面前", back: "改往反方向傳", peek: "先偷看內容", burn: "燒掉一張假情報", deny: "讓牌失效", probe: "看他摸牌或棄牌", rumor: "每人挑一張收下" };
   function me() { return T.S().me; }
   function rr() { T.ui().render(); }
   function clean(t) { return esc(String(t || "").replace(/🤖\s*/g, "")); } // 電腦的機器人圖示只放在頭像旁邊，文字裡不重複
@@ -23531,7 +23651,12 @@ window.MK_FS_ICONS = {"R":"M203 148l-26 13l-22 45l32-20zM36 148l17 38l31 20l-21-
     return '<span class="fs-intel">' + ["R", "B", "K"].map(function (c) { var k = cnt(X, c); return '<i class="c' + c + (k >= 2 ? " hot" : k ? "" : " zero") + '">' + ic(c) + k + "</i>"; }).join("") + "</span>";
   }
   function skills(c, k) {
-    return '<div class="fs-sk"><b>「' + esc(c.s) + "」</b><em>" + SKN[SKT[k]] + "</em><p>" + esc(c.d) + '</p></div><div class="fs-sk u"><b>絕招「' + esc(c.u.n) + "」</b><em>" + c.u.c + " 點膽量・" + WHEN[c.u.w] + "</em><p>" + esc(c.u.d) + "</p></div>";
+    function m(cls, icon, n, tag, d) { return '<div class="fs-sk' + cls + '">' + ic(icon) + '<div class="h"><b>「' + esc(n) + "」</b><em>" + tag + "</em></div><p>" + esc(d) + "</p></div>"; }
+    return m("", SKI[k] || "wave", c.s, "技能・" + SKN[SKT[k]], c.d) + m(" u", "bolt", c.u.n, "絕招・" + c.u.c + " 點膽量", c.u.d);
+  }
+  function dossier(P, k) { // 角色檔案：掃描人像＋基本資料
+    var c = P.chars[k], K = Object.keys(P.chars);
+    return '<div class="fz-ds">' + A.scan(k) + '<div class="nf"><small>角色 ' + ("0" + (K.indexOf(k) + 1)).slice(-2) + "／" + K.length + "・" + esc(c.g || "") + '</small><strong class="' + (c.n.length > 2 ? "l" : "") + '">' + esc(c.n) + "</strong><dl><div><dt>絕招消耗膽量</dt><dd>" + nerve(c.u.c, P.nerveMax) + "</dd></div><div><dt>絕招時機</dt><dd>" + WHEN[c.u.w] + "</dd></div></dl></div></div>";
   }
 
   // ── 情報接下來會經過誰 ──
@@ -23591,22 +23716,15 @@ window.MK_FS_ICONS = {"R":"M203 148l-26 13l-22 45l32-20zM36 148l17 38l31 20l-21-
 
   // ── 最上面那句話 ──
   function say(P, O) {
-    var M = me(), Me = P.me, F = P.flow, pd = P.pend, need = fs.need, o = { rail: RAIL, i: 0, st: "wait", title: "", sub: "" }, tn = N(P, P.turn);
+    var M = me(), Me = P.me, F = P.flow, pd = P.pend, need = fs.need, o = { st: "wait", title: "", sub: "" }, tn = N(P, P.turn);
     function tgt(k) { return { zhi: ["這張情報要傳給誰？", "點牌桌上亮起來的玩家"], probe: ["要試探誰？", "看他摸牌還是棄牌，推理他的身分"], lock: ["要鎖定誰？", "這回合情報傳到他面前，他一定要收"], priest: ["要拿誰的牌？", "手牌比你多的人才能選"] }[k]; }
     if (!Me || !Me.alive) { o.tag = Me ? "你出局了" : "觀戰中"; }
-    if (P.step === "pick") {
-      o.rail = []; if (Me && Me.opts) { o.st = "go"; o.title = "挑一個角色"; o.sub = "先看你的身分，再選哪個技能比較好用"; } else { o.title = "等大家挑角色"; o.sub = "都選好就開始"; }
-      return o;
-    }
     if (P.step === "play") {
-      o.i = 0;
       if (P.turn === M) {
-        o.st = "go"; o.title = "選一張手牌，當情報傳出去"; o.sub = O.use.length || O.more.length ? "也可以先當功能牌打出，點手牌看怎麼用" : "每回合一定要傳出一張";
-        if (fs.card) { o.i = 1; o.title = "這張要怎麼用？"; o.sub = "按下面的按鈕決定"; }
+        o.st = "go"; o.title = "點一張手牌"; o.sub = "要打出，還是當情報傳出去（每回合一定要傳一張）";
       } else { o.title = tn + "正在出牌"; o.sub = P.ban === M ? "這回合你不能接收情報" : P.lockT === M ? "你被鎖定了：情報傳到你面前，一定要收" : "等他把情報傳出來"; if (O.hot > 0) { o.st = "may"; o.sub = (P.lockT === M ? "你被鎖定了。" : "") + "你現在也能出手"; } }
     }
     if (P.step === "pass" && F) {
-      o.i = F.at === F.from || F.forced ? 2 : 1;
       var c = F.card ? F.card.c : null, n;
       if (F.at === M && F.hold) { o.title = F.hold === "accept" ? "你決定接收" : "你決定不收"; o.tag = "等大家確認"; o.sub = "等其他人看要不要插手" + (F.forced ? "" : "，現在還可以改"); }
       else if (F.at === M) {
@@ -23621,15 +23739,17 @@ window.MK_FS_ICONS = {"R":"M203 148l-26 13l-22 45l32-20zM36 148l17 38l31 20l-21-
       }
     }
     if (P.step === "counter" && pd) {
-      var fn = "【" + esc(P.funcs[pd.f].n) + "】", off = pd.denies % 2; o.i = P.flow ? 1 : 0;
+      var fn = "【" + esc(P.funcs[pd.f].n) + "】", off = pd.denies % 2;
       o.title = N(P, pd.by) + "對" + (pd.t ? N(P, pd.t) : "大家") + "用" + fn; if (!pd.t) o.title = N(P, pd.by) + "用了" + fn;
       o.sub = off ? "已經被識破，目前失效" : pd.denies ? "識破又被識破，目前有效" : "幾秒後生效";
       if (O.main.length) { o.st = pd.t === M && !off ? "go" : "may"; if (pd.t === M && !off) o.tag = "針對你"; o.sub += "。要用【識破】就現在"; } else if (pd.lastBy !== M) o.sub += pd.no ? "。你選了不識破" : "。你沒有【識破】";
     }
     if (P.step === "rumor" && P.rumor) { o.st = P.rumor.who === M ? "go" : "wait"; o.title = P.rumor.who === M ? "挑一張，收到自己面前" : "等" + N(P, P.rumor.who) + "挑牌"; o.sub = "真偽莫辨：每個人都要挑一張當情報收下"; }
-    if (P.step === "rescue" && P.rescue) { o.i = 2; o.st = P.rescue.doc === M ? "go" : "wait"; o.title = N(P, P.rescue.p) + "收到第 3 張假情報！"; o.sub = P.rescue.doc === M ? "要用急救救他嗎？" : "醫生正在決定要不要救"; }
+    if (P.step === "rescue" && P.rescue) { o.st = P.rescue.doc === M ? "go" : "wait"; o.title = N(P, P.rescue.p) + "收到第 3 張假情報！"; o.sub = P.rescue.doc === M ? "要用急救救他嗎？" : "醫生正在決定要不要救"; }
     if (P.step === "look" && P.look) { o.st = P.look.by === M ? "go" : "wait"; o.title = P.look.by === M ? "挑一張牌拿走" : N(P, P.look.by) + "正在看" + N(P, P.look.t) + "的手牌"; o.sub = P.look.by === M ? "這是" + N(P, P.look.t) + "的全部手牌" : ""; }
-    if (P.step === "after") { o.i = 2; o.title = "情報收下了"; o.sub = "接著換下一位"; }
+    if (P.step === "after") { o.title = "情報收下了"; o.sub = "接著換下一位"; }
+    var sc = fs.card && !need && Me && Me.hand.filter(function (c) { return c.id === fs.card; })[0];
+    if (sc) { o.title = "【" + esc(P.funcs[sc.f].n) + "】"; o.sub = esc(P.funcs[sc.f].s); o.tag = P.methodName[sc.m] + "・" + CN[sc.c]; } // 點了手牌：寫這張牌能做什麼
     if (need) {
       var g = tgt(need.k); if (g) { o.title = g[0]; o.sub = g[1]; }
       if (need.k === "as") { o.title = "選一張亮起來的手牌"; o.sub = "會當成【" + esc(P.funcs[need.f].n) + "】使用"; }
@@ -23642,39 +23762,64 @@ window.MK_FS_ICONS = {"R":"M203 148l-26 13l-22 45l32-20zM36 148l17 38l31 20l-21-
     return o;
   }
 
-  // ── 牌桌：照傳遞順序圍成一圈，我固定在下方 ──
-  var POS = { // 其他人的位置（%），從我的下一位開始順時針
-    1: [[50, 14]], 2: [[19, 34], [81, 34]], 3: [[19, 46], [50, 13], [81, 46]], 4: [[19, 47], [27, 14], [73, 14], [81, 47]],
-    5: [[19, 61], [19, 35], [50, 11], [81, 35], [81, 61]], 6: [[19, 61], [19, 36], [27, 11], [73, 11], [81, 36], [81, 61]],
-  };
-  var net = { svg: "", pk: "", id: "" }, cur = null; // 線路和情報的位置：畫好之後量座位算出來
+  // ── 牌桌 ──  照傳遞順序圍成一圈，我固定在下方正中間；位置和線路由 board.js 算
+  var box = null, cur = null, net = { id: "", key: "", at: "", pos: null, z: "", raf: 0 }; // box：桌面大小；net：情報現在畫在哪裡
+  function zone() {
+    var e = document.querySelector(".fz-table"), pc = B.pc();
+    if (e && e.clientWidth > 50) box = [e.clientWidth, e.clientHeight, pc];
+    else if (!box || box[2] !== pc) box = pc ? [innerWidth - 324, Math.max(400, innerHeight - 244), true] : [Math.min(720, innerWidth), Math.max(250, innerHeight - 330), false];
+    return box;
+  }
   function targeting() { var n = fs.need; return n && (/^(zhi|probe|lock|priest)$/.test(n.k) || (n.k === "ult" && n.p[n.i] === "target")); }
-  function ring(P) {
-    var M = me(), i0 = P.order.indexOf(M), L = i0 < 0 ? P.order.slice() : P.order.slice(i0 + 1).concat(P.order.slice(0, i0)), F = P.flow, pd = P.pend, need = fs.need, UL = (P.me && P.me.ult) || {}, tg = targeting(), ps = POS[Math.min(6, i0 < 0 ? L.length - 1 : L.length)] || POS[6];
-    function seat(p, xy, mine) {
-      var X = P.players[p], c = X.char && P.chars[X.char], can = tg && X.alive && !mine && (need.k === "ult" ? (UL.targets || []).indexOf(p) >= 0 : !(need.k === "priest" && X.hand <= P.me.hand.length) && !((need.k === "zhi" || need.k === "lock") && P.ban === p));
-      if (tg && mine && need.k === "ult" && (UL.targets || []).indexOf(p) >= 0) can = true;
-      var k2 = cnt(X, "K") >= 2, off = T.S().players.some(function (x) { return x.id === p && x.connected === false && !x.left; });
-      var sx = !X.alive ? ["skull", "出局"] : can ? ["target", "點這裡"] : pd && pd.t === p ? ["target", "被指定"] : F && F.at === p ? (F.forced ? ["locked", "一定要收"] : ["take", "情報在這"]) : P.lockT === p ? ["locked", "被鎖定"] : P.ban === p ? ["ban", "不能收"] : F && F.from === p ? ["plane", "傳出情報"] : P.turn === p && P.step !== "pick" ? ["", mine ? "你的回合" : "他的回合"] : k2 ? ["warn", "瀕死"] : off ? ["off", "離線"] : null, st = sx ? sx[1] : "";
-      var cls = !X.alive ? "dead" : can ? "can" : (F && F.at === p ? "at " : "") + (P.turn === p && P.step !== "pick" && !F ? "turn " : "") + (pd && pd.t === p ? "hit " : "") + (tg ? "off " : "") + (st === "瀕死" ? "dying" : "");
-      return '<button type="button" id="fz-' + esc(p) + '" class="fs-seat ' + (mine ? "mine " : "") + cls + '" style="left:' + xy[0] + "%;top:" + xy[1] + '%" data-a="x.' + (can ? "tgt" : "sheet") + '" data-v="' + (can ? p : mine ? "me" : "who:" + p) + '">' + A.face(X.char) + (/^🤖/.test(P.names[p] || "") ? '<span class="bt">' + ic("robot") + "</span>" : "") +
-        '<span class="np"><b class="nm">' + (mine ? esc(P.names[p]) + "（我）" : bare(P, p)) + "</b>" + (X.id && !mine ? '<span class="fid" style="color:' + FC[X.id] + '">' + IDN[X.id] + "</span>" : '<span class="ch">' + (c ? esc(c.n) : "挑角色中") + (X.tp ? "<s>・" + esc(X.tp.n) + "</s>" : "") + "</span>") + "</span>" +
-        '<span class="hn">' + ic("cards") + X.hand + nerve(X.nerve || 0, P.nerveMax) + "</span>" + chips(X) + (st ? '<span class="st">' + (sx[0] ? ic(sx[0]) : "") + st + "</span>" : "") + "</button>";
+  function seat(P, p, q, mine) {
+    var M = me(), F = P.flow, pd = P.pend, need = fs.need, UL = (P.me && P.me.ult) || {}, tg = targeting();
+    var X = P.players[p], c = X.char && P.chars[X.char], can = tg && X.alive && p !== M && (need.k === "ult" ? (UL.targets || []).indexOf(p) >= 0 : !(need.k === "priest" && X.hand <= P.me.hand.length) && !((need.k === "zhi" || need.k === "lock") && P.ban === p));
+    if (tg && p === M && need.k === "ult" && (UL.targets || []).indexOf(p) >= 0) can = true;
+    var off = T.S().players.some(function (x) { return x.id === p && x.connected === false && !x.left; }), r2 = cnt(X, "R") >= 2, b2 = cnt(X, "B") >= 2, turn = P.turn === p;
+    var sx = !X.alive ? ["skull", "出局"] : can ? ["target", "點這裡"] : pd && pd.t === p ? ["target", "被指定"] : F && F.at === p ? (F.forced ? ["locked", "一定要收"] : ["take", "情報在這"]) : P.lockT === p ? ["locked", "被鎖定"] : P.ban === p ? ["ban", "不能收"] : F && F.from === p ? ["plane", "傳出情報"] : turn ? ["", mine && p === M ? "輪到你" : "他的回合"] : cnt(X, "K") >= 2 ? ["warn", "瀕死"] : off ? ["off", "離線"] : b2 ? ["warn", "藍×2", "B"] : r2 ? ["warn", "紅×2", "R"] : null;
+    var cls = !X.alive ? "dead" : can ? "can" : (F && F.at === p ? "at " : "") + (turn && !F ? "turn " : "") + (pd && pd.t === p ? "hit " : "") + (tg ? "off " : "");
+    return '<button type="button" id="fz-' + esc(p) + '" class="fs-seat ' + (mine ? "mine " : "") + cls + '" style="left:' + q.x.toFixed(1) + "px;top:" + q.y.toFixed(1) + "px;width:" + q.w.toFixed(1) + "px;height:" + q.h.toFixed(1) + "px;--z:" + Math.min(6, 2 + Math.round(q.y / q.h)) + '" data-a="x.' + (can ? "tgt" : "sheet") + '" data-v="' + (can ? p : p === M ? "me" : "who:" + p) + '">' + A.face(X.char) + (/^🤖/.test(P.names[p] || "") ? '<span class="bt">' + ic("robot") + "</span>" : "") +
+      '<span class="np"><b class="nm">' + bare(P, p) + "</b>" + (X.id && p !== M ? '<span class="fid" style="color:' + FC[X.id] + '">' + ic(X.id) + "<em>" + IDN[X.id] + "</em></span>" : '<span class="ch">' + (c ? esc(c.n) : "") + (X.tp ? "<s>・" + esc(X.tp.n) + "</s>" : "") + "</span>") + (p === M ? "<u>我</u>" : "") + "</span>" +
+      '<span class="hn">' + ic("cards") + "<i>" + X.hand + "</i>" + nerve(X.nerve || 0, P.nerveMax) + "</span>" + chips(X) + (sx ? '<span class="st ' + (sx[2] || "") + '">' + (sx[0] ? ic(sx[0]) : "") + sx[1] + "</span>" : "") + "</button>";
+  }
+  function cat(L) { return L.reduce(function (a, b) { return a.concat(b); }, []); }
+  // 畫線路：外圈是情報傳的路。亮白實線＝剛傳過來的，流動虛線＝不收會傳去的下一位；直達和功能牌指定走中間
+  function lines(P, Z, ring) {
+    var F = P.flow, pd = P.pend, ws = B.wires(Z), N = ring.length, h = "", s = Z.P ? Math.max(1, Z.s) : Z.s, ix = {}, at = {}, go = null;
+    ring.forEach(function (p, i) { ix[p] = i; at[p] = i ? Z.L[i - 1] : Z.me; });
+    function d(L, c) { return '<path class="' + c + '" d="' + B.d(L) + '"/>'; }
+    function solid(L, end) { var e = end ? B.cut(L, 8 * s) : L; return d(L, "go0") + d(e, "go") + (end ? B.arrow(L, "", s) : ""); }
+    function dash(L, end) { return d(L, "nx") + d(end ? B.cut(L, 6 * s) : L, "nx2") + (end ? B.arrow(L, "n", .85 * s) : ""); }
+    ws.forEach(function (w) { h += d(w, "a"); }); ws.forEach(function (w) { h += d(w, "b") + d(w, F && F.dir < 0 ? "fl r" : "fl"); });
+    if (F && F.m !== "zhi") {
+      var L = B.travel(ws, ix[F.from], ix[F.at], F.dir), last = L[L.length - 1], nx = route(P)[0], sq = at[F.at].s, e2 = last[last.length - 2], up = !Z.P && (sq === "l" || sq === "r") && e2[1] > last[last.length - 1][1] && B.len(last) > 64 * Z.s, gap = (Z.P ? 78 : up ? 51 : 37) * Z.s; // up：從下面上來，要讓開座位下面的小標籤
+      L.slice(0, -1).forEach(function (w) { h += d(w, "tr"); });
+      var end = B.len(last) > gap + 24 * Z.s ? B.cut(last, gap) : last; h += solid(end, 1);
+      if (nx && !F.forced && !F.held) B.travel(ws, ix[F.at], ix[nx], F.dir).forEach(function (w, i, A2) { h += dash(w, i === A2.length - 1); });
+      go = cat(L);
+    } else if (F) {
+      var a = B.hub(Z, at[F.from]), b = B.hub(Z, at[F.at]).slice().reverse();
+      if (F.from !== F.at) h += solid(a) + solid(b, 1);
+      go = a.concat(b);
     }
-    var h = L.map(function (p, i) { return i0 < 0 && i === L.length - 1 ? seat(p, [50, 86], false) : seat(p, ps[Math.min(i, ps.length - 1)], false); }).join("") + (i0 < 0 ? "" : seat(M, [50, 86], true));
-    cur = { order: P.order.filter(function (p) { return P.players[p].alive && (p !== P.ban || !F); }), all: P.order, F: F && { from: F.from, at: F.at, dir: F.dir, m: F.m, id: P.turn + "|" + F.from + "|" + (P.me ? P.me.turnNo : "") }, pend: pd && pd.t ? [pd.by, pd.t] : null };
-    return '<svg class="fz-net" aria-hidden="true">' + net.svg + "</svg>" + h + (F ? '<span class="fz-pk" style="' + net.pk + '">' + ic(F.card ? F.card.c : F.m) + "</span>" : "");
+    if (pd) { if (pd.t !== pd.by) h += dash(B.hub(Z, at[pd.by])); if (pd.t) h += dash(B.hub(Z, at[pd.t]).slice().reverse(), 1); }
+    // 情報本身：停在那個人旁邊的線上；兩個人靠太近時，手機停在他的左下角、電腦停在他和中間的空隙
+    if (F) {
+      var t = at[F.at], leg = F.m === "zhi" ? b : last, dd = (Z.P ? 50 : F.m !== "zhi" && up ? 35 : 21) * Z.s, pos = B.len(leg) < dd * 1.6 ? (F.m === "zhi" && t.s === "b" ? B.at(leg, B.len(leg) / 2) : Z.P && t.s === "l" ? [(t.x + t.w + Z.c.x0) / 2, t.y + t.h / 2] : Z.P && t.s === "r" ? [(t.x + Z.c.x1) / 2, t.y + t.h / 2] : [t.x + 15 * Z.s, t.y + t.h + 13 * Z.s]) : B.at(leg, B.len(leg) - dd), id = P.turn + "|" + F.from + "|" + P.turnNo + "|" + F.m;
+      cur = { id: id, key: id + "|" + F.at, at: F.at, ix: ix, ws: ws, dir: F.dir, zhi: F.m === "zhi", go: go, pos: pos, from: [at[F.from].x + at[F.from].w / 2, at[F.from].y + at[F.from].h / 2], z: Z.W + "x" + Z.H };
+    } else cur = { z: Z.W + "x" + Z.H };
+    return h;
   }
   // 正中間：正在發生什麼事
-  function center(P) {
-    var F = P.flow, pd = P.pend, M = me(), t = "", a = "", b = "", c = "", art = "", on = true;
+  function center(P, Z) {
+    var F = P.flow, pd = P.pend, M = me(), i = "cards", t = "", a = "", b = "", c = "", on = true, C = Z.c;
     function nm(p) { return p === M ? "我" : bare(P, p); }
-    if (pd) { on = !(pd.denies % 2); t = ic("f-" + pd.f) + esc(P.funcs[pd.f].n); a = nm(pd.by) + (pd.t ? " → " + nm(pd.t) : ""); b = on ? "目前有效" : "已經失效"; c = esc(pd.t === M ? P.funcs[pd.f].s.replace(/他/g, "你") : P.funcs[pd.f].s); art = A.art(pd.f); }
-    else if (F) { t = ic(F.m) + P.methodName[F.m] + (F.seal ? ic("mail") + "掛號" : ""); a = nm(F.from) + " → " + nm(F.at); b = F.card ? '<em class="c' + F.card.c + '">' + ic(F.card.c) + CN[F.card.c] + "</em>" : "內容保密"; c = F.forced ? "一定要收" : F.card ? esc(P.funcs[F.card.f].n) + (F.open && F.m !== "wen" ? "，已翻開" : "") : "可以不收"; art = F.card ? A.art(F.card.f) : ""; }
-    else if (P.take) { var k = P.take; on = false; t = "剛剛的結果"; a = k.by === M ? "你收下了" : nm(k.by) + "收下了"; b = '<em class="c' + k.card.c + '">' + ic(k.card.c) + CN[k.card.c] + "</em>"; c = "現在有 " + cnt(P.players[k.by], k.card.c) + " 張"; }
-    else { on = P.turn === M; t = P.progress ? esc(P.progress) : "風聲"; a = (P.turn === M ? "輪到你" : nm(P.turn)); b = P.turn === M ? "出牌" : "正在出牌"; }
-    // 刻度環在最後面，四個角是鎖定框，面板本身是切角加缺口的形狀（形狀在 fs.css）
-    return '<div class="fz-mid' + (on ? "" : " off") + (P.take && !pd && !F ? " fs-take" : "") + (F && !pd ? " fs-flow" : "") + (art ? " pic" : "") + '">' + A.ring() + '<i></i><i></i><i></i><i></i><div class="hd"><div class="in"><h3 class="' + (pd ? "fs-fn" : "") + '">' + t + "</h3>" + art + '<div class="tx"><b>' + a + "</b><p>" + b + "</p>" + (c ? "<small>" + c + "</small>" : "") + "</div></div></div></div>";
+    if (pd) { on = !(pd.denies % 2); i = "f-" + pd.f; t = esc(P.funcs[pd.f].n); a = nm(pd.by) + (pd.t && pd.t !== pd.by ? " → " + nm(pd.t) : ""); b = on ? "目前有效" : "已經失效"; c = pd.t === M ? SH[pd.f].replace(/他/g, "你") : SH[pd.f]; }
+    else if (F) { i = F.m; t = P.methodName[F.m] + (F.seal ? "・掛號" : ""); a = F.at === F.from ? nm(F.at) : F.at === M ? "我 ← " + nm(F.from) : nm(F.from) + " → " + nm(F.at); b = F.card ? '<em class="c' + F.card.c + '">' + ic(F.card.c) + CN[F.card.c] + "</em>" : "內容保密"; c = F.forced ? "一定要收" : F.card ? esc(P.funcs[F.card.f].n) + (F.open && F.m !== "wen" ? "，已翻開" : "") : "可以不收"; }
+    else if (P.take) { var k = P.take; on = false; i = "take"; t = "情報收下"; a = k.by === M ? "你收下了" : nm(k.by) + "收下了"; b = '<em class="c' + k.card.c + '">' + ic(k.card.c) + CN[k.card.c] + "</em>"; c = "現在有 " + cnt(P.players[k.by], k.card.c) + " 張"; }
+    else { on = P.turn === M; var n = nm(P.turn); t = on ? "我的回合" : n.length <= 3 ? n + "的回合" : "他的回合"; a = on ? "先出功能牌" : n.length <= 3 ? "正在出牌" : n; b = on ? "再傳出一張情報" : n.length <= 3 ? "等他傳出情報" : "正在出牌"; }
+    var wl = a.replace(/&[a-z#0-9]+;/g, "x").length, wv = '<svg class="w" viewBox="0 0 70 18" aria-hidden="true">'; for (var x = 0; x < 14; x++) { var hh = 3 + 6 * Math.abs(Math.sin(x * 1.3)) * Math.sin((x + 1) / 15 * 3.14); wv += '<path d="M' + (x * 5 + 2) + " " + (9 - hh).toFixed(1) + "V" + (9 + hh).toFixed(1) + '"/>'; } wv += "</svg>";
+    return '<div class="fz-mid' + (on ? "" : " off") + (P.take && !pd && !F ? " fs-take" : "") + (F && !pd ? " fs-flow" : "") + '" style="left:' + C.x0.toFixed(1) + "px;top:" + C.y0.toFixed(1) + "px;width:" + (C.x1 - C.x0).toFixed(1) + "px;height:" + (C.y1 - C.y0).toFixed(1) + 'px"><div class="wv">' + wv + ic(i) + wv + '</div><h3 class="' + (pd ? "fs-fn " : "") + (t.length > 4 ? "s2" : "") + '">' + ic(i) + "<span>" + t + '</span></h3><div class="tx"><b class="' + (wl > 11 ? "s3" : wl > 7 ? "s2" : "") + '">' + a + "</b><p>" + b + "</p>" + (c ? "<small>" + c + "</small>" : "") + "</div></div>";
   }
   // 要從一排牌裡挑的時候，蓋在牌桌上
   function picks(P) {
@@ -23683,37 +23828,57 @@ window.MK_FS_ICONS = {"R":"M203 148l-26 13l-22 45l32-20zM36 148l17 38l31 20l-21-
     if (P.rumor) return '<div class="fz-over"><div class="fs-row">' + P.rumor.cards.map(function (c) { return cardHtml(P, c, P.rumor.who === M ? ' data-a="x.rumor" data-v="' + c.id + '"' : "", P.rumor.who === M ? "lit" : ""); }).join("") + "</div></div>";
     return "";
   }
-  function table(P) { return '<section class="fz-table tb-main n' + (P.order.length - 1) + (targeting() ? " tg" : "") + '" aria-label="牌桌">' + ring(P) + (P.look && P.look.hand || P.rumor ? picks(P) : center(P)) + "</section>"; }
-  // 只有文字才說得清楚的結果：試探、絕招
+  function table(P) {
+    var M = me(), i0 = P.order.indexOf(M), o = P.order, ring = i0 < 0 ? [o[o.length - 1]].concat(o.slice(0, -1)) : o.slice(i0).concat(o.slice(0, i0)), z = zone(), Z = B.layout(ring.length - 1, z[0], z[1], z[2]);
+    var svg = lines(P, Z, ring), k = P.flow && net.key === cur.key && net.z === cur.z ? net.pos : P.flow && net.id === cur.id && net.z === cur.z ? net.pos : P.flow ? cur.from : null;
+    return '<section class="fz-table tb-main n' + (o.length - 1) + (targeting() ? " tg" : "") + '" style="--s:' + Z.s.toFixed(3) + '" aria-label="牌桌"><svg class="fz-net" aria-hidden="true">' + svg + "</svg>" + ring.map(function (p, i) { return seat(P, p, i ? Z.L[i - 1] : Z.me, !i); }).join("") +
+      (P.flow ? '<span class="fz-pk" style="left:' + k[0].toFixed(1) + "px;top:" + k[1].toFixed(1) + 'px">' + ic(P.flow.card ? P.flow.card.c : P.flow.m) + "</span>" : "") + (P.look && P.look.hand || P.rumor ? picks(P) : center(P, Z)) + "</section>";
+  }
+  // 畫好之後：桌面大小和算的時候不一樣就重畫一次；情報沿著線路移到下一個人
+  function wire() {
+    var tb = document.querySelector(".fz-table"), C = cur, z = box; if (!tb || !C) return;
+    zone(); if (z && box && (z[0] !== box[0] || z[1] !== box[1] || z[2] !== box[2])) return rr();
+    if (!C.key) { net.key = net.id = ""; cancelAnimationFrame(net.raf); return; }
+    if (net.key === C.key && net.z === C.z) return;
+    var same = net.id === C.id && net.z === C.z, start = same ? net.pos : C.from, path = same ? (C.zhi ? [] : net.at in C.ix && net.at !== C.at ? cat(B.travel(C.ws, C.ix[net.at], C.ix[C.at], C.dir)) : []) : C.go, still = net.z && net.z !== C.z && net.key === C.key;
+    if (path.length > 1) path = B.cut(path, Math.min(B.len(path) * .5, Math.hypot(path[path.length - 1][0] - C.pos[0], path[path.length - 1][1] - C.pos[1])));
+    path = [start].concat(path, [C.pos]); cancelAnimationFrame(net.raf); net = { id: C.id, key: C.key, at: C.at, pos: start, z: C.z, raf: 0 };
+    var L = B.len(path), ms = Math.max(450, Math.min(1200, L * 2.4)), t0 = 0;
+    function put(q) { net.pos = [q[0], q[1]]; var e = document.querySelector(".fz-pk"); if (e) { e.style.left = q[0].toFixed(1) + "px"; e.style.top = q[1].toFixed(1) + "px"; } }
+    if (still || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return put(C.pos);
+    function step(t) { t0 = t0 || t; var k = Math.min(1, (t - t0) / ms); put(B.at(path, L * (k < .5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k)))); if (k < 1) net.raf = requestAnimationFrame(step); }
+    net.raf = requestAnimationFrame(step);
+  }
+  var rz = 0; window.addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(function () { if (document.body.classList.contains("fz-on")) rr(); }, 80); });
+
+  // 只有文字才說得清楚的結果：試探、絕招。手機暫時蓋在身分那一條上，電腦放在動態上面，都不會推動版面
   function notes(P) {
-    var M = me(), h = "";
-    if (P.ultShow) { var Us = P.ultShow; h += '<div class="fs-note u">' + ic("bolt") + "<p><b>" + N(P, Us.by) + "的絕招「" + esc(P.chars[Us.ch].u.n) + "」</b>" + clean(Us.text) + "</p></div>"; }
-    if (P.probeShow) { var ps = P.probeShow, bt = P.players[ps.t] && P.players[ps.t].char === "butler"; h += '<div class="fs-note">' + ic("eye") + "<p><b>試探結果</b>" + (ps.by === M ? N(P, ps.t) + (ps.res === "draw" ? "摸牌" : "棄牌") + (bt ? "，但他是管家，看不出身分" : "，所以他是<b>" + guess(ps.pe, ps.res, P) + "</b>") : N(P, ps.t) + (ps.res === "draw" ? "摸了 1 張牌" : "棄了 1 張牌")) + "</p></div>"; }
-    return h ? '<section class="fz-notes">' + h + "</section>" : "";
+    var M = me(), h = "", u = P.ultShow, q = P.probeShow;
+    if (u) h = '<div class="fs-note u">' + ic("bolt") + "<p><b>" + N(P, u.by) + "的絕招「" + esc(P.chars[u.ch].u.n) + "」</b>" + clean(u.text) + "</p></div>";
+    if (q && (q.fresh !== false || B.pc()) && (!u || B.pc())) { var bt = P.players[q.t] && P.players[q.t].char === "butler"; h += '<div class="fs-note">' + ic("eye") + "<p><b>試探結果</b>" + (q.by === M ? N(P, q.t) + (q.res === "draw" ? "摸牌" : "棄牌") + (bt ? "，但他是管家，看不出身分" : "，所以他是<b>" + guess(q.pe, q.res, P) + "</b>") : N(P, q.t) + (q.res === "draw" ? "摸了 1 張牌" : "棄了 1 張牌")) + "</p></div>"; }
+    return h;
   }
   var FI = { func: "cards", probe: "f-probe", skill: "wave", ult: "bolt", send: "plane", accept: "take", death: "skull", draw: "cards", move: "pass" };
   function fico(e) { return e.kind === "func" && e.card ? "f-" + e.card.f : e.kind === "accept" && e.c ? e.c : e.kind === "send" && e.m ? e.m : FI[e.kind] || "pass"; }
-  function feedL(P, n) { return (P.feed || []).slice().reverse().filter(function (e) { return e.kind !== "turn"; }).slice(0, n); }
-  function feed(P, n) { return feedL(P, n).map(function (e, i) { return '<p class="k-' + (e.kind || "x") + (i ? "" : " new") + '">' + ic(fico(e)) + "<span>" + clean(e.text) + "</span></p>"; }).join(""); }
+  function feed(P, n) { return (P.feed || []).slice().reverse().filter(function (e) { return e.kind !== "turn"; }).slice(0, n).map(function (e, i) { return '<p class="k-' + (e.kind || "x") + (i ? "" : " new") + '">' + ic(fico(e)) + "<span>" + clean(e.text) + "</span></p>"; }).join(""); }
 
   // ── 我的身分：手機是一條，電腦版展開 ──
   function idbar(P, O) {
-    var Me = P.me, X = P.players[me()], c = Me.char && P.chars[Me.char];
-    return '<section class="fz-id" style="--fc:' + FC[Me.id] + '"><button type="button" class="fs-me" data-a="x.sheet" data-v="me"><b>' + ic(Me.id) + P.idName[Me.id] + (X.open ? "・已公開" : "") + '</b><span class="pg">' + (Me.id === "G" ? esc(Me.prog || (Me.missionInfo || {}).n || "") : c ? "<i>" + esc(c.n) + "</i>" + esc(c.s) + "／" + esc(c.u.n) : "") + "</span>" + ic("down", "dn") + '</button><p class="dko">' + goal(P) + "</p>" + (c ? '<p class="dko sk"><b>' + esc(c.n) + "</b>「" + esc(c.s) + "」" + esc(c.d) + "</p>" : "") + (Me.alive && O.more.length ? '<div class="fz-sk tb-acts">' + O.more.join("") + "</div>" : "") + "</section>";
+    var Me = P.me, X = P.players[me()], c = Me.char && P.chars[Me.char], more = Me.alive && O.more.length, nt = B.pc() ? "" : notes(P);
+    return '<section class="fz-id' + (more ? " more" : "") + '" style="--fc:' + FC[Me.id] + '"><button type="button" class="fs-me" data-a="x.sheet" data-v="me"><b>' + ic(Me.id) + P.idName[Me.id] + (X.open ? "・已公開" : "") + '</b><span class="pg' + (Me.id === "G" ? " g2" : "") + '">' + (Me.id === "G" ? esc(Me.prog || (Me.missionInfo || {}).n || "") : c ? "<i>" + esc(c.n) + "</i>" + (more ? "" : esc(c.s) + "／" + esc(c.u.n)) : "") + "</span>" + ic("down", "dn") + '</button><p class="dko gl">' + goal(P) + "</p>" +
+      (more ? '<div class="fz-sk tb-acts">' + O.more.join("") + "</div>" : '<button type="button" class="lgb" data-a="x.sheet" data-v="log">' + ic("folder") + "紀錄</button>") + (c ? '<p class="dko sk"><b>' + esc(c.n) + "</b>技能「" + esc(c.s) + "」、絕招「" + esc(c.u.n) + "」</p>" : "") + (nt ? '<div class="fz-nt">' + nt + "</div>" : "") + "</section>";
   }
   function feedBox(P) {
-    var L = secrets(P);
-    return '<section class="fz-feed"><h3>' + ic("wave") + '最近動態<button type="button" data-a="x.sheet" data-v="log">' + ic("folder") + '對局紀錄</button></h3><div class="fs-feed">' + feed(P, 9) + "</div>" + L + "</section>";
+    return '<section class="fz-feed">' + (B.pc() ? notes(P) : "") + "<h3>" + ic("wave") + '最近動態<button type="button" data-a="x.sheet" data-v="log">對局紀錄</button></h3><div class="fs-feed">' + feed(P, 9) + "</div>" + secrets(P) + "</section>";
   }
-  function cardPanel(P, card, O) { // 點了一張手牌：說明＋能做的事
-    var M = me(), b = "", mine = P.step === "play" && P.turn === M, n;
+  function cardPanel(P, card, O) { // 點了一張手牌：能做的事
+    var M = me(), b = [], mine = P.step === "play" && P.turn === M;
     if (mine) {
-      if (card.m === "zhi") b += btn("sendZhi", lb("plane", "當情報傳出去"), null, "go", false, "直達，選一個人");
-      else { b += btn("sendGo", lb("plane", "當情報傳出去"), null, "go", false, "先傳給" + N(P, nextOf(P, M, 1))); if (P.me.char === "driver") b += btn("sendBack", lb("f-back", "反方向傳"), null, "line", false, "先傳給" + N(P, nextOf(P, M, -1))); if (P.me.char === "postman") b += btn("sendZhi", lb("zhi", "改成直達"), null, "line", false, "選一個人"); }
+      if (card.m === "zhi") b.push(btn("sendZhi", lb("plane", "當情報傳出去"), null, "go", false, "直達，選一個人"));
+      else { b.push(btn("sendGo", lb("plane", "當情報傳出去"), null, "go", false, "先傳給" + N(P, nextOf(P, M, 1)))); if (P.me.char === "driver") b.push(btn("sendBack", lb("f-back", "反方向傳"), null, "line", false, "先傳給" + N(P, nextOf(P, M, -1)))); if (P.me.char === "postman") b.push(btn("sendZhi", lb("zhi", "改成直達"), null, "line", false, "選一個人")); }
     }
-    ["probe", "lock", "rumor", "burn", "peek", "back", "grab", "skip", "deny"].forEach(function (f) { if (O.use.indexOf(f) >= 0 && as(P, card, f)) b += btn("play1", lb("f-" + f, "打出【" + esc(P.funcs[f].n) + "】"), f, mine ? "fn" : "go", false, f === card.f ? "當功能牌" : "用技能轉換"); });
-    n = b.split("<button").length;
-    return '<div class="fs-cp tb-acts c' + n + '">' + (b || '<span class="no">現在不能用這張</span>') + '<button type="button" class="tbb line x" data-a="x.cancel" aria-label="返回"><span>✕</span></button></div>';
+    ["probe", "lock", "rumor", "burn", "peek", "back", "grab", "skip", "deny"].forEach(function (f) { if (O.use.indexOf(f) >= 0 && as(P, card, f)) b.push(btn("play1", lb("f-" + f, "打出【" + esc(P.funcs[f].n) + "】"), f, mine ? "line" : "go", false, f === card.f ? "當功能牌" : "用技能轉換")); });
+    return '<div class="fs-cp tb-acts c' + (b.length || 1) + '">' + (b.join("") || '<span class="no">現在不能用這張</span>') + '<button type="button" class="tbb line x" data-a="x.cancel" aria-label="返回"><span>✕</span></button></div>';
   }
   function hand(P, O) {
     var need = fs.need, H = P.me.hand, M = me();
@@ -23723,80 +23888,57 @@ window.MK_FS_ICONS = {"R":"M203 148l-26 13l-22 45l32-20zM36 148l17 38l31 20l-21-
     if (hl && need.k !== "tailor") H = H.slice().sort(function (x, y) { return (hl(y) ? 1 : 0) - (hl(x) ? 1 : 0); }); // 能選的排到最前面，不會藏在右邊
     return '<section class="fz-hand"><div class="fs-hand k' + Math.min(9, H.length) + (H.length > 5 ? " many" : "") + '">' + H.map(function (c) {
       var ok = hl ? hl(c) : mine || O.use.some(function (f) { return as(P, c, f); }), on = fs.card === c.id || fs.tailor.indexOf(c.id) >= 0;
-      return cardHtml(P, c, ' data-a="x.card" data-v="' + c.id + '"', (on ? "on " : "") + (hl ? (ok ? "lit" : "dim") : need ? "dim" : mine ? "" : ok ? "lit" : "dim"));
+      return cardHtml(P, c, ' data-a="x.card" data-v="' + c.id + '"', (on ? "on " : "") + (hl ? (ok ? "lit" : "dim") : need ? "dim" : ok ? "lit" : "dim"));
     }).join("") + (H.length ? "" : '<p class="no">沒有手牌</p>') + "</div></section>";
   }
-  // ── 現在要做什麼＋按鈕 ──
+  // ── 現在要做什麼＋按鈕 ──  第一列寫要做什麼和剩幾秒，第二列是按鈕；沒事做的時候第二列換成最近動態，高度一樣
+  var TAG = { go: "輪到你", may: "可以插手", wait: "先等一下" };
+  function clock(end, think) {
+    var left = end ? Math.max(0, Math.ceil((end - U.now()) / 1000)) : 0;
+    return think ? '<div class="tb-clock think"><span>思考中</span><i></i><i></i><i></i></div>' : end ? '<div class="tb-clock" role="timer" aria-label="剩餘秒數"><b data-left="' + end + '">' + left + "</b><small>秒</small></div>" : '<div class="tb-clock"></div>';
+  }
+  function now(o) {
+    var s = T.S(), end = s.timerEndsAt, busy = T.busy(), think = s.botTime && o.st === "wait" && !!end, all = end ? Math.max(1, end - (s.timerStartsAt || s.now)) : 1;
+    return '<div class="tb-now st-' + o.st + (busy ? " busy" : "") + '" role="status" aria-live="polite"' + (end && !think ? ' data-low="' + end + '"' : "") + '><div class="tb-say"><h2><b class="tb-st">' + (busy ? "送出中…" : o.tag || TAG[o.st]) + "</b><span>" + o.title + "</span></h2><p>" + (o.sub || "") + "</p></div>" + clock(end, think) +
+      '<div class="tb-bar' + (think ? " think" : "") + '">' + (think ? "<i></i>" : end ? '<i data-ends="' + end + '" data-total="' + all + '" style="width:' + Math.max(0, Math.min(100, (end - U.now()) / all * 100)) + '%"></i>' : "") + "</div></div>";
+  }
   function act(P, O, o) {
-    var Me = P.me, M = me(), need = fs.need, h = "", b = "", card = Me && fs.card && Me.hand.filter(function (c) { return c.id === fs.card; })[0], UL = (Me && Me.ult) || {};
-    if (!Me || !Me.alive) h = '<div class="fz-idle">' + feed(P, 3) + "</div>";
+    var Me = P.me, M = me(), need = fs.need, h = "", b = [], card = Me && fs.card && Me.hand.filter(function (c) { return c.id === fs.card; })[0], UL = (Me && Me.ult) || {};
+    function row(L, cls) { return '<div class="tb-acts c' + L.length + (L.length > 4 ? " many" : "") + " " + (cls || "") + '">' + L.join("") + "</div>"; }
+    if (!Me || !Me.alive) h = '<div class="fz-idle">' + feed(P, 2) + "</div>";
     else if (need) {
-      if (need.k === "burn" || (need.k === "tailor" && fs.tailor.length === 2)) b = P.order.filter(function (p) { return P.players[p].alive && cnt(P.players[p], "K"); }).map(function (p) { var k = P.players[p].intel.filter(function (c) { return c.c === "K"; })[0]; return btn("burnGo", N(P, p), p + ":" + k.id, p === M ? "go" : "fn", false, "假情報 " + cnt(P.players[p], "K") + " 張"); }).join("");
+      if (need.k === "burn" || (need.k === "tailor" && fs.tailor.length === 2)) b = P.order.filter(function (p) { return P.players[p].alive && cnt(P.players[p], "K"); }).map(function (p) { var k = P.players[p].intel.filter(function (c) { return c.c === "K"; })[0]; return btn("burnGo", N(P, p), p + ":" + k.id, "go", false, "假情報 " + cnt(P.players[p], "K") + " 張"); });
       if (need.k === "ult") {
         var st = need.p[need.i];
-        if (st === "fac") b = idsIn(P).map(function (id) { return btn("ultFac", lb(id, P.idName[id]), id, "fn"); }).join("");
-        if (st === "intel") { var seen = {}; b = (UL.intel || []).filter(function (x) { var k = x.p + x.c; return seen[k] ? false : (seen[k] = 1); }).map(function (x) { return btn("ultIntel", N(P, x.p), x.id, "fn", false, CN[x.c] + " " + cnt(P.players[x.p], x.c) + " 張"); }).join(""); }
-        if (st === "target" && (UL.targets || []).indexOf(M) >= 0) b = btn("tgt", "移到我面前", M, "fn");
-        if (!st) b = btn("ultSend", lb("bolt", "確定使用"), null, "go", false, "花 " + P.chars[Me.char].u.c + " 點膽量");
+        if (st === "fac") b = idsIn(P).map(function (id) { return btn("ultFac", lb(id, P.idName[id]), id, "go"); });
+        if (st === "intel") { var seen = {}; b = (UL.intel || []).filter(function (x) { var k = x.p + x.c; return seen[k] ? false : (seen[k] = 1); }).map(function (x) { return btn("ultIntel", N(P, x.p), x.id, "go", false, CN[x.c] + " " + cnt(P.players[x.p], x.c) + " 張"); }); }
+        if (st === "target" && (UL.targets || []).indexOf(M) >= 0) b = [btn("tgt", "移到我面前", M, "go")];
+        if (!st) b = [btn("ultSend", lb("bolt", "確定使用"), null, "go", false, "花 " + P.chars[Me.char].u.c + " 點膽量")];
       }
-      h = '<div class="tb-acts need">' + b + btn("cancel", "取消", null, "line") + "</div>";
-    } else if (card && P.step !== "pick") h = cardPanel(P, card, O);
-    else if (O.main.length || O.pass.length) h = '<div class="tb-acts' + (O.pass.length ? " cut" : " big") + (O.main.length + O.pass.length > 3 ? " q" : "") + '">' + O.main.join("") + O.pass.join("") + "</div>";
-    else if (P.step !== "pick") h = '<div class="fz-idle">' + (P.step === "play" && P.turn === M ? "<p>" + ic("cards") + "<span>點一張手牌，看它能怎麼用</span></p>" : feed(P, 2)) + "</div>";
-    return '<section class="fz-act st-' + o.st + '">' + T.now(o) + h + "</section>";
+      h = row(b.concat([btn("cancel", "取消", null, "line")]), "need");
+    } else if (card) h = cardPanel(P, card, O);
+    else if (O.main.length || O.pass.length) h = row(O.main.concat(O.pass));
+    else if (P.step === "play" && P.turn === M) h = row(['<button type="button" class="tbb go" disabled><span>' + lb("plane", "當情報傳出去") + "</span></button>", '<button type="button" class="tbb line" disabled><span>' + lb("cards", "打出功能牌") + "</span></button>"], "off");
+    else h = '<div class="fz-idle">' + feed(P, B.pc() ? 3 : 2) + "</div>";
+    return '<section class="fz-act st-' + o.st + '">' + now(o) + h + "</section>";
   }
-  function bar(P) {
+  function bar(P, at) {
     var s = T.S();
-    return '<header class="fz-top"><h1>' + A.logo() + '</h1><span><i>房號</i> ' + esc(s.code) + '</span><span class="pr">' + esc(P.progress || "") + '</span><nav><button type="button" class="dko" data-a="x.sheet" data-v="funcs">' + ic("cards") + '功能牌</button><button type="button" class="dko" data-a="x.sheet" data-v="chars">' + ic("eye") + '角色一覽</button><button type="button" data-a="x.sheet" data-v="rules">' + ic("book", "dko") + '規則</button><button type="button" data-a="x.sheet" data-v="log">' + ic("folder", "dko") + '紀錄</button><button type="button" class="mn" data-a="x.sheet" data-v="menu" aria-label="選單">' + ic("menu") + "</button></nav></header>";
+    return '<header class="fz-top"><h1>' + A.logo() + '</h1><span class="rm">房號 <b>' + esc(s.code) + '</b></span><span class="pr">' + esc(at || P.progress || "") + '</span><nav><button type="button" class="dko" data-a="x.sheet" data-v="funcs">' + ic("cards") + '功能牌</button><button type="button" class="dko" data-a="x.sheet" data-v="chars">' + ic("eye") + '角色一覽</button><button type="button" class="vo" data-a="x.sheet" data-v="vol" aria-label="音量">' + ic("vol") + '<span class="dko" data-vol-label>' + U.volPct() + '%</span></button><button type="button" data-a="x.sheet" data-v="rules">' + ic("book", "dko") + '規則</button><button type="button" class="mn" data-a="x.sheet" data-v="menu" aria-label="選單">' + ic("menu") + '<span class="dko">選單</span></button></nav></header>';
   }
-
-  // 畫好之後：量座位的位置，畫出傳遞線路，把情報移過去
-  function wire() {
-    var tb = document.querySelector(".fz-table"), C = cur; if (!tb || !C) return;
-    var R = tb.getBoundingClientRect(), at = {};
-    C.all.forEach(function (p) { var e = document.getElementById("fz-" + p), f = e && e.querySelector(".fz-face"); if (f) { var r = f.getBoundingClientRect(); at[p] = { x: r.left + r.width / 2 - R.left, y: r.top + r.height / 2 - R.top, r: r.width / 2 }; } });
-    function leg(a, b) { // 先走直的或橫的，再走 45 度
-      var dx = b.x - a.x, dy = b.y - a.y, ax = Math.abs(dx), ay = Math.abs(dy), m = ax > ay ? { x: a.x + Math.sign(dx) * (ax - ay), y: a.y } : { x: a.x, y: a.y + Math.sign(dy) * (ay - ax) };
-      return Math.min(ax, ay) < 8 ? [a, b] : [a, m, b];
-    }
-    function d(L) { return "M" + L.map(function (p) { return p.x.toFixed(1) + " " + p.y.toFixed(1); }).join("L"); }
-    function along(L, k) { // k：離終點多遠（像素），或比例（<1）
-      var T0 = 0, i, seg = []; for (i = 1; i < L.length; i++) { seg.push(Math.hypot(L[i].x - L[i - 1].x, L[i].y - L[i - 1].y)); T0 += seg[i - 1]; }
-      var t = k < 1 ? T0 * k : Math.max(T0 * .3, T0 - k); for (i = 0; i < seg.length; i++) { if (t <= seg[i] || i === seg.length - 1) { var q = seg[i] ? Math.min(1, t / seg[i]) : 0; return { x: L[i].x + (L[i + 1].x - L[i].x) * q, y: L[i].y + (L[i + 1].y - L[i].y) * q, a: Math.atan2(L[i + 1].y - L[i].y, L[i + 1].x - L[i].x) * 180 / Math.PI }; } t -= seg[i]; }
-      return L[0];
-    }
-    var o = C.order, F = C.F, dir = F ? F.dir : 1, h = "", act = null, W = tb.clientWidth;
-    if (o.length > 1) o.forEach(function (p, i) {
-      var q = o[(i + 1) % o.length]; if (o.length === 2 && i) return; if (!at[p] || !at[q]) return;
-      var L = leg(at[p], at[q]); if (dir < 0) L = L.slice().reverse();
-      var to = dir < 0 ? p : q;
-      if (F && F.m !== "zhi" && F.at === to) act = L;
-      h += '<path d="' + d(L) + '"/>'; var sg = L.length > 2 ? (Math.abs(L[1].x - L[0].x) > 1 && Math.abs(L[1].y - L[0].y) > 1 ? L.slice(0, 2) : L.slice(1)) : L, m = along(sg, .5); h += '<g transform="translate(' + m.x.toFixed(1) + " " + m.y.toFixed(1) + ") rotate(" + m.a.toFixed(0) + ')"><path class="ar" d="M-11 -7l7 7-7 7h5l7-7-7-7zM0 -7l7 7-7 7h5l7-7-7-7z"/></g>';
-    });
-    if (F && F.m === "zhi" && at[F.from] && at[F.at]) act = leg(at[F.from], at[F.at]);
-    if (act) h += '<path class="on" d="' + d(act) + '"/>';
-    if (C.pend && at[C.pend[0]] && at[C.pend[1]]) h += '<path class="pd" d="' + d([at[C.pend[0]], at[C.pend[1]]]) + '"/>';
-    var svg = tb.querySelector(".fz-net"); if (h !== net.svg) { net.svg = h; svg.innerHTML = h; }
-    var pk = tb.querySelector(".fz-pk");
-    if (pk && act) {
-      var q = at[F.at], e = { x: Math.max(17, q.x - q.r * .62), y: Math.max(17, q.y - q.r * .86) }, s = "left:" + e.x.toFixed(1) + "px;top:" + e.y.toFixed(1) + "px"; // 貼在那個人頭像的左上角
-      if (net.id !== F.id && at[F.from]) { net.id = F.id; pk.style.transition = "none"; pk.style.left = at[F.from].x + "px"; pk.style.top = at[F.from].y + "px"; pk.getBoundingClientRect(); pk.style.transition = ""; }
-      net.pk = s; pk.style.left = e.x.toFixed(1) + "px"; pk.style.top = e.y.toFixed(1) + "px";
-    }
-  }
-  var rz = 0; window.addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(wire, 80); });
 
   // ── 點開才看的面板 ──
   function sheet(P) {
     return function (k, a) {
       var Me = P.me;
+      if (k === "vol") return { t: "音量", b: '<div class="vl">' + U.vol().replace("🔊", ic("vol")) + "</div>" };
       if (k === "who" && P.players[a]) {
         var W = P.players[a], c = W.char && P.chars[W.char];
-        return { t: (a === me() ? "你" : P.names[a].replace(/^🤖\s*/, "")) + (c ? "：" + c.n : ""), b: '<div class="fs-who">' + (c ? A.pic(W.char) + skills(c, W.char) : "<p>還在挑角色</p>") + "<p>收到的情報：" + (W.intel.length ? ["R", "B", "K"].map(function (x) { return cnt(W, x) ? P.colName[x] + " " + cnt(W, x) + " 張" : ""; }).filter(Boolean).join("、") : "還沒有") + "</p><p>手牌 " + W.hand + " 張，膽量 " + (W.nerve || 0) + " 點</p>" + (W.tp ? "<p>電腦的個性「" + esc(W.tp.n) + "」：" + esc(W.tp.d) + "</p>" : "") + secrets(P, a) + "</div>" };
+        return { t: (a === me() ? "你" : P.names[a].replace(/^🤖\s*/, "")) + (c ? "：" + c.n : ""), b: '<div class="fs-who">' + (c ? dossier(P, W.char) + skills(c, W.char) : "<p>還在挑角色</p>") + '<dl class="kv"><div><dt>收到的情報</dt><dd>' + chips(W) + "</dd></div><div><dt>手牌</dt><dd>" + W.hand + " 張</dd></div><div><dt>膽量</dt><dd>" + nerve(W.nerve || 0, P.nerveMax) + (W.nerve || 0) + " 點</dd></div></dl>" + (W.tp ? "<p>電腦的個性「" + esc(W.tp.n) + "」：" + esc(W.tp.d) + "</p>" : "") + secrets(P, a) + "</div>" };
       }
       if (k === "me" && Me) {
         var m = Me.char && P.chars[Me.char];
-        return { t: "你是" + who2(P, Me.id), b: '<div class="fs-who"><p class="goal" style="--fc:' + FC[Me.id] + '">' + goal(P) + "</p>" + (Me.prog ? "<p>目前進度：" + esc(Me.prog) + "</p>" : "") + (m ? "<h4>角色：" + esc(m.n) + "</h4>" + A.pic(Me.char) + skills(m, Me.char) + (Me.alive && Me.ult && Me.ult.why ? '<p class="why">絕招：' + esc(Me.ult.why) + "</p>" : "") : "") + "<p>膽量：每次輪到你加 1 點，收到假情報也加 1 點，最多 4 點。絕招一回合最多用一次。</p>" + secrets(P) + '<div class="tb-acts">' + btn("sheet", "功能牌一覽", "funcs", "line") + btn("sheet", "角色一覽", "chars", "line") + "</div></div>" };
+        return { t: "你是" + who2(P, Me.id), b: '<div class="fs-who"><p class="goal" style="--fc:' + FC[Me.id] + '">' + goal(P) + (Me.prog ? "<br>目前進度：<b>" + esc(Me.prog) + "</b>" : "") + "</p>" + (m ? dossier(P, Me.char) + skills(m, Me.char) + (Me.alive && Me.ult && Me.ult.why ? '<p class="why">絕招：' + esc(Me.ult.why) + "</p>" : "") : "") + "<p>膽量：每次輪到你加 1 點，收到假情報也加 1 點，最多 4 點。絕招一回合最多用一次。</p>" + secrets(P) + '<div class="tb-acts">' + btn("sheet", "功能牌一覽", "funcs", "line") + btn("sheet", "角色一覽", "chars", "line") + "</div></div>" };
       }
       if (k === "funcs") return { t: "功能牌一覽", b: '<dl class="ex">' + Object.keys(P.funcs).map(function (f) { return "<dt>" + A.art(f) + esc(P.funcs[f].n) + "（" + P.methodName[P.funcs[f].m] + "）</dt><dd>" + esc(P.funcs[f].d) + "</dd>"; }).join("") + "</dl>" };
       if (k === "chars") return { t: "角色一覽", b: '<div class="fs-who">' + Object.keys(P.chars).map(function (c) { return "<h4>" + A.face(c) + esc(P.chars[c].n) + "</h4>" + skills(P.chars[c], c); }).join("") + "</div>" };
@@ -23811,40 +23953,57 @@ window.MK_FS_ICONS = {"R":"M203 148l-26 13l-22 45l32-20zM36 148l17 38l31 20l-21-
     var Me = P.me, mates = P.split ? P.split[IDS.indexOf(Me.id)] : 2;
     return Me.id === "G" ? "完成祕密任務「" + esc((Me.missionInfo || {}).n || "") + "」：" + esc((Me.missionInfo || {}).d || "") : (mates > 1 ? "你或隊友（" + P.idName[Me.id] + "共 " + mates + " 人，隊友是誰要自己推理）" : "你（" + P.idName[Me.id] + "只有你一個人）") + "面前有 3 張" + P.colName[Me.id] + "情報，就獲勝。";
   }
+  function gkey(P) { return (T.S().gid || "") + "|" + P.order.slice().sort().join(","); }
+  // 第一次玩才出現的說明：每回合三步驟
   function introCard(P) {
-    var Me = P.me, c = P.chars[Me.char];
-    return '<div class="tbx-layer"><div class="veil"></div><div class="tb-dlg fs-intro" role="dialog" aria-modal="true" style="--fc:' + FC[Me.id] + '"><div class="db"><small>這局你要做什麼</small><h3>' + ic(Me.id) + "你是" + who2(P, Me.id) + '</h3><p class="goal">' + goal(P) + "</p>" +
-      '<ol class="stp"><li><b>出牌</b>輪到你時，可以先用功能牌，不用也沒關係</li><li><b>傳情報</b>選一張手牌傳出去，每回合一定要傳</li><li><b>收下</b>傳到誰面前，誰就決定收不收；沒人收就回到傳的人</li></ol>' +
-      "<p><b>假情報</b>收滿 3 張會死亡。</p><p>你的角色是<b>" + esc(c.n) + "</b>，有技能「" + esc(c.s) + "」和絕招「" + esc(c.u.n) + "」（要花膽量，每次輪到你會加 1 點）。能用的時候會出現按鈕，想看說明就點手牌上面那一條。</p>" + (P.botLv ? "<p>這局的電腦是" + P.botLv + "，點他的座位可以看個性。</p>" : "") + '<div class="tb-acts">' + btn("introOk", "知道了，開始", null, "go") + "</div></div></div></div>";
+    return '<div class="tbx-layer"><div class="veil"></div><div class="tb-dlg fs-intro" role="dialog" aria-modal="true"><div class="dh"><h3>每回合三步驟</h3></div><div class="db"><ol class="stp"><li>' + ic("cards") + "<b>出牌</b><span>輪到你時，可以先打出功能牌，不用也沒關係</span></li><li>" + ic("plane") + "<b>傳情報</b><span>選一張手牌傳出去，每回合一定要傳</span></li><li>" + ic("take") + "<b>收下</b><span>傳到誰面前，誰就決定收不收；沒人收就回到傳的人</span></li></ol><p>" + ic("K") + "假情報收滿 3 張會死亡。</p><p>" + ic("bolt") + "絕招要花膽量，每次輪到你會加 1 點。能用的時候會出現按鈕。</p>" + '<div class="tb-acts">' + btn("introOk", "知道了，開始", null, "go") + "</div></div></div></div>";
+  }
+  // 標題等待區：大家都按「準備好了」才往下走，同時把圖片先載好
+  function lobbyView(P) {
+    var s = T.S(), M = me(), L = P.ready || P.order.filter(function (p) { return P.players[p].char; }), ok = L.length, n = P.order.length, inG = P.order.indexOf(M) >= 0, rd = L.indexOf(M) >= 0;
+    return '<main class="fz-wait tb-main" aria-label="風聲等待區"><button type="button" class="mn" data-a="x.sheet" data-v="menu" aria-label="選單">' + ic("menu") + '</button><div class="wt"><div class="hd"><b>' + (P.ready ? (rd || !inG ? "等其他人準備好" : "等大家準備好") : "大家正在選角色") + '</b><span><b class="num">' + ok + "</b>／" + n + " 人</span></div><ul>" + P.order.map(function (p) { return '<li class="' + (L.indexOf(p) >= 0 ? "ok" : "") + '">' + bare(P, p) + "</li>"; }).join("") + '</ul><div class="ld"><i id="fzLoad"></i></div>' +
+      (P.ready && inG ? '<button type="button" class="tbb go" data-a="x.ready"' + (rd ? " disabled" : "") + "><span>" + (rd ? "你準備好了" : "準備好了") + "</span></button>" : "") + '<p class="sm">' + (P.botLv ? "電腦程度：" + P.botLv + "　" : "") + (P.ready && s.timerEndsAt ? '<b data-left="' + s.timerEndsAt + '">' + Math.max(0, Math.ceil((s.timerEndsAt - U.now()) / 1000)) + "</b> 秒後自動開始" : "") + "</p></div></main>";
+  }
+  // 我的身分：只講一件事
+  function identView(P) {
+    var Me = P.me, id = Me.id, G = id === "G", mi = Me.missionInfo || {}, k = P.split ? P.split[IDS.indexOf(id)] : 2;
+    return '<main class="fz-ident tb-main" style="--fc:' + FC[id] + '">' + A.emblem(id, FC[id]) + '<div class="tx"><small>你的祕密身分</small><h2>' + P.idName[id] + "</h2><p>" + (G ? "祕密任務「" + esc(mi.n || "") + "」<br>" + esc(mi.d || "") : (k > 1 ? "自己或隊友面前集滿<br>3 張" + P.colName[id] + "情報，就一起獲勝" : "自己面前集滿<br>3 張" + P.colName[id] + "情報就獲勝")) + '</p><p class="sm">' + (G ? "只有你知道這個任務" : k > 1 ? "你們共 " + k + " 人，隊友是誰要自己推理" : "這一局你沒有隊友") + '</p></div><div class="ft">' + btn("seen", "知道了，去選角色", null, "go") + clock(T.S().timerEndsAt) + "</div></main>";
   }
   function pickView(P) {
-    var Me = P.me;
-    if (!Me) return "";
-    var h = '<p class="goal" style="--fc:' + FC[Me.id] + '"><b>' + ic(Me.id) + "你是" + who2(P, Me.id) + "</b>" + goal(P) + "</p>";
-    if (Me.opts) h += '<div class="fs-picks">' + Me.opts.map(function (k) { var c = P.chars[k]; return '<button type="button" class="fs-pick" data-a="x.pick" data-v="' + k + '">' + A.pic(k) + '<span class="pn"><strong>' + esc(c.n) + '</strong><span class="tbb go"><span>選他</span></span></span>' + skills(c, k) + "</button>"; }).join("") + "</div>";
-    else h += '<p class="fs-wt">你選了<b>' + (Me.char ? esc(P.chars[Me.char].n) : "") + "</b>，等其他人。</p>";
-    return h;
+    var Me = P.me, O = Me.opts, k = O ? O[fs.pk] || O[0] : Me.char, c = P.chars[k];
+    return '<main class="fz-pick tb-main"><div class="fz-tabs">' + (O ? O.map(function (x, i) { return '<button type="button" class="fs-tab' + (x === k ? " on" : "") + '" data-a="x.cand" data-v="' + i + '">' + A.face(x) + "<b>" + esc(P.chars[x].n) + "</b></button>"; }).join("") : '<p class="me" style="--fc:' + FC[Me.id] + '">' + ic(Me.id) + P.idName[Me.id] + "<span>你選了" + esc(c.n) + "</span></p>") + "</div>" + dossier(P, k) + '<div class="mds">' + skills(c, k) + '</div><div class="ft">' + (O ? '<button type="button" class="tbb go fs-pick" data-a="x.pick" data-v="' + k + '"' + (T.busy() ? " disabled" : "") + "><span>選擇" + esc(c.n) + "</span></button>" : '<button type="button" class="tbb line fs-wt" disabled><span>等其他人選好</span></button>') + clock(T.S().timerEndsAt) + "</div></main>";
   }
   // 結束畫面：贏家的大頭像、為什麼贏、每個人的身分和收到的情報
   function endView(P) {
     var s = T.S(), M = me(), F = P.final || {}, W = P.win || P.order.filter(function (p) { return (F.winners || []).indexOf(P.names[p]) >= 0; }), iw = W.indexOf(M) >= 0, ids = {}, id;
     W.forEach(function (p) { ids[P.players[p].id] = 1; }); id = Object.keys(ids).length === 1 && Object.keys(ids)[0] !== "G" ? Object.keys(ids)[0] : "";
     var t = !W.length ? "沒有人獲勝" : iw ? "你贏了！" : id ? P.idName[id] + "獲勝" : W.map(function (p) { return bare(P, p); }).join("、") + "獲勝";
-    return '<main class="fz-end tb-main"><section class="hero" style="--fc:' + (FC[id || (W[0] && P.players[W[0]].id)] || FC.K) + '"><div class="ph w' + Math.min(4, W.length) + '"><span class="rw">' + A.ring() + "</span>" + W.map(function (p) { return '<figure>' + A.pic(P.players[p].char) + "<figcaption>" + bare(P, p) + "</figcaption></figure>"; }).join("") + "</div><h2>" + (id ? ic(id) : "") + t + "</h2><p>" + clean(F.small || "") + '</p></section><ul class="rs">' + P.order.slice().sort(function (a, b) { return (W.indexOf(b) >= 0 ? 1 : 0) - (W.indexOf(a) >= 0 ? 1 : 0); }).map(function (p) {
+    return '<main class="fz-end tb-main"><section class="hero" style="--fc:' + (FC[id || (W[0] && P.players[W[0]].id)] || FC.K) + '"><div class="ph w' + Math.min(4, W.length) + '">' + W.map(function (p) { var k = P.players[p].char; return "<figure>" + (k ? A.scan(k) : "") + "<figcaption>" + bare(P, p) + "</figcaption></figure>"; }).join("") + "</div><h2>" + (id ? ic(id) : "") + t + "</h2><p>" + clean(F.small || "") + '</p></section><ul class="rs">' + P.order.slice().sort(function (a, b) { return (W.indexOf(b) >= 0 ? 1 : 0) - (W.indexOf(a) >= 0 ? 1 : 0); }).map(function (p) {
       var X = P.players[p], c = X.char && P.chars[X.char], win = W.indexOf(p) >= 0, R = (F.rank || [])[P.order.indexOf(p)], ro = R && /（([^（）]*)）$/.exec(R.name);
-      return '<li class="' + (win ? "win" : "") + (X.alive ? "" : " dead") + '">' + A.face(X.char) + "<div><b>" + bare(P, p) + (p === M ? "（我）" : "") + "</b><small>" + (c ? esc(c.n) : "") + '</small><em style="color:' + FC[X.id] + '">' + ic(X.id) + esc(ro ? ro[1] : P.idName[X.id]) + "</em></div>" + chips(X) + (win ? '<span class="tg">獲勝</span>' : X.alive ? "" : '<span class="tg x">' + ic("skull") + "死亡</span>") + "</li>";
+      return '<li class="' + (win ? "win" : "") + (X.alive ? "" : " dead") + '">' + A.face(X.char) + "<div><b>" + bare(P, p) + (p === M ? "（我）" : "") + "</b><small>" + (c ? esc(c.n) : "") + '</small><em style="color:' + FC[X.id] + '">' + (X.id ? ic(X.id) : "") + esc(ro ? ro[1] : P.idName[X.id] || "") + "</em></div>" + chips(X) + (win ? '<span class="tg">獲勝</span>' : X.alive ? "" : '<span class="tg x">' + ic("skull") + "死亡</span>") + "</li>";
     }).join("") + '</ul></main><footer class="tb-dock fz-again"><div class="tb-acts">' + (s.hostId === M ? '<button type="button" class="tbb go" data-a="again"><span>再玩一次風聲</span></button><button type="button" class="tbb line" data-a="restart"><span>回房間換遊戲</span></button>' : '<p class="no">等房主決定：再玩一次，或回房間換一款</p>') + "</div></footer>";
   }
+  function preload(P) { // 先載這一局一定會用到的圖：底圖、候選角色、功能牌、頭像
+    var pc = B.pc(), L = [pc ? "bg-pc" : "bg-m"], o = (P.me && P.me.opts) || [];
+    o.forEach(function (k) { L.push("c-" + k, "p-" + k); }); Object.keys(P.funcs).forEach(function (f) { L.push("f-" + f); }); Object.keys(P.chars).forEach(function (k) { L.push("c-" + k); }); A.load(L);
+  }
+  function howSeen() { try { return localStorage.getItem("fzHow") === "1"; } catch (e) { return false; } }
   V.fengsheng = {
     cls: "fz-on",
-    after: function () { T.after(); wire(); },
+    after: function () { T.after(); A.loaded(); wire(); },
     full: function () { return true; },
-    reset: function () { fs = { card: null, need: null, tailor: [], intro: null }; net = { svg: "", pk: "", id: "" }; cur = null; T.reset(); },
+    reset: function () { fs = { card: null, need: null, tailor: [], intro: null, seen: null, pk: 0 }; cancelAnimationFrame(net.raf); net = { id: "", key: "", at: "", pos: null, z: "", raf: 0 }; cur = null; T.reset(); },
     view: function (P) {
       var s = T.S(), Me = P.me, M = me();
-      if (s.status === "ended" || P.step === "over") { T.watch("fengsheng", s.gid + "|over", "end"); return '<div class="tbx fz end">' + bar(P) + endView(P) + "</div>" + T.sheets(sheet(P)); }
-      var key = [s.gid, P.step, P.turn, P.flow ? P.flow.at + P.flow.dir + (P.flow.card ? "k" : "") + (P.flow.let ? "l" : "") + (P.flow.held ? "h" + P.flow.hold : "") : "", P.pend ? P.pend.f + P.pend.denies + (P.pend.no ? "n" : "") : "", P.last ? P.last.seq : 0, Me ? Me.hand.length + "," + (Me.opts ? 1 : 0) : "", P.rumor ? P.rumor.who : ""].join("|");
-      var O = Me && Me.alive && P.step !== "pick" ? options(P) : { main: [], more: [], use: [], hot: 0, pass: [] };
+      if (s.status === "ended" || P.step === "over") { T.watch("fengsheng", s.gid + "|over", "end"); return '<div class="tbx fz end">' + bar(P, "結果") + endView(P) + "</div>" + T.sheets(sheet(P)); }
+      var key = [s.gid, P.step, P.turn, P.flow ? P.flow.at + P.flow.dir + (P.flow.card ? "k" : "") + (P.flow.let ? "l" : "") + (P.flow.held ? "h" + P.flow.hold : "") : "", P.pend ? P.pend.f + P.pend.denies + (P.pend.no ? "n" : "") : "", P.last ? P.last.seq : 0, Me ? Me.hand.length + "," + (Me.opts ? 1 : 0) : "", P.rumor ? P.rumor.who : "", P.ready ? "r" + P.ready.length : ""].join("|");
+      if (P.step === "pick") {
+        preload(P); cur = null; if (P.ready || (Me && Me.opts && fs.key !== key)) fs.pk = fs.key === key ? fs.pk : 0; fs.key = key;
+        var wait = P.ready || !Me, id = !wait && Me.opts && fs.seen !== gkey(P);
+        T.watch("fengsheng", key, wait ? (P.ready && P.ready.indexOf(M) < 0 && Me ? "go" : "wait") : Me.opts ? "go" : "wait");
+        return '<div class="tbx fz pick' + (wait ? " wait" : id ? " ident" : "") + '">' + (wait ? lobbyView(P) : bar(P, id ? "身分" : "選角色") + (id ? identView(P) : pickView(P))) + "</div>" + T.sheets(sheet(P));
+      }
+      var O = Me && Me.alive ? options(P) : { main: [], more: [], use: [], hot: 0, pass: [] };
       // 換了狀況：還在同一步的選擇留著，其他的收掉
       if (key !== fs.key) {
         var keep = fs.need && fs.need.step === P.step && (fs.need.k === "as" || fs.need.k === "ult" || fs.need.k === "pickCard");
@@ -23855,15 +24014,14 @@ window.MK_FS_ICONS = {"R":"M203 148l-26 13l-22 45l32-20zM36 148l17 38l31 20l-21-
       if (fs.need && (fs.need.k === "as" || fs.need.k === "pickCard") && O.use.indexOf(fs.need.f) < 0) fs.need = null;
       var o = say(P, O);
       T.watch("fengsheng", key, o.st);
-      var ik = (s.gid || "") + "|" + P.order.slice().sort().join(",");
-      var pick = P.step === "pick", over = Me && Me.char && !pick && fs.intro !== ik ? introCard(P) : "";
-      return '<div class="tbx fz' + (pick ? " pick" : "") + (fs.card || fs.need ? " sel" : "") + '">' + bar(P) + (pick ? '<main class="fz-pick tb-main">' + pickView(P) + "</main>" : table(P)) +
-        '<footer class="tb-dock' + (T.busy() ? " busy" : "") + '">' + (pick ? "" : notes(P) + (Me ? idbar(P, O) : "") + feedBox(P) + (Me && Me.alive ? hand(P, O) : "")) + act(P, O, o) + "</footer></div>" + T.sheets(sheet(P)) + over;
+      return '<div class="tbx fz' + (fs.card || fs.need ? " sel" : "") + (Me ? "" : " spec") + '">' + bar(P) + table(P) + '<footer class="tb-dock' + (T.busy() ? " busy" : "") + '">' + (Me ? idbar(P, O) : "") + feedBox(P) + (Me && Me.alive ? hand(P, O) : '<section class="fz-hand"><p class="no">' + (Me ? "你出局了，可以繼續看" : "觀戰中") + "</p></section>") + act(P, O, o) + "</footer></div>" + T.sheets(sheet(P)) + (Me && Me.char && fs.intro !== gkey(P) && !howSeen() ? introCard(P) : "");
     },
     click: function (a, v) {
       var P = T.S().party, Me = P.me;
       if (a === "sheet") return T.sheet(v);
-      if (a === "introOk") { fs.intro = (T.S().gid || "") + "|" + P.order.slice().sort().join(","); return rr(); }
+      if (a === "seen") { fs.seen = gkey(P); return rr(); }
+      if (a === "cand") { fs.pk = +v; return rr(); }
+      if (a === "introOk") { try { localStorage.setItem("fzHow", "1"); } catch (e) {} fs.intro = gkey(P); return rr(); }
       if (T.busy() || !Me) return;
       function done() { fs.card = null; fs.need = null; fs.tailor = []; }
       function go(x, d) { done(); T.act(x, d || {}); }
@@ -23876,7 +24034,7 @@ window.MK_FS_ICONS = {"R":"M203 148l-26 13l-22 45l32-20zM36 148l17 38l31 20l-21-
       function ultNext(k, val) { var n = fs.need; n.got[k] = val; n.i++; if (n.i < n.p.length) return rr(); go("ult", n.got); }
       if (a === "pick") return go("pickChar", { c: v });
       if (a === "cancel") { done(); return rr(); }
-      if (a === "accept" || a === "decline" || a === "listen" || a === "nodeny") return go(a);
+      if (a === "ready" || a === "accept" || a === "decline" || a === "listen" || a === "nodeny") return go(a);
       if (a === "letgo") return go(a, v === "all" ? { all: 1 } : {});
       if (a === "rescue") return go("rescue", { yes: v === "1" ? 1 : 0 });
       if (a === "denyQuick") return go("deny", { card: v });
