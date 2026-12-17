@@ -348,7 +348,7 @@
   function newGame(gid) {
     curGid = gid; leaveAsk = "";
     hgSeen = {}; hgRang = {}; lbHeardShot = 0; unoWild = null; bgSwapMode = false; diceSel = null; tlOpt = null;
-    lbSelKey = ckKey = llKey = mfKey = mqKey = cmKey = phKey = mjKey = b2Key = fsKey = cpKey = null;
+    lbSelKey = ckKey = mfKey = mqKey = cmKey = phKey = mjKey = b2Key = fsKey = cpKey = null;
     cmBet = [];
     if (window.MK_VIEWS) for (var xk in MK_VIEWS) if (MK_VIEWS[xk].reset) MK_VIEWS[xk].reset();
   }
@@ -698,7 +698,7 @@
     else if (S.status === "intro") html = ownIntro() ? ownIntro().intro() : introView();
     else html = gameView();
     if (newVer) html = '<div class="update-bar"><span>✨ 網站有新版本了</span><button class="btn small primary" data-a="reloadApp">更新</button></div>' + html;
-    // 整頁畫面的樣式開關：skin 掛在 html（出包魔法師），cls 掛在 body（13道線索 cl-on、郎中闖江湖 qk-on），都沒寫就是魔女的佳釀的 bw-on
+    // 整頁畫面的樣式開關：skin 掛在 html（出包魔法師），cls 掛在 body（13道線索 cl-on、郎中闖江湖 qk-on、情書 lt-on），都沒寫就是魔女的佳釀的 bw-on
     var next = document.createElement("div"), own = session && S ? fullView() || ownIntro() : null, fvCls = own && !own.skin ? own.cls || "bw-on" : "";
     setSkin(own);
     if (fvCls !== fvOn) { if (fvOn) document.body.classList.remove(fvOn); if (fvCls) document.body.classList.add(fvCls); fvOn = fvCls; window.scrollTo(0, 0); }
@@ -1046,7 +1046,7 @@
     if (S.hostId !== S.me) return '<p class="muted">等房主決定：再玩一次，或回房間換一款</p>';
     return '<div class="end-btns"><button class="btn primary" data-a="again">' + GI("again", "bi") + '再玩一次' + esc(MODE_NAME[S.mode]) + '</button><button class="btn cyan" data-a="restart">' + GI("tent", "bi") + '回房間換遊戲</button></div>';
   }
-  // 有自己全螢幕畫面的遊戲（魔女的佳釀 src/brew/view.js、出包魔法師 src/abraca/view.js、13道線索 src/clues/view.js、郎中闖江湖 src/quacks/view.js）：從開場到結束都由它接手，不畫共用的外框
+  // 有自己全螢幕畫面的遊戲（魔女的佳釀 src/brew/view.js、出包魔法師 src/abraca/view.js、13道線索 src/clues/view.js、郎中闖江湖 src/quacks/view.js、情書 src/letter/view.js）：從開場到結束都由它接手，不畫共用的外框
   function fullView() { var v = S && (S.status === "playing" || S.status === "ended") && S.party && window.MK_VIEWS && MK_VIEWS[S.party.kind]; return v && v.full && v.full(S.party) ? v : null; }
   // 整頁畫面有自己的樣式時（skin，例如出包魔法師的 wz-on）：畫面打開才掛上 class，離開就拿掉；選到那款遊戲就先載圖
   var skinNow = "";
@@ -1087,7 +1087,6 @@
       else if (S.mode === "masq" && S.party) h += '<div class="hp" style="color:var(--warn)">💰 ' + (S.party.coins[p.id] || 0) + " / " + S.party.goal + "</div>";
       else if (S.mode === "nimmt" && S.party) h += '<div class="hp" style="color:var(--warn)">🐮 ' + (S.party.heads[p.id] || 0) + " 頭</div>";
       else if (S.mode === "roach" && S.party) h += '<div class="hp" style="color:var(--warn)">最多同種 ' + Math.max.apply(null, S.party.front[p.id] || [0]) + " / 4</div>";
-      else if (S.mode === "letter" && S.party) h += '<div class="hp" style="color:var(--warn)">💌 ' + (S.party.tokens[p.id] || 0) + " / " + S.party.goal + (S.party.out[p.id] ? "・出局" : "") + "</div>";
       else if (S.mode === "muffin" && S.party) h += '<div class="hp" style="color:var(--warn)">' + S.party.counts[p.id] + " 張" + (S.party.muffin[p.id] ? " 🧁" : "") + "</div>";
       else if (S.mode === "liarbar" && S.party) h += '<div class="hp" style="color:var(--warn)">' + (S.party.alive.indexOf(p.id) < 0 ? "💀 出局" : "🔫 " + S.party.pulls[p.id] + " / 6") + "</div>";
       else if (S.mode === "bingo" && S.party && S.party.prog[p.id]) h += '<div class="hp" style="color:var(--warn)">圈 ' + S.party.prog[p.id].marked + " 格・" + S.party.prog[p.id].lines + " 線</div>";
@@ -1955,44 +1954,7 @@
     return h;
   }
 
-  // ── 情書 ──
-  var llSel = { card: null, target: null, guess: null }, llKey = null;
-  function llCard(P, v, attrs, cls) {
-    var c = P.cards[v];
-    var ic = { 1: "e-dagger", 2: "e-church", 3: "e-tophat", 4: "e-shield", 5: "e-star", 6: "e-crown", 7: "e-gem", 8: "e-princess" }[v];
-    return "<" + (attrs ? "button " + attrs : "div") + ' class="ll-card' + (cls ? " " + cls : "") + '"><b>' + v + '</b><i class="ll-art">' + GI(ic, "e") + "</i><span>" + c.n + "</span><small>" + c.d + "</small></" + (attrs ? "button" : "div") + ">";
-  }
-  function letterView(P) {
-    var me = S.me, mine = P.step === "play" && P.turn === me, h = "";
-    var key = P.round + "|" + P.turn + "|" + P.deckCount;
-    if (key !== llKey) { llSel = { card: null, target: null, guess: null }; llKey = key; }
-    h += '<div class="head">' + (P.step === "roundEnd" || S.status === "ended" ? "這輪結束" : mine ? "輪到你：選一張出" : "輪到 " + N(P.turn)) + "</div>";
-    h += '<div class="ll-seats">' + P.order.map(function (id) {
-      var st = P.out[id] ? "💀 出局" : P.safe[id] ? "🛡️ 受保護" : "";
-      return '<div class="ll-seat' + (id === P.turn && P.step === "play" ? " turn" : "") + (P.out[id] ? " out" : "") + '"><b>' + N(id) + "</b> 💌" + P.tokens[id] + "/" + P.goal + (st ? "<small>" + st + "</small>" : "") + '<div class="ll-played">' + (P.played[id] || []).map(function (v) { return "<i>" + v + P.cards[v].n + "</i>"; }).join("") + "</div></div>";
-    }).join("") + "</div>";
-    if (P.faceUp && P.faceUp.length) h += '<div class="muted small-t">兩人局先移除的牌：' + P.faceUp.map(function (v) { return P.cards[v].n; }).join("、") + "</div>";
-    if (P.last) h += '<div class="desc">' + esc(P.last.text) + "</div>";
-    if (P.secret) h += '<div class="heard">🤫 只有你看得到：' + esc(P.secret) + "</div>";
-    if (P.roundWin) {
-      h += '<div class="gain">' + esc(P.roundWin.why) + "，" + P.roundWin.pids.map(N).join("、") + " 拿到信物 💌</div>";
-      h += '<div class="feed">' + Object.keys(P.roundWin.hands).map(function (id) { return "<div>" + N(id) + " 手上是 " + P.cards[P.roundWin.hands[id]].n + "（" + P.roundWin.hands[id] + "）</div>"; }).join("") + "</div>";
-      return h + timerBar();
-    }
-    h += timerBar();
-    h += '<div class="muted small-t">你的手牌（牌堆剩 ' + P.deckCount + " 張）</div>";
-    h += '<div class="ll-hand">' + (P.hand.length ? P.hand.map(function (v, i) { return llCard(P, v, mine ? 'data-a="llCard" data-v="' + v + '"' : "disabled", llSel.card === v ? "sel" : ""); }).join("") : '<div class="muted">你已經出局，這輪看大家玩</div>') + "</div>";
-    if (!mine || llSel.card == null) return h;
-    var c = llSel.card, needT = c === 1 || c === 2 || c === 3 || c === 5 || c === 6;
-    var tg = P.targets.slice();
-    if (c === 5) tg = tg.concat([me]);
-    if (needT && tg.length) h += '<div class="muted small-t">指定誰</div><div class="seg wrap">' + tg.map(function (id) { return '<button data-a="llTarget" data-id="' + id + '" class="' + (llSel.target === id ? "on" : "") + '">' + (id === me ? "自己" : N(id)) + "</button>"; }).join("") + "</div>";
-    else if (needT) h += '<div class="desc">大家都受保護，這張出了沒有效果</div>';
-    if (c === 1 && tg.length) h += '<div class="muted small-t">猜他手上是</div><div class="seg wrap">' + [2, 3, 4, 5, 6, 7, 8].map(function (v) { return '<button data-a="llGuess" data-v="' + v + '" class="' + (llSel.guess === v ? "on" : "") + '">' + v + P.cards[v].n + "</button>"; }).join("") + "</div>";
-    var ready = (!needT || !tg.length || llSel.target) && (c !== 1 || !tg.length || llSel.guess);
-    h += '<div class="row" style="justify-content:center;margin-top:10px"><button class="btn primary" data-a="llPlay"' + (ready ? "" : " disabled") + ">出" + P.cards[c].n + "</button></div>";
-    return h;
-  }
+  // 情書的畫面在 src/letter/view.js（整頁，從開場到排名）
 
   // ── 吸爆鬆餅 ──
   var mfSel = null, mfTarget = null, mfKey = null;
@@ -2608,7 +2570,7 @@
   function partyView() {
     var P = S.party;
     if (!P) return '<div class="head">準備中…</div>';
-    var fn = { timeline: timelineView, undercover: undercoverView, justone: justoneView, hum: humView, keyword: keywordView, draw: drawView, telephone: telephoneView, dice: diceView, cards: cardsView, kwchain: kwchainView, halli: halliView, uno: unoView, emoji: emojiView, quiz: quizView, fill: fillView, bingo: bingoView, liarbar: liarbarView, nimmt: nimmtView, roach: roachView, letter: letterView, muffin: muffinView, masq: masqView, big2: big2View, sevens: sevensView, fishing: fishingView, chinese: chineseView, holdem: holdemView, blackjack: bankView, tenhalf: bankView, mahjong: mjView, cheaty: cheatyView, phantom: phantomView }[P.kind];
+    var fn = { timeline: timelineView, undercover: undercoverView, justone: justoneView, hum: humView, keyword: keywordView, draw: drawView, telephone: telephoneView, dice: diceView, cards: cardsView, kwchain: kwchainView, halli: halliView, uno: unoView, emoji: emojiView, quiz: quizView, fill: fillView, bingo: bingoView, liarbar: liarbarView, nimmt: nimmtView, roach: roachView, muffin: muffinView, masq: masqView, big2: big2View, sevens: sevensView, fishing: fishingView, chinese: chineseView, holdem: holdemView, blackjack: bankView, tenhalf: bankView, mahjong: mjView, cheaty: cheatyView, phantom: phantomView }[P.kind];
     var html = fn ? fn(P) : window.MK_VIEWS && MK_VIEWS[P.kind] ? MK_VIEWS[P.kind].view(P) : "";
     var pc = partyAnsClip() || (P.kind === "cards" && P.step === "reveal" ? P.clip : null);
     return html + (pc ? ansReplayBtn(pc) : "");
@@ -3129,10 +3091,6 @@
     if (a === "ckPeek") return send({ t: "act", a: "peek" });
     if (a === "ckGuess") return send({ t: "act", a: "guess", yes: v === "1" ? 1 : 0 });
     if (a === "ckSend") { var CP = S.party; if (CP.step === "give") return send({ t: "act", a: "give", card: ckSel.card, claim: ckSel.claim, to: ckSel.to }); return send({ t: "act", a: "pass", claim: ckSel.claim, to: ckSel.to }); }
-    if (a === "llCard") { llSel = { card: Number(v), target: null, guess: null }; return render(); }
-    if (a === "llTarget") { llSel.target = id; return render(); }
-    if (a === "llGuess") { llSel.guess = Number(v); return render(); }
-    if (a === "llPlay") return send({ t: "act", a: "play", card: llSel.card, target: llSel.target || "", guess: llSel.guess || 0 });
     if (a === "mfSel") { mfSel = mfSel === id ? null : id; mfTarget = null; return render(); }
     if (a === "mfTarget") { mfTarget = id; return render(); }
     if (a === "mfTrap") return send({ t: "act", a: "trap", card: mfSel });

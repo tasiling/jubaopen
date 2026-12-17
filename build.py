@@ -41,7 +41,7 @@ if out.exists():
 out.mkdir(parents=True)
 common = ["net.js", "audio.js", "engine.js", "kwbuild.js"]
 import hashlib
-_index = bundle("index.html", common + ["party.js", "cardgames.js", "mahjong.js", "tabletop.js", "island.js", "pandemic.js", "evolution.js", "fengsheng.js", "splendor.js", "azul.js", "mystery/engine.js", "mystery/mode.js", "host.js", "icons.js", "brew/assets.js", "brew/kit.js", "brew/view.js", "clues/data.js", "clues/kit.js", "clues/view.js", "quacks/data.js", "quacks/view.js", "mystery/view.js", "logo.js", "mjtiles.js", "rules.js", "abraca/assets.js", "abraca/parts.js", "abraca/show.js", "abraca/fx.js", "abraca/view.js", "app.js", "bigui.js", "table/kit.js", "fs/icons.js", "fs/art.js", "fs/board.js", "fs/view.js", "table/ev.js", "splendor/view.js"])
+_index = bundle("index.html", common + ["party.js", "cardgames.js", "mahjong.js", "tabletop.js", "island.js", "pandemic.js", "evolution.js", "fengsheng.js", "splendor.js", "azul.js", "mystery/engine.js", "mystery/mode.js", "host.js", "icons.js", "brew/assets.js", "brew/kit.js", "brew/view.js", "clues/data.js", "clues/kit.js", "clues/view.js", "quacks/data.js", "quacks/view.js", "letter/view.js", "mystery/view.js", "logo.js", "mjtiles.js", "rules.js", "abraca/assets.js", "abraca/parts.js", "abraca/show.js", "abraca/fx.js", "abraca/view.js", "app.js", "bigui.js", "table/kit.js", "fs/icons.js", "fs/art.js", "fs/board.js", "fs/view.js", "table/ev.js", "splendor/view.js"])
 _index = _index.replace("</style>\n</head>", (SRC / "brew" / "brew.css").read_text(encoding="utf-8") + "</style>\n</head>", 1)  # 魔女的佳釀：獨立樣式，限制在 .bw 裡
 _index = _index.replace("</style>\n</head>", (SRC / "table" / "table.css").read_text(encoding="utf-8") + "</style>\n</head>", 1)  # 風聲、演化論：單頁桌面，限制在 .tbx 裡
 _fsv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "fonts") for f in sorted((SRC / "fs" / d).iterdir()))).hexdigest()[:8]  # 風聲：賽博龐克畫面，樣式限制在 .fz 和 body.fz-on 裡
@@ -57,6 +57,8 @@ _qkv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "fonts") for f in s
 _index = _index.replace("</style>\n</head>", (SRC / "quacks" / "quacks.css").read_text(encoding="utf-8") + "</style>\n</head>", 1).replace("@@QUACKS_V@@", _qkv)
 _spv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "fonts") for f in sorted((SRC / "splendor" / d).iterdir()))).hexdigest()[:8]  # 璀璨寶石：獨立樣式，限制在 .spx 裡；圖片和字體同樣帶內容雜湊，img/ 裡有哪些圖也寫進去（還沒放的圖會先畫空位）
 _index = _index.replace("</style>\n</head>", (SRC / "splendor" / "splendor.css").read_text(encoding="utf-8") + "</style>\n</head>", 1).replace("@@SPLENDOR_V@@", _spv).replace("@@SPLENDOR_ART@@", " ".join(sorted(f.stem for f in (SRC / "splendor" / "img").glob("*.webp"))))
+_ltv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "fonts") for f in sorted((SRC / "letter" / d).iterdir()))).hexdigest()[:8]  # 情書：獨立樣式，限制在 .ltx 裡；圖片和字體同樣帶內容雜湊
+_index = _index.replace("</style>\n</head>", (SRC / "letter" / "frames.css").read_text(encoding="utf-8") + (SRC / "letter" / "letter.css").read_text(encoding="utf-8") + "</style>\n</head>", 1).replace("@@LETTER_V@@", _ltv)
 # 版本號：網站更新後，開著的頁面會發現 version.txt 不一樣，提示重新整理
 _ver = hashlib.sha1(_index.encode("utf-8")).hexdigest()[:10]
 (out / "index.html").write_text(_index.replace("</head>", '<script>window.MK_VERSION="' + _ver + '";</script>\n</head>', 1), encoding="utf-8")
@@ -90,6 +92,7 @@ for d in ("img", "fonts"):  # 魔女的佳釀的圖片與字體
     shutil.copytree(SRC / "quacks" / d, out / "quacks" / d)  # 郎中闖江湖
     shutil.copytree(SRC / "fs" / d, out / "fs" / d)  # 風聲
     shutil.copytree(SRC / "splendor" / d, out / "splendor" / d)  # 璀璨寶石
+    shutil.copytree(SRC / "letter" / d, out / "letter" / d)  # 情書
 for d in ("art", "fonts"):  # 13道線索的插畫與字體
     shutil.copytree(SRC / "clues" / d, out / "clues" / d)
 kwidx = ROOT / "data" / "kwidx"  # 關鍵字接唱的歌詞索引（GitHub Actions 用 tools/build_kw_index.js 產生）

@@ -73,23 +73,25 @@ with sync_playwright() as pw:
     g.screenshot(path=SHOTS + "ck_reveal.png", full_page=True)
     for p in ps: p.close()
 
-    # ── 情書 ──
+    # ── 情書（整頁畫面在 src/letter/，完整測試在 test/e2e_letter.py）──
     ps = setup("letter", 2)
     ps[0].click("[data-a=start]")
-    for p in ps: p.wait_for_selector(".ll-seats", timeout=8000)
-    t = [p for p in ps if p.locator("[data-a=llCard]").count()][0]
-    check(t.locator("[data-a=llCard]").count() == 2 and all(p.locator(".ll-hand .ll-card").count() == 1 for p in ps if p is not t), "情書：輪到的人兩張，其他人一張")
+    for p in ps: p.wait_for_selector(".lt-app .sts", timeout=8000)
+    mine = lambda p: p.locator('.lt-hc[data-a="x.card"]').count()
+    check(wait_for(lambda: any(mine(p) for p in ps)), "情書：輪到的人可以選牌")
+    t = [p for p in ps if mine(p)][0]
+    check(mine(t) == 2 and all(p.locator(".hs .lt-hc").count() == 1 and mine(p) == 0 for p in ps if p is not t), "情書：輪到的人兩張，其他人一張而且不能按")
     t.screenshot(path=SHOTS + "ll_turn.png", full_page=True)
     def play_one(t):
-        vals = [int(x.get_attribute("data-v")) for x in t.locator("[data-a=llCard]").all()]
+        vals = [int(x) for x in t.locator(".lt-hc .hn b").all_inner_texts()]
         pickv = min(vals) if 7 not in vals or not any(v in (5, 6) for v in vals) else 7
-        t.locator("[data-a=llCard][data-v=\"%d\"]" % pickv).first.click()
-        if t.locator("[data-a=llTarget]").count(): t.locator("[data-a=llTarget]").first.click()
-        if t.locator("[data-a=llGuess]").count(): t.locator("[data-a=llGuess]").first.click()
-        t.click("[data-a=llPlay]")
+        if not t.locator(".lt-hc.on").count(): t.locator(".lt-hc").nth(vals.index(pickv)).click()
+        if t.locator('[data-a="x.target"]').count(): t.locator('[data-a="x.target"]').first.click()
+        if t.locator('[data-a="x.guess"]').count(): t.locator('[data-a="x.guess"]').first.click()
+        t.click("#ltb-go")
     play_one(t)
     check(wait_for(lambda: "出了" in ps[1].inner_text("#app")), "情書：大家看到出了什麼牌")
-    ok2 = wait_for(lambda: any(p.locator("[data-a=llCard]").count() == 2 for p in ps if p is not t) or "拿到信物" in ps[0].inner_text("#app"))
+    ok2 = wait_for(lambda: any(mine(p) == 2 for p in ps if p is not t) or "獲得 1 枚信物" in ps[0].inner_text("#app"))
     check(ok2, "情書：換下一位（或這輪結束）")
     for p in ps: p.close()
 
