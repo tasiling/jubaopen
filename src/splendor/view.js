@@ -415,6 +415,12 @@
   function load() { if (loaded) return; loaded = true; ART.trim().split(" ").forEach(function (n) { if (n) new Image().src = A(n); }); }
   function focus(id) { setTimeout(function () { var e = document.getElementById(id); if (e) e.focus({ preventScroll: true }); }, 0); }
 
+  // 玩家頭像給其他遊戲共用（情書）：傳入同一局所有人的 id，拿到每個人的圖片網址；同一間房裡和璀璨寶石是同一張臉
+  window.MK_FACES = function (ids) {
+    U = window.MK_UI; var P = { order: ids, players: {} }, f, o = {}; ids.forEach(function (id) { P.players[id] = {}; }); f = faces(P);
+    ids.forEach(function (id) { if (has(f[id])) o[id] = A(f[id]); }); return o;
+  };
+
   V.splendor = {
     cls: "spx-on",
     full: function () { return true; },

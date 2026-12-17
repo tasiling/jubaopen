@@ -301,14 +301,6 @@
   .ck-btn { width: 64px; padding: 6px 0; border-radius: 10px; background: var(--panel2); border: 2px solid var(--line); color: inherit; font-size: 26px; display: flex; flex-direction: column; align-items: center; }
   .ck-btn small { font-size: 11px; } .ck-btn.on { border-color: var(--accent); background: rgba(255,93,143,.18); }
   .ck-reveal { font-size: 64px; text-align: center; margin: 6px 0; }
-  .ll-seats { display: grid; gap: 6px; margin: 6px 0 10px; }
-  .ll-seat { background: rgba(0,0,0,.2); border: 2px solid transparent; border-radius: 12px; padding: 6px 10px; font-size: 14px; }
-  .ll-seat.turn { border-color: var(--accent); } .ll-seat.out { opacity: .5; } .ll-seat small { margin-left: 8px; color: var(--warn); }
-  .ll-played i { font-style: normal; font-size: 12px; background: var(--panel2); border-radius: 6px; padding: 1px 6px; margin: 2px 4px 0 0; display: inline-block; }
-  .ll-hand { display: flex; gap: 10px; justify-content: center; margin: 8px 0; }
-  .ll-card { width: 130px; min-height: 150px; border-radius: 12px; background: linear-gradient(160deg, #fff6e8, #f3d9b1); color: #4a2a12; border: 2px solid #c9a16b; padding: 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
-  .ll-card b { font-size: 26px; } .ll-card span { font-weight: 800; } .ll-card small { font-size: 11px; line-height: 1.3; }
-  .ll-card.sel { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255,93,143,.5); transform: translateY(-6px); }
   .mf-seats { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 6px 0; }
   .mf-seat { background: rgba(0,0,0,.2); border: 2px solid transparent; border-radius: 12px; padding: 4px 10px; font-size: 13px; text-align: center; }
   .mf-seat.turn { border-color: var(--accent); } .mf-seat.muffin { background: rgba(255,200,87,.25); }
@@ -637,12 +629,11 @@
   .ranklist div { display: flex; justify-content: space-between; gap: 20px; padding: 6px 0; font-size: 20px; border-bottom: 1px solid var(--line); }
 
   /* ── 統一風格：玻璃面板、霓虹卡牌 ── */
-  .mf-seat, .mf-stack, .mf-last, .ll-seat, .hg-seat, .ck-front, .mq-seat, .cm-f, .ph-team, .nm-row, .uno-seats span, .dice-bid, .ph-q, .ph-obj, .mq-opt, .mq-rules, .ck-btn, .dice-faces button { background: linear-gradient(180deg, rgba(40,28,82,.72), rgba(15,9,32,.78)); border: 1px solid var(--line); box-shadow: inset 0 1px 0 rgba(255,255,255,.09); }
-  .mf-seat.turn, .ll-seat.turn, .hg-seat.turn, .ck-front.turn, .mq-seat.turn { border-color: var(--accent); box-shadow: var(--glow-p), inset 0 1px 0 rgba(255,255,255,.09); }
+  .mf-seat, .mf-stack, .mf-last, .hg-seat, .ck-front, .mq-seat, .cm-f, .ph-team, .nm-row, .uno-seats span, .dice-bid, .ph-q, .ph-obj, .mq-opt, .mq-rules, .ck-btn, .dice-faces button { background: linear-gradient(180deg, rgba(40,28,82,.72), rgba(15,9,32,.78)); border: 1px solid var(--line); box-shadow: inset 0 1px 0 rgba(255,255,255,.09); }
+  .mf-seat.turn, .hg-seat.turn, .ck-front.turn, .mq-seat.turn { border-color: var(--accent); box-shadow: var(--glow-p), inset 0 1px 0 rgba(255,255,255,.09); }
   .uno-seats span.turn { background: linear-gradient(180deg, #ff7ae4, #ff2fc4); border-color: #ff9be9; color: #2a0022; box-shadow: var(--glow-p); }
   .ck-btn.on, .dice-faces button.on { border-color: var(--cyan); background: rgba(62,242,255,.14); box-shadow: var(--glow-c); }
   .nm-row { padding: 5px 7px; border-radius: 12px; }
-  .ll-played i { background: rgba(255,210,63,.12); border: 1px solid rgba(255,210,63,.4); color: #ffe39a; }
   /* 吸爆鬆餅 */
   .mf-card { --mc: 90,170,255; position: relative; overflow: hidden; color: #fff; border: 1.5px solid rgba(var(--mc), .85); border-radius: 12px; padding: 7px 8px 8px;
     background: radial-gradient(circle at 50% -10%, rgba(var(--mc), .42), transparent 62%), linear-gradient(170deg, #2e1f5c, #150c2c); box-shadow: 0 0 10px rgba(var(--mc), .3), inset 0 1px 0 rgba(255,255,255,.18), 0 4px 9px rgba(0,0,0,.45); }
@@ -652,16 +643,6 @@
   .mf-card.sel { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent), var(--glow-p); }
   .mf-play.top .mf-card { box-shadow: 0 0 0 2px #ffd23f, 0 0 14px rgba(255,210,63,.55), inset 0 1px 0 rgba(255,255,255,.18); }
   .mf-seat.muffin { border-color: #ffd23f; background: linear-gradient(180deg, rgba(120,84,10,.55), rgba(40,22,8,.75)); box-shadow: 0 0 12px rgba(255,210,63,.5); }
-  /* 情書 */
-  .ll-card { position: relative; overflow: hidden; color: #fff; border: 1.5px solid rgba(255,210,63,.75); border-radius: 14px;
-    background: radial-gradient(circle at 50% 34%, rgba(255,79,216,.32), transparent 58%), linear-gradient(170deg, #3d2262, #160b2c);
-    box-shadow: 0 0 12px rgba(255,210,63,.22), inset 0 0 0 3px rgba(22,11,44,.85), inset 0 0 0 4px rgba(255,210,63,.32), 0 5px 12px rgba(0,0,0,.5); }
-  .ll-card::before { content: ""; position: absolute; left: 8px; right: 8px; top: 2px; height: 40%; border-radius: 12px 12px 40% 40%; background: linear-gradient(180deg, rgba(255,255,255,.14), transparent); pointer-events: none; }
-  .ll-card b { position: absolute; left: 7px; top: 7px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 18px; color: #3a1d00; background: radial-gradient(circle at 35% 30%, #fff6c0, #ffc21a 55%, #c27a00); box-shadow: 0 0 8px rgba(255,194,26,.6), inset 0 -2px 0 rgba(120,60,0,.35); }
-  .ll-card .ll-art { margin-top: 6px; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, rgba(255,255,255,.14), rgba(10,6,20,.55) 70%); box-shadow: 0 0 0 2px rgba(255,210,63,.75), 0 0 12px rgba(255,79,216,.45), inset 0 2px 6px rgba(0,0,0,.5); }
-  .ll-card .ll-art svg.ic.e { width: 40px; height: 40px; filter: drop-shadow(0 2px 2px rgba(0,0,0,.45)); }
-  .ll-card span { color: #ffe39a; font-size: 16px; } .ll-card small { color: #ded5ff; }
-  .ll-card.sel { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent), var(--glow-p), 0 5px 12px rgba(0,0,0,.5); }
   /* 誰是牛頭王 */
   .nm-card { --nc: 164,107,255; position: relative; overflow: hidden; color: #fff; border: 1.5px solid rgba(var(--nc), .85); border-radius: 9px;
     background: radial-gradient(circle at 50% 28%, rgba(var(--nc), .38), transparent 66%), linear-gradient(170deg, #2e1f5c, #150c2c); box-shadow: 0 0 8px rgba(var(--nc), .35), inset 0 1px 0 rgba(255,255,255,.2), 0 3px 7px rgba(0,0,0,.45); }
@@ -834,7 +815,6 @@
   /* 卡牌桌遊 */
   .uno-seats { gap: 8px; margin: 10px 0 14px; } .uno-hand { gap: 14px 6px; margin-top: 16px; } .uno-pile .uno-color { margin-top: 10px; }
   .nm-rows { gap: 8px; margin: 12px 0; } .nm-row { padding: 6px 8px; row-gap: 8px; } .nm-hand, .nm-shown { gap: 12px 6px; margin: 14px 0 12px; } .nm-shown small { line-height: 1.6; margin-top: 6px; } .nm-warn { line-height: 1.6; } .nm-card i { margin-top: 3px; }
-  .ll-seats { gap: 8px; margin: 10px 0 14px; } .ll-seat { padding: 9px 12px; } .ll-played { margin-top: 4px; } .ll-played i { line-height: 1.6; padding: 2px 8px; margin: 4px 6px 2px 0; } .ll-hand { margin: 14px 0 12px; } .ll-card { gap: 6px; padding: 10px 8px; line-height: 1.5; } .ll-card small { line-height: 1.6; }
   .mf-seats { gap: 8px; margin: 10px 0 12px; } .mf-seat { padding: 6px 12px; } .mf-hand { gap: 12px 8px; margin: 14px 0 12px; } .mf-card { gap: 6px; padding: 8px; line-height: 1.5; } .mf-card small { line-height: 1.6; } .mf-card.wide small { line-height: 1.7; } .mf-play { gap: 8px; } .mf-play + .mf-play { margin-top: 10px; padding-top: 12px; } .mf-last { margin: 12px 0; padding: 10px 12px; } .mf-stack { margin: 12px 0; }
   .cm-judge { padding: 10px 12px; margin: 10px 0 14px; } .cm-judge small { margin-top: 4px; } .cm-fighters { gap: 8px; margin: 12px 0; } .cm-f { padding: 9px 11px; } .cm-f > small { margin-top: 4px; } .cm-sps { gap: 6px; margin-top: 8px; } .cm-sp { line-height: 1.6; } button.cm-sp.tg { min-height: 36px; padding: 6px 14px; font-size: 13px; font-family: inherit; } .cm-res { margin-top: 8px; } .cm-players { gap: 8px 10px; margin: 12px 0; } .cm-hand { gap: 8px; margin: 12px 0; } .cm-card { padding: 8px 10px; } .cm-card small { display: block; line-height: 1.7; margin-top: 2px; }
 
