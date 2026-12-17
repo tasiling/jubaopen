@@ -62,7 +62,8 @@ with sync_playwright() as pw:
     J(SET + "ms.id[pa]='R';ms.char[pa]='actress';ms.char[pb]='postman';ms.intel[pa]=[c('burn','K'),c('burn','RK')];" + TAKE("pa", "K").replace("NV", "2")); check(wait_for(lambda: "第 3 張假情報" in a.inner_text(".tb-say h2") and "會死亡" in a.inner_text('[data-a="x.noreact"]')), "女伶收到第三張假情報：問要不要救自己"); a.screenshot(path=str(SHOTS / "5_女伶.png"))
     a.click('[data-a="x.ultGo"]'); check(wait_for(lambda: J("return ms.alive[pa]&&F.count(ms,pa,'K')===2")), "用卸妝活下來")
     # 任務進度、別人的資料
-    J(SET + "ms.id[pa]='G';ms.char[pa]='dancer';ms.intel[pa]=[c('burn','RB'),c('burn','K')];F.startTurn(r,pb);"); check(wait_for(lambda: "收過" in a.inner_text(".fz-id .pg")), "身分列寫出任務進度"); check("收過" not in b.inner_text(".fz-id"), "弟弟看不到我的進度")
+    J(SET + "ms.id[pa]='G';ms.char[pa]='dancer';ms.intel[pa]=[c('burn','RB'),c('burn','K')];F.startTurn(r,pb);"); check(wait_for(lambda: "連續被收下 0/" in a.inner_text(".fz-id .pg")), "身分列寫出任務進度"); check("連續被收下" not in b.inner_text(".fz-id"), "弟弟看不到我的進度")
+    a.locator('[data-a="x.sheet"][data-v="me"]').first.click(); a.wait_for_selector(".fs-who .goal .or"); t = a.inner_text(".fs-who .goal"); check("不用兩個都做" in t and "進度" in t and "現在 1 張" in t, "我的資料：任務和另一種贏法分開寫，各自寫出進度"); a.screenshot(path=str(SHOTS / "7_我的任務.png"))
     b.locator('[data-a="x.sheet"][data-v^="who:"]', has_text="全零").click(); b.wait_for_selector(".fs-who"); t = b.inner_text(".fs-who"); check("如果是神秘人" in t and "裙下之臣" in t and "進度" not in t, "點開我的座位：只寫「如果是神秘人」的任務，沒有洩漏進度"); check(b.locator(".fs-who .fs-il em").count() == 2, "有雙色情報時，一張一張列出來"); b.screenshot(path=str(SHOTS / "6_別人的資料.png"))
     br.close()
 check(not errs, "沒有 JS 錯誤" + ("：" + " | ".join(errs[:5]) if errs else ""))

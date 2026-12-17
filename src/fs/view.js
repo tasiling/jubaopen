@@ -146,7 +146,7 @@
         o.sub = F.forced ? (F.at === F.from ? "繞了一圈沒人收，回到你這裡" : "你被鎖定或被技能指定了") : !c ? "可能是假情報。想想" + N(P, F.from) + "為什麼傳給你" : ef.win ? "你已經有 2 張" + P.colName[Me.id] : ef.save ? "這是第 3 張假情報，收下後要馬上用「" + esc(P.chars[Me.char].u.n) + "」" : ef.die ? "你已經有 2 張假情報" : c === "K" ? "收滿 3 張會死亡，你已經有 " + n + " 張" : c.length > 1 ? "兩種顏色都算" + (has(c, "K") ? "，假情報會變成 " + (cnt(P.players[M], "K") + 1) + " 張" : "") + (has(c, Me.id) ? "，有你要的顏色" : "") : c === Me.id ? "是你要的顏色" : Me.id === "G" ? "看看對你的任務有沒有幫助" : "不是你的顏色，但收下可以不讓別人拿到";
       } else {
         var r = route(P), who = N(P, F.at);
-        o.title = "情報在" + who + "面前"; o.sub = F.forced ? who + "一定要收" : P.lockT === M && r.indexOf(M) >= 0 ? "傳到你面前的話，你一定要收（被鎖定）" : r[0] === M ? who + "不收的話，就輪到你決定" : who + "正在決定要不要收"; if (F.held) o.sub = who + "已經決定了，等大家確認要不要插手";
+        o.title = "情報在" + who + "面前"; o.sub = F.forced ? who + "一定要收" : P.lockT === M && r.indexOf(M) >= 0 ? "傳到你面前的話，你一定要收（被鎖定）" : r[0] === M ? who + "不收的話，就輪到你決定" : who + "正在決定要不要收"; if (F.held) o.sub = who + "已經決定了，等大家確認要不要插手"; if (F.let && O.use.length) o.sub = "你選了不插手，想改的話還可以出牌";
         if (O.hot > 0) { o.st = "may"; o.sub = F.held ? who + "已經決定了。你要插手嗎？" : o.sub + "。要插手嗎？"; }
       }
     }
@@ -360,7 +360,7 @@
       }
       if (k === "me" && Me) {
         var m = Me.char && P.chars[Me.char];
-        return { t: "你是" + who2(P, Me.id), b: '<div class="fs-who"><p class="goal" style="--fc:' + FC[Me.id] + '">' + goal(P) + (Me.prog ? "<br>目前進度：<b>" + esc(Me.prog) + "</b>" : "") + "</p>" + (m ? dossier(P, Me.char) + skills(m, Me.char) + (Me.id === "G" ? "" : mission(P, Me.char)) + (Me.alive && Me.ult && Me.ult.why ? '<p class="why">絕招：' + esc(Me.ult.why) + "</p>" : "") : "") + "<p>膽量：每次輪到你加 1 點，收到假情報也加 1 點，最多 4 點。絕招一回合最多用一次。</p>" + secrets(P) + '<div class="tb-acts">' + btn("sheet", "功能牌一覽", "funcs", "line") + btn("sheet", "角色一覽", "chars", "line") + "</div></div>" };
+        return { t: "你是" + who2(P, Me.id), b: '<div class="fs-who"><p class="goal" style="--fc:' + FC[Me.id] + '">' + goal(P) + "</p>" + (m ? dossier(P, Me.char) + skills(m, Me.char) + (Me.id === "G" ? "" : mission(P, Me.char)) + (Me.alive && Me.ult && Me.ult.why ? '<p class="why">絕招：' + esc(Me.ult.why) + "</p>" : "") : "") + "<p>膽量：每次輪到你加 1 點，收到假情報也加 1 點，最多 4 點。絕招一回合最多用一次。</p>" + secrets(P) + '<div class="tb-acts">' + btn("sheet", "功能牌一覽", "funcs", "line") + btn("sheet", "角色一覽", "chars", "line") + "</div></div>" };
       }
       if (k === "funcs") return { t: "功能牌一覽", b: '<dl class="ex">' + Object.keys(P.funcs).map(function (f) { return "<dt>" + A.art(f) + esc(P.funcs[f].n) + "（" + P.methodName[P.funcs[f].m] + "）</dt><dd>" + esc(P.funcs[f].d) + "</dd>"; }).join("") + "</dl>" + '<p class="fs-dn">' + em("RB") + em("RK") + em("BK") + "</p><p>雙色牌收下時，兩種顏色各算一張。有黑色的也算假情報，可以燒毀；算真情報張數時，一張雙色算 1 張。</p>" };
       if (k === "chars") return { t: "角色一覽", b: '<div class="fs-who">' + Object.keys(P.chars).map(function (c) { return "<h4>" + A.face(c) + esc(P.chars[c].n) + "</h4>" + skills(P.chars[c], c) + mission(P, c); }).join("") + "</div>" };
@@ -373,7 +373,7 @@
   }
   function goal(P) {
     var Me = P.me, mates = P.split ? P.split[IDS.indexOf(Me.id)] : 2;
-    return Me.id === "G" ? (Me.missionInfo ? "任務「" + esc(Me.missionInfo.n) + "」：" + esc(Me.missionInfo.d) + "面前有 " + P.true6 + " 張真情報、沒有假情報，也能獲勝。" : "任務跟著你選的角色走。") : (mates > 1 ? "你或隊友（" + P.idName[Me.id] + "共 " + mates + " 人，隊友是誰要自己推理）" : "你（" + P.idName[Me.id] + "只有你一個人）") + "面前有 3 張" + P.colName[Me.id] + "情報，就獲勝。";
+    return Me.id === "G" ? (Me.missionInfo ? "任務「" + esc(Me.missionInfo.n) + "」：" + esc(Me.missionInfo.d) + (Me.prog ? "<br>進度：<b>" + esc(Me.prog) + "</b>" : "") + '<span class="or">不用兩個都做，另一種贏法是面前有 ' + P.true6 + " 張真情報（現在 " + (Me.trueN || 0) + " 張）。</span>" : "任務跟著你選的角色走。") : (mates > 1 ? "你或隊友（" + P.idName[Me.id] + "共 " + mates + " 人，隊友是誰要自己推理）" : "你（" + P.idName[Me.id] + "只有你一個人）") + "面前有 3 張" + P.colName[Me.id] + "情報，就獲勝。";
   }
   function gkey(P) { return (T.S().gid || "") + "|" + P.order.slice().sort().join(","); }
   // 第一次玩才出現的說明：每回合三步驟
@@ -389,7 +389,7 @@
   // 我的身分：只講一件事
   function identView(P) {
     var Me = P.me, id = Me.id, G = id === "G", k = P.split ? P.split[IDS.indexOf(id)] : 2;
-    return '<main class="fz-ident tb-main" style="--fc:' + FC[id] + '">' + A.emblem(id, FC[id]) + '<div class="tx"><small>你的祕密身分</small><h2>' + P.idName[id] + "</h2><p>" + (G ? "完成自己角色的任務就獲勝<br>或面前有 " + P.true6 + " 張真情報、沒有假情報" : (k > 1 ? "自己或隊友面前集滿<br>3 張" + P.colName[id] + "情報，就一起獲勝" : "自己面前集滿<br>3 張" + P.colName[id] + "情報就獲勝")) + '</p><p class="sm">' + (G ? "每個角色的任務不同，下一步選角色時看得到" : k > 1 ? "你們共 " + k + " 人，隊友是誰要自己推理" : "這一局你沒有隊友") + '</p></div><div class="ft">' + btn("seen", "知道了，去選角色", null, "go") + clock(T.S().timerEndsAt) + "</div></main>";
+    return '<main class="fz-ident tb-main" style="--fc:' + FC[id] + '">' + A.emblem(id, FC[id]) + '<div class="tx"><small>你的祕密身分</small><h2>' + P.idName[id] + "</h2><p>" + (G ? "完成自己角色的任務，就獨自獲勝" : (k > 1 ? "自己或隊友面前集滿<br>3 張" + P.colName[id] + "情報，就一起獲勝" : "自己面前集滿<br>3 張" + P.colName[id] + "情報就獲勝")) + '</p><p class="sm">' + (G ? "每個角色的任務不同，下一步選角色時看得到。沒完成任務，面前有 " + P.true6 + " 張真情報也能贏" : k > 1 ? "你們共 " + k + " 人，隊友是誰要自己推理" : "這一局你沒有隊友") + '</p></div><div class="ft">' + btn("seen", "知道了，去選角色", null, "go") + clock(T.S().timerEndsAt) + "</div></main>";
   }
   function pickView(P) {
     var Me = P.me, O = Me.opts, k = O ? O[fs.pk] || O[0] : Me.char, c = P.chars[k];

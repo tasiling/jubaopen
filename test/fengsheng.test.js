@@ -487,21 +487,19 @@ function setup(n, ch, nerve, o) {
   for (const mk in FSX.FS_MISSIONS) for (let n = 3; n <= 7; n++) { const m = FSX.fsMission(mk, n); ok(m.d.indexOf(String(FSX.fsNeed(mk, n))) >= 0 && m.d.indexOf("{") < 0, m.n + " " + n + " 人說明有寫數字"); }
   const K = () => card("lock", "K"), R = () => card("lock", "R"), B = () => card("lock", "B"), need = (q, ch) => FSX.fsNeed(ch, q.ms.order.length);
   // 差一點不算、剛好達到就贏
-  const chk = (ch, n, prep) => { const q = setup(n, ch, 0); q.ms.order.forEach((p) => { q.ms.id[p] = p === q.me ? "G" : p === q.L[1] ? "R" : "B"; }); q.st = M.stOf(q.ms, q.me); q.x = need(q, ch); q.y = FSX.fsOwn(ch, n); prep(q); q.ms.endCheck = q.me; return M.checkEnd(q.r) && q.ms.winners.join() === q.me; };
+  const chk = (ch, n, prep) => { const q = setup(n, ch, 0); q.ms.order.forEach((p) => { q.ms.id[p] = p === q.me ? "G" : p === q.L[1] ? "R" : "B"; }); q.st = M.stOf(q.ms, q.me); q.x = need(q, ch); prep(q); q.ms.endCheck = q.me; return M.checkEnd(q.r) && q.ms.winners.join() === q.me; };
   const good = (q, n) => { q.ms.intel[q.me] = []; for (let i = 0; i < n; i++) q.ms.intel[q.me].push(i % 2 ? B() : R()); };
-  const num = { nightingale: "sent", pianist: "mi", blackcat: "steal", postman: "zhi", driver: "loop", student: "wen", decoder: "seen", chief: "fake" };
-  for (const ch in num) for (const n of [3, 5, 7]) ok(chk(ch, n, (q) => { q.st[num[ch]] = q.x; }) && !chk(ch, n, (q) => { q.st[num[ch]] = q.x - 1; }), FSX.FS_CHARS[ch].n + "（" + n + " 人）：達到門檻才贏");
-  for (const ch of ["captain", "tailor", "dancer"]) for (const n of [3, 4, 5, 7]) { const key = { captain: "move", tailor: "mend", dancer: "to" }[ch], fill = (q, k, y) => { for (let i = 0; i < k; i++) q.st[key][q.L[(i + 1) % n]] = y; }; ok(chk(ch, n, (q) => fill(q, q.x, q.y)) && !chk(ch, n, (q) => fill(q, q.x - 1, 9)), FSX.FS_CHARS[ch].n + "（" + n + " 人）：要幾個不同的人才算，同一個人再多次也沒用"); }
-  for (const n of [4, 5]) ok(chk("priest", n, (q) => { for (let i = 0; i < q.x; i++) q.ms.secret[q.me].push({ t: q.L[i + 1], know: "R" }); good(q, q.y); q.ms.intel[q.me].push(K()); }) && !chk("priest", n, (q) => { for (let i = 0; i < 5; i++) q.ms.secret[q.me].push({ t: q.L[1], know: "R" }); good(q, q.y); q.ms.intel[q.me].push(K()); }), "神父（" + n + " 人）：看過不同人的身分才算");
-  ok(!chk("priest", 5, (q) => { for (let i = 0; i < q.x; i++) q.ms.secret[q.me].push({ t: q.L[i + 1], know: "R" }); good(q, q.y - 1); }) && !chk("reporter", 5, (q) => { q.st.scoop = q.x; good(q, q.y - 1); }) && chk("reporter", 5, (q) => { q.st.scoop = q.x; good(q, q.y); q.ms.intel[q.me].push(K()); }), "神父、記者：有些人數還要真情報夠多");
+  // 把每個任務的次數填成 k（故意全部算在同一個人身上：不需要湊幾個不同的人）
+  const fill = { nightingale: (q, k) => { q.st.sent = k; }, pianist: (q, k) => { q.st.mi = k; }, blackcat: (q, k) => { q.st.steal = k; }, captain: (q, k) => { q.st.move[q.L[2]] = k; }, tailor: (q, k) => { q.st.sew = k; }, postman: (q, k) => { q.st.zhi = k; }, driver: (q, k) => { q.st.loop = k; }, reporter: (q, k) => { q.st.probe = k - 1; q.st.scoop = 1; }, doctor: (q, k) => { q.st.mend[q.L[2]] = k; q.st.mend[q.me] = 9; }, dancer: (q, k) => { q.st.run = k; }, student: (q, k) => { q.st.wen = k; }, decoder: (q, k) => { q.st.seen = k; }, priest: (q, k) => { q.st.hear = k; }, chief: (q, k) => { q.st.fake = k; }, actress: (q, k) => { q.st.edge = k; } };
+  for (const ch in fill) for (const n of [3, 5, 7]) ok(chk(ch, n, (q) => fill[ch](q, q.x)) && !chk(ch, n, (q) => fill[ch](q, q.x - 1)), FSX.FS_CHARS[ch].n + "（" + n + " 人）：只看一個數字，達到門檻才贏");
+  for (const ch in fill) ok(chk(ch, 3, (q) => { q.ms.alive[q.L[1]] = false; q.ms.intel[q.L[1]] = []; fill[ch](q, q.x); }), FSX.FS_CHARS[ch].n + "（3 人）：有人死亡之後，任務一樣做得到");
+  ok(Object.values(FSX.FS_MISSIONS).every((m) => !m.own && !m.d2 && (m.d.match(/\{x\}/g) || []).length === 1 && !/不同的人/.test(m.d)), "每個任務只有一個數字，也不用湊幾個不同的人");
   ok(chk("shopkeeper", 5, (q) => { q.ms.hand[q.me] = Array.from({ length: q.x }, () => R()); }) && !chk("shopkeeper", 5, (q) => { q.ms.hand[q.me] = Array.from({ length: q.x - 1 }, () => R()); }), "掌櫃：回合結束時手牌夠多");
   ok(chk("gardener", 5, (q) => { q.ms.turns[q.me] = q.x; q.ms.intel[q.L[1]] = [R(), B(), K(), K()]; }) && !chk("gardener", 5, (q) => { q.ms.turns[q.me] = q.x; q.ms.intel[q.L[1]] = [R(), card("lock", "RK")]; }) && !chk("gardener", 5, (q) => { q.ms.turns[q.me] = q.x - 1; }), "花匠：沒有人有 2 張同色真情報（雙色也算），而且回合數要到");
   ok(chk("butler", 3, (q) => { q.ms.turns[q.me] = q.x; q.ms.intel[q.me] = [R()]; }) && !chk("butler", 3, (q) => { q.ms.turns[q.me] = q.x - 1; }) && !chk("butler", 3, (q) => { q.ms.turns[q.me] = q.x; q.ms.intel[q.me] = [R(), B()]; }), "管家：到了指定回合，情報不到 2 張");
-  ok(chk("doctor", 5, (q) => good(q, q.x)) && !chk("doctor", 5, (q) => { good(q, q.x); q.ms.alive[q.L[2]] = false; }), "醫生：真情報夠多，而且沒有人死亡");
-  ok(chk("actress", 5, (q) => { q.st.edge = q.x; }) && !chk("actress", 5, (q) => { q.st.edge = q.x - 1; }), "女伶：連續幾次回合結束都有 2 張假情報");
   { const q = setup(3, "actress", 0); q.ms.intel[q.me] = [K(), card("lock", "RK")]; M.endTurn(q.r); const e1 = M.stOf(q.ms, q.me).edge; q.ms.intel[q.me].pop(); q.ms.turn = q.me; M.endTurn(q.r); ok(e1 === 1 && M.stOf(q.ms, q.me).edge === 0, "女伶：中間斷掉就重新算"); }
   ok(chk("postman", 5, (q) => good(q, FSX.fsTrue(5))) && !chk("postman", 5, (q) => good(q, FSX.fsTrue(5) - 1)) && !chk("postman", 5, (q) => { q.ms.intel[q.me] = Array.from({ length: FSX.fsTrue(5) - 1 }, () => card("lock", "RB")); }), "備用勝法：收集真情報，一張雙色只算 1 張");
-  ok(!chk("postman", 5, (q) => { good(q, FSX.fsTrue(5)); q.ms.intel[q.me].push(K()); }) && !chk("postman", 5, (q) => { good(q, FSX.fsTrue(5) - 1); q.ms.intel[q.me].push(card("lock", "RK")); }), "備用勝法：面前有假情報就不算");
+  ok(chk("postman", 5, (q) => { good(q, FSX.fsTrue(5)); q.ms.intel[q.me].push(K()); }), "備用勝法：只看真情報幾張，有假情報也沒關係");
   { const q = setup(4, "postman", 0); q.ms.order.forEach((p) => { q.ms.id[p] = "G"; q.ms.intel[p] = []; }); M.stOf(q.ms, q.me).zhi = 99; q.ms.char[q.L[1]] = "driver"; M.stOf(q.ms, q.L[1]).loop = 99; ok(M.checkEnd(q.r) && q.ms.winners.length === 2, "兩位神秘人同時完成任務：一起獲勝"); }
 }
 {
@@ -659,7 +657,7 @@ function setup(n, ch, nerve, o) {
   ms.intel[L[1]] = [card("lock", "K"), card("lock", "RK")]; const z = card("burn", "RK"), bk = card("lock", "BK"); ms.hand[me] = [z, card("burn", "R")];
   ms.intel[L[2]] = [bk, card("lock", "R")];
   expectErr(() => act(r, me, "burn", { card: ms.hand[me][1].id, target: L[2], intel: ms.intel[L[2]][1].id }), "燒毀不能燒純紅的情報");
-  act(r, me, "burn", { card: ms.hand[me][1].id, target: L[2], intel: bk.id }); fire(); ok(ms.intel[L[2]].length === 1 && M.stOf(ms, me).mend[L[2]] === 1, "燒毀可以燒藍黑雙色");
+  act(r, me, "burn", { card: ms.hand[me][1].id, target: L[2], intel: bk.id }); fire(); ok(ms.intel[L[2]].length === 1 && M.sumOf(M.stOf(ms, me).mend, me) === 1, "燒毀可以燒藍黑雙色");
   act(r, me, "send", { card: z.id, target: L[1] }); act(r, L[1], "accept"); ok(!ms.alive[L[1]], "第三張假情報是雙色：一樣會死亡"); 
 }
 {
@@ -699,6 +697,14 @@ function setup(n, ch, nerve, o) {
     t = mk(); act(t.r, t.me, "noreact"); ok(!t.ms.alive[t.me], FSX.FS_CHARS[ch].n + "不用就會死亡");
   }
   q = go("gardener", 2, (x) => { x.ms.id[x.L[1]] = "R"; x.ms.intel[x.L[1]] = [card("lock", "R"), card("lock", "R")]; }); ok(q.r.status === "ended" && q.ms.winners.includes(q.L[1]), "第三張自己的顏色：馬上獲勝，來不及燒");
+}
+{
+  // 舞女：連續被收下，中間斷掉就重新算；記者：試探和頭條加起來；醫生：救活別人也算
+  const q = setup(3, "dancer", 0), send = (c, to) => { q.ms.hand[q.me].push(c); act(q.r, q.me, "send", { card: c.id, target: to }); };
+  send(card("burn", "R"), q.L[1]); act(q.r, q.L[1], "accept"); const r1 = M.stOf(q.ms, q.me).run; q.ms.turn = q.me; q.ms.step = "play"; send(card("burn", "R"), q.L[1]); act(q.r, q.L[1], "decline"); act(q.r, q.me, "accept"); ok(r1 === 1 && M.stOf(q.ms, q.me).run === 0, "舞女：被收下加一，沒人收就歸零");
+  const d = setup(3, "doctor", 4, { at: 1 }); d.ms.intel[d.L[2]] = [card("lock", "K"), card("lock", "K")]; const z = card("burn", "K"); d.ms.hand[d.L[0]].push(z); act(d.r, d.L[0], "send", { card: z.id, target: d.L[2] }); act(d.r, d.L[2], "accept"); ok(d.ms.step === "rescue", "第三張假情報：問醫生要不要急救"); act(d.r, d.me, "rescue", { yes: true, v: "1" }); ok(d.ms.alive[d.L[2]] ? M.misNow(d.ms, d.me) === 1 : true, "醫生救活別人：任務算一次");
+  // 舊的房間存檔沒有新的欄位，也能繼續
+  const o = setup(3, "priest", 0); delete M.stOf(o.ms, o.me).hear; ok(M.misNow(o.ms, o.me) === 0 && /0\//.test(M.progOf(o.ms, o.me)), "更新前開的局：進度從 0 開始，不會出錯");
 }
 {
   // 記仇：確定是隊友就不計較；幾回合後會消氣
