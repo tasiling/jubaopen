@@ -1,0 +1,386 @@
+{
+  "engineVersion": "2.0.0",
+  "pack": "mist-harbor@2.0.0",
+  "seedPrefix": "acceptance",
+  "maxAttempts": 500,
+  "environment": {
+    "node": "v22.23.5",
+    "os": "linux 6.18.44-fc-v2641 x64",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cores": 2
+  },
+  "levels": {
+    "easy": {
+      "requested": 1000,
+      "succeeded": 1000,
+      "failed": 0,
+      "successRate": 1,
+      "distinctCaseSignatures": 1000,
+      "distinctAnswers": 128,
+      "duplicates": 0,
+      "timeMs": {
+        "p50": 35.32391500000085,
+        "p95": 100.60060800000065,
+        "max": 317.099923
+      },
+      "attempts": {
+        "p50": 2,
+        "p95": 8,
+        "max": 25
+      },
+      "failureReasons": {},
+      "minClueCount": {
+        "4": 1000
+      },
+      "proofDepth": {
+        "1": 208,
+        "2": 792
+      },
+      "spatialDepth": {
+        "0": 268,
+        "1": 732
+      },
+      "cardCount": {
+        "8": 130,
+        "9": 192,
+        "10": 205,
+        "11": 238,
+        "12": 235
+      },
+      "irreducibleRoutes": {
+        "p50": 8,
+        "max": 83
+      },
+      "sideChannel": {
+        "samples": 1000,
+        "features": [
+          "budget",
+          "count:motive/cost1",
+          "count:motive/cost3",
+          "count:object/cost1",
+          "count:object/cost2",
+          "count:scene/cost1",
+          "count:scene/cost3",
+          "count:suspect/cost2",
+          "count:whereabouts/cost1",
+          "count:whereabouts/cost2",
+          "firstOfferTopic",
+          "idFirstHexDigit",
+          "lastOfferTopic",
+          "offerCount",
+          "targetCost"
+        ],
+        "guessing": {
+          "culprit": {
+            "baseline": 0.257,
+            "crossValidated": 0.26,
+            "shuffledMean": 0.23987499999999998,
+            "shuffledMax": 0.267
+          },
+          "motive": {
+            "baseline": 0.263,
+            "crossValidated": 0.278,
+            "shuffledMean": 0.25307500000000005,
+            "shuffledMax": 0.284
+          },
+          "weapon": {
+            "baseline": 0.259,
+            "crossValidated": 0.237,
+            "shuffledMean": 0.24820000000000003,
+            "shuffledMax": 0.292
+          },
+          "crimeRoom": {
+            "baseline": 0.268,
+            "crossValidated": 0.263,
+            "shuffledMean": 0.252875,
+            "shuffledMax": 0.29
+          }
+        },
+        "suspicious": [],
+        "strongest": {
+          "field": "crimeRoom",
+          "feature": "count:scene/cost3",
+          "zScore": 2.738894272770648
+        },
+        "testsRun": 60
+      }
+    },
+    "normal": {
+      "requested": 1000,
+      "succeeded": 1000,
+      "failed": 0,
+      "successRate": 1,
+      "distinctCaseSignatures": 1000,
+      "distinctAnswers": 128,
+      "duplicates": 0,
+      "timeMs": {
+        "p50": 45.50676600000588,
+        "p95": 124.80993699999817,
+        "max": 348.27979099999357
+      },
+      "attempts": {
+        "p50": 3,
+        "p95": 12,
+        "max": 31
+      },
+      "failureReasons": {},
+      "minClueCount": {
+        "5": 486,
+        "6": 514
+      },
+      "proofDepth": {
+        "2": 549,
+        "3": 451
+      },
+      "spatialDepth": {
+        "0": 171,
+        "1": 755,
+        "2": 74
+      },
+      "cardCount": {
+        "8": 85,
+        "9": 169,
+        "10": 209,
+        "11": 263,
+        "12": 274
+      },
+      "irreducibleRoutes": {
+        "p50": 5,
+        "max": 52
+      },
+      "sideChannel": {
+        "samples": 1000,
+        "features": [
+          "budget",
+          "count:motive/cost1",
+          "count:motive/cost3",
+          "count:object/cost1",
+          "count:object/cost2",
+          "count:scene/cost1",
+          "count:scene/cost3",
+          "count:suspect/cost2",
+          "count:whereabouts/cost1",
+          "count:whereabouts/cost2",
+          "firstOfferTopic",
+          "idFirstHexDigit",
+          "lastOfferTopic",
+          "offerCount",
+          "targetCost"
+        ],
+        "guessing": {
+          "culprit": {
+            "baseline": 0.261,
+            "crossValidated": 0.239,
+            "shuffledMean": 0.248825,
+            "shuffledMax": 0.289
+          },
+          "motive": {
+            "baseline": 0.256,
+            "crossValidated": 0.267,
+            "shuffledMean": 0.25367500000000004,
+            "shuffledMax": 0.285
+          },
+          "weapon": {
+            "baseline": 0.261,
+            "crossValidated": 0.264,
+            "shuffledMean": 0.24899999999999994,
+            "shuffledMax": 0.296
+          },
+          "crimeRoom": {
+            "baseline": 0.266,
+            "crossValidated": 0.261,
+            "shuffledMean": 0.24625000000000002,
+            "shuffledMax": 0.297
+          }
+        },
+        "suspicious": [],
+        "strongest": {
+          "field": "crimeRoom",
+          "feature": "targetCost",
+          "zScore": 1.9081665557689076
+        },
+        "testsRun": 60
+      }
+    },
+    "hard": {
+      "requested": 1000,
+      "succeeded": 1000,
+      "failed": 0,
+      "successRate": 1,
+      "distinctCaseSignatures": 1000,
+      "distinctAnswers": 128,
+      "duplicates": 0,
+      "timeMs": {
+        "p50": 53.48369100000127,
+        "p95": 160.4817579999799,
+        "max": 346.2899529999995
+      },
+      "attempts": {
+        "p50": 15,
+        "p95": 67,
+        "max": 159
+      },
+      "failureReasons": {},
+      "minClueCount": {
+        "7": 490,
+        "8": 329,
+        "9": 147,
+        "10": 32,
+        "11": 2
+      },
+      "proofDepth": {
+        "3": 456,
+        "4": 277,
+        "5": 170,
+        "6": 61,
+        "7": 27,
+        "8": 6,
+        "9": 3
+      },
+      "spatialDepth": {
+        "0": 37,
+        "1": 304,
+        "2": 375,
+        "3": 175,
+        "4": 83,
+        "5": 21,
+        "6": 5
+      },
+      "cardCount": {
+        "8": 25,
+        "9": 94,
+        "10": 217,
+        "11": 318,
+        "12": 346
+      },
+      "irreducibleRoutes": {
+        "p50": 3,
+        "max": 36
+      },
+      "sideChannel": {
+        "samples": 1000,
+        "features": [
+          "budget",
+          "count:motive/cost1",
+          "count:motive/cost3",
+          "count:object/cost1",
+          "count:object/cost2",
+          "count:scene/cost1",
+          "count:suspect/cost2",
+          "count:whereabouts/cost1",
+          "count:whereabouts/cost2",
+          "firstOfferTopic",
+          "idFirstHexDigit",
+          "lastOfferTopic",
+          "offerCount",
+          "targetCost"
+        ],
+        "guessing": {
+          "culprit": {
+            "baseline": 0.265,
+            "crossValidated": 0.249,
+            "shuffledMean": 0.25107500000000005,
+            "shuffledMax": 0.299
+          },
+          "motive": {
+            "baseline": 0.284,
+            "crossValidated": 0.284,
+            "shuffledMean": 0.2537,
+            "shuffledMax": 0.302
+          },
+          "weapon": {
+            "baseline": 0.26,
+            "crossValidated": 0.225,
+            "shuffledMean": 0.250625,
+            "shuffledMax": 0.303
+          },
+          "crimeRoom": {
+            "baseline": 0.264,
+            "crossValidated": 0.254,
+            "shuffledMean": 0.251725,
+            "shuffledMax": 0.276
+          }
+        },
+        "suspicious": [],
+        "strongest": {
+          "field": "culprit",
+          "feature": "count:whereabouts/cost1",
+          "zScore": 2.6962347437324254
+        },
+        "testsRun": 56
+      }
+    }
+  },
+  "overall": {
+    "requested": 3000,
+    "succeeded": 3000,
+    "failed": 0,
+    "distinctAnswers": 128,
+    "possibleAnswers": 128,
+    "peakMemoryMb": 249,
+    "totalSeconds": 244.7
+  },
+  "targets": [
+    {
+      "name": "easy 成功率",
+      "target": "≥95%",
+      "actual": "100.0%",
+      "met": true
+    },
+    {
+      "name": "easy 不同案件數",
+      "target": "≥100",
+      "actual": "1000",
+      "met": true
+    },
+    {
+      "name": "easy 單案時間 p95",
+      "target": "≤2000 ms",
+      "actual": "100.6 ms",
+      "met": true
+    },
+    {
+      "name": "normal 成功率",
+      "target": "≥95%",
+      "actual": "100.0%",
+      "met": true
+    },
+    {
+      "name": "normal 不同案件數",
+      "target": "≥100",
+      "actual": "1000",
+      "met": true
+    },
+    {
+      "name": "normal 單案時間 p95",
+      "target": "≤2000 ms",
+      "actual": "124.8 ms",
+      "met": true
+    },
+    {
+      "name": "hard 成功率",
+      "target": "≥95%",
+      "actual": "100.0%",
+      "met": true
+    },
+    {
+      "name": "hard 不同案件數",
+      "target": "≥100",
+      "actual": "1000",
+      "met": true
+    },
+    {
+      "name": "hard 單案時間 p95",
+      "target": "≤2000 ms",
+      "actual": "160.5 ms",
+      "met": true
+    },
+    {
+      "name": "整體答案覆蓋",
+      "target": "≥80/128",
+      "actual": "128/128",
+      "met": true
+    }
+  ],
+  "passed": true
+}

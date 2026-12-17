@@ -700,7 +700,7 @@ MKHost.prototype.handle = function (a) {
         /* falls through */
       case "start":
         if (room.hostId !== pid) fail("只有房主可以開始遊戲");
-        if (room.settings.wishes) Object.keys(room.settings.wishes).forEach(function (k) { if (room.settings.wishes[k] === room.mode || (room.mode === "kwchain" && room.settings.wishes[k] === "keyword")) delete room.settings.wishes[k]; });
+        if (room.settings.wishes) Object.keys(room.settings.wishes).forEach(function (k) { if (room.settings.wishes[k] === room.mode || (room.mode === "kwchain" && room.settings.wishes[k] === "keyword") || (room.mode === "mytrade" && room.settings.wishes[k] === "mystery")) delete room.settings.wishes[k]; });
         self.fb.del(self.base + "/canvas").catch(function () {});
         var MM = Room.modes[room.mode];
         if (MM && !(typeof MM.needsSongs === "function" ? MM.needsSongs(room) : MM.needsSongs)) return room.start(pid, []);
@@ -745,6 +745,14 @@ MKHost.prototype.handle = function (a) {
         if (a.liarDevil === "on" || a.liarDevil === "off") room.settings.liarDevil = a.liarDevil;
         if (a.unoStack === "on" || a.unoStack === "off") room.settings.unoStack = a.unoStack;
         if (a.c13Acts === "turn" || a.c13Acts === "glass") room.settings.c13Acts = a.c13Acts;
+        if (["easy", "normal", "hard"].indexOf(a.caseLevel) >= 0) room.settings.caseLevel = a.caseLevel;
+        if (a.caseScene === "manor" || a.caseScene === "train") room.settings.caseScene = a.caseScene;
+        if (typeof a.caseTalk === "boolean") room.settings.caseTalk = a.caseTalk;
+        if (typeof a.caseHelper === "boolean") room.settings.caseHelper = a.caseHelper;
+        if (a.caseTrade === "simple" || a.caseTrade === "advanced") room.settings.caseTrade = a.caseTrade;
+        if (["slow", "normal", "fast"].indexOf(a.casePace) >= 0) room.settings.casePace = a.casePace;
+        if (a.caseLimit !== undefined && [0, 10, 20].indexOf(Number(a.caseLimit)) >= 0) room.settings.caseLimit = Number(a.caseLimit);
+        if (a.caseBot === "easy" || a.caseBot === "hard") room.settings.caseBot = a.caseBot;
         if (a.bingoSwaps !== undefined && [0, 1, 2, 3].indexOf(Number(a.bingoSwaps)) >= 0) room.settings.bingoSwaps = Number(a.bingoSwaps);
         if (a.masqSet === "classic" || a.masqSet === "random") room.settings.masqSet = a.masqSet;
         if (a.fsSplit === "mystery" || a.fsSplit === "teams") room.settings.fsSplit = a.fsSplit;

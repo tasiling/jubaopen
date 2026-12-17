@@ -1,13 +1,13 @@
 // 電腦玩家的思考時間：每一款可以加電腦的遊戲，電腦都要想一下才行動，而且整局玩得完。用法：bun test/think.test.js
 const { Room } = require("../src/engine.js");
 const fs = require("fs"), path = require("path"), SRC = path.join(__dirname, "../src");
-for (const f of ["party", "cardgames", "tabletop", "mahjong", "island", "pandemic", "evolution", "fengsheng", "splendor", "azul"]) require(path.join(SRC, f + ".js"));
+for (const f of ["party", "cardgames", "tabletop", "mahjong", "island", "pandemic", "evolution", "fengsheng", "splendor", "azul", "mystery/mode"]) require(path.join(SRC, f + ".js"));
 let n = 0, bad = 0;
 function ok(c, m) { n++; if (!c) { bad++; console.log("✘ " + m); } }
 // 最短的是「真人已經沒事可做」時電腦彼此之間（idle）：1.1 秒；房主選「快」時 0.88 秒
 const SLOW = 1900; // 其他時候至少要想這麼久
 // 跟在動作後面自動發生的事，不算電腦在行動
-const AUTO = /補花|死亡|獲勝|贏得|摸 \d+ 張牌|（[^）]+・[^）]+）|流局|到 \d+ 分了|貴族|排好了|滅絕|滿了|【識破】|胡|莊家|分給鄰居|時間到/;
+const AUTO = /補花|死亡|獲勝|贏得|摸 \d+ 張牌|（[^）]+・[^）]+）|流局|到 \d+ 分了|貴族|排好了|滅絕|滿了|【識破】|胡|莊家|分給鄰居|時間到|從檔案櫃抽/;
 function play(mode, set, MIN) {
   let t = 1e6, q = [], early = [], timers = [], count = 0, last = { who: "", t };
   const r = new Room("1234", { mode, now: () => t, schedule: (ms, fn) => { const it = { at: t + ms, fn }; q.push(it); return it; }, cancel: (h) => { q = q.filter((x) => x !== h); } });

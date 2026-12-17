@@ -41,12 +41,13 @@ if out.exists():
 out.mkdir(parents=True)
 common = ["net.js", "audio.js", "engine.js", "kwbuild.js"]
 import hashlib
-_index = bundle("index.html", common + ["party.js", "cardgames.js", "mahjong.js", "tabletop.js", "island.js", "pandemic.js", "evolution.js", "fengsheng.js", "splendor.js", "azul.js", "host.js", "icons.js", "brew/assets.js", "brew/kit.js", "brew/view.js", "clues/data.js", "clues/kit.js", "clues/view.js", "quacks/data.js", "quacks/view.js", "logo.js", "mjtiles.js", "rules.js", "abraca/assets.js", "abraca/parts.js", "abraca/show.js", "abraca/fx.js", "abraca/view.js", "app.js", "bigui.js", "table/kit.js", "fs/icons.js", "fs/art.js", "fs/view.js", "table/ev.js"])
+_index = bundle("index.html", common + ["party.js", "cardgames.js", "mahjong.js", "tabletop.js", "island.js", "pandemic.js", "evolution.js", "fengsheng.js", "splendor.js", "azul.js", "mystery/engine.js", "mystery/mode.js", "host.js", "icons.js", "brew/assets.js", "brew/kit.js", "brew/view.js", "clues/data.js", "clues/kit.js", "clues/view.js", "quacks/data.js", "quacks/view.js", "mystery/view.js", "logo.js", "mjtiles.js", "rules.js", "abraca/assets.js", "abraca/parts.js", "abraca/show.js", "abraca/fx.js", "abraca/view.js", "app.js", "bigui.js", "table/kit.js", "fs/icons.js", "fs/art.js", "fs/view.js", "table/ev.js"])
 _index = _index.replace("</style>\n</head>", (SRC / "brew" / "brew.css").read_text(encoding="utf-8") + "</style>\n</head>", 1)  # 魔女的佳釀：獨立樣式，限制在 .bw 裡
 _index = _index.replace("</style>\n</head>", (SRC / "table" / "table.css").read_text(encoding="utf-8") + "</style>\n</head>", 1)  # 風聲、演化論：單頁桌面，限制在 .tbx 裡
 _fsv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "fonts") for f in sorted((SRC / "fs" / d).iterdir()))).hexdigest()[:8]  # 風聲：賽博龐克畫面，樣式限制在 .fz 和 body.fz-on 裡
 _index = _index.replace("</style>\n</head>", (SRC / "fs" / "fs.css").read_text(encoding="utf-8") + "</style>\n</head>", 1).replace("@@FS_V@@", _fsv)
 _index = _index.replace("</style>\n</head>", (SRC / "clues" / "clues.css").read_text(encoding="utf-8") + "</style>\n</head>", 1)  # 13道線索：獨立樣式，限制在 .clx 裡
+_index = _index.replace("</style>\n</head>", (SRC / "mystery" / "mystery.css").read_text(encoding="utf-8") + "</style>\n</head>", 1)  # 霧港宅邸：樣式限制在 .mys 裡
 # 出包魔法師：獨立樣式，限制在 html.wz-on 裡；圖片和字體的網址帶內容雜湊，換圖後不會讀到舊的
 _abv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "fonts") for f in sorted((SRC / "abraca" / d).iterdir()))).hexdigest()[:8]
 _index = _index.replace("</style>\n</head>", (SRC / "abraca" / "abraca.css").read_text(encoding="utf-8") + "</style>\n</head>", 1).replace("@@ABRACA_V@@", _abv)

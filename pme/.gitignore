@@ -1,0 +1,7 @@
+node_modules/
+dist/
+# 私有案件（含答案）一律不進版本庫；示範案件與報告例外
+out/
+*.private.json
+*.private.jsonl
+!examples/*.private.json

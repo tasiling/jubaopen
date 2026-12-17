@@ -34,6 +34,8 @@
     tenhalf: { name: "10 點半", group: "poker", min: 1, max: 7, songs: false, counts: [5, 8, 12], label: "局數", unit: " 局", desc: "跟莊家比誰接近十點半，J/Q/K 算半點，超過就爆。第一張是暗牌。十點半贏 2 倍、五小（五張沒爆）3 倍、人五小 5 倍，平手算莊家贏。莊家可以是電腦，或大家輪流當。" },
     abraca: { name: "出包魔法師", group: "cards", min: 2, max: 5, songs: false, desc: "每人面前 5 顆咒語石，大家都看得到你的，只有你自己看不到。輪到你就喊一個咒語（1～8 號），有就施放成功，可以繼續喊同號或更大的號碼；喊錯了扣 1 點生命（喊錯古代巨龍要擲骰扣血）。打倒別人得 3 分、其他活著的人得 1 分；一口氣把石頭用完也得 3 分。先到 8 分的人贏。" },
     clues13: { name: "13道線索", group: "cards", min: 2, max: 6, songs: false, desc: "每人挑人物、地點、兇器各一張交給下一位當案件，你看得到別人的案件，卻看不到自己的。用放大鏡問別人「你看到幾張紅色？」「幾個女性？」、偷看線人牌，推理出自己的三張，第一個指控正確的人贏。被問越多的人，下回合行動越多。" },
+    mystery: { name: "霧港宅邸", group: "cards", min: 1, songs: false, alt: "各自調查", desc: "各自調查：一個人也能玩的推理案件。四位客人、四件物件，找出兇手、動機、物件和案發地點。大家查同一個案件、各自取得線索，花費越少、指控越準，評級越高。每局都是新案件。" },
+    mytrade: { name: "霧港宅邸", group: "cards", min: 1, max: 6, seats: [2, 6], songs: false, alt: "交換線索", hidden: true, desc: "交換線索：線索分散在每個人手上。輪流詢問，用自己的線索和別人交換，第一個破案的人贏。" },
     cheaty: { name: "詐賭巫師", group: "cards", min: 3, max: 6, songs: false, desc: "五隻鬥士上擂台，先偷偷押注（押 1 隻拿 2 倍獎金、2 隻拿 1 倍、3 隻拿一半），再輪流把法術蓋在鬥士身上幫自己押的贏、讓別人押的輸。小心裁判：鬥士身上的魔力超過上限，法術會被驅散或鬥士直接出場。打 3 輪，錢最多的人贏。" },
     quacks: { name: "郎中闖江湖", group: "cards", min: 2, max: 4, songs: false, desc: "大家同時從自己的袋子一顆一顆抽材料放進鍋裡，越煮越遠拿越多金幣和分數；但白色櫻桃炸彈加起來超過 7 就爆鍋。回合結束用金幣買更好的材料放進袋子，紅寶石可以讓起點前進或裝滿藥瓶。9 回合後分數最高的人贏。" },
     phantom: { name: "幽靈筆跡", group: "cards", min: 2, max: 8, songs: false, desc: "幽靈心裡想著一個物品，靈媒交 2 張題目卡（例如「如果它是動物，會是什麼？」），幽靈選一題，答案一個字一個字寫出來，靈媒覺得懂了就喊停——寫太多對手也看得到！4 人以上分兩隊搶答，2～3 人是合作模式。8 回合內猜中物品就贏。" },
@@ -70,7 +72,7 @@
   function modeSeg(action, cur) {
     return GROUPS.map(function (g) {
       return '<div class="muted small-t">' + g[1] + '</div><div class="seg wrap">' + Object.keys(MODES).filter(function (m) { return MODES[m].group === g[0] && !MODES[m].hidden; }).map(function (m) {
-        var on = cur === m || (m === "keyword" && cur === "kwchain");
+        var on = cur === m || (m === "keyword" && cur === "kwchain") || (m === "mystery" && cur === "mytrade");
         return '<button data-a="' + action + '" data-v="' + m + '" class="' + (on ? "on" : "") + '">' + MODES[m].name + "</button>";
       }).join("") + "</div>";
     }).join("");
@@ -761,7 +763,7 @@
   function rulesCard(m, closable) {
     var MD = MODES[m] || {};
     return '<div class="card rules-card g-' + (MD.group || "sing") + '"><div class="rules-head"><span class="gicon">' + GI(m) + '</span><div class="grow"><div class="rules-kicker">遊戲規則</div><div class="rules-title">' + esc(MD.name || "") +
-      (MD.variant ? '<small>' + (m === "kwchain" ? "接力版" : "搶答版") + "</small>" : "") + "</div></div>" +
+      (MD.variant ? '<small>' + (m === "kwchain" ? "接力版" : "搶答版") + "</small>" : MD.alt ? "<small>" + MD.alt + "</small>" : "") + "</div></div>" +
       (closable ? '<button class="btn small ghost" data-a="rulesToggle">收起</button>' : "") + "</div>" + rulesHtml(m) + "</div>";
   }
 
@@ -882,7 +884,7 @@
   }
   function lobbyView() {
     var isHost = S.hostId === S.me, MD = MODES[S.mode], wishes = S.wishes || {};
-    var shown = S.mode === "kwchain" ? "keyword" : S.mode;
+    var shown = S.mode === "kwchain" ? "keyword" : S.mode === "mytrade" ? "mystery" : S.mode;
     if (!lobbyTab) lobbyTab = MD.group;
     var h = '<div class="topbar lobby-top">' + logoMini() + '<button class="pill pill-btn" data-a="volToggle">🔊 <span data-vol-label>' + Math.round(vol * 100) + "%</span></button></div>";
     if (volOpen) h += '<div class="card">' + volControl() + (soundHelp ? soundHelpBox() : '<div class="muted small-t">按「測試聲音」會響兩聲。聽不到的話，<a href="#" data-a="soundHelp">看檢查方法</a>。</div>') + "</div>";
@@ -901,6 +903,7 @@
     h += '<div class="card now g-' + MD.group + '"><div class="now-head"><span class="gicon">' + GI(S.mode) + '</span><div><div class="muted small-t">現在要玩</div><div class="now-name">' + esc(MD.name) + '</div><div class="gtags">' + gameTags(S.mode).map(function (x) { return "<span>" + x + "</span>"; }).join("") + "</div></div></div>";
     h += '<p class="gi-intro">' + esc(introOf(S.mode)) + '</p><a class="rules-jump" href="#rules" data-a="rulesJump">看遊戲規則 ↓</a>';
     if (isHost) {
+      if (MD.alt) h += '<div class="muted small-t">霧港宅邸的玩法</div><div class="seg">' + ["mystery", "mytrade"].map(function (m) { return '<button data-a="setMode" data-v="' + m + '" class="' + (S.mode === m ? "on" : "") + '">' + MODES[m].alt + "</button>"; }).join("") + '</div><div class="muted small-t">' + (S.mode === "mytrade" ? "線索在大家手上，輪流詢問、互相交換，第一個破案的人贏。2～6 個位子，可以加電腦。" : "每個人自己取得線索，最後比評級。一個人也能玩。") + "</div>";
       if (MD.variant) h += '<div class="muted small-t">關鍵字接唱的玩法</div><div class="seg"><button data-a="setMode" data-v="keyword" class="' + (S.mode === "keyword" ? "on" : "") + '">搶答</button><button data-a="setMode" data-v="kwchain" class="' + (S.mode === "kwchain" ? "on" : "") + '">輪流接力</button></div>';
       if (MD.counts) {
         h += '<div class="muted small-t">' + MD.label + '</div><div class="seg">' + MD.counts.map(function (n) { return '<button data-a="setQ" data-v="' + n + '" class="' + (S.qTotalSetting === n ? "on" : "") + '">' + (MD.countLabels ? MD.countLabels[n] : n + MD.unit) + "</button>"; }).join("") + "</div>";
@@ -937,6 +940,14 @@
       if (S.mode === "pandemic") h += '<div class="muted small-t">難度（疫情擴散卡）</div><div class="seg">' + [[4, "入門・4 張"], [5, "標準・5 張"], [6, "英雄・6 張"]].map(function (o) { return '<button data-a="setPdLv" data-v="' + o[0] + '" class="' + ((Number(S.pandemicLevel) || 4) === o[0] ? "on" : "") + '">' + o[1] + "</button>"; }).join("") + "</div>";
       if (S.mode === "bingo") h += '<div class="muted small-t">道具牌：換歌卡</div><div class="seg">' + [[0, "不用"], [1, "每人 1 張"], [2, "每人 2 張"], [3, "每人 3 張"]].map(function (o) { return '<button data-a="setBgSwaps" data-v="' + o[0] + '" class="' + ((S.bingoSwaps === undefined ? 2 : S.bingoSwaps) === o[0] ? "on" : "") + '">' + o[1] + "</button>"; }).join("") + '</div><div class="muted small-t">' + ((S.bingoSwaps === undefined ? 2 : S.bingoSwaps) ? "卡上的歌已經放過、你又沒圈到時，可以用一張換歌卡把那一格換成一首後面才會放的新歌。" : "這局不用道具牌。") + "</div>";
       if (S.mode === "clues13") h += '<div class="muted small-t">每回合的行動</div><div class="seg wrap"><button data-a="setC13Acts" data-v="turn" class="' + (S.c13Acts === "glass" ? "" : "on") + '">輪流制：每人每回合 1 次</button><button data-a="setC13Acts" data-v="glass" class="' + (S.c13Acts === "glass" ? "on" : "") + '">原版：放大鏡</button></div><div class="muted small-t">' + (S.c13Acts === "glass" ? "原版規則：問誰就把放大鏡給誰，放大鏡越多、下回合行動越多（被問很多次的人會連問好幾題）" : "大家輪流，一回合做一件事（問一題、看線人牌或指控），不會有人一直問") + "</div>";
+      if (MD.alt) h += '<div class="muted small-t">場景</div><div class="seg">' + [["manor", "霧港宅邸"], ["train", "夜行列車"]].map(function (o) { return '<button data-a="setCaseScene" data-v="' + o[0] + '" class="' + (S.caseScene === o[0] ? "on" : "") + '">' + o[1] + "</button>"; }).join("") + '</div><div class="muted small-t">' + (S.caseScene === "train" ? "五節車廂、四個人，有一節是空的。比霧港宅邸多想一層。" : "四個房間、四個人，每個房間剛好一人。第一次玩選這個。") + "</div>" +
+        '<div class="muted small-t">證詞</div><div class="seg">' + [["", "都是真話"], ["1", "有人說謊"]].map(function (o) { return '<button data-a="setCaseTalk" data-v="' + o[0] + '" class="' + (!!S.caseTalk === !!o[0] ? "on" : "") + '">' + o[1] + "</button>"; }).join("") + '</div><div class="muted small-t">' + (S.caseTalk ? "四個人各說一句話。兇手說的一定是假話，其他人說的一定是真話。" : "沒有證詞，所有線索都是真的。") + "</div>" +
+        '<div class="muted small-t">共犯</div><div class="seg">' + [["", "沒有共犯"], ["1", "可能有共犯"]].map(function (o) { return '<button data-a="setCaseHelper" data-v="' + o[0] + '" class="' + (!!S.caseHelper === !!o[0] ? "on" : "") + '">' + o[1] + "</button>"; }).join("") + '</div><div class="muted small-t">' + (S.caseHelper ? "可能有一名共犯，也可能沒有。有的話，他和兇手有同一個動機，而且就在隔壁" + (S.caseTalk ? "，說的也是假話" : "") + "。破案時要一起說對。" : "兇手只有一個人。第一次玩選這個。") + "</div>";
+      if (MD.alt) h += '<div class="muted small-t">案件難度</div><div class="seg">' + [["easy", "簡單"], ["normal", "普通"], ["hard", "困難"]].map(function (o) { return '<button data-a="setCaseLv" data-v="' + o[0] + '" class="' + (S.caseLevel === o[0] ? "on" : "") + '">' + o[1] + "</button>"; }).join("") + '</div><div class="muted small-t">' + { easy: "線索直接，四條關鍵線索就能破案。第一次玩選這個。", normal: "至少要五、六條線索，一定會用到誰在哪個房間。", hard: "至少要七條以上，要把相鄰、位置一步一步推出來。" }[S.caseLevel || "easy"] + "</div>";
+      if (S.mode === "mytrade") h += '<div class="muted small-t">交換方式</div><div class="seg">' + [["simple", "簡單"], ["advanced", "進階"]].map(function (o) { return '<button data-a="setCaseTrade" data-v="' + o[0] + '" class="' + ((S.caseTrade || "simple") === o[0] ? "on" : "") + '">' + o[1] + "</button>"; }).join("") + '</div><div class="muted small-t">' + (S.caseTrade === "advanced" ? "一次問兩個對象，別人可以拿出好幾張，你也可以同時和好幾個人換。線索流動比較快，回合比較少。" : "一次問一個對象，每個人最多拿出一張，選一個人換。") + "</div>" +
+        '<div class="muted small-t">節奏（每一步最多想多久）</div><div class="seg">' + [["slow", "慢"], ["normal", "一般"], ["fast", "快"]].map(function (o) { return '<button data-a="setCasePace" data-v="' + o[0] + '" class="' + ((S.casePace || "normal") === o[0] ? "on" : "") + '">' + o[1] + "</button>"; }).join("") + '</div><div class="muted small-t">' + { slow: "詢問和選擇各 3 分鐘，回應 90 秒。想慢慢推理選這個。", normal: "詢問和選擇各 90 秒，回應 45 秒。", fast: "詢問和選擇各 45 秒，回應 25 秒。適合已經很熟的人。" }[S.casePace || "normal"] + "</div>";
+      if (S.mode === "mystery") h += '<div class="muted small-t">時間限制</div><div class="seg">' + [[0, "不限時"], [20, "20 分鐘"], [10, "10 分鐘"]].map(function (o) { return '<button data-a="setCaseLimit" data-v="' + o[0] + '" class="' + ((Number(S.caseLimit) || 0) === o[0] ? "on" : "") + '">' + o[1] + "</button>"; }).join("") + '</div><div class="muted small-t">' + (Number(S.caseLimit) ? "時間到就直接結算，還沒破案的人算沒有破案。" : "大家都查完才結算。") + "</div>";
+      if (S.mode === "mytrade" && Number(S.bots) > 0) h += '<div class="muted small-t">電腦的程度</div><div class="seg">' + [["easy", "新手"], ["hard", "高手"]].map(function (o) { return '<button data-a="setCaseBot" data-v="' + o[0] + '" class="' + ((S.caseBot || "easy") === o[0] ? "on" : "") + '">' + o[1] + "</button>"; }).join("") + '</div><div class="muted small-t">' + (S.caseBot === "hard" ? "不會漏看線索，想通了就搶著指控。" : "會漏看一些線索，而且只在輪到自己時才指控。") + "</div>";
       if (S.mode === "uno") h += '<div class="muted small-t">+2／+4 疊加</div><div class="seg"><button data-a="setUnoStack" data-v="on" class="' + (S.unoStack === "off" ? "" : "on") + '">可以疊加</button><button data-a="setUnoStack" data-v="off" class="' + (S.unoStack === "off" ? "on" : "") + '">不疊加</button></div><div class="muted small-t">' + (S.unoStack === "off" ? "被 +2／+4 的人直接抽牌、跳過。" : "被 +2 的人可以再出 +2 或 +4 丟給下一位，被 +4 的人只能再疊 +4；接不下去的人把累積的張數全部抽走。") + "</div>";
       if (S.mode === "liarbar") h += '<div class="muted small-t">惡魔牌</div><div class="seg"><button data-a="setDevil" data-v="off" class="' + (S.liarDevil === "on" ? "" : "on") + '">不加</button><button data-a="setDevil" data-v="on" class="' + (S.liarDevil === "on" ? "on" : "") + '">加入惡魔牌</button></div><div class="muted small-t">惡魔牌只能單獨出；被翻出來時，除了出牌的人，喊騙子的人和其他還有牌的人都要開槍（三人以上才有）。</div>';
       if (S.mode === "hum") h += '<div class="muted small-t">怎麼唱</div><div class="seg"><button data-a="setHumStyle" data-v="hum" class="' + (S.humStyle === "zhuyin" ? "" : "on") + '">用哼的</button><button data-a="setHumStyle" data-v="zhuyin" class="' + (S.humStyle === "zhuyin" ? "on" : "") + '">隨機注音</button></div>';
@@ -957,7 +968,7 @@
         }
       }
     }
-    else { var extra = ((MODES[S.mode].counts ? "，" + MODES[S.mode].label + " " + (MODES[S.mode].countLabels ? MODES[S.mode].countLabels[S.qTotalSetting] || S.qTotalSetting : S.qTotalSetting + MODES[S.mode].unit) : "") + (S.mode === "hum" ? "，" + (S.humStyle === "zhuyin" ? "隨機注音" : "用哼的") : "") + (S.mode === "liarbar" ? (S.liarDevil === "on" ? "，有惡魔牌" : "，沒有惡魔牌") : "") + (S.mode === "uno" ? (S.unoStack === "off" ? "，+2／+4 不疊加" : "，+2／+4 可以疊加") : "") + (S.mode === "masq" ? (S.masqSet === "random" ? "，隨機面具" : "，經典面具") : "") + (S.mode === "fengsheng" && S.fsSplit === "teams" && S.players.length + (Number(S.bots) || 0) === 4 ? "，2 紅對 2 藍" : "") + (S.mode === "evolution" ? (S.evPlay === "turns" ? "，輪流出牌" : "，一起出牌") : "") + (MODES[S.mode].seats && Number(S.bots) ? "，電腦 " + S.bots + " 位" : "") + (S.mode === "blackjack" || S.mode === "tenhalf" ? (S.banker === "rotate" ? "，輪流當莊" : "，電腦當莊") : "") + (S.mode === "guess" ? "，難度：" + guessLvName(S.guessLevel) + "（" + guessLvDesc(S.guessLevel) + "）" : "")); if (extra) h += '<div class="setting-sum">房主的設定：' + extra.replace(/^，/, "") + "</div>"; }
+    else { var extra = ((MODES[S.mode].counts ? "，" + MODES[S.mode].label + " " + (MODES[S.mode].countLabels ? MODES[S.mode].countLabels[S.qTotalSetting] || S.qTotalSetting : S.qTotalSetting + MODES[S.mode].unit) : "") + (S.mode === "hum" ? "，" + (S.humStyle === "zhuyin" ? "隨機注音" : "用哼的") : "") + (MD.alt ? "，" + MD.alt + "，" + (S.caseScene === "train" ? "夜行列車" : "霧港宅邸") + (S.caseTalk ? "，有人說謊" : "") + (S.caseHelper ? "，可能有共犯" : "") + "，" + { easy: "簡單", normal: "普通", hard: "困難" }[S.caseLevel || "easy"] + "案件" + (S.mode === "mytrade" ? "，" + (S.caseTrade === "advanced" ? "進階交換" : "簡單交換") + "，節奏" + { slow: "慢", normal: "一般", fast: "快" }[S.casePace || "normal"] : Number(S.caseLimit) ? "，限時 " + S.caseLimit + " 分鐘" : "") : "") + (S.mode === "liarbar" ? (S.liarDevil === "on" ? "，有惡魔牌" : "，沒有惡魔牌") : "") + (S.mode === "uno" ? (S.unoStack === "off" ? "，+2／+4 不疊加" : "，+2／+4 可以疊加") : "") + (S.mode === "masq" ? (S.masqSet === "random" ? "，隨機面具" : "，經典面具") : "") + (S.mode === "fengsheng" && S.fsSplit === "teams" && S.players.length + (Number(S.bots) || 0) === 4 ? "，2 紅對 2 藍" : "") + (S.mode === "evolution" ? (S.evPlay === "turns" ? "，輪流出牌" : "，一起出牌") : "") + (MODES[S.mode].seats && Number(S.bots) ? "，電腦 " + S.bots + " 位" : "") + (S.mode === "blackjack" || S.mode === "tenhalf" ? (S.banker === "rotate" ? "，輪流當莊" : "，電腦當莊") : "") + (S.mode === "guess" ? "，難度：" + guessLvName(S.guessLevel) + "（" + guessLvDesc(S.guessLevel) + "）" : "")); if (extra) h += '<div class="setting-sum">房主的設定：' + extra.replace(/^，/, "") + "</div>"; }
     function nameOf(list, k) { return (list.filter(function (x) { return x[0] === k; })[0] || [k, k])[1]; }
     var lib = S.lib || {}, thAll = lib.themes || ["hot"], thLang = thAll.filter(function (t) { return !OWN_LISTS[t]; }), thOwn = thAll.filter(function (t) { return OWN_LISTS[t]; });
     // 專屬歌單不分語言，不加「華語的」
@@ -1012,6 +1023,7 @@
     var h = '<div class="topbar">' + logoMini() + '<button class="pill pill-btn" data-a="volToggle">🔊 <span data-vol-label>' + Math.round(vol * 100) + '%</span></button><span class="pill">房號 ' + esc(S.code) + "</span></div>";
     if (volOpen) h += '<div class="card">' + volControl() + (soundHelp ? soundHelpBox() : "") + "</div>";
     h += '<div class="card intro-card g-' + (MD.group || "sing") + '"><span class="gicon">' + GI(S.mode) + '</span><div class="intro-title' + (Array.from(MD.name || "").length > 5 ? " long" : "") + '">' + esc(MD.name || "") + "</div>";
+    if (MD.alt) h += '<div class="intro-var">' + MD.alt + "</div>";
     if (MD.variant) h += '<div class="intro-var">' + (S.mode === "kwchain" ? "接力版" : "搶答版") + "</div>";
     h += '<div class="intro-text">' + esc(introOf(S.mode)) + "</div>";
     if (sub) h += '<div class="intro-sub">' + esc(sub) + "</div>";
@@ -1025,7 +1037,7 @@
   }
 
   // 這些遊戲的桌面上已經有每個人的名字和分數，上面不重複列（手機才不用一直往下滑），只留下離線、離開的人
-  var SEATS_BELOW = { halli: 1, masq: 1, fengsheng: 1, evolution: 1, island: 1, pandemic: 1, clues13: 1, big2: 1, sevens: 1, fishing: 1, holdem: 1, blackjack: 1, tenhalf: 1, mjtw: 1, mjjp: 1, splendor: 1, azul: 1 };
+  var SEATS_BELOW = { halli: 1, masq: 1, fengsheng: 1, evolution: 1, island: 1, pandemic: 1, clues13: 1, mystery: 1, mytrade: 1, big2: 1, sevens: 1, fishing: 1, holdem: 1, blackjack: 1, tenhalf: 1, mjtw: 1, mjjp: 1, splendor: 1, azul: 1 };
   function paceSeg() {
     var now = (S.botPace && S.botPace.v) || "normal";
     return '<div class="seg pace">' + [["fast", "快"], ["normal", "普通"], ["slow", "慢"], ["deep", "很慢"]].map(function (x) { return '<button data-a="setPace" data-v="' + x[0] + '" class="' + (now === x[0] ? "on" : "") + '">' + x[1] + "</button>"; }).join("") + "</div>";
@@ -1105,7 +1117,8 @@
         (leaveAsk === "abort" ? "大家會一起回到等待室，這一局不算結果。" : "離開後用這台裝置輸入房號 " + esc(S.code) + "，可以再回到這一局。") + "</div>" +
         '<div class="row" style="margin-top:8px"><button class="btn" data-a="leaveNo">繼續玩</button><button class="btn primary" data-a="' + (leaveAsk === "abort" ? "abortYes" : "leaveYes") + '">' + (leaveAsk === "abort" ? "結束這一局" : "離開") + "</button></div></div>";
     } else h += '<p>' + (iHost ? '<button class="btn ghost small" data-a="abort">結束這一局</button> ' : "") + '<button class="btn ghost small" data-a="leave">離開房間</button></p>';
-    if (S.status === "ended" && S.mode === "telephone") {
+    if (S.status === "ended" && MODES[S.mode].alt) h += '<div class="mys-end">' + endButtons() + "</div>"; // 霧港宅邸：排名和解答在同一頁，不用全螢幕遮罩蓋住
+    else if (S.status === "ended" && S.mode === "telephone") {
       h += '<div class="overlay"><div class="big warm">📞 傳情畫意</div><div class="small">全部看完了！</div>';
       h += endButtons();
       h += "</div>";
@@ -3199,6 +3212,14 @@
     if (a === "setDevil") return send({ t: "settings", liarDevil: v });
     if (a === "setUnoStack") return send({ t: "settings", unoStack: v });
     if (a === "setC13Acts") return send({ t: "settings", c13Acts: v });
+    if (a === "setCaseLv") return send({ t: "settings", caseLevel: v });
+    if (a === "setCaseScene") return send({ t: "settings", caseScene: v });
+    if (a === "setCaseTalk") return send({ t: "settings", caseTalk: v === "1" });
+    if (a === "setCaseBot") return send({ t: "settings", caseBot: v });
+    if (a === "setCaseHelper") return send({ t: "settings", caseHelper: v === "1" });
+    if (a === "setCaseTrade") return send({ t: "settings", caseTrade: v });
+    if (a === "setCasePace") return send({ t: "settings", casePace: v });
+    if (a === "setCaseLimit") return send({ t: "settings", caseLimit: Number(v) });
     if (a === "setBgSwaps") return send({ t: "settings", bingoSwaps: Number(v) });
     if (a === "setIslandLv") return send({ t: "settings", islandLevel: Number(v) });
     if (a === "setPdLv") return send({ t: "settings", pandemicLevel: Number(v) });

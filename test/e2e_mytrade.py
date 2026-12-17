@@ -1,0 +1,131 @@
+"""霧港宅邸・交換線索瀏覽器測試：和電腦玩、三個人互相交換、指控、重新整理、換房主、權限隔離、手機版面。
+先執行 bun test/fakefb.js 8800 /tmp/mk2dist（同其他 e2e），再 python3 test/e2e_mytrade.py [截圖資料夾]"""
+import json, os, re, sys, time, urllib.request
+from playwright.sync_api import sync_playwright
+
+BASE = os.environ.get("BASE", "http://localhost:8800")
+SHOTS = sys.argv[1] if len(sys.argv) > 1 else ""
+fails, errs = [], []
+def check(c, label):
+    print(("✔ " if c else "✘ ") + label, flush=True)
+    if not c: fails.append(label)
+PHONE, SMALL, DESK = (390, 664), (360, 600), (1280, 720)
+MEASURE = """() => { const W = innerWidth, de = document.documentElement, vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+  const bt = [...document.querySelectorAll('.mys button')].filter(vis).filter(b => !b.classList.contains('small')), small = bt.filter(b => b.getBoundingClientRect().height < 43.5 || b.getBoundingClientRect().width < 43.5).map(b => b.textContent.trim() + b.getBoundingClientRect().width.toFixed(0) + 'x' + b.getBoundingClientRect().height.toFixed(0));
+  const cut = bt.filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent.trim().slice(0, 12));
+  const out = [...document.querySelectorAll('.mys *')].filter(vis).filter(e => e.getBoundingClientRect().right > W + 1).length; const tiny = [...document.querySelectorAll('.mys *')].filter(e => vis(e) && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 13).map(e => e.textContent.slice(0, 12));
+  return { sx: Math.max(de.scrollWidth, document.body.scrollWidth) - W, out, small, tiny, cut }; }"""
+
+with sync_playwright() as pw:
+    br = pw.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
+    def page(size=PHONE):
+        p = br.new_context(viewport={"width": size[0], "height": size[1]}).new_page()
+        p.on("pageerror", lambda e: errs.append(str(e)))
+        p.on("console", lambda m: errs.append("console: " + m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
+        p.goto(BASE); return p
+    def until(f, ms=9000):
+        t = time.time()
+        while time.time() - t < ms / 1000:
+            try:
+                if f(): return True
+            except Exception: pass
+            time.sleep(.1)
+        return False
+    def shot(p, n, full=True):
+        if SHOTS: p.wait_for_timeout(350); p.screenshot(path=os.path.join(SHOTS, n + ".png"), full_page=full)
+    def measure(p, label):
+        m = p.evaluate(MEASURE); good = m["sx"] <= 0 and not (m["out"] or m["small"] or m["tiny"] or m["cut"]); check(good, label + "：沒有橫向溢出、按鈕夠大、文字夠大也沒被切掉" + ("" if good else " " + json.dumps(m, ensure_ascii=False)))
+    def setup(sizes, level, bots=0, lv=None, train=False):
+        urllib.request.urlopen(BASE + "/_reset"); names = ("全零", "弟弟", "妹妹"); ps = [page(s) for s in sizes]; a = ps[0]
+        a.evaluate("localStorage.setItem('mk_lastMode','mystery')"); a.fill("#name", names[0]); a.click("[data-a=create]"); a.wait_for_selector(".lobby-code", timeout=9000); code = a.inner_text(".lobby-code").strip()
+        for p, nm in zip(ps[1:], names[1:]): p.fill("#name", nm); p.fill("#room", code); p.click("[data-a=join]"); p.wait_for_selector(".lobby-code", timeout=9000)
+        until(lambda: a.locator(".list-pl").count() == len(ps))
+        a.click("[data-a=setMode][data-v=mytrade]"); check(until(lambda: a.locator("[data-a=setMode][data-v=mytrade].on").count() == 1), "等待室可以切換成「交換線索」")
+        if len(ps) == 1 and not bots: return ps, code
+        if train: a.click('[data-a=setCaseScene][data-v=train]'); a.click('[data-a=setCaseTalk][data-v="1"]'); check(until(lambda: a.locator('[data-a=setCaseScene][data-v=train].on').count() == 1 and a.locator('[data-a=setCaseTalk][data-v="1"].on').count() == 1), "選夜行列車和有人說謊")
+        a.click("[data-a=setCaseLv][data-v=%s]" % level); until(lambda: a.locator("[data-a=setCaseLv][data-v=%s].on" % level).count() == 1)
+        if bots:
+            check(a.locator("[data-a=start][disabled]").count() == 1, "只有一個人又沒有電腦時，不能開始") if len(ps) == 1 else None
+            a.click("[data-a=setBots][data-v='%d']" % bots); check(until(lambda: a.locator("[data-a=setCaseBot]").count() == 2), "加了電腦，可以選電腦的程度")
+            if lv: a.click("[data-a=setCaseBot][data-v=%s]" % lv); until(lambda: a.locator("[data-a=setCaseBot][data-v=%s].on" % lv).count() == 1)
+        shot(a, "t_lobby_%d" % len(ps)); a.click("[data-a=start]")
+        for p in ps: p.wait_for_selector(".mys .my-got", timeout=12000)
+        if SHOTS: a.wait_for_timeout(4500)
+        return ps, code
+    def R(p, js): return p.evaluate("() => window.MK_TEST_ROOM((r) => (%s))" % js)
+    def st(p): return R(p, "{ turn: r.ms.ex.turn, step: r.ms.ex.step, no: r.ms.ex.turnNo, truth: r.ms.file.truth, known: r.ms.ex.known, open: r.ms.ex.open, over: r.ms.step === 'over' }")
+    def me(p): return p.evaluate("() => window.MK_DEBUG().me || (window.MK_DEBUG().S || {}).me")
+    def accuse(p, t):
+        p.locator('[data-a="x.ask"][data-v=accuse]').first.click()
+        for k, v in (("who", t["culpritId"]), ("why", t["motiveId"]), ("what", t["weaponId"]), ("where", t["crimeRoomId"])): p.click('[data-a="x.sel"][data-v="%s:%s"]' % (k, v))
+    toast_off = "() => { const e = document.getElementById('toast'); if (e) e.style.display = 'none'; }"
+
+    # ── 一個人和三位電腦 ──
+    ps, code = setup([PHONE], "normal", 3); a = ps[0]
+    check(a.locator(".my-who.tr > span").count() == 4 and a.inner_text(".my-who").count("張") == 4, "看得到三位電腦和手牌張數")
+    def wait_turn():
+        if a.locator('[data-a="x.offpick"]').count(): a.locator('[data-a="x.offpick"]').first.click(); a.click('[data-a="x.offgo"]'); time.sleep(.5)
+        return a.locator('[data-a="x.askgo"]').count() == 1
+    ok_turn = until(wait_turn, 150000); check(ok_turn, "輪得到我詢問"); measure(a, "詢問 390×664"); a.evaluate(toast_off)
+    check(a.locator('[data-a="x.askgo"][disabled]').count() == 1, "沒選對象不能詢問"); n0 = a.locator(".my-got li").count()
+    a.locator('[data-a="x.about"]').nth(1).click(); check("詢問「" in a.inner_text('[data-a="x.askgo"]'), "按鈕寫出要詢問誰"); shot(a, "t_ask"); no = st(a)["no"]; a.click('[data-a="x.askgo"]')
+    check(until(lambda: st(a)["step"] == "offer" or st(a)["no"] > no), "送出詢問")
+    got = until(lambda: a.locator('[data-a="x.from"]').count() > 0 or st(a)["no"] > no, 20000); check(got, "電腦會回應")
+    if a.locator('[data-a="x.from"]').count():
+        a.locator('[data-a="x.from"]').first.click(); shot(a, "t_choose"); measure(a, "選擇交換"); 
+        for i in range(a.locator('[data-a="x.pay"]').count()):
+            if a.locator('[data-a="x.swapgo"]:not([disabled])').count(): break
+            a.locator('[data-a="x.pay"]').nth(i).click()
+        a.click('[data-a="x.swapgo"]') if a.locator('[data-a="x.swapgo"]:not([disabled])').count() else a.click('[data-a="x.swapno"]')
+        check(until(lambda: a.locator(".my-got li").count() == n0 + 1), "換到一張新線索"); check(a.locator(".my-new").count() >= 1, "新線索有標示"); shot(a, "t_got")
+    a.click('[data-a="x.tab"][data-v=note]'); a.locator(".my-c").nth(0).click(); a.locator(".my-c").nth(21).click(); measure(a, "筆記頁（含物件位置）"); shot(a, "t_notes")
+    a.click('[data-a="x.tab"][data-v=rule]'); check("物件" in a.inner_text(".my-rules"), "推理規則含物件規則"); measure(a, "規則頁")
+    a.reload(); a.wait_for_selector(".mys .my-tabs", timeout=12000); a.click('[data-a="x.tab"][data-v=note]'); check(until(lambda: a.locator(".my-c.m-x").count() == 2), "重新整理後，線索和筆記都還在")
+    if not st(a)["over"]:
+        t = st(a)["truth"]; w = dict(t, weaponId="O1" if t["weaponId"] != "O1" else "O2"); op = len(st(a)["open"])
+        accuse(a, w); measure(a, "指控"); shot(a, "t_accuse"); a.click('[data-a="x.accuse"]'); check(until(lambda: "失敗 1" in a.inner_text(".my-who")) and a.locator(".my-sol").count() == 0 and len(st(a)["open"]) == op + 1, "指控錯誤：公開一張線索，不給解答")
+        a.evaluate(toast_off); accuse(a, t); a.click('[data-a="x.accuse"]')
+    check(until(lambda: a.locator(".my-sol").count() == 1), "破案後看到解答"); check("你" in a.inner_text(".mys .head") or "獲勝" in a.inner_text(".mys .head"), "結算寫出誰獲勝：" + a.inner_text(".mys .head")); a.wait_for_timeout(600)
+    check(a.evaluate("() => { const e = document.querySelector('.my-sol'), r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + 20, Math.min(innerHeight - 90, r.top + 20)); return !document.querySelector('.overlay.on') && !!t; }"), "結算不會蓋住解答"); measure(a, "結算"); shot(a, "t_end", False)
+    a.locator(".mys details summary").first.click(); shot(a, "t_solution"); a.context.close()
+
+    # ── 三個人：房主電腦、一支一般手機、一支小手機 ──
+    ps, code = setup([DESK, PHONE, SMALL], "hard", train=True); a, b, c = ps; ids = [p[0] for p in R(a, "r.players.map(p => [p.id, p.name])")]; P = dict(zip(ids, ps))
+    def leak(label):
+        raw = json.loads(urllib.request.urlopen(BASE + "/rooms/%s/view.json" % code).read().decode()); s = st(a); texts = R(a, "Object.fromEntries(r.ms.clues.map(c => [c.id, window.MK_PME ? MK_PME.renderClue(c, MK_PME.findPack(r.ms.file.packId, r.ms.file.packVersion)) : '']))"); bad = []
+        for k, v in raw.items():
+            v = v if isinstance(v, str) else json.dumps(v, ensure_ascii=False)
+            if "culpritId" in v or "predicate" in v or "crimeRoomId" in v: bad.append(k + " 含答案欄位")
+            if k in s["known"]: bad += [k + " 看到 " + i for i, t in texts.items() if t and t in (v if "的證詞" in t else re.sub("「[^」]*」", "", v)) and i not in s["known"][k] and i not in s["open"]]
+        check(not bad and any(texts.values()) and len(raw) >= 3, label + ("" if not bad else " " + str(bad[:4])))
+    leak("開局：每個人只收到自己的線索"); traded = 0
+    for k in range(14):
+        s = st(a)
+        if s["over"]: break
+        T = P[s["turn"]]; O = [P[i] for i in ids if i != s["turn"]]
+        if not until(lambda: T.locator('[data-a="x.about"]').count() == 13): check(False, "詢問畫面沒有出現"); break
+        check(all(o.locator('[data-a="x.askgo"]').count() == 0 for o in O), "只有輪到的人看得到詢問按鈕") if k == 0 else None
+        T.locator('[data-a="x.about"]').nth(k % 13).click(); T.click('[data-a="x.askgo"]'); until(lambda: st(a)["step"] == "offer")
+        for o in O:
+            if until(lambda: o.locator('[data-a="x.offpick"]').count() > 0, 1200):
+                if k == 0 or not traded: measure(o, "回應畫面 %d 寬" % o.viewport_size["width"]); 
+                o.locator('[data-a="x.offpick"]').first.click(); shot(o, "t_offer_%d" % o.viewport_size["width"]) if not traded else None; o.click('[data-a="x.offgo"]')
+        until(lambda: st(a)["step"] != "offer", 12000)
+        if st(a)["step"] == "choose" and st(a)["no"] == s["no"]:
+            until(lambda: T.locator('[data-a="x.from"]').count() > 0); leak("選擇時：內容還沒有發出去") if not traded else None
+            T.locator('[data-a="x.from"]').first.click(); measure(T, "選擇畫面 %d 寬" % T.viewport_size["width"]) if traded < 3 else None
+            for i in range(T.locator('[data-a="x.pay"]').count()):
+                if T.locator('[data-a="x.swapgo"]:not([disabled])').count(): break
+                T.locator('[data-a="x.pay"]').nth(i).click()
+            if T.locator('[data-a="x.swapgo"]:not([disabled])').count(): T.click('[data-a="x.swapgo"]'); traded += 1
+            else: T.click('[data-a="x.swapno"]')
+        if not until(lambda: st(a)["no"] > s["no"]): check(False, "沒有換下一位"); break
+        if traded >= 4: break
+    check(traded >= 2, "三個人之間完成交換 %d 次" % traded); leak("交換後：每個人只多了換到的線索"); shot(c, "t_small"); measure(c, "小手機 360×600"); measure(a, "電腦版 1280×720"); shot(a, "t_desk")
+    t = st(a)["truth"]; a.context.close(); check(until(lambda: any(p.evaluate("() => !!window.MK_DEBUG().host") for p in (b, c)), 60000), "房主離線後，換人接手")
+    h = b if b.evaluate("() => !!window.MK_DEBUG().host") else c; b.evaluate(toast_off); accuse(b, t); b.click('[data-a="x.accuse"]')
+    check(until(lambda: all(p.locator(".mys .my-sol").count() == 1 for p in (b, c))), "有人破案，所有人同時看到解答"); check("弟弟" in c.inner_text(".mys .head") and c.locator(".mys .ranklist > div").count() == 3, "其他人看到誰獲勝：" + c.inner_text(".mys .head")); shot(c, "t_rank", False); measure(c, "結算 360 寬")
+    for x in (b, c): x.context.close()
+    br.close()
+check(not errs, "沒有程式錯誤" + (" " + str(errs[:3]) if errs else ""))
+print("\n%s" % ("全部通過" if not fails else "失敗 %d 項：%s" % (len(fails), "；".join(fails)))); sys.exit(1 if fails else 0)

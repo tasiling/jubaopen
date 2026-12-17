@@ -866,7 +866,7 @@ const THINK = {
 // 房主可以選的速度：乘在上面的時間上。idle 不跟著變慢（那是真人已經沒事可做的時候）
 const PACE = { fast: 0.6, normal: 1, slow: 1.6, deep: 2.4 };
 // 等待室裡寫「這一款電腦每一步大約想幾秒」，用哪一種時間來算
-const PACE_KIND = { azul: "board", splendor: "board", fengsheng: "fsPlay", evolution: "small", blackjack: "small", tenhalf: "small" };
+const PACE_KIND = { azul: "board", splendor: "board", mytrade: "board", fengsheng: "fsPlay", evolution: "small", blackjack: "small", tenhalf: "small" };
 
 // ───────── 房間與遊戲引擎 ─────────
 class Room {
@@ -974,6 +974,7 @@ class Room {
     dry.settings = JSON.parse(JSON.stringify(this.settings));
     dry.players = this.players.map((p) => ({ ...p, hand: [] }));
     dry.hostId = this.hostId;
+    dry.trial = true; // 只是試開；產生題目很花時間的遊戲，可以把結果留給正式開局用
     dry.launch(librarySongs);
     const b = dry.banner || {};
     this.resetGame();
@@ -2158,6 +2159,14 @@ class Room {
       liarDevil: this.settings.liarDevil || "off",
       unoStack: this.settings.unoStack || "on",
       c13Acts: this.settings.c13Acts === "glass" ? "glass" : "turn",
+      caseBot: this.settings.caseBot === "hard" ? "hard" : "easy",
+      caseScene: this.settings.caseScene === "train" ? "train" : "manor",
+      caseTalk: !!this.settings.caseTalk,
+      caseHelper: !!this.settings.caseHelper,
+      caseTrade: this.settings.caseTrade === "advanced" ? "advanced" : "simple",
+      casePace: ["slow", "fast"].indexOf(this.settings.casePace) >= 0 ? this.settings.casePace : "normal",
+      caseLimit: [10, 20].indexOf(this.settings.caseLimit) >= 0 ? this.settings.caseLimit : 0,
+      caseLevel: ["normal", "hard"].indexOf(this.settings.caseLevel) >= 0 ? this.settings.caseLevel : "easy",
       bingoSwaps: [0, 1, 2, 3].indexOf(this.settings.bingoSwaps) >= 0 ? this.settings.bingoSwaps : 2,
       masqSet: this.settings.masqSet || "classic",
       fsSplit: this.settings.fsSplit === "teams" ? "teams" : "mystery",

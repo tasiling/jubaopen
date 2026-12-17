@@ -1,0 +1,112 @@
+"""霧港宅邸瀏覽器測試：一人與三人完整流程、手機版面、重新整理、換房主、權限隔離。
+先執行：python3 build.py …（同其他 e2e）→ bun test/fakefb.js 8800 /tmp/mk2dist，再 python3 test/e2e_mystery.py [截圖資料夾]"""
+import json, os, sys, time, urllib.request
+from playwright.sync_api import sync_playwright
+
+BASE = os.environ.get("BASE", "http://localhost:8800")
+SHOTS = sys.argv[1] if len(sys.argv) > 1 else ""
+fails, errs = [], []
+def check(c, label):
+    print(("✔ " if c else "✘ ") + label, flush=True)
+    if not c: fails.append(label)
+PHONE, DESK = (390, 664), (1280, 720)
+
+with sync_playwright() as pw:
+    br = pw.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
+    def page(size=PHONE):
+        p = br.new_context(viewport={"width": size[0], "height": size[1]}).new_page()
+        p.on("pageerror", lambda e: errs.append(str(e)))
+        p.on("console", lambda m: errs.append("console: " + m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
+        p.goto(BASE); return p
+    def until(f, ms=9000):
+        t = time.time()
+        while time.time() - t < ms / 1000:
+            try:
+                if f(): return True
+            except Exception: pass
+            time.sleep(.1)
+        return False
+    def shot(p, n, full=True):
+        if SHOTS: p.wait_for_timeout(350); p.screenshot(path=os.path.join(SHOTS, n + ".png"), full_page=full)
+    def setup(n, level, sizes=None, scene=None, talk=False):
+        urllib.request.urlopen(BASE + "/_reset"); names = ("全零", "弟弟", "妹妹")[:n]
+        ps = [page((sizes or {}).get(i, PHONE)) for i in range(n)]; a = ps[0]
+        a.evaluate("localStorage.setItem('mk_lastMode','mystery')"); a.fill("#name", names[0]); a.click("[data-a=create]"); a.wait_for_selector(".lobby-code", timeout=9000)
+        code = a.inner_text(".lobby-code").strip()
+        for p, nm in zip(ps[1:], names[1:]): p.fill("#name", nm); p.fill("#room", code); p.click("[data-a=join]"); p.wait_for_selector(".lobby-code", timeout=9000)
+        until(lambda: a.locator(".list-pl").count() == n)
+        a.click('[data-a=setCaseLv][data-v=%s]' % level); check(until(lambda: a.locator('[data-a=setCaseLv][data-v=%s].on' % level).count() == 1), "等待室可以選難度：" + level)
+        if scene: a.click('[data-a=setCaseScene][data-v=%s]' % scene); check(until(lambda: a.locator('[data-a=setCaseScene][data-v=%s].on' % scene).count() == 1), "等待室可以選場景")
+        if talk: a.click('[data-a=setCaseTalk][data-v="1"]'); check(until(lambda: a.locator('[data-a=setCaseTalk][data-v="1"].on').count() == 1), "等待室可以選有人說謊")
+        if n > 1 or level == "hard": shot(a, "lobby_" + level + ("_" + scene if scene else ""))
+        a.click("[data-a=start]")
+        for p in ps: p.wait_for_selector(".mys .my-offer", timeout=9000)
+        if SHOTS: ps[0].wait_for_timeout(4500)  # 等開場標題消失再截圖
+        return ps, code
+    def truth(a): return a.evaluate("() => window.MK_TEST_ROOM((r) => r.ms.file.truth)")
+    def count(p): return p.locator(".my-got li").count()
+    def buy(p, i=0):
+        n = count(p); b = p.locator(".my-offer").nth(i); b.click(); p.locator(".my-offer.on").click(); return until(lambda: count(p) == n + 1)
+    def accuse(p, t):
+        p.click('.stick-bar [data-v=accuse]')
+        for k, v in (("who", t["culpritId"]), ("why", t["motiveId"]), ("what", t["weaponId"]), ("where", t["crimeRoomId"])): p.click('[data-a="x.sel"][data-v="%s:%s"]' % (k, v))
+    MEASURE = """() => { const W = innerWidth, de = document.documentElement, vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+      const bt = [...document.querySelectorAll('.mys button')].filter(vis).filter(b => !b.classList.contains('small')), small = bt.filter(b => b.getBoundingClientRect().height < 43.5 || b.getBoundingClientRect().width < 43.5).map(b => b.textContent.trim() + b.getBoundingClientRect().width.toFixed(0) + 'x' + b.getBoundingClientRect().height.toFixed(0));
+      const out = [...document.querySelectorAll('.mys *')].filter(vis).filter(e => e.getBoundingClientRect().right > W + 1).length; const tiny = [...document.querySelectorAll('.mys *')].filter(e => vis(e) && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 13).map(e => e.textContent.slice(0, 12));
+      return { sx: Math.max(de.scrollWidth, document.body.scrollWidth) - W, out, small, tiny }; }"""
+    def measure(p, label):
+        m = p.evaluate(MEASURE); check(m["sx"] <= 0 and m["out"] == 0 and not m["small"] and not m["tiny"], label + "：沒有橫向溢出、按鈕夠大、文字夠大" + ("" if m["sx"] <= 0 and not m["out"] and not m["small"] and not m["tiny"] else " " + json.dumps(m, ensure_ascii=False)))
+
+    # ── 一個人，困難 ──
+    ps, code = setup(1, "hard"); a = ps[0]
+    measure(a, "線索頁 390×664"); n0 = a.locator(".my-offer").count()
+    a.locator(".my-offer").first.click(); check(a.locator(".my-offer.on").count() == 1 and count(a) == 0, "按第一下只是選取，不會扣費用")
+    check(a.locator(".my-offer.on").click() is None and until(lambda: count(a) == 1), "再按一次才取得")
+    for _ in range(4): buy(a)
+    check(count(a) == 5 and a.locator(".my-offer").count() == n0 - 5, "連續取得五條線索"); shot(a, "clues"); measure(a, "取得後的線索頁")
+    a.click('[data-a="x.tab"][data-v=note]'); cells = a.locator(".my-c")
+    cells.nth(0).click(); cells.nth(1).click(); cells.nth(1).click(); cells.nth(6).click(); cells.nth(21).click()
+    check(a.locator(".my-c.m-x").count() == 3 and a.locator(".my-c.m-o").count() == 1, "筆記：✗ 和 ○"); measure(a, "筆記頁"); shot(a, "notes")
+    a.click('[data-a="x.tab"][data-v=rule]'); check("案發地點就是調查時點兇手所在的房間" in a.inner_text(".my-rules"), "推理規則完整顯示"); measure(a, "規則頁"); shot(a, "rules")
+    a.reload(); a.wait_for_selector(".mys .my-got li", timeout=12000)
+    a.click('[data-a="x.tab"][data-v=note]'); check(until(lambda: a.locator(".my-c.m-x").count() == 3), "重新整理後，線索和筆記都還在")
+    t = truth(a); w = dict(t, weaponId="O1" if t["weaponId"] != "O1" else "O2")
+    a.click('.stick-bar [data-v=accuse]'); check(a.locator('[data-a="x.accuse"][disabled]').count() == 1, "四項沒選完不能送出"); a.click('[data-a="x.ask"]')
+    accuse(a, w); measure(a, "指控"); shot(a, "accuse"); a.click('[data-a="x.accuse"]')
+    check(until(lambda: "指控失敗 1" in a.inner_text(".my-stat")) and a.locator(".my-sol").count() == 0, "指控錯誤：只記次數，不給解答")
+    a.evaluate("document.getElementById('toast').style.display = 'none'")
+    accuse(a, t); a.click('[data-a="x.accuse"]'); check(until(lambda: "評級 A" in a.inner_text(".mys .head")) and a.locator("[data-a=again]").count() == 1, "破案，評級 A"); print(a.evaluate("[...document.querySelectorAll('.overlay')].map(e=>e.id+'|'+e.className+'|'+getComputedStyle(e).display)")); check(until(lambda: a.evaluate("scrollY") == 0), "破案後捲回最上面"); check(a.evaluate("() => { const e = document.querySelector('.my-sol'), r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + 20, r.top + 20); return e.contains(t); }"), "結算不會蓋住解答"); measure(a, "結算"); shot(a, "end", False)
+    check(a.locator(".my-sol").count() == 1 and a.locator(".my-steps li").count() > 3, "結案後有真相和推理過程")
+    a.locator(".mys details summary").first.click(); shot(a, "solution")
+    for x in ps: x.context.close()
+
+    # ── 夜行列車・證詞，小手機 ──
+    ps, code = setup(1, "hard", {0: (360, 600)}, "train", True); a = ps[0]
+    check(a.locator('.my-offer:has-text("證詞")').count() == 4, "四張證詞，取得前只看得到種類"); measure(a, "列車線索頁 360 寬")
+    while a.locator(".my-offer").count(): buy(a)
+    check(a.locator(".my-got li:has-text('的證詞：「')").count() == 4, "證詞註明是誰說的"); shot(a, "train_clues")
+    a.click('[data-a="x.tab"][data-v=note]'); check(a.locator(".my-tbl .my-c").count() == 5 * 10, "筆記有五節車廂、四個人、四件物件、空車廂、案發地點"); a.locator(".my-c").nth(2).click(); a.locator(".my-c").nth(44).click(); a.locator(".my-c").nth(44).click()
+    measure(a, "列車筆記頁 360 寬"); shot(a, "train_notes"); a.click('[data-a="x.tab"][data-v=rule]'); check("兇手說的一定是假話" in a.inner_text(".my-rules") and "剛好有一節車廂是空的" in a.inner_text(".my-rules"), "規則寫明證詞和空車廂"); measure(a, "列車規則頁")
+    accuse(a, truth(a)); measure(a, "列車指控"); shot(a, "train_accuse"); a.click('[data-a="x.accuse"]'); check(until(lambda: a.locator(".my-sol").count() == 1) and "空的車廂是" in a.inner_text(".my-sol"), "解答寫出哪一節是空的"); a.locator(".mys details summary").first.click(); measure(a, "列車結算"); shot(a, "train_solution")
+    for x in ps: x.context.close()
+
+    # ── 三個人，普通：房主用電腦，其他人用手機 ──
+    ps, code = setup(3, "normal", {0: DESK}); a, b, c = ps
+    buy(b); buy(b); check(until(lambda: "線索 2 條" in a.inner_text(".my-who")), "看得到別人取得幾條"); check(count(a) == 0, "別人的線索不會出現在我這裡")
+    mine = b.locator(".my-got li span").first.inner_text().split("\n")[-1]; raw = urllib.request.urlopen(BASE + "/rooms/%s/view.json" % code).read().decode(); views = json.loads(raw)
+    has = [k for k, v in views.items() if mine in (v if isinstance(v, str) else json.dumps(v, ensure_ascii=False))]
+    check(len(has) == 1, "資料庫裡，這條線索只發給取得的人"); check("culpritId" not in raw and "predicate" not in raw, "發給玩家的資料沒有答案")
+    buy(a); measure(a, "電腦版 1280×720"); shot(a, "desk"); t = truth(a)
+    accuse(b, t); b.click('[data-a="x.accuse"]'); check(until(lambda: b.locator(".my-sol").count() == 1), "先破案的人看到解答"); check("破案" in a.inner_text(".my-who") and a.locator(".my-sol").count() == 0, "其他人只知道他破案了"); shot(b, "solved_wait")
+    a.context.close(); check(until(lambda: b.evaluate("() => !!window.MK_DEBUG().host") or c.evaluate("() => !!window.MK_DEBUG().host"), 60000), "房主離線後，換人接手")
+    check(count(c) == 0 and buy(c), "換房主後還可以繼續取得線索")
+    accuse(c, t); c.click('[data-a="x.accuse"]'); until(lambda: c.locator(".my-sol").count() == 1)
+    h = b if b.evaluate("() => !!window.MK_DEBUG().host") else c
+    check(until(lambda: h.locator('[data-a="x.wrap"]').count() == 1), "新房主可以不等離線的人，直接結算"); h.click('[data-a="x.wrap"]')
+    check(until(lambda: all(p.locator(".mys .ranklist").count() for p in (b, c))), "結算畫面出現"); shot(c, "rank", False)
+    r = h.evaluate("() => window.MK_TEST_ROOM((r) => ({ d: r.ms.done, n: r.players.map(p => [p.id, p.name]) }))"); best = min(r["d"], key=lambda k: r["d"][k]["spent"]); win = dict(r["n"])[best]
+    check((win + " 獲勝") in c.inner_text(".mys .head") and c.locator(".mys .ranklist > div").count() == 3, "排名：評級相同時，花費少的人贏")
+    for x in (b, c): x.context.close()
+    br.close()
+check(not errs, "沒有程式錯誤" + (" " + str(errs[:3]) if errs else ""))
+print("\n%s" % ("全部通過" if not fails else "失敗 %d 項：%s" % (len(fails), "；".join(fails)))); sys.exit(1 if fails else 0)

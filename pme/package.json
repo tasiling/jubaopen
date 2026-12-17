@@ -1,0 +1,38 @@
+{
+  "name": "pme-engine",
+  "version": "4.0.0",
+  "private": true,
+  "description": "程序化推理案件引擎（Procedural Mystery Engine）：案件生成、精確求解、人類推理模擬、難度評估與驗證",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build": "tsc -p tsconfig.build.json",
+    "test": "node --test \"engine/tests/*.test.ts\"",
+    "check": "npm run typecheck && npm test",
+    "pme": "node engine/cli/main.ts",
+    "generate": "node engine/cli/main.ts generate",
+    "batch": "node engine/cli/main.ts batch",
+    "audit": "node engine/cli/main.ts audit",
+    "feasibility": "node engine/cli/main.ts feasibility",
+    "site": "node tools/build-site.ts ../src/mystery/engine.js"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.0",
+    "esbuild": "^0.25.0"
+  }
+}

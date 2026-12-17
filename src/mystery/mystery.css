@@ -1,0 +1,46 @@
+  /* 霧港宅邸：只管自己的區塊（.mys），顏色沿用遊戲廳 */
+  .mys .my-h { margin: 18px 0 8px; font-size: 16px; text-align: left; }
+  .mys .my-stat, .mys .my-who { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 10px 0; }
+  .mys .my-stat span, .mys .my-who span { padding: 6px 12px; border-radius: 12px; background: var(--panel2); border: 1px solid var(--line); font-size: 14px; line-height: 1.5; }
+  .mys .my-stat b { color: var(--warn); } .mys .my-who small { display: block; margin-top: 3px; font-size: 13px; color: var(--mute); }
+  .mys .my-tabs { justify-content: center; } .mys .my-tabs button { flex: 1 1 0; min-height: 44px; padding: 8px 2px; white-space: nowrap; }
+  .mys .my-ic { width: 24px; height: 24px; flex: none; fill: none; stroke: var(--cyan); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .mys .my-offers { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  .mys .my-offer { display: grid; grid-template-columns: 24px 1fr; align-items: center; gap: 2px 10px; min-height: 64px; padding: 10px 12px; border-radius: 14px; text-align: left; background: var(--panel2); border: 1px solid var(--line); color: var(--ink); line-height: 1.5; }
+  .mys .my-offer .my-ic { grid-row: span 2; } .mys .my-offer small { font-size: 13px; color: var(--mute); }
+  .mys .my-offer.on { border-color: var(--warn); background: #3a2d5e; } .mys .my-offer.on small { color: var(--warn); } .mys .my-offer:disabled { opacity: .4; }
+  .mys .my-got, .mys .my-rules, .mys .my-steps { margin: 0; text-align: left; line-height: 1.7; }
+  .mys .my-got { padding: 0; list-style: none; } .mys .my-got li { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; padding: 12px; border-radius: 14px; background: var(--panel2); border: 1px solid var(--line); }
+  .mys .my-got small { display: block; font-size: 13px; color: var(--mute); } .mys .my-got .my-ic { margin-top: 2px; }
+  .mys .my-rules, .mys .my-steps { padding-left: 22px; } .mys .my-rules li, .mys .my-steps li { margin-bottom: 10px; } .mys .my-steps small { display: block; font-size: 13.5px; color: var(--mute); }
+  .mys .my-tbl { display: grid; grid-template-columns: minmax(64px, auto) repeat(var(--n), 1fr); gap: 6px; align-items: center; } .mys .my-tbl b { font-size: 14px; line-height: 1.4; text-align: center; }
+  .mys .my-tbl.five { grid-template-columns: 46px repeat(var(--n), 1fr); gap: 5px 3px; } .mys .my-tbl.five b { font-size: 13px; line-height: 1.3; } .mys .my-tbl.five .my-c { min-width: 0; }
+  .mys b.r { text-align: left !important; font-size: 14px; } .mys b.hot { color: var(--warn); }
+  .mys .my-c { width: 100%; min-width: 44px; height: 44px; padding: 0; border-radius: 10px; background: var(--panel2); border: 1px solid var(--line); color: var(--ink); font-size: 20px; line-height: 1; }
+  .mys .my-c.m-x { color: var(--bad); background: transparent; } .mys .my-c.m-o { color: #032417; background: var(--good); border-color: var(--good); font-weight: 700; }
+  .mys .my-pairs { display: grid; grid-template-columns: minmax(56px, auto) 1fr 1fr; gap: 8px; align-items: center; } .mys .my-objs { display: grid; grid-template-columns: repeat(var(--k, 3), 1fr); gap: 8px; }
+  .mys .my-pair { display: flex; align-items: center; gap: 8px; min-width: 0; } .mys .my-pair .my-c { width: 44px; flex: none; } .mys .my-pair i { font-style: normal; font-size: 14px; line-height: 1.4; text-align: left; }
+  .mys .my-objs .my-pair { flex-direction: column; gap: 4px; } .mys .my-objs .my-c { width: 100%; }
+  .mys .my-acc { text-align: left; } .mys .my-acc .small-t { margin-top: 10px; } .mys .my-acc .seg button { min-height: 44px; } .mys .my-say { font-size: 18px; font-weight: 700; line-height: 1.7; color: var(--warn); } .mys .my-sol { text-align: left; } .mys .row { gap: 10px; }
+  .mys .ranklist div { font-size: 17px; } .mys .rk-note { font-size: 13px !important; } .mys .ranklist { max-width: 420px; margin: 10px auto 16px; } .mys-end { margin: 16px 0; text-align: center; }
+  /* 交換線索 */
+  .mys .my-who.tr { display: grid; grid-template-columns: repeat(auto-fit, minmax(74px, 1fr)); gap: 6px; } .mys .my-who.tr span { min-width: 0; padding: 6px 4px; text-align: center; overflow-wrap: anywhere; } .mys .my-who.tr span.on { border-color: var(--warn); box-shadow: 0 0 0 1px var(--warn); }
+  .mys .my-last { margin: 10px 0; padding: 8px 12px; border-radius: 12px; background: rgba(62,242,255,.08); text-align: center; line-height: 1.6; text-wrap: balance; } .mys .timer-t { font-size: 13px; }
+  .mys .my-do { text-align: left; } .mys .my-do > p { margin: 8px 0; } .mys .my-do .row { margin-top: 12px; } .mys .my-do .row .btn { flex: 1 1 0; padding-left: 8px; padding-right: 8px; }
+  .mys .my-bar { display: flex; gap: 8px; } .mys .my-bar .btn { flex: 1 1 0; min-width: 0; padding-left: 6px; padding-right: 6px; }
+  .mys .my-subj { margin: 8px 0; } .mys .my-subj button { flex: 1 1 0; min-height: 44px; padding: 8px 4px; white-space: nowrap; }
+  .mys .my-row { display: flex; width: 100%; gap: 10px; align-items: flex-start; margin: 0 0 8px; padding: 10px 12px; border-radius: 14px; text-align: left; background: var(--panel2); border: 1px solid var(--line); color: var(--ink); line-height: 1.6; font-weight: 400; }
+  .mys .my-row .tx { flex: 1; min-width: 0; } .mys .my-row small { display: block; font-size: 13px; color: var(--mute); } .mys .my-row.on { border-color: var(--cyan); background: #223a63; box-shadow: 0 0 0 1px var(--cyan); }
+  .mys .my-got .my-row.dim { opacity: .72; } .mys .my-pt { flex: none; font-style: normal; font-size: 13px; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--warn); color: var(--warn); line-height: 1.6; } .mys .my-new { color: #032417; background: var(--good); border-radius: 6px; padding: 0 6px; }
+  .mys .my-tbl b.obj { color: var(--cyan); }
+  .mys .my-row:disabled { opacity: .45; } .mys .my-stat b.low { color: var(--bad); }
+  /* 檔案：地圖與人物 */
+  .mys .my-map { margin: 0 auto; max-width: 620px; } .mys .my-map .top { display: block; width: 100%; height: 34px; fill: var(--panel2); stroke: var(--line); stroke-width: 2; }
+  .mys .my-map .rooms { display: flex; align-items: stretch; } .mys .my-map.manor .rooms { padding: 8px; background: var(--panel2); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 10px 10px; }
+  .mys .my-map .door, .mys .my-map .wall { flex: 0 0 6px; } .mys .my-map .door { align-self: center; height: 26px; background: var(--warn); opacity: .75; } .mys .my-map.train .door { height: 6px; align-self: flex-end; margin-bottom: 14px; background: var(--mute); opacity: 1; }
+  .mys .my-room { position: relative; display: flex; flex: 1 1 0; flex-direction: column; align-items: center; gap: 4px; min-width: 0; min-height: 124px; padding: 10px 2px; border-radius: 8px; background: #1b1440; border: 1px solid var(--line); color: var(--ink); line-height: 1.4; }
+  .mys .my-map.train .my-room { margin-bottom: 8px; border-radius: 14px 14px 6px 6px; } .mys .my-map.train .my-room::after { content: ""; position: absolute; left: 14%; right: 14%; bottom: -8px; height: 12px; background: radial-gradient(circle at 6px 6px, var(--mute) 5px, transparent 5.6px) left / 12px 12px no-repeat, radial-gradient(circle at 6px 6px, var(--mute) 5px, transparent 5.6px) right / 12px 12px no-repeat; }
+  .mys .my-room b { font-size: 14px; } .mys .my-room span, .mys .my-room em { max-width: 100%; padding: 1px 5px; border-radius: 6px; font-size: 13px; font-style: normal; background: rgba(62,242,255,.16); } .mys .my-room .ob { background: rgba(255,209,102,.16); color: var(--warn); } .mys .my-room .no { background: none; color: var(--mute); padding: 1px 0; }
+  .mys .my-room em { padding: 1px 3px; word-break: keep-all; color: #2b1600; background: var(--warn); } .mys .my-room.hot { border-color: var(--warn); } .mys .my-room.on { border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan); background: #223a63; }
+  .mys .my-cast { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; } .mys .my-cast .my-offer.on { border-color: var(--cyan); background: #223a63; } .mys .my-cast .my-offer.on small { color: var(--mute); }
+  .mys .my-file { margin: 10px 0; text-align: left; } .mys .my-file p { margin: 6px 0; } .mys .my-file .my-got { margin-top: 8px; } .mys .my-file .my-got li:last-child { margin-bottom: 0; }

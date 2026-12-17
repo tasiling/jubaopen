@@ -441,6 +441,12 @@
       '<circle cx="36" cy="38" r="12" fill="' + lens + '" stroke="' + glass + '" stroke-width="4"/><path d="M45 47 L56 58" stroke="' + glass + '" stroke-width="6" stroke-linecap="round"/>' + shine(32, 34, 4, 2.4, -30, 0.8) +
       '<text x="36" y="43" font-family="Arial Black,Arial" font-weight="900" font-size="12" fill="#1f2a5c" text-anchor="middle">13</text></g>';
   })();
+  I.mystery = (function () {
+    var wall = lin("my-w", "v", [[0, "#8fa6ff"], [1, "#2c3a86"]]), roof = lin("my-r", "d", PURP), win = lin("my-y", "v", GOLD);
+    return '<g ' + SH + '><path d="M12 30 H52 V54 H12 Z" fill="' + wall + '"/><path d="M8 31 L32 10 L56 31 Z" fill="' + roof + '" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/>' +
+      '<rect x="17" y="36" width="8" height="9" rx="1.5" fill="' + win + '"/><rect x="39" y="36" width="8" height="9" rx="1.5" fill="#1a2256"/><path d="M28 54 V43 a4 4 0 0 1 8 0 V54 Z" fill="#1a2256"/><circle cx="32" cy="24" r="3.4" fill="' + win + '"/>' +
+      '<path d="M4 52 q7 -5 14 0 t14 0 t14 0 t14 0 v7 H4 Z" fill="#e8f0ff" opacity=".82"/></g>';
+  })();
   I.cheaty = (function () {
     var coin = rad("cm-c", ".35", ".3", ".8", GOLD), wand = lin("cm-w", "h", [[0, "#5b3a1e"], [1, "#a8743c"]]);
     return '<g ' + SH + '><rect x="10" y="10" width="26" height="36" rx="4" fill="' + lin("cm-k", "d", PURP) + '" stroke="#fff" stroke-width="1.4" transform="rotate(-10 23 28)"/>' +
@@ -902,7 +908,7 @@
     Object.keys(I).map(function (k) { return '<symbol id="ic-' + k + '" viewBox="0 0 64 64" overflow="visible">' + I[k] + "</symbol>"; }).join("") + "</svg>";
 
   function icon(name, cls) {
-    var k = name === "kwchain" ? "keyword" : name;
+    var k = name === "kwchain" ? "keyword" : name === "mytrade" ? "mystery" : name;
     if (!I[k]) return "";
     return '<svg class="ic' + (cls ? " " + cls : "") + '" viewBox="0 0 64 64" aria-hidden="true"><use href="#ic-' + k + '"/></svg>';
   }

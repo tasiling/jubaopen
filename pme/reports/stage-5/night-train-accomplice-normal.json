@@ -1,0 +1,164 @@
+{
+  "engineVersion": "4.0.0",
+  "pack": "night-train-accomplice@1.0.0",
+  "seedPrefix": "acceptance",
+  "maxAttempts": 500,
+  "environment": {
+    "node": "v22.23.5",
+    "os": "linux 6.18.44-fc-v2771 x64",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "cores": 2
+  },
+  "levels": {
+    "normal": {
+      "requested": 1000,
+      "succeeded": 997,
+      "failed": 3,
+      "successRate": 0.997,
+      "distinctCaseSignatures": 997,
+      "distinctAnswers": 307,
+      "duplicates": 0,
+      "timeMs": {
+        "p50": 244.9568189999991,
+        "p95": 624.8788649999915,
+        "max": 1515.7082939999818
+      },
+      "attempts": {
+        "p50": 26,
+        "p95": 170,
+        "max": 455
+      },
+      "failureReasons": {
+        "NO_UNIQUE_WITHIN_CARD_LIMIT": 1259,
+        "CANNOT_FILL_DECK": 63,
+        "COST_OUTSIDE_RANGE": 113,
+        "NO_ALTERNATIVE_ROUTE": 48,
+        "CORE_OUTSIDE_RANGE": 2,
+        "MINIMUM_ABOVE_LIMIT": 12,
+        "PROOF_TOO_DEEP_FOR_LEVEL": 2,
+        "DIFFICULTY_MISMATCH:indirect-chain": 1
+      },
+      "minClueCount": {
+        "5": 282,
+        "6": 715
+      },
+      "proofDepth": {
+        "2": 591,
+        "3": 356,
+        "4": 50
+      },
+      "spatialDepth": {
+        "0": 139,
+        "1": 749,
+        "2": 102,
+        "3": 6,
+        "4": 1
+      },
+      "cardCount": {
+        "8": 107,
+        "9": 177,
+        "10": 180,
+        "11": 252,
+        "12": 281
+      },
+      "irreducibleRoutes": {
+        "p50": 3,
+        "max": 33
+      },
+      "sideChannel": {
+        "samples": 997,
+        "features": [
+          "budget",
+          "count:accomplice/cost2",
+          "count:motive/cost1",
+          "count:motive/cost3",
+          "count:object/cost1",
+          "count:object/cost2",
+          "count:scene/cost1",
+          "count:whereabouts/cost1",
+          "count:whereabouts/cost2",
+          "firstOfferTopic",
+          "idFirstHexDigit",
+          "lastOfferTopic",
+          "offerCount",
+          "targetCost"
+        ],
+        "guessing": {
+          "culprit": {
+            "baseline": 0.27181544633901705,
+            "crossValidated": 0.22668004012036108,
+            "shuffledMean": 0.25175526579739216,
+            "shuffledMax": 0.2818455366098295
+          },
+          "motive": {
+            "baseline": 0.26078234704112335,
+            "crossValidated": 0.23971915747241726,
+            "shuffledMean": 0.2513791374122367,
+            "shuffledMax": 0.2938816449348044
+          },
+          "weapon": {
+            "baseline": 0.2748244734202608,
+            "crossValidated": 0.2668004012036108,
+            "shuffledMean": 0.25506519558676033,
+            "shuffledMax": 0.2888665997993982
+          },
+          "crimeRoom": {
+            "baseline": 0.22367101303911735,
+            "crossValidated": 0.22668004012036108,
+            "shuffledMean": 0.20330992978936807,
+            "shuffledMax": 0.24573721163490472
+          },
+          "accomplice": {
+            "baseline": 0.4944834503510532,
+            "crossValidated": 0.4583751253761284,
+            "shuffledMean": 0.46281344032096283,
+            "shuffledMax": 0.48244734202607825
+          }
+        },
+        "suspicious": [],
+        "strongest": {
+          "field": "accomplice",
+          "feature": "count:motive/cost1",
+          "zScore": 3.5423806187575955
+        },
+        "testsRun": 55
+      }
+    }
+  },
+  "overall": {
+    "requested": 1000,
+    "succeeded": 997,
+    "failed": 3,
+    "distinctAnswers": 307,
+    "possibleAnswers": 320,
+    "peakMemoryMb": 244,
+    "totalSeconds": 503.6
+  },
+  "targets": [
+    {
+      "name": "normal 成功率",
+      "target": "≥95%",
+      "actual": "99.7%",
+      "met": true
+    },
+    {
+      "name": "normal 不同案件數",
+      "target": "≥100",
+      "actual": "997",
+      "met": true
+    },
+    {
+      "name": "normal 單案時間 p95",
+      "target": "≤2000 ms",
+      "actual": "624.9 ms",
+      "met": true
+    },
+    {
+      "name": "整體答案覆蓋",
+      "target": "≥80/320",
+      "actual": "307/320",
+      "met": true
+    }
+  ],
+  "passed": false
+}
