@@ -4,6 +4,7 @@
   html:has(body.fz-on) { background: #0A0F12; }
   body.fz-on::before, .fz-on #turnTip, .fz-on #banner { display: none !important; } .fz-on #app { max-width: none; padding: 0; margin: 0; height: 100%; overflow: hidden auto; overscroll-behavior: none; }
   .fz-on .update-bar { margin: 0; border-radius: 0; top: 0; height: 52px; padding: 6px 12px; } .fz-on .update-bar + .tbx.fz { height: calc(100vh - 52px); height: calc(100svh - 52px); }
+  .fz .tbb.cpk { box-shadow: inset 6px 0 0 var(--cc, #5C686D); } .fz .tbb.cpk.cR, .fz .tbb.cpk.cRB, .fz .tbb.cpk.cRK { --cc: var(--cR); } .fz .tbb.cpk.cB, .fz .tbb.cpk.cBK { --cc: var(--cB); } .fz .tbb.cpk .fz-duo { display: inline-flex; }
   .fi { width: 1.15em; height: 1.15em; fill: currentColor; flex: none; vertical-align: -.2em; } .fz-on button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   /* 高度用 svh：手機網址列伸縮時版面不會跟著跳 */
   .tbx.fz { position: relative; max-width: 720px; height: 100vh; height: 100svh; min-height: 560px; background: var(--ink); padding: env(safe-area-inset-top) 0 0; font-family: "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", system-ui, sans-serif; }

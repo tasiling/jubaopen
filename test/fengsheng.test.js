@@ -42,6 +42,22 @@ function pickAll(r) { const ms = r.ms; ms.order.forEach((p) => { if (!ms.char[p]
   ok(ms.step === "play" && ms.hand[ms.turn].length === 5 + (ms.char[ms.turn] === "nightingale" ? 1 : 0), "挑好角色開始，第一位抽 2 張");
 }
 {
+  // 角色輪流出現：同一個房間連玩，每個角色都被拿出來挑過，才會再輪一圈
+  const r = room(3), seen = [];
+  r.settings.fsBag = []; for (let i = 0; i < 3; i++) seen.push(...M.dealChars(r, 6));
+  ok(new Set(seen).size === 18, "連發三場 3 人局（18 個位置），18 個角色剛好都出現一次");
+  const two = M.dealChars(r, 14).concat(M.dealChars(r, 14)); ok(new Set(two.slice(0, 14)).size === 14 && new Set(two.slice(14)).size === 14 && new Set(two).size === 18, "7 人局：同一場不重複，連兩場每個角色都會出現");
+  r.ms.opts.x = ["butler", "postman"]; r.settings.fsPlayed = { butler: 4, postman: 1 }; ok(M.botPick(r, "x") === "postman", "電腦挑這個房間比較少人玩的角色");
+  r.settings.fsPlayed = { butler: 2, postman: 2 }; const got = new Set(); for (let i = 0; i < 60; i++) got.add(M.botPick(r, "x")); ok(got.size === 2, "一樣多時隨便挑");
+  const q = room(1, { bots: 4 }), h = q.players[0].id; let dup = 0;
+  for (let g = 0; g < 36; g++) {
+    if (g) { q.status = "lobby"; q.start(h, []); }
+    const qs = q.ms, all = qs.order.flatMap((p) => qs.opts[p]); if (new Set(all).size !== all.length) dup++;
+    act(q, h, "ready"); act(q, h, "pickChar", { c: qs.opts[h][0] }); for (let i = 0; i < 6 && qs.step === "pick"; i++) { T += 10000; fire(); }
+  }
+  const v = Object.values(q.settings.fsPlayed); ok(dup === 0 && v.length === 18 && Math.max(...v) - Math.min(...v) <= 3, "連玩 36 場：每個角色被玩的次數差不多（" + Math.min(...v) + "～" + Math.max(...v) + " 次）");
+}
+{
   // 等待區：真人都按「準備好了」才開始挑角色
   const r = room(3), ms = r.ms, [a, b, c] = ms.order;
   ok(ms.step === "pick" && ms.go === false && r.timerKind === "p_ready", "開局先停在等待區，有倒數");
