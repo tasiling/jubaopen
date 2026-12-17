@@ -17,7 +17,7 @@ with sync_playwright() as pw:
         p = br.new_context(viewport={"width": size[0], "height": size[1]}).new_page()
         p.on("pageerror", lambda e: errs.append(str(e)))
         p.on("console", lambda m: errs.append("console: " + m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
-        p.goto(BASE); return p
+        p.goto(BASE); p.evaluate("localStorage.setItem('mk_my_tour', JSON.stringify({ mystery: 1, mytrade: 1 }))"); return p
     def until(f, ms=9000):
         t = time.time()
         while time.time() - t < ms / 1000:

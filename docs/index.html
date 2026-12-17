@@ -1530,6 +1530,13 @@ body.cl-on { background: #082D38; } .cl-on #banner, .cl-on #turnTip { display: n
   .mys .my-room em { padding: 1px 3px; word-break: keep-all; color: #2b1600; background: var(--warn); } .mys .my-room.hot { border-color: var(--warn); } .mys .my-room.on { border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan); background: #223a63; }
   .mys .my-cast { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; } .mys .my-cast .my-offer.on { border-color: var(--cyan); background: #223a63; } .mys .my-cast .my-offer.on small { color: var(--mute); }
   .mys .my-file { margin: 10px 0; text-align: left; } .mys .my-file p { margin: 6px 0; } .mys .my-file .my-got { margin-top: 8px; } .mys .my-file .my-got li:last-child { margin-bottom: 0; }
+  /* 現在要做什麼（樣式沿用 src/table/table.css 的 .tb-now）與操作教學 */
+  .mys .tb-now { margin: 0 0 10px; text-align: left; line-height: 1.5; } .mys .tb-now h2, .mys .tb-now p { margin: 0; } .mys .tb-say p { font-size: 13.5px; } .mys .tb-rail { font-size: 13px; } .mys .tb-st { font-size: 13px; } .mys .tb-clock small { font-size: 13px; }
+  .mys .my-jump { flex: none; min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; font-size: 15px; font-weight: 700; white-space: nowrap; background: var(--cyan); color: #04222b; } .mys .st-go .my-jump { background: #241500; color: #ffd84d; }
+  .mys .my-tour { position: sticky; top: 8px; z-index: 7; margin: 0 0 14px; padding: 12px 14px; border-radius: 16px; text-align: left; background: #2b1a5c; border: 2px solid var(--warn); box-shadow: 0 6px 22px rgba(0,0,0,.5); }
+  .mys .my-tour b { display: block; font-size: 17px; } .mys .my-tour b i { margin-right: 8px; font-style: normal; font-size: 14px; color: var(--warn); } .mys .my-tour p { margin: 4px 0 10px; font-size: 15px; line-height: 1.65; text-wrap: pretty; } .mys .my-tour .row { margin: 0; } .mys .my-tour .btn { flex: 1 1 0; }
+  .mys.tour-s1 .my-offers, .mys.tour-s2 .my-tbl, .mys.tour-s3 .my-map, .mys.tour-s4 .my-acc-go, .mys.tour-t1 .tb-now, .mys.tour-t2 .my-who, .mys.tour-t3 .my-tbl, .mys.tour-t4 .my-acc-go { outline: 3px solid var(--warn); outline-offset: 4px; border-radius: 14px; }
+  .mys .my-acc .my-next { color: var(--warn); font-weight: 700; } @media (max-width: 380px) { .mys .my-offer { padding: 10px 7px; gap: 2px 7px; } }
 
   /* ═════════ 出包魔法師：陽光下的魔法學校（立體剪紙）═════════
      所有樣式都掛在 html.wz-on 底下，只有這款遊戲的畫面打開時才有作用，離開就恢復遊戲廳原本的樣子。 */
@@ -1887,7 +1894,7 @@ body.qk-on { background: #FAF3E6; padding: 0; } .qk-on #banner, .qk-on #turnTip 
 @media (max-width: 680px) { .qkx .pv { grid-template-columns: 1fr; gap: 8px; } .qkx .pv dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; } .qkx .qk-dlg { --bh: 54px; --bf: 20px; } .qkx .db { padding: 10px 8px; } }
 @media (prefers-reduced-motion: reduce) { .qkx *, .qkx *::before { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition: none !important; } }
 </style>
-<script>window.MK_VERSION="c7ff8a736c";</script>
+<script>window.MK_VERSION="315acaf875";</script>
 </head>
 <body>
 <div id="app" class="wrap"></div>
@@ -17890,7 +17897,9 @@ MKHost.prototype.flush = function () {
   function load(P) {
     var k = "mk_my_" + S().code + "_" + P.caseId;
     if (k === noteKey) return;
-    noteKey = k; notes = {}; tab = "clue"; pick = ""; sel = {}; ask = ""; look = ""; picks = []; pay = {}; stepKey = "";
+    noteKey = k; notes = {}; tab = "clue"; pick = ""; sel = {}; ask = ""; look = ""; picks = []; pay = {}; stepKey = ""; redo = false; freshNoted = "";
+    tour = (P.kind === "mytrade" ? P.inGame : P.mine) && P.step !== "over" && !seenTour(P.kind) ? 1 : 0;
+    if (tour) reveal(P);
     try { notes = JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch (e) {}
   }
   function save() { try { localStorage.setItem(noteKey, JSON.stringify(notes)); } catch (e) {} }
@@ -17950,14 +17959,14 @@ MKHost.prototype.flush = function () {
     if (left.length) {
       h += '<h3 class="my-h">還沒取得（' + left.length + '）</h3><div class="my-offers">' + left.map(function (o) {
         var on = pick === o.offerId;
-        return '<button class="my-offer' + (on ? " on" : "") + '" data-a="x.offer" data-v="' + o.offerId + '"' + (o.cost > m.left ? " disabled" : "") + ">" + ic(o.topic) + "<b>" + TOPIC[o.topic][0] + "</b><small>" + (on ? "再按一次取得" : "線索 " + num(o.offerId) + "・費用 " + o.cost) + "</small></button>";
+        return '<button class="my-offer' + (on ? " on" : "") + '" data-a="x.offer" data-v="' + o.offerId + '"' + (o.cost > m.left ? " disabled" : "") + ">" + ic(o.topic) + "<b>" + TOPIC[o.topic][0] + "</b><small>" + (on ? "再按一次取得" : "線索 " + num(o.offerId) + "・費用&nbsp;" + o.cost) + "</small></button>";
       }).join("") + "</div>";
     }
     h += '<h3 class="my-h">已取得（' + m.clues.length + "）</h3>";
     if (!m.clues.length) return h + '<p class="muted">先選一張線索。取得前只看得到種類和費用。</p>';
     return h + '<ul class="my-got">' + m.clues.slice().reverse().map(function (c) { return "<li>" + ic(c.topic) + "<span><small>線索 " + num(c.offerId) + "・" + TOPIC[c.topic][0] + "・費用 " + c.cost + "</small>" + esc(c.text) + "</span></li>"; }).join("") + "</ul>";
   }
-  function rulesTab(P) { return '<ul class="my-rules">' + P.rules.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>"; }
+  function rulesTab(P) { return "<p>" + btn("tour", "再看一次操作教學", "1", "") + '</p><ul class="my-rules">' + P.rules.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>"; }
 
   // ── 指控 ──
   function say(P, who, why, where, what, helper) { return esc(by(P.people, who)) + "因" + esc(by(P.motives, why)) + "，在" + esc(by(P.rooms, where)) + "使用了" + keep(by(P.weapons, what)) + (P.helper ? (helper === NONE ? "，沒有共犯" : "，共犯是" + esc(by(P.people, helper))) : "") + "。"; }
@@ -17965,12 +17974,14 @@ MKHost.prototype.flush = function () {
   function partners(P) { return [{ id: NONE, n: "沒有共犯" }].concat(P.people.filter(function (p) { return p.id !== sel.who && p.m.indexOf(sel.why) >= 0; })); }
   function choices(k, list) { return '<div class="seg wrap">' + list.map(function (x) { return '<button data-a="x.sel" data-v="' + k + ":" + esc(x.id) + '" class="' + (sel[k] === x.id ? "on" : "") + '">' + esc(x.n) + "</button>"; }).join("") + "</div>"; }
   function accuseForm(P) {
+    // 標出下一個要選的項目：表單比較長，捲下去看不到最上面的提示
+    var next = ["who", "why", "what", "where"].concat(P.helper ? ["helper"] : []).filter(function (k) { return !sel[k]; })[0], lab = function (k, t) { return '<div class="small-t' + (k === next ? " my-next" : "") + '">' + t + (k === next ? "：選一個" : "") + "</div>"; };
     var p = P.people.filter(function (x) { return x.id === sel.who; })[0], full = sel.who && sel.why && sel.what && sel.where && (!P.helper || sel.helper);
     var h = '<div class="card my-acc"><b>提出指控</b><div class="muted small-t">' + (P.helper ? "五" : "四") + '項都要對才算破案，錯了不會告訴你哪一項錯。' + (P.kind === "mytrade" ? "指控錯誤要公開自己的一張線索，並失去下一次詢問。" : "指控錯誤會降一級評級。") + '</div>';
-    h += '<div class="small-t">兇手</div>' + choices("who", P.people);
-    h += '<div class="small-t">動機</div>' + (p ? choices("why", p.m.map(function (m) { return { id: m, n: by(P.motives, m) }; })) : '<p class="muted small-t">先選兇手</p>');
-    h += '<div class="small-t">物件</div>' + choices("what", P.weapons) + '<div class="small-t">案發地點</div>' + choices("where", P.rooms);
-    if (P.helper) h += '<div class="small-t">共犯</div>' + (sel.who && sel.why ? choices("helper", partners(P)) : '<p class="muted small-t">先選兇手和動機</p>');
+    h += lab("who", "兇手") + choices("who", P.people);
+    h += lab("why", "動機") + (p ? choices("why", p.m.map(function (m) { return { id: m, n: by(P.motives, m) }; })) : '<p class="muted small-t">先選兇手</p>');
+    h += lab("what", "物件") + choices("what", P.weapons) + lab("where", "案發地點") + choices("where", P.rooms);
+    if (P.helper) h += lab("helper", "共犯") + (sel.who && sel.why ? choices("helper", partners(P)) : '<p class="muted small-t">先選兇手和動機</p>');
     if (full) h += '<p class="my-say">' + say(P, sel.who, sel.why, sel.where, sel.what, sel.helper) + "</p>";
     return h + '<div class="row">' + btn("ask", "再想想", "", "") + btn("accuse", "確定指控", null, "primary", !full) + "</div></div>";
   }
@@ -17996,8 +18007,111 @@ MKHost.prototype.flush = function () {
     return h + '<details class="card"><summary>全部線索</summary><ol class="my-rules">' + a.all.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol></details>";
   }
 
+  // ═════════ 現在要做什麼（和演化論、風聲同一種提示列）＋ 第一次玩的操作教學 ═════════
+  // 只教操作；進度只看「拿了幾張、自己有沒有記筆記」，不會透露該懷疑誰
+  var tour = 0, redo = false, freshNoted = "";
+  var LABEL = { go: "輪到你", may: "可以回應", wait: "先等一下" };
+  function nowBar(o) { // o.go＝右邊的捷徑按鈕 [動作, 文字, 值]；o.clock＝顯示倒數
+    var s = S(), end = o.clock ? s.timerEndsAt : 0, left = end ? Math.max(0, Math.ceil((end - U().now()) / 1000)) : 0, all = end ? Math.max(1, end - (s.timerStartsAt || s.now)) : 1, think = s.botTime && o.st === "wait" && !!end;
+    return '<section class="tb-now st-' + o.st + '" role="status" aria-live="polite"' + (end && !think ? ' data-low="' + end + '"' : "") + '><div class="tb-rail"><b class="tb-st">' + (o.tag || LABEL[o.st]) + "</b>" + o.rail.map(function (r, i) { return '<span class="' + (i === o.i ? "on" : i < o.i ? "ok" : "") + '">' + r + "</span>"; }).join("<i></i>") + '</div><div class="tb-say"><div><h2>' + o.title + "</h2>" + (o.sub ? "<p>" + o.sub + "</p>" : "") + "</div>" +
+      (think ? '<div class="tb-clock think"><span>思考中</span><i></i><i></i><i></i></div>' : end ? '<div class="tb-clock" role="timer" aria-label="剩餘秒數"><b data-left="' + end + '">' + left + "</b><small>秒</small></div>" : o.go ? '<button class="my-jump" data-a="x.' + o.go[0] + '" data-v="' + o.go[2] + '">' + o.go[1] + "</button>" : "") + "</div>" +
+      (think ? '<div class="tb-bar think"><i></i></div>' : end ? '<div class="tb-bar"><i data-ends="' + end + '" data-total="' + all + '" style="width:' + Math.max(0, Math.min(100, (end - U().now()) / all * 100)) + '%"></i></div>' : "") + "</section>";
+  }
+  function noted() { for (var k in notes) return true; return false; }
+  // 自己的筆記裡，每一項都標了 ○
+  function settled(P) { var has = function (c) { return Object.keys(notes).some(function (k) { return k.charAt(0) === c && k.charAt(1) === ":" && notes[k] === "o"; }); }; return has("r") && has("w") && has("m") && (!P.helper || has("h")); }
+  function items(P) { return P.helper ? "五" : "四"; }
+  function accuseGuide(P) {
+    var need = [["who", "選兇手"], ["why", "選動機"], ["what", "選使用的物件"], ["where", "選案發地點"]].concat(P.helper ? [["helper", "選共犯，或選沒有共犯"]] : []), next = need.filter(function (x) { return !sel[x[0]]; });
+    return { st: "go", tag: "提出指控", title: next.length ? next[0][1] : "確認下面那句話，沒問題就送出", sub: next.length ? "已選 " + (need.length - next.length) + " 項，共 " + need.length + " 項" : "還想再查，就按「再想想」。" };
+  }
+  function soloGuide(P) {
+    var m = P.mine, spent = P.budget - m.left, o = P.offers.filter(function (x) { return x.offerId === pick; })[0], left = P.offers.length - m.got.length, g;
+    var money = spent > P.target ? "已經超過目標花費，評級會低一點，但還可以繼續查。" : "已花費 " + spent + "，目標是 " + P.target + " 以內。";
+    if (ask === "accuse") g = accuseGuide(P), g.i = 3;
+    else if (redo) g = { st: "may", tag: "指控不正確", title: "回頭檢查線索和筆記", sub: "不會告訴你錯在哪一項。找到問題，再指控一次。", i: 1, go: tab === "note" ? null : ["tab", "看筆記", "note"] };
+    else if (settled(P)) g = { st: "go", title: "筆記都有答案了，可以提出指控", sub: items(P) + "項都要對才算破案，送出前再核對一次。", i: 3 };
+    else if (tab === "note") g = { st: "may", title: noted() ? "繼續整理筆記" : "把線索記到格子裡", sub: "點一下是 ✗ 排除，再點一下是 ○ 確定。", i: 1 };
+    else if (tab === "file") g = { st: "may", title: "對照地圖和人物", sub: "點房間、人物或物件，看手上哪些線索提到它。", i: 2 };
+    else if (o) g = { st: "go", tag: "下一步", title: "再點一次，就取得線索 " + num(o.offerId), sub: "費用 " + o.cost + "。不想拿這張，就點別張。", i: 0 };
+    else if (!m.got.length) g = { st: "may", title: "先取得一張線索", sub: "點一張線索，再點一次就取得。", i: 0, go: tab === "clue" ? null : ["tab", "看線索", "clue"] };
+    else if (!noted()) g = { st: "may", title: "把線索記到筆記", sub: "記下確定的和可以排除的，再決定要不要拿下一張。", i: 1, go: ["tab", "開筆記", "note"] };
+    else g = { st: "may", title: left ? "取得下一張線索，或對照檔案" : "線索都到手了，開始推理", sub: left ? money : "全部線索合起來，一定推得出答案。", i: left ? 0 : 2, go: ["tab", "看檔案", "file"] };
+    if (!g.tag) g.tag = "下一步";
+    g.rail = ["線索", "筆記", "檔案", "指控"];
+    return nowBar(g);
+  }
+  // 輪到別人時，可以先做的事
+  function meanwhile(P) {
+    var x = P.ex, f = P.fresh.join();
+    if (x.skip[S().me]) return "你剛才指控錯誤，下一次輪到你會跳過。先重新整理筆記。";
+    if (f && f !== freshNoted) return "你有新線索，趁現在記到筆記。";
+    return noted() ? "趁現在到「檔案」對照線索。想通了，隨時可以指控。" : "趁現在把手上的線索記到筆記。";
+  }
+  function tradeGuide(P) {
+    var x = P.ex, me = S().me, mine = x.turn === me, who = mine ? "" : U().N(x.turn), g, n = picks.length, many = P.asks > 1, wait = function (t, sub) { return { st: "wait", title: t, sub: sub || meanwhile(P) }; };
+    if (!P.inGame) g = wait("你這一局在旁邊看", "下一局就可以一起玩。");
+    else if (ask === "accuse") g = accuseGuide(P);
+    else if (x.step === "ask") g = !mine ? wait(who + " 正在想要問什麼") : n >= P.asks ? { st: "go", title: "可以送出詢問了", sub: "按最下面的按鈕。想換對象，就點別的。" } :
+      { st: "go", title: !many ? "選一個對象來問" : n ? "再選一個對象" : "選兩個對象來問", sub: many ? "別人可以拿出提到其中一個的線索，張數不限；完全沒有人提供時，抽 " + P.drawNone + " 張。" : "別人可以拿出提到它的線索，和你交換。" };
+    else if (x.step === "offer") g = mine ? wait("等大家決定要不要給你線索") : x.answered.indexOf(me) >= 0 ? wait(x.myOffer && x.myOffer.length ? "已經拿出線索 " + x.myOffer.map(num).join("、") + "，等 " + who + " 決定" : "這次不提供，等其他人回應") :
+      !x.canOffer.length ? wait("你手上沒有他需要的線索", "過幾秒會自動回應，其他人不會知道。") :
+      n ? { st: "may", title: "按最下面的按鈕拿出來", sub: "對方只看得到" + (many ? "總" : "") + "點數。" + (many ? "可以再多選幾張。" : "想換一張，就點別張。") } :
+      { st: "may", title: "要不要拿線索和 " + who + " 換？", sub: "要和" + asked(P, "或") + "有關。成交的話，你會換到" + (many ? "總" : "") + "點數相同以上的新線索。" };
+    else {
+      var cur = x.offers.filter(function (o) { return o.from === pick; })[0], gap = cur ? cur.cost - cost(P, paid(cur.from)) : 0;
+      g = !mine ? wait(who + " 正在選要和誰交換") : !cur ? { st: "go", title: "選要和誰換", sub: "現在只看得到點數。" + (many ? "可以同時和好幾個人換。" : "") } :
+        gap > 0 ? { st: "go", title: "選要付給 " + U().N(cur.from) + " 的線索", sub: "還差 " + gap + " 點。付出去的內容，你還是看得到。" } : { st: "go", title: "可以交換了", sub: many && x.offers.length > 1 ? "按最下面的按鈕，或再選一個人一起換。" : "按最下面的按鈕。" };
+    }
+    g.rail = ["詢問", "回應", "交換"]; g.i = { ask: 0, offer: 1, choose: 2 }[x.step]; g.clock = true;
+    return nowBar(g);
+  }
+
+  // ── 操作教學：四個步驟，畫面跟著切換、框出位置；看過或跳過就不再自動出現 ──
+  var SEEN = "mk_my_tour", seen = null;
+  function seenTour(k, set) {
+    if (!seen) { try { seen = JSON.parse(localStorage.getItem(SEEN) || "{}") || {}; } catch (e) { seen = {}; } }
+    if (set) { seen[k] = 1; try { localStorage.setItem(SEEN, JSON.stringify(seen)); } catch (e) {} }
+    return !!seen[k];
+  }
+  var NOTE_TIP = "點格子做記號：✗ 是排除，○ 是確定。系統不會自動幫你排除，筆記也只有你看得到。";
+  function tourSteps(P) {
+    var again = "這個教學之後可以在「規則」頁再看一次。";
+    return P.kind === "mytrade" ? [
+      ["看最上面這一格", "這裡會寫現在輪到誰、你要做什麼，黃色就是輪到你。要按的按鈕都在最下面。教學時倒數照常進行，急的話可以先跳過。", "clue", ".tb-now"],
+      ["輪流問，互相換", "輪到你時，問" + (P.asks > 1 ? "兩" : "一") + "個對象。別人拿出線索，你用點數相同以上的線索換；換之前只看得到點數。", "clue", ".my-who"],
+      ["換到就記筆記", NOTE_TIP + "「檔案」會照人物和房間整理你的線索。", "note", ".my-tbl"],
+      ["想通了就指控", "任何時候都可以按「提出指控」，第一個" + items(P) + "項全對的人贏。說錯要公開自己的一張線索，並停一次詢問。" + again, "clue", ".my-acc-go"],
+    ] : [
+      ["取得線索", "點一張線索，再點一次就取得。取得前只看得到種類和費用；花費越少，評級越高。", "clue", ".my-offers"],
+      ["記在筆記", NOTE_TIP, "note", ".my-tbl"],
+      ["對照檔案", "點房間、人物或物件，會列出手上提到它的線索。筆記標 ○ 的人和物件，會出現在地圖上。", "file", ".my-map"],
+      ["提出指控", "想通了就按「提出指控」，" + items(P) + "項都要對。說錯會降一級評級，也不會告訴你錯在哪裡。" + again, "clue", ".my-acc-go"],
+    ];
+  }
+  function tourCard(P) {
+    if (!tour) return "";
+    var all = tourSteps(P), t = all[tour - 1], last = tour === all.length;
+    return '<section class="my-tour" aria-label="操作教學"><b><i>' + tour + "／" + all.length + "</i>" + t[0] + "</b><p>" + t[1] + '</p><div class="row">' + (last ? "" : btn("tour", "跳過教學", "end", "")) + btn("tour", last ? "開始玩" : "下一步", last ? "end" : String(tour + 1), "primary") + "</div></section>";
+  }
+  function root(P) { return '<div class="mys' + (tour ? " tour-" + (P.kind === "mytrade" ? "t" : "s") + tour : "") + '">'; }
+  function goTour(P, v) {
+    ask = ""; look = ""; pick = P.kind === "mytrade" ? pick : "";
+    if (v === "end") { tour = 0; tab = "clue"; seenTour(P.kind, true); setTimeout(function () { window.scrollTo(0, 0); }, 0); return; }
+    tour = Number(v) || 1; tab = tourSteps(P)[tour - 1][2];
+    reveal(P);
+  }
+  // 捲到框出來的地方，讓教學卡片和它同時看得到；本來就看得到的話停在最上面
+  function reveal(P) {
+    setTimeout(function () {
+      if (!tour) return;
+      var el = document.querySelector(".mys " + tourSteps(P)[tour - 1][3]), c = document.querySelector(".mys .my-tour"); if (!el || !c) return;
+      var y = el.getBoundingClientRect().top + window.pageYOffset;
+      window.scrollTo(0, tour === 1 && y < window.innerHeight - 170 ? 0 : Math.max(0, y - c.offsetHeight - 28));
+    }, 30);
+  }
+
   // ═════════ 交換線索 ═════════
-  function nm(P, id) { return id === S().me ? "你" : U().N(id); }
   var ANY = "accomplice:any";
   function keyOf(s) { return s.kind + ":" + s.id; }
   function asked(P, w) { return P.ex.subjects.map(function (s) { return "「" + esc(subj(P, keyOf(s))) + "」"; }).join(w); }
@@ -18021,10 +18135,10 @@ MKHost.prototype.flush = function () {
   function action(P) {
     var x = P.ex, me = S().me, mine = x.turn === me, h = "";
     bar = ""; // 輪到自己時，當下要按的按鈕固定在畫面底部
-    if (!P.inGame) return '<p class="muted">你這一局在旁邊看。</p>';
+    if (!P.inGame) return "";
     if (x.step === "ask") {
       if (!mine) return "";
-      h += '<div class="card my-do"><p class="muted small-t">' + (P.asks > 1 ? "選兩個對象。其他人可以拿出提到其中一個的線索，張數不限，和你交換；完全沒有人提供時，你可以抽 " + P.drawNone + " 張。" : "選一個人物、" + esc(P.place.n) + (P.helper ? "、物件或共犯" : "或物件") + "。其他人可以拿出提到它的線索，和你交換。") + "</p>";
+      h += '<div class="card my-do">';
       [["person", P.people], ["room", P.rooms], ["object", P.weapons]].concat(P.helper ? [["accomplice", [{ id: "any", n: "共犯" }]]] : []).forEach(function (g) {
         h += '<div class="seg my-subj">' + g[1].map(function (o) { var k = g[0] + ":" + o.id; return '<button data-a="x.about" data-v="' + k + '" class="' + (picks.indexOf(k) >= 0 ? "on" : "") + '">' + esc(o.n) + "</button>"; }).join("") + "</div>";
       });
@@ -18033,19 +18147,17 @@ MKHost.prototype.flush = function () {
       return h + "<p>" + btn("draw", x.archive ? "不問，抽一張（檔案櫃剩 " + x.archive + " 張）" : "檔案櫃空了，這次跳過", null, "ghost small") + "</p></div>";
     }
     if (x.step === "offer") {
-      if (mine) return '<div class="card my-do"><b>等大家決定要不要給你線索…</b></div>';
-      if (x.answered.indexOf(me) >= 0) return '<div class="card my-do"><b>' + (x.myOffer && x.myOffer.length ? "已經拿出線索 " + x.myOffer.map(num).join("、") + "，等 " + nm(P, x.turn) + " 決定" : "你選擇不提供") + "</b></div>";
-      if (!x.canOffer.length) return '<div class="card my-do"><b>你手上沒有他還沒看過的相關線索</b><p class="muted small-t">過幾秒會自動回應，其他人不會知道。</p></div>';
+      if (mine || x.answered.indexOf(me) >= 0 || !x.canOffer.length) return "";
       var many = P.asks > 1;
-      h += '<div class="card my-do"><b>要拿' + (many ? "出" : "一張") + "和" + asked(P, "或") + "有關的線索來換嗎？</b><p class=\"muted small-t\">" + (many ? "可以拿好幾張。對方現在只看得到總點數。成交的話，你會換到總點數相同以上、你沒看過的線索。" : "對方現在只看得到點數。成交的話，你會換到相同點數以上、你沒看過的線索。") + '</p><div class="my-pick">' + x.canOffer.map(function (id) { return row(P, card(P, id), { act: "offpick", on: picks.indexOf(id) >= 0 }); }).join("") + "</div>";
+      h += '<div class="card my-do"><b>你有這些線索提到' + asked(P, "或") + '</b><div class="my-pick">' + x.canOffer.map(function (id) { return row(P, card(P, id), { act: "offpick", on: picks.indexOf(id) >= 0 }); }).join("") + "</div>";
       bar = btn("offno", "這次不提供", null, "") + btn("offgo", !picks.length ? "選要拿出的線索" : many ? "拿出 " + picks.length + " 張（" + cost(P, picks) + " 點）" : "拿出這張", null, "primary", !picks.length);
       return h + "</div>";
     }
     if (x.step === "choose") {
-      if (!mine) return '<div class="card my-do"><b>' + nm(P, x.turn) + " 正在選要和誰交換…</b></div>";
-      var cur = x.offers.filter(function (o) { return o.from === pick; })[0], multi = P.asks > 1 && x.offers.length > 1;
+      if (!mine) return "";
+      var cur = x.offers.filter(function (o) { return o.from === pick; })[0];
       var on = x.offers.filter(function (o) { return paid(o.from).length; }), short = on.filter(function (o) { return cost(P, paid(o.from)) < o.cost; })[0];
-      h += '<div class="card my-do"><b>和' + asked(P, "或") + "有關，" + (multi ? "可以同時和好幾個人換" : "選一份來換") + '</b><div class="seg my-subj">' + x.offers.map(function (o) { var full = paid(o.from).length && cost(P, paid(o.from)) >= o.cost; return '<button data-a="x.from" data-v="' + esc(o.from) + '" class="' + (pick === o.from ? "on" : "") + '">' + (full ? "✓ " : "") + U().N(o.from) + " " + points(o.cost) + "</button>"; }).join("") + "</div>";
+      h += '<div class="card my-do"><b>他們拿出和' + asked(P, "或") + "有關的線索" + '</b><div class="seg my-subj">' + x.offers.map(function (o) { var full = paid(o.from).length && cost(P, paid(o.from)) >= o.cost; return '<button data-a="x.from" data-v="' + esc(o.from) + '" class="' + (pick === o.from ? "on" : "") + '">' + (full ? "✓ " : "") + U().N(o.from) + " " + points(o.cost) + "</button>"; }).join("") + "</div>";
       if (cur) {
         var used = {}, sum = cost(P, paid(cur.from));
         x.offers.forEach(function (o) { if (o.from !== cur.from) paid(o.from).forEach(function (id) { used[id] = o.from; }); });
@@ -18056,12 +18168,6 @@ MKHost.prototype.flush = function () {
       return h + "</div>";
     }
     return "";
-  }
-  function headOf(P) {
-    var x = P.ex, me = S().me;
-    if (x.turn === me) return x.step === "ask" ? "輪到你詢問" : x.step === "choose" ? (P.asks > 1 ? "輪到你決定和誰換" : "輪到你選一份") : "你問了" + asked(P, "和");
-    if (x.step === "offer" && P.inGame && x.answered.indexOf(me) < 0 && x.canOffer.length) return "輪到你回應 " + U().N(x.turn);
-    return x.step === "ask" ? U().N(x.turn) + " 正在想要問什麼" : U().N(x.turn) + " 問了" + asked(P, "和");
   }
   function tabs(list) { return '<div class="seg my-tabs" role="tablist">' + list.map(function (t) { return '<button role="tab" aria-selected="' + (tab === t[0]) + '" class="' + (tab === t[0] ? "on" : "") + '" data-a="x.tab" data-v="' + t[0] + '">' + t[1] + "</button>"; }).join("") + "</div>"; }
   // 各自調查的限時：共用的倒數只顯示秒數，這裡自己顯示幾分幾秒
@@ -18080,9 +18186,10 @@ MKHost.prototype.flush = function () {
       if (k !== stepKey) { stepKey = k; pick = x.step === "choose" && x.offers.length === 1 ? x.offers[0].from : ""; picks = []; pay = {}; }
       var w = x.wrong[s.me] || 0;
       if (String(w) !== key) { if (key !== "" && w > Number(key)) { U().toast("指控不正確"); ask = ""; } key = String(w); }
-      var h = '<div class="mys">';
+      if (P.step === "over") tour = 0;
+      var h = root(P);
       if (P.step === "over") return h + ending(P) + solution(P) + "</div>";
-      h += '<div class="head">' + headOf(P) + "</div>" + U().timerBar() + seats(P);
+      h += tradeGuide(P) + tourCard(P) + seats(P);
       if (P.last) h += '<p class="my-last" aria-live="polite">' + esc(P.last.text) + "</p>";
       if (ask === "accuse") return h + accuseForm(P) + "</div>";
       if (ask === "giveup") return h + '<div class="card"><b>要結束這一局，公布解答嗎？</b><div class="muted small-t">所有人都會看到答案，這一局沒有人獲勝。</div><div class="row" style="margin-top:8px">' + btn("ask", "繼續玩", "", "") + btn("wrap", "公布解答", null, "bad") + "</div></div></div>";
@@ -18092,7 +18199,7 @@ MKHost.prototype.flush = function () {
       else if (tab === "file") h += fileTab(P);
       else if (tab === "rule") h += rulesTab(P);
       else h += '<ul class="my-got">' + x.clues.slice().reverse().sort(function (a, b) { return (P.fresh.indexOf(b.id) >= 0) - (P.fresh.indexOf(a.id) >= 0); }).map(function (c) { return row(P, c); }).join("") + "</ul>";
-      if (P.inGame) h += bar ? '<div class="row">' + btn("ask", "提出指控", "accuse", "") + '</div><div class="stick-bar my-bar">' + bar + "</div>" : '<div class="stick-bar">' + btn("ask", "提出指控", "accuse", "primary") + "</div>";
+      if (P.inGame) h += bar ? '<div class="row my-acc-go">' + btn("ask", "提出指控", "accuse", "") + '</div><div class="stick-bar my-bar">' + bar + "</div>" : '<div class="stick-bar my-acc-go">' + btn("ask", "提出指控", "accuse", "primary") + "</div>";
       return h + (s.hostId === s.me ? "<p>" + btn("ask", "大家都想不出來，公布解答", "giveup", "ghost small") + "</p>" : "") + "</div>";
     },
     click: function (a, v) {
@@ -18119,32 +18226,34 @@ MKHost.prototype.flush = function () {
       load(P);
       var now = P.caseId + P.step + (P.mine ? P.mine.done : ""); // 破案、結算時捲回最上面，先看到評級
       if (now !== stage) { if (stage.indexOf(P.caseId) === 0) setTimeout(function () { window.scrollTo(0, 0); }, 0); stage = now; }
-      var m = P.mine, s = S(), h = '<div class="mys">';
+      if (P.step === "over" || (P.mine && P.mine.done)) tour = 0;
+      var m = P.mine, s = S(), h = root(P);
       if (P.step === "over") return h + ending(P) + solution(P) + "</div>";
       if (!m) return h + '<div class="head">大家正在調查</div>' + others(P) + "</div>";
       var k = m.wrong + "|" + m.done;
-      if (k !== key) { if (key && m.wrong > Number(key.split("|")[0]) && !m.done) U().toast("指控不正確，再查查看"); key = k; ask = ""; }
+      if (k !== key) { if (key && m.wrong > Number(key.split("|")[0]) && !m.done) U().toast("指控不正確，再查查看"), redo = true; key = k; ask = ""; }
       if (m.done) {
         h += '<div class="head">' + (m.done === "-" ? "這個案件的解答" : "破案了！評級 " + m.done) + '</div><p class="muted">其他人還在調查，先不要說出答案。</p>' + others(P);
         if (s.hostId === s.me) h += "<p>" + btn("wrap", "不等了，直接結算", null, "small") + "</p>";
         return h + solution(P) + "</div>";
       }
-      h += '<div class="head">' + esc(P.levelName) + "案件調查中</div>" + others(P);
+      h += soloGuide(P) + tourCard(P) + others(P);
       h += '<div class="my-stat"><span>已花費 <b>' + (P.budget - m.left) + "</b></span><span>目標 <b>" + P.target + "</b> 以內</span><span>指控失敗 <b>" + m.wrong + "</b></span>" + (P.limit && s.timerEndsAt ? '<span>剩下 <b data-my-end="' + s.timerEndsAt + '">' + remain(s.timerEndsAt).t + "</b></span>" : "") + "</div>";
       if (ask === "accuse") return h + accuseForm(P) + "</div>";
       if (ask === "giveup") return h + '<div class="card"><b>要直接看解答嗎？</b><div class="muted small-t">看了解答，這個案件就算沒有破案。</div><div class="row" style="margin-top:8px">' + btn("ask", "繼續調查", "", "") + btn("giveup", "看解答", null, "bad") + "</div></div></div>";
       h += tabs([["clue", "線索"], ["note", "筆記"], ["file", "檔案"], ["rule", "規則"]]);
       h += tab === "note" ? notesTab(P) : tab === "file" ? fileTab(P) : tab === "rule" ? rulesTab(P) : cluesTab(P);
-      h += '<div class="stick-bar">' + btn("ask", "提出指控", "accuse", "primary") + "</div>";
+      h += '<div class="stick-bar my-acc-go">' + btn("ask", "提出指控", "accuse", "primary") + "</div>";
       return h + '<p>' + btn("ask", "查不出來，看解答", "giveup", "ghost small") + "</p></div>";
     },
     click: function (a, v) {
       var P = S().party, m = P.mine;
       if (a === "tab") tab = v;
+      else if (a === "tour") goTour(P, v);
       else if (a === "look") look = look === v ? "" : v;
-      else if (a === "note") { notes[v] = { "": "x", x: "o", o: "" }[notes[v] || ""]; if (!notes[v]) delete notes[v]; save(); }
+      else if (a === "note") { notes[v] = { "": "x", x: "o", o: "" }[notes[v] || ""]; if (!notes[v]) delete notes[v]; redo = false; if (P.fresh) freshNoted = P.fresh.join(); save(); }
       else if (a === "clear") { notes = {}; save(); }
-      else if (a === "offer") { if (pick === v) { pick = ""; return U().send("buy", { offer: v }); } pick = v; }
+      else if (a === "offer") { if (pick === v) { pick = ""; redo = false; return U().send("buy", { offer: v }); } pick = v; }
       else if (a === "ask") ask = v;
       else if (a === "sel") { var i = v.indexOf(":"), k = v.slice(0, i); sel[k] = v.slice(i + 1); if (k === "who" && sel.why) { var p = P.people.filter(function (x) { return x.id === sel.who; })[0]; if (p.m.indexOf(sel.why) < 0) sel.why = ""; }
         if (sel.helper && !partners(P).some(function (x) { return x.id === sel.helper; })) sel.helper = ""; }
