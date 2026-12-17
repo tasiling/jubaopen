@@ -51,6 +51,7 @@ python3 build.py --url http://localhost:8800 --key test-key \
 bun test/fakefb.js 8800 /tmp/mk2dist &       # 假的 Firebase
 python3 test/e2e.py                          # 瀏覽器整合測試
 python3 test/e2e_fs4.py                      # 風聲的膽量和絕招（從畫面上按）
+python3 test/e2e_fs6.py                      # 風聲的雙色牌、新功能牌、收下那一刻的絕招、跟著角色走的任務
 python3 test/e2e_handy.py                    # 手機操作（捲動、提示、固定按鈕列）
 python3 test/playthrough.py 8800 a uno,dice  # 三支手機亂玩，找卡住和按不到的地方
 ```
@@ -86,5 +87,14 @@ sh test/run_intro.sh                         # 開場標題的整合測試
 - 真人已經沒事可做（吃飽了、棄牌了）用 `idle`，快一點，免得乾等。
 - 房主可以選「快、普通、慢、很慢」（`PACE`：0.6、1、1.6、2.4 倍），等待室和遊戲中都能改，下次開房間會記得。新遊戲要在等待室寫對大約幾秒，就把它加進 `PACE_KIND`。
 - 風聲有自己的時間（`fsPlay`、`fsNext`、`fsPass`、`fsReact`、`fsDeny`）：截獲一定要比收情報早決定，識破不能超過真人的 6 秒。
+
+## 風聲的規則重點（改程式前先看）
+
+- **牌的顏色** `c`：`R`、`B`、`K`，雙色牌是兩個字母 `RB`、`RK`、`BK`。判斷顏色一律用 `has(c, "K")`，不要用 `===`；`count` 是某種顏色幾張（雙色兩邊都算），`trueN` 是真情報幾張（雙色算 1 張）。
+- **先看獲勝、再看死亡**：同時湊滿三張自己的顏色和三張假情報，算獲勝。
+- **神秘人的任務跟著角色走**：`FS_MISSIONS[角色]`，做過的事記在 `ms.st`，判定在 `misDone`。加角色時，任務、進度 `progOf`、電腦的 `misLeft`／`misOf` 要一起加。
+- **收下的那一刻**（`ms.step === "react"`）：絕招有 `r` 的角色可以馬上用，沒有人能用就直接往下走。
+- **電腦**：知道對方是隊友就不會塞假情報、知道是敵人就不會送他的顏色（`wrongSend`）；記仇只在不確定身分時有作用，而且每回合會淡掉（`grudgeOf`、`coolDown`）。
+- 改了牌組、角色或任務後跑 `bun test/fs_balance.js`，神秘人每個任務的勝率大約在兩成到四成。
 - 測試站預設一半的時間，`python3 build.py … --think 1` 可以用正式站的速度。
 - 測試：`bun test/think.test.js`（會自動找出所有可以加電腦的遊戲）。

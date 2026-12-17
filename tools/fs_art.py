@@ -1,5 +1,6 @@
 """風聲：把美術原圖整理成網頁用的檔案，輸出到 src/fs/img/ 和 src/fs/icons.js。
 用法：python3 tools/fs_art.py <角色01> <角色02> <角色03> <功能牌04> <圖示透明底>
+      python3 tools/fs_art.py --more <第二批功能牌>
 人像：去掉紙張的黃色，變成和介面一樣的中性黑白；c-* 是座位用的頭像，p-* 是挑角色和資料用的大圖。"""
 import json
 import pathlib
@@ -55,23 +56,36 @@ def portraits():
             save("p-%s.webp" % k, cv2.resize(cell, (460, 460), interpolation=cv2.INTER_AREA), 66)
 
 
+def func_art(a, name, out=None):
+    """一格功能牌：裁掉黑邊、補成正方形，亮度變成透明度（白色圖案、透明底）"""
+    ys, xs = np.where(a > .16)
+    a = a[max(0, ys.min() - 6):ys.max() + 7, max(0, xs.min() - 6):xs.max() + 7]
+    m = max(a.shape)
+    sq = np.zeros((m, m), np.float32)
+    oy, ox = (m - a.shape[0]) // 2, (m - a.shape[1]) // 2
+    sq[oy:oy + a.shape[0], ox:ox + a.shape[1]] = a
+    sq = cv2.resize(sq, (208, 208), interpolation=cv2.INTER_AREA)
+    sq = np.clip((sq - .03) / .9, 0, 1) ** .72
+    o = np.full((208, 208, 4), 255, np.uint8)
+    o[..., 3] = (sq * 255).astype(np.uint8)
+    Image.fromarray(o).save((out or OUT) / ("f-%s.webp" % name), quality=70, alpha_quality=72)
+
+
 def functions():
     g = rd(S[3], cv2.IMREAD_GRAYSCALE).astype(np.float32) / 255
     n = g.shape[0] / 3
     for i, k in enumerate("lock skip grab back peek burn deny probe rumor".split()):
         r, c = divmod(i, 3)
-        a = g[int(r * n):int((r + 1) * n), int(c * n):int((c + 1) * n)]
-        ys, xs = np.where(a > .16)
-        a = a[max(0, ys.min() - 6):ys.max() + 7, max(0, xs.min() - 6):xs.max() + 7]
-        m = max(a.shape)
-        sq = np.zeros((m, m), np.float32)
-        oy, ox = (m - a.shape[0]) // 2, (m - a.shape[1]) // 2
-        sq[oy:oy + a.shape[0], ox:ox + a.shape[1]] = a
-        sq = cv2.resize(sq, (208, 208), interpolation=cv2.INTER_AREA)
-        sq = np.clip((sq - .03) / .9, 0, 1) ** .72
-        o = np.full((208, 208, 4), 255, np.uint8)
-        o[..., 3] = (sq * 255).astype(np.uint8)
-        Image.fromarray(o).save(OUT / ("f-%s.webp" % k), quality=70, alpha_quality=72)
+        func_art(g[int(r * n):int((r + 1) * n), int(c * n):int((c + 1) * n)], k)
+
+
+def more(sheet):
+    """第二批功能牌（2 欄 2 列）：增援、掉包、機密文件；秘密下達是備用的，先放在 dev/"""
+    g = rd(sheet, cv2.IMREAD_GRAYSCALE).astype(np.float32) / 255
+    n = g.shape[0] / 2
+    for i, k in enumerate("aid swap file order".split()):
+        r, c = divmod(i, 2)
+        func_art(g[int(r * n):int((r + 1) * n), int(c * n):int((c + 1) * n)], k, ROOT / "dev" if k == "order" else None)
 
 
 # 圖示：6 欄 7 列，描成向量（圖示角度分明，用折線就夠）
@@ -120,9 +134,12 @@ def icons():
     print("圖示", len(js) // 1024, "KB", {k: len(v) for k, v in out.items()})
 
 
-portraits()
-functions()
-icons()
+if S[0] == "--more":
+    more(S[1])
+else:
+    portraits()
+    functions()
+    icons()
 for p in "cpfb":
     f = list(OUT.glob(p + "*"))
     print(p, len(f), sum(x.stat().st_size for x in f) // 1024, "KB")

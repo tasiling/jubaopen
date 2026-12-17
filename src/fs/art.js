@@ -8,7 +8,10 @@ zhi:'<path d="M8 110h92V82l46 38-46 38v-28H8z"/><path d="M80 34h104l22 22v128l-2
 wen:'<path d="M30 26h180v118l-38 30H68l-38-30zm22 22v86l24 18h88l24-18V48z" fill-rule="evenodd"/><path d="M76 70h88v16H76zM76 104h60v16H76zM62 194h116l-18 20H80z"/>',
 cards:'<path d="M88 22h122v172H88zm20 20v132h82V42z" fill-rule="evenodd"/><path d="M66 46l-40 12 36 160 60-14-8-18-38 8L52 72l14-4z"/>',
 vol:'<path d="M18 86h46l58-46v160l-58-46H18z"/><path d="M150 78q34 42 0 84l14 12q44-54 0-108zM182 46q62 74 0 148l15 12q72-86 0-172z"/>',
-menu:'<path d="M24 56h192v20H24zM24 110h192v20H24zM24 164h192v20H24z"/>'};
+menu:'<path d="M24 56h192v20H24zM24 110h192v20H24zM24 164h192v20H24z"/>',
+'f-aid':'<path d="M12 104C12 46 60 10 120 10s108 36 108 94q-27-22-54 0-27-22-54 0-27-22-54 0-27-22-54 0z"/><path d="M24 112l66 42 8-10-56-40zM216 112l-66 42-8-10 56-40z"/><path d="M78 150h84v28H78zM78 186h34v44H78zM128 186h34v44h-34z"/>',
+'f-swap':'<path d="M44 92h22V74l10-10h44l10 10v18h22v84H44zm36 0h36V78H80z" fill-rule="evenodd"/><path d="M162 92h34v84h-34zM178 78h14v8h-14z" opacity=".55"/><path d="M62 46Q120 2 178 38l12-18 12 50-50-4 14-14Q118 26 76 58zM178 198q-58 40-116 6l-12 18-12-50 50 4-14 14q46 24 90-4z"/>',
+'f-file':'<path d="M60 22l96-12 6 40H54zM96 34l104-8 4 24h-96z" opacity=".6"/><path d="M14 58h84l16 20h112v36h-78a30 30 0 0 0-56 0H14zM14 130h76a30 30 0 0 0 20 22v76H14zM226 130h-76a30 30 0 0 1-20 22v76h96z" /><circle cx="120" cy="126" r="18"/>'};
   // 圖示放成一份共用的圖庫，畫面上只引用名字，重畫時比較輕
   var lib = document.createElement("div"); lib.hidden = true; lib.style.display = "none";
   lib.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg">' + Object.keys(Object.assign({}, IC, SM)).map(function (k) { return '<symbol id="fzi-' + k + '" viewBox="0 0 240 240">' + (SM[k] || '<path fill-rule="evenodd" d="' + IC[k] + '"/>') + "</symbol>"; }).join("") + "</svg>";

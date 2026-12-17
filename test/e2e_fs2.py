@@ -38,7 +38,7 @@ with sync_playwright() as pw:
     b.click('[data-a="x.ready"]'); check(wait_for(lambda: a.locator(".fz-ident").count() == 1 and b.locator(".fz-ident").count() == 1), "兩個人都準備好，一起進到身分頁")
     check("秘密身分" in a.inner_text(".fz-ident") or "祕密身分" in a.inner_text(".fz-ident"), "身分頁只講自己的身分和目標")
     for p in (a, b): p.click('[data-a="x.seen"]'); p.wait_for_selector(".fs-pick")
-    check(a.locator(".fs-tab").count() == 2 and a.locator(".fz-pick .fs-sk").count() == 2 and any(k in a.inner_text(".fz-pick") for k in ("自動發動", "按按鈕使用", "把手牌當", "傳情報時")), "挑角色時一次看一位，寫出技能怎麼用")
+    check(a.locator(".fs-tab").count() == 2 and a.locator(".fz-pick .fs-sk").count() == 3 and any(k in a.inner_text(".fz-pick") for k in ("自動發動", "按按鈕使用", "把手牌當", "傳情報時")), "挑角色時一次看一位，寫出技能、絕招和神秘人的任務")
     n0 = a.inner_text(".fz-ds strong"); a.locator(".fs-tab").nth(1).click(); check(wait_for(lambda: a.inner_text(".fz-ds strong") != n0 and a.inner_text(".fz-ds strong") in a.inner_text(".fs-pick")), "切到另一位，按鈕跟著換名字")
     # 座位固定成 弟弟、電腦、電腦、全零：弟弟傳的情報先到電腦面前，才輪得到全零的黑貓截獲
     a.evaluate("() => MK_TEST_ROOM((r) => { const ms = r.ms, pa = r.players[0].id, pb = r.players[1].id; ms.order = [pb].concat(ms.order.filter(p => p !== pa && p !== pb), [pa]); })")

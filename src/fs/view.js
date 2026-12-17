@@ -5,13 +5,15 @@
 (function () {
   var T = window.MK_TB, U = window.MK_UI, V = (window.MK_VIEWS = window.MK_VIEWS || {}), esc = T.esc, btn = T.btn, A = window.MK_FS, B = window.MK_FSB, ic = A.ic;
   var fs = { card: null, need: null, tailor: [], intro: null, seen: null, pk: 0 };
-  var FC = { R: "#FF4FA8", B: "#3AC8FF", K: "#DDE5E8", G: "#B98BFF" }, IDS = ["R", "B", "G"], IDN = { R: "紅方", B: "藍方", G: "神秘人" }, CN = { R: "紅情報", B: "藍情報", K: "假情報" };
+  var FC = { R: "#FF4FA8", B: "#3AC8FF", K: "#DDE5E8", G: "#B98BFF" }, IDS = ["R", "B", "G"], IDN = { R: "紅方", B: "藍方", G: "神秘人" }, CN = { R: "紅情報", B: "藍情報", K: "假情報", RB: "紅藍雙色", RK: "紅黑雙色", BK: "藍黑雙色" }, C1 = { R: "紅", B: "藍", K: "假" };
   // 技能類型：要自己按、把牌當別的牌用、傳情報時用、自動發動
   var SKT = { pianist: "btn", tailor: "btn", priest: "btn", blackcat: "as", captain: "as", gardener: "as", decoder: "as", chief: "as", postman: "send", driver: "send", doctor: "auto", dancer: "auto", nightingale: "auto", shopkeeper: "auto", reporter: "auto", butler: "auto", student: "auto", actress: "auto" };
   var SKN = { btn: "按按鈕使用", as: "把手牌當別的牌用", send: "傳情報時使用", auto: "自動發動" }, WHEN = { turn: "你的回合", mine: "情報在你面前", flow: "情報在別人面前", pass: "情報傳遞中" };
   var SKI = { pianist: "wave", tailor: "f-burn", priest: "f-peek", blackcat: "f-grab", captain: "f-back", gardener: "f-skip", decoder: "eye", chief: "f-lock", postman: "plane", driver: "f-back", doctor: "idok", dancer: "take", nightingale: "cards", shopkeeper: "cards", reporter: "f-probe", butler: "idok", student: "wen", actress: "G" };
   // 狀態框裡用的短說明：一行放得下
-  var SH = { lock: "這回合他一定要收", skip: "他不能收", grab: "搶到自己面前", back: "改往反方向傳", peek: "先偷看內容", burn: "燒掉一張假情報", deny: "讓牌失效", probe: "看他摸牌或棄牌", rumor: "每人挑一張收下" };
+  var SH = { lock: "這回合他一定要收", skip: "他不能收", grab: "搶到自己面前", back: "改往反方向傳", peek: "先偷看內容", burn: "燒掉一張假情報", deny: "讓牌失效", probe: "看他摸牌或棄牌", rumor: "每人挑一張收下", aid: "摸牌", file: "摸牌", swap: "換掉這份情報" };
+  // 別人（或自己）剛收下情報的那一刻能用的絕招：效果的短說明
+  var RE = { gardener: "馬上燒掉這一張", blackcat: "把這一張拿到自己面前", chief: "用一張黑色手牌栽贓給他", tailor: "把一張假情報移給別人", actress: "燒掉自己的一張假情報" };
   function me() { return T.S().me; }
   function rr() { T.ui().render(); }
   function clean(t) { return esc(String(t || "").replace(/🤖\s*/g, "")); } // 電腦的機器人圖示只放在頭像旁邊，文字裡不重複
@@ -19,11 +21,20 @@
   function N(P, p) { return p === me() ? "你" : bare(P, p); }
   function who2(P, id) { return P.idName[id] + (id === "G" ? "" : "（" + IDN[id] + "）"); }
   function lb(i, t) { return ic(i) + t; } // 按鈕文字前面加圖示
-  function cnt(X, c) { return X.intel.filter(function (x) { return x.c === c; }).length; }
+  // 顏色：雙色牌是兩個字母，兩種顏色都算
+  function has(c, x) { return c.indexOf(x) >= 0; }
+  function cnt(X, c) { return X.intel.filter(function (x) { return has(x.c, c); }).length; }
+  function ci(c) { return c.length > 1 ? '<span class="fz-duo">' + ic(c.charAt(0)) + ic(c.charAt(1)) + "</span>" : ic(c); } // 顏色圖示
+  function em(c) { return c.length > 1 ? '<em class="duo">' + c.split("").map(function (x) { return '<i class="c' + x + '">' + ic(x) + C1[x] + "</i>"; }).join("") + "</em>" : '<em class="c' + c + '">' + ic(c) + CN[c] + "</em>"; } // 顏色標籤
+  // 我收下這張會怎樣
+  function effect(P, c) {
+    var X = P.players[me()], L = c.split(""), win = L.some(function (x) { return x === P.me.id && cnt(X, x) >= 2; }), die = !win && has(c, "K") && cnt(X, "K") >= 2, sv = (P.me.char === "actress" || P.me.char === "tailor") && (P.me.nerve || 0) + 1 >= P.chars[P.me.char].u.c && die;
+    return { win: win, die: die, save: sv, sub: win ? "收下就獲勝！" : sv ? "第 3 張，要馬上用絕招" : die ? "第 3 張假情報，會死亡！" : L.length > 1 ? L.map(function (x) { return C1[x] + "變 " + (cnt(X, x) + 1) + " 張"; }).join("、") : (c === "K" ? "假情報" : P.colName[c]) + "變成 " + (cnt(X, c) + 1) + " 張" };
+  }
   function as(P, card, f) { // 這張手牌現在能不能當 f 用（含角色技能）
     if (card.f === f) return true;
     var M = P.me, ch = M.char, t = M.turnNo, u = M.used || {};
-    if (f === "grab" && ch === "blackcat" && card.c === "K" && u.blackcat !== t) return true;
+    if (f === "grab" && ch === "blackcat" && has(card.c, "K") && u.blackcat !== t) return true;
     if (f === "back" && ch === "captain" && u.captain !== t) return true;
     if (f === "skip" && ch === "gardener" && card.c !== "K" && u.gardener !== t) return true;
     if (ch === "decoder" && ((f === "deny" && card.f === "peek") || (f === "peek" && card.f === "deny"))) return true;
@@ -37,7 +48,7 @@
     return '<small class="fs-pe">' + g("d", "摸") + g("x", "棄") + "</small>";
   }
   function cardHtml(P, c, attrs, cls) {
-    return '<button type="button" class="fs-card c' + c.c + (c.pe ? " pe " : " ") + (cls || "") + '"' + (attrs || " disabled") + '><span class="m">' + ic(c.m) + P.methodName[c.m] + "</span>" + A.art(c.f) + "<b>" + esc(P.funcs[c.f].n) + "</b>" + (c.pe ? peHtml(c.pe, P) : "") + "<em>" + ic(c.c) + CN[c.c] + "</em></button>";
+    return '<button type="button" class="fs-card c' + c.c + (c.pe ? " pe " : " ") + (cls || "") + '"' + (attrs || " disabled") + '><span class="m">' + ic(c.m) + P.methodName[c.m] + "</span>" + A.art(c.f) + "<b>" + esc(P.funcs[c.f].n) + "</b>" + (c.pe ? peHtml(c.pe, P) : "") + em(c.c) + "</button>";
   }
   function nerve(n, max) { var t = ""; for (var i = 0; i < (max || 4); i++) t += '<i class="' + (i < n ? "on" : "") + '"></i>'; return '<span class="fs-nv" role="img" aria-label="膽量 ' + n + ' 點">' + t + "</span>"; }
   function chips(X) { // 面前收到的情報：三種各幾張，差一張就輸贏的加亮框
@@ -47,9 +58,14 @@
     function m(cls, icon, n, tag, d) { return '<div class="fs-sk' + cls + '">' + ic(icon) + '<div class="h"><b>「' + esc(n) + "」</b><em>" + tag + "</em></div><p>" + esc(d) + "</p></div>"; }
     return m("", SKI[k] || "wave", c.s, "技能・" + SKN[SKT[k]], c.d) + m(" u", "bolt", c.u.n, "絕招・" + c.u.c + " 點膽量", c.u.d);
   }
+  // 這個角色如果是神秘人要做什麼
+  function mission(P, k, mine) {
+    var m = (P.missions || {})[k]; if (!m || (P.split && !P.split[2])) return "";
+    return '<div class="fs-sk mis' + (mine ? " on" : "") + '">' + ic("G") + '<div class="h"><b>「' + esc(m.n) + "」</b><em>" + (mine ? "你的任務" : "如果是神秘人") + "</em></div><p>" + esc(m.d) + "</p></div>";
+  }
   function dossier(P, k) { // 角色檔案：掃描人像＋基本資料
     var c = P.chars[k], K = Object.keys(P.chars);
-    return '<div class="fz-ds">' + A.scan(k) + '<div class="nf"><small>角色 ' + ("0" + (K.indexOf(k) + 1)).slice(-2) + "／" + K.length + "・" + esc(c.g || "") + '</small><strong class="' + (c.n.length > 2 ? "l" : "") + '">' + esc(c.n) + "</strong><dl><div><dt>絕招消耗膽量</dt><dd>" + nerve(c.u.c, P.nerveMax) + "</dd></div><div><dt>絕招時機</dt><dd>" + WHEN[c.u.w] + "</dd></div></dl></div></div>";
+    return '<div class="fz-ds">' + A.scan(k) + '<div class="nf"><small>角色 ' + ("0" + (K.indexOf(k) + 1)).slice(-2) + "／" + K.length + "・" + esc(c.g || "") + '</small><strong class="' + (c.n.length > 2 ? "l" : "") + '">' + esc(c.n) + "</strong><dl><div><dt>絕招消耗膽量</dt><dd>" + nerve(c.u.c, P.nerveMax) + "</dd></div><div><dt>絕招時機</dt><dd>" + WHEN[c.u.w] + (c.u.r ? "<br>" + (c.u.r === "fake" ? "自己收下假情報時" : "別人收下真情報時") : "") + "</dd></div></dl></div></div>";
   }
 
   // ── 情報接下來會經過誰 ──
@@ -73,22 +89,24 @@
     }
     var fakes = P.order.some(function (p) { return P.players[p].alive && cnt(P.players[p], "K"); });
     if (mine) {
-      quick("probe", "試探", "查身分"); if (!P.lockT) quick("lock", "鎖定", "逼他收"); quick("rumor", "真偽莫辨", "大家挑牌"); if (fakes) quick("burn", "燒毀", "燒假情報");
+      quick("probe", "試探", "查身分"); if (!P.lockT) quick("lock", "鎖定", "逼他收"); quick("rumor", "真偽莫辨", "大家挑牌"); quick("aid", "增援", "摸牌"); quick("file", "機密文件", "摸牌"); if (fakes) quick("burn", "燒毀", "燒假情報");
       if (Me.char === "tailor" && u.tailor !== t && H.length >= 2 && fakes) out.more.push(btn("tailorMode", lb("f-burn", "「縫補」"), null, "sk", false, "棄 2 張燒假情報"));
       if (Me.char === "priest" && u.priest !== t && P.order.some(function (p) { return p !== M && P.players[p].alive && P.players[p].hand > H.length; })) out.more.push(btn("priestMode", lb("f-grab", "「告解」"), null, "sk", false, "拿別人 1 張"));
     }
     if (P.step === "pass" && F) {
       if (F.at === M) {
-        var c = F.card ? F.card.c : null, X = P.players[M], n = c ? cnt(X, c) + 1 : 0, nx = route(P)[0];
-        var sub = !c ? "放到你面前" : c === "K" ? (n >= 3 ? "第 3 張，會死亡！" : "假情報變成 " + n + " 張") : c === Me.id ? (n >= 3 ? "收下就獲勝！" : P.colName[c] + "變成 " + n + " 張") : P.colName[c] + "變成 " + n + " 張";
+        var c = F.card ? F.card.c : null, ef = c ? effect(P, c) : {}, nx = route(P)[0];
+        var sub = !c ? "放到你面前" : ef.sub;
         // 已經決定、在等別人確認的時候，只留「改成另一個」
-        if (F.hold !== "accept") out.main.push(btn("accept", lb("take", F.hold ? "改成接收" : "接收"), null, F.hold ? "line" : c === "K" ? "bad" : "go", false, sub));
+        if (F.hold !== "accept") out.main.push(btn("accept", lb("take", F.hold ? "改成接收" : "接收"), null, F.hold ? "line" : ef.die || c === "K" ? "bad" : "go", false, sub));
         if (!F.forced && F.hold !== "decline") out.main.push(btn("decline", lb("pass", F.hold ? "改成不收" : "不收"), null, "line", false, "傳給" + N(P, nx)));
         if (Me.char === "pianist" && u.pianist !== t && !F.card && F.m === "mi" && H.length) out.more.push(btn("listen", lb("wave", "「辨音」"), null, "sk", false, "棄 1 張偷看"));
         if (!F.card) quick("peek", "破譯", "偷看內容");
         if (F.m !== "zhi" && !F.seal && P.lockT !== M && F.from !== M) quick("back", "退回", "反方向傳");
+        if (P.turn !== M && !F.seal) quick("swap", "掉包", "換成你的牌");
       } else {
         if (P.turn !== M && P.ban !== M && !F.seal) quick("grab", "截獲", "搶過來收下", 1);
+        if (P.turn !== M && !F.seal) quick("swap", "掉包", "換掉這份", 1);
         if (F.m !== "zhi" && !F.seal && F.at !== F.from && F.at !== P.lockT && !F.forced) quick("skip", "調虎離山", "讓他不能收", 1);
       }
       if (fakes) quick("burn", "燒毀", "燒假情報");
@@ -97,9 +115,10 @@
       var dc = H.filter(function (x) { return as(P, x, "deny"); })[0];
       if (dc) { out.use.push("deny"); out.main.push('<button type="button" class="tbb go" data-a="x.denyQuick" data-v="' + dc.id + '"><span>' + ic("deny") + (dc.f === "deny" ? "打出【識破】" : "「拆封」：當【識破】") + "</span><small>" + (pd.denies % 2 ? "讓它恢復生效" : "讓它失效") + "</small></button>"); if (pd.no) out.main = []; else out.main.push(btn("nodeny", lb("next", "不識破"), null, "line", false, "馬上繼續")); }
     }
+    if (P.step === "react" && P.react && P.react.me && UL.ok) { out.hot++; out.main.push(btn("ultGo", lb("bolt", "「" + esc(P.chars[Me.char].u.n) + "」"), null, "go", false, "絕招・" + P.chars[Me.char].u.c + " 點膽量"), btn("noreact", lb("next", "不用"), null, "line", false, cnt(P.players[M], "K") >= 3 ? "會死亡" : "馬上繼續")); }
     if (P.step === "rescue" && P.rescue.doc === M) out.main.push(btn("rescue", lb("idok", "急救！"), "1", "go", false, "燒掉那張假情報"), btn("rescue", lb("next", "不救"), "0", "line"));
     if (F && F.let && F.at !== M && P.step === "pass") out.hot = -9; // 已經說過不插手
-    if (UL.ok) { var uB = P.chars[Me.char].u; out.hot++; out.more.push(btn("ultGo", lb("bolt", "「" + esc(uB.n) + "」"), null, "ult", false, "絕招・" + uB.c + " 點膽量")); }
+    if (UL.ok && P.step !== "react") { var uB = P.chars[Me.char].u; out.hot++; out.more.push(btn("ultGo", lb("bolt", "「" + esc(uB.n) + "」"), null, "ult", false, "絕招・" + uB.c + " 點膽量")); }
     if (P.step === "pass" && F && F.at !== M && out.hot > 0) {
       var far = F.m !== "zhi" && !F.forced;
       out.pass.push(btn("letgo", lb("next", "不插手"), null, "line", false, far ? "看下一位再說" : "馬上繼續")); if (far) out.pass.push(btn("letgo", lb("next", "整份不管"), "all", "line", false, "這份不再問我"));
@@ -114,7 +133,7 @@
     if (!Me || !Me.alive) { o.tag = Me ? "你出局了" : "觀戰中"; }
     if (P.step === "play") {
       if (P.turn === M) {
-        o.st = "go"; o.title = "點一張手牌"; o.sub = "要打出，還是當情報傳出去（每回合一定要傳一張）";
+        o.st = "go"; o.title = "點一張手牌"; o.sub = "打出，或當情報傳出去（每回合一定要傳）";
       } else { o.title = tn + "正在出牌"; o.sub = P.ban === M ? "這回合你不能接收情報" : P.lockT === M ? "你被鎖定了：情報傳到你面前，一定要收" : "等他把情報傳出來"; if (O.hot > 0) { o.st = "may"; o.sub = (P.lockT === M ? "你被鎖定了。" : "") + "你現在也能出手"; } }
     }
     if (P.step === "pass" && F) {
@@ -122,9 +141,9 @@
       if (F.at === M && F.hold) { o.title = F.hold === "accept" ? "你決定接收" : "你決定不收"; o.tag = "等大家確認"; o.sub = "等其他人看要不要插手" + (F.forced ? "" : "，現在還可以改"); }
       else if (F.at === M) {
         o.st = "go"; n = c ? cnt(P.players[M], c) : 0;
-        var end = c === "K" && n === 2 ? "會死亡" : c && c === Me.id && n === 2 ? "就獲勝" : "";
+        var ef = c ? effect(P, c) : {}, end = ef.win ? "就獲勝" : ef.save ? "" : ef.die ? "會死亡" : "";
         o.title = end ? (F.forced ? "這份一定要收，收下" : "收下這張") + end + "！" : F.forced ? "這份情報你一定要收" : c ? "是" + (c === "K" ? "假情報" : P.colName[c] + "情報") + "，要收嗎？" : "看不到內容，要收嗎？";
-        o.sub = F.forced ? (F.at === F.from ? "繞了一圈沒人收，回到你這裡" : "你被鎖定或被技能指定了") : c === "K" ? n === 2 ? "你已經有 2 張假情報" : "收滿 3 張會死亡，你已經有 " + n + " 張" : c ? (c === Me.id ? (n === 2 ? "你已經有 2 張" + P.colName[c] : "是你要的顏色") : Me.id === "G" ? "看看對你的任務有沒有幫助" : "不是你的顏色，但收下可以不讓別人拿到") : "可能是假情報。想想" + N(P, F.from) + "為什麼傳給你";
+        o.sub = F.forced ? (F.at === F.from ? "繞了一圈沒人收，回到你這裡" : "你被鎖定或被技能指定了") : !c ? "可能是假情報。想想" + N(P, F.from) + "為什麼傳給你" : ef.win ? "你已經有 2 張" + P.colName[Me.id] : ef.save ? "這是第 3 張假情報，收下後要馬上用「" + esc(P.chars[Me.char].u.n) + "」" : ef.die ? "你已經有 2 張假情報" : c === "K" ? "收滿 3 張會死亡，你已經有 " + n + " 張" : c.length > 1 ? "兩種顏色都算" + (has(c, "K") ? "，假情報會變成 " + (cnt(P.players[M], "K") + 1) + " 張" : "") + (has(c, Me.id) ? "，有你要的顏色" : "") : c === Me.id ? "是你要的顏色" : Me.id === "G" ? "看看對你的任務有沒有幫助" : "不是你的顏色，但收下可以不讓別人拿到";
       } else {
         var r = route(P), who = N(P, F.at);
         o.title = "情報在" + who + "面前"; o.sub = F.forced ? who + "一定要收" : P.lockT === M && r.indexOf(M) >= 0 ? "傳到你面前的話，你一定要收（被鎖定）" : r[0] === M ? who + "不收的話，就輪到你決定" : who + "正在決定要不要收"; if (F.held) o.sub = who + "已經決定了，等大家確認要不要插手";
@@ -139,6 +158,11 @@
     }
     if (P.step === "rumor" && P.rumor) { o.st = P.rumor.who === M ? "go" : "wait"; o.title = P.rumor.who === M ? "挑一張，收到自己面前" : "等" + N(P, P.rumor.who) + "挑牌"; o.sub = "真偽莫辨：每個人都要挑一張當情報收下"; }
     if (P.step === "rescue" && P.rescue) { o.st = P.rescue.doc === M ? "go" : "wait"; o.title = N(P, P.rescue.p) + "收到第 3 張假情報！"; o.sub = P.rescue.doc === M ? "要用急救救他嗎？" : "醫生正在決定要不要救"; }
+    if (P.step === "react" && P.react) {
+      var Rc = P.react, ud = Me && Me.char && P.chars[Me.char].u, mineR = Rc.by === M, dying = mineR && cnt(P.players[M], "K") >= 3;
+      if (Rc.me) { o.st = dying ? "go" : "may"; o.title = dying ? "第 3 張假情報！" : "要用「" + esc(ud.n) + "」嗎？"; o.sub = dying ? "用「" + esc(ud.n) + "」救自己，不用就會死亡" : (mineR ? "你" : N(P, Rc.by)) + "剛收下" + CN[Rc.c] + "，可以" + RE[Me.char]; }
+      else { o.title = N(P, Rc.by) + "收下了" + CN[Rc.c]; o.sub = "等" + Rc.who.map(function (p) { return N(P, p); }).join("、") + "決定要不要用絕招"; }
+    }
     if (P.step === "look" && P.look) { o.st = P.look.by === M ? "go" : "wait"; o.title = P.look.by === M ? "挑一張牌拿走" : N(P, P.look.by) + "正在看" + N(P, P.look.t) + "的手牌"; o.sub = P.look.by === M ? "這是" + N(P, P.look.t) + "的全部手牌" : ""; }
     if (P.step === "after") { o.title = "情報收下了"; o.sub = "接著換下一位"; }
     var sc = fs.card && !need && Me && Me.hand.filter(function (c) { return c.id === fs.card; })[0];
@@ -146,7 +170,7 @@
     if (need) {
       var g = tgt(need.k); if (g) { o.title = g[0]; o.sub = g[1]; }
       if (need.k === "as") { o.title = "選一張亮起來的手牌"; o.sub = "會當成【" + esc(P.funcs[need.f].n) + "】使用"; }
-      if (need.k === "pickCard") { o.title = "要用哪一張【" + esc(P.funcs[need.f].n) + "】？"; o.sub = "用掉的牌會進棄牌堆，留下你比較想傳的顏色"; }
+      if (need.k === "pickCard") { o.title = "要用哪一張【" + esc(P.funcs[need.f].n) + "】？"; o.sub = need.f === "swap" ? "換上去的牌，大家都看得到顏色" : "用掉的牌會進棄牌堆，留下你比較想傳的顏色"; }
       if (need.k === "burn") { o.title = "要燒掉誰的假情報？"; o.sub = "按下面的按鈕選"; }
       if (need.k === "tailor") { o.title = fs.tailor.length < 2 ? "選 2 張要棄掉的手牌" : "要燒掉誰的假情報？"; o.sub = fs.tailor.length < 2 ? "已選 " + fs.tailor.length + " 張" : "按下面的按鈕選"; }
       if (need.k === "ult") { var st = need.p[need.i], uc = P.chars[Me.char].u; o.title = { card: "選一張手牌來交換", cardK: "選一張黑色手牌", target: "絕招「" + esc(uc.n) + "」要對誰用？", fac: "你猜" + (need.got.target ? N(P, need.got.target) : "他") + "是哪個身分？", intel: "要選哪一張情報？" }[st] || "確定要用絕招「" + esc(uc.n) + "」嗎？"; o.sub = esc(uc.d); }
@@ -166,7 +190,7 @@
   function targeting() { var n = fs.need; return n && (/^(zhi|probe|lock|priest)$/.test(n.k) || (n.k === "ult" && n.p[n.i] === "target")); }
   function seat(P, p, q, mine) {
     var M = me(), F = P.flow, pd = P.pend, need = fs.need, UL = (P.me && P.me.ult) || {}, tg = targeting();
-    var X = P.players[p], c = X.char && P.chars[X.char], can = tg && X.alive && p !== M && (need.k === "ult" ? (UL.targets || []).indexOf(p) >= 0 : !(need.k === "priest" && X.hand <= P.me.hand.length) && !((need.k === "zhi" || need.k === "lock") && P.ban === p));
+    var X = P.players[p], c = X.char && P.chars[X.char], can = tg && X.alive && p !== M && (need.k === "ult" ? (UL.targets || []).indexOf(p) >= 0 && (P.me.char !== "chief" || !need.got.card || room1(P, p, P.me.hand.filter(function (x) { return x.id === need.got.card; })[0].c)) : !(need.k === "priest" && X.hand <= P.me.hand.length) && !((need.k === "zhi" || need.k === "lock") && P.ban === p));
     if (tg && p === M && need.k === "ult" && (UL.targets || []).indexOf(p) >= 0) can = true;
     var off = T.S().players.some(function (x) { return x.id === p && x.connected === false && !x.left; }), r2 = cnt(X, "R") >= 2, b2 = cnt(X, "B") >= 2, turn = P.turn === p;
     var sx = !X.alive ? ["skull", "出局"] : can ? ["target", "點這裡"] : pd && pd.t === p ? ["target", "被指定"] : F && F.at === p ? (F.forced ? ["locked", "一定要收"] : ["take", "情報在這"]) : P.lockT === p ? ["locked", "被鎖定"] : P.ban === p ? ["ban", "不能收"] : F && F.from === p ? ["plane", "傳出情報"] : turn ? ["", mine && p === M ? "輪到你" : "他的回合"] : cnt(X, "K") >= 2 ? ["warn", "瀕死"] : off ? ["off", "離線"] : b2 ? ["warn", "藍×2", "B"] : r2 ? ["warn", "紅×2", "R"] : null;
@@ -208,8 +232,9 @@
     var F = P.flow, pd = P.pend, M = me(), i = "cards", t = "", a = "", b = "", c = "", on = true, C = Z.c;
     function nm(p) { return p === M ? "我" : bare(P, p); }
     if (pd) { on = !(pd.denies % 2); i = "f-" + pd.f; t = esc(P.funcs[pd.f].n); a = nm(pd.by) + (pd.t && pd.t !== pd.by ? " → " + nm(pd.t) : ""); b = on ? "目前有效" : "已經失效"; c = pd.t === M ? SH[pd.f].replace(/他/g, "你") : SH[pd.f]; }
-    else if (F) { i = F.m; t = P.methodName[F.m] + (F.seal ? "・掛號" : ""); a = F.at === F.from ? nm(F.at) : F.at === M ? "我 ← " + nm(F.from) : nm(F.from) + " → " + nm(F.at); b = F.card ? '<em class="c' + F.card.c + '">' + ic(F.card.c) + CN[F.card.c] + "</em>" : "內容保密"; c = F.forced ? "一定要收" : F.card ? esc(P.funcs[F.card.f].n) + (F.open && F.m !== "wen" ? "，已翻開" : "") : "可以不收"; }
-    else if (P.take) { var k = P.take; on = false; i = "take"; t = "情報收下"; a = k.by === M ? "你收下了" : nm(k.by) + "收下了"; b = '<em class="c' + k.card.c + '">' + ic(k.card.c) + CN[k.card.c] + "</em>"; c = "現在有 " + cnt(P.players[k.by], k.card.c) + " 張"; }
+    else if (F) { i = F.m; t = P.methodName[F.m] + (F.seal ? "・掛號" : ""); a = F.at === F.from ? nm(F.at) : F.at === M ? "我 ← " + nm(F.from) : nm(F.from) + " → " + nm(F.at); b = F.card ? em(F.card.c) : "內容保密"; c = F.forced ? "一定要收" : F.card ? esc(P.funcs[F.card.f].n) + (F.open && F.m !== "wen" ? "，已翻開" : "") : "可以不收"; }
+    else if (P.react) { on = !!P.react.me; i = "bolt"; t = "收下之後"; a = P.react.by === M ? "你收下了" : nm(P.react.by) + "收下了"; b = em(P.react.c); c = on ? "可以用絕招" : "有人可以用絕招"; }
+    else if (P.take) { var k = P.take; on = false; i = "take"; t = "情報收下"; a = k.by === M ? "你收下了" : nm(k.by) + "收下了"; b = em(k.card.c); c = "現在" + k.card.c.split("").map(function (x) { return (k.card.c.length > 1 ? C1[x] : "有") + " " + cnt(P.players[k.by], x) + " 張"; }).join("、"); }
     else { on = P.turn === M; var n = nm(P.turn); t = on ? "我的回合" : n.length <= 3 ? n + "的回合" : "他的回合"; a = on ? "先出功能牌" : n.length <= 3 ? "正在出牌" : n; b = on ? "再傳出一張情報" : n.length <= 3 ? "等他傳出情報" : "正在出牌"; }
     var wl = a.replace(/&[a-z#0-9]+;/g, "x").length, wv = '<svg class="w" viewBox="0 0 70 18" aria-hidden="true">'; for (var x = 0; x < 14; x++) { var hh = 3 + 6 * Math.abs(Math.sin(x * 1.3)) * Math.sin((x + 1) / 15 * 3.14); wv += '<path d="M' + (x * 5 + 2) + " " + (9 - hh).toFixed(1) + "V" + (9 + hh).toFixed(1) + '"/>'; } wv += "</svg>";
     return '<div class="fz-mid' + (on ? "" : " off") + (P.take && !pd && !F ? " fs-take" : "") + (F && !pd ? " fs-flow" : "") + '" style="left:' + C.x0.toFixed(1) + "px;top:" + C.y0.toFixed(1) + "px;width:" + (C.x1 - C.x0).toFixed(1) + "px;height:" + (C.y1 - C.y0).toFixed(1) + 'px"><div class="wv">' + wv + ic(i) + wv + '</div><h3 class="' + (pd ? "fs-fn " : "") + (t.length > 4 ? "s2" : "") + '">' + ic(i) + "<span>" + t + '</span></h3><div class="tx"><b class="' + (wl > 11 ? "s3" : wl > 7 ? "s2" : "") + '">' + a + "</b><p>" + b + "</p>" + (c ? "<small>" + c + "</small>" : "") + "</div></div>";
@@ -225,7 +250,7 @@
     var M = me(), i0 = P.order.indexOf(M), o = P.order, ring = i0 < 0 ? [o[o.length - 1]].concat(o.slice(0, -1)) : o.slice(i0).concat(o.slice(0, i0)), z = zone(), Z = B.layout(ring.length - 1, z[0], z[1], z[2]);
     var svg = lines(P, Z, ring), k = P.flow && net.key === cur.key && net.z === cur.z ? net.pos : P.flow && net.id === cur.id && net.z === cur.z ? net.pos : P.flow ? cur.from : null;
     return '<section class="fz-table tb-main n' + (o.length - 1) + (targeting() ? " tg" : "") + '" style="--s:' + Z.s.toFixed(3) + '" aria-label="牌桌"><svg class="fz-net" aria-hidden="true">' + svg + "</svg>" + ring.map(function (p, i) { return seat(P, p, i ? Z.L[i - 1] : Z.me, !i); }).join("") +
-      (P.flow ? '<span class="fz-pk" style="left:' + k[0].toFixed(1) + "px;top:" + k[1].toFixed(1) + 'px">' + ic(P.flow.card ? P.flow.card.c : P.flow.m) + "</span>" : "") + (P.look && P.look.hand || P.rumor ? picks(P) : center(P, Z)) + "</section>";
+      (P.flow ? '<span class="fz-pk" style="left:' + k[0].toFixed(1) + "px;top:" + k[1].toFixed(1) + 'px">' + (P.flow.card ? ci(P.flow.card.c) : ic(P.flow.m)) + "</span>" : "") + (P.look && P.look.hand || P.rumor ? picks(P) : center(P, Z)) + "</section>";
   }
   // 畫好之後：桌面大小和算的時候不一樣就重畫一次；情報沿著線路移到下一個人
   function wire() {
@@ -251,9 +276,9 @@
     if (q && (q.fresh !== false || B.pc()) && (!u || B.pc())) { var bt = P.players[q.t] && P.players[q.t].char === "butler"; h += '<div class="fs-note">' + ic("eye") + "<p><b>試探結果</b>" + (q.by === M ? N(P, q.t) + (q.res === "draw" ? "摸牌" : "棄牌") + (bt ? "，但他是管家，看不出身分" : "，所以他是<b>" + guess(q.pe, q.res, P) + "</b>") : N(P, q.t) + (q.res === "draw" ? "摸了 1 張牌" : "棄了 1 張牌")) + "</p></div>"; }
     return h;
   }
-  var FI = { func: "cards", probe: "f-probe", skill: "wave", ult: "bolt", send: "plane", accept: "take", death: "skull", draw: "cards", move: "pass" };
+  var FI = { func: "cards", probe: "f-probe", skill: "wave", ult: "bolt", send: "plane", accept: "take", death: "skull", draw: "cards", move: "pass", swap: "f-swap" };
   function fico(e) { return e.kind === "func" && e.card ? "f-" + e.card.f : e.kind === "accept" && e.c ? e.c : e.kind === "send" && e.m ? e.m : FI[e.kind] || "pass"; }
-  function feed(P, n) { return (P.feed || []).slice().reverse().filter(function (e) { return e.kind !== "turn"; }).slice(0, n).map(function (e, i) { return '<p class="k-' + (e.kind || "x") + (i ? "" : " new") + '">' + ic(fico(e)) + "<span>" + clean(e.text) + "</span></p>"; }).join(""); }
+  function feed(P, n) { return (P.feed || []).slice().reverse().filter(function (e) { return e.kind !== "turn"; }).slice(0, n).map(function (e, i) { return '<p class="k-' + (e.kind || "x") + (i ? "" : " new") + '">' + (fico(e).length === 2 ? ci(fico(e)) : ic(fico(e))) + "<span>" + clean(e.text) + "</span></p>"; }).join(""); }
 
   // ── 我的身分：手機是一條，電腦版展開 ──
   function idbar(P, O) {
@@ -270,13 +295,14 @@
       if (card.m === "zhi") b.push(btn("sendZhi", lb("plane", "當情報傳出去"), null, "go", false, "直達，選一個人"));
       else { b.push(btn("sendGo", lb("plane", "當情報傳出去"), null, "go", false, "先傳給" + N(P, nextOf(P, M, 1)))); if (P.me.char === "driver") b.push(btn("sendBack", lb("f-back", "反方向傳"), null, "line", false, "先傳給" + N(P, nextOf(P, M, -1)))); if (P.me.char === "postman") b.push(btn("sendZhi", lb("zhi", "改成直達"), null, "line", false, "選一個人")); }
     }
-    ["probe", "lock", "rumor", "burn", "peek", "back", "grab", "skip", "deny"].forEach(function (f) { if (O.use.indexOf(f) >= 0 && as(P, card, f)) b.push(btn("play1", lb("f-" + f, "打出【" + esc(P.funcs[f].n) + "】"), f, mine ? "line" : "go", false, f === card.f ? "當功能牌" : "用技能轉換")); });
+    ["probe", "lock", "rumor", "aid", "file", "burn", "peek", "back", "grab", "swap", "skip", "deny"].forEach(function (f) { if (O.use.indexOf(f) >= 0 && as(P, card, f)) b.push(btn("play1", lb("f-" + f, "打出【" + esc(P.funcs[f].n) + "】"), f, mine ? "line" : "go", false, f === card.f ? "當功能牌" : "用技能轉換")); });
     return '<div class="fs-cp tb-acts c' + (b.length || 1) + '">' + (b.join("") || '<span class="no">現在不能用這張</span>') + '<button type="button" class="tbb line x" data-a="x.cancel" aria-label="返回"><span>✕</span></button></div>';
   }
+  function room1(P, p, c) { return c.split("").every(function (x) { return cnt(P.players[p], x) < 2; }); } // 再多這張也不會湊滿 3 張
   function hand(P, O) {
     var need = fs.need, H = P.me.hand, M = me();
     // 手牌：現在用得到的亮著，其他的變暗
-    var hl = need && (need.k === "as" || need.k === "pickCard") ? function (c) { return need.k === "pickCard" ? c.f === need.f : as(P, c, need.f); } : need && need.k === "ult" && /^card/.test(need.p[need.i] || "") ? function (c) { return need.p[need.i] === "card" || c.c === "K"; } : need && need.k === "tailor" ? function () { return true; } : null;
+    var hl = need && (need.k === "as" || need.k === "pickCard") ? function (c) { return need.k === "pickCard" ? c.f === need.f : as(P, c, need.f); } : need && need.k === "ult" && /^card/.test(need.p[need.i] || "") ? function (c) { return need.p[need.i] === "card" || (has(c.c, "K") && (!need.got.target || room1(P, need.got.target, c.c))); } : need && need.k === "tailor" ? function () { return true; } : null;
     var mine = P.step === "play" && P.turn === M && !need;
     if (hl && need.k !== "tailor") H = H.slice().sort(function (x, y) { return (hl(y) ? 1 : 0) - (hl(x) ? 1 : 0); }); // 能選的排到最前面，不會藏在右邊
     return '<section class="fz-hand"><div class="fs-hand k' + Math.min(9, H.length) + (H.length > 5 ? " many" : "") + '">' + H.map(function (c) {
@@ -300,11 +326,14 @@
     function row(L, cls) { return '<div class="tb-acts c' + L.length + (L.length > 4 ? " many" : "") + " " + (cls || "") + '">' + L.join("") + "</div>"; }
     if (!Me || !Me.alive) h = '<div class="fz-idle">' + feed(P, 2) + "</div>";
     else if (need) {
-      if (need.k === "burn" || (need.k === "tailor" && fs.tailor.length === 2)) b = P.order.filter(function (p) { return P.players[p].alive && cnt(P.players[p], "K"); }).map(function (p) { var k = P.players[p].intel.filter(function (c) { return c.c === "K"; })[0]; return btn("burnGo", N(P, p), p + ":" + k.id, "go", false, "假情報 " + cnt(P.players[p], "K") + " 張"); });
+      if (need.k === "burn" || (need.k === "tailor" && fs.tailor.length === 2)) P.order.forEach(function (p) { // 每個人每一種假情報一個按鈕（純黑、雙色分開）
+        var X = P.players[p], sn = {}; if (!X.alive) return;
+        X.intel.forEach(function (c) { if (has(c.c, "K") && !sn[c.c]) { sn[c.c] = 1; b.push(btn("burnGo", N(P, p), p + ":" + c.id, "go", false, (c.c === "K" ? "假情報" : CN[c.c].slice(0, 2)) + " " + X.intel.filter(function (y) { return y.c === c.c; }).length + " 張")); } });
+      });
       if (need.k === "ult") {
         var st = need.p[need.i];
         if (st === "fac") b = idsIn(P).map(function (id) { return btn("ultFac", lb(id, P.idName[id]), id, "go"); });
-        if (st === "intel") { var seen = {}; b = (UL.intel || []).filter(function (x) { var k = x.p + x.c; return seen[k] ? false : (seen[k] = 1); }).map(function (x) { return btn("ultIntel", N(P, x.p), x.id, "go", false, CN[x.c] + " " + cnt(P.players[x.p], x.c) + " 張"); }); }
+        if (st === "intel") { var seen = {}; b = (UL.intel || []).filter(function (x) { var k = x.p + x.c; return seen[k] ? false : (seen[k] = 1); }).map(function (x) { return btn("ultIntel", N(P, x.p), x.id, "go", false, (x.c.length > 1 ? CN[x.c].slice(0, 2) : CN[x.c]) + " " + P.players[x.p].intel.filter(function (y) { return y.c === x.c; }).length + " 張"); }); }
         if (st === "target" && (UL.targets || []).indexOf(M) >= 0) b = [btn("tgt", "移到我面前", M, "go")];
         if (!st) b = [btn("ultSend", lb("bolt", "確定使用"), null, "go", false, "花 " + P.chars[Me.char].u.c + " 點膽量")];
       }
@@ -327,14 +356,14 @@
       if (k === "vol") return { t: "音量", b: '<div class="vl">' + U.vol().replace("🔊", ic("vol")) + "</div>" };
       if (k === "who" && P.players[a]) {
         var W = P.players[a], c = W.char && P.chars[W.char];
-        return { t: (a === me() ? "你" : P.names[a].replace(/^🤖\s*/, "")) + (c ? "：" + c.n : ""), b: '<div class="fs-who">' + (c ? dossier(P, W.char) + skills(c, W.char) : "<p>還在挑角色</p>") + '<dl class="kv"><div><dt>收到的情報</dt><dd>' + chips(W) + "</dd></div><div><dt>手牌</dt><dd>" + W.hand + " 張</dd></div><div><dt>膽量</dt><dd>" + nerve(W.nerve || 0, P.nerveMax) + (W.nerve || 0) + " 點</dd></div></dl>" + (W.tp ? "<p>電腦的個性「" + esc(W.tp.n) + "」：" + esc(W.tp.d) + "</p>" : "") + secrets(P, a) + "</div>" };
+        return { t: (a === me() ? "你" : P.names[a].replace(/^🤖\s*/, "")) + (c ? "：" + c.n : ""), b: '<div class="fs-who">' + (c ? dossier(P, W.char) + skills(c, W.char) + mission(P, W.char, a === me() && Me && Me.id === "G") : "<p>還在挑角色</p>") + '<dl class="kv"><div><dt>收到的情報</dt><dd>' + chips(W) + "</dd></div>" + (W.intel.some(function (x) { return x.c.length > 1; }) ? '<div class="il"><dt>一張一張看</dt><dd class="fs-il">' + W.intel.map(function (x) { return em(x.c); }).join("") + "</dd></div>" : "") + "<div><dt>手牌</dt><dd>" + W.hand + " 張</dd></div><div><dt>膽量</dt><dd>" + nerve(W.nerve || 0, P.nerveMax) + (W.nerve || 0) + " 點</dd></div></dl>" + (W.tp ? "<p>電腦的個性「" + esc(W.tp.n) + "」：" + esc(W.tp.d) + "</p>" : "") + secrets(P, a) + "</div>" };
       }
       if (k === "me" && Me) {
         var m = Me.char && P.chars[Me.char];
-        return { t: "你是" + who2(P, Me.id), b: '<div class="fs-who"><p class="goal" style="--fc:' + FC[Me.id] + '">' + goal(P) + (Me.prog ? "<br>目前進度：<b>" + esc(Me.prog) + "</b>" : "") + "</p>" + (m ? dossier(P, Me.char) + skills(m, Me.char) + (Me.alive && Me.ult && Me.ult.why ? '<p class="why">絕招：' + esc(Me.ult.why) + "</p>" : "") : "") + "<p>膽量：每次輪到你加 1 點，收到假情報也加 1 點，最多 4 點。絕招一回合最多用一次。</p>" + secrets(P) + '<div class="tb-acts">' + btn("sheet", "功能牌一覽", "funcs", "line") + btn("sheet", "角色一覽", "chars", "line") + "</div></div>" };
+        return { t: "你是" + who2(P, Me.id), b: '<div class="fs-who"><p class="goal" style="--fc:' + FC[Me.id] + '">' + goal(P) + (Me.prog ? "<br>目前進度：<b>" + esc(Me.prog) + "</b>" : "") + "</p>" + (m ? dossier(P, Me.char) + skills(m, Me.char) + (Me.id === "G" ? "" : mission(P, Me.char)) + (Me.alive && Me.ult && Me.ult.why ? '<p class="why">絕招：' + esc(Me.ult.why) + "</p>" : "") : "") + "<p>膽量：每次輪到你加 1 點，收到假情報也加 1 點，最多 4 點。絕招一回合最多用一次。</p>" + secrets(P) + '<div class="tb-acts">' + btn("sheet", "功能牌一覽", "funcs", "line") + btn("sheet", "角色一覽", "chars", "line") + "</div></div>" };
       }
-      if (k === "funcs") return { t: "功能牌一覽", b: '<dl class="ex">' + Object.keys(P.funcs).map(function (f) { return "<dt>" + A.art(f) + esc(P.funcs[f].n) + "（" + P.methodName[P.funcs[f].m] + "）</dt><dd>" + esc(P.funcs[f].d) + "</dd>"; }).join("") + "</dl>" };
-      if (k === "chars") return { t: "角色一覽", b: '<div class="fs-who">' + Object.keys(P.chars).map(function (c) { return "<h4>" + A.face(c) + esc(P.chars[c].n) + "</h4>" + skills(P.chars[c], c); }).join("") + "</div>" };
+      if (k === "funcs") return { t: "功能牌一覽", b: '<dl class="ex">' + Object.keys(P.funcs).map(function (f) { return "<dt>" + A.art(f) + esc(P.funcs[f].n) + "（" + P.methodName[P.funcs[f].m] + "）</dt><dd>" + esc(P.funcs[f].d) + "</dd>"; }).join("") + "</dl>" + '<p class="fs-dn">' + em("RB") + em("RK") + em("BK") + "</p><p>雙色牌收下時，兩種顏色各算一張。有黑色的也算假情報，可以燒毀；算真情報張數時，一張雙色算 1 張。</p>" };
+      if (k === "chars") return { t: "角色一覽", b: '<div class="fs-who">' + Object.keys(P.chars).map(function (c) { return "<h4>" + A.face(c) + esc(P.chars[c].n) + "</h4>" + skills(P.chars[c], c) + mission(P, c); }).join("") + "</div>" };
       return null;
     };
   }
@@ -344,7 +373,7 @@
   }
   function goal(P) {
     var Me = P.me, mates = P.split ? P.split[IDS.indexOf(Me.id)] : 2;
-    return Me.id === "G" ? "完成祕密任務「" + esc((Me.missionInfo || {}).n || "") + "」：" + esc((Me.missionInfo || {}).d || "") : (mates > 1 ? "你或隊友（" + P.idName[Me.id] + "共 " + mates + " 人，隊友是誰要自己推理）" : "你（" + P.idName[Me.id] + "只有你一個人）") + "面前有 3 張" + P.colName[Me.id] + "情報，就獲勝。";
+    return Me.id === "G" ? (Me.missionInfo ? "任務「" + esc(Me.missionInfo.n) + "」：" + esc(Me.missionInfo.d) + "面前有 " + P.true6 + " 張真情報、沒有假情報，也能獲勝。" : "任務跟著你選的角色走。") : (mates > 1 ? "你或隊友（" + P.idName[Me.id] + "共 " + mates + " 人，隊友是誰要自己推理）" : "你（" + P.idName[Me.id] + "只有你一個人）") + "面前有 3 張" + P.colName[Me.id] + "情報，就獲勝。";
   }
   function gkey(P) { return (T.S().gid || "") + "|" + P.order.slice().sort().join(","); }
   // 第一次玩才出現的說明：每回合三步驟
@@ -359,12 +388,12 @@
   }
   // 我的身分：只講一件事
   function identView(P) {
-    var Me = P.me, id = Me.id, G = id === "G", mi = Me.missionInfo || {}, k = P.split ? P.split[IDS.indexOf(id)] : 2;
-    return '<main class="fz-ident tb-main" style="--fc:' + FC[id] + '">' + A.emblem(id, FC[id]) + '<div class="tx"><small>你的祕密身分</small><h2>' + P.idName[id] + "</h2><p>" + (G ? "祕密任務「" + esc(mi.n || "") + "」<br>" + esc(mi.d || "") : (k > 1 ? "自己或隊友面前集滿<br>3 張" + P.colName[id] + "情報，就一起獲勝" : "自己面前集滿<br>3 張" + P.colName[id] + "情報就獲勝")) + '</p><p class="sm">' + (G ? "只有你知道這個任務" : k > 1 ? "你們共 " + k + " 人，隊友是誰要自己推理" : "這一局你沒有隊友") + '</p></div><div class="ft">' + btn("seen", "知道了，去選角色", null, "go") + clock(T.S().timerEndsAt) + "</div></main>";
+    var Me = P.me, id = Me.id, G = id === "G", k = P.split ? P.split[IDS.indexOf(id)] : 2;
+    return '<main class="fz-ident tb-main" style="--fc:' + FC[id] + '">' + A.emblem(id, FC[id]) + '<div class="tx"><small>你的祕密身分</small><h2>' + P.idName[id] + "</h2><p>" + (G ? "完成自己角色的任務就獲勝<br>或面前有 " + P.true6 + " 張真情報、沒有假情報" : (k > 1 ? "自己或隊友面前集滿<br>3 張" + P.colName[id] + "情報，就一起獲勝" : "自己面前集滿<br>3 張" + P.colName[id] + "情報就獲勝")) + '</p><p class="sm">' + (G ? "每個角色的任務不同，下一步選角色時看得到" : k > 1 ? "你們共 " + k + " 人，隊友是誰要自己推理" : "這一局你沒有隊友") + '</p></div><div class="ft">' + btn("seen", "知道了，去選角色", null, "go") + clock(T.S().timerEndsAt) + "</div></main>";
   }
   function pickView(P) {
     var Me = P.me, O = Me.opts, k = O ? O[fs.pk] || O[0] : Me.char, c = P.chars[k];
-    return '<main class="fz-pick tb-main"><div class="fz-tabs">' + (O ? O.map(function (x, i) { return '<button type="button" class="fs-tab' + (x === k ? " on" : "") + '" data-a="x.cand" data-v="' + i + '">' + A.face(x) + "<b>" + esc(P.chars[x].n) + "</b></button>"; }).join("") : '<p class="me" style="--fc:' + FC[Me.id] + '">' + ic(Me.id) + P.idName[Me.id] + "<span>你選了" + esc(c.n) + "</span></p>") + "</div>" + dossier(P, k) + '<div class="mds">' + skills(c, k) + '</div><div class="ft">' + (O ? '<button type="button" class="tbb go fs-pick" data-a="x.pick" data-v="' + k + '"' + (T.busy() ? " disabled" : "") + "><span>選擇" + esc(c.n) + "</span></button>" : '<button type="button" class="tbb line fs-wt" disabled><span>等其他人選好</span></button>') + clock(T.S().timerEndsAt) + "</div></main>";
+    return '<main class="fz-pick tb-main' + (P.split && !P.split[2] ? "" : " m3") + '"><div class="fz-tabs">' + (O ? O.map(function (x, i) { return '<button type="button" class="fs-tab' + (x === k ? " on" : "") + '" data-a="x.cand" data-v="' + i + '">' + A.face(x) + "<b>" + esc(P.chars[x].n) + "</b></button>"; }).join("") : '<p class="me" style="--fc:' + FC[Me.id] + '">' + ic(Me.id) + P.idName[Me.id] + "<span>你選了" + esc(c.n) + "</span></p>") + "</div>" + dossier(P, k) + '<div class="mds">' + (Me.id === "G" ? mission(P, k, true) + skills(c, k) : skills(c, k) + mission(P, k)) + '</div><div class="ft">' + (O ? '<button type="button" class="tbb go fs-pick" data-a="x.pick" data-v="' + k + '"' + (T.busy() ? " disabled" : "") + "><span>選擇" + esc(c.n) + "</span></button>" : '<button type="button" class="tbb line fs-wt" disabled><span>等其他人選好</span></button>') + clock(T.S().timerEndsAt) + "</div></main>";
   }
   // 結束畫面：贏家的大頭像、為什麼贏、每個人的身分和收到的情報
   function endView(P) {
@@ -389,7 +418,7 @@
     view: function (P) {
       var s = T.S(), Me = P.me, M = me();
       if (s.status === "ended" || P.step === "over") { T.watch("fengsheng", s.gid + "|over", "end"); return '<div class="tbx fz end">' + bar(P, "結果") + endView(P) + "</div>" + T.sheets(sheet(P)); }
-      var key = [s.gid, P.step, P.turn, P.flow ? P.flow.at + P.flow.dir + (P.flow.card ? "k" : "") + (P.flow.let ? "l" : "") + (P.flow.held ? "h" + P.flow.hold : "") : "", P.pend ? P.pend.f + P.pend.denies + (P.pend.no ? "n" : "") : "", P.last ? P.last.seq : 0, Me ? Me.hand.length + "," + (Me.opts ? 1 : 0) : "", P.rumor ? P.rumor.who : "", P.ready ? "r" + P.ready.length : ""].join("|");
+      var key = [s.gid, P.step, P.turn, P.flow ? P.flow.at + P.flow.dir + (P.flow.card ? "k" : "") + (P.flow.let ? "l" : "") + (P.flow.held ? "h" + P.flow.hold : "") : "", P.pend ? P.pend.f + P.pend.denies + (P.pend.no ? "n" : "") : "", P.last ? P.last.seq : 0, Me ? Me.hand.length + "," + (Me.opts ? 1 : 0) : "", P.rumor ? P.rumor.who : "", P.react ? "x" + P.react.by + P.react.who.join() + P.react.me : "", P.ready ? "r" + P.ready.length : ""].join("|");
       if (P.step === "pick") {
         preload(P); cur = null; if (P.ready || (Me && Me.opts && fs.key !== key)) fs.pk = fs.key === key ? fs.pk : 0; fs.key = key;
         var wait = P.ready || !Me, id = !wait && Me.opts && fs.seen !== gkey(P);
@@ -427,7 +456,7 @@
       function ultNext(k, val) { var n = fs.need; n.got[k] = val; n.i++; if (n.i < n.p.length) return rr(); go("ult", n.got); }
       if (a === "pick") return go("pickChar", { c: v });
       if (a === "cancel") { done(); return rr(); }
-      if (a === "ready" || a === "accept" || a === "decline" || a === "listen" || a === "nodeny") return go(a);
+      if (a === "ready" || a === "accept" || a === "decline" || a === "listen" || a === "nodeny" || a === "noreact") return go(a);
       if (a === "letgo") return go(a, v === "all" ? { all: 1 } : {});
       if (a === "rescue") return go("rescue", { yes: v === "1" ? 1 : 0 });
       if (a === "denyQuick") return go("deny", { card: v });
@@ -443,8 +472,12 @@
       if (a === "asMode") { fs.need = { k: "as", f: v, step: P.step }; fs.card = null; return rr(); }
       if (a === "priestMode") { fs.need = { k: "priest", step: P.step }; fs.card = null; return rr(); }
       if (a === "tailorMode") { fs.need = { k: "tailor", step: P.step }; fs.tailor = []; fs.card = null; return rr(); }
-      if (a === "ultGo") { fs.card = null; fs.need = { k: "ult", p: P.chars[Me.char].u.p.slice(), i: 0, got: {}, step: P.step }; return rr(); }
-      if (a === "ultSend") return go("ult");
+      if (a === "ultGo") {
+        var fx = Object.assign({}, (Me.ult && Me.ult.fix) || {}), st = P.chars[Me.char].u.p.filter(function (k) { return !(k in fx) && !(k === "cardK" && "card" in fx); });
+        if (P.step === "react" && !st.length) return go("ult", fx); // 收下的那一刻：不用再選東西，直接用
+        fs.card = null; fs.need = { k: "ult", p: st, i: 0, got: fx, step: P.step }; return rr();
+      }
+      if (a === "ultSend") return go("ult", fs.need ? fs.need.got : {});
       if (a === "ultFac") return ultNext("fac", v);
       if (a === "ultIntel") return ultNext("intel", v);
       if (a === "sendGo") return go("send", { card: fs.card });
@@ -454,7 +487,7 @@
         var n = fs.need, c = Me.hand.filter(function (x) { return x.id === v; })[0];
         if (!c) return;
         if (n && n.k === "tailor") { var i = fs.tailor.indexOf(v); if (i >= 0) fs.tailor.splice(i, 1); else if (fs.tailor.length < 2) fs.tailor.push(v); return rr(); }
-        if (n && n.k === "ult") { var us = n.p[n.i]; if (us !== "card" && us !== "cardK") return; if (us === "cardK" && c.c !== "K") return U.toast("要選黑色的手牌"); return ultNext("card", v); }
+        if (n && n.k === "ult") { var us = n.p[n.i]; if (us !== "card" && us !== "cardK") return; if (us === "cardK" && !has(c.c, "K")) return U.toast("要選黑色的手牌"); if (us === "cardK" && n.got.target && !room1(P, n.got.target, c.c)) return U.toast("這張會讓他湊滿 3 張，不能用"); return ultNext("card", v); }
         if (n && (n.k === "as" || n.k === "pickCard")) { if (n.k === "as" ? !as(P, c, n.f) : c.f !== n.f) return U.toast("請選亮起來的手牌"); var f = n.f; fs.need = null; return play(f, v); }
         fs.need = null; fs.card = fs.card === v ? null : v; fs.cstep = P.step; return rr();
       }

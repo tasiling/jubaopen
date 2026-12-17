@@ -25,16 +25,20 @@ function pickAll(r) { const ms = r.ms; ms.order.forEach((p) => { if (!ms.char[p]
 // 牌組
 {
   const d = FSX.fsDeck();
-  ok(d.length === 81 && d.filter((c) => c.c === "K").length === 31 && d.filter((c) => c.c === "R").length === 25, "牌組 81 張：假情報 31、紅 25、藍 25");
-  ok(d.filter((c) => c.m === "mi").length === 32 && d.filter((c) => c.m === "zhi").length === 32 && d.filter((c) => c.m === "wen").length === 17, "密電 32、直達 32、文本 17");
+  const N = (c) => d.filter((x) => x.c === c).length, dual = N("RB") + N("RK") + N("BK");
+  ok(N("R") === N("B") && N("RK") === N("BK") && N("RB") > 0 && N("RK") > 0, "紅藍兩方的牌數一樣多，三種雙色牌都有");
+  ok(d.length === N("R") + N("B") + N("K") + dual && dual / d.length > 0.1 && dual / d.length < 0.2, "雙色牌佔一到兩成（" + dual + "/" + d.length + "）");
+  ok(d.filter((c) => c.c.includes("K")).length / d.length > 0.35 && d.filter((c) => c.c.includes("K")).length / d.length < 0.45, "含假情報的牌大約四成");
+  ok(["aid", "file", "swap"].every((f) => d.some((c) => c.f === f)), "牌組裡有增援、機密文件、掉包");
   ok(Object.keys(FSX.FS_CHARS).length >= 14, "至少 14 個原創角色");
 }
 {
   const r = room(5), ms = r.ms;
   const ids = ms.order.map((p) => ms.id[p]).sort().join("");
   ok(ids === "BBGRR" && ms.order.every((p) => ms.hand[p].length === 3 && ms.opts[p].length === 2), "5 人：紅 2、藍 2、神秘人 1；每人 3 張牌、2 個角色可挑");
-  ok(ms.order.filter((p) => ms.mission[p]).length === 1, "神秘人有祕密任務");
+  ok(Object.keys(FSX.FS_CHARS).every((c) => FSX.FS_MISSIONS[c]) && Object.keys(FSX.FS_MISSIONS).length === Object.keys(FSX.FS_CHARS).length, "每個角色都有自己的任務");
   pickAll(r);
+  ok(ms.order.filter((p) => M.view(r, p).me.missionInfo).length === 1 && ms.order.every((p) => !M.view(r, p).me.missionInfo || M.view(r, p).me.missionInfo.n === FSX.FS_MISSIONS[ms.char[p]].n), "神秘人的任務跟著自己的角色走，只有他看得到進度");
   ok(ms.step === "play" && ms.hand[ms.turn].length === 5 + (ms.char[ms.turn] === "nightingale" ? 1 : 0), "挑好角色開始，第一位抽 2 張");
 }
 {
@@ -362,7 +366,7 @@ function setup(n, ch, nerve, o) {
 }
 {
   for (const ch of ["tailor", "chief"]) {
-    const { r, ms, L, me } = setup(3, ch, 2);
+    const { r, ms, L, me } = setup(3, ch, 3);
     ms.intel[me] = [card("lock", "K")]; ms.intel[L[1]] = [card("lock", "K"), card("lock", "K")];
     ms.hand[me] = [card("grab", "K"), card("peek", "R")];
     const d = (t) => ch === "chief" ? { card: ms.hand[me][0].id, target: t } : { target: t };
@@ -374,7 +378,7 @@ function setup(n, ch, nerve, o) {
   }
 }
 {
-  const { r, ms, me } = setup(3, "actress", 2);
+  const { r, ms, me } = setup(3, "actress", 3);
   ms.intel[me] = [card("lock", "K"), card("lock", "R")];
   act(r, me, "ult"); ok(ms.intel[me].length === 1 && ms.intel[me][0].c === "R", "女伶卸妝：燒掉自己的假情報");
   const n = ms.hand[me].length; M.gain(r, me, card("burn", "K")); ok(ms.hand[me].length === n + 1, "女伶入戲：收到假情報摸 1 張");
@@ -481,33 +485,42 @@ function setup(n, ch, nerve, o) {
 {
   // 神秘人任務：門檻依人數，說明文字會寫出數字
   for (const mk in FSX.FS_MISSIONS) for (let n = 3; n <= 7; n++) { const m = FSX.fsMission(mk, n); ok(m.d.indexOf(String(FSX.fsNeed(mk, n))) >= 0 && m.d.indexOf("{") < 0, m.n + " " + n + " 人說明有寫數字"); }
-  const chk = (mk, n, prep) => { const q = setup(n, "postman", 0); q.ms.order.forEach((p) => { q.ms.id[p] = p === q.me ? "G" : p === q.L[1] ? "R" : "B"; }); q.ms.mission[q.me] = mk; prep(q); q.ms.endCheck = q.me; return M.checkEnd(q.r) && q.ms.winners[0] === q.me; };
-  const K = () => card("lock", "K"), R = () => card("lock", "R"), B = () => card("lock", "B");
+  const K = () => card("lock", "K"), R = () => card("lock", "R"), B = () => card("lock", "B"), need = (q, ch) => FSX.fsNeed(ch, q.ms.order.length);
+  // 差一點不算、剛好達到就贏
+  const chk = (ch, n, prep) => { const q = setup(n, ch, 0); q.ms.order.forEach((p) => { q.ms.id[p] = p === q.me ? "G" : p === q.L[1] ? "R" : "B"; }); q.st = M.stOf(q.ms, q.me); q.x = need(q, ch); q.y = FSX.fsOwn(ch, n); prep(q); q.ms.endCheck = q.me; return M.checkEnd(q.r) && q.ms.winners.join() === q.me; };
   const good = (q, n) => { q.ms.intel[q.me] = []; for (let i = 0; i < n; i++) q.ms.intel[q.me].push(i % 2 ? B() : R()); };
-  ok(chk("redfall", 4, (q) => { good(q, 3); q.ms.intel[q.L[1]] = [K(), K()]; }) && !chk("redfall", 4, (q) => { good(q, 3); q.ms.intel[q.L[2]] = [K(), K()]; }), "收網人：只算潛伏戰線的假情報");
-  ok(!chk("redfall", 4, (q) => { good(q, 2); q.ms.intel[q.L[1]] = [K(), K()]; }) && !chk("redfall", 4, (q) => { good(q, 3); q.ms.intel[q.me].push(K()); q.ms.intel[q.L[1]] = [K(), K()]; }), "收網人：真情報不夠、或自己有假情報都不算");
-  ok(chk("bluefall", 5, (q) => { good(q, 2); q.ms.intel[q.L[2]] = [K()]; q.ms.intel[q.L[3]] = [K()]; }) && !chk("bluefall", 5, (q) => { good(q, 2); q.ms.intel[q.L[2]] = [K()]; }), "清道夫：軍情處合計 2 張");
-  ok(chk("crow", 3, (q) => { q.ms.alive[q.L[1]] = false; q.ms.intel[q.L[2]] = [K(), K()]; }), "烏鴉：死亡的人算 3 張");
-  ok(chk("loner", 3, (q) => { q.ms.turns[q.me] = 5; q.ms.intel[q.me] = [R()]; }) && !chk("loner", 3, (q) => { q.ms.turns[q.me] = 4; }) && !chk("loner", 3, (q) => { q.ms.turns[q.me] = 6; q.ms.intel[q.me] = [R(), B()]; }), "局外人：第 5 回合起，情報不到 2 張");
-  ok(chk("double", 5, (q) => { q.ms.intel[q.me] = [R(), R(), R(), R(), R(), B()]; }) && !chk("double", 5, (q) => { q.ms.intel[q.me] = [R(), R(), R(), R(), R(), R()]; }), "雙面人：兩種顏色都要有");
+  const num = { nightingale: "sent", pianist: "mi", blackcat: "steal", postman: "zhi", driver: "loop", student: "wen", decoder: "seen", chief: "fake" };
+  for (const ch in num) for (const n of [3, 5, 7]) ok(chk(ch, n, (q) => { q.st[num[ch]] = q.x; }) && !chk(ch, n, (q) => { q.st[num[ch]] = q.x - 1; }), FSX.FS_CHARS[ch].n + "（" + n + " 人）：達到門檻才贏");
+  for (const ch of ["captain", "tailor", "dancer"]) for (const n of [3, 4, 5, 7]) { const key = { captain: "move", tailor: "mend", dancer: "to" }[ch], fill = (q, k, y) => { for (let i = 0; i < k; i++) q.st[key][q.L[(i + 1) % n]] = y; }; ok(chk(ch, n, (q) => fill(q, q.x, q.y)) && !chk(ch, n, (q) => fill(q, q.x - 1, 9)), FSX.FS_CHARS[ch].n + "（" + n + " 人）：要幾個不同的人才算，同一個人再多次也沒用"); }
+  for (const n of [4, 5]) ok(chk("priest", n, (q) => { for (let i = 0; i < q.x; i++) q.ms.secret[q.me].push({ t: q.L[i + 1], know: "R" }); good(q, q.y); q.ms.intel[q.me].push(K()); }) && !chk("priest", n, (q) => { for (let i = 0; i < 5; i++) q.ms.secret[q.me].push({ t: q.L[1], know: "R" }); good(q, q.y); q.ms.intel[q.me].push(K()); }), "神父（" + n + " 人）：看過不同人的身分才算");
+  ok(!chk("priest", 5, (q) => { for (let i = 0; i < q.x; i++) q.ms.secret[q.me].push({ t: q.L[i + 1], know: "R" }); good(q, q.y - 1); }) && !chk("reporter", 5, (q) => { q.st.scoop = q.x; good(q, q.y - 1); }) && chk("reporter", 5, (q) => { q.st.scoop = q.x; good(q, q.y); q.ms.intel[q.me].push(K()); }), "神父、記者：有些人數還要真情報夠多");
+  ok(chk("shopkeeper", 5, (q) => { q.ms.hand[q.me] = Array.from({ length: q.x }, () => R()); }) && !chk("shopkeeper", 5, (q) => { q.ms.hand[q.me] = Array.from({ length: q.x - 1 }, () => R()); }), "掌櫃：回合結束時手牌夠多");
+  ok(chk("gardener", 5, (q) => { q.ms.turns[q.me] = q.x; q.ms.intel[q.L[1]] = [R(), B(), K(), K()]; }) && !chk("gardener", 5, (q) => { q.ms.turns[q.me] = q.x; q.ms.intel[q.L[1]] = [R(), card("lock", "RK")]; }) && !chk("gardener", 5, (q) => { q.ms.turns[q.me] = q.x - 1; }), "花匠：沒有人有 2 張同色真情報（雙色也算），而且回合數要到");
+  ok(chk("butler", 3, (q) => { q.ms.turns[q.me] = q.x; q.ms.intel[q.me] = [R()]; }) && !chk("butler", 3, (q) => { q.ms.turns[q.me] = q.x - 1; }) && !chk("butler", 3, (q) => { q.ms.turns[q.me] = q.x; q.ms.intel[q.me] = [R(), B()]; }), "管家：到了指定回合，情報不到 2 張");
+  ok(chk("doctor", 5, (q) => good(q, q.x)) && !chk("doctor", 5, (q) => { good(q, q.x); q.ms.alive[q.L[2]] = false; }), "醫生：真情報夠多，而且沒有人死亡");
+  ok(chk("actress", 5, (q) => { q.st.edge = q.x; }) && !chk("actress", 5, (q) => { q.st.edge = q.x - 1; }), "女伶：連續幾次回合結束都有 2 張假情報");
+  { const q = setup(3, "actress", 0); q.ms.intel[q.me] = [K(), card("lock", "RK")]; M.endTurn(q.r); const e1 = M.stOf(q.ms, q.me).edge; q.ms.intel[q.me].pop(); q.ms.turn = q.me; M.endTurn(q.r); ok(e1 === 1 && M.stOf(q.ms, q.me).edge === 0, "女伶：中間斷掉就重新算"); }
+  ok(chk("postman", 5, (q) => good(q, FSX.fsTrue(5))) && !chk("postman", 5, (q) => good(q, FSX.fsTrue(5) - 1)) && !chk("postman", 5, (q) => { q.ms.intel[q.me] = Array.from({ length: FSX.fsTrue(5) - 1 }, () => card("lock", "RB")); }), "備用勝法：收集真情報，一張雙色只算 1 張");
+  ok(!chk("postman", 5, (q) => { good(q, FSX.fsTrue(5)); q.ms.intel[q.me].push(K()); }) && !chk("postman", 5, (q) => { good(q, FSX.fsTrue(5) - 1); q.ms.intel[q.me].push(card("lock", "RK")); }), "備用勝法：面前有假情報就不算");
+  { const q = setup(4, "postman", 0); q.ms.order.forEach((p) => { q.ms.id[p] = "G"; q.ms.intel[p] = []; }); M.stOf(q.ms, q.me).zhi = 99; q.ms.char[q.L[1]] = "driver"; M.stOf(q.ms, q.L[1]).loop = 99; ok(M.checkEnd(q.r) && q.ms.winners.length === 2, "兩位神秘人同時完成任務：一起獲勝"); }
 }
 {
   // 亂按的玩家：任何時候做任何動作，都不能當掉、卡住、多牌或少牌，也不能靠技能直接獲勝
-  const rnd = (a) => a[Math.floor(Math.random() * a.length)], used = {}; let maxSteps = 0, maxTurn = 0;
+  const DECK = FSX.fsDeck().length, rnd = (a) => a[Math.floor(Math.random() * a.length)], used = {}; let maxSteps = 0, maxTurn = 0;
   for (let g = 0; g < 400; g++) {
     const n = 3 + (g % 5), humans = 1 + (g % n), r = room(humans, { bots: n - humans, fsSplit: g % 2 ? "teams" : "mystery" }), ms = r.ms, hs = r.players.map((p) => p.id);
     let steps = 0;
     while (r.status === "playing" && steps++ < 60000) {
       const p = rnd(hs), H = ms.hand[p], I = ms.char[p] ? M.ultInfo(ms, p) : { ok: false }, all = ms.order.concat(["x"]);
       const anyIntel = ms.order.flatMap((q) => ms.intel[q]).map((x) => x.id);
-      const a = rnd(["pickChar", "deny", "burn", "rescue", "rumorPick", "probe", "lock", "rumor", "tailor", "priest", "send", "send", "accept", "decline", "listen", "grab", "skip", "back", "peek", "ult", "ult", "ult", "lookTake", "wait"]);
+      const a = rnd(["pickChar", "deny", "burn", "rescue", "rumorPick", "probe", "lock", "rumor", "tailor", "priest", "send", "send", "accept", "decline", "listen", "grab", "skip", "back", "peek", "swap", "swap", "aid", "file", "noreact", "ult", "ult", "ult", "lookTake", "wait"]);
       const d = { c: rnd(ms.opts[p]), card: H.length ? rnd(H).id : "zz", target: I.targets && I.targets.length && Math.random() < 0.8 ? rnd(I.targets) : rnd(all), intel: I.intel && I.intel.length && Math.random() < 0.8 ? rnd(I.intel).id : anyIntel.length ? rnd(anyIntel) : "zz", fac: rnd(["R", "B", "G", "Q"]), yes: Math.random() < 0.5 ? 1 : 0, zhi: Math.random() < 0.3 ? 1 : 0, dir: rnd([1, -1]), cards: H.slice(0, 2).map((x) => x.id).join(",") };
-      if (a === "ult" && ms.char[p] === "chief" && H.some((x) => x.c === "K")) d.card = H.find((x) => x.c === "K").id;
+      if (a === "ult" && ms.char[p] === "chief" && H.some((x) => x.c.includes("K"))) d.card = rnd(H.filter((x) => x.c.includes("K"))).id;
       if (a === "rumorPick" && ms.rumor) d.card = rnd(ms.rumor.cards).id;
       if (a === "lookTake" && ms.look && ms.hand[ms.look.t].length) d.card = rnd(ms.hand[ms.look.t]).id;
       if (a === "wait") fire();
-      else try { const nb = ms.nerve[p]; act(r, p, a, d); if (a === "ult") { used[ms.char[p]] = (used[ms.char[p]] || 0) + 1; ok(r.status === "playing" || ms.winners[0] !== undefined && ms.id[ms.winners[0]] === "G", "絕招不會直接讓紅方或藍方獲勝"); } } catch (e) { if (e.name === "TypeError" || e.name === "ReferenceError" || e.name === "RangeError") throw e; }
-      const c = cnt(ms); if (c !== 81) throw new Error("牌數不對：" + c + "（" + a + "，" + ms.char[p] + "，" + ms.step + "）");
+      else try { const nb = ms.nerve[p]; act(r, p, a, d); if (a === "ult") { used[ms.char[p]] = (used[ms.char[p]] || 0) + 1; ok(r.status === "playing" || ms.winners[0] !== undefined && (ms.id[ms.winners[0]] === "G" || /陣亡|只剩/.test(ms.last.text)), "絕招不會直接讓紅方或藍方湊滿 3 張獲勝"); } } catch (e) { if (e.name === "TypeError" || e.name === "ReferenceError" || e.name === "RangeError") throw e; }
+      const c = cnt(ms); if (c !== DECK) throw new Error("牌數不對：" + c + "（" + a + "，" + ms.char[p] + "，" + ms.step + "）");
       ms.order.forEach((q) => { if (ms.nerve[q] < 0 || ms.nerve[q] > 4) throw new Error("膽量超出範圍"); });
       if (steps % 40 === 0) JSON.parse(JSON.stringify(M.view(r, p)));
     }
@@ -583,7 +596,7 @@ function setup(n, ch, nerve, o) {
   // 傳法看不出顏色：直達和密電的假情報比例都接近牌組本身
   for (const lv of ["easy", "hard"]) {
     const c = { mi: [0, 0], zhi: [0, 0] }, os = M.send;
-    M.send = function (r, p, d) { const x = r.ms.hand[p].find((y) => y.id === String(d.card)), m = d.zhi ? "zhi" : x.m; if (c[m]) { c[m][0]++; if (x.c === "K") c[m][1]++; } return os.call(this, r, p, d); };
+    M.send = function (r, p, d) { const x = r.ms.hand[p].find((y) => y.id === String(d.card)), m = d.zhi ? "zhi" : x.m; if (c[m]) { c[m][0]++; if (x.c.includes("K")) c[m][1]++; } return os.call(this, r, p, d); };
     for (let g = 0; g < 250; g++) { const r = room(1, { bots: 4, fsBotLv: lv }), ms = r.ms; pickAll(r); r.players[0].left = true; for (let i = 0; i < 3000 && r.status === "playing"; i++) fire(); if (r.status !== "ended") throw new Error("電腦對局沒有結束"); }
     M.send = os;
     const mi = c.mi[1] / c.mi[0], zhi = c.zhi[1] / c.zhi[0];
@@ -630,6 +643,71 @@ function setup(n, ch, nerve, o) {
   expectErr(() => act(r, h2, "deny", { card: "x" }), "沒有識破不能打"); act(r, h2, "nodeny"); ok(left() === 20000, "沒有識破的人按了不影響");
   act(r, h, "nodeny"); ok(left() < 5000 && M.view(r, h).pend.no, "按「不識破」就馬上繼續"); r.fireTimer("p_counter"); ok(ms.lockT === h, "鎖定生效");
   const rf = room(2, { bots: 1, fsPace: "fast" }); ok(rf.ms.pace === "fast" && M.paceOf(rf).cut === 8, "房主可以選快一點"); ok(M.paceOf(r) === W, "預設是慢慢來");
-  ms.id[h] = "G"; Object.keys(FSX.FS_MISSIONS).forEach((k) => { ms.mission[h] = k; const g = M.view(r, h).me.prog; ok(g && !/undefined|NaN/.test(g), "祕密任務看得到進度：" + k + " " + g); });
+  ms.id[h] = "G"; Object.keys(FSX.FS_MISSIONS).forEach((k) => { ms.char[h] = k; const g = M.view(r, h).me.prog; ok(g && !/undefined|NaN/.test(g), "祕密任務看得到進度：" + k + " " + g); });
+}
+{
+  // 雙色牌：兩種顏色各算一張
+  const { r, ms, L, me } = setup(3, "postman", 0); ms.id[L[1]] = "R"; ms.id[L[2]] = "B";
+  ms.intel[L[1]] = [card("lock", "RB"), card("lock", "RK")];
+  ok(M.count(ms, L[1], "R") === 2 && M.count(ms, L[1], "B") === 1 && M.count(ms, L[1], "K") === 1 && M.trueN(ms, L[1]) === 2, "紅藍＋紅黑：紅 2、藍 1、假 1，真情報 2 張");
+  const z = card("burn", "RK"); ms.hand[me] = [z, card("peek", "R")]; ms.intel[L[1]].push(card("lock", "K"));
+  act(r, me, "send", { card: z.id, target: L[1] }); act(r, L[1], "accept");
+  ok(r.status === "ended" && ms.winners.includes(L[1]), "同時湊滿三張紅色和三張假情報：算獲勝，不會死");
+}
+{
+  const { r, ms, L, me } = setup(3, "postman", 0); ms.id[L[1]] = "B";
+  ms.intel[L[1]] = [card("lock", "K"), card("lock", "RK")]; const z = card("burn", "RK"), bk = card("lock", "BK"); ms.hand[me] = [z, card("burn", "R")];
+  ms.intel[L[2]] = [bk, card("lock", "R")];
+  expectErr(() => act(r, me, "burn", { card: ms.hand[me][1].id, target: L[2], intel: ms.intel[L[2]][1].id }), "燒毀不能燒純紅的情報");
+  act(r, me, "burn", { card: ms.hand[me][1].id, target: L[2], intel: bk.id }); fire(); ok(ms.intel[L[2]].length === 1 && M.stOf(ms, me).mend[L[2]] === 1, "燒毀可以燒藍黑雙色");
+  act(r, me, "send", { card: z.id, target: L[1] }); act(r, L[1], "accept"); ok(!ms.alive[L[1]], "第三張假情報是雙色：一樣會死亡"); 
+}
+{
+  // 增援、機密文件
+  const { r, ms, L, me } = setup(3, "postman", 0); ms.intel[me] = [card("lock", "K"), card("lock", "BK")];
+  const a1 = card("aid", "R"), f1 = card("file", "B"), f2 = card("file", "K"); ms.hand[me] = [a1, f1, f2];
+  act(r, me, "aid", { card: a1.id }); fire(); ok(ms.hand[me].length === 2 + 3, "增援：1 張加上自己的假情報 2 張，共摸 3 張");
+  act(r, me, "file", { card: f1.id }); fire(); ok(ms.hand[me].length === 4 + 1, "機密文件：全場真情報只有 1 張，摸 1 張");
+  ms.intel[L[1]] = [card("lock", "R"), card("lock", "RB")]; act(r, me, "file", { card: f2.id }); fire(); ok(ms.hand[me].length === 4 + 2, "機密文件：全場真情報 3 張，摸 2 張");
+  ms.intel[L[2]] = [card("lock", "R"), card("lock", "B"), card("lock", "B")]; ok(M.fileN(ms) === 3, "全場真情報 6 張以上：摸 3 張");
+  ms.hand[L[1]].push(card("aid", "R")); expectErr(() => act(r, L[1], "aid", { card: ms.hand[L[1]][2].id }), "別人的回合不能用增援");
+}
+{
+  // 掉包
+  const { r, ms, L, me } = setup(4, "postman", 0); const sent = card("peek", "B"), sw = card("swap", "RK"), sw2 = card("swap", "R"); ms.hand[me] = [sent, sw2]; ms.hand[L[2]] = [sw];
+  act(r, me, "send", { card: sent.id }); expectErr(() => act(r, me, "swap", { card: sw2.id }), "自己的回合不能掉包");
+  act(r, L[2], "swap", { card: sw.id }); ok(ms.step === "counter", "掉包可以被識破"); fire();
+  ok(ms.step === "pass" && ms.flow.card.id === sw.id && ms.flow.at === L[1] && M.view(r, L[3]).flow.card.c === "RK" && ms.dis.some((x) => x.id === sent.id) && !ms.dis.some((x) => x.id === sw.id), "掉包：換成自己的牌、大家都看得到，原本的進棄牌堆");
+  ok(/原本是藍色/.test(r.log.map((x) => x.text).join()), "原本那份會翻開給大家看");
+  act(r, L[1], "accept"); ok(M.stOf(ms, me).sent === 0 && M.stOf(ms, L[2]).fake === 1, "換過的情報不算傳出的人的功勞，假情報算換的人放的");
+  const q = setup(3, "postman", 1); act(q.r, q.me, "ult"); q.ms.hand[q.L[1]] = [card("swap", "R")]; act(q.r, q.me, "send", { card: q.ms.hand[q.me][0].id }); expectErr(() => act(q.r, q.L[1], "swap", { card: q.ms.hand[q.L[1]][0].id }), "掛號信不能掉包");
+  const d = setup(3, "postman", 0), dw = card("swap", "R"); d.ms.hand[d.L[1]] = [dw]; d.ms.hand[d.L[2]] = [card("deny", "R")]; act(d.r, d.me, "send", { card: d.ms.hand[d.me][0].id }); act(d.r, d.L[1], "swap", { card: dw.id }); act(d.r, d.L[2], "deny", { card: d.ms.hand[d.L[2]][0].id }); fire(); ok(d.ms.flow.card.id !== dw.id && d.ms.dis.some((x) => x.id === dw.id), "掉包被識破：內容不變，掉包的牌用掉了");
+}
+{
+  // 收下的那一刻：花匠燒掉、黑貓偷走、特務長栽贓、女伶和老裁縫救自己
+  const go = (ch, nerve, prep, c) => { const q = setup(4, ch, nerve, { at: 2 }); q.ms.intel[q.L[1]] = [card("lock", "B"), card("lock", "B")]; if (prep) prep(q); q.z = card("burn", c || "R"); q.ms.hand[q.L[0]].push(q.z); act(q.r, q.L[0], "send", { card: q.z.id, target: q.L[1] }); act(q.r, q.L[1], "accept"); return q; };
+  let q = go("gardener", 2); ok(q.ms.step === "react" && M.view(q.r, q.me).react.me && !M.view(q.r, q.L[3]).react.me && q.r.timerKind === "p_react", "別人剛收下真情報：花匠可以決定要不要燒");
+  expectErr(() => act(q.r, q.L[1], "send", { card: "x" }), "等他決定的時候，其他人不能先動"); act(q.r, q.me, "ult", M.ultInfo(q.ms, q.me).fix); ok(q.ms.intel[q.L[1]].length === 2 && q.ms.turn === q.L[1] && q.ms.step === "play", "花匠燒掉剛收下的那一張，接著換下一位");
+  q = go("gardener", 2); act(q.r, q.me, "noreact"); ok(q.ms.intel[q.L[1]].length === 3 && q.ms.step === "play" && q.ms.nerve[q.me] >= 2, "按「不用」：馬上繼續，膽量留著");
+  q = go("gardener", 2); fire(); ok(q.ms.step === "play" && q.ms.intel[q.L[1]].length === 3, "時間到沒按：當作不用，不會卡住");
+  ok(go("gardener", 1).ms.step === "play" && go("gardener", 2, null, "K").ms.step === "play", "膽量不夠、或收下的是假情報：不用停下來");
+  q = go("blackcat", 3); act(q.r, q.me, "ult", M.ultInfo(q.ms, q.me).fix); ok(q.ms.intel[q.me].length === 1 && q.ms.intel[q.me][0].id === q.z.id && M.stOf(q.ms, q.me).steal === 1, "黑貓拿走剛收下的那一張");
+  q = go("chief", 3, (x) => { x.ms.hand[x.me] = [card("lock", "BK"), card("lock", "RK"), card("peek", "R")]; }); expectErr(() => act(q.r, q.me, "ult", { card: q.ms.hand[q.me][0].id, target: q.L[1] }), "特務長不能用會讓他湊滿 3 張藍色的牌"); act(q.r, q.me, "ult", { card: q.ms.hand[q.me][1].id, target: q.L[1] }); ok(M.count(q.ms, q.L[1], "K") === 1, "特務長馬上栽贓給他");
+  for (const ch of ["actress", "tailor"]) {
+    const mk = () => { const t = setup(4, ch, 2, { at: 1 }); t.ms.intel[t.me] = [card("lock", "K"), card("lock", "K")]; t.z = card("burn", "K"); t.ms.hand[t.L[0]].push(t.z); act(t.r, t.L[0], "send", { card: t.z.id, target: t.me }); act(t.r, t.me, "accept"); return t; };
+    let t = mk(); ok(t.ms.step === "react" && t.ms.alive[t.me], FSX.FS_CHARS[ch].n + "收到第三張假情報：先給他救自己的機會"); act(t.r, t.me, "ult", { target: t.L[2] }); ok(t.ms.alive[t.me] && M.count(t.ms, t.me, "K") === 2, FSX.FS_CHARS[ch].n + "用絕招活下來");
+    t = mk(); act(t.r, t.me, "noreact"); ok(!t.ms.alive[t.me], FSX.FS_CHARS[ch].n + "不用就會死亡");
+  }
+  q = go("gardener", 2, (x) => { x.ms.id[x.L[1]] = "R"; x.ms.intel[x.L[1]] = [card("lock", "R"), card("lock", "R")]; }); ok(q.r.status === "ended" && q.ms.winners.includes(q.L[1]), "第三張自己的顏色：馬上獲勝，來不及燒");
+}
+{
+  // 記仇：確定是隊友就不計較；幾回合後會消氣
+  const r = room(1, { bots: 4, fsBotLv: "hard" }), ms = r.ms; pickAll(r); const h = r.players[0].id, b = ms.order.find((p) => p !== h), o = ms.order.filter((p) => p !== h && p !== b);
+  ms.order.forEach((p) => { ms.char[p] = "postman"; ms.intel[p] = []; }); ms.id[b] = "B"; ms.id[h] = "B"; ["R", "R", "G"].forEach((f, i) => { ms.id[o[i]] = f; }); ms.temper[b] = "grudge"; ms.grudge = { [b]: { [h]: 3 } };
+  const before = M.grudgeOf(ms, b, h); ms.open = { [h]: 1 }; ok(before > 0 && M.grudgeOf(ms, b, h) === 0, "還不確定是誰會記仇，知道是隊友就不計較");
+  M.startTurn(r, b); ms.hand[b] = [card("burn", "R", "zhi"), card("burn", "B", "zhi"), card("burn", "K", "zhi"), card("lock", "K", "zhi")]; let bad = 0; for (let i = 0; i < 300; i++) { const p = M.choosePlan(ms, b); if ((p.t === h || (p.lock && p.lock.t === h)) && p.card.c === "K") bad++; } ok(bad === 0, "得罪過三次的隊友，也不會再被他塞假情報");
+  ms.id[h] = "R"; ms.id[o[0]] = "B"; let gift = 0; for (let i = 0; i < 300; i++) { const p = M.choosePlan(ms, b); if ((p.t === h || (p.lock && p.lock.t === h)) && p.card.c === "R") gift++; } ok(gift === 0, "知道他是敵人，就不會送他要的顏色");
+  ms.grudge[b][h] = 3; for (let i = 0; i < 6; i++) M.coolDown(ms, b); ok(!ms.grudge[b][h], "幾回合後就消氣了");
+  const e = room(1, { bots: 3 }).ms; ok(e, "");
 }
 console.log("全部通過：" + passed + " 項檢查");

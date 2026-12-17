@@ -75,7 +75,7 @@ with sync_playwright() as pw:
     turn("gardener", 3, "ms.intel[pb] = [c('lock', 'B', 'zhi'), c('grab', 'K', 'mi')];"); a.click(ult); check(a.locator("[data-a=\"x.ultIntel\"]").count() == 1, "花匠連根拔起：只能選紅藍情報")
     a.click("[data-a=\"x.ultIntel\"]"); check(wait_for(lambda: G("ms.intel[pb].length") == 1), "情報燒掉了")
 
-    turn("chief", 2, "ms.hand[pa] = [c('lock', 'R', 'zhi'), c('grab', 'K', 'mi')]; ms.intel[pb] = [c('lock', 'K', 'zhi'), c('lock', 'K', 'zhi')];"); a.click(ult)
+    turn("chief", 3, "ms.hand[pa] = [c('lock', 'R', 'zhi'), c('grab', 'K', 'mi')]; ms.intel[pb] = [c('lock', 'K', 'zhi'), c('lock', 'K', 'zhi')];"); a.click(ult)
     a.locator(".fs-hand .fs-card.lit").first.click(); check(wait_for(lambda: a.locator(".fs-seat.can").count() == 2) and seat().count() == 0, "特務長栽贓：已經有 2 張假情報的人不能選")
     a.locator(".fs-seat.can").first.click(); check(wait_for(lambda: G("ms.order.filter(p => ms.intel[p].length === 1).length") == 1), "假情報放到別人面前")
 

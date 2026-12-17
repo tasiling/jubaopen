@@ -6,6 +6,7 @@
 |---|---|---|---|
 | 角色圖一～三 | 橫式 3:2，3 欄 2 列 | 18 位角色 | `c-<角色>.webp`（頭像 216 像素）、`p-<角色>.webp`（大圖 460 像素） |
 | 功能牌插圖 | 正方形，3 欄 3 列 | 9 種功能牌 | `f-<牌>.webp`，白色圖案、透明底（由黑底轉換） |
+| 第二批功能牌 | 正方形，2 欄 2 列 | 增援、掉包、機密文件，加一張備用的秘密下達（`dev/f-order.webp`，還沒用到） | 同上；用 `tools/fs_art.py --more` 整理 |
 | 開場標題圖 | 手機直式、電腦橫式各一張 | 風聲標題與三個陣營徽章 | `title-m.webp`、`title-pc.webp` |
 | 牌桌背景 | 由標題圖自動做出來 | 壓暗、模糊，中間留空 | `bg-m.webp`、`bg-pc.webp` |
 
@@ -76,4 +77,20 @@ Landscape 3:2 image, one full scene. Redraw only the background of the attached 
 Darker and calmer than in the attached pictures, because game information sits on top of it. The middle third is the quietest part, and must also work alone as a tall phone background. Shop signs are blank shapes. No people.
 
 Start now with SHEET 1 only.
+```
+
+## 第二批功能牌的指令（附上現有 9 張功能牌的圖）
+
+雙色牌不用圖：牌框和顏色標籤是 CSS 畫的。
+
+```
+The attached picture shows the 9 finished card illustrations of my web game, a cyberpunk spy card game. I need 4 more in exactly the same style, so that all 13 look like one set made by the same artist.
+
+OUTPUT: one square 1:1 image, 2 columns x 2 rows of equal square cells, no dividing lines, one object per cell, centred, filling about 75% of the cell.
+STYLE: white holographic wireframe objects on a PURE BLACK (#000000) background, white and grey only, fine grid, scanlines, a few glitch fragments. Simple bold outline, recognisable at 48 pixels.
+1. REINFORCEMENT: a supply crate hanging under a wide open parachute
+2. SWITCH: two identical briefcases, the right one breaking into glitch blocks, two curved arrows around them
+3. SECRET FILE: a thick closed folder with a strap and a round blank seal, a few sheets with blackout bars sticking out
+4. SECRET ORDER: an old telegraph key with three curved signal waves
+No text, letters, numbers, logos, people or guns. Original design.
 ```
