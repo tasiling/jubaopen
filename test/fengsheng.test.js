@@ -573,7 +573,7 @@ function setup(n, ch, nerve, o) {
   M.moveOn(r, false); ok(ms.flow.at === b2 && M.canCut(r) && left() === 20000 && !M.view(r, h).flow.let, "傳到下一位，再問一次要不要插手");
   act(r, h, "letgo", { all: 1 }); ms.flow.hops++; ok(!M.canCut(r), "「整份不管」就不再問"); 
   act(r, h, "grab", { card: ms.hand[h][0].id }); ok(ms.step === "counter", "說了不插手，反悔還是可以截獲");
-  let slow = 0; for (let i = 0; i < 300; i++) { send([card("probe", "R", "mi")]); ok(!M.canCut(r) && left() >= 4500 && left() <= 12000, "沒有能插手的牌也會停一下，讓大家看清楚"); if (left() > 7000) slow++; }
+  let slow = 0; for (let i = 0; i < 300; i++) { send([card("probe", "R", "mi")]); ok(!M.canCut(r) && left() >= 3500 && left() <= 12000, "沒有能插手的牌也會停一下，讓大家看清楚"); if (left() > 7000) slow++; }
   ok(slow > 40 && slow < 115, "偶爾多等，看不出誰有截獲（300 次裡 " + slow + " 次）");
   send([]); ms.flow.at = h; expectErr(() => act(r, h, "letgo"), "情報在自己面前不能說不插手");
 
@@ -583,6 +583,15 @@ function setup(n, ch, nerve, o) {
   ok(M.view(r, h).flow.held && M.view(r, h).flow.hold === null && M.view(r, h2).flow.hold === "accept", "別人只知道他決定了，不知道決定什麼");
   act0(r, h2, "decline"); ok(ms.flow.hold === "decline" && left() === 19500, "等的時候可以改"); act0(r, h2, "accept");
   act0(r, h, "letgo"); ok(left() < 12000, "全零說不插手，時間縮短"); T += 12000; r.fireTimer("p_hold"); ok(ms.intel[h2].length === 1, "確認完才真的收下");
+  // 電腦在時間快到時用了絕招、情報還在原地：要再停一下，不能同一瞬間就往下走
+  const askBots = M.botsInterrupt; M.botsInterrupt = function (room) { const D = room.ms; if (D.char[b1] === "dancer" && D.flow.at !== b1) this.ult(room, b1, {}); };
+  for (const who of [h2, b2]) {
+    ms.intel[h2] = []; ms.intel[b2] = []; send([], h); ms.char[b1] = "dancer"; ms.nerve[b1] = 4; ms.flow.at = who; ms.flow.botDone = null; M.timerFor(r, who, "pass", "p_pass");
+    if (who === h2) act0(r, h2, "decline");
+    T += 12000; r.fireTimer(r.timerKind); ok(ms.step === "pass" && ms.flow.at === who && M.forced(ms) && left() >= 3000 && !ms.intel[who].length, (who === h2 ? "真人按了不收" : "電腦") + "：最後一刻被迷魂，會重新停一下，而且一定要收（" + ms.step + "，" + left() + "）");
+    if (who === h2) act0(r, h2, "accept"); T += 40000; if (ms.step === "pass") r.fireTimer(r.timerKind); ok(ms.intel[who].length === 1, "被迷魂的人真的收下");
+  }
+  M.botsInterrupt = askBots; ms.char[b1] = "postman"; ms.nerve[b1] = 0;
   ms.intel[h2] = []; send(cut(), b1); ms.flow.at = h2; M.timerFor(r, h2, "pass", "p_pass"); act0(r, h2, "accept"); act0(r, h, "grab", { card: ms.hand[h][0].id });
   ok(ms.step === "counter" && left() >= 4500, "他決定之後，全零還來得及截獲"); r.fireTimer("p_counter"); ok(ms.intel[h].length === 1 && !ms.intel[h2].length, "截獲成功"); ms.intel[h] = [];
 

@@ -271,10 +271,11 @@
     },
     // 電腦還沒決定要不要插手的話，現在決定。回傳 true 表示有電腦出手了
     botsTurn: function (room) {
-      var ms = room.ms, F = ms.flow, hops = F.hops;
+      var ms = room.ms, F = ms.flow, hops = F.hops, seq = ms.last && ms.last.seq;
       if (F.botDone === hops) return false;
       F.botDone = hops; this.botsInterrupt(room);
-      return ms.step !== "pass" || ms.flow !== F || F.hops !== hops;
+      // 迷魂、破解用完，情報還在同一個人面前：絕招已經重新計時，也算有人出手，讓大家看清楚再往下走
+      return ms.step !== "pass" || ms.flow !== F || F.hops !== hops || (ms.last && ms.last.seq) !== seq;
     },
     // 開識破的時間窗：有真人能識破就等他按，沒有的話停一下讓大家看清楚
     openDeny: function (room) {

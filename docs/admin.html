@@ -1333,7 +1333,7 @@ class Room {
     if (!Object.prototype.hasOwnProperty.call(PACE, v)) fail("沒有這種速度");
     const before = this.pace();
     this.settings.botPace = v;
-    if (this.status === "playing" && /bot/.test(this.timerKind || "") && this.timerEndsAt) this.setTimer(Math.max(400, Math.round((this.timerEndsAt - this.now()) * this.pace() / before)), this.timerKind, this.timerStartsAt);
+    if (this.status === "playing" && /bot/.test(this.timerKind || "") && this.timerEndsAt && !(this.ms && this.ms.waiting)) this.setTimer(Math.max(400, Math.round((this.timerEndsAt - this.now()) * this.pace() / before)), this.timerKind, this.timerStartsAt);
   }
   paceView() {
     const r = THINK[PACE_KIND[this.mode] || "card"], p = this.pace(), ms = this.ms;
@@ -2162,7 +2162,7 @@ class Room {
       masqSet: this.settings.masqSet || "classic",
       fsSplit: this.settings.fsSplit === "teams" ? "teams" : "mystery",
       evPlay: this.settings.evPlay === "turns" ? "turns" : "together", evBot: this.settings.evBot === "easy" ? "easy" : "hard",
-      fsBotLv: this.settings.fsBotLv === "hard" ? "hard" : "easy",
+      fsBotLv: this.settings.fsBotLv === "hard" ? "hard" : "easy", fsPace: this.settings.fsPace === "fast" ? "fast" : "slow",
       islandLevel: this.settings.islandLevel || 2, pandemicLevel: this.settings.pandemicLevel || 4, coopRoles: this.settings.coopRoles || 0,
       bots: Number(this.settings.bots) || 0, botPace: this.paceView(),
       banker: this.settings.banker || "cpu",
