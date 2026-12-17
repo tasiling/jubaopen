@@ -1,6 +1,7 @@
 """瀏覽器整合測試：四款新遊戲的特殊步驟（丟牌、預報、空運、獵捕、識破）。先執行：bun test/fakefb.js 8800 /tmp/mk2dist"""
 import sys, time, urllib.request
 from playwright.sync_api import sync_playwright
+import fshelp
 
 BASE = "http://localhost:8800"
 SHOTS = "/home/claude/musickill2/shots/"
@@ -131,8 +132,7 @@ with sync_playwright() as pw:
 
     # ── 風聲：試探、識破 ──
     ps = setup("fengsheng", 2, bots=1); a, b = ps
-    for p in ps: p.wait_for_selector(".fs-pick", timeout=8000)
-    for p in ps: p.locator(".fs-pick").first.click()
+    fshelp.to_pick(ps); fshelp.pick(ps)
     a.wait_for_selector(".fs-seat", timeout=8000)
     for p in ps:
         if wait_for(lambda: p.locator("[data-a=\"x.introOk\"]").count() > 0, 4000): p.click("[data-a=\"x.introOk\"]")

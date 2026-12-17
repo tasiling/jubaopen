@@ -1,5 +1,6 @@
 """瀏覽器整合測試：風聲的膽量和絕招（從畫面上實際按）。先執行：bun test/fakefb.js 8800 /tmp/mk2dist"""
 import sys, time, urllib.request
+import fshelp
 from playwright.sync_api import sync_playwright
 
 BASE = "http://localhost:8800"
@@ -33,12 +34,10 @@ with sync_playwright() as pw:
     check("on" in a.get_attribute("[data-a=setFsBotLv][data-v=easy]", "class"), "預設是新手")
     a.click("[data-a=setFsBotLv][data-v=hard]"); check(wait_for(lambda: "會唬人" in a.inner_text("#app")), "選了高手，說明跟著改")
     time.sleep(.4); a.click("[data-a=start]")
-    for p in (a, b): p.wait_for_selector(".fs-pick", timeout=8000)
-    check(a.locator(".fs-pick .fs-sk.u").count() == 2 and "膽量" in a.inner_text(".fs-picks"), "挑角色時看得到絕招和要花的膽量")
-    for p in (a, b): p.locator(".fs-pick").first.click()
+    a.wait_for_selector(".fz-wait"); check("電腦程度：高手" in a.inner_text(".fz-wait"), "等待區寫出電腦是高手")
+    fshelp.to_pick((a, b)); check(a.locator(".fz-pick .fs-sk.u").count() == 1 and "膽量" in a.inner_text(".fz-pick"), "挑角色時看得到絕招和要花的膽量"); fshelp.pick((a, b))
     for p in (a, b): p.wait_for_selector(".fs-intro", timeout=8000)
     check("絕招" in a.inner_text(".fs-intro") and "膽量" in a.inner_text(".fs-intro"), "開局說明有絕招和膽量")
-    check("這局的電腦是高手" in a.inner_text(".fs-intro"), "開局說明寫出電腦是高手")
     for p in (a, b): p.click("[data-a=\"x.introOk\"]")
     check(a.locator(".fs-seat .ch").filter(has_text="・").count() == 2, "兩個電腦名字旁邊有個性，真人沒有")
     a.locator(".fs-seat").filter(has_text="・").first.click(); check(wait_for(lambda: "電腦的個性" in a.inner_text(".fs-who")), "點電腦的座位，看得到個性說明"); a.click(".dh button")

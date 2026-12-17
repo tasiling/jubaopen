@@ -1,6 +1,7 @@
 """瀏覽器整合測試：禁制之島、瘟疫危機、演化論、風聲。先執行：bun test/fakefb.js 8800 /tmp/mk2dist"""
 import sys, time, urllib.request
 from playwright.sync_api import sync_playwright
+import fshelp
 
 BASE = "http://localhost:8800"
 SHOTS = "/home/claude/musickill2/shots/"
@@ -127,13 +128,12 @@ with sync_playwright() as pw:
 
     # ── 風聲 ──
     ps = setup("fengsheng", 2, bots=3); a, b = ps
-    for p in ps: p.wait_for_selector(".fs-pick", timeout=8000)
-    check(a.locator(".fs-pick").count() == 2, "風聲：從 2 個角色裡挑 1 個")
-    check("你是" in a.inner_text(".goal"), "風聲：看得到自己的身分")
+    a.wait_for_selector(".fz-wait", timeout=8000); a.wait_for_timeout(400); a.screenshot(path=SHOTS + "big_fs_wait.png"); fshelp.to_pick(ps)
+    check(a.locator(".fs-tab").count() == 2, "風聲：從 2 個角色裡挑 1 個")
     a.screenshot(path=SHOTS + "big_fs_pick.png", full_page=True)
-    for p in ps: p.locator(".fs-pick").first.click()
+    fshelp.pick(ps)
     check(wait_for(lambda: a.locator(".fs-seat").count() == 5, 8000), "風聲：大家挑完，5 個座位圍成一圈")
-    check(wait_for(lambda: a.locator(".fs-intro").count() == 1, 5000), "風聲：開局顯示「這局你要做什麼」")
+    check(wait_for(lambda: a.locator(".fs-intro").count() == 1, 5000), "風聲：開局顯示「每回合三步驟」")
     for p in ps:
         if p.locator("[data-a=\"x.introOk\"]").count(): p.click("[data-a=\"x.introOk\"]")
     sent = accepted = 0

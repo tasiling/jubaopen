@@ -1,5 +1,5 @@
 """風聲：把美術原圖整理成網頁用的檔案，輸出到 src/fs/img/ 和 src/fs/icons.js。
-用法：python3 tools/fs_art.py <角色01> <角色02> <角色03> <功能牌04> <背景05> <圖示透明底>
+用法：python3 tools/fs_art.py <角色01> <角色02> <角色03> <功能牌04> <圖示透明底>
 人像：去掉紙張的黃色，變成和介面一樣的中性黑白；c-* 是座位用的頭像，p-* 是挑角色和資料用的大圖。"""
 import json
 import pathlib
@@ -11,7 +11,7 @@ from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "src" / "fs" / "img"
-S = sys.argv[1:7]
+S = sys.argv[1:6]
 
 
 def rd(p, f=cv2.IMREAD_COLOR):
@@ -74,11 +74,6 @@ def functions():
         Image.fromarray(o).save(OUT / ("f-%s.webp" % k), quality=70, alpha_quality=72)
 
 
-def background():
-    bg = rd(S[4])
-    save("bg.webp", bg, 62)
-
-
 # 圖示：6 欄 7 列，描成向量（圖示角度分明，用折線就夠）
 NAMES = [l.split() for l in """R B G K idok warn
 mi zhi wen take pass mail
@@ -90,7 +85,7 @@ f-back f-peek f-burn f-deny f-probe f-rumor""".split("\n")]
 
 
 def icons():
-    A = np.array(Image.open(S[5]).convert("RGBA"))[..., 3]
+    A = np.array(Image.open(S[4]).convert("RGBA"))[..., 3]
     H, W = A.shape
     ch, cw = H / 7, W / 6
     out = {}
@@ -127,7 +122,6 @@ def icons():
 
 portraits()
 functions()
-background()
 icons()
 for p in "cpfb":
     f = list(OUT.glob(p + "*"))

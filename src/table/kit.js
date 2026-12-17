@@ -44,6 +44,7 @@
       var off = s.players.filter(function (p) { return p.left || p.connected === false; });
       b = '<p>房號 <b class="rm">' + esc(s.code) + "</b></p>" + (off.length ? "<p>" + off.map(function (p) { return esc(p.name) + (p.left ? "（已離開）" : "（離線）"); }).join("、") + "</p>" : "") + '<div class="vl">' + (mode === "fengsheng" ? U.vol().replace("🔊", window.MK_FS.ic("vol")) : U.vol()) + "</div>" +
         (s.hostId === s.me && s.status === "playing" && s.botPace && s.botPace.on ? '<div class="pace-in"><h4>電腦思考時間</h4>' + U.paceSeg() + "</div>" : "") +
+        (mode === "fengsheng" ? '<div class="tb-acts">' + T.btn("sheet", "對局紀錄", "log", "line") + T.btn("sheet", "遊戲規則", "rules", "line") + "</div>" : "") +
         '<div class="tb-acts">' + (s.hostId === s.me && s.status !== "ended" ? T.btn("sheet", "結束這一局", "abort", "line") : "") + T.btn("sheet", "離開房間", "leave", "line") + "</div>";
     }
     else if (k === "abort") { t = "要結束這一局嗎？"; b = '<p>大家會一起回到等待室，這一局不算結果。</p><div class="tb-acts">' + T.btn("sheet", "繼續玩", "", "line") + '<button type="button" class="tbb bad" data-a="abortYes"><span>結束這一局</span></button></div>'; }

@@ -7,7 +7,9 @@ fails, errs = [], []
 def check(ok, msg):
     print(("✔ " if ok else "✘ ") + msg, flush=True)
     if not ok: fails.append(msg)
-LOOK = """() => { const q = s => document.querySelector(s), W = innerWidth, H = innerHeight, bad = [], box = q('.tbx'); if (!box) return null;
+LOOK = """() => { const q = s => document.querySelector(s), W = innerWidth, H = innerHeight, bad = [], box = q('.tbx'); if (!box) return null; if (q('.fz-end')) return null;
+  const pre = q('.fz-wait, .fz-ident, .fz-pick'), vis0 = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.left >= -1 && r.right <= W + 1 && r.top >= -1 && r.bottom <= H + 1; };
+  if (pre) { document.querySelectorAll('.fz .tbb, .fs-tab').forEach(b => { if (!vis0(b)) bad.push('開局按鈕看不到：' + b.textContent.slice(0, 12)); }); if (document.documentElement.scrollHeight > H + 1 || pre.scrollHeight > pre.clientHeight + 1) bad.push('開局頁超出螢幕'); return { bad, st: 'go', title: pre.className.split(' ')[0], tag: '開局', over: 0 }; }
   const now = q('.tb-now'), h2 = now && now.querySelector('h2'), dock = q('.tb-dock'), main = q('.tb-main'), st = now ? now.className.match(/st-(\\w+)/)[1] : '', lay = q('.tbx-layer');
   if (!h2 || h2.textContent.trim().length < 3) bad.push('沒寫要做什麼');
   if (/undefined|null|NaN|\\[object/.test(box.innerText)) bad.push('有奇怪的字：' + box.innerText.match(/.{0,12}(undefined|null|NaN|\\[object).{0,12}/)[0]);
@@ -20,7 +22,7 @@ LOOK = """() => { const q = s => document.querySelector(s), W = innerWidth, H = 
   if (st === 'go' && !lay && !can.length) bad.push('輪到你卻沒有東西可以按');
   return { bad, st, title: h2 ? h2.textContent : '', tag: now.querySelector('.tb-st').textContent, over: main.scrollHeight - main.clientHeight }; }"""
 def play(p):  # 隨便按一個現在能按的
-    ok = p.evaluate("""() => { const L = [...document.querySelectorAll('.tbx-layer .tbb.go, .tbx-layer .dh button')].slice(0, 1); if (L.length) { L[0].click(); return 'layer'; }
+    ok = p.evaluate("""() => { const pre = document.querySelector('.fz-wait .tbb:not([disabled]), .fz-ident .tbb, .fs-pick'); if (pre) { pre.click(); return 'pre'; } const L = [...document.querySelectorAll('.tbx-layer .tbb.go, .tbx-layer .dh button')].slice(0, 1); if (L.length) { L[0].click(); return 'layer'; }
       const st = (document.querySelector('.tb-now') || {}).className || ''; if (!/st-(go|may)/.test(st) || (/st-may/.test(st) && Math.random() < .7)) return '';
       const C = [...document.querySelectorAll('.tb-dock .tbb:not([disabled]), .tb-dock .fs-card[data-a], .tb-dock .ev-card[data-a], .tb-main .can, .tb-main .lit, .tb-main .tbb, .tb-main .fs-pick, .ev-seg button, .ev-slot')].filter(e => !/sheet|reset/.test(e.dataset.a) && !(e.dataset.a === 'x.cancel' && Math.random() < .6));
       if (!C.length) return ''; const e = C[Math.floor(Math.random() * C.length)]; e.click(); return e.dataset.a; }""")

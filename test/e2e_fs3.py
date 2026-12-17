@@ -1,5 +1,6 @@
 """瀏覽器整合測試：風聲 4 個位子可以選「2 紅對 2 藍」。先執行：bun test/fakefb.js 8800 /tmp/mk2dist"""
 import sys, time, urllib.request
+import fshelp
 from playwright.sync_api import sync_playwright
 
 BASE = "http://localhost:8800"
@@ -37,11 +38,12 @@ with sync_playwright() as pw:
     a.click("[data-a=setFsSplit][data-v=teams]")
     check(wait_for(lambda: "2 紅對 2 藍" in b.inner_text("#app")), "其他人看得到房主選了 2 紅對 2 藍")
     a.click("[data-a=start]")
-    for p in (a, b): p.wait_for_selector(".fs-pick", timeout=8000)
-    for p in (a, b): p.locator(".fs-pick").first.click()
+    for p in (a, b): p.wait_for_selector('[data-a="x.ready"]', timeout=8000)
+    for p in (a, b): p.click('[data-a="x.ready"]')
+    a.wait_for_selector(".fz-ident"); txt = a.inner_text(".fz-ident")
+    check("2 人" in txt and "神秘人" not in txt, "身分頁寫隊友共 2 人")
+    for p in (a, b): p.click('[data-a="x.seen"]'); p.click(".fs-pick")
     check(wait_for(lambda: a.locator(".fs-intro").count() == 1, 6000), "開局說明卡")
-    txt = a.inner_text(".fs-intro")
-    check("共 2 人" in txt and "神秘人" not in txt, "說明卡寫隊友共 2 人")
     a.click("[data-a=\"x.introOk\"]"); b.click("[data-a=\"x.introOk\"]")
     ids = a.evaluate("() => MK_TEST_ROOM((r) => r.ms.order.map(p => r.ms.id[p]).sort().join(''))")
     check(ids == "BBRR", "身分是 2 紅 2 藍（" + str(ids) + "）")

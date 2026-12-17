@@ -1,6 +1,7 @@
 """瀏覽器測試：風聲的節奏。手上有牌能插手或識破的人，要按過才往下走；真人一下子就決定，也會等其他人確認。先執行：bun test/fakefb.js 8800 /tmp/mk2dist"""
 import sys, time, pathlib, urllib.request
 from playwright.sync_api import sync_playwright
+import fshelp
 BASE = "http://localhost:8800"; SHOTS = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/fs5shots"); SHOTS.mkdir(parents=True, exist_ok=True)
 fails, errs = [], []
 def check(ok, msg):
@@ -23,9 +24,7 @@ with sync_playwright() as pw:
     check(a.locator("[data-a=setFsPace]").count() == 2 and "慢慢來" in a.inner_text("[data-a=setFsPace].on"), "大廳可以選節奏，預設慢慢來")
     a.click("[data-a=setFsPace][data-v=fast]"); check(wait_for(lambda: "快一點" in a.inner_text("[data-a=setFsPace].on")), "可以改成快一點"); a.click("[data-a=setFsPace][data-v=slow]"); time.sleep(.4); a.screenshot(path=str(SHOTS / "0_大廳.png"), full_page=True)
     a.click('[data-a=setBots][data-v="1"]'); time.sleep(.5); a.click("[data-a=start]")
-    for p in (a, b): p.wait_for_selector(".fs-pick")
-    for p in (a, b): p.locator(".fs-pick").first.click()
-    for p in (a, b): p.wait_for_selector(".fs-intro"); p.click('[data-a="x.introOk"]')
+    fshelp.to_pick((a, b)); fshelp.pick((a, b)); fshelp.close_intro((a, b))
     def J(js, *_): return a.evaluate("()=>MK_TEST_ROOM((r,M)=>{const ms=r.ms,F=M.fengsheng,pa=r.players[0].id,pb=r.players[1].id,bot=ms.order.filter(p=>p!==pa&&p!==pb)[0];let k=0;const c=(f,col,m)=>({id:'t'+Date.now()%1e6+'_'+(k++),f,c:col,m});" + js + "})")
     SET = "ms.order=[pb,bot,pa];ms.order.forEach(p=>{ms.alive[p]=true;ms.intel[p]=[];ms.char[p]='postman';ms.hand[p]=[c('probe','R','mi')];ms.nerve[p]=0;ms.id[p]='G';ms.mission[p]='loner';});ms.open={};"
     left = lambda p: int(p.inner_text(".tb-clock b"))
@@ -49,7 +48,8 @@ with sync_playwright() as pw:
     J("ms.id[pa]='R';ms.mission[pa]=null;ms.id[pb]='B';ms.mission[pb]=null;ms.alive[bot]=false;F.finish(r,[pa],'收到第 3 張紅色情報');")
     check(wait_for(lambda: "你贏了" in a.inner_text(".fz-end h2") and "潛伏戰線獲勝" in b.inner_text(".fz-end h2")), "結束畫面：贏的人看到「你贏了」，其他人看到哪一方獲勝"); check(a.locator(".fz-end li").count() == 3 and a.locator(".fz-end li.win").count() == 1 and "死亡" in a.inner_text(".fz-end .rs"), "結束畫面：列出每個人的身分、獲勝和死亡"); time.sleep(.5); a.screenshot(path=str(SHOTS / "5_結束.png"))
     check(a.evaluate("[...document.images].filter(i=>/fs\\/img/.test(i.src)).every(i=>i.complete&&i.naturalWidth>0)"), "人像圖片都載入了")
-    check(b.locator('[data-a="again"]').count() == 0 and "等房主" in b.inner_text(".fz-again"), "不是房主：寫出等房主決定"); a.click('[data-a="again"]'); check(wait_for(lambda: a.locator(".fs-pick").count() > 0 and b.locator(".fs-pick").count() > 0, 8000), "房主按「再玩一次」，兩個人都回到挑角色")
+    check(b.locator('[data-a="again"]').count() == 0 and "等房主" in b.inner_text(".fz-again"), "不是房主：寫出等房主決定"); a.click('[data-a="again"]'); check(wait_for(lambda: a.locator(".fz-wait").count() > 0 and b.locator(".fz-wait").count() > 0, 8000), "房主按「再玩一次」，兩個人都回到等待區")
+    fshelp.to_pick((a, b)); fshelp.pick((a, b)); check(wait_for(lambda: a.locator(".fs-seat").count() == 3) and a.locator(".fs-intro").count() == 0, "第二場不會再跳一次說明卡")
     br.close()
 check(not errs, "沒有 JS 錯誤" + ("：" + " | ".join(errs[:5]) if errs else ""))
 print("失敗：" + "、".join(fails) if fails else "全部通過"); sys.exit(1 if fails else 0)

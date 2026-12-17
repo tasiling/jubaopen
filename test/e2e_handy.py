@@ -139,7 +139,7 @@ with sync_playwright() as pw:
     check(wait_for(lambda: "8～13 秒" in a.inner_text("#app")), "選「慢」，秒數跟著變")
     check(b.locator("[data-a=setPace]").count() == 0, "不是房主就沒有這個設定")
     a.click("[data-a=start]"); wait_for(lambda: all(p.locator(".tbx").count() for p in ps), 14000)
-    for p in ps: p.click(".fz-top [data-v=menu]")
+    for p in ps: p.click("[data-a=\"x.sheet\"][data-v=menu]")
     check(wait_for(lambda: a.locator(".pace-in [data-v=slow].on").count() == 1) and b.locator(".pace-in").count() == 0, "玩到一半房主也看得到，其他人沒有")
     a.evaluate("document.querySelector('.pace-in [data-v=deep]').click()")
     check(wait_for(lambda: a.evaluate("() => MK_TEST_ROOM((r) => r.settings.botPace)") == "deep"), "玩到一半可以改")

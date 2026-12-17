@@ -1,5 +1,6 @@
 """瀏覽器整合測試：風聲的開局說明、角色卡、最近發生的事、新的試探、技能按鈕。先執行：bun test/fakefb.js 8800 /tmp/mk2dist"""
 import sys, time, urllib.request
+import fshelp
 from playwright.sync_api import sync_playwright
 
 BASE = "http://localhost:8800"
@@ -32,21 +33,26 @@ with sync_playwright() as pw:
     b.fill("#name", "弟弟"); b.fill("#room", a.inner_text(".lobby-code").strip()); b.click("[data-a=join]"); b.wait_for_selector(".lobby-code", timeout=8000)
     wait_for(lambda: a.locator(".list-pl").count() == 2)
     a.click("[data-a=setBots][data-v=\"2\"]"); a.wait_for_timeout(400); a.click("[data-a=start]")
-    for p in (a, b): p.wait_for_selector(".fs-pick", timeout=8000)
-    check("・" in a.inner_text(".fs-pick") and any(k in a.inner_text(".fs-picks") for k in ("自動發動", "按按鈕使用", "把手牌當", "傳情報時")), "挑角色時就寫出技能怎麼用")
+    a.wait_for_selector(".fz-wait", timeout=8000); check(a.locator(".fs-pick").count() == 0 and a.locator(".fs-seat").count() == 0 and a.locator('[data-a="x.ready"]').count() == 1, "開局先到等待區，只有標題圖和準備按鈕")
+    a.click('[data-a="x.ready"]'); check(wait_for(lambda: "等" in a.inner_text(".fz-wait") and a.locator('[data-a="x.ready"]:not([disabled])').count() == 0), "按了準備，寫出在等其他人"); check(a.locator(".fz-ident").count() == 0, "還有人沒準備好，不會先發身分")
+    b.click('[data-a="x.ready"]'); check(wait_for(lambda: a.locator(".fz-ident").count() == 1 and b.locator(".fz-ident").count() == 1), "兩個人都準備好，一起進到身分頁")
+    check("秘密身分" in a.inner_text(".fz-ident") or "祕密身分" in a.inner_text(".fz-ident"), "身分頁只講自己的身分和目標")
+    for p in (a, b): p.click('[data-a="x.seen"]'); p.wait_for_selector(".fs-pick")
+    check(a.locator(".fs-tab").count() == 2 and a.locator(".fz-pick .fs-sk").count() == 2 and any(k in a.inner_text(".fz-pick") for k in ("自動發動", "按按鈕使用", "把手牌當", "傳情報時")), "挑角色時一次看一位，寫出技能怎麼用")
+    n0 = a.inner_text(".fz-ds strong"); a.locator(".fs-tab").nth(1).click(); check(wait_for(lambda: a.inner_text(".fz-ds strong") != n0 and a.inner_text(".fz-ds strong") in a.inner_text(".fs-pick")), "切到另一位，按鈕跟著換名字")
     # 座位固定成 弟弟、電腦、電腦、全零：弟弟傳的情報先到電腦面前，才輪得到全零的黑貓截獲
     a.evaluate("() => MK_TEST_ROOM((r) => { const ms = r.ms, pa = r.players[0].id, pb = r.players[1].id; ms.order = [pb].concat(ms.order.filter(p => p !== pa && p !== pb), [pa]); })")
-    for p in (a, b): p.locator(".fs-pick").first.click()
-    check(wait_for(lambda: a.locator(".fs-intro").count() == 1, 6000), "開局顯示「這局你要做什麼」")
+    for p in (a, b): p.click(".fs-pick")
+    check(wait_for(lambda: a.locator(".fs-intro").count() == 1, 6000), "第一次玩：開局顯示「每回合三步驟」")
     txt = a.inner_text(".fs-intro")
-    check("你是" in txt and ("獲勝" in txt or "任務" in txt) and "假情報" in txt and "技能" in txt, "說明卡寫出身分、目標、假情報和自己的技能")
+    check(all(k in txt for k in ("出牌", "傳情報", "收下", "假情報", "膽量")), "說明卡寫出三個步驟、假情報和膽量")
     a.screenshot(path=SHOTS + "fs2_intro.png")
     a.click("[data-a=\"x.introOk\"]"); b.click("[data-a=\"x.introOk\"]")
     check(wait_for(lambda: a.locator(".fs-intro").count() == 0), "按「知道了」關掉說明卡")
     me_a, me_b = a.evaluate("() => MK_TEST_ROOM((r) => r.players.map(p => p.id))")
     # 點別人的座位：角色卡
     a.locator(".fs-seat").filter(has_text="弟弟").first.click()
-    check(wait_for(lambda: a.locator(".fs-who").count() == 1 and "絕招「" in a.inner_text(".fs-who")), "點別人的座位，看得到他的角色技能")
+    check(wait_for(lambda: a.locator(".fs-who").count() == 1 and "絕招" in a.inner_text(".fs-who") and "「" in a.inner_text(".fs-who")), "點別人的座位，看得到他的角色技能")
     a.click(".dh button"); check(wait_for(lambda: a.locator(".fs-who").count() == 0), "按「關閉」收起面板")
     # 讓全零出牌：新的試探牌
     a.evaluate("""([pa, pb]) => MK_TEST_ROOM((r, M) => { const ms = r.ms; M.fengsheng.startTurn(r, pa); ms.id[pb] = 'G'; ms.char[pb] = 'shopkeeper';

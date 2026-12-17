@@ -10,7 +10,7 @@
   // 遊戲中途離開的人：輪到他時由電腦代打，免得整局卡住
   function gone(room, id) { if (isBot(id)) return false; var p = room.player(id); return !p || !!p.left; }
 
-  var FS = { pick: 40, hand: 3, draw: 2 };
+  var FS = { ready: 60, pick: 60, hand: 3, draw: 2 };
   // 節奏（秒）：真人有多久可以想。有人手上有牌能插手時，要等他按「出牌」或「不插手」（最多等 cut／counter 秒）；沒有人能識破，也留 read 秒讓大家看清楚
   // mask：沒有人能插手時，偶爾也等久一點，免得大家從快慢猜出誰有牌。電腦自己想多久，是另一個設定（engine.js 的 THINK，用 room.think 取）
   var FS_PACE = {
@@ -144,10 +144,18 @@
       ms.order.forEach(function (p) { this.draw(room, p, FS.hand); }, this);
       ms.turnNo = 0; ms.turn = ms.order[0];
       ms.step = "pick";
-      ms.order.forEach(function (p) { if (isBot(p)) room.later(room.think("pick"), "fs_pick", p); });
       bannerOf(room, "風聲", "每人一個祕密身分，傳情報、收情報：收到 3 張自己顏色的情報就獲勝！");
       this.say(room, "風聲開始！每人從 2 個角色裡挑 1 個");
-      if (this.allPicked(ms)) return this.startTurn(room, ms.order[0]);
+      // 先停在標題畫面，等真人都按「準備好了」（或時間到）才開始挑角色
+      ms.ready = {}; ms.go = false; this.tryGo(room);
+      if (!ms.go) room.setTimer(FS.ready * 1000, "p_ready");
+    },
+    tryGo: function (room, force) {
+      var ms = room.ms;
+      if (ms.step !== "pick" || ms.go !== false) return;
+      if (!force && !ms.order.every(function (p) { return isBot(p) || ms.ready[p] || gone(room, p); })) return;
+      ms.go = true;
+      ms.order.forEach(function (p) { if (isBot(p) && !ms.char[p]) room.later(room.think("pick"), "fs_pick", p); });
       room.setTimer(FS.pick * 1000, "p_pick");
     },
     say: function (room, text, ex) {
@@ -289,6 +297,7 @@
       var ms = room.ms, self = this;
       if (ms.step === "over") fail("遊戲結束了");
       if (!(pid in ms.alive)) fail("你不在這局遊戲裡");
+      if (a === "ready") { if (ms.step === "pick" && ms.go === false) { ms.ready[pid] = 1; this.tryGo(room); } return; }
       if (a === "pickChar") {
         if (ms.step !== "pick") fail("現在不是挑角色");
         if (ms.opts[pid].indexOf(String(d.c)) < 0) fail("沒有這個角色");
@@ -419,7 +428,7 @@
         ms.secret[by].push({ t: t, pe: pe, res: res, fg: Math.random() < 0.35 ? 1 : 0, b: ms.char[t] === "butler" ? 1 : 0 });
         this.say(room, this.nm(ms, t) + " 被試探，" + (res === "draw" ? "摸了 1 張牌" : "棄了 1 張牌"), { by: t, kind: "probe" });
         if (ms.char[by] === "reporter") { this.draw(room, by, 1); this.say(room, this.nm(ms, by) + "（記者・追問）試探生效，摸 1 張牌", { by: by, kind: "skill" }); }
-        ms.probeShow = { by: by, t: t, pe: pe, res: res };
+        ms.probeShow = { by: by, t: t, pe: pe, res: res, seq: ms.last.seq };
       } else if (P.f === "lock") {
         ms.lockT = t; this.hurtBy(ms, t, by);
         if (ms.char[t] === "butler") { this.draw(room, t, 1); this.say(room, this.nm(ms, t) + "（管家・守口）被鎖定，摸 1 張牌", { by: t, kind: "skill" }); }
@@ -1118,6 +1127,7 @@
     },
     timer: function (room, kind) {
       var ms = room.ms, self = this;
+      if (kind === "p_ready") return this.tryGo(room, true);
       if (kind === "p_pick" && ms.step === "pick") { ms.order.forEach(function (p) { if (!ms.char[p]) ms.char[p] = ms.opts[p][0]; }); return this.startTurn(room, ms.order[0]); }
       if (kind === "p_counter" && ms.step === "counter") return this.resolvePend(room);
       if ((kind === "p_play" || kind === "p_play_bot") && ms.step === "play") {
@@ -1180,7 +1190,7 @@
       var v = {
         kind: "fengsheng", step: ms.step, order: ms.order, turn: ms.turn, players: pub, names: ms.names, bots: ms.botNames, lockT: ms.lockT,
         funcs: FS_FUNC, chars: FS_CHARS, idName: FS_ID, colName: FS_COL, methodName: FS_METHOD, deckN: ms.deck.length,
-        last: ms.last, final: ms.final || null, win: ms.step === "over" ? ms.winners || [] : null, progress: ms.turnNo ? "第 " + ms.turnNo + " 回合" : "挑角色", feed: (ms.feed || []).slice(-8), turnNo: ms.turnNo,
+        last: ms.last, final: ms.final || null, win: ms.step === "over" ? ms.winners || [] : null, progress: ms.turnNo ? "第 " + ms.turnNo + " 回合" : "挑角色", ready: ms.step === "pick" && ms.go === false ? ms.order.filter(function (p) { return isBot(p) || ms.ready[p]; }) : null, feed: (ms.feed || []).slice(-8), turnNo: ms.turnNo,
         split: ms.split || FS_SPLIT[ms.order.length], teams: !!ms.teams, botLv: ms.order.some(isBot) ? self.lvOf(ms).n : null, ban: ms.ban || null, nerveMax: FS_NERVE.max,
       };
       if (pid in ms.alive) {
@@ -1194,7 +1204,7 @@
       if (ms.take && ms.step === "play" && ms.turnNo - ms.take.n <= 1) v.take = ms.take;
       if (ms.rumor) v.rumor = { cards: ms.rumor.cards, who: ms.rumor.order[ms.rumor.k] };
       if (ms.rescue) v.rescue = { p: ms.rescue.p, doc: ms.rescue.doc };
-      if (ms.probeShow) v.probeShow = { by: ms.probeShow.by, t: ms.probeShow.t, res: ms.probeShow.res, pe: ms.probeShow.by === pid ? ms.probeShow.pe : null };
+      if (ms.probeShow) v.probeShow = { by: ms.probeShow.by, t: ms.probeShow.t, res: ms.probeShow.res, fresh: ms.last.seq - ms.probeShow.seq <= 2, pe: ms.probeShow.by === pid ? ms.probeShow.pe : null };
       return v;
     },
   };
