@@ -155,8 +155,15 @@
       if (ms.step !== "pick" || ms.go !== false) return;
       if (!force && !ms.order.every(function (p) { return isBot(p) || ms.ready[p] || gone(room, p); })) return;
       ms.go = true;
-      ms.order.forEach(function (p) { if (isBot(p) && !ms.char[p]) room.later(room.think("pick"), "fs_pick", p); });
+      ms.order.forEach(function (p) { if ((isBot(p) || gone(room, p)) && !ms.char[p]) room.later(room.think("pick"), "fs_pick", p); });
       room.setTimer(FS.pick * 1000, "p_pick");
+    },
+    // 有人在開局時離開：不用等他準備，角色也由電腦代挑
+    left: function (room, pid) {
+      var ms = room.ms;
+      if (!ms || ms.step !== "pick") return;
+      if (ms.go === false) this.tryGo(room);
+      else if (pid in ms.alive && !ms.char[pid]) room.later(room.think("pick"), "fs_pick", pid);
     },
     say: function (room, text, ex) {
       var ms = room.ms, seq = ((ms.last && ms.last.seq) || 0) + 1;

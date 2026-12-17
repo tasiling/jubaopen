@@ -1,6 +1,7 @@
   /* ═════ 風聲（src/fs/）。冷銀白＝現在該看、該按的；粉紅＝紅情報、藍＝藍情報、黑白雜訊＝假情報 ═════ */
   @font-face { font-family: "fzNum"; src: url("fs/fonts/num.woff2?v=@@FS_V@@") format("woff2"); font-display: swap; unicode-range: U+2F-39; }
   body.fz-on { --sv: #DDE5E8; --ink: #0A0F12; --p1: #10181B; --p2: #182225; --ln: #5C6C72; --tx: #EEF3F4; --mt: #A9B7BC; --cR: #FF4FA8; --cB: #3AC8FF; background: var(--ink); color: var(--tx); padding: 0; position: fixed; inset: 0; overflow: hidden; overscroll-behavior: none; }
+  html:has(body.fz-on) { background: #0A0F12; }
   body.fz-on::before, .fz-on #turnTip, .fz-on #banner { display: none !important; } .fz-on #app { max-width: none; padding: 0; margin: 0; height: 100%; overflow: hidden auto; overscroll-behavior: none; }
   .fz-on .update-bar { margin: 0; border-radius: 0; top: 0; height: 52px; padding: 6px 12px; } .fz-on .update-bar + .tbx.fz { height: calc(100vh - 52px); height: calc(100svh - 52px); }
   .fi { width: 1.15em; height: 1.15em; fill: currentColor; flex: none; vertical-align: -.2em; } .fz-on button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }

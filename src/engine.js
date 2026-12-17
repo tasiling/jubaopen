@@ -592,6 +592,8 @@ class Room {
     p.left = true;
     p.connected = false;
     this.addLog(p.name + " 離開了房間（輸入房號可以再回來）");
+    const M = Room.modes[this.mode];
+    if (M && M.left && this.status === "playing") M.left(this, pid);
   }
 
   // ── 音樂殺沒有回合倒數：等的人離線了就自動幫他過，避免整局停住 ──

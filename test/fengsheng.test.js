@@ -38,6 +38,35 @@ function pickAll(r) { const ms = r.ms; ms.order.forEach((p) => { if (!ms.char[p]
   ok(ms.step === "play" && ms.hand[ms.turn].length === 5 + (ms.char[ms.turn] === "nightingale" ? 1 : 0), "挑好角色開始，第一位抽 2 張");
 }
 {
+  // 等待區：真人都按「準備好了」才開始挑角色
+  const r = room(3), ms = r.ms, [a, b, c] = ms.order;
+  ok(ms.step === "pick" && ms.go === false && r.timerKind === "p_ready", "開局先停在等待區，有倒數");
+  ok(M.view(r, a).ready.length === 0, "一開始沒有人準備好");
+  act(r, a, "ready"); act(r, a, "ready"); act(r, b, "ready");
+  ok(ms.go === false && M.view(r, c).ready.join() === [a, b].join(), "還差一個人：繼續等，看得到誰好了");
+  act(r, c, "ready");
+  ok(ms.go === true && M.view(r, a).ready === null && r.timerKind === "p_pick" && ms.step === "pick", "全部準備好：開始挑角色，重新倒數");
+  act(r, a, "ready"); ok(r.timerKind === "p_pick", "開始後再按準備不會有影響");
+  pickAll(r); ok(ms.step === "play", "挑完就開始第一回合"); act(r, a, "ready"); ok(ms.step === "play", "遊戲中按準備不會有影響");
+}
+{
+  // 等待區時間到、有人離開
+  const r = room(3), ms = r.ms; act(r, ms.order[0], "ready");
+  M.timer(r, "p_ready"); ok(ms.go === true && r.timerKind === "p_pick", "有人一直沒按：時間到自動開始");
+  const q = room(3), qs = q.ms, [a, b, c] = qs.order; act(q, a, "ready"); act(q, b, "ready");
+  q.leaveMid(c); ok(qs.go === true, "最後一個還沒準備的人離開，不用再等他");
+  act(q, a, "pickChar", { c: qs.opts[a][0] }); act(q, b, "pickChar", { c: qs.opts[b][0] }); for (let i = 0; i < 6 && qs.step === "pick"; i++) { T += 9000; fire(); }
+  ok(qs.step !== "pick" && qs.char[c] && q.timerKind !== "p_pick", "離開的人由電腦代挑角色，其他人不用等");
+  const w = room(3), ws = w.ms; ws.order.forEach((p) => act(w, p, "ready")); w.leaveMid(ws.order[2]); act(w, ws.order[0], "pickChar", { c: ws.opts[ws.order[0]][1] }); act(w, ws.order[1], "pickChar", { c: ws.opts[ws.order[1]][0] });
+  for (let i = 0; i < 6 && ws.step === "pick"; i++) { T += 9000; fire(); } ok(ws.step !== "pick" && ws.char[ws.order[0]] === ws.opts[ws.order[0]][1], "挑角色時離開也一樣，其他人挑的不受影響");
+}
+{
+  // 有電腦：電腦不用準備，等真人都好了才開始挑
+  const r = room(2, { bots: 2 }), ms = r.ms, real = r.players.map((p) => p.id), bots = ms.order.filter((p) => real.indexOf(p) < 0);
+  ok(bots.length === 2 && M.view(r, real[0]).ready.length === 2 && bots.every((p) => !ms.char[p]), "電腦一開始就算準備好，但還沒挑角色");
+  act(r, real[0], "ready"); ok(ms.go === false, "還有真人沒按就不開始"); act(r, real[1], "ready"); ok(ms.go === true, "真人都按了就開始");
+}
+{
   // 密電往下傳、拒收、回到傳出的人一定要收
   const r = room(3), ms = r.ms;
   pickAll(r);

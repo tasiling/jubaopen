@@ -66,7 +66,7 @@ with sync_playwright() as pw:
     check(wait_for(lambda: "所以他是" in a.inner_text("#app"), 26000), "試探結果直接寫出他可能是哪個陣營")
     check("神秘人" in a.inner_text(".fs-note"), "神秘人遇到「神秘人棄」就要棄牌，推得出來")
     check(wait_for(lambda: a.locator(".fs-feed p").count() >= 1), "牌桌下方有剛剛發生的事")
-    a.click("[data-a=\"x.sheet\"][data-v=log]"); check(wait_for(lambda: "試探" in a.inner_text(".tb-dlg")), "紀錄裡看得到誰出了什麼牌"); a.click(".dh button")
+    a.click(".fz-top [data-v=menu]"); a.locator(".tb-dlg [data-v=log]").click(); check(wait_for(lambda: "試探" in a.inner_text(".tb-dlg")), "紀錄裡看得到誰出了什麼牌"); a.click(".dh button")
     a.screenshot(path=SHOTS + "fs2_play.png", full_page=True)
     # 技能按鈕：黑貓在別人傳情報時可以用黑牌截獲
     a.evaluate("""([pa, pb]) => MK_TEST_ROOM((r, M) => { const ms = r.ms; ms.char[pa] = 'blackcat'; ms.used[pa] = {};
