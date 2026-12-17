@@ -65,7 +65,7 @@ with sync_playwright() as pw:
 
     # ── 各自調查：第一次玩 ──
     for size, scene in ((PHONE, "manor"), (SMALL, "train")):
-        L = "各自" + str(size[0]); ps, code = lobby([size], "mystery", [("setCaseScene", scene), ("setCaseHelper", "1"), ("setCaseLv", "easy")]); a = ps[0]; start(ps, ".mys .my-offer")
+        L = "各自" + str(size[0]); ps, code = lobby([size], "mystery", [("setCaseScene", scene), ("setCaseHelper", "1"), ("setCaseLv", "easy")]); a = ps[0]; check("1～8 人" in a.inner_text(".now .gtags") and "人也能玩" not in a.inner_text(".now"), L + "：等待室的人數寫成幾到幾：" + a.inner_text(".now .gtags")); start(ps, ".mys .my-offer")
         check(a.locator(".my-tour").count() == 1, L + "：第一次玩會出現教學"); walk(a, L, ["my-offers", "my-tbl", "my-map", "my-acc-go"])
         say(a, "先取得一張線索", L + " 開始"); a.locator(".my-offer").first.click(); say(a, "再點一次，就取得線索", L + " 選了一張"); a.locator(".my-offer.on").click(); say(a, "把線索記到筆記", L + " 拿到第一張"); measure(a, L + " 提示列"); shot(a, "g_%s_note" % L, False)
         a.click(".my-jump"); say(a, "把線索記到格子裡", L + " 捷徑開筆記"); R0 = [r["id"] for r in a.evaluate("() => window.MK_UI.S().party.rooms")]; P0 = a.evaluate("() => window.MK_UI.S().party.people.map(p => [p.id, p.m[0]])"); W0 = a.evaluate("() => window.MK_UI.S().party.weapons[0].id")
