@@ -594,7 +594,7 @@ function setup(n, ch, nerve, o) {
   // 節奏：手上有牌能插手的人，要按過或時間到才往下走
   const r = room(2, { bots: 2 }), ms = r.ms, W = FSX.FS_PACE.slow; pickAll(r);
   const [h, h2] = r.players.map((p) => p.id), [b1, b2] = ms.order.filter((p) => p !== h && p !== h2);
-  ms.order = [h2, b1, b2, h]; ms.order.forEach((p) => { ms.char[p] = "postman"; ms.hand[p] = []; ms.nerve[p] = 0; });
+  ms.order = [h2, b1, b2, h]; ms.order.forEach((p) => { ms.char[p] = "postman"; ms.hand[p] = []; ms.nerve[p] = 0; }); ms.temper = {}; // 個性會讓電腦想久一點，這裡不算
   const left = () => r.timerEndsAt - T, send = (hand, from) => { const f = from || h2; M.startTurn(r, f); [b1, b2].forEach((b) => { ms.hand[b] = []; }); ms.hand[h2] = []; ms.hand[h] = hand || []; ms.nerve[f] = 0; ms.hand[f].push(card("lock", "K", "mi")); act(r, f, "send", { card: ms.hand[f][ms.hand[f].length - 1].id }); };
   const cut = () => [card("grab", "R", "mi"), card("skip", "B", "wen")];
   send(cut()); ok(ms.flow.at === b1 && M.canCut(r) && left() === 20000, "手上有截獲：電腦等他 20 秒");
