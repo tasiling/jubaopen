@@ -1174,6 +1174,7 @@ body.bw-on { background: #171210 url(brew/img/wood.webp) 0 0 / 304px; } body.bw-
   html:has(body.fz-on) { background: #0A0F12; }
   body.fz-on::before, .fz-on #turnTip, .fz-on #banner { display: none !important; } .fz-on #app { max-width: none; padding: 0; margin: 0; height: 100%; overflow: hidden auto; overscroll-behavior: none; }
   .fz-on .update-bar { margin: 0; border-radius: 0; top: 0; height: 52px; padding: 6px 12px; } .fz-on .update-bar + .tbx.fz { height: calc(100vh - 52px); height: calc(100svh - 52px); }
+  .fz .tbb.cpk { box-shadow: inset 6px 0 0 var(--cc, #5C686D); } .fz .tbb.cpk.cR, .fz .tbb.cpk.cRB, .fz .tbb.cpk.cRK { --cc: var(--cR); } .fz .tbb.cpk.cB, .fz .tbb.cpk.cBK { --cc: var(--cB); } .fz .tbb.cpk .fz-duo { display: inline-flex; }
   .fi { width: 1.15em; height: 1.15em; fill: currentColor; flex: none; vertical-align: -.2em; } .fz-on button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   /* 高度用 svh：手機網址列伸縮時版面不會跟著跳 */
   .tbx.fz { position: relative; max-width: 720px; height: 100vh; height: 100svh; min-height: 560px; background: var(--ink); padding: env(safe-area-inset-top) 0 0; font-family: "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", system-ui, sans-serif; }
@@ -2201,7 +2202,7 @@ body.lt-on { background: #3a111d; padding: 0; } body.lt-on::before, body.lt-on::
 }
 @media (prefers-reduced-motion: reduce) { .ltx *, .ltx *::before, .ltx *::after { animation: none !important; transition: none !important; } }
 </style>
-<script>window.MK_VERSION="9fe34a28db";</script>
+<script>window.MK_VERSION="28e5c8ee3d";</script>
 </head>
 <body>
 <div id="app" class="wrap"></div>
@@ -13020,7 +13021,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       ids = shuffle(ids);
       ms.id = {}; ms.mission = {}; ms.alive = {}; ms.hand = {}; ms.intel = {}; ms.char = {}; ms.opts = {}; ms.used = {}; ms.uses = {}; ms.secret = {}; ms.nerve = {}; ms.open = {}; ms.turns = {};
       ms.st = {}; // 每個人做過的事（神秘人的任務用）
-      var chars = shuffle(Object.keys(FS_CHARS));
+      var chars = this.dealChars(room, ms.order.length * 2);
       ms.order.forEach(function (p, k) {
         ms.id[p] = ids[k]; ms.alive[p] = true; ms.hand[p] = []; ms.intel[p] = []; ms.used[p] = {}; ms.uses[p] = {}; ms.secret[p] = []; ms.nerve[p] = FS_NERVE.start; ms.turns[p] = 0;
         ms.opts[p] = [chars.pop(), chars.pop()];
@@ -13042,6 +13043,22 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       ms.go = true;
       ms.order.forEach(function (p) { if ((isBot(p) || gone(room, p)) && !ms.char[p]) room.later(room.think("pick"), "fs_pick", p); });
       room.setTimer(FS.pick * 1000, "p_pick");
+    },
+    // 發角色：同一個房間連玩幾場時輪流出現，每個角色都被拿出來挑過一次，才會再輪一圈（像抽籤袋）
+    dealChars: function (room, need) {
+      var all = Object.keys(FS_CHARS), st = room.settings, bag = shuffle((st.fsBag || []).filter(function (k) { return all.indexOf(k) >= 0; })), out = [], old = [], fresh = false;
+      while (out.length < need && out.length < all.length) {
+        if (!bag.length) { bag = shuffle(all.filter(function (k) { return out.indexOf(k) < 0; })); fresh = true; }
+        var k = bag.pop(); out.push(k); if (!fresh) old.push(k);
+      }
+      st.fsBag = fresh ? shuffle(bag.concat(old)) : bag; // 這一場從舊的一圈拿的，新的一圈還沒輪到它們
+      return out;
+    },
+    played: function (room) { var ms = room.ms, n = room.settings.fsPlayed = room.settings.fsPlayed || {}; ms.order.forEach(function (p) { if (ms.char[p]) n[ms.char[p]] = (n[ms.char[p]] || 0) + 1; }); },
+    // 電腦挑角色：這個房間比較少人玩過的優先，一樣多就隨便挑
+    botPick: function (room, p) {
+      var ms = room.ms, n = room.settings.fsPlayed || {}, o = ms.opts[p], a = n[o[0]] || 0, b = n[o[1]] || 0;
+      return a === b ? o[Math.floor(Math.random() * 2)] : a < b ? o[0] : o[1];
     },
     // 有人在開局時離開：不用等他準備，角色也由電腦代挑
     left: function (room, pid) {
@@ -13227,7 +13244,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
         if (ms.step !== "pick") fail("現在不是挑角色");
         if (ms.opts[pid].indexOf(String(d.c)) < 0) fail("沒有這個角色");
         ms.char[pid] = String(d.c);
-        if (this.allPicked(ms)) { this.say(room, "角色：" + ms.order.map(function (p) { return self.nm(ms, p) + "＝" + FS_CHARS[ms.char[p]].n; }).join("、")); return this.startTurn(room, ms.order[0]); }
+        if (this.allPicked(ms)) { this.played(room); this.say(room, "角色：" + ms.order.map(function (p) { return self.nm(ms, p) + "＝" + FS_CHARS[ms.char[p]].n; }).join("、")); return this.startTurn(room, ms.order[0]); }
         return;
       }
       if (!ms.alive[pid]) fail("你已經出局了");
@@ -13997,7 +14014,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
     },
     later: function (room, kind, seq) {
       var ms = room.ms;
-      if (kind === "fs_pick" && ms.step === "pick" && !ms.char[seq]) return this.act(room, seq, "pickChar", { c: ms.opts[seq][Math.floor(Math.random() * 2)] });
+      if (kind === "fs_pick" && ms.step === "pick" && !ms.char[seq]) return this.act(room, seq, "pickChar", { c: this.botPick(room, seq) });
       if (kind === "fs_bots" && ms.step === "pass" && ms.flowSeq === seq) this.botsTurn(room);
       if (kind === "fs_react" && ms.step === "react" && ms.reactSeq === seq) this.botsReact(room);
       if (kind === "fs_deny" && ms.step === "counter" && ms.denySeq === seq) this.botsDeny(room);
@@ -14263,7 +14280,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
     timer: function (room, kind) {
       var ms = room.ms, self = this;
       if (kind === "p_ready") return this.tryGo(room, true);
-      if (kind === "p_pick" && ms.step === "pick") { ms.order.forEach(function (p) { if (!ms.char[p]) ms.char[p] = ms.opts[p][0]; }); return this.startTurn(room, ms.order[0]); }
+      if (kind === "p_pick" && ms.step === "pick") { ms.order.forEach(function (p) { if (!ms.char[p]) ms.char[p] = ms.opts[p][0]; }); this.played(room); return this.startTurn(room, ms.order[0]); }
       if (kind === "p_counter" && ms.step === "counter") return this.resolvePend(room);
       if ((kind === "p_react" || kind === "p_react_bot") && ms.step === "react") { this.botsReact(room); return ms.step === "react" ? this.reactEnd(room) : undefined; }
       if ((kind === "p_play" || kind === "p_play_bot") && ms.step === "play") {
@@ -24446,6 +24463,8 @@ menu:'<path d="M24 56h192v20H24zM24 110h192v20H24zM24 164h192v20H24z"/>',
     return L;
   }
 
+  function kind1(c) { return c.f + c.c + c.m + (c.pe || ""); }
+  function kinds(L) { var d = {}; L.forEach(function (c) { d[kind1(c)] = 1; }); return Object.keys(d).length; }
   // ── 現在能做什麼 ──  main 是一定要選的大按鈕，more 是可以不按的小按鈕
   function options(P) {
     var Me = P.me, M = me(), F = P.flow, H = Me.hand, u = Me.used || {}, t = Me.turnNo, pd = P.pend, out = { main: [], more: [], use: [], hot: 0, pass: [] }, UL = Me.ult || {}, mine = P.step === "play" && P.turn === M;
@@ -24481,13 +24500,19 @@ menu:'<path d="M24 56h192v20H24zM24 110h192v20H24zM24 164h192v20H24z"/>',
       if (fakes) quick("burn", "燒毀", "燒假情報");
     }
     if (P.step === "counter" && pd && pd.lastBy !== M) {
-      var dc = H.filter(function (x) { return as(P, x, "deny"); })[0];
-      if (dc) { out.use.push("deny"); out.main.push('<button type="button" class="tbb go" data-a="x.denyQuick" data-v="' + dc.id + '"><span>' + ic("deny") + (dc.f === "deny" ? "打出【識破】" : "「拆封」：當【識破】") + "</span><small>" + (pd.denies % 2 ? "讓它恢復生效" : "讓它失效") + "</small></button>"); if (pd.no) out.main = []; else out.main.push(btn("nodeny", lb("next", "不識破"), null, "line", false, "馬上繼續")); }
+      var dr = H.filter(function (x) { return x.f === "deny"; }), dv = H.filter(function (x) { return x.f !== "deny" && as(P, x, "deny"); }), dsub = pd.denies % 2 ? "讓它恢復生效" : "讓它失效";
+      if (dr.length || dv.length) {
+        out.use.push("deny");
+        // 只有一種可以用就直接打；顏色不同的好幾張，先問要用哪一張
+        if (dr.length) out.main.push(kinds(dr) > 1 ? btn("use", lb("deny", "打出【識破】"), "deny", "go", false, dsub + "・選一張") : '<button type="button" class="tbb go" data-a="x.denyQuick" data-v="' + dr[0].id + '"><span>' + lb("deny", "打出【識破】") + "</span><small>" + dsub + "</small></button>");
+        if (dv.length) out.main.push(kinds(dv) > 1 ? btn("asMode", lb("deny", "「拆封」當【識破】"), "deny", dr.length ? "sk" : "go", false, "選一張【破譯】") : '<button type="button" class="tbb ' + (dr.length ? "sk" : "go") + '" data-a="x.denyQuick" data-v="' + dv[0].id + '"><span>' + lb("deny", "「拆封」當【識破】") + "</span><small>用【破譯】・" + dsub + "</small></button>");
+        if (pd.no) out.main = []; else out.main.push(btn("nodeny", lb("next", "不識破"), null, "line", false, "馬上繼續"));
+      }
     }
     if (P.step === "react" && P.react && P.react.me && UL.ok) { out.hot++; out.main.push(btn("ultGo", lb("bolt", "「" + esc(P.chars[Me.char].u.n) + "」"), null, "go", false, "絕招・" + P.chars[Me.char].u.c + " 點膽量"), btn("noreact", lb("next", "不用"), null, "line", false, cnt(P.players[M], "K") >= 3 ? "會死亡" : "馬上繼續")); }
     if (P.step === "rescue" && P.rescue.doc === M) out.main.push(btn("rescue", lb("idok", "急救！"), "1", "go", false, "燒掉那張假情報"), btn("rescue", lb("next", "不救"), "0", "line"));
     if (F && F.let && F.at !== M && P.step === "pass") out.hot = -9; // 已經說過不插手
-    if (UL.ok && P.step !== "react") { var uB = P.chars[Me.char].u; out.hot++; out.more.push(btn("ultGo", lb("bolt", "「" + esc(uB.n) + "」"), null, "ult", false, "絕招・" + uB.c + " 點膽量")); }
+    if (UL.ok && P.step !== "react") { var uB = P.chars[Me.char].u; out.hot++; (uB.w === "mine" && F && F.at === M ? out.main : out.more).push(btn("ultGo", lb("bolt", "「" + esc(uB.n) + "」"), null, "ult", false, "絕招・" + uB.c + " 點膽量")); }
     if (P.step === "pass" && F && F.at !== M && out.hot > 0) {
       var far = F.m !== "zhi" && !F.forced;
       out.pass.push(btn("letgo", lb("next", "不插手"), null, "line", false, far ? "看下一位再說" : "馬上繼續")); if (far) out.pass.push(btn("letgo", lb("next", "整份不管"), "all", "line", false, "這份不再問我"));
@@ -24706,6 +24731,10 @@ menu:'<path d="M24 56h192v20H24zM24 110h192v20H24zM24 164h192v20H24z"/>',
         if (st === "target" && (UL.targets || []).indexOf(M) >= 0) b = [btn("tgt", "移到我面前", M, "go")];
         if (!st) b = [btn("ultSend", lb("bolt", "確定使用"), null, "go", false, "花 " + P.chars[Me.char].u.c + " 點膽量")];
       }
+      if (need.k === "pickCard" || need.k === "as") { // 一樣的牌只列一次
+        var seen = {}, L = Me.hand.filter(function (c) { var k = kind1(c), ok = need.k === "pickCard" ? c.f === need.f : as(P, c, need.f); if (!ok || seen[k]) return false; seen[k] = 1; return true; });
+        if (L.length <= 3) b = L.map(function (c) { return '<button type="button" class="tbb go cpk c' + c.c + '" data-a="x.card" data-v="' + c.id + '"><span>' + (need.k === "as" ? "【" + esc(P.funcs[c.f].n) + "】" : "") + ci(c.c) + (c.c.length > 1 ? CN[c.c] : C1[c.c] + "色") + "</span><small>" + esc(P.methodName[c.m]) + (c.pe ? "・試探" : "") + "</small></button>"; });
+      }
       h = row(b.concat([btn("cancel", "取消", null, "line")]), "need");
     } else if (card) h = cardPanel(P, card, O);
     else if (O.main.length || O.pass.length) h = row(O.main.concat(O.pass));
@@ -24832,9 +24861,9 @@ menu:'<path d="M24 56h192v20H24zM24 110h192v20H24zM24 164h192v20H24z"/>',
       if (a === "lookTake") return go("lookTake", { card: v });
       if (a === "rumor") return go("rumorPick", { card: v });
       if (a === "use") { // 快速按鈕：同一種牌有好幾張、顏色不同時才問要用哪張
-        var L = Me.hand.filter(function (c) { return c.f === v; }), d = {}; L.forEach(function (c) { d[c.c + c.m + (c.pe || "")] = 1; });
+        var L = Me.hand.filter(function (c) { return c.f === v; });
         fs.card = null;
-        if (Object.keys(d).length > 1) { fs.need = { k: "pickCard", f: v, step: P.step }; return rr(); }
+        if (kinds(L) > 1) { fs.need = { k: "pickCard", f: v, step: P.step }; return rr(); }
         return play(v, L[0].id);
       }
       if (a === "play1") return play(v, fs.card);
