@@ -34,7 +34,7 @@
     tenhalf: { name: "10 點半", group: "poker", min: 1, max: 7, songs: false, counts: [5, 8, 12], label: "局數", unit: " 局", desc: "跟莊家比誰接近十點半，J/Q/K 算半點，超過就爆。第一張是暗牌。十點半贏 2 倍、五小（五張沒爆）3 倍、人五小 5 倍，平手算莊家贏。莊家可以是電腦，或大家輪流當。" },
     abraca: { name: "出包魔法師", group: "cards", min: 2, max: 5, songs: false, desc: "每人面前 5 顆咒語石，大家都看得到你的，只有你自己看不到。輪到你就喊一個咒語（1～8 號），有就施放成功，可以繼續喊同號或更大的號碼；喊錯了扣 1 點生命（喊錯古代巨龍要擲骰扣血）。打倒別人得 3 分、其他活著的人得 1 分；一口氣把石頭用完也得 3 分。先到 8 分的人贏。" },
     clues13: { name: "13道線索", group: "cards", min: 2, max: 6, songs: false, desc: "每人挑人物、地點、兇器各一張交給下一位當案件，你看得到別人的案件，卻看不到自己的。用放大鏡問別人「你看到幾張紅色？」「幾個女性？」、偷看線人牌，推理出自己的三張，第一個指控正確的人贏。被問越多的人，下回合行動越多。" },
-    mystery: { name: "霧港宅邸", group: "cards", min: 1, songs: false, alt: "各自調查", desc: "各自調查：一個人也能玩的推理案件。四位客人、四件物件，找出兇手、動機、物件和案發地點。大家查同一個案件、各自取得線索，花費越少、指控越準，評級越高。每局都是新案件。" },
+    mystery: { name: "霧港宅邸", group: "cards", min: 1, max: 8, songs: false, alt: "各自調查", desc: "各自調查：推理案件。四位客人、四件物件，找出兇手、動機、物件和案發地點。大家查同一個案件、各自取得線索，花費越少、指控越準，評級越高。每局都是新案件。" },
     mytrade: { name: "霧港宅邸", group: "cards", min: 1, max: 6, seats: [2, 6], songs: false, alt: "交換線索", hidden: true, desc: "交換線索：線索分散在每個人手上。輪流詢問，用自己的線索和別人交換，第一個破案的人贏。" },
     cheaty: { name: "詐賭巫師", group: "cards", min: 3, max: 6, songs: false, desc: "五隻鬥士上擂台，先偷偷押注（押 1 隻拿 2 倍獎金、2 隻拿 1 倍、3 隻拿一半），再輪流把法術蓋在鬥士身上幫自己押的贏、讓別人押的輸。小心裁判：鬥士身上的魔力超過上限，法術會被驅散或鬥士直接出場。打 3 輪，錢最多的人贏。" },
     quacks: { name: "郎中闖江湖", group: "cards", min: 2, max: 4, songs: false, desc: "大家同時從自己的袋子一顆一顆抽材料放進鍋裡，越煮越遠拿越多金幣和分數；但白色櫻桃炸彈加起來超過 7 就爆鍋。回合結束用金幣買更好的材料放進袋子，紅寶石可以讓起點前進或裝滿藥瓶。9 回合後分數最高的人贏。" },
@@ -903,7 +903,7 @@
     h += '<div class="card now g-' + MD.group + '"><div class="now-head"><span class="gicon">' + GI(S.mode) + '</span><div><div class="muted small-t">現在要玩</div><div class="now-name">' + esc(MD.name) + '</div><div class="gtags">' + gameTags(S.mode).map(function (x) { return "<span>" + x + "</span>"; }).join("") + "</div></div></div>";
     h += '<p class="gi-intro">' + esc(introOf(S.mode)) + '</p><a class="rules-jump" href="#rules" data-a="rulesJump">看遊戲規則 ↓</a>';
     if (isHost) {
-      if (MD.alt) h += '<div class="muted small-t">霧港宅邸的玩法</div><div class="seg">' + ["mystery", "mytrade"].map(function (m) { return '<button data-a="setMode" data-v="' + m + '" class="' + (S.mode === m ? "on" : "") + '">' + MODES[m].alt + "</button>"; }).join("") + '</div><div class="muted small-t">' + (S.mode === "mytrade" ? "線索在大家手上，輪流詢問、互相交換，第一個破案的人贏。2～6 個位子，可以加電腦。" : "每個人自己取得線索，最後比評級。一個人也能玩。") + "</div>";
+      if (MD.alt) h += '<div class="muted small-t">霧港宅邸的玩法</div><div class="seg">' + ["mystery", "mytrade"].map(function (m) { return '<button data-a="setMode" data-v="' + m + '" class="' + (S.mode === m ? "on" : "") + '">' + MODES[m].alt + "</button>"; }).join("") + '</div><div class="muted small-t">' + (S.mode === "mytrade" ? "線索在大家手上，輪流詢問、互相交換，第一個破案的人贏。2～6 個位子，可以加電腦。" : "每個人自己取得線索，最後比評級。1～8 人。") + "</div>";
       if (MD.variant) h += '<div class="muted small-t">關鍵字接唱的玩法</div><div class="seg"><button data-a="setMode" data-v="keyword" class="' + (S.mode === "keyword" ? "on" : "") + '">搶答</button><button data-a="setMode" data-v="kwchain" class="' + (S.mode === "kwchain" ? "on" : "") + '">輪流接力</button></div>';
       if (MD.counts) {
         h += '<div class="muted small-t">' + MD.label + '</div><div class="seg">' + MD.counts.map(function (n) { return '<button data-a="setQ" data-v="' + n + '" class="' + (S.qTotalSetting === n ? "on" : "") + '">' + (MD.countLabels ? MD.countLabels[n] : n + MD.unit) + "</button>"; }).join("") + "</div>";
