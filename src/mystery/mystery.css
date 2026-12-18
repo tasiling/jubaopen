@@ -360,3 +360,27 @@ body[data-case-scene] .now > .muted.small-t:has(+ .seg) { color:#ffc68f; font-si
 body[data-case-scene] .now .seg button { flex:1 1 auto; padding-inline:9px; }
 body[data-case-scene] #app .mys .my-c.m-x { background:transparent; color:#ff9582; }
 body[data-case-scene] #app .mys .my-c.m-o { background:#ffce94; color:#251911; border-color:#ffc188; }
+
+/* 霧港宅邸：連續筆記與可切換的線索 */
+.myx button.cc {width:100%;text-align:left;font:inherit;cursor:pointer}
+.mys .my-got li:has(>button.my-row) {padding:0}
+.myx .my-reader,.mys .my-reader {
+ display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:stretch;
+ background:#211e1c;border:1px solid #cc9059;color:#ffefd6;
+ flex:none;touch-action:pan-y;line-height:1.4;isolation:isolate;
+}
+.mys .my-reading .my-reader {position:sticky;top:4px;z-index:5;margin:8px 0}
+.myx.ph .my-reader {margin:0 9px 4px}
+.myx .my-reader button,.mys .my-reader button {
+ font:inherit;font-size:25px;background:transparent;color:#ffc889;min-height:44px;
+ border:0;border-radius:0;padding:2px;cursor:pointer;box-shadow:none;
+}
+.myx .my-reader button[data-a="x.locate"],.mys .my-reader button[data-a="x.locate"] {
+ font-size:15px;text-align:left;color:#fff0d8;padding:6px 0;white-space:normal;
+ max-height:22dvh;overflow:auto;line-height:1.45;
+}
+.my-reader small {display:block;color:#ffc384;font-size:13px}
+.my-reader button:disabled {opacity:.3}
+.myx .tb .nc.my-linked,body[data-case-scene] #app .mys .my-c.my-linked {
+ outline:2px solid #e4923e;outline-offset:-3px;box-shadow:inset 0 0 0 30px #e89a442e;
+}
