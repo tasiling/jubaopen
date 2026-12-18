@@ -73,26 +73,27 @@ with sync_playwright() as pw:
     a.wait_for_timeout(400); a.screenshot(path=SHOTS + "tt_clues13.png", full_page=True)
     close(ps)
 
-    # ── 詐賭巫師 ──
+    # ── 詐賭巫師（施法畫面的完整測試在 e2e_cheaty.py）──
     ps = setup("cheaty", 3)
-    for p in ps: p.wait_for_selector("[data-a=cmBet]", timeout=8000)
+    for p in ps: p.wait_for_selector(".cxa.s-bet", timeout=8000)
     for i, p in enumerate(ps):
-        p.click("[data-a=cmBet][data-v=\"%d\"]" % i); p.click("[data-a=cmBetGo]")
-    check(wait_for(lambda: who(ps, "[data-a=cmPass]") is not None, 8000), "詐賭：押完注，開始施法")
-    t = who(ps, "[data-a=cmPass]")
-    cards = t.locator("button.cm-card")
+        if p.locator("#cmxb-jok").count(): p.click("#cmxb-jok")  # 每輪開始的裁判介紹
+        p.click("#cmxf-%d" % i); p.click("#cmxb-go")
+    check(wait_for(lambda: who(ps, "#cmxb-pass:not([disabled])") is not None, 8000), "詐賭：押完注，開始施法")
+    t = who(ps, "#cmxb-pass:not([disabled])")
+    cards = t.locator(".cxa button.hcd")
     picked = False
     for i in range(cards.count()):
-        if "蓋著" in cards.nth(i).inner_text() or "翻開" in cards.nth(i).inner_text():
+        if "蓋放" in cards.nth(i).inner_text() or "翻開" in cards.nth(i).inner_text():
             cards.nth(i).click(); picked = True; break
     if picked:
-        t.locator("button.cm-f").first.click()
-        check(wait_for(lambda: ps[0].locator(".cm-sp").count() >= 1), "詐賭：施法到鬥士身上")
+        t.locator(".cxa button.fx[data-a='x.f']").first.click(); t.click("#cmxb-go")
+        check(wait_for(lambda: ps[0].locator(".cxa .sc, .cxa .sh").count() >= 1), "詐賭：施法到鬥士身上")
     ps[0].wait_for_timeout(400); ps[0].screenshot(path=SHOTS + "tt_cheaty.png", full_page=True)
     for _ in range(12):
-        t = who(ps, "[data-a=cmPass]")
+        t = who(ps, "#cmxb-pass:not([disabled])")
         if not t: break
-        t.click("[data-a=cmPass]"); time.sleep(0.4)
+        t.click("#cmxb-pass"); t.click("#cmxb-pass"); time.sleep(0.4)  # 不再施法要按兩次確定
     check(wait_for(lambda: "最後力量" in ps[0].inner_text("#app"), 8000), "詐賭：大家跳過後公布結果")
     ps[0].screenshot(path=SHOTS + "tt_cheaty_result.png", full_page=True)
     close(ps)
