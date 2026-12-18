@@ -363,11 +363,13 @@
       if (v.rejected) { leaveRoom(true); return; }
       viewTick++;
       if ((v.gid || "") !== curGid) newGame(v.gid || "");
+      var prevS = S;
       S = v;
       if (S.status !== "playing") { sel = null; discardSel = {}; }
       if (sel && !(S.hand || []).some(function (c) { return c.id === sel; })) sel = null;
       if (S.stage !== "discard" || S.turnId !== S.me) discardSel = {};
       checkBanner(); checkResult(); syncRecording(); syncClip(); syncGate(); render();
+      if (window.MK_FLOW) MK_FLOW.state(prevS); // src/flow.js：開場載入、輪到你、遊戲結束的過場
     }));
     listeners.push(fb.listen(roomPath("meta"), function (m) {
       meta = m;
@@ -719,6 +721,7 @@
     if (ph !== lastPh) { lastPh = ph; window.scrollTo(0, 0); }
     turnTipSoon();
     if (own && own.after) own.after();
+    if (window.MK_FLOW) MK_FLOW.rendered();
   }
   var lastPh = "home", fvOn = "";
   // 輪到我、可是能按的東西都在畫面外：浮出「輪到你了」，點一下捲過去
@@ -1029,8 +1032,10 @@
     h += '<div class="intro-text">' + esc(introOf(S.mode)) + "</div>";
     if (sub) h += '<div class="intro-sub">' + esc(sub) + "</div>";
     if (R.win && R.win.length) h += '<div class="intro-win"><b>🏆 怎麼贏</b>' + esc(R.win[0]) + "</div>";
-    h += '<div class="intro-count"><b data-left="' + S.timerEndsAt + '">' + left + "</b><small>秒後開始</small></div>";
-    h += '<div class="intro-who">' + S.players.map(function (p) { var ok = I.ready.indexOf(p.id) >= 0; return '<span class="' + (ok ? "ok" : "") + (p.connected ? "" : " off") + '">' + (ok ? "✅ " : "") + esc(p.name) + (p.connected ? "" : "（離線）") + "</span>"; }).join("") + "</div>";
+    var LDp = I.load || {};
+    if (I.wait) h += '<div class="intro-count"><small>等大家載好畫面就開始</small></div>';
+    else h += '<div class="intro-count"><b data-left="' + S.timerEndsAt + '">' + left + "</b><small>秒後開始</small></div>";
+    h += '<div class="intro-who">' + S.players.map(function (p) { var ok = I.ready.indexOf(p.id) >= 0, ld = LDp[p.id] != null && LDp[p.id] < 100 && p.connected; return '<span class="' + (ok ? "ok" : "") + (p.connected ? "" : " off") + '">' + (ok ? "✅ " : "") + esc(p.name) + (p.connected ? "" : "（離線）") + (ld ? "・載入中 " + LDp[p.id] + "%" : "") + "</span>"; }).join("") + "</div>";
     h += '<button class="btn primary full go" data-a="introReady"' + (ready ? " disabled" : "") + ">" + (ready ? "等大家準備好…" : "準備好了") + "</button>";
     h += '<div class="muted small-t">' + (MD.songs === true ? "把音量打開。" : "") + "大家都準備好，就會提早開始。</div></div>";
     h += '<p class="intro-foot">' + (iAmHost ? '<button class="btn ghost small" data-a="introGo">直接開始</button> <button class="btn ghost small" data-a="abortYes">先不玩，回房間</button>' : '<button class="btn ghost small" data-a="leave">離開房間</button>') + "</p>";
@@ -3341,7 +3346,7 @@
   // 給外掛的遊戲畫面用的小工具（src/bigui.js）
   window.MK_UI = {
     N: N, esc: esc, GI: GI, timerBar: timerBar, vol: function () { return volControl() + (soundHelp ? soundHelpBox() : ""); }, toast: function (t) { toast(t); }, render: function () { render(); },
-    S: function () { return S; }, send: function (a, d) { var o = { t: "act", a: a }; for (var k in d || {}) o[k] = d[k]; send(o); },
+    S: function () { return S; }, post: function (o) { send(o); }, inRoom: function () { return !!(session && S); }, send: function (a, d) { var o = { t: "act", a: a }; for (var k in d || {}) o[k] = d[k]; send(o); },
     // 整頁版面共用的零件：遊戲廳標誌、音量面板、目前打開了哪些面板
     paceSeg: paceSeg, now: function () { return fb.now(); }, volPct: function () { return Math.round(vol * 100); }, logoMini: logoMini, volControl: volControl, soundHelpBox: soundHelpBox,
     state: function () { return { vol: vol, volOpen: volOpen, soundHelp: soundHelp, rulesOpen: rulesOpen, leaveAsk: leaveAsk }; },

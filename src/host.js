@@ -712,6 +712,7 @@ MKHost.prototype.handle = function (a) {
         });
       case "introReady": return room.introReady(pid);
       case "introGo": return room.introGo(pid);
+      case "introLoad": return room.introLoad(pid, a.p);
       case "play": return room.play(pid, a.cardId, a.target);
       case "endPlay": return room.endPlay(pid);
       case "discard": return room.discard(pid, Array.isArray(a.ids) ? a.ids : Object.values(a.ids || {}));

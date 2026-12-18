@@ -178,6 +178,7 @@
   V.abraca = {
     skin: "wz-on", get theme() { return barColor(); }, full: function () { return true; },
     preload: function () { A.preload(S().code, S().me ? roleOf(S().me) : null); },
+    assets: function () { return A.list(S().code, S().me ? roleOf(S().me) : null); },
     reset: function () { sheet = null; sent = null; if (window.MK_ABRACA_FX) MK_ABRACA_FX.reset(); },
     // 遊戲中、一輪結束、遊戲結束
     view: function () {

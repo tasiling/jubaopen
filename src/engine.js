@@ -349,6 +349,8 @@ function demoSongs() {
 // 等大家載好原曲：開播前 check 毫秒檢查，還有人沒好就每次往後移 step，最多等 max；都好了再過 lead 開播。
 // 同一個人連續 solo 首都載不到就不再為他換歌；連續換 row 首還是不行就照常播
 const GATE = { check: 700, step: 1500, lead: 900, max: 9000, solo: 3, row: 4 };
+// 開場時大家先把這款遊戲的圖片和字體載好：標題時間到了還有人沒載好，最多再等 LOAD_MAX；房主可以按「直接開始」不等
+const LOAD_MAX = 20000;
 
 // ───────── 電腦玩家的思考時間（毫秒：最短、最長）─────────
 // 每款遊戲的電腦都用 room.think("…") 取時間，要調快調慢只改這裡。
@@ -486,7 +488,7 @@ class Room {
     this.songs = librarySongs || [];
     this.status = "intro";
     this.log = [];
-    this.intro = { ready: {}, text: b.text || "", sub: b.sub || "" };
+    this.intro = { ready: {}, load: {}, text: b.text || "", sub: b.sub || "", until: this.now() + ms + LOAD_MAX };
     this.setTimer(ms, "intro");
   }
   // 開場標題：大家都按「準備好了」，或房主按「直接開始」，就剩 3 秒倒數
@@ -494,14 +496,30 @@ class Room {
     if (this.status !== "intro") return;
     if (!this.player(pid)) fail("找不到玩家");
     this.intro.ready[pid] = true;
-    if (this.players.every((p) => p.connected === false || this.intro.ready[p.id])) this.introSoon();
+    if (this.players.every((p) => p.connected === false || this.intro.ready[p.id]) && !this.introLoading().length) this.introSoon();
+  }
+  // 載入進度（0～100）。舊版網頁不會回報，就不等他
+  introLoad(pid, pct) {
+    if (this.status !== "intro" || !this.player(pid)) return;
+    const I = this.intro;
+    if (!I.load) I.load = {};
+    I.load[pid] = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
+    if (I.load[pid] < 100 || this.introLoading().length) return;
+    if (I.wait || this.players.every((p) => p.connected === false || I.ready[p.id])) this.introSoon();
+  }
+  introLoading() {
+    const I = this.intro;
+    if (!I || !I.load || I.force) return [];
+    return this.players.filter((p) => p.connected !== false && !p.left && I.load[p.id] != null && I.load[p.id] < 100);
   }
   introGo(byId) {
     if (byId !== this.hostId) fail("只有房主可以直接開始");
-    if (this.status === "intro") this.introSoon();
+    if (this.status === "intro") { this.intro.force = true; this.introSoon(); }
   }
   introSoon() { if (this.timerEndsAt - this.now() > 3000) this.setTimer(3000, "intro"); }
   introEnd() {
+    // 標題時間到了，還有人在載入：每秒看一次，最多等到 until
+    if (this.introLoading().length && this.now() < (this.intro.until || 0)) { this.intro.wait = true; this.setTimer(1000, "intro"); return; }
     const songs = this.songs, before = this.banner;
     try { this.launch(songs); } catch (e) {
       if (!(e instanceof GameError)) console.error(e);
@@ -1645,7 +1663,7 @@ class Room {
       code: this.code,
       gid: this.gid,
       gate: this.gateView(),
-      intro: this.intro ? { ready: Object.keys(this.intro.ready), text: this.intro.text, sub: this.intro.sub } : null,
+      intro: this.intro ? { ready: Object.keys(this.intro.ready), load: this.intro.load || {}, wait: !!this.intro.wait && this.introLoading().length > 0, text: this.intro.text, sub: this.intro.sub } : null,
       status: this.status,
       hostId: this.hostId,
       me: pid,

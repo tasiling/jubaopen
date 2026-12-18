@@ -310,6 +310,12 @@
   V.brew = {
     full: function () { return true; },
     intro: function () { U = window.MK_UI; load(); return intro(); },
+    // 開場先載好的圖（src/flow.js）：小圖、角色的小卡和大牌；背景和字體由 flow.js 從樣式表找
+    assets: function () {
+      var l = FIRST.concat(Object.keys(A.res).map(function (k) { return A.res[k][0]; })).map(A.url);
+      Object.keys(A.roles).forEach(function (k) { var s = A.role(k, "s"), b = A.role(k, "l"); if (s) l.push(s); if (b && b !== s) l.push(b); });
+      return l;
+    },
     view: function (P) {
       U = window.MK_UI; load();
       var R0 = P.round, M = P.myAsk, mine = P.mustFollow || M || (P.step === "lead" && R0.leader === S().me), nk = [S().gid, S().status, P.set, P.step, P.hand.length, R0 ? R0.role + R0.table.length + R0.leader : "", M ? M.kind + M.mode : "", mine ? 1 : 0, P.picked ? 1 : 0].join("|");
@@ -348,9 +354,10 @@
       if (a === "skip") return act(a, "ans", {});
     },
   };
+  var FIRST = ["crown", "raven-full", "raven-line", "raven-sit", "frame-card", "btn-gold", "btn-teal", "pot-copper", "pot-iron", "pot-silver", "chest", "cabinet", "spellbook"];
   function load() {
     if (loaded) return; loaded = true;
-    A.preload(["crown", "raven-full", "raven-line", "raven-sit", "frame-card", "btn-gold", "btn-teal", "pot-copper", "pot-iron", "pot-silver", "chest", "cabinet", "spellbook"].concat(Object.keys(A.res).map(function (k) { return A.res[k][0]; })));
+    A.preload(FIRST.concat(Object.keys(A.res).map(function (k) { return A.res[k][0]; })));
     Object.keys(A.roles).forEach(function (k) { var u = A.role(k, "s"); if (u) new Image().src = u; });
   }
   // 挑角色時長按一張牌：打開能力預覽，不改變選取

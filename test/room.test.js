@@ -189,6 +189,32 @@ function introRoom(mode, n, lib) {
   ok(e && r.status === "intro", "開場標題：只有房主可以直接開始");
   r.introGo("p0"); pass(3500); ok(r.status === "playing", "開場標題：房主直接開始");
 }
+// ── 開場時先載好圖片：大家載好才開始，最多多等 20 秒，房主可以不等 ──
+{
+  const { r } = introRoom("uno", 3);
+  r.introLoad("p0", 100); r.introLoad("p1", 30); // p2 是舊版網頁，不回報
+  pass(15500); ok(r.status === "intro" && r.view("p0").intro.wait && r.view("p0").intro.load.p1 === 30, "載入：時間到了還有人沒載好，繼續等，畫面看得到進度");
+  r.introLoad("p1", 100); pass(1200); ok(r.status === "playing", "載入：最後一個人載好就開始");
+}
+{
+  const { r } = introRoom("uno", 2);
+  r.introLoad("p0", 100); r.introLoad("p1", 10);
+  r.introReady("p0"); r.introReady("p1"); pass(4000); ok(r.status === "intro", "載入：都按了準備好，還在載入就先等");
+  r.introLoad("p1", 100); pass(3500); ok(r.status === "playing", "載入：載好了，3 秒後開始");
+}
+{
+  const { r } = introRoom("uno", 2);
+  r.introLoad("p1", 5); pass(15000 + 20000 + 1500); ok(r.status === "playing", "載入：最多多等 20 秒");
+}
+{
+  const { r } = introRoom("uno", 2);
+  r.introLoad("p1", 5); pass(16000); ok(r.status === "intro", "載入：直接開始前還在等");
+  r.introGo("p0"); pass(1200); ok(r.status === "playing", "載入：房主按直接開始就不等");
+}
+{
+  const { r } = introRoom("uno", 3);
+  r.introLoad("p2", 5); r.player("p2").connected = false; pass(15500); ok(r.status === "playing", "載入：還沒載好的人離線了，就不等他");
+}
 {
   const { r, e } = introRoom("bingo", 2, songs(8));
   ok(e && r.status === "lobby", "開場標題：歌太少馬上告訴房主，不用等 15 秒");

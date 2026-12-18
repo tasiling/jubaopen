@@ -41,13 +41,17 @@
     dark: true, // 由 view.js 設定
     dice: function (n) { return url("dice-" + n); },
     // 先載好會突然出現的圖，換表情、翻石頭時才不會閃白。角色只載這個房間會用到的五位
-    preload: function (code, mine) {
+    preload: function (code, mine) { load(this.names(code, mine)); },
+    // 開場先載好的圖（src/flow.js）：preload 的那些加上得分時的大圖
+    list: function (code, mine) { return this.names(code, mine).concat(this.bigNames(code)).map(url); },
+    names: function (code, mine) {
       var l = ["stone-back-s", "stone-secret-s", "heart-full", "heart-empty", "eye-secret", "burst", "dice-1", "dice-2", "dice-3"];
       for (var k = 1; k <= 8; k++) l.push(SPELL[k], SPELL[k] + "-s", "glyph-" + SPELL[k]);
       lineup(code).slice(0, 5).forEach(function (i) { MOODS.forEach(function (m) { l.push(ROLES[i].f + "-" + m + "-s" + edge()); }); });
       if (mine != null) ["idle", "hit", "success", "cast"].forEach(function (m) { l.push(ROLES[mine].f + "-" + m + edge()); }); // 自己的大圖：被打中、得分時登場
-      load(l);
+      return l;
     },
-    preloadBig: function (code) { load(["rosette", "stone-back"].concat(lineup(code).slice(0, 5).map(function (i) { return ROLES[i].f + "-success" + edge(); }))); },
+    bigNames: function (code) { return ["rosette", "stone-back"].concat(lineup(code).slice(0, 5).map(function (i) { return ROLES[i].f + "-success" + edge(); })); },
+    preloadBig: function (code) { load(this.bigNames(code)); },
   };
 })();
