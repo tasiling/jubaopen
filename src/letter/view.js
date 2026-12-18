@@ -350,6 +350,9 @@
     cls: "lt-on",
     full: function () { return true; },
     intro: function () { U = window.MK_UI; load(U.S().llSet === "premium"); return intro(); },
+    settlement: function (v, prev) {
+      return v.party.roundWin ? { ...v, status: "playing", party: { ...v.party, step: "roundEnd" } } : prev;
+    },
     view: function (P) {
       U = window.MK_UI; load(pre(P)); watch(P); var end = S().status === "ended";
       return (P.roundWin && (end ? showLast > Date.now() : P.step === "roundEnd") ? roundView(P, end) : end ? rankView(P) : playView(P)) + letterHtml(P) + redrawHtml(P) + sheetHtml(P);

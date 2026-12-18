@@ -896,6 +896,64 @@
   @media (prefers-reduced-motion: reduce) { .timer.think i, .timer-t .dots b { animation: none; } }
   /* 遊戲中房主調整電腦的思考時間 */
   .pace-in { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 14px 0 10px; } .pace-in .seg { flex: 1 1 220px; margin: 0; }
+#egBar, #egBanner {
+  font: 600 14px/1.35 system-ui, sans-serif;
+  color: #fff1cf;
+  background: #211b29f7;
+  border: 1px solid #a88453;
+  text-align: center;
+  box-sizing: border-box;
+}
+#egBar {
+  position: sticky;
+  top: 0;
+  z-index: 9988;
+  display: flex;
+  align-items: center;
+  justify-content: safe center;
+  gap: 9px;
+  padding: 4px 12px;
+  height: 38px;
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+#egBar > * { flex: none; }
+#egBar span { font-size: 13px; border-radius: 20px; padding: 2px 7px; background: #40364a; }
+#egBar .eg-next { background: #66481b; color: #ffdc8d; }
+#egBar .eg-glow, #app .eg-glow {
+  box-shadow: 0 0 0 1px #ecbc70;
+  animation: egPulse 3.2s ease-in-out infinite;
+}
+@keyframes egPulse {
+  50% { box-shadow: 0 0 0 1px #ffdf9a, 0 0 10px 2px #f4b95588; }
+}
+#egBanner {
+  position: fixed;
+  z-index: 9997;
+  pointer-events: none;
+  top: 46%;
+  left: 50%;
+  width: min(88vw, 430px);
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: 0 12px 48px #160f2499;
+  overflow-wrap: anywhere;
+  transform: translate(-50%, -50%);
+  animation: egReveal 1.75s both;
+}
+#egBanner b { display: block; font-size: clamp(23px, 5vw, 32px); letter-spacing: .12em; margin-bottom: 5px; color: #ffd992; }
+@keyframes egReveal {
+  0% { opacity: 0; transform: translate(-50%, -36%); }
+  15%, 82% { opacity: 1; transform: translate(-50%, -50%); }
+  100% { opacity: 0; transform: translate(-50%, -62%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #egBanner, #egBar .eg-glow, #app .eg-glow { animation: none; }
+}
+body.eg-active #app > :is(.sx-app,.qk-app,.my-app,.lt-app,.cl-app,.tbx) { height: calc(100dvh - 38px); }
+body.eg-active #app { --vh: calc(100dvh - 38px); --bwh: calc(100dvh - 38px); }
+body.eg-active #mkTurn { margin-top: 35px; }
 /* 魔女的佳釀：復古彩色版畫風格。所有樣式都限制在 .bwx 裡，不影響其他遊戲 */
 @font-face { font-family: "BW Serif"; font-weight: 900; font-display: swap; src: url(brew/fonts/serif-black.woff) format("woff"); }
 @font-face { font-family: "BW Serif"; font-weight: 700; font-display: swap; src: url(brew/fonts/serif-bold.woff) format("woff"); }
@@ -2531,7 +2589,7 @@ body.lt-on { background: #3a111d; padding: 0; } body.lt-on::before, body.lt-on::
 @media (prefers-reduced-motion: reduce) { .ltx *, .ltx *::before, .ltx *::after { animation: none !important; transition: none !important; } }
 </style>
 <script>window.MK_ASSETS={"clues": ["clues/art/axe.svg?v=22e31f13", "clues/art/back-case.svg?v=22e31f13", "clues/art/back-informant.svg?v=22e31f13", "clues/art/bow.svg?v=22e31f13", "clues/art/butcher.svg?v=22e31f13", "clues/art/candelabrum.svg?v=22e31f13", "clues/art/captain.svg?v=22e31f13", "clues/art/cellar.svg?v=22e31f13", "clues/art/cemetery.svg?v=22e31f13", "clues/art/countess.svg?v=22e31f13", "clues/art/crossbow.svg?v=22e31f13", "clues/art/dagger.svg?v=22e31f13", "clues/art/dart.svg?v=22e31f13", "clues/art/doctor.svg?v=22e31f13", "clues/art/gardener.svg?v=22e31f13", "clues/art/harbor.svg?v=22e31f13", "clues/art/housekeeper.svg?v=22e31f13", "clues/art/library.svg?v=22e31f13", "clues/art/maid.svg?v=22e31f13", "clues/art/market.svg?v=22e31f13", "clues/art/museum.svg?v=22e31f13", "clues/art/nurse.svg?v=22e31f13", "clues/art/officer.svg?v=22e31f13", "clues/art/park.svg?v=22e31f13", "clues/art/revolver.svg?v=22e31f13", "clues/art/rifle.svg?v=22e31f13", "clues/art/rope.svg?v=22e31f13", "clues/art/singer.svg?v=22e31f13", "clues/art/station.svg?v=22e31f13", "clues/art/sword.svg?v=22e31f13", "clues/art/tavern.svg?v=22e31f13", "clues/art/theater.svg?v=22e31f13", "clues/fonts/sans-400.woff?v=22e31f13", "clues/fonts/sans-700.woff?v=22e31f13", "clues/fonts/serif-700.woff?v=22e31f13", "clues/fonts/serif-900.woff?v=22e31f13"], "quacks": ["quacks/img/bag.webp?v=1793c8c1", "quacks/img/banner-blue.webp?v=1793c8c1", "quacks/img/banner-red.webp?v=1793c8c1", "quacks/img/book.webp?v=1793c8c1", "quacks/img/boom.webp?v=1793c8c1", "quacks/img/candle.webp?v=1793c8c1", "quacks/img/cap.svg?v=1793c8c1", "quacks/img/cherry.webp?v=1793c8c1", "quacks/img/chip-b.webp?v=1793c8c1", "quacks/img/chip-g.webp?v=1793c8c1", "quacks/img/chip-k.webp?v=1793c8c1", "quacks/img/chip-o.webp?v=1793c8c1", "quacks/img/chip-p.webp?v=1793c8c1", "quacks/img/chip-r.webp?v=1793c8c1", "quacks/img/chip-w.webp?v=1793c8c1", "quacks/img/chip-y.webp?v=1793c8c1", "quacks/img/coins.webp?v=1793c8c1", "quacks/img/corner.webp?v=1793c8c1", "quacks/img/dragon-fire.webp?v=1793c8c1", "quacks/img/dragon.webp?v=1793c8c1", "quacks/img/eye.webp?v=1793c8c1", "quacks/img/flame.webp?v=1793c8c1", "quacks/img/flask-empty.webp?v=1793c8c1", "quacks/img/flask.webp?v=1793c8c1", "quacks/img/fleur.webp?v=1793c8c1", "quacks/img/flourish.webp?v=1793c8c1", "quacks/img/flourish2.webp?v=1793c8c1", "quacks/img/grass.webp?v=1793c8c1", "quacks/img/hand.webp?v=1793c8c1", "quacks/img/intro.webp?v=1793c8c1", "quacks/img/margin-r.webp?v=1793c8c1", "quacks/img/margin-rb.webp?v=1793c8c1", "quacks/img/margin.webp?v=1793c8c1", "quacks/img/orn-l.webp?v=1793c8c1", "quacks/img/orn-r.webp?v=1793c8c1", "quacks/img/paper.webp?v=1793c8c1", "quacks/img/portraits/badger.webp?v=1793c8c1", "quacks/img/portraits/cat.webp?v=1793c8c1", "quacks/img/portraits/fox.webp?v=1793c8c1", "quacks/img/portraits/hare.webp?v=1793c8c1", "quacks/img/portraits/hedgehog.webp?v=1793c8c1", "quacks/img/portraits/owl.webp?v=1793c8c1", "quacks/img/pot.webp?v=1793c8c1", "quacks/img/rat.webp?v=1793c8c1", "quacks/img/ring.webp?v=1793c8c1", "quacks/img/rope.webp?v=1793c8c1", "quacks/img/ruby.webp?v=1793c8c1", "quacks/img/rule.webp?v=1793c8c1", "quacks/img/smoke.webp?v=1793c8c1", "quacks/img/spark.webp?v=1793c8c1", "quacks/img/sprig.webp?v=1793c8c1", "quacks/img/sprig2.webp?v=1793c8c1", "quacks/img/star.webp?v=1793c8c1", "quacks/img/stem.webp?v=1793c8c1", "quacks/img/vbar.webp?v=1793c8c1", "quacks/img/vine.webp?v=1793c8c1", "quacks/img/win.webp?v=1793c8c1", "quacks/fonts/num-700.woff?v=1793c8c1", "quacks/fonts/num-700i.woff?v=1793c8c1", "quacks/fonts/serif-600.woff?v=1793c8c1", "quacks/fonts/serif-700.woff?v=1793c8c1"], "splendor": ["splendor/img/card-back.webp?v=3826af4a", "splendor/img/crown.webp?v=3826af4a", "splendor/img/gem-g.webp?v=3826af4a", "splendor/img/gem-k.webp?v=3826af4a", "splendor/img/gem-r.webp?v=3826af4a", "splendor/img/gem-u.webp?v=3826af4a", "splendor/img/gem-w.webp?v=3826af4a", "splendor/img/gem-y.webp?v=3826af4a", "splendor/img/leaf-corner.webp?v=3826af4a", "splendor/img/merchant-0.webp?v=3826af4a", "splendor/img/merchant-1.webp?v=3826af4a", "splendor/img/merchant-2.webp?v=3826af4a", "splendor/img/merchant-3.webp?v=3826af4a", "splendor/img/noble-0.webp?v=3826af4a", "splendor/img/noble-1.webp?v=3826af4a", "splendor/img/noble-2.webp?v=3826af4a", "splendor/img/noble-3.webp?v=3826af4a", "splendor/img/noble-4.webp?v=3826af4a", "splendor/img/noble-5.webp?v=3826af4a", "splendor/img/noble-6.webp?v=3826af4a", "splendor/img/noble-7.webp?v=3826af4a", "splendor/img/noble-8.webp?v=3826af4a", "splendor/img/noble-9.webp?v=3826af4a", "splendor/img/player-0.webp?v=3826af4a", "splendor/img/player-1.webp?v=3826af4a", "splendor/img/player-2.webp?v=3826af4a", "splendor/img/player-3.webp?v=3826af4a", "splendor/img/player-4.webp?v=3826af4a", "splendor/img/player-5.webp?v=3826af4a", "splendor/img/player-6.webp?v=3826af4a", "splendor/img/player-7.webp?v=3826af4a", "splendor/img/scene-1-1.webp?v=3826af4a", "splendor/img/scene-1-2.webp?v=3826af4a", "splendor/img/scene-1-3.webp?v=3826af4a", "splendor/img/scene-1-4.webp?v=3826af4a", "splendor/img/scene-2-1.webp?v=3826af4a", "splendor/img/scene-2-2.webp?v=3826af4a", "splendor/img/scene-2-3.webp?v=3826af4a", "splendor/img/scene-2-4.webp?v=3826af4a", "splendor/img/scene-3-1.webp?v=3826af4a", "splendor/img/scene-3-2.webp?v=3826af4a", "splendor/img/scene-3-3.webp?v=3826af4a", "splendor/img/scene-3-4.webp?v=3826af4a", "splendor/fonts/serif-600.woff2?v=3826af4a", "splendor/fonts/serif-700.woff2?v=3826af4a"], "letter": ["letter/img/assassin-s.webp?v=c2233dbb", "letter/img/assassin.webp?v=c2233dbb", "letter/img/baron-s.webp?v=c2233dbb", "letter/img/baron.webp?v=c2233dbb", "letter/img/baroness-s.webp?v=c2233dbb", "letter/img/baroness.webp?v=c2233dbb", "letter/img/bishop-s.webp?v=c2233dbb", "letter/img/bishop.webp?v=c2233dbb", "letter/img/cardinal-s.webp?v=c2233dbb", "letter/img/cardinal.webp?v=c2233dbb", "letter/img/constable-s.webp?v=c2233dbb", "letter/img/constable.webp?v=c2233dbb", "letter/img/count-s.webp?v=c2233dbb", "letter/img/count.webp?v=c2233dbb", "letter/img/countess-s.webp?v=c2233dbb", "letter/img/countess.webp?v=c2233dbb", "letter/img/dowager-s.webp?v=c2233dbb", "letter/img/dowager.webp?v=c2233dbb", "letter/img/envelope.webp?v=c2233dbb", "letter/img/envpink-back.webp?v=c2233dbb", "letter/img/envpink-front.webp?v=c2233dbb", "letter/img/garden.webp?v=c2233dbb", "letter/img/guard-s.webp?v=c2233dbb", "letter/img/guard.webp?v=c2233dbb", "letter/img/guard2-s.webp?v=c2233dbb", "letter/img/guard2.webp?v=c2233dbb", "letter/img/jester-s.webp?v=c2233dbb", "letter/img/jester.webp?v=c2233dbb", "letter/img/king-s.webp?v=c2233dbb", "letter/img/king.webp?v=c2233dbb", "letter/img/maid-s.webp?v=c2233dbb", "letter/img/maid.webp?v=c2233dbb", "letter/img/priest-s.webp?v=c2233dbb", "letter/img/priest.webp?v=c2233dbb", "letter/img/prince-s.webp?v=c2233dbb", "letter/img/prince.webp?v=c2233dbb", "letter/img/princess-s.webp?v=c2233dbb", "letter/img/princess.webp?v=c2233dbb", "letter/img/rose-big.webp?v=c2233dbb", "letter/img/rose-bud.webp?v=c2233dbb", "letter/img/rose-corner.webp?v=c2233dbb", "letter/img/rose-row.webp?v=c2233dbb", "letter/img/rose.webp?v=c2233dbb", "letter/img/seal-jester.webp?v=c2233dbb", "letter/img/seal.webp?v=c2233dbb", "letter/img/sheet.webp?v=c2233dbb", "letter/img/shield.webp?v=c2233dbb", "letter/img/sycophant-s.webp?v=c2233dbb", "letter/img/sycophant.webp?v=c2233dbb", "letter/fonts/serif-700.woff2?v=c2233dbb", "letter/fonts/serif-900.woff2?v=c2233dbb"], "fs": ["fs/img/bg-m.webp?v=92189fe1", "fs/img/bg-pc.webp?v=92189fe1", "fs/img/c-actress.webp?v=92189fe1", "fs/img/c-blackcat.webp?v=92189fe1", "fs/img/c-butler.webp?v=92189fe1", "fs/img/c-captain.webp?v=92189fe1", "fs/img/c-chief.webp?v=92189fe1", "fs/img/c-dancer.webp?v=92189fe1", "fs/img/c-decoder.webp?v=92189fe1", "fs/img/c-doctor.webp?v=92189fe1", "fs/img/c-driver.webp?v=92189fe1", "fs/img/c-gardener.webp?v=92189fe1", "fs/img/c-nightingale.webp?v=92189fe1", "fs/img/c-pianist.webp?v=92189fe1", "fs/img/c-postman.webp?v=92189fe1", "fs/img/c-priest.webp?v=92189fe1", "fs/img/c-reporter.webp?v=92189fe1", "fs/img/c-shopkeeper.webp?v=92189fe1", "fs/img/c-student.webp?v=92189fe1", "fs/img/c-tailor.webp?v=92189fe1", "fs/img/f-aid.webp?v=92189fe1", "fs/img/f-back.webp?v=92189fe1", "fs/img/f-burn.webp?v=92189fe1", "fs/img/f-deny.webp?v=92189fe1", "fs/img/f-file.webp?v=92189fe1", "fs/img/f-grab.webp?v=92189fe1", "fs/img/f-lock.webp?v=92189fe1", "fs/img/f-peek.webp?v=92189fe1", "fs/img/f-probe.webp?v=92189fe1", "fs/img/f-rumor.webp?v=92189fe1", "fs/img/f-skip.webp?v=92189fe1", "fs/img/f-swap.webp?v=92189fe1", "fs/img/p-actress.webp?v=92189fe1", "fs/img/p-blackcat.webp?v=92189fe1", "fs/img/p-butler.webp?v=92189fe1", "fs/img/p-captain.webp?v=92189fe1", "fs/img/p-chief.webp?v=92189fe1", "fs/img/p-dancer.webp?v=92189fe1", "fs/img/p-decoder.webp?v=92189fe1", "fs/img/p-doctor.webp?v=92189fe1", "fs/img/p-driver.webp?v=92189fe1", "fs/img/p-gardener.webp?v=92189fe1", "fs/img/p-nightingale.webp?v=92189fe1", "fs/img/p-pianist.webp?v=92189fe1", "fs/img/p-postman.webp?v=92189fe1", "fs/img/p-priest.webp?v=92189fe1", "fs/img/p-reporter.webp?v=92189fe1", "fs/img/p-shopkeeper.webp?v=92189fe1", "fs/img/p-student.webp?v=92189fe1", "fs/img/p-tailor.webp?v=92189fe1", "fs/img/title-m.webp?v=92189fe1", "fs/img/title-pc.webp?v=92189fe1", "fs/fonts/num.woff2?v=92189fe1"], "mystery": ["mystery/img/bg-manor.webp?v=2415ea7f", "mystery/img/bg-train.webp?v=2415ea7f", "mystery/img/obj-O1.webp?v=2415ea7f", "mystery/img/obj-O2.webp?v=2415ea7f", "mystery/img/obj-O3.webp?v=2415ea7f", "mystery/img/obj-O4.webp?v=2415ea7f", "mystery/img/obj-Q1.webp?v=2415ea7f", "mystery/img/obj-Q2.webp?v=2415ea7f", "mystery/img/obj-Q3.webp?v=2415ea7f", "mystery/img/obj-Q4.webp?v=2415ea7f", "mystery/img/room-G.webp?v=2415ea7f", "mystery/img/room-H.webp?v=2415ea7f", "mystery/img/room-L.webp?v=2415ea7f", "mystery/img/room-S.webp?v=2415ea7f", "mystery/img/room-T1.webp?v=2415ea7f", "mystery/img/room-T2.webp?v=2415ea7f", "mystery/img/room-T3.webp?v=2415ea7f", "mystery/img/room-T4.webp?v=2415ea7f", "mystery/img/room-T5.webp?v=2415ea7f", "mystery/img/who-A-s.webp?v=2415ea7f", "mystery/img/who-A.webp?v=2415ea7f", "mystery/img/who-B-s.webp?v=2415ea7f", "mystery/img/who-B.webp?v=2415ea7f", "mystery/img/who-C-s.webp?v=2415ea7f", "mystery/img/who-C.webp?v=2415ea7f", "mystery/img/who-D-s.webp?v=2415ea7f", "mystery/img/who-D.webp?v=2415ea7f", "mystery/img/who-P1-s.webp?v=2415ea7f", "mystery/img/who-P1.webp?v=2415ea7f", "mystery/img/who-P2-s.webp?v=2415ea7f", "mystery/img/who-P2.webp?v=2415ea7f", "mystery/img/who-P3-s.webp?v=2415ea7f", "mystery/img/who-P3.webp?v=2415ea7f", "mystery/img/who-P4-s.webp?v=2415ea7f", "mystery/img/who-P4.webp?v=2415ea7f", "mystery/fonts/serif-700.woff2?v=2415ea7f", "mystery/fonts/serif-900.woff2?v=2415ea7f"], "faces": ["splendor/img/merchant-0.webp?v=3826af4a", "splendor/img/merchant-1.webp?v=3826af4a", "splendor/img/merchant-2.webp?v=3826af4a", "splendor/img/merchant-3.webp?v=3826af4a", "splendor/img/player-0.webp?v=3826af4a", "splendor/img/player-1.webp?v=3826af4a", "splendor/img/player-2.webp?v=3826af4a", "splendor/img/player-3.webp?v=3826af4a", "splendor/img/player-4.webp?v=3826af4a", "splendor/img/player-5.webp?v=3826af4a", "splendor/img/player-6.webp?v=3826af4a", "splendor/img/player-7.webp?v=3826af4a"]};</script>
-<script>window.MK_VERSION="1c52465518";</script>
+<script>window.MK_VERSION="3228ec2c31";</script>
 </head>
 <body>
 <div id="app" class="wrap"></div>
@@ -4423,7 +4481,7 @@ class Room {
       turnIdx: this.turnIdx, round: this.round, phase: this.phase, stage: this.stage, pending: this.pending,
       usedSongIds: Array.from(this.usedSongIds), winnerId: this.winnerId, scores: this.scores, streak: this.streak,
       qIdx: this.qIdx, qTotal: this.qTotal, timerKind: this.timerKind, timerEndsAt: this.timerEndsAt, timerStartsAt: this.timerStartsAt,
-      ms: this.ms, gid: this.gid, laters: this.laters, intro: this.intro, keepSongs: this.keepSongs(), preSid: this.preSid, deadSongs: this.deadSongs, noDz: !!this.noDz, deaf: this.deaf,
+      endGameState: this.endGameState, ms: this.ms, gid: this.gid, laters: this.laters, intro: this.intro, keepSongs: this.keepSongs(), preSid: this.preSid, deadSongs: this.deadSongs, noDz: !!this.noDz, deaf: this.deaf,
     };
   }
   // 這一局正在用到的歌（賓果卡、題目、手上的歌卡…）。新房主查到的歌單可能少幾首，沒有這份的話畫面會整個壞掉
@@ -4446,7 +4504,7 @@ class Room {
   }
   restore(snap, songs) {
     const keys = ["mode", "settings", "useDemo", "players", "hostId", "status", "log", "logSeq", "banner", "lastResult", "deck", "discardPile",
-      "turnIdx", "round", "phase", "stage", "pending", "winnerId", "scores", "streak", "qIdx", "qTotal", "ms", "gid", "intro", "preSid", "deadSongs", "noDz", "deaf"];
+      "turnIdx", "round", "phase", "stage", "pending", "winnerId", "scores", "streak", "qIdx", "qTotal", "ms", "endGameState", "gid", "intro", "preSid", "deadSongs", "noDz", "deaf"];
     for (const k of keys) if (snap[k] !== undefined) this[k] = snap[k];
     this.players = this.players || [];
     this.log = this.log || [];
@@ -4710,6 +4768,282 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (root) root.MKKwBuild = api;
 })(typeof window !== "undefined" ? window : null);
+
+;
+// Generated from endgame.ts by node tools/endgame.mjs
+var MK_SETTLE = (function () {
+// Inputs are settled, public values in action order. A round may end without a score target.
+
+function settle(previous, input) {
+  if (previous?.phase === 'FINISHED') return previous
+  const revision = (previous?.revision ?? 0) + 1
+  const { order, scores = {}, targetScore } = input
+  const threatThreshold = input.threatThreshold ?? Math.ceil(targetScore * 0.8)
+  const locked = previous?.phase === 'FINAL_ROUND'
+  const threats = order.filter(id => scores[id] >= threatThreshold ||
+    (input.protectWarning && previous?.threats.includes(id)))
+  const leader = threats.reduce((best, id) =>
+    best === null || scores[id] > scores[best] ? id : best, null)
+  const first = order.find(id => scores[id] >= targetScore) ?? null
+  const final = locked || input.ended || (input.final ?? first !== null)
+  const triggeredByPlayerId = locked ? previous.triggeredByPlayerId :
+    final ? (input.trigger === undefined ? first : input.trigger) : null
+  const completed = new Set([...(previous?.completedFinalTurnPlayerIds ?? []), ...(input.completed ?? [])])
+  const remaining = input.pending ?? (locked ? previous.pending : order.slice(order.indexOf(triggeredByPlayerId ?? '') + 1))
+  const pending = final && !input.ended ? order.filter(id => remaining.includes(id) && !completed.has(id)) : []
+  return {
+    phase: input.ended ? 'FINISHED' : final ? 'FINAL_ROUND' :
+      (input.warning ?? threats.length > 0) ? 'THREAT_WARNING' : 'NORMAL',
+    revision, targetScore, threatThreshold, triggeredByPlayerId, pending,
+    completedFinalTurnPlayerIds: final ? order.filter(id => !pending.includes(id)) : [],
+    threats: final ? [] : threats, leader, gap: leader ? Math.max(0, targetScore - scores[leader]) : 0,
+    bannerEvent: final ? previous?.bannerEvent ?? { bannerVersion: revision } : null
+  }
+}
+return settle;
+})();
+if (typeof module !== "undefined") module.exports = MK_SETTLE;
+
+;
+// Host only. Project public counters, never a player's hand, identity or solution.
+var MK_PACE = (function (settle) {
+  const modes = {};
+  function register(keys, read) { for (const k of keys.split(" ")) modes[k] = read; }
+  const count = obj => Object.values(obj || {}).filter(Boolean).length;
+  const values = (ids, get) => Object.fromEntries(ids.map(id => [id, get(id)]));
+  const race = (targetScore, scores, unit = "分", text = "") => ({
+    targetScore, scores, unit, text, threatThreshold: Math.max(1, Math.min(targetScore - 1, Math.ceil(targetScore * .8))),
+    pending: [], track: false
+  });
+  function rounds(i, n, unit = "輪") {
+    return { targetScore: n, warning: i >= Math.min(n - 1, Math.ceil(.8 * n)), final: i >= n,
+      text: "距最後一" + unit + "還有 " + (n - i) + " " + unit, title: "最後一" + unit };
+  }
+  // An uncertain public signal never declares victory or changes a legal move.
+  const signal = (warning, text) => ({ targetScore: 1, warning, text, final: false });
+  register("splendor", (p, ids) => ({
+    ...race(p.goal, values(ids, id => p.players[id].points)), final: p.lastRound, track: true,
+    pending: ids.slice(ids.indexOf(p.turn))
+  }));
+  register("abraca", p => race(p.goal, p.pts));
+  register("timeline", (p, ids) => race(p.goal, values(ids, id => p.lines[id]?.length || 0), "首"));
+  register("masq", p => ({ ...race(p.goal, p.coins, "枚金幣"), final: false }));
+  register("letter", p => ({ ...race(p.goal, p.tokens, "枚信物"), final: !!p.only,
+    title: p.only ? "加賽" : "最後一輪", track: !!p.only,
+    pending: (p.only || []).filter(id => p.step === "roundEnd" || !p.out[id]) }));
+  register("azul", (p, ids) => race(5, values(ids, id =>
+    Math.max(...p.players[id].wall.map(row => row.filter(Boolean).length))), "格", "有玩家快排滿一橫列"));
+  register("bingo", (p, ids) => ({ ...race(p.need, values(ids, id => p.prog[id]?.lines || 0), "條線"),
+    warning: Object.values(p.prog).some(x => x.lines >= Math.max(1, p.need - 1) || (p.need === 1 && x.marked >= 3)),
+    text: p.need === 1 ? "已有玩家標記至少 3 格" : "" }));
+  register("nimmt", p => p.goal ? race(p.goal, p.heads, "點", "有人接近扣分上限") : rounds(p.round, p.rounds, "局"));
+  register("roach", (p, ids) => race(4, values(ids, id => Math.max(...p.front[id])), "張", "有人已收到 3 張同類牌"));
+  register("muffin", (p, ids) => ({ ...race(10, values(ids, id => p.counts[id] === 10 ? 10 : 0)),
+    final: false, text: "有人正好持有 10 張牌" }));
+  register("quacks", (p, ids) => ({ ...rounds(p.roundNo, p.rounds), track: true,
+    pending: ids.filter(id => !p.players[id].done) }));
+  register("cheaty", (p, ids) => ({ ...rounds(p.roundNo, p.rounds), track: true,
+    pending: ids.filter(id => !p.passed[id]) }));
+  register("phantom", p => rounds(p.round, p.rounds));
+  register("big2 sevens fishing uno", p => rounds(p.round, p.rounds, "局"));
+  register("chinese", (p, ids) => ({ ...rounds(p.round, p.rounds, "局"), track: true,
+    pending: ids.filter(id => !p.ready[id]) }));
+  register("blackjack tenhalf", (p, ids) => ({ ...rounds(p.round, p.rounds, "局"), track: true,
+    pending: ids.filter(id => p.step !== "settle" && !p.done[id]) }));
+  register("holdem", p => ({ ...rounds(p.round, p.rounds, "手"), track: true,
+    pending: p.inHand.filter(id => p.step !== "show" && !p.folded[id] && !p.allin[id]) }));
+  register("mjtw mjjp", (p, ids, s, m) => rounds(m.roundWind * m.n + m.handInRound, m.windRounds * m.n, "局"));
+  register("relay guess", (p, ids, s) => rounds(s.qIdx, s.qTotal, "題"));
+  register("keyword hum draw emoji", p => rounds(p.done, p.total, "題"));
+  register("fill", (p, ids) => ({ ...rounds(p.done, p.total, "題"), track: true,
+    pending: ids.filter(id => p.step !== "reveal" && !p.solved.includes(id)) }));
+  register("quiz", (p, ids, s, m) => ({ ...rounds(p.done, p.total, "題"), track: true,
+    pending: ids.filter(id => p.step !== "reveal" && !m.answers?.[id]) }));
+  register("cards", p => rounds(p.round, p.total, "題"));
+  register("kwchain", p => rounds(p.round, p.total));
+  register("undercover", p => rounds(p.game, p.total, "局"));
+  register("justone", p => rounds(p.done + (p.step === "reveal" ? 0 : 1), p.total, "張"));
+  register("telephone", (p, ids, s, m) => ({ ...rounds(p.round + 1, p.rounds, "棒"), track: true,
+    pending: ids.filter(id => p.step !== "show" && !m.done[id]) }));
+  register("evolution", p => ({ ...signal(p.left <= 2, "牌堆即將用盡"), final: p.lastRound }));
+  register("brew", p => ({ ...signal(p.ravens >= 3, "已出現 3 隻烏鴉"), final: p.ravens >= 4, title: "最後一組" }));
+  register("island", p => signal(count(p.captured) >= 3, count(p.captured) === 4 ? "寶物齊了，準備撤離" : "只差最後一件寶物"));
+  register("pandemic", p => signal(count(p.cured) >= 3 || p.outbreaks >= p.maxOut - 1,
+    p.outbreaks >= p.maxOut - 1 ? "再爆發一次就會失敗" : "只差最後一種解藥"));
+  register("kill", (p, ids, s) => signal(s.players.filter(x => x.alive).length <= 2 &&
+    s.players.some(x => x.alive && x.hp === 1), "場上只剩兩人，有人只剩 1 點生命"));
+  register("dice", p => signal(Object.values(p.counts).filter(Boolean).length === 2 &&
+    Object.values(p.counts).includes(1), "最後兩人，有人只剩 1 顆骰子"));
+  register("liarbar", p => signal(p.alive.length === 2, "場上剩下最後兩人"));
+  register("halli", (p, ids, s, m, now) => signal(p.endsAt - now <= m.minutes * 12000 ||
+    (ids.length > 2 && ids.length - p.out.length <= 2), p.endsAt - now <= m.minutes * 12000 ? "時間即將結束" : "只剩兩人"));
+  register("fengsheng", p => signal(Object.values(p.players).some(x => x.alive &&
+    ["R", "B"].some(c => x.intel.filter(card => card.c.includes(c)).length >= 2)), "有人已蒐集兩份同色情報"));
+  register("clues13", p => signal(p.wrong.length > 0, "已有人嘗試指控"));
+  register("mytrade", p => signal(p.ex.archive <= 1 || count(p.ex.wrong) > 0,
+    p.ex.archive <= 1 ? "檔案庫剩不到兩張" : "已有人嘗試指控"));
+  register("mystery", p => signal(Object.values(p.prog).some(x => x.done || x.wrong || x.n >= p.offers.length * .8),
+    "已有玩家進入調查後段"));
+
+  function update(prev, s, m, now) {
+    if (!["playing", "ended"].includes(s.status)) return null;
+    const p = s.party || {}, ids = p.order || p.seats || s.players.map(x => x.id);
+    const input = modes[s.mode]?.(p, ids, s, m, now) || signal(false, "");
+    // Simultaneous gains are resolved from the active seat, never by object key order.
+    const start = ids.indexOf(p.turn);
+    const order = input.scores && !input.track && start > 0 ? ids.slice(start).concat(ids.slice(0, start)) : ids;
+    const old = prev?.gid === s.gid ? prev : null;
+    const state = settle(old, { order, ...input, ended: s.status === "ended" });
+    const names = values(ids, id => p.names?.[id] || p.players?.[id]?.name || s.players.find(x => x.id === id)?.name || p.bots?.[id] || "玩家");
+    const message = input.text || (state.leader ? names[state.leader] + " 距勝利還差 " + state.gap + " " + input.unit : "");
+    return { ...state, gid: s.gid, names, message, track: !!input.track,
+      title: input.title || "最後一輪", scores: input.scores || {}, unit: input.unit || "" };
+  }
+  return { update, modes };
+})(typeof module !== "undefined" ? require("./endgame.js") : MK_SETTLE);
+if (typeof module !== "undefined") module.exports = MK_PACE;
+
+;
+// One presentation queue per room/game. No client acknowledgement gates the host.
+var MK_END_UI = (function () {
+  let key, seen = 0, timer, busy = false, latest, finish, current;
+  const byId = id => document.getElementById(id);
+  function node(tag, text, cls) {
+    const el = document.createElement(tag);
+    el.textContent = text || "";
+    el.className = cls || "";
+    return el;
+  }
+  function clear() {
+    clearTimeout(timer);
+    busy = false;
+    finish = current = key = latest = null;
+    seen = 0;
+    byId("egBanner")?.remove();
+    byId("egBar")?.remove();
+    document.body.classList.remove("eg-active");
+    byId("app").inert = false;
+  }
+  function bar(state) {
+    const e = state?.endGameState;
+    const warn = e?.phase === "THREAT_WARNING";
+    const last = e?.phase === "FINAL_ROUND";
+    if (!warn && !last) {
+      byId("egBar")?.remove();
+      document.body.classList.remove("eg-active");
+      return;
+    }
+    const strip = node("aside");
+    strip.id = "egBar";
+    strip.setAttribute("role", "status");
+    strip.append(node("strong", warn ? "聽牌中：" + e.message : e.title));
+    const ids = warn ? e.threats : e.track ? [...e.pending, ...e.completedFinalTurnPlayerIds] : [];
+    for (const id of ids) {
+      const detail = warn ? e.scores[id] + e.unit : e.pending.includes(id) ? "待行動" : "已完賽";
+      const label = node("span", e.names[id] + " " + detail, warn ? "eg-glow" : e.pending.includes(id) ? "eg-next" : "");
+      label.title = label.textContent;
+      strip.append(label);
+    }
+    const old = byId("egBar");
+    if (old?.innerHTML === strip.innerHTML) return;
+    if (old) old.replaceWith(strip);
+    else document.body.insertBefore(strip, byId("app"));
+    document.body.classList.add("eg-active");
+  }
+  function release() {
+    busy = false;
+    byId("egBanner")?.remove();
+    if (finish) {
+      const apply = finish;
+      finish = null;
+      byId("app").inert = false;
+      apply(latest);
+    } else bar(latest);
+  }
+  function show() {
+    const e = latest.endGameState;
+    if (e.phase === "FINISHED" && !e.pending.length && !current.track) {
+      // Sudden death: no fictitious extra turn.
+      const id = e.triggeredByPlayerId;
+      announce("本局結束", id && e.unit ? e.names[id] + " · " + e.scores[id] + e.unit : "即將公布結果");
+    } else {
+      announce(current.title, e.pending.length && e.track ?
+        "待行動 · " + e.pending.map(id => e.names[id]).join("、") :
+        e.phase === "FINISHED" ? "全員已完賽" : "請完成本輪剩餘行動");
+    }
+  }
+  function announce(title, text) {
+    const banner = node("div");
+    banner.id = "egBanner";
+    banner.setAttribute("role", "status");
+    banner.append(node("b", title), node("span", text));
+    document.body.append(banner);
+    timer = setTimeout(release, 1750);
+  }
+  // Wait for actual finite effects (including queued awards), with a bounded fallback.
+  function afterEffects(next, minimum) {
+    const start = performance.now();
+    function check() {
+      const elapsed = performance.now() - start;
+      const active = document.querySelector(".sx-ann") || byId("banner")?.getClientRects().length ||
+        (document.getAnimations?.() || []).some(a => {
+          const t = a.effect?.getComputedTiming();
+          return a.playState === "running" && t && Number.isFinite(t.endTime) &&
+            t.endTime <= 4500 && !a.effect.target?.closest?.("#egBar,#mkTurn,#mkGlow");
+        });
+      if (elapsed < 4800 && (elapsed < minimum || active)) timer = setTimeout(check, 60);
+      else next();
+    }
+    timer = setTimeout(check, 80);
+  }
+  function receive(prev, v, apply) {
+    const e = v.endGameState;
+    if (!e || !["playing", "ended"].includes(v.status)) { clear(); return apply(v); }
+    const k = v.code + "/" + v.gid;
+    const version = e.bannerEvent?.bannerVersion || 0;
+    if (key !== k) {
+      clear();
+      key = k;
+      // First snapshot after joining or reloading is a baseline, not an event.
+      if (!prev || prev.gid !== v.gid || prev.code !== v.code) seen = version;
+    }
+    if ((latest && e.revision < latest.endGameState.revision) || version < seen || (latest?.status === "ended" && v.status !== "ended")) return;
+    if (!busy) clearTimeout(timer);
+    latest = v;
+    const terminal = v.status === "ended" && prev?.status === "playing" && prev.gid === v.gid;
+    const fresh = version > seen;
+    seen = version;
+    if (terminal) {
+      if (finish) return;
+      finish = apply;
+      // A final move may have been combined with the result in a single network write.
+      const stage = window.MK_VIEWS?.[v.party?.kind || v.mode]?.settlement;
+      if (stage) apply(stage(v, prev));
+      byId("app").inert = true;
+    } else apply(v);
+    if (busy) {
+      // A fast bot may finish before the first banner has closed.
+      if (terminal) {
+        clearTimeout(timer);
+        if (byId("egBanner")) {
+          byId("egBanner").remove();
+          afterEffects(release, 550);
+        } else afterEffects(show, 550);
+      }
+      return;
+    }
+    if (fresh || terminal) {
+      busy = true;
+      current = e;
+      bar(null);
+      afterEffects(fresh ? show : release, terminal ? 550 : 240);
+    } else if (e.phase === "THREAT_WARNING" && prev?.endGameState?.message !== e.message) {
+      bar(null);
+      afterEffects(() => bar(latest), 120);
+    } else bar(v);
+  }
+  return { receive, clear };
+})();
 
 ;
 // 派對玩法：年代排排站、誰是臥底、一字提示、哼唱猜歌、關鍵字接唱
@@ -12781,7 +13115,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       for (var k = 0; k < ms.order.length; k++) { var pid = this.seat(ms, k); ms.P[pid].food = null; ms.P[pid].done = false; ms.P[pid].auto = false; this.draw(room, pid, EV.hand + ms.P[pid].sp.length); }
       ms.step = "food";
       this.say(room, (ms.lastRound ? "最後一回合！" : "第 " + ms.round + " 回合：") + "每人蓋一張食物卡");
-      if (ms.lastRound) bannerOf(room, "最後一回合", "這回合結束就計分");
+
       // 離開的人直接幫他選；電腦各自想一下再選
       ms.order.forEach(function (pid) { if (gone(room, pid)) self.botFood(room, pid); else if (isBot(pid)) room.later(room.think("pick"), "ev_food", { p: pid, n: ms.round }); });
       if (this.allFood(ms)) return this.toPlay(room);
@@ -15054,7 +15388,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
       // 貴族來訪（一回合最多一位）
       var b = this.bonus(P), nb = ms.nobles.filter(function (x) { return Object.keys(x.need).every(function (c) { return b[c] >= x.need[c]; }); })[0];
       if (nb) { ms.nobles.splice(ms.nobles.indexOf(nb), 1); P.nobles.push(nb); this.say(room, nb.n + " 來拜訪 " + this.nm(ms, pid) + "（+3 分）"); bannerOf(room, nb.n + " 來訪", this.nm(ms, pid) + " +3 分"); }
-      if (!ms.lastRound && this.points(P) >= SP.goal) { ms.lastRound = true; this.say(room, this.nm(ms, pid) + " 到 " + this.points(P) + " 分了！這一輪結束遊戲就結束"); bannerOf(room, "最後一輪！", this.nm(ms, pid) + " 已經 " + this.points(P) + " 分"); }
+      if (!ms.lastRound && this.points(P) >= SP.goal) { ms.lastRound = true; this.say(room, this.nm(ms, pid) + " 到 " + this.points(P) + " 分了！這一輪結束遊戲就結束"); }
       ms.k = (ms.k + 1) % ms.order.length;
       if (ms.k === 0) { if (ms.lastRound) return this.endGame(room); ms.turnNo++; room.qIdx = ms.turnNo; }
       ms.turn = ms.order[ms.k]; ms.step = "act";
@@ -16741,7 +17075,13 @@ MKHost.prototype.flush = function () {
     self.flushing = false;
     self.dirty = !ok;
     if (self.stopped || !ok) return;
-    var room = self.room, patch = { engine: JSON.stringify(room.snapshot(), function (k, v) { return k === "lyricsAll" ? undefined : v; }), "meta/hb": FB.SV };
+    var room = self.room;
+    if (typeof MK_PACE !== "undefined" && room.players.length) {
+      try {
+        room.endGameState = MK_PACE.update(room.endGameState, room.view(room.players[0].id), room.ms, room.now());
+      } catch (e) { room.endGameState = null; console.error(e); }
+    }
+    var patch = { engine: JSON.stringify(room.snapshot(), function (k, v) { return k === "lyricsAll" ? undefined : v; }), "meta/hb": FB.SV };
     self.prefetchLyrics();
     self.runSongCheck();
     var gc = room.ms && room.ms.gc;
@@ -16750,6 +17090,7 @@ MKHost.prototype.flush = function () {
       // 一個人的畫面算不出來，不能連累其他人都收不到更新
       var v;
       try { v = room.view(p.id); } catch (e) { console.error(e); return; }
+      v.endGameState = room.endGameState;
       v.notice = self.notices[p.id] || null;
       patch["view/" + p.id] = JSON.stringify(v);
     });
@@ -19380,6 +19721,9 @@ MKHost.prototype.flush = function () {
     cls: "lt-on",
     full: function () { return true; },
     intro: function () { U = window.MK_UI; load(U.S().llSet === "premium"); return intro(); },
+    settlement: function (v, prev) {
+      return v.party.roundWin ? { ...v, status: "playing", party: { ...v.party, step: "roundEnd" } } : prev;
+    },
     view: function (P) {
       U = window.MK_UI; load(pre(P)); watch(P); var end = S().status === "ended";
       return (P.roundWin && (end ? showLast > Date.now() : P.step === "roundEnd") ? roundView(P, end) : end ? rankView(P) : playView(P)) + letterHtml(P) + redrawHtml(P) + sheetHtml(P);
@@ -21169,6 +21513,7 @@ MKHost.prototype.flush = function () {
     assets: function () { return A.list(S().code, S().me ? roleOf(S().me) : null); },
     reset: function () { sheet = null; sent = null; if (window.MK_ABRACA_FX) MK_ABRACA_FX.reset(); },
     // 遊戲中、一輪結束、遊戲結束
+    settlement: function (v) { return { ...v, status: "playing", party: { ...v.party, step: "roundEnd" } }; },
     view: function () {
       paintTheme(); FX().plan(S()); // 先看出發生了什麼，下面畫的分數和表情才對得上動畫
       var P = S().party, me = S().me, mine = P.step === "turn" && P.turn === me, over = ended(P);
@@ -21581,6 +21926,9 @@ MKHost.prototype.flush = function () {
       if (v.rejected) { leaveRoom(true); return; }
       viewTick++;
       if ((v.gid || "") !== curGid) newGame(v.gid || "");
+      MK_END_UI.receive(S, v, applyView);
+    }));
+    function applyView(v) {
       var prevS = S;
       S = v;
       if (S.status !== "playing") { sel = null; discardSel = {}; }
@@ -21588,7 +21936,7 @@ MKHost.prototype.flush = function () {
       if (S.stage !== "discard" || S.turnId !== S.me) discardSel = {};
       checkBanner(); checkResult(); syncRecording(); syncClip(); syncGate(); render();
       if (window.MK_FLOW) MK_FLOW.state(prevS); // src/flow.js：開場載入、輪到你、遊戲結束的過場
-    }));
+    }
     listeners.push(fb.listen(roomPath("meta"), function (m) {
       meta = m;
       if (!m) return;
@@ -21683,6 +22031,7 @@ MKHost.prototype.flush = function () {
     stopClip();
     clearSession();
     leaveAsk = ""; curGid = null;
+    MK_END_UI.clear();
     S = null; meta = null; libCount = null; bannerSeq = null; resultSeq = null;
     render();
   }
@@ -26004,7 +26353,7 @@ menu:'<path d="M24 56h192v20H24zM24 110h192v20H24zM24 164h192v20H24z"/>',
     });
     return out;
   }
-  function ava(P, id) { return '<span class="sxav">' + img(faces(P)[id], "") + "</span>"; }
+  function ava(P, id) { return '<span class="sxav' + (S().endGameState?.threats.includes(id) ? " eg-glow" : "") + '">' + img(faces(P)[id], "") + "</span>"; }
   function tick() { return '<span class="sx-tk">' + ic("ok") + "</span>"; }
   function btn(label, attrs, cls) { return '<button type="button" class="sx-bt ' + (cls || "") + '" ' + attrs + "><span>" + label + "</span></button>"; }
   function lnk(id, label, a, v, extra) { return '<button type="button" id="' + id + '" class="sx-row" data-a="' + a + '"' + (v == null ? "" : ' data-v="' + v + '"') + "><span>" + label + "</span>" + (extra || "") + ic("next") + "</button>"; }
@@ -26043,6 +26392,7 @@ menu:'<path d="M24 56h192v20H24zM24 110h192v20H24zM24 164h192v20H24z"/>',
     return '<p class="sx-ev" aria-live="polite"><span id="sxe-' + (P.last ? P.last.seq : 0) + '">' + esc(t) + "</span></p>";
   }
   function turn(P) {
+    if (P.step === "settling") return '<div class="sx-turn"><strong>本輪結束</strong></div>';
     var mine = P.turn === S().me, o = mine ? "" : off(P, P.turn);
     return '<div class="sx-turn' + (mine ? " sx-mine" : "") + '" id="sx-turn"><strong>' + (mine ? (P.step === "discard" ? "請還寶石" : "輪到你") : "輪到 " + esc(bare(P.names[P.turn]))) + "</strong>" + (o ? '<em class="sx-tg sx-of">' + o + "，電腦代打</em>" : "") + clock() + "</div>";
   }
@@ -26289,12 +26639,12 @@ menu:'<path d="M24 56h192v20H24zM24 110h192v20H24zM24 164h192v20H24z"/>',
     return '<div class="spx sx-layer m-' + layout() + '" id="sx-layer"><button type="button" class="sx-veil" tabindex="-1" data-a="x.sheet" data-v="" aria-label="關閉"></button><div class="sx-dlg sx-s-' + k + '" id="sxq-' + k + '" role="dialog" aria-modal="true" aria-labelledby="sxdt"><div class="sx-dh"><h3 id="sxdt" tabindex="-1">' + t + '</h3><button type="button" class="sx-x" id="sxdx" data-a="x.sheet" data-v="" aria-label="關閉">' + ic("close") + '</button></div><div class="sx-db">' + b + "</div></div></div>";
   }
 
-  // ── 貴族來訪、最後一輪：蓋在畫面中間幾秒，不擋操作 ──
+  // ── 貴族來訪：蓋在畫面中間幾秒，不擋操作 ──
   function annHtml(P) {
     var a = ann[0]; if (!a) return "";
     if (!annT) annT = setTimeout(function () { annT = 0; ann.shift(); if (U && document.querySelector(".sx-app")) U.render(); }, 3400);
     var who = a.who === S().me ? "你" : esc(bare(P.names[a.who]));
-    return '<div class="spx sx-ann m-' + layout() + '" id="sxa-' + a.n + '" role="status"><div class="sx-plq">' + corners(["tl", "tr"]) + (a.noble ? '<span class="sx-np">' + img("noble-" + a.noble.id.slice(1), "") + "</span><div><h2>" + esc(a.noble.n) + "來訪</h2><p>" + who + "加 " + num(3) + " 分</p></div>" : img("crown", "sx-crw") + "<div><h2>最後一輪</h2><p>" + who + "已經 " + num(P.players[a.who].points) + " 分，這一輪打完就結束</p></div>") + "</div></div>";
+    return '<div class="spx sx-ann m-' + layout() + '" id="sxa-' + a.n + '" role="status"><div class="sx-plq">' + corners(["tl", "tr"]) + '<span class="sx-np">' + img("noble-" + a.noble.id.slice(1), "") + "</span><div><h2>" + esc(a.noble.n) + "來訪</h2><p>" + who + "加 " + num(3) + " 分</p></div>" + "</div></div>";
   }
 
   // ── 開場、最後排名 ──
@@ -26327,7 +26677,7 @@ menu:'<path d="M24 56h192v20H24zM24 110h192v20H24zM24 164h192v20H24z"/>',
       if ((id && !find(P, id[1])) || (nb && !P.nobles.some(function (n) { return n.id === nb[1]; })) || (s.status === "ended" && !/^(leave|menu|vol|rules|log)$/.test(sheet))) { if (id && live()) U.toast("這張卡被拿走了"); sheet = ""; }
     }
     news(P);
-    prev = { turn: P.turn, last: P.lastRound, row: {}, P: {} };
+    prev = { turn: P.turn, row: {}, P: {} };
     [1, 2, 3].forEach(function (lv) { prev.row[lv] = P.row[lv].map(function (c) { return c && c.id; }); });
     P.order.forEach(function (p) { var X = P.players[p]; prev.P[p] = { tok: Object.assign({}, X.tok), nob: X.nobles.map(function (n) { return n.id; }) }; });
   }
@@ -26343,7 +26693,7 @@ menu:'<path d="M24 56h192v20H24zM24 110h192v20H24zM24 164h192v20H24z"/>',
   function spot(P, id) { return id === S().me ? "#sx-me .sxav, #sx-pick" : "#sxr-" + P.order.indexOf(id); }
   function news(P) { // 在畫面更新之前呼叫：記下舊位置
     if (!prev || !live()) return;
-    if (P.lastRound && !prev.last) ann.push({ n: "last", who: P.order.filter(function (p) { return P.players[p].points >= P.goal; })[0] || prev.turn });
+
     P.order.forEach(function (p) {
       var a = prev.P[p], X = P.players[p]; if (!a) return;
       X.nobles.forEach(function (n) { if (a.nob.indexOf(n.id) < 0) ann.unshift({ n: n.id, noble: n, who: p }); });
@@ -26390,6 +26740,10 @@ menu:'<path d="M24 56h192v20H24zM24 110h192v20H24zM24 164h192v20H24z"/>',
 
   V.splendor = {
     cls: "spx-on",
+    settlement: function (v) {
+      return { ...v, status: "playing", turnId: null,
+        party: { ...v.party, step: "settling", final: null } };
+    },
     full: function () { return true; },
     intro: function () { U = window.MK_UI; load(); return intro(); },
     view: function (P) {

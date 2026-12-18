@@ -47,7 +47,7 @@ MEASURE = """() => { const out = [], W = innerWidth, H = innerHeight, lay = docu
  return [...new Set(out)]; }"""
 
 with sync_playwright() as pw:
-    br = pw.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
+    br = pw.chromium.launch(executable_path=os.environ.get("CHROME", "/usr/bin/google-chrome"), args=["--no-sandbox"])
     def until(f, ms=8000):
         t = time.time()
         while time.time() - t < ms / 1000:
@@ -75,6 +75,40 @@ with sync_playwright() as pw:
         if SHOTS: os.makedirs(SHOTS, exist_ok=True); p.wait_for_timeout(350); p.screenshot(path=SHOTS + "/" + n + ".png")
     def close(ps): [p.context.close() for p in ps]
     txt = lambda p, s: p.locator(s).first.text_content().strip()
+
+    if sec("endgame"):
+        ps = game(2)
+        a, b = ps
+        room(a, """ms.order = ids; ms.turn = ids[0]; ms.k = 0;
+            P.cards = [0,1,2].map(i => ({id:'test'+i,c:'w',pt:4}));
+            ms.nobles = [{id:'n0',n:'珍珠夫人',need:{w:3}}];""")
+        a.wait_for_selector("#egBar .eg-glow")
+        check("還差 3 分" in a.inner_text("#egBar"), "12 分預警")
+        room(a, "M.splendor.endTurn(r)")
+        a.wait_for_selector(".sx-ann")
+        check(not a.locator("#egBanner").count(), "先播放貴族來訪")
+        a.wait_for_selector("#egBanner", timeout=7000)
+        check(not a.locator(".sx-ann").count() and "莉安" in a.inner_text("#egBanner"), "獎勵收合後才提示待行動者")
+        b.reload()
+        b.wait_for_selector("#egBar")
+        check("已完賽" in b.inner_text("#egBar") and "待行動" in b.inner_text("#egBar"), "重連還原兩種行動標記")
+        b.wait_for_timeout(1900)
+        check(not b.locator("#egBanner").count(), "重連不重播")
+        room(a, "M.splendor.endTurn(r)")
+        a.wait_for_selector(".sx-rank")
+        check(not a.locator("#egBar").count(), "末位行動後結算")
+        close(ps)
+        ps = game(2)
+        a, b = ps
+        room(a, """ms.order = ids; ms.turn = ids[1]; ms.k = 1;
+            ms.P[ids[1]].cards = [0,1,2].map(i => ({id:'test'+i,c:'w',pt:4}));
+            ms.nobles = [{id:'n0',n:'珍珠夫人',need:{w:3}}];""")
+        b.wait_for_selector("#egBar")
+        room(a, "M.splendor.endTurn(r)")
+        b.wait_for_selector(".sx-ann", timeout=4000)
+        check(not b.locator(".sx-rank").count(), "末位直接達標仍保留獎勵畫面")
+        b.wait_for_selector(".sx-rank", timeout=9000)
+        close(ps)
 
     if sec("flow"):
         for tag, sz in (("手機", (390, 664)), ("電腦", (1280, 720))):
@@ -122,7 +156,7 @@ with sync_playwright() as pw:
             a.click("#sxb-go"); check(until(lambda: "珍珠夫人來訪" in a.inner_text(".sx-ann")) and until(lambda: "珍珠夫人來訪" in b.inner_text(".sx-ann")), tag + "：貴族來訪，兩邊都看得到"); shot(a, tag + "_貴族來訪")
             put(a, BASIC, bank=[4, 3, 5, 4, 3, 4]); time.sleep(3.6); room(a, "for (let i = 0; i < 3; i++) P.cards.push(...ms.deck[3].splice(0, 1)); P.cards.forEach(c => { if (c.lv === 3) c.pt = 5; }); P.tok = { w: 0, u: 0, g: 0, r: 0, k: 0, y: 0 };")
             for c in "wug": a.click("#sxg-" + c)
-            a.click("#sxb-go"); check(until(lambda: "最後一輪" in a.inner_text(".sx-ann")) and a.locator(".sx-fin").count() == 1, tag + "：有人到 15 分，提醒最後一輪"); shot(a, tag + "_最後一輪")
+            a.click("#sxb-go"); check(until(lambda: "最後一輪" in a.inner_text("#egBanner")) and a.locator(".sx-fin").count() == 1, tag + "：有人到 15 分，提醒最後一輪"); shot(a, tag + "_最後一輪")
             room(a, "M.splendor.endGame(r);"); check(until(lambda: a.locator(".sx-rank li").count() == 3 and b.locator(".sx-rank li").count() == 3), tag + "：最後排名"); check(a.locator("#sxe-again").count() == 1 and b.locator("#sxe-again").count() == 0 and "等房主決定" in b.inner_text(".sx-end"), tag + "：只有房主有再玩一次"); shot(a, tag + "_排名")
             face = lambda p: p.evaluate("(() => { const o = {}; document.querySelectorAll('.sx-rank li').forEach(l => { o[l.querySelector('.sx-nm').textContent] = l.querySelector('.sxav img').getAttribute('src').split('?')[0]; }); return JSON.stringify(o, Object.keys(o).sort()); })()")
             f1 = face(a); check(f1 == face(b) and len(set(json.loads(f1).values())) == 3, tag + "：大家看到的頭像一樣，同一局不重複")

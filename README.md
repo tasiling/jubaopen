@@ -106,3 +106,12 @@ sh test/run_intro.sh                         # 開場標題的整合測試
 - 改了牌組、角色或任務後跑 `bun test/fs_balance.js`，神秘人每個任務的勝率大約在兩成到四成。
 - 測試站預設一半的時間，`python3 build.py … --think 1` 可以用正式站的速度。
 - 測試：`bun test/think.test.js`（會自動找出所有可以加電腦的遊戲）。
+
+## 終局預警與過場
+
+- `src/endgame.ts` 的 `settle(previous, input)` 接受依行動順序排列的公開分數與結算結果。整數門檻預設向上取整到 80%，短賽制可用 `threatThreshold` 指定差一分提醒。預設跌破門檻取消光暈，傳入 `protectWarning` 可保留。最後一輪一旦成立，後續扣分不會撤銷。引擎決定勝負，演出不會增加行動或延長倒數。
+- `src/endgame-modes.js` 登記每個模式的公開進度。分數競速顯示最高分者與個別徽章，固定局數顯示距末局的局數。淘汰、推理與合作模式用公開事件提示局勢，無法預知的突然獲勝只播結局提示。能判定本輪誰還有行動時才傳入 `track` 和 `pending`。多次出手、跟注或加賽時，不可將第一次出手直接視為完賽。
+- `src/endgame-ui.js` 在本機等候有限動畫，最長 4.8 秒，接著播放 1.75 秒橫幅。遊戲畫面可提供 `settlement(v, prev)`，讓最後一步與排名合併送達時仍能顯示更新後的桌面。其餘模式保留先前畫面到過場結束。`src/endgame.css` 支援減少動態效果。
+- 房主將狀態和各玩家畫面同步寫入同一次更新，換房主從引擎快照還原。同房同局拒收較舊的 revision，首次連入以現有 bannerVersion 為基準。切換房間、局號或回到等待室時清除計時器。
+
+修改 TypeScript 後用 Node 22.18 以上執行 `node tools/endgame.mjs` 更新瀏覽器用的 JS。執行 `node test/endgame.test.js`，再照原流程建站。啟動測試站後用 `python3 test/e2e_splendor.py endgame flow` 跑雙人測試，環境變數 `CHROME` 可指定瀏覽器路徑。

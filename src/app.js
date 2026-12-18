@@ -363,6 +363,9 @@
       if (v.rejected) { leaveRoom(true); return; }
       viewTick++;
       if ((v.gid || "") !== curGid) newGame(v.gid || "");
+      MK_END_UI.receive(S, v, applyView);
+    }));
+    function applyView(v) {
       var prevS = S;
       S = v;
       if (S.status !== "playing") { sel = null; discardSel = {}; }
@@ -370,7 +373,7 @@
       if (S.stage !== "discard" || S.turnId !== S.me) discardSel = {};
       checkBanner(); checkResult(); syncRecording(); syncClip(); syncGate(); render();
       if (window.MK_FLOW) MK_FLOW.state(prevS); // src/flow.js：開場載入、輪到你、遊戲結束的過場
-    }));
+    }
     listeners.push(fb.listen(roomPath("meta"), function (m) {
       meta = m;
       if (!m) return;
@@ -465,6 +468,7 @@
     stopClip();
     clearSession();
     leaveAsk = ""; curGid = null;
+    MK_END_UI.clear();
     S = null; meta = null; libCount = null; bannerSeq = null; resultSeq = null;
     render();
   }
