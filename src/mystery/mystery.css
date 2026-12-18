@@ -130,8 +130,10 @@
 @media (max-width: 1180px) { .myx .bd { grid-template-columns: 0 calc(var(--u) * 292) minmax(0, 1fr) calc(var(--u) * 330); column-gap: calc(var(--u) * 10); margin-left: calc(var(--u) * -10); } .myx.dk .hr { visibility: hidden; } }
 .myx.dk .hr { position: relative; overflow: hidden; border: 1px solid var(--cud); }
 .myx .hr .hb { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 92% 40%; filter: saturate(.9); } .myx.sc-train .hr .hb { object-position: 22% 40%; }
-.myx .hr::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20, 22, 26, .2), transparent 30%, transparent 60%, rgba(20, 22, 26, .85)); }
-.myx .hr .hf { position: absolute; z-index: 1; bottom: 0; left: 50%; height: 76%; width: auto; max-width: none; transform: translateX(-58%); filter: drop-shadow(0 0 12px rgba(0, 0, 0, .6)); } .myx.sc-train .hr .hf { transform: translateX(-60%); }
+.myx .hr::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(180deg, rgba(20, 22, 26, .15), transparent 25%, transparent 80%, rgba(20, 22, 26, .55)); }
+.myx .hr .grp { position: absolute; inset: 0; z-index: 1; background: radial-gradient(60% 34% at 50% 64%, rgba(246, 206, 150, .62), rgba(212, 136, 79, .22) 55%, transparent 100%); }
+.myx .hr .sil { position: absolute; width: auto; max-width: none; -webkit-mask-image: linear-gradient(180deg, #000 74%, transparent 98%); mask-image: linear-gradient(180deg, #000 74%, transparent 98%); filter: brightness(0) drop-shadow(0 0 1px rgba(255, 214, 160, .95)) drop-shadow(0 0 6px rgba(212, 136, 79, .5)); }
+.myx.dk .hr .s0 { left: -26%; bottom: 33%; height: 27%; } .myx.dk .hr .s1 { right: -28%; bottom: 35%; height: 26%; } .myx.dk .hr .s2 { left: -46%; bottom: 0; height: 40%; } .myx.dk .hr .s3 { right: -44%; bottom: 0; height: 42%; }
 .myx.dk .pn .sc { flex: 1 1 0; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0 calc(var(--u) * 12) calc(var(--u) * 10); scrollbar-width: thin; scrollbar-color: var(--cud) transparent; }
 .myx.dk .cl .ofs { flex: none; max-height: 56%; overflow: auto; padding: 0 calc(var(--u) * 12) calc(var(--u) * 12); border-top: 1px solid var(--cud); scrollbar-width: thin; scrollbar-color: var(--cud) transparent; }
 .myx.dk .nt { background: var(--paper); color: var(--ink); border-color: var(--cu); box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 4px var(--pline), 0 6px 18px rgba(0, 0, 0, .35); }
@@ -172,7 +174,7 @@
 .myx .tb tbody th { padding: 2px 3px; font-size: var(--f15); line-height: 1.2; word-break: keep-all; background: #f0e2c8; }
 .myx .tb .hot th { color: #1d130c; background: #e9b98b; } .myx .tb .hot td { background: #f6e0c6; } .myx .tb .emr th { color: var(--inkm); }
 .myx .nc { display: grid; place-items: center; width: 100%; height: max(44px, calc(var(--u) * 40)); color: var(--ink); } .myx .nc:hover { background: rgba(212, 136, 79, .14); }
-.myx .mk { width: calc(var(--u) * 24); height: calc(var(--u) * 24); min-width: 20px; min-height: 20px; fill: none; stroke-linecap: round; } .myx .mk.x { stroke: var(--red); stroke-width: 2.8; } .myx .mk.o { stroke: var(--ink); stroke-width: 2.4; }
+.myx .mk { width: calc(var(--u) * 24); height: calc(var(--u) * 24); min-width: 20px; min-height: 20px; fill: none; stroke-linecap: round; } .myx .mk.x { stroke: var(--red); stroke-width: 2.8; } .myx .mk.o { stroke: var(--ink); stroke-width: 2.4; } .myx .mk.q { stroke: #1f4f7a; stroke-width: 2.4; } .myx .mk.q circle { fill: #1f4f7a; stroke-width: 2.2; }
 .myx .nc .mk { animation: my-pop .18s ease-out; } @keyframes my-pop { from { transform: scale(.6); opacity: .3; } to { transform: none; opacity: 1; } }
 .myx .tb td.na { background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(143, 90, 53, .22) 6px 7px); }
 .myx .nt .nb { color: var(--inkm); } .myx .wp { margin-bottom: calc(var(--u) * 4); text-align: center; } .myx .nt .ln { color: var(--cud); } .myx .nt .ln.on { color: var(--red); font-weight: 900; }
@@ -185,7 +187,7 @@
 .myx .rmt .ri { position: relative; display: block; aspect-ratio: 3 / 2; overflow: hidden; border: 1px solid var(--cu); background: #000; }
 .myx .rmt .ri > img { width: 100%; height: 100%; object-fit: cover; } .myx .rmt .ri em { position: absolute; right: 0; top: 0; padding: 0 5px; color: #1d130c; background: var(--cu); font-size: var(--f13); font-weight: 900; line-height: 1.5; }
 .myx .rmt .mks { position: absolute; left: 2px; bottom: 2px; display: flex; flex-wrap: wrap; gap: 2px; max-width: calc(100% - 4px); }
-.myx .rmt .mks img { width: calc(var(--u) * 22); height: calc(var(--u) * 22); min-width: 18px; min-height: 18px; border-radius: 50%; border: 1.5px solid var(--cuh); background: var(--pn); object-fit: cover; } .myx .rmt .mks .mo { background: var(--paper); padding: 1px; }
+.myx .rmt .mks img { width: calc(var(--u) * 22); height: calc(var(--u) * 22); min-width: 18px; min-height: 18px; border-radius: 50%; border: 1.5px solid var(--cuh); background: var(--pn); object-fit: cover; } .myx .rmt .mks .mo { background: #1a1c21; padding: 1px; }
 .myx .rmt .ep { padding: 0 4px; color: var(--ink); background: var(--paper); font-size: var(--f13); line-height: 1.4; }
 .myx .rmt > b { display: flex; justify-content: center; align-items: baseline; gap: 4px; margin-top: -1px; padding: 2px 2px 0; background: var(--paper); border: 1px solid var(--cu); border-top: 0; font-size: var(--f15); line-height: 1.3; white-space: nowrap; overflow: hidden; }
 .myx .rmt > small { margin: -1px 0 0; padding: 0 2px 2px; text-align: center; background: var(--paper); border: 1px solid var(--cu); border-top: 0; color: var(--cud); font-weight: 900; line-height: 1.2; }
@@ -194,7 +196,7 @@
 .myx .pps { display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(var(--u) * 5); margin-top: calc(var(--u) * 8); } .myx .pps.ob:has(> :nth-child(5)) { grid-template-columns: repeat(5, 1fr); }
 .myx .pp { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 44px; padding: calc(var(--u) * 3) 2px; border: 1px solid var(--cud); background: var(--pn2); }
 .myx .pp .pi { display: block; width: calc(var(--u) * 34); height: calc(var(--u) * 34); min-width: 28px; min-height: 28px; border-radius: 50%; overflow: hidden; border: 1.5px solid var(--cu); background: #2c2f36; } .myx .pp .pi img { width: 100%; height: 100%; object-fit: cover; }
-.myx .pps.ob .pi { border-radius: 4px; background: var(--paper); padding: 2px; } .myx .pp .pi.tx { display: grid; place-items: center; color: var(--cuh); background: var(--pn); }
+.myx .pps.ob .pi { border-radius: 4px; background: radial-gradient(circle at 50% 42%, #4a3a2b, #1a1c21 78%); padding: 2px; } .myx .pp .pi.tx { display: grid; place-items: center; color: var(--cuh); background: var(--pn); }
 .myx .pp b { font-size: var(--f15); line-height: 1.25; white-space: nowrap; } .myx .pp.on { border-color: var(--hi); background: #3b3024; box-shadow: 0 0 0 2px var(--hi); }
 
 /* ── 玩家進度 ── */
@@ -212,7 +214,8 @@
 /* ── 手機：上方固定提示和分頁、中間捲動、下方固定提出指控 ── */
 .myx.ph .hd { height: calc(var(--u) * 46); padding-left: calc(var(--u) * 14); gap: calc(var(--u) * 6); } .myx.ph .hd .hl { visibility: hidden; } .myx.ph .hd h1 { font-size: var(--f20); } .myx.ph .hd .sv { padding: 0 calc(var(--u) * 7); font-size: var(--f15); } .myx.ph .hd .sv b { font-size: var(--f17); } .myx.ph .hd .sv small { font-size: var(--f13); }
 .myx.ph .tp { position: relative; z-index: 2; flex: none; display: flex; gap: calc(var(--u) * 8); padding: calc(var(--u) * 2) calc(var(--u) * 10) calc(var(--u) * 8); }
-.myx.ph .tp .hr { position: relative; flex: 0 0 31%; max-width: calc(var(--u) * 132); overflow: hidden; border: 1px solid var(--cud); } .myx.ph .tp .hr .hf { height: 118%; bottom: -24%; }
+.myx.ph .tp .hr { position: relative; flex: 0 0 31%; max-width: calc(var(--u) * 132); overflow: hidden; border: 1px solid var(--cud); }
+.myx.ph .hr .grp { background: radial-gradient(70% 42% at 50% 66%, rgba(246, 206, 150, .6), rgba(212, 136, 79, .2) 55%, transparent 100%); } .myx.ph .hr .s0 { left: -18%; bottom: 30%; height: 52%; } .myx.ph .hr .s1 { right: -20%; bottom: 32%; height: 50%; } .myx.ph .hr .s2 { left: -34%; bottom: -4%; height: 68%; } .myx.ph .hr .s3 { right: -34%; bottom: -6%; height: 72%; }
 .myx.ph .tw { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: calc(var(--u) * 7); }
 .myx.ph .nw, .myx.ph .tr { flex: 1 1 auto; align-items: center; gap: calc(var(--u) * 8); padding: calc(var(--u) * 7) calc(var(--u) * 10); }
 .myx.ph .nw .sy, .myx.ph .tr .sy { display: block; } .myx.ph .nw .jp { float: right; margin: 0 0 4px 8px; min-height: 44px; } .myx.ph .nw .tg, .myx.ph .tr .tg { margin-bottom: 2px; } .myx.ph .nw h2, .myx.ph .tr h2 { font-size: var(--f17); } .myx.ph .nw p, .myx.ph .tr p { font-size: var(--f13); }
@@ -253,7 +256,7 @@
 .myx .cs.tx .ch { flex: 1 1 0; width: auto; min-width: calc(var(--u) * 96); justify-content: center; padding: 0 calc(var(--u) * 12); }
 .myx .ch b { font-size: var(--f15); line-height: 1.25; word-break: keep-all; overflow-wrap: anywhere; }
 .myx .ch .pi { display: block; flex: none; width: 100%; max-width: calc(var(--u) * 72); aspect-ratio: 1; overflow: hidden; border: 1px solid var(--cud); background: #2c2f36; } .myx .ch .pi img { width: 100%; height: 100%; object-fit: cover; }
-.myx .cs.ob .pi { background: var(--paper); padding: 3px; } .myx .cs.crs .pi { aspect-ratio: 3 / 2; max-width: none; }
+.myx .cs.ob .pi { background: radial-gradient(circle at 50% 42%, #4a3a2b, #1a1c21 78%); padding: 4px; } .myx .cs.crs .pi { aspect-ratio: 3 / 2; max-width: none; }
 .myx .ch.on { color: #1d130c; background: linear-gradient(180deg, var(--cuh), var(--cu)); border-color: #f6c391; box-shadow: 0 0 0 2px var(--hi); } .myx .ch.on .pi { border-color: #1d130c; }
 .myx .ch .ck { position: absolute; right: 3px; top: 3px; display: grid; place-items: center; width: 22px; height: 22px; color: #1d130c; background: var(--hi); border-radius: 50%; } .myx .ch .ck .li { width: 15px; height: 15px; }
 .myx .acd .df { flex: none; padding: calc(var(--u) * 10) calc(var(--u) * 18) calc(var(--u) * 14); border-top: 1px solid var(--cud); background: var(--bg2); }
