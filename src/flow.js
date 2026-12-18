@@ -1,7 +1,7 @@
 // 娛樂聚寶盆：所有遊戲共用的三件事。app.js 收到新狀態後呼叫 MK_FLOW.state(上一個狀態)，每次畫完畫面呼叫 MK_FLOW.rendered()
 // 一、開場先載好這款遊戲的圖片和字體：每個人回報進度（引擎 introLoad），大家都載好才一起開始；標題時間到了最多再等 20 秒，房主按「直接開始」就不等
 // 二、輪到你：上方跳出「輪到你了！」、畫面外框發亮、提示音、手機震動（Android）、分頁標題加鈴鐺。判斷寫在 TURN，整頁畫面看 .tb-now.st-go，其他看標題文字
-// 三、遊戲結束的過場：「遊戲結束」和最後發生的事 →「獲勝的是…」→ 贏家和名次，點一下看完整結果
+// 三、遊戲結束的過場：有專屬結算的遊戲直接交回自己的畫面；只有沒有專屬結算的遊戲才播共用勝利過場
 // 測試站預設不播過場、不跳「輪到你了」也不亮外框（MK_CONFIG.finale 或 localStorage mk_fin=1 打開）；判斷和開場載入照常
 (function () {
   "use strict";
@@ -224,8 +224,16 @@
   function lastLines(s, o) {
     return (s.log || []).map(function (l) { return String(l.text || ""); }).filter(function (t) { return t && t !== o.sub && !/獲勝|遊戲結束|贏了|勝利|結算|這局結束/.test(t); }).slice(-2);
   }
+  // 與 app.js 的 fullView 判斷一致：結束狀態下仍由整頁遊戲接手，就不用再蓋共用的紫色勝利畫面。
+  // 內嵌在共用外框、但已自備完整結果頁的遊戲可宣告 ownFinale: true。
+  function hasOwnFinale(s) {
+    var views = window.MK_VIEWS, P = s.party, v = views && P && views[P.kind || s.mode];
+    if (!v) return false;
+    if (v.ownFinale === true) return true;
+    try { return typeof v.full === "function" && !!v.full(P); } catch (e) { return false; }
+  }
   function finStart(s) {
-    if (!fxOn() || finSeen[s.gid]) return;
+    if (hasOwnFinale(s) || !fxOn() || finSeen[s.gid]) return;
     finSeen[s.gid] = true;
     var o = finInfo(s), last = lastLines(s, o), GI = U().GI, me = nameOf(s, s.me);
     // 分數是數字：同分同名次；不是數字（風聲寫「獲勝」「死亡」）：贏的排前面，不寫名次

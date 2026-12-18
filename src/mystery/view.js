@@ -588,6 +588,7 @@
   }
   function tabs(list) { return '<div class="seg my-tabs" role="tablist">' + list.map(function (t) { return '<button role="tab" aria-selected="' + (tab === t[0]) + '" class="' + (tab === t[0] ? "on" : "") + '" data-a="x.tab" data-v="' + t[0] + '">' + t[1] + "</button>"; }).join("") + "</div>"; }
   V.mytrade = {
+    ownFinale: true, // 排名、案件解答由本遊戲自己的結果頁顯示
     reset: function () { V.mystery.reset(); },
     view: function (P) {
       load(P);
@@ -640,6 +641,7 @@
     return h + solution(P) + "</div>";
   }
   V.mystery = {
+    ownFinale: true, // 排名、案件解答由本遊戲自己的結果頁顯示
     cls: "myx-on",
     full: function (P) { return soloFull(P); },
     reset: function () { noteKey = null; notes = {}; tab = "clue"; pick = ""; sel = {}; ask = ""; key = ""; stage = ""; look = ""; picks = []; pay = {}; stepKey = ""; sheet = ""; wipe = false; seen0 = null; fresh = []; gid = ""; },
