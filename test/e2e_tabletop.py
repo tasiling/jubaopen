@@ -1,4 +1,4 @@
-"""瀏覽器整合測試：出包魔法師、13道線索、詐賭巫師、郎中闖江湖、幽靈筆跡。先執行：bun test/fakefb.js 8800 /tmp/mk2dist"""
+"""瀏覽器整合測試：出包魔法師、13道線索、詐賭巫師、古堡庸醫、幽靈筆跡。先執行：bun test/fakefb.js 8800 /tmp/mk2dist"""
 import sys, time, urllib.request
 from playwright.sync_api import sync_playwright
 
@@ -97,7 +97,7 @@ with sync_playwright() as pw:
     ps[0].screenshot(path=SHOTS + "tt_cheaty_result.png", full_page=True)
     close(ps)
 
-    # ── 郎中闖江湖 ──
+    # ── 古堡庸醫 ──
     ps = setup("quacks", 2); a, b = ps
     for p in ps: p.wait_for_selector("#qka-draw", timeout=8000)
     def blue(p):
@@ -106,18 +106,18 @@ with sync_playwright() as pw:
         for _ in range(3):
             blue(p)
             if p.locator("#qka-draw:not([disabled])").count(): p.click("#qka-draw"); p.wait_for_timeout(300)
-    check(a.locator(".qk-pot .ch").count() >= 1 and a.locator(".qk-pot .nx").count() == 1 and a.locator(".qk-gauge .fu").count() == 1, "郎中：抽的材料畫在鍋子的螺旋格上，下一格有標示，旁邊有櫻桃炸彈引信（完整檢查在 e2e_quacks.py）")
+    check(a.locator(".qk-pot .ch").count() >= 1 and a.locator(".qk-pot .nx").count() == 1 and a.locator(".qk-gauge .fu").count() == 1, "庸醫：抽的材料畫在鍋子的螺旋格上，下一格有標示，旁邊有櫻桃炸彈引信（完整檢查在 e2e_quacks.py）")
     a.screenshot(path=SHOTS + "tt_quacks.png", full_page=True)
     for p in ps:
         blue(p)
         if p.locator("#qka-stop:not([disabled])").count(): p.click("#qka-stop")
-    check(wait_for(lambda: a.locator(".qk-res").count() == 1, 8000), "郎中：停手後結算")
+    check(wait_for(lambda: a.locator(".qk-res").count() == 1, 8000), "庸醫：停手後結算")
     a.screenshot(path=SHOTS + "tt_quacks_buy.png", full_page=True)
     for p in ps:
         p.wait_for_selector(".s-buy", timeout=8000)
         if p.locator("#qkc-vp").count(): p.click("#qkc-vp"); p.wait_for_timeout(300)
         p.click("#qka-done")
-    check(wait_for(lambda: "2 / 9" in a.inner_text(".qk-top .rd"), 8000), "郎中：進入第 2 回合")
+    check(wait_for(lambda: "2 / 9" in a.inner_text(".qk-top .rd"), 8000), "庸醫：進入第 2 回合")
     close(ps)
 
     # ── 幽靈筆跡（4 人兩隊）──

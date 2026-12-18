@@ -53,7 +53,7 @@ _abv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "fonts") for f in s
 _index = _index.replace("</style>\n</head>", (SRC / "abraca" / "abraca.css").read_text(encoding="utf-8") + "</style>\n</head>", 1).replace("@@ABRACA_V@@", _abv)
 _clv = hashlib.sha1(b"".join(f.read_bytes() for d in ("art", "fonts") for f in sorted((SRC / "clues" / d).iterdir()))).hexdigest()[:8]  # 13道線索的圖片和字體也帶內容雜湊
 _index = _index.replace("@@CLUES_V@@", _clv)
-_qkv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "fonts") for f in sorted((SRC / "quacks" / d).iterdir()))).hexdigest()[:8]  # 郎中闖江湖：獨立樣式，限制在 .qkx 裡；圖片和字體同樣帶內容雜湊
+_qkv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "fonts") for f in sorted((SRC / "quacks" / d).rglob("*")) if f.is_file())).hexdigest()[:8]  # 古堡庸醫：獨立樣式，限制在 .qkx 裡；圖片和字體同樣帶內容雜湊
 _index = _index.replace("</style>\n</head>", (SRC / "quacks" / "quacks.css").read_text(encoding="utf-8") + "</style>\n</head>", 1).replace("@@QUACKS_V@@", _qkv)
 _spv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "fonts") for f in sorted((SRC / "splendor" / d).iterdir()))).hexdigest()[:8]  # 璀璨寶石：獨立樣式，限制在 .spx 裡；圖片和字體同樣帶內容雜湊，img/ 裡有哪些圖也寫進去（還沒放的圖會先畫空位）
 _index = _index.replace("</style>\n</head>", (SRC / "splendor" / "splendor.css").read_text(encoding="utf-8") + "</style>\n</head>", 1).replace("@@SPLENDOR_V@@", _spv).replace("@@SPLENDOR_ART@@", " ".join(sorted(f.stem for f in (SRC / "splendor" / "img").glob("*.webp"))))
@@ -89,7 +89,7 @@ for f in ("favicon.svg", "icon-180.png", "icon-512.png"):  # 網站小圖示與�
 for d in ("img", "fonts"):  # 魔女的佳釀的圖片與字體
     shutil.copytree(SRC / "brew" / d, out / "brew" / d)
     shutil.copytree(SRC / "abraca" / d, out / "abraca" / d)  # 出包魔法師
-    shutil.copytree(SRC / "quacks" / d, out / "quacks" / d)  # 郎中闖江湖
+    shutil.copytree(SRC / "quacks" / d, out / "quacks" / d)  # 古堡庸醫
     shutil.copytree(SRC / "fs" / d, out / "fs" / d)  # 風聲
     shutil.copytree(SRC / "splendor" / d, out / "splendor" / d)  # 璀璨寶石
     shutil.copytree(SRC / "letter" / d, out / "letter" / d)  # 情書

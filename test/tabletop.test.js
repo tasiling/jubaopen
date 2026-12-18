@@ -233,56 +233,56 @@ function giveCard(ms, id, k) {
   ok(r.ms.cards.length === 72, "詐賭：72 張法術牌");
 }
 
-// ── 郎中闖江湖 ──
+// ── 古堡庸醫 ──
 {
   const r = room("quacks", 3), ms = r.ms;
   const [a, b, c] = ms.order;
   const extra = ms.fortune.k === "pumpkin" ? 1 : 0;
-  ok(ms.order.every((id) => ms.P[id].bag.length === 9 + extra && ms.P[id].inBag.length === 9 + extra) && ms.step === "brew", "郎中：起始袋子 9 顆（算命卡送南瓜就是 10 顆）");
+  ok(ms.order.every((id) => ms.P[id].bag.length === 9 + extra && ms.P[id].inBag.length === 9 + extra) && ms.step === "brew", "庸醫：起始袋子 9 顆（算命卡送南瓜就是 10 顆）");
   // 固定袋子順序來測
   const P = ms.P[a];
   ms.fortune = { k: "none", t: "" }; P.safeUsed = true; P.start = 0; ms.P[b].start = 0;
   P.inBag = ["o1", "r1", "w3", "w2", "w1", "w2", "w1"];
   act(r, a, "draw"); act(r, a, "draw");
-  ok(P.pot[0].at === 1 && P.pot[1].at === 3, "郎中：南瓜放第 1 格，毒蘑菇遇到 1 顆南瓜多走 1 格（第 3 格）");
+  ok(P.pot[0].at === 1 && P.pot[1].at === 3, "庸醫：南瓜放第 1 格，毒蘑菇遇到 1 顆南瓜多走 1 格（第 3 格）");
   act(r, a, "draw");
-  ok(P.white === 3 && P.lastWhite, "郎中：櫻桃炸彈累計 3");
+  ok(P.white === 3 && P.lastWhite, "庸醫：櫻桃炸彈累計 3");
   act(r, a, "flask");
-  ok(P.white === 0 && !P.flask && P.inBag.length === 5, "郎中：用藥瓶把最後一顆櫻桃炸彈放回袋子");
+  ok(P.white === 0 && !P.flask && P.inBag.length === 5, "庸醫：用藥瓶把最後一顆櫻桃炸彈放回袋子");
   expectErr(() => act(r, a, "flask"), "藥瓶一回合只能用一次");
   P.inBag = ["w3", "w3", "w2"];
   act(r, a, "draw"); act(r, a, "draw");
-  ok(!P.boom && P.white === 6, "郎中：6 還沒爆");
+  ok(!P.boom && P.white === 6, "庸醫：6 還沒爆");
   act(r, a, "draw");
-  ok(P.boom && P.done && P.white === 8, "郎中：超過 7 就爆鍋");
+  ok(P.boom && P.done && P.white === 8, "庸醫：超過 7 就爆鍋");
   expectErr(() => act(r, a, "draw"), "爆鍋後不能再抽");
   // 烏鴉頭骨：挑一顆
   const Q = ms.P[b];
   Q.safeUsed = true; Q.inBag = ["b2", "g1", "w3", "o1"];
   act(r, b, "draw");
-  ok(Q.blue && Q.blue.length === 2 && Q.blue.join() === "g1,w3", "郎中：烏鴉頭骨 2 看 2 顆");
+  ok(Q.blue && Q.blue.length === 2 && Q.blue.join() === "g1,w3", "庸醫：烏鴉頭骨 2 看 2 顆");
   expectErr(() => act(r, b, "draw"), "要先決定烏鴉頭骨");
   act(r, b, "blue", { i: 0 });
-  ok(Q.pot.length === 2 && Q.pot[1].chip === "g1" && Q.inBag.includes("w3") && !Q.blue, "郎中：挑了毒蜘蛛，櫻桃炸彈放回袋子");
+  ok(Q.pot.length === 2 && Q.pot[1].chip === "g1" && Q.inBag.includes("w3") && !Q.blue, "庸醫：挑了毒蜘蛛，櫻桃炸彈放回袋子");
   // 曼德拉草：把前一顆白色放回去
   Q.inBag = ["w2", "y1"];
   act(r, b, "draw"); act(r, b, "draw");
-  ok(Q.white === 0 && Q.pot[Q.pot.length - 1].chip === "y1" && Q.inBag.includes("w2"), "郎中：曼德拉草把前一顆櫻桃炸彈趕回袋子");
+  ok(Q.white === 0 && Q.pot[Q.pot.length - 1].chip === "y1" && Q.inBag.includes("w2"), "庸醫：曼德拉草把前一顆櫻桃炸彈趕回袋子");
   act(r, b, "stop");
   act(r, c, "stop");
-  ok(ms.step === "buy", "郎中：大家都停了就結算，進入買材料");
+  ok(ms.step === "buy", "庸醫：大家都停了就結算，進入買材料");
   const ev = Q.eval;
-  ok(ev.space === Q.pot[Q.pot.length - 1].at + 1, "郎中：得分格是最後一顆的下一格");
-  ok(Q.eval.events.some((e) => e.includes("毒蜘蛛")), "郎中：毒蜘蛛是倒數第二顆，拿紅寶石");
+  ok(ev.space === Q.pot[Q.pot.length - 1].at + 1, "庸醫：得分格是最後一顆的下一格");
+  ok(Q.eval.events.some((e) => e.includes("毒蜘蛛")), "庸醫：毒蜘蛛是倒數第二顆，拿紅寶石");
   // 爆鍋的人要二選一
   expectErr(() => act(r, a, "buy", { chips: "o1" }), "爆鍋要先選");
   act(r, a, "choose", { c: "buy" });
   const coins = P.eval.coins;
-  if (coins >= 3) { const before = P.bag.length; act(r, a, "buy", { chips: "o1" }); ok(P.bag.length === before + 1, "郎中：買一顆南瓜"); }
+  if (coins >= 3) { const before = P.bag.length; act(r, a, "buy", { chips: "o1" }); ok(P.bag.length === before + 1, "庸醫：買一顆南瓜"); }
   expectErr(() => act(r, b, "buy", { chips: "y1" }), "第 1 回合還不能買曼德拉草");
   expectErr(() => act(r, b, "buy", { chips: "g1,g2" }), "兩顆要不同顏色");
   ms.order.forEach((id) => act(r, id, "done"));
-  ok(ms.roundNo === 2 && ms.step === "brew", "郎中：進入第 2 回合");
+  ok(ms.roundNo === 2 && ms.step === "brew", "庸醫：進入第 2 回合");
 }
 {
   // 整場跑完
@@ -295,9 +295,9 @@ function giveCard(ms, id, k) {
       for (const id of ms.order) { const P = ms.P[id]; if (P.ready) continue; if (P.boom && !P.choice) act(r, id, "choose", { c: Math.random() < 0.5 ? "vp" : "buy" }); if (!P.boom || P.choice === "buy") { const c = P.eval.coins; const opt = ["b4", "r4", "g4", "r2", "b2", "g2", "r1", "b1", "g1", "o1"].find((x) => TT.QK_PRICE[x] <= c); if (opt && !P.bought) act(r, id, "buy", { chips: opt }); } if (P.ruby >= 2) act(r, id, "ruby", { what: "drop" }); act(r, id, "done"); }
     } else fire();
   }
-  ok(r.status === "ended" && r.ms.roundNo === 9 && r.ms.final, "郎中：9 回合打完");
-  ok(r.ms.order.every((id) => r.ms.P[id].bag.filter((x) => x === "w1").length === 5), "郎中：第 6 回合多一顆櫻桃炸彈");
-  console.log("  郎中分數：" + r.ms.final.rank.map((x) => x.score).join("、"));
+  ok(r.status === "ended" && r.ms.roundNo === 9 && r.ms.final, "庸醫：9 回合打完");
+  ok(r.ms.order.every((id) => r.ms.P[id].bag.filter((x) => x === "w1").length === 5), "庸醫：第 6 回合多一顆櫻桃炸彈");
+  console.log("  庸醫分數：" + r.ms.final.rank.map((x) => x.score).join("、"));
 }
 
 // ── 幽靈筆跡 ──

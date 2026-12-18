@@ -1,37 +1,29 @@
-# 郎中闖江湖：圖片清單與生圖指令
+# 古堡庸醫：圖片來源與補圖方式
 
-圖片都在 `src/quacks/img/`，WebP、透明底。要換哪一張，就用**同檔名**覆蓋，再重新 `build.py`（網址會自動帶新的內容雜湊）。全部加起來不要超過 1 MB，目前約 595 KB。
+畫面上的圖都在 `src/quacks/img/`（WebP），全部從 2026-12-18 的「完整美術包（含六位醫生）」切出來或直接取用，切圖程式是 `tools/quacks_art/run.py`：
 
-## 想換得更好時，優先換這幾張
+```
+python3 tools/quacks_art/run.py 美術包資料夾
+```
 
-這幾張是用程式畫的，筆觸比其他圖（取自定案的設計稿）單純。
+會重切所有圖片和 `src/quacks/data.js`。全部圖片加起來不要超過 1 MB（目前約 1005 KB，已經接近上限；再加圖要先壓縮別的）。
 
-| 檔名 | 尺寸 | 內容 |
-|---|---|---|
-| `chip-p.webp` | 150×150（建議先生 1024×1024 再縮） | 幽靈之息籌碼 |
-| `chip-k.webp` | 同上 | 瘋草籌碼 |
-| `chip-y.webp` | 同上 | 曼德拉草籌碼 |
-| `smoke.webp` | 300×286 | 爆鍋的煙 |
+## 各張圖從哪裡來
 
-籌碼圖要包含圓形底和墨線外框，**右下角約三分之一留空**（網頁會在那裡即時寫上點數），圖上不要有數字或文字。
+- 鍋子、格框、籌碼、旗幟按鈕、算命卡、蠟燭、金幣、藥瓶、袋子、手、書、裝飾花紋：電腦版與手機版定案設計稿
+- 左側兔子 `margin.webp`（上半）和 `margin-r.webp`（下半）：電腦版設計稿左邊的插畫
+- 爆鍋：`boom.webp`（鍋後的爆炸圈）、`margin-rb.webp`（燒焦的兔子）、`dragon-fire.webp`（噴火的龍）都取自爆鍋設計稿
+- 六位醫生肖像 `portraits/`：六位動物醫生總圖，對齊美術包附的 160px 去背版
+- 最終排名的王冠藥瓶 `win.webp`、開場插畫 `intro.webp`、櫻桃炸彈籌碼 `chip-w.webp`、空藥瓶 `flask-empty.webp`、爆鍋的煙 `smoke.webp`、老鼠尾巴 `rat.webp`：美術包附的網頁用圖，直接轉成 WebP
 
-共用風格指令：
+美術包裡的 `rabbit` 單張兔子目前沒有用到（左側插畫已經有兔子）。
 
-> Medieval illuminated manuscript marginalia, hand-inked dark brown outline with slightly uneven line weight, tempera and gouache colouring, fine hatching for shadow, warm parchment tones. A single round wooden game token seen straight from above, thin dark ink rim, centred, transparent background. The motif sits slightly up and to the left; keep the lower right third of the disc empty. No text, no numbers, no letters, no 3D render, no sticker outline, no chibi proportions.
+## 要補圖或換圖時
 
-各張的主題：
+照同一個檔名、同樣的網頁尺寸存成 WebP（透明底的要保留透明），覆蓋後重新 `build.py`。如果這張圖不是從美術包切的，要把檔名加進 `tools/quacks_art/export.py` 的 `keep_old`，不然下次重跑切圖會被刪掉。
 
-- 幽靈之息：`pale lavender disc (#E8D8F4) with violet rim (#7C4E9A); a thin shrouded ghost in profile blowing a curling breath of wind, hollow dark eyes, tattered hem`
-- 瘋草：`near-black brown disc (#3E322B); a dried bundle of mugwort, feathery pale green leaves, cream roots tied at the bottom`
-- 曼德拉草：`pale yellow disc (#FCEEBA) with ochre rim (#D6A61C); a mandrake root shaped like a gaunt human figure, arms raised, mouth open in a wail, dark hollow eyes, broad green leaves growing from the head, twisted hairy rootlets for hands and feet`
-- 爆鍋的煙：`a rising pile of manuscript-style clouds, cream to light brown, each lobe with an inked spiral, dark outline, no background`
+生圖時每一張都先貼這段共用風格，再接各自的主題：
 
-## 不能單獨換的圖
+> Medieval illuminated manuscript illustration in the same style as a finished game art set: hand-inked dark brown outlines with slightly uneven line weight, gouache and tempera colouring with fine hatching for shadow, raised gold-leaf details. Palette: deep indigo night blue (#0B1A31), lapis blue, vermilion red, warm amber orange, cream parchment, gold. Red five-petal flowers and curling blue acanthus leaves as ornament. No text, no letters, no numbers, no watermark, no 3D render, no glossy plastic look, no chibi proportions.
 
-- `pot.webp`：鍋緣、藥水和一般格子的外框畫在同一張，格子位置和 `src/quacks/data.js` 的 `lay` 對齊。要換就兩個一起換。
-- `fuse-full.webp`、`fuse-none.webp`：兩張的藤蔓和七顆櫻桃位置必須完全重疊，網頁用裁切寬度切換。
-- `banner-blue.webp`、`banner-red.webp`：網頁取左半張再鏡射成右半張，左邊 96 像素是燕尾和花紋。
-
-## 其他
-
-鍋：`ear`（左把手，右邊鏡射）、`cell-ruby`（有紅寶石的格子）、`cell-last`（最後一格）、`next`（結算格）、`arrow`、`drop`（水滴）、`rat`（老鼠尾巴）。頁面：`margin`（頁邊藤蔓和兔子）、`rabbit`、`vine`、`book`、`cap`（郎字）、`wyvern`、`spark`、`paper`（紙紋，可無縫拼接）。圖示：`bag`、`hand`、`eye`、`coins`、`star`、`flask`、`flask-empty`、`ruby`、`shield-a`～`shield-d`、`chip-w`（櫻桃炸彈）、`chip-o`（南瓜）、`chip-g`（毒蜘蛛）、`chip-b`（烏鴉頭骨）、`chip-r`（毒蘑菇）。
+新增第七位以上的醫生時，沿用六位醫生的構圖：圓形徽章、金色邊框、深藍底配紅花藍葉、胸像、穿中世紀醫生或藥師的服裝。存到 `portraits/` 後，把名字加進 `src/quacks/view.js` 的 `DOCS` 清單。

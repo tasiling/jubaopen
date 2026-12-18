@@ -740,7 +740,7 @@
     '<path d="M14 40 Q6 36 8 28 M14 44 Q6 48 8 56" fill="none" stroke="#e8621a" stroke-width="4" stroke-linecap="round"/>' +
     '<path d="M8 28 Q2 26 4 20 Q8 18 12 22 Q12 26 8 28 Z M8 56 Q2 58 4 62 Q8 64 12 60 Q12 58 8 56 Z" fill="' + L("scc", ORG) + '"/>' +
     '<ellipse cx="24" cy="42" rx="14" ry="9" fill="' + L("scb2", ORG) + '"/><circle cx="14" cy="40" r="1.6" fill="#1b1530"/>' + shine(22, 38, 5, 2, 0, 0.6));
-  // ── 郎中闖江湖的八種材料（精緻版，鍋子和商店用）──
+  // ── 古堡庸醫的八種材料（精緻版，鍋子和商店用）──
   var RUBYR = [[0, "#ffb0bc"], [0.42, "#ff2e4a"], [0.82, "#a3001f"], [1, "#5c0010"]];
   function cherryBall(id, cx, cy, r) {
     return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + rad("e-" + id, ".36", ".3", ".8", RUBYR) + '"/>' +

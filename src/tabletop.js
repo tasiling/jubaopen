@@ -1,4 +1,4 @@
-// 娛樂聚寶盆：桌遊（出包魔法師、13道線索、詐賭巫師、郎中闖江湖、幽靈筆跡）
+// 娛樂聚寶盆：桌遊（出包魔法師、13道線索、詐賭巫師、古堡庸醫、幽靈筆跡）
 // 規則參考各遊戲的公開規則說明；卡牌名稱、數值與題庫是這裡自己設計的版本。
 (function (E) {
   var Room = E.Room, shuffle = E.shuffle, pick = E.pick, fail = E.fail;
@@ -555,7 +555,7 @@
   };
 
 
-  // ═════════ 郎中闖江湖（The Quacks of Quedlinburg）═════════
+  // ═════════ 古堡庸醫（The Quacks of Quedlinburg）═════════
   // 抽袋子放材料進鍋，白色櫻桃炸彈加起來超過 7 就爆鍋。鍋子的金幣／分數格、算命卡是自己設計的版本；材料效果用「第一套材料書」。
   var QK = { rounds: 9, boom: 7, brew: 150, buy: 75, show: 8, size: 53 };
   var QK_COL = { w: "櫻桃炸彈", o: "南瓜", g: "毒蜘蛛", b: "烏鴉頭骨", r: "毒蘑菇", y: "曼德拉草", p: "幽靈之息", k: "瘋草" };
@@ -587,10 +587,10 @@
   ];
   function qkPos(chips) { return chips.length ? chips[chips.length - 1].at : 0; }
   Room.modes.quacks = {
-    name: "郎中闖江湖", minPlayers: 2, needsSongs: false,
+    name: "古堡庸醫", minPlayers: 2, needsSongs: false,
     start: function (room) {
       var ms = room.ms, n = room.players.length;
-      if (n > 4) fail("郎中闖江湖最多 4 個人");
+      if (n > 4) fail("古堡庸醫最多 4 個人");
       ms.order = shuffle(room.players.map(function (p) { return p.id; }));
       ms.P = {};
       ms.order.forEach(function (id) {
@@ -598,8 +598,8 @@
       });
       ms.fortunes = shuffle(QK_FORTUNE.slice().concat(QK_FORTUNE.slice()));
       ms.roundNo = 0;
-      room.addLog("郎中闖江湖開始！9 個回合，每回合大家同時從袋子抽材料，白色櫻桃炸彈超過 7 就爆鍋。");
-      bannerOf(room, "郎中闖江湖", "抽材料煮藥水，小心別爆鍋！");
+      room.addLog("古堡庸醫開始！9 個回合，每回合大家同時從袋子抽材料，白色櫻桃炸彈超過 7 就爆鍋。");
+      bannerOf(room, "古堡庸醫", "抽材料煮藥水，小心別爆鍋！");
       this.newRound(room);
     },
     newRound: function (room) {
