@@ -2171,6 +2171,7 @@ class Room {
       caseLevel: ["normal", "hard"].indexOf(this.settings.caseLevel) >= 0 ? this.settings.caseLevel : "easy",
       bingoSwaps: [0, 1, 2, 3].indexOf(this.settings.bingoSwaps) >= 0 ? this.settings.bingoSwaps : 2,
       masqSet: this.settings.masqSet || "classic",
+      llSet: this.settings.llSet === "premium" ? "premium" : "classic",
       fsSplit: this.settings.fsSplit === "teams" ? "teams" : "mystery",
       evPlay: this.settings.evPlay === "turns" ? "turns" : "together", evBot: this.settings.evBot === "easy" ? "easy" : "hard",
       fsBotLv: this.settings.fsBotLv === "hard" ? "hard" : "easy", fsPace: this.settings.fsPace === "fast" ? "fast" : "slow",
