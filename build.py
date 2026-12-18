@@ -47,7 +47,8 @@ _index = _index.replace("</style>\n</head>", (SRC / "table" / "table.css").read_
 _fsv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "fonts") for f in sorted((SRC / "fs" / d).iterdir()))).hexdigest()[:8]  # 風聲：賽博龐克畫面，樣式限制在 .fz 和 body.fz-on 裡
 _index = _index.replace("</style>\n</head>", (SRC / "fs" / "fs.css").read_text(encoding="utf-8") + "</style>\n</head>", 1).replace("@@FS_V@@", _fsv)
 _index = _index.replace("</style>\n</head>", (SRC / "clues" / "clues.css").read_text(encoding="utf-8") + "</style>\n</head>", 1)  # 13道線索：獨立樣式，限制在 .clx 裡
-_index = _index.replace("</style>\n</head>", (SRC / "mystery" / "mystery.css").read_text(encoding="utf-8") + "</style>\n</head>", 1)  # 霧港宅邸：樣式限制在 .mys 裡
+_myv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "fonts") for f in sorted((SRC / "mystery" / d).iterdir()))).hexdigest()[:8]  # 霧港宅邸：新畫面限制在 .myx 裡（舊畫面 .mys）；圖片和字體帶內容雜湊
+_index = _index.replace("</style>\n</head>", (SRC / "mystery" / "mystery.css").read_text(encoding="utf-8") + "</style>\n</head>", 1).replace("@@MYSTERY_V@@", _myv)
 # 出包魔法師：獨立樣式，限制在 html.wz-on 裡；圖片和字體的網址帶內容雜湊，換圖後不會讀到舊的
 _abv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "fonts") for f in sorted((SRC / "abraca" / d).iterdir()))).hexdigest()[:8]
 _index = _index.replace("</style>\n</head>", (SRC / "abraca" / "abraca.css").read_text(encoding="utf-8") + "</style>\n</head>", 1).replace("@@ABRACA_V@@", _abv)
@@ -99,6 +100,7 @@ for d in ("img", "fonts"):  # 魔女的佳釀的圖片與字體
     shutil.copytree(SRC / "fs" / d, out / "fs" / d)  # 風聲
     shutil.copytree(SRC / "splendor" / d, out / "splendor" / d)  # 璀璨寶石
     shutil.copytree(SRC / "letter" / d, out / "letter" / d)  # 情書
+    shutil.copytree(SRC / "mystery" / d, out / "mystery" / d)  # 霧港宅邸
 for d in ("art", "fonts"):  # 13道線索的插畫與字體
     shutil.copytree(SRC / "clues" / d, out / "clues" / d)
 kwidx = ROOT / "data" / "kwidx"  # 關鍵字接唱的歌詞索引（GitHub Actions 用 tools/build_kw_index.js 產生）
