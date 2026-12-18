@@ -73,7 +73,7 @@
     var lab = (id === S().me ? "我的鍋" : U.N(id) + "的鍋") + "：起點第 " + p.start + " 格，放了 " + p.pot.length + " 顆，" + (p.boom ? "爆鍋了，" : "") + "結算格是第 " + nx + " 格，" + g.coin + " 金幣、" + g.vp + " 分" + (g.ruby ? "、有紅寶石" : "");
     return '<div class="qk-pot k-' + lk + (p.boom ? " boom" : "") + '">' + (p.boom ? img("boom", "bring") : "") + '<svg viewBox="-392 -357 784 714" data-l="' + lk + '" role="img" aria-label="' + lab + '"><image href="' + A("pot") + '" x="-392" y="-357" width="784" height="714"/>' +
       (p.boom ? '<circle r="312" fill="#2a0e04" opacity=".14"/>' : "") + '<path class="ln" d="' + K.link[lk] + '"/>' + fl + cells + rb + '<g class="num" font-size="' + fs + '">' + s + '</g><use href="#qkd"/>' + tok + fr + chips + "</svg>" +
-      (p.boom ? '<div class="fx"><span class="smk" aria-hidden="true">' + img("smoke") + img("smoke") + img("smoke") + '</span><strong class="stamp">爆鍋</strong></div>' : "") + "</div>";
+      (p.boom ? '<div class="fx"><span class="smk" aria-hidden="true">' + img("smoke", "s1") + img("smoke", "s2") + img("smoke", "s3") + '</span><strong class="stamp">爆鍋</strong></div>' : "") + "</div>";
   }
   function pot0(lk) { // 開場用的空鍋
     var Ls = K.lay[lk], s = "", sc = lk === "p" ? 1.1 : 1, P = { pot: [] };
