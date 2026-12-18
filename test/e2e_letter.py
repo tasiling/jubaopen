@@ -1,6 +1,6 @@
 """情書的瀏覽器測試：2～4 人從頭玩到最後排名、八種牌各出一次、秘密、保密、這輪結束、開場、每種寬度的版面量測。
 先執行：python3 build.py …（同其他 e2e）→ bun test/fakefb.js 8800 /tmp/mk2dist，再 python3 test/e2e_letter.py 截圖資料夾 [分組名稱]
-分組：shot 截圖、size 輪到我的尺寸、views 其他畫面的尺寸、look 各種情況各一張、states、flow 八種牌、secret 秘密與保密、full 整局。都不寫就全部跑
+分組：shot 截圖、size 輪到我的尺寸、views 其他畫面的尺寸、look 各種情況各一張、states、flow 八種牌、secret 秘密與保密、full 整局、premium 豪華版（8 人的版面、新角色、重抽、加賽）、pfull 豪華版整局。都不寫就全部跑
 開場另外測：測試站用 --intro 建置、開在 8802，再加分組名稱 intro"""
 import io, json, os, sys, time, pathlib, urllib.request
 from PIL import Image
@@ -25,7 +25,7 @@ MEASURE = """() => { const W = innerWidth, H = innerHeight, de = document.docume
   const bl = [...root.querySelectorAll('.hd, .sts > *, .ev, .es, .es .fc, .es .dkg, .ex, .tt:not(.sd .tt), .ac, .me, .sb, .lt-hc, .gone, .sc, .ft, .go, .rt2, .le1, .et, .sr, .why, .rc, .ro2 li, .ft2, .rks li, .rks + *, .lk1, .wt1, main.im > *, .if, .le h3, .le .k, .lc, .le .re, .pg, .mt')].filter(vis); bl.forEach((a, i) => bl.slice(i + 1).forEach(b => { if (a.contains(b) || b.contains(a)) return; const r = a.getBoundingClientRect(), q = b.getBoundingClientRect(); if (Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 5 && Math.min(r.right, q.right) - Math.max(r.left, q.left) > 3) o.over.push(name(a) + ' ╳ ' + name(b)); }));
   root.querySelectorAll('.gc').forEach(g => { const a = g.querySelector('strong').getBoundingClientRect(), r = g.getBoundingClientRect(); const rg = document.createRange(); rg.selectNodeContents(g.querySelector('strong')); if (rg.getBoundingClientRect().width > r.width - 2) o.clip.push('猜牌名稱太寬'); });
   root.querySelectorAll('.st').forEach(s => { const k = [...s.querySelectorAll('.lt-av,.nm,.sl,.tgs,.ms')].filter(vis).map(e => [e.className, e.getBoundingClientRect()]); k.forEach(([c, r], i) => k.slice(i + 1).forEach(([d, q]) => { if (Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 2 && Math.min(r.right, q.right) - Math.max(r.left, q.left) > 1.5) o.over.push('玩家 ' + c + ' ╳ ' + d); })); });
-  const lt = root.querySelector('.ls2 p'), ee = root.querySelector('.et .ee'); const lr = lt && document.createRange(); if (lr) lr.selectNodeContents(lt); if (lt && ee && lr.getBoundingClientRect().bottom > ee.getBoundingClientRect().top + 4) o.over.push('信上的字被信封蓋住'); root.querySelectorAll('.ro2 li, .rks li, .sr, .wh').forEach(e => { if (e.scrollWidth > e.clientWidth + 2) o.over.push('擠出 ' + name(e)); });
+  const lt = root.querySelector('.ls2 p'), ee = root.querySelector('.et .ee'); const lr = lt && document.createRange(); if (lr) lr.selectNodeContents(lt); const eq = ee && ee.getBoundingClientRect(), etop = ee && (ee.closest('.pk') ? eq.top + eq.height * .432 : eq.top); /* 粉紅信封的圖上方是打開的封蓋，口袋從 43% 開始 */ if (lt && ee && lr.getBoundingClientRect().bottom > etop + 4) o.over.push('信上的字被信封蓋住'); root.querySelectorAll('.ro2 li, .rks li, .sr, .wh').forEach(e => { if (e.scrollWidth > e.clientWidth + 2) o.over.push('擠出 ' + name(e)); });
   o.hand = [...root.querySelectorAll('.lt-hc')].map(e => { const r = e.getBoundingClientRect(); return Math.round(r.width) + 'x' + Math.round(r.height); }).join(' '); Object.keys(o).forEach(k => { if (Array.isArray(o[k])) { o[k] = [...new Set(o[k])]; if (!o[k].length) delete o[k]; } }); return o; }"""
 
 with sync_playwright() as pw:
@@ -42,16 +42,18 @@ with sync_playwright() as pw:
             except Exception: pass
             time.sleep(.08)
         return False
-    def game(n, names=NAMES, dpr=1, goal=4):
+    def game(n, names=NAMES, dpr=1, goal=4, premium=False):
         urllib.request.urlopen(BASE + "/_reset"); ps = [page(dpr=dpr if i == 0 else 1) for i in range(n)]; a = ps[0]
         a.evaluate("localStorage.setItem('mk_lastMode','letter')"); a.fill("#name", names[0]); a.click("[data-a=create]"); a.wait_for_selector(".lobby-code", timeout=8000); code = a.inner_text(".lobby-code").strip()
         for p, nm in zip(ps[1:], names[1:]): p.fill("#name", nm); p.fill("#room", code); p.click("[data-a=join]"); p.wait_for_selector(".lobby-code", timeout=8000)
-        until(lambda: a.locator(".list-pl").count() == n); a.click('[data-a=setQ][data-v="%d"]' % goal); a.wait_for_timeout(400); a.click("[data-a=start]")
+        until(lambda: a.locator(".list-pl").count() == n); a.click('[data-a=setQ][data-v="%d"]' % goal); a.wait_for_timeout(400)
+        if premium: a.click('[data-a=setLlSet][data-v=premium]'); a.wait_for_timeout(400)
+        a.click("[data-a=start]")
         until(lambda: all(p.locator(".lt-app").count() for p in ps)); return ps
     def room(a, body, arg=None): return a.evaluate("(x) => window.MK_TEST_ROOM((r, M) => { const ms = r.ms, ids = r.players.map(p => p.id), L = M.letter; " + body + " })", arg)
     # 固定局面：改房主那邊的房間狀態，畫面資料仍由正式引擎產生
     def setup(a, hand=(1, 7), played=((3,), (1, 4), (2,), (8,)), others=(5, 5), safe=(1,), out=(3,), tokens=(2, 2, 1, 0), last=("莉安 出了侍女，受到保護", 4), deck=6, rnd=4, face=(), left=32.6):
-        room(a, """ms.order = ids.slice(); ms.round = x.rnd; ms.turn = ids[0]; ms.step = "play"; ms.out = {}; ms.safe = {}; ms.hands = {}; ms.secret = {}; ms.roundWin = null; ms.faceUp = x.face;
+        room(a, """ms.order = ids.slice(); ms.round = x.rnd; ms.turn = ids[0]; ms.step = "play"; ms.out = {}; ms.safe = {}; ms.hands = {}; ms.secret = {}; ms.peek = {}; ms.roundWin = null; ms.faceUp = x.face;
           ids.forEach((id, i) => { ms.played[id] = (x.played[i] || []).slice(); ms.tokens[id] = x.tokens[i]; if (x.out.includes(i)) ms.out[id] = true; if (x.safe.includes(i)) ms.safe[id] = true; ms.hands[id] = i ? (ms.out[id] ? [] : [x.others[i % 2]]) : x.hand.slice(); });
           ms.deck = [1, 1, 2, 3, 6, 4, 5, 1, 1].slice(0, x.deck); ms.burn = 1; ms.last = x.last ? { text: x.last[0], card: x.last[1], by: ids[1] } : null; r.clearTimer(); r.setTimer(x.left * 1000, "p_turn"); return true;""",
              dict(hand=hand, played=played, others=others, safe=safe, out=out, tokens=tokens, last=last, deck=deck, rnd=rnd, face=face, left=left)); a.wait_for_selector(".lt-app", timeout=6000); a.wait_for_timeout(350)
@@ -171,6 +173,106 @@ with sync_playwright() as pw:
         # 打開信的時候不會影響別人；自己的回合時信上有倒數
         turn(a, 1, [[7], [3, 5], [4]], **none); act(a, 1, 3, 0); check(a.locator(".le").count() == 1 and b.locator(".le").count() == 1, "男爵：比的兩個人都看到信"); check(c.locator(".le").count() == 0 and "比較小" in c.inner_text(".lt-app"), "旁觀的人只知道誰比較小"); [p.context.close() for p in ps]
         ctx = br.new_context(viewport={"width": 390, "height": 664}, reduced_motion="reduce"); p = ctx.new_page(); p.goto(BASE); p.evaluate("document.body.insertAdjacentHTML('beforeend', '<div class=\\'ltx\\'><span class=\\'fl\\' id=\\'zz\\'></span></div>')"); check(p.evaluate("getComputedStyle(document.getElementById('zz')).animationName") == "none", "系統設定減少動態效果時，動畫會關掉"); ctx.close()
+    if sec("premium"): # 豪華版：8 個人、新角色的選人方式、主教重抽、伯爵、小丑、加賽
+        N8 = NAMES + ["小滿", "Ben", "瑪格麗特", "阿傑"]; PS = [(390, 664), (360, 640), (1280, 720), (1024, 768), (1920, 1080)]
+        ps = game(8, names=N8, premium=True, goal=3); a, b = ps[0], ps[1]
+        check(a.evaluate("window.MK_UI.S().party.set") == "premium" and until(lambda: all(p.locator(".lt-app .sts.mny").count() for p in ps)), "豪華版 8 個人開始，其他玩家排成兩欄")
+        def pset(hands, turn=0, played=None, tokens=None, out=(), safe=(), syco=None, jester=None, last=None, deck=8, bye=()):
+            room(a, """r.status = "playing"; r.winnerId = null; ms.order = ids.slice(); ms.turn = ids[x.turn]; ms.step = "play"; ms.out = {}; ms.safe = {}; ms.bye = {}; ms.secret = {}; ms.peek = {}; ms.roundWin = null; ms.redraw = null; ms.only = null; ms.faceUp = []; ms.gains = [];
+              ids.forEach((id, i) => { ms.hands[id] = (x.hands[i] || []).slice(); ms.played[id] = (x.played[i] || []).slice(); ms.tokens[id] = x.tokens[i] || 0; if (x.out.includes(i)) ms.out[id] = true; if (x.safe.includes(i)) ms.safe[id] = true; if (x.bye.includes(i)) { ms.out[id] = true; ms.bye[id] = true; } });
+              ms.syco = x.syco == null ? null : ids[x.syco]; ms.jester = x.jester ? { by: ids[x.jester[0]], to: ids[x.jester[1]] } : null; ms.deck = [1, 2, 3, 4, 5, 6, 11, 12, 13, 14, 15].slice(0, x.deck); ms.burn = 3;
+              ms.last = x.last ? { text: x.last[0], card: x.last[1], by: ids[x.last[2]], to: x.last[3] == null ? '' : ids[x.last[3]], outs: [] } : null; r.clearTimer(); r.setTimer(32600, 'p_turn'); return true;""",
+                 dict(hands=hands, turn=turn, played=played or [(1, 13), (11,), (2, 14), (4,), (12, 5, 15), (3,), (16,), (10,)], tokens=tokens or [1, 2, 0, 1, 0, 2, 1, 0], out=out, safe=safe, syco=syco, jester=jester, last=last, deck=deck, bye=bye)); a.wait_for_timeout(300)
+        def pact(who, card, t=None, t2=None, g=0, look=None): room(a, "L.act(r, ids[x.who], 'play', { card: x.card, target: x.t == null ? '' : ids[x.t], target2: x.t2 == null ? '' : ids[x.t2], guess: x.g, look: x.look == null ? '' : ids[x.look] });", dict(who=who, card=card, t=t, t2=t2, g=g, look=look)); a.wait_for_timeout(350)
+        def shots(p, nm, sizes=PS, prep=None):
+            for s in sizes:
+                size(p, s)
+                if prep: prep()
+                ready(p); measure(p, "豪華版 %s %dx%d" % (nm, *s))
+                if s in ((390, 664), (1280, 720)): p.screenshot(path=str(OUT / ("p-%s-%d.png" % (nm, s[0]))))
+        others7 = [[3], [6], [19], [8], [2], [7], [15]]
+        H = lambda me: [me] + others7
+        # 輪到我：還沒選牌（追隨者指定了 3 號、小丑在 5 號身上、2 號受保護、6 號出局）
+        pset(H([12, 15]), syco=3, jester=(7, 5), safe=(2,), out=(6,), last=("瑪格麗特 出了追隨者，指定 艾琳 ：下一張要選人的牌一定要選到他", 14, 6, 3)); fresh(a)
+        shots(a, "pick", prep=lambda: fresh(a))
+        check(a.locator(".tg.m").count() >= 2, "看得到追隨者指定和小丑的標記")
+        # 樞機主教：追隨者指定的人自動選好，再選一個；兩個都不是自己時要選偷看誰
+        def cardinal():
+            fresh(a); a.click("#lth-0"); a.wait_for_timeout(150)
+            if not a.locator(".st.on").count(): return
+            a.locator('button.st[data-a="x.target"]:not(.on)').first.click(); a.wait_for_timeout(200)
+        cardinal(); check(a.locator(".st.on").count() == 2 and a.locator(".lk2 button").count() == 2, "樞機主教：選兩個人，再選偷看誰")
+        shots(a, "cardinal", prep=cardinal)
+        # 衛兵猜數字（可以猜 0、9），沒有追隨者
+        pset(H([11, 5]), safe=(2,), out=(6,))
+        def g0(): fresh(a); a.click("#lth-0"); a.click("#lts-1"); a.click("#ltg-0"); a.mouse.move(1, 1); a.wait_for_timeout(200)
+        g0(); check(a.locator(".gc").count() == 9 and a.locator("#ltg-1").count() == 0 and "猜莉安是 0 號" in a.inner_text("#ltb-go") .replace("\n", ""), "豪華版衛兵可以猜 0～9（不能猜 1）")
+        shots(a, "guess", prep=g0)
+        # 男爵夫人：選一到兩個人
+        pset(H([13, 4]), out=(6,)); fresh(a); a.click("#lth-0"); a.click("#lts-1"); check(not a.locator("#ltb-go[disabled]").count(), "男爵夫人選一個人就能出")
+        a.click("#lts-2"); a.click("#ltb-go"); check(until(lambda: a.locator(".le").count() == 1) and a.locator(".le .fc").count() == 2, "男爵夫人：信上有兩個人的手牌"); shots(a, "baroness", sizes=[(390, 664), (1280, 720)]); a.click("#ltb-ok")
+        # 主教猜中：被猜中的人決定要不要重抽，其他人等待
+        pset(H([7]) [:1] + [[3], [6], [19, 2], [8], [2], [7], [15]], turn=3, out=(6,)); pact(3, 19, 1, g=3)
+        check(until(lambda: b.locator(".le.rdw").count() == 1) and a.locator(".le.rdw").count() == 0 and "決定" in a.inner_text(".lt-now"), "主教猜中：只有被猜中的人看到重抽的選擇")
+        shots(b, "redraw", sizes=[(390, 664), (360, 640), (1280, 720)]); shots(a, "wait-redraw", sizes=[(390, 664), (1280, 720)])
+        b.click("#ltr-yes"); check(until(lambda: b.locator(".le.rdw").count() == 0) and "丟掉男爵重抽" in a.evaluate("window.MK_UI.S().party.last.text"), "按丟掉重抽，換下一位")
+        # 別人的回合：樞機主教交換兩個人，只演牌背
+        pset(H([7]) [:1] + [[3], [12, 2], [6], [8], [2], [7], [15]], turn=2, out=(6,)); pact(2, 12, 4, 5, look=4)
+        check(a.locator(".sw i").count() == 2 and a.locator(".sw img").count() == 0, "樞機主教交換：只演牌背"); shots(a, "wait-cardinal", sizes=[(390, 664), (1280, 720)])
+        # 這輪結束：伯爵加分、小丑也拿到信物
+        pset([[4, 2], [5], [6], [], [], [], [], [1]], played=[(1,), (15, 15), (2,), (4, 19), (12, 8), (3, 3), (16, 7), (10,)], jester=(7, 1), out=(3, 4, 5, 6), deck=0, tokens=[0, 1, 0, 0, 0, 0, 0, 0]); pact(0, 4)
+        check(until(lambda: a.locator(".lt-app.re").count() == 1) and "伯爵" in a.inner_text(".why") and a.locator(".bn").count() == 1 and "小丑" in a.inner_text(".lt-app"), "這輪結束：伯爵加分、小丑猜中也拿信物"); shots(a, "round", sizes=[(390, 664), (360, 640), (1280, 720), (1024, 768)])
+        # 同時湊滿：加賽
+        pset([[4, 2], [6], [16], [1], [], [], [], []], tokens=[0, 2, 2, 0, 0, 0, 0, 0], played=[(1,), (3,), (3,), (4,), (12,), (3,), (16,), (10,)], out=(4, 5, 6, 7), deck=0); pact(0, 4)
+        check(until(lambda: "加賽" in a.inner_text(".ft2")) and a.evaluate("window.MK_UI.S().status") == "playing", "同時湊滿：寫著加賽一輪"); shots(a, "tie", sizes=[(390, 664), (1280, 720)])
+        room(a, "r.clearTimer(); L.timer(r, 'p_next');"); check(until(lambda: "加賽" in a.inner_text(".lt-app")) and a.locator(".gone").count() == 1, "加賽：沒上場的人看得到原因"); shots(a, "bye", sizes=[(390, 664), (1280, 720)])
+        # 牌張一覽、規則
+        pset(H([12, 15])); fresh(a)
+        for s in ((390, 664), (1280, 720)):
+            size(a, s); a.click("#ltb-menu"); a.click('[data-v="rules"]'); a.wait_for_timeout(200); check("豪華版的牌（32 張）" in a.inner_text(".dg") and "刺客" in a.inner_text(".dg"), "規則寫著豪華版的牌"); a.screenshot(path=str(OUT / ("p-rules-%d.png" % s[0]))); a.keyboard.press("Escape")
+        size(a, (390, 664)); a.click("#ltb-list"); a.wait_for_timeout(200); check(a.locator(".dg .lt tbody tr").count() == 10, "牌張一覽：0～9 十個數字"); measure(a, "豪華版 牌張一覽"); a.screenshot(path=str(OUT / "p-list-390.png")); a.keyboard.press("Escape")
+        # 主教湊滿信物：立刻結束
+        pset(H([19, 2]), tokens=[2, 1, 0, 0, 0, 0, 0, 0], out=(6,)); pact(0, 19, 1, g=3)
+        check(until(lambda: a.evaluate("window.MK_UI.S().status") == "ended") and until(lambda: "主教猜中" in a.inner_text(".lt-app")), "主教湊滿信物：立刻結束，先看最後一輪"); shots(a, "instant", sizes=[(390, 664), (1280, 720)])
+        a.click("#ltb-rank"); check(until(lambda: a.locator(".rks li").count() == 8), "最後排名有 8 個人"); shots(a, "rank", sizes=[(390, 664), (360, 640), (1280, 720)])
+        # 這輪結束：8 個人都還在
+        pset([[4, 2], [5], [6], [19], [8], [3], [7], [1]], played=[(1,), (15,), (2,), (4,), (12,), (3,), (16,), (10,)], deck=0); pact(0, 4)
+        check(until(lambda: a.locator(".lt-app.re .rc").count() == 8), "8 個人都翻牌"); shots(a, "round8", sizes=[(390, 664), (360, 640), (1280, 720), (1024, 768)])
+        [p.context.close() for p in ps]
+    if sec("pfull"): # 豪華版從頭玩到最後：5 個人，全部用畫面上的按鈕（含樞機主教選兩個人、主教重抽）
+        import random
+        random.seed(7); ps = game(5, names=NAMES + ["小滿"], goal=2, premium=True); a = ps[0]; [size(p, (390, 664)) for p in ps[2:]]; used = set(); ends = 0; bad = []; t0 = time.time()
+        S = lambda p: p.evaluate("(() => { const s = window.MK_UI.S(); return { st: s.status, step: s.party && s.party.step, turn: s.party && s.party.turn, me: s.me, deck: s.party && s.party.deckCount, round: s.party && s.party.round, rd: s.party && s.party.redraw && s.party.redraw.to, nh: s.status === 'playing' && s.party && s.party.step !== 'roundEnd' && JSON.stringify(s.party).includes('\"hands\"') }; })()")
+        while time.time() - t0 < 300:
+            s = S(a)
+            if s["st"] == "ended": break
+            if s["step"] == "roundEnd":
+                ends += 1; room(a, "if (ms.step === 'roundEnd' && r.status === 'playing') { r.clearTimer(); L.timer(r, 'p_next'); }"); a.wait_for_timeout(250); continue
+            for p in ps:
+                if p.locator("#ltb-ok").count(): p.click("#ltb-ok")
+            if s["step"] == "redraw":
+                p = next((q for q in ps if S(q)["me"] == s["rd"]), None)
+                if p and until(lambda: p.locator(".le.rdw").count(), 2500): p.click("#ltr-%s" % random.choice(["yes", "no"])); used.add("重抽")
+                else: bad.append("看不到重抽")
+                until(lambda: S(a)["step"] != "redraw", 4000); continue
+            p = next((q for q in ps if S(q)["me"] == s["turn"]), None)
+            if not p or not p.locator("#lth-0").count(): a.wait_for_timeout(80); continue
+            try:
+                cs = p.locator(".lt-hc:not([disabled])"); names2 = p.locator(".lt-hc:not([disabled]) .hn strong").all_inner_texts(); i2 = random.randrange(len(names2))
+                if "公主" in names2[i2] and len(names2) > 1: i2 = 1 - i2
+                if not p.locator(".lt-hc.on").count() or len(names2) > 1: cs.nth(i2).click(timeout=1500)
+                for _ in range(4):
+                    if p.locator("#ltb-go:not([disabled])").count(): break
+                    tg = p.locator('[data-a="x.target"]:not(.on):not([aria-pressed="true"])')
+                    if p.locator(".gc").count(): p.locator(".gc").nth(random.randrange(p.locator(".gc").count())).click(timeout=1500)
+                    elif tg.count(): tg.nth(random.randrange(tg.count())).click(timeout=1500)
+                if p.locator(".lk2 button").count(): p.locator(".lk2 button").nth(random.randrange(2)).click(timeout=1500)
+                used.add(names2[i2]); p.click("#ltb-go", timeout=1500)
+            except Exception as e: bad.append("按不下去：" + str(e).split("\n")[0][:80])
+            d = (s["round"], s["deck"], s["turn"]); until(lambda: (lambda z: (z["round"], z["deck"], z["turn"]) != d or z["step"] != "play" or z["st"] != "playing")(S(a)), 4000); a.wait_for_timeout(60)
+            if any(S(q)["nh"] for q in ps): bad.append("資料裡有大家的手牌")
+        check(S(a)["st"] == "ended" and not bad, "豪華版 5 人：從頭玩到最後（%d 輪，用過 %s，%.0f 秒）%s" % (ends + 1, sorted(used), time.time() - t0, sorted(set(bad)) or ""))
+        [p.context.close() for p in ps]
     if sec("full"): # 從頭玩到最後：全部用畫面上的按鈕，2、3、4 個人各一局
         import random
         for n in (2, 3, 4):

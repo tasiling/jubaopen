@@ -755,6 +755,7 @@ MKHost.prototype.handle = function (a) {
         if (a.caseBot === "easy" || a.caseBot === "hard") room.settings.caseBot = a.caseBot;
         if (a.bingoSwaps !== undefined && [0, 1, 2, 3].indexOf(Number(a.bingoSwaps)) >= 0) room.settings.bingoSwaps = Number(a.bingoSwaps);
         if (a.masqSet === "classic" || a.masqSet === "random") room.settings.masqSet = a.masqSet;
+        if (a.llSet === "classic" || a.llSet === "premium") room.settings.llSet = a.llSet;
         if (a.fsSplit === "mystery" || a.fsSplit === "teams") room.settings.fsSplit = a.fsSplit;
         if (a.evPlay === "together" || a.evPlay === "turns") room.settings.evPlay = a.evPlay;
         if (a.evBot === "easy" || a.evBot === "hard") room.settings.evBot = a.evBot;

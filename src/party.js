@@ -2852,9 +2852,11 @@
   };
 
   // ═════════ 情書（Love Letter）═════════
-  // 16 張：衛兵×5、神父×2、男爵×2、侍女×2、王子×2、國王、伯爵夫人、公主。每人手上 1 張，輪到時抽 1 張再出 1 張。
-  // 牌堆抽完時手牌最大的人、或最後剩下的人贏得這輪的信物。先拿到指定數量信物的人獲勝。
-  var LL = { turn: 40, roundEnd: 7 };
+  // 普通版 16 張，2～4 人：衛兵×5、神父×2、男爵×2、侍女×2、王子×2、國王、伯爵夫人、公主。
+  // 豪華版 32 張，2～8 人（Love Letter Premium）：再加女衛兵×3、樞機主教×2、男爵夫人×2、追隨者×2、伯爵×2、警官、太后、主教、小丑、刺客。
+  // 每人手上 1 張，輪到時抽 1 張再出 1 張。牌堆抽完時手牌最大的人、或最後剩下的人贏得這輪的信物。先拿到指定數量信物的人獲勝。
+  // 牌的代號：1～8 是普通版的牌；豪華版新增的牌是 10～20，牌上的數字一律是「代號 % 10」（小丑 10 和刺客 20 是 0，女衛兵 11 是 1，主教 19 是 9）
+  var LL = { turn: 40, roundEnd: 7, redraw: 20 };
   var LL_CARDS = {
     1: { n: "衛兵", d: "猜一個人的手牌（不能猜衛兵），猜中他就出局" },
     2: { n: "神父", d: "偷看一個人的手牌" },
@@ -2864,34 +2866,60 @@
     6: { n: "國王", d: "和一個人交換手牌" },
     7: { n: "伯爵夫人", d: "手上有國王或王子時，一定要出伯爵夫人" },
     8: { n: "公主", d: "出了或被丟掉就出局" },
+    10: { n: "小丑", d: "指定另一個人；他贏得這一輪的話，你也拿到一個信物（你出局了也算）" },
+    11: { n: "衛兵", d: "猜一個人的手牌數字（不能猜 1），猜中他就出局" },
+    12: { n: "樞機主教", d: "指定兩個人（可以包括自己）交換手牌，再偷看其中一人的手牌" },
+    13: { n: "男爵夫人", d: "偷看一到兩個人的手牌" },
+    14: { n: "追隨者", d: "指定一個人（可以是自己）；之後第一張要選人的牌，一定要選到他" },
+    15: { n: "伯爵", d: "打出沒有效果；牌堆抽完比大小時，棄牌區每有一張伯爵，手牌數字加 1" },
+    16: { n: "警官", d: "打出沒有效果；之後你出局時，警官已在你的棄牌區，就拿到一個信物" },
+    17: { n: "太后", d: "和一個人偷偷比手牌，數字大的人出局" },
+    19: { n: "主教", d: "猜一個人的手牌數字（不能猜 1），猜中你拿到一個信物，他可以選擇丟牌重抽；比大小時輸給公主" },
+    20: { n: "刺客", d: "打出沒有效果；拿在手上時被衛兵指定，出衛兵的人出局，你丟掉刺客重抽" },
   };
+  var LL_PREMIUM_D = { 1: "猜一個人的手牌數字（不能猜 1），猜中他就出局", 8: "出了或被丟掉就出局；比大小時贏過主教" }; // 豪華版改寫的說明
+  var LL_DECK = {
+    classic: [[1, 5], [2, 2], [3, 2], [4, 2], [5, 2], [6, 1], [7, 1], [8, 1]],
+    premium: [[1, 5], [11, 3], [2, 2], [12, 2], [3, 2], [13, 2], [4, 2], [14, 2], [5, 2], [15, 2], [6, 1], [16, 1], [7, 1], [17, 1], [8, 1], [19, 1], [10, 1], [20, 1]],
+  };
+  // 要選人的牌：o 選另一個人；s 選一個人（可以選自己）；o2 選一到兩個別人；s2 選剛好兩個人（可以包括自己）
+  var LL_PICK = { 1: "o", 11: "o", 2: "o", 3: "o", 6: "o", 17: "o", 19: "o", 10: "o", 13: "o2", 5: "s", 14: "s", 12: "s2" };
+  function llv(c) { return c % 10; }
+  function llCard(c) { return LL_CARDS[c].n + "（" + llv(c) + "）"; }
   Room.modes.letter = {
     name: "情書", minPlayers: 2, needsSongs: false,
     start: function (room) {
-      var ms = room.ms;
-      if (room.players.length > 4) fail("情書最多 4 個人");
+      var ms = room.ms, pre = room.settings.llSet === "premium";
+      if (!pre && room.players.length > 4) fail("情書普通版最多 4 個人，5～8 人請選豪華版");
+      if (room.players.length > 8) fail("情書最多 8 個人");
+      ms.set = pre ? "premium" : "classic";
       ms.order = shuffle(room.players.map(function (p) { return p.id; }));
       ms.goal = Math.max(1, Math.min(7, Number(room.settings.questions) || 3));
       ms.tokens = {};
       ms.order.forEach(function (id) { ms.tokens[id] = 0; room.scores[id] = 0; });
-      ms.round = 0;
-      room.addLog("情書開始！先拿到 " + ms.goal + " 個信物的人獲勝");
-      bannerOf(room, "情書", "把情書送到公主手上！手上只有一張牌，抽一張、出一張");
+      ms.round = 0; ms.only = null;
+      room.addLog("情書" + (pre ? "豪華版" : "") + "開始！先拿到 " + ms.goal + " 個信物的人獲勝");
+      bannerOf(room, pre ? "情書・豪華版" : "情書", pre ? "32 張牌、十種新角色！手上只有一張牌，抽一張、出一張" : "把情書送到公主手上！手上只有一張牌，抽一張、出一張");
       this.newRound(room, ms.order[0]);
     },
     newRound: function (room, starter) {
       var ms = room.ms, deck = [];
-      [[1, 5], [2, 2], [3, 2], [4, 2], [5, 2], [6, 1], [7, 1], [8, 1]].forEach(function (x) { for (var i = 0; i < x[1]; i++) deck.push(x[0]); });
+      LL_DECK[ms.set].forEach(function (x) { for (var i = 0; i < x[1]; i++) deck.push(x[0]); });
       deck = shuffle(deck);
       ms.round++;
       room.qIdx = ms.round;
       ms.burn = deck.shift();
       ms.faceUp = ms.order.length === 2 ? deck.splice(0, 3) : [];
-      ms.hands = {}; ms.out = {}; ms.safe = {}; ms.played = {};
-      ms.order.forEach(function (id) { ms.hands[id] = [deck.shift()]; ms.played[id] = []; });
+      ms.hands = {}; ms.out = {}; ms.safe = {}; ms.played = {}; ms.bye = {};
+      ms.order.forEach(function (id) {
+        ms.played[id] = [];
+        if (ms.only && ms.only.indexOf(id) < 0) { ms.hands[id] = []; ms.out[id] = true; ms.bye[id] = true; } // 加賽：信物並列的人才上場
+        else ms.hands[id] = [deck.shift()];
+      });
       ms.deck = deck;
       ms.turn = starter;
-      ms.last = null; ms.secret = {}; ms.roundWin = null;
+      ms.last = null; ms.secret = {}; ms.peek = {}; ms.roundWin = null;
+      ms.syco = null; ms.jester = null; ms.redraw = null; ms.gains = []; ms.winNow = null;
       this.beginTurn(room);
     },
     alive: function (ms) { return ms.order.filter(function (id) { return !ms.out[id]; }); },
@@ -2902,114 +2930,258 @@
       ms.step = "play";
       room.setTimer(LL.turn * 1000, "p_turn");
     },
+    draw: function (ms) { // 牌堆空了就拿開局蓋掉的那張（只有一張）
+      if (ms.deck.length) return ms.deck.shift();
+      var b = ms.burn; ms.burn = null; return b;
+    },
     eliminate: function (room, id, why) {
-      var ms = room.ms;
+      var ms = room.ms, cop = ms.set === "premium" && ms.played[id].indexOf(16) >= 0; // 警官要在出局前就已經在棄牌區
       ms.out[id] = true;
       ms.hands[id].forEach(function (c) { ms.played[id].push(c); });
       ms.hands[id] = [];
+      if (ms.syco === id) ms.syco = null;
+      if (ms.outs) ms.outs.push(id);
       room.addLog(name(room, id) + " 出局（" + why + "）");
+      if (cop) this.gain(room, id, "出局時警官在棄牌區");
+    },
+    leaders: function (ms) { // 已經有人達到目標時，信物最多的人；還沒有人達到時是 null
+      var top = Math.max.apply(null, ms.order.map(function (id) { return ms.tokens[id]; }));
+      return top >= ms.goal ? ms.order.filter(function (id) { return ms.tokens[id] === top; }) : null;
+    },
+    gain: function (room, id, why) { // 豪華版在一輪中間拿到信物（主教、警官）：達到目標就立刻獲勝
+      var ms = room.ms;
+      ms.tokens[id]++; room.scores[id] = ms.tokens[id];
+      ms.gains.push({ id: id, why: why });
+      room.addLog(name(room, id) + " 拿到信物 💌（" + why + "）");
+      var L = this.leaders(ms);
+      if (!ms.winNow && L && L.length === 1) ms.winNow = { id: L[0], why: why };
+    },
+    // 這張牌可以選誰、選得到人嗎。F 是追隨者指定的人：要選人的牌一定要選到他，選不到就沒有效果
+    choice: function (ms, pid, c) {
+      var k = LL_PICK[c], others = this.alive(ms).filter(function (id) { return id !== pid && !ms.safe[id]; });
+      if (!k) return { k: null, pool: [], can: true };
+      var pool = k.charAt(0) === "s" ? others.concat([pid]) : others;
+      var F = ms.set === "premium" && ms.syco && !ms.out[ms.syco] ? ms.syco : null;
+      var enough = k === "s2" ? pool.length >= 2 : pool.length >= 1;
+      return { k: k, pool: pool, F: F, can: enough && (!F || pool.indexOf(F) >= 0) };
     },
     act: function (room, pid, a, d) {
-      var ms = room.ms;
+      var ms = room.ms, pre = ms.set === "premium";
+      if (a === "redraw") return this.redrawAct(room, pid, d);
       if (a !== "play") fail("無效的動作");
       if (ms.step !== "play" || pid !== ms.turn) fail("還沒輪到你");
       var hand = ms.hands[pid], c = Math.floor(Number(d.card));
       var idx = hand.indexOf(c);
       if (idx < 0) fail("你沒有這張牌");
       if ((c === 5 || c === 6) && hand.indexOf(7) >= 0) fail("手上有伯爵夫人和" + LL_CARDS[c].n + "時，一定要出伯爵夫人");
-      var others = this.alive(ms).filter(function (id) { return id !== pid && !ms.safe[id]; });
-      var target = d.target || null;
-      var needTarget = c === 1 || c === 2 || c === 3 || c === 6;
-      if (needTarget && others.length && others.indexOf(target) < 0) fail("請選一個可以指定的人");
-      if (c === 5) { var pool = others.concat([pid]); if (pool.indexOf(target) < 0) fail("請選一個人（也可以選自己）"); }
-      if (c === 1 && others.length) { var g = Math.floor(Number(d.guess)); if (!(g >= 2 && g <= 8)) fail("請猜一張牌（不能猜衛兵）"); }
+      var ch = this.choice(ms, pid, c), k = ch.k, pool = ch.pool, F = ch.F;
+      var t1 = d.target || null, t2 = d.target2 || null, g = Math.floor(Number(d.guess));
+      if (k && ch.can) {
+        if (pool.indexOf(t1) < 0) fail(k === "s" ? "請選一個人（也可以選自己）" : k === "s2" ? "請選兩個人（可以包括自己）" : "請選一個可以指定的人");
+        if (k === "s2") { if (pool.indexOf(t2) < 0 || t2 === t1) fail("請選兩個人（可以包括自己）"); }
+        else if (k === "o2") { if (t2 && (pool.indexOf(t2) < 0 || t2 === t1)) fail("第二個人請選另一位可以指定的人"); }
+        else t2 = null;
+        if (F && t1 !== F && t2 !== F) fail(name(room, F) + " 被追隨者指定了，這張牌一定要選他");
+        if (c === 1 || c === 11 || c === 19) { if (!(pre ? g >= 0 && g <= 9 && g !== 1 : g >= 2 && g <= 8)) fail(pre ? "請猜一個數字（不能猜 1）" : "請猜一張牌（不能猜衛兵）"); }
+      }
       hand.splice(idx, 1);
       ms.played[pid].push(c);
-      var text = name(room, pid) + " 出了" + LL_CARDS[c].n, secret = null;
-      if (needTarget && !others.length) text += "，但大家都被保護，沒有效果";
-      else if (c === 1) {
-        var gv = Math.floor(Number(d.guess));
-        text += "，猜 " + name(room, target) + " 是" + LL_CARDS[gv].n;
-        if (ms.hands[target][0] === gv) { text += "，猜中了！"; ms.last = { text: text }; this.eliminate(room, target, "被衛兵猜中"); }
+      if (k) ms.syco = null; // 要選人的牌打出了，追隨者的指定就用掉
+      ms.outs = []; ms.winNow = null;
+      var text = name(room, pid) + " 出了" + LL_CARDS[c].n, peek = {}, last = { card: c, by: pid };
+      var who = function (id) { return id === pid ? "自己" : name(room, id); };
+      if (k && !ch.can) {
+        if (F && pool.indexOf(F) < 0) text += F === pid ? "，但追隨者指定了自己，這張牌不能選自己，沒有效果" : "，但被追隨者指定的 " + name(room, F) + " 現在不能選，沒有效果";
+        else text += c === 12 ? "，但可以選的人不到兩位，沒有效果" : "，但大家都被保護，沒有效果";
+      } else if (c === 1 || c === 11) {
+        last.to = t1;
+        text += pre ? "，猜 " + name(room, t1) + " 的手牌是 " + g : "，猜 " + name(room, t1) + " 是" + LL_CARDS[g].n;
+        if (pre && ms.hands[t1][0] === 20) {
+          text += "，" + name(room, t1) + " 亮出刺客！" + name(room, pid) + " 出局，" + name(room, t1) + " 丟掉刺客重抽";
+          this.eliminate(room, pid, "衛兵指定到刺客");
+          ms.played[t1].push(ms.hands[t1].shift());
+          var na = this.draw(ms); if (na != null) ms.hands[t1].push(na);
+        } else if (llv(ms.hands[t1][0]) === g) { text += "，猜中了！"; this.eliminate(room, t1, "被衛兵猜中"); }
         else text += "，沒猜中";
       } else if (c === 2) {
-        text += "，偷看了 " + name(room, target) + " 的手牌";
-        secret = { to: pid, text: name(room, target) + " 的手牌是「" + LL_CARDS[ms.hands[target][0]].n + "（" + ms.hands[target][0] + "）」" };
-      } else if (c === 3) {
-        var mv = hand[0], tv = ms.hands[target][0];
-        text += "，和 " + name(room, target) + " 比手牌";
-        secret = { to: pid, also: target, text: "你的「" + LL_CARDS[mv].n + "（" + mv + "）」對上 " + name(room, target) + " 的「" + LL_CARDS[tv].n + "（" + tv + "）」",
-          alsoText: name(room, pid) + " 的「" + LL_CARDS[mv].n + "（" + mv + "）」對上你的「" + LL_CARDS[tv].n + "（" + tv + "）」" };
-        if (mv !== tv) { var lose = mv < tv ? pid : target; text += "，" + name(room, lose) + " 比較小"; ms.last = { text: text }; this.eliminate(room, lose, "男爵比輸"); }
-        else text += "，平手";
+        last.to = t1;
+        text += "，偷看了 " + name(room, t1) + " 的手牌";
+        peek[pid] = { k: "see", c: [[t1, ms.hands[t1][0]]] };
+      } else if (c === 12) {
+        last.to = t1; last.to2 = t2;
+        var tmp2 = ms.hands[t1]; ms.hands[t1] = ms.hands[t2]; ms.hands[t2] = tmp2;
+        var lk = t1 === pid ? t2 : t2 === pid ? t1 : d.look === t2 ? t2 : t1;
+        text += "，讓 " + who(t1) + " 和 " + who(t2) + " 交換手牌，再偷看了 " + name(room, lk) + " 的手牌";
+        peek[pid] = { k: "see", c: [[lk, ms.hands[lk][0]]], sw: [t1, t2] };
+      } else if (c === 3 || c === 17) {
+        last.to = t1;
+        var mv = hand[0], tv = ms.hands[t1][0], dow = c === 17;
+        text += dow ? "，和 " + name(room, t1) + " 偷偷比手牌" : "，和 " + name(room, t1) + " 比手牌";
+        peek[pid] = { k: dow ? "dow" : "cmp", c: [[pid, mv], [t1, tv]] };
+        peek[t1] = { k: dow ? "dow" : "cmp", c: [[t1, tv], [pid, mv]] };
+        if (llv(mv) !== llv(tv)) {
+          var lose = (llv(mv) < llv(tv)) !== dow ? pid : t1;
+          text += "，" + name(room, lose) + (dow ? " 比較大" : " 比較小");
+          this.eliminate(room, lose, dow ? "太后比輸" : "男爵比輸");
+        } else text += "，平手";
+      } else if (c === 13) {
+        last.to = t1; if (t2) last.to2 = t2;
+        text += "，偷看了 " + name(room, t1) + (t2 ? " 和 " + name(room, t2) : "") + " 的手牌";
+        peek[pid] = { k: "see", c: [[t1, ms.hands[t1][0]]].concat(t2 ? [[t2, ms.hands[t2][0]]] : []) };
       } else if (c === 4) { ms.safe[pid] = true; text += "，受到保護"; }
-      else if (c === 5) {
-        var dc = ms.hands[target].shift();
-        ms.played[target].push(dc);
-        text += "，讓 " + (target === pid ? "自己" : name(room, target)) + " 丟掉" + LL_CARDS[dc].n;
-        if (dc === 8) { ms.last = { text: text }; this.eliminate(room, target, "丟掉了公主"); }
-        else ms.hands[target].push(ms.deck.length ? ms.deck.shift() : ms.burn);
+      else if (c === 14) {
+        last.to = t1; ms.syco = t1;
+        text += "，指定" + (t1 === pid ? "自己" : " " + name(room, t1) + " ") + "：下一張要選人的牌一定要選到" + (t1 === pid ? "自己" : "他");
+      } else if (c === 5) {
+        last.to = t1;
+        var dc = ms.hands[t1].shift();
+        ms.played[t1].push(dc);
+        text += "，讓 " + who(t1) + " 丟掉" + LL_CARDS[dc].n;
+        if (dc === 8) this.eliminate(room, t1, "丟掉了公主");
+        else { var nd = this.draw(ms); if (nd != null) ms.hands[t1].push(nd); }
       } else if (c === 6) {
-        var tmp = ms.hands[target]; ms.hands[target] = ms.hands[pid]; ms.hands[pid] = tmp;
-        text += "，和 " + name(room, target) + " 交換手牌";
-      } else if (c === 8) { ms.last = { text: text }; this.eliminate(room, pid, "出了公主"); }
-      ms.last = { text: text, card: c, by: pid };
-      ms.secret = {};
-      if (secret) { ms.secret[secret.to] = secret.text; if (secret.also) ms.secret[secret.also] = secret.alsoText; }
+        last.to = t1;
+        var tmp = ms.hands[t1]; ms.hands[t1] = ms.hands[pid]; ms.hands[pid] = tmp;
+        text += "，和 " + name(room, t1) + " 交換手牌";
+      } else if (c === 8) this.eliminate(room, pid, "出了公主");
+      else if (c === 19) {
+        last.to = t1;
+        text += "，猜 " + name(room, t1) + " 的手牌是 " + g;
+        if (llv(ms.hands[t1][0]) === g) {
+          text += "，猜中了！" + name(room, pid) + " 拿到信物";
+          this.gain(room, pid, "主教猜中");
+          if (!ms.winNow && !ms.out[t1]) { ms.redraw = { to: t1, by: pid, guess: g }; ms.step = "redraw"; }
+        } else text += "，沒猜中";
+      } else if (c === 10) {
+        last.to = t1; ms.jester = { by: pid, to: t1 };
+        text += "，猜 " + name(room, t1) + " 會贏得這一輪";
+      } else if (c === 15 || c === 16 || c === 20) text += "（沒有效果）";
+      last.text = text; last.outs = ms.outs.slice();
+      ms.last = last;
+      ms.secret = {}; ms.peek = peek;
+      Object.keys(peek).forEach(function (id) { ms.secret[id] = this.peekText(room, id, peek[id]); }, this);
       room.addLog(text);
+      if (ms.winNow) return this.instant(room);
+      if (ms.step === "redraw") return room.setTimer(LL.redraw * 1000, "p_redraw");
       return this.endTurn(room);
     },
+    peekText: function (room, me, p) { // 只有自己看得到的那句話（男爵的句子和以前一樣）
+      if (p.k === "see") return p.c.map(function (x) { return name(room, x[0]) + " 的手牌是「" + llCard(x[1]) + "」"; }).join("；");
+      return (p.c[0][0] === me ? "你的「" + llCard(p.c[0][1]) + "」對上 " + name(room, p.c[1][0]) + " 的「" + llCard(p.c[1][1]) + "」" : "");
+    },
+    redrawAct: function (room, pid, d) { // 主教猜中後，被猜中的人決定要不要丟牌重抽
+      var ms = room.ms, R = ms.redraw;
+      if (ms.step !== "redraw" || !R || R.to !== pid) fail("現在不能重抽");
+      ms.outs = []; ms.winNow = null;
+      var text;
+      if (d && d.yes) {
+        var dc = ms.hands[pid].shift();
+        ms.played[pid].push(dc);
+        text = name(room, pid) + " 丟掉" + LL_CARDS[dc].n + "重抽";
+        if (dc === 8) this.eliminate(room, pid, "丟掉了公主");
+        else { var nc = this.draw(ms); if (nc != null) ms.hands[pid].push(nc); }
+      } else text = name(room, pid) + " 留著手牌，不重抽";
+      ms.redraw = null; ms.step = "play";
+      ms.last = { card: ms.last.card, by: ms.last.by, to: ms.last.to, text: ms.last.text + "；" + text, outs: (ms.last.outs || []).concat(ms.outs), rd: d && d.yes ? 1 : 2 };
+      room.addLog(text);
+      if (ms.winNow) return this.instant(room);
+      return this.endTurn(room);
+    },
+    instant: function (room) { // 一輪中間有人拿到足夠的信物：馬上結束
+      var ms = room.ms, W = ms.winNow;
+      ms.redraw = null; ms.step = "roundEnd";
+      ms.roundWin = { pids: [W.id], why: W.why, hands: {}, instant: 1, gains: ms.gains.slice() };
+      this.alive(ms).forEach(function (id) { if (ms.hands[id].length) ms.roundWin.hands[id] = ms.hands[id][0]; });
+      return finish(room, name(room, W.id) + " 收集到 " + ms.tokens[W.id] + " 個信物，獲勝！");
+    },
     endTurn: function (room) {
-      var ms = room.ms, alive = this.alive(ms);
+      var ms = room.ms, alive = this.alive(ms), pre = ms.set === "premium";
       if (alive.length === 1) return this.roundOver(room, [alive[0]], "其他人都出局了");
       if (!ms.deck.length) {
-        var best = Math.max.apply(null, alive.map(function (id) { return ms.hands[id][0]; }));
-        var win = alive.filter(function (id) { return ms.hands[id][0] === best; });
+        // 比手牌：豪華版加上伯爵；公主一定贏過主教
+        var sc = {}, bonus = {}, pb = false, pr = alive.filter(function (id) { return ms.hands[id][0] === 8; })[0];
+        alive.forEach(function (id) { bonus[id] = pre ? ms.played[id].filter(function (x) { return x === 15; }).length : 0; sc[id] = llv(ms.hands[id][0]) + bonus[id]; });
+        if (pre && pr) alive.forEach(function (id) { if (ms.hands[id][0] === 19 && sc[id] >= sc[pr]) { sc[id] = sc[pr] - 0.5; pb = true; } });
+        var best = Math.max.apply(null, alive.map(function (id) { return sc[id]; }));
+        var win = alive.filter(function (id) { return sc[id] === best; });
         if (win.length > 1) {
-          var sum = function (id) { return ms.played[id].reduce(function (t, c) { return t + c; }, 0); };
+          var sum = function (id) { return ms.played[id].reduce(function (t, c) { return t + llv(c); }, 0); };
           var bs = Math.max.apply(null, win.map(sum));
           win = win.filter(function (id) { return sum(id) === bs; });
         }
-        return this.roundOver(room, win, "牌堆抽完了，比手牌大小");
+        return this.roundOver(room, win, "牌堆抽完了，比手牌大小", pre ? { bonus: bonus, pb: pb } : null);
       }
       var i = ms.order.indexOf(ms.turn);
       for (var k = 1; k <= ms.order.length; k++) { var id = ms.order[(i + k) % ms.order.length]; if (!ms.out[id]) { ms.turn = id; break; } }
       this.beginTurn(room);
     },
-    roundOver: function (room, winners, why) {
-      var ms = room.ms;
+    roundOver: function (room, winners, why, o) {
+      var ms = room.ms, pre = ms.set === "premium";
       winners.forEach(function (id) { ms.tokens[id]++; room.scores[id] = ms.tokens[id]; });
       ms.roundWin = { pids: winners, why: why, hands: {} };
-      var self = this;
       this.alive(ms).forEach(function (id) { ms.roundWin.hands[id] = ms.hands[id][0]; });
-      ms.step = "roundEnd";
+      ms.step = "roundEnd"; ms.redraw = null;
       room.addLog(why + "，" + winners.map(function (id) { return name(room, id); }).join("、") + " 拿到信物 💌");
-      var champ = winners.filter(function (id) { return ms.tokens[id] >= ms.goal; })[0];
-      if (champ) return finish(room, name(room, champ) + " 收集到 " + ms.goal + " 個信物，獲勝！");
-      ms.next = winners[0];
+      if (!pre) {
+        var champ = winners.filter(function (id) { return ms.tokens[id] >= ms.goal; })[0];
+        if (champ) return finish(room, name(room, champ) + " 收集到 " + ms.goal + " 個信物，獲勝！");
+        ms.next = winners[0];
+        return room.setTimer(LL.roundEnd * 1000, "p_next");
+      }
+      // 豪華版：小丑猜中也拿信物；有人達到目標時，信物最多的人獲勝，並列就由並列的人加賽一輪
+      var J = ms.jester;
+      if (J && winners.indexOf(J.to) >= 0) {
+        ms.tokens[J.by]++; room.scores[J.by] = ms.tokens[J.by];
+        ms.gains.push({ id: J.by, why: "小丑猜中" });
+        room.addLog(name(room, J.by) + " 的小丑猜中了，也拿到信物 💌");
+      }
+      ms.roundWin.jester = J ? { by: J.by, to: J.to, got: winners.indexOf(J.to) >= 0 } : null;
+      ms.roundWin.gains = ms.gains.slice();
+      if (o) { ms.roundWin.bonus = o.bonus; ms.roundWin.pb = o.pb; }
+      if (ms.only) ms.roundWin.tb = 1;
+      var L = this.leaders(ms);
+      if (L && L.length === 1) return finish(room, name(room, L[0]) + " 收集到 " + ms.tokens[L[0]] + " 個信物，獲勝！");
+      ms.only = L;
+      if (L) { ms.roundWin.tie = L; room.addLog(L.map(function (id) { return name(room, id); }).join("、") + " 的信物一樣多，加賽一輪"); }
+      ms.next = L ? (winners.filter(function (id) { return L.indexOf(id) >= 0; })[0] || L[0]) : winners[0];
       room.setTimer(LL.roundEnd * 1000, "p_next");
+    },
+    auto: function (ms, p, c) { // 時間到時自動出牌要選的人
+      var ch = this.choice(ms, p, c), k = ch.k;
+      var t1 = ch.F && ch.pool.indexOf(ch.F) >= 0 ? ch.F : k && k.charAt(0) === "s" ? p : ch.pool[0];
+      var t2 = k === "s2" ? ch.pool.filter(function (id) { return id !== t1; })[0] : null;
+      return { card: c, target: t1 || "", target2: t2 || "", guess: 2 };
     },
     timer: function (room, kind) {
       var ms = room.ms;
       if (kind === "p_turn" && ms.step === "play") {
         var p = ms.turn, hand = ms.hands[p];
-        var c = hand.indexOf(7) >= 0 && (hand.indexOf(5) >= 0 || hand.indexOf(6) >= 0) ? 7 : hand.filter(function (x) { return x !== 8; }).sort(function (x, y) { return x - y; })[0] || hand[0];
-        var others = this.alive(ms).filter(function (id) { return id !== p && !ms.safe[id]; });
+        var c = hand.indexOf(7) >= 0 && (hand.indexOf(5) >= 0 || hand.indexOf(6) >= 0) ? 7 : hand.filter(function (x) { return x !== 8; }).sort(function (x, y) { return llv(x) - llv(y); })[0] || hand[0];
         room.addLog(name(room, p) + " 時間到，自動出牌");
-        return this.act(room, p, "play", { card: c, target: c === 5 ? p : others[0], guess: 2 });
+        var tries = [c].concat(hand.filter(function (x, i) { return i !== hand.indexOf(c); }));
+        for (var i = 0; i < tries.length; i++) { try { return this.act(room, p, "play", this.auto(ms, p, tries[i])); } catch (e) { if (i === tries.length - 1) throw e; } }
       }
+      if (kind === "p_redraw" && ms.step === "redraw") { room.addLog(name(room, ms.redraw.to) + " 時間到，留著手牌"); return this.redrawAct(room, ms.redraw.to, { yes: 0 }); }
       if (kind === "p_next" && ms.step === "roundEnd") return this.newRound(room, ms.next);
     },
+    cardsOf: function (ms) {
+      if (ms.set !== "premium") return LL_CARDS;
+      var o = {};
+      Object.keys(LL_CARDS).forEach(function (k) { o[k] = { n: LL_CARDS[k].n, d: LL_PREMIUM_D[k] || LL_CARDS[k].d }; });
+      return o;
+    },
     view: function (room, pid) {
-      var ms = room.ms, self = this;
+      var ms = room.ms;
       var mine = ms.step === "play" && pid === ms.turn;
       return {
-        kind: "letter", step: ms.step, order: ms.order, turn: ms.turn, round: ms.round, goal: ms.goal, tokens: ms.tokens,
-        hand: ms.hands[pid] || [], cards: LL_CARDS, out: ms.out, safe: ms.safe, played: ms.played, faceUp: ms.faceUp,
-        deckCount: ms.deck.length, last: ms.last, secret: ms.secret[pid] || null,
+        kind: "letter", set: ms.set || "classic", step: ms.step, order: ms.order, turn: ms.turn, round: ms.round, goal: ms.goal, tokens: ms.tokens,
+        hand: ms.hands[pid] || [], cards: this.cardsOf(ms), out: ms.out, safe: ms.safe, played: ms.played, faceUp: ms.faceUp,
+        deckCount: ms.deck.length, last: ms.last, secret: ms.secret[pid] || null, peek: ms.peek ? ms.peek[pid] || null : null,
         targets: mine ? this.alive(ms).filter(function (id) { return id !== pid && !ms.safe[id]; }) : [],
+        syco: ms.syco || null, jester: ms.jester || null, bye: ms.bye || {}, only: ms.only || null,
+        redraw: ms.redraw ? { to: ms.redraw.to, by: ms.redraw.by, guess: ms.redraw.guess } : null,
         roundWin: ms.step === "roundEnd" || room.status === "ended" ? ms.roundWin : null,
-        progress: "第 " + ms.round + " 輪・牌堆剩 " + ms.deck.length + " 張",
+        progress: "第 " + ms.round + " 輪" + (ms.only ? "（加賽）" : "") + "・牌堆剩 " + ms.deck.length + " 張",
       };
     },
   };

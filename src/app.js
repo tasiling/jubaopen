@@ -44,7 +44,7 @@
     muffin: { name: "吸爆鬆餅", group: "cards", min: 2, max: 6, songs: false, desc: "Muffin Time 網路版：每人 3 張，輪到你可以先蓋陷阱，再抽一張或出行動牌；別人出牌時可以用反制牌擋。手上剛好 10 張就是鬆餅時間，撐到你的下一回合就贏。" },
     nimmt: { name: "誰是牛頭王", group: "cards", min: 2, songs: false, counts: [1, 3, 66], countLabels: { 1: "打 1 局", 3: "打 3 局", 66: "到 66 頭牛" }, label: "局數", unit: "", desc: "大家同時出一張數字牌，照大小排進四列，放到第六張的人要把整列收走；比每列都小的牌要自己挑一列收。牛頭最少的人贏。" },
     roach: { name: "蟑螂撲克", group: "talk", min: 2, songs: false, desc: "把一張動物牌蓋著交給別人，說它是什麼。收到的人猜真假，或偷看後再傳給別人。同一種動物收到 4 張的人輸。" },
-    letter: { name: "情書", group: "cards", min: 2, max: 4, songs: false, counts: [2, 3, 4], label: "要拿到幾個信物", unit: " 個", desc: "每人手上只有一張牌，輪到時抽一張再出一張：衛兵猜牌、神父偷看、男爵比大小、侍女保護、王子重抽、國王換牌。活到最後或手牌最大的人拿信物。2～4 人。" },
+    letter: { name: "情書", group: "cards", min: 2, max: 8, songs: false, counts: [2, 3, 4], label: "要拿到幾個信物", unit: " 個", desc: "每人手上只有一張牌，輪到時抽一張再出一張：衛兵猜牌、神父偷看、男爵比大小、侍女保護、王子重抽、國王換牌。活到最後或手牌最大的人拿信物。普通版 2～4 人；豪華版 32 張、多了小丑、刺客、樞機主教、主教等十種角色，2～8 人。" },
     liarbar: { name: "騙子酒吧", group: "talk", min: 2, songs: false, desc: "每輪一張桌牌（K、Q 或 A），蓋牌說「這些都是桌牌」，下一位可以喊騙子翻牌。說謊被抓或抓錯的人要對自己開槍，六發只有一發子彈，最後活下來的人贏。" },
     uno: { name: "UNO", group: "cards", min: 2, songs: false, counts: [1, 3, 5], label: "局數", unit: " 局", desc: "同顏色、同數字或同符號就能出，有禁止、迴轉、+2、萬用 +4（可以選要不要疊加）；剩一張要按「UNO!」，被抓到罰抽兩張。" },
     halli: { name: "德國心臟病", group: "cards", min: 2, songs: false, counts: [3, 5, 8], label: "遊戲時間", unit: " 分鐘", desc: "輪流翻水果牌，桌上同一種水果剛好 5 個就搶按鈴，最快的人收走桌上的牌；按錯要給大家一張。比的是看到牌之後的反應速度。" },
@@ -931,6 +931,7 @@
         h += '<div class="muted small-t">出牌方式</div><div class="seg"><button data-a="setEvPlay" data-v="together" class="' + (evT ? "" : "on") + '">一起出</button><button data-a="setEvPlay" data-v="turns" class="' + (evT ? "on" : "") + '">輪流出</button></div><div class="muted small-t">' + (evT ? "照順序一個一個出牌，後面的人可以看前面的人長大了多少再決定，但要等比較久。" : "大家同時出牌，都好了才一起翻開，不用等別人想。") + "</div>";
         if (Number(S.bots)) h += '<div class="muted small-t">電腦的程度</div><div class="seg"><button data-a="setEvBot" data-v="easy" class="' + (evE ? "on" : "") + '">輕鬆</button><button data-a="setEvBot" data-v="hard" class="' + (evE ? "" : "on") + '">認真</button></div>';
       }
+      if (S.mode === "letter") h += '<div class="muted small-t">版本</div><div class="seg"><button data-a="setLlSet" data-v="classic" class="' + (S.llSet === "premium" ? "" : "on") + '">普通版</button><button data-a="setLlSet" data-v="premium" class="' + (S.llSet === "premium" ? "on" : "") + '">豪華版</button></div><div class="muted small-t">' + (S.llSet === "premium" ? "32 張牌，2～8 人。多了小丑、刺客、女衛兵、樞機主教、男爵夫人、追隨者、伯爵、警官、太后、主教；衛兵猜的是數字。" : "16 張牌，2～4 人：衛兵、神父、男爵、侍女、王子、國王、伯爵夫人、公主。") + "</div>";
       if (S.mode === "masq") h += '<div class="muted small-t">面具組合</div><div class="seg"><button data-a="setMasqSet" data-v="classic" class="' + (S.masqSet === "random" ? "" : "on") + '">經典</button><button data-a="setMasqSet" data-v="random" class="' + (S.masqSet === "random" ? "on" : "") + '">隨機</button></div><div class="muted small-t">' + (S.masqSet === "random" ? "每場隨機挑面具，一定有法官；可能出現騙子、審判官、寡婦、農夫。" : "依人數用固定的面具：國王、皇后、法官、主教、小偷等。") + "</div>";
       if (MODES[S.mode].coop) {
         var nr = Math.max(2, Math.min(4, Math.max(Number(S.coopRoles) || 0, S.players.length)));
@@ -968,14 +969,14 @@
         }
       }
     }
-    else { var extra = ((MODES[S.mode].counts ? "，" + MODES[S.mode].label + " " + (MODES[S.mode].countLabels ? MODES[S.mode].countLabels[S.qTotalSetting] || S.qTotalSetting : S.qTotalSetting + MODES[S.mode].unit) : "") + (S.mode === "hum" ? "，" + (S.humStyle === "zhuyin" ? "隨機注音" : "用哼的") : "") + (MD.alt ? "，" + MD.alt + "，" + (S.caseScene === "train" ? "夜行列車" : "霧港宅邸") + (S.caseTalk ? "，有人說謊" : "") + (S.caseHelper ? "，可能有共犯" : "") + "，" + { easy: "簡單", normal: "普通", hard: "困難" }[S.caseLevel || "easy"] + "案件" + (S.mode === "mytrade" ? "，" + (S.caseTrade === "advanced" ? "進階交換" : "簡單交換") + "，節奏" + { slow: "慢", normal: "一般", fast: "快" }[S.casePace || "normal"] : Number(S.caseLimit) ? "，限時 " + S.caseLimit + " 分鐘" : "") : "") + (S.mode === "liarbar" ? (S.liarDevil === "on" ? "，有惡魔牌" : "，沒有惡魔牌") : "") + (S.mode === "uno" ? (S.unoStack === "off" ? "，+2／+4 不疊加" : "，+2／+4 可以疊加") : "") + (S.mode === "masq" ? (S.masqSet === "random" ? "，隨機面具" : "，經典面具") : "") + (S.mode === "fengsheng" && S.fsSplit === "teams" && S.players.length + (Number(S.bots) || 0) === 4 ? "，2 紅對 2 藍" : "") + (S.mode === "evolution" ? (S.evPlay === "turns" ? "，輪流出牌" : "，一起出牌") : "") + (MODES[S.mode].seats && Number(S.bots) ? "，電腦 " + S.bots + " 位" : "") + (S.mode === "blackjack" || S.mode === "tenhalf" ? (S.banker === "rotate" ? "，輪流當莊" : "，電腦當莊") : "") + (S.mode === "guess" ? "，難度：" + guessLvName(S.guessLevel) + "（" + guessLvDesc(S.guessLevel) + "）" : "")); if (extra) h += '<div class="setting-sum">房主的設定：' + extra.replace(/^，/, "") + "</div>"; }
+    else { var extra = ((MODES[S.mode].counts ? "，" + MODES[S.mode].label + " " + (MODES[S.mode].countLabels ? MODES[S.mode].countLabels[S.qTotalSetting] || S.qTotalSetting : S.qTotalSetting + MODES[S.mode].unit) : "") + (S.mode === "hum" ? "，" + (S.humStyle === "zhuyin" ? "隨機注音" : "用哼的") : "") + (MD.alt ? "，" + MD.alt + "，" + (S.caseScene === "train" ? "夜行列車" : "霧港宅邸") + (S.caseTalk ? "，有人說謊" : "") + (S.caseHelper ? "，可能有共犯" : "") + "，" + { easy: "簡單", normal: "普通", hard: "困難" }[S.caseLevel || "easy"] + "案件" + (S.mode === "mytrade" ? "，" + (S.caseTrade === "advanced" ? "進階交換" : "簡單交換") + "，節奏" + { slow: "慢", normal: "一般", fast: "快" }[S.casePace || "normal"] : Number(S.caseLimit) ? "，限時 " + S.caseLimit + " 分鐘" : "") : "") + (S.mode === "liarbar" ? (S.liarDevil === "on" ? "，有惡魔牌" : "，沒有惡魔牌") : "") + (S.mode === "uno" ? (S.unoStack === "off" ? "，+2／+4 不疊加" : "，+2／+4 可以疊加") : "") + (S.mode === "masq" ? (S.masqSet === "random" ? "，隨機面具" : "，經典面具") : "") + (S.mode === "letter" ? (S.llSet === "premium" ? "，豪華版" : "，普通版") : "") + (S.mode === "fengsheng" && S.fsSplit === "teams" && S.players.length + (Number(S.bots) || 0) === 4 ? "，2 紅對 2 藍" : "") + (S.mode === "evolution" ? (S.evPlay === "turns" ? "，輪流出牌" : "，一起出牌") : "") + (MODES[S.mode].seats && Number(S.bots) ? "，電腦 " + S.bots + " 位" : "") + (S.mode === "blackjack" || S.mode === "tenhalf" ? (S.banker === "rotate" ? "，輪流當莊" : "，電腦當莊") : "") + (S.mode === "guess" ? "，難度：" + guessLvName(S.guessLevel) + "（" + guessLvDesc(S.guessLevel) + "）" : "")); if (extra) h += '<div class="setting-sum">房主的設定：' + extra.replace(/^，/, "") + "</div>"; }
     function nameOf(list, k) { return (list.filter(function (x) { return x[0] === k; })[0] || [k, k])[1]; }
     var lib = S.lib || {}, thAll = lib.themes || ["hot"], thLang = thAll.filter(function (t) { return !OWN_LISTS[t]; }), thOwn = thAll.filter(function (t) { return OWN_LISTS[t]; });
     // 專屬歌單不分語言，不加「華語的」
     var thNames = (thLang.length ? (lib.cats || ["zh"]).map(function (c) { return nameOf(CATS, c); }).join("、") + "的" + thLang.map(function (t) { return nameOf(THEMES, t); }).join("、") : "") + (thLang.length && thOwn.length ? "，加上" : "") + thOwn.map(function (t) { return nameOf(THEMES, t); }).join("、");
     if (lib.pickBy === "artist") thNames = (lib.artists || []).length ? (lib.artists.length > 4 ? lib.artists.slice(0, 4).join("、") + " 等 " + lib.artists.length + " 位歌手" : lib.artists.join("、")) + "的歌" : "還沒選歌手";
     if (modeUsesSongs(S.mode, { drawSource: S.drawSource })) h += '<div class="muted small-t">' + (S.useDemo ? "這局使用示範曲庫（歌名與歌詞都是示範文字，沒有原曲片段）。" : "這局的歌：" + esc(thNames) + (lib.count != null ? "，共 " + lib.count + " 首" + (lib.mine ? "，含你自己加的 " + lib.mine + " 首" : "") : "，讀取中…") + "。" + (lib.pending ? "另外有 " + lib.pending + " 首新歌正在查原曲片段，查到就會加進來（第一次大約需要 " + Math.ceil(lib.pending * 3.5 / 60) + " 分鐘，之後就不用再等）。" : "") + (lib.look && lib.look.err ? "有 " + lib.look.err + " 首查片段時連線失敗（" + esc(lib.look.lastErr || "") + "），下次開房會再試。" : "")) + "</div>";
-    var minP = MD.min, maxP = MD.max || 99, seatN = S.players.length + (MD.seats ? Math.min(Number(S.bots) || 0, MD.seats[1] - S.players.length) : 0);
+    var minP = MD.min, maxP = S.mode === "letter" && S.llSet !== "premium" ? 4 : MD.max || 99, seatN = S.players.length + (MD.seats ? Math.min(Number(S.bots) || 0, MD.seats[1] - S.players.length) : 0);
     if (MD.group === "sing") {
       h += '<details class="mic"' + (micTest ? " open" : "") + '><summary>🎤 麥克風測試</summary><div class="muted small-t">按下後唱六秒，確認系統聽得到旋律和歌詞。</div>';
       if (micTest && micTest.running) h += '<div class="meter"><i id="testLevel"></i></div><div class="heard" id="testText"></div><div class="muted small-t"><span class="rec-dot"></span>錄音中…</div>';
@@ -995,7 +996,7 @@
       h += "</details>";
     }
     var seatShort = MD.seats && seatN < MD.seats[0];
-    if (isHost) h += '<button class="btn primary full go" data-a="start" ' + (S.players.length < minP || S.players.length > maxP || seatShort ? "disabled" : "") + ">" + (S.players.length < minP ? "這款至少需要 " + minP + " 位玩家" : S.players.length > maxP ? "這款最多 " + maxP + " 位玩家" : seatShort ? "至少要 " + MD.seats[0] + " 個位子，請加電腦玩家" : "▶ 開始" + esc(MD.name)) + "</button>";
+    if (isHost) h += '<button class="btn primary full go" data-a="start" ' + (S.players.length < minP || S.players.length > maxP || seatShort ? "disabled" : "") + ">" + (S.players.length < minP ? "這款至少需要 " + minP + " 位玩家" : S.players.length > maxP ? (S.mode === "letter" ? "普通版最多 4 位玩家，請改選豪華版" : "這款最多 " + maxP + " 位玩家") : seatShort ? "至少要 " + MD.seats[0] + " 個位子，請加電腦玩家" : "▶ 開始" + esc(MD.name)) + "</button>";
     else h += '<div class="waiting">等房主按開始…</div>';
     h += "</div>";
 
@@ -3186,6 +3187,7 @@
     if (a === "bgSwap") { bgSwapMode = false; return send({ t: "act", a: "swap", i: Number(v) }); }
     if (a === "reloadApp") { location.reload(); return; }
     if (a === "setMasqSet") return send({ t: "settings", masqSet: v });
+    if (a === "setLlSet") return send({ t: "settings", llSet: v });
     if (a === "setFsSplit") return send({ t: "settings", fsSplit: v });
     if (a === "setEvPlay") return send({ t: "settings", evPlay: v });
     if (a === "setEvBot") return send({ t: "settings", evBot: v });
