@@ -84,10 +84,11 @@ margin(D1, 680, 1328, "margin-r")
 BM = load(P + "01_電腦/古堡庸醫_爆鍋_電腦版.png")
 margin(BM, 680, 1328, "margin-rb")
 # dragon breathing fire (boom)
-def _fire(c, a):
+def _fire(c, a):  # 去掉左下的引信火花和繩子，火焰左端淡出，接在最後一顆櫻桃後面才不會有硬邊
     yy, xx = np.mgrid[0:c.shape[0], 0:c.shape[1]]
-    return drop_small(np.where((xx < 42) & (yy > 128), 0, a), 300)
-cut(BM, (2086, 312, 2500, 524), "dragon-fire", post=_fire)
+    a = np.where(((xx - 24) ** 2 + (yy - 152) ** 2 < 50 ** 2) | ((xx < 34) & (yy > 112)), 0, a)
+    return drop_small(a * np.clip((xx - 2) / 30.0, 0, 1), 300)
+cut(BM, (2086, 312, 2500, 524), "dragon-fire", t0=16, t1=46, fill=False, post=_fire)  # fill=False：龍尾圈住的深藍底也要去掉
 
 # ── the six doctors: the pack's 160 px cut-outs give the shape, the 1536 px sheet gives the detail ──
 SH = load(P + "04_美術素材/古堡庸醫_六位動物醫生.png")
