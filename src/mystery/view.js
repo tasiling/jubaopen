@@ -141,7 +141,10 @@
   function lookInfo(P) { // 選到的對象的公開資料
     var i = look.split(":");
     if (i[0] === "room") return "隔壁是" + P.edges.filter(function (e) { return e.indexOf(i[1]) >= 0; }).map(function (e) { return esc(by(P.rooms, e[0] === i[1] ? e[1] : e[0])); }).join("、") + "。";
-    if (i[0] === "person") { var me = P.people.filter(function (p) { return p.id === i[1]; })[0]; return "如果是兇手，動機只可能是" + me.m.map(function (m) { return esc(by(P.motives, m)); }).join("或") + "。"; }
+    if (i[0] === "person") {
+      var me = P.people.filter(function (p) { return p.id === i[1]; })[0], same = P.helper ? me.m.map(function (m) { return P.people.filter(function (p) { return p !== me && p.m.indexOf(m) >= 0; }).map(function (p) { return esc(p.n) + "（" + esc(by(P.motives, m)) + "）"; }).join("、"); }).filter(Boolean).join("、") : "";
+      return "如果是兇手，動機只可能是" + me.m.map(function (m) { return esc(by(P.motives, m)); }).join("或") + "。" + (same ? "有相同動機的人：" + same + "。" : "");
+    }
     if (i[0] === "accomplice") return "可能有一名，也可能沒有。有的話，他和兇手有同一個動機，而且就在案發地點隔壁的" + esc(P.place.n) + "。";
     return "";
   }
@@ -387,7 +390,7 @@
   }
   function panel(P) {
     var i = look.split(":"), list = known(P).filter(function (c) { return c.subjects.indexOf(look) >= 0; }), h = '<div class="card my-file" id="my-file"><b>' + esc(subj(P, look)) + "</b>";
-    h += '<p class="muted small-t">' + lookInfo(P) + (i[0] === "person" && P.helper ? (function () { var me = P.people.filter(function (p) { return p.id === i[1]; })[0]; return "<br>有相同動機的人：" + me.m.map(function (m) { return P.people.filter(function (p) { return p !== me && p.m.indexOf(m) >= 0; }).map(function (p) { return esc(p.n) + "（" + esc(by(P.motives, m)) + "）"; }).join("、"); }).filter(Boolean).join("、") + "。"; })() : "") + "</p>";
+    h += '<p class="muted small-t">' + lookInfo(P) + "</p>";
     h += '<p class="small-t">你手上提到「' + esc(subj(P, look)) + "」的線索：" + (list.length ? list.length + " 張" : "還沒有") + "</p>";
     return h + (list.length ? '<ul class="my-got">' + list.map(function (c) { return row(P, c); }).join("") + "</ul>" : "") + "</div>";
   }

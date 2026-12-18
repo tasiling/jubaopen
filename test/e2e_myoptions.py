@@ -1,4 +1,4 @@
-"""霧港宅邸・開房間選項瀏覽器測試：共犯、進階交換、節奏、時間限制，以及檔案頁（地圖、人物）。
+"""霧港宅邸・開房間選項瀏覽器測試：共犯、進階交換、節奏、時間限制，以及檔案頁（地圖、人物）。各自調查是新的整頁畫面（.myx），交換線索還是舊畫面（.mys）。
 先執行 bun test/fakefb.js 8800 /tmp/mk2dist（同其他 e2e），再 python3 test/e2e_myoptions.py [截圖資料夾]"""
 import json, os, re, sys, time, urllib.request
 from playwright.sync_api import sync_playwright
@@ -11,9 +11,9 @@ def check(c, label):
     if not c: fails.append(label)
 PHONE, SMALL, DESK = (390, 664), (360, 600), (1280, 720)
 MEASURE = """() => { const W = innerWidth, de = document.documentElement, vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
-  const bt = [...document.querySelectorAll('.mys button')].filter(vis).filter(b => !b.classList.contains('small')), small = bt.filter(b => b.getBoundingClientRect().height < 43.5 || b.getBoundingClientRect().width < 43.5).map(b => b.textContent.trim() + b.getBoundingClientRect().width.toFixed(0) + 'x' + b.getBoundingClientRect().height.toFixed(0));
+  const bt = [...document.querySelectorAll('.mys button, .myx button')].filter(vis).filter(b => !b.classList.contains('small')), small = bt.filter(b => b.getBoundingClientRect().height < 43.5 || b.getBoundingClientRect().width < 43.5).map(b => b.textContent.trim() + b.getBoundingClientRect().width.toFixed(0) + 'x' + b.getBoundingClientRect().height.toFixed(0));
   const cut = bt.filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent.trim().slice(0, 12));
-  const out = [...document.querySelectorAll('.mys *')].filter(vis).filter(e => e.getBoundingClientRect().right > W + 1).length; const tiny = [...document.querySelectorAll('.mys *')].filter(e => vis(e) && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 13).map(e => e.textContent.slice(0, 12));
+  const out = [...document.querySelectorAll('.mys *, .myx *')].filter(vis).filter(e => e.getBoundingClientRect().right > W + 1).length; const tiny = [...document.querySelectorAll('.mys *, .myx *')].filter(e => vis(e) && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 13).map(e => e.textContent.slice(0, 12));
   return { sx: Math.max(de.scrollWidth, document.body.scrollWidth) - W, out, small, tiny, cut }; }"""
 
 with sync_playwright() as pw:
@@ -56,29 +56,30 @@ with sync_playwright() as pw:
 
     # ── 各自調查：共犯、限時、檔案頁（兩個場景） ──
     for scene, size, level, talk in (("manor", PHONE, "normal", ""), ("train", SMALL, "hard", "1")):
-        ps, code = lobby([size], "mystery", [("setCaseScene", scene), ("setCaseTalk", talk), ("setCaseHelper", "1"), ("setCaseLv", level), ("setCaseLimit", "10")]); a = ps[0]; shot(a, "o_lobby_" + scene); start(ps, ".mys .my-offer")
-        check(until(lambda: re.search("剩下 (9|10) 分", a.inner_text(".my-stat"))), "看得到剩下幾分幾秒：" + a.inner_text(".my-stat").replace("\n", " ")); measure(a, scene + " 線索頁")
-        while a.locator(".my-offer:not([disabled])").count() and a.locator(".my-got li").count() < 7:
-            n = a.locator(".my-got li").count(); a.locator(".my-offer").first.click(); a.locator(".my-offer.on").click(); until(lambda: a.locator(".my-got li").count() == n + 1)
-        check(all("費用" in x and "・" in x for x in a.locator(".my-got small").all_inner_texts()), "取得的線索標示種類和費用：" + a.locator(".my-got small").first.inner_text()); shot(a, "o_clues_" + scene)
+        ps, code = lobby([size], "mystery", [("setCaseScene", scene), ("setCaseTalk", talk), ("setCaseHelper", "1"), ("setCaseLv", level), ("setCaseLimit", "10")]); a = ps[0]; shot(a, "o_lobby_" + scene); start(ps, ".myx .of")
+        check(until(lambda: re.search(r"(09|10):\d\d", a.inner_text(".myx .hd .tm"))), "看得到剩下幾分幾秒：" + a.inner_text(".myx .hd .sts").replace("\n", " ")); measure(a, scene + " 線索頁")
+        while a.locator(".myx .of:not([disabled])").count() and a.locator(".myx .cl .cc").count() < 7:
+            n = a.locator(".myx .cl .cc").count(); a.locator(".myx .of:not([disabled])").first.click(); a.locator(".myx .of.on").click(); until(lambda: a.locator(".myx .cl .cc").count() == n + 1)
+        check(all(" 點" in x and "・" in x for x in a.locator(".myx .cc small").all_inner_texts()), "取得的線索標示種類和費用：" + a.locator(".myx .cc small").first.inner_text()); shot(a, "o_clues_" + scene)
         tab(a, "note"); N = 5 if scene == "train" else 4; w, r0 = ("Q1", "T2") if scene == "train" else ("O1", "H"); p0, r1 = ("P1", "T1") if scene == "train" else ("A", "L")
         def mark(k, n):
             for _ in range(n): a.click('[data-a="x.note"][data-v="%s"]' % k)
         mark("p:" + p0 + r1, 2); mark("o:" + w + r0, 2); mark("r:" + r0, 2); mark("p:" + p0 + r0, 1); mark("h:none", 1)
         if scene == "train": mark("e:T5", 2)
         check(a.locator('[data-v^="h:"]').count() == 5, "筆記有共犯一列（沒有＋四個人）"); measure(a, scene + " 筆記頁"); shot(a, "o_notes_" + scene)
-        tab(a, "file"); check(a.locator(".my-room").count() == N and a.locator(".my-cast .my-offer").count() == 4, "檔案頁：%d 個地點、4 個人物" % N)
-        rooms = a.locator(".my-room").all_inner_texts(); check(rooms[0].count("\n") == 1 and "案發地點" in rooms[1] and len([x for x in rooms if "\n" in x]) == (3 if scene == "train" else 2), "地圖只出現自己標 ○ 的內容：" + "｜".join(rooms).replace("\n", "/"))
+        tab(a, "file"); check(a.locator(".myx .rmt").count() == N and a.locator(".myx .pps:not(.ob) .pp").count() == 4, "檔案頁：%d 個地點、4 個人物" % N)
+        rooms = [x.get_attribute("aria-label") for x in a.locator(".myx .rmt").all()]; marked = [x for x in rooms if "你標了" in x]
+        check("你標了" in rooms[0] and "案發地點" in rooms[1] and len(marked) == (3 if scene == "train" else 2) and a.locator(".myx .rmt .mks img").count() == 2, "地圖只出現自己標 ○ 的內容：" + "｜".join(rooms))
         measure(a, scene + " 檔案頁"); shot(a, "o_file_" + scene); texts = a.evaluate("() => window.MK_UI.S().party.mine.clues.map(c => [c.text, c.subjects])")
-        for k in [a.locator('[data-a="x.look"]').nth(i).get_attribute("data-v") for i in range(a.locator('[data-a="x.look"]').count())]:
-            a.click('[data-a="x.look"][data-v="%s"]' % k); want = sorted(t for t, s in texts if k in s); got = sorted([y for y in x.split("\n") if y.endswith("。") or y.endswith("」")][-1] for x in a.locator(".my-file li").all_inner_texts())
+        for k in [a.locator('.myx .mp [data-a="x.look"]').nth(i).get_attribute("data-v") for i in range(a.locator('.myx .mp [data-a="x.look"]').count())]:
+            a.locator('.myx .mp [data-a="x.look"][data-v="%s"]' % k).click(); want = sorted(t for t, s in texts if k in s); got = sorted(a.locator(".myx .fl .cg .cc p").all_inner_texts())
             if [g for g in got] != want: check(False, k + " 的線索清單不對 " + str(got) + str(want)); break
         else: check(True, "每個人物、地點、物件、共犯，都列出手上提到它的線索")
-        a.click('[data-a="x.look"][data-v="person:%s"]' % p0); check("有相同動機的人" in a.inner_text(".my-file"), "人物檔案列出動機和有相同動機的人"); measure(a, scene + " 人物檔案"); shot(a, "o_person_" + scene)
-        a.click('[data-a="x.look"][data-v="room:%s"]' % r0); check("隔壁是" in a.inner_text(".my-file"), "地點檔案列出隔壁"); measure(a, scene + " 地點檔案")
+        a.locator('.myx .mp [data-a="x.look"][data-v="person:%s"]' % p0).click(); check("有相同動機的人" in a.inner_text(".myx .lh"), "人物檔案列出動機和有相同動機的人"); measure(a, scene + " 人物檔案"); shot(a, "o_person_" + scene)
+        a.locator('.myx .mp [data-a="x.look"][data-v="room:%s"]' % r0).click(); check("隔壁是" in a.inner_text(".myx .lh"), "地點檔案列出隔壁"); measure(a, scene + " 地點檔案")
         t = R(a, "r.ms.file.truth"); accuse(a, t); check(a.locator('[data-a="x.accuse"][disabled]').count() == 1, "沒選共犯不能送出"); ch = a.locator('[data-a="x.sel"][data-v^="helper:"]'); check(ch.count() == 2 and "沒有共犯" in ch.first.inner_text(), "共犯只列出動機相同的人：" + "、".join(ch.all_inner_texts()))
         bad = [x.get_attribute("data-v") for x in ch.all() if x.get_attribute("data-v") != "helper:" + t["accompliceId"]][0]; a.click('[data-v="%s"]' % bad); measure(a, scene + " 指控"); shot(a, "o_accuse_" + scene); a.click('[data-a="x.accuse"]')
-        check(until(lambda: "指控失敗 1" in a.inner_text(".my-stat")), "只有共犯錯，也算指控失敗"); a.evaluate(toast_off)
+        check(until(lambda: "失敗1" in a.inner_text(".myx .hd .sts").replace("\n", "").replace(" ", "")), "只有共犯錯，也算指控失敗"); a.evaluate(toast_off)
         if scene == "manor": accuse(a, t); a.click('[data-a="x.sel"][data-v="helper:%s"]' % t["accompliceId"]); a.click('[data-a="x.accuse"]'); check(until(lambda: a.locator(".my-sol").count() == 1) and "共犯" in a.inner_text(".my-sol .my-say"), "解答寫出共犯：" + a.inner_text(".my-sol .my-say")); a.locator(".mys details summary").first.click(); measure(a, "結算"); shot(a, "o_solution")
         else:
             a.evaluate("() => window.MK_TEST_ROOM((r) => { r.setTimer(1500, 'my_limit'); })"); check(until(lambda: a.locator(".my-sol").count() == 1) and "這個案件的解答" in a.inner_text(".mys .head"), "時間到：直接結算，公布解答"); shot(a, "o_timeup", False)

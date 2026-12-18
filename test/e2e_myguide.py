@@ -1,4 +1,4 @@
-"""霧港宅邸・步驟提示瀏覽器測試：第一次玩的操作教學，以及「現在要做什麼」跟著進度改變。
+"""霧港宅邸・步驟提示瀏覽器測試：第一次玩的操作教學，以及「現在要做什麼」跟著進度改變。各自調查是新的整頁畫面（.myx），交換線索還是舊畫面（.mys）。
 先執行 bun test/fakefb.js 8800 /tmp/mk2dist（同其他 e2e），再 python3 test/e2e_myguide.py [截圖資料夾]"""
 import json, os, re, sys, time, urllib.request
 from playwright.sync_api import sync_playwright
@@ -11,9 +11,9 @@ def check(c, label):
     if not c: fails.append(label)
 PHONE, SMALL, DESK = (390, 664), (360, 600), (1280, 720)
 MEASURE = """() => { const W = innerWidth, de = document.documentElement, vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
-  const bt = [...document.querySelectorAll('.mys button')].filter(vis).filter(b => !b.classList.contains('small')), small = bt.filter(b => b.getBoundingClientRect().height < 43.5 || b.getBoundingClientRect().width < 43.5).map(b => b.textContent.trim() + b.getBoundingClientRect().width.toFixed(0) + 'x' + b.getBoundingClientRect().height.toFixed(0));
+  const bt = [...document.querySelectorAll('.mys button, .myx button')].filter(vis).filter(b => !b.classList.contains('small')), small = bt.filter(b => b.getBoundingClientRect().height < 43.5 || b.getBoundingClientRect().width < 43.5).map(b => b.textContent.trim() + b.getBoundingClientRect().width.toFixed(0) + 'x' + b.getBoundingClientRect().height.toFixed(0));
   const cut = bt.filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent.trim().slice(0, 12));
-  const out = [...document.querySelectorAll('.mys *')].filter(vis).filter(e => e.getBoundingClientRect().right > W + 1).length; const tiny = [...document.querySelectorAll('.mys *')].filter(e => vis(e) && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 13).map(e => e.textContent.slice(0, 12));
+  const out = [...document.querySelectorAll('.mys *, .myx *')].filter(vis).filter(e => e.getBoundingClientRect().right > W + 1).length; const tiny = [...document.querySelectorAll('.mys *, .myx *')].filter(e => vis(e) && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 13).map(e => e.textContent.slice(0, 12));
   return { sx: Math.max(de.scrollWidth, document.body.scrollWidth) - W, out, small, tiny, cut }; }"""
 
 with sync_playwright() as pw:
@@ -54,28 +54,28 @@ with sync_playwright() as pw:
     toast_off = "() => { const e = document.getElementById('toast'); if (e) e.style.display = 'none'; }"
     def tab(p, t): p.click('[data-a="x.tab"][data-v=%s]' % t)
 
-    def now(p): return p.inner_text(".mys .tb-now h2").strip()
+    def now(p): return p.inner_text(".myx .nw h2, .myx .tr h2, .mys .tb-now h2").strip()
     def say(p, t, label, ms=6000): check(until(lambda: t in now(p), ms), label + "：" + now(p))
-    def framed(p): return p.evaluate("() => { const t = document.querySelector('.mys .my-tour'), o = [...document.querySelectorAll('.mys *')].filter(e => getComputedStyle(e).outlineStyle === 'solid' && parseFloat(getComputedStyle(e).outlineWidth) === 3)[0]; if (!t || !o) return null; const a = t.getBoundingClientRect(), b = o.getBoundingClientRect(); return { cls: o.className, top: b.top >= -1 && b.top < innerHeight - 60, clear: b.top >= a.bottom - 1 || b.bottom <= a.top + 1 || getComputedStyle(o).position === 'sticky', card: a.top >= -1 && a.bottom <= innerHeight }; }")
+    def framed(p): return p.evaluate("() => { const t = document.querySelector('.mys .my-tour, .myx .tr'), o = [...document.querySelectorAll('.mys *, .myx *')].filter(e => getComputedStyle(e).outlineStyle === 'solid' && parseFloat(getComputedStyle(e).outlineWidth) === 3)[0]; if (!t || !o) return null; const a = t.getBoundingClientRect(), b = o.getBoundingClientRect(); return { cls: o.className, top: b.top >= -1 && b.top < innerHeight - 60, clear: b.top >= a.bottom - 1 || b.bottom <= a.top + 1 || getComputedStyle(o).position === 'sticky', card: a.top >= -1 && a.bottom <= innerHeight }; }")
     def walk(p, label, wants):
         for i, w in enumerate(wants):
             p.wait_for_timeout(250); f = framed(p); check(bool(f) and w in f["cls"] and f["top"] and f["clear"] and f["card"], "%s 教學 %d／4：框出「%s」，卡片和它同時看得到 %s" % (label, i + 1, w, "" if f and f["top"] and f["clear"] and f["card"] else json.dumps(f))); measure(p, "%s 教學 %d" % (label, i + 1)); shot(p, "g_%s_%d" % (label, i + 1), False)
-            p.locator('.my-tour .btn.primary').click()
-        check(until(lambda: p.locator(".my-tour").count() == 0), label + "：教學結束")
+            p.locator('.my-tour .btn.primary, .myx .tr .b1').click()
+        check(until(lambda: p.locator(".my-tour, .myx .tr").count() == 0), label + "：教學結束")
 
     # ── 各自調查：第一次玩 ──
     for size, scene in ((PHONE, "manor"), (SMALL, "train")):
-        L = "各自" + str(size[0]); ps, code = lobby([size], "mystery", [("setCaseScene", scene), ("setCaseHelper", "1"), ("setCaseLv", "easy")]); a = ps[0]; check("1～8 人" in a.inner_text(".now .gtags") and "人也能玩" not in a.inner_text(".now"), L + "：等待室的人數寫成幾到幾：" + a.inner_text(".now .gtags")); start(ps, ".mys .my-offer")
-        check(a.locator(".my-tour").count() == 1, L + "：第一次玩會出現教學"); walk(a, L, ["my-offers", "my-tbl", "my-map", "my-acc-go"])
-        say(a, "先取得一張線索", L + " 開始"); a.locator(".my-offer").first.click(); say(a, "再點一次，就取得線索", L + " 選了一張"); a.locator(".my-offer.on").click(); say(a, "把線索記到筆記", L + " 拿到第一張"); measure(a, L + " 提示列"); shot(a, "g_%s_note" % L, False)
-        a.click(".my-jump"); say(a, "把線索記到格子裡", L + " 捷徑開筆記"); R0 = [r["id"] for r in a.evaluate("() => window.MK_UI.S().party.rooms")]; P0 = a.evaluate("() => window.MK_UI.S().party.people.map(p => [p.id, p.m[0]])"); W0 = a.evaluate("() => window.MK_UI.S().party.weapons[0].id")
+        L = "各自" + str(size[0]); ps, code = lobby([size], "mystery", [("setCaseScene", scene), ("setCaseHelper", "1"), ("setCaseLv", "easy")]); a = ps[0]; check("1～8 人" in a.inner_text(".now .gtags") and "人也能玩" not in a.inner_text(".now"), L + "：等待室的人數寫成幾到幾：" + a.inner_text(".now .gtags")); start(ps, ".myx .of")
+        check(a.locator(".myx .tr").count() == 1, L + "：第一次玩會出現教學"); walk(a, L, ["of-g", "tbs", "mp", "ac-go"])
+        say(a, "先取得一張線索", L + " 開始"); a.locator(".myx .of").first.click(); say(a, "再點一次，就取得線索", L + " 選了一張"); a.locator(".myx .of.on").click(); say(a, "把新線索記到筆記", L + " 拿到第一張"); measure(a, L + " 提示列"); shot(a, "g_%s_note" % L, False)
+        a.click(".myx .jp"); check(until(lambda: a.locator(".myx .nt .tbs").count() == 1 and a.locator(".myx .jp").count() == 0), L + "：捷徑開筆記：" + now(a)); R0 = [r["id"] for r in a.evaluate("() => window.MK_UI.S().party.rooms")]; P0 = a.evaluate("() => window.MK_UI.S().party.people.map(p => [p.id, p.m[0]])"); W0 = a.evaluate("() => window.MK_UI.S().party.weapons[0].id")
         a.click('[data-a="x.note"][data-v="p:%s%s"]' % (P0[0][0], R0[0])); say(a, "繼續整理筆記", L + " 記了一格"); a.click('[data-a="x.tab"][data-v=clue]'); say(a, "取得下一張線索", L + " 回到線索頁"); a.click('[data-a="x.tab"][data-v=file]'); say(a, "對照地圖和人物", L + " 檔案頁")
-        a.reload(); a.wait_for_selector(".mys .tb-now", timeout=12000); check(a.locator(".my-tour").count() == 0, L + "：看過就不再自動出現"); a.click('[data-a="x.tab"][data-v=note]')
+        a.reload(); a.wait_for_selector(".myx .nw", timeout=12000); check(a.locator(".myx .tr").count() == 0, L + "：看過就不再自動出現"); a.click('[data-a="x.tab"][data-v=note]')
         for k in ("r:" + R0[1], "w:" + W0, "m:" + P0[0][0] + P0[0][1], "h:none"): [a.click('[data-a="x.note"][data-v="%s"]' % k) for _ in range(2)]
-        say(a, "可以提出指控", L + " 筆記每一項都標 ○"); a.click(".my-acc-go button"); say(a, "選兇手", L + " 指控第一項"); t = R(a, "r.ms.file.truth"); other = [p for p in P0 if p[0] != t["culpritId"]][0]
+        say(a, "可以提出指控", L + " 筆記每一項都標 ○"); a.click("#myb-acc"); say(a, "選兇手", L + " 指控第一項"); t = R(a, "r.ms.file.truth"); other = [p for p in P0 if p[0] != t["culpritId"]][0]
         for k, v, w in (("who", other[0], "選動機"), ("why", other[1], "選使用的物件"), ("what", W0, "選案發地點"), ("where", R0[0], "選共犯"), ("helper", "none", "確認下面那句話")): a.click('[data-a="x.sel"][data-v="%s:%s"]' % (k, v)); say(a, w, L + " 指控下一項")
         measure(a, L + " 指控"); shot(a, "g_%s_accuse" % L, False); a.click('[data-a="x.accuse"]'); say(a, "回頭檢查線索和筆記", L + " 指控錯誤"); a.evaluate(toast_off)
-        a.click('[data-a="x.tab"][data-v=rule]'); a.click('[data-a="x.tour"]'); check(until(lambda: a.locator(".my-tour").count() == 1), L + "：規則頁可以再看一次教學"); a.click('.my-tour [data-v=end]'); check(a.locator(".my-tour").count() == 0, L + "：可以跳過"); a.context.close()
+        a.click('[data-a="x.tab"][data-v=rule]'); a.click('[data-a="x.tour"]'); check(until(lambda: a.locator(".myx .tr").count() == 1), L + "：規則頁可以再看一次教學"); a.click('.myx .tr [data-v=end]'); check(a.locator(".myx .tr").count() == 0, L + "：可以跳過"); a.context.close()
 
     # ── 交換線索：兩個人，簡單與進階 ──
     for adv in (False, True):
