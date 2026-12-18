@@ -2617,9 +2617,274 @@ body.lt-on { background: #3a111d; padding: 0; } body.lt-on::before, body.lt-on::
   .ltx .ac.l { gap: calc(var(--u) * 20); } .ltx .lk2 { font-size: var(--f17); } .ltx .lk2 button { font-size: var(--f17); min-height: max(44px, calc(var(--u) * 52)); } .ltx .lt.lp tbody th { font-size: var(--f15); } .ltx .lt.lp img { width: calc(var(--u) * 40); height: calc(var(--u) * 40); }
 }
 @media (prefers-reduced-motion: reduce) { .ltx *, .ltx *::before, .ltx *::after { animation: none !important; transition: none !important; } }
+/* 詐賭巫師：1930 年代橡皮管卡通、夜晚賭場的擂台。所有樣式都限制在 .cmx 裡（body 上的開關是 .cmx-on），不影響其他遊戲；外框、按鈕、分隔線都是 CSS，只有插圖用圖片 */
+@font-face { font-family: "CX Serif"; font-weight: 900; font-display: swap; src: url(cheaty/fonts/serif-900.woff2?v=9d440929) format("woff2"); }
+@font-face { font-family: "CX Serif"; font-weight: 700; font-display: swap; src: url(cheaty/fonts/serif-700.woff2?v=9d440929) format("woff2"); }
+
+/* --u 是一個設計像素：手機以 390×664、電腦以 1280×720 為準等比放大縮小，文字另外守住最小值（輔助 13、內文 15） */
+.cmx {
+  --u: clamp(.88px, min(100vw / 390, 100vh / 664), 1.62px); --u: clamp(.88px, min(100vw / 390, 100dvh / 664), 1.62px);
+  --navy: #141b40; --navyd: #0b1030; --felt: #155240; --feltd: #0c3327; --cream: #fbefd2; --cream2: #f1dfb4; --ink: #1c1510; --gold: #f4c332; --goldd: #b97f10; --red: #b8281f; --redd: #7e1813; --yel: #ffe14a; --grn: #1c6e43; --blu: #263a86; --pur: #4a2a86;
+  --f13: max(13px, calc(var(--u) * 13)); --f15: max(15px, calc(var(--u) * 15)); --f17: max(16px, calc(var(--u) * 17)); --f20: max(17px, calc(var(--u) * 20));
+  --line: 3px; --ring: 0 0 0 2px var(--gold), 0 0 0 4px var(--ink);
+  color: var(--cream); font: 700 var(--f15)/1.35 "CX Serif", "Noto Serif TC", "Noto Serif CJK TC", "Songti TC", "PMingLiU", serif; font-variant-numeric: lining-nums; letter-spacing: 0; text-align: left;
+}
+@media (min-width: 1000px) and (min-height: 560px) { .cmx { --u: clamp(.78px, min(100vw / 1280, 100vh / 720), 1.75px); --u: clamp(.78px, min(100vw / 1280, 100dvh / 720), 1.75px); } }
+.cmx *, .cmx *::before, .cmx *::after { box-sizing: border-box; }
+.cmx button { font: inherit; color: inherit; background: none; border: 0; border-radius: 0; padding: 0; margin: 0; cursor: pointer; text-align: inherit; text-shadow: none; box-shadow: none; letter-spacing: inherit; -webkit-tap-highlight-color: transparent; touch-action: manipulation; } .cmx button:disabled { cursor: default; opacity: 1; }
+.cmx h1, .cmx h2, .cmx h3, .cmx h4, .cmx p, .cmx ul, .cmx ol { margin: 0; padding: 0; font-size: inherit; letter-spacing: 0; } .cmx i, .cmx em { font-style: normal; } .cmx small { font-size: var(--f13); } .cmx img { display: block; flex: none; -webkit-user-select: none; user-select: none; }
+.cmx b, .cmx strong, .cmx h1, .cmx h2, .cmx h3, .cmx h4 { font-weight: 900; }
+.cmx .ci { width: 1.2em; height: 1.2em; flex: none; } .cmx :focus-visible { outline: 3px solid #8fe3ff; outline-offset: 2px; } .cmx [tabindex="-1"]:focus { outline: none; }
+body.cmx-on { background: #0b1030; padding: 0; } body.cmx-on::before, body.cmx-on::after { display: none; } .cmx-on #banner, .cmx-on #turnTip { display: none !important; } .cmx-on #app { max-width: none; padding: 0; margin: 0; }
+.cmx-on .toast { background: #fbefd2; color: #1c1510; border: 3px solid #1c1510; border-radius: 12px; box-shadow: 0 0 0 2px #f4c332, 0 0 0 4px #1c1510; bottom: calc(150px + env(safe-area-inset-bottom)); } .cmx-on .update-bar { position: static; margin: 0; border-radius: 0; background: #263a86; border: 0; border-bottom: 2px solid #f4c332; color: #fbefd2; box-shadow: none; }
+
+/* ── 小標籤、按鈕 ── */
+.cmx .tg { display: inline-flex; align-items: center; justify-content: center; gap: .25em; white-space: nowrap; font-size: var(--f13); line-height: 1.15; min-height: calc(var(--u) * 22); padding: calc(var(--u) * 2) calc(var(--u) * 8); border: 2px solid var(--ink); border-radius: 99px; background: var(--cream); color: var(--ink); font-weight: 900; }
+.cmx .tg.y { background: var(--yel); } .cmx .tg.r { background: var(--red); color: #fff7e8; } .cmx .tg.o { background: #cfc6b2; color: #2a231b; } .cmx .tg.g { background: #7fe0a0; } .cmx .tg.n { background: var(--cream); color: #9a1b14; } .cmx .tg .ci { width: 1.1em; height: 1.1em; }
+.cmx .go { display: flex; align-items: center; justify-content: center; min-height: max(44px, calc(var(--u) * 58)); padding: calc(var(--u) * 4) calc(var(--u) * 16); border: var(--line) solid var(--ink); border-radius: 99px; background: linear-gradient(#ffe896, var(--gold) 55%, #e0a11c); color: var(--ink); font-weight: 900; font-size: var(--f20); line-height: 1.2; text-align: center; box-shadow: inset 0 calc(var(--u) * -4) 0 rgba(120, 70, 0, .28), inset 0 calc(var(--u) * 3) 0 rgba(255, 255, 255, .55), 0 calc(var(--u) * 4) 0 var(--ink); transition: transform .12s; }
+.cmx .go > span { word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; } .cmx .go:not(:disabled):active { transform: translateY(calc(var(--u) * 3)); }
+.cmx .go:disabled { background: #d9cfb6; color: #3c3326; box-shadow: inset 0 calc(var(--u) * -3) 0 rgba(0, 0, 0, .1); font-size: var(--f17); }
+.cmx .bt2 { display: flex; align-items: center; justify-content: center; gap: .3em; min-height: max(44px, calc(var(--u) * 48)); padding: 0 calc(var(--u) * 10); border: var(--line) solid var(--ink); border-radius: 99px; font-weight: 900; font-size: var(--f17); line-height: 1.15; text-align: center; white-space: nowrap; box-shadow: inset 0 calc(var(--u) * -3) 0 rgba(0, 0, 0, .22), 0 calc(var(--u) * 3) 0 var(--ink); transition: transform .12s; }
+.cmx .bt2.gd { background: linear-gradient(#fff0b8, #f6d36a); color: var(--ink); } .cmx .bt2.gd.on { background: #8fe3ff; } .cmx .bt2.rd2 { background: linear-gradient(#d8443a, var(--red)); color: #fff7e8; } .cmx .bt2.rd2.on { background: var(--redd); }
+.cmx .bt2:disabled { background: #6e6a60; color: #f3ead6; box-shadow: none; } .cmx .bt2:not(:disabled):active { transform: translateY(calc(var(--u) * 2)); }
+
+/* ── 整頁 ── */
+.cmx.cxa { position: relative; display: flex; flex-direction: column; height: 100vh; height: 100dvh; min-height: 540px; overflow: hidden; background: var(--navyd); padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); isolation: isolate; }
+.cmx .bg { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(11, 16, 48, .55) 0, rgba(11, 16, 48, 0) 30%, rgba(11, 16, 48, 0) 70%, rgba(11, 16, 48, .5) 100%), url(cheaty/img/arena.webp?v=9d440929) 50% 42% / cover no-repeat; }
+/* 標題列 */
+.cmx .hd { flex: none; position: relative; display: flex; align-items: center; gap: calc(var(--u) * 10); height: max(44px, calc(var(--u) * 48)); margin: calc(var(--u) * 6) calc(var(--u) * 10) 0; padding: 0 calc(var(--u) * 4) 0 calc(var(--u) * 18); background: linear-gradient(#1d2658, var(--navy)); border: var(--line) solid var(--ink); border-radius: calc(var(--u) * 14); box-shadow: var(--ring), 0 calc(var(--u) * 5) 0 rgba(0, 0, 0, .35); }
+.cmx .hd h1 { font-size: calc(var(--u) * 26); line-height: 1; white-space: nowrap; color: var(--cream); letter-spacing: .04em; text-shadow: 0 2px 0 var(--ink); } .cmx .hd .dm { width: calc(var(--u) * 10); height: calc(var(--u) * 10); background: var(--gold); transform: rotate(45deg); flex: none; border: 1.5px solid var(--ink); }
+.cmx .hd .rd { font-size: var(--f17); white-space: nowrap; color: var(--cream); }
+.cmx .hd .ph { flex: 1; display: flex; justify-content: center; min-width: 0; } .cmx .hd .ph span { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: calc(var(--u) * 3) calc(var(--u) * 26); background: var(--cream); color: var(--ink); border: 2.5px solid var(--ink); border-radius: 99px; font-size: var(--f20); font-weight: 900; line-height: 1.2; }
+.cmx .hd .ph.my span { background: var(--yel); box-shadow: 0 0 calc(var(--u) * 14) rgba(255, 225, 74, .55); }
+.cmx .tm { display: inline-flex; align-items: center; gap: .3em; font-size: var(--f20); color: var(--cream); white-space: nowrap; font-variant-numeric: tabular-nums; } .cmx .tm.low { color: #ffb4a8; } .cmx .tm.low b { animation: cx-tick 1s steps(2) infinite; } @keyframes cx-tick { 50% { opacity: .55; } }
+.cmx .mb { width: 44px; height: 44px; display: grid; place-items: center; color: var(--gold); flex: none; } .cmx .mb .ci { width: calc(var(--u) * 28); height: calc(var(--u) * 28); }
+/* 裁判和其他玩家 */
+.cmx .tp { flex: none; display: flex; gap: calc(var(--u) * 12); margin: calc(var(--u) * 10) calc(var(--u) * 12) 0; }
+.cmx .jd { flex: none; display: flex; align-items: center; gap: calc(var(--u) * 10); width: calc(var(--u) * 370); padding: calc(var(--u) * 5) calc(var(--u) * 12) calc(var(--u) * 5) calc(var(--u) * 5); background: var(--cream); color: var(--ink); border: var(--line) solid var(--ink); border-radius: calc(var(--u) * 14); box-shadow: var(--ring), 0 calc(var(--u) * 5) 0 rgba(0, 0, 0, .35); }
+.cmx .jp { flex: none; width: calc(var(--u) * 74); height: calc(var(--u) * 74); border-radius: 50%; border: var(--line) solid var(--ink); background: radial-gradient(#ffd9b0, #e94f3f 70%); box-shadow: 0 0 0 2px var(--gold), 0 0 0 4px var(--ink); overflow: hidden; display: grid; place-items: end center; } .cmx .jp img { width: 92%; height: 92%; object-fit: contain; object-position: 50% 100%; }
+.cmx .jt { display: flex; flex-direction: column; gap: calc(var(--u) * 3); min-width: 0; } .cmx .jn { font-size: var(--f20); line-height: 1.15; } .cmx .jl { display: inline-flex; align-items: center; gap: .4em; font-size: var(--f15); } .cmx .jl b { display: inline-grid; place-items: center; min-width: 1.9em; height: 1.6em; padding: 0 .35em; border-radius: 99px; background: var(--ink); color: var(--yel); font-size: var(--f17); }
+.cmx .jt .tgs { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 5); }
+.cmx .ops { flex: 1; min-width: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: calc(var(--u) * 10); align-items: stretch; }
+.cmx .op { position: relative; display: grid; grid-template-columns: auto auto 1fr; grid-template-rows: auto auto; align-content: center; column-gap: calc(var(--u) * 10); row-gap: calc(var(--u) * 4); padding: calc(var(--u) * 6) calc(var(--u) * 12); min-width: 0; background: var(--cream); color: var(--ink); border: var(--line) solid var(--ink); border-radius: calc(var(--u) * 14); box-shadow: 0 calc(var(--u) * 5) 0 rgba(0, 0, 0, .35); }
+.cmx .op .on1 { grid-column: 1 / -1; font-size: var(--f17); line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: calc(var(--u) * 60); } .cmx .op .tg { position: absolute; top: calc(var(--u) * 6); right: calc(var(--u) * 8); }
+.cmx .op.on { background: #fff6c2; box-shadow: 0 0 0 3px var(--yel), 0 0 0 5px var(--ink), 0 0 calc(var(--u) * 18) rgba(255, 225, 74, .6); } .cmx .op.pst { background: #d8d0bd; }
+.cmx .cn, .cmx .hcn { display: inline-flex; align-items: center; gap: .25em; font-size: var(--f15); white-space: nowrap; } .cmx .cn img { width: calc(var(--u) * 24); height: auto; } .cmx .cn b, .cmx .op .hcn b { font-size: var(--f17); }
+.cmx .op .hcn { display: inline-flex; align-items: center; gap: .25em; white-space: nowrap; } .cmx .fan { position: absolute; right: calc(var(--u) * 14); bottom: calc(var(--u) * 10); display: flex; } .cmx .fan i { width: calc(var(--u) * 26); height: calc(var(--u) * 36); margin-left: calc(var(--u) * -14); border: 2px solid var(--ink); border-radius: calc(var(--u) * 4); background: var(--blu) radial-gradient(circle, var(--gold) 22%, transparent 26%); box-shadow: inset 0 0 0 2px var(--gold); transform: rotate(calc((var(--k, 0) - 3) * 4deg)); } .cmx .fan i:nth-child(2) { --k: 1; } .cmx .fan i:nth-child(3) { --k: 2; } .cmx .fan i:nth-child(4) { --k: 3; } .cmx .fan i:nth-child(5) { --k: 4; } .cmx .fan i:nth-child(6) { --k: 5; } .cmx .fan i:nth-child(7) { --k: 6; } .cmx .fan i:nth-child(8) { --k: 7; } .cmx .ops.n4 .fan, .cmx .ops.n5 .fan { display: none; } .cmx .bk { display: inline-block; width: calc(var(--u) * 15); height: calc(var(--u) * 20); border: 2px solid var(--ink); border-radius: 3px; background: var(--blu) radial-gradient(circle, var(--gold) 28%, transparent 32%); }
+/* 最近的事 */
+.cmx .ev { flex: none; align-self: center; display: flex; align-items: center; gap: calc(var(--u) * 8); max-width: calc(100% - var(--u) * 24); margin: calc(var(--u) * 9) auto 0; padding: calc(var(--u) * 3) calc(var(--u) * 18) calc(var(--u) * 3) calc(var(--u) * 4); background: var(--cream); color: var(--ink); border: var(--line) solid var(--ink); border-radius: 99px; box-shadow: 0 calc(var(--u) * 4) 0 rgba(0, 0, 0, .35); animation: cx-in .35s ease-out backwards; }
+.cmx .ev .el { flex: none; padding: 0 calc(var(--u) * 10); background: var(--red); color: #fff7e8; border-radius: 99px; font-size: var(--f13); line-height: 1.6; } .cmx .ev .et { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--f17); min-width: 0; }
+@keyframes cx-in { from { opacity: 0; transform: translateY(-30%); } }
+
+/* ── 擂台上的鬥士 ── */
+.cmx .ar { flex: 1 1 0; min-height: 0; display: flex; align-items: flex-end; padding: 0 calc(var(--u) * 14) calc(var(--u) * 6); }
+.cmx .fs { flex: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: calc(var(--u) * 12); align-items: end; height: 100%; }
+.cmx .fw { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: calc(var(--u) * 5); min-width: 0; height: 100%; }
+.cmx .fx { position: relative; flex: 1 1 0; min-height: 0; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: calc(var(--u) * 4); color: var(--ink); text-align: center; }
+.cmx .fa { position: relative; flex: 1 1 0; min-height: calc(var(--u) * 40); width: 100%; display: flex; align-items: flex-end; justify-content: center; } .cmx .fa > img { max-width: 94%; max-height: 100%; width: auto; height: auto; object-fit: contain; filter: drop-shadow(0 calc(var(--u) * 6) 0 rgba(0, 0, 0, .35)); transition: opacity .2s, transform .2s; transform-origin: 50% 100%; }
+.cmx .bet { position: absolute; left: 50%; bottom: calc(var(--u) * -4); transform: translateX(-50%); z-index: 2; display: inline-flex; align-items: center; gap: .2em; padding: 0 calc(var(--u) * 8) 0 0; background: var(--yel); border: 2px solid var(--ink); border-radius: 99px; font-size: var(--f13); white-space: nowrap; box-shadow: 0 calc(var(--u) * 2) 0 var(--ink); } .cmx .bet img { width: calc(var(--u) * 26); height: auto; margin: calc(var(--u) * -3) 0 calc(var(--u) * -3) calc(var(--u) * -4); }
+.cmx .np { position: relative; flex: none; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 2); width: 100%; max-width: calc(var(--u) * 230); padding: calc(var(--u) * 5) calc(var(--u) * 8) calc(var(--u) * 6); background: var(--cream); border: var(--line) solid var(--ink); border-radius: calc(var(--u) * 12); box-shadow: 0 calc(var(--u) * 4) 0 rgba(0, 0, 0, .4); transition: box-shadow .2s, background-color .2s; }
+.cmx .nl { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0 calc(var(--u) * 9); } .cmx .fn { font-size: var(--f20); line-height: 1.2; white-space: nowrap; } .cmx .pv { font-size: var(--f15); white-space: nowrap; }
+.cmx .pv b { font-size: calc(max(17px, var(--u) * 22)); line-height: 1; } .cmx .pz { padding: 0 calc(var(--u) * 8); background: var(--red); color: #fff7e8; border-radius: 99px; font-size: var(--f13); line-height: 1.55; } .cmx .pz b { font-size: var(--f15); }
+.cmx .mn { display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0; padding: 0 calc(var(--u) * 6); border-radius: 99px; font-size: var(--f13); line-height: 1.5; white-space: nowrap; } .cmx .mn b { font-size: var(--f15); margin: 0 .2em; } .cmx .mn.m1 { background: #ffe7a0; color: #5b3a00; } .cmx .mn.m2 { background: #ffd2c9; color: #8f1710; } .cmx .mn .ci { width: 1.05em; height: 1.05em; }
+.cmx .ab { font-size: var(--f13); line-height: 1.3; color: #4b2a86; }
+.cmx .st1 { position: absolute; top: 0; left: 0; right: 0; z-index: 3; display: flex; justify-content: center; pointer-events: none; } .cmx .st1 .tg { max-width: 100%; white-space: normal; text-align: center; box-shadow: 0 calc(var(--u) * 2) 0 var(--ink); }
+/* 選牌之後：可以選的亮起來、不能選的變暗並寫原因、選好的加粗框 */
+.cmx .fx.can .np { box-shadow: 0 0 0 3px var(--yel), 0 0 0 5px var(--ink), 0 0 calc(var(--u) * 20) rgba(255, 225, 74, .75); } .cmx .fx.can .np::after { content: ""; position: absolute; inset: -8px; border-radius: calc(var(--u) * 16); border: 3px solid var(--yel); opacity: 0; animation: cx-glow 1.3s ease-in-out infinite alternate; pointer-events: none; } @keyframes cx-glow { to { opacity: .9; } }
+.cmx .fx.on .np { background: #fff6c2; box-shadow: 0 0 0 4px var(--yel), 0 0 0 7px var(--ink), 0 0 calc(var(--u) * 26) rgba(255, 225, 74, .95); } .cmx .fx.on .np::after { display: none; } .cmx .fx.on .fa > img { transform: scale(1.05); }
+.cmx .fx.dim .fa > img { opacity: .42; } .cmx .fx.dim .np { background: #cfc6b2; }
+.cmx .fx.lk .np { box-shadow: 0 0 0 3px #8fe3ff, 0 0 0 5px var(--ink); }
+.cmx button.fx:not(.can):hover .np { background: #fff8e2; }
+/* 鬥士身上的法術：翻開的、我蓋的（金框和「我」）、偵測看到的（紫框和眼睛）、看不到的牌背疊成一張 */
+.cmx .sps { flex: none; display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: calc(var(--u) * 5); min-height: calc(var(--u) * 46); max-width: 100%; }
+.cmx .sc, .cmx .sh { position: relative; flex: none; display: grid; place-items: center; width: calc(var(--u) * 38); height: calc(var(--u) * 46); border: 2.5px solid var(--ink); border-radius: calc(var(--u) * 7); background: var(--cream); box-shadow: 0 calc(var(--u) * 3) 0 rgba(0, 0, 0, .4); animation: cx-pop .38s cubic-bezier(.3, .9, .4, 1.15) backwards; } .cmx .sc img { width: 82%; height: auto; }
+.cmx .sc.mine { background: #fff1b8; box-shadow: 0 0 0 2px var(--gold), 0 calc(var(--u) * 3) 0 rgba(0, 0, 0, .4); } .cmx .sc.seen { background: #e9defc; box-shadow: 0 0 0 2px #a47be6, 0 calc(var(--u) * 3) 0 rgba(0, 0, 0, .4); }
+.cmx .sc.can { box-shadow: 0 0 0 3px var(--yel), 0 0 calc(var(--u) * 14) rgba(255, 225, 74, .9); } .cmx .sc.on { background: #fff6c2; box-shadow: 0 0 0 4px var(--yel), 0 0 0 6px var(--ink); transform: translateY(calc(var(--u) * -4)); } .cmx .zb { flex: none; display: grid; place-items: center; min-width: 44px; min-height: 44px; } .cmx .zb.on .sc { background: #fff6c2; box-shadow: 0 0 0 4px var(--yel), 0 0 0 6px var(--ink); }
+.cmx .bd { position: absolute; top: calc(var(--u) * -9); right: calc(var(--u) * -9); display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 3px; border: 2px solid var(--ink); border-radius: 99px; font-size: 13px; line-height: 1; } .cmx .bd.bme { background: var(--gold); color: var(--ink); } .cmx .bd.bey { background: #a47be6; color: #fff; } .cmx .bd .ci { width: 14px; height: 14px; }
+.cmx .sh { background: var(--blu); width: auto; padding: 0 calc(var(--u) * 6) 0 0; display: flex; gap: calc(var(--u) * 3); } .cmx .sh img { width: calc(var(--u) * 32); height: auto; margin-left: calc(var(--u) * 2); } .cmx .sh b { color: var(--cream); font-size: var(--f15); }
+.cmx .sps .no { align-self: center; padding: 0 calc(var(--u) * 8); background: rgba(11, 16, 48, .72); border-radius: 99px; font-size: var(--f13); line-height: 1.7; color: #e9dcc0; }
+@keyframes cx-pop { from { opacity: 0; transform: translateY(-60%) scale(.5) rotate(-12deg); } }
+
+/* ── 說明列 ── */
+.cmx .ht { flex: none; align-self: center; max-width: min(calc(100% - var(--u) * 24), calc(var(--u) * 1000)); margin: calc(var(--u) * 4) auto calc(var(--u) * 7); padding: calc(var(--u) * 5) calc(var(--u) * 18); background: rgba(251, 239, 210, .96); color: var(--ink); border: var(--line) solid var(--ink); border-radius: calc(var(--u) * 12); font-size: var(--f15); line-height: 1.4; text-align: center; box-shadow: 0 calc(var(--u) * 4) 0 rgba(0, 0, 0, .35); text-wrap: balance; }
+.cmx .ht em { display: inline-flex; align-items: center; gap: .2em; margin-left: .5em; padding: 0 .5em; border-radius: 99px; font-weight: 900; white-space: nowrap; } .cmx .ht em.w1 { background: #ffe7a0; color: #5b3a00; } .cmx .ht em.w2 { background: #ffd2c9; color: #8f1710; }
+
+/* ── 下方：我、手牌、按鈕 ── */
+.cmx .ft { flex: none; position: relative; display: grid; grid-template-columns: calc(var(--u) * 138) minmax(0, 1fr) calc(var(--u) * 300); gap: calc(var(--u) * 14); align-items: center; height: calc(var(--u) * 186); padding: calc(var(--u) * 14) calc(var(--u) * 14) calc(var(--u) * 12 + env(safe-area-inset-bottom)); background: linear-gradient(var(--felt), var(--feltd)); border-top: var(--line) solid var(--ink); box-shadow: 0 -2px 0 var(--gold), 0 -5px 0 var(--ink); }
+.cmx .me { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 4); }
+.cmx .cav { display: grid; place-items: end center; width: calc(var(--u) * 80); height: calc(var(--u) * 80); border-radius: 50%; border: var(--line) solid var(--ink); background: radial-gradient(circle at 50% 38%, #fff6dc, #f3c95c 78%); box-shadow: var(--ring); overflow: hidden; } .cmx .cav img { width: 96%; height: 96%; object-fit: contain; object-position: 50% 100%; }
+.cmx .mt { margin-top: calc(var(--u) * -18); padding: 0 calc(var(--u) * 18); background: var(--red); color: #fff7e8; border: 2.5px solid var(--ink); border-radius: calc(var(--u) * 8); font-size: var(--f20); line-height: 1.3; position: relative; }
+.cmx .me .cn { color: var(--cream); } .cmx .mb2 { font-size: var(--f13); color: #f8e7bd; text-align: center; line-height: 1.3; }
+/* 手牌 */
+.cmx .hd2 { display: flex; justify-content: center; align-items: flex-end; gap: calc(var(--u) * 8); min-width: 0; height: 100%; padding-top: calc(var(--u) * 10); }
+.cmx .hd2.gone { align-items: center; } .cmx .hd2.gone p { color: var(--cream); font-size: var(--f17); text-align: center; }
+.cmx .hcd { position: relative; flex: 0 1 calc(var(--u) * 112); min-width: 0; height: 100%; max-height: calc(var(--u) * 160); display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 3); padding: calc(var(--u) * 7) calc(var(--u) * 4) calc(var(--u) * 6); background: var(--cream); color: var(--ink); border: var(--line) solid var(--ink); border-radius: calc(var(--u) * 10); box-shadow: inset 0 0 0 calc(var(--u) * 3) var(--cream), inset 0 0 0 calc(var(--u) * 4.5) #caa766, 0 calc(var(--u) * 4) 0 rgba(0, 0, 0, .45); text-align: center; transition: transform .15s, box-shadow .15s; }
+.cmx .hn { display: flex; align-items: center; justify-content: center; gap: 2px; flex-wrap: wrap; width: 100%; font-size: var(--f15); line-height: 1.15; white-space: nowrap; } .cmx .fbt { padding: 0 4px; background: var(--redd); color: #fff7e8; border-radius: 99px; font-size: 13px; line-height: 1.35; }
+.cmx .hr { flex: 1 1 0; min-height: 0; width: 100%; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 3); } .cmx .hi { position: relative; flex: 1 1 0; min-height: calc(var(--u) * 24); width: 100%; } .cmx .hi img { position: absolute; inset: 0; margin: auto; max-width: min(100%, calc(var(--u) * 66)); max-height: 100%; width: auto; height: auto; }
+.cmx .hm { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 2px calc(var(--u) * 5); } .cmx .ty { padding: 0 calc(var(--u) * 7); border-radius: 99px; color: #fff7e8; font-size: var(--f13); line-height: 1.5; } .cmx .t-enchant .ty { background: var(--blu); } .cmx .t-direct .ty { background: var(--red); } .cmx .t-support .ty { background: var(--grn); }
+.cmx .mp { font-size: var(--f13); color: var(--pur); white-space: nowrap; } .cmx .he { font-size: var(--f13); line-height: 1.25; white-space: nowrap; } .cmx .he.pos { color: #11622f; } .cmx .he.neg { color: #9a1b14; } .cmx .he.bn { padding: 0 4px; border: 2px solid #9a1b14; border-radius: 4px; color: #9a1b14; background: #fff8eb; line-height: 1.2; }
+.cmx button.hcd:hover { transform: translateY(calc(var(--u) * -4)); } .cmx .hcd.on { transform: translateY(calc(var(--u) * -12)); background: #fff6c2; box-shadow: inset 0 0 0 calc(var(--u) * 3) #fff6c2, inset 0 0 0 calc(var(--u) * 4.5) #caa766, 0 0 0 4px var(--yel), 0 0 0 6px var(--ink), 0 0 calc(var(--u) * 22) rgba(255, 225, 74, .85); }
+.cmx .hcd.dt.on { box-shadow: inset 0 0 0 calc(var(--u) * 3) #fff6c2, inset 0 0 0 calc(var(--u) * 4.5) #caa766, 0 0 0 4px #8fe3ff, 0 0 0 6px var(--ink); }
+.cmx .rb { position: absolute; top: calc(var(--u) * -22); left: 50%; transform: translateX(-50%); padding: 0 calc(var(--u) * 8); background: var(--red); color: #fff7e8; border: 2px solid var(--ink); border-radius: 99px; font-size: var(--f13); line-height: 1.45; white-space: nowrap; } .cmx .hcd.dt .rb { background: #1b6fa0; }
+.cmx .hcd.ban { background: #d5cdbd; box-shadow: inset 0 0 0 calc(var(--u) * 3) #d5cdbd, 0 calc(var(--u) * 4) 0 rgba(0, 0, 0, .45); } .cmx .hcd.ban .hi img { filter: grayscale(1); opacity: .5; }
+.cmx .stp { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-12deg); padding: 0 4px; border: 2.5px solid #9a1b14; border-radius: 4px; background: rgba(255, 248, 235, .94); color: #9a1b14; font-size: var(--f13); font-weight: 900; line-height: 1.35; white-space: nowrap; }
+/* 按鈕 */
+.cmx .acs { display: flex; flex-direction: column; gap: calc(var(--u) * 12); align-self: center; } .cmx .acs .b2 { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 10); } .cmx .acs .bt2 { font-size: var(--f15); padding: 0 calc(var(--u) * 6); }
+
+/* ── 浮層：選單、規則、音量、對局紀錄 ── */
+.cmx.cxl { position: fixed; inset: 0; z-index: 60; display: grid; place-items: end center; } .cmx .ve { position: absolute; inset: 0; width: 100%; height: 100%; background: rgba(8, 10, 30, .72); }
+.cmx .dg { position: relative; display: flex; flex-direction: column; width: min(100%, calc(var(--u) * 420)); max-height: 92%; background: var(--cream); color: var(--ink); border: var(--line) solid var(--ink); border-bottom: 0; border-radius: calc(var(--u) * 18) calc(var(--u) * 18) 0 0; box-shadow: 0 0 0 2px var(--gold), 0 0 0 4px var(--ink); padding-bottom: env(safe-area-inset-bottom); animation: cx-up .22s ease-out; } @keyframes cx-up { from { opacity: 0; transform: translateY(40px); } }
+.cmx .dh { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: calc(var(--u) * 8) calc(var(--u) * 8) calc(var(--u) * 6) calc(var(--u) * 18); border-bottom: 2px solid var(--ink); } .cmx .dh h3 { font-size: var(--f20); } .cmx .dh button { width: 44px; height: 44px; display: grid; place-items: center; }
+.cmx .db { overflow: auto; padding: calc(var(--u) * 12) calc(var(--u) * 18) calc(var(--u) * 18); display: flex; flex-direction: column; gap: calc(var(--u) * 10); font-size: var(--f15); line-height: 1.55; }
+.cmx .rm { text-align: center; } .cmx .rm b { font-size: var(--f20); letter-spacing: .08em; } .cmx .mu { display: flex; flex-direction: column; gap: calc(var(--u) * 8); }
+.cmx .bt3 { min-height: 48px; border: 2.5px solid var(--ink); border-radius: 99px; background: #fff8e2; font-weight: 900; text-align: center; } .cmx .bt3:active { background: var(--yel); }
+.cmx .ru h4 { font-size: var(--f17); margin-top: calc(var(--u) * 10); } .cmx .ru ol, .cmx .ru ul, .cmx .lo { padding-left: 1.3em; display: flex; flex-direction: column; gap: 4px; } .cmx .lo { font-size: var(--f15); }
+.cmx .vl { color: var(--ink); }
+
+
+/* ── 押注：可以點的鬥士只加淡淡的金框，選好的加粗框並寫押中能拿多少 ── */
+.cmx .fx.pk .np { box-shadow: 0 0 0 2px var(--gold), 0 calc(var(--u) * 4) 0 rgba(0, 0, 0, .4); } .cmx button.fx.pk:hover .np { background: #fff8e2; } .cmx button.fx.pk:hover .fa > img { transform: translateY(calc(var(--u) * -4)); }
+.cmx.s-bet .fw { justify-content: flex-end; } .cmx.s-bet .fx { flex: 1 1 0; }
+/* ── 結算：一隻一隻翻牌（--d 是每個東西出現的時間），翻完才公布獲勝和押注 ── */
+.cmx .sc.rv { animation: cx-flip .5s ease-out var(--d) backwards; }
+.cmx .sc.rv.gone { animation-name: cx-flip, cx-gone; animation-duration: .5s, .4s; animation-delay: var(--d), calc(var(--d) + .9s); animation-fill-mode: backwards, forwards; }
+.cmx .sc.gone::after { content: ""; position: absolute; left: -3px; right: -3px; top: 50%; height: 3px; background: #9a1b14; transform: rotate(-35deg); opacity: 0; animation: cx-show .3s calc(var(--d) + .9s) forwards; }
+.cmx .rq { animation: cx-in .4s ease-out var(--d) backwards; }
+.cmx .sm { position: absolute; left: 50%; top: 46%; z-index: 3; display: inline-flex; align-items: center; gap: .25em; padding: calc(var(--u) * 2) calc(var(--u) * 12); border: 3px solid currentColor; border-radius: calc(var(--u) * 6); background: rgba(255, 248, 235, .95); font-size: var(--f20); font-weight: 900; line-height: 1.25; white-space: nowrap; transform: translate(-50%, -50%) rotate(-12deg); animation: cx-stamp .35s ease-out var(--d) backwards; }
+.cmx .sm.ej { color: #9a1b14; } .cmx .sm.dp { color: var(--pur); } .cmx .sm.wn { top: 12%; color: var(--ink); background: var(--yel); border-color: var(--ink); box-shadow: 0 calc(var(--u) * 3) 0 var(--ink); transform: translate(-50%, -50%) rotate(-4deg); animation-name: cx-stamp2; } .cmx .sm img { width: 1.4em; height: auto; }
+.cmx .fa.ej > img { animation: cx-dim .4s var(--d) forwards; } .cmx .fa.wn > img { animation: cx-win .7s ease-out var(--d) both; }
+.cmx .fx.wn .np::after { content: ""; position: absolute; inset: -7px; border-radius: calc(var(--u) * 16); border: 4px solid var(--yel); box-shadow: 0 0 calc(var(--u) * 22) rgba(255, 225, 74, .95); opacity: 0; animation: cx-show .4s var(--tw) forwards; pointer-events: none; }
+.cmx .ht.hs { display: grid; } .cmx .ht.hs > span { grid-area: 1 / 1; } .cmx .ht .h1 { animation: cx-out .3s var(--d) forwards; } .cmx .ht .h2 { animation: cx-in .4s ease-out var(--d) backwards; }
+@keyframes cx-flip { from { opacity: 0; transform: rotateY(90deg) scale(.8); } }
+@keyframes cx-gone { to { opacity: .4; transform: scale(.86); } }
+@keyframes cx-show { to { opacity: 1; } } @keyframes cx-out { to { opacity: 0; } } @keyframes cx-dim { to { opacity: .35; } }
+@keyframes cx-stamp { from { opacity: 0; transform: translate(-50%, -50%) scale(1.8) rotate(-12deg); } }
+@keyframes cx-stamp2 { from { opacity: 0; transform: translate(-50%, -50%) scale(.4) rotate(-4deg); } }
+@keyframes cx-win { 0% { transform: scale(1); } 45% { transform: scale(1.14) translateY(-4%); } 100% { transform: scale(1.06); } }
+/* 結算時先不劇透：最近的事、玩家的金幣、拿到多少，等翻完牌才換上去 */
+.cmx .lt2 { display: inline-grid; } .cmx .lt2 > span { grid-area: 1 / 1; } .cmx .lt2 .l0 { animation: cx-out .25s var(--d) forwards; } .cmx .lt2 .l1 { animation: cx-in .35s ease-out var(--d) backwards; } .cmx .lt3 { animation: cx-in .35s ease-out var(--d) backwards; }
+.cmx .rwait { grid-area: 1 / 1; align-self: center; justify-self: center; color: var(--cream); font-size: var(--f17); animation: cx-out .3s var(--d) forwards; } .cmx .ft.fr > .rsl { grid-area: 1 / 1; } .cmx .ft.fr > .acs { grid-area: 1 / 2; }
+/* 結算的下方：每個人押了什麼、拿到多少 */
+.cmx .ft.fr { grid-template-columns: minmax(0, 1fr); } .cmx.s-end .ft.fr { grid-template-columns: minmax(0, 1fr) calc(var(--u) * 280); }
+.cmx .rsl { display: grid; grid-template-columns: repeat(var(--rc, 4), minmax(0, 1fr)); gap: calc(var(--u) * 12); align-self: stretch; align-content: center; } .cmx .rsl.n3 { --rc: 3; } .cmx .rsl.n5 { --rc: 5; } .cmx .rsl.n6 { --rc: 6; }
+.cmx .rp { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 3); min-width: 0; padding: calc(var(--u) * 8) calc(var(--u) * 8); background: var(--cream); color: var(--ink); border: var(--line) solid var(--ink); border-radius: calc(var(--u) * 12); box-shadow: 0 calc(var(--u) * 4) 0 rgba(0, 0, 0, .45); text-align: center; animation: cx-in .4s ease-out var(--d) backwards; }
+.cmx .rp .on1 { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--f17); } .cmx .rp.me1 .on1 { color: var(--redd); } .cmx .rp.gw { background: #fff1b8; box-shadow: 0 0 0 3px var(--yel), 0 0 0 5px var(--ink), 0 0 calc(var(--u) * 16) rgba(255, 225, 74, .7); }
+.cmx .rb2 { max-width: 100%; font-size: var(--f13); line-height: 1.3; overflow-wrap: anywhere; } .cmx .rg { display: inline-flex; align-items: center; gap: .2em; font-size: var(--f20); font-weight: 900; line-height: 1.2; color: #7a5200; } .cmx .rp:not(.gw) .rg { font-size: var(--f15); color: #5a5040; } .cmx .rt { font-size: var(--f13); } .cmx .rt b { font-size: var(--f15); }
+.cmx .fly { display: inline-block; } .cmx .fly img { width: calc(var(--u) * 26); height: auto; } .cmx .fly { animation: cx-fly .6s cubic-bezier(.2, .8, .3, 1.2) var(--d) backwards; }
+@keyframes cx-fly { from { opacity: 0; transform: translateY(calc(var(--u) * -80)) scale(.4) rotate(-40deg); } }
+/* ── 每輪開始：裁判介紹 ── */
+.cmx.cxj { position: fixed; inset: 0; z-index: 55; display: grid; place-items: center; padding: calc(var(--u) * 16); } .cmx.cxj .ve { position: absolute; inset: 0; width: 100%; height: 100%; background: rgba(8, 10, 30, .72); }
+.cmx .jcard { position: relative; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 10); width: min(100%, calc(var(--u) * 420)); padding: calc(var(--u) * 20) calc(var(--u) * 24) calc(var(--u) * 22); background: var(--cream); color: var(--ink); border: var(--line) solid var(--ink); border-radius: calc(var(--u) * 20); box-shadow: 0 0 0 3px var(--gold), 0 0 0 6px var(--ink), 0 calc(var(--u) * 8) 0 rgba(0, 0, 0, .45); text-align: center; animation: cx-card .35s ease-out; }
+.cmx .jr { padding: 0 calc(var(--u) * 14); background: var(--red); color: #fff7e8; border: 2px solid var(--ink); border-radius: 99px; font-size: var(--f15); font-weight: 900; line-height: 1.6; }
+.cmx .jbig { display: grid; place-items: end center; width: calc(var(--u) * 150); height: calc(var(--u) * 150); border-radius: 50%; overflow: hidden; border: var(--line) solid var(--ink); background: radial-gradient(#ffd9b0, #e94f3f 70%); box-shadow: 0 0 0 3px var(--gold), 0 0 0 5px var(--ink); } .cmx .jbig img { width: 92%; height: 92%; object-fit: contain; object-position: 50% 100%; }
+.cmx .jnm { font-size: calc(max(20px, var(--u) * 30)); line-height: 1.2; } .cmx .jlim { display: inline-flex; align-items: center; gap: .4em; font-size: var(--f17); } .cmx .jlim b { display: inline-grid; place-items: center; min-width: 2em; height: 1.6em; padding: 0 .4em; border-radius: 99px; background: var(--ink); color: var(--yel); font-size: var(--f20); }
+.cmx .jcard .tgs { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--u) * 6); } .cmx .jcard .tg { font-size: var(--f15); padding: calc(var(--u) * 3) calc(var(--u) * 12); } .cmx .jd2 { font-size: var(--f15); line-height: 1.45; color: #4b3a2a; } .cmx .jcard .go { width: 100%; margin-top: calc(var(--u) * 6); }
+@keyframes cx-card { from { opacity: 0; transform: scale(.85) translateY(calc(var(--u) * 20)); } }
+/* ── 最後排名 ── */
+.cmx .rkm { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 14); width: min(calc(100% - var(--u) * 24), calc(var(--u) * 560)); margin: calc(var(--u) * 12) auto; padding: calc(var(--u) * 18) calc(var(--u) * 24); background: rgba(251, 239, 210, .97); color: var(--ink); border: var(--line) solid var(--ink); border-radius: calc(var(--u) * 20); box-shadow: 0 0 0 3px var(--gold), 0 0 0 6px var(--ink), 0 calc(var(--u) * 8) 0 rgba(0, 0, 0, .45); }
+.cmx .rkh { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 4); text-align: center; } .cmx .rkc { display: flex; align-items: flex-end; gap: calc(var(--u) * 4); } .cmx .rkc img { width: calc(var(--u) * 104); height: auto; animation: cx-win .7s ease-out both; }
+.cmx .rkt { font-size: calc(max(22px, var(--u) * 32)); line-height: 1.2; } .cmx .rkm .su { font-size: var(--f15); color: #4b3a2a; }
+.cmx .rks { list-style: none; display: flex; flex-direction: column; gap: calc(var(--u) * 7); width: 100%; } .cmx .rks li { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: calc(var(--u) * 10); min-height: max(44px, calc(var(--u) * 46)); padding: 0 calc(var(--u) * 14) 0 calc(var(--u) * 8); background: #fff8e2; border: 2.5px solid var(--ink); border-radius: 99px; animation: cx-in .4s ease-out backwards; }
+.cmx .rks li:nth-child(2) { animation-delay: .1s; } .cmx .rks li:nth-child(3) { animation-delay: .2s; } .cmx .rks li:nth-child(4) { animation-delay: .3s; } .cmx .rks li:nth-child(5) { animation-delay: .4s; } .cmx .rks li:nth-child(6) { animation-delay: .5s; }
+.cmx .rks li.fst { background: var(--yel); box-shadow: 0 0 calc(var(--u) * 16) rgba(255, 225, 74, .7); } .cmx .rks .plc { display: grid; place-items: center; width: calc(var(--u) * 32); height: calc(var(--u) * 32); border-radius: 50%; background: var(--ink); color: var(--yel); font-size: var(--f17); } .cmx .rks .on1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--f17); } .cmx .rks li.me1 .on1 { color: var(--redd); } .cmx .rks .cn { color: var(--ink); } .cmx .rks .cn b { font-size: var(--f20); }
+.cmx .rkm .bs { display: flex; gap: calc(var(--u) * 10); width: 100%; } .cmx .rkm .bs > * { flex: 1 1 0; } .cmx .wt1 { font-size: var(--f15); text-align: center; color: #4b3a2a; }
+.cmx .lk1 { min-height: 44px; padding: 0 calc(var(--u) * 12); color: #263a86; text-decoration: underline; text-underline-offset: .2em; font-size: var(--f15); }
+/* ── 開場 ── */
+.cmx.in .im { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 14); width: min(calc(100% - var(--u) * 24), calc(var(--u) * 620)); margin: 0 auto; padding: calc(var(--u) * 16) 0; text-align: center; }
+.cmx .ttl { font-size: calc(max(40px, var(--u) * 64)); line-height: 1.1; color: var(--cream); letter-spacing: .06em; text-shadow: 0 3px 0 var(--ink), 0 0 calc(var(--u) * 24) rgba(255, 200, 80, .55); -webkit-text-stroke: 1.5px var(--ink); paint-order: stroke fill; animation: cx-card .5s ease-out; }
+.cmx.in .su { padding: calc(var(--u) * 6) calc(var(--u) * 20); background: var(--cream); color: var(--ink); border: var(--line) solid var(--ink); border-radius: calc(var(--u) * 14); box-shadow: 0 0 0 2px var(--gold), 0 0 0 4px var(--ink); font-size: var(--f17); line-height: 1.45; text-wrap: balance; }
+.cmx .tri { display: flex; align-items: flex-end; justify-content: center; gap: calc(var(--u) * 6); height: calc(var(--u) * 170); } .cmx .tri span { height: 100%; display: flex; align-items: flex-end; } .cmx .tri img { max-height: 100%; width: auto; filter: drop-shadow(0 calc(var(--u) * 6) 0 rgba(0, 0, 0, .4)); } .cmx .tri .t1, .cmx .tri .t3 { height: 78%; } .cmx .tri .t1 img { animation: cx-in .5s .1s ease-out backwards; } .cmx .tri .t2 img { animation: cx-in .5s .25s ease-out backwards; } .cmx .tri .t3 img { animation: cx-in .5s .4s ease-out backwards; }
+.cmx .rd1 { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--u) * 8); } .cmx .rd1 li { display: inline-flex; align-items: center; gap: .25em; min-height: calc(var(--u) * 30); padding: 0 calc(var(--u) * 12); background: rgba(251, 239, 210, .9); color: #4b3a2a; border: 2px solid var(--ink); border-radius: 99px; font-size: var(--f15); } .cmx .rd1 li.ok { background: #7fe0a0; color: var(--ink); } .cmx .rd1 li.off { background: #cfc6b2; } .cmx .rd1 small { font-size: var(--f13); }
+.cmx.in .go { min-width: calc(var(--u) * 280); } .cmx.in .cd { font-size: var(--f15); color: var(--cream); } .cmx.in .cd b { font-size: var(--f20); color: var(--yel); }
+.cmx .if { flex: none; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: calc(var(--u) * 10); padding: calc(var(--u) * 10) calc(var(--u) * 12) calc(var(--u) * 12 + env(safe-area-inset-bottom)); background: linear-gradient(var(--felt), var(--feltd)); border-top: var(--line) solid var(--ink); box-shadow: 0 -2px 0 var(--gold), 0 -5px 0 var(--ink); color: var(--cream); font-size: var(--f15); } .cmx .if .bt3 { padding: 0 calc(var(--u) * 16); background: var(--cream); color: var(--ink); }
+/* ── 電腦版：其他玩家很多時排兩列，每人一行（名字、金幣、手牌、狀態） ── */
+.cmx.dk .ops.n4, .cmx.dk .ops.n5 { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 6) calc(var(--u) * 10); } .cmx.dk .ops.n4 .op, .cmx.dk .ops.n5 .op { grid-template-columns: minmax(0, 1fr) auto auto auto; grid-template-rows: auto; align-items: center; padding: calc(var(--u) * 3) calc(var(--u) * 10); } .cmx.dk .ops.n4 .op .on1, .cmx.dk .ops.n5 .op .on1 { grid-column: auto; padding-right: 0; } .cmx.dk .ops.n4 .op .tg, .cmx.dk .ops.n5 .op .tg { position: static; display: none; } .cmx.dk .ops.n4 .op.on .tg, .cmx.dk .ops.n5 .op.on .tg, .cmx.dk .ops.n4 .op.pst .tg, .cmx.dk .ops.n5 .op.pst .tg { display: inline-flex; }
+
+/* ── 手機版：區塊之間留 10、同一區裡的東西之間留 6～8（--g1、--g2），空間不夠時先收掉次要的資訊（其他玩家的手牌張數、名牌上的獎金改成圖上的小標），不縮小文字 ── */
+.cmx.ph { --g1: calc(var(--u) * 6); --g2: calc(var(--u) * 8); --g3: calc(var(--u) * 10); --side: calc(var(--u) * 8); }
+.cmx.ph .hd { height: 46px; margin: var(--g1) var(--side) 0; gap: var(--g2); padding: 0 0 0 calc(var(--u) * 12); border-radius: calc(var(--u) * 12); } .cmx.ph .hd h1 { font-size: max(17px, calc(var(--u) * 19)); letter-spacing: 0; } .cmx.ph .hd .dm { display: none; } .cmx.ph .hd .rd { font-size: var(--f13); }
+.cmx.ph .hd .ph span { padding: calc(var(--u) * 2) calc(var(--u) * 10); font-size: var(--f15); } .cmx.ph .tm { font-size: var(--f15); gap: .15em; }
+/* 裁判和玩家 */
+.cmx.ph .tp { margin: var(--g3) var(--side) 0; gap: var(--g2); flex-direction: column; }
+.cmx.ph .jd { width: auto; min-width: 0; gap: var(--g2); padding: 3px var(--g3) 3px 3px; border-width: 2.5px; border-radius: calc(var(--u) * 12); box-shadow: 0 0 0 2px var(--gold), 0 0 0 3.5px var(--ink), 0 calc(var(--u) * 3) 0 rgba(0, 0, 0, .35); }
+.cmx.ph .jp { width: calc(var(--u) * 38); height: calc(var(--u) * 38); border-width: 2px; box-shadow: 0 0 0 1.5px var(--gold), 0 0 0 3px var(--ink); } .cmx.ph .jt { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px var(--g2); } .cmx.ph .jn { font-size: var(--f15); line-height: 1.2; } .cmx.ph .jl { font-size: var(--f13); line-height: 1.25; } .cmx.ph .jl b { font-size: var(--f13); height: 1.35em; min-width: 1.6em; }
+.cmx.ph .jt .tgs { gap: 4px; } .cmx.ph .jt .tg { padding: 0 calc(var(--u) * 6); min-height: 0; line-height: 1.35; border-width: 1.5px; }
+.cmx.ph .ops { display: grid; grid-auto-flow: row; grid-template-columns: repeat(var(--oc, 4), minmax(0, 1fr)); gap: var(--g1); } .cmx.ph .ops.n2 { --oc: 2; } .cmx.ph .ops.n3 { --oc: 3; } .cmx.ph .ops.n5 { --oc: 5; } .cmx.ph .ops.n6 { --oc: 6; } .cmx.ph .ops.n5 .op, .cmx.ph .ops.n6 .op { justify-content: center; padding: 0 calc(var(--u) * 6); gap: 2px; }
+.cmx.ph .op { display: flex; align-items: center; gap: 3px; min-height: calc(var(--u) * 26); padding: 0 calc(var(--u) * 5) 0 calc(var(--u) * 7); border-width: 2px; border-radius: 99px; box-shadow: 0 calc(var(--u) * 2) 0 rgba(0, 0, 0, .35); font-size: var(--f13); line-height: 1.2; }
+.cmx.ph .op .on1 { flex: 1; min-width: 0; padding: 0; font-size: var(--f13); line-height: 1.2; } .cmx.ph .op .cn { gap: 1px; font-size: var(--f13); } .cmx.ph .op .cn b { font-size: var(--f13); } .cmx.ph .op .cn img { width: calc(var(--u) * 16); }
+.cmx.ph .op.me1 { background: #fff1b8; } .cmx.ph .op.me1 .on1 { color: var(--redd); } .cmx.ph .op.on { background: var(--yel); box-shadow: 0 0 0 2px var(--yel), 0 0 0 3.5px var(--ink), 0 0 calc(var(--u) * 12) rgba(255, 225, 74, .6); } .cmx.ph .op.pst, .cmx.ph .op.off { background: #cfc6b2; }
+.cmx.ph .op .sx { display: grid; color: #5a5040; } .cmx.ph .op .sx .ci { width: 15px; height: 15px; }
+/* 最近的事 */
+.cmx.ph .ev { margin-top: var(--g3); padding: 0 calc(var(--u) * 14) 0 calc(var(--u) * 4); max-width: calc(100% - var(--side) * 2); border-width: 2.5px; } .cmx.ph .ev .el { line-height: 1.5; } .cmx.ph .ev .et { font-size: var(--f15); }
+/* 鬥士：每隻之間留空隙，名牌只放名字、力量、魔力和能力，獎金是圖右上角的小標 */
+.cmx.ph .ar { padding: var(--g1) var(--side) 0; } .cmx.ph .fs { gap: var(--g1); }
+.cmx.ph .fw { gap: var(--g1); } .cmx.ph .fx { gap: calc(var(--u) * 3); } .cmx.ph .fa { min-height: calc(var(--u) * 30); } .cmx.ph .fa > img { max-width: 100%; }
+.cmx.ph .np { padding: calc(var(--u) * 3) 1px calc(var(--u) * 4); border-width: 2.5px; border-radius: calc(var(--u) * 10); gap: 1px; } .cmx.ph .nl { flex-direction: column; gap: 0; } .cmx.ph .fn { font-size: var(--f15); letter-spacing: -.02em; white-space: normal; line-height: 1.2; }
+.cmx.ph .pv { font-size: var(--f13); line-height: 1.3; } .cmx.ph .pv b { font-size: var(--f15); margin-left: 2px; }
+.cmx.ph .mn { padding: 0; letter-spacing: -.03em; line-height: 1.3; white-space: normal; } .cmx.ph .mn b { font-size: var(--f13); margin: 0; } .cmx.ph .mn .ci { display: none; } .cmx.ph .ab { line-height: 1.25; letter-spacing: -.02em; }
+.cmx.ph .bet { top: 0; bottom: auto; left: auto; right: 0; transform: none; padding: 0 calc(var(--u) * 5) 0 0; font-size: 13px; box-shadow: 0 2px 0 var(--ink); } .cmx.ph .bet img { width: calc(var(--u) * 18); margin: -2px 0 -2px -3px; }
+.cmx.ph .ab2 { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 2; padding: 0 calc(var(--u) * 5); background: #efe3ff; color: var(--pur); border: 1.5px solid var(--ink); border-radius: 99px; font-size: 13px; font-weight: 900; line-height: 1.3; white-space: nowrap; letter-spacing: -.02em; }
+.cmx.ph .fx.dim .ab2 { display: none; } /* 變暗時只留不能選的原因 */
+.cmx.ph .bet.pz2 { padding: 0 calc(var(--u) * 6); background: var(--red); color: #fff7e8; border-width: 1.5px; } .cmx.ph .bet b { font-size: 13px; }
+.cmx.ph .st2 { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; padding: 0 2px; } .cmx.ph .st3 { position: absolute; right: -4px; top: -14px; z-index: 3; display: flex; pointer-events: none; } .cmx.ph .st3 .tg { width: 24px; height: 24px; padding: 0; border-width: 2px; } .cmx.ph .st3 .ci { width: 15px; height: 15px; }
+.cmx.ph .st2 .tg, .cmx.ph .st3 .tg { white-space: normal; text-align: center; box-shadow: 0 2px 0 var(--ink); } .cmx.ph .st2 .tg { padding: 1px calc(var(--u) * 4); min-height: 0; line-height: 1.25; border-width: 1.5px; letter-spacing: -.02em; }
+.cmx.ph .fx.can .np::after { inset: -5px; border-width: 2px; }
+.cmx.ph .sps { flex-wrap: nowrap; gap: 0; min-height: calc(var(--u) * 26); margin-bottom: 4px; } .cmx.ph .sps > * + * { margin-left: min(4px, calc((100% - var(--n) * var(--u) * 21) / (var(--n) - 1))); } /* 法術多時小牌疊在一起，不換行 */ .cmx.ph .sps > * { position: relative; } .cmx.ph .sc, .cmx.ph .sh { width: calc(var(--u) * 21); height: calc(var(--u) * 26); border-width: 2px; border-radius: 5px; } .cmx.ph .zb { min-width: 0; min-height: 44px; margin: min(0px, calc((var(--u) * 26 - 44px) / 2)) 0; } /* 點的範圍有 44 高，排版只佔一張小牌的高 */
+.cmx.ph .sh { padding: 0; overflow: visible; } .cmx.ph .sh img { width: calc(var(--u) * 19); margin: 0; } .cmx.ph .sh b { position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%); padding: 0 3px; background: var(--ink); color: var(--cream); border-radius: 99px; font-size: 13px; line-height: 1.15; letter-spacing: -.04em; white-space: nowrap; }
+.cmx.ph .bd { top: -8px; right: -8px; min-width: 18px; height: 18px; padding: 0 2px; border-width: 1.5px; } .cmx.ph .bd .ci { width: 11px; height: 11px; } .cmx.ph .sps .no { display: none; }
+/* 說明列 */
+.cmx.ph .ht { margin: var(--g3) var(--side); max-width: none; padding: calc(var(--u) * 4) calc(var(--u) * 10); line-height: 1.35; border-width: 2.5px; }
+/* 手牌兩排、按鈕一排 */
+.cmx.ph .ft { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; height: auto; gap: var(--g3); padding: var(--g3) var(--side) calc(var(--g2) + env(safe-area-inset-bottom)); } .cmx.ph .me { display: none; }
+.cmx.ph .hd2 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--g2); height: auto; padding-top: 0; } .cmx.ph .hd2.k9, .cmx.ph .hd2.k10 { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--g2) var(--g1); }
+.cmx.ph .hd2.gone { display: flex; min-height: calc(var(--u) * 60); }
+.cmx.ph .hcd { height: auto; max-height: none; gap: 1px; padding: 3px calc(var(--u) * 3) 3px; border-width: 2.5px; border-radius: calc(var(--u) * 9); box-shadow: inset 0 0 0 2px var(--cream), inset 0 0 0 3px #caa766, 0 calc(var(--u) * 3) 0 rgba(0, 0, 0, .45); }
+.cmx.ph .hn { letter-spacing: -.02em; line-height: 1.25; } .cmx.ph .fbt { display: none; } .cmx.ph .hcd.fb .hn b { color: var(--redd); }
+.cmx.ph .hr { flex: none; flex-direction: row; justify-content: center; align-items: center; gap: calc(var(--u) * 9); } .cmx.ph .hi { flex: none; width: calc(var(--u) * 27); height: calc(var(--u) * 27); min-height: 0; } .cmx.ph .gm { position: absolute; right: -7px; bottom: 0; z-index: 1; display: grid; place-items: center; min-width: 19px; height: 19px; padding: 0 2px; border: 1.5px solid var(--ink); border-radius: 50%; background: var(--pur); color: #fff; font-size: 13px; font-weight: 900; line-height: 1; } .cmx.ph .hr { padding-right: 4px; } .cmx.ph .hm { flex-direction: column; align-items: flex-start; gap: 2px; } .cmx.ph .ty { padding: 0 calc(var(--u) * 5); line-height: 1.3; white-space: nowrap; } .cmx.ph .mp { letter-spacing: -.02em; line-height: 1.25; } .cmx.ph .he { letter-spacing: -.02em; line-height: 1.25; }
+.cmx.ph .hcd.on { transform: translateY(calc(var(--u) * -3)); box-shadow: inset 0 0 0 2px #fff6c2, 0 0 0 3px var(--yel), 0 0 0 5px var(--ink); } .cmx.ph .hcd.dt.on { box-shadow: inset 0 0 0 2px #fff6c2, 0 0 0 3px #8fe3ff, 0 0 0 5px var(--ink); } .cmx.ph .hcd.ban { box-shadow: inset 0 0 0 2px #d5cdbd, 0 calc(var(--u) * 3) 0 rgba(0, 0, 0, .45); }
+.cmx.ph .acs { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--g2); align-items: stretch; } .cmx.ph .acs .b2 { display: contents; } .cmx.ph #cmxb-dt { order: -1; } .cmx.ph #cmxb-pass { order: 2; }
+.cmx.ph .go { min-height: 50px; padding: calc(var(--u) * 2) calc(var(--u) * 12); font-size: var(--f17); line-height: 1.2; } .cmx.ph .go:disabled { font-size: var(--f15); }
+.cmx.ph .bt2 { min-height: 50px; padding: 0 calc(var(--u) * 10); font-size: var(--f15); } .cmx.ph .bt2 .ci { display: none; }
+
+
+/* 手機版：押注、結算、排名、開場、裁判介紹 */
+.cmx.ph.s-bet .fs { align-items: end; }
+.cmx.ph .sm { font-size: var(--f15); padding: 0 calc(var(--u) * 5); border-width: 2px; } .cmx.ph .sm.wn { top: 10%; }
+.cmx.ph .ft.fr { grid-template-columns: minmax(0, 1fr); } .cmx.ph.s-end .ft.fr { grid-template-columns: minmax(0, 1fr); } .cmx.ph .ft.fr > .acs { grid-area: 2 / 1; } .cmx.ph .rwait { font-size: var(--f15); text-align: center; }
+.cmx.ph .rsl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--g2); } .cmx.ph .rsl.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cmx.ph .rp { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 var(--g1); padding: calc(var(--u) * 5) calc(var(--u) * 10); border-width: 2.5px; text-align: left; } .cmx.ph .rsl.n3 .rp { grid-template-columns: minmax(0, 1fr); text-align: center; justify-items: center; }
+.cmx.ph .rp .on1 { font-size: var(--f15); } .cmx.ph .rb2 { grid-column: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cmx.ph .rg { grid-row: 1; grid-column: 2; font-size: var(--f17); } .cmx.ph .rp:not(.gw) .rg { font-size: var(--f13); } .cmx.ph .rt { grid-row: 2; grid-column: 2; } .cmx.ph .rsl.n3 .rg, .cmx.ph .rsl.n3 .rt { grid-row: auto; grid-column: 1; } .cmx.ph .fly img { width: calc(var(--u) * 18); }
+.cmx.ph .op .gn { font-size: var(--f13); color: #7a5200; } .cmx.ph .op .sx.ok { color: var(--grn); }
+.cmx.ph .jcard { gap: var(--g2); padding: calc(var(--u) * 16) calc(var(--u) * 18) calc(var(--u) * 18); } .cmx.ph .jbig { width: calc(var(--u) * 120); height: calc(var(--u) * 120); }
+.cmx.ph .rkm { gap: var(--g3); margin: var(--g3) var(--side); width: auto; padding: calc(var(--u) * 14) calc(var(--u) * 14); } .cmx.ph .rkc img { width: calc(var(--u) * 72); } .cmx.ph .rks { gap: var(--g1); } .cmx.ph .rks li { min-height: 44px; padding: 0 calc(var(--u) * 12) 0 calc(var(--u) * 6); gap: var(--g2); } .cmx.ph .rks .plc { width: calc(var(--u) * 28); height: calc(var(--u) * 28); }
+.cmx.ph .rkm .bs { flex-direction: column; gap: var(--g2); }
+.cmx.ph.in .im { gap: var(--g3); width: calc(100% - var(--side) * 2); } .cmx.ph .ttl { font-size: max(38px, calc(var(--u) * 46)); } .cmx.ph.in .su { font-size: var(--f15); padding: calc(var(--u) * 6) calc(var(--u) * 14); } .cmx.ph .tri { height: calc(var(--u) * 130); } .cmx.ph.in .go { min-width: 0; width: 100%; }
+.cmx.ph .if { gap: var(--g2); padding: var(--g2) var(--side) calc(var(--g2) + env(safe-area-inset-bottom)); }
+/* 很窄的手機：魔力只寫自己的數字，上限看裁判那一列 */
+@media (max-width: 379px) { .cmx.ph .mn .lm { display: none; } .cmx.ph .tm .ci { display: none; } .cmx.ph .hd { gap: var(--g1); } .cmx.ph .hr { gap: 6px; } }
+@media (prefers-reduced-motion: reduce) { .cmx *, .cmx *::before, .cmx *::after { animation: none !important; transition: none !important; } .cmx .ht .h1, .cmx .lt2 .l0, .cmx .rwait { display: none; } .cmx .sc.gone { opacity: .4; } .cmx .sc.gone::after, .cmx .fx.wn .np::after { opacity: 1; } .cmx .fa.ej > img { opacity: .35; } }
+/* 手機押注時：已押好的玩家用打勾和淡綠底表示，省下金幣圖示的位置，名字不會被擠掉 */
+.cmx.ph .op.bdn { background: #e4f2dc; } .cmx.ph .op.bdn .cn img { display: none; }
+/* 手機上法術多到疊在一起時（3 張以上）：連續同一種標記（我／偵測）只留最後一張的，標記不會互相蓋住；有標記的小牌疊在上面 */
+.cmx.ph .sps.tt > :has(.bd) { z-index: 1; } .cmx.ph .sps.tt > :has(.bme):has(~ :has(.bme)) .bme, .cmx.ph .sps.tt > :has(.bey):has(~ :has(.bey)) .bey { display: none; }
+/* 玩家頭像（8 張，照房間裡的順序輪流用）：小圓框、只露出頭和肩膀 */
+.cmx .pav { flex: none; display: inline-grid; --pv: calc(var(--u) * 28); width: var(--pv); height: var(--pv); margin-right: .3em; border-radius: 50%; border: 2px solid var(--ink); background: radial-gradient(circle at 50% 38%, #fff6dc, #f3c95c 78%); overflow: hidden; vertical-align: middle; } .cmx .pav img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 8%; }
+.cmx .op .on1 { line-height: calc(var(--u) * 32); } .cmx.dk .ops.n4 .pav, .cmx.dk .ops.n5 .pav { --pv: calc(var(--u) * 24); }
+.cmx .rp .pav { --pv: calc(var(--u) * 26); } .cmx .rks .pav { --pv: calc(var(--u) * 38); margin-right: 0; } .cmx .rd1 .pav { --pv: calc(var(--u) * 26); margin: 0 .1em 0 calc(var(--u) * -8); }
+.cmx.ph .rp .pav { --pv: calc(var(--u) * 22); } .cmx.ph .rks .pav { --pv: calc(var(--u) * 32); }
+/* 電腦版的頭像大一點，看得清楚是誰 */
+.cmx.dk .op .pav { --pv: calc(var(--u) * 40); } .cmx.dk .op .on1 { line-height: calc(var(--u) * 42); } .cmx.dk .ops.n4 .op .pav, .cmx.dk .ops.n5 .op .pav { --pv: calc(var(--u) * 26); } .cmx.dk .ops.n4 .op .on1, .cmx.dk .ops.n5 .op .on1 { line-height: calc(var(--u) * 30); }
+.cmx.dk .rp .pav { --pv: calc(var(--u) * 34); } .cmx.dk .rks .pav { --pv: calc(var(--u) * 44); }
+/* 手機 6 個人時，排名表比較長：獎盃縮小，按鈕和連結才放得下 */
+.cmx.ph .rkm.n6 .rkc img { width: calc(var(--u) * 40); }
+/* 最後幾輪上方會多一條 38px 的提示條（src/endgame-ui.js 的 #egBar，body 掛 eg-active）：整頁高度和比例尺都扣掉那一條，不會出現捲軸 */
+body.eg-active .cmx.cxa { height: calc(100vh - 38px); height: calc(100dvh - 38px); }
+body.eg-active .cmx { --u: clamp(.88px, min(100vw / 390, (100dvh - 38px) / 664), 1.62px); }
+@media (min-width: 1000px) and (min-height: 560px) { body.eg-active .cmx { --u: clamp(.78px, min(100vw / 1280, (100dvh - 38px) / 720), 1.75px); } }
+@media (max-height: 700px) { body.eg-active .cmx.ph { --g3: calc(var(--u) * 8); } } /* 矮手機又有提示條時：大間隔收一點點，鬥士插圖才不會太小（文字大小不變） */
 </style>
-<script>window.MK_ASSETS={"clues": ["clues/art/axe.svg?v=22e31f13", "clues/art/back-case.svg?v=22e31f13", "clues/art/back-informant.svg?v=22e31f13", "clues/art/bow.svg?v=22e31f13", "clues/art/butcher.svg?v=22e31f13", "clues/art/candelabrum.svg?v=22e31f13", "clues/art/captain.svg?v=22e31f13", "clues/art/cellar.svg?v=22e31f13", "clues/art/cemetery.svg?v=22e31f13", "clues/art/countess.svg?v=22e31f13", "clues/art/crossbow.svg?v=22e31f13", "clues/art/dagger.svg?v=22e31f13", "clues/art/dart.svg?v=22e31f13", "clues/art/doctor.svg?v=22e31f13", "clues/art/gardener.svg?v=22e31f13", "clues/art/harbor.svg?v=22e31f13", "clues/art/housekeeper.svg?v=22e31f13", "clues/art/library.svg?v=22e31f13", "clues/art/maid.svg?v=22e31f13", "clues/art/market.svg?v=22e31f13", "clues/art/museum.svg?v=22e31f13", "clues/art/nurse.svg?v=22e31f13", "clues/art/officer.svg?v=22e31f13", "clues/art/park.svg?v=22e31f13", "clues/art/revolver.svg?v=22e31f13", "clues/art/rifle.svg?v=22e31f13", "clues/art/rope.svg?v=22e31f13", "clues/art/singer.svg?v=22e31f13", "clues/art/station.svg?v=22e31f13", "clues/art/sword.svg?v=22e31f13", "clues/art/tavern.svg?v=22e31f13", "clues/art/theater.svg?v=22e31f13", "clues/fonts/sans-400.woff?v=22e31f13", "clues/fonts/sans-700.woff?v=22e31f13", "clues/fonts/serif-700.woff?v=22e31f13", "clues/fonts/serif-900.woff?v=22e31f13"], "quacks": ["quacks/img/bag.webp?v=1793c8c1", "quacks/img/banner-blue.webp?v=1793c8c1", "quacks/img/banner-red.webp?v=1793c8c1", "quacks/img/book.webp?v=1793c8c1", "quacks/img/boom.webp?v=1793c8c1", "quacks/img/candle.webp?v=1793c8c1", "quacks/img/cap.svg?v=1793c8c1", "quacks/img/cherry.webp?v=1793c8c1", "quacks/img/chip-b.webp?v=1793c8c1", "quacks/img/chip-g.webp?v=1793c8c1", "quacks/img/chip-k.webp?v=1793c8c1", "quacks/img/chip-o.webp?v=1793c8c1", "quacks/img/chip-p.webp?v=1793c8c1", "quacks/img/chip-r.webp?v=1793c8c1", "quacks/img/chip-w.webp?v=1793c8c1", "quacks/img/chip-y.webp?v=1793c8c1", "quacks/img/coins.webp?v=1793c8c1", "quacks/img/corner.webp?v=1793c8c1", "quacks/img/dragon-fire.webp?v=1793c8c1", "quacks/img/dragon.webp?v=1793c8c1", "quacks/img/eye.webp?v=1793c8c1", "quacks/img/flame.webp?v=1793c8c1", "quacks/img/flask-empty.webp?v=1793c8c1", "quacks/img/flask.webp?v=1793c8c1", "quacks/img/fleur.webp?v=1793c8c1", "quacks/img/flourish.webp?v=1793c8c1", "quacks/img/flourish2.webp?v=1793c8c1", "quacks/img/grass.webp?v=1793c8c1", "quacks/img/hand.webp?v=1793c8c1", "quacks/img/intro.webp?v=1793c8c1", "quacks/img/margin-r.webp?v=1793c8c1", "quacks/img/margin-rb.webp?v=1793c8c1", "quacks/img/margin.webp?v=1793c8c1", "quacks/img/orn-l.webp?v=1793c8c1", "quacks/img/orn-r.webp?v=1793c8c1", "quacks/img/paper.webp?v=1793c8c1", "quacks/img/portraits/badger.webp?v=1793c8c1", "quacks/img/portraits/cat.webp?v=1793c8c1", "quacks/img/portraits/fox.webp?v=1793c8c1", "quacks/img/portraits/hare.webp?v=1793c8c1", "quacks/img/portraits/hedgehog.webp?v=1793c8c1", "quacks/img/portraits/owl.webp?v=1793c8c1", "quacks/img/pot.webp?v=1793c8c1", "quacks/img/rat.webp?v=1793c8c1", "quacks/img/ring.webp?v=1793c8c1", "quacks/img/rope.webp?v=1793c8c1", "quacks/img/ruby.webp?v=1793c8c1", "quacks/img/rule.webp?v=1793c8c1", "quacks/img/smoke.webp?v=1793c8c1", "quacks/img/spark.webp?v=1793c8c1", "quacks/img/sprig.webp?v=1793c8c1", "quacks/img/sprig2.webp?v=1793c8c1", "quacks/img/star.webp?v=1793c8c1", "quacks/img/stem.webp?v=1793c8c1", "quacks/img/vbar.webp?v=1793c8c1", "quacks/img/vine.webp?v=1793c8c1", "quacks/img/win.webp?v=1793c8c1", "quacks/fonts/num-700.woff?v=1793c8c1", "quacks/fonts/num-700i.woff?v=1793c8c1", "quacks/fonts/serif-600.woff?v=1793c8c1", "quacks/fonts/serif-700.woff?v=1793c8c1"], "splendor": ["splendor/img/card-back.webp?v=3826af4a", "splendor/img/crown.webp?v=3826af4a", "splendor/img/gem-g.webp?v=3826af4a", "splendor/img/gem-k.webp?v=3826af4a", "splendor/img/gem-r.webp?v=3826af4a", "splendor/img/gem-u.webp?v=3826af4a", "splendor/img/gem-w.webp?v=3826af4a", "splendor/img/gem-y.webp?v=3826af4a", "splendor/img/leaf-corner.webp?v=3826af4a", "splendor/img/merchant-0.webp?v=3826af4a", "splendor/img/merchant-1.webp?v=3826af4a", "splendor/img/merchant-2.webp?v=3826af4a", "splendor/img/merchant-3.webp?v=3826af4a", "splendor/img/noble-0.webp?v=3826af4a", "splendor/img/noble-1.webp?v=3826af4a", "splendor/img/noble-2.webp?v=3826af4a", "splendor/img/noble-3.webp?v=3826af4a", "splendor/img/noble-4.webp?v=3826af4a", "splendor/img/noble-5.webp?v=3826af4a", "splendor/img/noble-6.webp?v=3826af4a", "splendor/img/noble-7.webp?v=3826af4a", "splendor/img/noble-8.webp?v=3826af4a", "splendor/img/noble-9.webp?v=3826af4a", "splendor/img/player-0.webp?v=3826af4a", "splendor/img/player-1.webp?v=3826af4a", "splendor/img/player-2.webp?v=3826af4a", "splendor/img/player-3.webp?v=3826af4a", "splendor/img/player-4.webp?v=3826af4a", "splendor/img/player-5.webp?v=3826af4a", "splendor/img/player-6.webp?v=3826af4a", "splendor/img/player-7.webp?v=3826af4a", "splendor/img/scene-1-1.webp?v=3826af4a", "splendor/img/scene-1-2.webp?v=3826af4a", "splendor/img/scene-1-3.webp?v=3826af4a", "splendor/img/scene-1-4.webp?v=3826af4a", "splendor/img/scene-2-1.webp?v=3826af4a", "splendor/img/scene-2-2.webp?v=3826af4a", "splendor/img/scene-2-3.webp?v=3826af4a", "splendor/img/scene-2-4.webp?v=3826af4a", "splendor/img/scene-3-1.webp?v=3826af4a", "splendor/img/scene-3-2.webp?v=3826af4a", "splendor/img/scene-3-3.webp?v=3826af4a", "splendor/img/scene-3-4.webp?v=3826af4a", "splendor/fonts/serif-600.woff2?v=3826af4a", "splendor/fonts/serif-700.woff2?v=3826af4a"], "letter": ["letter/img/assassin-s.webp?v=c2233dbb", "letter/img/assassin.webp?v=c2233dbb", "letter/img/baron-s.webp?v=c2233dbb", "letter/img/baron.webp?v=c2233dbb", "letter/img/baroness-s.webp?v=c2233dbb", "letter/img/baroness.webp?v=c2233dbb", "letter/img/bishop-s.webp?v=c2233dbb", "letter/img/bishop.webp?v=c2233dbb", "letter/img/cardinal-s.webp?v=c2233dbb", "letter/img/cardinal.webp?v=c2233dbb", "letter/img/constable-s.webp?v=c2233dbb", "letter/img/constable.webp?v=c2233dbb", "letter/img/count-s.webp?v=c2233dbb", "letter/img/count.webp?v=c2233dbb", "letter/img/countess-s.webp?v=c2233dbb", "letter/img/countess.webp?v=c2233dbb", "letter/img/dowager-s.webp?v=c2233dbb", "letter/img/dowager.webp?v=c2233dbb", "letter/img/envelope.webp?v=c2233dbb", "letter/img/envpink-back.webp?v=c2233dbb", "letter/img/envpink-front.webp?v=c2233dbb", "letter/img/garden.webp?v=c2233dbb", "letter/img/guard-s.webp?v=c2233dbb", "letter/img/guard.webp?v=c2233dbb", "letter/img/guard2-s.webp?v=c2233dbb", "letter/img/guard2.webp?v=c2233dbb", "letter/img/jester-s.webp?v=c2233dbb", "letter/img/jester.webp?v=c2233dbb", "letter/img/king-s.webp?v=c2233dbb", "letter/img/king.webp?v=c2233dbb", "letter/img/maid-s.webp?v=c2233dbb", "letter/img/maid.webp?v=c2233dbb", "letter/img/priest-s.webp?v=c2233dbb", "letter/img/priest.webp?v=c2233dbb", "letter/img/prince-s.webp?v=c2233dbb", "letter/img/prince.webp?v=c2233dbb", "letter/img/princess-s.webp?v=c2233dbb", "letter/img/princess.webp?v=c2233dbb", "letter/img/rose-big.webp?v=c2233dbb", "letter/img/rose-bud.webp?v=c2233dbb", "letter/img/rose-corner.webp?v=c2233dbb", "letter/img/rose-row.webp?v=c2233dbb", "letter/img/rose.webp?v=c2233dbb", "letter/img/seal-jester.webp?v=c2233dbb", "letter/img/seal.webp?v=c2233dbb", "letter/img/sheet.webp?v=c2233dbb", "letter/img/shield.webp?v=c2233dbb", "letter/img/sycophant-s.webp?v=c2233dbb", "letter/img/sycophant.webp?v=c2233dbb", "letter/fonts/serif-700.woff2?v=c2233dbb", "letter/fonts/serif-900.woff2?v=c2233dbb"], "fs": ["fs/img/bg-m.webp?v=92189fe1", "fs/img/bg-pc.webp?v=92189fe1", "fs/img/c-actress.webp?v=92189fe1", "fs/img/c-blackcat.webp?v=92189fe1", "fs/img/c-butler.webp?v=92189fe1", "fs/img/c-captain.webp?v=92189fe1", "fs/img/c-chief.webp?v=92189fe1", "fs/img/c-dancer.webp?v=92189fe1", "fs/img/c-decoder.webp?v=92189fe1", "fs/img/c-doctor.webp?v=92189fe1", "fs/img/c-driver.webp?v=92189fe1", "fs/img/c-gardener.webp?v=92189fe1", "fs/img/c-nightingale.webp?v=92189fe1", "fs/img/c-pianist.webp?v=92189fe1", "fs/img/c-postman.webp?v=92189fe1", "fs/img/c-priest.webp?v=92189fe1", "fs/img/c-reporter.webp?v=92189fe1", "fs/img/c-shopkeeper.webp?v=92189fe1", "fs/img/c-student.webp?v=92189fe1", "fs/img/c-tailor.webp?v=92189fe1", "fs/img/f-aid.webp?v=92189fe1", "fs/img/f-back.webp?v=92189fe1", "fs/img/f-burn.webp?v=92189fe1", "fs/img/f-deny.webp?v=92189fe1", "fs/img/f-file.webp?v=92189fe1", "fs/img/f-grab.webp?v=92189fe1", "fs/img/f-lock.webp?v=92189fe1", "fs/img/f-peek.webp?v=92189fe1", "fs/img/f-probe.webp?v=92189fe1", "fs/img/f-rumor.webp?v=92189fe1", "fs/img/f-skip.webp?v=92189fe1", "fs/img/f-swap.webp?v=92189fe1", "fs/img/p-actress.webp?v=92189fe1", "fs/img/p-blackcat.webp?v=92189fe1", "fs/img/p-butler.webp?v=92189fe1", "fs/img/p-captain.webp?v=92189fe1", "fs/img/p-chief.webp?v=92189fe1", "fs/img/p-dancer.webp?v=92189fe1", "fs/img/p-decoder.webp?v=92189fe1", "fs/img/p-doctor.webp?v=92189fe1", "fs/img/p-driver.webp?v=92189fe1", "fs/img/p-gardener.webp?v=92189fe1", "fs/img/p-nightingale.webp?v=92189fe1", "fs/img/p-pianist.webp?v=92189fe1", "fs/img/p-postman.webp?v=92189fe1", "fs/img/p-priest.webp?v=92189fe1", "fs/img/p-reporter.webp?v=92189fe1", "fs/img/p-shopkeeper.webp?v=92189fe1", "fs/img/p-student.webp?v=92189fe1", "fs/img/p-tailor.webp?v=92189fe1", "fs/img/title-m.webp?v=92189fe1", "fs/img/title-pc.webp?v=92189fe1", "fs/fonts/num.woff2?v=92189fe1"], "mystery": ["mystery/img/bg-manor.webp?v=2415ea7f", "mystery/img/bg-train.webp?v=2415ea7f", "mystery/img/obj-O1.webp?v=2415ea7f", "mystery/img/obj-O2.webp?v=2415ea7f", "mystery/img/obj-O3.webp?v=2415ea7f", "mystery/img/obj-O4.webp?v=2415ea7f", "mystery/img/obj-Q1.webp?v=2415ea7f", "mystery/img/obj-Q2.webp?v=2415ea7f", "mystery/img/obj-Q3.webp?v=2415ea7f", "mystery/img/obj-Q4.webp?v=2415ea7f", "mystery/img/room-G.webp?v=2415ea7f", "mystery/img/room-H.webp?v=2415ea7f", "mystery/img/room-L.webp?v=2415ea7f", "mystery/img/room-S.webp?v=2415ea7f", "mystery/img/room-T1.webp?v=2415ea7f", "mystery/img/room-T2.webp?v=2415ea7f", "mystery/img/room-T3.webp?v=2415ea7f", "mystery/img/room-T4.webp?v=2415ea7f", "mystery/img/room-T5.webp?v=2415ea7f", "mystery/img/who-A-s.webp?v=2415ea7f", "mystery/img/who-A.webp?v=2415ea7f", "mystery/img/who-B-s.webp?v=2415ea7f", "mystery/img/who-B.webp?v=2415ea7f", "mystery/img/who-C-s.webp?v=2415ea7f", "mystery/img/who-C.webp?v=2415ea7f", "mystery/img/who-D-s.webp?v=2415ea7f", "mystery/img/who-D.webp?v=2415ea7f", "mystery/img/who-P1-s.webp?v=2415ea7f", "mystery/img/who-P1.webp?v=2415ea7f", "mystery/img/who-P2-s.webp?v=2415ea7f", "mystery/img/who-P2.webp?v=2415ea7f", "mystery/img/who-P3-s.webp?v=2415ea7f", "mystery/img/who-P3.webp?v=2415ea7f", "mystery/img/who-P4-s.webp?v=2415ea7f", "mystery/img/who-P4.webp?v=2415ea7f", "mystery/fonts/serif-700.woff2?v=2415ea7f", "mystery/fonts/serif-900.woff2?v=2415ea7f"], "faces": ["splendor/img/merchant-0.webp?v=3826af4a", "splendor/img/merchant-1.webp?v=3826af4a", "splendor/img/merchant-2.webp?v=3826af4a", "splendor/img/merchant-3.webp?v=3826af4a", "splendor/img/player-0.webp?v=3826af4a", "splendor/img/player-1.webp?v=3826af4a", "splendor/img/player-2.webp?v=3826af4a", "splendor/img/player-3.webp?v=3826af4a", "splendor/img/player-4.webp?v=3826af4a", "splendor/img/player-5.webp?v=3826af4a", "splendor/img/player-6.webp?v=3826af4a", "splendor/img/player-7.webp?v=3826af4a"]};</script>
-<script>window.MK_VERSION="70ab7118c2";</script>
+<script>window.MK_ASSETS={"clues": ["clues/art/axe.svg?v=22e31f13", "clues/art/back-case.svg?v=22e31f13", "clues/art/back-informant.svg?v=22e31f13", "clues/art/bow.svg?v=22e31f13", "clues/art/butcher.svg?v=22e31f13", "clues/art/candelabrum.svg?v=22e31f13", "clues/art/captain.svg?v=22e31f13", "clues/art/cellar.svg?v=22e31f13", "clues/art/cemetery.svg?v=22e31f13", "clues/art/countess.svg?v=22e31f13", "clues/art/crossbow.svg?v=22e31f13", "clues/art/dagger.svg?v=22e31f13", "clues/art/dart.svg?v=22e31f13", "clues/art/doctor.svg?v=22e31f13", "clues/art/gardener.svg?v=22e31f13", "clues/art/harbor.svg?v=22e31f13", "clues/art/housekeeper.svg?v=22e31f13", "clues/art/library.svg?v=22e31f13", "clues/art/maid.svg?v=22e31f13", "clues/art/market.svg?v=22e31f13", "clues/art/museum.svg?v=22e31f13", "clues/art/nurse.svg?v=22e31f13", "clues/art/officer.svg?v=22e31f13", "clues/art/park.svg?v=22e31f13", "clues/art/revolver.svg?v=22e31f13", "clues/art/rifle.svg?v=22e31f13", "clues/art/rope.svg?v=22e31f13", "clues/art/singer.svg?v=22e31f13", "clues/art/station.svg?v=22e31f13", "clues/art/sword.svg?v=22e31f13", "clues/art/tavern.svg?v=22e31f13", "clues/art/theater.svg?v=22e31f13", "clues/fonts/sans-400.woff?v=22e31f13", "clues/fonts/sans-700.woff?v=22e31f13", "clues/fonts/serif-700.woff?v=22e31f13", "clues/fonts/serif-900.woff?v=22e31f13"], "quacks": ["quacks/img/bag.webp?v=1793c8c1", "quacks/img/banner-blue.webp?v=1793c8c1", "quacks/img/banner-red.webp?v=1793c8c1", "quacks/img/book.webp?v=1793c8c1", "quacks/img/boom.webp?v=1793c8c1", "quacks/img/candle.webp?v=1793c8c1", "quacks/img/cap.svg?v=1793c8c1", "quacks/img/cherry.webp?v=1793c8c1", "quacks/img/chip-b.webp?v=1793c8c1", "quacks/img/chip-g.webp?v=1793c8c1", "quacks/img/chip-k.webp?v=1793c8c1", "quacks/img/chip-o.webp?v=1793c8c1", "quacks/img/chip-p.webp?v=1793c8c1", "quacks/img/chip-r.webp?v=1793c8c1", "quacks/img/chip-w.webp?v=1793c8c1", "quacks/img/chip-y.webp?v=1793c8c1", "quacks/img/coins.webp?v=1793c8c1", "quacks/img/corner.webp?v=1793c8c1", "quacks/img/dragon-fire.webp?v=1793c8c1", "quacks/img/dragon.webp?v=1793c8c1", "quacks/img/eye.webp?v=1793c8c1", "quacks/img/flame.webp?v=1793c8c1", "quacks/img/flask-empty.webp?v=1793c8c1", "quacks/img/flask.webp?v=1793c8c1", "quacks/img/fleur.webp?v=1793c8c1", "quacks/img/flourish.webp?v=1793c8c1", "quacks/img/flourish2.webp?v=1793c8c1", "quacks/img/grass.webp?v=1793c8c1", "quacks/img/hand.webp?v=1793c8c1", "quacks/img/intro.webp?v=1793c8c1", "quacks/img/margin-r.webp?v=1793c8c1", "quacks/img/margin-rb.webp?v=1793c8c1", "quacks/img/margin.webp?v=1793c8c1", "quacks/img/orn-l.webp?v=1793c8c1", "quacks/img/orn-r.webp?v=1793c8c1", "quacks/img/paper.webp?v=1793c8c1", "quacks/img/portraits/badger.webp?v=1793c8c1", "quacks/img/portraits/cat.webp?v=1793c8c1", "quacks/img/portraits/fox.webp?v=1793c8c1", "quacks/img/portraits/hare.webp?v=1793c8c1", "quacks/img/portraits/hedgehog.webp?v=1793c8c1", "quacks/img/portraits/owl.webp?v=1793c8c1", "quacks/img/pot.webp?v=1793c8c1", "quacks/img/rat.webp?v=1793c8c1", "quacks/img/ring.webp?v=1793c8c1", "quacks/img/rope.webp?v=1793c8c1", "quacks/img/ruby.webp?v=1793c8c1", "quacks/img/rule.webp?v=1793c8c1", "quacks/img/smoke.webp?v=1793c8c1", "quacks/img/spark.webp?v=1793c8c1", "quacks/img/sprig.webp?v=1793c8c1", "quacks/img/sprig2.webp?v=1793c8c1", "quacks/img/star.webp?v=1793c8c1", "quacks/img/stem.webp?v=1793c8c1", "quacks/img/vbar.webp?v=1793c8c1", "quacks/img/vine.webp?v=1793c8c1", "quacks/img/win.webp?v=1793c8c1", "quacks/fonts/num-700.woff?v=1793c8c1", "quacks/fonts/num-700i.woff?v=1793c8c1", "quacks/fonts/serif-600.woff?v=1793c8c1", "quacks/fonts/serif-700.woff?v=1793c8c1"], "splendor": ["splendor/img/card-back.webp?v=3826af4a", "splendor/img/crown.webp?v=3826af4a", "splendor/img/gem-g.webp?v=3826af4a", "splendor/img/gem-k.webp?v=3826af4a", "splendor/img/gem-r.webp?v=3826af4a", "splendor/img/gem-u.webp?v=3826af4a", "splendor/img/gem-w.webp?v=3826af4a", "splendor/img/gem-y.webp?v=3826af4a", "splendor/img/leaf-corner.webp?v=3826af4a", "splendor/img/merchant-0.webp?v=3826af4a", "splendor/img/merchant-1.webp?v=3826af4a", "splendor/img/merchant-2.webp?v=3826af4a", "splendor/img/merchant-3.webp?v=3826af4a", "splendor/img/noble-0.webp?v=3826af4a", "splendor/img/noble-1.webp?v=3826af4a", "splendor/img/noble-2.webp?v=3826af4a", "splendor/img/noble-3.webp?v=3826af4a", "splendor/img/noble-4.webp?v=3826af4a", "splendor/img/noble-5.webp?v=3826af4a", "splendor/img/noble-6.webp?v=3826af4a", "splendor/img/noble-7.webp?v=3826af4a", "splendor/img/noble-8.webp?v=3826af4a", "splendor/img/noble-9.webp?v=3826af4a", "splendor/img/player-0.webp?v=3826af4a", "splendor/img/player-1.webp?v=3826af4a", "splendor/img/player-2.webp?v=3826af4a", "splendor/img/player-3.webp?v=3826af4a", "splendor/img/player-4.webp?v=3826af4a", "splendor/img/player-5.webp?v=3826af4a", "splendor/img/player-6.webp?v=3826af4a", "splendor/img/player-7.webp?v=3826af4a", "splendor/img/scene-1-1.webp?v=3826af4a", "splendor/img/scene-1-2.webp?v=3826af4a", "splendor/img/scene-1-3.webp?v=3826af4a", "splendor/img/scene-1-4.webp?v=3826af4a", "splendor/img/scene-2-1.webp?v=3826af4a", "splendor/img/scene-2-2.webp?v=3826af4a", "splendor/img/scene-2-3.webp?v=3826af4a", "splendor/img/scene-2-4.webp?v=3826af4a", "splendor/img/scene-3-1.webp?v=3826af4a", "splendor/img/scene-3-2.webp?v=3826af4a", "splendor/img/scene-3-3.webp?v=3826af4a", "splendor/img/scene-3-4.webp?v=3826af4a", "splendor/fonts/serif-600.woff2?v=3826af4a", "splendor/fonts/serif-700.woff2?v=3826af4a"], "letter": ["letter/img/assassin-s.webp?v=c2233dbb", "letter/img/assassin.webp?v=c2233dbb", "letter/img/baron-s.webp?v=c2233dbb", "letter/img/baron.webp?v=c2233dbb", "letter/img/baroness-s.webp?v=c2233dbb", "letter/img/baroness.webp?v=c2233dbb", "letter/img/bishop-s.webp?v=c2233dbb", "letter/img/bishop.webp?v=c2233dbb", "letter/img/cardinal-s.webp?v=c2233dbb", "letter/img/cardinal.webp?v=c2233dbb", "letter/img/constable-s.webp?v=c2233dbb", "letter/img/constable.webp?v=c2233dbb", "letter/img/count-s.webp?v=c2233dbb", "letter/img/count.webp?v=c2233dbb", "letter/img/countess-s.webp?v=c2233dbb", "letter/img/countess.webp?v=c2233dbb", "letter/img/dowager-s.webp?v=c2233dbb", "letter/img/dowager.webp?v=c2233dbb", "letter/img/envelope.webp?v=c2233dbb", "letter/img/envpink-back.webp?v=c2233dbb", "letter/img/envpink-front.webp?v=c2233dbb", "letter/img/garden.webp?v=c2233dbb", "letter/img/guard-s.webp?v=c2233dbb", "letter/img/guard.webp?v=c2233dbb", "letter/img/guard2-s.webp?v=c2233dbb", "letter/img/guard2.webp?v=c2233dbb", "letter/img/jester-s.webp?v=c2233dbb", "letter/img/jester.webp?v=c2233dbb", "letter/img/king-s.webp?v=c2233dbb", "letter/img/king.webp?v=c2233dbb", "letter/img/maid-s.webp?v=c2233dbb", "letter/img/maid.webp?v=c2233dbb", "letter/img/priest-s.webp?v=c2233dbb", "letter/img/priest.webp?v=c2233dbb", "letter/img/prince-s.webp?v=c2233dbb", "letter/img/prince.webp?v=c2233dbb", "letter/img/princess-s.webp?v=c2233dbb", "letter/img/princess.webp?v=c2233dbb", "letter/img/rose-big.webp?v=c2233dbb", "letter/img/rose-bud.webp?v=c2233dbb", "letter/img/rose-corner.webp?v=c2233dbb", "letter/img/rose-row.webp?v=c2233dbb", "letter/img/rose.webp?v=c2233dbb", "letter/img/seal-jester.webp?v=c2233dbb", "letter/img/seal.webp?v=c2233dbb", "letter/img/sheet.webp?v=c2233dbb", "letter/img/shield.webp?v=c2233dbb", "letter/img/sycophant-s.webp?v=c2233dbb", "letter/img/sycophant.webp?v=c2233dbb", "letter/fonts/serif-700.woff2?v=c2233dbb", "letter/fonts/serif-900.woff2?v=c2233dbb"], "fs": ["fs/img/bg-m.webp?v=92189fe1", "fs/img/bg-pc.webp?v=92189fe1", "fs/img/c-actress.webp?v=92189fe1", "fs/img/c-blackcat.webp?v=92189fe1", "fs/img/c-butler.webp?v=92189fe1", "fs/img/c-captain.webp?v=92189fe1", "fs/img/c-chief.webp?v=92189fe1", "fs/img/c-dancer.webp?v=92189fe1", "fs/img/c-decoder.webp?v=92189fe1", "fs/img/c-doctor.webp?v=92189fe1", "fs/img/c-driver.webp?v=92189fe1", "fs/img/c-gardener.webp?v=92189fe1", "fs/img/c-nightingale.webp?v=92189fe1", "fs/img/c-pianist.webp?v=92189fe1", "fs/img/c-postman.webp?v=92189fe1", "fs/img/c-priest.webp?v=92189fe1", "fs/img/c-reporter.webp?v=92189fe1", "fs/img/c-shopkeeper.webp?v=92189fe1", "fs/img/c-student.webp?v=92189fe1", "fs/img/c-tailor.webp?v=92189fe1", "fs/img/f-aid.webp?v=92189fe1", "fs/img/f-back.webp?v=92189fe1", "fs/img/f-burn.webp?v=92189fe1", "fs/img/f-deny.webp?v=92189fe1", "fs/img/f-file.webp?v=92189fe1", "fs/img/f-grab.webp?v=92189fe1", "fs/img/f-lock.webp?v=92189fe1", "fs/img/f-peek.webp?v=92189fe1", "fs/img/f-probe.webp?v=92189fe1", "fs/img/f-rumor.webp?v=92189fe1", "fs/img/f-skip.webp?v=92189fe1", "fs/img/f-swap.webp?v=92189fe1", "fs/img/p-actress.webp?v=92189fe1", "fs/img/p-blackcat.webp?v=92189fe1", "fs/img/p-butler.webp?v=92189fe1", "fs/img/p-captain.webp?v=92189fe1", "fs/img/p-chief.webp?v=92189fe1", "fs/img/p-dancer.webp?v=92189fe1", "fs/img/p-decoder.webp?v=92189fe1", "fs/img/p-doctor.webp?v=92189fe1", "fs/img/p-driver.webp?v=92189fe1", "fs/img/p-gardener.webp?v=92189fe1", "fs/img/p-nightingale.webp?v=92189fe1", "fs/img/p-pianist.webp?v=92189fe1", "fs/img/p-postman.webp?v=92189fe1", "fs/img/p-priest.webp?v=92189fe1", "fs/img/p-reporter.webp?v=92189fe1", "fs/img/p-shopkeeper.webp?v=92189fe1", "fs/img/p-student.webp?v=92189fe1", "fs/img/p-tailor.webp?v=92189fe1", "fs/img/title-m.webp?v=92189fe1", "fs/img/title-pc.webp?v=92189fe1", "fs/fonts/num.woff2?v=92189fe1"], "mystery": ["mystery/img/bg-manor.webp?v=2415ea7f", "mystery/img/bg-train.webp?v=2415ea7f", "mystery/img/obj-O1.webp?v=2415ea7f", "mystery/img/obj-O2.webp?v=2415ea7f", "mystery/img/obj-O3.webp?v=2415ea7f", "mystery/img/obj-O4.webp?v=2415ea7f", "mystery/img/obj-Q1.webp?v=2415ea7f", "mystery/img/obj-Q2.webp?v=2415ea7f", "mystery/img/obj-Q3.webp?v=2415ea7f", "mystery/img/obj-Q4.webp?v=2415ea7f", "mystery/img/room-G.webp?v=2415ea7f", "mystery/img/room-H.webp?v=2415ea7f", "mystery/img/room-L.webp?v=2415ea7f", "mystery/img/room-S.webp?v=2415ea7f", "mystery/img/room-T1.webp?v=2415ea7f", "mystery/img/room-T2.webp?v=2415ea7f", "mystery/img/room-T3.webp?v=2415ea7f", "mystery/img/room-T4.webp?v=2415ea7f", "mystery/img/room-T5.webp?v=2415ea7f", "mystery/img/who-A-s.webp?v=2415ea7f", "mystery/img/who-A.webp?v=2415ea7f", "mystery/img/who-B-s.webp?v=2415ea7f", "mystery/img/who-B.webp?v=2415ea7f", "mystery/img/who-C-s.webp?v=2415ea7f", "mystery/img/who-C.webp?v=2415ea7f", "mystery/img/who-D-s.webp?v=2415ea7f", "mystery/img/who-D.webp?v=2415ea7f", "mystery/img/who-P1-s.webp?v=2415ea7f", "mystery/img/who-P1.webp?v=2415ea7f", "mystery/img/who-P2-s.webp?v=2415ea7f", "mystery/img/who-P2.webp?v=2415ea7f", "mystery/img/who-P3-s.webp?v=2415ea7f", "mystery/img/who-P3.webp?v=2415ea7f", "mystery/img/who-P4-s.webp?v=2415ea7f", "mystery/img/who-P4.webp?v=2415ea7f", "mystery/fonts/serif-700.woff2?v=2415ea7f", "mystery/fonts/serif-900.woff2?v=2415ea7f"], "cheaty": ["cheaty/img/arena.webp?v=9d440929", "cheaty/img/f-0.webp?v=9d440929", "cheaty/img/f-1.webp?v=9d440929", "cheaty/img/f-2.webp?v=9d440929", "cheaty/img/f-3.webp?v=9d440929", "cheaty/img/f-4.webp?v=9d440929", "cheaty/img/f-5.webp?v=9d440929", "cheaty/img/f-6.webp?v=9d440929", "cheaty/img/f-7.webp?v=9d440929", "cheaty/img/f-8.webp?v=9d440929", "cheaty/img/f-9.webp?v=9d440929", "cheaty/img/j-0.webp?v=9d440929", "cheaty/img/j-1.webp?v=9d440929", "cheaty/img/j-2.webp?v=9d440929", "cheaty/img/j-3.webp?v=9d440929", "cheaty/img/j-4.webp?v=9d440929", "cheaty/img/j-5.webp?v=9d440929", "cheaty/img/j-6.webp?v=9d440929", "cheaty/img/j-7.webp?v=9d440929", "cheaty/img/o-back.webp?v=9d440929", "cheaty/img/o-chip.webp?v=9d440929", "cheaty/img/o-coin.webp?v=9d440929", "cheaty/img/o-coins.webp?v=9d440929", "cheaty/img/p-0.webp?v=9d440929", "cheaty/img/p-1.webp?v=9d440929", "cheaty/img/p-2.webp?v=9d440929", "cheaty/img/p-3.webp?v=9d440929", "cheaty/img/p-4.webp?v=9d440929", "cheaty/img/p-5.webp?v=9d440929", "cheaty/img/p-6.webp?v=9d440929", "cheaty/img/p-7.webp?v=9d440929", "cheaty/img/s-b0.webp?v=9d440929", "cheaty/img/s-b2.webp?v=9d440929", "cheaty/img/s-b3.webp?v=9d440929", "cheaty/img/s-b4.webp?v=9d440929", "cheaty/img/s-b5.webp?v=9d440929", "cheaty/img/s-c2.webp?v=9d440929", "cheaty/img/s-c3.webp?v=9d440929", "cheaty/img/s-c4.webp?v=9d440929", "cheaty/img/s-c5.webp?v=9d440929", "cheaty/img/s-d1.webp?v=9d440929", "cheaty/img/s-d2.webp?v=9d440929", "cheaty/img/s-fb.webp?v=9d440929", "cheaty/img/s-fc.webp?v=9d440929", "cheaty/img/s-sd.webp?v=9d440929", "cheaty/img/s-sg.webp?v=9d440929", "cheaty/img/s-sw.webp?v=9d440929", "cheaty/img/t-trophy.webp?v=9d440929", "cheaty/fonts/serif-700.woff2?v=9d440929", "cheaty/fonts/serif-900.woff2?v=9d440929"], "faces": ["splendor/img/merchant-0.webp?v=3826af4a", "splendor/img/merchant-1.webp?v=3826af4a", "splendor/img/merchant-2.webp?v=3826af4a", "splendor/img/merchant-3.webp?v=3826af4a", "splendor/img/player-0.webp?v=3826af4a", "splendor/img/player-1.webp?v=3826af4a", "splendor/img/player-2.webp?v=3826af4a", "splendor/img/player-3.webp?v=3826af4a", "splendor/img/player-4.webp?v=3826af4a", "splendor/img/player-5.webp?v=3826af4a", "splendor/img/player-6.webp?v=3826af4a", "splendor/img/player-7.webp?v=3826af4a"]};</script>
+<script>window.MK_VERSION="42433b7481";</script>
 </head>
 <body>
 <div id="app" class="wrap"></div>
@@ -19816,6 +20081,437 @@ MKHost.prototype.flush = function () {
 })();
 
 ;
+// 詐賭巫師：遊戲畫面（1930 年代橡皮管卡通、夜晚的賭場擂台）。主程式 app.js 透過 MK_VIEWS.cheaty 呼叫
+// 從開場到最後排名都是自己的整頁畫面：開場 intro、每輪開始介紹裁判（浮層）、押注 bet、施法 cast（輪到我／別人的回合／已停手）、結算 show、最後一輪結算和最後排名
+// 規則、倒數、權限都以房主的遊戲引擎為準（src/tabletop.js 的 Room.modes.cheaty），這裡只負責顯示和送出 bet、cast、detect、pass
+// 別人蓋著的法術、還沒公布的押注不在資料裡，這裡也不推測；看得到的力量和魔力只用我看得到的牌算
+(function () {
+  var U = null, V = (window.MK_VIEWS = window.MK_VIEWS || {});
+  // 插圖：鬥士 f-0～f-9 照 CM_FIGHTERS 的順序、裁判 j-0～j-7 照 CM_JUDGES、法術 s-代號、物件 o-名稱（tools/cheaty_art.py 產生）
+  var FIGHTERS = ["史萊姆", "哥布林", "骷髏兵", "幽靈", "狼人", "石像鬼", "半獸人", "巨魔", "獨眼巨人", "紅龍"];
+  var JUDGES = ["慈祥老奶奶", "風紀委員長", "一般裁判", "正直騎士", "貪財商人", "嚴肅學者", "修道院長", "喝醉的矮人"];
+  var ORDER = ["b0", "b2", "b3", "b4", "b5", "c2", "c3", "c4", "c5", "fb", "fc", "d1", "d2", "sg", "sd", "sw"]; // 手牌排列順序：增益、減益、禁忌、直接、輔助
+  var TYPE = { enchant: "蓋放", direct: "翻開", support: "立即" };
+  // 畫面狀態，只留在自己的裝置上
+  var pick = -1, detect = false, target = -1, zap = -1, look = -1, key = "", sent = "", sentN = 0, sheet = "", back = "", gid = "", loaded = false, quit = 0;
+  var bets = [], betKey = "", seenRnd = -1, jiT = 0, showLast = 0, stat = ""; // 押注時選的鬥士、看過哪一輪的裁判介紹、最後一輪結果要停留到什麼時候
+
+  function esc(x) { return U.esc(x); }
+  function S() { return U.S(); }
+  function ply(id) { return S().players.filter(function (p) { return p.id === id; })[0] || {}; }
+  // 名字很長時縮短（中文 6 個字、英文 12 個字以內照原樣）
+  function cut(n) { var w = 0, o = "", a = Array.from(String(n || "")), W = function (c) { return /[\x00-\xff]/.test(c) ? (/[A-Z@%]/.test(c) ? 1.5 : 1) : 2; }; if (a.reduce(function (t, c) { return t + W(c); }, 0) <= 12) return a.join(""); for (var i = 0; w + W(a[i]) <= 9; i++) { w += W(a[i]); o += a[i]; } return o + "…"; }
+  function nick(id) { return esc(cut(ply(id).name || "？")); }
+  function nm(id) { return id === S().me ? "我" : nick(id); }
+  function avN(id) { var ps = S().players || [], i = -1; for (var k = 0; k < ps.length; k++) if (ps[k].id === id) i = k; return (i < 0 ? 0 : i) % 8; } // 玩家頭像：照房間裡的順序輪流用 8 張
+  function pav(id, cls) { return '<span class="pav' + (cls ? " " + cls : "") + '" aria-hidden="true">' + img("p-" + avN(id)) + "</span>"; }
+  // 遊戲送來的句子：自己的名字改成「我」、太長的名字縮短，中文名字旁邊的空格拿掉
+  function say(t) {
+    var L = S().players.map(function (p) { return { n: p.name, t: p.id === S().me ? "我" : cut(p.name) }; }).sort(function (a, b) { return b.n.length - a.n.length; });
+    L.forEach(function (x, i) { t = t.replace(new RegExp("(^|[ ，、])" + x.n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?= )", "g"), function (m, a) { return a + "\u0001" + i + "\u0002"; }); });
+    t = t.replace(/( ?)\u0001(\d+)\u0002( ?)/g, function (m, a, i, b) { var w = L[i].t; return (a && /^[\x21-\x7e]/.test(w) ? " " : "") + w + (b && /[\x21-\x7e]$/.test(w) ? " " : ""); });
+    return esc(t).replace(/([\u3400-\u9fff\uff00-\uffef]) (?=[\u3400-\u9fff\uff00-\uffef])/g, "$1");
+  }
+  function off(id) { var p = ply(id); return p.left ? "已離開" : p.connected === false ? "離線" : ""; }
+  function A(n) { return "cheaty/img/" + n + ".webp?v=9d440929"; }
+  function img(n, cls, alt) { return '<img class="' + (cls || "") + '" src="' + A(n) + '" alt="' + (alt || "") + '" draggable="false">'; }
+  function phone() { return !(innerWidth >= 1000 && innerHeight >= 560); } // 和 cheaty.css 的 @media 一致
+
+  // ── 規則資料（只讀，不改）──
+  function TT() { return window.MK_TT || {}; }
+  function fIdx(F) { return FIGHTERS.indexOf(F.n); }
+  function ab(F) { var X = (TT().CM_FIGHTERS || [])[fIdx(F)]; return (X && X.ab) || ""; } // undead：加減相反；ghost：不受翻開的直接法術影響
+  function abShort(F) { return ab(F) === "undead" ? "加減相反" : ab(F) === "ghost" ? "直接無效" : ""; }
+  function abText(F) { return ab(F) === "undead" ? "身上法術的加減相反" : ab(F) === "ghost" ? "不受直接法術影響" : ""; }
+  function sp(P, k) { return P.spells[k] || {}; }
+  function sname(P, k) { return String(sp(P, k).n || "").replace(/（禁忌）$/, ""); }
+  function eff(P, k) { var s = sp(P, k); return s.guard ? "扣分無效" : s.dispel ? "丟翻開的牌" : s.draw ? "抽 " + s.draw + " 張牌" : "力量 " + (s.v > 0 ? "+" : "−") + Math.abs(s.v); }
+  function sign(v) { return v > 0 ? "+" + v : v < 0 ? "−" + Math.abs(v) : "0"; }
+  function judge(P) { return P.judge || {}; }
+  function rolled(P) { return (P.step === "show" || P.step === "over") && P.result ? P.result : null; } // 結算後：上限和判決以實際結果為準（喝醉的矮人擲過骰了）
+  function dwarf(P) { return judge(P).j === "random" && !rolled(P); }
+  function limText(P, short) { return rolled(P) ? String(rolled(P).lim) : dwarf(P) ? (short ? "4～10" : "擲骰 4～10") : String(judge(P).lim); }
+  function verdict(P, short) { var j = rolled(P) ? rolled(P).j : judge(P).j; return j === "random" ? (short ? "擲骰決定" : "最後擲骰決定") : j === "eject" ? (short ? "超過出場" : "超過就判出場") : (short ? "超過驅散" : "超過就驅散法術"); }
+  function banText(P) { var b = judge(P).ban; return b === "forbidden" ? "禁止禁忌法術" : b === "direct" ? "禁止直接法術" : b === "support" ? "禁止輔助法術" : ""; }
+
+  // ── 一隻鬥士：只用我看得到的牌算 ──
+  function calc(P, F, extra) {
+    var list = F.spells.filter(function (x) { return x.k; }).map(function (x) { return x.k; });
+    if (extra) list = list.concat([extra]);
+    var guard = list.some(function (k) { return sp(P, k).guard; }), un = ab(F) === "undead", p = F.p, m = 0;
+    list.forEach(function (k) { var v = sp(P, k).v || 0; if (un) v = -v; if (guard && v < 0) v = 0; p += v; m += sp(P, k).m || 0; });
+    return { pow: p, mana: m, hid: F.spells.filter(function (x) { return !x.k; }).length };
+  }
+  function over(P, m) { var J = judge(P); return dwarf(P) ? (m > 10 ? 2 : m >= 5 ? 1 : 0) : m > J.lim ? 2 : m >= J.lim - 1 ? 1 : 0; } // 0 安全、1 接近上限、2 超過
+  function payFor(pr, n) { return n === 1 ? pr * 2 : n === 2 ? pr : Math.ceil(pr / 2); } // 押 1 隻 2 倍、2 隻 1 倍、3 隻一半
+  function gain(P, i) { var b = P.myBet || []; return b.indexOf(i) < 0 ? 0 : payFor(P.fighters[i].prize, b.length); }
+  function inGame(P) { return P.order.indexOf(S().me) >= 0; }
+  function betting(P) { return S().status === "playing" && P.step === "bet" && inGame(P) && !P.myBet; }
+  function fnames(P, l) { return l.map(function (i) { return esc(P.fighters[i].n); }).join("、"); }
+
+  // ── 這一手：選了什麼、可以對誰、按下去會發生什麼 ──
+  function myTurn(P) { return S().status === "playing" && P.step === "cast" && P.turn === S().me; }
+  function card(P) { return P.hand.filter(function (x) { return x.c === pick; })[0] || null; }
+  function cs(P) { var c = card(P); return c ? sp(P, c.k) : null; }
+  function why(P, i) { // 選了牌之後，這隻鬥士不能選的原因；可以選就回傳空字串
+    var c = card(P), s = cs(P), F = P.fighters[i], h = calc(P, F).hid, all = F.spells.filter(function (x) { return !x.up; }).length;
+    if (!c) return "-";
+    if (detect) return h ? "" : all ? "蓋著的牌你都看過了" : "身上沒有蓋著的牌";
+    if (s.t === "support") return "-";
+    if (s.t === "direct" && !s.guard && ab(F) === "ghost") return F.n + "不受直接法術影響";
+    return "";
+  }
+  function whyShort(P, i) { var w = why(P, i); return /直接法術/.test(w) ? "不受直接法術" : /看過/.test(w) ? "都看過了" : /沒有蓋/.test(w) ? "沒有蓋牌" : w; }
+  function ups(P) { var o = []; P.fighters.forEach(function (F, i) { F.spells.forEach(function (x) { if (x.up && x.k) o.push({ f: i, c: x.c, k: x.k }); }); }); return o; } // 場上翻開的法術（驅散的對象）
+  function zapped(P) { return ups(P).filter(function (x) { return x.c === zap; })[0] || null; }
+  function plan(P) {
+    var c = card(P), s = cs(P), F = target >= 0 ? P.fighters[target] : null;
+    if (!myTurn(P)) return { t: P.passed && P.passed[S().me] ? "你已經不再施法" : "等" + nm(P.turn) + "<wbr>施法" };
+    if (detect) return !c ? { t: "先選一張要丟掉的牌" } : !F ? { t: "再選一隻鬥士偷看" } : { go: 1, t: "丟掉" + sname(P, c.k) + "，<wbr>偷看" + F.n };
+    if (!c) return { t: "先選一張手牌" };
+    if (s.draw) return { go: 1, t: "使用魔力湧泉，<wbr>抽 " + s.draw + " 張牌" };
+    if (s.dispel) { var z = zapped(P); return !ups(P).length ? { t: "場上沒有翻開的法術" } : !z ? { t: "再選一張翻開的法術" } : { go: 1, t: "驅散" + P.fighters[z.f].n + "<wbr>身上的" + sname(P, z.k) }; }
+    if (!F) return { t: "再選一隻鬥士" };
+    return { go: 1, t: (s.t === "direct" ? "把" + sname(P, c.k) + "翻開<wbr>放在" : "把" + sname(P, c.k) + "<wbr>蓋在") + F.n + "身上" };
+  }
+
+  // ── 倒數 ──
+  function clock(end) { var s = Math.max(0, Math.ceil((end - U.now()) / 1000)); return ("0" + Math.floor(s / 60)).slice(-2) + ":" + ("0" + s % 60).slice(-2); }
+  function timer() { var s = S(); return s.timerEndsAt ? '<span class="tm' + (s.timerEndsAt - U.now() < 10500 ? " low" : "") + '" role="timer" aria-label="剩餘時間">' + ic("clock") + '<b data-cx-end="' + s.timerEndsAt + '">' + clock(s.timerEndsAt) + "</b></span>" : ""; }
+  function secs(end) { return Math.max(0, Math.ceil((end - U.now()) / 1000)); }
+  setInterval(function () {
+    if (!U) return;
+    document.querySelectorAll(".cmx [data-cx-sec]").forEach(function (el) { var t = String(secs(+el.getAttribute("data-cx-sec"))); if (el.textContent !== t) el.textContent = t; });
+    document.querySelectorAll(".cmx [data-cx-end]").forEach(function (el) { var end = +el.getAttribute("data-cx-end"), t = clock(end); if (el.textContent !== t) el.textContent = t; el.parentNode.classList.toggle("low", end - U.now() < 10500); });
+  }, 250);
+
+  // ── 小圖示（線條）──
+  var IC = {
+    clock: "M12 4.2a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4.4l3 1.8", menu: "M4 7h16M4 12h16M4 17h16", close: "M6 6l12 12M18 6L6 18", ok: "M4.5 12.5l5 5L19.5 7",
+    eye: "M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6zM12 9.3a2.7 2.7 0 1 0 0 5.4 2.7 2.7 0 0 0 0-5.4z", lens: "M10.5 4.5a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM15 15l5 5", stop: "M7 7l10 10M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17z", warn: "M12 4l9 15.5H3zM12 10v4.2M12 16.8v.4",
+  };
+  function ic(n) { return '<svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path d="' + IC[n] + '" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'; }
+
+  // ── 上方：標題列 ──
+  function phase(P) {
+    var done = P.passed && P.passed[S().me];
+    if (S().status === "ended" || (P.step === "show" && P.roundNo >= P.rounds)) return { t: "最後一輪結算" };
+    if (P.step === "bet") return betting(P) ? { t: phone() ? "輪到我押注" : "押注：選 1～3 隻", my: 1 } : { t: inGame(P) ? "等大家押注" : "大家押注中" };
+    if (P.step === "show") return { t: "第 " + P.roundNo + " 輪結算" };
+    return myTurn(P) ? { t: "輪到我施法", my: 1 } : { t: done ? "我已停手" : "輪到" + nm(P.turn) + "施法" };
+  }
+  function head(P, txt) {
+    var f = txt ? { t: txt } : phase(P), my = f.my, now = f.t;
+    return '<header class="hd"><h1>詐賭巫師</h1><i class="dm" aria-hidden="true"></i><span class="rd">' + (phone() ? "" : "第 ") + P.roundNo + "/" + P.rounds + ' 輪</span><p class="ph' + (my ? " my" : "") + '"><span>' + now + "</span></p>" + (txt ? "" : timer()) + '<button type="button" class="mb" id="cmxb-menu" data-a="x.sheet" data-v="menu" aria-label="選單">' + ic("menu") + "</button></header>";
+  }
+  // ── 裁判 ──
+  function judgeBox(P) {
+    var J = judge(P), i = JUDGES.indexOf(J.n), b = banText(P);
+    return '<section class="jd" aria-label="這一輪的裁判"><span class="jp">' + (i >= 0 ? img("j-" + i, "", "") : "") + '</span><div class="jt"><b class="jn">' + esc(J.n || "") + '</b><span class="jl">魔力上限 <b>' + limText(P, true) + '</b></span><span class="tgs"><span class="tg ' + (J.j === "eject" ? "r" : "y") + '">' + verdict(P, phone()) + "</span>" + (b ? '<span class="tg r">' + (phone() ? b.replace("禁止", "禁用").replace("法術", "") : b) + "</span>" : "") + "</span></div></section>";
+  }
+  // ── 其他玩家 ──
+  function seats(P) {
+    var me = S().me, k = P.order.indexOf(me), ph = phone(), l = k < 0 ? P.order.slice() : (ph ? [me] : []).concat(P.order.slice(k + 1), P.order.slice(0, k));
+    return '<section class="ops n' + l.length + '" aria-label="' + (ph ? "玩家" : "其他玩家") + '">' + l.map(function (id) {
+      var bet = P.step === "bet", R = rolled(P), gn = R && R.gain ? R.gain[id] || 0 : 0, bd = bet && P.betDone.indexOf(id) >= 0, t = spoil(P);
+      var tn = P.step === "cast" && P.turn === id, ps = P.step === "cast" && P.passed && P.passed[id], o = off(id), c = P.coins[id] || 0, h = P.counts[id] || 0, cc = t && gn ? late(String(c - gn), String(c), t) : String(c);
+      var st = tn ? '<span class="tg y">' + (o ? o + "，等時間到" : "施法中") + "</span>" : ps ? '<span class="tg o">已停手</span>' : bet ? (bd ? '<span class="tg g">' + ic("ok") + "已押好</span>" : '<span class="tg o">' + (o || "押注中") + "</span>") : R ? (gn ? '<span class="tg y lt3" style="--d:' + t + 's">+' + gn + " 金</span>" : "") : o ? '<span class="tg o">' + o + "</span>" : "";
+      var cls = "op" + (id === me ? " me1" : "") + (tn ? " on" : "") + (ps ? " pst" : "") + (o ? " off" : "") + (bd ? " bdn" : "");
+      var say2 = tn ? "，施法中" : ps ? "，已停手" : bet ? (bd ? "，已押好" : "，押注中") : gn ? "，拿到 " + gn + " 金" : o ? "，" + o : "";
+      if (ph) return '<div class="' + cls + '" aria-label="' + nm(id) + "，" + c + " 金" + say2 + '"><b class="on1">' + nm(id) + "</b>" + (l.length <= 4 && !R ? '<span class="cn">' + img("o-coins") + "<b>" + c + "</b></span>" : "") + (ps ? '<span class="sx" aria-hidden="true">' + ic("stop") + "</span>" : bd ? '<span class="sx ok" aria-hidden="true">' + ic("ok") + "</span>" : gn ? '<b class="gn lt3" style="--d:' + t + 's">+' + gn + "</b>" : "") + "</div>";
+      return '<div class="' + cls + '"><b class="on1">' + pav(id) + nm(id) + '</b><span class="cn" role="img" aria-label="' + c + ' 金">' + img("o-coins") + "<b>" + cc + '</b>金</span><span class="hcn" role="img" aria-label="手牌 ' + h + ' 張"><i class="bk" aria-hidden="true"></i><b>' + h + "</b>張</span>" + st + '<span class="fan" aria-hidden="true">' + new Array(Math.min(8, h) + 1).join("<i></i>") + "</span></div>";
+    }).join("") + "</section>";
+  }
+  function late(a, b, t, cls) { return '<span class="lt2' + (cls ? " " + cls : "") + '"><span class="l0" style="--d:' + t + 's">' + a + '</span><span class="l1" style="--d:' + t + 's">' + b + "</span></span>"; } // 先顯示 a，t 秒後換成 b
+  function spoil(P) { return rolled(P) ? (TW + 0.4).toFixed(2) : ""; } // 結算時，翻完牌才公布的時間
+  function event(P) {
+    var L = P.last, t = spoil(P);
+    if (t && L) return '<p class="ev" aria-live="polite" id="cmxe-' + L.seq + '"><span class="el">最近</span><span class="et">' + late("第 " + P.roundNo + " 輪開牌", say(L.text), t) + "</span></p>";
+    return '<p class="ev" aria-live="polite"' + (L ? ' id="cmxe-' + L.seq + '"' : "") + '><span class="el">最近</span><span class="et">' + (L ? say(L.text) : "第 " + P.roundNo + " 輪開始") + "</span></p>"; }
+
+  // ── 鬥士 ──
+  function chip(P, x, i, j, can) { // 一張看得到的法術：翻開的、我蓋的、偵測看到的
+    var k = x.k, s = sp(P, k), cls = "sc" + (x.up ? " fup" : x.mine ? " mine" : " seen") + (can ? " can" : "") + (zap === x.c ? " on" : ""), lab = sname(P, k) + "・" + (x.up ? "翻開" : x.mine ? "我蓋的" : "偵測看到的") + "・" + eff(P, k);
+    var body = img("s-" + k) + (x.up ? "" : x.mine ? '<i class="bd bme">我</i>' : '<i class="bd bey">' + ic("eye") + "</i>");
+    return can ? '<button type="button" class="zb' + (zap === x.c ? " on" : "") + '" id="cmxz-' + x.c + '" data-a="x.zap" data-v="' + x.c + '" aria-pressed="' + (zap === x.c) + '" aria-label="驅散' + esc(P.fighters[i].n) + "身上的" + lab + '" title="' + lab + '"><span class="' + cls + '">' + body + "</span></button>" : '<span class="' + cls + '" id="cmxc-' + x.c + '" role="img" aria-label="' + lab + '" title="' + lab + '">' + body + "</span>";
+  }
+  function fighter(P, i) {
+    var F = P.fighters[i], fi = fIdx(F), r = calc(P, F), ph = phone(), my = myTurn(P), c = my ? card(P) : null, s = c && cs(P), w = my ? why(P, i) : "-", pickable = my && c && !w, on = pickable && target === i, dim = my && c && w && w !== "-";
+    var lookable = my && !c && !detect, zapMode = my && s && s.dispel && !detect, hasUp = F.spells.some(function (x) { return x.up; });
+    var g = gain(P, i), mw = over(P, r.mana), known = F.spells.filter(function (x) { return x.k; });
+    var stt = on ? '<span class="tg g">' + ic("ok") + (detect ? "要偷看" : "目標") + "</span>" : pickable ? '<span class="tg y">' + (detect ? "可以偷看" : "可以施放") + "</span>" : dim ? '<span class="tg n">' + esc(ph ? whyShort(P, i) : w) + "</span>" : zapMode && hasUp ? '<span class="tg y">' + (ph ? "選法術" : "選翻開的法術") + "</span>" : "";
+    var lo = ph && on; // 手機版：可以選的只發亮（說明列會寫），選好的在名牌角落打勾；不能選的原因蓋在變暗的鬥士上
+    if (ph && on) stt = '<span class="tg g" aria-hidden="true">' + ic("ok") + "</span>";
+    var art = '<span class="fa">' + (fi >= 0 ? img("f-" + fi, "", "") : "") + (g ? '<span class="bet">' + img("o-coin") + "<b>" + (ph ? "拿 " : "押中拿 ") + g + "</b></span>" : ph ? '<span class="bet pz2">賞 <b>' + F.prize + "</b></span>" : "") + (ph && abText(F) ? '<span class="ab2">' + abShort(F) + "</span>" : "") + (ph && dim ? '<span class="st2">' + stt + "</span>" : "") + "</span>";
+    var plate = '<span class="np">' + (lo ? '<span class="st3">' + stt + "</span>" : "") + '<span class="nl"><b class="fn">' + esc(F.n) + '</b><span class="pv" aria-label="看得到的力量 ' + r.pow + '">力' + (ph ? "" : " ") + "<b>" + r.pow + '</b></span>' + (ph ? "" : '<span class="pz" aria-label="獎金 ' + F.prize + '">賞 <b>' + F.prize + "</b></span>") + "</span>" +
+      '<span class="mn m' + mw + '">' + (mw ? ic("warn") : "") + (ph ? "魔力<b>" : "魔力 <b>") + r.mana + (r.hid ? "+?" : "") + '</b><span class="lm">' + (ph ? "/" : "／上限 ") + limText(P, true) + "</span></span>" + (abText(F) && !ph ? '<span class="ab">' + abText(F) + "</span>" : "") + "</span>";
+    var chips = '<span class="sps' + (known.length + (r.hid ? 1 : 0) > 2 ? " tt" : "") + '" style="--n:' + (known.length + (r.hid ? 1 : 0)) + '">' + known.map(function (x, j) { return chip(P, x, i, j, zapMode && x.up); }).join("") + (r.hid ? '<span class="sh" id="cmxk-' + i + "-" + r.hid + '" role="img" aria-label="還有 ' + r.hid + ' 張蓋著，看不到">' + img("o-back") + "<b>×" + r.hid + "</b></span>" : "") + (!known.length && !r.hid ? '<span class="no">沒有法術</span>' : "") + "</span>";
+    var cls = "fx" + (pickable ? " can" : "") + (on ? " on" : "") + (dim ? " dim" : "") + (look === i && lookable ? " lk" : "") + (g ? " bt" : "") + (zapMode && !hasUp ? " dim" : "");
+    var lab = F.n + "，看得到的力量 " + r.pow + (r.hid ? "，還有 " + r.hid + " 張蓋著" : "") + "，魔力 " + r.mana + (r.hid ? " 以上" : "") + "，上限 " + limText(P);
+    var inner = (ph ? "" : '<span class="st1">' + stt + "</span>") + art + plate;
+    if (pickable || lookable) return '<div class="fw" style="--i:' + i + '"><button type="button" class="' + cls + '" id="cmxf-' + i + '" data-a="x.' + (pickable ? "f" : "look") + '" data-v="' + i + '" aria-pressed="' + (pickable ? on : look === i) + '" aria-label="' + esc(lab) + '">' + inner + "</button>" + chips + "</div>";
+    return '<div class="fw" style="--i:' + i + '"><div class="' + cls + '" id="cmxf-' + i + '" aria-label="' + esc(lab) + '">' + inner + "</div>" + chips + "</div>";
+  }
+  function betFighter(P, i) { // 押注：點鬥士選 1～3 隻，押中能拿多少直接寫在鬥士上
+    var F = P.fighters[i], fi = fIdx(F), ph = phone(), can = betting(P), sel = can ? bets : (P.myBet || []), on = sel.indexOf(i) >= 0, full = can && !on && bets.length >= 3, g = on ? payFor(F.prize, sel.length) : 0;
+    var stt = on ? '<span class="tg g">' + ic("ok") + (can ? "要押" : "我押了") + "</span>" : full ? '<span class="tg n">最多押 3 隻</span>' : "";
+    var art = '<span class="fa">' + (fi >= 0 ? img("f-" + fi) : "") + (g ? '<span class="bet">' + img("o-coin") + "<b>" + (ph ? "拿 " : "押中拿 ") + g + "</b></span>" : ph ? '<span class="bet pz2">賞 <b>' + F.prize + "</b></span>" : "") + (ph && abText(F) ? '<span class="ab2">' + abShort(F) + "</span>" : "") + "</span>";
+    var plate = '<span class="np">' + (ph && on ? '<span class="st3"><span class="tg g" aria-hidden="true">' + ic("ok") + "</span></span>" : "") + '<span class="nl"><b class="fn">' + esc(F.n) + '</b><span class="pv">力' + (ph ? "" : " ") + "<b>" + F.p + "</b></span>" + (ph ? "" : '<span class="pz">賞 <b>' + F.prize + "</b></span>") + "</span>" + (abText(F) && !ph ? '<span class="ab">' + abText(F) + "</span>" : "") + "</span>";
+    var cls = "fx bt0" + (can ? " pk" : "") + (on ? " on" : "") + (full ? " dim" : "");
+    var lab = F.n + "，力量 " + F.p + "，獎金 " + F.prize + (on ? "，押中拿 " + g + " 枚" : "") + (abText(F) ? "，" + abText(F) : "");
+    var inner = (ph ? "" : '<span class="st1">' + stt + "</span>") + art + plate;
+    if (can) return '<div class="fw" style="--i:' + i + '"><button type="button" class="' + cls + '" id="cmxf-' + i + '" data-a="x.bet" data-v="' + i + '" aria-pressed="' + on + '" aria-label="' + esc(lab) + '">' + inner + "</button></div>";
+    return '<div class="fw" style="--i:' + i + '"><div class="' + cls + '" id="cmxf-' + i + '" aria-label="' + esc(lab) + '">' + inner + "</div></div>";
+  }
+  var T0 = 0.5, TF = 1.1, TW = T0 + TF * 5 + 0.3; // 結算的節奏（秒）：每隻鬥士間隔 TF 開始翻牌，全部翻完 TW 秒時公布獲勝，接著公布押注
+  function showFighter(P, i) { // 結算：一隻一隻翻開法術、算出魔力和力量，標出被驅散、判出場和獲勝
+    var F = P.fighters[i], fi = fIdx(F), ph = phone(), R = P.result, row = R.rows[i] || { spells: [], mana: 0, power: F.p }, win = R.winner === i, act = row.act, rk = P.roundNo, t0 = T0 + i * TF, me = S().me, n = row.spells.length, g = gain(P, i);
+    var d = function (t) { return ' style="--d:' + t.toFixed(2) + 's"'; };
+    var stamp = act === "eject" ? '<span class="sm ej" id="cmxm-' + rk + "-" + i + '"' + d(t0 + 0.9) + ">判出場</span>" : act === "dispel" ? '<span class="sm dp" id="cmxm-' + rk + "-" + i + '"' + d(t0 + 0.9) + ">被驅散</span>" : win ? '<span class="sm wn" id="cmxm-' + rk + "-" + i + '"' + d(TW) + ">" + img("o-coins") + "獲勝</span>" : "";
+    var art = '<span class="fa' + (act === "eject" ? " ej" : "") + (win ? " wn" : "") + '" id="cmxa-' + rk + "-" + i + '"' + d(act === "eject" ? t0 + 0.9 : TW) + ">" + (fi >= 0 ? img("f-" + fi) : "") + stamp + (g ? '<span class="bet">' + img("o-coin") + "<b>" + (ph ? "拿 " : "押中拿 ") + g + "</b></span>" : ph ? '<span class="bet pz2">賞 <b>' + F.prize + "</b></span>" : "") + "</span>";
+    var ov = row.mana > R.lim;
+    var plate = '<span class="np"><span class="nl"><b class="fn">' + esc(F.n) + '</b><span class="pv rq" id="cmxq-' + rk + "-" + i + '"' + d(t0 + 0.6) + ">力" + (ph ? "" : " ") + "<b>" + row.power + "</b></span>" + (ph ? "" : '<span class="pz">賞 <b>' + F.prize + "</b></span>") + "</span>" +
+      '<span class="mn rq' + (ov ? " m2" : "") + '" id="cmxn-' + rk + "-" + i + '"' + d(t0 + 0.6) + ">" + (ph ? "魔力<b>" : "魔力 <b>") + row.mana + '</b><span class="lm">' + (ph ? "/" : "／上限 ") + R.lim + "</span></span>" + (abText(F) && !ph ? '<span class="ab">' + abText(F) + "</span>" : "") + "</span>";
+    var chips = '<span class="sps' + (n > 2 ? " tt" : "") + '" style="--n:' + n + '">' + row.spells.map(function (x, j) { var mine = x.by === me, lab = sname(P, x.k) + "・" + eff(P, x.k) + (mine ? "・我施的" : "・" + nm(x.by) + "施的") + (act === "dispel" ? "・被驅散" : ""); return '<span class="sc fup rv' + (mine ? " mine" : "") + (act === "dispel" ? " gone" : "") + '" id="cmxr-' + rk + "-" + i + "-" + j + '"' + d(t0 + j * 0.15) + ' role="img" aria-label="' + esc(lab) + '" title="' + esc(lab) + '">' + img("s-" + x.k) + (mine ? '<i class="bd bme">我</i>' : "") + "</span>"; }).join("") + (n ? "" : '<span class="no">沒有法術</span>') + "</span>";
+    var lab = F.n + "，最後力量 " + row.power + "，魔力 " + row.mana + "，上限 " + R.lim + (act === "eject" ? "，判出場" : act === "dispel" ? "，法術被驅散" : "") + (win ? "，獲勝" : "");
+    return '<div class="fw" style="--i:' + i + '"><div class="fx sw' + (win ? " wn" : "") + (act ? " " + act : "") + '" id="cmxf-' + i + '" aria-label="' + esc(lab) + '">' + art + plate + "</div>" + chips + "</div>";
+  }
+  function arena(P) { var f = P.step === "bet" ? betFighter : rolled(P) ? showFighter : fighter; return '<main class="ar"><div class="fs" role="group" aria-label="五隻鬥士">' + P.fighters.map(function (F, i) { return f(P, i); }).join("") + "</div></main>"; }
+
+  // ── 中間的說明列：現在該做什麼、按下去會怎樣 ──
+  function detail(P, i, extra) {
+    var F = P.fighters[i], a = calc(P, F), b = extra ? calc(P, F, extra) : a, J = judge(P), h = a.hid && !phone() ? "（還有 " + a.hid + " 張蓋著看不到）" : "";
+    var q = a.hid ? "+?" : "", t = "<b>" + esc(F.n) + "</b>：" + (extra && phone() ? "力量 " + a.pow + "→<b>" + b.pow + "</b>，魔力 <b>" + b.mana + q + "</b>／上限 " + limText(P, true) : extra ? "力量 " + a.pow + " → <b>" + b.pow + "</b>，魔力" + (a.hid ? "至少 " : " ") + a.mana + " → <b>" + b.mana + "</b>／上限 " + limText(P) : "看得到的力量 " + a.pow + "（基礎 " + F.p + "）、獎金 " + F.prize + "，魔力" + (a.hid ? "至少 " : " ") + a.mana + "／上限 " + limText(P)) + h;
+    var w = over(P, b.mana);
+    if (w && phone()) return t.replace(/魔力 (<b>.*)$/, '<em class="w' + w + '" title="' + (w === 2 ? "會超過上限" : "接近上限") + '">' + ic("warn") + "魔力 $1</em>");
+    if (w === 2) t += '<em class="w2">' + ic("warn") + (dwarf(P) ? "魔力超過 10，一定會被裁判處罰" : "超過上限，" + (J.j === "eject" ? F.n + "會被判出場" : "身上的法術會全部被驅散")) + "</em>";
+    else if (w === 1) t += '<em class="w1">' + ic("warn") + (dwarf(P) ? "上限最後才擲骰，可能會超過" : "接近上限") + "</em>";
+    if (abText(F) && !extra) t += "。" + (ab(F) === "undead" ? "骷髏兵身上法術的加減相反" : "幽靈不受翻開的直接法術影響");
+    return t;
+  }
+  function hintPhone(P) { // 手機版：說明盡量一行，細節點鬥士再看
+    var my = myTurn(P), c = my ? card(P) : null, s = c && cs(P), z;
+    if (!my) return P.order.indexOf(S().me) < 0 ? "你正在旁觀這一局。" : P.passed && P.passed[S().me] ? "你已經停手，等其他人施法完。" : "輪到" + nm(P.turn) + "施法，可以先想好下一步。";
+    if (detect) return !c ? "<b>偵測</b>：先選一張要丟掉的牌（禁用的也可以）" : target < 0 ? "再選一隻發亮的鬥士，偷看的牌只有你看得到" : "丟掉" + sname(P, c.k) + "，偷看" + esc(P.fighters[target].n) + "蓋著的 " + calc(P, P.fighters[target]).hid + " 張牌";
+    if (!c) return look >= 0 ? detail(P, look) : "點手牌施法，或按「偵測魔法」偷看蓋牌";
+    if (s.draw) return "<b>魔力湧泉</b>：立刻抽 " + s.draw + " 張牌，這回合結束";
+    if (s.dispel) return !ups(P).length ? "場上沒有翻開的法術，現在不能驅散" : !(z = zapped(P)) ? "<b>驅散</b>：選一張發亮的翻開法術" : "驅散" + esc(P.fighters[z.f].n) + "的" + sname(P, z.k) + "：" + detailLess(P, z).replace(" → ", "→").replace(/，.*/, "");
+    if (target < 0) return "<b>" + sname(P, c.k) + "</b>：" + (s.t === "direct" ? "翻開放" : "蓋著放") + "，" + eff(P, c.k) + "，選發亮的鬥士";
+    return detail(P, target, c.k);
+  }
+  function hintBet(P) {
+    var ph = phone();
+    if (!inGame(P)) return "大家正在偷偷押注。";
+    if (P.myBet) return "我押了" + fnames(P, P.myBet) + "，等其他人押注（" + P.betDone.length + "／" + P.order.length + " 人押好）";
+    if (!bets.length) return ph ? "押 1 隻拿 2 倍、2 隻拿 1 倍、3 隻拿一半" : "押 1 隻拿獎金 2 倍、押 2 隻拿 1 倍、押 3 隻拿一半。時間到還沒押，會隨機押 1 隻。";
+    if (ph) return "押中拿：" + bets.map(function (i) { return esc(P.fighters[i].n) + " <b>" + payFor(P.fighters[i].prize, bets.length) + "</b>"; }).join("、") + " 枚";
+    return bets.map(function (i) { return "押中" + esc(P.fighters[i].n) + "拿 <b>" + payFor(P.fighters[i].prize, bets.length) + "</b> 枚"; }).join("、") + "。押注後不能改。";
+  }
+  function hintShow(P) { // 先說正在翻牌，全部翻完才公布誰贏
+    var R = P.result, w = R.winner, end = S().status === "ended" || P.roundNo >= P.rounds, ph = phone();
+    var txt = w === null ? "所有鬥士都被判出場，這輪沒有人贏錢" : "<b>" + esc(P.fighters[w].n) + "</b>贏了！最後力量 " + R.rows[w].power + (ph ? "" : "，押中的人拿到獎金");
+    var next = end ? "" : "，<b data-cx-sec=\"" + S().timerEndsAt + '">' + secs(S().timerEndsAt) + "</b> 秒後" + (P.roundNo < P.rounds ? "第 " + (P.roundNo + 1) + " 輪" : "結束");
+    var rk = P.roundNo;
+    return '<span class="h1" id="cmxt-' + rk + '" style="--d:' + TW.toFixed(2) + 's">一隻一隻翻開法術…</span><span class="h2" id="cmxu-' + rk + '" style="--d:' + TW.toFixed(2) + 's">' + txt + next + "</span>";
+  }
+  function hint(P) {
+    var my = myTurn(P), c = my ? card(P) : null, s = c && cs(P), t;
+    if (P.step === "bet") return '<p class="ht" aria-live="polite">' + hintBet(P) + "</p>";
+    if (rolled(P)) return '<p class="ht hs" aria-live="polite">' + hintShow(P) + "</p>";
+    if (phone()) return '<p class="ht" aria-live="polite">' + hintPhone(P) + "</p>";
+    if (!my) t = P.order.indexOf(S().me) < 0 ? "你正在旁觀這一局。" : P.passed && P.passed[S().me] ? "你已經不再施法了，等其他人施法完就結算。" : "輪到" + nm(P.turn) + "施法，你可以先想好下一步。";
+    else if (detect) t = !c ? "<b>偵測魔法</b>：先選一張要丟掉的牌（被禁用的牌也可以丟）。" : target < 0 ? "再選一隻亮起來的鬥士，偷看牠身上蓋著的牌，只有你看得到。" : "丟掉<b>" + sname(P, c.k) + "</b>，偷看" + esc(P.fighters[target].n) + "身上蓋著的 " + calc(P, P.fighters[target]).hid + " 張牌。";
+    else if (!c) t = look >= 0 ? detail(P, look) : "點一張手牌施法；也可以按「偵測魔法」，丟一張牌偷看鬥士身上蓋著的牌。";
+    else if (s.draw) t = "<b>魔力湧泉</b>：立刻抽 " + s.draw + " 張牌，這回合就結束。";
+    else if (s.dispel) { var z = zapped(P); t = !ups(P).length ? "<b>驅散</b>：場上沒有翻開的法術，現在不能用。" : !z ? "<b>驅散</b>：選一張亮起來的翻開法術，把它丟掉。" : "驅散" + esc(P.fighters[z.f].n) + "身上的<b>" + sname(P, z.k) + "</b>：" + detailLess(P, z); }
+    else if (target < 0) { var gh = P.fighters.map(function (F, i) { return why(P, i); }).filter(function (w) { return w && w !== "-"; })[0]; t = "<b>" + sname(P, c.k) + "</b>・" + (s.t === "direct" ? "翻開放" : "蓋著放") + "・魔力 " + s.m + "・" + eff(P, c.k) + "。選一隻亮起來的鬥士" + (gh ? "（" + esc(gh) + "）" : "") + "。"; }
+    else t = detail(P, target, c.k);
+    return '<p class="ht" aria-live="polite">' + t + "</p>";
+  }
+  function detailLess(P, z) { // 驅散後的力量
+    var F = P.fighters[z.f], a = calc(P, F), keep = F.spells.filter(function (x) { return x.k && x.c !== z.c; }).map(function (x) { return x.k; });
+    var guard = keep.some(function (k) { return sp(P, k).guard; }), un = ab(F) === "undead", p = F.p; keep.forEach(function (k) { var v = sp(P, k).v || 0; if (un) v = -v; if (guard && v < 0) v = 0; p += v; });
+    return "力量 " + a.pow + " → <b>" + p + "</b>，魔力少 " + (sp(P, z.k).m || 0) + "。";
+  }
+
+  // ── 下方：我、手牌、按鈕 ──
+  function meBox(P) {
+    var me = S().me, b = P.myBet || [];
+    return '<section class="me" aria-label="我"><span class="cav" aria-hidden="true">' + img("p-" + avN(me)) + '</span><b class="mt">我</b><span class="cn">' + img("o-coins") + "<b>" + (P.coins[me] || 0) + "</b>金</span>" + (b.length ? '<span class="mb2">押 ' + b.length + " 隻・" + (b.length === 1 ? "獎金 ×2" : b.length === 2 ? "獎金 ×1" : "獎金 ÷2") + "</span>" : "") + "</section>";
+  }
+  function handCard(P, x, my) {
+    var s = sp(P, x.k), on = pick === x.c, can = my && (detect || x.ok), ban = !x.ok, tag = can ? "button" : "div";
+    var cls = "hcd t-" + s.t + (on ? " on" : "") + (ban ? " ban" : "") + (s.forbidden ? " fb" : "") + (detect && on ? " dt" : "");
+    var lab = sname(P, x.k) + "，" + TYPE[s.t] + "，魔力 " + s.m + "，" + eff(P, x.k) + (ban ? "，裁判禁用" : "") + (s.forbidden ? "，禁忌法術" : "");
+    return "<" + tag + (can ? ' type="button" data-a="x.card" data-v="' + x.c + '" aria-pressed="' + on + '"' : "") + ' class="' + cls + '" id="cmxh-' + x.c + '" aria-label="' + lab + '">' +
+      '<span class="hn"><b>' + sname(P, x.k) + "</b>" + (s.forbidden ? '<i class="fbt">禁忌</i>' : "") + '</span><span class="hr"><span class="hi">' + img("s-" + x.k) + (ban && !phone() ? '<span class="stp" aria-hidden="true">裁判禁用</span>' : "") + (phone() ? '<i class="gm" aria-hidden="true">' + s.m + "</i>" : "") + '</span><span class="hm"><span class="ty">' + TYPE[s.t] + "</span>" + (phone() ? "" : '<span class="mp">魔力 <b>' + s.m + "</b></span>") + "</span></span>" + (ban && phone() ? '<span class="he bn">裁判禁用</span>' : '<span class="he ' + (s.v > 0 ? "pos" : s.v < 0 ? "neg" : "") + '">' + eff(P, x.k) + "</span>") +
+      (on && !phone() ? '<span class="rb">' + (detect ? "要丟掉" : "要施放") + "</span>" : "") + "</" + tag + ">";
+  }
+  function hand(P) {
+    var my = myTurn(P), l = P.hand.slice().sort(function (a, b) { return ORDER.indexOf(a.k) - ORDER.indexOf(b.k) || a.c - b.c; });
+    if (P.order.indexOf(S().me) < 0) return '<section class="hd2 gone"><p>你正在旁觀，看得到大家的動作，但是不能操作。</p></section>';
+    if (!l.length) return '<section class="hd2 gone"><p>手上沒有牌了。</p></section>';
+    return '<section class="hd2 k' + l.length + '" role="group" aria-label="我的手牌 ' + l.length + ' 張">' + l.map(function (x) { return handCard(P, x, my); }).join("") + "</section>";
+  }
+  function betActions(P) {
+    var can = betting(P), lk = sent && sent === key;
+    var go = '<button type="button" class="go" id="cmxb-go" data-a="x.betgo"' + (can && bets.length && !lk ? "" : " disabled") + "><span>" + (lk ? "送出中…" : !inGame(P) ? "大家押注中" : P.myBet ? "已押好，等其他人" : bets.length ? "押注" + fnames(P, bets).replace(/、/g, "、<wbr>") : "先選 1～3 隻鬥士") + "</span></button>";
+    var clr = '<button type="button" class="bt2 gd" id="cmxb-clr" data-a="x.betclr"' + (can && bets.length && !lk ? "" : " disabled") + "><span>重新選</span></button>";
+    return '<section class="acs ab3">' + go + '<div class="b2 one">' + clr + "</div></section>";
+  }
+  // 結算：每個人押了什麼、拿到多少（翻完牌才出現）
+  function results(P) {
+    var R = P.result, me = S().me, end = S().status === "ended", rk = P.roundNo, ph = phone();
+    return '<p class="rwait" id="cmxw-' + rk + '" style="--d:' + TW.toFixed(2) + 's">開完牌就公布大家押了什麼、拿到多少</p><section class="rsl n' + P.order.length + '" aria-label="押注結果">' + P.order.map(function (id, k) {
+      var b = (R.bets && R.bets[id]) || [], g = (R.gain && R.gain[id]) || 0, t = (TW + 0.5 + k * 0.12).toFixed(2);
+      return '<div class="rp' + (id === me ? " me1" : "") + (g ? " gw" : "") + '" id="cmxs-' + rk + "-" + k + '" style="--d:' + t + 's"><b class="on1">' + pav(id) + nm(id) + '</b><span class="rb2">' + (b.length ? (ph ? "" : "押 ") + fnames(P, b) : "沒有押") + '</span><span class="rg">' + (g ? '<i class="fly" style="--d:' + (+t + 0.3).toFixed(2) + 's">' + img("o-coin") + "</i>+" + g : "沒拿到") + '</span><span class="rt">共 <b>' + (P.coins[id] || 0) + "</b> 金</span></div>";
+    }).join("") + "</section>" + (end ? '<section class="acs ab3"><button type="button" class="go" id="cmxb-rank" data-a="x.rank"><span>看最後排名</span></button></section>' : "");
+  }
+  function actions(P) {
+    if (P.step === "bet") return betActions(P);
+    var my = myTurn(P), p = plan(P), lk = sent && sent === key;
+    var go = '<button type="button" class="go" id="cmxb-go" data-a="x.go"' + (my && p.go && !lk ? "" : " disabled") + "><span>" + (lk ? "送出中…" : p.t) + "</span></button>";
+    var dt = '<button type="button" class="bt2 gd' + (detect ? " on" : "") + '" id="cmxb-dt" data-a="x.detect"' + (my && !lk ? "" : " disabled") + ' aria-pressed="' + detect + '">' + ic("lens") + "<span>" + (detect ? "取消偵測" : "偵測魔法") + "</span></button>";
+    var ps = '<button type="button" class="bt2 rd2' + (quit > Date.now() ? " on" : "") + '" id="cmxb-pass" data-a="x.pass"' + (my && !lk ? "" : " disabled") + ">" + ic("stop") + "<span>" + (quit > Date.now() ? "再按一次確定" : "不再施法") + "</span></button>";
+    return '<section class="acs">' + go + '<div class="b2">' + dt + ps + "</div></section>";
+  }
+
+  // ── 整頁：押注、施法、結算共用同一個版面 ──
+  function page(P) {
+    var ph = phone(), R = rolled(P), st = R ? "s-show" : "s-" + P.step;
+    return '<div class="cmx cxa ' + (ph ? "ph" : "dk") + " " + st + (S().status === "ended" ? " s-end" : "") + (myTurn(P) ? " my" : "") + (detect ? " dtm" : "") + " n" + P.order.length + '" style="--tw:' + TW.toFixed(2) + 's"><div class="bg" aria-hidden="true"></div>' + head(P) +
+      '<div class="tp">' + judgeBox(P) + seats(P) + "</div>" + event(P) + arena(P) + hint(P) +
+      '<footer class="ft' + (R ? " fr" : "") + '">' + (R ? results(P) : meBox(P) + hand(P) + actions(P)) + "</footer></div>";
+  }
+
+  // ── 每輪開始：介紹這一輪的裁判（幾秒後自己關掉，也可以直接按開始押注）──
+  function judgeIntro(P) {
+    if (P.step !== "bet" || S().status !== "playing" || seenRnd === P.roundNo) return "";
+    if (!jiT) { var r = P.roundNo; jiT = setTimeout(function () { jiT = 0; if (seenRnd !== r) { seenRnd = r; U.render(); } }, 6500); }
+    var J = judge(P), i = JUDGES.indexOf(J.n), b = banText(P);
+    return '<div class="cmx cxj ' + (phone() ? "ph" : "dk") + '"><button type="button" class="ve" tabindex="-1" data-a="x.jok" aria-label="關閉"></button><div class="jcard" role="dialog" aria-modal="true" aria-labelledby="cmxjt"><p class="jr">第 ' + P.roundNo + "／" + P.rounds + ' 輪的裁判</p><span class="jbig">' + (i >= 0 ? img("j-" + i) : "") + '</span><h2 class="jnm" id="cmxjt" tabindex="-1">' + esc(J.n || "") + '</h2><p class="jlim">魔力上限 <b>' + limText(P) + '</b></p><p class="tgs"><span class="tg ' + (J.j === "eject" ? "r" : "y") + '">' + verdict(P) + "</span>" + (b ? '<span class="tg r">' + b + "</span>" : "") + "</p>" + (J.d && J.d !== b ? '<p class="jd2">' + esc(J.d) + "</p>" : "") + '<button type="button" class="go" id="cmxb-jok" data-a="x.jok"><span>開始押注</span></button></div></div>';
+  }
+
+  // ── 最後排名 ──
+  function rankView(P) {
+    var s = S(), host = s.hostId === s.me, ph = phone(), ids = P.order.slice().sort(function (a, b) { return (P.coins[b] || 0) - (P.coins[a] || 0); }), top = P.coins[ids[0]] || 0, win = ids.filter(function (id) { return (P.coins[id] || 0) === top; });
+    var h = win.length > 1 ? win.map(nm).join("、") + "並列第一！" : win[0] === s.me ? "我贏了！" : nm(win[0]) + "贏了！";
+    var li = ids.map(function (id) { var pl = 1 + ids.filter(function (x) { return (P.coins[x] || 0) > (P.coins[id] || 0); }).length; return '<li class="' + (pl === 1 ? "fst" : "") + (id === s.me ? " me1" : "") + '"><b class="plc">' + pl + "</b>" + pav(id) + '<b class="on1">' + nick(id) + (id === s.me ? "（我）" : "") + '</b><span class="cn">' + img("o-coins") + "<b>" + (P.coins[id] || 0) + "</b>金</span></li>"; }).join("");
+    return '<div class="cmx cxa rk ' + (ph ? "ph" : "dk") + '"><div class="bg" aria-hidden="true"></div>' + head(P, "最後排名") + '<main class="rkm n' + ids.length + '"><section class="rkh"><span class="rkc" aria-hidden="true">' + img("t-trophy") + '</span><h2 class="rkt">' + h + '</h2><p class="su">打完 ' + P.rounds + " 輪，金幣最多的人獲勝</p></section>" +
+      '<ol class="rks n' + ids.length + '">' + li + "</ol>" + (host ? '<div class="bs"><button type="button" class="go" id="cmxf-again" data-a="again"><span>再玩一次</span></button><button type="button" class="bt2 gd" id="cmxf-room" data-a="restart"><span>回房間換遊戲</span></button></div>' : '<p class="wt1">等房主決定：再玩一次，或回房間換遊戲</p>') +
+      (P.result ? '<button type="button" class="lk1" id="cmxb-last" data-a="x.last">看最後一輪的結果</button>' : "") + "</main></div>";
+  }
+
+  // ── 開場 ──
+  function intro() {
+    var s = S(), I = s.intro || { ready: [] }, host = s.hostId === s.me, rd = I.ready.indexOf(s.me) >= 0, R = (window.MK_RULES || {}).cheaty || {}, ph = phone();
+    var L = I.load || {}, li = s.players.map(function (p) { var ok = I.ready.indexOf(p.id) >= 0, o = p.connected === false, ld = !o && L[p.id] != null && L[p.id] < 100; return '<li class="' + (ok ? "ok" : "") + (o ? " off" : "") + '">' + pav(p.id) + (ok ? ic("ok") : "") + "<span>" + (p.id === s.me ? "我" : esc(cut(p.name))) + "</span>" + (o ? "<small>離線</small>" : ld ? "<small>載入 " + L[p.id] + "%</small>" : "") + "</li>"; }).join("");
+    return '<div class="cmx cxa in ' + (ph ? "ph" : "dk") + '"><div class="bg" aria-hidden="true"></div><main class="im"><h1 class="ttl">詐賭巫師</h1><p class="su">' + esc(R.intro || "押注鬥士，再偷偷施法幫牠贏——別被裁判抓到！") + '</p><div class="tri" aria-hidden="true"><span class="t1">' + img("f-0") + '</span><span class="t2">' + img("j-2") + '</span><span class="t3">' + img("f-9") + "</span></div>" +
+      '<ul class="rd1 n' + s.players.length + '" aria-label="準備好的人">' + li + '</ul><button type="button" class="go" id="cmxn-go" data-a="introReady"' + (rd ? " disabled" : "") + "><span>" + (rd ? "等大家準備好" : "準備好了") + '</span></button><p class="cd">' + (I.wait ? "等大家載好畫面就開始" : '<b data-cx-sec="' + s.timerEndsAt + '">' + secs(s.timerEndsAt) + "</b> 秒後開始，大家都準備好就提早開始") + "</p></main>" +
+      '<footer class="if"><span>房號 ' + esc(s.code) + "</span>" + (host ? '<button type="button" class="bt3" data-a="introGo">直接開始</button><button type="button" class="bt3" data-a="abortYes">先不玩，回房間</button>' : '<button type="button" class="bt3" data-a="leave">離開房間</button>') + "</footer></div>";
+  }
+
+  // ── 浮層：選單 ──
+  function sheetHtml(P) {
+    if (!sheet) return "";
+    var s = S(), host = s.hostId === s.me, b = "", t = { menu: "選單", rules: "遊戲規則", vol: "音量", log: "對局紀錄", abort: "要結束這一局嗎？", leave: "要離開房間嗎？" }[sheet], R = (window.MK_RULES || {}).cheaty || {};
+    var li = function (x) { return "<li>" + esc(x) + "</li>"; }, go = function (v, x) { return '<button type="button" class="bt3" data-a="x.sheet" data-v="' + v + '">' + x + "</button>"; };
+    if (sheet === "menu") b = '<p class="rm">房號 <b>' + esc(s.code) + '</b></p><div class="mu">' + go("rules", "遊戲規則") + go("vol", "音量 " + U.volPct() + "%") + go("log", "對局紀錄") + (host && s.status === "playing" ? go("abort", "結束這一局") : "") + go("leave", "離開房間") + "</div>";
+    else if (sheet === "rules") {
+      var T = TT(), J = T.CM_JUDGES || [], Fs = T.CM_FIGHTERS || [], SP = T.CM_SPELLS || {};
+      b = '<div class="ru"><h4>怎麼玩</h4><ol>' + (R.how || []).map(li).join("") + "</ol><h4>怎麼贏</h4><ul>" + (R.win || []).map(li).join("") + "</ul><h4>裁判</h4><ul>" + J.map(function (x) { return li(x.n + "：" + (x.j === "random" ? "上限和判決最後才擲骰決定（4～10）" : "魔力上限 " + x.lim + "，超過就" + (x.j === "eject" ? "判出場" : "驅散法術")) + (x.ban ? "，" + (x.ban === "forbidden" ? "禁止禁忌法術" : x.ban === "direct" ? "禁止直接法術" : "禁止輔助法術") : "")); }).join("") +
+        "</ul><h4>法術</h4><ul>" + ORDER.map(function (k) { var x = SP[k]; return x ? li(x.n + "（" + TYPE[x.t] + "・魔力 " + x.m + "・" + x.c + " 張）：" + eff({ spells: SP }, k)) : ""; }).join("") + "</ul><h4>鬥士</h4><ul>" + Fs.map(function (x) { return li(x.n + "：力量 " + x.p + "、獎金 " + x.prize + (x.d ? "，" + x.d : "")); }).join("") + "</ul><h4>小提醒</h4><ul>" + (R.tips || []).map(li).join("") + "</ul></div>";
+    } else if (sheet === "vol") b = '<div class="vl">' + U.vol() + "</div>";
+    else if (sheet === "log") b = '<ol class="lo">' + s.log.slice().reverse().map(function (l) { return li(l.text); }).join("") + "</ol>";
+    else if (sheet === "abort") b = '<p>大家會一起回到等待室，這一局不算結果。</p><div class="mu">' + go("", "繼續玩") + '<button type="button" class="go" data-a="abortYes"><span>結束這一局</span></button></div>';
+    else if (sheet === "leave") b = "<p>" + (s.status === "ended" ? "這一局已經結束。" : "這局還沒結束。離開後用這台裝置輸入房號 " + esc(s.code) + "，可以回到這一局。") + '</p><div class="mu">' + go("", "留下") + '<button type="button" class="go" data-a="' + (s.status === "ended" ? "leave" : "leaveYes") + '"><span>離開房間</span></button></div>';
+    return '<div class="cmx cxl"><button type="button" class="ve" tabindex="-1" data-a="x.sheet" data-v="" aria-label="關閉"></button><div class="dg" role="dialog" aria-modal="true" aria-labelledby="cmxdt"><div class="dh"><h3 id="cmxdt" tabindex="-1">' + t + '</h3><button type="button" id="cmxdx" data-a="x.sheet" data-v="" aria-label="關閉">' + ic("close") + '</button></div><div class="db">' + b + "</div></div></div>";
+  }
+
+  // ── 狀態變化、送出 ──
+  function clear() { pick = -1; detect = false; target = -1; zap = -1; look = -1; sent = ""; quit = 0; }
+  function reset() { clear(); key = ""; sheet = ""; bets = []; betKey = ""; seenRnd = -1; clearTimeout(jiT); jiT = 0; showLast = 0; stat = ""; }
+  function watch(P) {
+    var s = S(), g = s.gid || "", nk = [g, s.status, P.step, P.turn, P.roundNo, P.last ? P.last.seq : 0, P.myBet ? "b" : "", P.hand.map(function (x) { return x.c; }).join()].join("|"), bk = [g, P.roundNo, P.step].join("|");
+    if (gid !== g) { reset(); gid = g; }
+    if (bk !== betKey) { betKey = bk; bets = []; }
+    if (stat === "playing" && s.status === "ended") { showLast = Date.now() + (TW + 3) * 1000; setTimeout(function () { if (U && S().status === "ended" && showLast && showLast <= Date.now()) U.render(); }, (TW + 3) * 1000 + 100); } // 最後一輪：先看完開牌，再看排名
+    stat = s.status;
+    if (s.notice && s.notice.seq !== sentN && sent) sent = ""; // 被遊戲退回（原因會跳提示），可以再按
+    if (nk !== key) { key = nk; clear(); }
+    if (pick >= 0 && !card(P)) { pick = -1; target = -1; zap = -1; }
+    if (target >= 0 && why(P, target)) target = -1;
+    if (zap >= 0 && !zapped(P)) zap = -1;
+  }
+  function load() { // 一次全部先載好：出現時不會閃，也不會從下載紀錄看出別人蓋了什麼
+    if (loaded) return; loaded = true;
+    ["o-back", "o-coin", "o-coins", "o-chip", "t-trophy", "arena", "p-0", "p-1", "p-2", "p-3", "p-4", "p-5", "p-6", "p-7"].concat(ORDER.map(function (k) { return "s-" + k; }), FIGHTERS.map(function (x, i) { return "f-" + i; }), JUDGES.map(function (x, i) { return "j-" + i; })).forEach(function (n) { new Image().src = A(n); });
+  }
+  function focus(id) { setTimeout(function () { var e = document.getElementById(id); if (e) e.focus({ preventScroll: true }); }, 0); }
+  function send(a, d) {
+    var k0 = key; sent = key; sentN = S().notice ? S().notice.seq : 0;
+    U.send(a, d); U.render();
+    setTimeout(function () { if (sent === k0 && key === k0) { sent = ""; U.toast("還沒送到，請再按一次"); U.render(); } }, 7000);
+  }
+
+  V.cheaty = {
+    cls: "cmx-on",
+    full: function (P) { return !!P; },
+    settlement: function (v, prev) { return v.party && v.party.result ? Object.assign({}, v, { status: "playing", party: Object.assign({}, v.party, { step: "show" }) }) : prev; }, // 結束前的過場（src/endgame-ui.js）：最後一步和結算一起送到時，先照這一輪結算的樣子開始翻牌，過場播完才換成結束
+    preload: load,
+    intro: function () { U = window.MK_UI; load(); return intro() + sheetHtml(null); },
+    view: function (P) { U = window.MK_UI; load(); watch(P); var end = S().status === "ended"; return (end && !(showLast > Date.now()) ? rankView(P) : page(P)) + judgeIntro(P) + sheetHtml(P); },
+    reset: reset,
+    click: function (a, v, b) {
+      U = window.MK_UI; var P = S().party;
+      if (a === "sheet") {
+        if (v) { if (!sheet) back = document.activeElement && document.activeElement.id; sheet = v; U.render(); return focus("cmxdt"); }
+        sheet = ""; U.render(); return back && focus(back);
+      }
+      if (a === "jok") { clearTimeout(jiT); jiT = 0; seenRnd = P ? P.roundNo : -1; U.render(); return focus("cmxb-go"); }
+      if (a === "rank") { showLast = 0; return U.render(); }
+      if (a === "last") { showLast = Date.now() + 864e5; return U.render(); }
+      if (!P) return;
+      if (P.step === "bet") {
+        if (!betting(P) || (sent && sent === key)) return;
+        if (a === "bet") { v = Number(v); var bi = bets.indexOf(v); if (bi >= 0) bets.splice(bi, 1); else if (bets.length < 3) bets.push(v); else U.toast("最多押 3 隻，先取消一隻"); return U.render(); }
+        if (a === "betclr") { bets = []; return U.render(); }
+        if (a === "betgo" && bets.length) return send("bet", { fighters: bets.slice().sort().join(",") });
+        return;
+      }
+      if (P.step !== "cast") return;
+      if (a === "look") { look = look === Number(v) ? -1 : Number(v); return U.render(); }
+      if (!myTurn(P) || (sent && sent === key)) return;
+      if (a === "card") { v = Number(v); pick = pick === v ? -1 : v; target = -1; zap = -1; look = -1; quit = 0; if (pick >= 0 && !detect && !card(P).ok) pick = -1; return U.render(); }
+      if (a === "f") { v = Number(v); if (why(P, v)) return; target = target === v ? -1 : v; return U.render(); }
+      if (a === "zap") { v = Number(v); zap = zap === v ? -1 : v; return U.render(); }
+      if (a === "detect") { detect = !detect; pick = -1; target = -1; zap = -1; quit = 0; return U.render(); }
+      if (a === "pass") {
+        if (quit > Date.now()) { quit = 0; return send("pass", {}); }
+        quit = Date.now() + 3000; U.render(); setTimeout(function () { if (quit && quit <= Date.now()) { quit = 0; U.render(); } }, 3100); return;
+      }
+      if (a === "go") {
+        var c = card(P), s = cs(P); if (!c || !plan(P).go) return;
+        if (detect) return send("detect", { card: c.c, f: target });
+        if (s.draw) return send("cast", { card: c.c });
+        if (s.dispel) return send("cast", { card: c.c, target: zap });
+        return send("cast", { card: c.c, f: target });
+      }
+    },
+  };
+
+  document.addEventListener("keydown", function (e) { // Esc 關閉浮層，Tab 留在浮層裡
+    var d = document.querySelector(".cmx .dg"); if (!d || !sheet) return;
+    if (e.key === "Escape") { e.preventDefault(); return V.cheaty.click("sheet", ""); }
+    if (e.key !== "Tab") return;
+    var f = [].filter.call(d.querySelectorAll("button,input"), function (x) { return !x.disabled && x.getClientRects().length; }), i = f.indexOf(document.activeElement);
+    if (f.length && (e.shiftKey ? i <= 0 : i === f.length - 1)) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
+  });
+  var rt = 0;
+  window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { if (U && document.querySelector(".cxa")) U.render(); }, 80); });
+})();
+
+;
 // 霧港宅邸：遊戲畫面（黑銅電影風：深炭黑底、銅色細框、米色紙卡、裝飾藝術的扇形花飾）。主程式 app.js 透過 MK_VIEWS.mystery、MK_VIEWS.mytrade 呼叫
 // 各自調查進行中是自己的整頁畫面（full）：電腦三欄（線索、筆記、地圖）同時看得到，手機用分頁，上方固定「現在要做什麼」、下方固定「提出指控」
 // 樣式全部限制在 .myx 裡（mystery.css），插圖在 img/（tools/mystery_art.py 產生，檔名只用人物、房間、物件的代號，和答案無關）
@@ -22297,7 +22993,7 @@ MKHost.prototype.flush = function () {
     else if (S.status === "intro") html = ownIntro() ? ownIntro().intro() : introView();
     else html = gameView();
     if (newVer) html = '<div class="update-bar"><span>✨ 網站有新版本了</span><button class="btn small primary" data-a="reloadApp">更新</button></div>' + html;
-    // 整頁畫面的樣式開關：skin 掛在 html（出包魔法師），cls 掛在 body（13道線索 cl-on、古堡庸醫 qk-on、情書 lt-on），都沒寫就是魔女的佳釀的 bw-on
+    // 整頁畫面的樣式開關：skin 掛在 html（出包魔法師），cls 掛在 body（13道線索 cl-on、古堡庸醫 qk-on、情書 lt-on、詐賭巫師 cmx-on），都沒寫就是魔女的佳釀的 bw-on
     var next = document.createElement("div"), own = session && S ? fullView() || ownIntro() : null, fvCls = own && !own.skin ? own.cls || "bw-on" : "";
     setSkin(own);
     if (fvCls !== fvOn) { if (fvOn) document.body.classList.remove(fvOn); if (fvCls) document.body.classList.add(fvCls); fvOn = fvCls; window.scrollTo(0, 0); }
@@ -22649,7 +23345,7 @@ MKHost.prototype.flush = function () {
     if (S.hostId !== S.me) return '<p class="muted">等房主決定：再玩一次，或回房間換一款</p>';
     return '<div class="end-btns"><button class="btn primary" data-a="again">' + GI("again", "bi") + '再玩一次' + esc(MODE_NAME[S.mode]) + '</button><button class="btn cyan" data-a="restart">' + GI("tent", "bi") + '回房間換遊戲</button></div>';
   }
-  // 有自己全螢幕畫面的遊戲（魔女的佳釀 src/brew/view.js、出包魔法師 src/abraca/view.js、13道線索 src/clues/view.js、古堡庸醫 src/quacks/view.js、情書 src/letter/view.js）：從開場到結束都由它接手，不畫共用的外框
+  // 有自己全螢幕畫面的遊戲（魔女的佳釀 src/brew/view.js、出包魔法師 src/abraca/view.js、13道線索 src/clues/view.js、古堡庸醫 src/quacks/view.js、情書 src/letter/view.js、詐賭巫師 src/cheaty/view.js）：從開場到結束都由它接手，不畫共用的外框
   function fullView() { var v = S && (S.status === "playing" || S.status === "ended") && S.party && window.MK_VIEWS && MK_VIEWS[S.party.kind]; return v && v.full && v.full(S.party) ? v : null; }
   // 整頁畫面有自己的樣式時（skin，例如出包魔法師的 wz-on）：畫面打開才掛上 class，離開就拿掉；選到那款遊戲就先載圖
   var skinNow = "";
@@ -26841,7 +27537,7 @@ menu:'<path d="M24 56h192v20H24zM24 110h192v20H24zM24 164h192v20H24z"/>',
   // lists：打包時列好的整個資料夾（build.py 的 MK_ASSETS）；css：樣式表裡用到、網址開頭是這個的；畫面模組的 assets() 再補程式組出來的圖
   var SETS = {
     clues13: { lists: ["clues"], css: "clues/" }, quacks: { lists: ["quacks"], css: "quacks/" }, splendor: { lists: ["splendor"], css: "splendor/" },
-    letter: { lists: ["letter", "faces"], css: "letter/" }, fengsheng: { lists: ["fs"], css: "fs/" }, abraca: { css: "abraca/" }, brew: { css: "brew/" }, mystery: { lists: ["mystery"], css: "mystery/" },
+    letter: { lists: ["letter", "faces"], css: "letter/" }, fengsheng: { lists: ["fs"], css: "fs/" }, abraca: { css: "abraca/" }, brew: { css: "brew/" }, mystery: { lists: ["mystery"], css: "mystery/" }, cheaty: { lists: ["cheaty"], css: "cheaty/" },
   };
   var FONT = /\.(woff2?|ttf|otf)(\?|$)/i, LD = {}, keep = [], cssList = null, faceOf = {};
   function cssUrls(prefix) {
