@@ -209,7 +209,9 @@
 
 /* ── 提出指控（固定在下方／右欄最下面） ── */
 .myx .ac-go { position: relative; display: flex; align-items: center; justify-content: center; flex: none; width: 100%; min-height: max(52px, calc(var(--u) * 62)); color: #1d130c; background: linear-gradient(180deg, #f2b07a, var(--cu) 55%, #b9703f); border: 1px solid #f6c391; box-shadow: inset 0 0 0 3px rgba(29, 19, 12, .28), inset 0 0 0 4px rgba(246, 195, 145, .6), 0 6px 18px rgba(0, 0, 0, .45); font-size: max(20px, calc(var(--u) * 28)); font-weight: 900; letter-spacing: .3em; text-indent: .3em; }
-.myx .ac-go:active { transform: translateY(1px); }
+.myx .ac-go { flex-direction: column; gap: 2px; } .myx .ac-go small { font-size: var(--f13); font-weight: 700; letter-spacing: 0; text-indent: 0; }
+.myx .ac-go:not(:disabled):active { transform: translateY(1px); }
+.myx .ac-go:disabled { color: #e8dccb; background: #4d4136; border-color: #7d6a58; box-shadow: inset 0 0 0 3px rgba(0, 0, 0, .2); cursor: not-allowed; } .myx .ac-go:disabled > span { font-size: max(17px, calc(var(--u) * 22)); }
 
 /* ── 手機：上方固定提示和分頁、中間捲動、下方固定提出指控 ── */
 .myx.ph .hd { height: calc(var(--u) * 46); padding-left: calc(var(--u) * 14); gap: calc(var(--u) * 6); } .myx.ph .hd .hl { flex: 1 1 0; min-width: 0; visibility: hidden; } .myx.ph .hd .sts { margin-left: auto; } .myx.ph .hd h1 { font-size: var(--f20); } .myx.ph .hd .sv { padding: 0 calc(var(--u) * 6); font-size: var(--f15); } .myx.ph .hd .gr { margin-right: calc(var(--u) * -4); } .myx.ph .hd .sv b { font-size: var(--f17); } .myx.ph .hd .sv small { font-size: var(--f13); }

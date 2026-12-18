@@ -80,7 +80,13 @@ with sync_playwright() as pw:
         t = R(a, "r.ms.file.truth"); accuse(a, t); check(a.locator('[data-a="x.accuse"][disabled]').count() == 1, "沒選共犯不能送出"); ch = a.locator('[data-a="x.sel"][data-v^="helper:"]'); check(ch.count() == 2 and "沒有共犯" in ch.first.inner_text(), "共犯只列出動機相同的人：" + "、".join(ch.all_inner_texts()))
         bad = [x.get_attribute("data-v") for x in ch.all() if x.get_attribute("data-v") != "helper:" + t["accompliceId"]][0]; a.click('[data-v="%s"]' % bad); measure(a, scene + " 指控"); shot(a, "o_accuse_" + scene); a.click('[data-a="x.accuse"]')
         check(until(lambda: "失敗1" in a.inner_text(".myx .hd .sts").replace("\n", "").replace(" ", "")), "只有共犯錯，也算指控失敗"); a.evaluate(toast_off)
-        if scene == "manor": accuse(a, t); a.click('[data-a="x.sel"][data-v="helper:%s"]' % t["accompliceId"]); a.click('[data-a="x.accuse"]'); check(until(lambda: a.locator(".my-sol").count() == 1) and "共犯" in a.inner_text(".my-sol .my-say"), "解答寫出共犯：" + a.inner_text(".my-sol .my-say")); a.locator(".mys details summary").first.click(); measure(a, "結算"); shot(a, "o_solution")
+        check(a.locator("#myb-acc[disabled]").count() == 1 and "才能再指控" in a.inner_text("#myb-acc"), "不能連續指控：按鈕停用並寫出原因：" + a.inner_text("#myb-acc").replace("\n", " "))
+        if scene == "manor":
+            tab(a, "clue")
+            if a.locator(".myx .of:not([disabled])").count(): n = a.locator(".myx .cl .cc").count(); a.locator(".myx .of:not([disabled])").first.click(); a.locator(".myx .of.on").click(); until(lambda: a.locator(".myx .cl .cc").count() == n + 1)
+            else: R(a, "(r.ms.lock = {}, 1)")
+            check(until(lambda: a.locator("#myb-acc:not([disabled])").count() == 1), "取得新線索（或等待時間過了）就可以再指控")
+            accuse(a, t); a.click('[data-a="x.sel"][data-v="helper:%s"]' % t["accompliceId"]); a.click('[data-a="x.accuse"]'); check(until(lambda: a.locator(".my-sol").count() == 1) and "共犯" in a.inner_text(".my-sol .my-say"), "解答寫出共犯：" + a.inner_text(".my-sol .my-say")); a.locator(".mys details summary").first.click(); measure(a, "結算"); shot(a, "o_solution")
         else:
             a.evaluate("() => window.MK_TEST_ROOM((r) => { r.setTimer(1500, 'my_limit'); })"); check(until(lambda: a.locator(".my-sol").count() == 1) and "這個案件的解答" in a.inner_text(".mys .head"), "時間到：直接結算，公布解答"); shot(a, "o_timeup", False)
         a.context.close()

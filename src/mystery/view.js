@@ -67,6 +67,7 @@
       var end = +el.getAttribute("data-my-clock"), t = clock(end); if (el.textContent !== t) el.textContent = t;
       el.parentNode.classList.toggle("low", end - U().now() <= 60000);
     });
+    var u = document.querySelector(".myx [data-my-unlock]"); if (u && +u.getAttribute("data-my-unlock") <= U().now()) U().render();
   }, 400);
 
   // ── 筆記：空白 → ✗ → ○ → 空白 ──
@@ -110,6 +111,7 @@
     return '<li class="cc' + (nw ? " fr" : "") + '" id="myc-' + esc(c.offerId) + '"><span class="ci">' + ic(c.topic) + "</span><div><small>線索 " + num(c.offerId) + "・" + TOPIC[c.topic][0] + "・" + c.cost + " 點" + (nw ? '<b class="nwt">新・記到筆記</b>' : "") + "</small><p>" + esc(c.text) + "</p></div></li>";
   }
   function spentOf(P) { return P.budget - P.mine.left; }
+  function lockOf(P) { var k = P.mine && P.mine.lock; return k && (k.clue || k.until > U().now()) ? k : null; } // 不能連續指控：要先取得新線索，或等一下
   function offerGrid(P) {
     var m = P.mine, left = P.offers.filter(function (o) { return m.got.indexOf(o.offerId) < 0; }), poor = left.some(function (o) { return o.cost > m.left; }), o = left.filter(function (x) { return x.offerId === pick; })[0];
     if (!left.length) return '<div class="ofs"><h3 class="st">取得線索</h3><p class="em">線索都到手了。全部合起來，一定推得出答案。</p></div>';
@@ -207,7 +209,7 @@
     var hlp = P.helper ? sec("helper", "共犯", sel.who && sel.why ? '<div class="cs tx">' + partners(P).map(function (x) { return chip("helper", x.id, "<b>" + esc(x.n) + "</b>"); }).join("") + "</div>" : '<p class="nb">先選兇手和動機。共犯和兇手有同一個動機。</p>') : "";
     var say = full ? '<p class="sy" aria-live="polite">' + claim(P, sel.who, sel.why, sel.where, sel.what, sel.helper) + "</p>" : '<p class="sy pd" aria-live="polite">還要選：' + next.map(function (x) { return x[1]; }).join("、") + "</p>";
     return '<div class="myx my-ly"><button type="button" class="ve" tabindex="-1" data-a="x.ask" data-v="" aria-label="關閉"></button><div class="dg acd" role="dialog" aria-modal="true" aria-labelledby="myat"><div class="dh"><h3 id="myat" tabindex="-1">提出指控</h3><button type="button" class="x" data-a="x.ask" data-v="" aria-label="關閉">' + icon("close") + "</button></div>" +
-      '<p class="dn">' + items(P) + "項都要對才算破案。錯了不會告訴你錯在哪一項，只會多一次失敗，評級降一級。</p>" + '<div class="db"><div class="c1">' + who + why + hlp + '</div><div class="c2">' + what + where + "</div></div>" +
+      '<p class="dn">' + items(P) + "項都要對才算破案。錯了不會告訴你錯在哪一項，只會多一次失敗，評級降一級，而且不能馬上再指控。</p>" + '<div class="db"><div class="c1">' + who + why + hlp + '</div><div class="c2">' + what + where + "</div></div>" +
       '<div class="df">' + say + '<div class="bs"><button type="button" class="b2" data-a="x.ask" data-v="">再想想</button><button type="button" class="b1" data-a="x.accuse"' + (full ? "" : " disabled") + ">確定指控</button></div></div></div></div>";
   }
 
@@ -234,7 +236,8 @@
   function heroArt(P) { return '<span class="hr" aria-hidden="true">' + img("bg-" + P.theme, "hb") + '<span class="grp">' + CAST[P.theme].map(function (x, i) { return img("who-" + x, "sil s" + i); }).join("") + "</span></span>"; }
   function soloPage(P) {
     var ph = phone(), m = P.mine, top = tour ? tourBox(P) : soloGuide(P), cls = "myx my-app sc-" + P.theme + (ph ? " ph" : " dk") + (tour ? " tour-s" + tour : "") + (P.spare ? " five" : "");
-    var acc = '<button type="button" class="ac-go" id="myb-acc" data-a="x.ask" data-v="accuse"><span>提出指控</span></button>';
+    var lk = lockOf(P), acc = '<button type="button" class="ac-go" id="myb-acc" data-a="x.ask" data-v="accuse"' + (lk ? ' disabled aria-describedby="myb-why"' + (lk.clue ? "" : ' data-my-unlock="' + lk.until + '"') : "") + "><span>提出指控</span>" +
+      (lk ? '<small id="myb-why">' + (lk.clue ? "先取得一張新線索，才能再指控" : '再等 <b data-my-clock="' + lk.until + '">' + clock(lk.until) + "</b> 才能再指控") + "</small>" : "") + "</button>";
     if (ph) {
       var tabs = '<div class="tbr" role="tablist">' + [["clue", "線索"], ["note", "筆記"], ["file", "檔案"], ["rule", "規則"]].map(function (t) { return '<button type="button" role="tab" id="myt-' + t[0] + '" aria-selected="' + (tab === t[0]) + '" class="' + (tab === t[0] ? "on" : "") + '" data-a="x.tab" data-v="' + t[0] + '">' + t[1] + (t[0] === "clue" && fresh.length ? '<i class="dt" aria-label="有新線索"></i>' : "") + "</button>"; }).join("") + "</div>";
       var body = tab === "note" ? '<section class="pn nt">' + notesBody(P) + "</section>" : tab === "file" ? '<section class="pn fl"><h3 class="st">玩家進度</h3>' + progress(P) + '<h3 class="st">' + (P.theme === "train" ? "車廂圖" : "宅邸地圖") + "</h3>" + mapBody(P) + (look ? lookHead(P) + fileList(P) : '<p class="nb">點房間、人物或物件，列出手上提到它的線索。在筆記標 ○ 的人和物件，會出現在圖上。</p>') + "</section>" : tab === "rule" ? '<section class="pn rl2">' + rulesBody(P) + "</section>" : '<section class="pn cl">' + clueList(P, true) + offerGrid(P) + "</section>";
@@ -274,11 +277,12 @@
     return { st: "go", tag: "提出指控", title: next.length ? next[0][1] : "確認下面那句話，沒問題就送出", sub: next.length ? "已選 " + (nd.length - next.length) + " 項，共 " + nd.length + " 項" : "還想再查，就按「再想想」。" };
   }
   function soloGuide(P) {
-    var m = P.mine, spent = P.budget - m.left, o = P.offers.filter(function (x) { return x.offerId === pick; })[0], left = P.offers.length - m.got.length, g, ph = phone();
+    var m = P.mine, spent = P.budget - m.left, o = P.offers.filter(function (x) { return x.offerId === pick; })[0], left = P.offers.length - m.got.length, g, ph = phone(), lk = lockOf(P);
     var money = spent > P.target ? "已經超過目標花費，評級會低一點，但還可以繼續查。" : "已花費 " + spent + "，目標是 " + P.target + " 以內。";
     if (ask === "accuse") g = accuseGuide(P), g.i = 3;
-    else if (redo) g = { st: "may", tag: "指控不正確", title: "回頭檢查線索和筆記", sub: "不會告訴你錯在哪一項。找到問題，再指控一次。", i: 1, go: tab === "note" ? null : ["tab", "看筆記", "note"] };
+    else if (redo) g = { st: "may", tag: "指控不正確", title: "回頭檢查線索和筆記", sub: lk ? (lk.clue ? "要先取得一張新線索，才能再指控。" : "線索都拿不到了，等一分鐘才能再指控。") : "不會告訴你錯在哪一項。找到問題，再指控一次。", i: 1, go: tab === "note" ? null : ["tab", "看筆記", "note"] };
     else if (fresh.length && !o) g = { st: "go", tag: "新線索", title: "把新線索記到筆記", sub: "標了「新」的線索，把確定的畫 ○、可以排除的畫 ✗。", i: 1, go: tab === "note" ? null : ["tab", "開筆記", "note"] };
+    else if (lk) g = { st: "may", tag: "不能連續指控", title: lk.clue ? "先取得一張新線索，才能再指控" : "再等一下，才能再指控", sub: lk.clue ? "剛才指控錯誤。拿到新線索後，提出指控的按鈕就會恢復。" : "線索已經拿不到了。時間到了，提出指控的按鈕就會恢復。", i: lk.clue ? 0 : 1, go: lk.clue && tab !== "clue" ? ["tab", "看線索", "clue"] : null };
     else if (settled(P)) g = { st: "go", title: "筆記都有答案了，可以提出指控", sub: items(P) + "項都要對才算破案，送出前再核對一次。", i: 3 };
     else if (o) g = { st: "go", tag: "下一步", title: "再點一次，就取得線索 " + num(o.offerId), sub: "這張是「" + TOPIC[o.topic][0] + "」，花費 " + o.cost + "。" + (spent + o.cost > P.target ? "取得後會超過目標花費，評級會降低。" : "不想拿這張，就點別張。"), i: 0 };
     else if (tab === "note") g = { st: "may", title: noted() ? "繼續整理筆記" : "把線索記到格子裡", sub: "點一下 ✗ 排除，兩下 ○ 確定，三下 ？ 考慮，四下清除。", i: 1 };
@@ -342,7 +346,7 @@
       ["取得線索", "點一張線索看種類和花費，再點一次就取得。花費越少，評級越高。", "clue", ".of-g"],
       ["記在筆記", NOTE_TIP, "note", ".tbs"],
       ["對照地圖", "點房間、人物或物件，會列出手上提到它的線索。筆記標 ○ 的人和物件，會出現在地圖上。", "file", ".mp"],
-      ["提出指控", "想通了就按「提出指控」，" + items(P) + "項都要對。說錯會降一級評級，也不會告訴你錯在哪裡。" + again, "clue", ".ac-go"],
+      ["提出指控", "想通了就按「提出指控」，" + items(P) + "項都要對。說錯會降一級評級，也不會告訴你錯在哪裡；要先取得一張新線索，才能再指控。" + again, "clue", ".ac-go"],
     ];
   }
   function tourCard(P) {
@@ -583,7 +587,7 @@
       else if (a === "note") { notes[v] = NEXT[notes[v] || ""]; if (!notes[v]) delete notes[v]; redo = false; wipe = false; fresh = []; if (!ph) tab = "note"; if (P.fresh) freshNoted = P.fresh.join(); save(); }
       else if (a === "clear") { if (!wipe) wipe = true; else { notes = {}; wipe = false; save(); } }
       else if (a === "offer") { if (!ph) tab = "clue"; if (pick === v) { pick = ""; redo = false; if (ph) toMain(); return U().send("buy", { offer: v }); } pick = v; }
-      else if (a === "ask") { ask = v; if (v === "accuse") { sheet = ""; back = document.activeElement && document.activeElement.id; U().render(); return focus("myat"); } if (!v && back) { U().render(); return focus(back); } }
+      else if (a === "ask") { if (v === "accuse" && lockOf(P)) return; ask = v; if (v === "accuse") { sheet = ""; back = document.activeElement && document.activeElement.id; U().render(); return focus("myat"); } if (!v && back) { U().render(); return focus(back); } }
       else if (a === "sel") { var i = v.indexOf(":"), k = v.slice(0, i); sel[k] = v.slice(i + 1); if (k === "who" && sel.why) { var p = P.people.filter(function (x) { return x.id === sel.who; })[0]; if (p.m.indexOf(sel.why) < 0) sel.why = ""; }
         if (sel.helper && !partners(P).some(function (x) { return x.id === sel.helper; })) sel.helper = ""; }
       else if (a === "accuse") return U().send("accuse", { who: sel.who, why: sel.why, what: sel.what, where: sel.where, helper: sel.helper || "" });

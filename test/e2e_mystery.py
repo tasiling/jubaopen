@@ -1,6 +1,6 @@
 """霧港宅邸瀏覽器測試：一人與三人完整流程、手機版面、重新整理、換房主、權限隔離。各自調查進行中是新的整頁畫面（.myx），結算還是舊畫面（.mys）。
 先執行：python3 build.py …（同其他 e2e）→ bun test/fakefb.js 8800 /tmp/mk2dist，再 python3 test/e2e_mystery.py [截圖資料夾]"""
-import json, os, sys, time, urllib.request
+import json, os, re, sys, time, urllib.request
 from playwright.sync_api import sync_playwright
 
 BASE = os.environ.get("BASE", "http://localhost:8800")
@@ -76,7 +76,9 @@ with sync_playwright() as pw:
     accuse(a, w); check("用" in a.inner_text(".acd .sy") and "犯案。" in a.inner_text(".acd .sy"), "送出前寫出完整的一句話：" + a.inner_text(".acd .sy")); measure(a, "指控"); shot(a, "accuse"); a.click('[data-a="x.accuse"]')
     check(until(lambda: "失敗1" in a.inner_text(".myx .hd .sts").replace("\n", "").replace(" ", "")) and a.locator(".my-sol").count() == 0 and a.locator(".acd").count() == 0, "指控錯誤：只記次數，不給解答")
     a.evaluate("document.getElementById('toast').style.display = 'none'")
-    accuse(a, t); a.click('[data-a="x.accuse"]'); check(until(lambda: "評級 A" in a.inner_text(".mys .head")) and a.locator("[data-a=again]").count() == 1, "破案，評級 A"); print(a.evaluate("[...document.querySelectorAll('.overlay')].map(e=>e.id+'|'+e.className+'|'+getComputedStyle(e).display)")); check(until(lambda: a.evaluate("scrollY") == 0), "破案後捲回最上面"); check(a.evaluate("() => { const e = document.querySelector('.my-sol'), r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + 20, r.top + 20); return e.contains(t); }"), "結算不會蓋住解答"); measure(a, "結算"); shot(a, "end", False)
+    check(a.locator("#myb-acc[disabled]").count() == 1 and "先取得一張新線索" in a.inner_text("#myb-acc") and "先取得一張新線索" in a.inner_text(".myx .nw"), "不能連續指控：按鈕停用，寫出要先取得新線索"); measure(a, "不能指控時")
+    a.click('[data-a="x.tab"][data-v=clue]'); buy(a); check(until(lambda: a.locator("#myb-acc:not([disabled])").count() == 1), "取得新線索後可以再指控")
+    accuse(a, t); a.click('[data-a="x.accuse"]'); check(until(lambda: re.search("評級 [SABCD]", a.inner_text(".mys .head"))) and a.locator("[data-a=again]").count() == 1, "破案，看到評級：" + a.inner_text(".mys .head")); print(a.evaluate("[...document.querySelectorAll('.overlay')].map(e=>e.id+'|'+e.className+'|'+getComputedStyle(e).display)")); check(until(lambda: a.evaluate("scrollY") == 0), "破案後捲回最上面"); check(a.evaluate("() => { const e = document.querySelector('.my-sol'), r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + 20, r.top + 20); return e.contains(t); }"), "結算不會蓋住解答"); measure(a, "結算"); shot(a, "end", False)
     check(a.locator(".my-sol").count() == 1 and a.locator(".my-steps li").count() > 3, "結案後有真相和推理過程")
     a.locator(".mys details summary").first.click(); shot(a, "solution")
     for x in ps: x.context.close()
