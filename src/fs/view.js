@@ -77,6 +77,8 @@
     return L;
   }
 
+  function kind1(c) { return c.f + c.c + c.m + (c.pe || ""); }
+  function kinds(L) { var d = {}; L.forEach(function (c) { d[kind1(c)] = 1; }); return Object.keys(d).length; }
   // ── 現在能做什麼 ──  main 是一定要選的大按鈕，more 是可以不按的小按鈕
   function options(P) {
     var Me = P.me, M = me(), F = P.flow, H = Me.hand, u = Me.used || {}, t = Me.turnNo, pd = P.pend, out = { main: [], more: [], use: [], hot: 0, pass: [] }, UL = Me.ult || {}, mine = P.step === "play" && P.turn === M;
@@ -112,13 +114,19 @@
       if (fakes) quick("burn", "燒毀", "燒假情報");
     }
     if (P.step === "counter" && pd && pd.lastBy !== M) {
-      var dc = H.filter(function (x) { return as(P, x, "deny"); })[0];
-      if (dc) { out.use.push("deny"); out.main.push('<button type="button" class="tbb go" data-a="x.denyQuick" data-v="' + dc.id + '"><span>' + ic("deny") + (dc.f === "deny" ? "打出【識破】" : "「拆封」：當【識破】") + "</span><small>" + (pd.denies % 2 ? "讓它恢復生效" : "讓它失效") + "</small></button>"); if (pd.no) out.main = []; else out.main.push(btn("nodeny", lb("next", "不識破"), null, "line", false, "馬上繼續")); }
+      var dr = H.filter(function (x) { return x.f === "deny"; }), dv = H.filter(function (x) { return x.f !== "deny" && as(P, x, "deny"); }), dsub = pd.denies % 2 ? "讓它恢復生效" : "讓它失效";
+      if (dr.length || dv.length) {
+        out.use.push("deny");
+        // 只有一種可以用就直接打；顏色不同的好幾張，先問要用哪一張
+        if (dr.length) out.main.push(kinds(dr) > 1 ? btn("use", lb("deny", "打出【識破】"), "deny", "go", false, dsub + "・選一張") : '<button type="button" class="tbb go" data-a="x.denyQuick" data-v="' + dr[0].id + '"><span>' + lb("deny", "打出【識破】") + "</span><small>" + dsub + "</small></button>");
+        if (dv.length) out.main.push(kinds(dv) > 1 ? btn("asMode", lb("deny", "「拆封」當【識破】"), "deny", dr.length ? "sk" : "go", false, "選一張【破譯】") : '<button type="button" class="tbb ' + (dr.length ? "sk" : "go") + '" data-a="x.denyQuick" data-v="' + dv[0].id + '"><span>' + lb("deny", "「拆封」當【識破】") + "</span><small>用【破譯】・" + dsub + "</small></button>");
+        if (pd.no) out.main = []; else out.main.push(btn("nodeny", lb("next", "不識破"), null, "line", false, "馬上繼續"));
+      }
     }
     if (P.step === "react" && P.react && P.react.me && UL.ok) { out.hot++; out.main.push(btn("ultGo", lb("bolt", "「" + esc(P.chars[Me.char].u.n) + "」"), null, "go", false, "絕招・" + P.chars[Me.char].u.c + " 點膽量"), btn("noreact", lb("next", "不用"), null, "line", false, cnt(P.players[M], "K") >= 3 ? "會死亡" : "馬上繼續")); }
     if (P.step === "rescue" && P.rescue.doc === M) out.main.push(btn("rescue", lb("idok", "急救！"), "1", "go", false, "燒掉那張假情報"), btn("rescue", lb("next", "不救"), "0", "line"));
     if (F && F.let && F.at !== M && P.step === "pass") out.hot = -9; // 已經說過不插手
-    if (UL.ok && P.step !== "react") { var uB = P.chars[Me.char].u; out.hot++; out.more.push(btn("ultGo", lb("bolt", "「" + esc(uB.n) + "」"), null, "ult", false, "絕招・" + uB.c + " 點膽量")); }
+    if (UL.ok && P.step !== "react") { var uB = P.chars[Me.char].u; out.hot++; (uB.w === "mine" && F && F.at === M ? out.main : out.more).push(btn("ultGo", lb("bolt", "「" + esc(uB.n) + "」"), null, "ult", false, "絕招・" + uB.c + " 點膽量")); }
     if (P.step === "pass" && F && F.at !== M && out.hot > 0) {
       var far = F.m !== "zhi" && !F.forced;
       out.pass.push(btn("letgo", lb("next", "不插手"), null, "line", false, far ? "看下一位再說" : "馬上繼續")); if (far) out.pass.push(btn("letgo", lb("next", "整份不管"), "all", "line", false, "這份不再問我"));
@@ -337,6 +345,10 @@
         if (st === "target" && (UL.targets || []).indexOf(M) >= 0) b = [btn("tgt", "移到我面前", M, "go")];
         if (!st) b = [btn("ultSend", lb("bolt", "確定使用"), null, "go", false, "花 " + P.chars[Me.char].u.c + " 點膽量")];
       }
+      if (need.k === "pickCard" || need.k === "as") { // 一樣的牌只列一次
+        var seen = {}, L = Me.hand.filter(function (c) { var k = kind1(c), ok = need.k === "pickCard" ? c.f === need.f : as(P, c, need.f); if (!ok || seen[k]) return false; seen[k] = 1; return true; });
+        if (L.length <= 3) b = L.map(function (c) { return '<button type="button" class="tbb go cpk c' + c.c + '" data-a="x.card" data-v="' + c.id + '"><span>' + (need.k === "as" ? "【" + esc(P.funcs[c.f].n) + "】" : "") + ci(c.c) + (c.c.length > 1 ? CN[c.c] : C1[c.c] + "色") + "</span><small>" + esc(P.methodName[c.m]) + (c.pe ? "・試探" : "") + "</small></button>"; });
+      }
       h = row(b.concat([btn("cancel", "取消", null, "line")]), "need");
     } else if (card) h = cardPanel(P, card, O);
     else if (O.main.length || O.pass.length) h = row(O.main.concat(O.pass));
@@ -463,9 +475,9 @@
       if (a === "lookTake") return go("lookTake", { card: v });
       if (a === "rumor") return go("rumorPick", { card: v });
       if (a === "use") { // 快速按鈕：同一種牌有好幾張、顏色不同時才問要用哪張
-        var L = Me.hand.filter(function (c) { return c.f === v; }), d = {}; L.forEach(function (c) { d[c.c + c.m + (c.pe || "")] = 1; });
+        var L = Me.hand.filter(function (c) { return c.f === v; });
         fs.card = null;
-        if (Object.keys(d).length > 1) { fs.need = { k: "pickCard", f: v, step: P.step }; return rr(); }
+        if (kinds(L) > 1) { fs.need = { k: "pickCard", f: v, step: P.step }; return rr(); }
         return play(v, L[0].id);
       }
       if (a === "play1") return play(v, fs.card);

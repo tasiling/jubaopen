@@ -156,7 +156,7 @@
       ids = shuffle(ids);
       ms.id = {}; ms.mission = {}; ms.alive = {}; ms.hand = {}; ms.intel = {}; ms.char = {}; ms.opts = {}; ms.used = {}; ms.uses = {}; ms.secret = {}; ms.nerve = {}; ms.open = {}; ms.turns = {};
       ms.st = {}; // 每個人做過的事（神秘人的任務用）
-      var chars = shuffle(Object.keys(FS_CHARS));
+      var chars = this.dealChars(room, ms.order.length * 2);
       ms.order.forEach(function (p, k) {
         ms.id[p] = ids[k]; ms.alive[p] = true; ms.hand[p] = []; ms.intel[p] = []; ms.used[p] = {}; ms.uses[p] = {}; ms.secret[p] = []; ms.nerve[p] = FS_NERVE.start; ms.turns[p] = 0;
         ms.opts[p] = [chars.pop(), chars.pop()];
@@ -178,6 +178,22 @@
       ms.go = true;
       ms.order.forEach(function (p) { if ((isBot(p) || gone(room, p)) && !ms.char[p]) room.later(room.think("pick"), "fs_pick", p); });
       room.setTimer(FS.pick * 1000, "p_pick");
+    },
+    // 發角色：同一個房間連玩幾場時輪流出現，每個角色都被拿出來挑過一次，才會再輪一圈（像抽籤袋）
+    dealChars: function (room, need) {
+      var all = Object.keys(FS_CHARS), st = room.settings, bag = shuffle((st.fsBag || []).filter(function (k) { return all.indexOf(k) >= 0; })), out = [], old = [], fresh = false;
+      while (out.length < need && out.length < all.length) {
+        if (!bag.length) { bag = shuffle(all.filter(function (k) { return out.indexOf(k) < 0; })); fresh = true; }
+        var k = bag.pop(); out.push(k); if (!fresh) old.push(k);
+      }
+      st.fsBag = fresh ? shuffle(bag.concat(old)) : bag; // 這一場從舊的一圈拿的，新的一圈還沒輪到它們
+      return out;
+    },
+    played: function (room) { var ms = room.ms, n = room.settings.fsPlayed = room.settings.fsPlayed || {}; ms.order.forEach(function (p) { if (ms.char[p]) n[ms.char[p]] = (n[ms.char[p]] || 0) + 1; }); },
+    // 電腦挑角色：這個房間比較少人玩過的優先，一樣多就隨便挑
+    botPick: function (room, p) {
+      var ms = room.ms, n = room.settings.fsPlayed || {}, o = ms.opts[p], a = n[o[0]] || 0, b = n[o[1]] || 0;
+      return a === b ? o[Math.floor(Math.random() * 2)] : a < b ? o[0] : o[1];
     },
     // 有人在開局時離開：不用等他準備，角色也由電腦代挑
     left: function (room, pid) {
@@ -363,7 +379,7 @@
         if (ms.step !== "pick") fail("現在不是挑角色");
         if (ms.opts[pid].indexOf(String(d.c)) < 0) fail("沒有這個角色");
         ms.char[pid] = String(d.c);
-        if (this.allPicked(ms)) { this.say(room, "角色：" + ms.order.map(function (p) { return self.nm(ms, p) + "＝" + FS_CHARS[ms.char[p]].n; }).join("、")); return this.startTurn(room, ms.order[0]); }
+        if (this.allPicked(ms)) { this.played(room); this.say(room, "角色：" + ms.order.map(function (p) { return self.nm(ms, p) + "＝" + FS_CHARS[ms.char[p]].n; }).join("、")); return this.startTurn(room, ms.order[0]); }
         return;
       }
       if (!ms.alive[pid]) fail("你已經出局了");
@@ -1133,7 +1149,7 @@
     },
     later: function (room, kind, seq) {
       var ms = room.ms;
-      if (kind === "fs_pick" && ms.step === "pick" && !ms.char[seq]) return this.act(room, seq, "pickChar", { c: ms.opts[seq][Math.floor(Math.random() * 2)] });
+      if (kind === "fs_pick" && ms.step === "pick" && !ms.char[seq]) return this.act(room, seq, "pickChar", { c: this.botPick(room, seq) });
       if (kind === "fs_bots" && ms.step === "pass" && ms.flowSeq === seq) this.botsTurn(room);
       if (kind === "fs_react" && ms.step === "react" && ms.reactSeq === seq) this.botsReact(room);
       if (kind === "fs_deny" && ms.step === "counter" && ms.denySeq === seq) this.botsDeny(room);
@@ -1399,7 +1415,7 @@
     timer: function (room, kind) {
       var ms = room.ms, self = this;
       if (kind === "p_ready") return this.tryGo(room, true);
-      if (kind === "p_pick" && ms.step === "pick") { ms.order.forEach(function (p) { if (!ms.char[p]) ms.char[p] = ms.opts[p][0]; }); return this.startTurn(room, ms.order[0]); }
+      if (kind === "p_pick" && ms.step === "pick") { ms.order.forEach(function (p) { if (!ms.char[p]) ms.char[p] = ms.opts[p][0]; }); this.played(room); return this.startTurn(room, ms.order[0]); }
       if (kind === "p_counter" && ms.step === "counter") return this.resolvePend(room);
       if ((kind === "p_react" || kind === "p_react_bot") && ms.step === "react") { this.botsReact(room); return ms.step === "react" ? this.reactEnd(room) : undefined; }
       if ((kind === "p_play" || kind === "p_play_bot") && ms.step === "play") {

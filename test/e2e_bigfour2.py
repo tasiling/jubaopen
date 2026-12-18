@@ -140,7 +140,7 @@ with sync_playwright() as pw:
     a.evaluate("""([pa, pb]) => MK_TEST_ROOM((r, M) => { const ms = r.ms;
       M.fengsheng.startTurn(r, pa);
       ms.hand[pa].push({ id: 'pz', f: 'probe', c: 'R', m: 'mi', pe: 'dxx' });
-      ms.hand[pb].push({ id: 'dz', f: 'deny', c: 'B', m: 'zhi' }); })""", [me_a, me_b])
+      ms.hand[pb] = ms.hand[pb].filter((c) => c.f !== 'deny'); ms.hand[pb].push({ id: 'dz', f: 'deny', c: 'B', m: 'zhi' }); })  // 只有一張識破：直接打""", [me_a, me_b])
     check(wait_for(lambda: "當情報傳出去" in head(a)), "風聲：輪到全零")
     a.locator(".fs-hand [data-v=pz]").click()
     a.click("[data-a=\"x.play1\"][data-v=probe]")
