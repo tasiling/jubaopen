@@ -707,6 +707,11 @@
     // 整頁畫面的樣式開關：skin 掛在 html（出包魔法師），cls 掛在 body（13道線索 cl-on、古堡庸醫 qk-on、情書 lt-on、詐賭巫師 cmx-on），都沒寫就是魔女的佳釀的 bw-on
     var next = document.createElement("div"), own = session && S ? fullView() || ownIntro() : null, fvCls = own && !own.skin ? own.cls || "bw-on" : "";
     setSkin(own);
+    // 案件設定、片頭、交換線索與結算走共用畫面。各自調查的全頁版維持原樣。
+    var caseUI = session && S && !own && (S.mode === "mystery" || S.mode === "mytrade");
+    var scene = caseUI && (S.status === "lobby" || !S.party ? S.caseScene : S.party.theme || S.caseScene);
+    if (caseUI) document.body.dataset.caseScene = scene === "train" ? "train" : "manor";
+    else delete document.body.dataset.caseScene;
     if (fvCls !== fvOn) { if (fvOn) document.body.classList.remove(fvOn); if (fvCls) document.body.classList.add(fvCls); fvOn = fvCls; window.scrollTo(0, 0); }
     next.innerHTML = emo(html);
     app.querySelectorAll("[data-mk]").forEach(function (el) { el.removeAttribute("data-mk"); });
