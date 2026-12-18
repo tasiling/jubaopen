@@ -276,3 +276,33 @@
 .myx.tour-s3 .mp { outline-offset: 1px; }
 
 @media (prefers-reduced-motion: reduce) { .myx *, .myx.my-ly, .myx .dg { animation: none !important; transition: none !important; } }
+
+/* 霧港宅邸：沿用試玩版的兩階銅框。保留原有邊框佔位、底色與命中區內的文字。 */
+@supports (clip-path: polygon(evenodd, 0 0, 100% 0, 0 100%)) {
+  .myx button:is(.of,.pp,.rmt,.ch,.ac-go,.b1,.b2,.jp):not(:disabled):not(:focus-visible) {
+    --frame-edge: #d39964;
+    --frame-offset: -1px;
+    --frame-outer: 0 8px, 5px 8px, 5px 4px, 10px 4px, 10px 0,
+      calc(100% - 10px) 0, calc(100% - 10px) 4px, calc(100% - 5px) 4px, calc(100% - 5px) 8px, 100% 8px,
+      100% calc(100% - 8px), calc(100% - 5px) calc(100% - 8px), calc(100% - 5px) calc(100% - 4px), calc(100% - 10px) calc(100% - 4px), calc(100% - 10px) 100%,
+      10px 100%, 10px calc(100% - 4px), 5px calc(100% - 4px), 5px calc(100% - 8px), 0 calc(100% - 8px);
+    position: relative;
+    clip-path: polygon(var(--frame-outer));
+  }
+  .myx button.rmt:not(:disabled):not(:focus-visible) { --frame-offset: 0px; }
+  .myx button:is(.on,.ac-go,.b1,.jp):not(:disabled):not(:focus-visible) { --frame-edge: #f6c391; }
+  .myx button:is(.of,.pp,.rmt,.ch,.ac-go,.b1,.b2,.jp):not(:disabled):not(:focus-visible)::after {
+    content: "";
+    position: absolute;
+    inset: var(--frame-offset);
+    pointer-events: none;
+    background: var(--frame-edge);
+    clip-path: polygon(evenodd, var(--frame-outer), 0 8px,
+      1px 9px, 6px 9px, 6px 5px, 11px 5px, 11px 1px,
+      calc(100% - 11px) 1px, calc(100% - 11px) 5px, calc(100% - 6px) 5px, calc(100% - 6px) 9px, calc(100% - 1px) 9px,
+      calc(100% - 1px) calc(100% - 9px), calc(100% - 6px) calc(100% - 9px), calc(100% - 6px) calc(100% - 5px), calc(100% - 11px) calc(100% - 5px), calc(100% - 11px) calc(100% - 1px),
+      11px calc(100% - 1px), 11px calc(100% - 5px), 6px calc(100% - 5px), 6px calc(100% - 9px), 1px calc(100% - 9px), 1px 9px);
+  }
+  .myx.tour-s4 button.ac-go:not(:disabled):not(:focus-visible) { clip-path: none; }
+  .myx.tour-s4 button.ac-go:not(:disabled):not(:focus-visible)::after { display: none; }
+}
