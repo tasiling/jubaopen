@@ -72,25 +72,19 @@
     return { truth: c.truth, at: c.world.positions, put: c.world.objects || null, steps: mergeSteps(PME.explainProof(proof, clues, pack)), all: clues.map(function (x) { return PME.renderClue(x, pack); }) };
   }
 
-  // 不能連續指控：指控錯誤後，要先取得一張新線索才能再指控；線索已經拿不到（都取得了，或剩下的都超過預算）時，改成等 COOL 再指控
-  var COOL = 60000;
-  function canBuy(ms, pid) { var s = ms.per[pid]; return PME.viewOf(session(ms, pid)).case.offers.some(function (o) { return s.acquiredOfferIds.indexOf(o.offerId) < 0 && o.cost <= s.remainingBudget; }); }
-  function locked(room, pid) { // 現在不能指控的原因；可以指控時是 null
-    var ms = room.ms, k = ms.lock && ms.lock[pid];
-    if (!k || ms.per[pid].acquiredOfferIds.length > k.n) return null;
-    if (canBuy(ms, pid)) return { clue: true, until: 0 };
-    return room.now() < k.until ? { clue: false, until: k.until } : null;
-  }
+  // 指控機會依難度：猜錯一次降一級評級，機會用完就算沒有破案（避免一直盲猜）。這一局開始前就公布在等待室
+  var CHANCES = { easy: 3, normal: 2, hard: 1 };
+  function chances(ms) { return ms.chances || CHANCES[ms.level] || 3; } // 這個規則加上去之前開的局：照難度補上
 
   Room.modes.mystery = {
-    name: "霧港宅邸", minPlayers: 1, needsSongs: false,
+    name: "霧港宅邸", minPlayers: 1, needsSongs: false, chances: CHANCES, // chances：等待室寫出各難度有幾次指控機會
     start: function (room) {
       var ms = room.ms, level = LEVELS[room.settings.caseLevel] ? room.settings.caseLevel : "easy", pack = chosen(room);
       var made = produce(room, "solo|" + level + "|" + pack.id, function () { return PME.generateCase({ packId: pack.id, packVersion: pack.version, seed: newSeed(), difficulty: level, maxAttempts: 500 }); });
       ms.file = copy(made.value); // 含答案：和其他遊戲一樣只存在房間狀態，不會放進發給玩家的畫面資料
       ms.level = level;
       ms.order = room.players.map(function (p) { return p.id; });
-      ms.per = {}; ms.done = {}; ms.lock = {};
+      ms.per = {}; ms.done = {}; ms.chances = CHANCES[level];
       var st = take(PME.startSolo(ms.file, pack)).session.state;
       ms.order.forEach(function (id) { ms.per[id] = copy(st); });
       ms.step = "play";
@@ -114,14 +108,15 @@
         return;
       }
       if (a === "accuse") {
-        var lk = locked(room, pid);
-        if (lk) fail(lk.clue ? "剛才指控錯誤，要先取得一張新線索，才能再指控" : "剛才指控錯誤，再等 " + Math.ceil((lk.until - room.now()) / 1000) + " 秒才能再指控");
         var r = take(PME.submitAccusation(session(ms, pid), claim(packOf(ms.file), d)));
         ms.per[pid] = copy(r.session.state);
         if (r.event.type !== "solved") {
-          if (!ms.lock) ms.lock = {}; // 這個規則加上去之前開的局
-          ms.lock[pid] = { n: ms.per[pid].acquiredOfferIds.length, until: room.now() + COOL };
-          say(room, nm(room, pid) + " 提出指控，但不正確（第 " + r.event.wrongAccusations + " 次）"); return;
+          var n = r.event.wrongAccusations, all = chances(ms);
+          if (n < all) { say(room, nm(room, pid) + " 提出指控，但不正確（第 " + n + " 次，還有 " + (all - n) + " 次機會）"); return; }
+          var o = ms.per[pid]; // 機會用完：調查結束，算沒有破案，看得到解答
+          ms.done[pid] = { grade: "", spent: ms.file.budget - o.remainingBudget, wrong: o.accusationCount, out: true };
+          say(room, nm(room, pid) + " 指控錯誤 " + n + " 次，機會用完了，沒有破案");
+          return this.check(room);
         }
         var t = r.event.settlement;
         ms.done[pid] = { grade: t.grade, spent: t.spent, wrong: t.wrongAccusations };
@@ -170,17 +165,17 @@
       var ms = room.ms, c = ms.file, pack = packOf(c), me = ms.per[pid], over = ms.step === "over", mine = null, prog = {};
       ms.order.forEach(function (id) {
         var s = ms.per[id], d = ms.done[id];
-        prog[id] = { n: s.acquiredOfferIds.length, wrong: s.accusationCount - (d && d.grade ? 1 : 0), done: d ? d.grade || "-" : "" };
+        prog[id] = { n: s.acquiredOfferIds.length, wrong: s.accusationCount - (d && d.grade ? 1 : 0), done: d ? d.grade || "-" : "", out: !!(d && d.out) };
       });
       if (me) {
         var v = PME.viewOf(session(ms, pid)), got = v.state.acquiredOfferIds;
-        mine = { got: got, clues: v.clues, left: v.state.remainingBudget, wrong: prog[pid].wrong, done: prog[pid].done, lock: prog[pid].done ? null : locked(room, pid) };
+        mine = { got: got, clues: v.clues, left: v.state.remainingBudget, wrong: prog[pid].wrong, done: prog[pid].done, out: prog[pid].out };
       }
       // 只挑公開欄位；案件本體（答案、種子、沒取得的線索內容）不會出現在這裡
       var pub = PME.viewOf(take(PME.startSolo(c, pack)).session).case;
       var out = {
         kind: "mystery", step: ms.step, order: ms.order, level: ms.level, levelName: LEVELS[ms.level], caseId: pub.id,
-        offers: pub.offers, rules: pub.publicRules, limit: ms.limit || 0, budget: pub.budget, target: pub.targetCost,
+        offers: pub.offers, rules: pub.publicRules, limit: ms.limit || 0, budget: pub.budget, target: pub.targetCost, chances: chances(ms),
         prog: prog, mine: mine, last: ms.last || null, final: ms.final || null, win: ms.final ? ms.final.winners.length > 0 : undefined,
         progress: sceneName(pack) + "，" + LEVELS[ms.level],
       };

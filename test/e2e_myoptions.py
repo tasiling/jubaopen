@@ -55,7 +55,7 @@ with sync_playwright() as pw:
     def tab(p, t): p.click('[data-a="x.tab"][data-v=%s]' % t)
 
     # ── 各自調查：共犯、限時、檔案頁（兩個場景） ──
-    for scene, size, level, talk in (("manor", PHONE, "normal", ""), ("train", SMALL, "hard", "1")):
+    for scene, size, level, talk in (("manor", PHONE, "normal", ""), ("train", SMALL, "easy", "1")):
         ps, code = lobby([size], "mystery", [("setCaseScene", scene), ("setCaseTalk", talk), ("setCaseHelper", "1"), ("setCaseLv", level), ("setCaseLimit", "10")]); a = ps[0]; shot(a, "o_lobby_" + scene); start(ps, ".myx .of")
         check(until(lambda: re.search(r"(09|10):\d\d", a.inner_text(".myx .hd .tm"))), "看得到剩下幾分幾秒：" + a.inner_text(".myx .hd .sts").replace("\n", " ")); measure(a, scene + " 線索頁")
         while a.locator(".myx .of:not([disabled])").count() and a.locator(".myx .cl .cc").count() < 7:
@@ -79,13 +79,10 @@ with sync_playwright() as pw:
         a.locator('.myx .mp [data-a="x.look"][data-v="room:%s"]' % r0).click(); check("隔壁是" in a.inner_text(".myx .lh"), "地點檔案列出隔壁"); measure(a, scene + " 地點檔案")
         t = R(a, "r.ms.file.truth"); accuse(a, t); check(a.locator('[data-a="x.accuse"][disabled]').count() == 1, "沒選共犯不能送出"); ch = a.locator('[data-a="x.sel"][data-v^="helper:"]'); check(ch.count() == 2 and "沒有共犯" in ch.first.inner_text(), "共犯只列出動機相同的人：" + "、".join(ch.all_inner_texts()))
         bad = [x.get_attribute("data-v") for x in ch.all() if x.get_attribute("data-v") != "helper:" + t["accompliceId"]][0]; a.click('[data-v="%s"]' % bad); measure(a, scene + " 指控"); shot(a, "o_accuse_" + scene); a.click('[data-a="x.accuse"]')
-        check(until(lambda: "失敗1" in a.inner_text(".myx .hd .sts").replace("\n", "").replace(" ", "")), "只有共犯錯，也算指控失敗"); a.evaluate(toast_off)
-        check(a.locator("#myb-acc[disabled]").count() == 1 and "才能再指控" in a.inner_text("#myb-acc"), "不能連續指控：按鈕停用並寫出原因：" + a.inner_text("#myb-acc").replace("\n", " "))
+        left = {"easy": 3, "normal": 2}[level] - 1
+        check(until(lambda: ("機會%d" % left) in a.inner_text(".myx .hd .sts").replace("\n", "").replace(" ", "")), "只有共犯錯，也算指控失敗，機會少一次：" + a.inner_text(".myx .hd .sts").replace("\n", " ")); a.evaluate(toast_off)
+        check(a.locator("#myb-acc:not([disabled])").count() == 1 and ("最後一次機會" if left == 1 else "還有 %d 次機會" % left) in a.inner_text("#myb-acc"), "還有機會就可以直接再指控，按鈕寫出剩幾次：" + a.inner_text("#myb-acc").replace("\n", " "))
         if scene == "manor":
-            tab(a, "clue")
-            if a.locator(".myx .of:not([disabled])").count(): n = a.locator(".myx .cl .cc").count(); a.locator(".myx .of:not([disabled])").first.click(); a.locator(".myx .of.on").click(); until(lambda: a.locator(".myx .cl .cc").count() == n + 1)
-            else: R(a, "(r.ms.lock = {}, 1)")
-            check(until(lambda: a.locator("#myb-acc:not([disabled])").count() == 1), "取得新線索（或等待時間過了）就可以再指控")
             accuse(a, t); a.click('[data-a="x.sel"][data-v="helper:%s"]' % t["accompliceId"]); a.click('[data-a="x.accuse"]'); check(until(lambda: a.locator(".my-sol").count() == 1) and "共犯" in a.inner_text(".my-sol .my-say"), "解答寫出共犯：" + a.inner_text(".my-sol .my-say")); a.locator(".mys details summary").first.click(); measure(a, "結算"); shot(a, "o_solution")
         else:
             a.evaluate("() => window.MK_TEST_ROOM((r) => { r.setTimer(1500, 'my_limit'); })"); check(until(lambda: a.locator(".my-sol").count() == 1) and "這個案件的解答" in a.inner_text(".mys .head"), "時間到：直接結算，公布解答"); shot(a, "o_timeup", False)

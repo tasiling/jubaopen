@@ -36,6 +36,9 @@ with sync_playwright() as pw:
         for p, nm in zip(ps[1:], names[1:]): p.fill("#name", nm); p.fill("#room", code); p.click("[data-a=join]"); p.wait_for_selector(".lobby-code", timeout=9000)
         until(lambda: a.locator(".list-pl").count() == n)
         a.click('[data-a=setCaseLv][data-v=%s]' % level); check(until(lambda: a.locator('[data-a=setCaseLv][data-v=%s].on' % level).count() == 1), "等待室可以選難度：" + level)
+        want = {"easy": 3, "normal": 2, "hard": 1}[level]
+        check(until(lambda: ("指控機會 %d 次" % want) in a.inner_text(".my-chances")), "房主開房時看得到指控機會：" + a.inner_text(".my-chances"))
+        if n > 1: check(until(lambda: ("指控機會 %d 次" % want) in ps[1].inner_text("body")), "其他玩家也看得到指控機會")
         if scene: a.click('[data-a=setCaseScene][data-v=%s]' % scene); check(until(lambda: a.locator('[data-a=setCaseScene][data-v=%s].on' % scene).count() == 1), "等待室可以選場景")
         if talk: a.click('[data-a=setCaseTalk][data-v="1"]'); check(until(lambda: a.locator('[data-a=setCaseTalk][data-v="1"].on').count() == 1), "等待室可以選有人說謊")
         if n > 1 or level == "hard": shot(a, "lobby_" + level + ("_" + scene if scene else ""))
@@ -57,8 +60,8 @@ with sync_playwright() as pw:
     def measure(p, label):
         m = p.evaluate(MEASURE); check(m["sx"] <= 0 and m["out"] == 0 and not m["small"] and not m["tiny"], label + "：沒有橫向溢出、按鈕夠大、文字夠大" + ("" if m["sx"] <= 0 and not m["out"] and not m["small"] and not m["tiny"] else " " + json.dumps(m, ensure_ascii=False)))
 
-    # ── 一個人，困難 ──
-    ps, code = setup(1, "hard"); a = ps[0]
+    # ── 一個人，普通（兩次指控機會） ──
+    ps, code = setup(1, "normal"); a = ps[0]
     measure(a, "線索頁 390×664"); n0 = a.locator(".myx .of").count()
     a.locator(".myx .of").first.click(); check(a.locator(".myx .of.on").count() == 1 and count(a) == 0 and a.locator(".myx .cf").count() == 1, "按第一下只是選取、寫出種類和花費，不會扣費用")
     check(a.locator(".myx .of.on").click() is None and until(lambda: count(a) == 1) and a.locator(".myx .cc.fr").count() == 1, "再按一次才取得，新線索標出來")
@@ -74,12 +77,12 @@ with sync_playwright() as pw:
     t = truth(a); w = dict(t, weaponId="O1" if t["weaponId"] != "O1" else "O2")
     a.click('#myb-acc'); check(a.locator('[data-a="x.accuse"][disabled]').count() == 1, "四項沒選完不能送出"); a.click('.acd .b2')
     accuse(a, w); check("用" in a.inner_text(".acd .sy") and "犯案。" in a.inner_text(".acd .sy"), "送出前寫出完整的一句話：" + a.inner_text(".acd .sy")); measure(a, "指控"); shot(a, "accuse"); a.click('[data-a="x.accuse"]')
-    check(until(lambda: "失敗1" in a.inner_text(".myx .hd .sts").replace("\n", "").replace(" ", "")) and a.locator(".my-sol").count() == 0 and a.locator(".acd").count() == 0, "指控錯誤：只記次數，不給解答")
-    a.evaluate("document.getElementById('toast').style.display = 'none'")
-    check(a.locator("#myb-acc[disabled]").count() == 1 and "先取得一張新線索" in a.inner_text("#myb-acc") and "先取得一張新線索" in a.inner_text(".myx .nw"), "不能連續指控：按鈕停用，寫出要先取得新線索"); measure(a, "不能指控時")
-    a.click('[data-a="x.tab"][data-v=clue]'); buy(a); check(until(lambda: a.locator("#myb-acc:not([disabled])").count() == 1), "取得新線索後可以再指控")
+    check(until(lambda: "機會1" in a.inner_text(".myx .hd .sts").replace("\n", "").replace(" ", "")) and a.locator(".my-sol").count() == 0 and a.locator(".acd").count() == 0, "指控錯誤：機會少一次，不給解答")
+    check(until(lambda: "最後一次機會" in a.inner_text("#toast")), "提示還剩幾次機會：" + a.inner_text("#toast")); a.evaluate("document.getElementById('toast').style.display = 'none'")
+    check("最後一次機會" in a.inner_text("#myb-acc") and "最後一次機會" in a.inner_text(".myx .nw"), "指控按鈕和提示寫出最後一次機會：" + a.inner_text("#myb-acc").replace("\n", " ") + "｜" + a.inner_text(".myx .nw").replace("\n", " ")); measure(a, "剩一次機會時"); shot(a, "last_chance")
+    a.click('#myb-acc'); check("最後一次" in a.inner_text(".acd .dn"), "指控視窗提醒是最後一次：" + a.inner_text(".acd .dn")); a.click('.acd .b2')
     accuse(a, t); a.click('[data-a="x.accuse"]'); check(until(lambda: re.search("評級 [SABCD]", a.inner_text(".mys .head"))) and a.locator("[data-a=again]").count() == 1, "破案，看到評級：" + a.inner_text(".mys .head")); print(a.evaluate("[...document.querySelectorAll('.overlay')].map(e=>e.id+'|'+e.className+'|'+getComputedStyle(e).display)")); check(until(lambda: a.evaluate("scrollY") == 0), "破案後捲回最上面"); check(a.evaluate("() => { const e = document.querySelector('.my-sol'), r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + 20, r.top + 20); return e.contains(t); }"), "結算不會蓋住解答"); measure(a, "結算"); shot(a, "end", False)
-    check(a.locator(".my-sol").count() == 1 and a.locator(".my-steps li").count() > 3, "結案後有真相和推理過程")
+    check(until(lambda: a.locator(".my-sol").count() == 1 and a.locator(".my-steps li").count() > 3), "結案後有真相和推理過程：%d/%d" % (a.locator(".my-sol").count(), a.locator(".my-steps li").count()))
     a.locator(".mys details summary").first.click(); shot(a, "solution")
     for x in ps: x.context.close()
 
@@ -90,7 +93,8 @@ with sync_playwright() as pw:
     check(a.locator(".myx .cc:has-text('的證詞：「')").count() == 4, "證詞註明是誰說的"); shot(a, "train_clues")
     a.click('[data-a="x.tab"][data-v=note]'); check(a.locator(".myx .tb-r .nc").count() == 5 * 10, "筆記有五節車廂、四個人、四件物件、空車廂、案發地點"); a.locator(".myx .nc").nth(2).click(); a.locator(".myx .nc").nth(44).click(); a.locator(".myx .nc").nth(44).click()
     measure(a, "列車筆記頁 360 寬"); shot(a, "train_notes"); a.click('[data-a="x.tab"][data-v=rule]'); check("兇手說的一定是假話" in a.inner_text(".myx .ru") and "剛好有一節車廂是空的" in a.inner_text(".myx .ru"), "規則寫明證詞和空車廂"); measure(a, "列車規則頁")
-    accuse(a, truth(a)); measure(a, "列車指控"); shot(a, "train_accuse"); a.click('[data-a="x.accuse"]'); check(until(lambda: a.locator(".my-sol").count() == 1) and "空的車廂是" in a.inner_text(".my-sol"), "解答寫出哪一節是空的"); a.locator(".mys details summary").first.click(); measure(a, "列車結算"); shot(a, "train_solution")
+    t = truth(a); accuse(a, dict(t, weaponId="Q1" if t["weaponId"] != "Q1" else "Q2")); check("只有 1 次" in a.inner_text(".acd .dn") or "最後一次" in a.inner_text(".acd .dn"), "困難：指控前提醒只有一次機會：" + a.inner_text(".acd .dn")); measure(a, "列車指控"); shot(a, "train_accuse"); a.click('[data-a="x.accuse"]')
+    check(until(lambda: a.locator(".my-sol").count() == 1) and "機會用完" in a.inner_text(".mys .head") and "空的車廂是" in a.inner_text(".my-sol"), "困難猜錯一次就用完機會，直接看解答，寫出哪一節是空的：" + a.inner_text(".mys .head")); a.locator(".mys details summary").first.click(); measure(a, "列車結算"); shot(a, "train_solution")
     for x in ps: x.context.close()
 
     # ── 三個人，普通：房主用電腦，其他人用手機 ──
