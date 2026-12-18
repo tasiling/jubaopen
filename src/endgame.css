@@ -55,4 +55,5 @@
 }
 body.eg-active #app > :is(.sx-app,.qk-app,.my-app,.lt-app,.cl-app,.tbx) { height: calc(100dvh - 38px); }
 body.eg-active #app { --vh: calc(100dvh - 38px); --bwh: calc(100dvh - 38px); }
-body.eg-active #mkTurn { margin-top: 35px; }
+/* 提示的顯示位置避開終局狀態列；隱藏由 flow.js 的可見性控制，不靠位移把它藏到畫面外。 */
+body.eg-active #mkTurn { --mk-turn-offset: 38px; }

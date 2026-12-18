@@ -44,8 +44,17 @@
   function off(id) { var p = ply(id); return p.left ? "已離開" : p.connected === false ? "離線" : ""; }
   function A(n) { return "letter/img/" + n + ".webp?v=@@LETTER_V@@"; }
   function img(n, cls) { return '<img class="' + (cls || "") + '" src="' + A(n) + '" alt="" draggable="false">'; }
+  // 大圖沒載到時，保留同一個角色的小圖，在這個頁面內重畫也不會把它換回壞掉的大圖。
+  var artSmall = {};
+  document.addEventListener("error", function (e) {
+    var im = e.target, n = im && im.tagName === "IMG" && im.getAttribute("data-lt-portrait");
+    if (!n || !HAVE[n] || im.getAttribute("src") !== A(n)) return;
+    artSmall[n] = true; im.src = A(n + "-s");
+    // 這次已換成備援，讓共用重試機制只處理備援本身仍載入失敗的情況。
+    e.stopImmediatePropagation();
+  }, true);
   // 還沒有圖的角色：放一張透明的圖佔住同樣的位置和比例（不畫替代品）
-  function art(c, small, cls) { var n = ART[c]; return HAVE[n] ? img(n + (small ? "-s" : ""), cls) : '<img class="na ' + (cls || "") + '" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" draggable="false">'; }
+  function art(c, small, cls) { var n = ART[c]; return HAVE[n] ? (small ? img(n + "-s", cls) : '<img class="' + (cls || "") + '" src="' + A(n + (artSmall[n] ? "-s" : "")) + '" data-lt-portrait="' + n + '" alt="" draggable="false">') : '<img class="na ' + (cls || "") + '" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" draggable="false">'; }
   function phone() { return !(innerWidth >= 1000 && innerHeight >= 560); } // 和 letter.css 最後的 @media 一致
 
   // ── 小零件 ──
@@ -195,7 +204,7 @@
   }
   function bigCard(P, c, i, o) {
     var on = o.on, tag = o.btn ? "button" : "div";
-    return "<" + tag + (o.btn ? ' type="button" data-a="x.card" data-v="' + i + '" aria-pressed="' + !!on + '"' + (o.lock ? " disabled" : "") : "") + ' class="lt-hc' + (on ? " on" : "") + (o.lock ? " lk" : "") + (o.nw ? " nw" : "") + '" id="' + o.id + '"><span class="ar">' + art(c) + '</span><span class="hn"><b>' + val(c) + "</b><strong>" + P.cards[c].n + '</strong></span><span class="tx">' + (o.lock ? "<em>" + ic("lock") + "手上有伯爵夫人，這回合不能出這張</em>" : tip(P, c)) + "</span>" + (on ? '<span class="rb">要打出</span>' : "") + "</" + tag + ">";
+    return "<" + tag + (o.btn ? ' type="button" data-a="x.card" data-v="' + i + '" aria-pressed="' + !!on + '"' + (o.lock ? " disabled" : "") : "") + ' class="lt-hc' + (on ? " on" : "") + (o.lock ? " lk" : "") + (o.nw ? " nw" : "") + '" id="' + o.id + '"><span class="hc-body"><span class="hn"><b>' + val(c) + "</b><strong>" + P.cards[c].n + '</strong></span><span class="ar">' + art(c) + '</span><span class="tx">' + (o.lock ? "<em>" + ic("lock") + "手上有伯爵夫人，這回合不能出這張</em>" : tip(P, c)) + "</span></span>" + (on ? '<span class="rb">要打出</span>' : "") + "</" + tag + ">";
   }
   function hand(P) {
     var my = myTurn(P), must = my && mustCountess(P);
