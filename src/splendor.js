@@ -163,7 +163,7 @@
       // 貴族來訪（一回合最多一位）
       var b = this.bonus(P), nb = ms.nobles.filter(function (x) { return Object.keys(x.need).every(function (c) { return b[c] >= x.need[c]; }); })[0];
       if (nb) { ms.nobles.splice(ms.nobles.indexOf(nb), 1); P.nobles.push(nb); this.say(room, nb.n + " 來拜訪 " + this.nm(ms, pid) + "（+3 分）"); bannerOf(room, nb.n + " 來訪", this.nm(ms, pid) + " +3 分"); }
-      if (!ms.lastRound && this.points(P) >= SP.goal) { ms.lastRound = true; this.say(room, this.nm(ms, pid) + " 到 " + this.points(P) + " 分了！這一輪結束遊戲就結束"); bannerOf(room, "最後一輪！", this.nm(ms, pid) + " 已經 " + this.points(P) + " 分"); }
+      if (!ms.lastRound && this.points(P) >= SP.goal) { ms.lastRound = true; this.say(room, this.nm(ms, pid) + " 到 " + this.points(P) + " 分了！這一輪結束遊戲就結束"); }
       ms.k = (ms.k + 1) % ms.order.length;
       if (ms.k === 0) { if (ms.lastRound) return this.endGame(room); ms.turnNo++; room.qIdx = ms.turnNo; }
       ms.turn = ms.order[ms.k]; ms.step = "act";

@@ -181,6 +181,7 @@
     assets: function () { return A.list(S().code, S().me ? roleOf(S().me) : null); },
     reset: function () { sheet = null; sent = null; if (window.MK_ABRACA_FX) MK_ABRACA_FX.reset(); },
     // 遊戲中、一輪結束、遊戲結束
+    settlement: function (v) { return { ...v, status: "playing", party: { ...v.party, step: "roundEnd" } }; },
     view: function () {
       paintTheme(); FX().plan(S()); // 先看出發生了什麼，下面畫的分數和表情才對得上動畫
       var P = S().party, me = S().me, mine = P.step === "turn" && P.turn === me, over = ended(P);

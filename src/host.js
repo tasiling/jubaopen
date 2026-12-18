@@ -1013,7 +1013,13 @@ MKHost.prototype.flush = function () {
     self.flushing = false;
     self.dirty = !ok;
     if (self.stopped || !ok) return;
-    var room = self.room, patch = { engine: JSON.stringify(room.snapshot(), function (k, v) { return k === "lyricsAll" ? undefined : v; }), "meta/hb": FB.SV };
+    var room = self.room;
+    if (typeof MK_PACE !== "undefined" && room.players.length) {
+      try {
+        room.endGameState = MK_PACE.update(room.endGameState, room.view(room.players[0].id), room.ms, room.now());
+      } catch (e) { room.endGameState = null; console.error(e); }
+    }
+    var patch = { engine: JSON.stringify(room.snapshot(), function (k, v) { return k === "lyricsAll" ? undefined : v; }), "meta/hb": FB.SV };
     self.prefetchLyrics();
     self.runSongCheck();
     var gc = room.ms && room.ms.gc;
@@ -1022,6 +1028,7 @@ MKHost.prototype.flush = function () {
       // 一個人的畫面算不出來，不能連累其他人都收不到更新
       var v;
       try { v = room.view(p.id); } catch (e) { console.error(e); return; }
+      v.endGameState = room.endGameState;
       v.notice = self.notices[p.id] || null;
       patch["view/" + p.id] = JSON.stringify(v);
     });
