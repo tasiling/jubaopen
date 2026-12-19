@@ -273,8 +273,8 @@ function tryAssemble(u: Universe, pool: readonly PoolEntry[], answerIndex: numbe
   // 補卡時一張一張試，排除樣式用逐張累加的方式算，結果和整副重算相同
   let tracker: PatternTracker | null = null;
   const acceptable = (entries: readonly PoolEntry[], extra?: PoolEntry): boolean => {
-    const patterns = tracker && extra ? tracker.patternsWith(extra.mask) : exclusionPatterns(u, entries.map((e) => e.mask), answerIndex);
-    if (hasUniqueWithin(patterns, threshold.minClues - 1)) return false;
+    const shortcut = tracker && extra ? tracker.shortcutWith(extra.mask, threshold.minClues - 1) : hasUniqueWithin(exclusionPatterns(u, entries.map((e) => e.mask), answerIndex), threshold.minClues - 1);
+    if (shortcut) return false;
     if (threshold.minProofDepth === undefined) return true;
     const h = solveLikeHuman(u.pack, clues(entries));
     return !h.solved || (h.proofDepth as number) >= threshold.minProofDepth;

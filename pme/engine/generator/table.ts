@@ -6,7 +6,7 @@ import type { Universe } from '../world/enumerate.ts';
 import { trueClues, toClue } from '../clues/pool.ts';
 import type { PoolEntry } from '../clues/pool.ts';
 import { clueMask, solve } from '../solver/exact.ts';
-import { exclusionPatterns, hasUniqueWithin } from '../solver/minimum.ts';
+import { PatternTracker } from '../solver/minimum.ts';
 import { DIFFICULTY_THRESHOLDS } from '../difficulty/rate.ts';
 import { bitsetKey, isSubset } from '../util/bitset.ts';
 import { must, uniqueSorted } from '../util/order.ts';
@@ -51,6 +51,15 @@ export interface TableSize { hand: number; archive: number }
 export const TABLE_SIZES: Readonly<Record<number, TableSize>> = {
   2: { hand: 6, archive: 8 }, 3: { hand: 5, archive: 6 }, 4: { hand: 4, archive: 6 }, 5: { hand: 4, archive: 5 }, 6: { hand: 3, archive: 6 },
 };
+/**
+ * 五人的世界包要問的對象多三個（人物、房間、物件各多一個），每個對象至少要有兩張線索提到，
+ * 原本的張數常補不齊，所以檔案櫃多放四張；手牌張數不變。
+ */
+export const FIVE_EXTRA_ARCHIVE = 4;
+export function tableSizeFor(pack: Pick<WorldPack, 'people'>, players: number): TableSize | undefined {
+  const size = TABLE_SIZES[players];
+  return size && pack.people.length >= 5 ? { hand: size.hand, archive: size.archive + FIVE_EXTRA_ARCHIVE } : size;
+}
 
 export interface TableDeal {
   version: string;
@@ -78,6 +87,8 @@ function cardsFor(u: Universe, c: PrivateCase, total: number, attempt: number): 
   const aboutOf = (e: PoolEntry): Subject[] => subjectsOf({ templateId: e.template.id, params: e.params }, u.pack);
   const note = (x: Pick<Clue, 'templateId' | 'params'>): void => { for (const s of subjectsOf(x, u.pack)) mentions.set(subjectKey(s), (mentions.get(subjectKey(s)) ?? 0) + 1); };
   deck.forEach(note);
+  // 補充線索逐張檢查；排除樣式逐張累加，結果和每次整副重算相同
+  const tracker = new PatternTracker(u, answer, masks);
   const perTemplate = Math.max(3, Math.ceil(total / 5));
   while (deck.length < total) {
     // 和既有線索互相涵蓋的不要；同一種說法也有上限
@@ -90,9 +101,9 @@ function cardsFor(u: Universe, c: PrivateCase, total: number, attempt: number): 
     const pick = options[rng.weighted(options.map((e) => (weights[e.template.id] ?? 0) * (rarest(e) <= MIN_MENTIONS ? 2 : 1)))] as PoolEntry;
     spare = spare.filter((e) => e !== pick);
     // 補充線索不能讓案件變得比原本的難度更簡單
-    if (hasUniqueWithin(exclusionPatterns(u, [...masks, pick.mask], answer), floor)) continue;
+    if (tracker.shortcutWith(pick.mask, floor)) continue;
     const clue = toClue(pick, 'x');
-    deck.push(clue); masks.push(pick.mask); note(clue);
+    deck.push(clue); masks.push(pick.mask); note(clue); tracker.add(pick.mask);
   }
   if ([...mentions.values()].some((n) => n < MIN_MENTIONS)) return null;
   return rng.shuffle(deck).map((x, i) => ({ ...x, id: `t${String(i + 1).padStart(2, '0')}` }));
@@ -103,7 +114,7 @@ function cardsFor(u: Universe, c: PrivateCase, total: number, attempt: number): 
  * 補充線索都是真的，所以仍然只有一個答案；而且逐張檢查，不會低於原本難度的最少張數。
  * 發牌會試多種分法，選出各家起手資訊量最接近、而且沒有人一拿到就能破案的一種。
  */
-export function dealTable(c: PrivateCase, pack: WorldPack, players: number, size: TableSize | undefined = TABLE_SIZES[players]): Result<TableDeal, PmeError<TableErrorCode>> {
+export function dealTable(c: PrivateCase, pack: WorldPack, players: number, size: TableSize | undefined = tableSizeFor(pack, players)): Result<TableDeal, PmeError<TableErrorCode>> {
   if (!Number.isInteger(players) || players < MIN_PLAYERS || players > MAX_PLAYERS || !size) return err({ code: 'BAD_PLAYERS', message: `交換線索要 ${MIN_PLAYERS}–${MAX_PLAYERS} 人` });
   if (!c.report.passed || c.packId !== pack.id || c.packVersion !== pack.version) return err({ code: 'CASE_NOT_PLAYABLE', message: '案件沒有通過驗證，或世界包版本不符' });
   const u = buildUniverse(pack);

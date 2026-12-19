@@ -36,16 +36,27 @@ export interface Universe {
 }
 
 const cache = new WeakMap<WorldPack, Universe>();
-const worldIndexCache = new WeakMap<Universe, Map<string, number>>();
 const worldKey = (w: WorldState): string => {
   const flat = (r: Record<Id, Id>): string => Object.keys(r).sort(compareIds).map((k) => `${k}=${r[k]}`).join(',');
   return [truthKey(w.truth), flat(w.positions), w.objects === undefined ? '-' : flat(w.objects)].join('|');
 };
-/** 世界在宇宙中的編號；不符合公開規則時回傳 -1。 */
+/**
+ * 世界在宇宙中的編號；不符合公開規則時回傳 -1。
+ * 用整數表掃一次找候選，再比對完整的世界內容，所以結果和用完整內容查表相同，又不必先為全部世界建索引。
+ */
 export function worldIndexOf(u: Universe, w: WorldState): number {
-  let index = worldIndexCache.get(u);
-  if (!index) worldIndexCache.set(u, (index = new Map(u.worlds.map((x, i) => [worldKey(x), i]))));
-  return index.get(worldKey(w)) ?? -1;
+  const key = worldKey(w);
+  const t = worldTable(u);
+  const c = t.people.indexOf(w.truth.culpritId), m = t.motives.indexOf(w.truth.motiveId), r = t.rooms.indexOf(w.truth.crimeRoomId), x = t.weapons.indexOf(w.truth.weaponId);
+  const pos = t.people.map((p) => t.rooms.indexOf(w.positions[p] as Id));
+  if (c < 0 || m < 0 || r < 0 || x < 0 || pos.some((v) => v < 0)) return -1;
+  for (let i = 0; i < u.worlds.length; i++) {
+    if (t.culprit[i] !== c || t.motive[i] !== m || t.crime[i] !== r || t.weapon[i] !== x) continue;
+    let same = true;
+    for (let k = 0; k < pos.length; k++) if ((t.pos[k] as Uint8Array)[i] !== pos[k]) { same = false; break; }
+    if (same && worldKey(u.worlds[i] as WorldState) === key) return i;
+  }
+  return -1;
 }
 
 /**

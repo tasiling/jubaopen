@@ -29,7 +29,7 @@ export { buyClue, gradeOf, resumeSolo, startSolo, submitAccusation, viewOf } fro
 export type { AcquiredClue, Grade, Settlement, SoloError, SoloEvent, SoloReply, SoloSession, SoloState, SoloView } from './session/solo.ts';
 export { CaseLibrary } from './store/case-library.ts';
 export type { CaseRecord, CaseStatus, LibraryError } from './store/case-library.ts';
-export { allSubjects, dealTable, generateTable, subjectKey, subjectsOf, TABLE_SIZES } from './generator/table.ts';
+export { allSubjects, dealTable, generateTable, subjectKey, subjectsOf, TABLE_SIZES, tableSizeFor } from './generator/table.ts';
 export type { GeneratedTable, Subject, TableDeal, TableSize } from './generator/table.ts';
 export { accuse, answerAsk, askAbout, chooseOffer, drawInstead, eligibleOffers, eligiblePayment, EXCHANGE_RULES, exchangeView, leaveExchange, startExchange } from './session/exchange.ts';
 export type { Deal, ExchangeEvent, ExchangeGame, ExchangeMode, ExchangeRules, ExchangeState, ExchangeView } from './session/exchange.ts';

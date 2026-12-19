@@ -3,7 +3,7 @@ import type { Universe } from '../world/enumerate.ts';
 import { canonicalize } from '../constraints/ast.ts';
 import { evaluate } from '../constraints/evaluate.ts';
 import { clueMask } from '../solver/exact.ts';
-import { bitCount, bitsetKey } from '../util/bitset.ts';
+import { bitCount } from '../util/bitset.ts';
 import type { Bitset } from '../util/bitset.ts';
 import { templateOf } from './templates.ts';
 import type { ClueTemplate } from './templates.ts';
@@ -14,7 +14,31 @@ export interface PoolEntry {
   params: ClueParams;
   predicate: Clue['predicate'];
   mask: Bitset;
+  /** 遮罩相同的線索有相同的 maskKey（語意等價）；只在同一個宇宙裡比較 */
   maskKey: string;
+}
+
+/**
+ * 遮罩相同 ⇔ 編號相同。先用雜湊分桶，再逐格比對，所以不會有碰撞；
+ * 比把整個遮罩轉成十六進位字串快很多。
+ */
+function maskInterner(): (m: Bitset) => string {
+  const buckets = new Map<number, { mask: Bitset; key: string }[]>();
+  let next = 0;
+  return (m) => {
+    let h = 0x811c9dc5 ^ m.length;
+    for (let i = 0; i < m.length; i++) h = Math.imul(h ^ (m[i] as number), 0x01000193);
+    let list = buckets.get(h);
+    if (!list) buckets.set(h, (list = []));
+    for (const x of list) {
+      let same = true;
+      for (let i = 0; i < m.length; i++) if (x.mask[i] !== m[i]) { same = false; break; }
+      if (same) return x.key;
+    }
+    const key = `m${next++}`;
+    list.push({ mask: m, key });
+    return key;
+  };
 }
 
 const catalogCache = new WeakMap<Universe, readonly PoolEntry[]>();
@@ -24,6 +48,7 @@ export function clueCatalog(u: Universe): readonly PoolEntry[] {
   const hit = catalogCache.get(u);
   if (hit) return hit;
   const out: PoolEntry[] = [];
+  const keyOf = maskInterner();
   for (const id of [...u.pack.enabledTemplates].sort(compareIds)) {
     const template = templateOf(id);
     for (const params of template.enumerateParams(u.pack)) {
@@ -31,7 +56,7 @@ export function clueCatalog(u: Universe): readonly PoolEntry[] {
       const mask = clueMask(u, { predicate });
       const n = bitCount(mask);
       if (n === 0 || n === u.worlds.length) continue;
-      out.push({ template, params, predicate, mask, maskKey: bitsetKey(mask) });
+      out.push({ template, params, predicate, mask, maskKey: keyOf(mask) });
     }
   }
   catalogCache.set(u, out);

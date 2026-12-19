@@ -68,6 +68,15 @@ export function transpose32(a: Int32Array): void {
     }
   }
 }
+/**
+ * 給 hasUniqueWithin 搜尋用：依位元數由少到多排列，不去掉被涵蓋的樣式。
+ * 被涵蓋的樣式只要較小的那個命中就一定命中，所以搜尋結果和只留最小樣式時相同；省下逐一比對涵蓋關係的時間。
+ */
+function searchOrder(seen: Iterable<number>): number[] {
+  const buckets: number[][] = Array.from({ length: 33 }, () => []);
+  for (const p of seen) (buckets[popcount32(p)] as number[]).push(p);
+  return buckets.flat();
+}
 /** 出現過的樣式只留最小的，其餘都被它們涵蓋；排序固定 */
 function minimalPatterns(seen: Iterable<number>): number[] {
   const all = [...seen].sort((x, y) => popcount32(x) - popcount32(y) || x - y);
@@ -115,6 +124,9 @@ export class PatternTracker {
     this.k++;
   }
   patternsWith(extra?: Bitset): number[] {
+    return minimalPatterns(this.distinct(extra));
+  }
+  private distinct(extra?: Bitset): Set<number> {
     const k = this.k + (extra ? 1 : 0), bit = extra ? 1 << this.k : 0, per = this.per, T = this.todo;
     const small = k <= 20 ? new Uint8Array(1 << k) : null;
     const seen = new Set<number>();
@@ -128,7 +140,36 @@ export class PatternTracker {
         todo ^= low;
       }
     }
-    return minimalPatterns(seen);
+    return seen;
+  }
+  private own: { k: number; limit: number; hit: boolean } | null = null;
+  /** 只用已加入的卡，不超過 limit 張就有唯一解嗎？和 hasUniqueWithin(patternsWith(), limit) 相同 */
+  shortcut(limit: number): boolean {
+    if (this.own && this.own.k === this.k && this.own.limit === limit) return this.own.hit;
+    const hit = hasUniqueWithin(searchOrder(this.distinct()), limit);
+    this.own = { k: this.k, limit, hit };
+    return hit;
+  }
+  /**
+   * 已加入的卡再加上 extra，不超過 limit 張就有唯一解嗎？結果和 hasUniqueWithin(patternsWith(extra), limit) 相同：
+   * 用不到 extra 的組合由 shortcut 判斷；用到 extra 的組合，只要看 extra 排除不了的世界，
+   * 其他卡能不能在 limit−1 張內把它們全部排除。要看的世界少、搜尋也淺一層，快很多。
+   */
+  shortcutWith(extra: Bitset, limit: number): boolean {
+    if (this.shortcut(limit)) return true;
+    if (limit < 1) return false;
+    const per = this.per, T = this.todo;
+    const small = this.k <= 20 ? new Uint8Array(1 << this.k) : null;
+    const seen = new Set<number>();
+    for (let w = 0; w < T.length; w++) {
+      let kept = (T[w] as number) & (extra[w] as number);
+      while (kept !== 0) {
+        const low = kept & -kept, p = (per[w * 32 + 31 - Math.clz32(low)] as number) >>> 0;
+        if (small) { if (small[p] === 0) { small[p] = 1; seen.add(p); } } else seen.add(p);
+        kept ^= low;
+      }
+    }
+    return hasUniqueWithin(searchOrder(seen), limit - 1);
   }
 }
 
