@@ -2,7 +2,7 @@ import type { AnswerField } from './types.ts';
 import { ANSWER_FIELDS } from './types.ts';
 
 /** 引擎程式的版本。案件內容的版本另外依規則版本固定，見 contentVersions。 */
-export const ENGINE_VERSION = '4.0.0';
+export const ENGINE_VERSION = '4.1.0';
 
 /** 規則版本的差異集中在這裡；其他模組只看特徵，不比對版本名稱。 */
 export interface RulesetFeatures {

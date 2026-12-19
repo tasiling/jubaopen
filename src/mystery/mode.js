@@ -8,8 +8,22 @@
   var PACKS = {
     manor: ["mist-harbor", "2.0.0"], "manor+": ["mist-harbor-testimony", "1.0.0"], "manor*": ["mist-harbor-accomplice", "1.0.0"], "manor+*": ["mist-harbor-testimony-accomplice", "1.0.0"],
     train: ["night-train", "1.0.0"], "train+": ["night-train-testimony", "1.0.0"], "train*": ["night-train-accomplice", "1.0.0"], "train+*": ["night-train-testimony-accomplice", "1.0.0"],
+    // 五人測試場景：等待室不列出，只給測試用；正式的五人場景做好美術後再加進來
+    five: ["five-test", "1.0.0"], "five+": ["five-test-testimony", "1.0.0"], "five*": ["five-test-accomplice", "1.0.0"], "five+*": ["five-test-testimony-accomplice", "1.0.0"],
   };
-  function chosen(room) { var s = room.settings, k = PACKS[(s.caseScene === "train" ? "train" : "manor") + (s.caseTalk ? "+" : "") + (s.caseHelper ? "*" : "")]; return PME.findPack(k[0], k[1]); }
+  // 畫面用哪一套美術：依世界包決定，不看房間數
+  function themeOf(pack) { return /^night-train/.test(pack.id) ? "train" : /^five-test/.test(pack.id) ? "five" : "manor"; }
+  function sceneOf(room) { var s = room.settings.caseScene; return PACKS[s] ? s : "manor"; }
+  function chosen(room) { var s = room.settings, k = PACKS[sceneOf(room) + (s.caseTalk ? "+" : "") + (s.caseHelper ? "*" : "")]; return PME.findPack(k[0], k[1]); }
+  var NUM = ["零", "一", "兩", "三", "四", "五", "六"];
+  // 開場標題下的一句話：人數、房間數照世界包算
+  function bannerSub(pack) {
+    var n = NUM[pack.people.length], empty = pack.rooms.length > pack.people.length, unit = pack.place && pack.place.noun ? pack.place.noun["zh-Hant"] : "房間";
+    if (talks(pack)) return n + "個人各說一句話，" + (helps(pack) ? "兇手和共犯都會說謊" : "說謊的就是兇手");
+    if (helps(pack)) return "兇手可能有一名共犯，就在隔壁";
+    if (empty) return NUM[pack.rooms.length] + (pack.place && pack.place.unit ? pack.place.unit : "間") + unit + "，有一" + (pack.place && pack.place.unit ? pack.place.unit : "間") + "是空的";
+    return n + "位客人、" + n + "個" + unit + "，誰做的？";
+  }
   function talks(pack) { return pack.enabledTemplates.indexOf("say_at") >= 0; }
   function helps(pack) { return pack.enabledTemplates.indexOf("accomplice_none") >= 0; }
   function sceneName(pack) { return pack.name["zh-Hant"] + (talks(pack) ? "・證詞" : "") + (helps(pack) ? "・共犯" : ""); }
@@ -65,7 +79,7 @@
       spare: pack.rooms.length > pack.people.length, // 有一個房間是空的
       place: pack.place ? { u: pack.place.unit, n: pack.place.noun["zh-Hant"] } : { u: "個", n: "房間" },
       helper: helps(pack), // 可能有共犯：筆記、指控多一欄
-      scene: sceneName(pack), theme: pack.rooms.length > 4 ? "train" : "manor",
+      scene: sceneName(pack), theme: themeOf(pack),
     };
   }
   function solved(c, clues, proof, pack) {
@@ -91,7 +105,7 @@
       ms.limit = LIMITS.indexOf(Number(room.settings.caseLimit)) > 0 ? Number(room.settings.caseLimit) : 0;
       if (ms.limit) room.setTimer(ms.limit * 60000, "my_limit");
       room.addLog(sceneName(pack) + "（" + LEVELS[level] + "）開始！" + (ms.order.length > 1 ? "大家查的是同一個案件，線索各自取得。" : "") + (ms.limit ? "限時 " + ms.limit + " 分鐘。" : ""));
-      room.banner = { seq: (room.banner ? room.banner.seq : 0) + 1, text: pack.name["zh-Hant"], sub: talks(pack) ? (helps(pack) ? "四個人各說一句話，兇手和共犯都會說謊" : "四個人各說一句話，說謊的就是兇手") : helps(pack) ? "兇手可能有一名共犯，就在隔壁" : pack.rooms.length > 4 ? "五節車廂，有一節是空的" : "四位客人、四個房間，誰做的？" };
+      room.banner = { seq: (room.banner ? room.banner.seq : 0) + 1, text: pack.name["zh-Hant"], sub: bannerSub(pack) };
     },
     act: function (room, pid, a, d) {
       var ms = room.ms;

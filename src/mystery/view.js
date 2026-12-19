@@ -39,12 +39,21 @@
   // ═════════ 新畫面的零件 ═════════
   // 插圖：檔名是人物、房間、物件的代號（和世界包一致），每個場景固定同一組，不會因為案件答案換圖
   function A(n) { return "mystery/img/" + n + ".webp?v=@@MYSTERY_V@@"; }
-  function img(n, cls) { return '<img class="' + (cls || "") + '" src="' + A(n) + '" alt="" draggable="false">'; }
-  var CAST = { manor: ["A", "B", "C", "D"], train: ["P1", "P2", "P3", "P4"] }; // 主視覺：這個場景四位嫌疑人的群像剪影，每個人同樣處理，和誰是兇手無關
-  function preload(theme) { // 這個場景的圖一次全部先載好，出現時不會閃
-    if (loaded === theme) return; loaded = theme;
-    var t = theme === "train", ids = t ? ["P1", "P2", "P3", "P4"] : ["A", "B", "C", "D"];
-    ["bg-" + theme].concat(ids.map(function (x) { return "who-" + x + "-s"; }), CAST[theme].map(function (x) { return "who-" + x; }), (t ? ["T1", "T2", "T3", "T4", "T5"] : ["L", "H", "S", "G"]).map(function (x) { return "room-" + x; }), (t ? ["Q1", "Q2", "Q3", "Q4"] : ["O1", "O2", "O3", "O4"]).map(function (x) { return "obj-" + x; })).forEach(function (n) { new Image().src = A(n); });
+  // 打包時列出的圖（build.py 的 MK_ASSETS）；還沒有圖的就留空位，不放替代圖
+  var HAVE = null;
+  function have(n) {
+    if (!HAVE) { var list = (window.MK_ASSETS || {}).mystery; if (!list) return true; HAVE = {}; list.forEach(function (u) { var m = /mystery\/img\/([^/?]+)\.webp/.exec(u); if (m) HAVE[m[1]] = 1; }); }
+    return !!HAVE[n];
+  }
+  function img(n, cls) { return have(n) ? '<img class="' + (cls || "") + '" src="' + A(n) + '" alt="" draggable="false">' : '<span class="' + (cls || "") + ' noimg" aria-hidden="true"></span>'; }
+  // 頭像、物件小圖：還沒有圖時放名字的第一個字，標記才看得出是誰
+  function thumb(n, name, cls) { return have(n) ? img(n, cls) : '<span class="' + (cls || "") + ' noimg tx" aria-hidden="true">' + esc(String(name || "").charAt(0)) + "</span>"; }
+  // 主視覺：這個場景全部嫌疑人的群像剪影，每個人同樣處理，和誰是兇手無關
+  function cast(P) { return P.people.map(function (x) { return x.id; }); }
+  function preload(P) { // 這個場景的圖一次全部先載好，出現時不會閃；只載得到列表裡有的
+    if (loaded === P.theme) return; loaded = P.theme;
+    var ids = cast(P);
+    ["bg-" + P.theme].concat(ids.map(function (x) { return "who-" + x + "-s"; }), ids.map(function (x) { return "who-" + x; }), P.rooms.map(function (x) { return "room-" + x.id; }), P.weapons.map(function (x) { return "obj-" + x.id; })).forEach(function (n) { if (have(n)) new Image().src = A(n); });
   }
   var IC = {
     close: "M6 6l12 12M18 6L6 18", gear: "M10.1 5.0L10.4 2.4L13.6 2.4L13.9 5.0L15.6 5.6L17.6 4.1L19.9 6.4L18.4 8.4L19.0 10.1L21.6 10.4L21.6 13.6L19.0 13.9L18.4 15.6L19.9 17.6L17.6 19.9L15.6 18.4L13.9 19.0L13.6 21.6L10.4 21.6L10.1 19.0L8.4 18.4L6.4 19.9L4.1 17.6L5.6 15.6L5.0 13.9L2.4 13.6L2.4 10.4L5.0 10.1L5.6 8.4L4.1 6.4L6.4 4.1L8.4 5.6ZM12 8.9a3.1 3.1 0 1 0 0 6.2 3.1 3.1 0 0 0 0-6.2z",
@@ -156,10 +165,10 @@
       var k = "room:" + r.id, who = P.people.filter(function (p) { return sure("p:" + p.id + r.id); }), what = P.weapons.filter(function (w) { return sure("o:" + w.id + r.id); }), hot = sure("r:" + r.id), em = P.spare && sure("e:" + r.id), n = hits(P, k);
       var link = i && P.edges.some(function (e) { return e.indexOf(r.id) >= 0 && e.indexOf(R[i - 1].id) >= 0; });
       var tag = who.map(function (p) { return p.n; }).concat(what.map(function (w) { return w.n; })), lab = r.n + (hot ? "，你標了案發地點" : "") + (tag.length ? "，你標了" + tag.join("、") : "") + (em ? "，你標了空的" : "") + "，手上有 " + n + " 張線索提到它";
-      return (i ? '<i class="' + (link ? "dr" : "wl") + '" aria-hidden="true"></i>' : "") + '<button type="button" class="rmt' + (look === k ? " on" : "") + (hot ? " hot" : "") + '" data-a="x.look" data-v="' + k + '" aria-pressed="' + (look === k) + '" aria-label="' + esc(lab) + '"><span class="ri">' + img("room-" + r.id) + (hot ? "<em>案發</em>" : "") + '<span class="mks">' + who.map(function (p) { return img("who-" + p.id + "-s", "mw"); }).join("") + what.map(function (w) { return img("obj-" + w.id, "mo"); }).join("") + (em ? '<span class="ep">空</span>' : "") + "</span></span><b>" + esc(r.n) + "</b><small>" + n + "</small></button>";
+      return (i ? '<i class="' + (link ? "dr" : "wl") + '" aria-hidden="true"></i>' : "") + '<button type="button" class="rmt' + (look === k ? " on" : "") + (hot ? " hot" : "") + '" data-a="x.look" data-v="' + k + '" aria-pressed="' + (look === k) + '" aria-label="' + esc(lab) + '"><span class="ri">' + img("room-" + r.id) + (hot ? "<em>案發</em>" : "") + '<span class="mks">' + who.map(function (p) { return thumb("who-" + p.id + "-s", p.n, "mw"); }).join("") + what.map(function (w) { return thumb("obj-" + w.id, w.n, "mo"); }).join("") + (em ? '<span class="ep">空</span>' : "") + "</span></span><b>" + esc(r.n) + "</b><small>" + n + "</small></button>";
     }).join("") + "</div>";
-    h += '<div class="pps">' + P.people.map(function (p) { return pickBtn(P, "person:" + p.id, '<span class="pi">' + img("who-" + p.id + "-s") + "</span><b>" + esc(p.n) + "</b>", "pp"); }).join("") + "</div>";
-    h += '<div class="pps ob">' + P.weapons.map(function (w) { return pickBtn(P, "object:" + w.id, '<span class="pi">' + img("obj-" + w.id) + "</span><b>" + esc(w.n) + "</b>", "pp"); }).join("") + (P.helper ? pickBtn(P, ANY, '<span class="pi tx">' + ic("accomplice") + "</span><b>共犯</b>", "pp") : "") + "</div>";
+    h += '<div class="pps" style="--n:' + P.people.length + '">' + P.people.map(function (p) { return pickBtn(P, "person:" + p.id, '<span class="pi">' + thumb("who-" + p.id + "-s", p.n) + "</span><b>" + esc(p.n) + "</b>", "pp"); }).join("") + "</div>";
+    h += '<div class="pps ob" style="--n:' + (P.weapons.length + (P.helper ? 1 : 0)) + '">' + P.weapons.map(function (w) { return pickBtn(P, "object:" + w.id, '<span class="pi">' + thumb("obj-" + w.id, w.n) + "</span><b>" + esc(w.n) + "</b>", "pp"); }).join("") + (P.helper ? pickBtn(P, ANY, '<span class="pi tx">' + ic("accomplice") + "</span><b>共犯</b>", "pp") : "") + "</div>";
     return h + "</div>";
   }
 
@@ -173,7 +182,8 @@
   }
 
   // ── 上方：標題列、現在要做什麼 ──
-  function sceneName(P) { return P.theme === "train" ? "夜行列車" : "霧港宅邸"; }
+  function sceneName(P) { return String(P.scene || "").split("・")[0]; }
+  function mapName(P) { return { train: "車廂圖", manor: "宅邸地圖" }[P.theme] || "地圖"; }
   function head(P, mode) {
     var s = S(), m = P.mine, ph = phone(), lim = P.limit && s.timerEndsAt, sp = spentOf(P), over = sp > P.target;
     var stats = ph ? '<span class="sv' + (over ? " ov" : "") + '"><small>花費</small><b>' + sp + "／" + P.target + '</b></span><span class="sv' + (leftOf(P) === 1 ? " ov" : "") + '"><small>機會</small><b>' + leftOf(P) + "</b></span>" + (lim ? '<span class="sv tm"><b data-my-clock="' + s.timerEndsAt + '">' + clock(s.timerEndsAt) + "</b></span>" : "")
@@ -201,9 +211,9 @@
     if (ask !== "accuse") return "";
     var p = P.people.filter(function (x) { return x.id === sel.who; })[0], nd = need(P), next = nd.filter(function (x) { return !sel[x[0]]; }), full = !next.length;
     var sec = function (k, t, body) { var nx = next.length && next[0][0] === k; return '<section class="ag' + (nx ? " nx" : "") + '"><h4>' + t + (nx ? "<small>選一個</small>" : sel[k] ? '<small class="ok">' + icon("ok") + "已選</small>" : "") + "</h4>" + body + "</section>"; };
-    var who = sec("who", "兇手", '<div class="cs cwho">' + P.people.map(function (x) { return chip("who", x.id, '<span class="pi">' + img("who-" + x.id + "-s") + "</span><b>" + esc(x.n) + "</b>", "chp"); }).join("") + "</div>");
+    var who = sec("who", "兇手", '<div class="cs cwho" style="--n:' + P.people.length + '">' + P.people.map(function (x) { return chip("who", x.id, '<span class="pi">' + thumb("who-" + x.id + "-s", x.n) + "</span><b>" + esc(x.n) + "</b>", "chp"); }).join("") + "</div>");
     var why = sec("why", "動機", p ? '<div class="cs tx">' + p.m.map(function (m) { return chip("why", m, "<b>" + esc(by(P.motives, m)) + "</b>"); }).join("") + "</div>" : '<p class="nb">先選兇手，這裡會列出他可能的兩種動機。</p>');
-    var what = sec("what", "物件", '<div class="cs ob">' + P.weapons.map(function (w) { return chip("what", w.id, '<span class="pi">' + img("obj-" + w.id) + "</span><b>" + esc(w.n) + "</b>", "chp"); }).join("") + "</div>");
+    var what = sec("what", "物件", '<div class="cs ob" style="--n:' + P.weapons.length + '">' + P.weapons.map(function (w) { return chip("what", w.id, '<span class="pi">' + thumb("obj-" + w.id, w.n) + "</span><b>" + esc(w.n) + "</b>", "chp"); }).join("") + "</div>");
     var where = sec("where", "案發地點", '<div class="cs crs" style="--n:' + P.rooms.length + '">' + P.rooms.map(function (r) { return chip("where", r.id, '<span class="pi">' + img("room-" + r.id) + "</span><b>" + esc(r.n) + "</b>", "chp"); }).join("") + "</div>");
     var hlp = P.helper ? sec("helper", "共犯", sel.who && sel.why ? '<div class="cs tx">' + partners(P).map(function (x) { return chip("helper", x.id, "<b>" + esc(x.n) + "</b>"); }).join("") + "</div>" : '<p class="nb">先選兇手和動機。共犯和兇手有同一個動機。</p>') : "";
     var say = full ? '<p class="sy" aria-live="polite">' + claim(P, sel.who, sel.why, sel.where, sel.what, sel.helper) + "</p>" : '<p class="sy pd" aria-live="polite">還要選：' + next.map(function (x) { return x[1]; }).join("、") + "</p>";
@@ -232,19 +242,19 @@
   }
 
   // ── 各自調查：整頁 ──
-  function heroArt(P) { return '<span class="hr" aria-hidden="true">' + img("bg-" + P.theme, "hb") + '<span class="grp">' + CAST[P.theme].map(function (x, i) { return img("who-" + x, "sil s" + i); }).join("") + "</span></span>"; }
+  function heroArt(P) { return '<span class="hr" aria-hidden="true">' + img("bg-" + P.theme, "hb") + '<span class="grp n' + cast(P).length + '">' + cast(P).map(function (x, i) { return img("who-" + x, "sil s" + i); }).join("") + "</span></span>"; }
   function soloPage(P) {
-    var ph = phone(), m = P.mine, top = tour ? tourBox(P) : soloGuide(P), cls = "myx my-app sc-" + P.theme + (ph ? " ph" : " dk") + (tour ? " tour-s" + tour : "") + (P.spare ? " five" : "");
+    var ph = phone(), m = P.mine, top = tour ? tourBox(P) : soloGuide(P), cls = "myx my-app sc-" + P.theme + (ph ? " ph" : " dk") + (tour ? " tour-s" + tour : "") + (P.rooms.length > 4 ? " five" : "");
     var ch = leftOf(P), acc = '<button type="button" class="ac-go' + (ch === 1 ? " last" : "") + '" id="myb-acc" data-a="x.ask" data-v="accuse"><span>提出指控</span><small>' + (ch === 1 ? "最後一次機會" : "還有 " + ch + " 次機會") + "</small></button>";
     if (ph) {
       var tabs = '<div class="tbr" role="tablist">' + [["clue", "線索"], ["note", "筆記"], ["file", "檔案"], ["rule", "規則"]].map(function (t) { return '<button type="button" role="tab" id="myt-' + t[0] + '" aria-selected="' + (tab === t[0]) + '" class="' + (tab === t[0] ? "on" : "") + '" data-a="x.tab" data-v="' + t[0] + '">' + t[1] + (t[0] === "clue" && fresh.length ? '<i class="dt" aria-label="有新線索"></i>' : "") + "</button>"; }).join("") + "</div>";
-      var body = tab === "note" ? '<section class="pn nt">' + notesBody(P) + "</section>" : tab === "file" ? '<section class="pn fl"><h3 class="st">玩家進度</h3>' + progress(P) + '<h3 class="st">' + (P.theme === "train" ? "車廂圖" : "宅邸地圖") + "</h3>" + mapBody(P) + (look ? lookHead(P) + fileList(P) : '<p class="nb">點房間、人物或物件，列出手上提到它的線索。在筆記標 ○ 的人和物件，會出現在圖上。</p>') + "</section>" : tab === "rule" ? '<section class="pn rl2">' + rulesBody(P) + "</section>" : '<section class="pn cl">' + clueList(P, true) + offerGrid(P) + "</section>";
+      var body = tab === "note" ? '<section class="pn nt">' + notesBody(P) + "</section>" : tab === "file" ? '<section class="pn fl"><h3 class="st">玩家進度</h3>' + progress(P) + '<h3 class="st">' + mapName(P) + "</h3>" + mapBody(P) + (look ? lookHead(P) + fileList(P) : '<p class="nb">點房間、人物或物件，列出手上提到它的線索。在筆記標 ○ 的人和物件，會出現在圖上。</p>') + "</section>" : tab === "rule" ? '<section class="pn rl2">' + rulesBody(P) + "</section>" : '<section class="pn cl">' + clueList(P, true) + offerGrid(P) + "</section>";
       return '<div class="' + cls + '">' + head(P, "各自調查") + '<div class="tp' + (tour ? " t" : "") + '">' + (tour ? "" : heroArt(P)) + '<div class="tw">' + top + tabs + '</div></div><main class="mn" id="my-main" data-tab="' + tab + '">' + body + '</main><footer class="ft">' + acc + "</footer></div>";
     }
     return '<div class="' + cls + '">' + head(P, "各自調查") + top + '<div class="bd">' + heroArt(P) +
       '<section class="pn cl">' + title("線索") + '<div class="sc" id="my-cl">' + clueList(P, false) + "</div>" + offerGrid(P) + "</section>" +
       '<section class="pn nt">' + title("推理筆記") + '<div class="sc" id="my-nt">' + notesBody(P) + "</div></section>" +
-      '<div class="rc"><section class="pn mpn"><span class="bn" aria-hidden="true">' + img("bg-" + P.theme) + "</span>" + title(P.theme === "train" ? "車廂圖" : "宅邸地圖") + mapBody(P) + '</section><section class="pn pgn">' + title(P.order.length > 1 ? "玩家進度" : "調查進度") + '<div class="sc">' + progress(P) + "</div></section>" + acc + "</div></div></div>";
+      '<div class="rc"><section class="pn mpn"><span class="bn" aria-hidden="true">' + img("bg-" + P.theme) + "</span>" + title(mapName(P)) + mapBody(P) + '</section><section class="pn pgn">' + title(P.order.length > 1 ? "玩家進度" : "調查進度") + '<div class="sc">' + progress(P) + "</div></section>" + acc + "</div></div></div>";
   }
   function fileList(P) { var l = known(P).filter(function (c) { return c.subjects.indexOf(look) >= 0; }); return l.length ? '<ul class="cg">' + l.map(function (c) { return clueCard(P, { offerId: c.id, topic: c.topic, cost: c.cost, text: c.text }); }).join("") + "</ul>" : '<p class="em">你手上還沒有提到它的線索。</p>'; }
   // 各自調查哪些狀態用新的整頁畫面（其他狀態暫時沿用舊畫面，下一階段再換）
@@ -559,7 +569,7 @@
     full: function (P) { return soloFull(P); },
     reset: function () { noteKey = null; notes = {}; tab = "clue"; pick = ""; sel = {}; ask = ""; key = ""; stage = ""; look = ""; picks = []; pay = {}; stepKey = ""; sheet = ""; wipe = false; seen0 = null; fresh = []; gid = ""; },
     view: function (P) {
-      load(P); preload(P.theme);
+      load(P); preload(P);
       var now = P.caseId + P.step + (P.mine ? P.mine.done : ""); // 破案、結算時捲回最上面，先看到評級
       if (now !== stage) { if (stage.indexOf(P.caseId) === 0) setTimeout(function () { window.scrollTo(0, 0); }, 0); stage = now; }
       if (P.step === "over" || (P.mine && P.mine.done)) tour = 0;

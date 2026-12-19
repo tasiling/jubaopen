@@ -1,6 +1,6 @@
 {
   "name": "pme-engine",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "private": true,
   "description": "程序化推理案件引擎（Procedural Mystery Engine）：案件生成、精確求解、人類推理模擬、難度評估與驗證",
   "type": "module",

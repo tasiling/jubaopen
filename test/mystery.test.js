@@ -22,10 +22,11 @@ for (const lv of ["easy", "normal", "hard"]) for (let i = 0; i < 20; i++) {
 }
 ok(ids.size === 60, "60 局都是不同案件");
 // 四種組合：場景 × 證詞
-for (const [scene, talk, rooms, name] of [["manor", false, 4, "霧港宅邸"], ["manor", true, 4, "霧港宅邸・證詞"], ["train", false, 5, "夜行列車"], ["train", true, 5, "夜行列車・證詞"]]) for (const lv of ["easy", "normal", "hard"]) {
-  const r = room(1, lv, scene, talk), me = r.players[0].id, P = view(r, me), c = r.ms.file;
-  ok(P.rooms.length === rooms && P.weapons.length === 4 && P.scene === name && P.spare === (rooms === 5) && P.place.n === (rooms === 5 ? "車廂" : "房間"), name + "／" + lv + "：場景正確");
-  ok(c.report.passed && P.offers.filter((o) => o.topic === "testimony").length === (talk ? 4 : 0), name + "／" + lv + "：證詞每人一句");
+for (const [scene, talk, rooms, name, ppl] of [["manor", false, 4, "霧港宅邸", 4], ["manor", true, 4, "霧港宅邸・證詞", 4], ["train", false, 5, "夜行列車", 4], ["train", true, 5, "夜行列車・證詞", 4], ["five", false, 5, "五人測試場景", 5], ["five", true, 5, "五人測試場景・證詞", 5]]) for (const lv of ["easy", "normal", "hard"]) {
+  const r = room(1, lv, scene, talk), me = r.players[0].id, P = view(r, me), c = r.ms.file, spare = rooms > ppl;
+  ok(P.rooms.length === rooms && P.people.length === ppl && P.weapons.length === ppl && P.scene === name && P.spare === spare && P.place.n === (scene === "train" ? "車廂" : "房間") && P.theme === scene, name + "／" + lv + "：場景正確");
+  ok(c.report.passed && P.offers.filter((o) => o.topic === "testimony").length === (talk ? ppl : 0), name + "／" + lv + "：證詞每人一句");
+  if (ppl === 5) ok(c.deck.length >= 10 && c.deck.length <= 16, name + "／" + lv + "：五人的牌組 10–16 張：" + c.deck.length);
   ok(P.rules.join("").includes("兇手說的一定是假話") === talk && !/culpritId|predicate|"positions"/.test(JSON.stringify(P)), name + "／" + lv + "：規則完整、沒有答案");
   P.offers.forEach((o) => act(r, me, "buy", { offer: o.offerId })); act(r, me, "accuse", truth(r));
   const A = view(r, me).answer; ok(r.status === "ended" && A.steps.length > 2 && A.all.length === c.deck.length && A.steps.every((s) => s.c && s.b.length), name + "／" + lv + "：可以破案，有解說");

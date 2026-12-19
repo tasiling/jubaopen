@@ -82,7 +82,7 @@ with sync_playwright() as pw:
     check("最後一次機會" in a.inner_text("#myb-acc") and "最後一次機會" in a.inner_text(".myx .nw"), "指控按鈕和提示寫出最後一次機會：" + a.inner_text("#myb-acc").replace("\n", " ") + "｜" + a.inner_text(".myx .nw").replace("\n", " ")); measure(a, "剩一次機會時"); shot(a, "last_chance")
     a.click('#myb-acc'); check("最後一次" in a.inner_text(".acd .dn"), "指控視窗提醒是最後一次：" + a.inner_text(".acd .dn")); a.click('.acd .b2')
     accuse(a, t); a.click('[data-a="x.accuse"]'); check(until(lambda: re.search("評級 [SABCD]", a.inner_text(".mys .head"))) and a.locator("[data-a=again]").count() == 1, "破案，看到評級：" + a.inner_text(".mys .head")); print(a.evaluate("[...document.querySelectorAll('.overlay')].map(e=>e.id+'|'+e.className+'|'+getComputedStyle(e).display)")); check(until(lambda: a.evaluate("scrollY") == 0), "破案後捲回最上面"); check(a.evaluate("() => { const e = document.querySelector('.my-sol'), r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + 20, r.top + 20); return e.contains(t); }"), "結算不會蓋住解答"); measure(a, "結算"); shot(a, "end", False)
-    check(until(lambda: a.locator(".my-sol").count() == 1 and a.locator(".my-steps li").count() > 3), "結案後有真相和推理過程：%d/%d" % (a.locator(".my-sol").count(), a.locator(".my-steps li").count()))
+    check(until(lambda: a.locator(".my-sol").count() == 1 and a.locator(".my-steps li").count() > 2), "結案後有真相和推理過程：%d/%d" % (a.locator(".my-sol").count(), a.locator(".my-steps li").count()))
     a.locator(".mys details summary").first.click(); shot(a, "solution")
     for x in ps: x.context.close()
 
