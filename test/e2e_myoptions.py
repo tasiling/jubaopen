@@ -142,7 +142,7 @@ with sync_playwright() as pw:
         P = a.evaluate("() => window.MK_UI.S().party")
         check(a.locator(".myx.sc-" + scene).count() == 1 and len(P["people"]) == ppl and len(P["rooms"]) == 5 and P["scene"].startswith(name), name + "：黑銅畫面、%d 個人、五處" % ppl)
         check(scene in (a.locator(".myx .hr .hb").get_attribute("src") or ""), name + "：主視覺用自己的背景圖")
-        check(a.locator(".myx .hr img.sil").count() == (5 if scene == "island" else 0), name + "：主視覺的人物剪影（有圖的才放，沒有圖留空）")
+        check(a.locator(".myx .hr img.sil").count() == ppl, name + "：主視覺有每個人的剪影")
         while a.locator(".myx .of:not([disabled])").count() and a.locator(".myx .cl .cc").count() < 5:
             n = a.locator(".myx .cl .cc").count(); a.locator(".myx .of:not([disabled])").first.click(); a.locator(".myx .of.on").click(); until(lambda: a.locator(".myx .cl .cc").count() == n + 1)
         check(a.locator(".myx .cl .cc").count() == 5, name + "：取得五條線索"); measure(a, name + " 線索頁"); shot(a, "p_clues_" + scene)
@@ -155,6 +155,7 @@ with sync_playwright() as pw:
             a.click('.myx .my-reader [data-a="x.cycle"][data-v="1"]'); a.wait_for_timeout(150)
         check(lit > 0, name + "：換線索時標亮相關的筆記格子")
         tab(a, "file"); check(a.locator(".myx .rms." + shape).count() == 1 and a.locator(".myx .rmt").count() == 5, name + "：地圖畫成" + ("一圈" if shape == "ring" else "山莊在中間"))
+        check(a.locator(".myx .pps:not(.ob) .pp img").count() == ppl and a.locator(".myx .pps.ob .pp img").count() == len(P["weapons"]) and a.locator(".myx .rmt img").count() == 5, name + "：人物頭像、物件、場所都有圖")
         if shape == "ring": check(a.locator(".myx .rms.ring .vd").count() == 2 and a.locator(".myx .rms.ring .dr").count() == 3 and "也相連" in a.locator(".myx .rms.ring").get_attribute("aria-label"), "圍成一圈：上下排兩端各有通道，下排兩處相連")
         else: check(a.locator(".myx .rms.hub .hd2").count() == 2 and a.locator(".myx .rms.hub .rmh .rmt").get_attribute("data-v") == "room:I1", "山莊在中間，兩側各兩條通道")
         measure(a, name + " 檔案頁"); shot(a, "p_file_" + scene)

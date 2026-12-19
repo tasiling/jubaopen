@@ -24,7 +24,7 @@ def save(img, name, q, alpha=False):
         for nm, col in (("d", (24, 26, 30)), ("l", (240, 228, 205))):
             bg = Image.new("RGBA", im.size, col + (255,)); bg.alpha_composite(im); bg.convert("RGB").save(PRE / f"{name}-{nm}.png")
 
-def key_flat(rgb, bg, hard, soft, hole_min=400):
+def key_flat(rgb, bg, hard, soft, hole_min=400, mesh=None):
     """平塗底色去背：只去掉和邊緣相連、顏色接近底色的部分；人物身上的同色不會被挖掉。邊緣留一段漸層，再去掉底色的色偏"""
     d = np.sqrt(((rgb.astype(np.float32) - np.array(bg, np.float32)) ** 2).sum(axis=2))
     near = (d < soft).astype(np.uint8)
@@ -36,6 +36,9 @@ def key_flat(rgb, bg, hard, soft, hole_min=400):
         for x in (0, w - 1):
             if reach[y, x] == 1: cv2.floodFill(reach, mask, (x, y), 2)
     outside = reach == 2
+    if mesh:  # 網紗之類鏤空很細的地方（x0, y0, x1, y1）：網眼裡透出的底色不和邊緣相連，範圍內接近底色的一律去掉
+        x0, y0, x1, y1 = mesh; box = np.zeros_like(outside); box[y0:y1, x0:x1] = True
+        outside = outside | (box & (d < soft))
     alpha = np.where(outside, np.clip((d - hard) / (soft - hard), 0, 1), 1.0)
     # 底色圍住、但沒碰到邊緣的小洞（例如手臂和身體之間）：夠大、夠接近底色才挖掉
     holes = ((d < hard) & ~outside).astype(np.uint8)
@@ -99,15 +102,16 @@ for name, (y0, y1) in (("manor", (0, 469)), ("train", (472, 941))) if s is not N
     save(resize(s[y0:y1].copy(), 1400), "bg-" + name, 58)
 
 # ── 郵輪謎案、靜僻孤島 ──
+MESH = {"K2": (300, 30, 400, 230)}  # 富孀帽子的網紗（格子裡的範圍）
 def person(cell, pid, head):
     """一格人物：藍灰底去背，存大圖和方形小頭像（head＝格子裡的 x、y、邊長）"""
     bg = np.median(np.concatenate([cell[2:10].reshape(-1, 3), cell[:, 2:6].reshape(-1, 3)]), axis=0)
-    rgba = key_flat(cell, bg, 26, 52)
+    rgba = key_flat(cell, bg, 26, 52, mesh=MESH.get(pid))
     hx, hy, hs = head
     save(resize(rgba[hy:hy + hs, hx:hx + hs], 160), "who-" + pid + "-s", 80, True)
     save(resize(trim(rgba), 400), "who-" + pid, 74, True)
 HEAD2 = {  # 同上：小頭像在格子裡的範圍
-    "K1": (110, 20, 300), "K2": (110, 20, 300), "K3": (110, 20, 300), "K4": (110, 20, 300),
+    "K1": (130, 40, 300), "K2": (110, 30, 300), "K3": (100, 0, 300), "K4": (80, 5, 300),
     "N1": (150, 40, 300), "N2": (180, 20, 300), "N3": (80, 45, 300), "N4": (75, 5, 300), "N5": (190, 0, 600),
 }
 for sheet, ids in (("15_郵輪人物.png", ("K1", "K2", "K3", "K4")), ("10_孤島人物.png", ("N1", "N2", "N3", "N4"))):
