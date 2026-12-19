@@ -133,35 +133,36 @@ with sync_playwright() as pw:
     t = st()["truth"]; accuse(b, t); b.click('[data-a="x.sel"][data-v="helper:%s"]' % t["accompliceId"]); b.click('[data-a="x.accuse"]'); check(until(lambda: all(p.locator(".mys .my-sol").count() == 1 for p in ps)), "說對五項破案，所有人看到解答"); shot(ps[2], "o_end_desk")
     for x in ps: x.context.close()
 
-    # ── 郵輪謎案（四人五處，圍成一圈）、靜僻孤島（五人五處，山莊在中間）：先用紫色畫面 ──
+    # ── 郵輪謎案（四人五處，圍成一圈）、靜僻孤島（五人五處，山莊在中間）：黑銅畫面 ──
     for scene, name, size, talk, shape, ppl in (("cruise", "郵輪謎案", PHONE, "1", "ring", 4), ("island", "靜僻孤島", SMALL, "", "hub", 5)):
         ps, code = lobby([size], "mystery", [("setCaseScene", scene), ("setCaseTalk", talk), ("setCaseHelper", "1")]); a = ps[0]
-        check(name in a.inner_text("body") and ("圍成一圈" if scene == "cruise" else "山莊在中間") in a.inner_text("body"), name + "：等待室有場景說明"); shot(a, "p_lobby_" + scene)
-        start(ps, ".mys .my-offer")
+        check(name in a.inner_text("body") and ("圍成一圈" if scene == "cruise" else "山莊在中間") in a.inner_text("body"), name + "：等待室有場景說明")
+        check(a.locator("#app .scn button").count() == 4 and a.locator('#app .scn button.on[data-v="%s"] img' % scene).count() == 1, name + "：等待室的場景卡有圖，選到的標出來"); measure(a, name + " 等待室"); shot(a, "p_lobby_" + scene)
+        start(ps, ".myx .of")
         P = a.evaluate("() => window.MK_UI.S().party")
-        check(a.locator(".myx").count() == 0 and len(P["people"]) == ppl and len(P["rooms"]) == 5 and P["scene"].startswith(name), name + "：紫色畫面、%d 個人、五處" % ppl)
-        check(a.evaluate("() => document.body.dataset.caseScene || ''") == "", name + "：不套用霧港宅邸的黑銅配色")
-        for _ in range(5):
-            n = a.locator(".mys .my-got li").count(); a.locator(".mys .my-offer:not([disabled])").first.click(); a.locator(".mys .my-offer.on").click(); until(lambda: a.locator(".mys .my-got li").count() == n + 1)
-        check(a.locator(".mys .my-got li").count() == 5, name + "：取得五條線索"); measure(a, name + " 線索頁"); shot(a, "p_clues_" + scene)
-        tab(a, "note"); rows = ppl * 2 + (1 if ppl == 4 else 0) + 1
-        check(a.locator(".mys .my-tbl .my-c").count() == rows * 5, name + "：筆記 %d 列 × 五處" % rows); measure(a, name + " 筆記頁"); shot(a, "p_notes_" + scene)
-        check(a.locator(".mys .my-reader").count() == 1, name + "：筆記上方可以換線索")
+        check(a.locator(".myx.sc-" + scene).count() == 1 and len(P["people"]) == ppl and len(P["rooms"]) == 5 and P["scene"].startswith(name), name + "：黑銅畫面、%d 個人、五處" % ppl)
+        check(scene in (a.locator(".myx .hr .hb").get_attribute("src") or ""), name + "：主視覺用自己的背景圖")
+        check(a.locator(".myx .hr img.sil").count() == (5 if scene == "island" else 0), name + "：主視覺的人物剪影（有圖的才放，沒有圖留空）")
+        while a.locator(".myx .of:not([disabled])").count() and a.locator(".myx .cl .cc").count() < 5:
+            n = a.locator(".myx .cl .cc").count(); a.locator(".myx .of:not([disabled])").first.click(); a.locator(".myx .of.on").click(); until(lambda: a.locator(".myx .cl .cc").count() == n + 1)
+        check(a.locator(".myx .cl .cc").count() == 5, name + "：取得五條線索"); measure(a, name + " 線索頁"); shot(a, "p_clues_" + scene)
+        tab(a, "note")
+        check(a.locator('.myx [data-a="x.note"][data-v^="p:"]').count() == ppl * 5 and a.locator('.myx [data-a="x.note"][data-v^="r:"]').count() == 5, name + "：筆記 %d 個人 × 五處" % ppl); measure(a, name + " 筆記頁"); shot(a, "p_notes_" + scene)
+        check(a.locator(".myx .my-reader").count() == 1, name + "：筆記上方可以換線索")
         lit = 0
         for _ in range(5):
-            lit = max(lit, a.locator(".mys .my-c.my-linked").count())
-            a.click('.mys .my-reader [data-a="x.cycle"][data-v="1"]'); a.wait_for_timeout(150)
-        check(lit > 0, name + "：換線索時標亮相關的筆記格子"); shot(a, "p_reader_" + scene)
-        tab(a, "clue"); a.locator('.mys .my-got [data-a="x.locate"]').first.click(); check(until(lambda: a.locator(".mys .my-reader").count() == 1), name + "：點線索會跳到筆記")
-        tab(a, "file"); check(a.locator(".mys .my-map.sh-" + shape).count() == 1 and a.locator(".mys .my-map .my-room").count() == 5, name + "：地圖畫成" + ("一圈" if shape == "ring" else "山莊在中間"))
-        if shape == "ring": check("也相連" in a.inner_text(".mys .my-map .loop"), "圍成一圈：寫出兩端相連")
-        else: check(a.locator(".mys .my-map .hubs .door").count() == 4, "山莊連到四處")
+            lit = max(lit, a.locator(".myx .my-linked").count())
+            a.click('.myx .my-reader [data-a="x.cycle"][data-v="1"]'); a.wait_for_timeout(150)
+        check(lit > 0, name + "：換線索時標亮相關的筆記格子")
+        tab(a, "file"); check(a.locator(".myx .rms." + shape).count() == 1 and a.locator(".myx .rmt").count() == 5, name + "：地圖畫成" + ("一圈" if shape == "ring" else "山莊在中間"))
+        if shape == "ring": check(a.locator(".myx .rms.ring .vd").count() == 2 and a.locator(".myx .rms.ring .dr").count() == 3 and "也相連" in a.locator(".myx .rms.ring").get_attribute("aria-label"), "圍成一圈：上下排兩端各有通道，下排兩處相連")
+        else: check(a.locator(".myx .rms.hub .hd2").count() == 2 and a.locator(".myx .rms.hub .rmh .rmt").get_attribute("data-v") == "room:I1", "山莊在中間，兩側各兩條通道")
         measure(a, name + " 檔案頁"); shot(a, "p_file_" + scene)
         t = R(a, "r.ms.file.truth"); accuse(a, t); a.click('[data-a="x.sel"][data-v="helper:%s"]' % t["accompliceId"]); measure(a, name + " 指控"); a.click('[data-a="x.accuse"]')
         check(until(lambda: a.locator(".my-sol").count() == 1), name + "：可以破案、看到解答"); a.context.close()
     # 交換線索：靜僻孤島，兩人加一位電腦
     ps, code = lobby([DESK, PHONE], "mytrade", [("setCaseScene", "island")]); start(ps, ".mys .my-who")
-    check(all(x.evaluate("() => document.body.dataset.caseScene || ''") == "" for x in ps), "交換線索：孤島維持紫色畫面")
+    check(all(x.evaluate("() => document.body.dataset.caseScene || ''") == "island" for x in ps), "交換線索：孤島用黑銅配色和孤島的背景圖")
     b = ps[1]; tab(b, "file"); check(b.locator(".mys .my-map.sh-hub").count() == 1 and b.locator(".mys .my-map .my-room").count() == 5, "交換線索：孤島地圖")
     check(len(ps[0].evaluate("() => window.MK_UI.S().party.people")) == 5, "交換線索：五個人"); measure(b, "交換線索 孤島 檔案頁")
     for x in ps: x.context.close()

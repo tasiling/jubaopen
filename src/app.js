@@ -709,9 +709,9 @@
     setSkin(own);
     // 等待室沿用大廳樣式，片頭、交換線索與結算才使用案件主題。
     var caseUI = session && S && S.status !== "lobby" && !own && (S.mode === "mystery" || S.mode === "mytrade");
-    // 郵輪謎案、靜僻孤島還沒有自己的主題，先用原本的紫色；不公開的五人測試場景沿用宅邸
-    var scene = caseUI && (!S.party ? S.caseScene : S.party.theme || S.caseScene);
-    if (caseUI && /^(manor|train|five)$/.test(scene || "manor")) document.body.dataset.caseScene = scene === "train" ? "train" : "manor";
+    // 每個場景用自己的背景圖；不公開的五人測試場景沿用宅邸。之後新增、還沒有主題圖的場景維持原本的紫色
+    var scene = caseUI && (!S.party ? S.caseScene : S.party.theme || S.caseScene), art = { manor: "manor", train: "train", five: "manor", cruise: "cruise", island: "island" }[scene || "manor"];
+    if (caseUI && art) document.body.dataset.caseScene = art;
     else delete document.body.dataset.caseScene;
     if (fvCls !== fvOn) { if (fvOn) document.body.classList.remove(fvOn); if (fvCls) document.body.classList.add(fvCls); fvOn = fvCls; window.scrollTo(0, 0); }
     next.innerHTML = emo(html);
@@ -775,10 +775,11 @@
   }
   // 霧港宅邸的場景：代號、名稱、等待室的說明
   var CASE_SCENES = [
-    ["manor", "霧港宅邸", "四個房間、四個人，每個房間剛好一人。第一次玩選這個。"],
-    ["train", "夜行列車", "五節車廂、四個人，有一節是空的。比霧港宅邸多想一層。"],
-    ["cruise", "郵輪謎案", "五處場所沿著船身圍成一圈、四個人，有一處是空的。每一處都有兩個鄰居，沒有頭尾。"],
-    ["island", "靜僻孤島", "五個地點、五個人，每處剛好一人。山莊在中間，其他地點只和山莊相連。"],
+    // 最後兩欄：選場景時的小圖、取景位置。郵輪和孤島有專用的場景小圖；宅邸和列車沒有，從它們的背景長圖取一段
+    ["manor", "霧港宅邸", "四個房間、四個人，每個房間剛好一人。第一次玩選這個。", "bg-manor", "52% 50%"],
+    ["train", "夜行列車", "五節車廂、四個人，有一節是空的。比霧港宅邸多想一層。", "bg-train", "30% 50%"],
+    ["cruise", "郵輪謎案", "五處場所沿著船身圍成一圈、四個人，有一處是空的。每一處都有兩個鄰居，沒有頭尾。", "scene-cruise", "50% 55%"],
+    ["island", "靜僻孤島", "五個地點、五個人，每處剛好一人。山莊在中間，其他地點只和山莊相連。", "scene-island", "50% 50%"],
   ];
   function sceneOf(k) { return CASE_SCENES.filter(function (o) { return o[0] === k; })[0] || CASE_SCENES[0]; }
   function rulesCard(m, closable) {
@@ -962,7 +963,7 @@
       if (S.mode === "pandemic") h += '<div class="muted small-t">難度（疫情擴散卡）</div><div class="seg">' + [[4, "入門・4 張"], [5, "標準・5 張"], [6, "英雄・6 張"]].map(function (o) { return '<button data-a="setPdLv" data-v="' + o[0] + '" class="' + ((Number(S.pandemicLevel) || 4) === o[0] ? "on" : "") + '">' + o[1] + "</button>"; }).join("") + "</div>";
       if (S.mode === "bingo") h += '<div class="muted small-t">道具牌：換歌卡</div><div class="seg">' + [[0, "不用"], [1, "每人 1 張"], [2, "每人 2 張"], [3, "每人 3 張"]].map(function (o) { return '<button data-a="setBgSwaps" data-v="' + o[0] + '" class="' + ((S.bingoSwaps === undefined ? 2 : S.bingoSwaps) === o[0] ? "on" : "") + '">' + o[1] + "</button>"; }).join("") + '</div><div class="muted small-t">' + ((S.bingoSwaps === undefined ? 2 : S.bingoSwaps) ? "卡上的歌已經放過、你又沒圈到時，可以用一張換歌卡把那一格換成一首後面才會放的新歌。" : "這局不用道具牌。") + "</div>";
       if (S.mode === "clues13") h += '<div class="muted small-t">每回合的行動</div><div class="seg wrap"><button data-a="setC13Acts" data-v="turn" class="' + (S.c13Acts === "glass" ? "" : "on") + '">輪流制：每人每回合 1 次</button><button data-a="setC13Acts" data-v="glass" class="' + (S.c13Acts === "glass" ? "on" : "") + '">原版：放大鏡</button></div><div class="muted small-t">' + (S.c13Acts === "glass" ? "原版規則：問誰就把放大鏡給誰，放大鏡越多、下回合行動越多（被問很多次的人會連問好幾題）" : "大家輪流，一回合做一件事（問一題、看線人牌或指控），不會有人一直問") + "</div>";
-      if (MD.alt) h += '<div class="muted small-t">場景</div><div class="seg">' + CASE_SCENES.map(function (o) { return '<button data-a="setCaseScene" data-v="' + o[0] + '" class="' + ((S.caseScene || "manor") === o[0] ? "on" : "") + '">' + o[1] + "</button>"; }).join("") + '</div><div class="muted small-t">' + sceneOf(S.caseScene)[2] + "</div>" +
+      if (MD.alt) h += '<div class="muted small-t">場景</div><div class="scn">' + CASE_SCENES.map(function (o) { var on = (S.caseScene || "manor") === o[0]; return '<button data-a="setCaseScene" data-v="' + o[0] + '" class="' + (on ? "on" : "") + '" aria-pressed="' + on + '"><img src="mystery/img/' + o[3] + '.webp?v=@@MYSTERY_V@@" alt="" draggable="false" style="object-position:' + o[4] + '"><b>' + o[1] + "</b></button>"; }).join("") + '</div><div class="muted small-t">' + sceneOf(S.caseScene)[2] + "</div>" +
         '<div class="muted small-t">證詞</div><div class="seg">' + [["", "都是真話"], ["1", "有人說謊"]].map(function (o) { return '<button data-a="setCaseTalk" data-v="' + o[0] + '" class="' + (!!S.caseTalk === !!o[0] ? "on" : "") + '">' + o[1] + "</button>"; }).join("") + '</div><div class="muted small-t">' + (S.caseTalk ? (S.caseScene === "island" ? "五" : "四") + "個人各說一句話。兇手說的一定是假話，其他人說的一定是真話。" : "沒有證詞，所有線索都是真的。") + "</div>" +
         '<div class="muted small-t">共犯</div><div class="seg">' + [["", "沒有共犯"], ["1", "可能有共犯"]].map(function (o) { return '<button data-a="setCaseHelper" data-v="' + o[0] + '" class="' + (!!S.caseHelper === !!o[0] ? "on" : "") + '">' + o[1] + "</button>"; }).join("") + '</div><div class="muted small-t">' + (S.caseHelper ? "可能有一名共犯，也可能沒有。有的話，他和兇手有同一個動機，而且就在隔壁" + (S.caseTalk ? "，說的也是假話" : "") + "。破案時要一起說對。" : "兇手只有一個人。第一次玩選這個。") + "</div>";
       if (MD.alt) h += '<div class="muted small-t">案件難度</div><div class="seg">' + [["easy", "簡單"], ["normal", "普通"], ["hard", "困難"]].map(function (o) { return '<button data-a="setCaseLv" data-v="' + o[0] + '" class="' + (S.caseLevel === o[0] ? "on" : "") + '">' + o[1] + "</button>"; }).join("") + '</div><div class="muted small-t">' + { easy: "線索直接，四條關鍵線索就能破案。第一次玩選這個。", normal: "至少要五、六條線索，一定會用到誰在哪個房間。", hard: "至少要七條以上，要把相鄰、位置一步一步推出來。" }[S.caseLevel || "easy"] + "</div>" + (S.mode === "mystery" ? '<div class="small-t my-chances">指控機會 <b>' + Room.modes.mystery.chances[S.caseLevel || "easy"] + ' 次</b>：猜錯一次降一級評級，用完就算沒有破案（簡單 3 次、普通 2 次、困難 1 次）</div>' : "");
