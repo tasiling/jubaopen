@@ -1,4 +1,4 @@
-  /* 霧港宅邸（舊畫面：交換線索、各自調查的結算；下一階段換掉）：只管自己的區塊（.mys），顏色沿用遊戲廳 */
+  /* 霧港宅邸（共用畫面：交換線索、各自調查的結算）：只管自己的區塊（.mys），場景配色見檔案末端 */
   .mys .my-h { margin: 18px 0 8px; font-size: 16px; text-align: left; }
   .mys .my-stat, .mys .my-who { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 10px 0; }
   .mys .my-stat span, .mys .my-who span { padding: 6px 12px; border-radius: 12px; background: var(--panel2); border: 1px solid var(--line); font-size: 14px; line-height: 1.5; }
@@ -289,3 +289,119 @@
 .mys .my-map .hubs .cell { display: flex; min-width: 0; } .mys .my-map .hubs .cell .my-room { flex: 1 1 auto; min-height: 104px; }
 .mys .my-map .hubs .door { display: block; background: var(--warn); opacity: .75; } .mys .my-map .hubs .door.v { width: 6px; height: 10px; justify-self: center; } .mys .my-map .hubs .door.h { width: 8px; height: 26px; align-self: center; }
 
+
+/* 霧港宅邸：沿用試玩版的兩階銅框。保留原有邊框佔位、底色與命中區內的文字。 */
+@supports (clip-path: polygon(evenodd, 0 0, 100% 0, 0 100%)) {
+  .myx button:is(.of,.pp,.rmt,.ch,.ac-go,.b1,.b2,.jp):not(:disabled):not(:focus-visible),
+  body[data-case-scene] :is(.now,.stage,.end-btns) button:is(.btn,.my-row,.my-offer,.my-jump,.seg button):not(:focus-visible) {
+    --frame-edge: #d39964;
+    --frame-offset: -1px;
+    --frame-outer: 0 8px, 5px 8px, 5px 4px, 10px 4px, 10px 0,
+      calc(100% - 10px) 0, calc(100% - 10px) 4px, calc(100% - 5px) 4px, calc(100% - 5px) 8px, 100% 8px,
+      100% calc(100% - 8px), calc(100% - 5px) calc(100% - 8px), calc(100% - 5px) calc(100% - 4px), calc(100% - 10px) calc(100% - 4px), calc(100% - 10px) 100%,
+      10px 100%, 10px calc(100% - 4px), 5px calc(100% - 4px), 5px calc(100% - 8px), 0 calc(100% - 8px);
+    position: relative;
+    clip-path: polygon(var(--frame-outer));
+  }
+  .myx button.rmt:not(:disabled):not(:focus-visible) { --frame-offset: 0px; }
+  .myx button:is(.on,.ac-go,.b1,.jp):not(:disabled):not(:focus-visible) { --frame-edge: #f6c391; }
+  .myx button:is(.of,.pp,.rmt,.ch,.ac-go,.b1,.b2,.jp):not(:disabled):not(:focus-visible)::after,
+  body[data-case-scene] :is(.now,.stage,.end-btns) button:is(.btn,.my-row,.my-offer,.my-jump,.seg button):not(:focus-visible)::after {
+    content: "";
+    position: absolute;
+    inset: var(--frame-offset);
+    pointer-events: none;
+    background: var(--frame-edge);
+    clip-path: polygon(evenodd, var(--frame-outer), 0 8px,
+      1px 9px, 6px 9px, 6px 5px, 11px 5px, 11px 1px,
+      calc(100% - 11px) 1px, calc(100% - 11px) 5px, calc(100% - 6px) 5px, calc(100% - 6px) 9px, calc(100% - 1px) 9px,
+      calc(100% - 1px) calc(100% - 9px), calc(100% - 6px) calc(100% - 9px), calc(100% - 6px) calc(100% - 5px), calc(100% - 11px) calc(100% - 5px), calc(100% - 11px) calc(100% - 1px),
+      11px calc(100% - 1px), 11px calc(100% - 5px), 6px calc(100% - 5px), 6px calc(100% - 9px), 1px calc(100% - 9px), 1px 9px);
+  }
+  .myx.tour-s4 button.ac-go:not(:disabled):not(:focus-visible) { clip-path: none; }
+  .myx.tour-s4 button.ac-go:not(:disabled):not(:focus-visible)::after { display: none; }
+}
+
+/* 只在案件使用共用版面時啟用，離開或進入 .myx 後由 render 清除。 */
+body[data-case-scene] {
+  --case-art: url(mystery/img/bg-manor.webp?v=@@MYSTERY_V@@);
+  --bg:#14161a; --ink:#fff0da; --mute:#dfcdb7; --panel:#1d2025; --panel2:#28292c;
+  --line:#996a45; --cyan:#ffbc7d; --pink:#f4ae74; --warn:#ffd397; --accent:#ef9e60;
+  --glow-c:none; --glow-p:none;
+  background:#14161a; color:var(--ink);
+}
+body[data-case-scene="train"] { --case-art:url(mystery/img/bg-train.webp?v=@@MYSTERY_V@@); }
+body[data-case-scene]::before, body[data-case-scene]::after { display:none; }
+body[data-case-scene] #app :is(.stage,.card,.room-sign,.pill,.list-pl,.setting-sum,.pace-in,.waiting) {
+  background:var(--panel); color:var(--ink); border-color:var(--line); border-radius:3px;
+  box-shadow:none; text-shadow:none;
+}
+body[data-case-scene] #app :is(.stage,.now,.intro-card) {
+  border:1px solid #e3a367; outline:1px solid #815538; outline-offset:-6px;
+  padding:16px; font-family:"MY Serif","Songti TC","Noto Serif CJK TC",serif;
+}
+body[data-case-scene] #app :is(.stage,.now,.intro-card)::before {
+  content:""; display:block; position:static; width:100%; height:auto;
+  aspect-ratio:3.56; margin:0 0 14px; background:var(--case-art) center/cover no-repeat;
+  border-bottom:1px solid #d49962; pointer-events:none;
+}
+body[data-case-scene] #app :is(.head,.my-h,.now-name,.intro-title,.intro-count,.lobby-code,.rules-jump,.intro-var,.card h2,.ranklist b) {
+  color:#ffc68f; text-shadow:none; background-image:none; -webkit-text-fill-color:currentColor;
+}
+body[data-case-scene] .mys .head { text-align:center; font-size:clamp(20px,5vw,26px); }
+body[data-case-scene] #app :is(.now,.stage,.intro-card) :is(.muted,.gi-intro,.intro-sub,.intro-text,.rk-note,.my-steps small) { color:var(--mute); }
+body[data-case-scene] #app :is(.seg button,.btn,.my-jump,.my-row,.my-offer,.my-tour,.my-last,.my-who span,.my-stat span,.my-got li,.tb-now,.my-c:not(.m-o),.gtags span,.intro-win,.intro-who span) {
+  background:#28292d; border:1px solid #bd8859; border-radius:2px; box-shadow:none; text-shadow:none;
+}
+body[data-case-scene] #app :where(.now,.stage,.end-btns) button:where(:not(.my-c,.my-room)) {
+  min-height:44px; font-family:inherit; font-weight:700; color:#fff0da;
+}
+body[data-case-scene] #app :is(.seg button.on,.btn.primary,.btn.cyan,.btn.good,.my-jump,.tb-st,.my-who.tr span.on) {
+  background:linear-gradient(#ffc48c,#de8749); color:#21160e; border-color:#ffd3a0; box-shadow:none;
+}
+body[data-case-scene] #app .btn:disabled { background:#43372f; color:#ead2b5; opacity:1; border-color:#916a4d; }
+body[data-case-scene] #app :is(.my-who.tr span.on small,.my-who.tr span.on b) { color:#332115; }
+body[data-case-scene] #app :is(.my-row.on,.my-room.on,.my-offer.on,.tb-now.st-go) { background:#412d22; border-color:#ffbc7d; box-shadow:inset 0 0 0 1px #e5a367; }
+body[data-case-scene] #app :is(.tb-say p,.tb-rail,.tb-clock,.tb-now,.tb-rail span.on) { color:var(--ink); }
+body[data-case-scene] #app .my-sol {
+  --mute:#574332; color:#271d17; background:#fff0d6; outline:1px solid #b78054; outline-offset:-5px;
+}
+body[data-case-scene] #app .my-sol .my-say { color:#803610; }
+body[data-case-scene] #app .mys details.card { background:#252426; border-block:1px solid #ba8556; }
+body[data-case-scene] .mys summary { color:#ffd09e; }
+body[data-case-scene] .now > .muted.small-t:has(+ .seg) { color:#ffc68f; font-size:16px; font-weight:900; }
+body[data-case-scene] .now .seg button { flex:1 1 auto; padding-inline:9px; }
+body[data-case-scene] #app .mys .my-c.m-x { background:transparent; color:#ff9582; }
+body[data-case-scene] #app .mys .my-c.m-o { background:#ffce94; color:#251911; border-color:#ffc188; }
+
+/* 霧港宅邸：連續筆記與可切換的線索 */
+.myx button.cc {width:100%;text-align:left;font:inherit;cursor:pointer}
+.mys .my-got li:has(>button.my-row) {padding:0}
+.myx .my-reader,.mys .my-reader {
+ display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:stretch;
+ background:#211e1c;border:1px solid #cc9059;color:#ffefd6;
+ flex:none;touch-action:pan-y;line-height:1.4;isolation:isolate;
+}
+.mys .my-reading .my-reader {position:sticky;top:4px;z-index:5;margin:8px 0}
+.myx.ph .my-reader {margin:0 9px 4px}
+.myx .my-reader button,.mys .my-reader button {
+ font:inherit;font-size:25px;background:transparent;color:#ffc889;min-height:44px;
+ border:0;border-radius:0;padding:2px;cursor:pointer;box-shadow:none;
+}
+.myx .my-reader button[data-a="x.locate"],.mys .my-reader button[data-a="x.locate"] {
+ font-size:15px;text-align:left;color:#fff0d8;padding:6px 0;white-space:normal;
+ max-height:22dvh;overflow:auto;line-height:1.45;
+}
+.my-reader small {display:block;color:#ffc384;font-size:13px}
+.my-reader button:disabled {opacity:.3}
+.myx .tb .nc.my-linked,body[data-case-scene] #app .mys .my-c.my-linked {
+ outline:2px solid #e4923e;outline-offset:-3px;box-shadow:inset 0 0 0 30px #e89a442e;
+}
+/* 紫色畫面（郵輪謎案、靜僻孤島）：換線索列和標亮格子改用遊戲廳的紫色配色 */
+body:not([data-case-scene]) .mys .my-reader { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; color: var(--ink); overflow: hidden; }
+body:not([data-case-scene]) .mys .my-reader button { color: var(--cyan); }
+body:not([data-case-scene]) .mys .my-reader button[data-a="x.locate"] { color: var(--ink); }
+body:not([data-case-scene]) .mys .my-reader small { color: var(--warn); }
+body:not([data-case-scene]) #app .mys .my-c.my-linked { outline: 2px solid var(--cyan); outline-offset: -3px; box-shadow: inset 0 0 0 30px rgba(62, 242, 255, .16); }
+.mys .my-got li.my-gl { padding: 0; }
+.mys .my-got .my-gb { display: flex; gap: 10px; align-items: flex-start; width: 100%; min-height: 44px; padding: 12px; margin: 0; border: 0; border-radius: inherit; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; box-shadow: none; }

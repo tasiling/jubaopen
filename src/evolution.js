@@ -118,7 +118,7 @@
       for (var k = 0; k < ms.order.length; k++) { var pid = this.seat(ms, k); ms.P[pid].food = null; ms.P[pid].done = false; ms.P[pid].auto = false; this.draw(room, pid, EV.hand + ms.P[pid].sp.length); }
       ms.step = "food";
       this.say(room, (ms.lastRound ? "最後一回合！" : "第 " + ms.round + " 回合：") + "每人蓋一張食物卡");
-      if (ms.lastRound) bannerOf(room, "最後一回合", "這回合結束就計分");
+
       // 離開的人直接幫他選；電腦各自想一下再選
       ms.order.forEach(function (pid) { if (gone(room, pid)) self.botFood(room, pid); else if (isBot(pid)) room.later(room.think("pick"), "ev_food", { p: pid, n: ms.round }); });
       if (this.allFood(ms)) return this.toPlay(room);

@@ -7,7 +7,7 @@ def nums(s, nd=1):
     return re.sub(r"-?\d+\.\d+", lambda m: (("%." + str(nd) + "f") % float(m.group())).rstrip("0").rstrip(".").replace("-0", "0") if float(m.group()) != 0 or True else "0", s)
 LAST = 53
 lay, link, flo = {}, {}, {}
-for k, name in (("d", "電腦_等距螺旋"), ("p", "手機_花瓣迴旋")):
+for k, name in (("p", "手機_花瓣迴旋"),):
     pts = [(float(a["x"]), float(a["y"])) for a in csv.DictReader(open(P + name + ".csv"))]
     lay[k] = [[0, 0]] + [[float(r1(x)), float(r1(y))] for x, y in pts[:LAST]]
     s = open(P + name + "_連線.svg").read()
@@ -51,7 +51,7 @@ parts.append('<g id="qkfl" fill="#436c9a" stroke="#163552" stroke-width=".8">' +
 parts.append(drop)
 DEFS = "".join(parts)
 js = """// 古堡庸醫：鍋面資料。由 tools/quacks_art/run.py 從定案美術包（05_鍋面元件）產生，不要手動改
-// lay：每一格的位置，d 電腦（等距螺旋）、p 手機（花瓣迴旋）。第 0 格是起點（鍋心的水滴），1～53 照 CSV 的格號。座標原點在鍋心，單位和 img/pot.webp 一致（鍋緣半徑 352）
+// lay：每一格的位置，p 花瓣迴旋（所有裝置共用）。第 0 格是起點（鍋心的水滴），1～53 照 CSV 的格號。座標原點在鍋心，單位和 img/pot.webp 一致（鍋緣半徑 352）
 // link：連線，fl：連線上的小藍花，defs：格框（四瓣、八瓣、十瓣、尖角＝紅寶石格、星形＝最後一格、方框＝結算格）、小藍花、水滴
 (function () {
   window.MK_QUACKS = {

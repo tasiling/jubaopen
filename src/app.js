@@ -363,6 +363,9 @@
       if (v.rejected) { leaveRoom(true); return; }
       viewTick++;
       if ((v.gid || "") !== curGid) newGame(v.gid || "");
+      MK_END_UI.receive(S, v, applyView);
+    }));
+    function applyView(v) {
       var prevS = S;
       S = v;
       if (S.status !== "playing") { sel = null; discardSel = {}; }
@@ -370,7 +373,7 @@
       if (S.stage !== "discard" || S.turnId !== S.me) discardSel = {};
       checkBanner(); checkResult(); syncRecording(); syncClip(); syncGate(); render();
       if (window.MK_FLOW) MK_FLOW.state(prevS); // src/flow.js：開場載入、輪到你、遊戲結束的過場
-    }));
+    }
     listeners.push(fb.listen(roomPath("meta"), function (m) {
       meta = m;
       if (!m) return;
@@ -465,6 +468,7 @@
     stopClip();
     clearSession();
     leaveAsk = ""; curGid = null;
+    MK_END_UI.clear();
     S = null; meta = null; libCount = null; bannerSeq = null; resultSeq = null;
     render();
   }
@@ -700,9 +704,15 @@
     else if (S.status === "intro") html = ownIntro() ? ownIntro().intro() : introView();
     else html = gameView();
     if (newVer) html = '<div class="update-bar"><span>✨ 網站有新版本了</span><button class="btn small primary" data-a="reloadApp">更新</button></div>' + html;
-    // 整頁畫面的樣式開關：skin 掛在 html（出包魔法師），cls 掛在 body（13道線索 cl-on、古堡庸醫 qk-on、情書 lt-on），都沒寫就是魔女的佳釀的 bw-on
+    // 整頁畫面的樣式開關：skin 掛在 html（出包魔法師），cls 掛在 body（13道線索 cl-on、古堡庸醫 qk-on、情書 lt-on、詐賭巫師 cmx-on），都沒寫就是魔女的佳釀的 bw-on
     var next = document.createElement("div"), own = session && S ? fullView() || ownIntro() : null, fvCls = own && !own.skin ? own.cls || "bw-on" : "";
     setSkin(own);
+    // 等待室沿用大廳樣式，片頭、交換線索與結算才使用案件主題。
+    var caseUI = session && S && S.status !== "lobby" && !own && (S.mode === "mystery" || S.mode === "mytrade");
+    // 郵輪謎案、靜僻孤島還沒有自己的主題，先用原本的紫色；不公開的五人測試場景沿用宅邸
+    var scene = caseUI && (!S.party ? S.caseScene : S.party.theme || S.caseScene);
+    if (caseUI && /^(manor|train|five)$/.test(scene || "manor")) document.body.dataset.caseScene = scene === "train" ? "train" : "manor";
+    else delete document.body.dataset.caseScene;
     if (fvCls !== fvOn) { if (fvOn) document.body.classList.remove(fvOn); if (fvCls) document.body.classList.add(fvCls); fvOn = fvCls; window.scrollTo(0, 0); }
     next.innerHTML = emo(html);
     app.querySelectorAll("[data-mk]").forEach(function (el) { el.removeAttribute("data-mk"); });
@@ -1060,7 +1070,7 @@
     if (S.hostId !== S.me) return '<p class="muted">等房主決定：再玩一次，或回房間換一款</p>';
     return '<div class="end-btns"><button class="btn primary" data-a="again">' + GI("again", "bi") + '再玩一次' + esc(MODE_NAME[S.mode]) + '</button><button class="btn cyan" data-a="restart">' + GI("tent", "bi") + '回房間換遊戲</button></div>';
   }
-  // 有自己全螢幕畫面的遊戲（魔女的佳釀 src/brew/view.js、出包魔法師 src/abraca/view.js、13道線索 src/clues/view.js、古堡庸醫 src/quacks/view.js、情書 src/letter/view.js）：從開場到結束都由它接手，不畫共用的外框
+  // 有自己全螢幕畫面的遊戲（魔女的佳釀 src/brew/view.js、出包魔法師 src/abraca/view.js、13道線索 src/clues/view.js、古堡庸醫 src/quacks/view.js、情書 src/letter/view.js、詐賭巫師 src/cheaty/view.js）：從開場到結束都由它接手，不畫共用的外框
   function fullView() { var v = S && (S.status === "playing" || S.status === "ended") && S.party && window.MK_VIEWS && MK_VIEWS[S.party.kind]; return v && v.full && v.full(S.party) ? v : null; }
   // 整頁畫面有自己的樣式時（skin，例如出包魔法師的 wz-on）：畫面打開才掛上 class，離開就拿掉；選到那款遊戲就先載圖
   var skinNow = "";

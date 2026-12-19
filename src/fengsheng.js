@@ -165,7 +165,7 @@
       ms.order.forEach(function (p) { this.draw(room, p, FS.hand); }, this);
       ms.turnNo = 0; ms.turn = ms.order[0];
       ms.step = "pick";
-      bannerOf(room, "風聲", "每人一個祕密身分，傳情報、收情報：收到 3 張自己顏色的情報就獲勝！");
+      // 專屬標題等待區已顯示開場，不再跳出共用標題遮罩。
       this.say(room, "風聲開始！每人從 2 個角色裡挑 1 個");
       // 先停在標題畫面，等真人都按「準備好了」（或時間到）才開始挑角色
       ms.ready = {}; ms.go = false; this.tryGo(room);

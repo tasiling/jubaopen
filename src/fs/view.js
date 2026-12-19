@@ -418,7 +418,7 @@
     }).join("") + '</ul></main><footer class="tb-dock fz-again"><div class="tb-acts">' + (s.hostId === M ? '<button type="button" class="tbb go" data-a="again"><span>再玩一次風聲</span></button><button type="button" class="tbb line" data-a="restart"><span>回房間換遊戲</span></button>' : '<p class="no">等房主決定：再玩一次，或回房間換一款</p>') + "</div></footer>";
   }
   function preload(P) { // 先載這一局一定會用到的圖：底圖、候選角色、功能牌、頭像
-    var pc = B.pc(), L = [pc ? "bg-pc" : "bg-m"], o = (P.me && P.me.opts) || [];
+    var pc = B.pc(), L = [pc ? "title-pc" : "title-m", pc ? "bg-pc" : "bg-m"], o = (P.me && P.me.opts) || [];
     o.forEach(function (k) { L.push("c-" + k, "p-" + k); }); Object.keys(P.funcs).forEach(function (f) { L.push("f-" + f); }); Object.keys(P.chars).forEach(function (k) { L.push("c-" + k); }); A.load(L);
   }
   function howSeen() { try { return localStorage.getItem("fzHow") === "1"; } catch (e) { return false; } }

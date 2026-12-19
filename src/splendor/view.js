@@ -37,7 +37,7 @@
     });
     return out;
   }
-  function ava(P, id) { return '<span class="sxav">' + img(faces(P)[id], "") + "</span>"; }
+  function ava(P, id) { return '<span class="sxav' + (S().endGameState?.threats.includes(id) ? " eg-glow" : "") + '">' + img(faces(P)[id], "") + "</span>"; }
   function tick() { return '<span class="sx-tk">' + ic("ok") + "</span>"; }
   function btn(label, attrs, cls) { return '<button type="button" class="sx-bt ' + (cls || "") + '" ' + attrs + "><span>" + label + "</span></button>"; }
   function lnk(id, label, a, v, extra) { return '<button type="button" id="' + id + '" class="sx-row" data-a="' + a + '"' + (v == null ? "" : ' data-v="' + v + '"') + "><span>" + label + "</span>" + (extra || "") + ic("next") + "</button>"; }
@@ -76,6 +76,7 @@
     return '<p class="sx-ev" aria-live="polite"><span id="sxe-' + (P.last ? P.last.seq : 0) + '">' + esc(t) + "</span></p>";
   }
   function turn(P) {
+    if (P.step === "settling") return '<div class="sx-turn"><strong>本輪結束</strong></div>';
     var mine = P.turn === S().me, o = mine ? "" : off(P, P.turn);
     return '<div class="sx-turn' + (mine ? " sx-mine" : "") + '" id="sx-turn"><strong>' + (mine ? (P.step === "discard" ? "請還寶石" : "輪到你") : "輪到 " + esc(bare(P.names[P.turn]))) + "</strong>" + (o ? '<em class="sx-tg sx-of">' + o + "，電腦代打</em>" : "") + clock() + "</div>";
   }
@@ -322,12 +323,12 @@
     return '<div class="spx sx-layer m-' + layout() + '" id="sx-layer"><button type="button" class="sx-veil" tabindex="-1" data-a="x.sheet" data-v="" aria-label="關閉"></button><div class="sx-dlg sx-s-' + k + '" id="sxq-' + k + '" role="dialog" aria-modal="true" aria-labelledby="sxdt"><div class="sx-dh"><h3 id="sxdt" tabindex="-1">' + t + '</h3><button type="button" class="sx-x" id="sxdx" data-a="x.sheet" data-v="" aria-label="關閉">' + ic("close") + '</button></div><div class="sx-db">' + b + "</div></div></div>";
   }
 
-  // ── 貴族來訪、最後一輪：蓋在畫面中間幾秒，不擋操作 ──
+  // ── 貴族來訪：蓋在畫面中間幾秒，不擋操作 ──
   function annHtml(P) {
     var a = ann[0]; if (!a) return "";
     if (!annT) annT = setTimeout(function () { annT = 0; ann.shift(); if (U && document.querySelector(".sx-app")) U.render(); }, 3400);
     var who = a.who === S().me ? "你" : esc(bare(P.names[a.who]));
-    return '<div class="spx sx-ann m-' + layout() + '" id="sxa-' + a.n + '" role="status"><div class="sx-plq">' + corners(["tl", "tr"]) + (a.noble ? '<span class="sx-np">' + img("noble-" + a.noble.id.slice(1), "") + "</span><div><h2>" + esc(a.noble.n) + "來訪</h2><p>" + who + "加 " + num(3) + " 分</p></div>" : img("crown", "sx-crw") + "<div><h2>最後一輪</h2><p>" + who + "已經 " + num(P.players[a.who].points) + " 分，這一輪打完就結束</p></div>") + "</div></div>";
+    return '<div class="spx sx-ann m-' + layout() + '" id="sxa-' + a.n + '" role="status"><div class="sx-plq">' + corners(["tl", "tr"]) + '<span class="sx-np">' + img("noble-" + a.noble.id.slice(1), "") + "</span><div><h2>" + esc(a.noble.n) + "來訪</h2><p>" + who + "加 " + num(3) + " 分</p></div>" + "</div></div>";
   }
 
   // ── 開場、最後排名 ──
@@ -360,7 +361,7 @@
       if ((id && !find(P, id[1])) || (nb && !P.nobles.some(function (n) { return n.id === nb[1]; })) || (s.status === "ended" && !/^(leave|menu|vol|rules|log)$/.test(sheet))) { if (id && live()) U.toast("這張卡被拿走了"); sheet = ""; }
     }
     news(P);
-    prev = { turn: P.turn, last: P.lastRound, row: {}, P: {} };
+    prev = { turn: P.turn, row: {}, P: {} };
     [1, 2, 3].forEach(function (lv) { prev.row[lv] = P.row[lv].map(function (c) { return c && c.id; }); });
     P.order.forEach(function (p) { var X = P.players[p]; prev.P[p] = { tok: Object.assign({}, X.tok), nob: X.nobles.map(function (n) { return n.id; }) }; });
   }
@@ -376,7 +377,7 @@
   function spot(P, id) { return id === S().me ? "#sx-me .sxav, #sx-pick" : "#sxr-" + P.order.indexOf(id); }
   function news(P) { // 在畫面更新之前呼叫：記下舊位置
     if (!prev || !live()) return;
-    if (P.lastRound && !prev.last) ann.push({ n: "last", who: P.order.filter(function (p) { return P.players[p].points >= P.goal; })[0] || prev.turn });
+
     P.order.forEach(function (p) {
       var a = prev.P[p], X = P.players[p]; if (!a) return;
       X.nobles.forEach(function (n) { if (a.nob.indexOf(n.id) < 0) ann.unshift({ n: n.id, noble: n, who: p }); });
@@ -423,6 +424,10 @@
 
   V.splendor = {
     cls: "spx-on",
+    settlement: function (v) {
+      return { ...v, status: "playing", turnId: null,
+        party: { ...v.party, step: "settling", final: null } };
+    },
     full: function () { return true; },
     intro: function () { U = window.MK_UI; load(); return intro(); },
     view: function (P) {

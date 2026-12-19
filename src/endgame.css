@@ -1,0 +1,59 @@
+#egBar, #egBanner {
+  font: 600 14px/1.35 system-ui, sans-serif;
+  color: #fff1cf;
+  background: #211b29f7;
+  border: 1px solid #a88453;
+  text-align: center;
+  box-sizing: border-box;
+}
+#egBar {
+  position: sticky;
+  top: 0;
+  z-index: 9988;
+  display: flex;
+  align-items: center;
+  justify-content: safe center;
+  gap: 9px;
+  padding: 4px 12px;
+  height: 38px;
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+#egBar > * { flex: none; }
+#egBar span { font-size: 13px; border-radius: 20px; padding: 2px 7px; background: #40364a; }
+#egBar .eg-next { background: #66481b; color: #ffdc8d; }
+#egBar .eg-glow, #app .eg-glow {
+  box-shadow: 0 0 0 1px #ecbc70;
+  animation: egPulse 3.2s ease-in-out infinite;
+}
+@keyframes egPulse {
+  50% { box-shadow: 0 0 0 1px #ffdf9a, 0 0 10px 2px #f4b95588; }
+}
+#egBanner {
+  position: fixed;
+  z-index: 9997;
+  pointer-events: none;
+  top: 46%;
+  left: 50%;
+  width: min(88vw, 430px);
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: 0 12px 48px #160f2499;
+  overflow-wrap: anywhere;
+  transform: translate(-50%, -50%);
+  animation: egReveal 1.75s both;
+}
+#egBanner b { display: block; font-size: clamp(23px, 5vw, 32px); letter-spacing: .12em; margin-bottom: 5px; color: #ffd992; }
+@keyframes egReveal {
+  0% { opacity: 0; transform: translate(-50%, -36%); }
+  15%, 82% { opacity: 1; transform: translate(-50%, -50%); }
+  100% { opacity: 0; transform: translate(-50%, -62%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #egBanner, #egBar .eg-glow, #app .eg-glow { animation: none; }
+}
+body.eg-active #app > :is(.sx-app,.qk-app,.my-app,.lt-app,.cl-app,.tbx) { height: calc(100dvh - 38px); }
+body.eg-active #app { --vh: calc(100dvh - 38px); --bwh: calc(100dvh - 38px); }
+/* 提示的顯示位置避開終局狀態列；隱藏由 flow.js 的可見性控制，不靠位移把它藏到畫面外。 */
+body.eg-active #mkTurn { --mk-turn-offset: 38px; }

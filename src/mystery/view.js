@@ -82,16 +82,100 @@
   function load(P) {
     var k = "mk_my_" + S().code + "_" + P.caseId;
     if (k === noteKey) return;
-    noteKey = k; notes = {}; tab = "clue"; pick = ""; sel = {}; ask = ""; look = ""; picks = []; pay = {}; stepKey = ""; redo = false; freshNoted = ""; sheet = ""; wipe = false; seen0 = null; fresh = [];
+    reading = ""; relatedKeys.clear(); noteKey = k; notes = {}; tab = "clue"; pick = ""; sel = {}; ask = ""; look = ""; picks = []; pay = {}; stepKey = ""; redo = false; freshNoted = ""; sheet = ""; wipe = false; seen0 = null; fresh = [];
     tour = (P.kind === "mytrade" ? P.inGame : P.mine) && P.step !== "over" && !seenTour(P.kind) ? 1 : 0;
     if (tour) reveal(P);
     try { notes = JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch (e) {}
   }
   function save() { try { localStorage.setItem(noteKey, JSON.stringify(notes)); } catch (e) {} }
   var MW = { "": "空白", x: "排除", o: "確定", q: "考慮" }, NEXT = { "": "x", x: "o", o: "q", q: "" }; // 點一下換下一個記號
+  // 只用自己已看過的線索定位，不更改 notes，也不判斷證詞真假。
+  var reading = "", relatedKeys = new Set(), jumpFrame = 0;
+  function readingList(P) {
+    var list = known(P);
+    if (P.kind === "mytrade") list = list.slice().reverse();
+    return list;
+  }
+  function locateKeys(P, c) {
+    var keys = new Set(), subjects = c.subjects || [];
+    function named(kind, x) { return subjects.indexOf(kind + ":" + x.id) !== -1; }
+    function match(kind) { return function (x) { return named(kind, x); }; }
+    var people = P.people.filter(match("person")), objects = P.weapons.filter(match("object")), rooms = P.rooms.filter(match("room"));
+    function positions(prefix, rows) {
+      (rows.length ? rows : P.people).forEach(function (p) {
+        (rooms.length ? rooms : P.rooms).forEach(function (r) { keys.add(prefix + p.id + r.id); });
+      });
+    }
+    if (c.topic === "accomplice" && P.helper) {
+      (people.length ? people : helpers(P)).forEach(function (p) { keys.add("h:" + p.id); });
+    } else if (c.topic === "scene" || (P.spare && !people.length && !objects.length && rooms.length && c.topic === "whereabouts")) {
+      (rooms.length ? rooms : P.rooms).forEach(function (r) { keys.add((c.topic === "scene" ? "r:" : "e:") + r.id); });
+    } else if (c.topic === "motive" || c.topic === "suspect") {
+      var ms = P.motives.filter(function (m) { return c.text.indexOf(m.n) !== -1; });
+      (people.length ? people : P.people).forEach(function (p) {
+        p.m.forEach(function (id) { if (!ms.length || ms.some(function (m) { return m.id === id; })) keys.add("m:" + p.id + id); });
+      });
+    } else if (c.topic === "object" && (!P.placed || /本案使用的物件/.test(c.text) || (!rooms.length && !people.length && !/調查時點/.test(c.text)))) {
+      (objects.length ? objects : P.weapons).forEach(function (w) { keys.add("w:" + w.id); });
+    } else {
+      if (objects.length && P.placed) positions("o:", objects);
+      if (people.length || !keys.size) positions("p:", people);
+    }
+    return keys;
+  }
+  function syncReading(P) {
+    var list = readingList(P), c = list.find(function (x) { return x.id === reading; });
+    if (!c && list.length) {
+      var ids = P.kind === "mytrade" ? P.fresh : fresh;
+      c = list.find(function (x) { return (ids || []).indexOf(x.id) >= 0; }) || list[0];
+    }
+    reading = c ? c.id : "";
+    relatedKeys = c ? locateKeys(P,c) : new Set();
+  }
+  function reader(P) {
+    var list = readingList(P), i = list.findIndex(function (x) { return x.id === reading; });
+    if (i < 0) return "";
+    var c = list[i], dis = list.length < 2 ? " disabled" : "";
+    return '<div class="my-reader" aria-label="我的線索"><button type="button" data-a="x.cycle" data-v="-1" aria-label="上一張線索"' + dis + '>‹</button>' +
+      '<button type="button" data-a="x.locate" data-v="' + esc(c.id) + '" aria-live="polite"><small>' + TOPIC[c.topic][0] + " · " + (i+1) + " / " + list.length + (c.open ? " · 已公開" : c.held === false ? " · 已換出" : "") + '</small>' + esc(c.text) +
+      '</button><button type="button" data-a="x.cycle" data-v="1" aria-label="下一張線索"' + dis + '>›</button></div>';
+  }
+  function jumpNote() {
+    cancelAnimationFrame(jumpFrame);
+    jumpFrame = requestAnimationFrame(function () {
+      var bar = document.querySelector(".my-reader"), cell = document.querySelector(".my-linked");
+      if (!bar || !cell) return;
+      var panel = cell.closest("#my-main, #my-nt"), area = panel || window;
+      var top = panel ? panel.getBoundingClientRect().top : bar.offsetHeight + 10;
+      var height = panel ? panel.clientHeight : innerHeight - top - 100;
+      var rect = cell.getBoundingClientRect(), title = cell.closest("table,.my-tbl,.my-objs,.my-pairs");
+      var dy = rect.top - top - 54;
+      if (title) {
+        var row = cell.closest("tr"), section = title;
+        while (row && row.previousElementSibling && !row.classList.contains("sh")) row = row.previousElementSibling;
+        if (row && row.classList.contains("sh")) section = row;
+        if (title.classList.contains("my-tbl") && cell.dataset.v.startsWith("o:")) section = title.querySelector(".obj") || title;
+        dy = Math.max(section.getBoundingClientRect().top - top - 28, rect.bottom - top - height + 14);
+      }
+      area.scrollBy({top: dy, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"});
+    });
+  }
+  var swipeStart;
+  document.addEventListener("touchstart", function (e) {
+    swipeStart = e.touches.length === 1 && e.target.closest(".my-reader") ? e.touches[0] : null;
+  }, {passive:true});
+  document.addEventListener("touchend", function (e) {
+    var start = swipeStart; swipeStart = null;
+    if (!start || !e.target.closest(".my-reader")) return;
+    var dx = e.changedTouches[0].clientX - start.clientX, dy = e.changedTouches[0].clientY - start.clientY;
+    if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)*1.4) {
+      if (e.cancelable) e.preventDefault();
+      V.mystery.click("cycle", dx < 0 ? "1" : "-1");
+    }
+  }, {passive:false});
   function cell(k, label) {
     var m = notes[k] || "";
-    return '<td><button class="nc' + (m ? " m-" + m : "") + '" data-a="x.note" data-v="' + esc(k) + '" aria-label="' + esc(label) + "，" + MW[m] + '">' + (MARK[m] || "") + "</button></td>";
+    return '<td><button class="nc' + (relatedKeys.has(k) ? " my-linked" : "") + (m ? " m-" + m : "") + '" data-a="x.note" data-v="' + esc(k) + '" aria-label="' + esc(label) + "，" + MW[m] + '">' + (MARK[m] || "") + "</button></td>";
   }
   function noteTables(P) {
     var R = P.rooms, n = R.length, h = '<table class="tb tb-r" style="--n:' + n + '"><caption>調查時點的位置</caption><thead><tr><th scope="col">人物</th>' + R.map(function (r) { return '<th scope="col">' + esc(r.n) + "</th>"; }).join("") + "</tr></thead><tbody>";
@@ -116,7 +200,7 @@
   // ── 線索：已取得的線索卡，加上還沒取得的（只看得到種類和花費）──
   function clueCard(P, c) {
     var nw = fresh.indexOf(c.offerId) >= 0;
-    return '<li class="cc' + (nw ? " fr" : "") + '" id="myc-' + esc(c.offerId) + '"><span class="ci">' + ic(c.topic) + "</span><div><small>線索 " + num(c.offerId) + "・" + TOPIC[c.topic][0] + "・" + c.cost + " 點" + (nw ? '<b class="nwt">新・記到筆記</b>' : "") + "</small><p>" + esc(c.text) + "</p></div></li>";
+    return '<li><button type="button" data-a="x.locate" data-v="' + esc(c.offerId) + '" class="cc' + (nw ? " fr" : "") + '" id="myc-' + esc(c.offerId) + '"><span class="ci">' + ic(c.topic) + "</span><div><small>線索 " + num(c.offerId) + "・" + TOPIC[c.topic][0] + "・" + c.cost + " 點" + (nw ? '<b class="nwt">新・記到筆記</b>' : "") + "</small><p>" + esc(c.text) + "</p></div></button></li>";
   }
   function spentOf(P) { return P.budget - P.mine.left; }
   function leftOf(P) { return Math.max(0, (P.chances || 3) - P.mine.wrong); } // 還有幾次指控機會（依難度：簡單 3、普通 2、困難 1）
@@ -244,16 +328,17 @@
   // ── 各自調查：整頁 ──
   function heroArt(P) { return '<span class="hr" aria-hidden="true">' + img("bg-" + P.theme, "hb") + '<span class="grp n' + cast(P).length + '">' + cast(P).map(function (x, i) { return img("who-" + x, "sil s" + i); }).join("") + "</span></span>"; }
   function soloPage(P) {
+    syncReading(P);
     var ph = phone(), m = P.mine, top = tour ? tourBox(P) : soloGuide(P), cls = "myx my-app sc-" + P.theme + (ph ? " ph" : " dk") + (tour ? " tour-s" + tour : "") + (P.rooms.length > 4 ? " five" : "");
     var ch = leftOf(P), acc = '<button type="button" class="ac-go' + (ch === 1 ? " last" : "") + '" id="myb-acc" data-a="x.ask" data-v="accuse"><span>提出指控</span><small>' + (ch === 1 ? "最後一次機會" : "還有 " + ch + " 次機會") + "</small></button>";
     if (ph) {
       var tabs = '<div class="tbr" role="tablist">' + [["clue", "線索"], ["note", "筆記"], ["file", "檔案"], ["rule", "規則"]].map(function (t) { return '<button type="button" role="tab" id="myt-' + t[0] + '" aria-selected="' + (tab === t[0]) + '" class="' + (tab === t[0] ? "on" : "") + '" data-a="x.tab" data-v="' + t[0] + '">' + t[1] + (t[0] === "clue" && fresh.length ? '<i class="dt" aria-label="有新線索"></i>' : "") + "</button>"; }).join("") + "</div>";
       var body = tab === "note" ? '<section class="pn nt">' + notesBody(P) + "</section>" : tab === "file" ? '<section class="pn fl"><h3 class="st">玩家進度</h3>' + progress(P) + '<h3 class="st">' + mapName(P) + "</h3>" + mapBody(P) + (look ? lookHead(P) + fileList(P) : '<p class="nb">點房間、人物或物件，列出手上提到它的線索。在筆記標 ○ 的人和物件，會出現在圖上。</p>') + "</section>" : tab === "rule" ? '<section class="pn rl2">' + rulesBody(P) + "</section>" : '<section class="pn cl">' + clueList(P, true) + offerGrid(P) + "</section>";
-      return '<div class="' + cls + '">' + head(P, "各自調查") + '<div class="tp' + (tour ? " t" : "") + '">' + (tour ? "" : heroArt(P)) + '<div class="tw">' + top + tabs + '</div></div><main class="mn" id="my-main" data-tab="' + tab + '">' + body + '</main><footer class="ft">' + acc + "</footer></div>";
+      return '<div class="' + cls + '">' + head(P, "各自調查") + '<div class="tp' + (tour ? " t" : "") + '">' + (tour ? "" : heroArt(P)) + '<div class="tw">' + top + tabs + '</div></div>' + (tab === "note" ? reader(P) : "") + '<main class="mn" id="my-main" data-tab="' + tab + '">' + body + '</main><footer class="ft">' + acc + "</footer></div>";
     }
     return '<div class="' + cls + '">' + head(P, "各自調查") + top + '<div class="bd">' + heroArt(P) +
       '<section class="pn cl">' + title("線索") + '<div class="sc" id="my-cl">' + clueList(P, false) + "</div>" + offerGrid(P) + "</section>" +
-      '<section class="pn nt">' + title("推理筆記") + '<div class="sc" id="my-nt">' + notesBody(P) + "</div></section>" +
+      '<section class="pn nt">' + title("推理筆記") + reader(P) + '<div class="sc" id="my-nt">' + notesBody(P) + "</div></section>" +
       '<div class="rc"><section class="pn mpn"><span class="bn" aria-hidden="true">' + img("bg-" + P.theme) + "</span>" + title(mapName(P)) + mapBody(P) + '</section><section class="pn pgn">' + title(P.order.length > 1 ? "玩家進度" : "調查進度") + '<div class="sc">' + progress(P) + "</div></section>" + acc + "</div></div></div>";
   }
   function fileList(P) { var l = known(P).filter(function (c) { return c.subjects.indexOf(look) >= 0; }); return l.length ? '<ul class="cg">' + l.map(function (c) { return clueCard(P, { offerId: c.id, topic: c.topic, cost: c.cost, text: c.text }); }).join("") + "</ul>" : '<p class="em">你手上還沒有提到它的線索。</p>'; }
@@ -344,7 +429,7 @@
     if (set) { seen[k] = 1; try { localStorage.setItem(SEEN, JSON.stringify(seen)); } catch (e) {} }
     return !!seen[k];
   }
-  var NOTE_TIP = "點格子做記號：一下是 ✗ 排除，兩下是 ○ 確定，三下是 ？ 考慮，四下清除。系統不會自動幫你排除，筆記也只有你看得到。";
+  var NOTE_TIP = "點已取得的線索會定位到筆記。上下滑看全部表格，左右滑線索卡換張。點格子做記號：一下是 ✗ 排除，兩下是 ○ 確定，三下是 ？ 考慮，四下清除。系統不會自動幫你排除，筆記也只有你看得到。";
   function tourSteps(P) {
     var again = "這個教學之後可以在「規則」再看一次。";
     if (P.kind === "mystery" && !NEW_LOOK[P.theme]) return [
@@ -392,7 +477,7 @@
   // ═════════ 舊畫面：交換線索、各自調查的結算（下一階段換成新畫面）═════════
   function cell0(k, label) {
     var m = notes[k] || "", t = MW[m];
-    return '<button class="my-c ' + (m ? "m-" + m : "") + '" data-a="x.note" data-v="' + esc(k) + '" aria-label="' + esc(label) + "，" + t + '">' + (m === "x" ? "✗" : m === "o" ? "○" : m === "q" ? "？" : "") + "</button>";
+    return '<button class="my-c ' + (relatedKeys.has(k) ? "my-linked " : "") + (m ? "m-" + m : "") + '" data-a="x.note" data-v="' + esc(k) + '" aria-label="' + esc(label) + "，" + t + '">' + (m === "x" ? "✗" : m === "o" ? "○" : m === "q" ? "？" : "") + "</button>";
   }
   function notesTab(P) {
     var h = '<div class="my-tbl' + (P.rooms.length > 4 ? " five" : "") + '" style="--n:' + P.rooms.length + '"><span></span>' + P.rooms.map(function (r) { return "<b>" + esc(r.n) + "</b>"; }).join("");
@@ -507,7 +592,7 @@
   function row(P, c, o) { // 一張線索；o.act 有值時是可以選的按鈕
     o = o || {};
     var fr = (P.fresh || []).indexOf(c.id) >= 0, inner = ic(c.topic) + '<span class="tx"><small>線索 ' + num(c.id) + "・" + TOPIC[c.topic][0] + (fr ? ' <b class="my-new">新</b>' : "") + (c.open ? "・已公開" : !c.held && !o.act ? "・已換出" : "") + (o.note ? "・" + o.note : "") + "</small>" + esc(c.text) + "</span>" + (P.kind === "mytrade" ? points(c.cost) : '<em class="my-pt">費用 ' + c.cost + "</em>");
-    return o.act ? '<button class="my-row' + (o.on ? " on" : "") + '" data-a="x.' + o.act + '" data-v="' + c.id + '" aria-pressed="' + !!o.on + '"' + (o.dis ? " disabled" : "") + ">" + inner + "</button>" : '<li class="my-row' + (c.held && !c.open ? "" : " dim") + '">' + inner + "</li>";
+    return o.act ? '<button class="my-row' + (o.on ? " on" : "") + '" data-a="x.' + o.act + '" data-v="' + c.id + '" aria-pressed="' + !!o.on + '"' + (o.dis ? " disabled" : "") + ">" + inner + "</button>" : '<li><button type="button" data-a="x.locate" data-v="' + esc(c.id) + '" class="my-row' + (c.held && !c.open ? "" : " dim") + '">' + inner + "</button></li>";
   }
   function card(P, id) { return P.ex.clues.filter(function (c) { return c.id === id; })[0]; }
   function action(P) {
@@ -549,6 +634,7 @@
   }
   function tabs(list) { return '<div class="seg my-tabs" role="tablist">' + list.map(function (t) { return '<button role="tab" aria-selected="' + (tab === t[0]) + '" class="' + (tab === t[0] ? "on" : "") + '" data-a="x.tab" data-v="' + t[0] + '">' + t[1] + "</button>"; }).join("") + "</div>"; }
   V.mytrade = {
+    ownFinale: true, // 排名、案件解答由本遊戲自己的結果頁顯示
     reset: function () { V.mystery.reset(); },
     view: function (P) {
       load(P);
@@ -566,7 +652,7 @@
       if (ask === "giveup") return h + '<div class="card"><b>要結束這一局，公布解答嗎？</b><div class="muted small-t">所有人都會看到答案，這一局沒有人獲勝。</div><div class="row" style="margin-top:8px">' + btn("ask", "繼續玩", "", "") + btn("wrap", "公布解答", null, "bad") + "</div></div></div>";
       h += action(P);
       h += tabs([["clue", "線索 " + x.clues.length], ["note", "筆記"], ["file", "檔案"], ["rule", "規則"]]);
-      if (tab === "note") h += notesTab(P);
+      if (tab === "note") { syncReading(P); h += '<div class="my-reading">' + reader(P) + notesTab(P) + '</div>'; }
       else if (tab === "file") h += fileTab(P);
       else if (tab === "rule") h += rulesTab(P);
       else h += '<ul class="my-got">' + x.clues.slice().reverse().sort(function (a, b) { return (P.fresh.indexOf(b.id) >= 0) - (P.fresh.indexOf(a.id) >= 0); }).map(function (c) { return row(P, c); }).join("") + "</ul>";
@@ -609,7 +695,7 @@
     }
     h += '<h3 class="my-h">已取得（' + m.clues.length + "）</h3>";
     if (!m.clues.length) return h + '<p class="muted">先選一張線索。取得前只看得到種類和費用。</p>';
-    return h + '<ul class="my-got">' + m.clues.slice().reverse().map(function (c) { return "<li>" + ic(c.topic) + "<span><small>線索 " + num(c.offerId) + "・" + TOPIC[c.topic][0] + "・費用 " + c.cost + "</small>" + esc(c.text) + "</span></li>"; }).join("") + "</ul>";
+    return h + '<ul class="my-got">' + m.clues.slice().reverse().map(function (c) { return '<li class="my-gl"><button type="button" class="my-gb" data-a="x.locate" data-v="' + esc(c.offerId) + '" aria-label="線索 ' + num(c.offerId) + '，到筆記標記">' + ic(c.topic) + "<span><small>線索 " + num(c.offerId) + "・" + TOPIC[c.topic][0] + "・費用 " + c.cost + "</small>" + esc(c.text) + "</span></button></li>"; }).join("") + "</ul>";
   }
   function purpleGuide(P) {
     var m = P.mine, spent = P.budget - m.left, o = P.offers.filter(function (x) { return x.offerId === pick; })[0], left = P.offers.length - m.got.length, ch = leftOf(P), g;
@@ -634,7 +720,8 @@
     if (ask === "accuse") return h + accuseForm(P) + "</div>";
     if (ask === "giveup") return h + '<div class="card"><b>要直接看解答嗎？</b><div class="muted small-t">看了解答，這個案件就算沒有破案。</div><div class="row" style="margin-top:8px">' + btn("ask", "繼續調查", "", "") + btn("giveup", "看解答", null, "bad") + "</div></div></div>";
     h += tabs([["clue", "線索"], ["note", "筆記"], ["file", "檔案"], ["rule", "規則"]]);
-    h += tab === "note" ? notesTab(P) : tab === "file" ? fileTab(P) : tab === "rule" ? rulesTab(P) : cluesTab(P);
+    if (tab === "note") syncReading(P);
+    h += tab === "note" ? '<div class="my-reading">' + reader(P) + notesTab(P) + "</div>" : tab === "file" ? fileTab(P) : tab === "rule" ? rulesTab(P) : cluesTab(P);
     h += '<div class="stick-bar my-acc-go">' + btn("ask", "提出指控（" + (ch === 1 ? "最後一次機會" : "還有 " + ch + " 次機會") + "）", "accuse", "primary") + "</div>";
     return h + "<p>" + btn("ask", "查不出來，看解答", "giveup", "ghost small") + "</p></div>";
   }
@@ -649,6 +736,7 @@
     return h + solution(P) + "</div>";
   }
   V.mystery = {
+    ownFinale: true, // 排名、案件解答由本遊戲自己的結果頁顯示
     cls: "myx-on",
     full: function (P) { return soloFull(P); },
     reset: function () { noteKey = null; notes = {}; tab = "clue"; pick = ""; sel = {}; ask = ""; key = ""; stage = ""; look = ""; picks = []; pay = {}; stepKey = ""; sheet = ""; wipe = false; seen0 = null; fresh = []; gid = ""; },
@@ -668,7 +756,13 @@
     },
     click: function (a, v) {
       var P = S().party, m = P.mine, ph = phone();
-      if (a === "tab") { tab = v; if (ph) toMain(); }
+      if (a === "locate" || a === "cycle") {
+        var list = readingList(P), pos = list.findIndex(function (c) { return c.id === reading; });
+        if (!list.length) return;
+        reading = a === "cycle" ? list[(pos + Number(v) + list.length) % list.length].id : v;
+        tab = "note"; wipe = false; U().render(); return jumpNote();
+      }
+      if (a === "tab") { tab = v; if (v === "note" && known(P).length) jumpNote(); else if (ph) toMain(); }
       else if (a === "sheet") {
         if (v) { if (!sheet) back = document.activeElement && document.activeElement.id; sheet = v; U().render(); return focus("mydt"); }
         sheet = ""; U().render(); return back && focus(back);

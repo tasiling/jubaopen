@@ -90,6 +90,7 @@ with sync_playwright() as pw:
 
     # ── 交換線索：進階、共犯、快節奏，三個人 ──
     ps, code = lobby([PHONE, SMALL, DESK], "mytrade", [("setCaseHelper", "1"), ("setCaseTrade", "advanced"), ("setCasePace", "fast"), ("setCaseLv", "normal")]); a = ps[0]; shot(a, "o_lobby_trade"); check("進階交換" in ps[1].inner_text(".setting-sum") and "節奏快" in ps[1].inner_text(".setting-sum") and "可能有共犯" in ps[1].inner_text(".setting-sum"), "其他人看得到房主的設定：" + ps[1].inner_text(".setting-sum")); start(ps, ".mys .my-got")
+    check(a.evaluate("() => document.body.dataset.caseScene || ''") == "manor", "霧港宅邸的交換線索套用黑銅配色")
     ids = [p[0] for p in R(a, "r.players.map(p => [p.id, p.name])")]; P = dict(zip(ids, ps)); st = lambda: R(a, "{ turn: r.ms.ex.turn, step: r.ms.ex.step, no: r.ms.ex.turnNo, left: r.timerEndsAt - r.now(), truth: r.ms.file.truth, known: r.ms.ex.known, open: r.ms.ex.open, over: r.ms.step === 'over' }")
     check(30000 < st()["left"] <= 45000, "快節奏：詢問 45 秒"); multi = many = deals = 0
     def leak(label):
@@ -139,11 +140,19 @@ with sync_playwright() as pw:
         start(ps, ".mys .my-offer")
         P = a.evaluate("() => window.MK_UI.S().party")
         check(a.locator(".myx").count() == 0 and len(P["people"]) == ppl and len(P["rooms"]) == 5 and P["scene"].startswith(name), name + "：紫色畫面、%d 個人、五處" % ppl)
+        check(a.evaluate("() => document.body.dataset.caseScene || ''") == "", name + "：不套用霧港宅邸的黑銅配色")
         for _ in range(5):
             n = a.locator(".mys .my-got li").count(); a.locator(".mys .my-offer:not([disabled])").first.click(); a.locator(".mys .my-offer.on").click(); until(lambda: a.locator(".mys .my-got li").count() == n + 1)
         check(a.locator(".mys .my-got li").count() == 5, name + "：取得五條線索"); measure(a, name + " 線索頁"); shot(a, "p_clues_" + scene)
         tab(a, "note"); rows = ppl * 2 + (1 if ppl == 4 else 0) + 1
         check(a.locator(".mys .my-tbl .my-c").count() == rows * 5, name + "：筆記 %d 列 × 五處" % rows); measure(a, name + " 筆記頁"); shot(a, "p_notes_" + scene)
+        check(a.locator(".mys .my-reader").count() == 1, name + "：筆記上方可以換線索")
+        lit = 0
+        for _ in range(5):
+            lit = max(lit, a.locator(".mys .my-c.my-linked").count())
+            a.click('.mys .my-reader [data-a="x.cycle"][data-v="1"]'); a.wait_for_timeout(150)
+        check(lit > 0, name + "：換線索時標亮相關的筆記格子"); shot(a, "p_reader_" + scene)
+        tab(a, "clue"); a.locator('.mys .my-got [data-a="x.locate"]').first.click(); check(until(lambda: a.locator(".mys .my-reader").count() == 1), name + "：點線索會跳到筆記")
         tab(a, "file"); check(a.locator(".mys .my-map.sh-" + shape).count() == 1 and a.locator(".mys .my-map .my-room").count() == 5, name + "：地圖畫成" + ("一圈" if shape == "ring" else "山莊在中間"))
         if shape == "ring": check("也相連" in a.inner_text(".mys .my-map .loop"), "圍成一圈：寫出兩端相連")
         else: check(a.locator(".mys .my-map .hubs .door").count() == 4, "山莊連到四處")
@@ -152,6 +161,7 @@ with sync_playwright() as pw:
         check(until(lambda: a.locator(".my-sol").count() == 1), name + "：可以破案、看到解答"); a.context.close()
     # 交換線索：靜僻孤島，兩人加一位電腦
     ps, code = lobby([DESK, PHONE], "mytrade", [("setCaseScene", "island")]); start(ps, ".mys .my-who")
+    check(all(x.evaluate("() => document.body.dataset.caseScene || ''") == "" for x in ps), "交換線索：孤島維持紫色畫面")
     b = ps[1]; tab(b, "file"); check(b.locator(".mys .my-map.sh-hub").count() == 1 and b.locator(".mys .my-map .my-room").count() == 5, "交換線索：孤島地圖")
     check(len(ps[0].evaluate("() => window.MK_UI.S().party.people")) == 5, "交換線索：五個人"); measure(b, "交換線索 孤島 檔案頁")
     for x in ps: x.context.close()
