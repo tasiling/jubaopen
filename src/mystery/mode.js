@@ -8,11 +8,13 @@
   var PACKS = {
     manor: ["mist-harbor", "2.0.0"], "manor+": ["mist-harbor-testimony", "1.0.0"], "manor*": ["mist-harbor-accomplice", "1.0.0"], "manor+*": ["mist-harbor-testimony-accomplice", "1.0.0"],
     train: ["night-train", "1.0.0"], "train+": ["night-train-testimony", "1.0.0"], "train*": ["night-train-accomplice", "1.0.0"], "train+*": ["night-train-testimony-accomplice", "1.0.0"],
+    cruise: ["cruise", "1.0.0"], "cruise+": ["cruise-testimony", "1.0.0"], "cruise*": ["cruise-accomplice", "1.0.0"], "cruise+*": ["cruise-testimony-accomplice", "1.0.0"],
+    island: ["island", "1.0.0"], "island+": ["island-testimony", "1.0.0"], "island*": ["island-accomplice", "1.0.0"], "island+*": ["island-testimony-accomplice", "1.0.0"],
     // 五人測試場景：等待室不列出，只給測試用；正式的五人場景做好美術後再加進來
     five: ["five-test", "1.0.0"], "five+": ["five-test-testimony", "1.0.0"], "five*": ["five-test-accomplice", "1.0.0"], "five+*": ["five-test-testimony-accomplice", "1.0.0"],
   };
   // 畫面用哪一套美術：依世界包決定，不看房間數
-  function themeOf(pack) { return /^night-train/.test(pack.id) ? "train" : /^five-test/.test(pack.id) ? "five" : "manor"; }
+  function themeOf(pack) { var m = /^(night-train|five-test|cruise|island)/.exec(pack.id); return m ? { "night-train": "train", "five-test": "five" }[m[1]] || m[1] : "manor"; }
   function sceneOf(room) { var s = room.settings.caseScene; return PACKS[s] ? s : "manor"; }
   function chosen(room) { var s = room.settings, k = PACKS[sceneOf(room) + (s.caseTalk ? "+" : "") + (s.caseHelper ? "*" : "")]; return PME.findPack(k[0], k[1]); }
   var NUM = ["零", "一", "兩", "三", "四", "五", "六"];

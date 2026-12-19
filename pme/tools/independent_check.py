@@ -10,6 +10,9 @@ v4（五節車廂、一節是空的）和 v5（再加證詞）有 23,040 個。
 v6–v9 依序是 v2–v5 加上共犯：可能有一名共犯，他和兇手有同一個動機，而且就在案發地點隔壁。
 五人測試世界（five-test*）：五個人、五個房間排成一列，每間一人、一件物件；v2、v3 有 144,000 個世界，v6、v7 有 236,160 個。
 五人的牌組是 10–16 張。
+郵輪謎案（cruise*）：四人、五處場所圍成一圈，一處是空的（v4、v5、v8、v9）。
+靜僻孤島（island*）：五人、五處地點，山莊在中間連到另外四處（v2、v3、v6、v7）。
+相鄰關係一律照各場景列出的相鄰清單判斷，不假設排成一列。
 """
 import itertools, json, sys
 from collections import Counter
@@ -29,7 +32,14 @@ LUGGAGE = ["Q1", "Q2", "Q3", "Q4"]
 FIVE_PEOPLE = {"F1": ["debt", "blackmail"], "F2": ["jealousy", "blackmail"], "F3": ["grudge", "debt"], "F4": ["jealousy", "grudge"], "F5": ["blackmail", "grudge"]}
 FIVE_ROOMS = ["R1", "R2", "R3", "R4", "R5"]   # 一直線
 FIVE_OBJECTS = ["X1", "X2", "X3", "X4", "X5"]
-ORDER = {r: i for i, r in enumerate(ROOMS)} | {r: i for i, r in enumerate(CARS)} | {r: i for i, r in enumerate(FIVE_ROOMS)}
+# 郵輪謎案、靜僻孤島
+CRUISE_PEOPLE = {"K1": ["insurance", "blackmail"], "K2": ["insurance", "romance"], "K3": ["romance", "gambling"], "K4": ["gambling", "blackmail"]}
+CRUISE_PLACES = ["C1", "C2", "C3", "C4", "C5"]; CRUISE_OBJECTS = ["V1", "V2", "V3", "V4"]
+ISLAND_PEOPLE = {"N1": ["inheritance", "betrayal"], "N2": ["betrayal", "grudge"], "N3": ["grudge", "blackmail"], "N4": ["blackmail", "jealousy"], "N5": ["jealousy", "inheritance"]}
+ISLAND_PLACES = ["I1", "I2", "I3", "I4", "I5"]; ISLAND_OBJECTS = ["Y1", "Y2", "Y3", "Y4", "Y5"]
+line = lambda xs: [(a, b) for a, b in zip(xs, xs[1:])]
+ADJ = {frozenset(e) for e in line(ROOMS) + line(CARS) + line(FIVE_ROOMS) + line(CRUISE_PLACES) + [("C5", "C1")] + [("I1", x) for x in ISLAND_PLACES[1:]]}
+def adjacent(a, b): return frozenset((a, b)) in ADJ
 
 
 class Rules:
@@ -80,12 +90,23 @@ def five_worlds():
             for p, m in pairs: yield p, m, inside[pos[p]], pos, put, None
 
 
+def placed_worlds(people, places, objects):
+    """每人在不同的地點；有人的地點各放一件物件；地點比人多一處時，空的那處沒有物件。"""
+    pairs = [(p, m) for p in people for m in people[p]]
+    for used in itertools.combinations(places, len(people)):
+        for perm in itertools.permutations(used):
+            pos = dict(zip(people, perm))
+            for perm2 in itertools.permutations(used):
+                put = dict(zip(objects, perm2)); inside = {r: o for o, r in put.items()}
+                for p, m in pairs: yield p, m, inside[pos[p]], pos, put, None
+
+
 def with_helper(worlds, people):
     """每個世界都展開成「沒有共犯」和「共犯是某人」：有同樣動機、在隔壁的另一個人。"""
     for p, m, w, pos, put, _ in worlds:
         yield p, m, w, pos, put, "none"
         for q in people:
-            if q != p and m in people[q] and abs(ORDER[pos[p]] - ORDER[pos[q]]) == 1: yield p, m, w, pos, put, q
+            if q != p and m in people[q] and adjacent(pos[p], pos[q]): yield p, m, w, pos, put, q
 
 
 V1 = Rules([(p, m, w, dict(zip(PEOPLE, perm)), None, None) for perm in itertools.permutations(ROOMS) for p, m in PAIRS for w in WEAPONS], 576, 96)
@@ -96,13 +117,22 @@ TRAIN_HELPER = Rules(list(with_helper(TRAIN.worlds, TRAIN_PEOPLE)), 32256, 320)
 RULES = {"v1": V1, "v2": V2, "v3": V2, "v4": TRAIN, "v5": TRAIN, "v6": V2_HELPER, "v7": V2_HELPER, "v8": TRAIN_HELPER, "v9": TRAIN_HELPER}
 TESTIMONY = {"v3", "v5", "v7", "v9"}
 _five = {}
+SCENES = {"cruise": (CRUISE_PEOPLE, CRUISE_PLACES, CRUISE_OBJECTS, 23040, 160, 34560, 320), "island": (ISLAND_PEOPLE, ISLAND_PLACES, ISLAND_OBJECTS, 144000, 250, 201600, 500)}
 def rules_of(c):
-    """五人測試世界要的時候才建，平常不佔記憶體"""
+    """五人測試世界、郵輪、孤島要的時候才建，平常不佔記憶體"""
+    scene = c.get("packId", "").split("-")[0]
+    if scene in SCENES:
+        people, places, objects, n, a, nh, ah = SCENES[scene]; helper = featureless_helper(c["rulesetVersion"])
+        if scene not in _five: _five[scene] = Rules(list(placed_worlds(people, places, objects)), n, a)
+        if helper and scene + "+h" not in _five: _five[scene + "+h"] = Rules(list(with_helper(_five[scene].worlds, people)), nh, ah)
+        return _five[scene + "+h" if helper else scene]
     if not c.get("packId", "").startswith("five-test"): return RULES[c["rulesetVersion"]]
     if "plain" not in _five: _five["plain"] = Rules(list(five_worlds()), 144000, 250)
     if c["rulesetVersion"] in ("v6", "v7") and "helper" not in _five: _five["helper"] = Rules(list(with_helper(_five["plain"].worlds, FIVE_PEOPLE)), 236160, 650)
     return _five["helper" if c["rulesetVersion"] in ("v6", "v7") else "plain"]
-def five(c): return c.get("packId", "").startswith("five-test")
+def featureless_helper(rs): return rs in ("v6", "v7", "v8", "v9")
+def five(c): return c.get("packId", "").startswith(("five-test", "island"))
+def places_of(t): return {"cruise": CRUISE_PLACES, "island": ISLAND_PLACES}.get(t.get("packId", "").split("-")[0])
 WORLDS, ANSWER, FULL, ANSWER_BITS, bits = V1.worlds, V1.answer, V1.full, V1.bits_of, V1.bits
 LEVELS = {"easy": (3, 4), "normal": (5, 6), "hard": (7, 12)}
 
@@ -115,7 +145,7 @@ def holds(q, world):
     if op == "CRIME_ROOM_IS": return pos[p] == q["room"]
     if op == "PAIR_IS": return (p, m) == (q["person"], q["motive"])
     if op == "AT": return pos[q["person"]] == q["room"]
-    if op == "ADJACENT": return abs(ORDER[pos[q["a"]]] - ORDER[pos[q["b"]]]) == 1
+    if op == "ADJACENT": return adjacent(pos[q["a"]], pos[q["b"]])
     if op == "OBJECT_AT": return put[q["weapon"]] == q["room"]
     if op == "WITH": return pos[q["person"]] == put[q["weapon"]]
     if op == "EMPTY": return q["room"] not in pos.values()
@@ -226,7 +256,7 @@ def check_table(t):
     order = sorted(best.values(), key=lambda v: len(v[1]))
     assert not minimum(order, wrong, LEVELS[t["difficulty"]][0] - 1), "比原難度更容易"
     said = Counter(s for c in by.values() for s in mentions(c["predicate"]))
-    w0 = R.worlds[0]; names = [("p", p) for p in w0[3]] + [("r", r) for r in (CARS if R in (TRAIN, TRAIN_HELPER) else FIVE_ROOMS if five(t) else ROOMS)] + [("o", o) for o in w0[4]] + ([("h", "any")] if w0[5] else [])
+    w0 = R.worlds[0]; names = [("p", p) for p in w0[3]] + [("r", r) for r in (places_of(t) or (CARS if R in (TRAIN, TRAIN_HELPER) else FIVE_ROOMS if five(t) else ROOMS))] + [("o", o) for o in w0[4]] + ([("h", "any")] if w0[5] else [])
     assert all(said[n] >= 2 for n in names), "有對象問了會落空"
     return t["difficulty"], len(t["hands"])
 

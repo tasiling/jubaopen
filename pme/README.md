@@ -94,6 +94,8 @@ if (started.ok) {
 | `mist-harbor-testimony-accomplice` 1.0.0 | v7 | v3 加上共犯 | 6,912／256 |
 | `night-train-accomplice` 1.0.0 | v8 | v4 加上共犯 | 32,256／320 |
 | `night-train-testimony-accomplice` 1.0.0 | v9 | v5 加上共犯 | 32,256／320 |
+| `cruise`、`-testimony`、`-accomplice`、`-testimony-accomplice` 1.0.0 | v4、v5、v8、v9 | 郵輪謎案：五處場所沿著船身圍成一圈、四個人，一處是空的 | 23,040／160；有共犯 34,560／320 |
+| `island`、`-testimony`、`-accomplice`、`-testimony-accomplice` 1.0.0 | v2、v3、v6、v7 | 靜僻孤島：五個人、五處地點，山莊在中間連到其他四處 | 144,000／250；有共犯 201,600／500 |
 | `five-test`、`-testimony`、`-accomplice`、`-testimony-accomplice` 1.0.0 | v2、v3、v6、v7 | 五人測試世界：五個人、五個房間，每間一人一件物件；不在遊戲等待室列出 | 144,000／250；有共犯 236,160／650 |
 
 **規模**：物件也放在房間裡的規則（v2 以後）最多五人、五個房間，所以能做「四人四間」「四人五間（一間空的）」「五人五間」。五人六間有 864,000 個世界，瀏覽器算不動。地圖不必排成一列，`edges` 可以是任何連通的形狀（例如圍成一圈、中庭連到四間）。

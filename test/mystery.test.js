@@ -22,9 +22,9 @@ for (const lv of ["easy", "normal", "hard"]) for (let i = 0; i < 20; i++) {
 }
 ok(ids.size === 60, "60 局都是不同案件");
 // 四種組合：場景 × 證詞
-for (const [scene, talk, rooms, name, ppl] of [["manor", false, 4, "霧港宅邸", 4], ["manor", true, 4, "霧港宅邸・證詞", 4], ["train", false, 5, "夜行列車", 4], ["train", true, 5, "夜行列車・證詞", 4], ["five", false, 5, "五人測試場景", 5], ["five", true, 5, "五人測試場景・證詞", 5]]) for (const lv of ["easy", "normal", "hard"]) {
+for (const [scene, talk, rooms, name, ppl] of [["manor", false, 4, "霧港宅邸", 4], ["manor", true, 4, "霧港宅邸・證詞", 4], ["train", false, 5, "夜行列車", 4], ["train", true, 5, "夜行列車・證詞", 4], ["five", false, 5, "五人測試場景", 5], ["five", true, 5, "五人測試場景・證詞", 5], ["cruise", false, 5, "郵輪謎案", 4], ["cruise", true, 5, "郵輪謎案・證詞", 4], ["island", false, 5, "靜僻孤島", 5], ["island", true, 5, "靜僻孤島・證詞", 5]]) for (const lv of ["easy", "normal", "hard"]) {
   const r = room(1, lv, scene, talk), me = r.players[0].id, P = view(r, me), c = r.ms.file, spare = rooms > ppl;
-  ok(P.rooms.length === rooms && P.people.length === ppl && P.weapons.length === ppl && P.scene === name && P.spare === spare && P.place.n === (scene === "train" ? "車廂" : "房間") && P.theme === scene, name + "／" + lv + "：場景正確");
+  ok(P.rooms.length === rooms && P.people.length === ppl && P.weapons.length === ppl && P.scene === name && P.spare === spare && P.place.n === ({ train: "車廂", cruise: "場所", island: "地點" }[scene] || "房間") && P.theme === scene, name + "／" + lv + "：場景正確");
   ok(c.report.passed && P.offers.filter((o) => o.topic === "testimony").length === (talk ? ppl : 0), name + "／" + lv + "：證詞每人一句");
   if (ppl === 5) ok(c.deck.length >= 10 && c.deck.length <= 16, name + "／" + lv + "：五人的牌組 10–16 張：" + c.deck.length);
   ok(P.rules.join("").includes("兇手說的一定是假話") === talk && !/culpritId|predicate|"positions"/.test(JSON.stringify(P)), name + "／" + lv + "：規則完整、沒有答案");

@@ -153,7 +153,7 @@ for (const pace of ["slow", "normal", "fast"]) {
   const r = room(2, { pace }), a = ex(r).turn; r.ck.run(PACE[pace].ask * 1000 - 50); ok(ex(r).turn === a, pace + "：時間還沒到"); r.ck.run(100); ok(ex(r).turn !== a, pace + "：時間到換下一位");
 }
 // 所有選項的組合都能由電腦玩完
-for (const scene of ["manor", "train", "five"]) for (const talk of [0, 1]) for (const helper of [0, 1]) for (const trade of ["simple", "advanced"]) {
+for (const scene of ["manor", "train", "five", "cruise", "island"]) for (const talk of [0, 1]) for (const helper of [0, 1]) for (const trade of ["simple", "advanced"]) {
   const r = room(1, { bots: 1 + ((talk + helper * 2) % 4), bot: "hard", level: helper ? "normal" : "hard", scene, talk, helper, trade }); let k = 0; const errs = [], ce = console.error; console.error = (e) => errs.push(e);
   while (r.status === "playing" && k++ < 6000) { if (!r.ck.step()) break; if (k % 9 === 0 && r.status === "playing") isolate(r, "對局中隔離"); } console.error = ce;
   ok(r.status === "ended" && !errs.length && ex(r).winner && view(r, r.players[0].id).answer.steps.length > 2, [scene, talk, helper, trade] + "：自動玩完，第 " + ex(r).turnNo + " 回合" + errs.join());

@@ -282,3 +282,10 @@
 .myx .rmt .mks .noimg.tx { display: inline-grid; width: calc(var(--u) * 22); height: calc(var(--u) * 22); min-width: 18px; min-height: 18px; border-radius: 50%; border: 1.5px solid var(--cuh); background: var(--pn); font-size: 13px; }
 .myx .rmt .mks .noimg.tx.mo { border-radius: 4px; }
 .myx .hr .grp .noimg { display: none; }
+/* 紫色畫面的地圖形狀：圍成一圈（下方的線把兩端接起來）、中間一處連到四周 */
+.mys .my-map.sh-ring .loop { display: flex; align-items: flex-end; justify-content: center; margin: 2px 16px 0; min-height: 34px; padding: 0 6px 5px; border: 2px solid var(--warn); border-top: 0; border-radius: 0 0 14px 14px; }
+.mys .my-map.sh-ring .loop span { font-size: 13px; line-height: 1.35; text-align: center; color: var(--warn); }
+.mys .my-map .hubs { display: grid; grid-template-columns: 1fr 8px 1fr 8px 1fr; grid-template-rows: auto 10px auto 10px auto; align-items: stretch; }
+.mys .my-map .hubs .cell { display: flex; min-width: 0; } .mys .my-map .hubs .cell .my-room { flex: 1 1 auto; min-height: 104px; }
+.mys .my-map .hubs .door { display: block; background: var(--warn); opacity: .75; } .mys .my-map .hubs .door.v { width: 6px; height: 10px; justify-self: center; } .mys .my-map .hubs .door.h { width: 8px; height: 26px; align-self: center; }
+

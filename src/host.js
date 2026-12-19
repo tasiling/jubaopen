@@ -747,7 +747,7 @@ MKHost.prototype.handle = function (a) {
         if (a.unoStack === "on" || a.unoStack === "off") room.settings.unoStack = a.unoStack;
         if (a.c13Acts === "turn" || a.c13Acts === "glass") room.settings.c13Acts = a.c13Acts;
         if (["easy", "normal", "hard"].indexOf(a.caseLevel) >= 0) room.settings.caseLevel = a.caseLevel;
-        if (a.caseScene === "manor" || a.caseScene === "train") room.settings.caseScene = a.caseScene;
+        if (["manor", "train", "cruise", "island"].indexOf(a.caseScene) >= 0) room.settings.caseScene = a.caseScene;
         if (typeof a.caseTalk === "boolean") room.settings.caseTalk = a.caseTalk;
         if (typeof a.caseHelper === "boolean") room.settings.caseHelper = a.caseHelper;
         if (a.caseTrade === "simple" || a.caseTrade === "advanced") room.settings.caseTrade = a.caseTrade;

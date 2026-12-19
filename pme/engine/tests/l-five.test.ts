@@ -157,3 +157,23 @@ test('L07 五人牌局：檔案櫃多四張，2 到 6 人都發得出來', () =>
     }
   }
 });
+
+test('L08 郵輪謎案（四人五處圍成一圈）、靜僻孤島（五人五處、山莊在中間）：世界數、相鄰規則、每級都產生得出來', async () => {
+  const { CRUISE, CRUISE_TESTIMONY_ACCOMPLICE } = await import('../world/packs/cruise.ts');
+  const { ISLAND, ISLAND_TESTIMONY_ACCOMPLICE } = await import('../world/packs/island.ts');
+  const { renderPublicRules } = await import('../clues/render.ts');
+  assert.equal(buildUniverse(CRUISE).worlds.length, 23040);
+  assert.equal(buildUniverse(CRUISE_TESTIMONY_ACCOMPLICE).worlds.length, 34560);
+  assert.equal(buildUniverse(ISLAND).worlds.length, 144000);
+  assert.equal(buildUniverse(ISLAND_TESTIMONY_ACCOMPLICE).worlds.length, 201600);
+  assert.ok(renderPublicRules(CRUISE).some((r) => r.includes('散步甲板與船首甲板')), '圍成一圈：最後一處和第一處相鄰');
+  assert.ok(renderPublicRules(ISLAND).some((r) => r.includes('山莊與碼頭') && !r.includes('碼頭與燈塔')), '山莊在中間，其他地點不相鄰');
+  // 圈：每處兩個鄰居；中間：山莊四個鄰居，其他各一個
+  const deg = (p: WorldPack, id: string): number => p.edges.filter((e) => e.includes(id)).length;
+  assert.ok(CRUISE.rooms.every((r) => deg(CRUISE, r.id) === 2));
+  assert.deepEqual(ISLAND.rooms.map((r) => deg(ISLAND, r.id)), [4, 1, 1, 1, 1]);
+  for (const pack of [CRUISE_TESTIMONY_ACCOMPLICE, ISLAND_TESTIMONY_ACCOMPLICE]) for (const d of DIFFICULTIES as readonly Difficulty[]) {
+    const r = generateCase({ packId: pack.id, packVersion: pack.version, seed: `l08-${d}`, difficulty: d, maxAttempts: 500 });
+    assert.ok(r.ok && validateCase(r.value, pack).ok, `${pack.id} ${d}`);
+  }
+});

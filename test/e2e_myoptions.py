@@ -131,6 +131,30 @@ with sync_playwright() as pw:
     b = ps[1]; tab(b, "file"); b.click('[data-a="x.look"][data-v="accomplice:any"]'); check("可能有一名" in b.inner_text(".my-file"), "檔案頁可以看共犯的線索"); measure(b, "交換線索的檔案頁 360 寬"); shot(b, "o_trade_file")
     t = st()["truth"]; accuse(b, t); b.click('[data-a="x.sel"][data-v="helper:%s"]' % t["accompliceId"]); b.click('[data-a="x.accuse"]'); check(until(lambda: all(p.locator(".mys .my-sol").count() == 1 for p in ps)), "說對五項破案，所有人看到解答"); shot(ps[2], "o_end_desk")
     for x in ps: x.context.close()
+
+    # ── 郵輪謎案（四人五處，圍成一圈）、靜僻孤島（五人五處，山莊在中間）：先用紫色畫面 ──
+    for scene, name, size, talk, shape, ppl in (("cruise", "郵輪謎案", PHONE, "1", "ring", 4), ("island", "靜僻孤島", SMALL, "", "hub", 5)):
+        ps, code = lobby([size], "mystery", [("setCaseScene", scene), ("setCaseTalk", talk), ("setCaseHelper", "1")]); a = ps[0]
+        check(name in a.inner_text("body") and ("圍成一圈" if scene == "cruise" else "山莊在中間") in a.inner_text("body"), name + "：等待室有場景說明"); shot(a, "p_lobby_" + scene)
+        start(ps, ".mys .my-offer")
+        P = a.evaluate("() => window.MK_UI.S().party")
+        check(a.locator(".myx").count() == 0 and len(P["people"]) == ppl and len(P["rooms"]) == 5 and P["scene"].startswith(name), name + "：紫色畫面、%d 個人、五處" % ppl)
+        for _ in range(5):
+            n = a.locator(".mys .my-got li").count(); a.locator(".mys .my-offer:not([disabled])").first.click(); a.locator(".mys .my-offer.on").click(); until(lambda: a.locator(".mys .my-got li").count() == n + 1)
+        check(a.locator(".mys .my-got li").count() == 5, name + "：取得五條線索"); measure(a, name + " 線索頁"); shot(a, "p_clues_" + scene)
+        tab(a, "note"); rows = ppl * 2 + (1 if ppl == 4 else 0) + 1
+        check(a.locator(".mys .my-tbl .my-c").count() == rows * 5, name + "：筆記 %d 列 × 五處" % rows); measure(a, name + " 筆記頁"); shot(a, "p_notes_" + scene)
+        tab(a, "file"); check(a.locator(".mys .my-map.sh-" + shape).count() == 1 and a.locator(".mys .my-map .my-room").count() == 5, name + "：地圖畫成" + ("一圈" if shape == "ring" else "山莊在中間"))
+        if shape == "ring": check("也相連" in a.inner_text(".mys .my-map .loop"), "圍成一圈：寫出兩端相連")
+        else: check(a.locator(".mys .my-map .hubs .door").count() == 4, "山莊連到四處")
+        measure(a, name + " 檔案頁"); shot(a, "p_file_" + scene)
+        t = R(a, "r.ms.file.truth"); accuse(a, t); a.click('[data-a="x.sel"][data-v="helper:%s"]' % t["accompliceId"]); measure(a, name + " 指控"); a.click('[data-a="x.accuse"]')
+        check(until(lambda: a.locator(".my-sol").count() == 1), name + "：可以破案、看到解答"); a.context.close()
+    # 交換線索：靜僻孤島，兩人加一位電腦
+    ps, code = lobby([DESK, PHONE], "mytrade", [("setCaseScene", "island")]); start(ps, ".mys .my-who")
+    b = ps[1]; tab(b, "file"); check(b.locator(".mys .my-map.sh-hub").count() == 1 and b.locator(".mys .my-map .my-room").count() == 5, "交換線索：孤島地圖")
+    check(len(ps[0].evaluate("() => window.MK_UI.S().party.people")) == 5, "交換線索：五個人"); measure(b, "交換線索 孤島 檔案頁")
+    for x in ps: x.context.close()
     br.close()
 check(not errs, "沒有程式錯誤" + (" " + str(errs[:3]) if errs else ""))
 print("\n%s" % ("全部通過" if not fails else "失敗 %d 項：%s" % (len(fails), "；".join(fails)))); sys.exit(1 if fails else 0)

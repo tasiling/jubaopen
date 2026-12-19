@@ -258,7 +258,10 @@
   }
   function fileList(P) { var l = known(P).filter(function (c) { return c.subjects.indexOf(look) >= 0; }); return l.length ? '<ul class="cg">' + l.map(function (c) { return clueCard(P, { offerId: c.id, topic: c.topic, cost: c.cost, text: c.text }); }).join("") + "</ul>" : '<p class="em">你手上還沒有提到它的線索。</p>'; }
   // 各自調查哪些狀態用新的整頁畫面（其他狀態暫時沿用舊畫面，下一階段再換）
-  function soloFull(P) { var s = S(); return !!(P && P.kind === "mystery" && s.status === "playing" && P.step === "play" && P.mine && !P.mine.done); }
+  // 有黑銅電影風美術的場景；郵輪謎案、靜僻孤島先用原本的紫色畫面，主題介面之後再做
+  var NEW_LOOK = { manor: 1, train: 1, five: 1 };
+  function playing(P) { var s = S(); return !!(P && P.kind === "mystery" && s.status === "playing" && P.step === "play" && P.mine && !P.mine.done); }
+  function soloFull(P) { return playing(P) && !!NEW_LOOK[P.theme]; }
   // 新取得的線索：記到筆記之前一直標「新」
   function watchSolo(P) {
     var s = S(), got = P.mine ? P.mine.got : [];
@@ -344,6 +347,12 @@
   var NOTE_TIP = "點格子做記號：一下是 ✗ 排除，兩下是 ○ 確定，三下是 ？ 考慮，四下清除。系統不會自動幫你排除，筆記也只有你看得到。";
   function tourSteps(P) {
     var again = "這個教學之後可以在「規則」再看一次。";
+    if (P.kind === "mystery" && !NEW_LOOK[P.theme]) return [
+      ["取得線索", "點一張線索，再點一次就取得。取得前只看得到種類和費用；花費越少，評級越高。", "clue", ".my-offers"],
+      ["記在筆記", NOTE_TIP, "note", ".my-tbl"],
+      ["對照檔案", "點" + P.place.n + "、人物或物件，會列出手上提到它的線索。筆記標 ○ 的人和物件，會出現在地圖上。", "file", ".my-map"],
+      ["提出指控", "想通了就按「提出指控」，" + items(P) + "項都要對。這局有 " + (P.chances || 3) + " 次機會，猜錯一次降一級評級，也不會告訴你錯在哪裡；機會用完就算沒有破案。" + again, "clue", ".my-acc-go"],
+    ];
     return P.kind === "mytrade" ? [
       ["看最上面這一格", "這裡會寫現在輪到誰、你要做什麼，黃色就是輪到你。要按的按鈕都在最下面。教學時倒數照常進行，急的話可以先跳過。", "clue", ".tb-now"],
       ["輪流問，互相換", "輪到你時，問" + (P.asks > 1 ? "兩" : "一") + "個對象。別人拿出線索，你用點數相同以上的線索換；換之前只看得到點數。", "clue", ".my-who"],
@@ -373,7 +382,7 @@
     setTimeout(function () {
       if (!tour) return;
       var t = tourSteps(P)[tour - 1][3];
-      if (P.kind === "mystery") { var mn = document.getElementById("my-main"), el2 = document.querySelector(".myx " + t); if (mn && el2 && mn.contains(el2)) mn.scrollTop = Math.max(0, el2.offsetTop - mn.offsetTop - 8); return; }
+      if (P.kind === "mystery" && NEW_LOOK[P.theme]) { var mn = document.getElementById("my-main"), el2 = document.querySelector(".myx " + t); if (mn && el2 && mn.contains(el2)) mn.scrollTop = Math.max(0, el2.offsetTop - mn.offsetTop - 8); return; }
       var el = document.querySelector(".mys " + t), c = document.querySelector(".mys .my-tour"); if (!el || !c) return;
       var y = el.getBoundingClientRect().top + window.pageYOffset;
       window.scrollTo(0, tour === 1 && y < window.innerHeight - 170 ? 0 : Math.max(0, y - c.offsetHeight - 28));
@@ -405,13 +414,40 @@
     h += '<p class="small-t">你手上提到「' + esc(subj(P, look)) + "」的線索：" + (list.length ? list.length + " 張" : "還沒有") + "</p>";
     return h + (list.length ? '<ul class="my-got">' + list.map(function (c) { return row(P, c); }).join("") + "</ul>" : "") + "</div>";
   }
+  // 地圖的形狀照相鄰關係畫：排成一列、圍成一圈（兩端相連）、中間一處連到四周
+  function shapeOf(P) {
+    var R = P.rooms.map(function (r) { return r.id; }), key = function (a, b) { return [a, b].sort().join("|"); }, E = P.edges.map(function (e) { return key(e[0], e[1]); });
+    var has = function (a, b) { return E.indexOf(key(a, b)) >= 0; }, line = R.every(function (r, i) { return !i || has(R[i - 1], r); });
+    if (line && E.length === R.length - 1) return { k: "line" };
+    if (line && E.length === R.length && R.length > 2 && has(R[R.length - 1], R[0])) return { k: "ring" };
+    var hub = R.filter(function (r) { return R.every(function (o) { return o === r || has(r, o); }); })[0];
+    if (hub && R.length === 5 && E.length === 4) return { k: "hub", c: hub };
+    return { k: "other" };
+  }
+  function roomBtn(P, r) {
+    var who = P.people.filter(function (p) { return sure("p:" + p.id + r.id); }), what = P.weapons.filter(function (w) { return sure("o:" + w.id + r.id); }), hot = sure("r:" + r.id), k = "room:" + r.id;
+    return '<button class="my-room' + (look === k ? " on" : "") + (hot ? " hot" : "") + '" data-a="x.look" data-v="' + k + '" aria-pressed="' + (look === k) + '">' + glyph(r.id) + "<b>" + esc(r.n) + "</b>" + (hot ? "<em>案發<wbr>地點</em>" : "") + who.map(function (p) { return "<span>" + esc(p.n) + "</span>"; }).join("") + what.map(function (w) { return '<span class="ob">' + esc(w.n) + "</span>"; }).join("") + (P.spare && sure("e:" + r.id) ? '<span class="no">沒有人</span>' : "") + "</button>";
+  }
+  function mapRooms(P) {
+    var sh = shapeOf(P), R = P.rooms, open = '<div class="my-map ' + P.theme + " sh-" + sh.k + '" style="--n:' + R.length + '">';
+    if (sh.k === "hub") {
+      var c = R.filter(function (r) { return r.id === sh.c; })[0], rest = R.filter(function (r) { return r.id !== sh.c; });
+      var at = [["1", "3"], ["3", "5"], ["5", "3"], ["3", "1"]]; // 上、右、下、左
+      var arm = [["2", "3", "v"], ["3", "4", "h"], ["4", "3", "v"], ["3", "2", "h"]];
+      return open + '<div class="rooms hubs">' + '<div class="cell" style="grid-row:3;grid-column:3">' + roomBtn(P, c) + "</div>" + rest.map(function (r, i) {
+        return '<i class="door ' + arm[i][2] + '" style="grid-row:' + arm[i][0] + ";grid-column:" + arm[i][1] + '"></i><div class="cell" style="grid-row:' + at[i][0] + ";grid-column:" + at[i][1] + '">' + roomBtn(P, r) + "</div>";
+      }).join("") + "</div></div>";
+    }
+    var row = R.map(function (r, i) {
+      var link = i && P.edges.some(function (e) { return e.indexOf(r.id) >= 0 && e.indexOf(R[i - 1].id) >= 0; });
+      return (i ? '<i class="' + (link ? "door" : "wall") + '"></i>' : "") + roomBtn(P, r);
+    }).join("");
+    return open + (P.theme === "manor" ? '<svg class="top" viewBox="0 0 400 46" preserveAspectRatio="none" aria-hidden="true"><path d="M2 46 52 8h296l50 38z"/><path d="M92 8V1h18v7M290 8V1h18v7"/></svg>' : "") + '<div class="rooms">' + row + "</div>" +
+      (sh.k === "ring" ? '<div class="loop"><span>' + esc(R[R.length - 1].n) + "和" + esc(R[0].n) + "也相連，" + ["", "一", "兩", "三", "四", "五", "六"][R.length] + esc(P.place.u) + "圍成一圈</span></div>" : "") + "</div>";
+  }
   function fileTab(P) {
     var kind = look.split(":")[0];
-    var h = '<h3 class="my-h">地圖</h3><div class="my-map ' + P.theme + '" style="--n:' + P.rooms.length + '">' + (P.theme === "manor" ? '<svg class="top" viewBox="0 0 400 46" preserveAspectRatio="none" aria-hidden="true"><path d="M2 46 52 8h296l50 38z"/><path d="M92 8V1h18v7M290 8V1h18v7"/></svg>' : "") + '<div class="rooms">' + P.rooms.map(function (r, i) {
-      var who = P.people.filter(function (p) { return sure("p:" + p.id + r.id); }), what = P.weapons.filter(function (w) { return sure("o:" + w.id + r.id); }), hot = sure("r:" + r.id), k = "room:" + r.id;
-      var link = i && P.edges.some(function (e) { return e.indexOf(r.id) >= 0 && e.indexOf(P.rooms[i - 1].id) >= 0; });
-      return (i ? '<i class="' + (link ? "door" : "wall") + '"></i>' : "") + '<button class="my-room' + (look === k ? " on" : "") + (hot ? " hot" : "") + '" data-a="x.look" data-v="' + k + '" aria-pressed="' + (look === k) + '">' + glyph(r.id) + "<b>" + esc(r.n) + "</b>" + (hot ? "<em>案發<wbr>地點</em>" : "") + who.map(function (p) { return "<span>" + esc(p.n) + "</span>"; }).join("") + what.map(function (w) { return '<span class="ob">' + esc(w.n) + "</span>"; }).join("") + (P.spare && sure("e:" + r.id) ? '<span class="no">沒有人</span>' : "") + "</button>";
-    }).join("") + '</div></div><p class="muted small-t">點一下' + esc(P.place.n) + "，看提到它的線索。在筆記裡標 ○ 的人和物件，會出現在圖上。</p>" + (kind === "room" ? panel(P) : "");
+    var h = '<h3 class="my-h">地圖</h3>' + mapRooms(P) + '<p class="muted small-t">點一下' + esc(P.place.n) + "，看提到它的線索。在筆記裡標 ○ 的人和物件，會出現在圖上。</p>" + (kind === "room" ? panel(P) : "");
     h += '<h3 class="my-h">人物</h3><div class="my-cast">' + P.people.map(function (p) {
       var k = "person:" + p.id, at = P.rooms.filter(function (r) { return sure("p:" + p.id + r.id); })[0];
       return '<button class="my-offer' + (look === k ? " on" : "") + '" data-a="x.look" data-v="' + k + '" aria-pressed="' + (look === k) + '">' + glyph(p.id) + "<b>" + esc(p.n) + "</b><small>" + p.m.map(function (m) { return esc(by(P.motives, m)); }).join("或") + (at ? "・在" + esc(at.n) : "") + "</small></button>";
@@ -426,7 +462,7 @@
   function accuseForm(P) {
     var next = ["who", "why", "what", "where"].concat(P.helper ? ["helper"] : []).filter(function (k) { return !sel[k]; })[0], lab = function (k, t) { return '<div class="small-t' + (k === next ? " my-next" : "") + '">' + t + (k === next ? "：選一個" : "") + "</div>"; };
     var p = P.people.filter(function (x) { return x.id === sel.who; })[0], full = sel.who && sel.why && sel.what && sel.where && (!P.helper || sel.helper);
-    var h = '<div class="card my-acc"><b>提出指控</b><div class="muted small-t">' + (P.helper ? "五" : "四") + '項都要對才算破案，錯了不會告訴你哪一項錯。' + (P.kind === "mytrade" ? "指控錯誤要公開自己的一張線索，並失去下一次詢問。" : "指控錯誤會降一級評級。") + '</div>';
+    var h = '<div class="card my-acc"><b>提出指控</b><div class="muted small-t">' + (P.helper ? "五" : "四") + '項都要對才算破案，錯了不會告訴你哪一項錯。' + (P.kind === "mytrade" ? "指控錯誤要公開自己的一張線索，並失去下一次詢問。" : leftOf(P) === 1 ? "這是最後一次機會，猜錯就算沒有破案。" : "還有 " + leftOf(P) + " 次機會，猜錯一次降一級評級。") + '</div>';
     h += lab("who", "兇手") + choices("who", P.people);
     h += lab("why", "動機") + (p ? choices("why", p.m.map(function (m) { return { id: m, n: by(P.motives, m) }; })) : '<p class="muted small-t">先選兇手</p>');
     h += lab("what", "物件") + choices("what", P.weapons) + lab("where", "案發地點") + choices("where", P.rooms);
@@ -555,6 +591,54 @@
     },
   };
 
+  // ═════════ 各自調查：紫色畫面（郵輪謎案、靜僻孤島）═════════
+  // 限時：共用的倒數只顯示秒數，這裡自己顯示幾分幾秒
+  function remain(end) { var n = Math.max(0, Math.ceil((Number(end) - U().now()) / 1000)); return { n: n, t: (n >= 60 ? Math.floor(n / 60) + " 分 " : "") + (n % 60) + " 秒" }; }
+  setInterval(function () {
+    var e = document.querySelector(".mys [data-my-end]"); if (!e) return;
+    var r = remain(e.getAttribute("data-my-end"));
+    if (e.textContent !== r.t) { e.textContent = r.t; e.className = r.n <= 60 ? "low" : ""; }
+  }, 500);
+  function cluesTab(P) {
+    var m = P.mine, h = "", left = P.offers.filter(function (o) { return m.got.indexOf(o.offerId) < 0; });
+    if (left.length) {
+      h += '<h3 class="my-h">還沒取得（' + left.length + '）</h3><div class="my-offers">' + left.map(function (o) {
+        var on = pick === o.offerId;
+        return '<button class="my-offer' + (on ? " on" : "") + '" data-a="x.offer" data-v="' + o.offerId + '"' + (o.cost > m.left ? " disabled" : "") + ">" + ic(o.topic) + "<b>" + TOPIC[o.topic][0] + "</b><small>" + (on ? "再按一次取得" : "線索 " + num(o.offerId) + "・費用&nbsp;" + o.cost) + "</small></button>";
+      }).join("") + "</div>";
+    }
+    h += '<h3 class="my-h">已取得（' + m.clues.length + "）</h3>";
+    if (!m.clues.length) return h + '<p class="muted">先選一張線索。取得前只看得到種類和費用。</p>';
+    return h + '<ul class="my-got">' + m.clues.slice().reverse().map(function (c) { return "<li>" + ic(c.topic) + "<span><small>線索 " + num(c.offerId) + "・" + TOPIC[c.topic][0] + "・費用 " + c.cost + "</small>" + esc(c.text) + "</span></li>"; }).join("") + "</ul>";
+  }
+  function purpleGuide(P) {
+    var m = P.mine, spent = P.budget - m.left, o = P.offers.filter(function (x) { return x.offerId === pick; })[0], left = P.offers.length - m.got.length, ch = leftOf(P), g;
+    var money = spent > P.target ? "已經超過目標花費，評級會低一點，但還可以繼續查。" : "已花費 " + spent + "，目標是 " + P.target + " 以內。";
+    if (ask === "accuse") g = accuseGuide(P), g.i = 3;
+    else if (redo) g = { st: "may", tag: "指控不正確", title: "回頭檢查線索和筆記", sub: "不會告訴你錯在哪一項。" + (ch === 1 ? "只剩最後一次機會，" : "還有 " + ch + " 次機會，") + "找到問題再指控。", i: 1, go: tab === "note" ? null : ["tab", "看筆記", "note"] };
+    else if (settled(P)) g = { st: "go", title: "筆記都有答案了，可以提出指控", sub: items(P) + "項都要對才算破案，" + (ch === 1 ? "只剩最後一次機會" : "還有 " + ch + " 次機會") + "，送出前再核對一次。", i: 3 };
+    else if (tab === "note") g = { st: "may", title: noted() ? "繼續整理筆記" : "把線索記到格子裡", sub: "點一下 ✗ 排除，兩下 ○ 確定，三下 ？ 考慮，四下清除。", i: 1 };
+    else if (tab === "file") g = { st: "may", title: "對照地圖和人物", sub: "點" + P.place.n + "、人物或物件，看手上哪些線索提到它。", i: 2 };
+    else if (o) g = { st: "go", tag: "下一步", title: "再點一次，就取得線索 " + num(o.offerId), sub: "費用 " + o.cost + "。不想拿這張，就點別張。", i: 0 };
+    else if (!m.got.length) g = { st: "may", title: "先取得一張線索", sub: "點一張線索，再點一次就取得。", i: 0, go: tab === "clue" ? null : ["tab", "看線索", "clue"] };
+    else if (!noted()) g = { st: "may", title: "把線索記到筆記", sub: "記下確定的和可以排除的，再決定要不要拿下一張。", i: 1, go: ["tab", "開筆記", "note"] };
+    else g = { st: "may", title: left ? "取得下一張線索，或對照檔案" : "線索都到手了，開始推理", sub: left ? money : "全部線索合起來，一定推得出答案。", i: left ? 0 : 2, go: ["tab", "看檔案", "file"] };
+    if (!g.tag) g.tag = "下一步";
+    g.rail = ["線索", "筆記", "檔案", "指控"];
+    return nowBarOld(g);
+  }
+  function purpleSolo(P) {
+    var m = P.mine, s = S(), ch = leftOf(P), h = root(P);
+    h += purpleGuide(P) + tourCard(P) + others(P);
+    h += '<div class="my-stat"><span>已花費 <b>' + (P.budget - m.left) + "</b></span><span>目標 <b>" + P.target + "</b> 以內</span><span>剩餘機會 <b>" + ch + "／" + (P.chances || 3) + "</b></span>" + (P.limit && s.timerEndsAt ? '<span>剩下 <b data-my-end="' + s.timerEndsAt + '">' + remain(s.timerEndsAt).t + "</b></span>" : "") + "</div>";
+    if (ask === "accuse") return h + accuseForm(P) + "</div>";
+    if (ask === "giveup") return h + '<div class="card"><b>要直接看解答嗎？</b><div class="muted small-t">看了解答，這個案件就算沒有破案。</div><div class="row" style="margin-top:8px">' + btn("ask", "繼續調查", "", "") + btn("giveup", "看解答", null, "bad") + "</div></div></div>";
+    h += tabs([["clue", "線索"], ["note", "筆記"], ["file", "檔案"], ["rule", "規則"]]);
+    h += tab === "note" ? notesTab(P) : tab === "file" ? fileTab(P) : tab === "rule" ? rulesTab(P) : cluesTab(P);
+    h += '<div class="stick-bar my-acc-go">' + btn("ask", "提出指控（" + (ch === 1 ? "最後一次機會" : "還有 " + ch + " 次機會") + "）", "accuse", "primary") + "</div>";
+    return h + "<p>" + btn("ask", "查不出來，看解答", "giveup", "ghost small") + "</p></div>";
+  }
+
   // ═════════ 各自調查 ═════════
   function oldSolo(P) {
     var m = P.mine, s = S(), h = root(P);
@@ -579,7 +663,7 @@
         var k = m.wrong + "|" + m.done;
         if (k !== key) { if (key && m.wrong > Number(key.split("|")[0]) && !m.done) U().toast("指控不正確（第 " + m.wrong + " 次）" + (leftOf(P) === 1 ? "，只剩最後一次機會" : "，還有 " + leftOf(P) + " 次機會")), redo = true; key = k; ask = ""; }
       }
-      if (!soloFull(P)) { sheet = ""; return oldSolo(P); }
+      if (!soloFull(P)) { sheet = ""; return playing(P) ? purpleSolo(P) : oldSolo(P); }
       return soloPage(P) + accuseHtml(P) + sheetHtml(P);
     },
     click: function (a, v) {
