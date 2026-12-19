@@ -37,9 +37,8 @@ with sync_playwright() as pw:
             p.fill("#name", n); p.fill("#room", code); p.click("[data-a=join]"); p.wait_for_selector(".lobby-code", timeout=8000)
         wait_for(lambda: a.locator(".list-pl").count() == 3)
         return ps
-    def coins(p): # 輪到某人行動時是新畫面（src/masq/，金幣在 .mq-cn b），其他階段還是舊畫面
-        if p.locator(".mq-app").count(): return [int(x.inner_text().strip()) for x in p.locator(".mq-seat .mq-cn b").all()]
-        return [int(x.inner_text().replace("💰", "").strip()) for x in p.locator(".mq-seat .coins").all()]
+    def coins(p): # 化妝舞會整局都是新畫面（src/masq/）：每個人的金幣在 .mx-cn b（台上的人也算一次）
+        return [int(x.inner_text().strip()) for x in p.locator(".mx-tb [data-slot] .mx-cn b").all()]
 
     # ── 化妝舞會 ──
     ps = setup("masq")
@@ -50,28 +49,28 @@ with sync_playwright() as pw:
     a.click("[data-a=setMasqSet][data-v=classic]")
     wait_for(lambda: "經典面具" in ps[2].inner_text("#app"))
     a.click("[data-a=start]")
-    for p in ps: p.wait_for_selector(".mq-seats", timeout=8000)
-    check(all(p.locator(".mq-seats .mq-face").count() == 3 and p.locator(".mq-center .mq-face").count() == 3 for p in ps), "化妝舞會：開場大家看得到 3 人和中間 3 張面具")
+    for p in ps: p.wait_for_selector(".mx-app.p-opening", timeout=8000)
+    check(all(p.locator(".mx-tb .mx-seat .fc").count() == 3 and p.locator(".mx-tb .mx-mid .fc").count() == 3 for p in ps), "化妝舞會：開場大家看得到 3 人和中間 3 張面具")
     a.wait_for_timeout(1500); a.screenshot(path=SHOTS + "mq_open.png", full_page=True)
-    check(wait_for(lambda: all(p.locator(".mq-app .mq-seat .mq-cd").count() == 3 and p.locator(".mq-app .mq-mid .mq-cd").count() == 3 for p in ps), 12000), "化妝舞會：面具蓋起來")
+    check(wait_for(lambda: all(p.locator(".mx-app .mx-seat .mx-cd").count() == 3 and p.locator(".mx-app .mx-mid .mx-cd").count() == 3 and not p.locator(".mx-app .fc").count() for p in ps), 12000), "化妝舞會：面具蓋起來")
     check("我最後看到自己是" in ps[1].inner_text("#app"), "化妝舞會：提示自己最後看到的面具")
     for i in range(4):
-        wait_for(lambda: any(p.locator("#mqb-swap").count() for p in ps))
-        t = [p for p in ps if p.locator("#mqb-swap").count()][0]
-        if i == 0: check(t.locator("#mqb-look[disabled]").count() == 1, "化妝舞會：前 4 回合不能偷看")
-        t.click("#mqb-swap"); t.locator(".mq-seat.can").first.click(); t.click("#mqb-real" if i % 2 == 0 else "#mqb-fake")
+        wait_for(lambda: any(p.locator("#mxb-swap").count() for p in ps))
+        t = [p for p in ps if p.locator("#mxb-swap").count()][0]
+        if i == 0: check(t.locator("#mxb-look[disabled]").count() == 1, "化妝舞會：前 4 回合不能偷看")
+        t.click("#mxb-swap"); t.locator(".mx-seat.can").first.click(); t.click("#mxb-real" if i % 2 == 0 else "#mxb-fake")
         check(wait_for(lambda: "交換（或假裝交換）" in ps[(i + 1) % 3].inner_text("#app")), f"化妝舞會：第 {i + 1} 回合交換，大家看到")
         time.sleep(0.3)
-    wait_for(lambda: any(p.locator("#mqb-claim:not([disabled])").count() for p in ps))
-    t = [p for p in ps if p.locator("#mqb-claim:not([disabled])").count()][0]
+    wait_for(lambda: any(p.locator("#mxb-claim:not([disabled])").count() for p in ps))
+    t = [p for p in ps if p.locator("#mxb-claim:not([disabled])").count()][0]
     before = sum(coins(a))
-    t.click("#mqb-claim")
+    t.click("#mxb-claim")
     t.screenshot(path=SHOTS + "mq_announce.png", full_page=True)
-    t.click(".mq-op[data-v=king]"); t.click("#mqb-ann")
+    t.click(".mx-op[data-v=king]"); t.click("#mxb-ann")
     for k in range(2):
-        check(wait_for(lambda: any(p.locator("[data-a=mqClaim]").count() for p in ps)), f"化妝舞會：第 {k + 1} 位可以決定要不要反對")
-        q = [p for p in ps if p.locator("[data-a=mqClaim]").count()][0]
-        q.click("[data-a=mqClaim][data-v=\"0\"]")
+        check(wait_for(lambda: any(p.locator("#mxb-no").count() for p in ps)), f"化妝舞會：第 {k + 1} 位可以決定要不要反對")
+        q = [p for p in ps if p.locator("#mxb-no").count()][0]
+        q.click("#mxb-no")
         time.sleep(0.4)
     check(wait_for(lambda: sum(coins(a)) == before + 3), "化妝舞會：沒人反對，宣告國王的人拿 3 金幣")
     for p in ps: p.close()
