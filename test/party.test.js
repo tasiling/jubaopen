@@ -509,14 +509,27 @@ const yearSongs = () => {
   ok(ms.step === "reveal" && ms.reveal.truth.join() === b && ms.reveal.liars.length === 2, "化妝舞會：翻開面具，只有真的國王是對的");
   fire();
   ok(ms.coins[b] === 12 && ms.coins[c] === 5 && ms.coins[d] === 5 && ms.court === 2, "化妝舞會：真的國王拿 3，說謊的兩人各罰 1 到法院");
+  // 面具翻開給大家看過的人，輪到他時只能交換（或假裝交換）
+  ok(ms.turn === d && r.view(d).party.mustSwap && r.view(d).party.swapWhy === "身分已公開，只能交換" && r.view(b).party.mustSwap && !r.view(a).party.mustSwap, "化妝舞會：翻開過面具的人（宣告的人和反對的人）只能交換");
+  expectErr(() => r.act(d, "look", {}), "化妝舞會：翻開過面具的人不能偷看");
+  expectErr(() => r.act(d, "announce", { mask: "judge" }), "化妝舞會：翻開過面具的人不能宣告");
+  r.act(d, "swap", { target: c, swap: false });
+  ok(!ms.shown[d] && !ms.shown[c] && ms.shown[b] && ms.turn === a, "化妝舞會：交換（或假裝交換）之後，自己和被換的人都解除");
   // 法官拿走法院
-  r.act(d, "announce", { mask: "judge" });
-  r.act(a, "claim", { yes: false }); r.act(b, "claim", { yes: false }); r.act(c, "claim", { yes: false });
-  ok(ms.coins[d] === 7 && ms.court === 0, "化妝舞會：法官拿走法院的金幣");
-  // 13 金幣獲勝
-  r.act(a, "announce", { mask: "thief" });
+  r.act(a, "announce", { mask: "judge" });
   r.act(b, "claim", { yes: false }); r.act(c, "claim", { yes: false }); r.act(d, "claim", { yes: false });
-  ok(ms.coins[a] === 8 && ms.coins[d] === 6 && ms.coins[b] === 11, "化妝舞會：小偷從左右鄰居各拿 1");
+  ok(ms.coins[a] === 8 && ms.court === 0, "化妝舞會：法官拿走法院的金幣");
+  // 還沒被動過的人，隔了幾回合輪到他也只能交換；時間到自動假裝交換
+  ok(ms.turn === b && r.view(b).party.mustSwap, "化妝舞會：面具還沒被動過，輪到他時還是只能交換");
+  expectErr(() => r.act(b, "announce", { mask: "queen" }), "化妝舞會：身分公開的人不能宣告");
+  const cb2 = JSON.stringify(ms.card); fire();
+  ok(ms.turn === c && JSON.stringify(ms.card) === cb2 && /交換（或假裝交換）$/.test(ms.last.text) && !ms.shown[b], "化妝舞會：時間到自動假裝交換");
+  // 小偷
+  r.act(c, "announce", { mask: "thief" });
+  r.act(d, "claim", { yes: false }); r.act(a, "claim", { yes: false }); r.act(b, "claim", { yes: false });
+  ok(ms.coins[c] === 7 && ms.coins[d] === 4 && ms.coins[b] === 11, "化妝舞會：小偷從左右鄰居各拿 1");
+  // 13 金幣獲勝
+  r.act(d, "swap", { target: a, swap: false }); r.act(a, "swap", { target: d, swap: false });
   r.act(b, "announce", { mask: "queen" });
   r.act(c, "claim", { yes: false }); r.act(d, "claim", { yes: false }); r.act(a, "claim", { yes: false });
   ok(r.status === "ended" && r.winnerId === b, "化妝舞會：到 13 金幣就贏");
@@ -551,9 +564,12 @@ const yearSongs = () => {
   ok(ms.ask.kind === "confess" && ms.ask.pid === b, "化妝舞會：審判官指定的人要說出自己的面具");
   r.act(b, "ans", { mask: "king" });
   ok(ms.coins[b] === 1 && ms.coins[a] === 11, "化妝舞會：說錯了，付審判官 4 金幣");
+  ok(ms.turn === b && r.view(b).party.mustSwap && !r.view(c).party.mustSwap, "化妝舞會：被審判官翻開面具的人，下一回合只能交換");
+  expectErr(() => r.act(b, "announce", { mask: "judge" }), "化妝舞會：被審判官翻開的人不能宣告");
+  r.act(b, "swap", { target: "c1", swap: true });
   // 說謊罰到 0 金幣，遊戲結束
-  ms.coins[b] = 1;
-  r.act(b, "announce", { mask: "judge" }); r.act(c, "claim", { yes: true }); r.act(a, "claim", { yes: false });
+  ms.coins[c] = 1;
+  r.act(c, "announce", { mask: "judge" }); r.act(a, "claim", { yes: false }); r.act(b, "claim", { yes: true });
   fire();
   ok(r.status === "ended" && r.winnerId === a, "化妝舞會：有人金幣歸零，最有錢的人贏");
 }

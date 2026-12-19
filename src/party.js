@@ -3612,6 +3612,7 @@
       ms.court = 0; ms.turnNo = 0; ms.goal = MQ.goal;
       ms.turn = ms.order[0];
       ms.claim = null; ms.reveal = null; ms.ask = null; ms.queue = []; ms.fines = [];
+      ms.shown = {}; // 面具被翻開、大家都知道是誰的人：輪到他時只能交換（或假裝交換），面具被動過之後就解除
       ms.opening = true; // 一開始大家都看得到所有面具
       ms.last = null;
       this.score(room);
@@ -3649,8 +3650,12 @@
       ms.step = "over";
       return true;
     },
-    // 有人換過你的面具（或可能換過），你就不確定自己是誰了
-    blur: function (ms, slot) { if (ms.memo[slot]) ms.memo[slot].fresh = false; },
+    // 有人換過你的面具（或可能換過），你就不確定自己是誰了；大家也不再確定，所以解除「只能交換」
+    blur: function (ms, slot) { if (ms.memo[slot]) ms.memo[slot].fresh = false; if (ms.shown) delete ms.shown[slot]; },
+    // 面具翻開給大家看過：輪到他時只能交換
+    show: function (ms, id) { ms.shown = ms.shown || {}; ms.shown[id] = true; },
+    mustSwap: function (ms, id) { return ms.turnNo <= 4 || !!(ms.shown && ms.shown[id]); },
+    swapWhy: function (ms, id) { return ms.turnNo <= 4 ? "前 4 個回合只能交換" : ms.shown && ms.shown[id] ? "身分已公開，只能交換" : ""; },
     swapSlots: function (ms, a, b) { var t = ms.card[a]; ms.card[a] = ms.card[b]; ms.card[b] = t; },
     isSlot: function (ms, s) { return ms.order.indexOf(s) >= 0 || ms.center.indexOf(s) >= 0; },
     gain: function (room, id, n) { room.ms.coins[id] += n; },
@@ -3670,11 +3675,13 @@
         if (!this.isSlot(ms, t) || t === pid) fail("請選一個人或中間的面具");
         if (d.swap) this.swapSlots(ms, pid, t);
         if (d.swap) this.blur(ms, pid);
+        if (ms.shown) delete ms.shown[pid]; // 換過（或假裝換過）之後，大家就不確定了
         this.blur(ms, t);
         this.say(room, name(room, pid) + " 拿了自己和" + this.slotName(room, t) + "的面具到桌子底下，交換（或假裝交換）");
         return this.nextTurn(room);
       }
       if (ms.turnNo <= 4) fail("前 4 個回合只能交換面具");
+      if (ms.shown && ms.shown[pid]) fail("你的面具剛翻開給大家看過，這回合只能交換面具");
       if (a === "look") {
         ms.memo[pid] = { mask: ms.card[pid], fresh: true };
         this.say(room, name(room, pid) + " 偷看了自己的面具");
@@ -3698,7 +3705,7 @@
         return this.runQueue(room);
       }
       var all = [C.by].concat(C.claimers), cards = {}, self = this;
-      all.forEach(function (id) { cards[id] = ms.card[id]; ms.memo[id] = { mask: ms.card[id], fresh: true }; });
+      all.forEach(function (id) { cards[id] = ms.card[id]; ms.memo[id] = { mask: ms.card[id], fresh: true }; self.show(ms, id); });
       var truth = all.filter(function (id) { return ms.card[id] === C.mask; });
       ms.reveal = { mask: C.mask, cards: cards, truth: truth, liars: all.filter(function (id) { return truth.indexOf(id) < 0; }) };
       this.say(room, "大家翻開面具：" + all.map(function (id) { return name(room, id) + " 是" + MQ_MASKS[cards[id]].n; }).join("、"));
@@ -3787,6 +3794,7 @@
           return;
         }
         if (d.swap) { this.swapSlots(ms, pid, A.target); ms.memo[pid] = { mask: ms.card[pid], fresh: true }; }
+        if (ms.shown) delete ms.shown[pid];
         this.blur(ms, A.target);
         this.say(room, N + "：" + name(room, pid) + " 偷看了自己和" + this.slotName(room, A.target) + "的面具，然後交換（或假裝交換）");
       } else if (A.kind === "fool") {
@@ -3810,6 +3818,7 @@
         ms.memo[pid] = { mask: real, fresh: true };
         ms.reveal = { mask: d.mask, cards: {}, truth: real === d.mask ? [pid] : [], liars: real === d.mask ? [] : [pid], confess: true };
         ms.reveal.cards[pid] = real;
+        this.show(ms, pid);
         if (real === d.mask) this.say(room, name(room, pid) + " 說自己是" + MQ_MASKS[d.mask].n + "，翻開果然是！");
         else { var paid = this.take(room, pid, A.by, 4); this.say(room, name(room, pid) + " 說自己是" + MQ_MASKS[d.mask].n + "，翻開卻是" + MQ_MASKS[real].n + "，付給 " + name(room, A.by) + " " + paid + " 金幣"); }
       }
@@ -3835,7 +3844,7 @@
       }
       if (kind === "p_turn" && ms.step === "turn") {
         var targets = ms.order.filter(function (id) { return id !== ms.turn; }).concat(ms.center);
-        if (ms.turnNo <= 4) return this.act(room, ms.turn, "swap", { target: pick(targets), swap: false });
+        if (this.mustSwap(ms, ms.turn)) return this.act(room, ms.turn, "swap", { target: pick(targets), swap: false });
         return this.act(room, ms.turn, "look", {});
       }
       if (kind === "p_claim" && ms.step === "claim") return this.act(room, ms.claim.queue[ms.claim.qi], "claim", { yes: false });
@@ -3849,7 +3858,7 @@
         kind: "masq", step: ms.step, order: ms.order, turn: ms.turn, coins: ms.coins, court: ms.court, goal: ms.goal,
         masks: MQ_MASKS, setKeys: ms.setKeys, uniq: uniq, center: ms.center,
         open: ms.opening ? ms.card : null,
-        memo: ms.memo[pid] || null, mustSwap: ms.turnNo <= 4,
+        memo: ms.memo[pid] || null, mustSwap: this.mustSwap(ms, pid), swapWhy: this.swapWhy(ms, pid),
         claim: ms.claim ? { mask: ms.claim.mask, by: ms.claim.by, claimers: ms.claim.claimers, current: ms.step === "claim" ? ms.claim.queue[ms.claim.qi] : null } : null,
         reveal: ms.reveal && (ms.step === "reveal" || (ms.reveal.confess && ms.step !== "turn")) ? ms.reveal : null,
         ask: A ? { pid: A.pid, kind: A.kind, mask: A.mask } : null, myAsk: mineAsk,

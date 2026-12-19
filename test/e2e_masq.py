@@ -161,7 +161,7 @@ with sync_playwright() as pw:
             check(texts[0] == texts[1], "%d 人：真的換和假裝換，別人看到的一模一樣" % n)
             # 宣告（輪到房主，指定面具；別人依序決定）
             def claim(mask, yes=(), coins=None, court=None):
-                room(a, "r.clearTimer(); ms.claim = null; ms.reveal = null; ms.ask = null; ms.queue = []; ms.fines = []; const me = MK_UI.S().me; ms.card[me] = x.m; if (ms.setKeys.indexOf(x.m) < 0) ms.setKeys = ms.setKeys.concat([x.m]); if (x.c) ms.order.forEach((id, k) => { ms.coins[id] = x.c[k]; }); if (x.ct !== null) ms.court = x.ct; ms.turn = me; ms.turnNo = 8; Q.beginTurn(r); return 1;", dict(m=mask, c=coins, ct=court))
+                room(a, "r.clearTimer(); ms.claim = null; ms.reveal = null; ms.ask = null; ms.queue = []; ms.fines = []; ms.shown = {}; const me = MK_UI.S().me; ms.card[me] = x.m; if (ms.setKeys.indexOf(x.m) < 0) ms.setKeys = ms.setKeys.concat([x.m]); if (x.c) ms.order.forEach((id, k) => { ms.coins[id] = x.c[k]; }); if (x.ct !== null) ms.court = x.ct; ms.turn = me; ms.turnNo = 8; Q.beginTurn(r); return 1;", dict(m=mask, c=coins, ct=court))
                 a.wait_for_selector("#mxb-claim:not([disabled])"); a.click("#mxb-claim"); a.click(".mx-op[data-v=%s]" % mask); a.click("#mxb-ann")
                 until(lambda: st("return ms.step;") != "turn", 6000)
                 for _ in range(n + 2):
@@ -182,6 +182,10 @@ with sync_playwright() as pw:
             st("r.clearTimer(); Q.timer(r, 'p_reveal'); return 1;")
             check(until(lambda: coins()[host] == 8 and coins()[others[0]] == 4 and st("return ms.court;") == 1), "%d 人：國王拿 3 金幣、說謊的人付 1 金幣給法院" % n)
             check(until(lambda: all(p.locator(".fc").count() == 0 and not p.evaluate("MK_UI.S().party.reveal") for p in ps)), "%d 人：翻開結束後，大家的面具又看不到了" % n)
+            # 面具翻開給大家看過的人，輪到他時只能交換
+            st("r.clearTimer(); ms.turn = x; ms.turnNo = 8; Q.beginTurn(r); return 1;".replace("x", json.dumps(others[0]))); op = by[others[0]]
+            check(until(lambda: op.locator("#mxb-look[disabled]").count() and op.locator("#mxb-claim[disabled]").count() and "身分已公開" in op.inner_text("#mxb-look")), "%d 人：翻開過面具的人，輪到他時只能交換，按鈕寫出原因" % n)
+            op.click("#mxb-swap"); op.locator(".mx-seat.can").first.click(); op.click("#mxb-fake"); until(lambda: st("return ms.turn;") != others[0])
             # 不需要選擇的能力
             for mk, cs, ct, want in (("queen", [5] * n, 0, 7), ("judge", [5] * n, 6, 11), ("widow", [4] * n, 0, 10), ("peasant", [5] * n, 0, 6), ("thief", [5] * n, 0, 7 if n > 2 else 6)):
                 claim(mk, coins=cs, court=ct); ok = until(lambda: coins()[host] == want); check(ok, "%d 人：%s 的能力（%d 金幣）" % (n, mk, want) + ("" if ok else "：" + st("return JSON.stringify([ms.step, ms.coins[MK_UI.S().me], ms.court, ms.last && ms.last.text, r.status]);")))

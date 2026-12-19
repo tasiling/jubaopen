@@ -235,7 +235,7 @@
         return '<div class="mx-acts three sw"><button type="button" class="mx-b" id="mxb-real" data-a="x.swap" data-v="1"' + (d ? "" : " disabled") + "><span>" + (d ? two("和" + pk[0] + "交換面具", "（真的換）") : "真的換") + "</span>" + hint + '</button><button type="button" class="mx-b" id="mxb-fake" data-a="x.swap" data-v="0"' + (d ? "" : " disabled") + "><span>" + (d ? two("和" + pk[0] + "交換面具", "（假裝換）") : "假裝換") + "</span>" + hint + '</button><button type="button" class="mx-b2 bk" id="mxb-back" data-a="x.mode" data-v="">' + ic("prev") + "<span>返回</span></button></div>" +
           (d && !phone() ? '<p class="mx-lk">真的換和假裝換，在大家眼中一模一樣</p>' : "");
       }
-      var must = P.mustSwap, why = '<small class="why">前 4 個回合只能交換</small>';
+      var must = P.mustSwap, why = '<small class="why">' + esc(P.swapWhy || "前 4 個回合只能交換") + "</small>"; // 前 4 回合，或面具剛翻開給大家看過
       return '<div class="mx-acts three"><button type="button" class="mx-b" id="mxb-swap" data-a="x.mode" data-v="swap">' + img("i-swap", "bi") + '<span>交換面具</span></button><button type="button" class="mx-b" id="mxb-look" data-a="x.look"' + (must ? " disabled" : "") + ">" + (must ? '<i class="bl">' + ic("lock") + "</i>" : img("i-peek", "bi")) + "<span>偷看自己</span>" + (must ? why : "") + '</button><button type="button" class="mx-b" id="mxb-claim" data-a="x.mode" data-v="claim"' + (must ? " disabled" : "") + ">" + (must ? '<i class="bl">' + ic("lock") + "</i>" : img("i-claim", "bi")) + "<span>宣告身分</span>" + (must ? why : "") + "</button></div>";
     }
     if (ph === "claim" && C) {
