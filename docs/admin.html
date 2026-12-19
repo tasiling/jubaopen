@@ -2180,7 +2180,7 @@ class Room {
       unoStack: this.settings.unoStack || "on",
       c13Acts: this.settings.c13Acts === "glass" ? "glass" : "turn",
       caseBot: this.settings.caseBot === "hard" ? "hard" : "easy",
-      caseScene: this.settings.caseScene === "train" ? "train" : "manor",
+      caseScene: ["train", "cruise", "island"].indexOf(this.settings.caseScene) >= 0 ? this.settings.caseScene : "manor",
       caseTalk: !!this.settings.caseTalk,
       caseHelper: !!this.settings.caseHelper,
       caseTrade: this.settings.caseTrade === "advanced" ? "advanced" : "simple",
