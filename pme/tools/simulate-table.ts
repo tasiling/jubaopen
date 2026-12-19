@@ -1,7 +1,7 @@
 /** 交換線索的平衡模擬：node tools/simulate-table.ts [每種設定的局數] [人數,…] [難度,…] [hard|easy|mixed] [世界包 ID] [simple|advanced] */
 import { BUILT_IN_PACKS, DEFAULT_PACK } from '../engine/world/packs/index.ts';
 import type { Difficulty, Id } from '../engine/types.ts';
-import { generateTable, TABLE_SIZES } from '../engine/generator/table.ts';
+import { generateTable, tableSizeFor } from '../engine/generator/table.ts';
 import { createRng } from '../engine/random/seeded-rng.ts';
 import { accuse, answerAsk, askAbout, chooseOffer, startExchange } from '../engine/session/exchange.ts';
 import type { ExchangeEvent, ExchangeGame, ExchangeMode, ExchangeResult } from '../engine/session/exchange.ts';
@@ -66,7 +66,7 @@ if (import.meta.main ?? process.argv[1]?.endsWith('simulate-table.ts')) {
     const wins = Array.from({ length: n }, (_, k) => r.filter((x) => x.winner === k).length / games);
     const turns = r.map((x) => x.turns);
     const avg = (f: (x: Played) => number): string => (r.reduce((a, x) => a + f(x), 0) / games).toFixed(1);
-    const size = TABLE_SIZES[n] as { hand: number; archive: number };
+    const size = tableSizeFor(P, n) as { hand: number; archive: number };
     const byskill = skill === 'mixed' ? `｜高手勝率 ${((r.filter((x, i) => x.winner !== null && (x.winner % 2 === i % 2)).length / games) * 100).toFixed(0)}%` : '';
     console.log(`${d} ${n} 人（手牌 ${size.hand}、檔案櫃 ${size.archive}）｜回合 中位數 ${q(turns, 0.5)}，p10 ${q(turns, 0.1)}，p90 ${q(turns, 0.9)}｜成交 ${avg((x) => x.trades)}、抽牌 ${avg((x) => x.draws)}、無人回應 ${avg((x) => x.noOffers)}、錯誤指控 ${avg((x) => x.wrong)}｜未分勝負 ${r.filter((x) => x.winner === null).length}｜座位勝率 ${wins.map((w) => (w * 100).toFixed(0) + '%').join(' ')}${byskill}`);
   }

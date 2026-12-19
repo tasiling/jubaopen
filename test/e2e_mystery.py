@@ -97,6 +97,24 @@ with sync_playwright() as pw:
     check(until(lambda: a.locator(".my-sol").count() == 1) and "機會用完" in a.inner_text(".mys .head") and "空的車廂是" in a.inner_text(".my-sol"), "困難猜錯一次就用完機會，直接看解答，寫出哪一節是空的：" + a.inner_text(".mys .head")); a.locator(".mys details summary").first.click(); measure(a, "列車結算"); shot(a, "train_solution")
     for x in ps: x.context.close()
 
+    # ── 五人測試場景（不在等待室列出）：五個人、五個房間，還沒有插圖 ──
+    for size in ((360, 640), DESK):
+        urllib.request.urlopen(BASE + "/_reset"); a = page(size)
+        a.evaluate("localStorage.setItem('mk_lastMode','mystery')"); a.fill("#name", "全零"); a.click("[data-a=create]"); a.wait_for_selector(".lobby-code", timeout=9000)
+        a.click('[data-a=setCaseTalk][data-v="1"]'); until(lambda: a.locator('[data-a=setCaseTalk][data-v="1"].on').count() == 1)
+        a.evaluate("() => window.MK_TEST_ROOM((r) => { r.settings.caseScene = 'five'; })"); a.click("[data-a=start]"); a.wait_for_selector(".myx .of", timeout=20000)
+        check(a.locator('.myx .of:has-text("證詞")').count() == 5 and "五人測試場景" in a.inner_text(".myx .hd"), "五人場景：五張證詞、標題正確")
+        check(a.locator("img[src*='who-F'], img[src*='room-R'], img[src*='obj-X']").count() == 0, "還沒有插圖的就不放圖")
+        for _ in range(5): buy(a)
+        a.click('[data-a="x.tab"][data-v=note]') if size != DESK else None
+        check(a.locator(".myx .tb-r .nc").count() == 5 * 11, "筆記：五個人、五件物件、案發地點 × 五個房間")
+        measure(a, "五人筆記 %dx%d" % size); shot(a, "five_notes_%d" % size[0])
+        if size != DESK: a.click('[data-a="x.tab"][data-v=file]')
+        check(a.locator(".myx .mp .pps:not(.ob) .pp").count() == 5 and a.locator(".myx .mp .pp .noimg.tx").count() >= 10, "地圖：五個人物、沒有圖的放名字首字"); measure(a, "五人地圖 %dx%d" % size)
+        t = truth(a); accuse(a, t); check(a.locator('.acd .cwho [data-a="x.sel"]').count() == 5, "指控：五個人可以選"); measure(a, "五人指控 %dx%d" % size); shot(a, "five_accuse_%d" % size[0]); a.click('[data-a="x.accuse"]')
+        check(until(lambda: a.locator(".my-sol").count() == 1), "五人場景可以破案、看到解答")
+        a.context.close()
+
     # ── 三個人，普通：房主用電腦，其他人用手機 ──
     ps, code = setup(3, "normal", {0: DESK}); a, b, c = ps
     buy(b); buy(b); check(until(lambda: "2 張" in a.inner_text(".myx .pg tr:has-text('弟弟')")), "看得到別人取得幾條"); check(count(a) == 0, "別人的線索不會出現在我這裡")

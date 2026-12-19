@@ -9,5 +9,5 @@ for (const difficulty of DIFFICULTIES) for (const players of [2, 3, 4, 5, 6]) fo
   const r = generateTable({ packId: P.id, packVersion: P.version, seed: `export-${i}`, difficulty, maxAttempts: 500 }, players);
   if (!r.ok) throw new Error(`${difficulty} ${players} ${i}：${r.error.message}`);
   const { case: c, deal } = r.value;
-  console.log(JSON.stringify({ rulesetVersion: c.rulesetVersion, difficulty, truth: c.truth, world: c.world, clues: deal.clues, hands: deal.hands, archive: deal.archive }));
+  console.log(JSON.stringify({ packId: c.packId, rulesetVersion: c.rulesetVersion, difficulty, truth: c.truth, world: c.world, clues: deal.clues, hands: deal.hands, archive: deal.archive }));
 }

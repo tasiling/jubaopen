@@ -8,6 +8,8 @@
 依案件的 rulesetVersion 選用規則：v1 有 576 個世界；v2（物件也在房間裡）和 v3（再加證詞）有 4,608 個；
 v4（五節車廂、一節是空的）和 v5（再加證詞）有 23,040 個。
 v6–v9 依序是 v2–v5 加上共犯：可能有一名共犯，他和兇手有同一個動機，而且就在案發地點隔壁。
+五人測試世界（five-test*）：五個人、五個房間排成一列，每間一人、一件物件；v2、v3 有 144,000 個世界，v6、v7 有 236,160 個。
+五人的牌組是 10–16 張。
 """
 import itertools, json, sys
 from collections import Counter
@@ -23,7 +25,11 @@ PAIRS = [(p, m) for p in PEOPLE for m in PEOPLE[p]]
 TRAIN_PEOPLE = {"P1": ["debt", "blackmail"], "P2": ["jealousy", "blackmail"], "P3": ["grudge", "debt"], "P4": ["jealousy", "grudge"]}
 CARS = ["T1", "T2", "T3", "T4", "T5"]   # 一直線：頭等車—餐車—臥鋪車—行李車—觀景車
 LUGGAGE = ["Q1", "Q2", "Q3", "Q4"]
-ORDER = {r: i for i, r in enumerate(ROOMS)} | {r: i for i, r in enumerate(CARS)}
+# 五人測試世界
+FIVE_PEOPLE = {"F1": ["debt", "blackmail"], "F2": ["jealousy", "blackmail"], "F3": ["grudge", "debt"], "F4": ["jealousy", "grudge"], "F5": ["blackmail", "grudge"]}
+FIVE_ROOMS = ["R1", "R2", "R3", "R4", "R5"]   # 一直線
+FIVE_OBJECTS = ["X1", "X2", "X3", "X4", "X5"]
+ORDER = {r: i for i, r in enumerate(ROOMS)} | {r: i for i, r in enumerate(CARS)} | {r: i for i, r in enumerate(FIVE_ROOMS)}
 
 
 class Rules:
@@ -65,6 +71,15 @@ def train_worlds():
                     for m in TRAIN_PEOPLE[p]: yield p, m, inside[pos[p]], pos, put, None
 
 
+def five_worlds():
+    pairs = [(p, m) for p in FIVE_PEOPLE for m in FIVE_PEOPLE[p]]
+    for perm in itertools.permutations(FIVE_ROOMS):
+        pos = dict(zip(FIVE_PEOPLE, perm))
+        for perm2 in itertools.permutations(FIVE_ROOMS):
+            put = dict(zip(FIVE_OBJECTS, perm2)); inside = {r: o for o, r in put.items()}
+            for p, m in pairs: yield p, m, inside[pos[p]], pos, put, None
+
+
 def with_helper(worlds, people):
     """每個世界都展開成「沒有共犯」和「共犯是某人」：有同樣動機、在隔壁的另一個人。"""
     for p, m, w, pos, put, _ in worlds:
@@ -80,6 +95,14 @@ V2_HELPER = Rules(list(with_helper(V2.worlds, PEOPLE)), 6912, 256)
 TRAIN_HELPER = Rules(list(with_helper(TRAIN.worlds, TRAIN_PEOPLE)), 32256, 320)
 RULES = {"v1": V1, "v2": V2, "v3": V2, "v4": TRAIN, "v5": TRAIN, "v6": V2_HELPER, "v7": V2_HELPER, "v8": TRAIN_HELPER, "v9": TRAIN_HELPER}
 TESTIMONY = {"v3", "v5", "v7", "v9"}
+_five = {}
+def rules_of(c):
+    """五人測試世界要的時候才建，平常不佔記憶體"""
+    if not c.get("packId", "").startswith("five-test"): return RULES[c["rulesetVersion"]]
+    if "plain" not in _five: _five["plain"] = Rules(list(five_worlds()), 144000, 250)
+    if c["rulesetVersion"] in ("v6", "v7") and "helper" not in _five: _five["helper"] = Rules(list(with_helper(_five["plain"].worlds, FIVE_PEOPLE)), 236160, 650)
+    return _five["helper" if c["rulesetVersion"] in ("v6", "v7") else "plain"]
+def five(c): return c.get("packId", "").startswith("five-test")
 WORLDS, ANSWER, FULL, ANSWER_BITS, bits = V1.worlds, V1.answer, V1.full, V1.bits_of, V1.bits
 LEVELS = {"easy": (3, 4), "normal": (5, 6), "hard": (7, 12)}
 
@@ -106,11 +129,11 @@ def holds(q, world):
 
 
 def check(case):
-    R = RULES[case["rulesetVersion"]]; t = case["truth"]; truth = (t["culpritId"], t["motiveId"], t["weaponId"], t["crimeRoomId"], t.get("accompliceId"))
+    R = rules_of(case); t = case["truth"]; truth = (t["culpritId"], t["motiveId"], t["weaponId"], t["crimeRoomId"], t.get("accompliceId"))
     world = (truth[0], truth[1], truth[2], case["world"]["positions"], case["world"].get("objects"), truth[4])
     assert world in R.worlds and world[3][truth[0]] == truth[3], "真實世界不符公開規則"
     deck = case["deck"]; n = len(deck)
-    assert 8 <= n <= 12, "張數"
+    assert (10 <= n <= 16) if five(case) else (8 <= n <= 12), "張數"
     masks = [R.bits(c["predicate"]) for c in deck]
     assert all(holds(c["predicate"], world) for c in deck), "有假線索"
     assert all(0 < bin(m).count("1") < len(R.worlds) for m in masks) and len(set(masks)) == n, "永真或重複"
@@ -122,18 +145,32 @@ def check(case):
         for c, m in zip(deck, masks):
             if c["predicate"]["op"] != "SAID": rest &= m
         assert len({R.worlds[i][0] for i in range(len(R.worlds)) if rest >> i & 1}) > 1, "沒有證詞也能確定兇手"
-    table = [R.full] * (1 << n); cost = [0] * (1 << n)
     count_min = cost_min = 99
-    for s in range(1 << n):
-        if s:
-            low = (s & -s).bit_length() - 1
-            table[s] = table[s & (s - 1)] & masks[low]; cost[s] = cost[s & (s - 1)] + deck[low]["cost"]
-        if R.unique(table[s]):
-            count_min = min(count_min, bin(s).count("1")); cost_min = min(cost_min, cost[s])
-    assert R.unique(table[-1]) == truth, "唯一解與真相不同"
+    if n <= 12:
+        table = [R.full] * (1 << n); cost = [0] * (1 << n)
+        for s in range(1 << n):
+            if s:
+                low = (s & -s).bit_length() - 1
+                table[s] = table[s & (s - 1)] & masks[low]; cost[s] = cost[s & (s - 1)] + deck[low]["cost"]
+            if R.unique(table[s]):
+                count_min = min(count_min, bin(s).count("1")); cost_min = min(cost_min, cost[s])
+        everything = table[-1]
+    else:
+        # 張數多時不存全部子集：逐張決定拿不拿，一路往下算交集，全部 2^n 種組合都會走到
+        def walk(i, left, k, c):
+            nonlocal count_min, cost_min
+            if i == n:
+                if R.unique(left): count_min = min(count_min, k); cost_min = min(cost_min, c)
+                return
+            walk(i + 1, left, k, c); walk(i + 1, left & masks[i], k + 1, c + deck[i]["cost"])
+        walk(0, R.full, 0, 0)
+        everything = R.full
+        for m in masks: everything &= m
+    assert R.unique(everything) == truth, "唯一解與真相不同"
     r = case["report"]["minimum"]
     assert (r["minClueCount"], r["minCost"]) == (count_min, cost_min), "最小證明不同"
     lo, hi = LEVELS[case["difficulty"]]
+    if five(case) and case["difficulty"] == "hard": hi = 16
     assert lo <= count_min <= hi, "難度門檻"
     assert case["budget"] == sum(c["cost"] for c in deck), "預算"
     assert case["targetCost"] == min(cost_min + 3, case["budget"]), "目標費用"
@@ -168,7 +205,7 @@ def minimum(order, wrong, room):
 
 def check_table(t):
     """發牌結果：線索全部為真、合起來唯一解、起手沒有人能直接破案、最少張數不低於原難度、每個對象至少兩張線索提到。"""
-    R = RULES[t["rulesetVersion"]]; x = t["truth"]; truth = (x["culpritId"], x["motiveId"], x["weaponId"], x["crimeRoomId"], x.get("accompliceId"))
+    R = rules_of(t); x = t["truth"]; truth = (x["culpritId"], x["motiveId"], x["weaponId"], x["crimeRoomId"], x.get("accompliceId"))
     world = (truth[0], truth[1], truth[2], t["world"]["positions"], t["world"].get("objects"), truth[4]); assert world in R.worlds
     by = {c["id"]: c for c in t["clues"]}; masks = {i: R.bits(c["predicate"]) for i, c in by.items()}
     assert all(holds(c["predicate"], world) for c in by.values()) and len(set(masks.values())) == len(by), "有假線索或重複線索"
@@ -189,7 +226,7 @@ def check_table(t):
     order = sorted(best.values(), key=lambda v: len(v[1]))
     assert not minimum(order, wrong, LEVELS[t["difficulty"]][0] - 1), "比原難度更容易"
     said = Counter(s for c in by.values() for s in mentions(c["predicate"]))
-    w0 = R.worlds[0]; names = [("p", p) for p in w0[3]] + [("r", r) for r in (CARS if R in (TRAIN, TRAIN_HELPER) else ROOMS)] + [("o", o) for o in w0[4]] + ([("h", "any")] if w0[5] else [])
+    w0 = R.worlds[0]; names = [("p", p) for p in w0[3]] + [("r", r) for r in (CARS if R in (TRAIN, TRAIN_HELPER) else FIVE_ROOMS if five(t) else ROOMS)] + [("o", o) for o in w0[4]] + ([("h", "any")] if w0[5] else [])
     assert all(said[n] >= 2 for n in names), "有對象問了會落空"
     return t["difficulty"], len(t["hands"])
 
@@ -223,6 +260,6 @@ if __name__ == "__main__":
     for path in sys.argv[1:]:
         seen = set(); per = Counter(); answers = set()
         for line in open(path, encoding="utf-8"):
-            case = json.loads(line)["case"]; total = RULES[case["rulesetVersion"]].count; d, truth, sig = check(case)
+            case = json.loads(line)["case"]; total = rules_of(case).count; d, truth, sig = check(case)
             per[d] += 1; answers.add(truth); assert (truth, sig) not in seen, "重複案件"; seen.add((truth, sig))
         print(f"{path}：{sum(per.values())} 案全部通過 {dict(per)}，不同案件 {len(seen)}，答案覆蓋 {len(answers)}/{total}")
