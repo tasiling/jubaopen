@@ -4,12 +4,13 @@ import type { Universe } from '../world/enumerate.ts';
 import { trueClues, toClue } from '../clues/pool.ts';
 import { clueMask } from '../solver/exact.ts';
 import type { PoolEntry } from '../clues/pool.ts';
-import { exclusionPatterns, hasUniqueAnswer, hasUniqueWithin, minimumProof, poolMinimumClues } from '../solver/minimum.ts';
+import { exclusionPatterns, hasUniqueAnswer, hasUniqueWithin, minimumProof, PatternTracker, poolMinimumClues } from '../solver/minimum.ts';
 import { solveLikeHuman } from '../solver/human.ts';
 import { universeMask } from '../constraints/evaluate.ts';
 import { andInto, isSubset } from '../util/bitset.ts';
 import type { Bitset } from '../util/bitset.ts';
-import { DECK_LIMITS, DIFFICULTY_THRESHOLDS } from '../difficulty/rate.ts';
+import { deckLimitsFor, DIFFICULTY_THRESHOLDS } from '../difficulty/rate.ts';
+import type { DeckLimits } from '../difficulty/rate.ts';
 import { featuresOf } from '../versions.ts';
 
 /**
@@ -38,8 +39,8 @@ interface AssemblyProfile {
   /** 最低證明費用的範圍：太便宜或太貴的路線集中在某一種案件時，目標費用就會透露答案 */
   minCost?: number;
   maxCost?: number;
-  /** 固定張數；未設定時在 8–12 張之間隨機 */
-  size?: number;
+  /** 固定張數；max 表示這個世界包的張數上限。未設定時在張數範圍內隨機（四人 8–12、五人 10–16） */
+  size?: number | 'max';
   /** 證詞模板的權重；每人固定抽一句，不計入 maxPerTemplate。有證詞的規則版本才有 */
   testimony?: Readonly<Record<string, number>>;
 }
@@ -120,12 +121,13 @@ const DECIDES = ['accomplice_exists', 'accomplice_none', 'accomplice_either', 'a
  * 否則有共犯的案件不看證詞就知道兇手；交換線索補充線索時仍會用到）。
  * 這樣有共犯和沒有共犯的案件，線索的種類、張數、費用才會一樣，從卡背看不出來。
  */
+// 五人的世界包抽樣過：有共犯和沒有共犯的案件，最常見的最低證明費用也落在同樣的數字，所以共用
 const helperCost = (p: AssemblyProfile, d: Difficulty): number => (d === 'easy' ? 9 : d === 'normal' ? 11 : p.testimony ? 13 : 12);
 const withAccomplice = (p: AssemblyProfile, d: Difficulty): AssemblyProfile => ({
   ...p, maxProofDepth: p.maxProofDepth + 1,
   exactly: [{ ids: DECIDES, n: 1, first: true }, { ids: ['not_involved'], n: p.testimony ? 0 : 1 }, { ids: ['pair_either'], n: 1 }, { ids: ['crime_room_is'], n: d === 'easy' && !p.testimony ? 1 : 0 }],
   // 目標費用會顯示給玩家，所以同一種設定固定成同一個數字，不會透露有沒有共犯
-  ...(d === 'hard' ? { size: DECK_LIMITS.maxCards } : {}), minCost: helperCost(p, d), maxCost: helperCost(p, d),
+  ...(d === 'hard' ? { size: 'max' as const } : {}), minCost: helperCost(p, d), maxCost: helperCost(p, d),
   weights: {
     // 「某人和本案無關」已經包含「不是兇手」
     ...p.weights, culprit_not: 0, not_involved: d === 'hard' ? 1 : 2,
@@ -164,17 +166,23 @@ const MAX_WORLDS_FOR_POOL_MINIMUM = 6000;
 const poolCache = new WeakMap<Universe, Map<string, AssemblyFailure | null>>();
 
 /** 線索池層級的可行性：沒有唯一解，或最少張數已高於門檻上限時，任何牌組都不可能合格。 */
-function poolFailure(u: Universe, pool: readonly PoolEntry[], worldIndex: number, maxClues: number): AssemblyFailure | null {
+function poolFailure(u: Universe, pool: readonly PoolEntry[], worldIndex: number, maxClues: number, lim: DeckLimits): AssemblyFailure | null {
   let byWorld = poolCache.get(u);
   if (!byWorld) poolCache.set(u, (byWorld = new Map()));
   const key = `${worldIndex}|${maxClues}`;
   const hit = byWorld.get(key);
   if (hit !== undefined) return hit;
+  // 交集很快就只剩少數幾格有世界，之後只算那幾格；結果和逐格全部計算相同
   const left = universeMask(u);
-  for (const e of pool) andInto(left, e.mask);
+  let live: number[] = Array.from(left, (_, i) => i);
+  for (const e of pool) {
+    const next: number[] = [];
+    for (const i of live) { const v = (left[i] as number) & (e.mask[i] as number); left[i] = v; if (v !== 0) next.push(i); }
+    live = next;
+  }
   let out: AssemblyFailure | null = null;
   if (!hasUniqueAnswer(u, left)) out = 'POOL_HAS_NO_UNIQUE_SOLUTION';
-  else if (maxClues < DECK_LIMITS.maxCards && u.worlds.length <= MAX_WORLDS_FOR_POOL_MINIMUM && !featuresOf(u.pack.rulesetVersion).testimony && !poolMinimumClues(u, pool.map((e) => e.mask), worldIndex, maxClues)) out = 'POOL_MINIMUM_ABOVE_LIMIT';
+  else if (maxClues < lim.maxCards && u.worlds.length <= MAX_WORLDS_FOR_POOL_MINIMUM && !featuresOf(u.pack.rulesetVersion).testimony && !poolMinimumClues(u, pool.map((e) => e.mask), worldIndex, maxClues)) out = 'POOL_MINIMUM_ABOVE_LIMIT';
   byWorld.set(key, out);
   return out;
 }
@@ -183,18 +191,20 @@ export function assembleDeck(u: Universe, world: WorldState, worldIndex: number,
   const pool = trueClues(u, world);
   const answerIndex = u.answerOfWorld[worldIndex] as number;
   const { maxClues } = DIFFICULTY_THRESHOLDS.levels[difficulty];
-  let result = tryAssemble(u, pool, answerIndex, difficulty, rng);
+  const lim = deckLimitsFor(u.pack);
+  let result = tryAssemble(u, pool, answerIndex, difficulty, rng, lim);
   // 張數超過門檻的牌組，後面的評分一定會淘汰，先擋下來省時間
-  if (result.ok && maxClues < DECK_LIMITS.maxCards
+  if (result.ok && maxClues < lim.maxCards
     && !hasUniqueWithin(exclusionPatterns(u, result.deck.map((c) => clueMask(u, c)), answerIndex), maxClues)) result = { ok: false, reason: 'MINIMUM_ABOVE_LIMIT' };
   if (result.ok) return result;
-  const impossible = poolFailure(u, pool, worldIndex, maxClues);
+  const impossible = poolFailure(u, pool, worldIndex, maxClues, lim);
   return impossible ? { ok: false, reason: impossible } : result;
 }
 
-function tryAssemble(u: Universe, pool: readonly PoolEntry[], answerIndex: number, difficulty: Difficulty, rng: Rng): AssemblyResult {
+function tryAssemble(u: Universe, pool: readonly PoolEntry[], answerIndex: number, difficulty: Difficulty, rng: Rng, lim: DeckLimits): AssemblyResult {
   const threshold = DIFFICULTY_THRESHOLDS.levels[difficulty];
   const profile = (ASSEMBLY_PROFILES[u.pack.rulesetVersion] as Readonly<Record<Difficulty, AssemblyProfile>>)[difficulty];
+  const fixedSize = profile.size === 'max' ? lim.maxCards : profile.size;
 
   // 語意等價的說法（例如「不是 A」與「是 B 或 C」）只留一種，由種子決定用哪一種
   const byMask = new Map<string, PoolEntry>();
@@ -237,10 +247,13 @@ function tryAssemble(u: Universe, pool: readonly PoolEntry[], answerIndex: numbe
   let left: Bitset = universeMask(u);
   for (const s of deck) andInto(left, s.mask);
   while (!hasUniqueAnswer(u, left)) {
-    if (deck.length >= DECK_LIMITS.maxCards) return { ok: false, reason: 'NO_UNIQUE_WITHIN_CARD_LIMIT' };
+    if (deck.length >= lim.maxCards) return { ok: false, reason: 'NO_UNIQUE_WITHIN_CARD_LIMIT' };
     const now = left;
     const options = candidates.filter((e) => !deck.includes(e) && quotaLeft(e));
-    const useful = options.filter((e) => !isSubset(now, e.mask));
+    // 只看還有世界剩下的那幾格，結果和整段比對相同
+    const live: number[] = [];
+    for (let i = 0; i < now.length; i++) if (now[i] !== 0) live.push(i);
+    const useful = options.filter((e) => !live.every((i) => ((now[i] as number) & ~(e.mask[i] as number)) === 0));
     if (useful.length === 0) return { ok: false, reason: 'NO_UNIQUE_WITHIN_CARD_LIMIT' };
     const pick = useful[rng.weighted(useful.map(weightOf))] as PoolEntry;
     deck.push(pick);
@@ -257,28 +270,35 @@ function tryAssemble(u: Universe, pool: readonly PoolEntry[], answerIndex: numbe
   if (deck.length < threshold.minClues) return { ok: false, reason: 'CORE_OUTSIDE_RANGE' };
 
   // 3. 補充線索：增加替代路線，但不得讓最少卡數跌破下限，也不得讓困難案件出現過淺的捷徑
-  const acceptable = (entries: readonly PoolEntry[]): boolean => {
-    if (hasUniqueWithin(exclusionPatterns(u, entries.map((e) => e.mask), answerIndex), threshold.minClues - 1)) return false;
+  // 補卡時一張一張試，排除樣式用逐張累加的方式算，結果和整副重算相同
+  let tracker: PatternTracker | null = null;
+  const acceptable = (entries: readonly PoolEntry[], extra?: PoolEntry): boolean => {
+    const patterns = tracker && extra ? tracker.patternsWith(extra.mask) : exclusionPatterns(u, entries.map((e) => e.mask), answerIndex);
+    if (hasUniqueWithin(patterns, threshold.minClues - 1)) return false;
     if (threshold.minProofDepth === undefined) return true;
     const h = solveLikeHuman(u.pack, clues(entries));
     return !h.solved || (h.proofDepth as number) >= threshold.minProofDepth;
   };
   if (spoken.length > 0 && !acceptable(deck)) return { ok: false, reason: 'CORE_OUTSIDE_RANGE' };
-  const size = profile.size ?? Math.max(deck.length, DECK_LIMITS.minCards + rng.int(DECK_LIMITS.maxCards - DECK_LIMITS.minCards + 1));
+  const size = fixedSize ?? Math.max(deck.length, lim.minCards + rng.int(lim.maxCards - lim.minCards + 1));
   // 已被某一張卡完全涵蓋、或會完全涵蓋某一張卡的，都算同義重複，不加入
-  const overlaps = (e: PoolEntry): boolean => deck.some((d) => isSubset(d.mask, e.mask) || isSubset(e.mask, d.mask));
   let spare = candidates.filter((e) => !deck.includes(e));
+  tracker = new PatternTracker(u, answerIndex, deck.map((e) => e.mask));
+  // 留下來的候選卡已經和之前的牌比對過，之後只要和新加入的牌比對；結果和每次整副比對相同
+  let compared = 0;
   while (deck.length < size) {
-    spare = spare.filter((e) => quotaLeft(e) && !overlaps(e));
+    const fresh = deck.slice(compared);
+    compared = deck.length;
+    spare = spare.filter((e) => quotaLeft(e) && !fresh.some((d) => isSubset(d.mask, e.mask) || isSubset(e.mask, d.mask)));
     // 固定張數的先補齊
     const due = spare.filter((e) => fixed.some((x) => x.of(e) && short(x)));
     const options = due.length > 0 ? due : spare;
     if (options.length === 0) break;
     const pick = options[rng.weighted(options.map(weightOf))] as PoolEntry;
     spare = spare.filter((e) => e !== pick);
-    if (acceptable([...deck, pick])) deck.push(pick);
+    if (acceptable([...deck, pick], pick)) { deck.push(pick); tracker.add(pick.mask); }
   }
-  if (deck.length < (profile.size ?? DECK_LIMITS.minCards) || fixed.some(short)) return { ok: false, reason: 'CANNOT_FILL_DECK' };
+  if (deck.length < (fixedSize ?? lim.minCards) || fixed.some(short)) return { ok: false, reason: 'CANNOT_FILL_DECK' };
   if (spoken.length > 0) {
     // 證詞不能只是裝飾：拿掉全部證詞，就不能確定兇手是誰
     const x = universeMask(u);

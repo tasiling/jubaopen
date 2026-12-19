@@ -48,6 +48,62 @@ export function worldIndexOf(u: Universe, w: WorldState): number {
   return index.get(worldKey(w)) ?? -1;
 }
 
+/**
+ * 每個世界的欄位換成小整數，算遮罩時不必逐一比對字串。只由公開世界決定，和任何案件無關。
+ * 編號依世界包裡的列出順序；空房間取第一間沒有人的房間，和 pack.rooms.find 的結果相同。
+ */
+export interface WorldTable {
+  readonly people: readonly Id[];
+  readonly rooms: readonly Id[];
+  readonly weapons: readonly Id[];
+  readonly motives: readonly Id[];
+  readonly culprit: Uint8Array;
+  readonly motive: Uint8Array;
+  readonly weapon: Uint8Array;
+  readonly crime: Uint8Array;
+  /** 依 people 的順序，每人所在房間的編號 */
+  readonly pos: readonly Uint8Array[];
+  /** 依 weapons 的順序，每件物件所在房間的編號；物件不放在房間裡的規則版本沒有 */
+  readonly obj: readonly Uint8Array[] | undefined;
+  /** 共犯的人物編號，沒有共犯是 NONE_INDEX；沒有共犯規則的版本沒有這一欄 */
+  readonly accomplice: Uint8Array | undefined;
+  /** 第一間沒有人的房間；每間都有人時是 NONE_INDEX */
+  readonly empty: Uint8Array;
+  /** 房間編號 × 房間編號 是否相鄰 */
+  readonly adjacent: readonly (readonly boolean[])[];
+}
+export const NONE_INDEX = 255;
+const tableCache = new WeakMap<Universe, WorldTable>();
+export function worldTable(u: Universe): WorldTable {
+  const hit = tableCache.get(u);
+  if (hit) return hit;
+  const pack = u.pack, n = u.worlds.length;
+  const people = pack.people.map((p) => p.id), rooms = pack.rooms.map((r) => r.id), weapons = pack.weapons.map((w) => w.id), motives = pack.motives.map((m) => m.id);
+  const ix = (list: readonly Id[]): Map<Id, number> => new Map(list.map((x, i) => [x, i]));
+  const P = ix(people), R = ix(rooms), W = ix(weapons), M = ix(motives);
+  const at = (m: Map<Id, number>, id: Id | undefined): number => must(id === undefined ? undefined : m.get(id), `編號 ${String(id)}`);
+  const col = (): Uint8Array => new Uint8Array(n);
+  const culprit = col(), motive = col(), weapon = col(), crime = col(), empty = col();
+  const pos = people.map(col);
+  const hasObjects = u.worlds[0]?.objects !== undefined, hasHelper = u.worlds[0]?.truth.accompliceId !== undefined;
+  const obj = hasObjects ? weapons.map(col) : undefined;
+  const accomplice = hasHelper ? col() : undefined;
+  u.worlds.forEach((w, i) => {
+    culprit[i] = at(P, w.truth.culpritId); motive[i] = at(M, w.truth.motiveId); weapon[i] = at(W, w.truth.weaponId); crime[i] = at(R, w.truth.crimeRoomId);
+    let taken = 0;
+    people.forEach((p, k) => { const r = at(R, w.positions[p]); (pos[k] as Uint8Array)[i] = r; taken |= 1 << r; });
+    let e = NONE_INDEX;
+    for (let r = 0; r < rooms.length; r++) if (((taken >>> r) & 1) === 0) { e = r; break; }
+    empty[i] = e;
+    if (obj) weapons.forEach((x, k) => { (obj[k] as Uint8Array)[i] = at(R, (w.objects as Record<Id, Id>)[x]); });
+    if (accomplice) accomplice[i] = w.truth.accompliceId === NO_ACCOMPLICE ? NONE_INDEX : at(P, w.truth.accompliceId);
+  });
+  const adjacent = rooms.map((a) => rooms.map((b) => u.neighbours.get(a)?.has(b) === true));
+  const table: WorldTable = { people, rooms, weapons, motives, culprit, motive, weapon, crime, pos, obj, accomplice, empty, adjacent };
+  tableCache.set(u, table);
+  return table;
+}
+
 export function buildUniverse(pack: WorldPack): Universe {
   const hit = cache.get(pack);
   if (hit) return hit;

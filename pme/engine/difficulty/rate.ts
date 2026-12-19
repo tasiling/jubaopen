@@ -34,8 +34,15 @@ export const DIFFICULTY_THRESHOLDS: { readonly version: string; readonly levels:
   },
 };
 
-/** 牌組限制（規格書第 7 節）。 */
+/** 牌組限制（規格書第 7 節）：四人以下的世界包。 */
 export const DECK_LIMITS = { minCards: 8, maxCards: 12, minFamilies: 3 } as const;
+export type DeckLimits = { readonly minCards: number; readonly maxCards: number; readonly minFamilies: number };
+/**
+ * 五人的世界包：要排除的可能多了三十倍，困難級常要十二張以上才湊得出唯一解，所以張數範圍放大成 10–16 張。
+ * 分級門檻（最少張數、推理深度）不變；四人以下的世界包照舊。
+ */
+export const DECK_LIMITS_FIVE: DeckLimits = { minCards: 10, maxCards: 16, minFamilies: 3 };
+export const deckLimitsFor = (pack: Pick<WorldPack, 'people'> | undefined): DeckLimits => (pack && pack.people.length >= 5 ? DECK_LIMITS_FIVE : DECK_LIMITS);
 
 export interface Rating { metrics: DifficultyMetrics; minimum: MinimumProof; human: HumanSolution; proof: ProofStep[] }
 
@@ -108,8 +115,9 @@ export function judgeDifficulty(r: Pick<Rating, 'metrics' | 'minimum'>, level: D
 export function judgeDeckShape(clues: readonly Clue[], pack?: WorldPack): PmeError[] {
   const out: PmeError[] = [];
   const shape = (path: string, message: string): void => { out.push({ code: 'DECK_SHAPE', path, message }); };
-  if (clues.length < DECK_LIMITS.minCards || clues.length > DECK_LIMITS.maxCards) shape('card-count', `牌組 ${clues.length} 張，應為 ${DECK_LIMITS.minCards}–${DECK_LIMITS.maxCards} 張`);
-  if (new Set(clues.map((c) => templateOf(c.templateId).family)).size < DECK_LIMITS.minFamilies) shape('families', `模板家族少於 ${DECK_LIMITS.minFamilies} 種`);
+  const lim = deckLimitsFor(pack);
+  if (clues.length < lim.minCards || clues.length > lim.maxCards) shape('card-count', `牌組 ${clues.length} 張，應為 ${lim.minCards}–${lim.maxCards} 張`);
+  if (new Set(clues.map((c) => templateOf(c.templateId).family)).size < lim.minFamilies) shape('families', `模板家族少於 ${lim.minFamilies} 種`);
   if (!clues.some((c) => templateOf(c.templateId).category === 'indirect')) shape('indirect', '沒有位置或相鄰關係的間接線索');
   if (pack) {
     const want = featuresOf(pack.rulesetVersion).testimony ? 1 : 0;

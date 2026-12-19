@@ -5,8 +5,8 @@ import { universeMask } from '../constraints/evaluate.ts';
 import { firstBit, isSubset, popcount32, setBit } from '../util/bitset.ts';
 import type { Bitset } from '../util/bitset.ts';
 
-/** 精確枚舉全部子集的卡數上限（2^12＝4096）。 */
-export const MAX_SUBSET_CLUES = 12;
+/** 精確枚舉全部子集的卡數上限（2^16＝65,536）：四人的牌組最多 12 張，五人的牌組最多 16 張。 */
+export const MAX_SUBSET_CLUES = 16;
 
 const answerMaskCache = new WeakMap<Universe, Bitset[]>();
 /** 每個答案對應的世界遮罩。 */
@@ -40,21 +40,96 @@ export function exclusionPatterns(u: Universe, masks: readonly Bitset[], answerI
   // 張數不多時用陣列記錄出現過的樣式，比集合快很多；結果相同
   const small = masks.length <= 16 ? new Uint8Array(1 << masks.length) : null;
   const seen = new Set<number>();
+  // 每 32 個世界一組：把「卡 × 世界」的位元矩陣轉置，一次得到 32 個世界各自的樣式
+  const block = new Int32Array(32);
   for (let i = 0; i < u.words; i++) {
     const size = Math.min(32, u.worlds.length - i * 32);
-    const skip = right[i] as number;
-    for (let bit = 0; bit < size; bit++) {
-      if (((skip >>> bit) & 1) === 1) continue;
-      let pattern = 0;
-      for (let c = 0; c < masks.length; c++) if ((((masks[c] as Bitset)[i] as number) >>> bit & 1) === 0) pattern |= 1 << c;
+    let todo = ~(right[i] as number) & (size === 32 ? -1 : (1 << size) - 1);
+    if (todo === 0) continue;
+    for (let c = 0; c < 32; c++) block[c] = c < masks.length ? ~((masks[c] as Bitset)[i] as number) : 0;
+    transpose32(block);
+    while (todo !== 0) {
+      const low = todo & -todo;
+      const pattern = (block[31 - Math.clz32(low)] as number) >>> 0;
       if (small) small[pattern] = 1; else seen.add(pattern);
+      todo ^= low;
     }
   }
   if (small) for (let p = 0; p < small.length; p++) if (small[p] === 1) seen.add(p);
+  return minimalPatterns(seen);
+}
+/** 32×32 位元矩陣轉置：轉置後第 b 列的第 c 位＝轉置前第 c 列的第 b 位 */
+export function transpose32(a: Int32Array): void {
+  for (let j = 16, m = 0x0000ffff; j !== 0; j >>>= 1, m ^= m << j) {
+    for (let k = 0; k < 32; k = (k + j + 1) & ~j) {
+      const t = (((a[k] as number) >>> j) ^ (a[k + j] as number)) & m;
+      a[k] = (a[k] as number) ^ (t << j);
+      a[k + j] = (a[k + j] as number) ^ t;
+    }
+  }
+}
+/** 出現過的樣式只留最小的，其餘都被它們涵蓋；排序固定 */
+function minimalPatterns(seen: Iterable<number>): number[] {
   const all = [...seen].sort((x, y) => popcount32(x) - popcount32(y) || x - y);
   const out: number[] = [];
   for (const p of all) if (!out.some((q) => (q & p) === q)) out.push(p);
   return out;
+}
+
+/**
+ * 逐張加入線索時的排除樣式。每個「答案不同的世界」記著目前被哪些卡排除，
+ * 加一張卡、或試算「再加一張」時，只要把全部世界掃一次，不必每張卡重算。
+ * patternsWith 的結果和 exclusionPatterns(u, [已加入的卡…, extra], answerIndex) 完全相同。
+ */
+export class PatternTracker {
+  /** 每 32 個世界一格：答案不同的世界 */
+  private readonly todo: Int32Array;
+  /** 第 i 個世界目前被哪些卡排除；答案相同的世界不使用 */
+  private readonly per: Uint32Array;
+  private k = 0;
+  constructor(u: Universe, answerIndex: number, masks: readonly Bitset[] = []) {
+    if (masks.length > 30) throw new RangeError('排除樣式最多支援 30 張');
+    const right = answerMasks(u)[answerIndex] as Bitset, n = u.worlds.length;
+    this.todo = new Int32Array(u.words);
+    for (let w = 0; w < u.words; w++) { const size = Math.min(32, n - w * 32); this.todo[w] = ~(right[w] as number) & (size === 32 ? -1 : (1 << size) - 1); }
+    this.per = new Uint32Array(u.words * 32);
+    if (masks.length === 0) return;
+    // 一開始的幾張卡用轉置一次算好
+    const block = new Int32Array(32);
+    for (let w = 0; w < u.words; w++) {
+      let todo = this.todo[w] as number;
+      if (todo === 0) continue;
+      for (let c = 0; c < 32; c++) block[c] = c < masks.length ? ~((masks[c] as Bitset)[w] as number) : 0;
+      transpose32(block);
+      while (todo !== 0) { const low = todo & -todo, b = 31 - Math.clz32(low); this.per[w * 32 + b] = block[b] as number; todo ^= low; }
+    }
+    this.k = masks.length;
+  }
+  add(mask: Bitset): void {
+    if (this.k >= 30) throw new RangeError('排除樣式最多支援 30 張');
+    const bit = 1 << this.k, per = this.per, T = this.todo;
+    for (let w = 0; w < T.length; w++) {
+      let x = (T[w] as number) & ~(mask[w] as number);
+      while (x !== 0) { const low = x & -x, i = w * 32 + 31 - Math.clz32(low); per[i] = (per[i] as number) | bit; x ^= low; }
+    }
+    this.k++;
+  }
+  patternsWith(extra?: Bitset): number[] {
+    const k = this.k + (extra ? 1 : 0), bit = extra ? 1 << this.k : 0, per = this.per, T = this.todo;
+    const small = k <= 20 ? new Uint8Array(1 << k) : null;
+    const seen = new Set<number>();
+    for (let w = 0; w < T.length; w++) {
+      let todo = T[w] as number;
+      const out = extra ? ~(extra[w] as number) : 0;
+      while (todo !== 0) {
+        const low = todo & -todo, i = w * 32 + 31 - Math.clz32(low);
+        const p = ((per[i] as number) | ((out & low) !== 0 ? bit : 0)) >>> 0;
+        if (small) { if (small[p] === 0) { small[p] = 1; seen.add(p); } } else seen.add(p);
+        todo ^= low;
+      }
+    }
+    return minimalPatterns(seen);
+  }
 }
 
 /** 是否存在不超過 limit 張、就有唯一解的組合。精確搜尋，適用到 30 張。 */

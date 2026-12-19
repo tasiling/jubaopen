@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { WorldPack } from '../types.ts';
 import { MIST_HARBOR_1_0, MIST_HARBOR_1_1, MIST_HARBOR_2_0 } from '../world/packs/mist-harbor.ts';
+import { NIGHT_TRAIN } from '../world/packs/night-train.ts';
 import { buildUniverse, truthKey } from '../world/enumerate.ts';
 import { validatePack } from '../world/validate-pack.ts';
 
@@ -56,16 +57,28 @@ test('W01 規則 v2：4,608 個世界、128 個答案；每間房一件物件，
   assert.ok(buildUniverse(MIST_HARBOR_1_1).worlds.every((w) => w.objects === undefined));
 });
 
-test('W02 規則 v2 的限制：物件數等於房間數、最多四人；v1 不能用 v2 的模板', () => {
+test('W02 規則 v2 的限制：物件數等於房間數、最多五人五間；v1 不能用 v2 的模板', () => {
   const v2 = (edit: (p: any) => void): unknown => { const p = structuredClone(MIST_HARBOR_2_0) as any; edit(p); return p; };
   assert.equal(code(MIST_HARBOR_2_0), 'OK');
   assert.equal(code(v2((p) => { p.weapons.pop(); })), 'ROOM_COUNT');
   assert.equal(code(variant((p) => { p.enabledTemplates.push('object_is'); })), 'TEMPLATE_RULESET');
-  assert.equal(code(v2((p) => {
-    p.people.push({ id: 'E', name: { 'zh-Hant': '船長', en: 'the Captain' }, motives: ['debt'] });
-    p.rooms.push({ id: 'K', name: { 'zh-Hant': '廚房', en: 'the Kitchen' } }); p.edges.push(['G', 'K']);
-    p.weapons.push({ id: 'O5', name: { 'zh-Hant': '油燈', en: 'the Lamp' } });
-  })), 'TOO_LARGE');
+  const add = (p: any, n: number): void => {
+    for (let i = 0; i < n; i++) {
+      p.people.push({ id: 'E' + i, name: { 'zh-Hant': '船長' + i, en: 'the Captain ' + i }, motives: ['debt'] });
+      p.rooms.push({ id: 'K' + i, name: { 'zh-Hant': '廚房' + i, en: 'the Kitchen ' + i } }); p.edges.push([i ? 'K' + (i - 1) : 'G', 'K' + i]);
+      p.weapons.push({ id: 'O5' + i, name: { 'zh-Hant': '油燈' + i, en: 'the Lamp ' + i } });
+    }
+  };
+  assert.equal(code(v2((p) => add(p, 1))), 'OK', '五人五間可以');
+  assert.equal(code(v2((p) => add(p, 2))), 'TOO_LARGE', '六人太多');
+  // 有空房間時房間比人多一間：四人五間可以，五人六間太大
+  assert.equal(code(NIGHT_TRAIN), 'OK');
+  const train = (edit: (p: any) => void): unknown => { const p = structuredClone(NIGHT_TRAIN) as any; edit(p); return p; };
+  assert.equal(code(train((p) => {
+    p.people.push({ id: 'P5', name: { 'zh-Hant': '船長', en: 'the Captain' }, motives: ['debt'] });
+    p.rooms.push({ id: 'T6', name: { 'zh-Hant': '郵車', en: 'the Mail Car' } }); p.edges.push(['T5', 'T6']);
+    p.weapons.push({ id: 'Q5', name: { 'zh-Hant': '油燈', en: 'the Lamp' } });
+  })), 'TOO_LARGE', '五人六間太大');
 });
 
 test('W02 合法世界包通過，各種壞世界包回傳對應錯誤碼', () => {

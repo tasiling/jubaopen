@@ -10,6 +10,7 @@ import { findTemplate } from '../clues/templates.ts';
 import { bitCount, bitsetKey } from '../util/bitset.ts';
 import { canonicalJson as strictJson } from '../util/canonical-json.ts';
 import { composeCase } from '../generator/compose.ts';
+import { deckLimitsFor } from '../difficulty/rate.ts';
 
 export interface CaseVerdict { caseId: string; checks: string[] }
 
@@ -39,7 +40,8 @@ export function validateCase(input: unknown, pack: WorldPack): Result<CaseVerdic
   if (!DIFFICULTIES.includes(c.difficulty)) add('SCHEMA', '不支援的難度', 'difficulty');
   if (c.visibility !== 'PRIVATE') add('SCHEMA', '缺少私有標記', 'visibility');
   if (!isRecord(c.truth) || !isRecord(c.world) || !isRecord(c.world?.truth) || !isRecord(c.world?.positions)) add('SCHEMA', '真相或世界格式錯誤', 'world');
-  if (!Array.isArray(c.deck) || c.deck.length === 0 || c.deck.length > 12) add('SCHEMA', '牌組必須是 1–12 張', 'deck');
+  const most = deckLimitsFor(pack).maxCards;
+  if (!Array.isArray(c.deck) || c.deck.length === 0 || c.deck.length > most) add('SCHEMA', `牌組必須是 1–${most} 張`, 'deck');
   if (!Array.isArray(c.offers)) add('SCHEMA', '缺少 offer 對照', 'offers');
   if (problems.length > 0) return err(problems);
 

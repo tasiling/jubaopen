@@ -13,8 +13,12 @@ const ID_PATTERN = /^[A-Za-z][A-Za-z0-9_-]{0,63}$/;
 const VERSION_PATTERN = /^\d+\.\d+\.\d+(-[A-Za-z0-9.]+)?$/;
 /** v1 以完整枚舉求解，超過這個規模就拒絕，避免瀏覽器卡死。 */
 export const MAX_PEOPLE = 6;
-/** 物件也放在房間裡時，世界數是「人物排列 × 物件排列」，五人就有十四萬個世界，所以先限四人 */
-export const MAX_PEOPLE_V2 = 4;
+/**
+ * 物件也放在房間裡時，世界數是「人物排列 × 物件排列」：四人四間 4,608 個、四人五間 23,040 個、五人五間 144,000 個，
+ * 五人六間就有 864,000 個，瀏覽器算不動。所以人物最多五人、房間最多五間。
+ */
+export const MAX_PEOPLE_V2 = 5;
+export const MAX_ROOMS_V2 = 5;
 
 class Fail extends Error {
   readonly detail: PackError;
@@ -102,6 +106,7 @@ export function validatePack(input: unknown): Result<WorldPack, PackError> {
       fail('ROOM_COUNT', '$.weapons', `規則 ${ruleset} 要求物件數等於有人的房間數（每間剛好放一件）`);
     }
     if (features.objects === 'room' && people.length > MAX_PEOPLE_V2) fail('TOO_LARGE', '$.people', `規則 ${ruleset} 以完整枚舉求解，人物上限 ${MAX_PEOPLE_V2}`);
+    if (features.objects === 'room' && rooms.length > MAX_ROOMS_V2) fail('TOO_LARGE', '$.rooms', `規則 ${ruleset} 以完整枚舉求解，房間上限 ${MAX_ROOMS_V2}`);
     if (features.accomplice && people.some((x) => x.id === NO_ACCOMPLICE)) fail('SCHEMA', '$.people', `人物 ID 不能是保留字 ${NO_ACCOMPLICE}`);
     people.forEach((person, i) => {
       const path = `$.people[${i}].motives`;

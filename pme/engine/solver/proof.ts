@@ -2,6 +2,8 @@ import type { Clue, Fact, PmeError, ProofStep, Result, WorldState } from '../typ
 import { err, ok } from '../types.ts';
 import { answerFieldsOf } from '../versions.ts';
 import type { Universe } from '../world/enumerate.ts';
+import { NONE_INDEX, worldTable } from '../world/enumerate.ts';
+import { NO_ACCOMPLICE } from '../types.ts';
 import { clueMask, solve } from './exact.ts';
 import { universeMask } from '../constraints/evaluate.ts';
 import { andInto, bitCount, isSubset, setBit } from '../util/bitset.ts';
@@ -28,10 +30,61 @@ function factHolds(f: Fact, w: WorldState, u: Universe): boolean {
   if (actual === undefined) throw new Error(`無法判定的事實：${JSON.stringify(f)}`);
   return (actual === f.value) === (f.op === 'IS');
 }
-export function factMask(f: Fact, u: Universe): Bitset {
+/**
+ * 用世界的整數表算事實的遮罩。名稱不在世界包裡、或這一欄在某些世界沒有值（會丟出錯誤）時回傳 null，改走逐世界判定。
+ * 測試會和逐世界判定的結果比對。
+ */
+function fastFactMask(f: Fact, u: Universe): Bitset | null {
+  const t = worldTable(u), n = u.worlds.length, m = new Uint32Array(u.words);
+  const want = f.op === 'IS';
+  const id = (list: readonly string[], x: string | undefined): number => (x === undefined ? -1 : list.indexOf(x));
+  const by = (col: Uint8Array | undefined, v: number): Bitset | null => {
+    if (!col) return null;
+    // 值不在世界包裡：IS 全部不成立、NOT 全部成立
+    for (let i = 0; i < n; i++) if ((v >= 0 && col[i] === v) === want) m[i >>> 5] = (m[i >>> 5] as number) | (1 << (i & 31));
+    return m;
+  };
+  switch (f.field) {
+    case 'culprit': return by(t.culprit, id(t.people, f.value));
+    case 'motive': return by(t.motive, id(t.motives, f.value));
+    case 'weapon': return by(t.weapon, id(t.weapons, f.value));
+    case 'crimeRoom': return by(t.crime, id(t.rooms, f.value));
+    case 'position': { const a = id(t.people, f.subject); return a < 0 ? null : by(t.pos[a], id(t.rooms, f.value)); }
+    case 'object': { const w = id(t.weapons, f.subject); return !t.obj || w < 0 ? null : by(t.obj[w], id(t.rooms, f.value)); }
+    case 'accomplice': return by(t.accomplice, f.value === NO_ACCOMPLICE ? NONE_INDEX : id(t.people, f.value));
+    case 'emptyRoom': {
+      // 每間都有人的世界沒有空房間，逐世界判定會丟出錯誤，交給它處理
+      for (let i = 0; i < n; i++) if (t.empty[i] === NONE_INDEX) return null;
+      return by(t.empty, id(t.rooms, f.value));
+    }
+    case 'pair': {
+      const [a, b, ...rest] = f.value.split(':');
+      const pa = id(t.people, a), mb = id(t.motives, b);
+      if (rest.length > 0 || pa < 0 || mb < 0) return null;
+      for (let i = 0; i < n; i++) if ((t.culprit[i] === pa && t.motive[i] === mb) === want) m[i >>> 5] = (m[i >>> 5] as number) | (1 << (i & 31));
+      return m;
+    }
+  }
+  return null;
+}
+/** 逐世界判定（參考實作，也是例外情況的備用路徑）。 */
+export function factMaskByFiltering(f: Fact, u: Universe): Bitset {
   const m = new Uint32Array(u.words);
   u.worlds.forEach((w, i) => { if (factHolds(f, w, u)) setBit(m, i); });
   return m;
+}
+const factCache = new WeakMap<Universe, Map<string, Bitset>>();
+/** 同一個事實在同一個宇宙只算一次；回傳值視為唯讀 */
+function cachedFactMask(f: Fact, u: Universe): Bitset {
+  let byKey = factCache.get(u);
+  if (!byKey) factCache.set(u, (byKey = new Map()));
+  const k = `${f.op}|${f.field}|${f.subject ?? ''}|${f.value}`;
+  let m = byKey.get(k);
+  if (!m) byKey.set(k, (m = fastFactMask(f, u) ?? factMaskByFiltering(f, u)));
+  return m;
+}
+export function factMask(f: Fact, u: Universe): Bitset {
+  return cachedFactMask(f, u).slice();
 }
 
 /**
@@ -44,13 +97,7 @@ export function checkProof(u: Universe, clues: readonly Clue[], steps: readonly 
   const bad = (code: ProofErrorCode, step: string, message: string) => err<ProofError>({ code, path: step, message });
   const clueById = new Map(clues.map((c) => [c.id, c]));
   const done = new Map<string, ProofStep>();
-  const masks = new Map<string, Bitset>();
-  const maskOf = (f: Fact): Bitset => {
-    const k = `${f.op}|${f.field}|${f.subject ?? ''}|${f.value}`;
-    let m = masks.get(k);
-    if (!m) masks.set(k, (m = factMask(f, u)));
-    return m;
-  };
+  const maskOf = (f: Fact): Bitset => cachedFactMask(f, u);
   for (const s of steps) {
     if (done.has(s.id)) return bad('DUPLICATE_STEP', s.id, '步驟 ID 重複');
     if (s.derivedFacts.length === 0) return bad('EMPTY_STEP', s.id, '步驟沒有結論');
