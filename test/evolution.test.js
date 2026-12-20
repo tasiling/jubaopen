@@ -152,7 +152,7 @@ const can = (x, A, V) => { const q = M.needIgnore(x.ms, x.a, A, x.ms.P[x.b].sp.i
   act(x.r, x.a, "eat", { sp: "C", owner: x.b, target: "V" });
   ok(C.food === 2 && V.pop === 2 && V.food === 2 && B.bag === 1, "拿到和獵物體型一樣多的肉；多吃的食物還是算分");
   ok(x.ms.scrap === 1 && B.hand.length === 1, "留下 1 塊殘骸，被獵捕的人抽 1 張牌");
-  ok(can(x, C, V) === null && /躲起來/.test(M.whyNot(x.ms, x.a, C, x.b, V)), "同一個物種一回合只會被獵捕一次");
+  ok(can(x, C, V) === null && /已躲藏/.test(M.whyNot(x.ms, x.a, C, x.b, V)), "同一個物種一回合只會被獵捕一次");
   x.again(); act(x.r, x.a, "eat", { sp: "C", scrap: 1 }); ok(C.food === 3 && x.ms.scrap === 0, "肉食動物也能吃殘骸");
   x.again(); const h0 = B.hand.length; act(x.r, x.a, "eat", { sp: "C", owner: x.b, target: "W" });
   ok(!B.sp.some((s) => s.id === "W") && B.hand.length >= h0 + 3, "獵物滅絕：補償 1 張，加上 2 個特性抽 2 張");
@@ -163,7 +163,7 @@ const can = (x, A, V) => { const q = M.needIgnore(x.ms, x.a, A, x.ms.P[x.b].sp.i
   const v = M.view(x.r, x.a); ok(v.targets.C.length === 3 && v.targets.C.some((t) => t.t === "C2" && t.o === x.a), "畫面列出目標，自己的物種也算");
   act(x.r, x.a, "eat", { sp: "C", owner: x.b, target: "W" }); ok(C.food === 1 && W.pop === 2 && x.ms.scrap === 0 && x.ms.P[x.b].hand.length === 0, "斷尾：族群不變，對方只拿到 1 塊肉");
   x.again(); act(x.r, x.a, "eat", { sp: "C", owner: x.b, target: "V" }); ok(x.ms.report ? true : V.pop === 1, "毒腺：族群還是 -1");
-  ok(x.r.log.some((l) => /中了毒/.test(l.text)), "毒腺：寫出中毒");
+  ok(x.r.log.some((l) => /中毒/.test(l.text)), "毒腺：寫出中毒");
 }
 {
   // 中毒後不能再獵捕，但雜食的還能吃植物；丟牌繞過防禦
