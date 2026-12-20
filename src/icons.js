@@ -566,6 +566,19 @@
       '<path d="M22 10 L14 22 H27 Z" fill="#fff" opacity=".35"/>' + "</g>" + spark(52, 9, 6, "#fff3a8") + spark(10, 30, 3.5, "#c2fbff");
   })();
   // ── 花磚物語：斜放的磁磚拼花 ──
+  // 現代藝術：拍賣槌敲在一幅抽象畫前面
+  I.modernart = (function () {
+    return '<g ' + SH + '><rect x="9" y="6" width="46" height="40" rx="3" fill="' + lin("mai1", "d", [[0, "#ffe7a3"], [0.5, "#e0a72c"], [1, "#8a5a10"]]) + '"/><rect x="14" y="11" width="36" height="30" fill="#141a3a"/>' +
+      '<path d="M14 33 Q24 24 32 31 T50 27 V41 H14 Z" fill="#2f7dff"/><circle cx="38" cy="20" r="6.5" fill="#ff4fbf"/><path d="M17 15 L28 15 L22 27 Z" fill="#ffd23c"/><rect x="40" y="29" width="8" height="8" fill="#2fd47a" transform="rotate(12 44 33)"/>' +
+      '<g transform="translate(36 40) rotate(-30)"><rect x="-2.5" y="2" width="5" height="22" rx="2.5" fill="' + lin("mai2", "h", [[0, "#e0b07a"], [1, "#5b3a1e"]]) + '"/><rect x="-11" y="-6" width="22" height="10" rx="3" fill="' + lin("mai3", "d", [[0, "#e0b07a"], [0.6, "#a8743c"], [1, "#5b3a1e"]]) + '"/><rect x="-12" y="-6" width="3.5" height="10" rx="1.5" fill="#ffd23c"/><rect x="8.5" y="-6" width="3.5" height="10" rx="1.5" fill="#ffd23c"/></g></g>' + spark(56, 52, 5, "#fff3a8");
+  })();
+  // 我是大老闆：公事包＋金幣＋皇冠
+  I.boss = (function () {
+    return '<g ' + SH + '><rect x="22" y="12" width="20" height="10" rx="4" fill="none" stroke="#5b3a1e" stroke-width="4"/><rect x="6" y="20" width="52" height="34" rx="6" fill="' + lin("bsi1", "d", [[0, "#e0b07a"], [0.55, "#a8743c"], [1, "#5b3a1e"]]) + '"/>' +
+      '<rect x="6" y="32" width="52" height="4" fill="#4a2c12" opacity=".6"/><rect x="27" y="29" width="10" height="10" rx="2" fill="' + lin("bsi2", "d", [[0, "#fff3a8"], [0.5, "#ffc93c"], [1, "#c78a00"]]) + '"/>' +
+      '<circle cx="50" cy="48" r="11" fill="' + lin("bsi3", "d", [[0, "#fff3a8"], [0.5, "#ffc93c"], [1, "#c78a00"]]) + '" stroke="#8a5a00" stroke-width="1.5"/><path d="M50 41 V55 M54 44 Q50 41 47 44 Q45 47 50 48 Q55 49 53 52 Q50 55 46 52" fill="none" stroke="#8a5a00" stroke-width="2" stroke-linecap="round"/>' +
+      '<path d="M8 18 L7 6 L13 11 L18 3 L23 11 L29 6 L28 18 Z" fill="' + lin("bsi4", "d", [[0, "#fff3a8"], [0.5, "#ffc93c"], [1, "#c78a00"]]) + '"/></g>' + spark(58, 10, 4.5, "#fff3a8");
+  })();
   I.azul = (function () {
     var t = function (x, y, c1, c2, motif) { var id = "azi" + x + y; return '<g transform="translate(' + x + " " + y + ') rotate(45)"><rect x="-10" y="-10" width="20" height="20" rx="3" fill="' + lin(id, "d", [[0, c1], [1, c2]]) + '" stroke="rgba(0,0,0,.35)" stroke-width="1"/>' + motif + "</g>"; };
     return '<g ' + SH + '>' + t(32, 17, "#5b8cff", "#0b2266", '<circle r="4" fill="#e8f0ff"/>') + t(17, 32, "#fff1a0", "#c78a00", '<rect x="-4" y="-4" width="8" height="8" fill="#d6391e"/>') +
@@ -865,6 +878,14 @@
   E.az4 = azTile("az4", [[0, "#ffffff"], [0.5, "#bff3ff"], [1, "#5ec7e6"]], '<g stroke="#1f6fb8" stroke-width="2.6" stroke-linecap="round">' + [0, 60, 120].map(function (a) { return '<path d="M32 15 V49 M32 20 L28 16 M32 20 L36 16 M32 44 L28 48 M32 44 L36 48" transform="rotate(' + a + ' 32 32)"/>'; }).join("") + '</g><circle cx="32" cy="32" r="3.2" fill="#1f6fb8"/>');
   E.az1st = g('<rect x="5" y="5" width="54" height="54" rx="7" fill="' + L("az1st", WHT) + '" stroke="rgba(0,0,0,.35)" stroke-width="1.2"/><text x="32" y="44" font-family="Arial Black,Arial" font-weight="900" font-size="34" fill="#e0203e" text-anchor="middle">1</text>' + shine(17, 13, 7, 2.4, -20, 0.5));
   // 音樂賓果的道具牌：換歌卡（兩張牌加上循環箭頭）
+  // 現代藝術：拍賣槌、定價標籤、雙拍（兩個畫框）
+  E.gavel = g('<g transform="rotate(-35 32 32)"><rect x="29" y="22" width="6" height="36" rx="3" fill="' + L("gvh", BRN, "h") + '"/><rect x="16" y="10" width="32" height="15" rx="4" fill="' + L("gvb", BRN) + '"/><rect x="14" y="10" width="5" height="15" rx="2" fill="' + L("gvr", GOLD, "h") + '"/><rect x="45" y="10" width="5" height="15" rx="2" fill="' + L("gvr2", GOLD, "h") + '"/></g>' + '<rect x="8" y="52" width="26" height="7" rx="3" fill="' + L("gvs", BRN, "h") + '"/>' + shine(24, 16, 5, 2, -35, 0.5));
+  E.tag = g('<path d="M10 30 L30 10 H54 V34 L34 54 Z" fill="' + L("tg", GOLD) + '"/><circle cx="45" cy="19" r="4.5" fill="#2a1a40"/><path d="M45 19 Q58 8 60 20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>' + '<path d="M24 36 L36 24 M28 40 L40 28" stroke="#8a5a00" stroke-width="3" stroke-linecap="round"/>' + shine(28, 20, 5, 2, -45, 0.6));
+  E.frames = g('<rect x="4" y="10" width="34" height="40" rx="3" fill="' + L("fr1", GOLD) + '"/><rect x="9" y="15" width="24" height="30" fill="' + L("fr1i", CYAN) + '"/>' + '<rect x="26" y="16" width="34" height="40" rx="3" fill="' + L("fr2", GOLD) + '"/><rect x="31" y="21" width="24" height="30" fill="' + L("fr2i", PINK) + '"/><circle cx="43" cy="36" r="6" fill="#fff" opacity=".7"/>');
+  // 我是大老闆：旅行（飛機）、招募（握手）、阻止（八角形）
+  E.plane = g('<path d="M32 4 C36 4 37 10 37 16 V26 L58 38 V44 L37 38 V50 L44 56 V60 L32 57 L20 60 V56 L27 50 V38 L6 44 V38 L27 26 V16 C27 10 28 4 32 4 Z" fill="' + L("pl", WHT) + '"/><path d="M32 6 C34 6 35 10 35 14 H29 C29 10 30 6 32 6 Z" fill="' + L("plw", CYAN) + '"/>' + shine(30, 18, 1.6, 6, 0, 0.7));
+  E.handshake = g('<path d="M4 26 L16 18 L28 22 L22 30 Q26 34 32 30 L38 26 L50 36 Q52 40 48 42 L36 52 Q32 55 28 52 L10 38 Z" fill="' + L("hs1", SKIN) + '"/><path d="M60 26 L48 18 L36 22 L30 26 L40 34 L50 40 L60 34 Z" fill="' + L("hs2", [[0, "#ffd6a6"], [1, "#c77a3c"]]) + '"/>' + '<rect x="0" y="22" width="8" height="18" rx="2" fill="' + L("hsc", BLU) + '"/><rect x="56" y="22" width="8" height="18" rx="2" fill="' + L("hsc2", RED) + '"/>');
+  E.stopsign = g('<path d="M22 6 H42 L58 22 V42 L42 58 H22 L6 42 V22 Z" fill="' + L("ss", RED) + '"/><path d="M24 11 H40 L53 24 V40 L40 53 H24 L11 40 V24 Z" fill="none" stroke="#fff" stroke-width="2.4"/>' + '<rect x="18" y="29" width="28" height="7" rx="3" fill="#fff"/>' + shine(22, 16, 6, 2.5, -45, 0.5));
   E.swapcard = g('<g transform="rotate(-12 22 34)"><rect x="6" y="14" width="26" height="36" rx="5" fill="' + L("swc1", PURP) + '"/><rect x="9" y="17" width="20" height="30" rx="3" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.4"/>' + '<path d="M15 38 V26 L23 24 V35" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="13.5" cy="38" r="2.6" fill="#fff"/><circle cx="21.5" cy="35.5" r="2.6" fill="#fff"/></g>' +
     '<g transform="rotate(12 42 34)"><rect x="32" y="14" width="26" height="36" rx="5" fill="' + L("swc2", PINK) + '"/><rect x="35" y="17" width="20" height="30" rx="3" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.4"/>' + spark(45, 32, 7, "#fff3a8") + '</g>' +
     '<path d="M18 9 Q32 0 46 9" fill="none" stroke="' + L("swa", CYAN, "h") + '" stroke-width="4" stroke-linecap="round"/><path d="M42 3 L48 10 L40 12 Z" fill="#3ef2ff"/>' +

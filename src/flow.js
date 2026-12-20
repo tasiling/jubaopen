@@ -113,6 +113,8 @@
   var TURN = {
     splendor: function (P, me) { return P.turn === me && (P.step === "act" || P.step === "discard"); },
     azul: function (P, me) { return P.turn === me && P.step === "pick"; },
+    modernart: function (P, me) { var A = P.auc; return (P.step === "play" && P.turn === me) || (P.step === "dbl" && P.dbl && P.dbl.who === me) || (P.step === "fixset" && A && A.seller === me) || !!(A && P.step === "auc" && ((A.q && A.q[A.qi] === me) || (A.type === "sealed" && A.sent.indexOf(me) < 0))); },
+    boss: function (P, me) { var N = P.ng; return ((P.step === "turn" || P.step === "discard") && P.turn === me) || !!(N && (N.boss === me || (N.needYes.indexOf(me) >= 0 && N.yes[me] == null))); },
     abraca: function (P, me) { return P.step === "turn" && P.turn === me; },
     letter: play, uno: play, liarbar: play, big2: play, sevens: play, halli: play,
     clues13: function (P, me) { return P.step === "turn" && P.turn === me; },
