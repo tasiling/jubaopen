@@ -1,13 +1,13 @@
 """行距檢查：把每款遊戲各階段的畫面都量一遍，列出太擠的地方。標準寫在 src/index.html 最後面的「行距與上下間距」。
 先執行：bun test/fakefb.js 8800 /tmp/mk2dist
 用法：python3 test/spacing.py <輸出名> [玩法,玩法…]（報告和截圖在 /tmp/spacing/<輸出名>/）
-環境變數：PORT 測試站、W 手機寬度（預設 390）、STEPS 每款跑幾個階段"""
+環境變數：PORT 測試站、W 手機寬度（預設 390）、STEPS 每款跑幾個階段、AUDIT=size_audit.js 改量太小的字和按鈕"""
 import sys, time, json, os, random, urllib.request
 from playwright.sync_api import sync_playwright
 BASE = "http://localhost:" + os.environ.get("PORT", "8800"); TAG = sys.argv[1]; ONLY = sys.argv[2].split(",") if len(sys.argv) > 2 and sys.argv[2] else None
 STEPS = int(os.environ.get("STEPS", "12")); W = int(os.environ.get("W", "390"))
 OUT = "/tmp/spacing/" + TAG + "/"; os.makedirs(OUT, exist_ok=True)
-AUDIT = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "spacing_audit.js"), encoding="utf-8").read()
+AUDIT = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), os.environ.get("AUDIT", "spacing_audit.js")), encoding="utf-8").read()  # AUDIT=size_audit.js 改量字和按鈕大小
 urllib.request.urlopen(BASE + "/_reset"); random.seed(7)
 found, errs = {}, []
 def rec(p, where):

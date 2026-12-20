@@ -41,11 +41,12 @@
       if (fi.mode === "sand") P.tiles.forEach(function (t, j) { if (t.st === "flood") hot[j] = 1; });
       if (fi.mode === "heli" && fi.sel.length) P.tiles.forEach(function (t, j) { if (t.st !== "sunk" && j !== P.roles[fi.sel[0]].pos) hot[j] = 1; });
       if (P.step === "swim" && needMe) (P.swimOpts || []).forEach(function (j) { hot[j] = 1; });
-      // 島
+      // 島：地名四、五個字拆成兩行（2+2、3+2），手機上字才不用縮到看不清楚
+      var fiName = function (n) { var c = Array.from(n); return c.length < 4 ? esc(n) : esc(c.slice(0, Math.ceil(c.length / 2)).join("")) + "<br>" + esc(c.slice(Math.ceil(c.length / 2)).join("")); };
       h += '<div class="fi-island">' + P.tiles.map(function (t, j) {
         var pawns = P.roles.filter(function (X) { return X.pos === j; });
         var cls = "fi-tile st-" + t.st + (t.t ? " tr-" + t.t : "") + (t.k === "landing" ? " landing" : "") + (hot[j] ? " hot" : "") + (fi.sel.indexOf(j) >= 0 && fi.mode === "shore" ? " picked" : "") + (P.flooded.indexOf(j) >= 0 ? " just" : "");
-        var inner = t.st === "sunk" ? "" : (t.t ? '<span class="fi-tic">' + GI(FI_IC[t.t], "e") + "</span>" : t.k === "landing" ? '<span class="fi-tic">' + GI("e-heli", "e") + "</span>" : "") + "<b>" + esc(t.n) + "</b>" +
+        var inner = t.st === "sunk" ? "" : (t.t ? '<span class="fi-tic">' + GI(FI_IC[t.t], "e") + "</span>" : t.k === "landing" ? '<span class="fi-tic">' + GI("e-heli", "e") + "</span>" : "") + "<b>" + fiName(t.n) + "</b>" +
           '<span class="fi-pawns">' + pawns.map(function (X) { return '<i style="--pc:' + P.roleInfo[X.r].c + '" class="' + (X.i === P.turn ? "cur" : "") + '">' + FI_SHORT[X.r] + "</i>"; }).join("") + "</span>";
         return "<" + (hot[j] ? 'button data-a="x.tile" data-v="' + j + '"' : "div") + ' class="' + cls + '" style="grid-column:' + (t.x + 1) + ";grid-row:" + (t.y + 1) + '">' + inner + "</" + (hot[j] ? "button" : "div") + ">";
       }).join("") + "</div>";
