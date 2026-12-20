@@ -9,9 +9,9 @@
   var HAVE = { guard: 1, priest: 1, baron: 1, maid: 1, prince: 1, king: 1, countess: 1, princess: 1, jester: 1, assassin: 1, guard2: 1, cardinal: 1, baroness: 1, sycophant: 1, count: 1, constable: 1, dowager: 1, bishop: 1 };
   var IDS = { classic: [1, 2, 3, 4, 5, 6, 7, 8], premium: [10, 20, 1, 11, 2, 12, 3, 13, 4, 14, 5, 15, 6, 16, 7, 17, 8, 19] };
   var COUNT = { 1: 5, 2: 2, 3: 2, 4: 2, 5: 2, 6: 1, 7: 1, 8: 1, 10: 1, 11: 3, 12: 2, 13: 2, 14: 2, 15: 2, 16: 1, 17: 1, 19: 1, 20: 1 };
-  var TIP = { 1: "猜中對方的手牌時，對方出局。", 2: "查看一位玩家的手牌。", 3: "與一位玩家比較手牌，數字較小的出局。", 4: "直到你的下一回合，其他玩家不能指定你。", 5: "指定一位玩家棄置手牌並重新抽取，也可以選擇自己。", 6: "與一位玩家交換手牌。", 7: "手上有國王或王子時，必須打出。", 8: "打出或被棄置時，立即出局。",
-    10: "猜測一位玩家會贏得本輪，猜中時你也取得信物。", 11: "猜中對方手牌的數字時，對方出局。", 12: "指定兩位玩家交換手牌，再查看其中一位的手牌。", 13: "查看一到兩位玩家的手牌。", 14: "指定一位玩家，下一張需要選擇對象的牌必須選擇他。", 15: "沒有效果；比較手牌時，手牌數字加 1。", 16: "沒有效果；之後出局時取得信物。", 17: "與一位玩家秘密比較手牌，數字較大的出局。", 19: "猜中對方手牌的數字時，你取得信物。", 20: "沒有效果；被衛兵指定時反擊。" };
-  var TIPP = { 1: "猜中對方手牌的數字時，對方出局。", 8: "打出或被棄置時出局；比較手牌時贏過主教。" }; // 豪華版改寫的說明
+  var TIP = { 1: "猜中對方手牌，對方出局。", 2: "查看一人的手牌。", 3: "與一人比較手牌，小者出局。", 4: "直到下一回合前，不可被指定。", 5: "指定一人棄牌重抽，可選自己。", 6: "與一人交換手牌。", 7: "持有國王或王子時必須打出。", 8: "打出或被棄置時，立即出局。",
+    10: "猜測本輪贏家，猜中也得信物。", 11: "猜中對方手牌數字，對方出局。", 12: "令兩人交換手牌，再查看一人。", 13: "查看一到兩人的手牌。", 14: "指定一人；下一張選人的牌須選他。", 15: "沒有效果；比較手牌時加 1。", 16: "沒有效果；之後出局時取得信物。", 17: "與一人秘密比較手牌，大者出局。", 19: "猜中對方手牌數字，你取得信物。", 20: "沒有效果；被衛兵指定時反擊。" };
+  var TIPP = { 1: "猜中對方手牌數字，對方出局。", 8: "打出或被棄置即出局；贏過主教。" }; // 豪華版改寫的說明
   // 要選人的牌：o 選另一個人；s 選一個人（可以選自己）；o2 選一到兩個別人；s2 選剛好兩個人（可以包括自己）
   var KIND = { 1: "o", 11: "o", 2: "o", 3: "o", 6: "o", 17: "o", 19: "o", 10: "o", 13: "o2", 5: "s", 14: "s", 12: "s2" };
   function val(c) { return c % 10; }
@@ -208,7 +208,7 @@
   }
   function hand(P) {
     var my = myTurn(P), must = my && mustCountess(P);
-    if (!P.hand.length) return '<div class="hs"><div class="gone"><b>' + (P.order.indexOf(S().me) < 0 ? "你正在觀戰" : P.bye && P.bye[S().me] ? "本輪是加賽" : "你本輪已出局") + "</b><span>" + (P.order.indexOf(S().me) < 0 ? "可以觀看所有玩家出牌，但無法操作。" : P.bye && P.bye[S().me] ? "只有信物數量相同的玩家參加加賽，其他玩家可以觀戰。" : "可以繼續觀戰，下一輪會重新發牌。") + "</span></div></div>";
+    if (!P.hand.length) return '<div class="hs"><div class="gone"><b>' + (P.order.indexOf(S().me) < 0 ? "你正在觀戰" : P.bye && P.bye[S().me] ? "本輪是加賽" : "你本輪已出局") + "</b><span>" + (P.order.indexOf(S().me) < 0 ? "可以觀看所有玩家出牌，但無法操作。" : P.bye && P.bye[S().me] ? "信物相同的玩家才參加加賽，可以一起觀戰。" : "可以繼續觀戰，下一輪會重新發牌。") + "</span></div></div>";
     return '<div class="hs k' + P.hand.length + '">' + P.hand.map(function (v, i) { return bigCard(P, v, i, { btn: my, on: my && pick === i, lock: must && v !== 7, nw: my && i === 1, id: my ? "lth-" + i : "lthw-" + v + "-" + P.round + (P.last && (P.last.card === 6 || P.last.card === 12) ? "-" + P.deckCount : "") }); }).join("") + "</div>";
   }
   function mine(P) { // 我的資料。打出王子時，這一塊可以點（選自己）
@@ -262,7 +262,7 @@
   function redrawHtml(P) {
     var R = P.redraw; if (S().status !== "playing" || P.step !== "redraw" || !R || R.to !== S().me || !P.hand.length) return "";
     var c = P.hand[0], lk = sent && sent === key;
-    return '<div class="ltx lt-ly lt-lt"><span class="ve"></span><div class="le rdw" role="dialog" aria-modal="true" aria-labelledby="ltrd"><p class="k">' + ic("lock") + '只有我看得到</p><h3 id="ltrd" tabindex="-1">' + nick(R.by) + '的主教猜中了</h3><div class="lc"><span class="lf">' + face(P, c, { cls: "mid" }) + '</span></div><p class="re">' + (c === 8 ? "棄置公主會出局。是否棄置？" : "所有玩家都已知道你是 " + val(c) + " 號。<br>是否棄置並重新抽取？") + '</p><p class="mt">' + (lk ? "送出中…" : "時間到時自動保留") + timer() + '</p><div class="bs"><button type="button" class="go" id="ltr-yes" data-a="x.redraw" data-v="1"' + (lk ? " disabled" : "") + '><span>棄置並重抽</span></button><button type="button" class="go g2" id="ltr-no" data-a="x.redraw" data-v="0"' + (lk ? " disabled" : "") + "><span>保留這張</span></button></div></div></div>";
+    return '<div class="ltx lt-ly lt-lt"><span class="ve"></span><div class="le rdw" role="dialog" aria-modal="true" aria-labelledby="ltrd"><p class="k">' + ic("lock") + '只有我看得到</p><h3 id="ltrd" tabindex="-1">' + nick(R.by) + '的主教猜中了</h3><div class="lc"><span class="lf">' + face(P, c, { cls: "mid" }) + '</span></div><p class="re">' + (c === 8 ? "棄置公主會出局。是否棄置？" : "所有玩家已知道你是 " + val(c) + " 號。<br>是否棄置並重抽？") + '</p><p class="mt">' + (lk ? "送出中…" : "時間到時自動保留") + timer() + '</p><div class="bs"><button type="button" class="go" id="ltr-yes" data-a="x.redraw" data-v="1"' + (lk ? " disabled" : "") + '><span>棄置並重抽</span></button><button type="button" class="go g2" id="ltr-no" data-a="x.redraw" data-v="0"' + (lk ? " disabled" : "") + "><span>保留這張</span></button></div></div></div>";
   }
 
   // ── 這輪結束 ──
