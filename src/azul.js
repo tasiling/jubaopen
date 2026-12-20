@@ -68,8 +68,8 @@
       var ms = room.ms, P = ms.P[pid];
       if (!P) fail("你不在這局遊戲裡");
       if (ms.step !== "pick") fail(ms.step === "over" ? "遊戲結束了" : "現在不能拿磁磚");
-      if (ms.turn !== pid) fail("還沒輪到你");
-      if (a !== "take") fail("無效的動作");
+      if (ms.turn !== pid) fail("尚未輪到你");
+      if (a !== "take") fail("無效的操作");
       var color = Number(d.color), line = Number(d.line), src = String(d.src);
       if (!(color >= 0 && color < 5)) fail("選一個顏色");
       if (!(line >= -1 && line < 5)) fail("選一行，或放到地板");

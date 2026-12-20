@@ -157,7 +157,7 @@ with sync_playwright() as pw:
       r.banner = { text: "測試大字", sub: "", seq: (r.banner ? r.banner.seq : 0) + 1 }; })""")
     ok = wait_for(lambda: all(p.locator("#app .overlay .big").count() for p in ps))
     t = ps[1].inner_text("#app .overlay")
-    check(ok and "沒有人獲勝" in t and "蘑菇" in t and "獲勝！" not in t, "沒有贏家時，結算寫清楚")
+    check(ok and "無人獲勝" in t and "蘑菇" in t and "獲勝" not in t.replace("無人獲勝", ""), "沒有贏家時，結算寫清楚")
     check(not ps[1].locator("#banner").is_visible(), "結算時不會再被大字蓋住")
     close(ps)
     br.close()

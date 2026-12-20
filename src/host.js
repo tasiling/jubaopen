@@ -674,7 +674,7 @@ MKHost.prototype.checkDead = function () {
 
 MKHost.prototype.notice = function (pid, msg) {
   // 按得比畫面更新慢一步（例如別人剛好先按了）：說清楚發生什麼事，不要只寫「無效的動作」
-  if (msg === "無效的動作") msg = "這一步已經過了，請看最新的畫面";
+  if (msg === "無效的操作") msg = "此操作已失效，請查看最新畫面";
   var old = this.notices[pid];
   // 用時間當序號：換房主後也不會倒退，不然大家會收不到錯誤提示
   this.notices[pid] = { seq: Math.max(old ? old.seq + 1 : 0, Math.round(this.fb.now())), msg: msg };

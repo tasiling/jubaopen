@@ -145,7 +145,7 @@
         say(room, nm(room, pid) + " 看了解答");
         return this.check(room);
       }
-      fail("無效的動作");
+      fail("無效的操作");
     },
     timer: function (room, kind) {
       if (kind !== "my_limit" || room.ms.step !== "play") return;
@@ -328,7 +328,7 @@
       if (a === "offer") return this.put(room, PME.answerAsk(g, pack, pid, list(d.clues)));
       if (a === "swap") return this.put(room, PME.chooseOffer(g, pid, deals(d.deals)));
       if (a === "accuse") return this.put(room, PME.accuse(g, pack, pid, claim(pack, d), function (n) { return Math.floor(Math.random() * n); }));
-      fail("無效的動作");
+      fail("無效的操作");
     },
     finish: function (room) {
       var ms = room.ms, g = this.game(ms), pack = packOf(ms.file), w = ms.ex.winner;

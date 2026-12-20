@@ -80,7 +80,7 @@
     name: "年代排排站", minPlayers: 1, needsSongs: true, songLists: ["deck"],
     start: function (room) {
       var pool = shuffle(room.songs.filter(function (s) { return s.year > 1900 && s.preview; }));
-      if (pool.length < room.players.length * 3 + 5) fail("有年份和原曲片段的歌太少，請在等待室多選一些主題或歌手");
+      if (pool.length < room.players.length * 3 + 5) fail("有年份和原曲片段的歌太少，請在房間設定中多選一些主題或歌手");
       var ms = room.ms;
       ms.goal = Math.max(3, Math.min(15, Number(room.settings.questions) || 8));
       ms.deck = pool.map(function (s) { return s.id; });
@@ -154,7 +154,7 @@
         if (!left.length) this.reveal(room);
         return;
       }
-      fail("無效的動作");
+      fail("無效的操作");
     },
     okSlots: function (line, year) {
       var ok = [];
@@ -293,7 +293,7 @@
         ms.spyGuess = g;
         return this.endGame(room, sameWord(g, ms.words.civ) ? "spyguess" : "civ");
       }
-      fail("無效的動作");
+      fail("無效的操作");
     },
     toVote: function (room) {
       var ms = room.ms;
@@ -480,7 +480,7 @@
         room.addLog(name(room, pid) + " 判定這個答案算對！");
         return;
       }
-      fail("無效的動作");
+      fail("無效的操作");
     },
     toCheck: function (room) {
       var ms = room.ms;
@@ -619,7 +619,7 @@
         if (ms.step !== "hum" || pid !== ms.hummer) fail("現在不能放棄");
         return this.reveal(room);
       }
-      fail("無效的動作");
+      fail("無效的操作");
     },
     reveal: function (room) {
       var ms = room.ms, s = songById(room, ms.songId), right = 0, results = [];
@@ -727,7 +727,7 @@
         if (ms.step !== "sing" || pid !== ms.singer) fail("現在不能放棄");
         return this.result(room, false, "giveup");
       }
-      fail("無效的動作");
+      fail("無效的操作");
     },
     // 房主查完歌詞後交回結果
     checked: function (room, id, res) {
@@ -842,7 +842,7 @@
       ms.gc = [];
       ms.songs = drawNeedsSongs(room);
       ms.pool = ms.songs ? songPool(room) : drawPool(room);
-      if (ms.pool.length < 6) fail("歌名太少，請在等待室多選一些主題或歌手");
+      if (ms.pool.length < 6) fail("歌名太少，請在房間設定中多選一些主題或歌手");
       shuffle(room.players);
       room.players.forEach(function (p, i) { p.seat = i; });
       room.addLog("你畫我猜開始！每人畫 " + per + " 次" + (ms.songs ? "，題目是歌名" : ""));
@@ -924,7 +924,7 @@
         if (ms.step !== "draw" || pid !== ms.drawer) fail("現在不能放棄");
         return this.finishTurn(room);
       }
-      fail("無效的動作");
+      fail("無效的操作");
     },
     finishTurn: function (room) {
       var ms = room.ms;
@@ -967,7 +967,7 @@
       ms.songs = drawNeedsSongs(room);
       ms.pool = ms.songs ? songPool(room) : drawPool(room);
       ms.used = {};
-      if (ms.pool.length < n) fail("歌名太少，請在等待室多選一些主題或歌手");
+      if (ms.pool.length < n) fail("歌名太少，請在房間設定中多選一些主題或歌手");
       shuffle(room.players);
       room.players.forEach(function (p, i) { p.seat = i; });
       ms.order = room.players.map(function (p) { return p.id; });
@@ -1034,7 +1034,7 @@
         else { room.players.forEach(function (p) { room.scores[p.id] = 0; }); finish(room, "全部的本子都看完了！"); room.winnerId = null; }
         return;
       }
-      fail("無效的動作");
+      fail("無效的操作");
     },
     toShow: function (room) {
       var ms = room.ms;
@@ -1131,7 +1131,7 @@
     act: function (room, pid, a, d) {
       var ms = room.ms;
       if (ms.step !== "bid") fail("現在不能喊");
-      if (pid !== ms.turn) fail("還沒輪到你");
+      if (pid !== ms.turn) fail("尚未輪到你");
       if (a === "bid") {
         var qty = Math.floor(Number(d.qty)), face = Math.floor(Number(d.face));
         var err = this.validBid(room, qty, face);
@@ -1146,7 +1146,7 @@
         if (!ms.bid) fail("還沒有人喊，不能開");
         return this.open(room, pid);
       }
-      fail("無效的動作");
+      fail("無效的操作");
     },
     open: function (room, pid) {
       var ms = room.ms, b = ms.bid, wild = !ms.onesCalled && b.face !== 1, cnt = 0;
@@ -1218,7 +1218,7 @@
       var ms = room.ms;
       var pool = shuffle(room.songs.filter(function (s) { return s.year > 1900; }));
       var need = room.players.length * CARDS.hand + 30;
-      if (pool.length < need) fail("歌太少了，請在等待室多選一些主題、語言或歌手");
+      if (pool.length < need) fail("歌太少了，請在房間設定中多選一些主題、語言或歌手");
       ms.deck = pool.map(function (s) { return s.id; });
       ms.hands = {};
       room.players.forEach(function (p) { ms.hands[p.id] = ms.deck.splice(0, CARDS.hand); room.scores[p.id] = 0; });
@@ -1274,7 +1274,7 @@
         if (!waiting.length) this.reveal(room);
         return;
       }
-      fail("無效的動作");
+      fail("無效的操作");
     },
     afterPick: function (room) {
       var ms = room.ms;
@@ -1387,7 +1387,7 @@
     act: function (room, pid, a, d) {
       var ms = room.ms;
       if (a === "sing") {
-        if (ms.step !== "turn" || pid !== ms.turn) fail("還沒輪到你");
+        if (ms.step !== "turn" || pid !== ms.turn) fail("尚未輪到你");
         var title = cleanText(d.title, 30);
         if (title && ms.used.some(function (u) { return sameWord(u.title, title) || (u.song && sameWord(u.song.title, title)); })) fail("〈" + title + "〉這輪已經有人唱過了，換一首");
         var tr = d.stt && typeof d.transcript === "string" ? d.transcript.slice(0, 200) : null;
@@ -1408,10 +1408,10 @@
         return;
       }
       if (a === "giveup") {
-        if (ms.step !== "turn" || pid !== ms.turn) fail("還沒輪到你");
+        if (ms.step !== "turn" || pid !== ms.turn) fail("尚未輪到你");
         return this.eliminate(room, "放棄了");
       }
-      fail("無效的動作");
+      fail("無效的操作");
     },
     checked: function (room, id, res) {
       var ms = room.ms;
@@ -1546,7 +1546,7 @@
       var ms = room.ms;
       if (a === "flip") {
         if (ms.step !== "play") fail("等一下，正在結算");
-        if (pid !== ms.turn) fail("還沒輪到你翻牌");
+        if (pid !== ms.turn) fail("尚未輪到你翻牌");
         return this.flip(room);
       }
       if (a === "ring") {
@@ -1562,7 +1562,7 @@
         if (ms.rings.length === 1) room.later(HG.window, "ring");
         return;
       }
-      fail("無效的動作");
+      fail("無效的操作");
     },
     later: function (room, kind) { var ms = room.ms; if (kind === "ring" && ms.step === "play" && ms.rings.length) this.resolve(room); },
     resolve: function (room) {
@@ -1731,7 +1731,7 @@
         return;
       }
       if (ms.step !== "play") fail("這局已經結束了");
-      if (pid !== ms.turn) fail("還沒輪到你");
+      if (pid !== ms.turn) fail("尚未輪到你");
       if (ms.risk && ms.risk !== pid) ms.risk = null; // 下一位開始動作後就不能抓了
       var hand = ms.hands[pid];
       if (a === "play") {
@@ -1779,7 +1779,7 @@
         ms.last = { by: pid, text: name(room, pid) + " 抽了牌、不出" };
         return this.advance(room, pid, 1);
       }
-      fail("無效的動作");
+      fail("無效的操作");
     },
     takePending: function (room, pid, why) {
       var ms = room.ms, n = ms.pending, got = this.draw(ms, pid, n).length;
@@ -1850,7 +1850,7 @@
       var ms = room.ms;
       var withClip = room.songs.filter(function (s) { return s.preview; });
       ms.pool = shuffle(withClip.length >= 12 ? withClip : room.songs.slice()).map(function (s) { return s.id; });
-      if (ms.pool.length < 6) fail("歌太少，請在等待室多選一些主題或歌手");
+      if (ms.pool.length < 6) fail("歌太少，請在房間設定中多選一些主題或歌手");
       ms.used = {};
       ms.per = Math.max(1, Math.min(3, Number(room.settings.questions) || 1));
       ms.total = ms.per * room.players.length;
@@ -1945,7 +1945,7 @@
         if (pid !== ms.giver || (ms.step !== "guess" && ms.step !== "clue")) fail("現在不能放棄");
         return this.reveal(room);
       }
-      fail("無效的動作");
+      fail("無效的操作");
     },
     reveal: function (room) {
       var ms = room.ms, s = songById(room, ms.song);
@@ -1992,7 +1992,7 @@
     name: "音樂快問快答", minPlayers: 1, needsSongs: true,
     start: function (room) {
       var ms = room.ms;
-      if (room.songs.length < 12) fail("歌太少，請在等待室多選一些主題或歌手");
+      if (room.songs.length < 12) fail("歌太少，請在房間設定中多選一些主題或歌手");
       ms.total = Math.max(5, Math.min(30, Number(room.settings.questions) || 10));
       ms.done = 0; ms.used = {}; ms.streak = {};
       ms.lyricWant = shuffle(room.songs.filter(function (s) { return s.cat === "zh" || s.cat === "en" || s.cat === "tw" || s.cat === "yue"; })).slice(0, 20).map(function (s) { return s.id; });
@@ -2068,7 +2068,7 @@
       if (ms.done >= ms.total) return finish(room, "快問快答結束！");
       var types = shuffle(["artist", "artist", "song", "year", "year", "src", "listen", "listen", "lyric", "lyric"]), q = null;
       for (var k = 0; k < types.length && !q; k++) q = this.make[types[k]].call(this, room);
-      if (!q) return finish(room, ms.done ? "題目用完了！" : "出不了題目，請在等待室多選一些主題或歌手");
+      if (!q) return finish(room, ms.done ? "題目用完了！" : "出不了題目，請在房間設定中多選一些主題或歌手");
       ms.used[q.song.id] = 1;
       ms.done++;
       room.qIdx = ms.done;
@@ -2087,7 +2087,7 @@
     },
     act: function (room, pid, a, d) {
       var ms = room.ms;
-      if (a !== "ans") fail("無效的動作");
+      if (a !== "ans") fail("無效的操作");
       if (ms.step !== "answer") fail("這題已經結束了");
       if (room.now() < ms.openAt) fail("題目出現後才能作答");
       if (ms.answers[pid]) fail("每題只能選一次");
@@ -2142,7 +2142,7 @@
     start: function (room) {
       var ms = room.ms;
       var cands = shuffle(room.songs.filter(function (s) { return s.cat === "zh" || s.cat === "en"; }));
-      if (cands.length < 5) fail("歌詞填空只出華語和英文歌，請在等待室的語言選華語或英文");
+      if (cands.length < 5) fail("歌詞填空只出華語和英文歌，請在房間設定中將語言選為華語或英文");
       ms.cands = cands.map(function (s) { return s.id; });
       ms.want = 0;
       this.wantMore(ms, 25);
@@ -2226,7 +2226,7 @@
     },
     act: function (room, pid, a, d) {
       var ms = room.ms;
-      if (a !== "fill") fail("無效的動作");
+      if (a !== "fill") fail("無效的操作");
       if (ms.step !== "answer") fail("這題已經結束了");
       if (ms.solved[pid]) fail("你已經答對了");
       var t = cleanText(d.text, 40);
@@ -2277,7 +2277,7 @@
     start: function (room) {
       var ms = room.ms;
       var pool = distinct(shuffle(room.songs.filter(function (s) { return s.preview; })), function (s) { return norm(s.title); }).slice(0, BG.pool);
-      if (pool.length < 20) fail("有原曲片段的歌太少（至少 20 首），請在等待室多選一些主題或歌手");
+      if (pool.length < 20) fail("有原曲片段的歌太少（至少 20 首），請在房間設定中多選一些主題或歌手");
       ms.pool = pool.map(function (s) { return s.id; });
       ms.need = [1, 2, 10].indexOf(Number(room.settings.questions)) >= 0 ? Number(room.settings.questions) : 1;
       ms.cards = {}; ms.marks = {}; ms.locks = {}; ms.wrong = {};
@@ -2398,7 +2398,7 @@
         room.addLog(name(room, pid) + " 用了換歌卡，把〈" + old.title + "〉換掉（還剩 " + ms.swaps[pid] + " 張）");
         return;
       }
-      if (a !== "mark") fail("無效的動作");
+      if (a !== "mark") fail("無效的操作");
       if (ms.step !== "listen") fail("等下一首歌");
       if (ms.marks[pid][i]) fail("這格已經圈過了");
       if (ms.locks[pid][i] != null && ms.locks[pid][i] >= ms.ci) fail("這格被鎖住了，等下一首歌");
@@ -2494,7 +2494,7 @@
     act: function (room, pid, a, d) {
       var ms = room.ms;
       if (ms.step !== "play") fail("等一下");
-      if (pid !== ms.turn) fail("還沒輪到你");
+      if (pid !== ms.turn) fail("尚未輪到你");
       if (a === "play") {
         if (ms.mustCall) fail("其他人都沒牌了，你只能喊騙子");
         var ids = String(d.cards || "").split(",").filter(Boolean), hand = ms.hands[pid], self = this;
@@ -2518,7 +2518,7 @@
         if (ms.first || !ms.last) fail("這輪還沒有人出牌");
         return this.call(room, pid);
       }
-      fail("無效的動作");
+      fail("無效的操作");
     },
     call: function (room, pid) {
       var ms = room.ms, acc = ms.last.by, self = this;
@@ -2651,7 +2651,7 @@
         if (!(r >= 0 && r < 4)) fail("沒有這一列");
         return this.takeRow(room, pid, r);
       }
-      fail("無效的動作");
+      fail("無效的操作");
     },
     reveal: function (room) {
       var ms = room.ms;
@@ -2763,7 +2763,7 @@
       var ms = room.ms;
       var claim = Math.floor(Number(d.claim)), to = d.to;
       if (a === "give") {
-        if (ms.step !== "give" || pid !== ms.active) fail("還沒輪到你交牌");
+        if (ms.step !== "give" || pid !== ms.active) fail("尚未輪到你交牌");
         var card = Math.floor(Number(d.card));
         if (ms.hands[pid].indexOf(card) < 0) fail("你沒有這張牌");
         if (!(claim >= 0 && claim < 8)) fail("請選你要說的動物");
@@ -2799,7 +2799,7 @@
         room.addLog(name(room, pid) + " 偷看後傳給 " + name(room, to) + "：「這是" + CK_ANIMALS[claim].n + "」");
         return room.setTimer(CK.act * 1000, "p_act");
       }
-      fail("無效的動作");
+      fail("無效的操作");
     },
     settle: function (room, loser, sayTrue, right) {
       var ms = room.ms, ch = ms.chain;
@@ -3338,7 +3338,7 @@
         if (ms.step !== "peek" || pid !== ms.peek.by) fail("現在不是你挑牌");
         return this.peekDone(room, d.card);
       }
-      if (ms.step !== "turn" || pid !== ms.turn) fail("還沒輪到你");
+      if (ms.step !== "turn" || pid !== ms.turn) fail("尚未輪到你");
       if (a === "trap") {
         if (ms.trapSet) fail("每回合只能蓋一張陷阱");
         if (!card || this.info(card).type !== "trap") fail("這不是陷阱牌");
@@ -3372,7 +3372,7 @@
         ms.step = "counter";
         return room.setTimer(MF.window * 1000, "p_window");
       }
-      fail("無效的動作");
+      fail("無效的操作");
     },
     // 反制時間結束：由上往下結算，每張有效的反制擋掉它下面那張
     resolveStack: function (room) {

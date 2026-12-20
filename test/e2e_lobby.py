@@ -46,7 +46,7 @@ with sync_playwright() as pw:
     check(wait_for(lambda: "UNO" in b.inner_text(".now-name")), "房主點 UNO，其他人看到現在要玩 UNO")
     check("可以疊加" in a.inner_text(".now"), "房主看得到 UNO 的設定")
     check("同顏色" in a.inner_text(".gi-intro"), "現在要玩：顯示遊戲簡介")
-    check(a.locator(".rules-card .steps li").count() >= 3 and "怎麼贏" in a.inner_text(".rules-card"), "遊戲規則：獨立一張卡，有步驟和怎麼贏")
+    check(a.locator(".rules-card .steps li").count() >= 3 and "勝利條件" in a.inner_text(".rules-card"), "遊戲規則：獨立一張卡，有步驟和怎麼贏")
     check(b.locator(".rules-card").count() == 1, "非房主也看得到遊戲規則")
     check(b.locator("[data-a=start]").count() == 0 and "等房主按開始" in b.inner_text("#app"), "非房主沒有開始鍵")
     b.click("[data-a=lobbyTab][data-v=talk]")

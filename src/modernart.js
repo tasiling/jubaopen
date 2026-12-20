@@ -105,7 +105,7 @@
       if (ms.order.indexOf(pid) < 0) fail("你不在這一局裡");
       if (a === "play") {
         if (ms.step !== "play") fail("現在不能拿畫出來");
-        if (ms.turn !== pid) fail("還沒輪到你");
+        if (ms.turn !== pid) fail("尚未輪到你");
         var card = this.take(ms, pid, String(d.id));
         var fifth = this.putOut(room, pid, card);
         this.say(room, this.nm(ms, pid) + " 拿出" + this.an(card.a) + "的畫（" + TYPES[card.t] + "）");
@@ -162,24 +162,24 @@
           if (!rest.length) return this.settle(room, A.high ? A.high.by : null, A.high ? A.high.amt : 0);
           return;
         }
-        fail("無效的動作");
+        fail("無效的操作");
       }
       if (A.type === "once" || A.type === "fixed") {
-        if (A.q[A.qi] !== pid) fail("還沒輪到你");
+        if (A.q[A.qi] !== pid) fail("尚未輪到你");
         if (A.type === "once") {
           if (a === "bid") {
             var amt2 = this.checkBid(ms, pid, d.amt, A.high ? A.high.amt + 1 : 1);
             A.high = { by: pid, amt: amt2 };
             this.say(room, this.nm(ms, pid) + " 出 " + amt2 + " 萬");
           } else if (a === "pass") { A.passed[pid] = 1; this.say(room, this.nm(ms, pid) + " 不出價"); }
-          else fail("無效的動作");
+          else fail("無效的操作");
         } else {
           if (a === "buy") {
             if (ms.money[pid] < A.price) fail("你的錢不夠");
             this.say(room, this.nm(ms, pid) + " 用定價買下");
             return this.settle(room, pid, A.price);
           }
-          if (a !== "pass") fail("無效的動作");
+          if (a !== "pass") fail("無效的操作");
           A.passed[pid] = 1;
           this.say(room, this.nm(ms, pid) + " 不買");
         }
@@ -192,7 +192,7 @@
         return this.qTimer(room);
       }
       if (A.type === "sealed") {
-        if (a !== "bid") fail("無效的動作");
+        if (a !== "bid") fail("無效的操作");
         if (A.bids[pid] != null) fail("你已經出過價了");
         var amt3 = Math.floor(Number(d.amt));
         if (!(amt3 >= 0)) fail("出價要是 0 或正數");
@@ -201,7 +201,7 @@
         if (ms.order.every(function (p) { return A.bids[p] != null; })) return this.openSealed(room);
         return;
       }
-      fail("無效的動作");
+      fail("無效的操作");
     },
     checkBid: function (ms, pid, v, min) {
       var amt = Math.floor(Number(v));

@@ -400,7 +400,7 @@
       if (a === "rescue") return this.rescue(room, pid, d.yes === true || d.yes === 1 || d.yes === "1");
       if (a === "rumorPick") return this.rumorPick(room, pid, d);
       if (ms.step === "play") {
-        if (ms.turn !== pid) fail("還沒輪到你");
+        if (ms.turn !== pid) fail("尚未輪到你");
         if (a === "probe" || a === "lock" || a === "rumor" || a === "aid" || a === "file") return this.useFunc(room, pid, a, d);
         if (a === "tailor") return this.skillTailor(room, pid, d);
         if (a === "priest") return this.skillPriest(room, pid, d);
@@ -919,7 +919,7 @@
     },
     rumorPick: function (room, pid, d) {
       var ms = room.ms, R = ms.rumor;
-      if (ms.step !== "rumor" || R.order[R.k] !== pid) fail("還沒輪到你挑");
+      if (ms.step !== "rumor" || R.order[R.k] !== pid) fail("尚未輪到你挑");
       var i = R.cards.findIndex(function (x) { return x.id === String(d.card); });
       if (i < 0) fail("沒有這張牌");
       var c = R.cards.splice(i, 1)[0];

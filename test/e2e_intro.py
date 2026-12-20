@@ -35,7 +35,7 @@ with sync_playwright() as pw:
     start("listen", "guess"); t0 = time.time()
     n = int(a.inner_text(".intro-count b"))
     check(13 <= n <= 15, "猜歌：標題停 15 秒（剛打開顯示 %d）" % n)
-    check("猜歌" in b.inner_text(".intro-title") and len(b.inner_text(".intro-text")) > 10 and "怎麼贏" in b.inner_text(".intro-card"), "標題頁有遊戲名稱、簡介、怎麼贏")
+    check("猜歌" in b.inner_text(".intro-title") and len(b.inner_text(".intro-text")) > 10 and "勝利條件" in b.inner_text(".intro-card"), "標題頁有遊戲名稱、簡介、怎麼贏")
     check(b.evaluate("document.documentElement.scrollWidth") <= 390, "標題頁沒有超出手機寬度")
     check(b.evaluate("getComputedStyle(document.getElementById('banner')).display") == "none", "標題頁沒有另外跳大字")
     a.screenshot(path=SHOTS + "intro_guess.png", full_page=True)

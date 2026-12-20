@@ -165,7 +165,7 @@
       }
       if (ms.step !== "act") fail("現在不能行動");
       var R = this.cur(ms);
-      if (R.owner !== pid) fail("還沒輪到你的角色");
+      if (R.owner !== pid) fail("尚未輪到你的角色");
       if (a === "end") { this.say(room, FI_ROLES[R.r].n + " 結束行動"); return this.endActions(room); }
       if (a === "move") {
         var to2 = Number(d.tile);
@@ -229,7 +229,7 @@
         bannerOf(room, "拿到「" + FI_TR[tr] + "」！", "已經拿到 " + Object.keys(ms.captured).length + "／4 件寶物");
         return this.useAction(room);
       }
-      fail("無效的動作");
+      fail("無效的操作");
     },
     // 直升機：把同一塊地上的角色帶到任何地方；四件寶物都拿到、全員在降落場時，用直升機就贏了
     special: function (room, pid, a, d) {

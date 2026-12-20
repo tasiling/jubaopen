@@ -425,7 +425,7 @@
           if (ms.seats.every(function (id) { return isBot(id) || !room.player(id) || ms.ready[id]; })) { room.clearTimer(); return this.nextHand(room); }
           return;
         }
-        if (ms.step !== "turn" || pid !== ms.turn) fail("還沒輪到你");
+        if (ms.step !== "turn" || pid !== ms.turn) fail("尚未輪到你");
         var h = ms.hands[pid];
         if (a === "tsumo") { if (!ms.opts.tsumo) fail("現在不能胡"); return this.win(room, pid, null, { tsumo: true }); }
         if (a === "ankan") {
@@ -463,7 +463,7 @@
           say(room, nm(room, pid) + (riichi ? "：「立直！」打 " : " 打 ") + tname(t));
           return this.offer(room, pid, t, false);
         }
-        fail("無效的動作");
+        fail("無效的操作");
       },
       breakIppatsu: function (ms) { Object.keys(ms.riichi).forEach(function (id) { ms.riichi[id].ippatsu = false; }); },
       // 打出（或加槓）一張牌後，問其他人要不要吃碰槓胡

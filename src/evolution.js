@@ -191,7 +191,7 @@
         return;
       }
       if (ms.step === "play") {
-        if (ms.turns ? ms.turn !== pid : P.done && a !== "undone") fail(ms.turns ? "還沒輪到你" : "你已經出完了");
+        if (ms.turns ? ms.turn !== pid : P.done && a !== "undone") fail(ms.turns ? "尚未輪到你" : "你已經出完了");
         if (a === "done") return ms.turns ? this.nextPlay(room) : this.playDone(room, pid);
         if (a === "undone" && !ms.turns) { P.done = false; return; }
         if (a === "reset" && !ms.turns) { var bk = JSON.parse(ms.back[pid]); P.hand = bk.hand; P.sp = bk.sp; P.trash = []; return; }
@@ -201,7 +201,7 @@
       }
       if (ms.step === "feed") {
         if (a === "auto") { P.auto = !P.auto; if (P.auto && ms.turn === pid) { room.clearTimer(); this.turnTimer(room, EV.feed); } return; }
-        if (ms.turn !== pid) fail("還沒輪到你");
+        if (ms.turn !== pid) fail("尚未輪到你");
         if (a === "eat") return this.eat(room, pid, d);
         if (a === "stop") {
           this.spOf(ms, pid, d.sp).done = true;
@@ -237,7 +237,7 @@
           s2[a]++;
           dis.push(c);
           text = " 讓一個物種" + (a === "bs" ? "體型" : "族群") + " +1";
-        } else fail("無效的動作");
+        } else fail("無效的操作");
       } catch (e) { P.hand.push(c); throw e; }
       if (ms.turns) this.say(room, this.nm(ms, pid) + text);
     },

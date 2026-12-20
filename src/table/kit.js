@@ -11,7 +11,7 @@
   T.btn = function (a, label, v, cls, dis, sub) { return '<button type="button" class="tbb ' + (cls || "") + '" data-a="x.' + a + '"' + (v != null ? ' data-v="' + esc(v) + '"' : "") + (dis ? " disabled" : "") + "><span>" + label + "</span>" + (sub ? "<small>" + sub + "</small>" : "") + "</button>"; };
 
   // ── 現在要做什麼 ──  st：go 輪到你、may 可以插手、wait 先等一下
-  var ST = { go: "輪到你", may: "可以插手", wait: "先等一下" };
+  var ST = { go: "輪到你", may: "可以行動", wait: "請稍候" };
   T.now = function (o) {
     var s = S(), end = s.timerEndsAt, left = end ? Math.max(0, Math.ceil((end - U.now()) / 1000)) : 0, all = end ? Math.max(1, end - (s.timerStartsAt || s.now)) : 1;
     var busy = T.busy(), think = s.botTime && o.st === "wait" && !!end; // 在等電腦想的時候不倒數，只寫思考中；換我能插手時才要看時間
@@ -31,7 +31,7 @@
   // ── 點開才看的面板 ──
   function rulesHtml() {
     var R = (window.MK_RULES || {})[mode] || {}, li = function (x) { return "<li>" + esc(x) + "</li>"; };
-    return (R.intro ? "<p>" + esc(R.intro) + "</p>" : "") + "<h4>怎麼玩</h4><ol>" + (R.how || []).map(li).join("") + "</ol><h4>怎麼贏</h4><ul>" + (R.win || []).map(li).join("") + "</ul>" + (R.tips && R.tips.length ? "<h4>小提醒</h4><ul>" + R.tips.map(li).join("") + "</ul>" : "") +
+    return (R.intro ? "<p>" + esc(R.intro) + "</p>" : "") + "<h4>遊戲流程</h4><ol>" + (R.how || []).map(li).join("") + "</ol><h4>勝利條件</h4><ul>" + (R.win || []).map(li).join("") + "</ul>" + (R.tips && R.tips.length ? "<h4>補充說明</h4><ul>" + R.tips.map(li).join("") + "</ul>" : "") +
       (R.extra ? "<h4>" + esc(R.extra[0]) + '</h4><dl class="ex">' + R.extra[1].map(function (x) { return "<dt>" + esc(x[0]) + "</dt><dd>" + esc(x[1]) + "</dd>"; }).join("") + "</dl>" : "");
   }
   function sheetHtml(extra) {
@@ -45,10 +45,10 @@
       b = '<p>房號 <b class="rm">' + esc(s.code) + "</b></p>" + (off.length ? "<p>" + off.map(function (p) { return esc(p.name) + (p.left ? "（已離開）" : "（離線）"); }).join("、") + "</p>" : "") + '<div class="vl">' + (mode === "fengsheng" ? U.vol().replace("🔊", window.MK_FS.ic("vol")) : U.vol()) + "</div>" +
         (s.hostId === s.me && s.status === "playing" && s.botPace && s.botPace.on ? '<div class="pace-in"><h4>電腦思考時間</h4>' + U.paceSeg() + "</div>" : "") +
         (mode === "fengsheng" ? '<div class="tb-acts">' + T.btn("sheet", "對局紀錄", "log", "line") + T.btn("sheet", "遊戲規則", "rules", "line") + "</div>" : "") +
-        '<div class="tb-acts">' + (s.hostId === s.me && s.status !== "ended" ? T.btn("sheet", "結束這一局", "abort", "line") : "") + T.btn("sheet", "離開房間", "leave", "line") + "</div>";
+        '<div class="tb-acts">' + (s.hostId === s.me && s.status !== "ended" ? T.btn("sheet", "結束本局", "abort", "line") : "") + T.btn("sheet", "離開房間", "leave", "line") + "</div>";
     }
-    else if (k === "abort") { t = "要結束這一局嗎？"; b = '<p>大家會一起回到等待室，這一局不算結果。</p><div class="tb-acts">' + T.btn("sheet", "繼續玩", "", "line") + '<button type="button" class="tbb bad" data-a="abortYes"><span>結束這一局</span></button></div>'; }
-    else if (k === "leave") { t = "要離開房間嗎？"; b = "<p>" + (s.status === "ended" ? "這一局已經結束。" : "這局還沒結束。離開後用這台裝置輸入房號 " + esc(s.code) + "，可以回到這一局。") + '</p><div class="tb-acts">' + T.btn("sheet", "留下", "", "line") + '<button type="button" class="tbb bad" data-a="leaveYes"><span>離開</span></button></div>'; }
+    else if (k === "abort") { t = "結束本局？"; b = '<p>所有玩家將返回房間，本局不計分。</p><div class="tb-acts">' + T.btn("sheet", "取消", "", "line") + '<button type="button" class="tbb bad" data-a="abortYes"><span>結束</span></button></div>'; }
+    else if (k === "leave") { t = "離開房間？"; b = "<p>" + (s.status === "ended" ? "本局已結束。" : "使用同一台裝置輸入房號 " + esc(s.code) + "，即可返回本局。") + '</p><div class="tb-acts">' + T.btn("sheet", "取消", "", "line") + '<button type="button" class="tbb bad" data-a="leaveYes"><span>離開</span></button></div>'; }
     else { var x = extra && extra(k, a); if (!x) return ""; t = x.t; b = x.b; }
     return '<div class="tbx-layer"><button type="button" class="veil" tabindex="-1" data-a="x.sheet" data-v="" aria-label="關閉"></button><div class="tb-dlg k-' + k + '" role="dialog" aria-modal="true" aria-label="' + esc(t) + '"><div class="dh"><h3>' + esc(t) + '</h3><button type="button" data-a="x.sheet" data-v="">關閉</button></div><div class="db">' + b + "</div></div></div>";
   }

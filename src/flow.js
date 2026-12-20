@@ -98,7 +98,7 @@
       if (st && !st.fin) { on = true; h = '<b>載入遊戲畫面 ' + p + '%</b><i style="width:' + p + '%"></i>'; }
       else if (others.length) {
         on = true;
-        h = "<b>" + (I.wait ? "時間到了，" : "") + (others.length === 1 ? "等 " + esc(others[0].name) + " 載入畫面（" + L[others[0].id] + "%）" : "等 " + others.length + " 人載入畫面：" + others.map(function (x) { return esc(x.name) + " " + L[x.id] + "%"; }).join("、")) + "</b>" + (I.wait && s.hostId === s.me ? "<small>不想等可以按「直接開始」</small>" : "");
+        h = "<b>" + (I.wait ? "時間到，" : "") + (others.length === 1 ? "等待 " + esc(others[0].name) + " 載入畫面（" + L[others[0].id] + "%）" : "等待 " + others.length + " 人載入畫面：" + others.map(function (x) { return esc(x.name) + " " + L[x.id] + "%"; }).join("、")) + "</b>" + (I.wait && s.hostId === s.me ? "<small>不想等待可點選「立即開始」</small>" : "");
       }
     }
     el.innerHTML = h;
@@ -198,12 +198,12 @@
   function nameOf(s, id) { var p = (s.players || []).filter(function (x) { return x.id === id; })[0]; return p ? p.name : (s.party && s.party.names && s.party.names[id]) || ""; }
   function finInfo(s) {
     var P = s.party || {}, F = P.final, me = nameOf(s, s.me), o = { big: "", sub: "", rank: [], unit: "", trophy: true, lose: false, mine: false };
-    if (s.mode === "telephone") return { big: "全部看完了！", sub: "大家的作品都傳完一圈", rank: [], trophy: false };
-    if (s.mode === "justone" && P.total) return { big: P.score + " / " + P.total, sub: "這一局一起猜中的卡片", rank: [], trophy: false };
+    if (s.mode === "telephone") return { big: "遊戲結束", sub: "所有作品已傳遞一輪", rank: [], trophy: false };
+    if (s.mode === "justone" && P.total) return { big: P.score + " / " + P.total, sub: "本局共同猜中的卡片", rank: [], trophy: false };
     if (F) {
       var W = F.winners || [], none = !F.big && !W.length;
-      o.big = none ? "沒有人獲勝" : F.big || W.join("、");
-      o.sub = none ? F.none || "這一局沒有贏家" : F.small || (W.length > 1 ? "平手！" : "獲勝！");
+      o.big = none ? "無人獲勝" : F.big || W.join("、");
+      o.sub = none ? F.none || "本局結束" : F.small || (W.length > 1 ? "平手" : "獲勝");
       o.rank = (F.rank || []).map(function (r) { return { name: r.name, score: r.score }; });
       o.unit = F.unit || ""; o.lose = P.win === false; o.trophy = !none && !o.lose;
       o.mine = !!me && W.indexOf(me) >= 0;
@@ -212,20 +212,20 @@
       var ps = (s.players || []).slice().sort(function (a, b) { return (sc[b.id] || 0) - (sc[a.id] || 0); }), top = ps.length ? sc[ps[0].id] || 0 : 0;
       var tops = ps.filter(function (p) { return (sc[p.id] || 0) === top; });
       if (tops.length === 1 && s.winnerId && nameOf(s, s.winnerId)) tops = [{ id: s.winnerId, name: nameOf(s, s.winnerId) }]; // 和遊戲自己的結算一樣：沒有平手就看 winnerId
-      o.big = tops.map(function (p) { return p.name; }).join("、"); o.sub = tops.length > 1 ? "平手！" : "獲勝！";
+      o.big = tops.map(function (p) { return p.name; }).join("、"); o.sub = tops.length > 1 ? "平手" : "獲勝";
       o.unit = s.mode === "dice" ? "顆骰子" : "分";
       o.rank = ps.map(function (p) { return { name: p.name, score: sc[p.id] || 0 }; });
       o.mine = tops.some(function (p) { return p.id === s.me; });
     } else {
       var w = nameOf(s, s.winnerId);
-      o.big = w || "遊戲結束"; o.sub = w ? "獲勝！" : ""; o.trophy = !!w; o.mine = !!w && s.winnerId === s.me;
+      o.big = w || "遊戲結束"; o.sub = w ? "獲勝" : ""; o.trophy = !!w; o.mine = !!w && s.winnerId === s.me;
     }
     if (!o.big) { o.big = "遊戲結束"; o.trophy = false; }
     return o;
   }
   // 最後發生的事：對局紀錄最後兩句，寫贏家的那句留到揭曉
   function lastLines(s, o) {
-    return (s.log || []).map(function (l) { return String(l.text || ""); }).filter(function (t) { return t && t !== o.sub && !/獲勝|遊戲結束|贏了|勝利|結算|這局結束/.test(t); }).slice(-2);
+    return (s.log || []).map(function (l) { return String(l.text || ""); }).filter(function (t) { return t && t !== o.sub && !/獲勝|遊戲結束|贏了|勝利|結算|這局結束|本局結束/.test(t); }).slice(-2);
   }
   // 與 app.js 的 fullView 判斷一致：結束狀態下仍由整頁遊戲接手，就不用再蓋共用的紫色勝利畫面。
   // 內嵌在共用外框、但已自備完整結果頁的遊戲可宣告 ownFinale: true。
@@ -251,11 +251,11 @@
     if (o.trophy) for (var i = 0; i < 28; i++) conf += '<i style="left:' + Math.round(Math.random() * 100) + "%;--c:" + ["#ffd54a", "#ff7a9c", "#6fd6ff", "#9dff8a", "#c79bff", "#ffffff"][i % 6] + ";--d:" + (Math.random() * 0.9).toFixed(2) + "s;--x:" + Math.round(Math.random() * 120 - 60) + "px;--r:" + Math.round(Math.random() * 720 - 360) + 'deg"></i>';
     var el = box("mkFin");
     el.innerHTML = '<div class="f-conf">' + conf + '</div><div class="f-in">' +
-      '<div class="f-p1"><div class="f-stamp">遊戲結束</div>' + (last.length ? '<div class="f-last"><small>最後發生的事</small>' + last.map(function (t) { return "<p>" + esc(t) + "</p>"; }).join("") + "</div>" : "") + "</div>" +
-      '<div class="f-p2"><div class="f-drum">' + (o.trophy ? "獲勝的是" : o.lose ? "結果是" : "這一局") + '<span class="f-dots"><b>・</b><b>・</b><b>・</b></span></div>' +
-      '<div class="f-win' + (o.lose ? " lose" : "") + '">' + (o.trophy ? '<div class="f-cup">' + GI("trophy") + "</div>" : "") + '<div class="f-big' + (Array.from(o.big).length > 6 ? " long" : "") + '">' + esc(o.big) + "</div>" + (o.sub ? '<div class="f-sub">' + esc(o.sub) + "</div>" : "") + (o.mine ? '<div class="f-me">恭喜你！</div>' : "") + "</div>" +
+      '<div class="f-p1"><div class="f-stamp">遊戲結束</div>' + (last.length ? '<div class="f-last"><small>最後的紀錄</small>' + last.map(function (t) { return "<p>" + esc(t) + "</p>"; }).join("") + "</div>" : "") + "</div>" +
+      '<div class="f-p2"><div class="f-drum">' + (o.trophy ? "獲勝的是" : o.lose ? "結果是" : "本局") + '<span class="f-dots"><b>・</b><b>・</b><b>・</b></span></div>' +
+      '<div class="f-win' + (o.lose ? " lose" : "") + '">' + (o.trophy ? '<div class="f-cup">' + GI("trophy") + "</div>" : "") + '<div class="f-big' + (Array.from(o.big).length > 6 ? " long" : "") + '">' + esc(o.big) + "</div>" + (o.sub ? '<div class="f-sub">' + esc(o.sub) + "</div>" : "") + (o.mine ? '<div class="f-me">恭喜你獲勝</div>' : "") + "</div>" +
       (rank ? '<ol class="f-rank">' + rank + "</ol>" : "") + "</div>" +
-      "</div>" + '<div class="f-tap">點一下略過</div>';
+      "</div>" + '<div class="f-tap">點選畫面以跳過</div>';
     finOn = true;
     el.className = "on p1" + (calm ? " calm" : "");
     turnCheck();
@@ -270,7 +270,7 @@
     el.className = el.className.replace(/ p[12]/, "") + " p3";
     var lose = !!el.querySelector(".f-win.lose"), cup = !!el.querySelector(".f-cup");
     if (lose) tones([523, 440, 349], 0.2, 0.3, "triangle"); else if (cup) tones([523, 659, 784, 1047], 0.11, 0.22, "triangle"); else tones([659, 784], 0.14, 0.25);
-    var tap = el.querySelector(".f-tap"); if (tap) tap.textContent = "點一下看完整結果";
+    var tap = el.querySelector(".f-tap"); if (tap) tap.textContent = "點選畫面查看完整結果";
   }
   function finClose() {
     finT.forEach(clearTimeout); finT = [];

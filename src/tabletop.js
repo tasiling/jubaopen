@@ -81,13 +81,13 @@
     act: function (room, pid, a, d) {
       var ms = room.ms, self = this;
       if (ms.step !== "turn") fail("現在不能施法");
-      if (pid !== ms.turn) fail("還沒輪到你");
+      if (pid !== ms.turn) fail("尚未輪到你");
       if (a === "stop") {
         if (!ms.casts) fail("每回合至少要施一次法");
         say(room, nm(room, pid) + " 收手");
         return this.endTurn(room);
       }
-      if (a !== "cast") fail("無效的動作");
+      if (a !== "cast") fail("無效的操作");
       var k = Number(d.n);
       if (!(k >= 1 && k <= 8)) fail("請選 1～8 號咒語");
       if (k < ms.chain) fail("連續施法時，號碼不能比上一個小（上一個是 " + ms.chain + " 號）");
@@ -280,7 +280,7 @@
         return;
       }
       if (ms.step !== "turn") fail("現在不能行動");
-      if (pid !== ms.turn) fail("還沒輪到你");
+      if (pid !== ms.turn) fail("尚未輪到你");
       if (a === "ask") {
         var to = String(d.to), q = String(d.q), side = ms.two ? (d.side === "R" ? "R" : "L") : null;
         if (to === pid || ms.order.indexOf(to) < 0) fail("請選一位要問的人");
@@ -320,7 +320,7 @@
         return this.endTurn(room);
       }
       if (a === "pass") { if (!ms.noGlass) { ms.supply += ms.glass[pid]; ms.glass[pid] = 0; } say(room, nm(room, pid) + " 結束回合"); return this.endTurn(room); }
-      fail("無效的動作");
+      fail("無效的操作");
     },
     timer: function (room, kind) {
       var ms = room.ms;
@@ -450,7 +450,7 @@
         return;
       }
       if (ms.step !== "cast") fail("現在不能施法");
-      if (pid !== ms.turn) fail("還沒輪到你");
+      if (pid !== ms.turn) fail("尚未輪到你");
       if (a === "pass") { ms.passed[pid] = true; say(room, nm(room, pid) + " 不再施法了"); return this.nextCaster(room); }
       var c = Number(d.card), f = Number(d.f);
       if (a === "detect") {
@@ -460,7 +460,7 @@
         say(room, nm(room, pid) + " 丟掉一張牌，用偵測魔法偷看 " + CM_FIGHTERS[ms.fighters[f]].n + " 身上的法術");
         return this.nextCaster(room);
       }
-      if (a !== "cast") fail("無效的動作");
+      if (a !== "cast") fail("無效的操作");
       if (ms.hand[pid].indexOf(c) < 0) fail("你沒有這張牌");
       var k = ms.cards[c], s = CM_SPELLS[k];
       if (!this.allowed(ms, k)) fail("這個裁判不准用這種法術");
@@ -674,7 +674,7 @@
           return;
         }
         if (a === "stop") { P.done = true; return this.checkBrew(room); }
-        fail("無效的動作");
+        fail("無效的操作");
       }
       if (ms.step === "buy") {
         if (P.ready) fail("你已經完成了");
@@ -710,7 +710,7 @@
           if (ms.order.every(function (id) { return ms.P[id].ready || !room.player(id); })) { room.clearTimer(); this.endRound(room); }
           return;
         }
-        fail("無效的動作");
+        fail("無效的操作");
       }
       fail("現在不能這樣做");
     },
@@ -939,7 +939,7 @@
         say(room, nm(room, pid) + "：「停！」");
         return this.afterClue(room);
       }
-      if (my !== ms.active) fail("還沒輪到你們隊");
+      if (my !== ms.active) fail("尚未輪到你們隊");
       if (a === "eye") {
         if (ms.step !== "turn" || isSpirit || !ms.eye || ms.eyeUsed) fail("現在不能用眼睛");
         var ci = Number(d.clue), CL = ms.pad[ci];
@@ -996,7 +996,7 @@
         ms.step = "pause";
         return room.setTimer(PH.pause, "p_next");
       }
-      fail("無效的動作");
+      fail("無效的操作");
     },
     revealNext: function (room) {
       var ms = room.ms, C = ms.pad[ms.pad.length - 1], chars = Array.from(C.text);

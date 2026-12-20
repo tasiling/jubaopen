@@ -285,7 +285,7 @@
         return;
       }
       if (ms.step === "turn") {
-        if (ms.turn !== pid) fail("還沒輪到你");
+        if (ms.turn !== pid) fail("尚未輪到你");
         if (a === "deal") return this.openNego(room, pid);
         if (a === "roll") {
           if (ms.t.rolled) fail("這回合已經擲過骰子了");
@@ -308,10 +308,10 @@
           }
           return this.endTurn(room, pid);
         }
-        fail("無效的動作");
+        fail("無效的操作");
       }
       if (ms.step === "discard") {
-        if (ms.turn !== pid) fail("還沒輪到你");
+        if (ms.turn !== pid) fail("尚未輪到你");
         if (a !== "discard") fail("先把手牌丟到 " + BS.hand + " 張");
         var ids = (d.ids || []).map(String), H = ms.hand[pid];
         if (H.length - ids.length !== BS.hand) fail("要剛好丟到 " + BS.hand + " 張");
@@ -403,7 +403,7 @@
         if (room.timerEndsAt && room.timerEndsAt - room.now() < BS.boss * 1000) room.setTimer(BS.boss * 1000, "n_time");
         return this.changed(room);
       }
-      fail("無效的動作");
+      fail("無效的操作");
     },
     bossShare: function (ms) {
       var ng = ms.ng, sh = (ng.offer && ng.offer.sh) || {}, tot = 0;

@@ -513,7 +513,7 @@ class Room {
     return this.players.filter((p) => p.connected !== false && !p.left && I.load[p.id] != null && I.load[p.id] < 100);
   }
   introGo(byId) {
-    if (byId !== this.hostId) fail("只有房主可以直接開始");
+    if (byId !== this.hostId) fail("只有房主可以立即開始");
     if (this.status === "intro") { this.intro.force = true; this.introSoon(); }
   }
   introSoon() { if (this.timerEndsAt - this.now() > 3000) this.setTimer(3000, "intro"); }
@@ -586,14 +586,14 @@ class Room {
 
   restart(byId) {
     if (byId !== this.hostId) fail("只有房主可以重新開局");
-    if (this.status !== "ended") fail("遊戲還沒結束");
-    this.backToLobby("回到等待室，房主可以重新開局");
+    if (this.status !== "ended") fail("遊戲尚未結束");
+    this.backToLobby("已返回房間，房主可以重新開局");
   }
   // 房主中途結束這一局（有人離開、卡住時的出口）
   abort(byId) {
-    if (byId !== this.hostId) fail("只有房主可以結束這一局");
-    if (this.status !== "playing" && this.status !== "intro") fail("遊戲沒有在進行");
-    this.backToLobby("房主結束了這一局，回到等待室");
+    if (byId !== this.hostId) fail("只有房主可以結束本局");
+    if (this.status !== "playing" && this.status !== "intro") fail("遊戲未在進行中");
+    this.backToLobby("房主已結束本局，所有玩家返回房間");
   }
   backToLobby(text) {
     this.resetGame();
@@ -609,7 +609,7 @@ class Room {
     if (!p || p.left) return;
     p.left = true;
     p.connected = false;
-    this.addLog(p.name + " 離開了房間（輸入房號可以再回來）");
+    this.addLog(p.name + " 已離開房間（輸入房號即可返回）");
     const M = Room.modes[this.mode];
     if (M && M.left && this.status === "playing") M.left(this, pid);
   }
@@ -631,14 +631,14 @@ class Room {
     this.waitOff = null;
     const pd = this.pending;
     if (pd) {
-      this.addLog(p.name + " 離線，自動回應");
+      this.addLog(p.name + " 已離線，由系統自動回應");
       if (pd.kind === "music" && pd.step === "respond") {
         if (this.hasType(p, "dodge")) this.act(id, "dodge");
         else this.endInteraction(p);
       } else this.act(id, "giveup");
       return true;
     }
-    this.addLog(p.name + " 離線，自動結束回合");
+    this.addLog(p.name + " 已離線，由系統自動結束回合");
     if (this.stage === "play") this.endPlay(id);
     if (this.status === "playing" && this.stage === "discard" && this.current().id === id) this.discard(id, p.hand.slice(0, p.hand.length - p.hp).map((c) => c.id));
     return true;
@@ -705,7 +705,7 @@ class Room {
 
   requireTurn(pid) {
     if (this.status !== "playing") fail("遊戲尚未開始");
-    if (this.current().id !== pid) fail("還沒輪到你");
+    if (this.current().id !== pid) fail("尚未輪到你");
     if (this.pending) fail("請先完成目前的互動");
   }
 
@@ -1232,7 +1232,7 @@ class Room {
     if (!me) fail("找不到玩家");
 
     if (pd.kind === "dying") {
-      if (pd.order[pd.idx] !== pid) fail("還沒輪到你決定");
+      if (pd.order[pd.idx] !== pid) fail("尚未輪到你決定");
       const v = this.player(pd.victim);
       if (a === "peach") {
         this.takeType(me, "peach");
@@ -1253,7 +1253,7 @@ class Room {
         this.armDyingTimer();
         return;
       }
-      fail("無效的動作");
+      fail("無效的操作");
     }
 
     if (pd.step === "vote") {
@@ -1272,16 +1272,16 @@ class Room {
         this.setResult("fail", "giveup");
         return this.resolveSing(false);
       }
-      fail("無效的動作");
+      fail("無效的操作");
     }
 
     if (pd.kind === "guess") {
       if (a === "answer") return this.guessAnswer(pid, data.optId);
-      fail("無效的動作");
+      fail("無效的操作");
     }
     if (pd.kind === "relay") {
       if (a === "grab") return this.relayGrab(pid);
-      fail("無效的動作");
+      fail("無效的操作");
     }
 
     if (pd.kind === "music") {
@@ -1307,11 +1307,11 @@ class Room {
         this.addLog(me.name + " 放棄這一題");
         return this.endInteraction(me);
       }
-      fail("無效的動作");
+      fail("無效的操作");
     }
 
     if (pd.kind === "duel") {
-      if (pd.turn !== pid) fail("還沒輪到你");
+      if (pd.turn !== pid) fail("尚未輪到你");
       if (a === "pick") {
         const s = pd.options.find((x) => x.id === data.songId);
         if (!s || pd.used.includes(s.id)) fail("這首不能選");
@@ -1322,11 +1322,11 @@ class Room {
         this.addLog(me.name + " 在兩軍對決中認輸");
         return this.endInteraction(me);
       }
-      fail("無效的動作");
+      fail("無效的操作");
     }
 
     if (pd.kind === "grab") {
-      if (a !== "grab") fail("無效的動作");
+      if (a !== "grab") fail("無效的操作");
       if (pid !== pd.from && pid !== pd.target) fail("只有對決雙方可以搶歌");
       if (pd.step !== "grab") fail("已經被搶走了");
       const s = pd.options.find((x) => x.id === data.songId);
@@ -1337,7 +1337,7 @@ class Room {
     }
 
     if (pd.kind === "singer") {
-      if (pd.turn !== pid) fail("還沒輪到你");
+      if (pd.turn !== pid) fail("尚未輪到你");
       if (a === "name") {
         const input = norm(data.title);
         if (!input) fail("請輸入歌名");
@@ -1356,9 +1356,9 @@ class Room {
         this.addLog(me.name + " 在歌手對決中認輸");
         return this.endInteraction(me);
       }
-      fail("無效的動作");
+      fail("無效的操作");
     }
-    fail("無效的動作");
+    fail("無效的操作");
   }
 
   // ── 接歌模式 ──

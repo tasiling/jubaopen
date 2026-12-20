@@ -145,14 +145,14 @@
     },
     act: function (room, pid, a, d) {
       var ms = room.ms;
-      if (ms.step !== "play" || pid !== ms.turn) fail("還沒輪到你");
+      if (ms.step !== "play" || pid !== ms.turn) fail("尚未輪到你");
       if (a === "pass") {
         if (!ms.table) fail("你是這輪第一個出牌的人，不能過");
         ms.passes++;
         say(room, seatName(room, pid) + "：過");
         return this.advance(room);
       }
-      if (a !== "play") fail("無效的動作");
+      if (a !== "play") fail("無效的操作");
       var cards = listOf(d.cards);
       if (!cards.length || !hasAll(ms.hands[pid], cards)) fail("請選你手上的牌");
       var t = b2type(cards);
@@ -273,7 +273,7 @@
     },
     act: function (room, pid, a, d) {
       var ms = room.ms;
-      if (ms.step !== "play" || pid !== ms.turn) fail("還沒輪到你");
+      if (ms.step !== "play" || pid !== ms.turn) fail("尚未輪到你");
       var hand = ms.hands[pid], c = d.card, legal = this.legal(ms, hand);
       if (hand.indexOf(c) < 0) fail("你手上沒有這張牌");
       if (a === "play") {
@@ -288,7 +288,7 @@
         hand.splice(hand.indexOf(c), 1);
         ms.covered[pid].push(c);
         say(room, seatName(room, pid) + " 沒牌可接，蓋了一張牌");
-      } else fail("無效的動作");
+      } else fail("無效的操作");
       if (ms.seats.every(function (id) { return !ms.hands[id].length; })) return this.roundOver(room);
       do { ms.turn = nextSeat(ms, ms.turn); } while (!ms.hands[ms.turn].length);
       turnTimer(room, ms.turn, SV.turn);
@@ -388,7 +388,7 @@
     },
     act: function (room, pid, a, d) {
       var ms = room.ms;
-      if (pid !== ms.turn) fail("還沒輪到你");
+      if (pid !== ms.turn) fail("尚未輪到你");
       if (a === "play") {
         if (ms.step !== "play") fail("現在不能出牌");
         var hand = ms.hands[pid], c = d.card;
@@ -410,7 +410,7 @@
         ms.flip = null;
         return this.endTurn(room);
       }
-      fail("無效的動作");
+      fail("無效的操作");
     },
     flip: function (room, pid) {
       var ms = room.ms;
@@ -594,7 +594,7 @@
       if (ms.step !== "arrange") fail("現在不能排牌");
       if (a === "auto") { ms.suggest[pid] = cpAuto(ms.hands[pid]); return; }
       if (a === "unsubmit") { delete ms.arr[pid]; return; }
-      if (a !== "submit") fail("無效的動作");
+      if (a !== "submit") fail("無效的操作");
       var arr = { head: listOf(d.head), mid: listOf(d.mid), tail: listOf(d.tail) };
       if (arr.head.length !== 3 || arr.mid.length !== 5 || arr.tail.length !== 5) fail("頭道 3 張、中道 5 張、尾道 5 張");
       if (!hasAll(ms.hands[pid], arr.head.concat(arr.mid, arr.tail))) fail("要用你手上的 13 張牌");
@@ -728,7 +728,7 @@
     setTurn: function (room, id) { var ms = room.ms; ms.turn = id; var me = this; turnTimer(room, id, HD.turn, ms.seats.some(function (p) { return !isBot(p) && me.canAct(ms, p); }) ? "card" : "idle"); }, // 真人都棄牌了就快一點
     act: function (room, pid, a, d) {
       var ms = room.ms, self = this;
-      if (ms.step !== "bet" || pid !== ms.turn) fail("還沒輪到你");
+      if (ms.step !== "bet" || pid !== ms.turn) fail("尚未輪到你");
       var need = ms.curBet - ms.bet[pid];
       if (a === "fold") { ms.folded[pid] = true; say(room, seatName(room, pid) + " 棄牌"); }
       else if (a === "check") { if (need > 0) fail("要跟注 " + need + " 才能繼續"); say(room, seatName(room, pid) + " 過牌"); }
@@ -744,7 +744,7 @@
         if (raiseBy >= ms.minRaise) { ms.minRaise = raiseBy; ms.acted = {}; }
         ms.curBet = to;
         say(room, seatName(room, pid) + (ms.allin[pid] ? " 全下！到 " : " 加注到 ") + to);
-      } else fail("無效的動作");
+      } else fail("無效的操作");
       ms.acted[pid] = true;
       this.afterAction(room, pid);
     },
@@ -886,15 +886,15 @@
           return;
         }
         if (ms.step === "play") {
-          if (pid !== ms.turn) fail("還沒輪到你");
+          if (pid !== ms.turn) fail("尚未輪到你");
           return this.playerMove(room, pid, a);
         }
         if (ms.step === "bank") {
-          if (pid !== ms.banker) fail("還沒輪到你");
+          if (pid !== ms.banker) fail("尚未輪到你");
           if (a === "hit") { ms.bankHand.push(ms.deck.pop()); var v = spec.value(ms.bankHand); say(room, "莊家 " + this.bankName(room) + " 要牌：" + ctxt(ms.bankHand[ms.bankHand.length - 1])); if (v.bust || v.stop) return this.settle(room); return room.setTimer(BK.bank * 1000, "p_bank"); }
           if (a === "stand") return this.settle(room);
         }
-        fail("無效的動作");
+        fail("無效的操作");
       },
       startPlay: function (room) {
         var ms = room.ms;
@@ -933,7 +933,7 @@
           ms.done[pid] = true; return this.nextPlayer(room);
         }
         if (a === "stand") { ms.done[pid] = true; say(room, seatName(room, pid) + " 停牌"); return this.nextPlayer(room); }
-        fail("無效的動作");
+        fail("無效的操作");
       },
       bankTurn: function (room) {
         var ms = room.ms;

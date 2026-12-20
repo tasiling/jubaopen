@@ -203,7 +203,7 @@
       }
       if (ms.step !== "act") fail("現在不能行動");
       var R = this.cur(ms);
-      if (R.owner !== pid) fail("還沒輪到你的角色");
+      if (R.owner !== pid) fail("尚未輪到你的角色");
       if (a === "end") { this.say(room, PD_ROLES[R.r].n + " 結束行動"); return this.endActions(room); }
       if (a === "move") {
         var T = d.role != null && Number(d.role) !== R.i ? ms.roles[Number(d.role)] : R;
@@ -279,7 +279,7 @@
         this.say(room, "應變規劃師把「" + PD_EVENTS[R.stored.c].n + "」收起來了");
         return this.useAction(room);
       }
-      fail("無效的動作");
+      fail("無效的操作");
     },
     // 事件卡：任何時候都可以用（不算行動）
     playEvent: function (room, pid, d) {
