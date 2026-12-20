@@ -1512,8 +1512,8 @@
       ms.endsAt = room.now() + ms.minutes * 60000;
       ms.step = "play";
       this.score(room);
-      room.addLog("德國心臟病開始！每人 " + ms.deck[ms.order[0]].length + " 張牌，桌上同一種水果剛好 5 個就按鈴");
-      bannerOf(room, "德國心臟病", "輪流翻牌，看到同一種水果剛好 5 個就搶著按鈴！");
+      room.addLog("德國心臟病開始。每位玩家 " + ms.deck[ms.order[0]].length + " 張牌，桌上同一種水果剛好 5 個即可按鈴");
+      bannerOf(room, "德國心臟病", "玩家輪流翻牌，同一種水果剛好 5 個時搶先按鈴。");
       room.setTimer(HG.flip * 1000, "p_flip");
     },
     total: function (ms, id) { return ms.deck[id].length + ms.up[id].length; },
@@ -1545,14 +1545,14 @@
     act: function (room, pid, a, d) {
       var ms = room.ms;
       if (a === "flip") {
-        if (ms.step !== "play") fail("等一下，正在結算");
-        if (pid !== ms.turn) fail("尚未輪到你翻牌");
+        if (ms.step !== "play") fail("請稍候，正在結算");
+        if (pid !== ms.turn) fail("尚未輪到你翻開牌");
         return this.flip(room);
       }
       if (a === "ring") {
-        if (ms.step !== "play") fail("已經有人按了");
+        if (ms.step !== "play") fail("已有玩家按鈴");
         var seq = Math.floor(Number(d.seq));
-        if (!ms.boards[seq]) fail("這張牌已經過了");
+        if (!ms.boards[seq]) fail("這張牌已失效");
         var key = pid + "@" + seq;
         if (ms.ringSeen[key]) return;
         ms.ringSeen[key] = 1;
@@ -1582,7 +1582,7 @@
         ms.deck[winner.pid] = ms.deck[winner.pid].concat(shuffle(got));
         ms.collected = ms.seq;
         res.win = winner.pid; res.n = got.length; res.rt = Math.round(winner.rt / 10) / 100;
-        room.addLog(name(room, winner.pid) + " 最快按鈴（" + res.rt + " 秒），收走 " + got.length + " 張牌！");
+        room.addLog(name(room, winner.pid) + " 最快按鈴（" + res.rt + " 秒），收取 " + got.length + " 張牌");
       }
       wrong.forEach(function (id) {
         if (id === res.win) return;
@@ -1593,15 +1593,15 @@
           gave++;
         });
         res.wrong.push({ pid: id, gave: gave });
-        room.addLog(name(room, id) + " 按錯了，給其他人每人一張（共 " + gave + " 張）");
+        room.addLog(name(room, id) + " 按錯，支付其他玩家每人 1 張（共 " + gave + " 張）");
       });
       ms.last = res;
       ms.lastSeq = (ms.lastSeq || 0) + 1;
       res.seq = ms.lastSeq;
       this.score(room);
-      ms.order.forEach(function (id) { if (!self.total(ms, id) && !(ms.outLogged || {})[id]) { ms.outLogged = ms.outLogged || {}; ms.outLogged[id] = 1; room.addLog(name(room, id) + " 的牌沒了，出局！"); } });
+      ms.order.forEach(function (id) { if (!self.total(ms, id) && !(ms.outLogged || {})[id]) { ms.outLogged = ms.outLogged || {}; ms.outLogged[id] = 1; room.addLog(name(room, id) + " 的牌已用完，出局"); } });
       var alive = this.alive(ms);
-      if (alive.length <= 1) return finish(room, name(room, alive[0]) + " 收下了所有的牌，獲勝！");
+      if (alive.length <= 1) return finish(room, name(room, alive[0]) + " 收取了所有的牌，獲勝");
       if (!ms.deck[ms.turn] || !ms.deck[ms.turn].length) ms.turn = this.nextTurn(ms, ms.turn);
       ms.step = "pause";
       room.setTimer(HG.pause * 1000, "p_resume");
@@ -1610,7 +1610,7 @@
       var ms = room.ms;
       this.score(room);
       var best = this.alive(ms).sort(function (x, y) { return room.scores[y] - room.scores[x]; })[0];
-      finish(room, ms.turn ? "時間到！" + name(room, best) + " 的牌最多，獲勝！" : "大家都翻完了！" + name(room, best) + " 的牌最多，獲勝！");
+      finish(room, ms.turn ? "時間到。" + name(room, best) + " 的牌最多，獲勝" : "所有玩家都已翻完。" + name(room, best) + " 的牌最多，獲勝");
     },
     timer: function (room, kind) {
       var ms = room.ms;
@@ -1647,8 +1647,8 @@
       ms.round = 0;
       ms.stack = room.settings.unoStack !== "off";
       ms.order.forEach(function (id) { room.scores[id] = 0; });
-      room.addLog("UNO 開始！共 " + ms.rounds + " 局，每人 " + UNO.hand + " 張牌" + (ms.stack ? "，+2／+4 可以疊加" : ""));
-      bannerOf(room, "UNO", "同顏色、同數字或同符號就能出，剩一張記得按「UNO!」");
+      room.addLog("UNO 開始。共 " + ms.rounds + " 局，每位玩家 " + UNO.hand + " 張牌" + (ms.stack ? "，+2／+4 可以疊加" : ""));
+      bannerOf(room, "UNO", "可以打出同顏色、同數字或同符號的牌，剩 1 張時須點選「UNO!」。");
       this.newRound(room);
     },
     makeDeck: function () {
@@ -1714,8 +1714,8 @@
     act: function (room, pid, a, d) {
       var ms = room.ms;
       if (a === "uno") {
-        if (ms.step !== "play") fail("這局已經結束了");
-        if (ms.hands[pid].length > 2) fail("手上剩兩張以下才能喊 UNO");
+        if (ms.step !== "play") fail("本局已結束");
+        if (ms.hands[pid].length > 2) fail("手牌剩 2 張以下才能宣告 UNO");
         ms.uno[pid] = true;
         if (ms.risk === pid) ms.risk = null;
         room.addLog(name(room, pid) + "：「UNO!」");
@@ -1723,14 +1723,14 @@
       }
       if (a === "catch") {
         var t = ms.risk;
-        if (!t || t === pid || ms.hands[t].length !== 1 || ms.uno[t]) fail("現在沒有人可以抓");
+        if (!t || t === pid || ms.hands[t].length !== 1 || ms.uno[t]) fail("目前沒有可抓的玩家");
         this.draw(ms, t, 2);
         ms.risk = null;
-        ms.last = { by: pid, text: "抓到 " + name(room, t) + " 沒喊 UNO，罰抽兩張" };
-        room.addLog(name(room, pid) + " 抓到 " + name(room, t) + " 沒喊 UNO！罰抽兩張");
+        ms.last = { by: pid, text: "抓到 " + name(room, t) + " 未宣告 UNO，罰抽 2 張" };
+        room.addLog(name(room, pid) + " 抓到 " + name(room, t) + " 未宣告 UNO，罰抽 2 張");
         return;
       }
-      if (ms.step !== "play") fail("這局已經結束了");
+      if (ms.step !== "play") fail("本局已結束");
       if (pid !== ms.turn) fail("尚未輪到你");
       if (ms.risk && ms.risk !== pid) ms.risk = null; // 下一位開始動作後就不能抓了
       var hand = ms.hands[pid];
@@ -1738,13 +1738,13 @@
         var idx = hand.findIndex(function (c) { return c.id === d.card; });
         if (idx < 0) fail("你沒有這張牌");
         var c = hand[idx];
-        if (ms.drawn && c.id !== ms.drawn) fail("抽牌之後只能出剛抽到的那張，或按「不出」");
-        if (!this.playable(ms, c)) fail(ms.pending ? (this.top(ms).v === "w4" ? "上一張是 +4，只能再疊 +4，不然就抽 " + ms.pending + " 張" : "只能疊 +2 或 +4，不然就抽 " + ms.pending + " 張") : "這張不能出：要同顏色、同數字或同符號");
-        if (c.c === "w" && !UNO_COLORS[d.color]) fail("請選一個顏色");
+        if (ms.drawn && c.id !== ms.drawn) fail("抽牌後只能打出剛抽到的牌，或點選「跳過」");
+        if (!this.playable(ms, c)) fail(ms.pending ? (this.top(ms).v === "w4" ? "上一張為 +4，只能再疊加 +4，否則抽取 " + ms.pending + " 張" : "只能疊加 +2 或 +4，否則抽取 " + ms.pending + " 張") : "這張無法打出：須為同顏色、同數字或同符號");
+        if (c.c === "w" && !UNO_COLORS[d.color]) fail("請選擇一個顏色");
         hand.splice(idx, 1);
         ms.pile.push(c);
         ms.color = c.c === "w" ? d.color : c.c;
-        var text = name(room, pid) + " 出了 " + this.label(c) + (c.c === "w" ? "，指定" + UNO_COLORS[ms.color] + "色" : "");
+        var text = name(room, pid) + " 打出 " + this.label(c) + (c.c === "w" ? "，指定" + UNO_COLORS[ms.color] + "色" : "");
         if (hand.length === 1 && !ms.uno[pid]) ms.risk = pid;
         if (!hand.length) return this.roundOver(room, pid, text);
         var skip = 1, n = ms.order.length;
@@ -1752,31 +1752,31 @@
         if (c.v === "skip") skip = 2;
         if ((c.v === "d2" || c.v === "w4") && ms.stack) {
           ms.pending += c.v === "d2" ? 2 : 4;
-          text += "，" + name(room, this.nth(ms, pid, 1)) + " 要抽 " + ms.pending + " 張，或再疊上去";
+          text += "，" + name(room, this.nth(ms, pid, 1)) + " 須抽取 " + ms.pending + " 張，或再疊加";
         } else if (c.v === "d2" || c.v === "w4") {
           var victim = this.nth(ms, pid, 1), k = c.v === "d2" ? 2 : 4;
           this.draw(ms, victim, k);
-          text += "，" + name(room, victim) + " 抽 " + k + " 張、跳過";
+          text += "，" + name(room, victim) + " 抽取 " + k + " 張、跳過";
           skip = 2;
         } else if (c.v === "skip" || (c.v === "rev" && n === 2)) text += "，" + name(room, this.nth(ms, pid, 1)) + " 被跳過";
-        else if (c.v === "rev") text += "，換方向";
+        else if (c.v === "rev") text += "，改變方向";
         ms.last = { by: pid, text: text };
         room.addLog(text);
         return this.advance(room, pid, skip);
       }
       if (a === "draw" && ms.pending) return this.takePending(room, pid, "");
       if (a === "draw") {
-        if (ms.drawn) fail("已經抽過了，出剛抽到的牌或按「不出」");
+        if (ms.drawn) fail("已抽過牌，請打出剛抽到的牌或點選「跳過」");
         var got = this.draw(ms, pid, 1)[0];
-        if (!got) { ms.last = { by: pid, text: name(room, pid) + " 沒牌可抽，跳過" }; return this.advance(room, pid, 1); }
-        if (!this.playable(ms, got)) { ms.last = { by: pid, text: name(room, pid) + " 抽了一張，不能出，換下一位" }; return this.advance(room, pid, 1); }
+        if (!got) { ms.last = { by: pid, text: name(room, pid) + " 沒有牌可抽，跳過" }; return this.advance(room, pid, 1); }
+        if (!this.playable(ms, got)) { ms.last = { by: pid, text: name(room, pid) + " 抽取 1 張，無法打出，輪到下一位" }; return this.advance(room, pid, 1); }
         ms.drawn = got.id;
-        ms.last = { by: pid, text: name(room, pid) + " 抽了一張" };
+        ms.last = { by: pid, text: name(room, pid) + " 抽取 1 張" };
         return room.setTimer(Math.max(10, UNO.turn / 2) * 1000, "p_turn");
       }
       if (a === "pass") {
-        if (!ms.drawn) fail("先抽一張牌");
-        ms.last = { by: pid, text: name(room, pid) + " 抽了牌、不出" };
+        if (!ms.drawn) fail("請先抽取 1 張牌");
+        ms.last = { by: pid, text: name(room, pid) + " 抽牌後跳過" };
         return this.advance(room, pid, 1);
       }
       fail("無效的操作");
@@ -1784,7 +1784,7 @@
     takePending: function (room, pid, why) {
       var ms = room.ms, n = ms.pending, got = this.draw(ms, pid, n).length;
       ms.pending = 0;
-      ms.last = { by: pid, text: name(room, pid) + why + " 抽了 " + got + " 張，跳過這回合" };
+      ms.last = { by: pid, text: name(room, pid) + why + " 抽取 " + got + " 張，跳過本回合" };
       room.addLog(ms.last.text);
       return this.advance(room, pid, 1);
     },
@@ -1797,8 +1797,8 @@
       ms.last = { by: pid, text: text };
       ms.step = "roundEnd";
       ms.risk = null;
-      room.addLog(text + "，手牌出完了！" + name(room, pid) + " 贏得第 " + ms.round + " 局，得 " + pts + " 分");
-      if (ms.round >= ms.rounds) return finish(room, ms.rounds > 1 ? "全部 " + ms.rounds + " 局結束！" : name(room, pid) + " 先出完牌，獲勝！");
+      room.addLog(text + "，手牌已出完" + name(room, pid) + " 贏得第 " + ms.round + " 局，得 " + pts + " 分");
+      if (ms.round >= ms.rounds) return finish(room, ms.rounds > 1 ? "全部 " + ms.rounds + " 局結束" : name(room, pid) + " 最先出完手牌，獲勝");
       room.setTimer(UNO.roundEnd * 1000, "p_next");
     },
     timer: function (room, kind) {
@@ -1807,7 +1807,7 @@
       if (kind === "p_turn" && ms.step === "play") {
         var p = ms.turn;
         if (!ms.drawn) this.draw(ms, p, 1);
-        ms.last = { by: p, text: name(room, p) + " 時間到，" + (ms.drawn ? "不出" : "抽一張、換下一位") };
+        ms.last = { by: p, text: name(room, p) + " 時間到，" + (ms.drawn ? "跳過" : "抽取 1 張，輪到下一位") };
         room.addLog(ms.last.text);
         return this.advance(room, p, 1);
       }
@@ -2602,15 +2602,15 @@
     name: "誰是牛頭王", minPlayers: 2, needsSongs: false,
     start: function (room) {
       var ms = room.ms;
-      if (room.players.length > 10) fail("最多 10 個人");
+      if (room.players.length > 10) fail("最多 10 位玩家");
       var q = Number(room.settings.questions) || 1;
       ms.goal = q === 66 ? 66 : 0;
       ms.rounds = q === 66 ? 99 : Math.max(1, Math.min(5, q));
       ms.round = 0;
       ms.heads = {};
       room.players.forEach(function (p) { ms.heads[p.id] = 0; room.scores[p.id] = 0; });
-      room.addLog("誰是牛頭王開始！" + (ms.goal ? "有人收到 66 頭牛就結束" : "共 " + ms.rounds + " 局") + "，牛頭最少的人贏");
-      bannerOf(room, "誰是牛頭王", "大家同時出一張牌，放到第六張的人要把整列牛頭收走！");
+      room.addLog("誰是牛頭王開始。" + (ms.goal ? "有玩家收取 66 頭牛即結束" : "共 " + ms.rounds + " 局") + "，牛頭最少的玩家獲勝");
+      bannerOf(room, "誰是牛頭王", "所有玩家同時打出 1 張牌，放到第六張的玩家須收取整列牛頭。");
       this.newRound(room);
     },
     newRound: function (room) {
@@ -2636,8 +2636,8 @@
     act: function (room, pid, a, d) {
       var ms = room.ms;
       if (a === "pick") {
-        if (ms.step !== "pick") fail("現在不能出牌");
-        if (!ms.hands[pid]) fail("你不在這局裡");
+        if (ms.step !== "pick") fail("目前無法出牌");
+        if (!ms.hands[pid]) fail("你不在本局中");
         var c = Math.floor(Number(d.card));
         if (ms.hands[pid].indexOf(c) < 0) fail("你沒有這張牌");
         ms.picks[pid] = c;
@@ -2646,7 +2646,7 @@
         return;
       }
       if (a === "row") {
-        if (ms.step !== "choose" || pid !== ms.chooser) fail("現在不是你選列");
+        if (ms.step !== "choose" || pid !== ms.chooser) fail("目前不是你選擇列");
         var r = Math.floor(Number(d.row));
         if (!(r >= 0 && r < 4)) fail("沒有這一列");
         return this.takeRow(room, pid, r);
@@ -2680,14 +2680,14 @@
         if (best < 0) {
           ms.step = "choose";
           ms.chooser = x.pid;
-          room.addLog(name(room, x.pid) + " 的 " + x.card + " 比每一列都小，要選一列收走");
+          room.addLog(name(room, x.pid) + " 的 " + x.card + " 比每一列都小，須選擇一列收取");
           return room.setTimer(NM.choose * 1000, "p_choose");
         }
         ms.queue.shift();
         var row = ms.rows[best];
         if (row.length >= 5) {
           var n = this.addHeads(room, x.pid, row);
-          room.addLog(name(room, x.pid) + " 放了 " + x.card + "，是第六張！收走 " + n + " 個牛頭");
+          room.addLog(name(room, x.pid) + " 放了 " + x.card + "，為第六張，收取 " + n + " 個牛頭");
           ms.rows[best] = [x.card];
         } else row.push(x.card);
       }
@@ -2697,7 +2697,7 @@
     takeRow: function (room, pid, r) {
       var ms = room.ms, x = ms.queue.shift();
       var n = this.addHeads(room, pid, ms.rows[r]);
-      room.addLog(name(room, pid) + " 收走第 " + (r + 1) + " 列，" + n + " 個牛頭");
+      room.addLog(name(room, pid) + " 收取第 " + (r + 1) + " 列，" + n + " 個牛頭");
       ms.rows[r] = [x.card];
       ms.chooser = null;
       ms.step = "place";
@@ -2716,7 +2716,7 @@
         var max = Math.max.apply(null, room.players.map(function (p) { return ms.heads[p.id]; }));
         if ((ms.goal && max >= ms.goal) || (!ms.goal && ms.round >= ms.rounds)) {
           var best2 = room.players.slice().sort(function (a, b) { return ms.heads[a.id] - ms.heads[b.id]; })[0];
-          return finish(room, "結束！" + name(room, best2.id) + " 只有 " + ms.heads[best2.id] + " 個牛頭，獲勝！");
+          return finish(room, "結束。" + name(room, best2.id) + " 只有 " + ms.heads[best2.id] + " 個牛頭，獲勝");
         }
         return this.newRound(room);
       }
@@ -3192,34 +3192,34 @@
   // 手上剛好 10 張時系統自動宣布「鬆餅時間！」；輪到你時還是剛好 10 張就贏。
   var MF = { turn: 30, window: 3.5, mini: 10, start: 3 };
   var MF_CARDS = {
-    steal1: { type: "action", n: "順手牽羊", d: "從一個人手上隨機偷 1 張", c: 5, tgt: true },
-    draw2: { type: "action", n: "大豐收", d: "抽 2 張", c: 5 },
-    give2: { type: "action", n: "送你禮物", d: "隨機把你的 2 張手牌塞給一個人", c: 4, tgt: true },
-    swap: { type: "action", n: "交換人生", d: "跟一個人交換整副手牌", c: 2, tgt: true },
-    passall: { type: "action", n: "大風吹", d: "所有人把手牌傳給下一位", c: 2 },
-    halve: { type: "action", n: "減肥日", d: "手牌最多的人（並列都算）丟掉一半", c: 2 },
-    discard2: { type: "action", n: "掃把星", d: "讓一個人隨機丟掉 2 張", c: 4, tgt: true },
-    reset: { type: "action", n: "重新開始", d: "讓一個人丟掉全部手牌，再抽 3 張", c: 2, tgt: true },
-    reverse: { type: "action", n: "回頭是岸", d: "換方向，你再抽 1 張", c: 2 },
-    rps: { type: "action", n: "猜拳對決", d: "跟一個人猜拳，贏的人隨機拿走對方 2 張", c: 3, tgt: true },
-    peek: { type: "action", n: "偷看口袋", d: "看一個人的手牌，挑 1 張拿走", c: 3, tgt: true },
-    robin: { type: "action", n: "劫富濟貧", d: "手牌最少的人從手牌最多的人那裡隨機拿 2 張", c: 2 },
-    skip: { type: "action", n: "先睡一下", d: "下一位跳過一回合，你抽 1 張", c: 2 },
-    alldraw: { type: "action", n: "見者有份", d: "所有人各抽 1 張", c: 2 },
-    revenge: { type: "trap", n: "以牙還牙", d: "陷阱：有人偷走你的牌時，你從他那裡隨機偷 2 張", c: 3 },
-    mirror: { type: "trap", n: "照妖鏡", d: "陷阱：有人對你出行動牌時，效果改成作用在他自己身上", c: 3 },
-    thief: { type: "trap", n: "鬆餅小偷", d: "陷阱：有人宣布鬆餅時間時，你從他那裡隨機偷 1 張", c: 3 },
-    copycat: { type: "trap", n: "跟風", d: "陷阱：有人用行動牌抽 2 張以上時，你也抽 2 張", c: 3 },
-    recycle: { type: "trap", n: "撿便宜", d: "陷阱：有人被迫丟牌時，丟掉的牌改成到你手上", c: 3 },
-    nope: { type: "counter", n: "不要！", d: "反制：擋下一張行動牌、陷阱或反制牌", c: 7 },
-    defuse: { type: "counter", n: "拆陷阱", d: "反制：擋下一個陷阱，你再抽 1 張", c: 3 },
-    mine: { type: "counter", n: "這是我的", d: "反制：擋下一張行動牌，並把那張牌收進你的手牌", c: 3 },
+    steal1: { type: "action", n: "順手牽羊", d: "從一位玩家的手牌中隨機搶奪 1 張", c: 5, tgt: true },
+    draw2: { type: "action", n: "大豐收", d: "抽取 2 張", c: 5 },
+    give2: { type: "action", n: "送你禮物", d: "隨機將你的 2 張手牌交給一位玩家", c: 4, tgt: true },
+    swap: { type: "action", n: "交換人生", d: "與一位玩家交換全部手牌", c: 2, tgt: true },
+    passall: { type: "action", n: "大風吹", d: "所有玩家將手牌傳給下一位", c: 2 },
+    halve: { type: "action", n: "減肥日", d: "手牌最多的玩家（並列皆適用）棄置一半", c: 2 },
+    discard2: { type: "action", n: "掃把星", d: "讓一位玩家隨機棄置 2 張", c: 4, tgt: true },
+    reset: { type: "action", n: "重新開始", d: "讓一位玩家棄置全部手牌，再抽取 3 張", c: 2, tgt: true },
+    reverse: { type: "action", n: "回頭是岸", d: "改變方向，你再抽取 1 張", c: 2 },
+    rps: { type: "action", n: "猜拳對決", d: "與一位玩家猜拳，勝方隨機搶奪對方 2 張", c: 3, tgt: true },
+    peek: { type: "action", n: "偷看口袋", d: "查看一位玩家的手牌，並搶奪其中 1 張", c: 3, tgt: true },
+    robin: { type: "action", n: "劫富濟貧", d: "手牌最少的玩家從手牌最多的玩家處隨機取得 2 張", c: 2 },
+    skip: { type: "action", n: "先睡一下", d: "下一位玩家跳過一回合，你抽取 1 張", c: 2 },
+    alldraw: { type: "action", n: "見者有份", d: "所有玩家各抽取 1 張", c: 2 },
+    revenge: { type: "trap", n: "以牙還牙", d: "陷阱：有玩家搶奪你的牌時，你從該玩家處隨機搶奪 2 張", c: 3 },
+    mirror: { type: "trap", n: "照妖鏡", d: "陷阱：有玩家對你打出行動牌時，效果改為作用在該玩家身上", c: 3 },
+    thief: { type: "trap", n: "鬆餅小偷", d: "陷阱：有玩家宣告鬆餅時間時，你從該玩家處隨機搶奪 1 張", c: 3 },
+    copycat: { type: "trap", n: "跟風", d: "陷阱：有玩家以行動牌抽取 2 張以上時，你也抽取 2 張", c: 3 },
+    recycle: { type: "trap", n: "撿便宜", d: "陷阱：有玩家被迫棄牌時，棄置的牌改為交到你手上", c: 3 },
+    nope: { type: "counter", n: "不要！", d: "反制：抵銷 1 張行動牌、陷阱或反制牌", c: 7 },
+    defuse: { type: "counter", n: "拆陷阱", d: "反制：抵銷 1 個陷阱，你再抽取 1 張", c: 3 },
+    mine: { type: "counter", n: "這是我的", d: "反制：抵銷 1 張行動牌，並將該牌收入你的手牌", c: 3 },
   };
   Room.modes.muffin = {
     name: "吸爆鬆餅", minPlayers: 2, needsSongs: false,
     start: function (room) {
       var ms = room.ms, deck = [], k = 0;
-      if (room.players.length > 6) fail("吸爆鬆餅最多 6 個人");
+      if (room.players.length > 6) fail("吸爆鬆餅最多 6 位玩家");
       Object.keys(MF_CARDS).forEach(function (key) { for (var i = 0; i < MF_CARDS[key].c; i++) deck.push({ id: "m" + (k++), k: key }); });
       ms.deck = shuffle(deck); ms.discard = [];
       ms.order = shuffle(room.players.map(function (p) { return p.id; }));
@@ -3228,8 +3228,8 @@
       for (var r = 0; r < MF.start; r++) ms.order.forEach(function (id) { ms.hands[id].push(ms.deck.pop()); });
       ms.dir = 1; ms.turnNo = 0; ms.queue = []; ms.stack = null; ms.last = null; ms.rps = null; ms.peek = null;
       ms.turn = ms.order[0];
-      room.addLog("吸爆鬆餅開始！手上剛好 10 張、撐到下一個回合就贏");
-      bannerOf(room, "吸爆鬆餅", "湊到剛好 10 張就是鬆餅時間！撐過一輪就贏");
+      room.addLog("吸爆鬆餅開始。手牌剛好 10 張並保持到自己的下一回合即獲勝");
+      bannerOf(room, "吸爆鬆餅", "手牌剛好 10 張即進入鬆餅時間，保持一輪即獲勝。");
       this.score(room);
       this.beginTurn(room);
     },
@@ -3263,7 +3263,7 @@
         ms.traps[owner] = ms.traps[owner].filter(function (x) { return x !== t; });
         ms.discard.push(t);
         ms.hands[owner] = ms.hands[owner].concat(cards);
-        self.say(room, "陷阱「撿便宜」！" + name(room, owner) + " 撿走了 " + name(room, id) + " 丟掉的 " + cards.length + " 張");
+        self.say(room, "陷阱「撿便宜」：" + name(room, owner) + " 取得了 " + name(room, id) + " 棄置的 " + cards.length + " 張");
       } else ms.discard = ms.discard.concat(cards);
     },
     trigger: function (room, owner, key, vs) {
@@ -3283,7 +3283,7 @@
       if (ms.muffin[ms.turn] && ms.hands[ms.turn].length === 10) {
         room.clearTimer();
         this.score(room);
-        finish(room, name(room, ms.turn) + " 撐過了一輪，手上還是剛好 10 張——鬆餅時間，獲勝！🧁");
+        finish(room, name(room, ms.turn) + " 保持一輪後手牌仍剛好 10 張，鬆餅時間成立，獲勝 🧁");
         room.winnerId = ms.turn;
         return;
       }
@@ -3294,7 +3294,7 @@
     nextTurn: function (room) {
       var ms = room.ms, n = ms.order.length, i = ms.order.indexOf(ms.turn);
       var nx = ms.order[(((i + ms.dir) % n) + n) % n];
-      if (ms.sleep[nx]) { delete ms.sleep[nx]; this.say(room, name(room, nx) + " 睡著了，跳過這回合"); nx = ms.order[(((ms.order.indexOf(nx) + ms.dir) % n) + n) % n]; }
+      if (ms.sleep[nx]) { delete ms.sleep[nx]; this.say(room, name(room, nx) + " 睡著了，跳過本回合"); nx = ms.order[(((ms.order.indexOf(nx) + ms.dir) % n) + n) % n]; }
       ms.turn = nx;
       this.beginTurn(room);
     },
@@ -3304,7 +3304,7 @@
         var ten = ms.hands[id].length === 10;
         if (ten && !ms.muffin[id]) {
           ms.muffin[id] = true;
-          bannerOf(room, "鬆餅時間！🧁", name(room, id) + " 剛好 10 張！撐到他的下一回合就贏了");
+          bannerOf(room, "鬆餅時間！🧁", name(room, id) + " 手牌剛好 10 張，保持到他的下一回合即獲勝");
           self.say(room, name(room, id) + "：「鬆餅時間！」");
           ms.order.forEach(function (o) { if (o !== id) { var it = self.trigger(room, o, "thief", id); if (it) ms.queue.push(it); } });
         } else if (!ten && ms.muffin[id]) ms.muffin[id] = false;
@@ -3315,27 +3315,27 @@
       var ms = room.ms, self = this, hand = ms.hands[pid];
       var card = hand ? hand.filter(function (c) { return c.id === d.card; })[0] : null;
       if (a === "counter") {
-        if (ms.step !== "counter") fail("現在沒有可以擋的牌");
+        if (ms.step !== "counter") fail("目前沒有可反制的牌");
         if (!card || this.info(card).type !== "counter") fail("這不是反制牌");
         var top = ms.stack[ms.stack.length - 1];
-        if (card.k === "defuse" && top.kind !== "trap") fail("拆陷阱只能擋陷阱");
-        if (card.k === "mine" && top.kind !== "action") fail("「這是我的」只能擋行動牌");
+        if (card.k === "defuse" && top.kind !== "trap") fail("拆陷阱只能反制陷阱");
+        if (card.k === "mine" && top.kind !== "action") fail("「這是我的」只能反制行動牌");
         ms.hands[pid] = hand.filter(function (c) { return c !== card; });
         ms.stack.push({ kind: "counter", card: card, by: pid });
         ms.lastPlay = { kind: "counter", card: card, by: pid, target: top ? top.by : null };
-        this.say(room, name(room, pid) + " 出了反制「" + this.info(card).n + "」！");
+        this.say(room, name(room, pid) + " 打出反制「" + this.info(card).n + "」！");
         this.checkMuffin(room);
         return room.setTimer(MF.window * 1000, "p_window");
       }
       if (a === "rps") {
-        if (ms.step !== "rps" || (pid !== ms.rps.a && pid !== ms.rps.b)) fail("現在不是你猜拳");
+        if (ms.step !== "rps" || (pid !== ms.rps.a && pid !== ms.rps.b)) fail("目前不是你猜拳");
         if (["r", "p", "s"].indexOf(d.v) < 0) fail("請出剪刀、石頭或布");
         ms.rps.picks[pid] = d.v;
         if (ms.rps.picks[ms.rps.a] && ms.rps.picks[ms.rps.b]) return this.rpsDone(room);
         return;
       }
       if (a === "peek") {
-        if (ms.step !== "peek" || pid !== ms.peek.by) fail("現在不是你挑牌");
+        if (ms.step !== "peek" || pid !== ms.peek.by) fail("目前不是你選牌");
         return this.peekDone(room, d.card);
       }
       if (ms.step !== "turn" || pid !== ms.turn) fail("尚未輪到你");
@@ -3346,13 +3346,13 @@
         if (ms.traps[pid].length >= 3) ms.discard.push(ms.traps[pid].shift());
         ms.traps[pid].push(card);
         ms.trapSet = true;
-        this.say(room, name(room, pid) + " 蓋了一張陷阱");
+        this.say(room, name(room, pid) + " 蓋上 1 張陷阱");
         this.checkMuffin(room);
         return;
       }
       if (a === "draw") {
         this.draw(ms, pid, 1);
-        this.say(room, name(room, pid) + " 抽了一張");
+        this.say(room, name(room, pid) + " 抽取 1 張");
         this.checkMuffin(room);
         return this.continueQueue(room);
       }
@@ -3361,13 +3361,13 @@
         var info = this.info(card), target = null;
         if (info.tgt) {
           target = d.target;
-          if (target === pid || ms.order.indexOf(target) < 0) fail("請選一個人");
+          if (target === pid || ms.order.indexOf(target) < 0) fail("請選擇一位玩家");
         }
         ms.hands[pid] = hand.filter(function (c) { return c !== card; });
         ms.stack = [{ kind: "action", card: card, by: pid, target: target }];
         ms.lastPlay = { kind: "action", card: card, by: pid, target: target || null };
-        this.say(room, name(room, pid) + " 出了「" + info.n + "」" + (target ? "，指定 " + name(room, target) : ""));
-        if (target) { var mir = this.trigger(room, target, "mirror", pid); if (mir) { ms.stack.push(mir); this.say(room, name(room, target) + " 翻開陷阱「照妖鏡」！"); } }
+        this.say(room, name(room, pid) + " 打出「" + info.n + "」" + (target ? "，指定 " + name(room, target) : ""));
+        if (target) { var mir = this.trigger(room, target, "mirror", pid); if (mir) { ms.stack.push(mir); this.say(room, name(room, target) + " 翻開陷阱「照妖鏡」"); } }
         this.checkMuffin(room);
         ms.step = "counter";
         return room.setTimer(MF.window * 1000, "p_window");
@@ -3391,8 +3391,8 @@
       });
       var base = st[0];
       if (dead[0]) {
-        if (base.mineBy) { ms.hands[base.mineBy].push(base.card); this.say(room, name(room, base.mineBy) + " 擋下「" + this.info(base.card).n + "」，還把它收走了！"); }
-        else { if (base.kind === "action") ms.discard.push(base.card); this.say(room, "「" + this.info(base.card).n + "」被擋下來了！"); }
+        if (base.mineBy) { ms.hands[base.mineBy].push(base.card); this.say(room, name(room, base.mineBy) + " 反制「" + this.info(base.card).n + "」，並將它收入手牌"); }
+        else { if (base.kind === "action") ms.discard.push(base.card); this.say(room, "「" + this.info(base.card).n + "」被反制"); }
         ms.stack = null;
         this.checkMuffin(room);
         return this.continueQueue(room);
@@ -3402,7 +3402,7 @@
       if (base.kind === "action") {
         ms.discard.push(base.card);
         var by = base.by, target = mirrored ? base.by : base.target;
-        if (mirrored) this.say(room, "照妖鏡生效！「" + this.info(base.card).n + "」作用在 " + name(room, by) + " 自己身上");
+        if (mirrored) this.say(room, "照妖鏡生效：「" + this.info(base.card).n + "」作用在 " + name(room, by) + " 自己身上");
         return this.doAction(room, base.card.k, by, target);
       }
       return this.doTrap(room, base);
@@ -3410,36 +3410,36 @@
     doAction: function (room, k, by, target) {
       var ms = room.ms, self = this, n = ms.order.length, sizes;
       var self2 = target === by;
-      if (k === "steal1") { if (!self2 && this.takeRandom(ms, target, by, 1)) { this.say(room, name(room, by) + " 從 " + name(room, target) + " 那裡偷了 1 張"); this.stolen(room, target, by); } }
-      else if (k === "draw2") { this.draw(ms, by, 2); this.say(room, name(room, by) + " 抽了 2 張"); this.drewMany(room, by); }
-      else if (k === "give2") { if (!self2) { var g = this.takeRandom(ms, by, target, 2); this.say(room, name(room, by) + " 塞了 " + g + " 張給 " + name(room, target)); } }
+      if (k === "steal1") { if (!self2 && this.takeRandom(ms, target, by, 1)) { this.say(room, name(room, by) + " 從 " + name(room, target) + " 處搶奪 1 張"); this.stolen(room, target, by); } }
+      else if (k === "draw2") { this.draw(ms, by, 2); this.say(room, name(room, by) + " 抽取 2 張"); this.drewMany(room, by); }
+      else if (k === "give2") { if (!self2) { var g = this.takeRandom(ms, by, target, 2); this.say(room, name(room, by) + " 將 " + g + " 張交給 " + name(room, target)); } }
       else if (k === "swap") { if (!self2) { var t = ms.hands[by]; ms.hands[by] = ms.hands[target]; ms.hands[target] = t; this.say(room, name(room, by) + " 和 " + name(room, target) + " 交換了手牌"); } }
       else if (k === "passall") {
         var old = ms.order.map(function (id) { return ms.hands[id]; });
         ms.order.forEach(function (id, i) { ms.hands[ms.order[(((i + ms.dir) % n) + n) % n]] = old[i]; });
-        this.say(room, "大風吹！所有人把手牌傳給下一位");
+        this.say(room, "大風吹：所有玩家將手牌傳給下一位");
       } else if (k === "halve") {
         var max = Math.max.apply(null, ms.order.map(function (id) { return ms.hands[id].length; }));
         ms.order.forEach(function (id) {
           if (ms.hands[id].length !== max || !max) return;
           var cnt = Math.floor(max / 2), out = shuffle(ms.hands[id]).slice(0, cnt);
           ms.hands[id] = ms.hands[id].filter(function (c) { return out.indexOf(c) < 0; });
-          self.say(room, name(room, id) + " 手牌最多，丟掉 " + cnt + " 張");
+          self.say(room, name(room, id) + " 手牌最多，棄置 " + cnt + " 張");
           self.forceDiscard(room, id, out);
         });
       } else if (k === "discard2") {
         var out2 = shuffle(ms.hands[target]).slice(0, 2);
         ms.hands[target] = ms.hands[target].filter(function (c) { return out2.indexOf(c) < 0; });
-        this.say(room, name(room, target) + " 丟掉了 " + out2.length + " 張");
+        this.say(room, name(room, target) + " 棄置 " + out2.length + " 張");
         this.forceDiscard(room, target, out2);
       } else if (k === "reset") {
         var all = ms.hands[target];
         ms.hands[target] = [];
-        this.say(room, name(room, target) + " 丟掉全部 " + all.length + " 張，重抽 3 張");
+        this.say(room, name(room, target) + " 棄置全部 " + all.length + " 張，重新抽取 3 張");
         this.forceDiscard(room, target, all);
         this.draw(ms, target, 3);
         this.drewMany(room, target);
-      } else if (k === "reverse") { ms.dir *= -1; this.draw(ms, by, 1); this.say(room, "換方向！" + name(room, by) + " 再抽 1 張"); }
+      } else if (k === "reverse") { ms.dir *= -1; this.draw(ms, by, 1); this.say(room, "改變方向" + name(room, by) + " 再抽取 1 張"); }
       else if (k === "rps") {
         if (!self2) {
           ms.rps = { a: by, b: target, picks: {} };
@@ -3457,13 +3457,13 @@
       } else if (k === "robin") {
         sizes = ms.order.map(function (id) { return ms.hands[id].length; });
         var hi = ms.order[sizes.indexOf(Math.max.apply(null, sizes))], lo = ms.order[sizes.indexOf(Math.min.apply(null, sizes))];
-        if (hi !== lo) { var got = this.takeRandom(ms, hi, lo, 2); this.say(room, name(room, lo) + " 從 " + name(room, hi) + " 那裡拿了 " + got + " 張"); if (got) this.stolen(room, hi, lo); }
+        if (hi !== lo) { var got = this.takeRandom(ms, hi, lo, 2); this.say(room, name(room, lo) + " 從 " + name(room, hi) + " 處取得 " + got + " 張"); if (got) this.stolen(room, hi, lo); }
       } else if (k === "skip") {
         var nx = ms.order[(((ms.order.indexOf(by) + ms.dir) % n) + n) % n];
         ms.sleep[nx] = true;
         this.draw(ms, by, 1);
-        this.say(room, name(room, nx) + " 下一回合要睡覺，" + name(room, by) + " 抽 1 張");
-      } else if (k === "alldraw") { ms.order.forEach(function (id) { self.draw(ms, id, 1); }); this.say(room, "見者有份！所有人各抽 1 張"); }
+        this.say(room, name(room, nx) + " 下一回合須睡覺，" + name(room, by) + " 抽取 1 張");
+      } else if (k === "alldraw") { ms.order.forEach(function (id) { self.draw(ms, id, 1); }); this.say(room, "見者有份：所有玩家各抽取 1 張"); }
       this.checkMuffin(room);
       return this.continueQueue(room);
     },
@@ -3474,9 +3474,9 @@
     doTrap: function (room, it) {
       var ms = room.ms, k = it.card.k;
       ms.discard.push(it.card);
-      if (k === "revenge") { var g = this.takeRandom(ms, it.vs, it.by, 2); this.say(room, "陷阱「以牙還牙」！" + name(room, it.by) + " 從 " + name(room, it.vs) + " 那裡偷回 " + g + " 張"); }
-      else if (k === "thief") { var g2 = this.takeRandom(ms, it.vs, it.by, 1); this.say(room, "陷阱「鬆餅小偷」！" + name(room, it.by) + " 從 " + name(room, it.vs) + " 那裡偷了 " + g2 + " 張"); }
-      else if (k === "copycat") { this.draw(ms, it.by, 2); this.say(room, "陷阱「跟風」！" + name(room, it.by) + " 也抽了 2 張"); }
+      if (k === "revenge") { var g = this.takeRandom(ms, it.vs, it.by, 2); this.say(room, "陷阱「以牙還牙」：" + name(room, it.by) + " 從 " + name(room, it.vs) + " 處搶回 " + g + " 張"); }
+      else if (k === "thief") { var g2 = this.takeRandom(ms, it.vs, it.by, 1); this.say(room, "陷阱「鬆餅小偷」：" + name(room, it.by) + " 從 " + name(room, it.vs) + " 處搶奪 " + g2 + " 張"); }
+      else if (k === "copycat") { this.draw(ms, it.by, 2); this.say(room, "陷阱「跟風」：" + name(room, it.by) + " 也抽取 2 張"); }
       this.checkMuffin(room);
       return this.continueQueue(room);
     },
@@ -3488,7 +3488,7 @@
         var it = ms.queue.shift();
         ms.stack = [it];
         ms.lastPlay = { kind: "trap", card: it.card, by: it.by, target: it.vs || null };
-        this.say(room, name(room, it.by) + " 的陷阱「" + this.info(it.card).n + "」被觸發了！");
+        this.say(room, name(room, it.by) + " 的陷阱「" + this.info(it.card).n + "」被觸發");
         ms.step = "counter";
         return room.setTimer(MF.window * 1000, "p_window");
       }
@@ -3498,11 +3498,11 @@
       var ms = room.ms, R = ms.rps, pa = R.picks[R.a], pb = R.picks[R.b];
       var nm = { r: "石頭", p: "布", s: "剪刀" }, beats = { r: "s", p: "r", s: "p" };
       R.done = { a: pa, b: pb };
-      if (pa === pb) this.say(room, "猜拳：" + name(room, R.a) + " 出" + nm[pa] + "、" + name(room, R.b) + " 出" + nm[pb] + "，平手！");
+      if (pa === pb) this.say(room, "猜拳：" + name(room, R.a) + " 出" + nm[pa] + "、" + name(room, R.b) + " 出" + nm[pb] + "，平手");
       else {
         var w = beats[pa] === pb ? R.a : R.b, l = w === R.a ? R.b : R.a;
         var g = this.takeRandom(ms, l, w, 2);
-        this.say(room, "猜拳：" + name(room, R.a) + " 出" + nm[pa] + "、" + name(room, R.b) + " 出" + nm[pb] + "，" + name(room, w) + " 贏了，拿走 " + g + " 張");
+        this.say(room, "猜拳：" + name(room, R.a) + " 出" + nm[pa] + "、" + name(room, R.b) + " 出" + nm[pb] + "，" + name(room, w) + " 獲勝，搶奪 " + g + " 張");
         if (g) this.stolen(room, l, w);
       }
       ms.lastRps = R;
@@ -3515,7 +3515,7 @@
       var c = h.filter(function (x) { return x.id === cardId; })[0] || h[Math.floor(Math.random() * h.length)];
       ms.hands[P.target] = h.filter(function (x) { return x !== c; });
       ms.hands[P.by].push(c);
-      this.say(room, name(room, P.by) + " 偷看了 " + name(room, P.target) + " 的手牌，拿走 1 張");
+      this.say(room, name(room, P.by) + " 查看了 " + name(room, P.target) + " 的手牌，搶奪 1 張");
       ms.peek = null;
       this.stolen(room, P.target, P.by);
       this.checkMuffin(room);
@@ -3523,7 +3523,7 @@
     },
     timer: function (room, kind) {
       var ms = room.ms;
-      if (kind === "p_turn" && ms.step === "turn") { this.say(room, name(room, ms.turn) + " 時間到，自動抽一張"); return this.act(room, ms.turn, "draw", {}); }
+      if (kind === "p_turn" && ms.step === "turn") { this.say(room, name(room, ms.turn) + " 時間到，自動抽取 1 張"); return this.act(room, ms.turn, "draw", {}); }
       if (kind === "p_window" && ms.step === "counter") return this.resolveStack(room);
       if (kind === "p_mini") {
         if (ms.step === "rps") { ["a", "b"].forEach(function (k) { var id = ms.rps[k]; if (!ms.rps.picks[id]) ms.rps.picks[id] = pick(["r", "p", "s"]); }); return this.rpsDone(room); }

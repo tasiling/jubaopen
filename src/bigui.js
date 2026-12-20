@@ -23,8 +23,8 @@
       if (key !== fi.key) { fi.key = key; fi.mode = null; fi.sel = []; fi.role = null; fi.card = null; }
       var needMe = P.need != null && P.roles[P.need] && P.roles[P.need].owner === me();
       var head = P.step === "act" ? (mine ? "輪到你的" + info[R.r].n + "：還有 " + P.left + " 個行動" : "輪到 " + esc(R.ownerName) + " 的" + info[R.r].n) :
-        P.step === "discard" ? (needMe ? "手牌超過 5 張：丟掉一張（或用掉特殊卡）" : "等 " + info[P.roles[P.need].r].n + " 丟牌…") :
-        P.step === "swim" ? (needMe ? "腳下的地沉了！點一塊地游過去" : "等 " + info[P.roles[P.need].r].n + " 游泳…") : P.win ? "成功逃離！" : "探險結束";
+        P.step === "discard" ? (needMe ? "手牌超過 5 張：棄置 1 張（或使用特殊卡）" : "等 " + info[P.roles[P.need].r].n + " 棄牌中…") :
+        P.step === "swim" ? (needMe ? "腳下的地已沉沒，請點選一塊地游過去" : "等 " + info[P.roles[P.need].r].n + " 游泳中…") : P.win ? "成功逃離" : "探險結束";
       h += '<div class="head">' + head + "</div>";
       // 狀態列：水位、寶物
       var wl = "";
@@ -55,21 +55,21 @@
         var Rr = R, tile = P.tiles[Rr.pos], capOk = tile.t && !P.captured[tile.t] && Rr.hand.filter(function (c) { return c.k === tile.t; }).length >= 4;
         h += '<div class="fi-acts">' + btn("mode", GI("e-point", "bi") + "移動", "move", fi.mode === "move" ? "cyan" : "", !(P.moves || []).length) +
           btn("mode", GI("e-sandbag", "bi") + "補強" + (Rr.r === "engineer" ? "（可選 2 塊）" : ""), "shore", fi.mode === "shore" ? "cyan" : "", !(P.shores || []).length) +
-          (Rr.r === "navigator" ? btn("mode", "帶隊友走", "nav", fi.mode === "nav" ? "cyan" : "") : "") +
+          (Rr.r === "navigator" ? btn("mode", "帶隊友移動", "nav", fi.mode === "nav" ? "cyan" : "") : "") +
           btn("mode", "交寶物卡", "give", fi.mode === "give" ? "cyan" : "", !Rr.hand.some(function (c) { return P.trName[c.k]; })) +
-          (capOk ? btn("capture", GI(FI_IC[tile.t], "bi") + "拿「" + P.trName[tile.t] + "」", null, "primary") : "") +
+          (capOk ? btn("capture", GI(FI_IC[tile.t], "bi") + "取得「" + P.trName[tile.t] + "」", null, "primary") : "") +
           btn("end", "結束行動", null, "ghost") + "</div>";
-        if (fi.mode === "shore" && Rr.r === "engineer") h += '<div class="row" style="justify-content:center">' + btn("shoreGo", "補強選好的 " + fi.sel.length + " 塊", null, "primary", !fi.sel.length) + "</div>";
-        if (fi.mode === "nav") h += '<div class="muted small-t">先選要帶的隊友，再點亮起來的地</div><div class="seg wrap">' + P.roles.filter(function (X) { return X.i !== Rr.i; }).map(function (X) { return '<button data-a="x.navRole" data-v="' + X.i + '" class="' + (fi.role === X.i ? "on" : "") + '">' + P.roleInfo[X.r].n + "</button>"; }).join("") + "</div>";
+        if (fi.mode === "shore" && Rr.r === "engineer") h += '<div class="row" style="justify-content:center">' + btn("shoreGo", "補強選擇的 " + fi.sel.length + " 塊", null, "primary", !fi.sel.length) + "</div>";
+        if (fi.mode === "nav") h += '<div class="muted small-t">先選擇要帶的隊友，再點選亮起的地</div><div class="seg wrap">' + P.roles.filter(function (X) { return X.i !== Rr.i; }).map(function (X) { return '<button data-a="x.navRole" data-v="' + X.i + '" class="' + (fi.role === X.i ? "on" : "") + '">' + P.roleInfo[X.r].n + "</button>"; }).join("") + "</div>";
         if (fi.mode === "give") {
           var mates = P.roles.filter(function (X) { return X.i !== Rr.i && (Rr.r === "messenger" || X.pos === Rr.pos); });
-          h += '<div class="muted small-t">' + (mates.length ? "選一張寶物卡，再選要交給誰" : "要和隊友站在同一塊地上才能交牌") + '</div><div class="fi-hand">' + Rr.hand.filter(function (c) { return P.trName[c.k]; }).map(function (c) { return fiCard(P, c, ' data-a="x.giveCard" data-v="' + c.id + '"', fi.card === c.id); }).join("") + "</div>";
+          h += '<div class="muted small-t">' + (mates.length ? "選擇 1 張寶物卡，再選擇要交給的隊友" : "須與隊友站在同一塊地上才能交牌") + '</div><div class="fi-hand">' + Rr.hand.filter(function (c) { return P.trName[c.k]; }).map(function (c) { return fiCard(P, c, ' data-a="x.giveCard" data-v="' + c.id + '"', fi.card === c.id); }).join("") + "</div>";
           if (fi.card) h += '<div class="seg wrap">' + mates.map(function (X) { return '<button data-a="x.giveTo" data-v="' + X.i + '">交給' + P.roleInfo[X.r].n + "</button>"; }).join("") + "</div>";
         }
-        if (fi.mode === "move" && Rr.r === "pilot" && !Rr.flew) h += '<div class="muted small-t" style="text-align:center">飛行員這回合還能飛一次：任何亮起來的地都能去</div>';
+        if (fi.mode === "move" && Rr.r === "pilot" && !Rr.flew) h += '<div class="muted small-t" style="text-align:center">飛行員本回合還能飛行一次：可前往任何亮起的地</div>';
       }
-      if (fi.mode === "heli") h += '<div class="fi-heli"><div class="muted small-t">選要載的人（同一塊地上的），再點要降落的地</div><div class="seg wrap">' + P.roles.map(function (X) { return '<button data-a="x.heliWho" data-v="' + X.i + '" class="' + (fi.sel.indexOf(X.i) >= 0 ? "on" : "") + '">' + P.roleInfo[X.r].n + "</button>"; }).join("") + '</div><p style="text-align:center">' + btn("cancel", "取消", null, "ghost small") + "</p></div>";
-      if (fi.mode === "sand") h += '<p style="text-align:center" class="muted small-t">點一塊淹水的地用沙包補強　' + btn("cancel", "取消", null, "ghost small") + "</p>";
+      if (fi.mode === "heli") h += '<div class="fi-heli"><div class="muted small-t">選擇要載送的角色（同一塊地上），再點選要降落的地</div><div class="seg wrap">' + P.roles.map(function (X) { return '<button data-a="x.heliWho" data-v="' + X.i + '" class="' + (fi.sel.indexOf(X.i) >= 0 ? "on" : "") + '">' + P.roleInfo[X.r].n + "</button>"; }).join("") + '</div><p style="text-align:center">' + btn("cancel", "取消", null, "ghost small") + "</p></div>";
+      if (fi.mode === "sand") h += '<p style="text-align:center" class="muted small-t">點選一塊淹水的地，使用沙包補強　' + btn("cancel", "取消", null, "ghost small") + "</p>";
       // 角色和手牌
       var allIn = Object.keys(P.captured).length === 4 && P.roles.every(function (X) { return P.tiles[X.pos].k === "landing"; });
       h += '<div class="fi-roles">' + P.roles.map(function (X) {
@@ -80,7 +80,7 @@
             var a = disc ? ' data-a="x.discard" data-v="' + c.id + '"' : sp ? ' data-a="x.special" data-v="' + X.i + ":" + c.id + ":" + c.k + '"' : "";
             return fiCard(P, c, a, fi.card === c.id);
           }).join("") + (X.hand.length ? "" : '<small class="muted">沒有牌</small>') + "</div>" +
-          (mineR && allIn && X.hand.some(function (c) { return c.k === "heli"; }) ? '<p>' + btn("win", GI("e-heli", "bi") + "全員搭直升機離開！", X.i + ":" + X.hand.filter(function (c) { return c.k === "heli"; })[0].id, "primary") + "</p>" : "") + "</div>";
+          (mineR && allIn && X.hand.some(function (c) { return c.k === "heli"; }) ? '<p>' + btn("win", GI("e-heli", "bi") + "全員搭直升機離開", X.i + ":" + X.hand.filter(function (c) { return c.k === "heli"; })[0].id, "primary") + "</p>" : "") + "</div>";
       }).join("") + "</div>";
       h += '<div class="muted small-t" style="text-align:center">寶物牌堆 ' + P.deckN + " 張・淹水牌堆 " + P.floodN + " 張</div>";
       return '<div class="xg xg-fi">' + h + "</div>";
@@ -132,14 +132,14 @@
   function pdMoves(P, R, T, to) {
     var o = [], C = P.city, st = P.stations;
     if (!to || to === T.pos) return o;
-    if (C[T.pos][4].split(" ").indexOf(to) >= 0) o.push({ how: "drive", label: "走過去（相鄰）" });
+    if (C[T.pos][4].split(" ").indexOf(to) >= 0) o.push({ how: "drive", label: "移動（相鄰）" });
     var dc = R.hand.filter(function (c) { return c.t === "city" && c.c === to; })[0];
-    if (dc) o.push({ how: "direct", card: dc.id, label: "直飛（丟「" + cn(P, to) + "」卡）" });
+    if (dc) o.push({ how: "direct", card: dc.id, label: "直飛（棄置「" + cn(P, to) + "」卡）" });
     var cc = R.hand.filter(function (c) { return c.t === "city" && c.c === T.pos; })[0];
-    if (cc) o.push({ how: "charter", card: cc.id, label: "包機（丟「" + cn(P, T.pos) + "」卡）" });
+    if (cc) o.push({ how: "charter", card: cc.id, label: "包機（棄置「" + cn(P, T.pos) + "」卡）" });
     if (st.indexOf(T.pos) >= 0 && st.indexOf(to) >= 0) o.push({ how: "shuttle", label: "研究站接駁機" });
-    if (R.r === "dispatcher" && P.roles.some(function (X) { return X.i !== T.i && X.pos === to; })) o.push({ how: "pawn", label: "調到隊友身邊" });
-    if (R.r === "ops" && T.i === R.i && !P.opsUsed && st.indexOf(R.pos) >= 0 && R.hand.some(function (c) { return c.t === "city"; })) o.push({ how: "ops", label: "營運專機（丟任一張城市卡）" });
+    if (R.r === "dispatcher" && P.roles.some(function (X) { return X.i !== T.i && X.pos === to; })) o.push({ how: "pawn", label: "調度到隊友身邊" });
+    if (R.r === "ops" && T.i === R.i && !P.opsUsed && st.indexOf(R.pos) >= 0 && R.hand.some(function (c) { return c.t === "city"; })) o.push({ how: "ops", label: "營運專機（棄置任一張城市卡）" });
     return o;
   }
   function pdCard(P, c, attrs, on) {
@@ -203,8 +203,8 @@
       var needMe = P.need != null && P.roles[P.need] && P.roles[P.need].owner === me();
       var T = pd.mover != null && R.r === "dispatcher" ? P.roles[pd.mover] : R;
       var head = P.step === "act" ? (mine ? "輪到你的" + info[R.r].n + "：還有 " + P.left + " 個行動" : "輪到 " + esc(R.ownerName) + " 的" + info[R.r].n + "（剩 " + P.left + " 個行動）") :
-        P.step === "discard" ? (needMe ? "手牌超過 7 張：丟掉一張（也可以打出事件卡）" : "等 " + info[P.roles[P.need].r].n + " 丟牌…") :
-        P.step === "forecast" ? (needMe ? "預報：照你想要的順序排好感染牌" : "等 " + info[P.roles[P.need].r].n + " 排預報…") : P.win ? "拯救世界！" : "疫情失控";
+        P.step === "discard" ? (needMe ? "手牌超過 7 張：棄置 1 張（也可以打出事件卡）" : "等 " + info[P.roles[P.need].r].n + " 棄牌中…") :
+        P.step === "forecast" ? (needMe ? "預報：依你想要的順序排列感染牌" : "等 " + info[P.roles[P.need].r].n + " 排列預報中…") : P.win ? "拯救世界" : "疫情失控";
       h += '<div class="head">' + head + "</div>";
       // 狀態列
       var ob = "";
@@ -222,15 +222,15 @@
         if (P.stations.indexOf(T.pos) >= 0) P.stations.forEach(function (k) { if (k !== T.pos) hot[k] = 1; });
         R.hand.forEach(function (c) { if (c.t === "city" && c.c !== T.pos) hot[c.c] = 1; });
       }
-      h += '<div class="pd-zoom">' + btn("zoom", pd.zoom > 1 ? "看全圖" : "放大地圖", null, "ghost small") + '<small class="muted">點城市看詳情' + (mine ? "、移動" : "") + "</small></div>";
+      h += '<div class="pd-zoom">' + btn("zoom", pd.zoom > 1 ? "查看全圖" : "放大地圖", null, "ghost small") + '<small class="muted">點選城市查看詳情' + (mine ? "、移動" : "") + "</small></div>";
       h += '<div class="pd-mapbox">' + pdMap(P, hot, mine ? T : R) + "</div>";
-      if (P.lastInfect.length) h += '<div class="pd-hit">剛剛感染：' + P.lastInfect.map(function (k) { return '<span style="--cc:' + PD_HEX[P.city[k][1]] + '">' + esc(cn(P, k)) + "</span>"; }).join("") + "</div>";
+      if (P.lastInfect.length) h += '<div class="pd-hit">最新感染：' + P.lastInfect.map(function (k) { return '<span style="--cc:' + PD_HEX[P.city[k][1]] + '">' + esc(cn(P, k)) + "</span>"; }).join("") + "</div>";
       // 預報
       if (P.step === "forecast" && P.forecast) {
         var rest = P.forecast.filter(function (k) { return pd.fc.indexOf(k) < 0; });
         h += '<div class="pd-panel"><b>依序點選：第一張會最先被翻開</b><div class="pd-fc">' + pd.fc.map(function (k, j) { return '<span class="pd-chip on">' + (j + 1) + ". " + esc(cn(P, k)) + "</span>"; }).join("") + "</div>" +
           '<div class="pd-fc">' + rest.map(function (k) { return '<button class="pd-chip" data-a="x.fc" data-v="' + k + '" style="--cc:' + PD_HEX[P.city[k][1]] + '">' + esc(cn(P, k)) + "</button>"; }).join("") + "</div>" +
-          '<div class="row">' + btn("fcReset", "重排", null, "ghost small", !pd.fc.length) + btn("fcGo", "確定順序", null, "primary", rest.length > 0) + "</div></div>";
+          '<div class="row">' + btn("fcReset", "重新排列", null, "ghost small", !pd.fc.length) + btn("fcGo", "確認順序", null, "primary", rest.length > 0) + "</div></div>";
       }
       // 選到的城市
       if (pd.sel && P.city[pd.sel]) {
@@ -239,11 +239,11 @@
           '<div class="pd-cl">' + (["B", "Y", "K", "R"].filter(function (x) { return cubes[x]; }).map(function (x) { return '<span style="--cc:' + PD_HEX[x] + '"><i></i>' + P.col[x] + " × " + cubes[x] + "</span>"; }).join("") || "<span>沒有疫情</span>") +
           (here.length ? "<span>在這裡：" + here.map(function (X) { return info[X.r].n; }).join("、") + "</span>" : "") + "</div>";
         if (pd.mode === "airlift" && pd.ev && pd.ev.role != null) h += '<div class="row">' + btn("evGo", "空運" + info[P.roles[pd.ev.role].r].n + "到這裡", null, "primary", P.roles[pd.ev.role].pos === k) + "</div>";
-        else if (pd.mode === "grant") h += '<div class="row">' + btn("evGo", "在這裡蓋研究站", null, "primary", P.stations.indexOf(k) >= 0) + "</div>";
+        else if (pd.mode === "grant") h += '<div class="row">' + btn("evGo", "在此建造研究站", null, "primary", P.stations.indexOf(k) >= 0) + "</div>";
         else if (mine && !pd.mode) {
           var mv = pdMoves(P, R, T, k);
           if (mv.length) h += '<div class="pd-mv"><small>' + (T.i !== R.i ? "讓" + info[T.r].n : "") + "前往" + esc(c[0]) + "：</small>" + mv.map(function (o) { return '<button class="btn small' + (o.how === "drive" ? " cyan" : "") + '" data-a="x.go" data-v="' + o.how + ":" + (o.card || "") + '">' + esc(o.label) + "</button>"; }).join("") + "</div>";
-          else if (k !== T.pos) h += '<small class="muted">' + (T.i !== R.i ? info[T.r].n : "你") + "現在到不了這裡</small>";
+          else if (k !== T.pos) h += '<small class="muted">' + (T.i !== R.i ? info[T.r].n : "你") + "目前無法抵達此處</small>";
         }
         h += "</div>";
       }
@@ -255,31 +255,31 @@
         var cureCol = ["B", "Y", "K", "R"].filter(function (x) { return !P.cured[x] && R.hand.filter(function (c) { return c.t === "city" && P.city[c.c][1] === x; }).length >= need; });
         if (R.r === "dispatcher") h += '<div class="muted small-t">調度員要移動誰？</div><div class="seg wrap">' + P.roles.map(function (X) { return '<button data-a="x.mover" data-v="' + X.i + '" class="' + (T.i === X.i ? "on" : "") + '">' + (X.i === R.i ? "自己" : info[X.r].n) + "</button>"; }).join("") + "</div>";
         h += '<div class="pd-acts">' + ["B", "Y", "K", "R"].filter(function (x) { return cubes2[x]; }).map(function (x) { return '<button class="btn" data-a="x.treat" data-v="' + x + '" style="--cc:' + PD_HEX[x] + '">' + GI("e-flask", "bi") + "治療" + P.col[x] + "</button>"; }).join("") +
-          (canBuild ? btn("build", GI("e-station", "bi") + "蓋研究站" + (R.r === "ops" ? "" : "（丟「" + cn(P, R.pos) + "」）"), null) : "") +
+          (canBuild ? btn("build", GI("e-station", "bi") + "建造研究站" + (R.r === "ops" ? "" : "（棄置「" + cn(P, R.pos) + "」）"), null) : "") +
           (here2.length ? btn("mode", GI("e-swapcard", "bi") + "分享知識", "share", pd.mode === "share" ? "cyan" : "") : "") +
           (stationHere ? cureCol.map(function (x) { return '<button class="btn primary" data-a="x.cureMode" data-v="' + x + '">' + GI("e-sparkles", "bi") + "研發" + P.col[x] + "解藥</button>"; }).join("") : "") +
-          (R.r === "planner" && !R.stored && P.pdisEvents.length ? btn("mode", "拿回事件卡", "plan", pd.mode === "plan" ? "cyan" : "") : "") +
+          (R.r === "planner" && !R.stored && P.pdisEvents.length ? btn("mode", "取回事件卡", "plan", pd.mode === "plan" ? "cyan" : "") : "") +
           btn("end", "結束行動", null, "ghost") + "</div>";
         if (pd.mode === "share") {
           var opts = [];
           here2.forEach(function (O) {
             R.hand.forEach(function (c) { if (c.t === "city" && (c.c === R.pos || R.r === "researcher")) opts.push('<button class="btn small" data-a="x.share" data-v="' + O.i + ":" + c.id + ':give">把「' + esc(cn(P, c.c)) + "」交給" + info[O.r].n + "</button>"); });
-            O.hand.forEach(function (c) { if (c.t === "city" && (c.c === R.pos || O.r === "researcher")) opts.push('<button class="btn small" data-a="x.share" data-v="' + O.i + ":" + c.id + ':take">向' + info[O.r].n + "拿「" + esc(cn(P, c.c)) + "」</button>"); });
+            O.hand.forEach(function (c) { if (c.t === "city" && (c.c === R.pos || O.r === "researcher")) opts.push('<button class="btn small" data-a="x.share" data-v="' + O.i + ":" + c.id + ':take">向' + info[O.r].n + "取得「" + esc(cn(P, c.c)) + "」</button>"); });
           });
-          h += '<div class="pd-panel">' + (opts.length ? opts.join("") : '<small class="muted">要有「' + esc(cn(P, R.pos)) + "」這張卡才能交換（研究員除外）</small>") + "</div>";
+          h += '<div class="pd-panel">' + (opts.length ? opts.join("") : '<small class="muted">須持有「' + esc(cn(P, R.pos)) + "」這張卡才能交換（研究員除外）</small>") + "</div>";
         }
-        if (pd.mode === "plan") h += '<div class="pd-panel"><small>從棄牌堆拿回一張事件卡</small>' + P.pdisEvents.map(function (c) { return '<button class="btn small" data-a="x.plan" data-v="' + c.id + '">' + esc(P.events[c.c].n) + "</button>"; }).join("") + "</div>";
-        if (pd.mode === "cure") h += '<div class="pd-panel"><small>選 ' + need + " 張" + P.col[pd.col] + "城市卡（點下面的手牌增減）</small>" + '<div class="row">' + btn("cureGo", "研發解藥（已選 " + pd.cure.length + "）", null, "primary", pd.cure.length !== need) + btn("cancel", "取消", null, "ghost small") + "</div></div>";
-        if (pd.mode === "ops") h += '<div class="pd-panel"><small>選一張城市卡丟掉，飛到「' + esc(cn(P, pd.sel)) + "」</small>" + R.hand.filter(function (c) { return c.t === "city"; }).map(function (c) { return pdCard(P, c, ' data-a="x.opsGo" data-v="' + c.id + '"'); }).join("") + btn("cancel", "取消", null, "ghost small") + "</div>";
+        if (pd.mode === "plan") h += '<div class="pd-panel"><small>從棄牌堆取回 1 張事件卡</small>' + P.pdisEvents.map(function (c) { return '<button class="btn small" data-a="x.plan" data-v="' + c.id + '">' + esc(P.events[c.c].n) + "</button>"; }).join("") + "</div>";
+        if (pd.mode === "cure") h += '<div class="pd-panel"><small>選擇 ' + need + " 張" + P.col[pd.col] + "城市卡（點選下方手牌增減）</small>" + '<div class="row">' + btn("cureGo", "研發解藥（已選 " + pd.cure.length + "）", null, "primary", pd.cure.length !== need) + btn("cancel", "取消", null, "ghost small") + "</div></div>";
+        if (pd.mode === "ops") h += '<div class="pd-panel"><small>選擇 1 張城市卡棄置，飛到「' + esc(cn(P, pd.sel)) + "」</small>" + R.hand.filter(function (c) { return c.t === "city"; }).map(function (c) { return pdCard(P, c, ' data-a="x.opsGo" data-v="' + c.id + '"'); }).join("") + btn("cancel", "取消", null, "ghost small") + "</div>";
       }
-      if (pd.rmFor) h += '<div class="pd-panel"><small>研究站最多 6 座，選一座拆掉</small>' + P.stations.map(function (k) { return '<button class="btn small" data-a="x.rm" data-v="' + k + '">拆掉' + esc(cn(P, k)) + "</button>"; }).join("") + btn("cancel", "取消", null, "ghost small") + "</div>";
+      if (pd.rmFor) h += '<div class="pd-panel"><small>研究站最多 6 座，請選擇一座拆除</small>' + P.stations.map(function (k) { return '<button class="btn small" data-a="x.rm" data-v="' + k + '">拆除' + esc(cn(P, k)) + "</button>"; }).join("") + btn("cancel", "取消", null, "ghost small") + "</div>";
       // 事件卡進行中
       if (pd.ev) {
         var E = pd.ev, en = P.events[E.k].n;
         h += '<div class="pd-panel pd-evp"><b>' + GI("e-star", "bi") + esc(en) + "</b><small>" + esc(P.events[E.k].d) + "</small>";
-        if (E.k === "airlift") h += '<div class="seg wrap">' + P.roles.map(function (X) { return '<button data-a="x.evRole" data-v="' + X.i + '" class="' + (E.role === X.i ? "on" : "") + '">' + info[X.r].n + "</button>"; }).join("") + "</div><small>" + (E.role == null ? "先選要空運的隊友" : "再點地圖上的目的地") + "</small>";
-        if (E.k === "grant") h += "<small>點地圖上要蓋研究站的城市</small>";
-        if (E.k === "resilient") h += '<div class="pd-fc">' + (P.idis.length ? P.idis.map(function (k) { return '<button class="pd-chip" data-a="x.res" data-v="' + k + '" style="--cc:' + PD_HEX[P.city[k][1]] + '">' + esc(cn(P, k)) + "</button>"; }).join("") : "<small>感染棄牌堆是空的</small>") + "</div>";
+        if (E.k === "airlift") h += '<div class="seg wrap">' + P.roles.map(function (X) { return '<button data-a="x.evRole" data-v="' + X.i + '" class="' + (E.role === X.i ? "on" : "") + '">' + info[X.r].n + "</button>"; }).join("") + "</div><small>" + (E.role == null ? "先選擇要空運的隊友" : "再點選地圖上的目的地") + "</small>";
+        if (E.k === "grant") h += "<small>點選地圖上要建造研究站的城市</small>";
+        if (E.k === "resilient") h += '<div class="pd-fc">' + (P.idis.length ? P.idis.map(function (k) { return '<button class="pd-chip" data-a="x.res" data-v="' + k + '" style="--cc:' + PD_HEX[P.city[k][1]] + '">' + esc(cn(P, k)) + "</button>"; }).join("") : "<small>感染棄牌堆已空</small>") + "</div>";
         h += btn("cancel", "取消", null, "ghost small") + "</div>";
       }
       // 角色和手牌
@@ -305,7 +305,7 @@
       var P = S().party, R = P.roles[P.turn], p;
       if (a === "zoom") { pd.zoom = pd.zoom > 1 ? 1 : 2.4; rr(); var Rp = P.city[R.pos]; return setTimeout(function () { pdCenter(Rp); }, 30); }
       if (a === "city") {
-        if (pd.mode === "airlift" && pd.ev && pd.ev.role == null) return U.toast("先選要空運的隊友");
+        if (pd.mode === "airlift" && pd.ev && pd.ev.role == null) return U.toast("先選擇要空運的隊友");
         pd.sel = pd.sel === v && !pd.mode ? null : v; return rr();
       }
       if (a === "unsel") { pd.sel = null; return rr(); }
@@ -400,7 +400,7 @@
       var h = "", M = me(), mine = P.turn === M && P.step === "pick", mp = P.players[M];
       var key = P.step + "|" + P.turn + "|" + P.round + "|" + (P.last ? P.last.seq : 0);
       if (key !== az.key) { az.key = key; az.sel = null; }
-      var head = P.step === "over" ? "遊戲結束" : mine ? (az.sel ? "選一行放「" + P.colorName[az.sel.color] + "」磚（或放到地板）" : "輪到你：點工坊或中央的一種顏色") : "輪到 " + fsN(P, P.turn) + " 拿磁磚";
+      var head = P.step === "over" ? "遊戲結束" : mine ? (az.sel ? "選擇一行放置「" + P.colorName[az.sel.color] + "」磚（或放到地板）" : "輪到你：點選工坊或中央的一種顏色") : "輪到 " + fsN(P, P.turn) + " 取得磁磚";
       h += '<div class="head">' + head + "</div>";
       if (P.last) h += '<div class="desc">' + esc(P.last.text) + "</div>";
       h += U.timerBar();
@@ -426,14 +426,14 @@
           for (var r = 0; r < 5; r++) { var L = mp.lines[r], wc = (sel.color + r) % 5; target[r] = L.length < r + 1 && (!L.length || L[0] === sel.color) && !mp.wall[r][wc]; }
         }
         h += '<div class="az-me' + (mine ? " turn" : "") + '"><div class="az-mh"><b>我的牆</b><span class="az-score">' + mp.score + "<small> 分</small></span></div>" + azBoard(P, mp, { target: target }) +
-          (mine && sel ? '<div class="row" style="justify-content:center">' + btn("line", "全部放到地板（扣分）", "-1", "ghost small") + btn("cancel", "重選", null, "ghost small") + "</div>" : "") + "</div>";
+          (mine && sel ? '<div class="row" style="justify-content:center">' + btn("line", "全部放到地板（扣分）", "-1", "ghost small") + btn("cancel", "重新選擇", null, "ghost small") + "</div>" : "") + "</div>";
       }
       // 其他人
       h += '<div class="az-others">' + P.order.filter(function (p) { return p !== M; }).map(function (p) {
         var X = P.players[p];
         return '<div class="az-op' + (P.turn === p ? " turn" : "") + '"><div class="az-mh"><b>' + fsN(P, p) + '</b><span class="az-score">' + X.score + "<small> 分</small></span></div>" + azBoard(P, X, { small: true }) + "</div>";
       }).join("") + "</div>";
-      h += '<details class="ev-help"><summary>計分方式</summary><p>貼上一塊磚時：旁邊沒有磚得 1 分；有相連的磚，就數橫的連幾塊、直的連幾塊加起來。</p><p>地板上的磚依位置扣 1～3 分，先手標記也算一塊。</p><p>遊戲結束時：每個完整的橫排 +2、直排 +7、同一種顏色貼滿 5 塊 +10。</p></details>';
+      h += '<details class="ev-help"><summary>計分方式</summary><p>貼上一塊磚時：周圍沒有磚得 1 分；有相連的磚時，橫向與直向相連的磚數相加。</p><p>地板上的磚依位置扣 1～3 分，起始玩家標記也算一塊。</p><p>遊戲結束時：每個完整的橫排 +2、直排 +7、同一種顏色貼滿 5 塊 +10。</p></details>';
       return '<div class="xg xg-az">' + h + "</div>";
     },
     click: function (a, v) {

@@ -20,9 +20,9 @@
     name: "花磚物語", minPlayers: 1, needsSongs: false,
     start: function (room) {
       var ms = room.ms, humans = shuffle(room.players.map(function (p) { return p.id; }));
-      if (humans.length > 4) fail("花磚物語最多 4 個人");
+      if (humans.length > 4) fail("花磚物語最多 4 位玩家");
       var bots = Math.min(Math.max(0, Number(room.settings.bots) || 0), 4 - humans.length);
-      if (humans.length + bots < 2) fail("花磚物語至少要 2 個位子，請加電腦玩家");
+      if (humans.length + bots < 2) fail("花磚物語至少需要 2 個位子，請加入電腦玩家");
       ms.order = humans.slice(); ms.names = {}; ms.botNames = {};
       var bn = shuffle(BOT_NAMES.slice());
       for (var i = 1; i <= bots; i++) { var id = "bot" + i; ms.botNames[id] = bn[i - 1]; ms.order.splice(Math.floor(Math.random() * (ms.order.length + 1)), 0, id); }
@@ -32,7 +32,7 @@
       ms.P = {};
       ms.order.forEach(function (p) { ms.P[p] = { lines: [[], [], [], [], []], wall: [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]], floor: [], score: 0, gain: null }; });
       ms.first = 0; ms.round = 0;
-      bannerOf(room, "花磚物語", "拿同顏色的磁磚排滿一行，貼到牆上計分；有人貼滿一整橫排就最後一輪！");
+      bannerOf(room, "花磚物語", "取得同顏色的磁磚排滿一行後貼到牆上計分；有玩家貼滿一整個橫排時，進入最後一輪。");
       this.newRound(room);
     },
     say: function (room, text) { var ms = room.ms; ms.last = { text: text, seq: ((ms.last && ms.last.seq) || 0) + 1 }; room.addLog(text); },
@@ -49,7 +49,7 @@
       ms.center = []; ms.marker = true; // 先手標記還在中央
       ms.k = ms.first; ms.turn = ms.order[ms.k]; ms.step = "pick";
       ms.order.forEach(function (p) { ms.P[p].gain = null; });
-      this.say(room, "第 " + ms.round + " 輪：從 " + this.nm(ms, ms.turn) + " 開始拿磁磚");
+      this.say(room, "第 " + ms.round + " 輪：由 " + this.nm(ms, ms.turn) + " 開始取得磁磚");
       this.turnTimer(room);
     },
     turnTimer: function (room) {
@@ -66,13 +66,13 @@
     },
     act: function (room, pid, a, d) {
       var ms = room.ms, P = ms.P[pid];
-      if (!P) fail("你不在這局遊戲裡");
-      if (ms.step !== "pick") fail(ms.step === "over" ? "遊戲結束了" : "現在不能拿磁磚");
+      if (!P) fail("你不在本局中");
+      if (ms.step !== "pick") fail(ms.step === "over" ? "遊戲已結束" : "目前無法取得磁磚");
       if (ms.turn !== pid) fail("尚未輪到你");
       if (a !== "take") fail("無效的操作");
       var color = Number(d.color), line = Number(d.line), src = String(d.src);
-      if (!(color >= 0 && color < 5)) fail("選一個顏色");
-      if (!(line >= -1 && line < 5)) fail("選一行，或放到地板");
+      if (!(color >= 0 && color < 5)) fail("請選擇一個顏色");
+      if (!(line >= -1 && line < 5)) fail("請選擇一行，或放到地板");
       var tiles, fromCenter = src === "c";
       if (line >= 0 && !this.lineOk(P, line, color)) fail("這一行不能放這個顏色");
       if (fromCenter) {
@@ -95,7 +95,7 @@
         else if (P.floor.length < 7) { P.floor.push(x); over++; }
         else { ms.lid.push(x); over++; }
       });
-      this.say(room, this.nm(ms, pid) + " 從" + (fromCenter ? "中央" : "工坊") + "拿了 " + tiles.length + " 塊" + AZ_NAME[color] + "磚" + (line >= 0 ? "，放到第 " + (line + 1) + " 行" : "，放到地板") + (over && line >= 0 ? "（" + over + " 塊掉到地板）" : "") + (first ? "，拿到先手標記" : ""));
+      this.say(room, this.nm(ms, pid) + " 從" + (fromCenter ? "中央" : "工坊") + "取得 " + tiles.length + " 塊" + AZ_NAME[color] + "磚" + (line >= 0 ? "，放到第 " + (line + 1) + " 行" : "，放到地板") + (over && line >= 0 ? "（" + over + " 塊掉到地板）" : "") + (first ? "，取得起始玩家標記" : ""));
       return this.next(room);
     },
     empty: function (ms) { return !ms.center.length && ms.fac.every(function (f) { return !f.length; }); },
@@ -161,7 +161,7 @@
       ms.step = "over";
       room.clearTimer(); room.status = "ended";
       room.winnerId = wins.filter(function (p) { return !isBot(p); })[0] || null;
-      this.say(room, "遊戲結束（加上橫排、直排、同色的獎勵分）！" + ms.final.winners.join("、") + " 獲勝");
+      this.say(room, "遊戲結束（含橫排、直排、同色的獎勵分）" + ms.final.winners.join("、") + " 獲勝");
     },
     // ── 電腦：把每一種拿法都試一次，挑最划算的 ──
     moves: function (ms, pid) {
@@ -194,7 +194,7 @@
       var ms = room.ms;
       if (ms.step !== "pick") return;
       if (kind === "p_bot") return this.botTurn(room, ms.turn);
-      if (kind === "p_turn") { this.say(room, this.nm(ms, ms.turn) + " 時間到，電腦幫忙拿一次"); return this.botTurn(room, ms.turn); }
+      if (kind === "p_turn") { this.say(room, this.nm(ms, ms.turn) + " 時間到，由電腦代為行動"); return this.botTurn(room, ms.turn); }
     },
     view: function (room, pid) {
       var ms = room.ms, self = this, players = {};

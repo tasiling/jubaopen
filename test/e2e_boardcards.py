@@ -90,8 +90,8 @@ with sync_playwright() as pw:
         if t.locator('[data-a="x.guess"]').count(): t.locator('[data-a="x.guess"]').first.click()
         t.click("#ltb-go")
     play_one(t)
-    check(wait_for(lambda: "出了" in ps[1].inner_text("#app")), "情書：大家看到出了什麼牌")
-    ok2 = wait_for(lambda: any(mine(p) == 2 for p in ps if p is not t) or "獲得 1 枚信物" in ps[0].inner_text("#app"))
+    check(wait_for(lambda: "打出" in ps[1].inner_text("#app")), "情書：大家看到出了什麼牌")
+    ok2 = wait_for(lambda: any(mine(p) == 2 for p in ps if p is not t) or "取得 1 枚信物" in ps[0].inner_text("#app"))
     check(ok2, "情書：換下一位（或這輪結束）")
     for p in ps: p.close()
 
@@ -103,7 +103,7 @@ with sync_playwright() as pw:
     t = [p for p in ps if p.locator("[data-a=mfDraw]").count()][0]
     t.screenshot(path=SHOTS + "mf_turn.png", full_page=True)
     t.click("[data-a=mfDraw]")
-    check(wait_for(lambda: "抽了一張" in ps[0].inner_text("#app")), "吸爆鬆餅：抽牌後大家看到")
+    check(wait_for(lambda: "抽取 1 張" in ps[0].inner_text("#app")), "吸爆鬆餅：抽牌後大家看到")
     t2 = None
     wait_for(lambda: any(p.locator("[data-a=mfDraw]").count() for p in ps if p is not t))
     t2 = [p for p in ps if p.locator("[data-a=mfDraw]").count()][0]
@@ -114,7 +114,7 @@ with sync_playwright() as pw:
     if acts.count():
         if t2.locator("[data-a=mfTarget]").count(): t2.locator("[data-a=mfTarget]").first.click()
         t2.click("[data-a=mfPlay]")
-        check(wait_for(lambda: "要不要擋" in ps[0].inner_text("#app") or "要不要擋" in ps[1].inner_text("#app")), "吸爆鬆餅：出行動牌後大家有時間擋")
+        check(wait_for(lambda: "是否反制" in ps[0].inner_text("#app") or "是否反制" in ps[1].inner_text("#app")), "吸爆鬆餅：出行動牌後大家有時間擋")
         ps[0].screenshot(path=SHOTS + "mf_window.png", full_page=True)
     else:
         t2.click("[data-a=mfDraw]")

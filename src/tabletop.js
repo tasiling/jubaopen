@@ -867,7 +867,7 @@
     name: "幽靈筆跡", minPlayers: 2, needsSongs: false,
     start: function (room) {
       var ms = room.ms, n = room.players.length, ids = shuffle(room.players.map(function (p) { return p.id; }));
-      if (n > 8) fail("幽靈筆跡最多 8 個人");
+      if (n > 8) fail("幽靈筆跡最多 8 位玩家");
       ms.coop = n <= 3;
       ms.teams = {};
       if (ms.coop) ms.teams.sun = { spirit: ids[0], mediums: ids.slice(1) };
@@ -880,8 +880,8 @@
       ms.card = PH_OBJ[Math.floor(Math.random() * PH_OBJ.length)];
       ms.object = null; ms.pad = []; ms.round = 1; ms.active = "sun"; ms.eyeUsed = false;
       ms.step = "choose";
-      room.addLog("幽靈筆跡開始！" + (ms.coop ? "合作模式：" + nm(room, ms.teams.sun.spirit) + " 當幽靈，其他人是靈媒，8 回合內猜出物品。" : "☀️日隊：" + this.teamNames(room, "sun") + "　🌙月隊：" + this.teamNames(room, "moon")));
-      bannerOf(room, "幽靈筆跡", ms.coop ? "合作模式：一起猜出幽靈心裡的物品" : "兩隊搶先猜出幽靈心裡的物品！");
+      room.addLog("幽靈筆跡開始。" + (ms.coop ? "合作模式：" + nm(room, ms.teams.sun.spirit) + " 擔任幽靈，其他玩家擔任靈媒，須在 8 回合內猜出物品。" : "☀️日隊：" + this.teamNames(room, "sun") + "　🌙月隊：" + this.teamNames(room, "moon")));
+      bannerOf(room, "幽靈筆跡", ms.coop ? "合作模式：共同猜出幽靈心中的物品" : "兩隊比賽搶先猜出幽靈心中的物品。");
       room.setTimer(PH.choose * 1000, "p_choose");
     },
     teamNames: function (room, t) { var T = room.ms.teams[t]; return nm(room, T.spirit) + "（幽靈）" + (T.mediums.length ? "、" + T.mediums.map(function (x) { return nm(room, x); }).join("、") : ""); },
@@ -896,7 +896,7 @@
     setObject: function (room, obj) {
       var ms = room.ms;
       ms.object = obj; ms.banned = phBanned(obj);
-      say(room, "幽靈選好物品了！" + (ms.coop ? "靈媒們開始問問題吧" : "☀️日隊先開始"));
+      say(room, "幽靈已選定物品。" + (ms.coop ? "靈媒開始提問" : "☀️日隊先開始"));
       this.beginTurn(room);
     },
     beginTurn: function (room) {
@@ -919,21 +919,21 @@
       if (team) { var T = ms.teams[team]; [T.spirit].concat(T.mediums).forEach(function (id) { sc[id] = 1; }); }
       ms.winTeam = team;
       var objName = phNames(ms.object)[0];
-      if (!team) { say(room, "8 回合都沒猜到……答案是「" + objName + "」"); syncScores(room, sc); room.clearTimer(); room.status = "ended"; ms.step = "over"; room.winnerId = null;
-        ms.final = { winners: [], unit: "", rank: ms.order.map(function (id) { return { name: nm(room, id), score: 0 }; }), none: "大家都沒猜到，答案是「" + objName + "」" }; return; }
-      endGame(room, sc, "", (ms.coop ? "猜到了！" : (team === "sun" ? "☀️日隊" : "🌙月隊") + "猜到了！") + "答案是「" + objName + "」。");
+      if (!team) { say(room, "8 回合內無人猜中，答案是「" + objName + "」"); syncScores(room, sc); room.clearTimer(); room.status = "ended"; ms.step = "over"; room.winnerId = null;
+        ms.final = { winners: [], unit: "", rank: ms.order.map(function (id) { return { name: nm(room, id), score: 0 }; }), none: "無人猜中，答案是「" + objName + "」" }; return; }
+      endGame(room, sc, "", (ms.coop ? "猜中，" : (team === "sun" ? "☀️日隊" : "🌙月隊") + "猜中，") + "答案是「" + objName + "」。");
     },
     act: function (room, pid, a, d) {
       var ms = room.ms, my = this.teamOf(ms, pid), T = my ? ms.teams[my] : null, isSpirit = T && T.spirit === pid;
       if (a === "choose") {
-        if (ms.step !== "choose") fail("物品已經選好了");
-        if (pid !== ms.teams.sun.spirit) fail("由日隊的幽靈來選");
-        var i = Number(d.i); if (!(i >= 0 && i < ms.card.length)) fail("請選一個物品");
+        if (ms.step !== "choose") fail("物品已選定");
+        if (pid !== ms.teams.sun.spirit) fail("由日隊的幽靈選擇");
+        var i = Number(d.i); if (!(i >= 0 && i < ms.card.length)) fail("請選擇一個物品");
         room.clearTimer(); return this.setObject(room, ms.card[i]);
       }
       if (!T) fail("你不在任何一隊");
       if (a === "stop") {
-        if (ms.step !== "reveal" || my !== ms.active || isSpirit) fail("現在不能喊停");
+        if (ms.step !== "reveal" || my !== ms.active || isSpirit) fail("目前無法喊停");
         var C = ms.pad[ms.pad.length - 1];
         C.done = true; C.stopped = true;
         say(room, nm(room, pid) + "：「停！」");
@@ -941,38 +941,38 @@
       }
       if (my !== ms.active) fail("尚未輪到你們隊");
       if (a === "eye") {
-        if (ms.step !== "turn" || isSpirit || !ms.eye || ms.eyeUsed) fail("現在不能用眼睛");
+        if (ms.step !== "turn" || isSpirit || !ms.eye || ms.eyeUsed) fail("目前無法使用眼睛");
         var ci = Number(d.clue), CL = ms.pad[ci];
-        if (!CL || !phOpen(CL)) fail("請選一條還沒寫完的線索");
+        if (!CL || !phOpen(CL)) fail("請選擇一條尚未寫完的線索");
         var cc = Array.from(CL.text);
         CL.shown++;
         while (CL.shown < cc.length && cc[CL.shown - 1] === " ") CL.shown++;
         if (CL.shown >= cc.length) CL.stopped = CL.capped = false; // 整句都看到了
         ms.eyeUsed = true;
-        say(room, nm(room, pid) + " 用了眼睛：線索多寫一個字");
+        say(room, nm(room, pid) + " 使用了眼睛：線索多寫一個字");
         return;
       }
       if (a === "redraw") {
-        if (ms.step !== "turn" || isSpirit) fail("現在不能換牌");
-        if (T.redrawn) fail("一場只能換一次");
+        if (ms.step !== "turn" || isSpirit) fail("目前無法換牌");
+        if (T.redrawn) fail("每局只能換牌一次");
         ms.qdiscard = ms.qdiscard.concat(T.hand); T.hand = []; this.drawQ(ms, my, PH.hand); T.redrawn = true;
-        say(room, nm(room, pid) + " 把題目卡全部換掉了");
+        say(room, nm(room, pid) + " 將題目卡全部更換");
         return;
       }
       if (a === "ask") {
-        if (ms.step !== "turn" || isSpirit) fail("現在不能問問題");
+        if (ms.step !== "turn" || isSpirit) fail("目前無法提問");
         var qs = listOf(d.qs).map(Number);
-        if (qs.length !== 2 || qs[0] === qs[1] || !qs.every(function (q) { return T.hand.indexOf(q) >= 0; })) fail("要挑 2 張不同的題目卡");
+        if (qs.length !== 2 || qs[0] === qs[1] || !qs.every(function (q) { return T.hand.indexOf(q) >= 0; })) fail("須選擇 2 張不同的題目卡");
         T.hand = T.hand.filter(function (q) { return qs.indexOf(q) < 0; });
         ms.ask = { qs: qs, by: pid };
         ms.step = "answer";
-        say(room, nm(room, pid) + " 交了 2 張題目卡給幽靈");
+        say(room, nm(room, pid) + " 將 2 張題目卡交給幽靈");
         return room.setTimer(PH.answer * 1000, "p_answer");
       }
       if (a === "answer") {
-        if (ms.step !== "answer" || !isSpirit) fail("現在不能回答");
+        if (ms.step !== "answer" || !isSpirit) fail("目前無法回答");
         var q = Number(d.q);
-        if (ms.ask.qs.indexOf(q) < 0) fail("請選其中一題");
+        if (ms.ask.qs.indexOf(q) < 0) fail("請選擇其中一題");
         var text = cleanText(d.text, 16).replace(/[^㐀-鿿A-Za-z0-9 ]/g, "");
         if (!text) fail("請寫下答案（中文、英文或數字）");
         var bad = Array.from(text).filter(function (ch) { return ms.banned.indexOf(ch) >= 0; });
@@ -982,16 +982,16 @@
         T.answered.push(q);
         ms.pad.push({ team: my, round: ms.round, type: "clue", text: text, shown: 0, done: false, q: q, discardQ: other });
         ms.step = "reveal";
-        say(room, "幽靈開始寫字……（丟掉的題目：「" + PH_Q[other] + "」）");
+        say(room, "幽靈開始寫字……（棄置的題目：「" + PH_Q[other] + "」）");
         return this.revealNext(room);
       }
       if (a === "guess") {
-        if (ms.step !== "turn" || isSpirit) fail("現在不能猜");
+        if (ms.step !== "turn" || isSpirit) fail("目前無法猜測");
         var g = cleanText(d.text, 12);
         if (!phNorm(g)) fail("請寫下你要猜的物品");
         var r = phCheck(ms.object, g);
         ms.pad.push({ team: my, round: ms.round, type: "guess", text: Array.from(phNorm(g)).slice(0, r.ok + (r.full ? 0 : 1)).join(""), ok: r.ok, full: r.full, done: true });
-        say(room, nm(room, pid) + " 猜「" + g + "」" + (r.full ? "……猜對了！" : "……第 " + (r.ok + 1) + " 個字錯了"));
+        say(room, nm(room, pid) + " 猜「" + g + "」" + (r.full ? "……正確" : "……第 " + (r.ok + 1) + " 個字錯誤"));
         if (r.full) return this.gameOver(room, my);
         ms.step = "pause";
         return room.setTimer(PH.pause, "p_next");
@@ -1017,12 +1017,12 @@
       if (kind === "p_choose" && ms.step === "choose") return this.setObject(room, pick(ms.card));
       if (kind === "p_char" && ms.step === "reveal") return this.revealNext(room);
       if (kind === "p_next" && ms.step === "pause") return this.nextTurn(room);
-      if (kind === "p_turn" && ms.step === "turn") { say(room, "時間到，這一隊跳過"); return this.nextTurn(room); }
+      if (kind === "p_turn" && ms.step === "turn") { say(room, "時間到，本隊跳過"); return this.nextTurn(room); }
       if (kind === "p_answer" && ms.step === "answer") {
         var T = ms.teams[ms.active];
         ms.ask.qs.forEach(function (q) { ms.qdiscard.push(q); });
         this.drawQ(ms, ms.active, 2);
-        say(room, "幽靈沒有回答，這一隊跳過");
+        say(room, "幽靈未回答，本隊跳過");
         return this.nextTurn(room);
       }
     },

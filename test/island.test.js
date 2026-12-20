@@ -150,7 +150,7 @@ function fixedIsland(ms) {
   ms.roles.forEach((Y) => { Y.pos = tileOf(ms, "landing"); });
   X.hand.push({ id: "h9", k: "heli" });
   act(r, p, "heli", { role: 2, card: "h9", win: 1 });
-  ok(r.status === "ended" && ms.win && ms.final.big === "成功逃離！", "四件寶物、全員在降落場、用直升機：勝利");
+  ok(r.status === "ended" && ms.win && ms.final.big === "成功逃離", "四件寶物、全員在降落場、用直升機：勝利");
 }
 {
   // 中途離開的人：輪到他的角色時，交給還在的人操作

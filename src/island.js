@@ -13,12 +13,12 @@
   var FI_TR = { earth: "大地之石", wind: "風之雕像", fire: "火之水晶", ocean: "海洋聖杯" };
   // 角色
   var FI_ROLES = {
-    pilot: { n: "飛行員", d: "每回合一次，可以花 1 個行動飛到島上任何一塊地。", start: "landing", c: "#3ef2ff" },
-    engineer: { n: "工程師", d: "花 1 個行動可以補強 2 塊淹水的地。", start: "bronze", c: "#ff5a5a" },
-    explorer: { n: "探險家", d: "可以斜著移動和補強。", start: "copper", c: "#38d97a" },
-    diver: { n: "潛水員", d: "花 1 個行動可以穿過相連的淹水或沉沒的地，游到另一塊地。", start: "iron", c: "#6b6f8a" },
-    navigator: { n: "領航員", d: "花 1 個行動可以帶另一位隊友走最多 2 格。", start: "gold", c: "#ffd23f" },
-    messenger: { n: "信差", d: "可以把寶物卡交給島上任何地方的隊友。", start: "silver", c: "#e6e8f5" },
+    pilot: { n: "飛行員", d: "每回合一次，可以花費 1 個行動飛到島上任意一塊地。", start: "landing", c: "#3ef2ff" },
+    engineer: { n: "工程師", d: "花費 1 個行動可以補強 2 塊淹水的地。", start: "bronze", c: "#ff5a5a" },
+    explorer: { n: "探險家", d: "可以斜向移動和補強。", start: "copper", c: "#38d97a" },
+    diver: { n: "潛水員", d: "花費 1 個行動可以穿過相連的淹水或沉沒的地，游到另一塊地。", start: "iron", c: "#6b6f8a" },
+    navigator: { n: "領航員", d: "花費 1 個行動可以帶另一位隊友移動最多 2 格。", start: "gold", c: "#ffd23f" },
+    messenger: { n: "信差", d: "可以把寶物卡交給島上任何位置的隊友。", start: "silver", c: "#e6e8f5" },
   };
   // 24 塊地：k = 代號、n = 名稱、t = 寶物
   var FI_TILES = [
@@ -55,7 +55,7 @@
     name: "禁制之島", minPlayers: 1, needsSongs: false,
     start: function (room) {
       var ms = room.ms, humans = room.players.map(function (p) { return p.id; });
-      if (humans.length > 4) fail("禁制之島最多 4 個人");
+      if (humans.length > 4) fail("禁制之島最多 4 位玩家");
       var want = Number(room.settings.coopRoles) || 0;
       var nRoles = Math.max(2, Math.min(4, Math.max(want, humans.length)));
       ms.level = [1, 2, 3, 4].indexOf(Number(room.settings.islandLevel)) >= 0 ? Number(room.settings.islandLevel) : 2;
@@ -83,8 +83,8 @@
       });
       ms.turn = 0; ms.left = FI.actions; ms.step = "act"; ms.turnNo = 1; ms.queue = [];
       room.qIdx = 1;
-      this.say(room, "探險開始！難度：" + FI_LEVELS[ms.level] + "，" + ms.roles.map(function (R) { return FI_ROLES[R.r].n + "（" + nm(room, R.owner) + "）"; }).join("、"));
-      bannerOf(room, "禁制之島", "島正在下沉！拿到四件寶物，全員回到降落場搭直升機離開");
+      this.say(room, "探險開始，難度：" + FI_LEVELS[ms.level] + "，" + ms.roles.map(function (R) { return FI_ROLES[R.r].n + "（" + nm(room, R.owner) + "）"; }).join("、"));
+      bannerOf(room, "禁制之島", "島嶼正在下沉。取得四件寶物後，全員回到降落場搭直升機離開。");
       room.setTimer(FI.turn * 1000, "p_turn");
     },
     say: function (room, text) { var ms = room.ms; ms.last = { text: text, seq: ((ms.last && ms.last.seq) || 0) + 1 }; room.addLog(text); },
@@ -141,38 +141,38 @@
     },
     act: function (room, pid, a, d) {
       var ms = room.ms, self = this;
-      if (ms.step === "over") fail("遊戲結束了");
+      if (ms.step === "over") fail("遊戲已結束");
       // 特殊卡：任何時候都能用（輪到誰都可以）
       if (a === "heli" || a === "sand") return this.special(room, pid, a, d);
       if (a === "discard") {
-        if (ms.step !== "discard") fail("現在不用丟牌");
+        if (ms.step !== "discard") fail("目前無須棄牌");
         var Rd = this.mine(ms, pid, ms.need);
         var di = this.card(Rd, String(d.card));
         if (di < 0) fail("沒有這張牌");
         var dc = Rd.hand.splice(di, 1)[0];
         ms.discard.push(dc);
-        this.say(room, FI_ROLES[Rd.r].n + " 丟掉一張「" + FI_CARD[dc.k] + "」");
+        this.say(room, FI_ROLES[Rd.r].n + " 棄置 1 張「" + FI_CARD[dc.k] + "」");
         return this.afterDiscard(room);
       }
       if (a === "swim") {
-        if (ms.step !== "swim") fail("現在不用游泳");
+        if (ms.step !== "swim") fail("目前無須游泳");
         var Rs = this.mine(ms, pid, ms.need), to = Number(d.tile);
-        if (this.swimOpts(ms, Rs).indexOf(to) < 0) fail("游不到那裡");
+        if (this.swimOpts(ms, Rs).indexOf(to) < 0) fail("無法游到該處");
         Rs.pos = to;
         this.say(room, FI_ROLES[Rs.r].n + " 游到「" + ms.tiles[to].n + "」");
         ms.queue.shift();
         return this.nextSwim(room);
       }
-      if (ms.step !== "act") fail("現在不能行動");
+      if (ms.step !== "act") fail("目前無法行動");
       var R = this.cur(ms);
       if (R.owner !== pid) fail("尚未輪到你的角色");
       if (a === "end") { this.say(room, FI_ROLES[R.r].n + " 結束行動"); return this.endActions(room); }
       if (a === "move") {
         var to2 = Number(d.tile);
-        if (!ms.tiles[to2] || ms.tiles[to2].st === "sunk") fail("那裡不能去");
+        if (!ms.tiles[to2] || ms.tiles[to2].st === "sunk") fail("無法前往該處");
         var adj = this.near(ms, R.pos, R.r === "explorer");
         var normal = adj.indexOf(to2) >= 0;
-        if (this.moves(ms, R).indexOf(to2) < 0) fail("走不到那裡");
+        if (this.moves(ms, R).indexOf(to2) < 0) fail("無法移動到該處");
         var fly = R.r === "pilot" && !normal;
         if (fly) R.flew = true;
         R.pos = to2;
@@ -181,33 +181,33 @@
       }
       if (a === "shore") {
         var list = String(d.tiles || d.tile).split(",").map(Number).filter(function (x) { return !isNaN(x); });
-        if (!list.length) fail("選一塊要補強的地");
+        if (!list.length) fail("請選擇要補強的地");
         if (list.length > (R.r === "engineer" ? 2 : 1)) fail("一次只能補強一塊");
         var ok = this.shores(ms, R);
-        list.forEach(function (j) { if (ok.indexOf(j) < 0) fail("那塊地補強不到"); });
-        if (list.length === 2 && list[0] === list[1]) fail("選兩塊不同的地");
+        list.forEach(function (j) { if (ok.indexOf(j) < 0) fail("無法補強該塊地"); });
+        if (list.length === 2 && list[0] === list[1]) fail("請選擇兩塊不同的地");
         list.forEach(function (j) { ms.tiles[j].st = "dry"; });
         this.say(room, FI_ROLES[R.r].n + " 補強了「" + list.map(function (j) { return ms.tiles[j].n; }).join("」和「") + "」");
         return this.useAction(room);
       }
       if (a === "nav") {
-        if (R.r !== "navigator") fail("只有領航員可以帶隊友走");
+        if (R.r !== "navigator") fail("只有領航員可以帶隊友移動");
         var O = ms.roles[Number(d.role)], to3 = Number(d.tile);
-        if (!O || O === R) fail("選一位隊友");
-        if (!ms.tiles[to3] || ms.tiles[to3].st === "sunk") fail("那裡不能去");
+        if (!O || O === R) fail("請選擇一位隊友");
+        if (!ms.tiles[to3] || ms.tiles[to3].st === "sunk") fail("無法前往該處");
         var one = this.near(ms, O.pos, false), two = {};
         one.forEach(function (j) { two[j] = 1; self.near(ms, j, false).forEach(function (k) { two[k] = 1; }); });
-        if (!two[to3] || to3 === O.pos) fail("最多只能帶 2 格");
+        if (!two[to3] || to3 === O.pos) fail("最多只能移動 2 格");
         O.pos = to3;
         this.say(room, "領航員帶 " + FI_ROLES[O.r].n + " 到「" + ms.tiles[to3].n + "」");
         return this.useAction(room);
       }
       if (a === "give") {
         var T = ms.roles[Number(d.role)], gi = this.card(R, String(d.card));
-        if (!T || T === R) fail("選一位隊友");
+        if (!T || T === R) fail("請選擇一位隊友");
         if (gi < 0) fail("沒有這張牌");
         if (!FI_TR[R.hand[gi].k]) fail("只能交寶物卡");
-        if (R.r !== "messenger" && T.pos !== R.pos) fail("要在同一塊地上才能交牌（信差除外）");
+        if (R.r !== "messenger" && T.pos !== R.pos) fail("須在同一塊地上才能交牌（信差除外）");
         var gc = R.hand.splice(gi, 1)[0];
         T.hand.push(gc);
         this.say(room, FI_ROLES[R.r].n + " 把「" + FI_CARD[gc.k] + "」交給 " + FI_ROLES[T.r].n);
@@ -218,15 +218,15 @@
       }
       if (a === "capture") {
         var tile = ms.tiles[R.pos], tr = tile.t;
-        if (!tr) fail("要站在寶物的神殿上才能拿寶物");
-        if (ms.captured[tr]) fail("這件寶物已經拿到了");
+        if (!tr) fail("須站在寶物的神殿上才能取得寶物");
+        if (ms.captured[tr]) fail("這件寶物已取得");
         var cards = R.hand.filter(function (c) { return c.k === tr; });
-        if (cards.length < 4) fail("要有 4 張「" + FI_TR[tr] + "」卡");
+        if (cards.length < 4) fail("須持有 4 張「" + FI_TR[tr] + "」卡");
         var n = 0;
         R.hand = R.hand.filter(function (c) { if (c.k === tr && n < 4) { n++; ms.discard.push(c); return false; } return true; });
         ms.captured[tr] = true;
-        this.say(room, FI_ROLES[R.r].n + " 拿到了「" + FI_TR[tr] + "」！");
-        bannerOf(room, "拿到「" + FI_TR[tr] + "」！", "已經拿到 " + Object.keys(ms.captured).length + "／4 件寶物");
+        this.say(room, FI_ROLES[R.r].n + " 取得了「" + FI_TR[tr] + "」！");
+        bannerOf(room, "取得「" + FI_TR[tr] + "」！", "已取得 " + Object.keys(ms.captured).length + "／4 件寶物");
         return this.useAction(room);
       }
       fail("無效的操作");
@@ -246,16 +246,16 @@
       }
       var land = this.tileIdx(ms, "landing");
       if (d.win) {
-        if (Object.keys(ms.captured).length < 4) fail("還沒拿到全部寶物");
-        if (!ms.roles.every(function (X) { return X.pos === land; })) fail("大家都要在愚人降落場");
+        if (Object.keys(ms.captured).length < 4) fail("尚未取得全部寶物");
+        if (!ms.roles.every(function (X) { return X.pos === land; })) fail("所有角色都須在愚人降落場");
         ms.discard.push(R.hand.splice(ci, 1)[0]);
-        return this.finish(room, true, "全員搭直升機離開了禁制之島！");
+        return this.finish(room, true, "全員搭直升機離開了禁制之島");
       }
       var who = String(d.who || "").split(",").map(Number).filter(function (x) { return ms.roles[x]; }), to = Number(d.tile);
-      if (!who.length) fail("選要載誰");
+      if (!who.length) fail("請選擇要載送的角色");
       var from = ms.roles[who[0]].pos;
-      if (!who.every(function (x) { return ms.roles[x].pos === from; })) fail("直升機一次只能載同一塊地上的人");
-      if (!ms.tiles[to] || ms.tiles[to].st === "sunk" || to === from) fail("選一塊要降落的地");
+      if (!who.every(function (x) { return ms.roles[x].pos === from; })) fail("直升機一次只能載送同一塊地上的角色");
+      if (!ms.tiles[to] || ms.tiles[to].st === "sunk" || to === from) fail("請選擇要降落的地");
       who.forEach(function (x) { ms.roles[x].pos = to; });
       ms.discard.push(R.hand.splice(ci, 1)[0]);
       this.say(room, "直升機把 " + who.map(function (x) { return FI_ROLES[ms.roles[x].r].n; }).join("、") + " 載到「" + ms.tiles[to].n + "」");
@@ -273,9 +273,9 @@
           ms.discard.push(c);
           ms.water++;
           ms.flood = ms.flood.concat(shuffle(ms.floodDis)); ms.floodDis = [];
-          this.say(room, "水位上升！現在第 " + ms.water + " 格");
-          bannerOf(room, "水位上升！", "淹水卡重新洗回去，這次要翻 " + (FI_WATER[ms.water] >= 99 ? "—" : FI_WATER[ms.water]) + " 張");
-          if (ms.water >= 10) return this.finish(room, false, "水位漲到頂了，島沉了…");
+          this.say(room, "水位上升，目前第 " + ms.water + " 格");
+          bannerOf(room, "水位上升。", "淹水卡重新洗回，本次須翻開 " + (FI_WATER[ms.water] >= 99 ? "—" : FI_WATER[ms.water]) + " 張");
+          if (ms.water >= 10) return this.finish(room, false, "水位漲到頂點，島嶼沉沒…");
         } else R.hand.push(c);
       }
       ms.resume = "flood";
@@ -341,7 +341,7 @@
         var R = ms.roles[ms.queue[0]];
         if (ms.tiles[R.pos].st !== "sunk") { ms.queue.shift(); continue; }
         var opts = this.swimOpts(ms, R);
-        if (!opts.length) return this.finish(room, false, FI_ROLES[R.r].n + " 沒有地方可以游，被海水吞沒了…");
+        if (!opts.length) return this.finish(room, false, FI_ROLES[R.r].n + " 沒有可游往的地方，被海水吞沒…");
         if (opts.length === 1) { R.pos = opts[0]; this.say(room, FI_ROLES[R.r].n + " 游到「" + ms.tiles[opts[0]].n + "」"); ms.queue.shift(); continue; }
         ms.step = "swim"; ms.need = R.i;
         room.setTimer(FI.swim * 1000, "p_swim");
@@ -352,11 +352,11 @@
     },
     checkLose: function (ms) {
       var land = this.tileIdx(ms, "landing");
-      if (ms.tiles[land].st === "sunk") return "愚人降落場沉沒了，沒辦法離開…";
+      if (ms.tiles[land].st === "sunk") return "愚人降落場沉沒，無法離開…";
       for (var t in FI_TR) {
         if (ms.captured[t]) continue;
         var both = ms.tiles.filter(function (x) { return x.t === t; });
-        if (both.every(function (x) { return x.st === "sunk"; })) return "「" + FI_TR[t] + "」的兩座神殿都沉了，再也拿不到了…";
+        if (both.every(function (x) { return x.st === "sunk"; })) return "「" + FI_TR[t] + "」的兩座神殿都已沉沒，無法再取得…";
       }
       return null;
     },
@@ -376,7 +376,7 @@
       ms.step = "over"; ms.win = win;
       this.say(room, text);
       room.players.forEach(function (p) { room.scores[p.id] = win ? 1 : 0; });
-      ms.final = { winners: [win ? "探險隊" : "禁制之島"], unit: "", rank: [], big: win ? "成功逃離！" : "探險失敗", small: text };
+      ms.final = { winners: [win ? "探險隊" : "禁制之島"], unit: "", rank: [], big: win ? "成功逃離" : "探險失敗", small: text };
       room.clearTimer();
       room.status = "ended";
       room.winnerId = win ? (room.players[0] && room.players[0].id) : null;
@@ -387,7 +387,7 @@
       if (kind === "p_discard" && ms.step === "discard") {
         var R = ms.roles[ms.need];
         while (R.hand.length > FI.hand) { var c = R.hand.shift(); ms.discard.push(c); }
-        this.say(room, "時間到，自動丟牌");
+        this.say(room, "時間到，自動棄牌");
         return this.afterDiscard(room);
       }
       if (kind === "p_swim" && ms.step === "swim") {

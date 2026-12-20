@@ -51,7 +51,7 @@ with sync_playwright() as pw:
         t[0].click("[data-a=hgFlip]"); flipped += 1; time.sleep(0.6)
     check(flipped >= 4 and a.locator(".hg-card:not(.empty)").count() >= 2, f"德國心臟病：輪流翻牌（翻了 {flipped} 次）")
     ps[1].click("[data-a=hgRing]")
-    check(wait_for(lambda: "收走" in a.inner_text("#app") or "按錯" in a.inner_text("#app"), 5000), "德國心臟病：按鈴後公布結果")
+    check(wait_for(lambda: "收取" in a.inner_text("#app") or "按錯" in a.inner_text("#app"), 5000), "德國心臟病：按鈴後公布結果")
     a.screenshot(path=SHOTS + "hg_table.png", full_page=True)
     check(wait_for(lambda: any(p.locator("[data-a=hgFlip]").count() for p in ps), 6000), "德國心臟病：結算完繼續翻牌")
     for p in ps: p.close()
@@ -75,7 +75,7 @@ with sync_playwright() as pw:
         before = t.inner_text(".uno-hand")
         if "累積" in t.inner_text(".head"):
             seen_stack = True
-            check("抽 " in t.inner_text("[data-a=unoDraw]") and "亮的牌可以疊上去" in t.inner_text("#app"), "UNO：被 +2 時出現「抽 N 張」按鈕")
+            check("抽取 " in t.inner_text("[data-a=unoDraw]") and "亮起的牌可以疊加" in t.inner_text("#app"), "UNO：被 +2 時出現「抽 N 張」按鈕")
             t.screenshot(path=SHOTS + "uno_stack.png", full_page=True)
         plays = t.locator("[data-a=unoPlay]")
         if plays.count():

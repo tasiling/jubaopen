@@ -96,7 +96,7 @@ with sync_playwright() as pw:
     t.wait_for_timeout(300); t.screenshot(path=SHOTS + "big_pandemic.png", full_page=True)
     t.click("[data-a=\"x.zoom\"]"); t.wait_for_timeout(300); t.screenshot(path=SHOTS + "big_pandemic_all.png")
     t.click("[data-a=\"x.end\"]")
-    check(wait_for(lambda: "輪到你的" in head(o) or "丟" in head(t) or "丟" in head(o), 6000), "瘟疫危機：結束行動後抽牌、感染，換下一位")
+    check(wait_for(lambda: "輪到你的" in head(o) or "棄" in head(t) or "棄" in head(o), 6000), "瘟疫危機：結束行動後抽牌、感染，換下一位")
     a.evaluate("() => MK_TEST_ROOM((r, M) => { M.pandemic.finish(r, false, '爆發太多次，疫情失控了…'); })")
     check(wait_for(lambda: "疫情失控" in a.inner_text("body"), 6000), "瘟疫危機：失敗畫面")
     close(ps)
@@ -119,7 +119,7 @@ with sync_playwright() as pw:
     check(wait_for(lambda: a.locator(".mine .ev-chip.hid").count() == 1), "演化論：蓋一張特性（只有自己看得到）")
     a.wait_for_timeout(300); a.screenshot(path=SHOTS + "big_evolution.png", full_page=True)
     a.click("[data-a=\"x.done\"]")
-    check(wait_for(lambda: "進食" in a.inner_text(".tb-rail span.on") or "放進水源區" in head(a), 20000), "演化論：出牌結束後進入進食")
+    check(wait_for(lambda: "進食" in a.inner_text(".tb-rail span.on") or "放入水源區" in head(a), 20000), "演化論：出牌結束後進入進食")
     if wait_for(lambda: a.locator("[data-a=\"x.eat\"]").count() > 0, 15000):
         a.locator("[data-a=\"x.eat\"]").first.click()
         check(wait_for(lambda: a.locator(".mine .ev-dots i.on").count() >= 1), "演化論：物種吃到植物")
@@ -145,7 +145,7 @@ with sync_playwright() as pw:
                     p.click("[data-a=\"x.accept\"]"); accepted += 1; p.wait_for_timeout(300); continue
                 for q in ("letgo", "nodeny"): # 能插手的人要按過才往下走
                     if p.locator("[data-a=\"x." + q + "\"]").count(): p.locator("[data-a=\"x." + q + "\"]").first.click(); p.wait_for_timeout(200)
-                if "當情報傳出去" in head(p) and p.locator(".fs-hand .fs-card").count():
+                if "作為情報傳出" in head(p) and p.locator(".fs-hand .fs-card").count():
                     p.locator(".fs-hand .fs-card").first.click(); p.wait_for_timeout(150)
                     if p.locator("[data-a=\"x.sendGo\"]").count(): p.click("[data-a=\"x.sendGo\"]")
                     elif p.locator("[data-a=\"x.sendZhi\"]").count():
