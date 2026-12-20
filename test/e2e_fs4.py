@@ -49,7 +49,7 @@ with sync_playwright() as pw:
           ms.id[pa] = 'R'; ms.id[pb] = 'B'; ms.mission[pa] = ms.mission[pb] = null; ms.open = {}; ms.char[pa] = ch;
           """ + js + """
           M.fengsheng.startTurn(r, pa); ms.nerve[pa] = nv; r.clearTimer(); r.setTimer(60000, 'p_play'); })""", [pa, pb, ch, nerve])
-        wait_for(lambda: "當情報傳出去" in a.inner_text(".tb-say") and a.evaluate("() => MK_TEST_ROOM(r => r.ms.turnNo)") > 0); time.sleep(.5)
+        wait_for(lambda: "作為情報傳出" in a.inner_text(".tb-say") and a.evaluate("() => MK_TEST_ROOM(r => r.ms.turnNo)") > 0); time.sleep(.5)
     G = lambda js: a.evaluate("([pa, pb]) => MK_TEST_ROOM(r => { const ms = r.ms; return " + js + "; })", [pa, pb])
     ult, seat = "[data-a=\"x.ultGo\"]", lambda: a.locator(".fs-seat.can").filter(has_text="弟弟")
 
@@ -67,7 +67,7 @@ with sync_playwright() as pw:
     check(wait_for(lambda: a.locator(".fs-seat .fid").count() == 1), "座位上直接寫出公開的身分")
 
     turn("priest", 2); a.click(ult); seat().click(); wait_for(lambda: G("(ms.secret && ms.secret[pa] || []).length") or True); time.sleep(.6); a.click(".fs-me"); check(wait_for(lambda: a.locator(".tb-dlg .fs-sec").count() == 1 and "軍情處" in a.locator(".tb-dlg .fs-sec").inner_html()), "神父懺悔：結果寫在自己的線索裡"); a.click(".dh button")
-    check("偷看 弟弟" not in b.inner_text("#app"), "別人看不到懺悔的結果")
+    check("查看 弟弟" not in b.inner_text("#app"), "別人看不到懺悔的結果")
 
     turn("shopkeeper", 3); a.click(ult); seat().click(); check(wait_for(lambda: a.locator("[data-a=\"x.lookTake\"]").count() == 2), "掌櫃盤點：看到弟弟的 2 張手牌")
     a.locator("[data-a=\"x.lookTake\"]").first.click(); check(wait_for(lambda: G("ms.hand[pb].length") == 1 and G("ms.step") == "play"), "挑一張拿走")
@@ -79,10 +79,10 @@ with sync_playwright() as pw:
     a.locator(".fs-hand .fs-card.lit").first.click(); check(wait_for(lambda: a.locator(".fs-seat.can").count() == 2) and seat().count() == 0, "特務長栽贓：已經有 2 張假情報的人不能選")
     a.locator(".fs-seat.can").first.click(); check(wait_for(lambda: G("ms.order.filter(p => ms.intel[p].length === 1).length") == 1), "假情報放到別人面前")
 
-    turn("driver", 2); a.click(ult); seat().click(); check(wait_for(lambda: "不能收" in a.locator(".fs-seat").filter(has_text="弟弟").inner_text()), "車夫拒載：座位上有標示")
+    turn("driver", 2); a.click(ult); seat().click(); check(wait_for(lambda: "不能接收" in a.locator(".fs-seat").filter(has_text="弟弟").inner_text()), "車夫拒載：座位上有標示")
     turn("nightingale", 2); a.click(ult); a.click("[data-a=\"x.ultSend\"]"); wait_for(lambda: G("ms.encore") is True)
     a.locator(".fs-hand .fs-card").first.click(); a.click("[data-a=\"x.sendGo\"]"); wait_for(lambda: G("!!ms.flow"))
-    a.evaluate("() => MK_TEST_ROOM((r, M) => M.fengsheng.accept(r, r.ms.flow.at))"); check(wait_for(lambda: "當情報傳出去" in a.inner_text(".tb-say") and G("ms.encore") is False), "夜鶯安可：傳完還能再傳一份")
+    a.evaluate("() => MK_TEST_ROOM((r, M) => M.fengsheng.accept(r, r.ms.flow.at))"); check(wait_for(lambda: "作為情報傳出" in a.inner_text(".tb-say") and G("ms.encore") is False), "夜鶯安可：傳完還能再傳一份")
 
     # 情報在我面前、在別人面前
     def flow(ch, nerve, js, to_me):
@@ -91,11 +91,11 @@ with sync_playwright() as pw:
           const o = ms.order.filter(p => p !== pa && p !== pb)[0]; F.send(r, pb, { card: 'zz', target: me ? pa : o }); ms.flowSeq = -1; r.clearTimer(); r.setTimer(60000, 'p_pass'); })""", [pa, pb, ch, nerve, to_me])
         wait_for(lambda: a.locator(".fs-flow").count() == 1); time.sleep(.5)
     flow("butler", 1, "", True); a.click(ult); a.click("[data-a=\"x.ultSend\"]"); check(wait_for(lambda: G("ms.flow && ms.flow.at === pb")), "管家送客：情報退給弟弟")
-    check(wait_for(lambda: b.locator("[data-a=\"x.accept\"]").count() == 1 and b.locator("[data-a=\"x.decline\"]").count() == 0 and "一定要收" in b.inner_text(".tb-say")), "弟弟一定要收：沒有「不收」可以按")
+    check(wait_for(lambda: b.locator("[data-a=\"x.accept\"]").count() == 1 and b.locator("[data-a=\"x.decline\"]").count() == 0 and "必須接收" in b.inner_text(".tb-say")), "弟弟一定要收：沒有「不收」可以按")
     flow("pianist", 2, "", True); a.click(ult); a.locator(".fs-hand .fs-card.lit").first.click(); check(wait_for(lambda: G("ms.hand[pa].some(x => x.id === 'zz')")), "琴師變調：換下來的情報到手上")
     flow("captain", 2, "", False); a.click(ult); check(a.locator(".fs-seat.can").count() == 2 and a.locator(".tb-acts [data-a=\"x.tgt\"]").count() == 1, "船長改航：不能選傳出的人和原本的人"); a.locator(".tb-acts [data-a=\"x.tgt\"]").click(); check(wait_for(lambda: G("ms.flow && ms.flow.at === pa")), "情報移到自己面前")
     flow("decoder", 2, "", False); a.click(ult); a.click("[data-a=\"x.ultSend\"]"); check(wait_for(lambda: b.locator(".fs-flow em").count() == 1 and "已翻開" in a.inner_text(".fs-flow")), "譯電員破解：大家都看到內容")
-    flow("dancer", 2, "", False); a.click(ult); a.click("[data-a=\"x.ultSend\"]"); check(wait_for(lambda: "一定要收" in a.inner_text(".fs-flow")), "舞女迷魂：一定要收")
+    flow("dancer", 2, "", False); a.click(ult); a.click("[data-a=\"x.ultSend\"]"); check(wait_for(lambda: "必須接收" in a.inner_text(".fs-flow")), "舞女迷魂：一定要收")
     br.close()
 check(not errs, "沒有 JS 錯誤" + ("：" + " | ".join(errs[:5]) if errs else ""))
 print("失敗：" + "、".join(fails) if fails else "全部通過")

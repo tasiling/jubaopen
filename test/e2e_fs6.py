@@ -45,7 +45,7 @@ with sync_playwright() as pw:
     a.locator('[data-a="x.burnGo"]', has_text="藍黑").click(); check(wait_for(lambda: J("return ms.step==='counter'")), "選了雙色的那一張"); J("r.fireTimer('p_counter')"); check(J("return ms.intel[bots[0]].length===1&&ms.intel[bots[0]][0].c==='K'"), "藍黑雙色被燒掉")
     # 雙色情報在我面前
     J(SET + "ms.id[pa]='R';ms.char[pa]='gardener';ms.intel[pa]=[c('burn','R'),c('burn','R'),c('burn','K'),c('burn','K')];F.startTurn(r,pb);ms.hand[pb]=[c('back','RK'),c('back','R')];ms.hand[pa]=[c('swap','BK')];F.send(r,pb,{card:ms.hand[pb][0].id});ms.flow.at=pa;r.setTimer(30000,'p_pass');")
-    check(wait_for(lambda: "就獲勝" in a.inner_text(".tb-say h2") and "收下就獲勝" in a.inner_text('[data-a="x.accept"]')), "第三張紅色同時也是第三張假情報：畫面寫「就獲勝」")
+    check(wait_for(lambda: "就獲勝" in a.inner_text(".tb-say h2") and "接收即獲勝" in a.inner_text('[data-a="x.accept"]')), "第三張紅色同時也是第三張假情報：畫面寫「就獲勝」")
     J("ms.intel[pa].splice(0,1);"); time.sleep(.2); J("ms.last.seq++;"); check(wait_for(lambda: "會死亡" in a.inner_text(".tb-say h2")), "沒有湊滿紅色時：寫「會死亡」"); a.screenshot(path=str(SHOTS / "2_雙色在我面前.png"))
     # 掉包
     J("ms.flow.at=bots[1];F.timerFor(r,bots[1],'pass','p_pass');"); check(wait_for(lambda: a.locator('[data-a="x.use"][data-v=swap]').count() == 1), "情報在別人面前：可以掉包"); a.locator('[data-a="x.use"][data-v=swap]').click()
@@ -53,7 +53,7 @@ with sync_playwright() as pw:
     # 收下的那一刻：花匠
     TAKE = lambda who, col: "F.startTurn(r,bots[0]);ms.nerve[%s]=NV;r.clearTimer();ms.flow={card:c('lock','%s'),from:bots[0],m:'zhi',to:%s,dir:1,at:%s,seen:{},hops:0,must:null};ms.step='pass';F.accept(r,%s);" % ("pa", col, who, who, who)
     J(SET + "ms.id[pa]='R';ms.id[pb]='B';ms.char[pa]='gardener';ms.char[pb]='postman';ms.intel[pb]=[c('burn','B')];" + TAKE("pb", "B").replace("NV", "2"))
-    check(wait_for(lambda: "連根拔起" in a.inner_text(".tb-say h2") and a.locator('[data-a="x.noreact"]').count() == 1), "弟弟剛收下真情報：花匠被問要不要燒"); check("決定要不要用絕招" in b.inner_text(".tb-say"), "弟弟看得到在等誰"); a.screenshot(path=str(SHOTS / "4_花匠.png"))
+    check(wait_for(lambda: "連根拔起" in a.inner_text(".tb-say h2") and a.locator('[data-a="x.noreact"]').count() == 1), "弟弟剛收下真情報：花匠被問要不要燒"); check("決定是否使用絕招" in b.inner_text(".tb-say"), "弟弟看得到在等誰"); a.screenshot(path=str(SHOTS / "4_花匠.png"))
     a.click('[data-a="x.ultGo"]'); check(wait_for(lambda: J("return ms.intel[pb].length===1&&ms.step!=='react'")), "按一下就燒掉，不用再選")
     J(SET + "ms.id[pa]='R';ms.id[pb]='B';ms.char[pa]='gardener';ms.char[pb]='postman';" + TAKE("pb", "B").replace("NV", "2")); a.wait_for_selector('[data-a="x.noreact"]'); a.click('[data-a="x.noreact"]'); check(wait_for(lambda: J("return ms.step!=='react'&&ms.intel[pb].length===1&&ms.nerve[pa]>=2")), "按「不用」：馬上繼續，膽量留著")
     # 特務長：選黑牌就好
@@ -62,8 +62,8 @@ with sync_playwright() as pw:
     J(SET + "ms.id[pa]='R';ms.char[pa]='actress';ms.char[pb]='postman';ms.intel[pa]=[c('burn','K'),c('burn','RK')];" + TAKE("pa", "K").replace("NV", "2")); check(wait_for(lambda: "第 3 張假情報" in a.inner_text(".tb-say h2") and "會死亡" in a.inner_text('[data-a="x.noreact"]')), "女伶收到第三張假情報：問要不要救自己"); a.screenshot(path=str(SHOTS / "5_女伶.png"))
     a.click('[data-a="x.ultGo"]'); check(wait_for(lambda: J("return ms.alive[pa]&&F.count(ms,pa,'K')===2")), "用卸妝活下來")
     # 任務進度、別人的資料
-    J(SET + "ms.id[pa]='G';ms.char[pa]='dancer';ms.intel[pa]=[c('burn','RB'),c('burn','K')];F.startTurn(r,pb);"); check(wait_for(lambda: "連續被收下 0/" in a.inner_text(".fz-id .pg")), "身分列寫出任務進度"); check("連續被收下" not in b.inner_text(".fz-id"), "弟弟看不到我的進度")
-    a.locator('[data-a="x.sheet"][data-v="me"]').first.click(); a.wait_for_selector(".fs-who .goal .or"); t = a.inner_text(".fs-who .goal"); check("不用兩個都做" in t and "進度" in t and "現在 1 張" in t, "我的資料：任務和另一種贏法分開寫，各自寫出進度"); a.screenshot(path=str(SHOTS / "7_我的任務.png"))
+    J(SET + "ms.id[pa]='G';ms.char[pa]='dancer';ms.intel[pa]=[c('burn','RB'),c('burn','K')];F.startTurn(r,pb);"); check(wait_for(lambda: "連續被接收 0/" in a.inner_text(".fz-id .pg")), "身分列寫出任務進度"); check("連續被接收" not in b.inner_text(".fz-id"), "弟弟看不到我的進度")
+    a.locator('[data-a="x.sheet"][data-v="me"]').first.click(); a.wait_for_selector(".fs-who .goal .or"); t = a.inner_text(".fs-who .goal"); check("兩者擇一即可" in t and "進度" in t and "目前 1 張" in t, "我的資料：任務和另一種贏法分開寫，各自寫出進度"); a.screenshot(path=str(SHOTS / "7_我的任務.png"))
     b.locator('[data-a="x.sheet"][data-v^="who:"]', has_text="全零").click(); b.wait_for_selector(".fs-who"); t = b.inner_text(".fs-who"); check("如果是神秘人" in t and "裙下之臣" in t and "進度" not in t, "點開我的座位：只寫「如果是神秘人」的任務，沒有洩漏進度"); check(b.locator(".fs-who .fs-il em").count() == 2, "有雙色情報時，一張一張列出來"); b.screenshot(path=str(SHOTS / "6_別人的資料.png"))
     br.close()
 check(not errs, "沒有 JS 錯誤" + ("：" + " | ".join(errs[:5]) if errs else ""))

@@ -167,7 +167,7 @@ function pickAll(r) { const ms = r.ms; ms.order.forEach((p) => { if (!ms.char[p]
   act(r, a, "probe", { card: pc.id, target: b }); fire();
   ok(ms.hand[b].length === 1 && ms.secret[a][0].pe === "xdd" && ms.secret[a][0].res === "discard", "紅方照牌上寫的棄 1 張");
   ok(M.view(r, b).probeShow.pe === null && M.view(r, a).probeShow.pe === "xdd", "只有出牌的人知道牌上寫什麼");
-  ok(r.log.some((x) => /被試探，棄了 1 張牌/.test(x.text)), "大家看得到他摸還是棄");
+  ok(r.log.some((x) => /被試探，棄置 1 張牌/.test(x.text)), "大家看得到他摸還是棄");
   // 神秘人不會每次都摸牌
   ms.id[b] = "G";
   const pg = card("probe", "K"); pg.pe = "ddx";

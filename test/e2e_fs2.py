@@ -57,10 +57,10 @@ with sync_playwright() as pw:
     # 讓全零出牌：新的試探牌
     a.evaluate("""([pa, pb]) => MK_TEST_ROOM((r, M) => { const ms = r.ms; M.fengsheng.startTurn(r, pa); ms.id[pb] = 'G'; ms.char[pb] = 'shopkeeper';
       ms.hand[pa].push({ id: 'pz', f: 'probe', c: 'R', m: 'mi', pe: 'ddx' }); })""", [me_a, me_b])
-    check(wait_for(lambda: "當情報傳出去" in a.inner_text(".tb-say")), "輪到全零")
+    check(wait_for(lambda: "作為情報傳出" in a.inner_text(".tb-say")), "輪到全零")
     pz = a.locator(".fs-hand [data-v=pz]")
-    check("摸紅" in pz.inner_text() and "棄" in pz.inner_text() and "神" in pz.inner_text(), "試探牌上寫著三個陣營各要摸還是棄")
-    pz.click(); check("當情報傳出去" in a.inner_text(".fs-cp") and "打出【試探】" in a.inner_text(".fs-cp"), "點手牌：寫出這張能做的兩件事"); a.click("[data-a=\"x.play1\"][data-v=probe]")
+    check("抽紅" in pz.inner_text() and "棄" in pz.inner_text() and "神" in pz.inner_text(), "試探牌上寫著三個陣營各要摸還是棄")
+    pz.click(); check("作為情報傳出" in a.inner_text(".fs-cp") and "打出【試探】" in a.inner_text(".fs-cp"), "點手牌：寫出這張能做的兩件事"); a.click("[data-a=\"x.play1\"][data-v=probe]")
     a.locator("button.fs-seat.can").filter(has_text="弟弟").click()
     check(wait_for(lambda: a.locator(".fz-mid .fs-fn").count() == 1, 4000), "打出的功能牌顯示牌面")
     check(wait_for(lambda: "所以他是" in a.inner_text("#app"), 26000), "試探結果直接寫出他可能是哪個陣營")
