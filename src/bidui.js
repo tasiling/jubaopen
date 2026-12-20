@@ -14,7 +14,7 @@
     var k = (S().gid || "") + "|" + P.kind;
     if (P.step === "over" || (intro.seen[k] && !intro.open)) return "";
     return '<div class="bx-intro"><div class="bx-ic"><div class="bx-it"><span class="gicon">' + GI(P.kind) + "</span><b>" + esc(title) + '</b></div><p class="bx-goal">' + esc(goal) + "</p><ol>" +
-      steps.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol>" + (more || "") + '<div class="row">' + btn("introOk", "知道了，開始玩", null, "primary") + '</div><small class="muted">完整規則在左上角遊戲名稱旁的「規則」。</small></div></div>';
+      steps.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol>" + (more || "") + '<div class="row">' + btn("introOk", "開始遊戲", null, "primary") + '</div><small class="muted">完整規則請查看左上角遊戲名稱旁的「規則」。</small></div></div>';
   }
   function introClick(a) {
     var P = S().party;
@@ -29,11 +29,11 @@
   var MA_COL = ["#3d8bff", "#ff4e4e", "#ffc93c", "#2fd47a", "#b06bff"];
   var MA_TIC = { open: "e-megaphone", once: "e-raise", sealed: "e-letter", fixed: "e-tag", double: "e-frames" };
   var MA_TIP = {
-    open: "大家（拍賣人也可以）隨時喊價，喊價後 8 秒內沒人更高就成交",
-    once: "從拍賣人左手邊開始，每人只能出一次價或不出，拍賣人最後",
-    sealed: "每個人偷偷寫一個價錢，同時打開，最高的人買下（同價時拍賣人優先，再來是他左手邊最近的人）",
-    fixed: "拍賣人先定一個價錢，從他左手邊開始問要不要買；都沒人買，拍賣人自己用這個價錢買",
-    double: "再拿一幅同一位畫家的畫，兩幅一起用第二幅的方式拍賣；不拿就往下問",
+    open: "所有玩家（包括拍賣人）隨時可以喊價，喊價後 8 秒內無人出更高價即成交",
+    once: "從拍賣人左手邊開始，每人只能出價一次或不出價，拍賣人最後決定",
+    sealed: "每位玩家秘密寫下一個價格，同時公開，出價最高的玩家買下（同價時拍賣人優先，其次是他左手邊最近的玩家）",
+    fixed: "拍賣人先定一個價格，從他左手邊開始依序詢問是否購買；無人購買時，拍賣人須自己以這個價格買下",
+    double: "再加入一幅同一位畫家的畫，兩幅一起以第二幅的方式拍賣；不加入時依序詢問下一位玩家",
   };
   var artCache = {};
   // 五位畫家各自的畫風（原創）：海浪、幾何、點彩、線條、光暈
@@ -109,9 +109,9 @@
       var akey = A ? A.seq + "|" + (A.high ? A.high.amt : 0) + "|" + A.qi + "|" + P.step : "";
       if (akey !== ma.akey) { ma.akey = akey; ma.amt = A && A.high ? A.high.amt + 1 : Math.min(money, 10) || 1; }
       var head = P.step === "over" ? "遊戲結束" : P.step === "score" ? "第 " + P.round + " 回合結算" :
-        P.step === "play" ? (mine ? "輪到你：選一幅畫拿出來拍賣" : "輪到 " + nm(P, P.turn) + " 拿畫出來拍賣") :
-        P.step === "dbl" ? (P.dbl.who === M ? "雙拍：要不要加一幅" + esc(P.artists[P.dbl.first.a].n) + "的畫？" : "雙拍：等 " + nm(P, P.dbl.who) + " 決定要不要加畫") :
-        P.step === "fixset" ? (A.seller === M ? "定價拍賣：你要賣多少錢？" : "等 " + nm(P, A.seller) + " 定價") :
+        P.step === "play" ? (mine ? "輪到你：選擇一幅畫拍賣" : "輪到 " + nm(P, P.turn) + " 拍賣畫作") :
+        P.step === "dbl" ? (P.dbl.who === M ? "雙拍：是否加入一幅" + esc(P.artists[P.dbl.first.a].n) + "的畫？" : "雙拍：等待 " + nm(P, P.dbl.who) + " 決定是否加畫") :
+        P.step === "fixset" ? (A.seller === M ? "定價拍賣：請決定售價" : "等待 " + nm(P, A.seller) + " 定價") :
         A ? (A.seller === M ? "你的畫正在拍賣（" + esc(P.types[A.type]) + "）" : nm(P, A.seller) + " 的畫正在拍賣（" + esc(P.types[A.type]) + "）") : "";
       h += '<div class="head">' + head + "</div>";
       if (P.last) h += '<div class="desc">' + esc(P.last.text) + "</div>";
@@ -122,9 +122,9 @@
         var cum = P.vals[a].reduce(function (s, x) { return s + x; }, 0);
         return '<div class="ma-col" style="--ac:' + MA_COL[a] + '"><b>' + esc(ar.n) + "</b><small>" + esc(ar.s) + '</small><span class="ma-dots">' + dots + '</span><span class="ma-vals">' +
           P.vals[a].map(function (v, r) { return r < P.round - (P.step === "score" || P.step === "over" ? 0 : 1) ? '<em class="' + (v ? "" : "z") + '">' + (v || "–") + "</em>" : ""; }).join("") + "</span>" +
-          '<small class="ma-cum">' + (cum ? "累積 " + cum : "還沒得獎") + "</small></div>";
+          '<small class="ma-cum">' + (cum ? "累積 " + cum : "尚未得獎") + "</small></div>";
       }).join("") + "</div>";
-      h += '<p class="ma-note">圓點是這回合拿出來的幅數（第五幅出現回合就結束）。回合結束時前三名的畫家每幅值 30／20／10 萬，再加上以前回合得過的獎勵。</p>';
+      h += '<p class="ma-note">圓點是本回合已拍賣的幅數（第五幅出現時回合立即結束）。回合結束時前三名的畫家每幅價值 30／20／10 萬，再加上先前回合獲得的獎勵。</p>';
       // 拍賣台
       if (A || P.dbl) h += this.stage(P, A, money);
       if (P.step === "score" && P.lastScore) h += this.score(P);
@@ -135,32 +135,32 @@
         if (mine && ma.sel) {
           var sc = P.hand.find(function (c) { return c.id === ma.sel; });
           if (sc) h += '<div class="ma-pick">' + maCard(P, sc, { big: true }) + '<div class="ma-pt"><b>' + GI(MA_TIC[sc.t], "e") + esc(P.types[sc.t]) + "</b><p>" + MA_TIP[sc.t] + "</p>" +
-            (P.cnt[sc.a] >= 4 ? '<p class="warn">這是' + esc(P.artists[sc.a].n) + "的第五幅：拿出來回合就結束，不會拍賣。</p>" : "") +
-            '<div class="row">' + btn("play", P.cnt[sc.a] >= 4 ? "拿出來（結束回合）" : "拍賣這幅", sc.id, "primary") + btn("unsel", "再想想", null, "ghost") + "</div></div></div>";
+            (P.cnt[sc.a] >= 4 ? '<p class="warn">這是' + esc(P.artists[sc.a].n) + "的第五幅：選擇這幅時回合立即結束，不進行拍賣。</p>" : "") +
+            '<div class="row">' + btn("play", P.cnt[sc.a] >= 4 ? "選擇這幅（結束回合）" : "拍賣這幅", sc.id, "primary") + btn("unsel", "取消", null, "ghost") + "</div></div></div>";
         }
-        if (mine && !ma.sel) h += '<p class="hint">點一幅畫，看看它用哪種方式拍賣，再按「拍賣這幅」。</p>';
+        if (mine && !ma.sel) h += '<p class="hint">點選一幅畫查看它的拍賣方式，再按「拍賣這幅」。</p>';
         var dblMe = P.step === "dbl" && P.dbl.who === M;
         h += '<div class="ma-hand">' + (H.length ? H.map(function (c) {
           var can = mine || (dblMe && c.a === P.dbl.first.a && c.t !== "double");
           return maCard(P, c, { sel: ma.sel === c.id, dim: (mine || dblMe) && !can, attr: can ? ' data-a="x.' + (dblMe ? "addPick" : "pick") + '" data-v="' + c.id + '"' : "" });
-        }).join("") : '<small class="muted">手上沒有畫了</small>') + "</div></div>";
+        }).join("") : '<small class="muted">手上已沒有畫</small>') + "</div></div>";
       }
       // 每個人
       h += '<div class="ma-pls">' + P.order.map(function (p) {
         var X = P.players[p];
-        return '<div class="ma-pl' + (P.turn === p ? " turn" : "") + (A && A.seller === p ? " seller" : "") + '"><div class="ma-ph"><b>' + nm(P, p) + (p === M ? "（我）" : "") + "</b><small>手上 " + X.n + " 幅 · " + (X.money != null ? X.money + " 萬" : "錢保密") + "</small></div>" +
-          '<div class="ma-got">' + (X.bought.length ? X.bought.map(maMini).join("") : '<small class="muted">這回合還沒買畫</small>') + "</div></div>";
+        return '<div class="ma-pl' + (P.turn === p ? " turn" : "") + (A && A.seller === p ? " seller" : "") + '"><div class="ma-ph"><b>' + nm(P, p) + (p === M ? "（我）" : "") + "</b><small>手上 " + X.n + " 幅 · " + (X.money != null ? X.money + " 萬" : "金錢保密") + "</small></div>" +
+          '<div class="ma-got">' + (X.bought.length ? X.bought.map(maMini).join("") : '<small class="muted">本回合尚未買畫</small>') + "</div></div>";
       }).join("") + "</div>";
-      h += '<div class="row bx-again">' + btn("introOpen", "重看開局說明", null, "ghost small") + "</div>";
-      h += introCard(P, "現代藝術：這局要做什麼", "你是藝術品商人。四個回合後，錢最多的人贏。", [
-        "輪到你時，從「我的畫」點一幅畫，按「拍賣這幅」拿出來拍賣。",
-        "每幅畫下方標著拍賣方式：公開喊價、輪流出價、暗標、定價或雙拍。拍賣時畫面會說明現在怎麼出價。",
-        "得標的人把錢付給拍賣人；拍賣人自己買回來，錢付給銀行。",
-        "某位畫家這回合的第五幅畫一出來，回合就結束（那一幅不拍賣）。",
-        "結算：這回合出現最多幅的前三名畫家，每幅值 30／20／10 萬，再加上他以前得過的獎勵；其他畫家的畫不值錢。買到的畫全部賣給銀行換成錢。",
+      h += '<div class="row bx-again">' + btn("introOpen", "重新查看開局說明", null, "ghost small") + "</div>";
+      h += introCard(P, "現代藝術：本局目標", "你是藝術品商人。四個回合後，金錢最多的玩家獲勝。", [
+        "輪到你時，從「我的畫」點選一幅畫，按「拍賣這幅」進行拍賣。",
+        "每幅畫下方標著拍賣方式：公開喊價、輪流出價、暗標、定價或雙拍。拍賣時畫面會說明目前的出價方式。",
+        "得標者將金錢支付給拍賣人；拍賣人自己買回時，金錢支付給銀行。",
+        "某位畫家本回合的第五幅畫一出現，回合立即結束（該幅不進行拍賣）。",
+        "結算：本回合出現幅數最多的前三名畫家，每幅價值 30／20／10 萬，再加上該畫家先前獲得的獎勵；其他畫家的畫沒有價值。買到的畫全部賣給銀行換成金錢。",
       ], '<p class="bx-note">你一開始有 ' + (P.money == null ? 100 : P.money) + " 萬，只有你自己看得到。</p>");
       h += '<details class="ev-help"><summary>五種拍賣方式</summary>' + Object.keys(MA_TIP).map(function (t) { return "<p>" + GI(MA_TIC[t], "e") + "<b>" + esc(P.types[t]) + "</b>：" + MA_TIP[t] + "</p>"; }).join("") +
-        "<p>得標的人把錢付給拍賣人；拍賣人買回自己的畫，錢付給銀行。沒有人出價時，拍賣人免費拿走。</p></details>";
+        "<p>得標者將金錢支付給拍賣人；拍賣人買回自己的畫時，金錢支付給銀行。無人出價時，拍賣人免費取得。</p></details>";
       return '<div class="xg xg-ma">' + h + "</div>";
     },
     stage: function (P, A, money) {
@@ -170,45 +170,45 @@
         h += '<div class="ma-st"><b>' + GI("e-frames", "e") + "雙拍</b><p>" + MA_TIP.double + "</p>";
         if (P.dbl.who === M) {
           var ok = P.hand.some(function (c) { return c.a === P.dbl.first.a && c.t !== "double"; });
-          h += ok ? '<p class="hint">點手上亮起來的' + esc(P.artists[P.dbl.first.a].n) + "畫加上去" + (P.dbl.from !== M ? "，你會變成拍賣人、收到這次的錢" : "") + "。</p>" : '<p class="muted">你手上沒有可以加的畫。</p>';
-          h += '<div class="row">' + btn("noadd", "不加", null, "ghost") + "</div>";
+          h += ok ? '<p class="hint">點選手上亮起的' + esc(P.artists[P.dbl.first.a].n) + "畫加入" + (P.dbl.from !== M ? "，你將成為拍賣人並收取這次的金錢" : "") + "。</p>" : '<p class="muted">你手上沒有可以加入的畫。</p>';
+          h += '<div class="row">' + btn("noadd", "跳過", null, "ghost") + "</div>";
         }
         return h + "</div></div>";
       }
       var seller = A.seller === M, iHigh = A.high && A.high.by === M;
       h += '<div class="ma-st"><b>' + GI(MA_TIC[A.type], "e") + esc(P.types[A.type]) + (A.cards.length > 1 ? "（兩幅一起）" : "") + "</b><p>" + MA_TIP[A.type] + "</p>";
-      h += '<div class="ma-hi">' + (A.type === "fixed" && A.price != null ? "定價 <b>" + A.price + "</b> 萬" : A.type === "sealed" ? "暗標：看不到別人出多少" : A.high ? "目前最高：<b>" + A.high.amt + "</b> 萬（" + nm(P, A.high.by) + "）" : "還沒有人出價") + "</div>";
+      h += '<div class="ma-hi">' + (A.type === "fixed" && A.price != null ? "定價 <b>" + A.price + "</b> 萬" : A.type === "sealed" ? "暗標：看不到其他玩家的出價" : A.high ? "目前最高：<b>" + A.high.amt + "</b> 萬（" + nm(P, A.high.by) + "）" : "尚無玩家出價") + "</div>";
       // 輪流出價、定價：順序
       if (A.q) h += '<div class="ma-q">' + A.q.map(function (p, i) { return '<span class="' + (i === A.qi ? "now" : i < A.qi ? "done" : "") + (A.passed[p] ? " pass" : "") + '">' + nm(P, p) + "</span>"; }).join("") + "</div>";
       if (A.type === "sealed") h += '<div class="ma-q">' + P.order.map(function (p) { return '<span class="' + (A.sent.indexOf(p) >= 0 ? "done" : "") + '">' + nm(P, p) + (A.sent.indexOf(p) >= 0 ? " 已出價" : "") + "</span>"; }).join("") + "</div>";
       // 我能做什麼
       var min = A.high ? A.high.amt + 1 : 1;
       if (P.step === "fixset") {
-        if (seller) h += maAmtBox(P, money > 0 ? 1 : 0, money, "定價不能超過你自己的錢；沒人買的話你要自己用這個價錢買") + '<div class="row">' + btn("price", "就賣這個價", null, "primary") + "</div>";
+        if (seller) h += maAmtBox(P, money > 0 ? 1 : 0, money, "定價不能超過你的金錢；無人購買時，你須自己以這個價格買下") + '<div class="row">' + btn("price", "確認定價", null, "primary") + "</div>";
       } else if (A.type === "open") {
-        if (A.passed[M]) h += '<p class="muted">你這輪不跟了；有人再出價你還可以加。</p>';
-        if (iHigh) h += '<p class="hint">你是目前最高價，等別人加價或時間到。</p>';
-        else if (money >= min) h += maAmtBox(P, min, money, seller ? "拍賣人自己買，錢付給銀行" : "") + '<div class="row">' + btn("bid", "喊 " + ma.amt + " 萬", null, "primary") + (A.passed[M] ? "" : btn("pass", "不跟了", null, "ghost")) + "</div>";
-        else h += '<p class="muted">你的錢不夠再加價了。</p>' + (A.passed[M] ? "" : '<div class="row">' + btn("pass", "不跟了", null, "ghost") + "</div>");
+        if (A.passed[M]) h += '<p class="muted">你本輪暫不出價；有玩家再出價時你仍可加價。</p>';
+        if (iHigh) h += '<p class="hint">你目前出價最高，等待其他玩家加價或時間到。</p>';
+        else if (money >= min) h += maAmtBox(P, min, money, seller ? "拍賣人自己買下時，金錢支付給銀行" : "") + '<div class="row">' + btn("bid", "喊 " + ma.amt + " 萬", null, "primary") + (A.passed[M] ? "" : btn("pass", "暫不出價", null, "ghost")) + "</div>";
+        else h += '<p class="muted">你的金錢不足以再加價。</p>' + (A.passed[M] ? "" : '<div class="row">' + btn("pass", "暫不出價", null, "ghost") + "</div>");
       } else if (A.type === "once" && A.q[A.qi] === M) {
-        h += (money >= min ? maAmtBox(P, min, money, seller ? "你是最後一個：出價就是自己買下（付給銀行）" : "只有這一次機會") : '<p class="muted">你的錢不夠出更高的價。</p>') +
+        h += (money >= min ? maAmtBox(P, min, money, seller ? "你是最後一位：出價即為自己買下（支付給銀行）" : "只有一次出價機會") : '<p class="muted">你的金錢不足以出更高的價。</p>') +
           '<div class="row">' + (money >= min ? btn("bid", "出 " + ma.amt + " 萬", null, "primary") : "") + btn("pass", "不出價", null, "ghost") + "</div>";
       } else if (A.type === "fixed" && A.q[A.qi] === M) {
-        h += '<div class="row">' + btn("buy", "用 " + A.price + " 萬買下", null, "primary", money < A.price) + btn("pass", "不買", null, "ghost") + "</div>";
+        h += '<div class="row">' + btn("buy", "以 " + A.price + " 萬買下", null, "primary", money < A.price) + btn("pass", "不購買", null, "ghost") + "</div>";
       } else if (A.type === "sealed" && A.sent.indexOf(M) < 0) {
         ma.amt = Math.max(0, ma.amt);
-        h += maAmtBox(P, 0, money, "出 0 就是不出價") + '<div class="row">' + btn("sealed", ma.amt ? "偷偷出 " + ma.amt + " 萬" : "不出價", null, "primary") + "</div>";
-      } else if (A.type === "sealed") h += '<p class="hint">你出了 ' + A.myBid + " 萬，等大家出完一起打開。</p>";
+        h += maAmtBox(P, 0, money, "出價 0 即為不出價") + '<div class="row">' + btn("sealed", ma.amt ? "秘密出價 " + ma.amt + " 萬" : "不出價", null, "primary") + "</div>";
+      } else if (A.type === "sealed") h += '<p class="hint">你出價 ' + A.myBid + " 萬，等待所有玩家出價後一起公開。</p>";
       return h + "</div></div>";
     },
     score: function (P) {
       var L = P.lastScore, h = '<div class="ma-score"><b>第 ' + L.round + " 回合結算</b>";
       h += '<div class="ma-rank">' + [0, 1, 2, 3, 4].slice().sort(function (x, y) { var ix = L.top.indexOf(x), iy = L.top.indexOf(y); return (ix < 0 ? 9 : ix) - (iy < 0 ? 9 : iy) || L.cnt[y] - L.cnt[x]; }).map(function (a) {
         var i = L.top.indexOf(a);
-        return '<span class="' + (i < 0 ? "out" : "") + '" style="--ac:' + MA_COL[a] + '"><b>' + esc(P.artists[a].n) + "</b><small>" + L.cnt[a] + " 幅 · " + (i < 0 ? "沒進前三名" : "第 " + (i + 1) + " 名") + "</small><em>" + (L.value[a] ? "每幅 " + L.value[a] + " 萬" : "不值錢") + "</em></span>";
+        return '<span class="' + (i < 0 ? "out" : "") + '" style="--ac:' + MA_COL[a] + '"><b>' + esc(P.artists[a].n) + "</b><small>" + L.cnt[a] + " 幅 · " + (i < 0 ? "未進前三名" : "第 " + (i + 1) + " 名") + "</small><em>" + (L.value[a] ? "每幅 " + L.value[a] + " 萬" : "沒有價值") + "</em></span>";
       }).join("") + "</div>";
-      h += '<div class="ma-sales">' + P.order.map(function (p) { var s = L.sales[p]; return "<span>" + nm(P, p) + "：賣 " + s.n + " 幅，<b>+" + s.got + "</b> 萬</span>"; }).join("") + "</div>";
-      return h + '<small class="muted">' + (P.round < 4 ? "下一回合馬上開始，每人會再拿到新的畫。" : "") + "</small></div>";
+      h += '<div class="ma-sales">' + P.order.map(function (p) { var s = L.sales[p]; return "<span>" + nm(P, p) + "：賣出 " + s.n + " 幅，<b>+" + s.got + "</b> 萬</span>"; }).join("") + "</div>";
+      return h + '<small class="muted">' + (P.round < 4 ? "下一回合即將開始，每人會再取得新的畫。" : "") + "</small></div>";
     },
     click: function (a, v) {
       var P = S().party;
@@ -251,9 +251,9 @@
       var h = "", M = me(), ng = P.ng, mine = P.turn === M;
       var key = P.step + "|" + P.turn + "|" + P.done + "|" + (ng ? ng.sp + ":" + ng.boss : "");
       if (key !== bs.key) { bs.key = key; bs.use = null; bs.sh = null; bs.ask = null; bs.disc = []; bs.rec = false; }
-      var head = P.step === "over" ? "遊戲結束" : P.step === "nego" ? (ng.boss === M ? "你是老闆：湊齊家族、談好怎麼分" : nm(P, ng.boss) + " 是老闆，正在談" + esc(P.spaces[ng.sp].city) + "的生意") :
-        P.step === "discard" ? (mine ? "手牌超過 " + P.hl + " 張：選要丟掉的牌" : "等 " + nm(P, P.turn) + " 丟牌") :
-        mine ? (P.t.rolled ? "要談這筆生意，還是抽三張牌？" : "輪到你：談這筆生意，或擲骰子移動錢幣") : "輪到 " + nm(P, P.turn);
+      var head = P.step === "over" ? "遊戲結束" : P.step === "nego" ? (ng.boss === M ? "你是老闆：湊齊家族並談妥分配" : nm(P, ng.boss) + " 是老闆，正在談" + esc(P.spaces[ng.sp].city) + "的生意") :
+        P.step === "discard" ? (mine ? "手牌超過 " + P.hl + " 張：請選擇要棄置的牌" : "等待 " + nm(P, P.turn) + " 棄牌") :
+        mine ? (P.t.rolled ? "請選擇談這筆生意或抽取 3 張牌" : "輪到你：談這筆生意，或擲骰子移動錢幣") : "輪到 " + nm(P, P.turn);
       h += '<div class="head">' + head + "</div>";
       if (P.last) h += '<div class="desc">' + esc(P.last.text) + "</div>";
       h += U.timerBar();
@@ -265,25 +265,25 @@
           (done ? '<span class="bs-ok">已成交</span>' : '<span class="bs-req">' + sp.must.map(function (f) { return fam(P, f); }).join("") + (sp.need ? '<span class="bs-opt">' + sp.opt.map(function (f) { return fam(P, f, "o"); }).join("") + "<i>選" + sp.need + "</i></span>" : "") + "</span>") +
           (on ? '<span class="bs-pin">' + GI("e-coin", "e") + "</span>" : "") + "</div>";
       }).join("") + "</div>";
-      h += '<p class="ma-note">實心圓是一定要有的家族，空心圓裡面要再選幾個（看「選幾」）。錢幣停在哪一筆，輪到的人就能談那一筆。</p>';
+      h += '<p class="ma-note">實心圓是必須有的家族，空心圓中須再選擇幾個（見「選幾」）。錢幣停在哪一筆，輪到的玩家就能談那一筆生意。</p>';
       // 六大家族的投資人在誰手上
       h += '<div class="bs-fams">' + P.fam.map(function (F, f) {
         var o = P.inv[f], tr = ng && ng.trav[f];
-        return '<span class="' + (tr ? "trav" : "") + '">' + fam(P, f) + "<b>" + esc(F.n) + "</b><small>" + (o ? nm(P, o) : "版圖旁邊") + (tr ? " · 旅行中" : "") + "</small></span>";
+        return '<span class="' + (tr ? "trav" : "") + '">' + fam(P, f) + "<b>" + esc(F.n) + "</b><small>" + (o ? nm(P, o) : "版圖旁") + (tr ? " · 旅行中" : "") + "</small></span>";
       }).join("") + "</div>";
       if (P.step === "turn" && mine) {
         var sp0 = P.spaces[P.pos];
         var canMe = sp0.must.concat(sp0.opt).filter(function (f) { return P.inv[f] === M || P.hand.some(function (c) { return c.k === "clan" && c.f === f; }); });
-        h += '<div class="bs-acts"><p class="bs-need"><b>' + esc(sp0.city) + "</b>（" + sp0.sh + " 股 × 每股 " + P.nextV + " 萬）需要：" + (sp0.must.length ? "一定要有" + sp0.must.map(function (f) { return famN(P, f); }).join("、") : "") +
+        h += '<div class="bs-acts"><p class="bs-need"><b>' + esc(sp0.city) + "</b>（" + sp0.sh + " 股 × 每股 " + P.nextV + " 萬）需要：" + (sp0.must.length ? "必須有" + sp0.must.map(function (f) { return famN(P, f); }).join("、") : "") +
           (sp0.need ? (sp0.must.length ? "，再" : "") + "從" + sp0.opt.map(function (f) { return famN(P, f); }).join("、") + "選 " + sp0.need + " 個" : "") + "。</p>" +
-          (function () { var nobody = sp0.must.concat(sp0.opt).filter(function (f) { return P.inv[f] == null; }); return nobody.length ? '<p class="bs-need">' + nobody.map(function (f) { return famN(P, f); }).join("、") + "的投資人在版圖旁邊、沒有人擁有：只能靠家族卡加入，或先用三張招募卡把他招募過來。</p>" : ""; })() +
-          '<p class="bs-need">' + (canMe.length ? "你自己能提供：" + canMe.map(function (f) { return famN(P, f) + (P.inv[f] === M ? "（你的投資人）" : "（家族卡）"); }).join("、") + "。其他家族要找別人合作。" : "你自己沒有這筆需要的家族，要找別人合作，或擲骰子換一筆。") + "</p>" +
-          '<div class="row">' + btn("deal", "談這筆：" + esc(sp0.city), null, "primary") + (P.t.rolled ? "" : btn("roll", GI("e-dice", "e") + "擲骰子", null, "")) + (P.t.rolled ? btn("draw", "不談，抽三張", null, "", P.mustDeal) : "") + "</div>" +
-          (P.mustDeal ? '<p class="warn">回合開始時你有 ' + P.mustN + " 張以上的牌，這回合一定要談生意。</p>" : "") + "</div>";
+          (function () { var nobody = sp0.must.concat(sp0.opt).filter(function (f) { return P.inv[f] == null; }); return nobody.length ? '<p class="bs-need">' + nobody.map(function (f) { return famN(P, f); }).join("、") + "的投資人在版圖旁、無人擁有：只能以家族卡加入，或先使用 3 張招募卡招募他。</p>" : ""; })() +
+          '<p class="bs-need">' + (canMe.length ? "你自己能提供：" + canMe.map(function (f) { return famN(P, f) + (P.inv[f] === M ? "（你的投資人）" : "（家族卡）"); }).join("、") + "。其他家族須與其他玩家合作。" : "你沒有這筆生意需要的家族，須與其他玩家合作，或擲骰子換一筆。") + "</p>" +
+          '<div class="row">' + btn("deal", "談這筆：" + esc(sp0.city), null, "primary") + (P.t.rolled ? "" : btn("roll", GI("e-dice", "e") + "擲骰子", null, "")) + (P.t.rolled ? btn("draw", "不談，抽取 3 張", null, "", P.mustDeal) : "") + "</div>" +
+          (P.mustDeal ? '<p class="warn">回合開始時你有 ' + P.mustN + " 張以上的牌，本回合必須談生意。</p>" : "") + "</div>";
       }
       if (P.step === "discard" && mine) {
         var over = P.hand.length - P.hl;
-        h += '<div class="bs-acts"><p class="hint">點選 ' + over + " 張要丟掉的牌（已選 " + bs.disc.length + " 張）。</p><div class=\"row\">" + btn("discGo", "丟掉這些", null, "primary", bs.disc.length !== over) + "</div></div>";
+        h += '<div class="bs-acts"><p class="hint">點選 ' + over + " 張要棄置的牌（已選 " + bs.disc.length + " 張）。</p><div class=\"row\">" + btn("discGo", "確認棄置", null, "primary", bs.disc.length !== over) + "</div></div>";
       }
       if (ng) h += this.nego(P);
       // 阻止卡：上一張旅行、我是大老闆、招募在幾秒內可以取消
@@ -296,8 +296,8 @@
       var recOk = rec.length >= 3 && ((P.step === "turn" && mine) || P.step === "nego" || (P.step === "discard" && mine));
       if (recOk) {
         var free = [0, 1, 2, 3, 4, 5].filter(function (f) { return P.inv[f] == null; }), tg = free.length ? free : [0, 1, 2, 3, 4, 5].filter(function (f) { return P.inv[f] && P.inv[f] !== M; });
-        h += '<div class="bs-rec">' + (bs.rec ? '<b>' + GI("e-handshake", "e") + "用三張招募卡搶一位投資人</b>" + (free.length ? "<p>版圖旁邊還有沒人要的投資人，要先招募他們。</p>" : "") + '<div class="row">' + tg.map(function (f) { return btn("recGo", fam(P, f) + famN(P, f) + (P.inv[f] ? "（" + nm(P, P.inv[f]) + "）" : ""), f, "small"); }).join("") + btn("recOff", "取消", null, "ghost small") + "</div>" :
-          btn("recOn", GI("e-handshake", "e") + "招募投資人（三張招募卡）", null, "ghost small")) + "</div>";
+        h += '<div class="bs-rec">' + (bs.rec ? '<b>' + GI("e-handshake", "e") + "使用 3 張招募卡搶奪一位投資人</b>" + (free.length ? "<p>版圖旁還有無人擁有的投資人，須先招募他們。</p>" : "") + '<div class="row">' + tg.map(function (f) { return btn("recGo", fam(P, f) + famN(P, f) + (P.inv[f] ? "（" + nm(P, P.inv[f]) + "）" : ""), f, "small"); }).join("") + btn("recOff", "取消", null, "ghost small") + "</div>" :
+          btn("recOn", GI("e-handshake", "e") + "招募投資人（3 張招募卡）", null, "ghost small")) + "</div>";
       }
       // 我的手牌
       h += this.hand(P);
@@ -308,17 +308,17 @@
       }).join("") + "</div>";
       if (P.feed && P.feed.length) h += '<div class="bs-feed"><b>最近發生的事</b>' + P.feed.slice().reverse().map(function (x) { return '<p class="k-' + esc(x.kind || "") + '">' + esc(x.text) + "</p>"; }).join("") + "</div>";
       var myInv = [0, 1, 2, 3, 4, 5].filter(function (f) { return P.inv[f] === M; });
-      h += '<div class="row bx-again">' + btn("introOpen", "重看開局說明", null, "ghost small") + "</div>";
-      h += introCard(P, "我是大老闆：這局要做什麼", "談成越多生意、分到越多股份，遊戲結束時錢最多的人贏。", [
-        "輪到你時：直接「談這筆」（金色錢幣停的那一筆），或「擲骰子」換一筆，再決定要談還是抽三張牌。",
-        "談生意時你是老闆：每筆生意需要幾個家族。你自己的投資人自動算，缺的家族要找擁有那位投資人、或打出家族卡的人提供。",
-        "老闆決定每個提供家族的人分幾股，按「提出分配」；他們都同意就能成交，每人拿到「股數 × 每股金額」。",
-        "別人當老闆時，提案給你就按同意或不同意，也可以跟老闆開價要幾股。",
-        "談判中誰都能出影響卡攪局：旅行（派家族去旅行）、家族卡（代替家族加入）、三張招募（搶投資人）、我是大老闆（搶老闆）、阻止（7 秒內取消上一張）。",
-      ], '<p class="bx-note">' + (myInv.length ? "你擁有的投資人：" + myInv.map(function (f) { return fam(P, f) + famN(P, f); }).join("、") : "你現在沒有投資人，可以用三張招募卡搶一位。") + "</p>");
-      h += '<details class="ev-help"><summary>影響卡怎麼用</summary><p>' + GI("e-plane", "e") + "<b>旅行</b>：派某個家族去旅行，這筆生意不能參加（家族卡被派走就丟掉）。灰色的可以派任何家族。</p><p>" + GI("e-shield", "e") +
-        "<b>家族卡</b>：放到桌上，代替那個家族加入，你就能跟老闆談股份。沒用到會拿回來。</p><p>" + GI("e-handshake", "e") + "<b>招募</b>：三張一起出，搶走一位投資人（版圖旁邊有沒人要的，要先招募他們）。</p><p>" + GI("e-crown", "e") +
-        "<b>我是大老闆</b>：搶走這筆生意的老闆位子，原本的提案作廢。</p><p>" + GI("e-stopsign", "e") + "<b>阻止</b>：在 7 秒內取消上一張旅行、我是大老闆或招募；阻止卡不能再被阻止。</p><p>回合開始手上有 10 張以上，一定要談生意；手牌最多 12 張。做完第 10 筆生意起，每筆談成後擲骰子，可能就結束；第 15 筆一定結束。</p></details>";
+      h += '<div class="row bx-again">' + btn("introOpen", "重新查看開局說明", null, "ghost small") + "</div>";
+      h += introCard(P, "我是大老闆：本局目標", "談成越多生意、分到越多股份，遊戲結束時金錢最多的玩家獲勝。", [
+        "輪到你時：直接「談這筆」（金色錢幣停留的那一筆），或「擲骰子」換一筆，再決定要談生意或抽取 3 張牌。",
+        "談生意時你是老闆：每筆生意需要數個家族。你自己的投資人會自動計入，缺少的家族須由擁有該投資人或打出家族卡的玩家提供。",
+        "老闆決定每位提供家族的玩家分得幾股，按「提出分配」；他們都同意即可成交，每人取得「股數 × 每股金額」。",
+        "其他玩家擔任老闆時，收到提案後按同意或不同意，也可以向老闆開價要求股數。",
+        "談生意期間任何玩家都能打出影響卡攪局：旅行（派家族去旅行）、家族卡（代替家族加入）、三張招募（搶奪投資人）、我是大老闆（搶奪老闆位子）、阻止（7 秒內取消上一張）。",
+      ], '<p class="bx-note">' + (myInv.length ? "你擁有的投資人：" + myInv.map(function (f) { return fam(P, f) + famN(P, f); }).join("、") : "你目前沒有投資人，可以使用 3 張招募卡搶奪一位。") + "</p>");
+      h += '<details class="ev-help"><summary>影響卡怎麼用</summary><p>' + GI("e-plane", "e") + "<b>旅行</b>：派某個家族去旅行，該家族無法參加這筆生意（被派走的家族卡直接棄置）。灰色的旅行卡可以派任何家族。</p><p>" + GI("e-shield", "e") +
+        "<b>家族卡</b>：放到桌面上，代替該家族加入，你就能與老闆談股份。未使用時會收回手上。</p><p>" + GI("e-handshake", "e") + "<b>招募</b>：3 張一起打出，搶奪一位投資人（版圖旁有無人擁有的投資人時，須先招募他們）。</p><p>" + GI("e-crown", "e") +
+        "<b>我是大老闆</b>：搶走這筆生意的老闆位子，原本的提案作廢。</p><p>" + GI("e-stopsign", "e") + "<b>阻止</b>：在 7 秒內取消上一張旅行、我是大老闆或招募；阻止卡不能再被阻止。</p><p>回合開始時手上有 10 張以上，必須談生意；手牌最多 12 張。完成第 10 筆生意起，每筆談成後擲骰子，遊戲可能隨即結束；第 15 筆後必定結束。</p></details>";
       return '<div class="xg xg-bs">' + h + "</div>";
     },
     nego: function (P) {
@@ -328,7 +328,7 @@
       if (isBoss) {
         var full = sp.must.every(function (f) { return bs.use[f] != null; }) && sp.opt.filter(function (f) { return bs.use[f] != null; }).length === sp.need;
         var cur = !full ? 0 : !ng.offer ? 1 : !ng.ready ? 2 : 3;
-        h += '<div class="bs-steps">' + ["每個家族點一個人提供", "用＋－分股份，按「提出分配」", "等被分到的人同意", "按「成交！」"].map(function (t, i) { return '<span class="' + (i < cur ? "done" : i === cur ? "now" : "") + '">' + t + "</span>"; }).join("<i>→</i>") + "</div>";
+        h += '<div class="bs-steps">' + ["每個家族點選一位提供者", "用＋－分配股份，按「提出分配」", "等待分到股份的玩家同意", "按「成交」"].map(function (t, i) { return '<span class="' + (i < cur ? "done" : i === cur ? "now" : "") + '">' + t + "</span>"; }).join("<i>→</i>") + "</div>";
       }
       // 每個家族：誰能提供
       var use = isBoss ? bs.use : (ng.offer && ng.offer.use) || {};
@@ -337,40 +337,40 @@
         var chips = L.length ? L.map(function (x) {
           var on = chosen === x.p, lab = nm(P, x.p) + (x.via === "clan" ? "（家族卡）" : "");
           return isBoss ? '<button class="bs-pv' + (on ? " on" : "") + '" data-a="x.use" data-v="' + f + ":" + esc(x.p) + '">' + lab + "</button>" : '<span class="bs-pv' + (on ? " on" : "") + '">' + lab + "</span>";
-        }).join("") : '<small class="muted">' + (ng.trav[f] ? "去旅行了" : "沒有人能提供") + "</small>";
+        }).join("") : '<small class="muted">' + (ng.trav[f] ? "已去旅行" : "無人能提供") + "</small>";
         return '<div class="bs-slot' + (chosen ? " got" : "") + (!must && !chosen ? " skip" : "") + '">' + fam(P, f, must ? "" : "o") + "<b>" + famN(P, f) + (must ? "" : "<small>選填</small>") + '</b><span class="bs-pvs">' + chips + "</span></div>";
       };
       h += '<div class="bs-slots">' + sp.must.map(function (f) { return row(f, true); }).join("") + sp.opt.map(function (f) { return row(f, false); }).join("") + "</div>";
       var lack = sp.must.filter(function (f) { return !(ng.prov.find(function (x) { return x.f === f; }) || { list: [] }).list.length; });
       var optOk = sp.opt.filter(function (f) { return (ng.prov.find(function (x) { return x.f === f; }) || { list: [] }).list.length; }).length;
-      if (lack.length || optOk < sp.need) h += '<p class="warn">' + (lack.length ? lack.map(function (f) { return famN(P, f); }).join("、") + "現在沒有人能提供" : "選填的家族能提供的不夠 " + sp.need + " 個") +
-        "：要等有人打出" + (lack.length ? "這個家族的" : "") + "家族卡，或用三張招募卡把投資人招募過來" + (isBoss ? "；不然只能按「放棄這筆」。" : "。") + "</p>";
-      if (sp.need) h += '<small class="muted">選填的家族要剛好選 ' + sp.need + " 個" + (isBoss ? "（點名字選人，再點一次取消）" : "") + "。</small>";
+      if (lack.length || optOk < sp.need) h += '<p class="warn">' + (lack.length ? lack.map(function (f) { return famN(P, f); }).join("、") + "目前無人能提供" : "選填的家族可提供數量不足 " + sp.need + " 個") +
+        "：須等待有玩家打出" + (lack.length ? "這個家族的" : "") + "家族卡，或使用 3 張招募卡招募投資人" + (isBoss ? "；否則只能按「放棄這筆」。" : "。") + "</p>";
+      if (sp.need) h += '<small class="muted">選填的家族須剛好選擇 ' + sp.need + " 個" + (isBoss ? "（點選名字選擇玩家，再點選一次取消）" : "") + "。</small>";
       // 分股份
       if (isBoss) {
         var who = []; Object.keys(bs.use).forEach(function (f) { if (bs.use[f] !== M && who.indexOf(bs.use[f]) < 0) who.push(bs.use[f]); });
         var tot = 0; who.forEach(function (p) { tot += bs.sh[p] || 0; });
-        h += '<div class="bs-split"><b>怎麼分 ' + ng.S + " 股</b>" + who.map(function (p) {
+        h += '<div class="bs-split"><b>分配 ' + ng.S + " 股</b>" + who.map(function (p) {
           var n = bs.sh[p] || 0;
           return '<div class="bs-sr"><span>' + nm(P, p) + (ng.ask[p] != null ? '<small>想要 ' + ng.ask[p] + " 股</small>" : "") + "</span>" + btn("sh", "−", p + ":-1", "ghost small", n <= 0) + "<b>" + n + "</b>" + btn("sh", "+", p + ":1", "ghost small", tot >= ng.S) +
             (ng.offer && ng.needYes.indexOf(p) >= 0 ? '<em class="' + (ng.yes[p] === true ? "y" : ng.yes[p] === false ? "n" : "") + '">' + (ng.yes[p] === true ? "同意" : ng.yes[p] === false ? "不同意" : "考慮中") + "</em>" : "") + "</div>";
         }).join("") + '<div class="bs-sr me"><span>我（老闆）</span><b>' + (ng.S - tot) + "</b><small>＝ " + (ng.S - tot) * ng.V + " 萬</small></div></div>";
-        h += '<div class="row">' + btn("offer", ng.offer ? "改提案" : "提出分配", null, ng.offer ? "" : "primary") + (ng.ready ? btn("close", "成交！", null, "primary") : "") + btn("giveup", "放棄這筆", null, "ghost") + "</div>";
+        h += '<div class="row">' + btn("offer", ng.offer ? "改提案" : "提出分配", null, ng.offer ? "" : "primary") + (ng.ready ? btn("close", "成交", null, "primary") : "") + btn("giveup", "放棄這筆", null, "ghost") + "</div>";
         if (ng.why && ng.offer) h += '<p class="warn">' + esc(ng.why) + "</p>";
       } else if (ng.offer) {
         var my = ng.offer.sh[M] || 0, needMe = ng.needYes.indexOf(M) >= 0;
         h += '<div class="bs-split"><b>老闆的提案</b>' + ng.needYes.map(function (p) { return '<div class="bs-sr"><span>' + nm(P, p) + "</span><b>" + (ng.offer.sh[p] || 0) + ' 股</b><em class="' + (ng.yes[p] === true ? "y" : ng.yes[p] === false ? "n" : "") + '">' + (ng.yes[p] === true ? "同意" : ng.yes[p] === false ? "不同意" : "考慮中") + "</em></div>"; }).join("") +
           '<div class="bs-sr me"><span>' + nm(P, ng.boss) + "（老闆）</span><b>" + ng.bossShare + " 股</b></div></div>";
         if (needMe) {
-          h += '<p class="hint">給你 ' + my + " 股（＝ " + my * ng.V + " 萬）。</p>" + (ng.yes[M] == null ? '<div class="row">' + btn("yes", "同意", ng.oseq, "primary") + btn("no", "不同意", ng.oseq, "ghost") + "</div>" : '<p class="muted">你' + (ng.yes[M] ? "同意了" : "不同意") + "。</p>");
-        } else if (my) h += '<p class="hint">老闆也分你 ' + my + " 股。</p>";
-      } else h += '<p class="muted">等老闆提出怎麼分…</p>';
-      if (ng.closeAt) h += '<p class="hint">大家都同意了，幾秒後自動成交（還可以出卡攪局！）</p>';
+          h += '<p class="hint">分給你 ' + my + " 股（＝ " + my * ng.V + " 萬）。</p>" + (ng.yes[M] == null ? '<div class="row">' + btn("yes", "同意", ng.oseq, "primary") + btn("no", "不同意", ng.oseq, "ghost") + "</div>" : '<p class="muted">你' + (ng.yes[M] ? "已同意" : "不同意") + "。</p>");
+        } else if (my) h += '<p class="hint">老闆也分給你 ' + my + " 股。</p>";
+      } else h += '<p class="muted">等待老闆提出分配…</p>';
+      if (ng.closeAt) h += '<p class="hint">所有玩家都已同意，數秒後自動成交（仍可打出卡牌攪局）</p>';
       // 開價：我能提供某個家族就可以喊要幾股
       var iCan = ng.prov.some(function (x) { return x.list.some(function (y) { return y.p === M; }); });
       if (!isBoss && iCan) {
         if (bs.ask == null) bs.ask = ng.ask[M] != null ? ng.ask[M] : Math.max(1, Math.floor(ng.S / 3));
-        h += '<div class="bs-ask"><span>跟老闆開價：我要</span>' + btn("askN", "−", "-1", "ghost small", bs.ask <= 0) + "<b>" + bs.ask + "</b>" + btn("askN", "+", "1", "ghost small", bs.ask >= ng.S) + "<span>股</span>" + btn("ask", "喊出去", null, "small") + "</div>";
+        h += '<div class="bs-ask"><span>向老闆開價：我要</span>' + btn("askN", "−", "-1", "ghost small", bs.ask <= 0) + "<b>" + bs.ask + "</b>" + btn("askN", "+", "1", "ghost small", bs.ask >= ng.S) + "<span>股</span>" + btn("ask", "確認", null, "small") + "</div>";
       }
       // 出影響卡
       var acts = [], hand = P.hand;
@@ -389,7 +389,7 @@
           ng.clans.forEach(function (cl) { if ((c.f === cl.f || c.f < 0) && cl.by !== M && !seenT["c" + cl.id]) { seenT["c" + cl.id] = 1; acts.push(btn("trav", GI("e-plane", "e") + "派" + nm(P, cl.by) + "的" + famN(P, cl.f) + "家族卡去旅行", c.id + ":c:" + cl.id, "small")); } });
         });
       }
-      if (acts.length) h += '<div class="bs-cards"><b>出影響卡</b><div class="row">' + acts.join("") + "</div>" + (!bs.more && hand.some(function (c) { return c.k === "travel"; }) && acts.length >= 3 ? btn("more", "還有旅行卡…", null, "ghost small") : "") + "</div>";
+      if (acts.length) h += '<div class="bs-cards"><b>打出影響卡</b><div class="row">' + acts.join("") + "</div>" + (!bs.more && hand.some(function (c) { return c.k === "travel"; }) && acts.length >= 3 ? btn("more", "更多旅行卡…", null, "ghost small") : "") + "</div>";
       return h + "</div>";
     },
     hand: function (P) {

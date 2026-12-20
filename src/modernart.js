@@ -44,9 +44,9 @@
     name: "現代藝術", minPlayers: 1, needsSongs: false,
     start: function (room) {
       var ms = room.ms, humans = shuffle(room.players.map(function (p) { return p.id; }));
-      if (humans.length > 5) fail("現代藝術最多 5 個人");
+      if (humans.length > 5) fail("現代藝術最多 5 位玩家");
       var bots = Math.min(Math.max(0, Number(room.settings.bots) || 0), 5 - humans.length);
-      if (humans.length + bots < 3) fail("現代藝術至少要 3 個位子，請加電腦玩家");
+      if (humans.length + bots < 3) fail("現代藝術至少需要 3 個位子，請加入電腦玩家");
       ms.order = humans.slice(); ms.names = {}; ms.botNames = {};
       var bn = shuffle(BOT_NAMES.slice());
       for (var i = 1; i <= bots; i++) { var id = "bot" + i; ms.botNames[id] = bn[i - 1]; ms.order.splice(Math.floor(Math.random() * (ms.order.length + 1)), 0, id); }
@@ -56,7 +56,7 @@
       ms.order.forEach(function (p) { ms.money[p] = START; ms.hand[p] = []; ms.bought[p] = []; });
       ms.vals = ARTISTS.map(function () { return [0, 0, 0, 0]; });
       ms.round = 0; ms.k = 0; ms.aseq = 0;
-      bannerOf(room, "現代藝術", "拍賣五位畫家的作品，回合結束時越熱門的畫家越值錢；四個回合後錢最多的人贏！");
+      bannerOf(room, "現代藝術", "拍賣五位畫家的作品，回合結束時越熱門的畫家價值越高；四個回合後金錢最多的玩家獲勝。");
       this.newRound(room);
     },
     say: function (room, text) { var ms = room.ms; ms.last = { text: text, seq: ((ms.last && ms.last.seq) || 0) + 1 }; room.addLog(text); },
@@ -69,7 +69,7 @@
       ms.order.forEach(function (p) { for (var i = 0; i < give && ms.deck.length; i++) ms.hand[p].push(ms.deck.pop()); ms.bought[p] = []; });
       ms.cnt = [0, 0, 0, 0, 0]; ms.played = [];
       ms.auc = null; ms.dbl = null; ms.result = null;
-      this.say(room, "第 " + ms.round + " 回合開始" + (give ? "：每人多拿 " + give + " 張畫" : "：這回合不發新畫，用手上剩下的"));
+      this.say(room, "第 " + ms.round + " 回合開始" + (give ? "：每人多取得 " + give + " 張畫" : "：本回合不發新畫，使用手上剩餘的畫"));
       this.nextTurn(room, ms.k, true);
     },
     // 從第 k 個人（inclusive 就包含他）往下找手上還有畫的人
@@ -89,7 +89,7 @@
     allEmpty: function (ms) { return ms.order.every(function (p) { return !ms.hand[p].length; }); },
     take: function (ms, p, id) {
       var H = ms.hand[p], i = H.findIndex(function (c) { return c.id === id; });
-      if (i < 0) fail("你手上沒有這幅畫");
+      if (i < 0) fail("你的手牌中沒有這幅畫");
       return H.splice(i, 1)[0];
     },
     // 拿出一幅畫：算進這回合的張數，第五幅就結束回合
@@ -101,16 +101,16 @@
     act: function (room, pid, a, d) {
       var ms = room.ms, A = ms.auc;
       d = d || {};
-      if (ms.step === "over") fail("遊戲結束了");
-      if (ms.order.indexOf(pid) < 0) fail("你不在這一局裡");
+      if (ms.step === "over") fail("遊戲已結束");
+      if (ms.order.indexOf(pid) < 0) fail("你不在本局中");
       if (a === "play") {
-        if (ms.step !== "play") fail("現在不能拿畫出來");
+        if (ms.step !== "play") fail("目前無法拍賣");
         if (ms.turn !== pid) fail("尚未輪到你");
         var card = this.take(ms, pid, String(d.id));
         var fifth = this.putOut(room, pid, card);
-        this.say(room, this.nm(ms, pid) + " 拿出" + this.an(card.a) + "的畫（" + TYPES[card.t] + "）");
-        if (fifth) return this.endRound(room, pid, [card], "這是" + this.an(card.a) + "這回合的第五幅畫，不拍賣，回合結束！");
-        if (this.allEmpty(ms)) return this.endRound(room, pid, [card], "大家手上的畫都拿完了，最後這幅不拍賣，回合結束！");
+        this.say(room, this.nm(ms, pid) + " 拍賣" + this.an(card.a) + "的畫（" + TYPES[card.t] + "）");
+        if (fifth) return this.endRound(room, pid, [card], "這是" + this.an(card.a) + "本回合的第五幅畫，不進行拍賣，回合結束");
+        if (this.allEmpty(ms)) return this.endRound(room, pid, [card], "所有玩家手上的畫都已用完，最後這幅不進行拍賣，回合結束");
         if (card.t === "double") {
           ms.step = "dbl"; ms.dbl = { first: card, from: pid, who: pid, asked: 0 };
           return this.dblTimer(room);
@@ -118,36 +118,36 @@
         return this.startAuction(room, pid, [card], card.t);
       }
       if (a === "add" || a === "noadd") {
-        if (ms.step !== "dbl") fail("現在不是雙拍");
+        if (ms.step !== "dbl") fail("目前不是雙拍階段");
         var D = ms.dbl;
-        if (D.who !== pid) fail("還沒問到你");
+        if (D.who !== pid) fail("尚未輪到你");
         if (a === "noadd") return this.dblNext(room);
         var c2 = ms.hand[pid].find(function (c) { return c.id === String(d.id); });
-        if (!c2) fail("你手上沒有這幅畫");
-        if (c2.a !== D.first.a) fail("要同一位畫家的畫");
-        if (c2.t === "double") fail("不能再加一張雙拍");
+        if (!c2) fail("你的手牌中沒有這幅畫");
+        if (c2.a !== D.first.a) fail("須為同一位畫家的畫");
+        if (c2.t === "double") fail("不能再加入一幅雙拍");
         this.take(ms, pid, c2.id);
         var fifth2 = this.putOut(room, pid, c2);
-        this.say(room, this.nm(ms, pid) + " 加上一幅" + this.an(c2.a) + "的畫，兩幅一起用「" + TYPES[c2.t] + "」拍賣" + (pid !== D.from ? "，由他當拍賣人" : ""));
-        if (fifth2) return this.endRound(room, pid, [D.first, c2], "加上去的是" + this.an(c2.a) + "這回合的第五幅畫，兩幅都不拍賣，回合結束！");
-        if (this.allEmpty(ms)) return this.endRound(room, pid, [D.first, c2], "大家手上的畫都拿完了，這兩幅不拍賣，回合結束！");
+        this.say(room, this.nm(ms, pid) + " 加上一幅" + this.an(c2.a) + "的畫，兩幅一起以「" + TYPES[c2.t] + "」拍賣" + (pid !== D.from ? "，由他擔任拍賣人" : ""));
+        if (fifth2) return this.endRound(room, pid, [D.first, c2], "加上的是" + this.an(c2.a) + "本回合的第五幅畫，兩幅都不進行拍賣，回合結束");
+        if (this.allEmpty(ms)) return this.endRound(room, pid, [D.first, c2], "所有玩家手上的畫都已用完，這兩幅不進行拍賣，回合結束");
         if (pid !== D.from) ms.k = this.idx(ms, pid); // 換他當拍賣人，之後從他的下一位接著輪
         ms.dbl = null;
         return this.startAuction(room, pid, [D.first, c2], c2.t);
       }
-      if (!A) fail("現在沒有在拍賣");
+      if (!A) fail("目前沒有進行中的拍賣");
       if (a === "price") {
-        if (ms.step !== "fixset" || A.seller !== pid) fail("現在不是你開價");
+        if (ms.step !== "fixset" || A.seller !== pid) fail("目前不是你定價的階段");
         var pr = Math.floor(Number(d.amt));
         var lo = ms.money[pid] > 0 ? 1 : 0;
-        if (!(pr >= lo)) fail("價錢至少 " + lo);
-        if (pr > ms.money[pid]) fail("定價不能超過你自己的錢（" + ms.money[pid] + " 萬）");
+        if (!(pr >= lo)) fail("價格至少 " + lo);
+        if (pr > ms.money[pid]) fail("定價不能超過你的金錢（" + ms.money[pid] + " 萬）");
         A.price = pr; ms.step = "auc";
         A.q = this.ring(ms, pid, false); A.qi = 0;
-        this.say(room, this.nm(ms, pid) + " 定價 " + pr + " 萬，從下一位開始決定要不要買");
+        this.say(room, this.nm(ms, pid) + " 定價 " + pr + " 萬，從下一位開始決定是否購買");
         return this.qTimer(room);
       }
-      if (ms.step !== "auc") fail("現在不能出價");
+      if (ms.step !== "auc") fail("目前無法出價");
       if (A.type === "open") {
         if (a === "bid") {
           var amt = this.checkBid(ms, pid, d.amt, A.high ? A.high.amt + 1 : 1);
@@ -175,28 +175,28 @@
           else fail("無效的操作");
         } else {
           if (a === "buy") {
-            if (ms.money[pid] < A.price) fail("你的錢不夠");
-            this.say(room, this.nm(ms, pid) + " 用定價買下");
+            if (ms.money[pid] < A.price) fail("你的金錢不足");
+            this.say(room, this.nm(ms, pid) + " 以定價買下");
             return this.settle(room, pid, A.price);
           }
           if (a !== "pass") fail("無效的操作");
           A.passed[pid] = 1;
-          this.say(room, this.nm(ms, pid) + " 不買");
+          this.say(room, this.nm(ms, pid) + " 不購買");
         }
         A.qi++;
         if (A.qi >= A.q.length) {
           if (A.type === "once") return this.settle(room, A.high ? A.high.by : null, A.high ? A.high.amt : 0);
-          this.say(room, "沒有人買，" + this.nm(ms, A.seller) + " 要自己用定價買下");
+          this.say(room, "無人購買，" + this.nm(ms, A.seller) + " 須自己以定價買下");
           return this.settle(room, A.seller, Math.min(A.price, ms.money[A.seller]));
         }
         return this.qTimer(room);
       }
       if (A.type === "sealed") {
         if (a !== "bid") fail("無效的操作");
-        if (A.bids[pid] != null) fail("你已經出過價了");
+        if (A.bids[pid] != null) fail("你已出過價");
         var amt3 = Math.floor(Number(d.amt));
-        if (!(amt3 >= 0)) fail("出價要是 0 或正數");
-        if (amt3 > ms.money[pid]) fail("你的錢不夠");
+        if (!(amt3 >= 0)) fail("出價須為 0 或正數");
+        if (amt3 > ms.money[pid]) fail("你的金錢不足");
         A.bids[pid] = amt3;
         if (ms.order.every(function (p) { return A.bids[p] != null; })) return this.openSealed(room);
         return;
@@ -205,8 +205,8 @@
     },
     checkBid: function (ms, pid, v, min) {
       var amt = Math.floor(Number(v));
-      if (!(amt >= min)) fail("要出比 " + (min - 1) + " 萬更高的價");
-      if (amt > ms.money[pid]) fail("你的錢不夠（只有 " + ms.money[pid] + " 萬）");
+      if (!(amt >= min)) fail("出價須高於 " + (min - 1) + " 萬");
+      if (amt > ms.money[pid]) fail("你的金錢不足（只有 " + ms.money[pid] + " 萬）");
       return amt;
     },
     // 拍賣人左手邊開始繞一圈；withSeller 時拍賣人排最後
@@ -245,7 +245,7 @@
       D.asked++;
       if (D.asked >= n) {
         ms.bought[D.from].push(D.first);
-        this.say(room, "沒有人加第二幅，" + this.nm(ms, D.from) + " 免費拿走這幅" + this.an(D.first.a) + "的畫");
+        this.say(room, "無人加入第二幅，" + this.nm(ms, D.from) + " 免費取得這幅" + this.an(D.first.a) + "的畫");
         ms.result = { seq: ms.aseq + 1, cards: [D.first], winner: D.from, price: 0, seller: D.from, type: "double", free: true };
         ms.aseq++;
         var k = this.idx(ms, D.from);
@@ -275,9 +275,9 @@
       A.cards.forEach(function (c) { ms.bought[winner].push(c); });
       ms.result = { seq: A.seq, cards: A.cards, winner: winner, price: price, seller: seller, type: A.type, free: free, reveal: A.reveal || null };
       var what = A.cards.length > 1 ? "兩幅" + this.an(A.a) + "的畫" : this.an(A.a) + "的畫";
-      this.say(room, free ? "沒有人出價，" + this.nm(ms, seller) + " 免費拿走" + what :
-        winner === seller ? this.nm(ms, seller) + " 用 " + price + " 萬買回自己的" + what + "（付給銀行）" :
-        this.nm(ms, winner) + " 用 " + price + " 萬買下" + what + "，錢付給 " + this.nm(ms, seller));
+      this.say(room, free ? "無人出價，" + this.nm(ms, seller) + " 免費取得" + what :
+        winner === seller ? this.nm(ms, seller) + " 用 " + price + " 萬買回自己的" + what + "（支付給銀行）" :
+        this.nm(ms, winner) + " 用 " + price + " 萬買下" + what + "，金錢支付給 " + this.nm(ms, seller));
       var k = this.idx(ms, seller);
       ms.auc = null;
       return this.nextTurn(room, k, false);
@@ -319,7 +319,7 @@
       ms.step = "over";
       room.clearTimer(); room.status = "ended";
       room.winnerId = wins.filter(function (p) { return !isBot(p); })[0] || null;
-      this.say(room, "四個回合結束！" + ms.final.winners.join("、") + " 的錢最多，獲勝");
+      this.say(room, "四個回合結束。" + ms.final.winners.join("、") + " 的金錢最多，獲勝");
     },
     // ── 電腦 ──
     // 估一幅這位畫家的畫，回合結束時大概值多少
@@ -405,20 +405,20 @@
       if (kind === "r_next") { if (ms.step === "score") this.newRound(room); return; }
       if (kind === "t_bot" || kind === "t_play") {
         if (ms.step !== "play") return;
-        if (kind === "t_play") this.say(room, this.nm(ms, ms.turn) + " 時間到，電腦幫忙拿一幅畫");
+        if (kind === "t_play") this.say(room, this.nm(ms, ms.turn) + " 時間到，由電腦代為拍賣一幅畫");
         return this.botPlay(room, ms.turn);
       }
       if (kind === "a_dbl") {
         if (ms.step !== "dbl") return;
         if (this.auto(room, ms.dbl.who)) return this.botDbl(room, ms.dbl.who);
-        this.say(room, this.nm(ms, ms.dbl.who) + " 時間到，沒有加畫");
+        this.say(room, this.nm(ms, ms.dbl.who) + " 時間到，未加入畫作");
         return this.dblNext(room);
       }
       if (!A) return;
       if (kind === "a_fixset" && ms.step === "fixset") {
         var w = this.worth(ms, A.a, A.seller) * A.cards.length, m = ms.money[A.seller];
         var pr = Math.max(m > 0 ? 1 : 0, Math.min(m, Math.round(w * 0.5) || 1));
-        if (!this.auto(room, A.seller)) this.say(room, this.nm(ms, A.seller) + " 時間到，電腦幫忙定價");
+        if (!this.auto(room, A.seller)) this.say(room, this.nm(ms, A.seller) + " 時間到，由電腦代為定價");
         return this.act(room, A.seller, "price", { amt: pr });
       }
       if (ms.step !== "auc") return;

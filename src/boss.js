@@ -55,9 +55,9 @@
     name: "我是大老闆", minPlayers: 1, needsSongs: false,
     start: function (room) {
       var ms = room.ms, humans = shuffle(room.players.map(function (p) { return p.id; }));
-      if (humans.length > 6) fail("我是大老闆最多 6 個人");
+      if (humans.length > 6) fail("我是大老闆最多 6 位玩家");
       var bots = Math.min(Math.max(0, Number(room.settings.bots) || 0), 6 - humans.length);
-      if (humans.length + bots < 3) fail("我是大老闆至少要 3 個位子，請加電腦玩家");
+      if (humans.length + bots < 3) fail("我是大老闆至少需要 3 個位子，請加入電腦玩家");
       ms.order = humans.slice(); ms.names = {}; ms.botNames = {};
       var bn = shuffle(BOT_NAMES.slice());
       for (var i = 1; i <= bots; i++) { var id = "bot" + i; ms.botNames[id] = bn[i - 1]; ms.order.splice(Math.floor(Math.random() * (ms.order.length + 1)), 0, id); }
@@ -75,7 +75,7 @@
       ms.pos = Math.floor(Math.random() * SPACES.length);
       ms.done = 0; ms.lp = null; ms.ng = null; ms.die = null; ms.feed = []; ms.fseq = 0; ms.failN = {};
       ms.k = Math.floor(Math.random() * n);
-      bannerOf(room, "我是大老闆", "當老闆湊齊投資家族、談好怎麼分錢；搶生意就喊「我是大老闆」！錢最多的人贏");
+      bannerOf(room, "我是大老闆", "擔任老闆湊齊投資家族、談妥金錢的分配；搶生意時喊出「我是大老闆」。金錢最多的玩家獲勝。");
       this.beginTurn(room);
     },
     say: function (room, text, ex) {
@@ -118,7 +118,7 @@
     },
     takeCard: function (ms, p, id, kind) {
       var H = ms.hand[p], i = H.findIndex(function (c) { return c.id === id; });
-      if (i < 0) fail("你手上沒有這張卡");
+      if (i < 0) fail("你的手牌中沒有這張卡");
       if (kind && H[i].k !== kind) fail("這不是" + KIND[kind] + "卡");
       return H.splice(i, 1)[0];
     },
@@ -132,7 +132,7 @@
       room.setTimer(BS.nego * 1000, "n_time");
       // 老闆自己就湊得齊：直接成交，錢全部是他的
       var use = this.selfUse(ms, pid);
-      if (use) { ms.ng.offer = { use: use, sh: {} }; ms.ng.oseq = 1; return this.close(room, "老闆自己的投資人就湊齊了"); }
+      if (use) { ms.ng.offer = { use: use, sh: {} }; ms.ng.oseq = 1; return this.close(room, "老闆自己的投資人已湊齊"); }
       this.changed(room);
     },
     // 這個家族現在誰能提供：沒被派去旅行的投資人本人，或桌上的家族卡
@@ -155,21 +155,21 @@
     checkOffer: function (ms, offer) {
       var sp = SPACES[ms.ng.sp], self = this, use = offer.use || {}, fs = Object.keys(use).map(Number);
       var why = null;
-      sp.must.forEach(function (f) { if (use[f] == null) why = why || ("一定要有" + FAM[f].n); });
+      sp.must.forEach(function (f) { if (use[f] == null) why = why || ("必須有" + FAM[f].n); });
       var optN = fs.filter(function (f) { return sp.opt.indexOf(f) >= 0; }).length;
-      if (!why && optN !== sp.need) why = sp.need ? "選填的家族要剛好選 " + sp.need + " 個" : "這筆生意不需要其他家族";
+      if (!why && optN !== sp.need) why = sp.need ? "選填的家族須剛好選擇 " + sp.need + " 個" : "這筆生意不需要其他家族";
       fs.forEach(function (f) {
-        if (sp.must.indexOf(f) < 0 && sp.opt.indexOf(f) < 0) why = why || (FAM[f].n + "不在這筆生意裡");
-        else if (!self.canGive(ms, f, use[f])) why = why || (self.nm(ms, use[f]) + " 現在不能提供" + FAM[f].n);
+        if (sp.must.indexOf(f) < 0 && sp.opt.indexOf(f) < 0) why = why || (FAM[f].n + "不在這筆生意中");
+        else if (!self.canGive(ms, f, use[f])) why = why || (self.nm(ms, use[f]) + " 目前無法提供" + FAM[f].n);
       });
       var tot = 0;
       Object.keys(offer.sh || {}).forEach(function (p) {
         var v = offer.sh[p];
-        if (!(v >= 0 && Math.floor(v) === v)) why = why || "股數要是整數";
+        if (!(v >= 0 && Math.floor(v) === v)) why = why || "股數須為整數";
         if (ms.order.indexOf(p) < 0) why = why || "沒有這個玩家";
         if (p !== ms.ng.boss) tot += v;
       });
-      if (tot > ms.ng.S) why = why || "分出去的股數超過 " + ms.ng.S + " 股";
+      if (tot > ms.ng.S) why = why || "分配的股數超過 " + ms.ng.S + " 股";
       return why;
     },
     // 提案裡需要點頭的人（不包括老闆自己）
@@ -210,12 +210,12 @@
       ng.clans.forEach(function (c) { if (usedClan[c.id]) ms.disc.push({ id: c.id, k: "clan", f: c.f }); else ms.hand[c.by].push({ id: c.id, k: "clan", f: c.f }); });
       ms.covered[ng.sp] = true; ms.done++; ms.failN = {};
       var parts = Object.keys(pay).filter(function (p) { return pay[p] > 0; }).map(function (p) { return self.nm(ms, p) + " " + pay[p] + " 萬"; });
-      this.say(room, "成交！" + sp.city + "的生意談成了" + (why ? "（" + why + "）" : "") + "：" + parts.join("、"), { kind: "deal", by: ng.boss });
+      this.say(room, "成交。" + sp.city + "的生意談成" + (why ? "（" + why + "）" : "") + "：" + parts.join("、"), { kind: "deal", by: ng.boss });
       ms.lastDeal = { seq: ms.fseq, city: sp.city, sp: ng.sp, boss: ng.boss, pay: pay, V: ng.V, S: ng.S, use: use };
       var boss = ng.boss;
       ms.ng = null; ms.lp = null;
       this.nextFree(ms);
-      if (ms.done >= 15) return this.endGame(room, "十五筆生意都談完了");
+      if (ms.done >= 15) return this.endGame(room, "十五筆生意都已談完");
       if (ENDS[ms.done]) {
         var d = 1 + Math.floor(Math.random() * 6);
         ms.die = { v: d, seq: (ms.die ? ms.die.seq : 0) + 1, end: true };
@@ -229,7 +229,7 @@
       room.clearTimer();
       ng.clans.forEach(function (c) { ms.hand[c.by].push({ id: c.id, k: "clan", f: c.f }); });
       ms.failN[ng.sp] = (ms.failN[ng.sp] || 0) + 1;
-      this.say(room, sp.city + "的生意沒談成" + (why ? "（" + why + "）" : ""), { kind: "fail", by: ng.boss });
+      this.say(room, sp.city + "的生意未談成" + (why ? "（" + why + "）" : ""), { kind: "fail", by: ng.boss });
       var boss = ng.boss;
       ms.ng = null; ms.lp = null;
       this.endTurn(room, boss);
@@ -241,30 +241,30 @@
     },
     recruit: function (room, pid, ids, f) {
       var ms = room.ms;
-      if (!Array.isArray(ids) || ids.length !== 3 || new Set(ids).size !== 3) fail("招募要一次出三張");
-      if (!(f >= 0 && f < 6)) fail("選一位要招募的投資人");
+      if (!Array.isArray(ids) || ids.length !== 3 || new Set(ids).size !== 3) fail("招募須一次打出 3 張");
+      if (!(f >= 0 && f < 6)) fail("請選擇一位要招募的投資人");
       var free = [0, 1, 2, 3, 4, 5].filter(function (x) { return ms.inv[x] == null; });
-      if (free.length && ms.inv[f] != null) fail("版圖旁邊還有沒人要的投資人，要先招募他們");
-      if (!free.length && (ms.inv[f] == null || ms.inv[f] === pid)) fail("只能招募別人的投資人");
+      if (free.length && ms.inv[f] != null) fail("版圖旁還有無人擁有的投資人，須先招募他們");
+      if (!free.length && (ms.inv[f] == null || ms.inv[f] === pid)) fail("只能招募其他玩家的投資人");
       var self = this;
-      ids.forEach(function (id) { if (!ms.hand[pid].some(function (c) { return c.id === id && c.k === "recruit"; })) fail("要三張招募卡"); });
+      ids.forEach(function (id) { if (!ms.hand[pid].some(function (c) { return c.id === id && c.k === "recruit"; })) fail("需要 3 張招募卡"); });
       ids.forEach(function (id) { ms.disc.push(self.takeCard(ms, pid, id, "recruit")); });
       var prev = ms.inv[f];
       ms.inv[f] = pid;
       if (ms.ng) delete ms.ng.trav[f];
-      var text = this.nm(ms, pid) + " 用三張招募卡" + (prev ? "從 " + this.nm(ms, prev) + " 那裡搶走" : "招募了") + FAM[f].n + "的投資人";
+      var text = this.nm(ms, pid) + " 使用 3 張招募卡" + (prev ? "從 " + this.nm(ms, prev) + " 手中搶走" : "招募") + FAM[f].n + "的投資人";
       this.say(room, text, { kind: "recruit", by: pid, to: prev });
       this.stoppable(room, "recruit", pid, { f: f, prev: prev }, text);
     },
     act: function (room, pid, a, d) {
       var ms = room.ms, self = this;
       d = d || {};
-      if (ms.step === "over") fail("遊戲結束了");
-      if (ms.order.indexOf(pid) < 0) fail("你不在這一局裡");
+      if (ms.step === "over") fail("遊戲已結束");
+      if (ms.order.indexOf(pid) < 0) fail("你不在本局中");
       // 阻止卡：取消上一張旅行、我是大老闆或招募（阻止卡不能再被阻止）
       if (a === "stop") {
         var lp = ms.lp;
-        if (!lp || room.now() > lp.until) fail("現在沒有可以阻止的動作");
+        if (!lp || room.now() > lp.until) fail("目前沒有可以阻止的行動");
         if (lp.by === pid) fail("不能阻止自己");
         ms.disc.push(this.takeCard(ms, pid, String(d.id), "stop"));
         var U = lp.undo, ng0 = ms.ng;
@@ -272,13 +272,13 @@
         if (lp.kind === "travel" && ng0) { if (U.f != null) delete ng0.trav[U.f]; if (U.clan) ng0.clans.push(U.clan); }
         if (lp.kind === "boss" && ng0) { ng0.boss = U.boss; ng0.offer = U.offer; ng0.yes = U.yes; ng0.oseq++; }
         ms.lp = null;
-        this.say(room, this.nm(ms, pid) + " 打出阻止卡：「" + lp.text + "」不算數", { kind: "stop", by: pid, to: lp.by });
+        this.say(room, this.nm(ms, pid) + " 打出阻止卡：「" + lp.text + "」無效", { kind: "stop", by: pid, to: lp.by });
         if (ms.ng) this.changed(room);
         return;
       }
       if (a === "recruit") {
         var ok = (ms.step === "turn" && ms.turn === pid) || ms.step === "nego" || (ms.step === "discard" && ms.turn === pid);
-        if (!ok) fail("現在不能招募");
+        if (!ok) fail("目前無法招募");
         this.recruit(room, pid, (d.ids || []).map(String), Number(d.f));
         if (ms.step === "discard" && ms.hand[pid].length <= BS.hand) return this.endTurn(room, pid);
         if (ms.ng) this.changed(room);
@@ -288,19 +288,19 @@
         if (ms.turn !== pid) fail("尚未輪到你");
         if (a === "deal") return this.openNego(room, pid);
         if (a === "roll") {
-          if (ms.t.rolled) fail("這回合已經擲過骰子了");
+          if (ms.t.rolled) fail("本回合已擲過骰子");
           var dv = 1 + Math.floor(Math.random() * 6);
           ms.t.rolled = true; this.move(ms, dv);
           ms.die = { v: dv, seq: (ms.die ? ms.die.seq : 0) + 1 };
-          this.say(room, this.nm(ms, pid) + " 擲出 " + dv + " 點，錢幣走到" + SPACES[ms.pos].city, { kind: "roll", by: pid });
+          this.say(room, this.nm(ms, pid) + " 擲出 " + dv + " 點，錢幣移動到" + SPACES[ms.pos].city, { kind: "roll", by: pid });
           room.setTimer(this.auto(room, pid) ? room.think("small") : BS.turn * 1000, this.auto(room, pid) ? "t_bot" : "t_turn");
           return;
         }
         if (a === "draw") {
-          if (!ms.t.rolled) fail("先擲骰子，才能改成抽牌");
-          if (this.mustDeal(ms)) fail("回合開始時手上有 " + BS.must + " 張以上，一定要談生意");
+          if (!ms.t.rolled) fail("須先擲骰子，才能改為抽牌");
+          if (this.mustDeal(ms)) fail("回合開始時手上有 " + BS.must + " 張以上，必須談生意");
           for (var i = 0; i < 3; i++) ms.hand[pid].push(this.draw(ms));
-          this.say(room, this.nm(ms, pid) + " 不談這筆，抽了三張影響卡", { kind: "draw", by: pid });
+          this.say(room, this.nm(ms, pid) + " 不談這筆，抽取 3 張影響卡", { kind: "draw", by: pid });
           if (ms.hand[pid].length > BS.hand) {
             ms.step = "discard";
             room.setTimer(this.auto(room, pid) ? room.think("small") : BS.discard * 1000, "t_disc");
@@ -312,13 +312,13 @@
       }
       if (ms.step === "discard") {
         if (ms.turn !== pid) fail("尚未輪到你");
-        if (a !== "discard") fail("先把手牌丟到 " + BS.hand + " 張");
+        if (a !== "discard") fail("請先將手牌棄置到 " + BS.hand + " 張");
         var ids = (d.ids || []).map(String), H = ms.hand[pid];
-        if (H.length - ids.length !== BS.hand) fail("要剛好丟到 " + BS.hand + " 張");
+        if (H.length - ids.length !== BS.hand) fail("須剛好棄置到 " + BS.hand + " 張");
         ids.forEach(function (id) { ms.disc.push(self.takeCard(ms, pid, id)); });
         return this.endTurn(room, pid);
       }
-      if (ms.step !== "nego") fail("現在不能這樣做");
+      if (ms.step !== "nego") fail("目前無法進行此操作");
       var ng = ms.ng, sp = SPACES[ng.sp];
       if (a === "offer") {
         if (ng.boss !== pid) fail("只有老闆能提出分配");
@@ -330,11 +330,11 @@
         ng.offer = offer; ng.oseq++; ng.yes = {};
         this.needYes(ms).forEach(function (p) { if (!self.auto(room, p)) room.later(BS.reply * 1000, "reply", { p: p, oseq: ng.oseq, sp: ng.sp }); });
         var parts = this.needYes(ms).map(function (p) { return self.nm(ms, p) + " " + (offer.sh[p] || 0) + " 股"; });
-        this.say(room, this.nm(ms, pid) + " 提出分配：" + (parts.length ? parts.join("、") + "，老闆自己 " + this.bossShare(ms) + " 股" : "全部 " + ng.S + " 股自己拿"), { kind: "offer", by: pid });
+        this.say(room, this.nm(ms, pid) + " 提出分配：" + (parts.length ? parts.join("、") + "，老闆自己 " + this.bossShare(ms) + " 股" : "全部 " + ng.S + " 股由自己取得"), { kind: "offer", by: pid });
         return this.changed(room);
       }
       if (a === "yes" || a === "no") {
-        if (!ng.offer || Number(d.oseq) !== ng.oseq) fail("提案已經改了，再看一次");
+        if (!ng.offer || Number(d.oseq) !== ng.oseq) fail("提案已變更，請重新查看");
         if (this.needYes(ms).indexOf(pid) < 0) fail("這個提案不需要你同意");
         ng.yes[pid] = a === "yes";
         this.say(room, this.nm(ms, pid) + (a === "yes" ? " 同意" : " 不同意") + "這個分配", { kind: a, by: pid });
@@ -342,22 +342,22 @@
       }
       if (a === "ask") {
         var n = Math.floor(Number(d.n));
-        if (!(n >= 0 && n <= ng.S)) fail("要 0～" + ng.S + " 股");
+        if (!(n >= 0 && n <= ng.S)) fail("須為 0～" + ng.S + " 股");
         ng.ask[pid] = n;
         this.say(room, this.nm(ms, pid) + "：「我要 " + n + " 股」", { kind: "ask", by: pid });
         return this.changed(room);
       }
       if (a === "close") {
         if (ng.boss !== pid) fail("只有老闆能宣布成交");
-        if (!ng.offer) fail("還沒有提案");
+        if (!ng.offer) fail("尚無提案");
         var w2 = this.checkOffer(ms, ng.offer);
         if (w2) fail(w2);
-        if (!this.ready(ms)) fail("還有人沒同意");
+        if (!this.ready(ms)) fail("仍有玩家未同意");
         return this.close(room);
       }
       if (a === "giveup") {
         if (ng.boss !== pid) fail("只有老闆能放棄");
-        return this.failNego(room, this.nm(ms, pid) + " 放棄了");
+        return this.failNego(room, this.nm(ms, pid) + " 放棄");
       }
       if (a === "clan") {
         var c = this.takeCard(ms, pid, String(d.id), "clan");
@@ -368,24 +368,24 @@
       }
       if (a === "travel") {
         var tc = ms.hand[pid].find(function (x) { return x.id === String(d.id) && x.k === "travel"; });
-        if (!tc) fail("你手上沒有這張旅行卡");
+        if (!tc) fail("你的手牌中沒有這張旅行卡");
         var undo, text, to;
         if (d.cid) {
           var ci = ng.clans.findIndex(function (x) { return x.id === String(d.cid); });
-          if (ci < 0) fail("桌上沒有這張家族卡");
+          if (ci < 0) fail("桌面上沒有這張家族卡");
           var cl = ng.clans[ci];
           if (tc.f >= 0 && tc.f !== cl.f) fail("這張旅行卡只能派" + FAM[tc.f].n);
           ng.clans.splice(ci, 1); ms.disc.push({ id: cl.id, k: "clan", f: cl.f });
           undo = { clan: cl }; to = cl.by;
-          text = this.nm(ms, pid) + " 把 " + this.nm(ms, cl.by) + " 的" + FAM[cl.f].n + "家族卡送去旅行";
+          text = this.nm(ms, pid) + " 將 " + this.nm(ms, cl.by) + " 的" + FAM[cl.f].n + "家族卡送去旅行";
         } else {
           var f = Number(d.f);
-          if (!(f >= 0 && f < 6)) fail("選一個家族");
+          if (!(f >= 0 && f < 6)) fail("請選擇一個家族");
           if (tc.f >= 0 && tc.f !== f) fail("這張旅行卡只能派" + FAM[tc.f].n);
-          if (!ms.inv[f]) fail(FAM[f].n + "的投資人沒有人擁有");
-          if (ng.trav[f]) fail(FAM[f].n + "已經去旅行了");
+          if (!ms.inv[f]) fail(FAM[f].n + "的投資人無人擁有");
+          if (ng.trav[f]) fail(FAM[f].n + "已去旅行");
           ng.trav[f] = true; undo = { f: f }; to = ms.inv[f];
-          text = this.nm(ms, pid) + " 把" + FAM[f].n + "的投資人（" + this.nm(ms, ms.inv[f]) + "）送去旅行，這筆生意不能參加";
+          text = this.nm(ms, pid) + " 將" + FAM[f].n + "的投資人（" + this.nm(ms, ms.inv[f]) + "）送去旅行，這筆生意不能參加";
         }
         ms.disc.push(this.takeCard(ms, pid, tc.id, "travel"));
         this.say(room, text, { kind: "travel", by: pid, to: to });
@@ -393,7 +393,7 @@
         return this.changed(room);
       }
       if (a === "boss") {
-        if (ng.boss === pid) fail("你已經是老闆了");
+        if (ng.boss === pid) fail("你已是老闆");
         ms.disc.push(this.takeCard(ms, pid, String(d.id), "boss"));
         var undoB = { boss: ng.boss, offer: ng.offer, yes: ng.yes }, old = ng.boss;
         ng.boss = pid; ng.offer = null; ng.yes = {}; ng.oseq++;
@@ -419,7 +419,7 @@
       ms.step = "over"; ms.ng = null; ms.lp = null;
       room.clearTimer(); room.status = "ended";
       room.winnerId = wins.filter(function (p) { return !isBot(p); })[0] || null;
-      this.say(room, "遊戲結束（" + why + "）！" + ms.final.winners.join("、") + " 的錢最多，獲勝", { kind: "end" });
+      this.say(room, "遊戲結束（" + why + "）。" + ms.final.winners.join("、") + " 的金錢最多，獲勝", { kind: "end" });
     },
     // ── 電腦 ──
     // 自己能提供幾個這筆生意要的家族（投資人＋手上的家族卡）
@@ -554,7 +554,7 @@
       if (kind === "reply") {
         if (ms.step !== "nego" || !ng || !data || data.oseq !== ng.oseq || data.sp !== ng.sp || ng.yes[data.p] != null) return;
         ng.yes[data.p] = false;
-        this.say(room, this.nm(ms, data.p) + " 沒有回應，當作不同意", { kind: "no", by: data.p });
+        this.say(room, this.nm(ms, data.p) + " 未回應，視為不同意", { kind: "no", by: data.p });
         return this.changed(room);
       }
       if (ms.step !== "nego" || !ng || !data || data.seq !== ng.seq) return;
@@ -567,7 +567,7 @@
         if (ms.step !== "turn") return;
         if (kind === "t_turn" && !this.auto(room, ms.turn)) {
           var p = ms.turn;
-          this.say(room, this.nm(ms, p) + " 時間到，電腦幫忙" + (ms.t.rolled ? "" : "擲骰、") + (this.mustDeal(ms) ? "開談" : "抽牌"));
+          this.say(room, this.nm(ms, p) + " 時間到，由電腦代為" + (ms.t.rolled ? "" : "擲骰、") + (this.mustDeal(ms) ? "談生意" : "抽牌"));
           if (!ms.t.rolled) this.act(room, p, "roll", {});
           return this.act(room, p, this.mustDeal(ms) ? "deal" : "draw", {});
         }

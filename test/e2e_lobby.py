@@ -73,7 +73,7 @@ with sync_playwright() as pw:
     a.screenshot(path=SHOTS + "jb_ingame.png", full_page=True)
     check(a.evaluate("window.MK_TEST_END()"), "（測試）直接結束這局")
     check(wait_for(lambda: a.locator("[data-a=again]").count() and a.locator("[data-a=restart]").count()), "結束畫面：房主有再玩一次、回房間換遊戲")
-    check("等房主決定" in b.inner_text("#app"), "結束畫面：其他人等房主決定")
+    check("等待房主選擇" in b.inner_text("#app"), "結束畫面：其他人等房主決定")
     a.screenshot(path=SHOTS + "jb_end.png", full_page=True)
     a.click("[data-a=again]")
     check(wait_for(lambda: all(p.locator(".lb-table").count() for p in (a, b, c)) and not a.locator("[data-a=again]").count()), "再玩一次：大家直接開新的一局騙子酒吧")
