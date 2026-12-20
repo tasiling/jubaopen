@@ -921,6 +921,18 @@
   .bs-pl.turn { border-color: var(--accent); box-shadow: var(--glow-p); } .bs-pl.boss { border-color: var(--warn); }
   .bs-feed > b { font-size: 13px; color: var(--mute); } .bs-feed p { font-size: 12.5px; line-height: 1.5; margin: 5px 0; } .bs-feed p.k-deal { color: var(--good); } .bs-feed p.k-boss, .bs-feed p.k-travel, .bs-feed p.k-recruit { color: var(--warn); } .bs-feed p.k-stop { color: var(--bad); } .bs-feed p.k-fail { color: var(--mute); }
   .bs-acts .row, .bs-deal .row { flex-wrap: wrap; gap: 8px; }
+  /* 現代藝術、我是大老闆：開局說明卡、步驟提示 */
+  .bx-intro { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 18px 16px; background: rgba(6,3,14,.78); backdrop-filter: blur(3px); overflow-y: auto; }
+  .bx-ic { width: min(420px, 100%); padding: 18px 16px 16px; border-radius: 18px; background: linear-gradient(180deg, rgba(48,32,98,.97), rgba(18,10,38,.97)); border: 1px solid var(--accent); box-shadow: var(--glow-p); }
+  .bx-it { display: flex; align-items: center; gap: 10px; } .bx-it .gicon svg { width: 44px; height: 44px; } .bx-it b { font-size: 18px; line-height: 1.4; }
+  .bx-goal { font-size: 14px; color: var(--warn); line-height: 1.6; margin: 12px 0 10px; }
+  .bx-ic ol { margin: 0; padding-left: 1.4em; display: grid; gap: 10px; } .bx-ic li { font-size: 13.5px; line-height: 1.65; padding-left: 2px; }
+  .bx-note { font-size: 13px; line-height: 1.6; margin: 12px 0 4px; padding: 8px 10px; border-radius: 10px; background: rgba(62,242,255,.08); border: 1px solid rgba(62,242,255,.3); } .bx-note .bs-f { margin: 0 2px; vertical-align: -5px; }
+  .bx-ic .row { justify-content: center; margin: 14px 0 8px; } .bx-ic > small { display: block; text-align: center; font-size: 12px; line-height: 1.5; }
+  .bx-again { justify-content: center; }
+  .bs-need { font-size: 13px; line-height: 1.6; margin: 0 0 8px; } .bs-need b { color: var(--warn); }
+  .bs-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 4px; margin: 10px 0 4px; font-size: 12px; line-height: 1.5; }
+  .bs-steps span { padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--mute); } .bs-steps span.done { color: var(--good); border-color: rgba(61,255,168,.4); } .bs-steps span.now { color: var(--ink); border-color: var(--cyan); box-shadow: var(--glow-c); } .bs-steps i { font-style: normal; color: var(--mute); }
   /* ── 手機操作：少滑動、好按 ── */
   .players.mini { gap: 8px; margin-bottom: 12px; }
   .players.mini .pl { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; padding: 7px 12px; border-radius: 13px; }
@@ -3317,7 +3329,7 @@ body.eg-active .cmx { --u: clamp(.88px, min(100vw / 390, (100dvh - 38px) / 664),
 @media (max-height: 700px) { body.eg-active .cmx.ph { --g3: calc(var(--u) * 8); } } /* 矮手機又有提示條時：大間隔收一點點，鬥士插圖才不會太小（文字大小不變） */
 </style>
 <script>window.MK_ASSETS={"clues": ["clues/art/axe.svg?v=22e31f13", "clues/art/back-case.svg?v=22e31f13", "clues/art/back-informant.svg?v=22e31f13", "clues/art/bow.svg?v=22e31f13", "clues/art/butcher.svg?v=22e31f13", "clues/art/candelabrum.svg?v=22e31f13", "clues/art/captain.svg?v=22e31f13", "clues/art/cellar.svg?v=22e31f13", "clues/art/cemetery.svg?v=22e31f13", "clues/art/countess.svg?v=22e31f13", "clues/art/crossbow.svg?v=22e31f13", "clues/art/dagger.svg?v=22e31f13", "clues/art/dart.svg?v=22e31f13", "clues/art/doctor.svg?v=22e31f13", "clues/art/gardener.svg?v=22e31f13", "clues/art/harbor.svg?v=22e31f13", "clues/art/housekeeper.svg?v=22e31f13", "clues/art/library.svg?v=22e31f13", "clues/art/maid.svg?v=22e31f13", "clues/art/market.svg?v=22e31f13", "clues/art/museum.svg?v=22e31f13", "clues/art/nurse.svg?v=22e31f13", "clues/art/officer.svg?v=22e31f13", "clues/art/park.svg?v=22e31f13", "clues/art/revolver.svg?v=22e31f13", "clues/art/rifle.svg?v=22e31f13", "clues/art/rope.svg?v=22e31f13", "clues/art/singer.svg?v=22e31f13", "clues/art/station.svg?v=22e31f13", "clues/art/sword.svg?v=22e31f13", "clues/art/tavern.svg?v=22e31f13", "clues/art/theater.svg?v=22e31f13", "clues/fonts/sans-400.woff?v=22e31f13", "clues/fonts/sans-700.woff?v=22e31f13", "clues/fonts/serif-700.woff?v=22e31f13", "clues/fonts/serif-900.woff?v=22e31f13"], "quacks": ["quacks/img/bag.webp?v=1793c8c1", "quacks/img/banner-blue.webp?v=1793c8c1", "quacks/img/banner-red.webp?v=1793c8c1", "quacks/img/book.webp?v=1793c8c1", "quacks/img/boom.webp?v=1793c8c1", "quacks/img/candle.webp?v=1793c8c1", "quacks/img/cap.svg?v=1793c8c1", "quacks/img/cherry.webp?v=1793c8c1", "quacks/img/chip-b.webp?v=1793c8c1", "quacks/img/chip-g.webp?v=1793c8c1", "quacks/img/chip-k.webp?v=1793c8c1", "quacks/img/chip-o.webp?v=1793c8c1", "quacks/img/chip-p.webp?v=1793c8c1", "quacks/img/chip-r.webp?v=1793c8c1", "quacks/img/chip-w.webp?v=1793c8c1", "quacks/img/chip-y.webp?v=1793c8c1", "quacks/img/coins.webp?v=1793c8c1", "quacks/img/corner.webp?v=1793c8c1", "quacks/img/dragon-fire.webp?v=1793c8c1", "quacks/img/dragon.webp?v=1793c8c1", "quacks/img/eye.webp?v=1793c8c1", "quacks/img/flame.webp?v=1793c8c1", "quacks/img/flask-empty.webp?v=1793c8c1", "quacks/img/flask.webp?v=1793c8c1", "quacks/img/fleur.webp?v=1793c8c1", "quacks/img/flourish.webp?v=1793c8c1", "quacks/img/flourish2.webp?v=1793c8c1", "quacks/img/grass.webp?v=1793c8c1", "quacks/img/hand.webp?v=1793c8c1", "quacks/img/intro.webp?v=1793c8c1", "quacks/img/margin-r.webp?v=1793c8c1", "quacks/img/margin-rb.webp?v=1793c8c1", "quacks/img/margin.webp?v=1793c8c1", "quacks/img/orn-l.webp?v=1793c8c1", "quacks/img/orn-r.webp?v=1793c8c1", "quacks/img/paper.webp?v=1793c8c1", "quacks/img/portraits/badger.webp?v=1793c8c1", "quacks/img/portraits/cat.webp?v=1793c8c1", "quacks/img/portraits/fox.webp?v=1793c8c1", "quacks/img/portraits/hare.webp?v=1793c8c1", "quacks/img/portraits/hedgehog.webp?v=1793c8c1", "quacks/img/portraits/owl.webp?v=1793c8c1", "quacks/img/pot.webp?v=1793c8c1", "quacks/img/rat.webp?v=1793c8c1", "quacks/img/ring.webp?v=1793c8c1", "quacks/img/rope.webp?v=1793c8c1", "quacks/img/ruby.webp?v=1793c8c1", "quacks/img/rule.webp?v=1793c8c1", "quacks/img/smoke.webp?v=1793c8c1", "quacks/img/spark.webp?v=1793c8c1", "quacks/img/sprig.webp?v=1793c8c1", "quacks/img/sprig2.webp?v=1793c8c1", "quacks/img/star.webp?v=1793c8c1", "quacks/img/stem.webp?v=1793c8c1", "quacks/img/vbar.webp?v=1793c8c1", "quacks/img/vine.webp?v=1793c8c1", "quacks/img/win.webp?v=1793c8c1", "quacks/fonts/num-700.woff?v=1793c8c1", "quacks/fonts/num-700i.woff?v=1793c8c1", "quacks/fonts/serif-600.woff?v=1793c8c1", "quacks/fonts/serif-700.woff?v=1793c8c1"], "splendor": ["splendor/img/card-back.webp?v=1348cd47", "splendor/img/crown.webp?v=1348cd47", "splendor/img/gem-g.webp?v=1348cd47", "splendor/img/gem-k.webp?v=1348cd47", "splendor/img/gem-r.webp?v=1348cd47", "splendor/img/gem-u.webp?v=1348cd47", "splendor/img/gem-w.webp?v=1348cd47", "splendor/img/gem-y.webp?v=1348cd47", "splendor/img/leaf-corner.webp?v=1348cd47", "splendor/img/merchant-0.webp?v=1348cd47", "splendor/img/merchant-1.webp?v=1348cd47", "splendor/img/merchant-2.webp?v=1348cd47", "splendor/img/merchant-3.webp?v=1348cd47", "splendor/img/noble-0.webp?v=1348cd47", "splendor/img/noble-1.webp?v=1348cd47", "splendor/img/noble-2.webp?v=1348cd47", "splendor/img/noble-3.webp?v=1348cd47", "splendor/img/noble-4.webp?v=1348cd47", "splendor/img/noble-5.webp?v=1348cd47", "splendor/img/noble-6.webp?v=1348cd47", "splendor/img/noble-7.webp?v=1348cd47", "splendor/img/noble-8.webp?v=1348cd47", "splendor/img/noble-9.webp?v=1348cd47", "splendor/img/player-0.webp?v=1348cd47", "splendor/img/player-1.webp?v=1348cd47", "splendor/img/player-2.webp?v=1348cd47", "splendor/img/player-3.webp?v=1348cd47", "splendor/img/player-4.webp?v=1348cd47", "splendor/img/player-5.webp?v=1348cd47", "splendor/img/player-6.webp?v=1348cd47", "splendor/img/player-7.webp?v=1348cd47", "splendor/img/scene-1-1.webp?v=1348cd47", "splendor/img/scene-1-2.webp?v=1348cd47", "splendor/img/scene-1-3.webp?v=1348cd47", "splendor/img/scene-1-4.webp?v=1348cd47", "splendor/img/scene-2-1.webp?v=1348cd47", "splendor/img/scene-2-2.webp?v=1348cd47", "splendor/img/scene-2-3.webp?v=1348cd47", "splendor/img/scene-2-4.webp?v=1348cd47", "splendor/img/scene-3-1.webp?v=1348cd47", "splendor/img/scene-3-2.webp?v=1348cd47", "splendor/img/scene-3-3.webp?v=1348cd47", "splendor/img/scene-3-4.webp?v=1348cd47", "splendor/fonts/serif-600.woff2?v=1348cd47", "splendor/fonts/serif-700.woff2?v=1348cd47"], "letter": ["letter/img/assassin-s.webp?v=904d74c3", "letter/img/assassin.webp?v=904d74c3", "letter/img/baron-s.webp?v=904d74c3", "letter/img/baron.webp?v=904d74c3", "letter/img/baroness-s.webp?v=904d74c3", "letter/img/baroness.webp?v=904d74c3", "letter/img/bishop-s.webp?v=904d74c3", "letter/img/bishop.webp?v=904d74c3", "letter/img/cardinal-s.webp?v=904d74c3", "letter/img/cardinal.webp?v=904d74c3", "letter/img/constable-s.webp?v=904d74c3", "letter/img/constable.webp?v=904d74c3", "letter/img/count-s.webp?v=904d74c3", "letter/img/count.webp?v=904d74c3", "letter/img/countess-s.webp?v=904d74c3", "letter/img/countess.webp?v=904d74c3", "letter/img/dowager-s.webp?v=904d74c3", "letter/img/dowager.webp?v=904d74c3", "letter/img/envelope.webp?v=904d74c3", "letter/img/envpink-back.webp?v=904d74c3", "letter/img/envpink-front.webp?v=904d74c3", "letter/img/garden.webp?v=904d74c3", "letter/img/guard-s.webp?v=904d74c3", "letter/img/guard.webp?v=904d74c3", "letter/img/guard2-s.webp?v=904d74c3", "letter/img/guard2.webp?v=904d74c3", "letter/img/jester-s.webp?v=904d74c3", "letter/img/jester.webp?v=904d74c3", "letter/img/king-s.webp?v=904d74c3", "letter/img/king.webp?v=904d74c3", "letter/img/maid-s.webp?v=904d74c3", "letter/img/maid.webp?v=904d74c3", "letter/img/priest-s.webp?v=904d74c3", "letter/img/priest.webp?v=904d74c3", "letter/img/prince-s.webp?v=904d74c3", "letter/img/prince.webp?v=904d74c3", "letter/img/princess-s.webp?v=904d74c3", "letter/img/princess.webp?v=904d74c3", "letter/img/rose-big.webp?v=904d74c3", "letter/img/rose-bud.webp?v=904d74c3", "letter/img/rose-corner.webp?v=904d74c3", "letter/img/rose-row.webp?v=904d74c3", "letter/img/rose.webp?v=904d74c3", "letter/img/seal-jester.webp?v=904d74c3", "letter/img/seal.webp?v=904d74c3", "letter/img/sheet.webp?v=904d74c3", "letter/img/shield.webp?v=904d74c3", "letter/img/sycophant-s.webp?v=904d74c3", "letter/img/sycophant.webp?v=904d74c3", "letter/fonts/serif-700.woff2?v=904d74c3", "letter/fonts/serif-900.woff2?v=904d74c3"], "fs": ["fs/img/bg-m.webp?v=92189fe1", "fs/img/bg-pc.webp?v=92189fe1", "fs/img/c-actress.webp?v=92189fe1", "fs/img/c-blackcat.webp?v=92189fe1", "fs/img/c-butler.webp?v=92189fe1", "fs/img/c-captain.webp?v=92189fe1", "fs/img/c-chief.webp?v=92189fe1", "fs/img/c-dancer.webp?v=92189fe1", "fs/img/c-decoder.webp?v=92189fe1", "fs/img/c-doctor.webp?v=92189fe1", "fs/img/c-driver.webp?v=92189fe1", "fs/img/c-gardener.webp?v=92189fe1", "fs/img/c-nightingale.webp?v=92189fe1", "fs/img/c-pianist.webp?v=92189fe1", "fs/img/c-postman.webp?v=92189fe1", "fs/img/c-priest.webp?v=92189fe1", "fs/img/c-reporter.webp?v=92189fe1", "fs/img/c-shopkeeper.webp?v=92189fe1", "fs/img/c-student.webp?v=92189fe1", "fs/img/c-tailor.webp?v=92189fe1", "fs/img/f-aid.webp?v=92189fe1", "fs/img/f-back.webp?v=92189fe1", "fs/img/f-burn.webp?v=92189fe1", "fs/img/f-deny.webp?v=92189fe1", "fs/img/f-file.webp?v=92189fe1", "fs/img/f-grab.webp?v=92189fe1", "fs/img/f-lock.webp?v=92189fe1", "fs/img/f-peek.webp?v=92189fe1", "fs/img/f-probe.webp?v=92189fe1", "fs/img/f-rumor.webp?v=92189fe1", "fs/img/f-skip.webp?v=92189fe1", "fs/img/f-swap.webp?v=92189fe1", "fs/img/p-actress.webp?v=92189fe1", "fs/img/p-blackcat.webp?v=92189fe1", "fs/img/p-butler.webp?v=92189fe1", "fs/img/p-captain.webp?v=92189fe1", "fs/img/p-chief.webp?v=92189fe1", "fs/img/p-dancer.webp?v=92189fe1", "fs/img/p-decoder.webp?v=92189fe1", "fs/img/p-doctor.webp?v=92189fe1", "fs/img/p-driver.webp?v=92189fe1", "fs/img/p-gardener.webp?v=92189fe1", "fs/img/p-nightingale.webp?v=92189fe1", "fs/img/p-pianist.webp?v=92189fe1", "fs/img/p-postman.webp?v=92189fe1", "fs/img/p-priest.webp?v=92189fe1", "fs/img/p-reporter.webp?v=92189fe1", "fs/img/p-shopkeeper.webp?v=92189fe1", "fs/img/p-student.webp?v=92189fe1", "fs/img/p-tailor.webp?v=92189fe1", "fs/img/title-m.webp?v=92189fe1", "fs/img/title-pc.webp?v=92189fe1", "fs/fonts/num.woff2?v=92189fe1"], "mystery": ["mystery/img/bg-cruise.webp?v=bce542f6", "mystery/img/bg-island.webp?v=bce542f6", "mystery/img/bg-manor.webp?v=bce542f6", "mystery/img/bg-train.webp?v=bce542f6", "mystery/img/obj-O1.webp?v=bce542f6", "mystery/img/obj-O2.webp?v=bce542f6", "mystery/img/obj-O3.webp?v=bce542f6", "mystery/img/obj-O4.webp?v=bce542f6", "mystery/img/obj-Q1.webp?v=bce542f6", "mystery/img/obj-Q2.webp?v=bce542f6", "mystery/img/obj-Q3.webp?v=bce542f6", "mystery/img/obj-Q4.webp?v=bce542f6", "mystery/img/obj-V1.webp?v=bce542f6", "mystery/img/obj-V2.webp?v=bce542f6", "mystery/img/obj-V3.webp?v=bce542f6", "mystery/img/obj-V4.webp?v=bce542f6", "mystery/img/obj-Y1.webp?v=bce542f6", "mystery/img/obj-Y2.webp?v=bce542f6", "mystery/img/obj-Y3.webp?v=bce542f6", "mystery/img/obj-Y4.webp?v=bce542f6", "mystery/img/obj-Y5.webp?v=bce542f6", "mystery/img/room-C1.webp?v=bce542f6", "mystery/img/room-C2.webp?v=bce542f6", "mystery/img/room-C3.webp?v=bce542f6", "mystery/img/room-C4.webp?v=bce542f6", "mystery/img/room-C5.webp?v=bce542f6", "mystery/img/room-G.webp?v=bce542f6", "mystery/img/room-H.webp?v=bce542f6", "mystery/img/room-I1.webp?v=bce542f6", "mystery/img/room-I2.webp?v=bce542f6", "mystery/img/room-I3.webp?v=bce542f6", "mystery/img/room-I4.webp?v=bce542f6", "mystery/img/room-I5.webp?v=bce542f6", "mystery/img/room-L.webp?v=bce542f6", "mystery/img/room-S.webp?v=bce542f6", "mystery/img/room-T1.webp?v=bce542f6", "mystery/img/room-T2.webp?v=bce542f6", "mystery/img/room-T3.webp?v=bce542f6", "mystery/img/room-T4.webp?v=bce542f6", "mystery/img/room-T5.webp?v=bce542f6", "mystery/img/scene-cruise.webp?v=bce542f6", "mystery/img/scene-island.webp?v=bce542f6", "mystery/img/who-A-s.webp?v=bce542f6", "mystery/img/who-A.webp?v=bce542f6", "mystery/img/who-B-s.webp?v=bce542f6", "mystery/img/who-B.webp?v=bce542f6", "mystery/img/who-C-s.webp?v=bce542f6", "mystery/img/who-C.webp?v=bce542f6", "mystery/img/who-D-s.webp?v=bce542f6", "mystery/img/who-D.webp?v=bce542f6", "mystery/img/who-K1-s.webp?v=bce542f6", "mystery/img/who-K1.webp?v=bce542f6", "mystery/img/who-K2-s.webp?v=bce542f6", "mystery/img/who-K2.webp?v=bce542f6", "mystery/img/who-K3-s.webp?v=bce542f6", "mystery/img/who-K3.webp?v=bce542f6", "mystery/img/who-K4-s.webp?v=bce542f6", "mystery/img/who-K4.webp?v=bce542f6", "mystery/img/who-N1-s.webp?v=bce542f6", "mystery/img/who-N1.webp?v=bce542f6", "mystery/img/who-N2-s.webp?v=bce542f6", "mystery/img/who-N2.webp?v=bce542f6", "mystery/img/who-N3-s.webp?v=bce542f6", "mystery/img/who-N3.webp?v=bce542f6", "mystery/img/who-N4-s.webp?v=bce542f6", "mystery/img/who-N4.webp?v=bce542f6", "mystery/img/who-N5-s.webp?v=bce542f6", "mystery/img/who-N5.webp?v=bce542f6", "mystery/img/who-P1-s.webp?v=bce542f6", "mystery/img/who-P1.webp?v=bce542f6", "mystery/img/who-P2-s.webp?v=bce542f6", "mystery/img/who-P2.webp?v=bce542f6", "mystery/img/who-P3-s.webp?v=bce542f6", "mystery/img/who-P3.webp?v=bce542f6", "mystery/img/who-P4-s.webp?v=bce542f6", "mystery/img/who-P4.webp?v=bce542f6", "mystery/fonts/serif-700.woff2?v=bce542f6", "mystery/fonts/serif-900.woff2?v=bce542f6"], "cheaty": ["cheaty/img/arena.webp?v=9d440929", "cheaty/img/f-0.webp?v=9d440929", "cheaty/img/f-1.webp?v=9d440929", "cheaty/img/f-2.webp?v=9d440929", "cheaty/img/f-3.webp?v=9d440929", "cheaty/img/f-4.webp?v=9d440929", "cheaty/img/f-5.webp?v=9d440929", "cheaty/img/f-6.webp?v=9d440929", "cheaty/img/f-7.webp?v=9d440929", "cheaty/img/f-8.webp?v=9d440929", "cheaty/img/f-9.webp?v=9d440929", "cheaty/img/j-0.webp?v=9d440929", "cheaty/img/j-1.webp?v=9d440929", "cheaty/img/j-2.webp?v=9d440929", "cheaty/img/j-3.webp?v=9d440929", "cheaty/img/j-4.webp?v=9d440929", "cheaty/img/j-5.webp?v=9d440929", "cheaty/img/j-6.webp?v=9d440929", "cheaty/img/j-7.webp?v=9d440929", "cheaty/img/o-back.webp?v=9d440929", "cheaty/img/o-chip.webp?v=9d440929", "cheaty/img/o-coin.webp?v=9d440929", "cheaty/img/o-coins.webp?v=9d440929", "cheaty/img/p-0.webp?v=9d440929", "cheaty/img/p-1.webp?v=9d440929", "cheaty/img/p-2.webp?v=9d440929", "cheaty/img/p-3.webp?v=9d440929", "cheaty/img/p-4.webp?v=9d440929", "cheaty/img/p-5.webp?v=9d440929", "cheaty/img/p-6.webp?v=9d440929", "cheaty/img/p-7.webp?v=9d440929", "cheaty/img/s-b0.webp?v=9d440929", "cheaty/img/s-b2.webp?v=9d440929", "cheaty/img/s-b3.webp?v=9d440929", "cheaty/img/s-b4.webp?v=9d440929", "cheaty/img/s-b5.webp?v=9d440929", "cheaty/img/s-c2.webp?v=9d440929", "cheaty/img/s-c3.webp?v=9d440929", "cheaty/img/s-c4.webp?v=9d440929", "cheaty/img/s-c5.webp?v=9d440929", "cheaty/img/s-d1.webp?v=9d440929", "cheaty/img/s-d2.webp?v=9d440929", "cheaty/img/s-fb.webp?v=9d440929", "cheaty/img/s-fc.webp?v=9d440929", "cheaty/img/s-sd.webp?v=9d440929", "cheaty/img/s-sg.webp?v=9d440929", "cheaty/img/s-sw.webp?v=9d440929", "cheaty/img/t-trophy.webp?v=9d440929", "cheaty/fonts/serif-700.woff2?v=9d440929", "cheaty/fonts/serif-900.woff2?v=9d440929"], "masq": ["masq/img/back.webp?v=512a8bcd", "masq/img/bg-desk.webp?v=512a8bcd", "masq/img/bg-phone.webp?v=512a8bcd", "masq/img/btn-off.webp?v=512a8bcd", "masq/img/btn-on.webp?v=512a8bcd", "masq/img/btn.webp?v=512a8bcd", "masq/img/candle.webp?v=512a8bcd", "masq/img/coin.webp?v=512a8bcd", "masq/img/coins.webp?v=512a8bcd", "masq/img/corner.webp?v=512a8bcd", "masq/img/court.webp?v=512a8bcd", "masq/img/court0.webp?v=512a8bcd", "masq/img/crown.webp?v=512a8bcd", "masq/img/divider.webp?v=512a8bcd", "masq/img/frame-crest.webp?v=512a8bcd", "masq/img/frame-on.webp?v=512a8bcd", "masq/img/front.webp?v=512a8bcd", "masq/img/g-0.webp?v=512a8bcd", "masq/img/g-1.webp?v=512a8bcd", "masq/img/g-2.webp?v=512a8bcd", "masq/img/g-3.webp?v=512a8bcd", "masq/img/g-4.webp?v=512a8bcd", "masq/img/g-5.webp?v=512a8bcd", "masq/img/g-6.webp?v=512a8bcd", "masq/img/g-7.webp?v=512a8bcd", "masq/img/h-05af5f2e39.webp?v=512a8bcd", "masq/img/h-10f9aefb94.webp?v=512a8bcd", "masq/img/h-1343e7b520.webp?v=512a8bcd", "masq/img/h-2e0c453409.webp?v=512a8bcd", "masq/img/h-375b9b7b02.webp?v=512a8bcd", "masq/img/h-4914ea0b0f.webp?v=512a8bcd", "masq/img/h-5f74349901.webp?v=512a8bcd", "masq/img/h-854a5261b3.webp?v=512a8bcd", "masq/img/h-ae4282fc2c.webp?v=512a8bcd", "masq/img/h-b1c9c9fda3.webp?v=512a8bcd", "masq/img/h-c5f32b7c56.webp?v=512a8bcd", "masq/img/h-fc96264e1b.webp?v=512a8bcd", "masq/img/i-alert.webp?v=512a8bcd", "masq/img/i-claim.webp?v=512a8bcd", "masq/img/i-menu.webp?v=512a8bcd", "masq/img/i-peek.webp?v=512a8bcd", "masq/img/i-swap.webp?v=512a8bcd", "masq/img/label.webp?v=512a8bcd", "masq/img/logo.webp?v=512a8bcd", "masq/img/m-19dcae5352.webp?v=512a8bcd", "masq/img/m-1af1600c0e.webp?v=512a8bcd", "masq/img/m-26c9518f9d.webp?v=512a8bcd", "masq/img/m-3048969518.webp?v=512a8bcd", "masq/img/m-31cd9a45d6.webp?v=512a8bcd", "masq/img/m-351b2c6093.webp?v=512a8bcd", "masq/img/m-36e45c2fdf.webp?v=512a8bcd", "masq/img/m-3f8a063d63.webp?v=512a8bcd", "masq/img/m-6415cf87ce.webp?v=512a8bcd", "masq/img/m-c584117dac.webp?v=512a8bcd", "masq/img/m-c5a2d99a35.webp?v=512a8bcd", "masq/img/m-ffbcc896f2.webp?v=512a8bcd", "masq/img/panel.webp?v=512a8bcd", "masq/img/plate.webp?v=512a8bcd", "masq/img/ribbon-crest.webp?v=512a8bcd", "masq/img/ribbon.webp?v=512a8bcd", "masq/img/seal-no.webp?v=512a8bcd", "masq/img/seal-ok.webp?v=512a8bcd", "masq/img/side.webp?v=512a8bcd", "masq/img/title-crest.webp?v=512a8bcd"], "faces": ["splendor/img/merchant-0.webp?v=1348cd47", "splendor/img/merchant-1.webp?v=1348cd47", "splendor/img/merchant-2.webp?v=1348cd47", "splendor/img/merchant-3.webp?v=1348cd47", "splendor/img/player-0.webp?v=1348cd47", "splendor/img/player-1.webp?v=1348cd47", "splendor/img/player-2.webp?v=1348cd47", "splendor/img/player-3.webp?v=1348cd47", "splendor/img/player-4.webp?v=1348cd47", "splendor/img/player-5.webp?v=1348cd47", "splendor/img/player-6.webp?v=1348cd47", "splendor/img/player-7.webp?v=1348cd47"]};</script>
-<script>window.MK_VERSION="14b0d710e0";</script>
+<script>window.MK_VERSION="bb31649e37";</script>
 </head>
 <body>
 <div id="app" class="wrap"></div>
@@ -23785,15 +23797,60 @@ window.MQ_ART = {
     },
     modernart: {
       intro: "當藝術品商人：拍賣五位畫家的作品，押中最熱門的畫家，四個回合後錢最多的人贏！",
-      how: ["每人一開始有 100 萬和一手畫。輪到你時，拿一幅畫出來拍賣；畫上標著這幅要用哪種方式拍賣。", "公開喊價：大家隨時喊價，喊價後幾秒沒人更高就成交。輪流出價：從你左手邊開始每人出一次價，你最後。暗標：每人偷偷出一個價，同時打開。定價：你先定價，從左手邊問要不要買，都沒人買你自己買。雙拍：再拿一幅同畫家的畫，兩幅一起拍賣；你不加就往下問，別人加了就換他當拍賣人。", "得標的人把錢付給拍賣人；拍賣人買回自己的畫，錢付給銀行；沒人出價，拍賣人免費拿走。", "同一位畫家這回合第五幅畫被拿出來時，回合立刻結束（那一幅不拍賣）。這回合拿出最多幅的前三位畫家，每幅分別值 30／20／10 萬，再加上以前回合得過的獎勵（這回合沒進前三名就不值錢）。大家把買到的畫賣給銀行。"],
-      win: ["打完四個回合（第二、三回合會再發新的畫，第四回合不發），錢最多的人贏。"],
-      tips: ["自己的錢只有自己看得到，別人的錢是祕密。", "買來的畫要等回合結束才變成錢；花太多錢買冷門畫家的畫會虧本。", "手上有很多同一位畫家的畫時，多拿他的畫出來拍賣，能把他推上前幾名。", "畫面上方的圓點是每位畫家這回合拿出幾幅；第五幅一出來回合就結束。"],
+      how: [
+        "開始：每人有 100 萬（只有自己看得到）和一手畫。3 個人每人 10 幅、4 個人 9 幅、5 個人 8 幅。",
+        "輪到你時，從手上選一幅畫，按「拍賣這幅」拿出來。每幅畫下方標著它要用哪一種方式拍賣（見下面的表）。",
+        "大家照那種方式出價。得標的人把錢付給你（拍賣人）；如果是你自己買回來，錢付給銀行；沒有人出價，你免費拿走。",
+        "買到的畫放在自己面前，等回合結束才換成錢。接著輪到左手邊的下一位拿畫出來拍賣（手上沒畫的人跳過）。",
+        "回合什麼時候結束：某一位畫家這回合的第五幅畫被拿出來時，回合立刻結束，那一幅不拍賣。大家手上的畫都拿完時也會結束。",
+        "回合結算：看這回合每位畫家被拿出來幾幅，最多的前三名，分別得到 30、20、10 萬的獎勵（同樣多時，排在左邊的畫家贏）。",
+        "一幅畫值多少：這位畫家這回合的獎勵，加上他以前回合得過的獎勵。這回合沒進前三名的畫家，一幅都不值錢。大家把買到的畫全部賣給銀行換成錢。",
+        "下一回合：第二、第三回合每人再拿新的畫（3 個人 6 幅、4 個人 4 幅、5 個人 3 幅），第四回合不發新畫；從結束回合那個人的下一位開始。",
+      ],
+      extra: ["五種拍賣方式", [
+        ["公開喊價", "大家（包括拍賣人）隨時按「喊價」出比目前更高的價；有人喊價後 8 秒內沒人更高就成交。不想跟就按「不跟了」，有人再加價時還可以回來加。"],
+        ["輪流出價", "從拍賣人的左手邊開始，每人只有一次機會：出比目前更高的價，或不出價。拍賣人最後一個決定。"],
+        ["暗標", "每個人偷偷寫一個價錢（0 就是不出價），大家都出完一起打開，最高的人買下。同價時拍賣人優先，再來是拍賣人左手邊最近的人。"],
+        ["定價", "拍賣人先定一個價錢（不能超過自己的錢），從他左手邊開始一個一個問要不要買，第一個說要買的人買下；都沒人買，拍賣人自己用這個價錢買（付給銀行）。"],
+        ["雙拍", "拍賣人再拿一幅同一位畫家、但不是雙拍的畫，兩幅一起用第二幅的方式拍賣。拍賣人不加，就往左邊一個一個問；別人加了，換他當拍賣人、收這次的錢，接著從他的下一位輪。都沒人加，拍賣人免費拿走這一幅。"],
+      ], "e-gavel"],
+      win: ["打完四個回合，錢最多的人贏；一樣多就一起贏。"],
+      tips: [
+        "算價錢的例子：藍汐第一回合第一名（30 萬），第二回合又是第二名（20 萬），第二回合結算時一幅藍汐就值 30＋20＝50 萬；如果第三回合他沒進前三名，第三回合買的藍汐一幅都不值錢。",
+        "畫面上方每位畫家下面的圓點，是這回合已經拿出來幾幅；亮了四顆的畫家，下一幅一出來回合就結束。",
+        "出價前先想：這幅畫回合結束時大概值多少？付給別人的錢會讓對手變有錢。",
+        "手上有很多同一位畫家的畫時，多拿他的畫出來，可以把他推上前幾名。",
+        "時間到還沒操作：輪到你拿畫時，電腦幫你挑一幅；要你出價時，當作不出價、不買；定價拍賣時，電腦幫你定一個價。",
+      ],
     },
     boss: {
       intro: "談判遊戲：當老闆湊齊投資家族、談好怎麼分錢；想搶生意就大喊「我是大老闆」！",
-      how: ["版圖上有 16 筆生意，每筆寫著需要哪些家族（實心的一定要有，空心的要再選幾個）和幾股。六大家族的投資人分給大家（3 個人每人兩位；4、5 個人每人一位，多的放在版圖旁邊）。", "輪到你時：直接談錢幣所在的那一筆，或擲骰子讓錢幣往前走（跳過已經成交的格子），走到新的一筆可以談，或改成抽三張影響卡。", "談生意時你是老闆：選好每個家族由誰提供（投資人本人，或打出家族卡的人），再提出每個人分幾股。需要的人都同意就成交，每股的錢依目前是第幾筆生意而定，越後面越值錢。", "談判中大家隨時能出影響卡：旅行卡派某個家族去旅行、家族卡代替家族加入、三張招募卡搶走一位投資人、「我是大老闆」搶走老闆位子、阻止卡在 7 秒內取消上一張旅行／老闆／招募。"],
-      win: ["做完第 10 筆生意起，每談成一筆就擲一次骰子，擲到那一筆的結束點數遊戲就結束；第 15 筆一定結束。錢最多的人贏。"],
-      tips: ["回合開始時手上有 10 張以上，一定要談生意；手牌最多 12 張。", "別人在談的時候，你也可以跟老闆開價「我要幾股」。", "談不成時生意不會被蓋掉，可以等之後再談。", "收到提案 40 秒沒回應，會當作你不同意。"],
+      how: [
+        "開始：每人的錢從 0 開始，拿 5 張影響卡。六大家族（龍、鯨、竹、獅、鳶、狐）的投資人分給大家：3 個人每人兩位；4、5 個人每人一位，多的放在版圖旁邊（沒有人擁有）；6 個人每人一位。",
+        "版圖上有 16 筆生意。每筆寫著幾股，和需要哪些家族：實心圓是一定要有的家族，虛線框裡的空心圓是選填，要從裡面再選「選幾」個。金色錢幣停在哪一筆，就是現在可以談的生意。",
+        "輪到你時二選一：直接按「談這筆」；或按「擲骰子」，錢幣往前走幾步（跳過已經成交的格子），停下來後再選「談這筆」或「不談，抽三張」。",
+        "談生意時你是老闆。你自己擁有的投資人自動算進去；其他需要的家族，要找擁有那位投資人的人，或打出那個家族家族卡的人來提供。在談判框裡，每個家族點一個名字，選由誰提供。",
+        "分股份：用「＋」「－」決定每個提供家族的人分幾股，剩下的都是你的。按「提出分配」送出。",
+        "被分到的人按「同意」或「不同意」，也可以先用「跟老闆開價」說自己要幾股。40 秒沒回應，就當作不同意。老闆可以改提案、換人，或按「放棄這筆」。",
+        "需要的人都同意後，老闆按「成交！」（4 秒後也會自動成交，這 4 秒內別人還能出卡攪局）。每個人拿到：分到的股數 × 這筆的每股金額。成交的格子蓋起來，錢幣移到下一格，換老闆的下一位。",
+        "談不成（老闆放棄或 150 秒時間到）：生意不蓋掉，家族卡拿回手上，換老闆的下一位。",
+        "談判中任何人都可以出影響卡攪局（見下面的表）。",
+      ],
+      extra: ["影響卡", [
+        ["旅行", "派某個家族去旅行，這筆生意裡不能參加。有顏色的只能派那個家族，灰色「全」的可以派任何家族。派走的是家族卡，那張家族卡直接丟掉。"],
+        ["家族卡", "放到桌上，代替那個家族加入這筆生意，你就能跟老闆談股份。這筆沒用到的話會拿回手上。"],
+        ["招募", "三張一起出，把一位投資人搶過來變成你的。版圖旁邊還有沒人要的投資人時，要先招募他們；沒有的話，可以搶別人的。自己的回合或談判中都能出。"],
+        ["我是大老闆", "搶走這筆生意的老闆位子，原本的提案作廢，由你重新提案。"],
+        ["阻止", "在 7 秒內取消上一張旅行、我是大老闆或招募。阻止卡不能再被阻止。"],
+      ], "e-crown"],
+      win: ["做完第 10 筆生意起，每談成一筆就擲一次骰子：第 10 筆後擲到 6、第 11 筆後擲到 5～6、第 12 筆後擲到 4～6、第 13 筆後擲到 3～6、第 14 筆後擲到 2～6，遊戲就結束；第 15 筆一定結束。錢最多的人贏。"],
+      tips: [
+        "每股金額越後面越高：第 1～3 筆每股 1 萬、第 4～7 筆 2 萬、第 8～10 筆 3 萬、第 11～13 筆 4 萬、第 14～15 筆 5 萬。",
+        "回合開始時手上有 10 張以上的牌，這回合一定要談生意（不能只抽牌）。",
+        "手牌最多 12 張；抽牌後超過要丟到 12 張（也可以先出三張招募卡）。",
+        "別人在談時，就算沒被分到，也可以打家族卡加入、或跟老闆開價。",
+        "畫面最下面的「最近發生的事」會列出誰出了什麼卡。",
+      ],
     },
     island: {
       intro: "合作遊戲：島正在下沉，在它沉掉之前拿到四件寶物，全員搭直升機離開！",
@@ -28404,6 +28461,20 @@ window.MQ_ART = {
   function rr() { U.render(); }
   function btn(a, label, v, cls, dis) { return '<button class="btn ' + (cls || "") + '" data-a="x.' + a + '"' + (v != null ? ' data-v="' + esc(v) + '"' : "") + (dis ? " disabled" : "") + ">" + label + "</button>"; }
   function nm(P, p) { return esc((P.names && P.names[p]) || "?"); }
+  // 開局說明卡：每一局第一次進來時跳出來；按「重看開局說明」可以再打開
+  var intro = { seen: {}, open: false };
+  function introCard(P, title, goal, steps, more) {
+    var k = (S().gid || "") + "|" + P.kind;
+    if (P.step === "over" || (intro.seen[k] && !intro.open)) return "";
+    return '<div class="bx-intro"><div class="bx-ic"><div class="bx-it"><span class="gicon">' + GI(P.kind) + "</span><b>" + esc(title) + '</b></div><p class="bx-goal">' + esc(goal) + "</p><ol>" +
+      steps.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol>" + (more || "") + '<div class="row">' + btn("introOk", "知道了，開始玩", null, "primary") + '</div><small class="muted">完整規則在左上角遊戲名稱旁的「規則」。</small></div></div>';
+  }
+  function introClick(a) {
+    var P = S().party;
+    if (a === "introOk") { intro.seen[(S().gid || "") + "|" + (P && P.kind)] = 1; intro.open = false; rr(); return true; }
+    if (a === "introOpen") { intro.open = true; rr(); return true; }
+    return false;
+  }
   // 固定亂數：同一幅畫每次畫出來都一樣
   function rng(seed) { var s = seed >>> 0 || 1; return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 
@@ -28520,6 +28591,7 @@ window.MQ_ART = {
             (P.cnt[sc.a] >= 4 ? '<p class="warn">這是' + esc(P.artists[sc.a].n) + "的第五幅：拿出來回合就結束，不會拍賣。</p>" : "") +
             '<div class="row">' + btn("play", P.cnt[sc.a] >= 4 ? "拿出來（結束回合）" : "拍賣這幅", sc.id, "primary") + btn("unsel", "再想想", null, "ghost") + "</div></div></div>";
         }
+        if (mine && !ma.sel) h += '<p class="hint">點一幅畫，看看它用哪種方式拍賣，再按「拍賣這幅」。</p>';
         var dblMe = P.step === "dbl" && P.dbl.who === M;
         h += '<div class="ma-hand">' + (H.length ? H.map(function (c) {
           var can = mine || (dblMe && c.a === P.dbl.first.a && c.t !== "double");
@@ -28532,6 +28604,14 @@ window.MQ_ART = {
         return '<div class="ma-pl' + (P.turn === p ? " turn" : "") + (A && A.seller === p ? " seller" : "") + '"><div class="ma-ph"><b>' + nm(P, p) + (p === M ? "（我）" : "") + "</b><small>手上 " + X.n + " 幅 · " + (X.money != null ? X.money + " 萬" : "錢保密") + "</small></div>" +
           '<div class="ma-got">' + (X.bought.length ? X.bought.map(maMini).join("") : '<small class="muted">這回合還沒買畫</small>') + "</div></div>";
       }).join("") + "</div>";
+      h += '<div class="row bx-again">' + btn("introOpen", "重看開局說明", null, "ghost small") + "</div>";
+      h += introCard(P, "現代藝術：這局要做什麼", "你是藝術品商人。四個回合後，錢最多的人贏。", [
+        "輪到你時，從「我的畫」點一幅畫，按「拍賣這幅」拿出來拍賣。",
+        "每幅畫下方標著拍賣方式：公開喊價、輪流出價、暗標、定價或雙拍。拍賣時畫面會說明現在怎麼出價。",
+        "得標的人把錢付給拍賣人；拍賣人自己買回來，錢付給銀行。",
+        "某位畫家這回合的第五幅畫一出來，回合就結束（那一幅不拍賣）。",
+        "結算：這回合出現最多幅的前三名畫家，每幅值 30／20／10 萬，再加上他以前得過的獎勵；其他畫家的畫不值錢。買到的畫全部賣給銀行換成錢。",
+      ], '<p class="bx-note">你一開始有 ' + (P.money == null ? 100 : P.money) + " 萬，只有你自己看得到。</p>");
       h += '<details class="ev-help"><summary>五種拍賣方式</summary>' + Object.keys(MA_TIP).map(function (t) { return "<p>" + GI(MA_TIC[t], "e") + "<b>" + esc(P.types[t]) + "</b>：" + MA_TIP[t] + "</p>"; }).join("") +
         "<p>得標的人把錢付給拍賣人；拍賣人買回自己的畫，錢付給銀行。沒有人出價時，拍賣人免費拿走。</p></details>";
       return '<div class="xg xg-ma">' + h + "</div>";
@@ -28585,6 +28665,7 @@ window.MQ_ART = {
     },
     click: function (a, v) {
       var P = S().party;
+      if (introClick(a)) return;
       if (a === "pick") { ma.sel = ma.sel === v ? null : v; return rr(); }
       if (a === "unsel") { ma.sel = null; return rr(); }
       if (a === "play") { send("play", { id: v }); ma.sel = null; return; }
@@ -28645,7 +28726,12 @@ window.MQ_ART = {
       }).join("") + "</div>";
       if (P.step === "turn" && mine) {
         var sp0 = P.spaces[P.pos];
-        h += '<div class="bs-acts"><div class="row">' + btn("deal", "談這筆：" + esc(sp0.city), null, "primary") + (P.t.rolled ? "" : btn("roll", GI("e-dice", "e") + "擲骰子", null, "")) + (P.t.rolled ? btn("draw", "不談，抽三張", null, "", P.mustDeal) : "") + "</div>" +
+        var canMe = sp0.must.concat(sp0.opt).filter(function (f) { return P.inv[f] === M || P.hand.some(function (c) { return c.k === "clan" && c.f === f; }); });
+        h += '<div class="bs-acts"><p class="bs-need"><b>' + esc(sp0.city) + "</b>（" + sp0.sh + " 股 × 每股 " + P.nextV + " 萬）需要：" + (sp0.must.length ? "一定要有" + sp0.must.map(function (f) { return famN(P, f); }).join("、") : "") +
+          (sp0.need ? (sp0.must.length ? "，再" : "") + "從" + sp0.opt.map(function (f) { return famN(P, f); }).join("、") + "選 " + sp0.need + " 個" : "") + "。</p>" +
+          (function () { var nobody = sp0.must.concat(sp0.opt).filter(function (f) { return P.inv[f] == null; }); return nobody.length ? '<p class="bs-need">' + nobody.map(function (f) { return famN(P, f); }).join("、") + "的投資人在版圖旁邊、沒有人擁有：只能靠家族卡加入，或先用三張招募卡把他招募過來。</p>" : ""; })() +
+          '<p class="bs-need">' + (canMe.length ? "你自己能提供：" + canMe.map(function (f) { return famN(P, f) + (P.inv[f] === M ? "（你的投資人）" : "（家族卡）"); }).join("、") + "。其他家族要找別人合作。" : "你自己沒有這筆需要的家族，要找別人合作，或擲骰子換一筆。") + "</p>" +
+          '<div class="row">' + btn("deal", "談這筆：" + esc(sp0.city), null, "primary") + (P.t.rolled ? "" : btn("roll", GI("e-dice", "e") + "擲骰子", null, "")) + (P.t.rolled ? btn("draw", "不談，抽三張", null, "", P.mustDeal) : "") + "</div>" +
           (P.mustDeal ? '<p class="warn">回合開始時你有 ' + P.mustN + " 張以上的牌，這回合一定要談生意。</p>" : "") + "</div>";
       }
       if (P.step === "discard" && mine) {
@@ -28674,6 +28760,15 @@ window.MQ_ART = {
         return '<div class="bs-pl' + (P.turn === p ? " turn" : "") + (ng && ng.boss === p ? " boss" : "") + '"><b>' + (ng && ng.boss === p ? GI("e-crown", "e") : "") + nm(P, p) + (p === M ? "（我）" : "") + '</b><span class="bs-money">' + X.money + "<small> 萬</small></span><small>手牌 " + X.n + " 張</small><span>" + X.inv.map(function (f) { return fam(P, f); }).join("") + "</span></div>";
       }).join("") + "</div>";
       if (P.feed && P.feed.length) h += '<div class="bs-feed"><b>最近發生的事</b>' + P.feed.slice().reverse().map(function (x) { return '<p class="k-' + esc(x.kind || "") + '">' + esc(x.text) + "</p>"; }).join("") + "</div>";
+      var myInv = [0, 1, 2, 3, 4, 5].filter(function (f) { return P.inv[f] === M; });
+      h += '<div class="row bx-again">' + btn("introOpen", "重看開局說明", null, "ghost small") + "</div>";
+      h += introCard(P, "我是大老闆：這局要做什麼", "談成越多生意、分到越多股份，遊戲結束時錢最多的人贏。", [
+        "輪到你時：直接「談這筆」（金色錢幣停的那一筆），或「擲骰子」換一筆，再決定要談還是抽三張牌。",
+        "談生意時你是老闆：每筆生意需要幾個家族。你自己的投資人自動算，缺的家族要找擁有那位投資人、或打出家族卡的人提供。",
+        "老闆決定每個提供家族的人分幾股，按「提出分配」；他們都同意就能成交，每人拿到「股數 × 每股金額」。",
+        "別人當老闆時，提案給你就按同意或不同意，也可以跟老闆開價要幾股。",
+        "談判中誰都能出影響卡攪局：旅行（派家族去旅行）、家族卡（代替家族加入）、三張招募（搶投資人）、我是大老闆（搶老闆）、阻止（7 秒內取消上一張）。",
+      ], '<p class="bx-note">' + (myInv.length ? "你擁有的投資人：" + myInv.map(function (f) { return fam(P, f) + famN(P, f); }).join("、") : "你現在沒有投資人，可以用三張招募卡搶一位。") + "</p>");
       h += '<details class="ev-help"><summary>影響卡怎麼用</summary><p>' + GI("e-plane", "e") + "<b>旅行</b>：派某個家族去旅行，這筆生意不能參加（家族卡被派走就丟掉）。灰色的可以派任何家族。</p><p>" + GI("e-shield", "e") +
         "<b>家族卡</b>：放到桌上，代替那個家族加入，你就能跟老闆談股份。沒用到會拿回來。</p><p>" + GI("e-handshake", "e") + "<b>招募</b>：三張一起出，搶走一位投資人（版圖旁邊有沒人要的，要先招募他們）。</p><p>" + GI("e-crown", "e") +
         "<b>我是大老闆</b>：搶走這筆生意的老闆位子，原本的提案作廢。</p><p>" + GI("e-stopsign", "e") + "<b>阻止</b>：在 7 秒內取消上一張旅行、我是大老闆或招募；阻止卡不能再被阻止。</p><p>回合開始手上有 10 張以上，一定要談生意；手牌最多 12 張。做完第 10 筆生意起，每筆談成後擲骰子，可能就結束；第 15 筆一定結束。</p></details>";
@@ -28683,6 +28778,11 @@ window.MQ_ART = {
       var ng = P.ng, M = me(), sp = P.spaces[ng.sp], h = "", isBoss = ng.boss === M;
       h += '<div class="bs-deal"><div class="bs-dh"><b>' + esc(sp.city) + "</b><span>" + ng.S + " 股 × " + ng.V + " 萬 ＝ <b>" + ng.S * ng.V + "</b> 萬</span></div><small>老闆：" + GI("e-crown", "e") + nm(P, ng.boss) + "</small>";
       if (isBoss && !bs.use) { var d = bsDefault(P); bs.use = d.use; bs.sh = d.sh; }
+      if (isBoss) {
+        var full = sp.must.every(function (f) { return bs.use[f] != null; }) && sp.opt.filter(function (f) { return bs.use[f] != null; }).length === sp.need;
+        var cur = !full ? 0 : !ng.offer ? 1 : !ng.ready ? 2 : 3;
+        h += '<div class="bs-steps">' + ["每個家族點一個人提供", "用＋－分股份，按「提出分配」", "等被分到的人同意", "按「成交！」"].map(function (t, i) { return '<span class="' + (i < cur ? "done" : i === cur ? "now" : "") + '">' + t + "</span>"; }).join("<i>→</i>") + "</div>";
+      }
       // 每個家族：誰能提供
       var use = isBoss ? bs.use : (ng.offer && ng.offer.use) || {};
       var row = function (f, must) {
@@ -28694,6 +28794,10 @@ window.MQ_ART = {
         return '<div class="bs-slot' + (chosen ? " got" : "") + (!must && !chosen ? " skip" : "") + '">' + fam(P, f, must ? "" : "o") + "<b>" + famN(P, f) + (must ? "" : "<small>選填</small>") + '</b><span class="bs-pvs">' + chips + "</span></div>";
       };
       h += '<div class="bs-slots">' + sp.must.map(function (f) { return row(f, true); }).join("") + sp.opt.map(function (f) { return row(f, false); }).join("") + "</div>";
+      var lack = sp.must.filter(function (f) { return !(ng.prov.find(function (x) { return x.f === f; }) || { list: [] }).list.length; });
+      var optOk = sp.opt.filter(function (f) { return (ng.prov.find(function (x) { return x.f === f; }) || { list: [] }).list.length; }).length;
+      if (lack.length || optOk < sp.need) h += '<p class="warn">' + (lack.length ? lack.map(function (f) { return famN(P, f); }).join("、") + "現在沒有人能提供" : "選填的家族能提供的不夠 " + sp.need + " 個") +
+        "：要等有人打出" + (lack.length ? "這個家族的" : "") + "家族卡，或用三張招募卡把投資人招募過來" + (isBoss ? "；不然只能按「放棄這筆」。" : "。") + "</p>";
       if (sp.need) h += '<small class="muted">選填的家族要剛好選 ' + sp.need + " 個" + (isBoss ? "（點名字選人，再點一次取消）" : "") + "。</small>";
       // 分股份
       if (isBoss) {
@@ -28756,6 +28860,7 @@ window.MQ_ART = {
     },
     click: function (a, v) {
       var P = S().party, ng = P && P.ng, M = me();
+      if (introClick(a)) return;
       if (a === "deal") return send("deal", {});
       if (a === "roll") return send("roll", {});
       if (a === "draw") return send("draw", {});

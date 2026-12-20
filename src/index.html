@@ -921,6 +921,18 @@
   .bs-pl.turn { border-color: var(--accent); box-shadow: var(--glow-p); } .bs-pl.boss { border-color: var(--warn); }
   .bs-feed > b { font-size: 13px; color: var(--mute); } .bs-feed p { font-size: 12.5px; line-height: 1.5; margin: 5px 0; } .bs-feed p.k-deal { color: var(--good); } .bs-feed p.k-boss, .bs-feed p.k-travel, .bs-feed p.k-recruit { color: var(--warn); } .bs-feed p.k-stop { color: var(--bad); } .bs-feed p.k-fail { color: var(--mute); }
   .bs-acts .row, .bs-deal .row { flex-wrap: wrap; gap: 8px; }
+  /* 現代藝術、我是大老闆：開局說明卡、步驟提示 */
+  .bx-intro { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 18px 16px; background: rgba(6,3,14,.78); backdrop-filter: blur(3px); overflow-y: auto; }
+  .bx-ic { width: min(420px, 100%); padding: 18px 16px 16px; border-radius: 18px; background: linear-gradient(180deg, rgba(48,32,98,.97), rgba(18,10,38,.97)); border: 1px solid var(--accent); box-shadow: var(--glow-p); }
+  .bx-it { display: flex; align-items: center; gap: 10px; } .bx-it .gicon svg { width: 44px; height: 44px; } .bx-it b { font-size: 18px; line-height: 1.4; }
+  .bx-goal { font-size: 14px; color: var(--warn); line-height: 1.6; margin: 12px 0 10px; }
+  .bx-ic ol { margin: 0; padding-left: 1.4em; display: grid; gap: 10px; } .bx-ic li { font-size: 13.5px; line-height: 1.65; padding-left: 2px; }
+  .bx-note { font-size: 13px; line-height: 1.6; margin: 12px 0 4px; padding: 8px 10px; border-radius: 10px; background: rgba(62,242,255,.08); border: 1px solid rgba(62,242,255,.3); } .bx-note .bs-f { margin: 0 2px; vertical-align: -5px; }
+  .bx-ic .row { justify-content: center; margin: 14px 0 8px; } .bx-ic > small { display: block; text-align: center; font-size: 12px; line-height: 1.5; }
+  .bx-again { justify-content: center; }
+  .bs-need { font-size: 13px; line-height: 1.6; margin: 0 0 8px; } .bs-need b { color: var(--warn); }
+  .bs-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 4px; margin: 10px 0 4px; font-size: 12px; line-height: 1.5; }
+  .bs-steps span { padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--mute); } .bs-steps span.done { color: var(--good); border-color: rgba(61,255,168,.4); } .bs-steps span.now { color: var(--ink); border-color: var(--cyan); box-shadow: var(--glow-c); } .bs-steps i { font-style: normal; color: var(--mute); }
   /* ── 手機操作：少滑動、好按 ── */
   .players.mini { gap: 8px; margin-bottom: 12px; }
   .players.mini .pl { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; padding: 7px 12px; border-radius: 13px; }
