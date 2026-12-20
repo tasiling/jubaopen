@@ -65,7 +65,7 @@ with sync_playwright() as pw:
     a.evaluate("t => window.__say = t", "我隨便說說" + word + "這個字就想要過關啦哈哈")
     a.wait_for_timeout(900); a.click("[data-a=kwStop]")
     check(wait_for(lambda: b.locator("[data-a=kwVote]").count() == 2), "亂講話含關鍵字：認不出歌，不會自動過關，交給投票")
-    check("認不出" in b.inner_text("#app"), "投票時說明系統認不出是哪首歌")
+    check("無法辨識" in b.inner_text("#app"), "投票時說明系統認不出是哪首歌")
     b.screenshot(path="/tmp/rshots/kw2_vote.png")
     br.close()
 print("頁面錯誤：", errs or "沒有")

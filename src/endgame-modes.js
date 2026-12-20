@@ -31,10 +31,10 @@ var MK_PACE = (function (settle) {
   register("bingo", (p, ids) => ({ ...race(p.need, values(ids, id => p.prog[id]?.lines || 0), "條線"),
     warning: Object.values(p.prog).some(x => x.lines >= Math.max(1, p.need - 1) || (p.need === 1 && x.marked >= 3)),
     text: p.need === 1 ? "已有玩家標記至少 3 格" : "" }));
-  register("nimmt", p => p.goal ? race(p.goal, p.heads, "點", "有人接近扣分上限") : rounds(p.round, p.rounds, "局"));
-  register("roach", (p, ids) => race(4, values(ids, id => Math.max(...p.front[id])), "張", "有人已收到 3 張同類牌"));
+  register("nimmt", p => p.goal ? race(p.goal, p.heads, "點", "有玩家接近扣分上限") : rounds(p.round, p.rounds, "局"));
+  register("roach", (p, ids) => race(4, values(ids, id => Math.max(...p.front[id])), "張", "有玩家已收到 3 張同類牌"));
   register("muffin", (p, ids) => ({ ...race(10, values(ids, id => p.counts[id] === 10 ? 10 : 0)),
-    final: false, text: "有人正好持有 10 張牌" }));
+    final: false, text: "有玩家正好持有 10 張牌" }));
   register("quacks", (p, ids) => ({ ...rounds(p.roundNo, p.rounds), track: true,
     pending: ids.filter(id => !p.players[id].done) }));
   register("cheaty", (p, ids) => ({ ...rounds(p.roundNo, p.rounds), track: true,
@@ -62,21 +62,21 @@ var MK_PACE = (function (settle) {
     pending: ids.filter(id => p.step !== "show" && !m.done[id]) }));
   register("evolution", p => ({ ...signal(p.left <= 2, "牌堆即將用盡"), final: p.lastRound }));
   register("brew", p => ({ ...signal(p.ravens >= 3, "已出現 3 隻烏鴉"), final: p.ravens >= 4, title: "最後一組" }));
-  register("island", p => signal(count(p.captured) >= 3, count(p.captured) === 4 ? "寶物齊了，準備撤離" : "只差最後一件寶物"));
+  register("island", p => signal(count(p.captured) >= 3, count(p.captured) === 4 ? "寶物已集齊，準備撤離" : "只差最後一件寶物"));
   register("pandemic", p => signal(count(p.cured) >= 3 || p.outbreaks >= p.maxOut - 1,
     p.outbreaks >= p.maxOut - 1 ? "再爆發一次就會失敗" : "只差最後一種解藥"));
   register("kill", (p, ids, s) => signal(s.players.filter(x => x.alive).length <= 2 &&
-    s.players.some(x => x.alive && x.hp === 1), "場上只剩兩人，有人只剩 1 點生命"));
+    s.players.some(x => x.alive && x.hp === 1), "場上只剩兩位玩家，有玩家只剩 1 點血量"));
   register("dice", p => signal(Object.values(p.counts).filter(Boolean).length === 2 &&
-    Object.values(p.counts).includes(1), "最後兩人，有人只剩 1 顆骰子"));
-  register("liarbar", p => signal(p.alive.length === 2, "場上剩下最後兩人"));
+    Object.values(p.counts).includes(1), "只剩兩位玩家，有玩家只剩 1 顆骰子"));
+  register("liarbar", p => signal(p.alive.length === 2, "場上只剩最後兩位玩家"));
   register("halli", (p, ids, s, m, now) => signal(p.endsAt - now <= m.minutes * 12000 ||
-    (ids.length > 2 && ids.length - p.out.length <= 2), p.endsAt - now <= m.minutes * 12000 ? "時間即將結束" : "只剩兩人"));
+    (ids.length > 2 && ids.length - p.out.length <= 2), p.endsAt - now <= m.minutes * 12000 ? "時間即將結束" : "只剩兩位玩家"));
   register("fengsheng", p => signal(Object.values(p.players).some(x => x.alive &&
-    ["R", "B"].some(c => x.intel.filter(card => card.c.includes(c)).length >= 2)), "有人已蒐集兩份同色情報"));
-  register("clues13", p => signal(p.wrong.length > 0, "已有人嘗試指控"));
+    ["R", "B"].some(c => x.intel.filter(card => card.c.includes(c)).length >= 2)), "有玩家已蒐集兩份同色情報"));
+  register("clues13", p => signal(p.wrong.length > 0, "已有玩家嘗試指控"));
   register("mytrade", p => signal(p.ex.archive <= 1 || count(p.ex.wrong) > 0,
-    p.ex.archive <= 1 ? "檔案庫剩不到兩張" : "已有人嘗試指控"));
+    p.ex.archive <= 1 ? "檔案庫剩餘不到兩張" : "已有玩家嘗試指控"));
   register("mystery", p => signal(Object.values(p.prog).some(x => x.done || x.wrong || x.n >= p.offers.length * .8),
     "已有玩家進入調查後段"));
 

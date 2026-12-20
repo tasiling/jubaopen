@@ -76,7 +76,7 @@ with sync_playwright() as pw:
     for p in ps: p.locator("[data-a=cPlay]").first.click()
     def advanced():
         txt = a.inner_text("#app")
-        return "投給你覺得" in txt or a.locator("use[href='#ic-trophy']").count() > 0 or "沒有資料" in txt or "查不到歌詞" in txt or " 年" in a.inner_text(".stage")
+        return "投票給你認為" in txt or a.locator("use[href='#ic-trophy']").count() > 0 or "沒有資料" in txt or "查無歌詞" in txt or " 年" in a.inner_text(".stage")
     check(wait_for(advanced), "歌卡比大小：大家出牌後進入投票或公布")
     if a.locator("[data-a=cVote]").count():
         for p in ps:
@@ -104,7 +104,7 @@ with sync_playwright() as pw:
     other.click("[data-a=kcVote][data-v='1']")
     check(wait_for(lambda: other.locator("[data-a=kcStart]").count() == 1), "接力版：過關後換下一位")
     other.click("[data-a=kcGiveup]")
-    check(wait_for(lambda: "撐到最後" in a.inner_text("#app")), "接力版：剩一人時他贏這輪")
+    check(wait_for(lambda: "留到最後" in a.inner_text("#app")), "接力版：剩一人時他贏這輪")
     for p in ps: p.close()
     br.close()
 

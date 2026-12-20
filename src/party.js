@@ -58,12 +58,12 @@
   // 有報歌名（title）：查那首歌；沒報歌名：用歌詞索引從歌單裡認出是哪首
   function kwJudge(res, title, word) {
     var b = res && res.best;
-    if (res && res.noIndex) return { pass: false, soft: true, note: "歌詞索引還沒準備好，系統認不出歌，請大家判定" };
-    if (!res || !res.found || !b) return { pass: false, soft: true, note: title ? "查不到〈" + title + "〉的歌詞，請大家判定" : "系統認不出是哪首歌（可能不在歌單裡），請大家判定" };
+    if (res && res.noIndex) return { pass: false, soft: true, note: "歌詞索引尚未準備完成，系統無法辨識歌曲，請所有玩家判定" };
+    if (!res || !res.found || !b) return { pass: false, soft: true, note: title ? "查無〈" + title + "〉的歌詞，請所有玩家判定" : "系統無法辨識是哪首歌（可能不在歌單中），請所有玩家判定" };
     var song = { title: b.title || title, artist: b.artist || "", id: b.id || "" };
     if (b.score >= KW_LYRIC_OK && b.hasWord) return { pass: true, song: song };
-    if (b.score >= KW_LYRIC_OK) return { pass: false, soft: !title, song: song, note: "〈" + song.title + "〉的歌詞裡找不到「" + word + "」，請大家判定" };
-    return { pass: false, soft: !title, note: title ? "唱的內容和〈" + song.title + "〉的歌詞對不上，請大家判定" : "系統比對不出是哪首歌，請大家判定" };
+    if (b.score >= KW_LYRIC_OK) return { pass: false, soft: !title, song: song, note: "〈" + song.title + "〉的歌詞中找不到「" + word + "」，請所有玩家判定" };
+    return { pass: false, soft: !title, note: title ? "演唱內容與〈" + song.title + "〉的歌詞不符，請所有玩家判定" : "系統無法比對出是哪首歌，請所有玩家判定" };
   }
   function songLine(song) { return song ? "〈" + song.title + "〉" + (song.artist ? "（" + song.artist + "）" : "") : ""; }
   function listOf(v) {
@@ -95,8 +95,8 @@
         room.scores[p.id] = 1;
       });
       ms.turn = -1;
-      room.addLog("年代排排站開始！先把 " + ms.goal + " 首歌排進自己時間軸的人獲勝");
-      bannerOf(room, "年代排排站", "聽歌，判斷它比你時間軸上的歌早還是晚");
+      room.addLog("年代排排站開始。最先將 " + ms.goal + " 首歌排入自己時間軸的玩家獲勝");
+      bannerOf(room, "年代排排站", "聆聽歌曲，判斷它比你時間軸上的歌早或晚。");
       this.next(room);
     },
     next: function (room) {
@@ -104,7 +104,7 @@
       ms.turn = (ms.turn + 1) % room.players.length;
       var p = room.players[ms.turn];
       var id = ms.deck.shift();
-      if (!id) return finish(room, "歌都用完了！");
+      if (!id) return finish(room, "歌曲已全部用完");
       var s = songById(room, id);
       ms.cur = { songId: id, active: p.id, clip: clipOf(room, s, 10, 5), options: titleOptions(room, s, 4), place: null, opt: null, steals: {}, passed: {}, out: null };
       ms.ansClip = null;
@@ -125,30 +125,30 @@
     act: function (room, pid, a, d) {
       var ms = room.ms, cur = ms.cur;
       if (a === "place") {
-        if (ms.step !== "place" || cur.active !== pid) fail("現在不是你排歌的時候");
+        if (ms.step !== "place" || cur.active !== pid) fail("目前不是你排歌的階段");
         var slot = Number(d.slot);
-        if (!(slot >= 0 && slot <= ms.lines[pid].length)) fail("請選一個位置");
+        if (!(slot >= 0 && slot <= ms.lines[pid].length)) fail("請選擇一個位置");
         cur.place = slot;
         if (d.opt && cur.options.some(function (o) { return o.id === d.opt; })) cur.opt = d.opt;
-        room.addLog(name(room, pid) + " 把這首歌排好了");
+        room.addLog(name(room, pid) + " 已排好這首歌");
         var thieves = room.players.filter(function (p) { return p.id !== pid && ms.tokens[p.id] > 0 && p.connected !== false; });
         if (!thieves.length) return this.reveal(room);
         ms.step = "steal";
         return room.setTimer(TL.steal * 1000, "p_steal");
       }
       if (a === "steal" || a === "pass") {
-        if (ms.step !== "steal") fail("現在不能搶");
+        if (ms.step !== "steal") fail("目前無法搶奪");
         if (pid === cur.active) fail("這是你自己的回合");
-        if (cur.steals[pid] != null || cur.passed[pid]) fail("你已經決定了");
+        if (cur.steals[pid] != null || cur.passed[pid]) fail("你已做出決定");
         if (a === "steal") {
-          if (ms.tokens[pid] < 1) fail("你沒有代幣了");
+          if (ms.tokens[pid] < 1) fail("你已沒有代幣");
           var sl = Number(d.slot);
-          if (!(sl >= 0 && sl <= ms.lines[cur.active].length)) fail("請選一個位置");
-          if (sl === cur.place) fail("不能選和他一樣的位置");
-          for (var k in cur.steals) if (cur.steals[k] === sl) fail("這個位置已經有人搶了");
+          if (!(sl >= 0 && sl <= ms.lines[cur.active].length)) fail("請選擇一個位置");
+          if (sl === cur.place) fail("不能選擇與他相同的位置");
+          for (var k in cur.steals) if (cur.steals[k] === sl) fail("這個位置已有玩家搶奪");
           ms.tokens[pid]--;
           cur.steals[pid] = sl;
-          room.addLog(name(room, pid) + " 花一個代幣搶了！");
+          room.addLog(name(room, pid) + " 支付 1 枚代幣搶奪");
         } else cur.passed[pid] = true;
         var left = room.players.filter(function (p) { return p.id !== cur.active && p.connected !== false && ms.tokens[p.id] > 0 && cur.steals[p.id] == null && !cur.passed[p.id]; });
         if (!left.length) this.reveal(room);
@@ -182,17 +182,17 @@
       cur.out = out;
       ms.step = "reveal";
       ms.ansClip = clipOf(room, s, 3, 7, 800);
-      room.addLog("〈" + s.title + "〉是 " + card.year + " 年的歌，" + (out.winner ? name(room, out.winner) + (out.by === "steal" ? " 搶到了！" : " 排對了！") : "沒有人排對") + (out.titleOk ? "（猜中歌名，代幣 +1）" : ""));
+      room.addLog("〈" + s.title + "〉是 " + card.year + " 年的歌，" + (out.winner ? name(room, out.winner) + (out.by === "steal" ? " 搶奪成功" : " 排對位置") : "無人排對位置") + (out.titleOk ? "（猜中歌名，代幣 +1）" : ""));
       room.setTimer((ms.ansClip ? ANS_SEC : TL.reveal) * 1000, "p_next");
       if (out.winner && ms.lines[out.winner].length >= ms.goal) {
         room.clearTimer();
         ms.step = "reveal";
-        finish(room, name(room, out.winner) + " 排滿 " + ms.goal + " 首，獲勝！");
+        finish(room, name(room, out.winner) + " 排滿 " + ms.goal + " 首，獲勝");
       }
     },
     timer: function (room, kind) {
       var ms = room.ms;
-      if (kind === "p_place" && ms.step === "place") { room.addLog(name(room, ms.cur.active) + " 時間到，沒有排"); return this.reveal(room); }
+      if (kind === "p_place" && ms.step === "place") { room.addLog(name(room, ms.cur.active) + " 時間到，未排歌"); return this.reveal(room); }
       if (kind === "p_steal" && ms.step === "steal") return this.reveal(room);
       if (kind === "p_next" && ms.step === "reveal") return this.next(room);
     },
@@ -568,18 +568,18 @@
       shuffle(room.players);
       room.players.forEach(function (p, i) { p.seat = i; });
       ms.zhuyin = room.settings.humStyle === "zhuyin";
-      room.addLog("哼唱猜歌開始！每人哼 " + per + " 次，" + (ms.zhuyin ? "每次抽一個注音，整首只能用那個音唱" : "只能用哼的，不能唱歌詞"));
-      bannerOf(room, "哼唱猜歌", ms.zhuyin ? "輪到的人用抽到的注音唱出旋律，其他人猜" : "輪到的人用哼的，其他人從選項裡猜");
+      room.addLog("哼唱猜歌開始。每人哼唱 " + per + " 次，" + (ms.zhuyin ? "每次抽取 1 個注音，整首歌只能用該音演唱" : "只能哼唱，不能唱出歌詞"));
+      bannerOf(room, "哼唱猜歌", ms.zhuyin ? "輪到的玩家以抽到的注音唱出旋律，其他玩家猜歌。" : "輪到的玩家哼唱，其他玩家從選項中猜歌。");
       this.next(room);
     },
     next: function (room) {
       var ms = room.ms;
-      if (ms.done >= ms.total) return finish(room, "全部哼完了！");
+      if (ms.done >= ms.total) return finish(room, "所有玩家已哼唱完畢");
       ms.turn = (ms.turn + 1) % room.players.length;
       ms.hummer = room.players[ms.turn].id;
       var pool = room.songs.filter(function (s) { return !ms.used[s.id] && Number(s.difficulty) <= 2; });
       if (!pool.length) pool = room.songs.filter(function (s) { return !ms.used[s.id]; });
-      if (!pool.length) return finish(room, "歌都用完了！");
+      if (!pool.length) return finish(room, "歌曲已全部用完");
       var song = pick(pool);
       ms.used[song.id] = 1;
       ms.songId = song.id;
@@ -590,7 +590,7 @@
       ms.step = "prep";
       ms.done++;
       room.qIdx = ms.done;
-      room.addLog("輪到 " + name(room, ms.hummer) + (ms.syl ? " 用「" + ms.syl[0] + "」唱" : " 哼歌") + "，先偷偷聽一下原曲");
+      room.addLog("輪到 " + name(room, ms.hummer) + (ms.syl ? " 用「" + ms.syl[0] + "」唱" : " 哼歌") + "，先私下試聽原曲");
       room.setTimer(HUM.prep * 1000, "p_prep");
     },
     startHum: function (room) {
@@ -602,13 +602,13 @@
     act: function (room, pid, a, d) {
       var ms = room.ms;
       if (a === "go") {
-        if (ms.step !== "prep" || pid !== ms.hummer) fail("現在不能開始");
+        if (ms.step !== "prep" || pid !== ms.hummer) fail("目前無法開始");
         return this.startHum(room);
       }
       if (a === "answer") {
-        if (ms.step !== "hum") fail("現在不能作答");
+        if (ms.step !== "hum") fail("目前無法作答");
         if (pid === ms.hummer) fail("哼的人不能作答");
-        if (ms.answers[pid]) fail("每題只能選一次");
+        if (ms.answers[pid]) fail("每題只能選擇一次");
         if (!ms.options.some(function (o) { return o.id === d.optId; })) fail("沒有這個選項");
         ms.answers[pid] = { opt: d.optId, t: Math.max(0, room.now() - ms.openAt) };
         var left = room.players.filter(function (p) { return p.id !== ms.hummer && p.connected !== false && !ms.answers[p.id]; });
@@ -616,7 +616,7 @@
         return;
       }
       if (a === "giveup") {
-        if (ms.step !== "hum" || pid !== ms.hummer) fail("現在不能放棄");
+        if (ms.step !== "hum" || pid !== ms.hummer) fail("目前無法放棄");
         return this.reveal(room);
       }
       fail("無效的操作");
@@ -670,13 +670,13 @@
       ms.total = Math.max(3, Math.min(30, Number(room.settings.questions) || 10));
       ms.deck = shuffle(KW_WORDS.slice());
       ms.done = 0;
-      room.addLog("關鍵字接唱開始！看到關鍵字，搶著唱出含有這個字的歌");
-      bannerOf(room, "關鍵字接唱", "搶到就直接唱，系統會認出你唱的是哪首歌");
+      room.addLog("關鍵字接唱開始。看到關鍵字時，搶先唱出含有這個字的歌");
+      bannerOf(room, "關鍵字接唱", "搶到後直接演唱，系統會辨識你唱的是哪首歌。");
       this.next(room);
     },
     next: function (room) {
       var ms = room.ms;
-      if (ms.done >= ms.total) return finish(room, "全部 " + ms.total + " 題結束！");
+      if (ms.done >= ms.total) return finish(room, "全部 " + ms.total + " 題結束");
       ms.done++;
       room.qIdx = ms.done;
       ms.word = ms.deck.shift() || pick(KW_WORDS);
@@ -694,37 +694,37 @@
     act: function (room, pid, a, d) {
       var ms = room.ms;
       if (a === "grab") {
-        if (ms.step !== "grab") fail("已經有人搶到了");
-        if (ms.tried.indexOf(pid) >= 0) fail("這題你已經唱過了");
+        if (ms.step !== "grab") fail("已有玩家搶到");
+        if (ms.tried.indexOf(pid) >= 0) fail("本題你已唱過");
         ms.singer = pid;
         ms.step = "sing";
         ms.sung = null;
         ms.song = null;
         ms.note = "";
-        room.addLog(name(room, pid) + " 搶到了！");
+        room.addLog(name(room, pid) + " 搶到演唱權");
         return room.setTimer(KW.sing * 1000, "p_sing");
       }
       if (a === "sung") {
-        if (ms.step !== "sing" || pid !== ms.singer) fail("現在不是你唱");
+        if (ms.step !== "sing" || pid !== ms.singer) fail("目前不是你演唱");
         var tr = d.stt && typeof d.transcript === "string" ? d.transcript.slice(0, 200) : null, title = cleanText(d.title, 30);
         ms.sung = { transcript: tr, title: title };
-        if (tr == null) return this.toVote(room, "系統沒辦法聽寫，請大家判定", true);
-        if (!kwSang(tr, ms.word, title ? [title] : [])) return this.toVote(room, "系統沒聽到「" + ms.word + "」，或唱的字太少", false);
+        if (tr == null) return this.toVote(room, "系統無法聽寫，請所有玩家判定", true);
+        if (!kwSang(tr, ms.word, title ? [title] : [])) return this.toVote(room, "系統未聽到「" + ms.word + "」，或演唱的字數太少", false);
         kwNewCheck(ms, title, tr);
         ms.step = "check";
         return room.setTimer(KW.check * 1000, "p_check");
       }
       if (a === "vote") {
-        if (ms.step !== "vote") fail("現在不是投票時間");
-        if (pid === ms.singer) fail("唱的人不用投票");
-        if (pid in ms.votes) fail("你已經投過了");
+        if (ms.step !== "vote") fail("目前不是投票階段");
+        if (pid === ms.singer) fail("演唱者無須投票");
+        if (pid in ms.votes) fail("你已投過票");
         ms.votes[pid] = !!d.ok;
         var left = room.players.filter(function (p) { return p.id !== ms.singer && p.connected !== false && !(p.id in ms.votes); });
         if (!left.length) this.tally(room);
         return;
       }
       if (a === "giveup") {
-        if (ms.step !== "sing" || pid !== ms.singer) fail("現在不能放棄");
+        if (ms.step !== "sing" || pid !== ms.singer) fail("目前無法放棄");
         return this.result(room, false, "giveup");
       }
       fail("無效的操作");
@@ -761,22 +761,22 @@
         ms.winner = ms.singer;
         ms.by = by;
         ms.step = "reveal";
-        room.addLog(name(room, ms.singer) + " 唱出了含有「" + ms.word + "」的歌" + songLine(ms.song || (ms.sung && ms.sung.title ? { title: ms.sung.title } : null)) + "！+100" + (by === "auto" ? "（系統比對歌詞通過）" : by === "vote" ? "（大家投票通過）" : ""));
+        room.addLog(name(room, ms.singer) + " 唱出含有「" + ms.word + "」的歌" + songLine(ms.song || (ms.sung && ms.sung.title ? { title: ms.sung.title } : null)) + "！+100" + (by === "auto" ? "（系統比對歌詞通過）" : by === "vote" ? "（玩家投票通過）" : ""));
         return room.setTimer(KW.reveal * 1000, "p_next");
       }
-      room.addLog(name(room, ms.singer) + (by === "giveup" ? " 放棄了" : " 沒有過關"));
+      room.addLog(name(room, ms.singer) + (by === "giveup" ? " 放棄" : " 未過關"));
       ms.tried.push(ms.singer);
       ms.singer = null;
       var left = room.players.filter(function (p) { return p.connected !== false && ms.tried.indexOf(p.id) < 0; });
-      if (!left.length) { ms.step = "reveal"; ms.winner = null; room.addLog("這題沒有人唱出來"); return room.setTimer(KW.reveal * 1000, "p_next"); }
+      if (!left.length) { ms.step = "reveal"; ms.winner = null; room.addLog("本題無人唱出"); return room.setTimer(KW.reveal * 1000, "p_next"); }
       ms.step = "grab";
       room.setTimer(KW.regrab * 1000, "p_grab");
     },
     timer: function (room, kind) {
       var ms = room.ms;
-      if (kind === "p_grab" && ms.step === "grab") { ms.step = "reveal"; ms.winner = null; room.addLog("「" + ms.word + "」沒有人搶唱"); return room.setTimer(KW.reveal * 1000, "p_next"); }
-      if (kind === "p_sing" && ms.step === "sing") { ms.sung = ms.sung || { transcript: null, title: "" }; return this.toVote(room, "時間到了，請大家判定", true); }
-      if (kind === "p_check" && ms.step === "check") { ms.check = null; return this.toVote(room, "查歌詞太久，請大家判定", true); }
+      if (kind === "p_grab" && ms.step === "grab") { ms.step = "reveal"; ms.winner = null; room.addLog("「" + ms.word + "」無人搶唱"); return room.setTimer(KW.reveal * 1000, "p_next"); }
+      if (kind === "p_sing" && ms.step === "sing") { ms.sung = ms.sung || { transcript: null, title: "" }; return this.toVote(room, "時間到，請所有玩家判定", true); }
+      if (kind === "p_check" && ms.step === "check") { ms.check = null; return this.toVote(room, "歌詞查詢逾時，請所有玩家判定", true); }
       if (kind === "p_vote" && ms.step === "vote") return this.tally(room);
       if (kind === "p_next" && ms.step === "reveal") return this.next(room);
     },
@@ -845,15 +845,15 @@
       if (ms.pool.length < 6) fail("歌名太少，請在房間設定中多選一些主題或歌手");
       shuffle(room.players);
       room.players.forEach(function (p, i) { p.seat = i; });
-      room.addLog("你畫我猜開始！每人畫 " + per + " 次" + (ms.songs ? "，題目是歌名" : ""));
-      bannerOf(room, "你畫我猜", ms.songs ? "把歌名畫出來，不能寫字" : "畫出題目，不能寫字");
+      room.addLog("你畫我猜開始。每人畫 " + per + " 次" + (ms.songs ? "，題目為歌名" : ""));
+      bannerOf(room, "你畫我猜", ms.songs ? "將歌名畫出來，不能寫字。" : "畫出題目，不能寫字。");
       this.next(room);
     },
     next: function (room) {
       var ms = room.ms;
       if (ms.canvas) ms.gc.push(ms.canvas);
       ms.ansClip = null;
-      if (ms.done >= ms.total) return finish(room, "全部畫完了！");
+      if (ms.done >= ms.total) return finish(room, "所有玩家已畫完");
       ms.turn = (ms.turn + 1) % room.players.length;
       ms.drawer = room.players[ms.turn].id;
       ms.done++;
@@ -893,13 +893,13 @@
     act: function (room, pid, a, d) {
       var ms = room.ms;
       if (a === "pick") {
-        if (ms.step !== "choose" || pid !== ms.drawer) fail("現在不是你選題目");
+        if (ms.step !== "choose" || pid !== ms.drawer) fail("目前不是你選題目的階段");
         return this.begin(room, Number(d.i) || 0);
       }
       if (a === "guess") {
-        if (ms.step !== "draw") fail("現在不能猜");
-        if (pid === ms.drawer) fail("畫的人不能猜");
-        if (ms.solved[pid]) fail("你已經猜對了");
+        if (ms.step !== "draw") fail("目前無法猜題");
+        if (pid === ms.drawer) fail("畫圖者不能猜題");
+        if (ms.solved[pid]) fail("你已猜對");
         var t = cleanText(d.text, 20);
         if (!t) fail("請輸入答案");
         if (matchWord(t, ms.item)) {
@@ -909,7 +909,7 @@
           addScore(room, pid, pts);
           addScore(room, ms.drawer, 100);
           ms.feed.push({ pid: pid, ok: true });
-          room.addLog(name(room, pid) + " 猜對了！+" + pts);
+          room.addLog(name(room, pid) + " 猜對了 +" + pts);
           var waiting = room.players.filter(function (p) { return p.id !== ms.drawer && p.connected !== false && !ms.solved[p.id]; });
           if (!waiting.length) this.finishTurn(room);
           return;
@@ -921,7 +921,7 @@
         return;
       }
       if (a === "skipdraw") {
-        if (ms.step !== "draw" || pid !== ms.drawer) fail("現在不能放棄");
+        if (ms.step !== "draw" || pid !== ms.drawer) fail("目前無法放棄");
         return this.finishTurn(room);
       }
       fail("無效的操作");
@@ -978,8 +978,8 @@
       ms.books = ms.order.map(function (id, i) { return { owner: id, word: words[i].word, songId: words[i].id || null, pages: [] }; });
       ms.round = -1;
       ms.gc = [];
-      room.addLog("傳情畫意開始！每本傳 " + ms.rounds + " 頁：畫圖、猜字輪流交替");
-      bannerOf(room, "傳情畫意", "第一棒畫自己的題目，下一棒看圖猜字，再下一棒照著字畫");
+      room.addLog("傳情畫意開始。每本傳遞 " + ms.rounds + " 頁：畫圖與猜字輪流交替");
+      bannerOf(room, "傳情畫意", "第一棒畫出自己的題目，下一棒看圖猜字，再下一棒依照文字畫圖。");
       this.nextRound(room);
     },
     bookOf: function (ms, seat, r) { return ((seat - r) % ms.n + ms.n) % ms.n; },
@@ -1000,23 +1000,23 @@
     },
     act: function (room, pid, a, d) {
       var ms = room.ms, seat = ms.order.indexOf(pid);
-      if (seat < 0) fail("你不在這局裡");
+      if (seat < 0) fail("你不在本局中");
       if (a === "done" || a === "text") {
-        if (ms.step !== "draw" && ms.step !== "guess") fail("現在不是作答時間");
-        if (ms.done[pid]) fail("你已經交了");
+        if (ms.step !== "draw" && ms.step !== "guess") fail("目前不是作答階段");
+        if (ms.done[pid]) fail("你已提交");
         var page = ms.books[this.bookOf(ms, seat, ms.round)].pages[ms.round];
         if (ms.step === "guess") {
           var t = cleanText(d.text, 24);
           if (!t) fail("請輸入你看到的是什麼");
           page.text = t;
-        } else if (a !== "done") fail("請按「畫好了」");
+        } else if (a !== "done") fail("請按「完成並提交」");
         ms.done[pid] = true;
         var waiting = ms.order.filter(function (id) { var p = room.player(id); return p && p.connected !== false && !ms.done[id]; });
         if (!waiting.length) this.nextRound(room);
         return;
       }
       if (a === "showNext" || a === "showPrev") {
-        if (ms.step !== "show") fail("還沒到播放時間");
+        if (ms.step !== "show") fail("尚未到播放時間");
         // 好幾個人同時按「下一頁」只算一次，不會一口氣跳過好幾頁
         if (d.at !== undefined && d.at !== ms.showBook + ":" + ms.showPage) return;
         var b = ms.books[ms.showBook];
@@ -1031,24 +1031,24 @@
           if (ms.showPage === b.pages.length - 1 && b.songId) { var bs = songById(room, b.songId); ms.ansClip = bs ? clipOf(room, bs, 7, 3, 600) : null; }
         }
         else if (ms.showBook < ms.books.length - 1) { ms.showBook++; ms.showPage = -1; ms.ansClip = null; }
-        else { room.players.forEach(function (p) { room.scores[p.id] = 0; }); finish(room, "全部的本子都看完了！"); room.winnerId = null; }
+        else { room.players.forEach(function (p) { room.scores[p.id] = 0; }); finish(room, "所有本子都已看完"); room.winnerId = null; }
         return;
       }
       fail("無效的操作");
     },
     toShow: function (room) {
       var ms = room.ms;
-      ms.books.forEach(function (b) { b.pages.forEach(function (p) { if (p.type === "text" && !p.text) p.text = "（沒有作答）"; }); });
+      ms.books.forEach(function (b) { b.pages.forEach(function (p) { if (p.type === "text" && !p.text) p.text = "（未作答）"; }); });
       ms.step = "show";
       ms.showBook = 0;
       ms.showPage = -1;
       room.clearTimer();
-      room.addLog("全部傳完了！一起來看每一本怎麼變的");
+      room.addLog("所有本子已傳遞完畢，一起查看每一本的變化");
     },
     timer: function (room, kind) {
       var ms = room.ms;
       if (kind === "p_round" && (ms.step === "draw" || ms.step === "guess")) {
-        if (ms.step === "guess") ms.books.forEach(function (b) { var p = b.pages[ms.round]; if (p && !p.text) p.text = "（沒有作答）"; });
+        if (ms.step === "guess") ms.books.forEach(function (b) { var p = b.pages[ms.round]; if (p && !p.text) p.text = "（未作答）"; });
         return this.nextRound(room);
       }
     },
@@ -1225,8 +1225,8 @@
       ms.total = Math.max(3, Math.min(15, Number(room.settings.questions) || 8));
       ms.round = 0;
       ms.usedTopics = {};
-      room.addLog("歌卡比大小開始！每人 " + CARDS.hand + " 張歌卡，共 " + ms.total + " 題");
-      bannerOf(room, "歌卡比大小", "看題目，從手牌挑一張最符合的歌");
+      room.addLog("歌卡比大小開始。每人 " + CARDS.hand + " 張歌卡，共 " + ms.total + " 題");
+      bannerOf(room, "歌卡比大小", "依照題目，從手牌中選出最符合的一首歌。");
       this.next(room);
     },
     topic: function (room) {
@@ -1240,7 +1240,7 @@
     },
     next: function (room) {
       var ms = room.ms;
-      if (ms.round >= ms.total) return finish(room, "全部 " + ms.total + " 題比完了！");
+      if (ms.round >= ms.total) return finish(room, "全部 " + ms.total + " 題比較完畢");
       ms.round++;
       room.qIdx = ms.round;
       var t = this.topic(room);
@@ -1255,20 +1255,20 @@
     act: function (room, pid, a, d) {
       var ms = room.ms;
       if (a === "play") {
-        if (ms.step !== "pick") fail("現在不能出牌");
-        if (ms.played[pid]) fail("你已經出牌了");
+        if (ms.step !== "pick") fail("目前無法出牌");
+        if (ms.played[pid]) fail("你已出牌");
         var id = String(d.card || "");
-        if (ms.hands[pid].indexOf(id) < 0) fail("你手上沒有這張歌卡");
+        if (ms.hands[pid].indexOf(id) < 0) fail("你的手牌中沒有這張歌卡");
         ms.played[pid] = id;
         var left = room.players.filter(function (p) { return p.connected !== false && !ms.played[p.id]; });
         if (!left.length) this.afterPick(room);
         return;
       }
       if (a === "vote") {
-        if (ms.step !== "vote") fail("現在不是投票時間");
-        if (!ms.played[pid]) fail("這輪你沒有出牌，不能投票");
-        if (ms.votes[pid]) fail("你已經投過了");
-        if (!ms.played[d.target] || d.target === pid) fail("請投給別人出的歌");
+        if (ms.step !== "vote") fail("目前不是投票階段");
+        if (!ms.played[pid]) fail("本輪你沒有出牌，無法投票");
+        if (ms.votes[pid]) fail("你已投過票");
+        if (!ms.played[d.target] || d.target === pid) fail("請投給其他玩家打出的歌");
         ms.votes[pid] = d.target;
         var waiting = room.players.filter(function (p) { return p.connected !== false && ms.played[p.id] && !ms.votes[p.id]; });
         if (!waiting.length) this.reveal(room);
@@ -1316,7 +1316,7 @@
       var ws = winners.length ? songById(room, ms.played[winners[0]]) : null;
       ms.clip = ws ? clipOf(room, ws, 8, 2, 1200) : null;
       ms.step = "reveal";
-      room.addLog("「" + t.text + "」" + (winners.length ? winners.map(function (id) { return name(room, id); }).join("、") + " 贏了這題" : "這題沒有人得分"));
+      room.addLog("「" + t.text + "」" + (winners.length ? winners.map(function (id) { return name(room, id); }).join("、") + " 贏得本題" : "本題無人得分"));
       room.setTimer(CARDS.reveal * 1000, "p_next");
     },
     timer: function (room, kind) {
@@ -1361,13 +1361,13 @@
       ms.deck = shuffle(KW_WORDS.slice());
       ms.round = 0;
       ms.order = shuffle(room.players.map(function (p) { return p.id; }));
-      room.addLog("關鍵字接唱（接力）開始！共 " + ms.total + " 輪");
-      bannerOf(room, "接力接唱", "輪流直接唱出含有這個字的歌，系統會認歌；歌不能重複，接不下去就出局");
+      room.addLog("關鍵字接唱（接力）開始。共 " + ms.total + " 輪");
+      bannerOf(room, "接力接唱", "輪流直接唱出含有這個字的歌，系統會辨識歌曲；歌曲不能重複，無法接唱即出局。");
       this.newRound(room);
     },
     newRound: function (room) {
       var ms = room.ms;
-      if (ms.round >= ms.total) return finish(room, "全部 " + ms.total + " 輪結束！");
+      if (ms.round >= ms.total) return finish(room, "全部 " + ms.total + " 輪結束");
       ms.round++;
       room.qIdx = ms.round;
       ms.word = ms.deck.shift() || pick(KW_WORDS);
@@ -1389,19 +1389,19 @@
       if (a === "sing") {
         if (ms.step !== "turn" || pid !== ms.turn) fail("尚未輪到你");
         var title = cleanText(d.title, 30);
-        if (title && ms.used.some(function (u) { return sameWord(u.title, title) || (u.song && sameWord(u.song.title, title)); })) fail("〈" + title + "〉這輪已經有人唱過了，換一首");
+        if (title && ms.used.some(function (u) { return sameWord(u.title, title) || (u.song && sameWord(u.song.title, title)); })) fail("〈" + title + "〉本輪已有玩家唱過，請換一首");
         var tr = d.stt && typeof d.transcript === "string" ? d.transcript.slice(0, 200) : null;
         ms.sung = { by: pid, title: title, transcript: tr, song: null };
-        if (tr == null) return this.toVote(room, "系統沒辦法聽寫，請大家判定", true);
-        if (!kwSang(tr, ms.word, [title])) return this.toVote(room, "系統沒聽到「" + ms.word + "」，或唱的字太少", false);
+        if (tr == null) return this.toVote(room, "系統無法聽寫，請所有玩家判定", true);
+        if (!kwSang(tr, ms.word, [title])) return this.toVote(room, "系統未聽到「" + ms.word + "」，或演唱的字數太少", false);
         kwNewCheck(ms, title, tr);
         ms.step = "check";
         return room.setTimer(KC.check * 1000, "p_check");
       }
       if (a === "vote") {
-        if (ms.step !== "vote") fail("現在不是投票時間");
-        if (pid === ms.turn) fail("唱的人不用投票");
-        if (pid in ms.votes) fail("你已經投過了");
+        if (ms.step !== "vote") fail("目前不是投票階段");
+        if (pid === ms.turn) fail("演唱者無須投票");
+        if (pid in ms.votes) fail("你已投過票");
         ms.votes[pid] = !!d.ok;
         var left = room.players.filter(function (p) { return p.id !== ms.turn && p.connected !== false && !(p.id in ms.votes); });
         if (!left.length) this.tally(room);
@@ -1409,7 +1409,7 @@
       }
       if (a === "giveup") {
         if (ms.step !== "turn" || pid !== ms.turn) fail("尚未輪到你");
-        return this.eliminate(room, "放棄了");
+        return this.eliminate(room, "放棄");
       }
       fail("無效的操作");
     },
@@ -1419,7 +1419,7 @@
       var j = kwJudge(res, ms.check.title, ms.word);
       ms.check = null;
       if (j.song) ms.sung.song = j.song;
-      if (j.pass && j.song.id && ms.used.some(function (u) { return u.song && u.song.id === j.song.id; })) return this.eliminate(room, "唱了這輪已經有人唱過的" + songLine(j.song));
+      if (j.pass && j.song.id && ms.used.some(function (u) { return u.song && u.song.id === j.song.id; })) return this.eliminate(room, "唱了本輪已有玩家唱過的" + songLine(j.song));
       if (j.pass) return this.pass(room, "auto");
       this.toVote(room, j.note, j.soft);
     },
@@ -1427,7 +1427,7 @@
       var ms = room.ms;
       ms.note = note || "";
       var voters = room.players.filter(function (p) { return p.id !== ms.turn && p.connected !== false; });
-      if (!voters.length) return soft ? this.pass(room, "solo") : this.eliminate(room, "唱的沒有過關");
+      if (!voters.length) return soft ? this.pass(room, "solo") : this.eliminate(room, "演唱未過關");
       ms.step = "vote";
       ms.votes = {};
       room.setTimer(KC.vote * 1000, "p_vote");
@@ -1436,17 +1436,17 @@
       var ms = room.ms, yes = 0, no = 0;
       for (var k in ms.votes) ms.votes[k] ? yes++ : no++;
       if (yes >= no && yes > 0) return this.pass(room, "vote");
-      this.eliminate(room, "唱的沒有過關");
+      this.eliminate(room, "演唱未過關");
     },
     pass: function (room, by) {
       var ms = room.ms;
       ms.used.push({ by: ms.turn, title: ms.sung.title, song: ms.sung.song || null });
-      room.addLog(name(room, ms.turn) + " 唱了" + (ms.sung.song ? songLine(ms.sung.song) : ms.sung.title ? "〈" + ms.sung.title + "〉" : "") + "，過關" + (by === "auto" ? "（系統比對歌詞通過）" : by === "vote" ? "（大家投票通過）" : ""));
+      room.addLog(name(room, ms.turn) + " 唱了" + (ms.sung.song ? songLine(ms.sung.song) : ms.sung.title ? "〈" + ms.sung.title + "〉" : "") + "，過關" + (by === "auto" ? "（系統比對歌詞通過）" : by === "vote" ? "（玩家投票通過）" : ""));
       this.advance(room, false);
     },
     eliminate: function (room, why) {
       var ms = room.ms;
-      room.addLog(name(room, ms.turn) + " " + why + "，這輪出局");
+      room.addLog(name(room, ms.turn) + " " + why + "，本輪出局");
       ms.out.push(ms.turn);
       this.advance(room, true);
     },
@@ -1459,7 +1459,7 @@
       ms.check = null;
       if (ms.alive.length <= 1) {
         ms.winner = ms.alive[0] || null;
-        if (ms.winner) { addScore(room, ms.winner, 100); room.addLog(name(room, ms.winner) + " 撐到最後，這輪 +100！"); }
+        if (ms.winner) { addScore(room, ms.winner, 100); room.addLog(name(room, ms.winner) + " 留到最後，本輪 +100"); }
         ms.step = "reveal";
         return room.setTimer(KC.reveal * 1000, "p_next");
       }
@@ -1470,7 +1470,7 @@
     timer: function (room, kind) {
       var ms = room.ms;
       if (kind === "p_turn" && ms.step === "turn") return this.eliminate(room, "時間到");
-      if (kind === "p_check" && ms.step === "check") { ms.check = null; return this.toVote(room, "查歌詞太久，請大家判定", true); }
+      if (kind === "p_check" && ms.step === "check") { ms.check = null; return this.toVote(room, "歌詞查詢逾時，請所有玩家判定", true); }
       if (kind === "p_vote" && ms.step === "vote") return this.tally(room);
       if (kind === "p_next" && ms.step === "reveal") return this.newRound(room);
     },
@@ -1856,8 +1856,8 @@
       ms.total = ms.per * room.players.length;
       ms.done = 0; ms.turn = -1;
       shuffle(room.players);
-      room.addLog("Emoji 猜歌開始！每人出題 " + ms.per + " 次，提示只能用表情符號");
-      bannerOf(room, "Emoji 猜歌", "出題的人只能用表情符號形容歌名，其他人猜！");
+      room.addLog("Emoji 猜歌開始。每人出題 " + ms.per + " 次，提示只能用表情符號");
+      bannerOf(room, "Emoji 猜歌", "出題者只能用表情符號形容歌名，其他玩家猜歌。");
       this.next(room);
     },
     later: function (room, kind, n) { var ms = room.ms; if (kind === "rescue" && ms.done === n && ms.step === "guess") ms.rescueOpen = true; },
@@ -1871,7 +1871,7 @@
     },
     next: function (room) {
       var ms = room.ms;
-      if (ms.done >= ms.total) return finish(room, "全部猜完了！");
+      if (ms.done >= ms.total) return finish(room, "所有題目已猜完");
       ms.turn = (ms.turn + 1) % room.players.length;
       ms.giver = room.players[ms.turn].id;
       ms.done++;
@@ -1892,14 +1892,14 @@
     act: function (room, pid, a, d) {
       var ms = room.ms, s = ms.song ? songById(room, ms.song) : null;
       if (a === "pick") {
-        if (ms.step !== "choose" || pid !== ms.giver) fail("現在不是你選歌");
+        if (ms.step !== "choose" || pid !== ms.giver) fail("目前不是你選歌的階段");
         return this.begin(room, Math.floor(Number(d.i)) || 0);
       }
       if (a === "clue") {
-        if (ms.step !== "clue" || pid !== ms.giver) fail("現在不是你寫提示");
+        if (ms.step !== "clue" || pid !== ms.giver) fail("目前不是你寫提示的階段");
         var raw = String(d.text || "").replace(/\s+/g, "");
         var chk = emojiCheck(raw);
-        if (!chk.ok) fail("提示只能用表情符號，不能有文字或數字");
+        if (!chk.ok) fail("提示只能用表情符號，不能包含文字或數字");
         if (chk.n > EM.maxEmoji) fail("最多 " + EM.maxEmoji + " 個表情符號");
         ms.clue = raw;
         ms.step = "guess";
@@ -1910,14 +1910,14 @@
         return room.setTimer(EM.guess * 1000, "p_guess");
       }
       if (a === "guess" || a === "opt") {
-        if (ms.step !== "guess") fail("現在不能猜");
-        if (pid === ms.giver) fail("出題的人不能猜");
-        if (ms.solved[pid]) fail("你已經猜對了");
+        if (ms.step !== "guess") fail("目前無法猜題");
+        if (pid === ms.giver) fail("出題者不能猜題");
+        if (ms.solved[pid]) fail("你已猜對");
         var left = Math.max(0, ms.guessStart + EM.guess * 1000 - room.now());
         var pts = Math.max(50, Math.round(50 + 250 * left / (EM.guess * 1000)));
         if (a === "opt") {
           if (!ms.rescueOpen) fail("40 秒後才會出現選項");
-          if (ms.optUsed[pid]) fail("選項只能選一次");
+          if (ms.optUsed[pid]) fail("選項只能選擇一次");
           ms.optUsed[pid] = true;
           if (d.id !== s.id) { ms.optWrong[pid] = true; return; }
           pts = Math.round(pts / 2);
@@ -1936,13 +1936,13 @@
         addScore(room, pid, pts);
         addScore(room, ms.giver, EM.giverPts);
         ms.feed.push({ pid: pid, ok: true });
-        room.addLog(name(room, pid) + " 猜對了！+" + pts);
+        room.addLog(name(room, pid) + " 猜對了 +" + pts);
         var waiting = room.players.filter(function (p) { return p.id !== ms.giver && p.connected !== false && !ms.solved[p.id]; });
         if (!waiting.length) this.reveal(room);
         return;
       }
       if (a === "skip") {
-        if (pid !== ms.giver || (ms.step !== "guess" && ms.step !== "clue")) fail("現在不能放棄");
+        if (pid !== ms.giver || (ms.step !== "guess" && ms.step !== "clue")) fail("目前無法放棄");
         return this.reveal(room);
       }
       fail("無效的操作");
@@ -1957,7 +1957,7 @@
     timer: function (room, kind) {
       var ms = room.ms;
       if (kind === "p_choose" && ms.step === "choose") return this.begin(room, 0);
-      if (kind === "p_clue" && ms.step === "clue") { room.addLog(name(room, ms.giver) + " 沒有寫提示，直接公布答案"); return this.reveal(room); }
+      if (kind === "p_clue" && ms.step === "clue") { room.addLog(name(room, ms.giver) + " 未寫提示，直接公布答案"); return this.reveal(room); }
       if (kind === "p_guess" && ms.step === "guess") return this.reveal(room);
       if (kind === "p_next" && ms.step === "reveal") return this.next(room);
     },
@@ -1997,8 +1997,8 @@
       ms.done = 0; ms.used = {}; ms.streak = {};
       ms.lyricWant = shuffle(room.songs.filter(function (s) { return s.cat === "zh" || s.cat === "en" || s.cat === "tw" || s.cat === "yue"; })).slice(0, 20).map(function (s) { return s.id; });
       room.players.forEach(function (p) { room.scores[p.id] = 0; });
-      room.addLog("音樂快問快答開始！共 " + ms.total + " 題");
-      bannerOf(room, "音樂快問快答", "四選一，越快答對分數越高");
+      room.addLog("音樂快問快答開始。共 " + ms.total + " 題");
+      bannerOf(room, "音樂快問快答", "四選一，越快答對分數越高。");
       this.next(room);
     },
     freeSongs: function (room, test) {
@@ -2065,10 +2065,10 @@
     },
     next: function (room) {
       var ms = room.ms;
-      if (ms.done >= ms.total) return finish(room, "快問快答結束！");
+      if (ms.done >= ms.total) return finish(room, "快問快答結束");
       var types = shuffle(["artist", "artist", "song", "year", "year", "src", "listen", "listen", "lyric", "lyric"]), q = null;
       for (var k = 0; k < types.length && !q; k++) q = this.make[types[k]].call(this, room);
-      if (!q) return finish(room, ms.done ? "題目用完了！" : "出不了題目，請在房間設定中多選一些主題或歌手");
+      if (!q) return finish(room, ms.done ? "題目已用完" : "無法出題，請在房間設定中多選一些主題或歌手");
       ms.used[q.song.id] = 1;
       ms.done++;
       room.qIdx = ms.done;
@@ -2088,9 +2088,9 @@
     act: function (room, pid, a, d) {
       var ms = room.ms;
       if (a !== "ans") fail("無效的操作");
-      if (ms.step !== "answer") fail("這題已經結束了");
+      if (ms.step !== "answer") fail("本題已結束");
       if (room.now() < ms.openAt) fail("題目出現後才能作答");
-      if (ms.answers[pid]) fail("每題只能選一次");
+      if (ms.answers[pid]) fail("每題只能選擇一次");
       var i = Math.floor(Number(d.i));
       if (!(i >= 0 && i < ms.q.options.length)) fail("沒有這個選項");
       ms.answers[pid] = { i: i, t: room.now() - ms.openAt };
@@ -2150,8 +2150,8 @@
       ms.done = 0; ms.used = {}; ms.waited = 0;
       room.players.forEach(function (p) { room.scores[p.id] = 0; });
       ms.step = "loading";
-      room.addLog("歌詞填空開始！共 " + ms.total + " 題，正在準備歌詞…");
-      bannerOf(room, "歌詞填空", "看歌詞，打出被挖掉的字");
+      room.addLog("歌詞填空開始。共 " + ms.total + " 題，正在準備歌詞…");
+      bannerOf(room, "歌詞填空", "依照歌詞，輸入被挖空的字。");
       room.setTimer(FL.wait * 1000, "p_wait");
     },
     later: function (room, kind, n) { var ms = room.ms; if (kind === "hint" && ms.done === n && ms.step === "answer") ms.hint = true; },
@@ -2190,7 +2190,7 @@
     },
     next: function (room) {
       var ms = room.ms;
-      if (ms.done >= ms.total) return finish(room, "歌詞填空結束！");
+      if (ms.done >= ms.total) return finish(room, "歌詞填空結束");
       var q = null, level = this.level(ms);
       for (var k = 0; k < ms.want && !q; k++) {
         var id = ms.cands[k];
@@ -2204,7 +2204,7 @@
         var ready = ms.cands.slice(0, ms.want).filter(function (id) { return !ms.used[id]; }).length;
         if (ready < 8) this.wantMore(ms, 20);
         ms.waited += FL.wait;
-        if (ms.waited > FL.maxWait) return finish(room, ms.done ? "找不到更多歌詞，提早結束" : "找不到這些歌的歌詞，請換一些主題再試試");
+        if (ms.waited > FL.maxWait) return finish(room, ms.done ? "找不到更多歌詞，提早結束" : "找不到這些歌的歌詞，請更換主題後再試");
         ms.step = "loading";
         return room.setTimer(FL.wait * 1000, "p_wait");
       }
@@ -2227,17 +2227,17 @@
     act: function (room, pid, a, d) {
       var ms = room.ms;
       if (a !== "fill") fail("無效的操作");
-      if (ms.step !== "answer") fail("這題已經結束了");
-      if (ms.solved[pid]) fail("你已經答對了");
+      if (ms.step !== "answer") fail("本題已結束");
+      if (ms.solved[pid]) fail("你已答對");
       var t = cleanText(d.text, 40);
-      if (!t) fail("請輸入缺的字");
+      if (!t) fail("請輸入缺少的字");
       if (!this.same(ms.q, t)) { ms.tries[pid] = (ms.tries[pid] || 0) + 1; return; }
       var left = Math.max(0, ms.openAt + FL.answer * 1000 - room.now());
       var pts = 100 + Math.round(400 * left / (FL.answer * 1000)) + (ms.first ? 0 : 100);
       if (!ms.first) ms.first = pid;
       ms.solved[pid] = pts;
       addScore(room, pid, pts);
-      room.addLog(name(room, pid) + " 答對了！+" + pts);
+      room.addLog(name(room, pid) + " 答對了 +" + pts);
       var waiting = room.players.filter(function (p) { return p.connected !== false && !ms.solved[p.id]; });
       if (!waiting.length) this.reveal(room);
     },
@@ -2292,8 +2292,8 @@
       });
       ms.calls = shuffle(ms.pool.slice());
       ms.ci = -1;
-      room.addLog("音樂賓果開始！" + (ms.need === 10 ? "整張卡圈滿" : "先連成 " + ms.need + " 條線") + "的人贏" + (ms.swapMax ? "；每人有 " + ms.swapMax + " 張換歌卡" : ""));
-      bannerOf(room, "音樂賓果", "聽出是哪首歌，你的卡上有就點那一格！");
+      room.addLog("音樂賓果開始。" + (ms.need === 10 ? "整張卡圈滿" : "最先連成 " + ms.need + " 條線") + "的玩家獲勝" + (ms.swapMax ? "；每人有 " + ms.swapMax + " 張換歌卡" : ""));
+      bannerOf(room, "音樂賓果", "聽出是哪首歌後，若你的卡上有這首歌，就點選那一格。");
       this.next(room);
     },
     lines: function (marks) {
@@ -2307,7 +2307,7 @@
     next: function (room) {
       var ms = room.ms;
       ms.ci++;
-      if (ms.ci >= ms.calls.length) return finish(room, "歌放完了！連最多線的人獲勝");
+      if (ms.ci >= ms.calls.length) return finish(room, "歌曲已播放完畢，連線最多的玩家獲勝");
       room.qIdx = ms.ci + 1;
       var s = songById(room, ms.calls[ms.ci]);
       ms.cur = { id: s.id, clip: clipOf(room, s, 10, 2, 2000) };
@@ -2365,16 +2365,16 @@
       if (!card) fail("你沒有賓果卡");
       // 沒聽到：第一次全部的人一起從頭再聽一次；還是沒聲音，一半的人按了就換一首
       if (a === "again") {
-        if (ms.step !== "listen" || !ms.cur.clip) fail("等下一首歌");
-        if (ms.again) fail("這首已經重播過了");
-        if (room.now() < ms.cur.clip.at) fail("歌還沒開始播");
+        if (ms.step !== "listen" || !ms.cur.clip) fail("請等待下一首歌");
+        if (ms.again) fail("這首歌已重播過");
+        if (room.now() < ms.cur.clip.at) fail("歌曲尚未開始播放");
         ms.again = true;
         ms.cur.clip.at = room.now() + 1200;
-        room.addLog(name(room, pid) + " 沒聽到，這首從頭再播一次");
+        room.addLog(name(room, pid) + " 沒聽到，這首歌從頭再播放一次");
         return room.setTimer(1200 + BG.listen * 1000, "p_call", ms.cur.clip.at);
       }
       if (a === "nosound") {
-        if (ms.step !== "listen" || !ms.again) fail("等下一首歌");
+        if (ms.step !== "listen" || !ms.again) fail("請等待下一首歌");
         ms.mute[pid] = 1;
         var on = room.players.filter(function (p) { return p.connected !== false && !p.left; });
         if (on.filter(function (p) { return ms.mute[p.id]; }).length < Math.ceil(on.length / 2)) return;
@@ -2385,23 +2385,23 @@
       var i = Math.floor(Number(d.i));
       if (!(i >= 0 && i < card.length)) fail("沒有這一格");
       if (a === "swap") {
-        if (!ms.swapMax) fail("這局沒有道具牌");
-        if (!(ms.swaps[pid] > 0)) fail("你的換歌卡用完了");
-        if (!this.missed(room, pid, i)) fail("只能換已經放過、你沒圈到的歌");
+        if (!ms.swapMax) fail("本局沒有道具牌");
+        if (!(ms.swaps[pid] > 0)) fail("你的換歌卡已用完");
+        if (!this.missed(room, pid, i)) fail("只能更換已播放過、而你未圈選的歌");
         var later = ms.calls.slice(ms.ci + 1).filter(function (id) { return card.indexOf(id) < 0; });
-        if (!later.length) fail("後面沒有還沒放過的新歌可以換了");
+        if (!later.length) fail("後續已沒有未播放的新歌可以更換");
         var old = songById(room, card[i]);
         card[i] = pick(later);
         delete ms.locks[pid][i];
         ms.swaps[pid]--;
         ms.fresh[pid] = { i: i, ci: ms.ci };
-        room.addLog(name(room, pid) + " 用了換歌卡，把〈" + old.title + "〉換掉（還剩 " + ms.swaps[pid] + " 張）");
+        room.addLog(name(room, pid) + " 使用換歌卡，將〈" + old.title + "〉換掉（剩餘 " + ms.swaps[pid] + " 張）");
         return;
       }
       if (a !== "mark") fail("無效的操作");
-      if (ms.step !== "listen") fail("等下一首歌");
-      if (ms.marks[pid][i]) fail("這格已經圈過了");
-      if (ms.locks[pid][i] != null && ms.locks[pid][i] >= ms.ci) fail("這格被鎖住了，等下一首歌");
+      if (ms.step !== "listen") fail("請等待下一首歌");
+      if (ms.marks[pid][i]) fail("這格已圈選");
+      if (ms.locks[pid][i] != null && ms.locks[pid][i] >= ms.ci) fail("這格已被鎖住，請等待下一首歌");
       if (card[i] !== ms.cur.id) {
         ms.locks[pid][i] = ms.ci + 1;
         ms.wrong[pid] = ms.ci;
@@ -2413,7 +2413,7 @@
       room.scores[pid] = lines * 100 + marked;
       if (lines >= ms.need) {
         room.addLog(name(room, pid) + "：「賓果！」");
-        return finish(room, name(room, pid) + (ms.need === 10 ? " 整張卡圈滿了，賓果！" : " 連成 " + lines + " 條線，賓果！"));
+        return finish(room, name(room, pid) + (ms.need === 10 ? " 整張卡已圈滿，賓果" : " 連成 " + lines + " 條線，賓果"));
       }
     },
     timer: function (room, kind) {

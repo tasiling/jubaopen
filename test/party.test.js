@@ -959,7 +959,7 @@ ok(new Set(KW_WORDS).size === KW_WORDS.length && KW_WORDS.length >= 100, "關鍵
   r.act(b.id, "grab");
   r.act(b.id, "sung", { stt: true, transcript: "隨便講一些話裡面有" + ms.word + "這樣子" });
   M.checked(r, ms.check.id, { found: true, best: { title: "某首歌", artist: "某人", id: "b1", score: 0.12, hasWord: true } });
-  ok(ms.step === "vote" && /比對不出/.test(r.view(a.id).party.note), "最像的歌也對不上：交給投票，並說明原因");
+  ok(ms.step === "vote" && /無法比對出/.test(r.view(a.id).party.note), "最像的歌也對不上：交給投票，並說明原因");
   r.act(a.id, "vote", { ok: false });
   r.act(c.id, "vote", { ok: false });
   ok(ms.step === "grab" && ms.tried.indexOf(b.id) >= 0, "投票沒過，換其他人搶");
@@ -967,13 +967,13 @@ ok(new Set(KW_WORDS).size === KW_WORDS.length && KW_WORDS.length >= 100, "關鍵
   r.act(c.id, "grab");
   r.act(c.id, "sung", { stt: true, transcript: "這裡有" + ms.word + "的歌詞啊啊" });
   M.checked(r, ms.check.id, { found: false, best: null });
-  ok(ms.step === "vote" && /認不出/.test(r.view(a.id).party.note), "認不出是哪首歌：交給投票");
+  ok(ms.step === "vote" && /無法辨識/.test(r.view(a.id).party.note), "認不出是哪首歌：交給投票");
   r.act(a.id, "vote", { ok: true }); r.act(b.id, "vote", { ok: true });
   ok(r.scores[c.id] === 100, "投票通過得分");
   fire();
   r.act(a.id, "grab");
   r.act(a.id, "sung", { stt: true, transcript: "完全沒有關鍵字的一句話" });
-  ok(ms.step === "vote" && /沒聽到/.test(r.view(b.id).party.note), "沒聽到關鍵字：不查歌詞，直接投票");
+  ok(ms.step === "vote" && /未聽到/.test(r.view(b.id).party.note), "沒聽到關鍵字：不查歌詞，直接投票");
   r.act(b.id, "vote", { ok: false }); r.act(c.id, "vote", { ok: false });
   r.act(b.id, "grab");
   r.act(b.id, "sung", { stt: true, transcript: lyric() });
@@ -983,7 +983,7 @@ ok(new Set(KW_WORDS).size === KW_WORDS.length && KW_WORDS.length >= 100, "關鍵
   r.act(c.id, "grab");
   r.act(c.id, "sung", { stt: true, transcript: lyric() });
   fire();
-  ok(ms.step === "vote" && /太久/.test(r.view(a.id).party.note), "查歌詞太久：交給投票");
+  ok(ms.step === "vote" && /逾時/.test(r.view(a.id).party.note), "查歌詞太久：交給投票");
   let guard = 0;
   while (r.status === "playing" && guard++ < 200) fire();
   ok(r.status === "ended", "題目出完後排名");
@@ -1061,7 +1061,7 @@ ok(new Set(KW_WORDS).size === KW_WORDS.length && KW_WORDS.length >= 100, "關鍵
   fire(); // 時間到
   ok(ms.step === "guess" && ms.round === 3, "時間到也會傳下去");
   fire();
-  ok(ms.books.every((b) => b.pages[3].text === "（沒有作答）"), "沒作答的頁面會標註");
+  ok(ms.books.every((b) => b.pages[3].text === "（未作答）"), "沒作答的頁面會標註");
   fire(); fire();
   ok(ms.step === "show" && ms.showBook === 0 && ms.showPage === -1, "六棒傳完進入播放");
   const sv = r.view(ps[1].id).party.show;
@@ -1165,7 +1165,7 @@ ok(new Set(KW_WORDS).size === KW_WORDS.length && KW_WORDS.length >= 100, "關鍵
   fire();
   ok(ms.round === 2 && ms.turn === b.id, "下一輪換人先唱");
   r.act(b.id, "sing", { stt: false });
-  ok(ms.step === "vote" && /沒辦法聽寫/.test(r.view(a.id).party.note), "聽不到就投票");
+  ok(ms.step === "vote" && /無法聽寫/.test(r.view(a.id).party.note), "聽不到就投票");
   r.act(a.id, "vote", { ok: false }); r.act(c.id, "vote", { ok: false });
   ok(ms.out.indexOf(b.id) >= 0, "投票沒過就出局");
   let guard = 0;

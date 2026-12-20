@@ -69,7 +69,7 @@ with sync_playwright() as pw:
         target = spy_name if i != spy_idx else ["全零", "弟弟", "妹妹"][(spy_idx + 1) % 3]
         p.locator("button.opt[data-a=ucVote]", has_text=target).first.click()
     sp = ps[spy_idx]
-    check(wait_text(sp, "你就是臥底"), "臥底：被投出的臥底可以猜詞")
+    check(wait_text(sp, "你是臥底"), "臥底：被投出的臥底可以猜詞")
     sp.fill("#ucGuess", "猜錯的詞"); sp.click("[data-a=ucGuess]")
     check(wait_text(a, "好人獲勝"), "臥底：臥底猜錯，好人獲勝並公布兩個詞")
     a.screenshot(path=SHOTS + "p_uc_result.png", full_page=True)
@@ -113,7 +113,7 @@ with sync_playwright() as pw:
     act.screenshot(path=SHOTS + "p_tl_place.png", full_page=True)
     act.locator("[data-a=tlOpt]").first.click()
     act.locator("[data-a=tlPlace]").first.click()
-    check(wait_text(other, "花一個代幣"), "年代排排站：別人可以花代幣搶")
+    check(wait_text(other, "支付 1 枚代幣"), "年代排排站：別人可以花代幣搶")
     other.locator("[data-a=tlSteal]").first.click()
     a.wait_for_selector(".reveal-title", timeout=8000)
     check(" 年" in a.inner_text(".stage"), "年代排排站：公布年份和結果")

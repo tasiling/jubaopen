@@ -129,7 +129,7 @@ with sync_playwright() as pw:
     check(wait_for(lambda: "答案" in a.inner_text(".word-card small")), "你畫我猜：全部猜對就公布答案")
     canvas_key = [k for k in (db(f"rooms/{code}/canvas") or {}).keys()]
     check(len(canvas_key) == 1, "你畫我猜：筆畫存在資料庫裡")
-    check(wait_for(lambda: "選一個題目" in "".join(p.inner_text("#app") for p in ps), 10000), "你畫我猜：換下一位選題目")
+    check(wait_for(lambda: "選擇一個題目" in "".join(p.inner_text("#app") for p in ps), 10000), "你畫我猜：換下一位選題目")
     check(wait_for(lambda: not (db(f"rooms/{code}/canvas") or {}), 5000), "你畫我猜：上一張畫自動從資料庫刪掉")
     for p in ps: p.close()
 
@@ -149,7 +149,7 @@ with sync_playwright() as pw:
     ps[1].screenshot(path=SHOTS + "t_guess.png", full_page=True)
     for i, p in enumerate(ps):
         p.fill("#tpText", f"我看到第{i}樣東西"); p.press("#tpText", "Enter")
-    check(wait_for(lambda: all("照著這段文字畫" in p.inner_text("#app") for p in ps)), "傳情畫意：猜完換照文字畫")
+    check(wait_for(lambda: all("依照這段文字畫" in p.inner_text("#app") for p in ps)), "傳情畫意：猜完換照文字畫")
     check("我看到第" in ps[0].inner_text(".word-card b"), "傳情畫意：看到上一棒寫的字")
     # 剩下四棒：畫、猜、畫、猜
     for r in range(4):
@@ -161,14 +161,14 @@ with sync_playwright() as pw:
             for i, p in enumerate(ps):
                 p.fill("#tpText", f"第{r}棒答案{i}"); p.click("[data-a=tpText]")
         a.wait_for_timeout(1200)
-    check(wait_for(lambda: "最一開始的題目" in a.inner_text("#app")), "傳情畫意：傳完進入播放")
+    check(wait_for(lambda: "最初的題目" in a.inner_text("#app")), "傳情畫意：傳完進入播放")
     ps[1].click("[data-a=tpNext]")
     check(wait_for(lambda: a.evaluate(INK) > 30 and "畫的" in ps[2].inner_text("#app")), "傳情畫意：翻頁後大家一起看到第一張圖")
     a.screenshot(path=SHOTS + "t_show.png", full_page=True)
     for _ in range(3 * 7):
         if ps[0].locator("[data-a=tpNext]").count():
             ps[0].click("[data-a=tpNext]"); ps[0].wait_for_timeout(250)
-    check(wait_for(lambda: "全部看完了" in a.inner_text("#app")), "傳情畫意：全部看完結束")
+    check(wait_for(lambda: "遊戲結束" in a.inner_text("#app")), "傳情畫意：全部看完結束")
     for p in ps: p.close()
     br.close()
 

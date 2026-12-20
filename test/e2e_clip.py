@@ -46,7 +46,7 @@ with sync_playwright() as pw:
 
     # ── 網路很慢：等他載好才播，兩個人都聽到整段 ──
     ps = setup("bingo", slow=5000); a, b = ps
-    check(wait_for(lambda: "弟弟" in a.inner_text(".timer-t") and "載好" in a.inner_text(".timer-t"), 6000), "有人網路慢：畫面寫在等誰把歌載好")
+    check(wait_for(lambda: "弟弟" in a.inner_text(".timer-t") and "載入歌曲" in a.inner_text(".timer-t"), 6000), "有人網路慢：畫面寫在等誰把歌載好")
     check(wait_for(lambda: room(a, "r.ms.step") == "reveal", 32000) and all(p.evaluate("__heard") > 11 for p in ps), "有人網路慢：兩個人都聽到整段")
     a.evaluate("__heard = 0"); b.evaluate("__heard = 0"); t0 = time.time()
     check(wait_for(lambda: room(a, "r.ms.ci") == 1 and room(a, "r.ms.step") == "reveal", 24000) and b.evaluate("__heard") > 11 and time.time() - t0 < 22, "第二首先偷偷下載好了，不用再等")

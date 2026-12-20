@@ -66,7 +66,7 @@ with sync_playwright() as pw:
 
     # ── 房主中途結束這一局 ──
     if a.locator("[data-a=abort]").count():
-        a.click("[data-a=abort]"); check("要結束這一局嗎" in a.inner_text("#app"), "房主結束這一局：先確認")
+        a.click("[data-a=abort]"); check("結束本局？" in a.inner_text("#app"), "房主結束這一局：先確認")
         a.click("[data-a=leaveNo]"); check(a.locator("[data-a=abort]").count() == 1, "按繼續玩就取消")
         a.click("[data-a=abort]"); a.click("[data-a=abortYes]")
         check(wait_for(lambda: all(p.locator(".lobby-code").count() for p in (a, b, c))), "房主結束這一局：大家一起回到等待室")

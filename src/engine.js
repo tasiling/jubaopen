@@ -18,9 +18,9 @@ const RELAY_REVEAL_SEC = 5;
 const ANSWER_REVEAL_SEC = 10; // 公布答案時要播原曲，停久一點
 // 猜歌：每個階段的選項數、片段長度、作答時間（從片段開始播算起）
 const GUESS = {
-  warm: { opts: 4, clip: 10, answer: 16, sub: "四選一，聽 10 秒，越快答對分數越高" },
-  heat: { opts: 4, clip: 7, answer: 12, sub: "片段縮短成 7 秒，錯的選項會出現同歌手的歌" },
-  final: { opts: 6, clip: 5, answer: 10, sub: "六選一、只聽 5 秒，大多是同一位歌手的歌" },
+  warm: { opts: 4, clip: 10, answer: 16, sub: "四選一，聆聽 10 秒，越快答對分數越高" },
+  heat: { opts: 4, clip: 7, answer: 12, sub: "片段縮短為 7 秒，錯誤選項會出現同一位歌手的歌" },
+  final: { opts: 6, clip: 5, answer: 10, sub: "六選一，僅聆聽 5 秒，選項多為同一位歌手的歌" },
 };
 const GUESS_LEVELS = {
   easy: { name: "簡單模式", phase: "warm" },
@@ -570,8 +570,8 @@ class Room {
     for (const p of this.players) this.draw(p, START_HAND);
     this.status = "playing";
     this.log = [];
-    this.addLog("遊戲開始！座位順序：" + this.players.map((p) => p.name).join(" → "));
-    this.banner = { seq: (this.banner ? this.banner.seq : 0) + 1, text: "暖身期", sub: "旋律或歌詞任一項過關就算唱對" };
+    this.addLog("遊戲開始。座位順序：" + this.players.map((p) => p.name).join(" → "));
+    this.banner = { seq: (this.banner ? this.banner.seq : 0) + 1, text: "暖身期", sub: "旋律或歌詞任一項過關即算唱對" };
     this.turnIdx = 0;
     this.startTurn();
   }
@@ -650,7 +650,7 @@ class Room {
         if (!this.discardPile.length) break;
         this.deck = shuffle(this.discardPile);
         this.discardPile = [];
-        this.addLog("牌堆用完，棄牌堆洗回牌堆");
+        this.addLog("牌堆已用完，將棄牌堆洗回牌堆");
       }
       p.hand.push(this.deck.pop());
     }
@@ -658,14 +658,14 @@ class Room {
 
   takeCard(p, cardId) {
     const i = p.hand.findIndex((c) => c.id === cardId);
-    if (i < 0) fail("手上沒有這張牌");
+    if (i < 0) fail("你的手牌中沒有這張牌");
     const [c] = p.hand.splice(i, 1);
     this.discardPile.push(c);
     return c;
   }
   takeType(p, type) {
     const c = p.hand.find((x) => x.type === type);
-    if (!c) fail("手上沒有" + CARD_NAMES[type]);
+    if (!c) fail("手牌中沒有" + CARD_NAMES[type]);
     return this.takeCard(p, c.id);
   }
   hasType(p, type) { return p.hand.some((c) => c.type === type); }
@@ -675,7 +675,7 @@ class Room {
     const p = this.current();
     this.stage = "play";
     this.draw(p, DRAW_N);
-    this.addLog("輪到 " + p.name + "（第 " + this.round + " 輪），抽兩張牌");
+    this.addLog("輪到 " + p.name + "（第 " + this.round + " 輪），抽取 2 張牌");
   }
 
   nextTurn() {
@@ -697,7 +697,7 @@ class Room {
     if (target === "warm" && this.players.some((p) => !p.alive)) target = "heat";
     if (PHASES[target].rank > PHASES[this.phase].rank) {
       this.phase = target;
-      const sub = target === "final" ? "旋律和歌詞兩項都要過關" : "比對門檻提高，作答時間縮短";
+      const sub = target === "final" ? "旋律與歌詞兩項都須過關" : "比對門檻提高，作答時間縮短";
       this.banner = { seq: (this.banner ? this.banner.seq : 0) + 1, text: PHASES[target].name, sub };
       this.addLog("進入" + PHASES[target].name + "！");
     }
@@ -711,23 +711,23 @@ class Room {
 
   play(pid, cardId, targetId) {
     this.requireTurn(pid);
-    if (this.stage !== "play") fail("現在是棄牌階段");
+    if (this.stage !== "play") fail("目前為棄牌階段");
     const p = this.player(pid);
     const card = p.hand.find((c) => c.id === cardId);
-    if (!card) fail("手上沒有這張牌");
+    if (!card) fail("你的手牌中沒有這張牌");
     if (card.type === "dodge") fail("閃只能在被音樂卡指定時使用");
     if (card.type === "peach") {
-      if (p.hp >= MAX_HP) fail("血量已滿，不能用桃");
+      if (p.hp >= MAX_HP) fail("血量已滿，無法使用桃");
       this.takeCard(p, cardId);
       p.hp++;
-      this.addLog(p.name + " 用了桃，回一滴血（剩 " + p.hp + " 滴）");
+      this.addLog(p.name + " 使用桃，回復 1 點血量（剩餘 " + p.hp + " 點）");
       return;
     }
     const t = this.player(targetId);
     if (!t || !t.alive || t.id === pid) fail("請選擇一位存活的對手");
     if (card.type === "singer") {
       const artists = this.singerArtists();
-      if (!artists.length) fail("曲庫裡沒有收錄三首以上歌曲的歌手，不能用歌手對決");
+      if (!artists.length) fail("曲庫中沒有收錄三首以上歌曲的歌手，無法使用歌手對決");
       this.takeCard(p, cardId);
       const artist = pick(artists);
       const total = this.artistSongs(artist).length;
@@ -738,7 +738,7 @@ class Room {
     this.takeCard(p, cardId);
     if (card.type === "music") {
       this.pending = { kind: "music", from: pid, target: t.id, step: "respond" };
-      this.addLog(p.name + " 對 " + t.name + " 出了音樂卡");
+      this.addLog(p.name + " 對 " + t.name + " 打出音樂卡");
     } else if (card.type === "duel") {
       this.pending = { kind: "duel", from: pid, target: t.id, turn: t.id, step: "pick", options: this.pickSongs(5), used: [] };
       this.addLog(p.name + " 對 " + t.name + " 發動兩軍對決");
@@ -751,11 +751,11 @@ class Room {
 
   endPlay(pid) {
     this.requireTurn(pid);
-    if (this.stage !== "play") fail("現在是棄牌階段");
+    if (this.stage !== "play") fail("目前為棄牌階段");
     const p = this.player(pid);
     if (p.hand.length > p.hp) {
       this.stage = "discard";
-      this.addLog(p.name + " 需要棄 " + (p.hand.length - p.hp) + " 張牌");
+      this.addLog(p.name + " 須棄置 " + (p.hand.length - p.hp) + " 張牌");
     } else {
       this.nextTurn();
     }
@@ -763,14 +763,14 @@ class Room {
 
   discard(pid, ids) {
     this.requireTurn(pid);
-    if (this.stage !== "discard") fail("現在不是棄牌階段");
+    if (this.stage !== "discard") fail("目前不是棄牌階段");
     const p = this.player(pid);
     const need = p.hand.length - p.hp;
     ids = Array.from(new Set(ids || []));
-    if (ids.length !== need) fail("請選 " + need + " 張牌棄掉");
-    for (const id of ids) if (!p.hand.some((c) => c.id === id)) fail("手上沒有這張牌");
+    if (ids.length !== need) fail("請選擇 " + need + " 張牌棄置");
+    for (const id of ids) if (!p.hand.some((c) => c.id === id)) fail("你的手牌中沒有這張牌");
     for (const id of ids) this.takeCard(p, id);
-    this.addLog(p.name + " 棄了 " + need + " 張牌");
+    this.addLog(p.name + " 棄置 " + need + " 張牌");
     this.nextTurn();
   }
 
@@ -838,12 +838,12 @@ class Room {
     if (Room.modes[this.mode]) { if (this.status === "playing") Room.modes[this.mode].timer(this, kind); return; }
     const pd = this.pending;
     if (kind === "grab") {
-      if (pd && pd.kind === "grab" && pd.step === "grab") { this.addLog("沒有人搶歌，搶歌結束"); this.endInteraction(null); }
+      if (pd && pd.kind === "grab" && pd.step === "grab") { this.addLog("無人搶歌，搶歌結束"); this.endInteraction(null); }
     } else if (kind === "sing") this.beginVote();
     else if (kind === "vote") this.tally();
     else if (kind === "dying") { if (pd && pd.kind === "dying") this.act(pd.order[pd.idx], "pass"); }
     else if (kind === "listen") { if (pd && pd.kind === "relay" && pd.step === "listen") this.openGrab(RELAY_GRAB_SEC); }
-    else if (kind === "rgrab") { if (pd && pd.kind === "relay" && pd.step === "grab") { this.addLog("沒有人搶唱"); this.reveal(); } }
+    else if (kind === "rgrab") { if (pd && pd.kind === "relay" && pd.step === "grab") { this.addLog("無人搶唱"); this.reveal(); } }
     else if (kind === "reveal") { if (pd && (pd.kind === "relay" || pd.kind === "guess") && pd.step === "reveal") this.nextQuestion(); }
     else if (kind === "gtime") { if (pd && pd.kind === "guess" && pd.step === "answer") this.guessReveal(); }
   }
@@ -951,7 +951,7 @@ class Room {
   markDead(sid, why) {
     const s = this.songs.find((x) => x.id === sid);
     this.deadSongs[sid] = why || "net";
-    if (s) this.addLog("〈" + s.title + "〉的原曲放不出來，換一首（不算錯過）");
+    if (s) this.addLog("〈" + s.title + "〉的原曲無法播放，換一首（不算錯過）");
     // Deezer 的試聽有地區限制：有人的地區不能聽，這個房間就都不要再用 Deezer 的歌
     if (!s || why !== "gone" || String(s.preview).indexOf("dz:") !== 0 || this.noDz) return;
     const isDz = (x) => String(x.preview).indexOf("dz:") === 0;
@@ -1115,7 +1115,7 @@ class Room {
     pd.contour = contour;
     let v = verdict(this.phase, { lyric, melody, short });
     if (singerKind && v === "fail") v = "vote";
-    const label = { pass: "判定唱對", fail: "判定唱錯", vote: "接近門檻，交給投票" }[v];
+    const label = { pass: "判定唱對", fail: "判定唱錯", vote: "接近門檻，交由投票判定" }[v];
     this.addLog("自動比對：" + (short ? "歌詞（" + note + "）" : pct(lyric, "歌詞")) + "、" + pct(melody, "旋律") + " → " + label);
     if (v === "vote") return this.beginVote();
     this.setResult(v, "auto");
@@ -1151,7 +1151,7 @@ class Room {
       if (pd.options.every((s) => pd.used.includes(s.id))) {
         pd.options = this.pickSongs(5);
         pd.used = [];
-        this.addLog("五首都唱完了，再發五首歌");
+        this.addLog("五首歌都已唱完，再發 5 首歌");
       }
     } else if (pd.kind === "grab") {
       const other = this.player(singer.id === pd.from ? pd.target : pd.from);
@@ -1164,7 +1164,7 @@ class Room {
       delete pd.sing; delete pd.scores; delete pd.contour; delete pd.ansPlayed;
       this.clearTimer();
       if (pd.usedTitles.length >= pd.total) {
-        this.addLog(pd.artist + " 在曲庫裡的歌全部唱完了，歌手對決平手結束");
+        this.addLog(pd.artist + " 在曲庫中的歌已全部唱完，歌手對決以平手結束");
         this.endInteraction(null);
       }
     }
@@ -1179,7 +1179,7 @@ class Room {
 
   hit(p) {
     p.hp--;
-    this.addLog(p.name + " 扣一滴血（剩 " + Math.max(p.hp, 0) + " 滴）");
+    this.addLog(p.name + " 失去 1 點血量（剩餘 " + Math.max(p.hp, 0) + " 點）");
     if (p.hp > 0) return;
     const len = this.players.length;
     const order = [];
@@ -1189,7 +1189,7 @@ class Room {
     }
     if (!order.length) return this.eliminate(p);
     this.pending = { kind: "dying", victim: p.id, order, idx: 0, step: "ask" };
-    this.addLog(p.name + " 瀕死！等待有人出桃救援");
+    this.addLog(p.name + " 瀕死，等待其他玩家打出桃救援");
     this.armDyingTimer();
   }
 
@@ -1201,14 +1201,14 @@ class Room {
     p.alive = false;
     for (const c of p.hand) this.discardPile.push(c);
     p.hand = [];
-    this.addLog(p.name + " 被淘汰了");
+    this.addLog(p.name + " 出局");
     const left = this.alive();
     if (left.length <= 1) {
       this.status = "ended";
       this.winnerId = left[0] ? left[0].id : null;
       this.clearTimer();
       this.pending = null;
-      this.addLog("遊戲結束！" + (left[0] ? left[0].name + " 獲勝" : ""));
+      this.addLog("遊戲結束" + (left[0] ? left[0].name + " 獲勝" : ""));
       return;
     }
     this.updatePhase();
@@ -1237,7 +1237,7 @@ class Room {
       if (a === "peach") {
         this.takeType(me, "peach");
         v.hp = 1;
-        this.addLog(me.name + " 出桃救了 " + v.name + (me.id === v.id ? "（自救）" : ""));
+        this.addLog(me.name + " 打出桃救援 " + v.name + (me.id === v.id ? "（自救）" : ""));
         this.clearTimer();
         this.pending = null;
         return this.postCheck();
@@ -1257,18 +1257,18 @@ class Room {
     }
 
     if (pd.step === "vote") {
-      if (a !== "vote") fail("現在是投票時間");
-      if (!pd.voters.includes(pid)) fail("你不在這次投票的名單裡");
+      if (a !== "vote") fail("目前為投票階段");
+      if (!pd.voters.includes(pid)) fail("你不在本次投票的名單中");
       pd.votes[pid] = !!data.ok;
       if (pd.voters.every((id) => id in pd.votes)) this.tally();
       return;
     }
 
     if (pd.step === "sing") {
-      if (pd.sing.singerId !== pid) fail("現在不是你唱");
+      if (pd.sing.singerId !== pid) fail("目前不是你演唱");
       if (a === "done") return data.analysis && typeof data.analysis === "object" ? this.autoJudge(data.analysis) : this.beginVote();
       if (a === "giveup") {
-        this.addLog(me.name + " 放棄這一題");
+        this.addLog(me.name + " 放棄本題");
         this.setResult("fail", "giveup");
         return this.resolveSing(false);
       }
@@ -1285,11 +1285,11 @@ class Room {
     }
 
     if (pd.kind === "music") {
-      if (pd.target !== pid) fail("不是你要回應");
+      if (pd.target !== pid) fail("不是由你回應");
       if (pd.step === "respond") {
         if (a === "dodge") {
           this.takeType(me, "dodge");
-          this.addLog(me.name + " 出閃，躲過了音樂卡");
+          this.addLog(me.name + " 打出閃，躲過音樂卡");
           return this.endInteraction(null);
         }
         if (a === "accept") {
@@ -1300,11 +1300,11 @@ class Room {
       }
       if (pd.step === "choose" && a === "choose") {
         const s = (pd.options || []).find((x) => x.id === data.songId);
-        if (!s) fail("請從五首歌裡選一首");
+        if (!s) fail("請從五首歌中選擇一首");
         return this.beginSing(pid, s);
       }
       if (pd.step === "choose" && a === "giveup") {
-        this.addLog(me.name + " 放棄這一題");
+        this.addLog(me.name + " 放棄本題");
         return this.endInteraction(me);
       }
       fail("無效的操作");
@@ -1314,7 +1314,7 @@ class Room {
       if (pd.turn !== pid) fail("尚未輪到你");
       if (a === "pick") {
         const s = pd.options.find((x) => x.id === data.songId);
-        if (!s || pd.used.includes(s.id)) fail("這首不能選");
+        if (!s || pd.used.includes(s.id)) fail("這首歌無法選擇");
         pd.used.push(s.id);
         return this.beginSing(pid, s);
       }
@@ -1328,7 +1328,7 @@ class Room {
     if (pd.kind === "grab") {
       if (a !== "grab") fail("無效的操作");
       if (pid !== pd.from && pid !== pd.target) fail("只有對決雙方可以搶歌");
-      if (pd.step !== "grab") fail("已經被搶走了");
+      if (pd.step !== "grab") fail("已被搶走");
       const s = pd.options.find((x) => x.id === data.songId);
       if (!s) fail("找不到這首歌");
       pd.grabber = pid;
@@ -1348,8 +1348,8 @@ class Room {
           const loose = list.filter((s) => names(s).some((t) => t.includes(input) || input.includes(t)));
           if (loose.length === 1) found = loose[0];
         }
-        if (!found) fail("曲庫裡找不到 " + pd.artist + " 的這首歌，請確認歌名");
-        if (pd.usedTitles.some((t) => norm(t) === norm(found.title))) fail("〈" + found.title + "〉已經唱過了");
+        if (!found) fail("曲庫中找不到 " + pd.artist + " 的這首歌，請確認歌名");
+        if (pd.usedTitles.some((t) => norm(t) === norm(found.title))) fail("〈" + found.title + "〉已唱過");
         return this.beginSing(pid, found, true);
       }
       if (a === "giveup") {
@@ -1372,8 +1372,8 @@ class Room {
     // 猜歌可以直接選難度：簡單＝整局暖身期、普通＝整局升溫期、困難＝整局決戰期；漸進＝由簡單到困難
     const lv = guess ? GUESS_LEVELS[this.settings.guessLevel] : null;
     this.phase = lv ? lv.phase : "warm";
-    this.addLog((guess ? "猜歌" : "接歌") + "開始！共 " + this.qTotal + " 題" + (lv ? "（" + lv.name + "）" : ""));
-    this.banner = { seq: (this.banner ? this.banner.seq : 0) + 1, text: lv ? lv.name : "暖身期", sub: guess ? GUESS[this.phase].sub : "旋律或歌詞任一項過關就算唱對" };
+    this.addLog((guess ? "猜歌" : "接歌") + "開始。共 " + this.qTotal + " 題" + (lv ? "（" + lv.name + "）" : ""));
+    this.banner = { seq: (this.banner ? this.banner.seq : 0) + 1, text: lv ? lv.name : "暖身期", sub: guess ? GUESS[this.phase].sub : "旋律或歌詞任一項過關即算唱對" };
     this.nextQuestion();
   }
   relayPhaseUpdate() {
@@ -1389,7 +1389,7 @@ class Room {
     }
     if (PHASES[target].rank > PHASES[this.phase].rank) {
       this.phase = target;
-      const sub = this.mode === "guess" ? GUESS[target].sub : target === "final" ? "旋律和歌詞兩項都要過關" : "比對門檻提高，作答時間縮短";
+      const sub = this.mode === "guess" ? GUESS[target].sub : target === "final" ? "旋律與歌詞兩項都須過關" : "比對門檻提高，作答時間縮短";
       this.banner = { seq: (this.banner ? this.banner.seq : 0) + 1, text: PHASES[target].name, sub };
       this.addLog("進入" + PHASES[target].name + "！");
     }
@@ -1428,14 +1428,14 @@ class Room {
   }
   relayGrab(pid) {
     const pd = this.pending;
-    if (pd.step !== "grab") fail(pd.step === "listen" ? "片段播完才能搶唱" : "已經有人搶到了");
+    if (pd.step !== "grab") fail(pd.step === "listen" ? "片段播放完畢後才能搶唱" : "已有玩家搶到");
     const p = this.player(pid);
     if (!p) fail("找不到玩家");
-    if (pd.tried.includes(pid)) fail("這題你已經唱過了");
+    if (pd.tried.includes(pid)) fail("本題你已唱過");
     const react = this.now() - pd.grabOpenAt;
     pd.potential = Math.round(500 + 500 * Math.max(0, 1 - react / pd.grabWindow));
     pd.grabber = pid;
-    this.addLog(p.name + " 搶到了！");
+    this.addLog(p.name + " 搶到演唱權");
     this.beginSing(pid, pd.song, false, true);
   }
   relayResult(ok, singer) {
@@ -1447,7 +1447,7 @@ class Room {
       this.scores[id] = (this.scores[id] || 0) + pts;
       this.streak[id] = (this.streak[id] || 0) + 1;
       pd.gain = { pid: id, pts };
-      this.addLog(singer.name + " 接對了，得 " + pts + " 分");
+      this.addLog(singer.name + " 接唱正確，得 " + pts + " 分");
       for (const p of this.players) if (p.id !== id) this.streak[p.id] = 0;
       return this.reveal();
     }
@@ -1457,7 +1457,7 @@ class Room {
     this.addLog(singer.name + " 唱錯，扣 200 分");
     const left = this.players.filter((p) => !pd.tried.includes(p.id));
     // 投票時大家已經看過答案，不能再重新搶
-    if (left.length && !pd.sawAnswer) { this.addLog("這題重新開放搶唱"); return this.openGrab(RELAY_REGRAB_SEC); }
+    if (left.length && !pd.sawAnswer) { this.addLog("本題重新開放搶唱"); return this.openGrab(RELAY_REGRAB_SEC); }
     this.reveal();
   }
   reveal() {
@@ -1475,7 +1475,7 @@ class Room {
     this.status = "ended";
     const rank = this.players.slice().sort((x, y) => (this.scores[y.id] || 0) - (this.scores[x.id] || 0));
     this.winnerId = rank[0] ? rank[0].id : null;
-    this.addLog((this.mode === "guess" ? "猜歌" : "接歌") + "結束！" + rank.map((p) => p.name + " " + (this.scores[p.id] || 0) + " 分").join("、"));
+    this.addLog((this.mode === "guess" ? "猜歌" : "接歌") + "結束" + rank.map((p) => p.name + " " + (this.scores[p.id] || 0) + " 分").join("、"));
   }
 
   // ── 猜歌模式 ──
@@ -1510,10 +1510,10 @@ class Room {
   }
   guessAnswer(pid, optId) {
     const pd = this.pending;
-    if (pd.step !== "answer") fail("這題已經結束了");
+    if (pd.step !== "answer") fail("本題已結束");
     if (!this.player(pid)) fail("找不到玩家");
-    if (this.now() < pd.openAt) fail("片段開始播之後才能作答");
-    if (pd.answers[pid]) fail("每題只能選一次");
+    if (this.now() < pd.openAt) fail("片段開始播放後才能作答");
+    if (pd.answers[pid]) fail("每題只能選擇一次");
     if (!pd.options.some((o) => o.id === optId)) fail("沒有這個選項");
     pd.answers[pid] = { opt: optId, t: this.now() - pd.openAt };
     const waiting = this.players.filter((p) => p.connected !== false && !pd.answers[p.id]);
@@ -1537,7 +1537,7 @@ class Room {
       results.push({ pid: p.id, opt: a ? a.opt : null, ok, pts, sec: a ? Math.round(a.t / 100) / 10 : null });
     }
     pd.results = results;
-    this.addLog("答案是〈" + pd.song.title + "〉" + (best ? "，" + best.name + " 最快答對（" + (best.t / 1000).toFixed(1) + " 秒）" : "，沒有人答對"));
+    this.addLog("答案是〈" + pd.song.title + "〉" + (best ? "，" + best.name + " 最快答對（" + (best.t / 1000).toFixed(1) + " 秒）" : "，無人答對"));
     this.reveal();
   }
 
