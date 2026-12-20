@@ -66,7 +66,7 @@ with sync_playwright() as pw:
     kname = k.get_attribute("data-v")
     k.click(); a.wait_for_timeout(200)
     sel = a.locator(".pc.sel").count()
-    check(sel >= 1 and "可以出" in a.inner_text(".pk-state"), f"大老二：按「{kname}」自動選好一組能出的牌（{sel} 張）")
+    check(sel >= 1 and "可以打出" in a.inner_text(".pk-state"), f"大老二：按「{kname}」自動選好一組能出的牌（{sel} 張）")
     if a.locator(".pk-pick .pk-k").first.inner_text().find("/") >= 0 and int(a.locator(".pk-pick .pk-k").first.inner_text().split("/")[-1]) > 1:
         before = sorted(a.evaluate("() => [...document.querySelectorAll('.pc.sel')].map(b => b.getAttribute('data-v'))"))
         a.locator(".pk-pick .pk-k").first.click(); a.wait_for_timeout(200)

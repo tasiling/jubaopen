@@ -305,7 +305,7 @@
     return ts.map(function (t) {
       var i = hand.indexOf(t);
       if (i < 0) i = hand.findIndex(function (x) { return same(x, t); });
-      if (i < 0) fail("手上沒有" + tname(t));
+      if (i < 0) fail("手牌中沒有" + tname(t));
       return hand.splice(i, 1)[0];
     });
   }
@@ -318,11 +318,11 @@
       name: TW ? "台灣麻將" : "日本麻將", minPlayers: 1, needsSongs: false,
       start: function (room) {
         var ms = room.ms, humans = shuffle(room.players.map(function (p) { return p.id; }));
-        if (humans.length > 4) fail("麻將最多 4 個人");
+        if (humans.length > 4) fail("麻將最多 4 位玩家");
         var want = Math.max(0, Math.min(3, Number(room.settings.bots) || 0)), bots = Math.min(want, 4 - humans.length);
         var n = humans.length + bots;
-        if (TW && n !== 4) fail("台灣麻將要 4 個位子，請加 " + (4 - humans.length) + " 位電腦玩家");
-        if (!TW && n < 3) fail("日本麻將至少要 3 個位子（三麻），請加電腦玩家");
+        if (TW && n !== 4) fail("台灣麻將須有 4 個位子，請加入 " + (4 - humans.length) + " 位電腦玩家");
+        if (!TW && n < 3) fail("日本麻將至少需要 3 個位子（三麻），請加入電腦玩家");
         ms.rule = rule; ms.sanma = !TW && n === 3; ms.n = n;
         ms.seats = humans.slice(); ms.botNames = {};
         var names = shuffle(BOT_NAMES.slice());
@@ -332,8 +332,8 @@
         ms.seats.forEach(function (id) { ms.score[id] = start; });
         ms.windRounds = TW ? Math.max(1, Math.min(4, Number(room.settings.questions) || 1)) : Math.max(1, Math.min(2, Number(room.settings.questions) || 1));
         ms.dealer = 0; ms.roundWind = 0; ms.handInRound = 1; ms.honba = 0; ms.lian = 0; ms.sticks = 0; ms.handNo = 0;
-        room.addLog((TW ? "台灣麻將開始！打 " + ms.windRounds + " 圈，底 " + MG.tw.base + " 台 " + MG.tw.tai : (ms.sanma ? "三人麻將" : "日本麻將") + "開始！" + (ms.windRounds === 1 ? "東風戰" : "半莊戰") + "，每人 " + start + " 點"));
-        bannerOf(room, TW ? "台灣麻將" : ms.sanma ? "三人麻將" : "日本麻將", TW ? "十六張，吃碰槓胡，自摸台數加起來！" : "立直、役、符…先胡先贏！");
+        room.addLog((TW ? "台灣麻將開始。共 " + ms.windRounds + " 圈，底 " + MG.tw.base + " 台 " + MG.tw.tai : (ms.sanma ? "三人麻將" : "日本麻將") + "開始。" + (ms.windRounds === 1 ? "東風戰" : "半莊戰") + "，每人 " + start + " 點"));
+        bannerOf(room, TW ? "台灣麻將" : ms.sanma ? "三人麻將" : "日本麻將", TW ? "十六張麻將，吃碰槓胡，累計台數。" : "立直、役、符，最先胡牌的玩家贏得本局。");
         this.startHand(room);
       },
       seatWind: function (ms, id) { return (ms.seats.indexOf(id) - ms.dealer + ms.n) % ms.n; },
@@ -420,16 +420,16 @@
         var ms = room.ms;
         if (a === "claim") return this.claimChoice(room, pid, String(d.choice || "pass"));
         if (a === "next") {
-          if (ms.step !== "result") fail("這一局還沒結束");
+          if (ms.step !== "result") fail("本局尚未結束");
           ms.ready = ms.ready || {}; ms.ready[pid] = true;
           if (ms.seats.every(function (id) { return isBot(id) || !room.player(id) || ms.ready[id]; })) { room.clearTimer(); return this.nextHand(room); }
           return;
         }
         if (ms.step !== "turn" || pid !== ms.turn) fail("尚未輪到你");
         var h = ms.hands[pid];
-        if (a === "tsumo") { if (!ms.opts.tsumo) fail("現在不能胡"); return this.win(room, pid, null, { tsumo: true }); }
+        if (a === "tsumo") { if (!ms.opts.tsumo) fail("目前無法胡牌"); return this.win(room, pid, null, { tsumo: true }); }
         if (a === "ankan") {
-          if (ms.opts.ankan.indexOf(d.tile) < 0) fail("不能暗槓這張");
+          if (ms.opts.ankan.indexOf(d.tile) < 0) fail("無法暗槓這張牌");
           var kt = removeTiles(h, [d.tile, d.tile, d.tile, d.tile]);
           ms.melds[pid].push({ type: "ankan", tiles: sortTiles(kt).reverse() });
           this.breakIppatsu(ms); ms.calls = true;
@@ -438,7 +438,7 @@
           return this.draw(room, pid, true);
         }
         if (a === "kakan") {
-          if (ms.opts.kakan.indexOf(d.tile) < 0) fail("不能加槓這張");
+          if (ms.opts.kakan.indexOf(d.tile) < 0) fail("無法加槓這張牌");
           var kk = removeTiles(h, [d.tile])[0];
           var m = ms.melds[pid].filter(function (x) { return x.type === "pon" && same(x.tiles[0], d.tile); })[0];
           m.type = "kakan"; m.tiles.push(kk);
@@ -448,10 +448,10 @@
         }
         if (a === "discard") {
           var t = d.tile;
-          if (h.indexOf(t) < 0) fail("你手上沒有這張");
-          if (ms.riichi[pid] && t !== ms.drawn) fail("立直後只能打摸到的牌");
+          if (h.indexOf(t) < 0) fail("你的手牌中沒有這張牌");
+          if (ms.riichi[pid] && t !== ms.drawn) fail("立直後只能打出摸到的牌");
           var riichi = !!d.riichi;
-          if (riichi && (!ms.opts.riichi || ms.opts.riichi.indexOf(t) < 0)) fail("打這張不會聽牌，不能立直");
+          if (riichi && (!ms.opts.riichi || ms.opts.riichi.indexOf(t) < 0)) fail("打出這張牌無法聽牌，不能立直");
           h.splice(h.indexOf(t), 1);
           ms.hands[pid] = sortTiles(h);
           if (ms.riichi[pid]) ms.riichi[pid].ippatsu = false;
@@ -460,7 +460,7 @@
           ms.lastDisc = pid;
           if (riichi) ms.pendingRiichi = { pid: pid, double: !ms.calls && ms.disc[pid] === 0 };
           ms.disc[pid]++;
-          say(room, nm(room, pid) + (riichi ? "：「立直！」打 " : " 打 ") + tname(t));
+          say(room, nm(room, pid) + (riichi ? "：「立直！」打出 " : " 打 ") + tname(t));
           return this.offer(room, pid, t, false);
         }
         fail("無效的操作");
@@ -524,13 +524,13 @@
       },
       claimChoice: function (room, pid, choice) {
         var ms = room.ms, C = ms.claim;
-        if (ms.step !== "claim" || !C || !C.opts[pid]) fail("現在沒有可以吃碰的牌");
-        if (C.choice[pid]) fail("你已經選過了");
+        if (ms.step !== "claim" || !C || !C.opts[pid]) fail("目前沒有可以吃碰的牌");
+        if (C.choice[pid]) fail("你已選擇過");
         var o = C.opts[pid];
-        if (choice === "ron" && !o.ron) fail("不能胡這張");
-        if (choice === "pon" && !o.pon) fail("不能碰");
-        if (choice === "kan" && !o.kan) fail("不能槓");
-        if (choice.indexOf("chi:") === 0 && !(o.chi || []).some(function (p) { return "chi:" + p.join(",") === choice; })) fail("不能這樣吃");
+        if (choice === "ron" && !o.ron) fail("無法胡這張牌");
+        if (choice === "pon" && !o.pon) fail("無法碰");
+        if (choice === "kan" && !o.kan) fail("無法槓");
+        if (choice.indexOf("chi:") === 0 && !(o.chi || []).some(function (p) { return "chi:" + p.join(",") === choice; })) fail("無法以此方式吃牌");
         C.choice[pid] = choice;
         if (Object.keys(C.opts).every(function (id) { return C.choice[id]; })) this.settleClaim(room);
       },
@@ -563,7 +563,7 @@
         var tiles = ms.hands[id].slice();
         if (!tsumo) tiles.push(win);
         var ev = how.eight ? { tai: 8, yaku: [["八仙過海", 8]] } : this.evalWin(room, id, tiles, win, this.ctx(room, id, tsumo, { chankan: !!how.chankan }));
-        if (!ev) fail("不能胡");
+        if (!ev) fail("無法胡牌");
         var dealerId = ms.seats[ms.dealer], pay = {};
         ms.seats.forEach(function (s) { pay[s] = 0; });
         var others = ms.seats.filter(function (s) { return s !== id; });
@@ -582,7 +582,7 @@
         ms.result = { kind: "win", winner: id, from: from || null, tile: win, tsumo: tsumo, yaku: ev.yaku, han: ev.han || 0, fu: ev.fu || 0, tai: ev.tai || 0, yakuman: ev.yakuman || 0,
           pay: pay, hand: sortTiles(rest), melds: ms.melds[id], flowers: ms.flowers[id], dealerTai: TW && (id === dealerId || from === dealerId || tsumo) ? 1 + 2 * ms.lian : 0 };
         var desc = TW ? ev.tai + " 台" : ev.yakuman ? (ev.yakuman > 1 ? ev.yakuman + " 倍役滿" : "役滿") : ev.han + " 翻 " + ev.fu + " 符";
-        say(room, nm(room, id) + (how.eight ? " 八仙過海！" : tsumo ? " 自摸 " + tname(win) : " 胡了 " + nm(room, from) + " 打的 " + tname(win)) + "（" + desc + "：" + ev.yaku.map(function (y) { return y[0]; }).join("、") + "）");
+        say(room, nm(room, id) + (how.eight ? " 八仙過海" : tsumo ? " 自摸 " + tname(win) : " 胡 " + nm(room, from) + " 打出的 " + tname(win)) + "（" + desc + "：" + ev.yaku.map(function (y) { return y[0]; }).join("、") + "）");
         this.endHand(room, id === dealerId, false);
       },
       exhausted: function (room) {
@@ -599,7 +599,7 @@
           }
         }
         ms.result = { kind: "draw", tenpai: ten, pay: pay };
-        say(room, "流局" + (!TW ? (ten.length ? "，聽牌：" + ten.map(function (s) { return nm(room, s); }).join("、") : "，大家都沒聽牌") : ""));
+        say(room, "流局" + (!TW ? (ten.length ? "，聽牌：" + ten.map(function (s) { return nm(room, s); }).join("、") : "，無人聽牌") : ""));
         var dealerTen = TW || ten.indexOf(ms.seats[ms.dealer]) >= 0;
         this.endHand(room, dealerTen, true);
       },
@@ -614,7 +614,7 @@
       sync: function (room) { var ms = room.ms; ms.seats.forEach(function (id) { if (!isBot(id)) room.scores[id] = ms.score[id]; }); },
       nextHand: function (room) {
         var ms = room.ms, N = ms.next;
-        if (!TW && ms.seats.some(function (s) { return ms.score[s] < 0; })) return this.finish(room, "有人被擊飛了！");
+        if (!TW && ms.seats.some(function (s) { return ms.score[s] < 0; })) return this.finish(room, "有玩家被擊飛");
         if (N.stay) { if (TW) ms.lian++; else ms.honba++; }
         else {
           ms.lian = 0; ms.honba = N.draw ? ms.honba + 1 : 0;
@@ -633,7 +633,7 @@
         ms.final = { winners: tops.map(function (id) { return nm(room, id); }), unit: TW ? "分" : "點", rank: rank.map(function (id) { return { name: nm(room, id), score: ms.score[id], bot: isBot(id) }; }) };
         room.clearTimer(); room.status = "ended"; ms.step = "over";
         room.winnerId = tops.filter(function (id) { return !isBot(id); })[0] || null;
-        room.addLog((why ? why : "") + "對局結束，" + ms.final.winners.join("、") + " 獲勝！");
+        room.addLog((why ? why : "") + "對局結束，" + ms.final.winners.join("、") + " 獲勝");
       },
       // ── 電腦 ──
       discardValue: function (h, t, ms, id) {

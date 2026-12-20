@@ -23,15 +23,15 @@
     quiz: { name: "音樂快問快答", group: "listen", min: 1, songs: true, counts: [10, 15, 20], label: "題數", unit: " 題", desc: "從曲庫自動出四選一的題目：誰唱的、哪一年、哪部劇的歌、聽片段猜歌手、這句歌詞出自哪首。越快答對分數越高。" },
     fill: { name: "歌詞填空", group: "listen", min: 1, songs: true, counts: [10, 15], label: "題數", unit: " 題", desc: "真正的歌詞挖掉幾個字，打出缺的字；越後面挖越多。只出華語和英文歌。" },
     bingo: { name: "音樂賓果", group: "listen", min: 1, songs: true, counts: [1, 2, 10], countLabels: { 1: "一條線", 2: "兩條線", 10: "全滿" }, label: "勝利條件", unit: "", desc: "每人一張 4×4 的歌名賓果卡，放歌時不顯示歌名，聽出來而且卡上有就點；點錯會鎖住一首歌的時間。" },
-    big2: { name: "大老二", group: "poker", min: 1, max: 4, seats: [3, 4], songs: false, counts: [1, 3, 5], label: "局數", unit: " 局", desc: "台灣規則：3 最小、2 最大，花色黑桃＞紅心＞方塊＞梅花。牌型有單張、一對、順子、葫蘆、鐵支、同花順，鐵支和同花順可以壓單張和一對。拿到梅花 3 的人先出，先出完牌的人贏，其他人照剩下的張數付分。3 個位子時每人 17 張。" },
-    sevens: { name: "牌七", group: "poker", min: 1, max: 4, seats: [2, 4], songs: false, counts: [1, 3, 5], label: "局數", unit: " 局", desc: "拿到黑桃 7 的人先出。輪到你時，有能接的牌就一定要出（7 開新的一排，或接在上下一張），沒有就蓋一張牌。出完後蓋牌的點數就是扣分，扣最少的人贏。" },
-    fishing: { name: "撿紅點", group: "poker", min: 1, max: 4, seats: [2, 4], songs: false, counts: [1, 3, 5], label: "局數", unit: " 局", desc: "出一張手牌吃海底：A～9 湊成 10，10～K 要同點數。出完再翻一張牌堆，一樣能吃就吃。紅色牌有分（A 20、9～K 10、2～8 照點數），黑桃 A 30、梅花 A 40。分數和標準分比，高的賺。" },
-    chinese: { name: "十三支", group: "poker", min: 1, max: 4, seats: [2, 4], songs: false, counts: [3, 5, 10], label: "局數", unit: " 局", desc: "13 張排成頭道 3 張、中道 5 張、尾道 5 張，要尾 ≥ 中 ≥ 頭。和每位對手逐道比大小，三道全贏是打槍（加倍），打槍所有人是全壘打。有自動排牌可以幫忙。" },
-    holdem: { name: "德州撲克", group: "poker", min: 1, max: 8, seats: [2, 8], songs: false, counts: [10, 15, 25], label: "手數", unit: " 手", desc: "每人 1000 籌碼、盲注 10／20。兩張底牌加五張公牌湊最好的五張，翻牌前、翻牌、轉牌、河牌各一輪下注：棄牌、過牌、跟注、加注或全下。打完設定的手數，籌碼最多的人贏。" },
-    blackjack: { name: "21 點", group: "poker", min: 1, max: 7, songs: false, counts: [5, 8, 12], label: "局數", unit: " 局", desc: "跟莊家比誰接近 21 點，超過就爆。A 算 1 或 11，J/Q/K 算 10，兩張 21 點是黑傑克贏 1.5 倍；前兩張可以加倍。莊家可以是電腦，或大家輪流當。" },
-    mjtw: { name: "台灣麻將", group: "mahjong", min: 1, max: 4, seats: [4, 4], songs: false, counts: [1, 2, 4], countLabels: { 1: "一圈", 2: "兩圈", 4: "四圈" }, label: "圈數", unit: "", desc: "台灣十六張：湊成五組加一對就胡。可以吃（只能吃上家的牌）、碰、槓，摸到花牌要補花。胡牌照台數算：底 50、每台 20，莊家和連莊另外加台；流局莊家連莊。不夠 4 個人就加電腦補位。" },
-    mjjp: { name: "日本麻將", group: "mahjong", min: 1, max: 4, seats: [3, 4], songs: false, counts: [1, 2], countLabels: { 1: "東風戰", 2: "半莊戰" }, label: "長度", unit: "", desc: "日本立直麻將：四組加一對，而且至少要有一個「役」才能胡（門清聽牌可以喊立直）。有寶牌、裏寶牌、一發，打過的牌不能榮和（振聽）。每人 25000 點，照翻數和符數算點。三個位子時是三麻：拿掉二到八萬、不能吃，每人 35000 點。" },
-    tenhalf: { name: "10 點半", group: "poker", min: 1, max: 7, songs: false, counts: [5, 8, 12], label: "局數", unit: " 局", desc: "跟莊家比誰接近十點半，J/Q/K 算半點，超過就爆。第一張是暗牌。十點半贏 2 倍、五小（五張沒爆）3 倍、人五小 5 倍，平手算莊家贏。莊家可以是電腦，或大家輪流當。" },
+    big2: { name: "大老二", group: "poker", min: 1, max: 4, seats: [3, 4], songs: false, counts: [1, 3, 5], label: "局數", unit: " 局", desc: "台灣規則：3 最小，2 最大，花色黑桃＞紅心＞方塊＞梅花。牌型有單張、一對、順子、葫蘆、鐵支、同花順，鐵支和同花順可以壓過單張和一對。持有梅花 3 的玩家先出牌，最先出完手牌的玩家獲勝，其他玩家依剩餘張數支付分數。3 個位子時每人 17 張。" },
+    sevens: { name: "牌七", group: "poker", min: 1, max: 4, seats: [2, 4], songs: false, counts: [1, 3, 5], label: "局數", unit: " 局", desc: "持有黑桃 7 的玩家先出牌。輪到你時，有可接的牌就必須打出（7 可以開新的一排，或接在上一張、下一張），沒有則蓋 1 張牌。牌出完後，蓋牌的點數即為扣分，扣分最少的玩家獲勝。" },
+    fishing: { name: "撿紅點", group: "poker", min: 1, max: 4, seats: [2, 4], songs: false, counts: [1, 3, 5], label: "局數", unit: " 局", desc: "打出 1 張手牌吃海底的牌：A～9 湊成 10，10～K 須同點數。出牌後再翻開牌堆的 1 張牌，同樣可以吃就吃。紅色牌有分數（A 20、9～K 10、2～8 依點數），黑桃 A 30、梅花 A 40。分數與標準分比較，高於標準分即贏分。" },
+    chinese: { name: "十三支", group: "poker", min: 1, max: 4, seats: [2, 4], songs: false, counts: [3, 5, 10], label: "局數", unit: " 局", desc: "13 張牌排成頭道 3 張、中道 5 張、尾道 5 張，須符合尾道 ≥ 中道 ≥ 頭道。與每位對手逐道比較大小，三道全贏稱為打槍（加倍），對所有玩家打槍稱為全壘打。可以使用自動排牌。" },
+    holdem: { name: "德州撲克", group: "poker", min: 1, max: 8, seats: [2, 8], songs: false, counts: [10, 15, 25], label: "手數", unit: " 手", desc: "每人 1000 籌碼，盲注 10／20。以 2 張底牌加 5 張公牌組成最佳的 5 張牌，翻牌前、翻牌、轉牌、河牌各進行一輪下注：棄牌、過牌、跟注、加注或全下。進行完設定的手數後，籌碼最多的玩家獲勝。" },
+    blackjack: { name: "21 點", group: "poker", min: 1, max: 7, songs: false, counts: [5, 8, 12], label: "局數", unit: " 局", desc: "與莊家比較誰接近 21 點，超過即爆牌。A 算 1 或 11，J/Q/K 算 10，起始 2 張即為 21 點稱為黑傑克，贏 1.5 倍；持有 2 張牌時可以加倍。莊家可以由電腦擔任，或由玩家輪流擔任。" },
+    mjtw: { name: "台灣麻將", group: "mahjong", min: 1, max: 4, seats: [4, 4], songs: false, counts: [1, 2, 4], countLabels: { 1: "一圈", 2: "兩圈", 4: "四圈" }, label: "圈數", unit: "", desc: "台灣十六張：湊成五組加一對即可胡牌。可以吃（只能吃上家的牌）、碰、槓，摸到花牌須補花。胡牌依台數計算：底 50，每台 20，莊家與連莊另外加台；流局時莊家連莊。不足 4 位玩家時以電腦補位。" },
+    mjjp: { name: "日本麻將", group: "mahjong", min: 1, max: 4, seats: [3, 4], songs: false, counts: [1, 2], countLabels: { 1: "東風戰", 2: "半莊戰" }, label: "長度", unit: "", desc: "日本立直麻將：四組加一對，而且至少須有一個「役」才能胡牌（門清聽牌時可以宣告立直）。有寶牌、裏寶牌、一發，打過的牌不能榮和（振聽）。每人 25000 點，依翻數和符數計算點數。3 個位子時為三麻：移除二到八萬、不能吃，每人 35000 點。" },
+    tenhalf: { name: "10 點半", group: "poker", min: 1, max: 7, songs: false, counts: [5, 8, 12], label: "局數", unit: " 局", desc: "與莊家比較誰接近十點半，J/Q/K 算半點，超過即爆牌。第一張為暗牌。十點半贏 2 倍、五小（5 張未爆牌）3 倍、人五小 5 倍，平手由莊家獲勝。莊家可以由電腦擔任，或由玩家輪流擔任。" },
     abraca: { name: "出包魔法師", group: "cards", min: 2, max: 5, songs: false, desc: "每位玩家面前有 5 顆咒語石，其他人都看得到，只有自己看不到。玩家在自己的回合宣告一個咒語（1～8 號），面前有該咒語石即施放成功，可以繼續宣告相同或更大的號碼；宣告錯誤失去 1 點生命（宣告古代巨龍錯誤須擲骰失去生命）。打倒對手得 3 分、其他存活玩家得 1 分；一次用完咒語石也得 3 分。最先達到 8 分的玩家獲勝。" },
     clues13: { name: "13道線索", group: "cards", min: 2, max: 6, songs: false, desc: "每位玩家選擇人物、地點、兇器各 1 張交給下一位玩家作為案件；你看得到其他人的案件，但看不到自己的。向其他玩家提問（例如「你看到幾張紅色？」「幾位女性？」）、查看線人牌，推理出自己的 3 張牌，最先指控正確的玩家獲勝。被提問越多次的玩家，下回合的行動越多。" },
     mystery: { name: "眾說紛雲", group: "cards", min: 1, max: 8, songs: false, alt: "各自調查", desc: "各自調查：推理案件。四位客人、四件物件，找出兇手、動機、物件和案發地點。所有玩家調查同一個案件、各自取得線索，花費越少、指控越準確，評級越高。每局都是新案件。" },
@@ -2225,33 +2225,33 @@
     if (P.step === "result" && P.result) {
       var R = P.result;
       if (R.kind === "win") {
-        h += '<div class="head">' + (R.tile ? N(R.winner) + (R.tsumo ? " 自摸！" : " 胡了！") : N(R.winner) + " 八仙過海！") + "</div>";
+        h += '<div class="head">' + (R.tile ? N(R.winner) + (R.tsumo ? " 自摸" : " 胡牌") : N(R.winner) + " 八仙過海") + "</div>";
         if (R.tile && !R.tsumo) h += '<div class="muted small-t" style="text-align:center">' + N(R.from) + " 放槍</div>";
         h += '<div class="mj-win"><div class="mj-hand">' + mtRow(R.hand, "sm") + (R.tile ? '<span class="gap"></span>' + mt(R.tile, null, "sm win") : "") + '</div><div class="mj-hand">' + mjMelds(R.melds, "xs") + (R.flowers && R.flowers.length ? '<span class="mj-meld">' + mtRow(R.flowers) + "</span>" : "") + "</div></div>";
         var unit = TW ? " 台" : " 翻";
-        h += '<div class="mj-yaku">' + (TW && !R.yaku.length ? "<div><span>屁胡（沒有台）</span><b>0 台</b></div>" : "") + R.yaku.map(function (y) { return "<div><span>" + esc(y[0]) + "</span><b>" + (R.yakuman ? "役滿" : y[1] + unit) + "</b></div>"; }).join("") +
+        h += '<div class="mj-yaku">' + (TW && !R.yaku.length ? "<div><span>屁胡（無台）</span><b>0 台</b></div>" : "") + R.yaku.map(function (y) { return "<div><span>" + esc(y[0]) + "</span><b>" + (R.yakuman ? "役滿" : y[1] + unit) + "</b></div>"; }).join("") +
           (R.dealerTai ? "<div><span>莊家" + (P.lian ? "（連 " + P.lian + "）" : "") + "</span><b>" + R.dealerTai + " 台</b></div>" : "") +
           '<div class="tot"><span>合計</span><b>' + (TW ? (R.tai + (R.dealerTai || 0)) + " 台" : R.yakuman ? (R.yakuman > 1 ? R.yakuman + " 倍役滿" : "役滿") : R.han + " 翻 " + R.fu + " 符") + "</b></div></div>";
       } else {
         h += '<div class="head">流局</div>';
-        if (!TW) h += '<div class="muted small-t" style="text-align:center">' + (R.tenpai.length ? "聽牌：" + R.tenpai.map(N).join("、") : "大家都沒聽牌") + "</div>";
-        else h += '<div class="muted small-t" style="text-align:center">牌摸完了，莊家連莊</div>';
+        if (!TW) h += '<div class="muted small-t" style="text-align:center">' + (R.tenpai.length ? "聽牌：" + R.tenpai.map(N).join("、") : "無人聽牌") + "</div>";
+        else h += '<div class="muted small-t" style="text-align:center">牌已摸完，莊家連莊</div>';
       }
       h += '<div class="mj-pay">' + P.seats.map(function (id) { var v = R.pay[id] || 0; return '<div class="' + (v > 0 ? "up" : v < 0 ? "down" : "") + '"><span>' + N(id) + (id === me ? "（你）" : "") + "</span><b>" + (v > 0 ? "+" : "") + v + "</b><small>" + P.score[id] + "</small></div>"; }).join("") + "</div>";
-      if (P.reveal) h += '<details class="mj-reveal"><summary>看大家的牌</summary>' + P.seats.map(function (id) { return '<div class="mj-hand"><small>' + N(id) + "</small>" + mtRow(P.reveal[id] || []) + mjMelds(P.melds[id] || []) + "</div>"; }).join("") + "</details>";
+      if (P.reveal) h += '<details class="mj-reveal"><summary>查看所有玩家的牌</summary>' + P.seats.map(function (id) { return '<div class="mj-hand"><small>' + N(id) + "</small>" + mtRow(P.reveal[id] || []) + mjMelds(P.melds[id] || []) + "</div>"; }).join("") + "</details>";
       h += timerBar();
-      if (seated) { var ready = (P.ready || []).indexOf(me) >= 0; h += '<div class="row" style="justify-content:center"><button class="btn primary" data-a="mjNext"' + (ready ? " disabled" : "") + ">" + (ready ? "等其他人…" : "下一局 ▶") + "</button></div>"; }
+      if (seated) { var ready = (P.ready || []).indexOf(me) >= 0; h += '<div class="row" style="justify-content:center"><button class="btn primary" data-a="mjNext"' + (ready ? " disabled" : "") + ">" + (ready ? "等待其他玩家…" : "下一局 ▶") + "</button></div>"; }
       return h;
     }
     // 牌桌資訊
     var info = esc(P.label) + "・莊家 " + N(P.dealer) + "・剩 " + P.wall + " 張";
     h += '<div class="mj-info"><span>' + info + (P.sticks ? "・立直棒 " + P.sticks : "") + "</span></div>";
-    if (!TW) h += '<div class="mj-dora"><div class="md-col"><small>寶牌指示牌</small><div class="md-tiles">' + P.dora.map(function (t) { return mt(t, null, "sm ind"); }).join("") + '</div></div><span class="md-arrow">➜</span><div class="md-col"><small>這局的寶牌</small><div class="md-tiles">' + (P.doraNext || []).map(function (t) { return mt(t, null, "sm"); }).join("") + '</div></div><div class="md-note">赤五也是寶牌<br>手上的寶牌有金色記號</div></div>';
+    if (!TW) h += '<div class="mj-dora"><div class="md-col"><small>寶牌指示牌</small><div class="md-tiles">' + P.dora.map(function (t) { return mt(t, null, "sm ind"); }).join("") + '</div></div><span class="md-arrow">➜</span><div class="md-col"><small>本局的寶牌</small><div class="md-tiles">' + (P.doraNext || []).map(function (t) { return mt(t, null, "sm"); }).join("") + '</div></div><div class="md-note">赤五也是寶牌<br>手牌中的寶牌有金色標記</div></div>';
     // 提示
     var C = P.claim, head;
-    if (C && C.mine && !C.chosen) head = N(C.from) + (C.kakan ? " 加槓 " : " 打出 ") + mjName(C.tile) + "，你要嗎？";
-    else if (C) head = (C.mine ? "等其他人決定…" : N(C.from) + " 打出 " + mjName(C.tile) + "…");
-    else if (mine) head = O.locked ? "已立直：只能打摸到的牌" : mjRiichi ? "立直：選一張打出去（發亮的牌才會聽牌）" : O.tsumo ? "可以自摸了！" : "輪到你：點一張牌，再點一次打出";
+    if (C && C.mine && !C.chosen) head = N(C.from) + (C.kakan ? " 加槓 " : " 打出 ") + mjName(C.tile) + "，是否要這張牌？";
+    else if (C) head = (C.mine ? "等待其他玩家決定…" : N(C.from) + " 打出 " + mjName(C.tile) + "…");
+    else if (mine) head = O.locked ? "已立直：只能打出摸到的牌" : mjRiichi ? "立直：選擇 1 張牌打出（亮起的牌才會聽牌）" : O.tsumo ? "可以自摸" : "輪到你：點選 1 張牌，再點選一次即打出";
     else head = P.turn ? "輪到 " + N(P.turn) : "";
     h += '<div class="head">' + head + "</div>";
     if (C && C.mine && !C.chosen) {
@@ -2346,7 +2346,7 @@
   function hsHand(kind, cards, cardFn) {
     return '<div class="pc-hand">' + hsGroups(kind, cards).map(function (g) { return '<span class="pc-grp">' + g.map(cardFn).join("") + "</span>"; }).join("") + "</div>";
   }
-  var PK_PICK_TIP = '<small class="muted">每按一次換下一組</small>';
+  var PK_PICK_TIP = '<small class="muted">每點選一次即切換至下一組</small>';
 
   // ── 大老二 ──
   var b2Sel = [], b2Key = null, b2Pick = { kind: null, i: 0 }, b2Cache = { key: null, opts: null };
@@ -2378,26 +2378,26 @@
     if (key !== b2Key) { b2Sel = []; b2Key = key; b2Pick = { kind: null, i: 0 }; }
     if (P.step === "roundEnd" && P.roundEnd) {
       var R = P.roundEnd;
-      h += cgHead(P, false, N(R.win) + " 出完了！+" + R.gain);
-      h += '<div class="feed">' + R.detail.map(function (x) { return "<div>" + N(x.id) + " 剩 " + x.left + " 張，付 " + x.pay + "</div>"; }).join("") + "</div>" + timerBar();
+      h += cgHead(P, false, N(R.win) + " 出完手牌 +" + R.gain);
+      h += '<div class="feed">' + R.detail.map(function (x) { return "<div>" + N(x.id) + " 剩 " + x.left + " 張，支付 " + x.pay + "</div>"; }).join("") + "</div>" + timerBar();
       return h;
     }
-    h += cgHead(P, mine, mine && P.first ? "輪到你：第一手要包含梅花 3" : mine && !P.table ? "輪到你：重新出牌，什麼牌型都可以" : null);
+    h += cgHead(P, mine, mine && P.first ? "輪到你：第一手須包含梅花 3" : mine && !P.table ? "輪到你：重新出牌，可打出任何牌型" : null);
     h += cgSeats(P, function (id) { return '<small>剩 ' + P.counts[id] + " 張・" + P.score[id] + " 分</small>"; });
-    h += '<div class="cg-table">' + (P.table ? '<div class="muted small-t">' + N(P.table.by) + " 出的" + esc(P.table.kind) + "</div>" + pcRow(P.table.cards, "big") : '<div class="muted">桌上沒有牌</div>') + "</div>";
+    h += '<div class="cg-table">' + (P.table ? '<div class="muted small-t">' + N(P.table.by) + " 出的" + esc(P.table.kind) + "</div>" + pcRow(P.table.cards, "big") : '<div class="muted">桌面上沒有牌</div>') + "</div>";
     h += cgLast(P) + timerBar();
-    h += '<div class="muted small-t">你的手牌（點牌選取，可以多選）</div>' + hsBar("big2") + hsHand("big2", P.hand, function (c) { return pc(c, 'data-a="b2Sel" data-v="' + c + '"', b2Sel.indexOf(c) >= 0 ? "sel" : ""); });
+    h += '<div class="muted small-t">你的手牌（點選牌以選取，可多選）</div>' + hsBar("big2") + hsHand("big2", P.hand, function (c) { return pc(c, 'data-a="b2Sel" data-v="' + c + '"', b2Sel.indexOf(c) >= 0 ? "sel" : ""); });
     if (mine) {
       var opts = b2Options(P), has = B2_KINDS.filter(function (k) { return opts[k[0]] && opts[k[0]].length; });
-      h += '<div class="pk-pick"><small>挑牌型' + (P.table ? "（壓得過的）" : "") + "</small>" + (has.length ? has.map(function (k) {
+      h += '<div class="pk-pick"><small>選擇牌型' + (P.table ? "（可壓過桌面的）" : "") + "</small>" + (has.length ? has.map(function (k) {
         var n = opts[k[0]].length, on = b2Pick.kind === k[0];
         return '<button class="pk-k' + (on ? " on" : "") + '" data-a="b2Kind" data-v="' + k[0] + '">' + k[1] + "<small>" + (on ? b2Pick.i + 1 + "/" + n : n) + "</small></button>";
-      }).join("") + (has.some(function (k) { return opts[k[0]].length > 1; }) ? PK_PICK_TIP : "") : '<small class="muted">沒有壓得過的牌，只能過</small>') + "</div>";
+      }).join("") + (has.some(function (k) { return opts[k[0]].length > 1; }) ? PK_PICK_TIP : "") : '<small class="muted">沒有可壓過桌面的牌，只能過</small>') + "</div>";
     }
     if (b2Sel.length) {
       var st = window.MK_CARDS.b2type(b2Sel), tt2 = P.table ? window.MK_CARDS.b2type(P.table.cards) : null, kn = st && B2_KINDS.filter(function (k) { return k[0] === st.kind; })[0];
       var ok2 = st && (!tt2 || window.MK_CARDS.b2beats(st, tt2)) && (!P.first || b2Sel.indexOf("C3") >= 0);
-      h += '<div class="pk-state ' + (ok2 ? "ok" : "bad") + '">已選 ' + b2Sel.length + " 張：" + (!st ? "不是合法的牌型" : kn[1] + (ok2 ? "，可以出" : P.first && b2Sel.indexOf("C3") < 0 ? "，第一手要有梅花 3" : "，壓不過桌上的牌")) + "</div>";
+      h += '<div class="pk-state ' + (ok2 ? "ok" : "bad") + '">已選 ' + b2Sel.length + " 張：" + (!st ? "不是合法的牌型" : kn[1] + (ok2 ? "，可以打出" : P.first && b2Sel.indexOf("C3") < 0 ? "，第一手須包含梅花 3" : "，無法壓過桌面上的牌")) + "</div>";
     }
     if (mine) h += '<div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn primary" data-a="b2Play"' + (b2Sel.length ? "" : " disabled") + ">出牌（" + b2Sel.length + " 張）</button>" + (P.table ? '<button class="btn" data-a="b2Pass">過</button>' : "") + '<button class="btn ghost small" data-a="b2Clear">清除</button></div><div class="muted small-t" style="text-align:center">牌型：單張、一對、順子、葫蘆、鐵支、同花順（鐵支和同花順可以壓單張、一對）</div>';
     return h;
@@ -2407,11 +2407,11 @@
   function sevensView(P) {
     var me = S.me, mine = P.step === "play" && P.turn === me, h = "";
     if (P.step === "roundEnd" && P.roundEnd) {
-      h += cgHead(P, false, "這局結束");
-      h += '<div class="feed">' + P.seats.map(function (id) { return "<div>" + N(id) + " 蓋了 " + P.roundEnd.pen[id] + " 點" + (P.roundEnd.covered[id].length ? "：" + P.roundEnd.covered[id].map(function (c) { return PC_SUIT[c.charAt(0)] + (PC_RANK[Number(c.slice(1))] || c.slice(1)); }).join(" ") : "") + "</div>"; }).join("") + "</div>" + timerBar();
+      h += cgHead(P, false, "本局結束");
+      h += '<div class="feed">' + P.seats.map(function (id) { return "<div>" + N(id) + " 蓋牌 " + P.roundEnd.pen[id] + " 點" + (P.roundEnd.covered[id].length ? "：" + P.roundEnd.covered[id].map(function (c) { return PC_SUIT[c.charAt(0)] + (PC_RANK[Number(c.slice(1))] || c.slice(1)); }).join(" ") : "") + "</div>"; }).join("") + "</div>" + timerBar();
       return h;
     }
-    h += cgHead(P, mine, mine ? (P.legal.length ? "輪到你：選一張能接的牌" : "輪到你：沒有能接的牌，選一張蓋起來") : null);
+    h += cgHead(P, mine, mine ? (P.legal.length ? "輪到你：選擇 1 張可接的牌" : "輪到你：沒有可接的牌，請選擇 1 張牌蓋牌") : null);
     h += cgSeats(P, function (id) { return '<small>剩 ' + P.counts[id] + " 張・蓋 " + P.coveredCount[id] + " 張・累計 " + P.score[id] + " 點</small>"; });
     h += '<div class="sv-rows">' + ["S", "H", "D", "C"].map(function (s) {
       var row = P.rows[s], cells = "";
@@ -2433,19 +2433,19 @@
     var key = P.turn + "|" + P.hand.length + "|" + P.step;
     if (key !== fsKey) { fsSel = null; fsKey = key; }
     if (P.step === "roundEnd" && P.roundEnd) {
-      h += cgHead(P, false, "這局結束（標準分 " + Math.round(P.roundEnd.standard * 10) / 10 + "）");
+      h += cgHead(P, false, "本局結束（標準分 " + Math.round(P.roundEnd.standard * 10) / 10 + "）");
       h += '<div class="feed">' + P.seats.map(function (id) { var d = Math.round(P.roundEnd.pts[id] - P.roundEnd.standard); return "<div>" + N(id) + " 吃到 " + P.roundEnd.pts[id] + " 分，" + (d >= 0 ? "+" : "") + d + "</div>"; }).join("") + "</div>" + timerBar();
       return h;
     }
     var flipping = P.step === "flip" && P.flip;
-    h += cgHead(P, mine, mine ? (flipping ? "翻到 " + PC_SUIT[P.flip.card.charAt(0)] + (PC_RANK[Number(P.flip.card.slice(1))] || P.flip.card.slice(1)) + "，選要吃哪一張" : fsSel ? "選海底要吃的那張" : "輪到你：出一張牌") : null);
+    h += cgHead(P, mine, mine ? (flipping ? "翻開 " + PC_SUIT[P.flip.card.charAt(0)] + (PC_RANK[Number(P.flip.card.slice(1))] || P.flip.card.slice(1)) + "，請選擇要吃哪一張" : fsSel ? "選擇要吃的海底牌" : "輪到你：打出 1 張牌") : null);
     h += cgSeats(P, function (id) { return '<small>' + P.pts[id] + " 分・累計 " + (P.score[id] >= 0 ? "+" : "") + P.score[id] + "</small>"; });
     var targets = flipping && mine ? P.flip.options : fsSel ? P.matches[fsSel] : [];
-    h += '<div class="cg-table"><div class="muted small-t">海底（牌堆剩 ' + P.pile + ' 張）</div><div class="pc-hand">' + P.table.map(function (c) {
+    h += '<div class="cg-table"><div class="muted small-t">海底（牌堆剩餘 ' + P.pile + ' 張）</div><div class="pc-hand">' + P.table.map(function (c) {
       return pc(c, targets.indexOf(c) >= 0 ? 'data-a="' + (flipping ? "fsFlip" : "fsTake") + '" data-v="' + c + '"' : null, targets.indexOf(c) >= 0 ? "legal" : "");
-    }).join("") + "</div>" + (flipping ? '<div class="muted small-t">翻出來的牌</div>' + pcRow([P.flip.card], "big") : "") + "</div>";
+    }).join("") + "</div>" + (flipping ? '<div class="muted small-t">翻開的牌</div>' + pcRow([P.flip.card], "big") : "") + "</div>";
     h += cgLast(P) + timerBar();
-    h += '<div class="muted small-t">你的手牌（A～9 湊十點、10～K 要同點數）</div>' + hsBar("fishing") + hsHand("fishing", P.hand, function (c) {
+    h += '<div class="muted small-t">你的手牌（A～9 湊成十點，10～K 須同點數）</div>' + hsBar("fishing") + hsHand("fishing", P.hand, function (c) {
       var m = P.matches[c] || [];
       return pc(c, mine && P.step === "play" ? 'data-a="fsPlay" data-v="' + c + '"' : "disabled", (fsSel === c ? "sel " : "") + (m.length ? "legal" : ""));
     });
@@ -2485,7 +2485,7 @@
     if (cpKey !== P.round) { cpLanes = { head: [], mid: [], tail: [] }; cpSel = []; cpKey = P.round; cpPick = { kind: null, i: 0 }; }
     if (P.step === "reveal" && P.result) {
       var R = P.result;
-      h += cgHead(P, false, "亮牌！" + (R.homerun ? N(R.homerun) + " 全壘打！" : ""));
+      h += cgHead(P, false, "亮牌" + (R.homerun ? N(R.homerun) + " 全壘打" : ""));
       h += P.seats.map(function (id) {
         var I = R.info[id];
         return '<div class="cp-show' + (id === me ? " me" : "") + '"><div class="cp-who"><b>' + N(id) + '</b><span class="' + (R.delta[id] >= 0 ? "up" : "down") + '">' + (R.delta[id] >= 0 ? "+" : "") + R.delta[id] + "</span>" + (I.special ? '<i class="tag host">' + P.specials[I.special].n + "</i>" : "") + "</div>" +
@@ -2496,37 +2496,37 @@
       return h + timerBar();
     }
     if (P.mine) {
-      h += cgHead(P, false, "已經排好了，等其他人…");
+      h += cgHead(P, false, "已完成排牌，等待其他玩家…");
       h += ["head", "mid", "tail"].map(function (k) { return '<div class="cp-lane"><small>' + CP_LANE[k][0] + "</small>" + pcRow(P.mine[k]) + "</div>"; }).join("");
-      h += '<p style="text-align:center"><button class="btn ghost small" data-a="cpUndo">重新排</button></p>';
-      h += cgSeats(P, function (id) { return "<small>" + (P.ready[id] ? "✅ 排好了" : "排牌中…") + "</small>"; }) + timerBar();
+      h += '<p style="text-align:center"><button class="btn ghost small" data-a="cpUndo">重新排牌</button></p>';
+      h += cgSeats(P, function (id) { return "<small>" + (P.ready[id] ? "✅ 已完成" : "排牌中…") + "</small>"; }) + timerBar();
       return h;
     }
     var used = cpLanes.head.concat(cpLanes.mid, cpLanes.tail), free = P.hand.filter(function (c) { return used.indexOf(c) < 0; });
-    h += cgHead(P, false, "排牌：頭道 3 張、中道 5 張、尾道 5 張（尾 ≥ 中 ≥ 頭）");
+    h += cgHead(P, false, "排牌：頭道 3 張、中道 5 張、尾道 5 張（尾道 ≥ 中道 ≥ 頭道）");
     h += timerBar();
     h += ["tail", "mid", "head"].map(function (k) {
       var L = cpLanes[k];
-      return '<div class="cp-lane edit"><div class="cp-lh"><small>' + CP_LANE[k][0] + "（" + L.length + " / " + CP_LANE[k][1] + '）</small><button class="btn small" data-a="cpPut" data-v="' + k + '"' + (cpSel.length && L.length + cpSel.length <= CP_LANE[k][1] ? "" : " disabled") + ">放這裡</button></div><div class=\"pc-hand\">" + L.map(function (c) { return pc(c, 'data-a="cpBack" data-v="' + c + '"'); }).join("") + "</div></div>";
+      return '<div class="cp-lane edit"><div class="cp-lh"><small>' + CP_LANE[k][0] + "（" + L.length + " / " + CP_LANE[k][1] + '）</small><button class="btn small" data-a="cpPut" data-v="' + k + '"' + (cpSel.length && L.length + cpSel.length <= CP_LANE[k][1] ? "" : " disabled") + ">放入此道</button></div><div class=\"pc-hand\">" + L.map(function (c) { return pc(c, 'data-a="cpBack" data-v="' + c + '"'); }).join("") + "</div></div>";
     }).join("");
-    h += '<div class="muted small-t">還沒排的牌（點選後按「放這裡」，點道裡的牌可以拿回來）</div>' + hsBar("chinese") + hsHand("chinese", free, function (c) { return pc(c, 'data-a="cpSel" data-v="' + c + '"', cpSel.indexOf(c) >= 0 ? "sel" : ""); });
+    h += '<div class="muted small-t">尚未排入的牌（點選後按「放入此道」；點選道中的牌可以取回）</div>' + hsBar("chinese") + hsHand("chinese", free, function (c) { return pc(c, 'data-a="cpSel" data-v="' + c + '"', cpSel.indexOf(c) >= 0 ? "sel" : ""); });
     if (free.length) {
       var co = cpOptions(free), hasK = CP_KINDS.filter(function (k) { return co[k[0]].length; });
-      if (hasK.length) h += '<div class="pk-pick"><small>挑牌型（從大到小）</small>' + hasK.map(function (k) {
+      if (hasK.length) h += '<div class="pk-pick"><small>選擇牌型（由大到小）</small>' + hasK.map(function (k) {
         var n = co[k[0]].length, on = cpPick.kind === k[0];
         return '<button class="pk-k' + (on ? " on" : "") + '" data-a="cpKind" data-v="' + k[0] + '">' + k[1] + "<small>" + (on ? cpPick.i + 1 + "/" + n : n) + "</small></button>";
       }).join("") + (hasK.some(function (k) { return co[k[0]].length > 1; }) ? PK_PICK_TIP : "") + "</div>";
     }
-    if (P.special) h += '<div class="heard">✨ 你的牌是特殊牌型「' + P.specials[P.special].n + "」，直接贏 " + P.specials[P.special].pts + " 墩</div>";
-    h += '<div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn cyan" data-a="cpAuto">自動排牌</button>' + (P.suggest ? '<button class="btn" data-a="cpUse">用建議的排法</button>' : "") + '<button class="btn ghost small" data-a="cpReset">全部拿回</button></div>';
-    h += '<button class="btn primary full" data-a="cpSubmit"' + (cpLanes.head.length === 3 && cpLanes.mid.length === 5 && cpLanes.tail.length === 5 ? "" : " disabled") + ">送出</button>";
+    if (P.special) h += '<div class="heard">✨ 你的牌為特殊牌型「' + P.specials[P.special].n + "」，直接贏得 " + P.specials[P.special].pts + " 墩</div>";
+    h += '<div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn cyan" data-a="cpAuto">自動排牌</button>' + (P.suggest ? '<button class="btn" data-a="cpUse">使用建議排法</button>' : "") + '<button class="btn ghost small" data-a="cpReset">全部取回</button></div>';
+    h += '<button class="btn primary full" data-a="cpSubmit"' + (cpLanes.head.length === 3 && cpLanes.mid.length === 5 && cpLanes.tail.length === 5 ? "" : " disabled") + ">確認</button>";
     return h;
   }
 
   // ── 德州撲克 ──
   function holdemView(P) {
     var me = S.me, mine = P.step === "bet" && P.turn === me, h = "";
-    h += cgHead(P, mine, P.step === "show" ? "這一手結束" : mine ? "輪到你（" + P.stage + "）" : null);
+    h += cgHead(P, mine, P.step === "show" ? "本手結束" : mine ? "輪到你（" + P.stage + "）" : null);
     h += '<div class="hd-table"><div class="hd-pot">底池 <b>' + P.pot + "</b></div>" + (P.board.length ? pcRow(P.board, "big") : '<div class="muted">' + P.stage + "</div>") + "</div>";
     h += cgSeats(P, function (id) {
       var tags = (P.dealer === id ? "🔘" : "") + (P.sb === id ? "小盲 " : "") + (P.bb === id ? "大盲 " : "");
@@ -2535,7 +2535,7 @@
         (shown ? pcRow(shown.cards) + "<small>" + shown.cat + (P.show.won[id] ? "，贏 " + P.show.won[id] : "") + "</small>" : P.show && P.show.won[id] ? "<small>贏 " + P.show.won[id] + "</small>" : "");
     });
     h += cgLast(P) + timerBar();
-    if (P.hand.length) h += '<div class="muted small-t">你的底牌' + (P.myBest ? "（目前最好：" + P.myBest + "）" : "") + "</div>" + pcRow(P.hand, "big");
+    if (P.hand.length) h += '<div class="muted small-t">你的底牌' + (P.myBest ? "（目前最佳牌型：" + P.myBest + "）" : "") + "</div>" + pcRow(P.hand, "big");
     if (mine) {
       var minTo = P.curBet + P.minRaise, max = P.myBet + P.chips, opts = [];
       [minTo, P.curBet + P.minRaise * 2, P.curBet + P.pot].forEach(function (t) { if (t > P.curBet && t < max && opts.indexOf(t) < 0) opts.push(t); });
@@ -2549,8 +2549,8 @@
   // ── 21 點、10 點半 ──
   function bankView(P) {
     var me = S.me, h = "", amBank = P.banker === me, myTurn = P.step === "play" && P.turn === me, bj = P.kind === "blackjack";
-    var head = P.step === "bet" ? (P.players.indexOf(me) >= 0 ? (P.bets[me] ? "已下注 " + P.bets[me] + "，等其他人" : "請下注" + (bj ? "" : "（先看你的暗牌）")) : "閒家下注中…") :
-      P.step === "play" ? (myTurn ? "輪到你：要牌還是停牌？" : "輪到 " + N(P.turn)) : P.step === "bank" ? (amBank ? "你是莊家，輪到你要牌" : "莊家 " + esc(P.bankName) + " 要牌中…") : "結算";
+    var head = P.step === "bet" ? (P.players.indexOf(me) >= 0 ? (P.bets[me] ? "已下注 " + P.bets[me] + "，等待其他玩家" : "請下注" + (bj ? "" : "（請先查看你的暗牌）")) : "閒家下注中…") :
+      P.step === "play" ? (myTurn ? "輪到你：請選擇要牌或停牌" : "輪到 " + N(P.turn)) : P.step === "bank" ? (amBank ? "你是莊家，輪到你要牌" : "莊家 " + esc(P.bankName) + " 要牌中…") : "結算";
     h += '<div class="head">' + head + "</div>";
     h += '<div class="bk-bank"><div><b>🎩 莊家：' + esc(P.bankName) + "</b>" + (P.bankValue ? "<small>" + esc(P.bankValue.label) + "</small>" : "") + "</div>" + pcRow(P.bankHand, "big") + "</div>";
     h += '<div class="bk-players">' + P.players.map(function (id) {
@@ -2558,11 +2558,11 @@
       return '<div class="bk-p' + (P.turn === id ? " turn" : "") + (id === me ? " me" : "") + '"><div><b>' + N(id) + (id === me ? "（你）" : "") + "</b><small>籌碼 " + P.score[id] + (P.bets[id] ? "・注 " + P.bets[id] : "") + "</small></div>" + pcRow(P.hands[id] || []) +
         (r ? '<small class="' + (r.delta >= 0 ? "up" : "down") + '">' + esc(r.me) + "：" + esc(r.label) + "（" + (r.delta >= 0 ? "+" : "") + r.delta + "）</small>" : id === me && P.my ? "<small>" + esc(P.my.label) + "</small>" : "") + "</div>";
     }).join("") + "</div>";
-    if (P.mode === "rotate") h += '<div class="muted small-t">莊家累計籌碼：' + P.score[P.banker] + (P.result ? "（這局 " + (P.result.bankDelta >= 0 ? "+" : "") + P.result.bankDelta + "）" : "") + "</div>";
+    if (P.mode === "rotate") h += '<div class="muted small-t">莊家累計籌碼：' + P.score[P.banker] + (P.result ? "（本局 " + (P.result.bankDelta >= 0 ? "+" : "") + P.result.bankDelta + "）" : "") + "</div>";
     h += cgLast(P) + timerBar();
     if (P.step === "bet" && P.players.indexOf(me) >= 0 && !P.bets[me]) h += '<div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap">' + P.betOptions.map(function (n) { return '<button class="btn cyan" data-a="bkBet" data-v="' + n + '"' + (n > P.chips ? " disabled" : "") + ">" + n + "</button>"; }).join("") + "</div>";
     if (myTurn || (P.step === "bank" && amBank)) h += '<div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn primary" data-a="bkAct" data-v="hit">要牌</button><button class="btn" data-a="bkAct" data-v="stand">停牌</button>' + (P.canDouble ? '<button class="btn cyan" data-a="bkAct" data-v="double">加倍</button>' : "") + "</div>";
-    h += '<div class="muted small-t" style="text-align:center">' + (bj ? "A 算 1 或 11、J/Q/K 算 10；兩張 21 點是黑傑克（贏 1.5 倍）；平手退回賭注" : "J/Q/K 算半點；十點半贏 2 倍、五小 3 倍、人五小 5 倍；平手算莊家贏") + "</div>";
+    h += '<div class="muted small-t" style="text-align:center">' + (bj ? "A 算 1 或 11，J/Q/K 算 10；起始 2 張牌即為 21 點稱為黑傑克（贏 1.5 倍）；平手退回賭注" : "J/Q/K 算半點；十點半贏 2 倍、五小 3 倍、人五小 5 倍；平手由莊家獲勝") + "</div>";
     return h;
   }
 
