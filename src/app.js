@@ -1646,7 +1646,7 @@
     var me = S.me, h = "";
     if (hgSeen[P.seq] == null) hgSeen[P.seq] = fb.now();
     var left = Math.max(0, Math.ceil((P.endsAt - fb.now()) / 1000));
-    h += '<div class="head">' + (P.step === "pause" ? "結算中…" : P.turn === me ? "輪到你翻開牌" : "輪到 " + N(P.turn) + " 翻開牌") + '</div><div class="desc">同一種水果剛好 5 個即可按鈴。剩餘 ' + Math.floor(left / 60) + " 分 " + (left % 60) + " 秒</div>";
+    h += '<div class="head">' + (P.step === "pause" ? "結算中…" : P.turn === me ? "輪到你翻開牌" : "輪到 " + N(P.turn) + " 翻開牌") + '</div><div class="desc">同一種水果剛好 5 個即可按鈴。剩 ' + Math.floor(left / 60) + " 分 " + (left % 60) + " 秒</div>";
     if (P.last) {
       var L = P.last;
       if (P.step === "pause") {
@@ -1663,7 +1663,7 @@
     var rang = hgRang[P.seq];
     var flipMe = P.turn === me && P.step === "play";
     h += timerBar() + '<div class="stick-bar hg-bar"><button class="bigbtn hg-bell" data-a="hgRing"' + (P.step !== "play" || rang ? " disabled" : "") + ">" + (rang ? "🔔 已按鈴" : "🔔 叮！") + "</button>";
-    h += '<button class="btn' + (flipMe ? ' primary" data-a="hgFlip"' : '" disabled') + ">" + (flipMe ? "🂠 翻開" : P.step === "play" ? "等待 " + N(P.turn) + " 翻牌" : "結算中") + "</button></div>";
+    h += '<button class="btn' + (flipMe ? ' primary" data-a="hgFlip"' : '" disabled') + ">" + (flipMe ? "🂠 翻開" : P.step === "play" ? "等待 " + N(P.turn) : "結算中") + "</button></div>";
     return h;
   }
 
