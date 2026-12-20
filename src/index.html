@@ -18,6 +18,9 @@
   })();
 </script>
 <style>
+  /* 手機不要自己放大：連點兩下不放大（兩指縮放照樣可以）、轉橫時字不會變大。放在最前面，各遊戲自己設的 touch-action 會蓋過去 */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; touch-action: manipulation; }
+  body, #app, button, a, label, input, select, textarea, [data-a] { touch-action: manipulation; }
   :root {
     --bg: #0a0614; --panel: rgba(23, 15, 46, .86); --panel2: #241a4a; --line: #3d2d73; --ink: #f7f1ff; --mute: #b1a5dc;
     --accent: #ff4fd8; --good: #3dffa8; --bad: #ff5577; --warn: #ffd84d; --cyan: #3ef2ff; --violet: #a46bff;
