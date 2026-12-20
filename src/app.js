@@ -1730,7 +1730,7 @@
       if (giver) {
         h += '<div class="word-card"><small>你要形容的歌</small><b>' + esc(P.song.title) + "</b><small>" + esc(P.song.artist) + "</small></div>";
         h += '<div class="desc">只能用表情符號（最多 8 個），不能輸入文字或數字。可用手機鍵盤的 <span class="ke">😀</span> 切換至表情符號。</div>';
-        h += '<div class="row"><input id="emClue" class="field grow emoji-in" style="margin:0" placeholder="😀🎵…" autocomplete="off"><button class="btn primary" data-a="emClue">送出提示</button></div>';
+        h += '<div class="row"><input id="emClue" class="field grow emoji-in" style="margin:0" placeholder="😀🎵…" autocomplete="off"><button class="btn primary" data-a="emClue">確認</button></div>';
         h += '<p><button class="btn ghost small" data-a="emSkip">放棄並公布答案</button></p>';
       } else h += '<div class="desc">' + N(P.giver) + " 正在構思表情符號…</div>";
       return h + timerBar();
@@ -2674,7 +2674,7 @@
     if (!alive) h += '<div class="desc">你已出局，可以繼續觀看其他玩家的描述。</div>';
     if (P.step === "describe") {
       h += timerBar();
-      if (alive && !P.myDesc) h += '<div class="desc">以一句話描述你的詞，不能直接說出。</div><div class="row"><input id="ucText" class="field grow" style="margin:0" maxlength="30" placeholder="例如：早餐常常喝"><button class="btn primary" data-a="ucDesc">送出</button></div>';
+      if (alive && !P.myDesc) h += '<div class="desc">以一句話描述你的詞，不能直接說出。</div><div class="row"><input id="ucText" class="field grow" style="margin:0" maxlength="30" placeholder="例如：早餐常常喝"><button class="btn primary" data-a="ucDesc">確認</button></div>';
       else if (alive) h += '<div class="desc">你說：「' + esc(P.myDesc) + "」</div>";
       h += '<div class="desc">已送出 ' + P.submitted.length + " / " + P.alive.length + " 人</div>";
     } else if (P.step === "vote") {
