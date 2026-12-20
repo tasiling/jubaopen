@@ -23,8 +23,8 @@
       if (key !== fi.key) { fi.key = key; fi.mode = null; fi.sel = []; fi.role = null; fi.card = null; }
       var needMe = P.need != null && P.roles[P.need] && P.roles[P.need].owner === me();
       var head = P.step === "act" ? (mine ? "輪到你的" + info[R.r].n + "：還有 " + P.left + " 個行動" : "輪到 " + esc(R.ownerName) + " 的" + info[R.r].n) :
-        P.step === "discard" ? (needMe ? "手牌超過 5 張：棄置 1 張（或使用特殊卡）" : "等 " + info[P.roles[P.need].r].n + " 棄牌中…") :
-        P.step === "swim" ? (needMe ? "腳下的地已沉沒，請點選一塊地游過去" : "等 " + info[P.roles[P.need].r].n + " 游泳中…") : P.win ? "成功逃離" : "探險結束";
+        P.step === "discard" ? (needMe ? "手牌超過 5 張：棄置 1 張（或使用特殊卡）" : "等待 " + info[P.roles[P.need].r].n + " 棄牌中…") :
+        P.step === "swim" ? (needMe ? "腳下的地已沉沒，請點選一塊地游過去" : "等待 " + info[P.roles[P.need].r].n + " 游泳中…") : P.win ? "成功逃離" : "探險結束";
       h += '<div class="head">' + head + "</div>";
       // 狀態列：水位、寶物
       var wl = "";
@@ -203,8 +203,8 @@
       var needMe = P.need != null && P.roles[P.need] && P.roles[P.need].owner === me();
       var T = pd.mover != null && R.r === "dispatcher" ? P.roles[pd.mover] : R;
       var head = P.step === "act" ? (mine ? "輪到你的" + info[R.r].n + "：還有 " + P.left + " 個行動" : "輪到 " + esc(R.ownerName) + " 的" + info[R.r].n + "（剩 " + P.left + " 個行動）") :
-        P.step === "discard" ? (needMe ? "手牌超過 7 張：棄置 1 張（也可以打出事件卡）" : "等 " + info[P.roles[P.need].r].n + " 棄牌中…") :
-        P.step === "forecast" ? (needMe ? "預報：依你想要的順序排列感染牌" : "等 " + info[P.roles[P.need].r].n + " 排列預報中…") : P.win ? "拯救世界" : "疫情失控";
+        P.step === "discard" ? (needMe ? "手牌超過 7 張：棄置 1 張（也可以打出事件卡）" : "等待 " + info[P.roles[P.need].r].n + " 棄牌中…") :
+        P.step === "forecast" ? (needMe ? "預報：依你想要的順序排列感染牌" : "等待 " + info[P.roles[P.need].r].n + " 排列預報中…") : P.win ? "拯救世界" : "疫情失控";
       h += '<div class="head">' + head + "</div>";
       // 狀態列
       var ob = "";

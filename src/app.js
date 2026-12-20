@@ -1663,7 +1663,7 @@
     var rang = hgRang[P.seq];
     var flipMe = P.turn === me && P.step === "play";
     h += timerBar() + '<div class="stick-bar hg-bar"><button class="bigbtn hg-bell" data-a="hgRing"' + (P.step !== "play" || rang ? " disabled" : "") + ">" + (rang ? "🔔 已按鈴" : "🔔 叮！") + "</button>";
-    h += '<button class="btn' + (flipMe ? ' primary" data-a="hgFlip"' : '" disabled') + ">" + (flipMe ? "🂠 翻開" : P.step === "play" ? "等 " + N(P.turn) + " 翻" : "結算中") + "</button></div>";
+    h += '<button class="btn' + (flipMe ? ' primary" data-a="hgFlip"' : '" disabled') + ">" + (flipMe ? "🂠 翻開" : P.step === "play" ? "等待 " + N(P.turn) + " 翻牌" : "結算中") + "</button></div>";
     return h;
   }
 

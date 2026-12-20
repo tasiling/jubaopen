@@ -43,7 +43,7 @@
     if (P.step === "food") {
       var w = P.order.filter(function (p) { return !P.players[p].chose; });
       if (mp && !P.myFood) { o.st = "go"; o.title = "選擇 1 張手牌放入水源區"; o.sub = "牌上的數字即食物數量，所有玩家放入的數字會相加"; }
-      else { o.title = "等" + who(w) + "選食物"; o.sub = P.myFood ? "你已放入「" + esc(P.traits[P.myFood.t].n) + "」（" + sgn(P.myFood.f) + "），點選其他牌可更換" : ""; }
+      else { o.title = "等待" + who(w) + "選食物"; o.sub = P.myFood ? "你已放入「" + esc(P.traits[P.myFood.t].n) + "」（" + sgn(P.myFood.f) + "），點選其他牌可更換" : ""; }
     } else if (P.step === "play") {
       o.i = 1;
       if (playing) {
@@ -53,7 +53,7 @@
         else if (P.hand.length) { o.title = "點選 1 張手牌強化物種"; o.sub = "一張牌有四種用法。不再出牌時，請點選「結束出牌」"; }
         else { o.title = "手牌已用完"; o.sub = "點選「結束出牌」進入下一步"; }
       } else if (P.turns) { o.title = N(P, P.turn) + "正在出牌"; o.sub = "輪流出牌，請等待輪到你"; }
-      else { o.title = "等" + who(P.order.filter(function (p) { return !P.players[p].done; })) + "出牌"; o.sub = "全員完成後一起翻開"; }
+      else { o.title = "等待" + who(P.order.filter(function (p) { return !P.players[p].done; })) + "出牌"; o.sub = "全員完成後一起翻開"; }
     } else if (P.step === "feed") {
       o.i = 2;
       var hungry = mp ? mp.sp.filter(function (s) { return s.food < s.pop; }).length : 0;

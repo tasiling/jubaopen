@@ -164,12 +164,12 @@
       o.sub = off ? "已被識破，目前失效" : pd.denies ? "識破又被識破，目前有效" : "幾秒後生效";
       if (O.main.length) { o.st = pd.t === M && !off ? "go" : "may"; if (pd.t === M && !off) o.tag = "針對你"; o.sub += "。若要使用【識破】請立即操作"; } else if (pd.lastBy !== M) o.sub += pd.no ? "。你已選擇不識破" : "。你沒有【識破】";
     }
-    if (P.step === "rumor" && P.rumor) { o.st = P.rumor.who === M ? "go" : "wait"; o.title = P.rumor.who === M ? "選擇 1 張，放到自己面前" : "等" + N(P, P.rumor.who) + "選牌"; o.sub = "真偽莫辨：每位玩家都須選擇 1 張作為情報接收"; }
+    if (P.step === "rumor" && P.rumor) { o.st = P.rumor.who === M ? "go" : "wait"; o.title = P.rumor.who === M ? "選擇 1 張，放到自己面前" : "等待" + N(P, P.rumor.who) + "選牌"; o.sub = "真偽莫辨：每位玩家都須選擇 1 張作為情報接收"; }
     if (P.step === "rescue" && P.rescue) { o.st = P.rescue.doc === M ? "go" : "wait"; o.title = N(P, P.rescue.p) + "接收第 3 張假情報"; o.sub = P.rescue.doc === M ? "是否使用急救救他？" : "醫生正在決定是否救援"; }
     if (P.step === "react" && P.react) {
       var Rc = P.react, ud = Me && Me.char && P.chars[Me.char].u, mineR = Rc.by === M, dying = mineR && cnt(P.players[M], "K") >= 3;
       if (Rc.me) { o.st = dying ? "go" : "may"; o.title = dying ? "第 3 張假情報" : "是否使用「" + esc(ud.n) + "」？"; o.sub = dying ? "使用「" + esc(ud.n) + "」救自己，否則將會死亡" : (mineR ? "你" : N(P, Rc.by)) + "剛接收" + CN[Rc.c] + "，可以" + RE[Me.char]; }
-      else { o.title = N(P, Rc.by) + "已接收" + CN[Rc.c]; o.sub = "等" + Rc.who.map(function (p) { return N(P, p); }).join("、") + "決定是否使用絕招"; }
+      else { o.title = N(P, Rc.by) + "已接收" + CN[Rc.c]; o.sub = "等待" + Rc.who.map(function (p) { return N(P, p); }).join("、") + "決定是否使用絕招"; }
     }
     if (P.step === "look" && P.look) { o.st = P.look.by === M ? "go" : "wait"; o.title = P.look.by === M ? "選擇 1 張牌搶奪" : N(P, P.look.by) + "正在查看" + N(P, P.look.t) + "的手牌"; o.sub = P.look.by === M ? "這是" + N(P, P.look.t) + "的全部手牌" : ""; }
     if (P.step === "after") { o.title = "情報已接收"; o.sub = "接著輪到下一位"; }
