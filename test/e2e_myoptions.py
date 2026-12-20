@@ -68,8 +68,8 @@ with sync_playwright() as pw:
         if scene == "train": mark("e:T5", 2)
         check(a.locator('[data-v^="h:"]').count() == 5, "筆記有共犯一列（沒有＋四個人）"); measure(a, scene + " 筆記頁"); shot(a, "o_notes_" + scene)
         tab(a, "file"); check(a.locator(".myx .rmt").count() == N and a.locator(".myx .pps:not(.ob) .pp").count() == 4, "檔案頁：%d 個地點、4 個人物" % N)
-        rooms = [x.get_attribute("aria-label") for x in a.locator(".myx .rmt").all()]; marked = [x for x in rooms if "你標了" in x]
-        check("你標了" in rooms[0] and "案發地點" in rooms[1] and len(marked) == (3 if scene == "train" else 2) and a.locator(".myx .rmt .mks img").count() == 2, "地圖只出現自己標 ○ 的內容：" + "｜".join(rooms))
+        rooms = [x.get_attribute("aria-label") for x in a.locator(".myx .rmt").all()]; marked = [x for x in rooms if "你標記為" in x]
+        check("你標記為" in rooms[0] and "案發地點" in rooms[1] and len(marked) == (3 if scene == "train" else 2) and a.locator(".myx .rmt .mks img").count() == 2, "地圖只出現自己標 ○ 的內容：" + "｜".join(rooms))
         measure(a, scene + " 檔案頁"); shot(a, "o_file_" + scene); texts = a.evaluate("() => window.MK_UI.S().party.mine.clues.map(c => [c.text, c.subjects])")
         for k in [a.locator('.myx .mp [data-a="x.look"]').nth(i).get_attribute("data-v") for i in range(a.locator('.myx .mp [data-a="x.look"]').count())]:
             a.locator('.myx .mp [data-a="x.look"][data-v="%s"]' % k).click(); want = sorted(t for t, s in texts if k in s); got = sorted(a.locator(".myx .fl .cg .cc p").all_inner_texts())
@@ -85,7 +85,7 @@ with sync_playwright() as pw:
         if scene == "manor":
             accuse(a, t); a.click('[data-a="x.sel"][data-v="helper:%s"]' % t["accompliceId"]); a.click('[data-a="x.accuse"]'); check(until(lambda: a.locator(".my-sol").count() == 1) and "共犯" in a.inner_text(".my-sol .my-say"), "解答寫出共犯：" + a.inner_text(".my-sol .my-say")); a.locator(".mys details summary").first.click(); measure(a, "結算"); shot(a, "o_solution")
         else:
-            a.evaluate("() => window.MK_TEST_ROOM((r) => { r.setTimer(1500, 'my_limit'); })"); check(until(lambda: a.locator(".my-sol").count() == 1) and "這個案件的解答" in a.inner_text(".mys .head"), "時間到：直接結算，公布解答"); shot(a, "o_timeup", False)
+            a.evaluate("() => window.MK_TEST_ROOM((r) => { r.setTimer(1500, 'my_limit'); })"); check(until(lambda: a.locator(".my-sol").count() == 1) and "本案解答" in a.inner_text(".mys .head"), "時間到：直接結算，公布解答"); shot(a, "o_timeup", False)
         a.context.close()
 
     # ── 交換線索：進階、共犯、快節奏，三個人 ──
@@ -105,13 +105,13 @@ with sync_playwright() as pw:
         if s["over"] or (multi >= 1 and many >= 2 and deals >= 4): break
         T = P[s["turn"]]; O = [P[i] for i in ids if i != s["turn"]]; until(lambda: T.locator('[data-a="x.about"]').count() == 13)
         check(T.locator('[data-a="x.about"]').count() == 13, "可以問 4 個人、4 個房間、4 件物件和共犯") if k == 0 else None
-        T.locator('[data-a="x.about"]').nth(k % 4).click(); check("再選一個" in T.inner_text('[data-a="x.askgo"]') and T.locator('[data-a="x.askgo"][disabled]').count() == 1, "進階要選兩個對象才能送出") if k == 0 else None
+        T.locator('[data-a="x.about"]').nth(k % 4).click(); check("再選擇 1 個" in T.inner_text('[data-a="x.askgo"]') and T.locator('[data-a="x.askgo"][disabled]').count() == 1, "進階要選兩個對象才能送出") if k == 0 else None
         T.locator('[data-a="x.about"]').nth(4 + (k * 2) % 9).click(); measure(T, "進階詢問 %d 寬" % T.viewport_size["width"]) if k < 3 else None; shot(T, "o_ask_%d" % k) if k < 2 else None; T.click('[data-a="x.askgo"]'); until(lambda: st()["step"] == "offer")
         for o in O:
             if until(lambda: o.locator('[data-a="x.offpick"]').count() > 0, 1200):
                 n = o.locator('[data-a="x.offpick"]').count()
                 for i in range(min(2, n)): o.locator('[data-a="x.offpick"]').nth(i).click()
-                if n > 1: many += 1; check("拿出 2 張（" in o.inner_text('[data-a="x.offgo"]'), "可以拿出兩張，按鈕寫總點數") if many == 1 else None; shot(o, "o_offer") if many == 1 else None; measure(o, "進階回應 %d 寬" % o.viewport_size["width"]) if many < 3 else None
+                if n > 1: many += 1; check("提供 2 張（" in o.inner_text('[data-a="x.offgo"]'), "可以拿出兩張，按鈕寫總點數") if many == 1 else None; shot(o, "o_offer") if many == 1 else None; measure(o, "進階回應 %d 寬" % o.viewport_size["width"]) if many < 3 else None
                 o.click('[data-a="x.offgo"]')
         until(lambda: st()["step"] != "offer", 12000)
         if st()["step"] == "choose" and st()["no"] == s["no"]:

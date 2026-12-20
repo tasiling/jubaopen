@@ -85,20 +85,20 @@ with sync_playwright() as pw:
         seen = set()
         for k in range(12):
             s = st(); T = W[s["turn"]]; O = [W[i] for i in ids if i != s["turn"]][0]
-            if k == 0: check(until(lambda: T.locator(".tb-now.st-go").count() == 1 and O.locator(".tb-now.st-wait").count() == 1), L + "：輪到的人黃色，另一個人是先等一下"); say(T, "選兩個對象" if adv else "選一個對象", L + " 輪到我"); say(O, "正在想要問什麼", L + " 等別人"); check("趁現在" in O.inner_text(".tb-now p"), L + "：等待時提醒可以先做的事：" + O.inner_text(".tb-now p")); measure(T, L + " 詢問"); measure(O, L + " 等待"); shot(T, "g_%s_ask" % L, False); shot(O, "g_%s_wait" % L, False)
+            if k == 0: check(until(lambda: T.locator(".tb-now.st-go").count() == 1 and O.locator(".tb-now.st-wait").count() == 1), L + "：輪到的人黃色，另一個人是先等一下"); say(T, "選擇 2 個詢問對象" if adv else "選一個對象", L + " 輪到我"); say(O, "正在思考要詢問的內容", L + " 等別人"); check("可以利用時間" in O.inner_text(".tb-now p"), L + "：等待時提醒可以先做的事：" + O.inner_text(".tb-now p")); measure(T, L + " 詢問"); measure(O, L + " 等待"); shot(T, "g_%s_ask" % L, False); shot(O, "g_%s_wait" % L, False)
             until(lambda: T.locator('[data-a="x.about"]').count() >= 12); T.locator('[data-a="x.about"]').nth(k % 4).click()
-            if adv: say(T, "再選一個對象", L + " 選了一個") if k == 0 else None; T.locator('[data-a="x.about"]').nth(4 + k % 8).click()
-            say(T, "可以送出詢問了", L + " 選好了") if k == 0 else None; T.click('[data-a="x.askgo"]'); until(lambda: st()["step"] == "offer")
+            if adv: say(T, "再選擇 1 個對象", L + " 選了一個") if k == 0 else None; T.locator('[data-a="x.about"]').nth(4 + k % 8).click()
+            say(T, "可以送出詢問", L + " 選好了") if k == 0 else None; T.click('[data-a="x.askgo"]'); until(lambda: st()["step"] == "offer")
             if until(lambda: O.locator('[data-a="x.offpick"]').count() > 0, 1200):
-                if "offer" not in seen: seen.add("offer"); say(O, "要不要拿線索和", L + " 回應"); measure(O, L + " 回應"); shot(O, "g_%s_offer" % L, False); say(T, "等大家決定", L + " 等回應"); O.locator('[data-a="x.offpick"]').first.click(); say(O, "按最下面的按鈕拿出來", L + " 選好線索")
+                if "offer" not in seen: seen.add("offer"); say(O, "是否提供線索與", L + " 回應"); measure(O, L + " 回應"); shot(O, "g_%s_offer" % L, False); say(T, "等待其他玩家決定", L + " 等回應"); O.locator('[data-a="x.offpick"]').first.click(); say(O, "點選最下方的按鈕提供", L + " 選好線索")
                 else: O.locator('[data-a="x.offpick"]').first.click()
                 O.click('[data-a="x.offgo"]'); until(lambda: st()["step"] == "choose")
                 if "choose" not in seen:
-                    seen.add("choose"); say(T, "選要付給", L + " 選交換"); say(O, "正在選要和誰交換", L + " 等對方選"); measure(T, L + " 選擇"); shot(T, "g_%s_choose" % L, False)
+                    seen.add("choose"); say(T, "選擇要支付給", L + " 選交換"); say(O, "正在選擇交換對象", L + " 等對方選"); measure(T, L + " 選擇"); shot(T, "g_%s_choose" % L, False)
                     for i in range(T.locator('[data-a="x.pay"]').count()):
                         if T.locator('[data-a="x.swapgo"]:not([disabled])').count(): break
                         T.locator('[data-a="x.pay"]').nth(i).click()
-                    if T.locator('[data-a="x.swapgo"]:not([disabled])').count(): say(T, "可以交換了", L + " 點數夠了"); T.click('[data-a="x.swapgo"]'); check(until(lambda: "你有新線索" in O.inner_text(".tb-now p") or "你有新線索" in T.inner_text(".tb-now p")), L + "：換到新線索會提醒記筆記")
+                    if T.locator('[data-a="x.swapgo"]:not([disabled])').count(): say(T, "可以交換", L + " 點數夠了"); T.click('[data-a="x.swapgo"]'); check(until(lambda: "你有新線索" in O.inner_text(".tb-now p") or "你有新線索" in T.inner_text(".tb-now p")), L + "：換到新線索會提醒記筆記")
                     else: T.click('[data-a="x.swapno"]')
                 else: T.click('[data-a="x.swapno"]')
             elif "none" not in seen: seen.add("none"); say(O, "你手上沒有他需要的線索", L + " 沒有相關線索", 1500)

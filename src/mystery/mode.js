@@ -40,7 +40,7 @@
     if (hit && !room.trial && hit.key === key) return hit.made;
     var made = make();
     for (var i = 0; i < 3 && !made.ok; i++) made = make(); // 少數種子湊不成合格的案件，每次都換新的種子再試
-    if (!made.ok) fail("這次沒有產生合格的案件，請再按一次開始"); // 生不出合格案件就不開局，不拿沒有驗證過的案件充數
+    if (!made.ok) fail("本次未能產生合格的案件，請再次點選開始"); // 生不出合格案件就不開局，不拿沒有驗證過的案件充數
     if (room.trial) stash = { key: key, made: made };
     return made;
   }
@@ -51,10 +51,10 @@
   // 種子用安全亂數：種子猜得到，就能重跑引擎得到答案
   function newSeed() {
     var c = typeof crypto !== "undefined" ? crypto : null;
-    if (!c || !c.getRandomValues) fail("這個瀏覽器太舊，不能當這款遊戲的房主，請換一個人開房");
+    if (!c || !c.getRandomValues) fail("此瀏覽器版本過舊，無法擔任本遊戲的房主，請由其他玩家開房");
     return Array.prototype.map.call(c.getRandomValues(new Uint8Array(24)), function (x) { return ("0" + x.toString(16)).slice(-2); }).join("");
   }
-  function packOf(c) { var p = PME.findPack(c.packId, c.packVersion); if (!p) fail("房主的網頁版本太舊，請大家重新整理"); return p; }
+  function packOf(c) { var p = PME.findPack(c.packId, c.packVersion); if (!p) fail("房主的網頁版本過舊，請所有玩家重新整理"); return p; }
   function take(r) { if (!r.ok) fail(r.error.message); return r.value; }
   function session(ms, pid) { return take(PME.resumeSolo(ms.file, packOf(ms.file), ms.per[pid])); }
 
@@ -106,18 +106,18 @@
       ms.step = "play";
       ms.limit = LIMITS.indexOf(Number(room.settings.caseLimit)) > 0 ? Number(room.settings.caseLimit) : 0;
       if (ms.limit) room.setTimer(ms.limit * 60000, "my_limit");
-      room.addLog(sceneName(pack) + "（" + LEVELS[level] + "）開始！" + (ms.order.length > 1 ? "大家查的是同一個案件，線索各自取得。" : "") + (ms.limit ? "限時 " + ms.limit + " 分鐘。" : ""));
+      room.addLog(sceneName(pack) + "（" + LEVELS[level] + "）開始。" + (ms.order.length > 1 ? "所有玩家調查同一個案件，線索各自取得。" : "") + (ms.limit ? "限時 " + ms.limit + " 分鐘。" : ""));
       room.banner = { seq: (room.banner ? room.banner.seq : 0) + 1, text: pack.name["zh-Hant"], sub: bannerSub(pack) };
     },
     act: function (room, pid, a, d) {
       var ms = room.ms;
-      if (ms.order.indexOf(pid) < 0) fail("你沒有參加這一局");
+      if (ms.order.indexOf(pid) < 0) fail("你未參加本局");
       if (a === "wrap") {
-        if (pid !== room.hostId) fail("只有房主可以直接結算");
-        if (!Object.keys(ms.done).length) fail("還沒有人查完");
+        if (pid !== room.hostId) fail("只有房主可以立即結算");
+        if (!Object.keys(ms.done).length) fail("尚無玩家完成調查");
         return this.finish(room);
       }
-      if (ms.done[pid]) fail("你已經查完這個案件了");
+      if (ms.done[pid]) fail("你已完成本案調查");
       if (a === "buy") {
         var b = take(PME.buyClue(session(ms, pid), String(d.offer)));
         ms.per[pid] = copy(b.session.state);
@@ -128,21 +128,21 @@
         ms.per[pid] = copy(r.session.state);
         if (r.event.type !== "solved") {
           var n = r.event.wrongAccusations, all = chances(ms);
-          if (n < all) { say(room, nm(room, pid) + " 提出指控，但不正確（第 " + n + " 次，還有 " + (all - n) + " 次機會）"); return; }
+          if (n < all) { say(room, nm(room, pid) + " 提出指控，但不正確（第 " + n + " 次，剩餘 " + (all - n) + " 次機會）"); return; }
           var o = ms.per[pid]; // 機會用完：調查結束，算沒有破案，看得到解答
           ms.done[pid] = { grade: "", spent: ms.file.budget - o.remainingBudget, wrong: o.accusationCount, out: true };
-          say(room, nm(room, pid) + " 指控錯誤 " + n + " 次，機會用完了，沒有破案");
+          say(room, nm(room, pid) + " 指控錯誤 " + n + " 次，機會已用完，未能破案");
           return this.check(room);
         }
         var t = r.event.settlement;
         ms.done[pid] = { grade: t.grade, spent: t.spent, wrong: t.wrongAccusations };
-        say(room, nm(room, pid) + " 破案了！評級 " + t.grade);
+        say(room, nm(room, pid) + " 破案，評級 " + t.grade);
         return this.check(room);
       }
       if (a === "giveup") {
         var s = ms.per[pid];
         ms.done[pid] = { grade: "", spent: ms.file.budget - s.remainingBudget, wrong: s.accusationCount };
-        say(room, nm(room, pid) + " 看了解答");
+        say(room, nm(room, pid) + " 查看了解答");
         return this.check(room);
       }
       fail("無效的操作");
@@ -167,7 +167,7 @@
       var top = rows[0], win = rows.filter(function (x) { return top.pt && x.pt === top.pt && x.wrong === top.wrong && x.spent === top.spent; });
       rows.forEach(function (x) { if (room.player(x.id)) room.scores[x.id] = x.pt; });
       ms.final = {
-        winners: win.map(function (x) { return nm(room, x.id); }), unit: "", none: "這次沒有人破案",
+        winners: win.map(function (x) { return nm(room, x.id); }), unit: "", none: "本局無人破案",
         rank: rows.map(function (x) { return { name: nm(room, x.id), score: x.g ? "評級 " + x.g : "未破案", note: "花費 " + x.spent + (x.wrong ? "，指控失敗 " + x.wrong + " 次" : "") }; }),
       };
       if (ms.order.length === 1 && top.pt) ms.final.big = "評級 " + top.g;
@@ -175,7 +175,7 @@
       room.clearTimer();
       room.status = "ended";
       room.winnerId = win.length ? win[0].id : null;
-      room.addLog(win.length ? ms.final.winners.join("、") + " 獲勝！" : "這次沒有人破案");
+      room.addLog(win.length ? ms.final.winners.join("、") + " 獲勝" : "本局無人破案");
     },
     view: function (room, pid) {
       var ms = room.ms, c = ms.file, pack = packOf(c), me = ms.per[pid], over = ms.step === "over", mine = null, prog = {};
@@ -218,9 +218,9 @@
   // 要成交的每一筆：[{ from: 對方, pay: [線索, …] }, …]，畫面用 JSON 文字送來
   function deals(text) {
     var v = [];
-    if (text) try { v = JSON.parse(text); } catch (e) { fail("交換內容看不懂，請再選一次"); }
-    if (!Array.isArray(v) || v.length > 6) fail("交換內容看不懂，請再選一次");
-    return v.map(function (x) { if (!x || !Array.isArray(x.pay) || x.pay.length > 99) fail("交換內容看不懂，請再選一次"); return { from: String(x.from), pay: x.pay.map(String) }; });
+    if (text) try { v = JSON.parse(text); } catch (e) { fail("交換內容無效，請重新選擇"); }
+    if (!Array.isArray(v) || v.length > 6) fail("交換內容無效，請重新選擇");
+    return v.map(function (x) { if (!x || !Array.isArray(x.pay) || x.pay.length > 99) fail("交換內容無效，請重新選擇"); return { from: String(x.from), pay: x.pay.map(String) }; });
   }
   function who(ms, id) { return ms.names[id] || "?"; }
 
@@ -229,9 +229,9 @@
     start: function (room) {
       var ms = room.ms, level = LEVELS[room.settings.caseLevel] ? room.settings.caseLevel : "easy", pack = chosen(room), i, id;
       var humans = E.shuffle(room.players.map(function (p) { return p.id; }));
-      if (humans.length > 6) fail("交換線索最多 6 個人");
+      if (humans.length > 6) fail("交換線索最多 6 位玩家");
       var bots = Math.min(Math.max(0, Number(room.settings.bots) || 0), 6 - humans.length);
-      if (humans.length + bots < 2) fail("交換線索至少要 2 個位子，請加電腦玩家");
+      if (humans.length + bots < 2) fail("交換線索至少需要 2 個位子，請加入電腦玩家");
       ms.order = humans.slice(); ms.names = {}; ms.botNames = {};
       var bn = E.shuffle(BOTS.slice());
       for (i = 1; i <= bots; i++) { id = "bot" + i; ms.botNames[id] = bn[i - 1]; ms.order.splice(Math.floor(Math.random() * (ms.order.length + 1)), 0, id); }
@@ -246,8 +246,8 @@
       ms.ex = copy(take(PME.startExchange(c, made.value.deal, ms.order, ms.mode)).game.state);
       ms.level = level; ms.lv = room.settings.caseBot === "hard" ? "hard" : "easy";
       ms.fresh = {}; ms.step = "play";
-      room.addLog(sceneName(pack) + "・" + (ms.mode === "advanced" ? "進階" : "") + "交換線索（" + LEVELS[level] + "）開始！每人 " + ms.ex.hands[ms.order[0]].length + " 張線索，檔案櫃還有 " + ms.ex.archive.length + " 張。");
-      room.banner = { seq: (room.banner ? room.banner.seq : 0) + 1, text: pack.name["zh-Hant"], sub: "線索在大家手上，換到對的就能先破案" };
+      room.addLog(sceneName(pack) + "・" + (ms.mode === "advanced" ? "進階" : "") + "交換線索（" + LEVELS[level] + "）開始。每位玩家 " + ms.ex.hands[ms.order[0]].length + " 張線索，檔案櫃還有 " + ms.ex.archive.length + " 張。");
+      room.banner = { seq: (room.banner ? room.banner.seq : 0) + 1, text: pack.name["zh-Hant"], sub: "線索分散在每位玩家手上，交換到關鍵線索的玩家即可搶先破案。" };
       this.wait(room);
     },
     game: function (ms) { return { visibility: "SERVER_ONLY", case: ms.file, clues: ms.clues, state: ms.ex }; },
@@ -263,10 +263,10 @@
     subject: function (pack, s) { if (s.kind === "accomplice") return "共犯"; var l = s.kind === "person" ? pack.people : s.kind === "room" ? pack.rooms : pack.weapons; return l.filter(function (x) { return x.id === s.id; })[0].name["zh-Hant"]; },
     tell: function (room, e) {
       var ms = room.ms, n = who(ms, e.by), pack = packOf(ms.file), self = this;
-      var t = e.type === "asked" ? n + " 想知道和" + e.subjects.map(function (s) { return "「" + self.subject(pack, s) + "」"; }).join("或") + "有關的線索" : e.type === "no-offers" ? "沒有人提供線索" :
-        e.type === "traded" ? n + " 和 " + who(ms, e.with) + " 交換了線索（" + e.gave + " 點換 " + e.got + " 點）" : e.type === "declined" ? n + " 決定不換" :
-        e.type === "drew" ? n + " 從檔案櫃抽了" + (["", "一", "兩", "三"][e.n] || e.n) + "張" : e.type === "passed" ? "檔案櫃已經空了，" + n + " 這次沒有新線索" : e.type === "opened" ? "整整一輪都沒有人得到新線索，公開一張線索給大家" : e.type === "skipped" ? n + " 剛才指控錯誤，這次不能詢問" :
-        e.type === "wrong" ? n + " 指控錯誤（第 " + e.times + " 次）" + (e.opened ? "，公開了一張線索" : "") : e.type === "won" ? n + " 破案了！" : "";
+      var t = e.type === "asked" ? n + " 詢問與" + e.subjects.map(function (s) { return "「" + self.subject(pack, s) + "」"; }).join("或") + "有關的線索" : e.type === "no-offers" ? "無人提供線索" :
+        e.type === "traded" ? n + " 和 " + who(ms, e.with) + " 交換了線索（" + e.gave + " 點換 " + e.got + " 點）" : e.type === "declined" ? n + " 決定不交換" :
+        e.type === "drew" ? n + " 從檔案櫃抽取" + (["", "一", "兩", "三"][e.n] || e.n) + "張" : e.type === "passed" ? "檔案櫃已空，" + n + " 本次沒有取得新線索" : e.type === "opened" ? "整輪無人取得新線索，公開 1 張線索" : e.type === "skipped" ? n + " 上次指控錯誤，本次無法詢問" :
+        e.type === "wrong" ? n + " 指控錯誤（第 " + e.times + " 次）" + (e.opened ? "，公開 1 張線索" : "") : e.type === "won" ? n + " 破案" : "";
       if (t) say(room, t);
       var open = e.type === "opened" ? e.clue : e.type === "wrong" ? e.opened : null;
       if (open) ms.order.forEach(function (p) { ms.fresh[p] = [open]; });
@@ -321,7 +321,7 @@
     },
     act: function (room, pid, a, d) {
       var ms = room.ms, pack = packOf(ms.file), g = this.game(ms), list = function (v) { return v == null || v === "" ? [] : Array.isArray(v) ? v.map(String) : typeof v === "object" ? Object.keys(v).sort().map(function (k) { return String(v[k]); }) : String(v).split(","); };
-      if (ms.order.indexOf(pid) < 0) fail("你沒有參加這一局");
+      if (ms.order.indexOf(pid) < 0) fail("你未參加本局");
       if (a === "wrap") { if (pid !== room.hostId) fail("只有房主可以公布解答"); say(room, "房主決定公布解答"); ms.ex.step = "over"; return this.finish(room); }
       if (a === "ask") return this.put(room, PME.askAbout(g, pack, pid, list(d.about).map(function (k) { var s = k.split(":"); return { kind: s[0], id: s[1] }; })));
       if (a === "draw") return this.put(room, PME.drawInstead(g, pid));
@@ -335,15 +335,15 @@
       var rows = ms.order.map(function (p) { return { p: p, left: p === w ? 0 : PME.answersLeft(g, pack, p) }; }).sort(function (a, b) { return a.left - b.left; });
       ms.order.forEach(function (p) { if (room.player(p)) room.scores[p] = p === w ? 1 : 0; });
       ms.final = {
-        winners: w ? [who(ms, w)] : [], unit: "", none: "這次沒有人破案",
-        rank: rows.map(function (r) { return { name: who(ms, r.p), score: r.p === w ? "破案" : r.left === 1 ? "差一步" : "還剩 " + r.left + " 種可能", note: "看過 " + ms.ex.known[r.p].length + " 張線索" + (ms.ex.wrong[r.p] ? "，指控失敗 " + ms.ex.wrong[r.p] + " 次" : "") }; }),
+        winners: w ? [who(ms, w)] : [], unit: "", none: "本局無人破案",
+        rank: rows.map(function (r) { return { name: who(ms, r.p), score: r.p === w ? "破案" : r.left === 1 ? "差一步" : "剩餘 " + r.left + " 種可能", note: "查看過 " + ms.ex.known[r.p].length + " 張線索" + (ms.ex.wrong[r.p] ? "，指控失敗 " + ms.ex.wrong[r.p] + " 次" : "") }; }),
       };
       ms.sol = copy(solved(ms.file, ms.clues, PME.solveLikeHuman(pack, ms.clues).steps, pack));
       ms.step = "over"; room.laters = [];
       room.clearTimer();
       room.status = "ended";
       room.winnerId = w && !isBot(w) ? w : null;
-      room.addLog(w ? who(ms, w) + " 獲勝！" : "這次沒有人破案");
+      room.addLog(w ? who(ms, w) + " 獲勝" : "本局無人破案");
     },
     view: function (room, pid) {
       var ms = room.ms, pack = packOf(ms.file), g = this.game(ms), v = PME.exchangeView(g, pack, pid), over = ms.step === "over", bd = board(pack);

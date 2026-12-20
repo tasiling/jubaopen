@@ -196,8 +196,8 @@
   }
   function legend() { return '<p class="lg"><span>' + MARK.x + "排除</span><span>" + MARK.o + "確定</span><span>" + MARK.q + "考慮</span><span>再點一下清除</span></p>"; }
   function notesBody(P) {
-    return legend() + '<div class="tbs">' + noteTables(P) + "</div>" + '<p class="nb">相鄰的' + esc(P.place.n) + "：" + P.edges.map(function (e) { return esc(by(P.rooms, e[0])) + "—" + esc(by(P.rooms, e[1])); }).join("、") + "。系統不會幫你排除，筆記只存在這台裝置。</p>" +
-      '<p class="wp"><button type="button" class="ln' + (wipe ? " on" : "") + '" data-a="x.clear">' + (wipe ? "再按一次，清除全部筆記" : "清除全部筆記") + "</button></p>";
+    return legend() + '<div class="tbs">' + noteTables(P) + "</div>" + '<p class="nb">相鄰的' + esc(P.place.n) + "：" + P.edges.map(function (e) { return esc(by(P.rooms, e[0])) + "—" + esc(by(P.rooms, e[1])); }).join("、") + "。系統不會自動排除，筆記只儲存在這台裝置。</p>" +
+      '<p class="wp"><button type="button" class="ln' + (wipe ? " on" : "") + '" data-a="x.clear">' + (wipe ? "再按一次以清除全部筆記" : "清除全部筆記") + "</button></p>";
   }
 
   // ── 線索：已取得的線索卡，加上還沒取得的（只看得到種類和花費）──
@@ -209,15 +209,15 @@
   function leftOf(P) { return Math.max(0, (P.chances || 3) - P.mine.wrong); } // 還有幾次指控機會（依難度：簡單 3、普通 2、困難 1）
   function offerGrid(P) {
     var m = P.mine, left = P.offers.filter(function (o) { return m.got.indexOf(o.offerId) < 0; }), poor = left.some(function (o) { return o.cost > m.left; }), o = left.filter(function (x) { return x.offerId === pick; })[0];
-    if (!left.length) return '<div class="ofs"><h3 class="st">取得線索</h3><p class="em">線索都到手了。全部合起來，一定推得出答案。</p></div>';
-    var h = '<div class="ofs"><h3 class="st">取得線索<small>預算還剩 <b>' + m.left + "</b> 點</small></h3>", g = '<div class="of-g">' + left.map(function (x) {
+    if (!left.length) return '<div class="ofs"><h3 class="st">取得線索</h3><p class="em">已取得全部線索。綜合所有線索，必定能推理出答案。</p></div>';
+    var h = '<div class="ofs"><h3 class="st">取得線索<small>預算剩餘 <b>' + m.left + "</b> 點</small></h3>", g = '<div class="of-g">' + left.map(function (x) {
       var on = pick === x.offerId, no = x.cost > m.left;
-      return '<button class="of' + (on ? " on" : "") + '" data-a="x.offer" data-v="' + x.offerId + '" aria-pressed="' + on + '"' + (no ? ' disabled aria-label="線索 ' + num(x.offerId) + "，" + TOPIC[x.topic][0] + "，要 " + x.cost + " 點，預算只剩 " + m.left + ' 點，不能取得"' : "") + ">" + ic(x.topic) + "<b>" + TOPIC[x.topic][0] + "</b><em>" + x.cost + "<small> 點</small>" + (no ? '<small class="why">・預算不夠</small>' : on ? '<small class="why">・再點一次</small>' : "") + "</em></button>";
+      return '<button class="of' + (on ? " on" : "") + '" data-a="x.offer" data-v="' + x.offerId + '" aria-pressed="' + on + '"' + (no ? ' disabled aria-label="線索 ' + num(x.offerId) + "，" + TOPIC[x.topic][0] + "，需要 " + x.cost + " 點，預算只剩 " + m.left + ' 點，無法取得"' : "") + ">" + ic(x.topic) + "<b>" + TOPIC[x.topic][0] + "</b><em>" + x.cost + "<small> 點</small>" + (no ? '<small class="why">・預算不足</small>' : on ? '<small class="why">・再點一次</small>' : "") + "</em></button>";
     }).join("") + "</div>";
     if (o) { // 選了一張：先寫清楚種類、花費和評級的影響，再點一次才取得
       var after = spentOf(P) + o.cost, over = after > P.target;
-      h += '<div class="cf' + (over ? " ov" : "") + '" role="status"><p><b>線索 ' + num(o.offerId) + "・" + TOPIC[o.topic][0] + "</b>，花費 " + o.cost + " 點。取得後已花費 " + after + "，目標 " + P.target + " 以內。</p>" + (over ? '<p class="wn">' + icon("warn") + "超過目標花費，評級會降低，但還可以繼續查。</p>" : "") + "<p>再點一次這張就取得；不想拿就點別張。</p></div>";
-    } else if (poor) h += '<p class="nb">灰色的線索要的點數比剩下的預算多，不能取得。</p>';
+      h += '<div class="cf' + (over ? " ov" : "") + '" role="status"><p><b>線索 ' + num(o.offerId) + "・" + TOPIC[o.topic][0] + "</b>，花費 " + o.cost + " 點。取得後已花費 " + after + "，目標 " + P.target + " 以內。</p>" + (over ? '<p class="wn">' + icon("warn") + "超過目標花費，評級會降低，但仍可繼續調查。</p>" : "") + "<p>再點選一次即可取得；若不需要，請點選其他線索。</p></div>";
+    } else if (poor) h += '<p class="nb">灰色線索所需點數超過剩餘預算，無法取得。</p>';
     return h + g + "</div>";
   }
   function clueList(P, ph) {
@@ -225,7 +225,7 @@
     list.sort(function (a, b) { return (fresh.indexOf(b.offerId) >= 0) - (fresh.indexOf(a.offerId) >= 0); });
     if (lk) list = list.filter(function (c) { return c.subjects.indexOf(look) >= 0; });
     var h = lk ? lookHead(P) : '<h3 class="st">已取得<small>' + m.clues.length + " 張</small></h3>";
-    if (!list.length) return h + '<p class="em">' + (lk ? "你手上還沒有提到它的線索。" : "還沒有線索。先從下面選一張，取得前只看得到種類和花費。") + "</p>";
+    if (!list.length) return h + '<p class="em">' + (lk ? "你手上尚無提到它的線索。" : "尚無線索。請先從下方選擇 1 張，取得前只看得到種類和花費。") + "</p>";
     return h + '<ul class="cg">' + list.map(function (c) { return clueCard(P, c); }).join("") + "</ul>";
   }
 
@@ -242,7 +242,7 @@
       var me = P.people.filter(function (p) { return p.id === i[1]; })[0], same = P.helper ? me.m.map(function (m) { return P.people.filter(function (p) { return p !== me && p.m.indexOf(m) >= 0; }).map(function (p) { return esc(p.n) + "（" + esc(by(P.motives, m)) + "）"; }).join("、"); }).filter(Boolean).join("、") : "";
       return "如果是兇手，動機只可能是" + me.m.map(function (m) { return esc(by(P.motives, m)); }).join("或") + "。" + (same ? "有相同動機的人：" + same + "。" : "");
     }
-    if (i[0] === "accomplice") return "可能有一名，也可能沒有。有的話，他和兇手有同一個動機，而且就在案發地點隔壁的" + esc(P.place.n) + "。";
+    if (i[0] === "accomplice") return "可能有一名，也可能沒有。若有，他與兇手動機相同，而且位於案發地點隔壁的" + esc(P.place.n) + "。";
     return "";
   }
   function lookHead(P) { return '<div class="lh"><h3 class="st">提到「' + esc(subj(P, look)) + '」的線索</h3><p>' + lookInfo(P) + '</p><button type="button" class="ln" data-a="x.look" data-v="' + esc(look) + '">顯示全部線索</button></div>'; }
@@ -271,7 +271,7 @@
   function mapBody(P) {
     var R = P.rooms, h = '<div class="mp" style="--n:' + R.length + '">' + mapRms(P, function (r) {
       var k = "room:" + r.id, who = P.people.filter(function (p) { return sure("p:" + p.id + r.id); }), what = P.weapons.filter(function (w) { return sure("o:" + w.id + r.id); }), hot = sure("r:" + r.id), em = P.spare && sure("e:" + r.id), n = hits(P, k);
-      var tag = who.map(function (p) { return p.n; }).concat(what.map(function (w) { return w.n; })), lab = r.n + (hot ? "，你標了案發地點" : "") + (tag.length ? "，你標了" + tag.join("、") : "") + (em ? "，你標了空的" : "") + "，手上有 " + n + " 張線索提到它";
+      var tag = who.map(function (p) { return p.n; }).concat(what.map(function (w) { return w.n; })), lab = r.n + (hot ? "，你標記為案發地點" : "") + (tag.length ? "，你標記為" + tag.join("、") : "") + (em ? "，你標記為空的" : "") + "，手上有 " + n + " 張線索提到它";
       return '<button type="button" class="rmt' + (look === k ? " on" : "") + (hot ? " hot" : "") + '" data-a="x.look" data-v="' + k + '" aria-pressed="' + (look === k) + '" aria-label="' + esc(lab) + '"><span class="ri">' + img("room-" + r.id) + (hot ? "<em>案發</em>" : "") + '<span class="mks">' + who.map(function (p) { return thumb("who-" + p.id + "-s", p.n, "mw"); }).join("") + what.map(function (w) { return thumb("obj-" + w.id, w.n, "mo"); }).join("") + (em ? '<span class="ep">空</span>' : "") + "</span></span><b>" + esc(r.n) + "</b><small>" + n + "</small></button>";
     });
     h += '<div class="pps" style="--n:' + P.people.length + '">' + P.people.map(function (p) { return pickBtn(P, "person:" + p.id, '<span class="pi">' + thumb("who-" + p.id + "-s", p.n) + "</span><b>" + nb(p.n) + "</b>", "pp"); }).join("") + "</div>";
@@ -283,7 +283,7 @@
   function progress(P) {
     var me = S().me, ids = [me].filter(function (id) { return P.order.indexOf(id) >= 0; }).concat(P.order.filter(function (id) { return id !== me; }));
     return '<table class="pg"><thead><tr><th scope="col">玩家</th><th scope="col">線索</th><th scope="col">失敗</th><th scope="col">狀態</th></tr></thead><tbody>' + ids.map(function (id) {
-      var x = P.prog[id], p = ply(id), st = x.out ? ["機會用完", "dn"] : x.done === "-" ? ["看了解答", "dn"] : x.done ? ["已破案・" + x.done, "ok"] : p.left ? ["已離開", "dn"] : p.connected === false ? ["離線", "dn"] : ["調查中", ""];
+      var x = P.prog[id], p = ply(id), st = x.out ? ["機會用完", "dn"] : x.done === "-" ? ["已看解答", "dn"] : x.done ? ["已破案・" + x.done, "ok"] : p.left ? ["已離開", "dn"] : p.connected === false ? ["離線", "dn"] : ["調查中", ""];
       return '<tr class="' + (id === me ? "me" : "") + '"><th scope="row"><span class="pnm">' + face(id) + "<b>" + (id === me ? "我" : U().N(id)) + "</b></span></th><td>" + x.n + " 張</td><td>" + x.wrong + ' 次</td><td><span class="sg ' + st[1] + '">' + st[0] + "</span></td></tr>";
     }).join("") + "</tbody></table>";
   }
@@ -305,7 +305,7 @@
   }
   function tourBox(P) {
     var all = tourSteps(P), t = all[tour - 1], last = tour === all.length;
-    return '<section class="tr" aria-label="操作教學"><div class="sy"><b class="tg">教學 ' + tour + "／" + all.length + "</b><h2>" + t[0] + "</h2><p>" + t[1] + '</p></div><div class="bs">' + (last ? "" : '<button type="button" class="b2" data-a="x.tour" data-v="end">跳過教學</button>') + '<button type="button" class="b1" data-a="x.tour" data-v="' + (last ? "end" : tour + 1) + '">' + (last ? "開始玩" : "下一步") + "</button></div></section>";
+    return '<section class="tr" aria-label="操作教學"><div class="sy"><b class="tg">教學 ' + tour + "／" + all.length + "</b><h2>" + t[0] + "</h2><p>" + t[1] + '</p></div><div class="bs">' + (last ? "" : '<button type="button" class="b2" data-a="x.tour" data-v="end">跳過教學</button>') + '<button type="button" class="b1" data-a="x.tour" data-v="' + (last ? "end" : tour + 1) + '">' + (last ? "開始遊戲" : "下一步") + "</button></div></section>";
   }
 
   // ── 提出指控：一個視窗裡選完，送出前寫出完整的一句話 ──
@@ -317,34 +317,34 @@
   function accuseHtml(P) {
     if (ask !== "accuse") return "";
     var p = P.people.filter(function (x) { return x.id === sel.who; })[0], nd = need(P), next = nd.filter(function (x) { return !sel[x[0]]; }), full = !next.length;
-    var sec = function (k, t, body) { var nx = next.length && next[0][0] === k; return '<section class="ag' + (nx ? " nx" : "") + '"><h4>' + t + (nx ? "<small>選一個</small>" : sel[k] ? '<small class="ok">' + icon("ok") + "已選</small>" : "") + "</h4>" + body + "</section>"; };
+    var sec = function (k, t, body) { var nx = next.length && next[0][0] === k; return '<section class="ag' + (nx ? " nx" : "") + '"><h4>' + t + (nx ? "<small>請選擇</small>" : sel[k] ? '<small class="ok">' + icon("ok") + "已選</small>" : "") + "</h4>" + body + "</section>"; };
     var who = sec("who", "兇手", '<div class="cs cwho" style="--n:' + P.people.length + '">' + P.people.map(function (x) { return chip("who", x.id, '<span class="pi">' + thumb("who-" + x.id + "-s", x.n) + "</span><b>" + nb(x.n) + "</b>", "chp"); }).join("") + "</div>");
-    var why = sec("why", "動機", p ? '<div class="cs tx">' + p.m.map(function (m) { return chip("why", m, "<b>" + esc(by(P.motives, m)) + "</b>"); }).join("") + "</div>" : '<p class="nb">先選兇手，這裡會列出他可能的兩種動機。</p>');
+    var why = sec("why", "動機", p ? '<div class="cs tx">' + p.m.map(function (m) { return chip("why", m, "<b>" + esc(by(P.motives, m)) + "</b>"); }).join("") + "</div>" : '<p class="nb">請先選擇兇手，此處會列出他可能的兩種動機。</p>');
     var what = sec("what", "物件", '<div class="cs ob" style="--n:' + P.weapons.length + '">' + P.weapons.map(function (w) { return chip("what", w.id, '<span class="pi">' + thumb("obj-" + w.id, w.n) + "</span><b>" + nb(w.n) + "</b>", "chp"); }).join("") + "</div>");
     var where = sec("where", "案發地點", '<div class="cs crs" style="--n:' + P.rooms.length + '">' + P.rooms.map(function (r) { return chip("where", r.id, '<span class="pi">' + img("room-" + r.id) + "</span><b>" + nb(r.n) + "</b>", "chp"); }).join("") + "</div>");
-    var hlp = P.helper ? sec("helper", "共犯", sel.who && sel.why ? '<div class="cs tx">' + partners(P).map(function (x) { return chip("helper", x.id, "<b>" + esc(x.n) + "</b>"); }).join("") + "</div>" : '<p class="nb">先選兇手和動機。共犯和兇手有同一個動機。</p>') : "";
-    var say = full ? '<p class="sy" aria-live="polite">' + claim(P, sel.who, sel.why, sel.where, sel.what, sel.helper) + "</p>" : '<p class="sy pd" aria-live="polite">還要選：' + next.map(function (x) { return x[1]; }).join("、") + "</p>";
+    var hlp = P.helper ? sec("helper", "共犯", sel.who && sel.why ? '<div class="cs tx">' + partners(P).map(function (x) { return chip("helper", x.id, "<b>" + esc(x.n) + "</b>"); }).join("") + "</div>" : '<p class="nb">請先選擇兇手和動機。共犯與兇手的動機相同。</p>') : "";
+    var say = full ? '<p class="sy" aria-live="polite">' + claim(P, sel.who, sel.why, sel.where, sel.what, sel.helper) + "</p>" : '<p class="sy pd" aria-live="polite">尚需選擇：' + next.map(function (x) { return x[1]; }).join("、") + "</p>";
     return '<div class="myx my-ly"><button type="button" class="ve" tabindex="-1" data-a="x.ask" data-v="" aria-label="關閉"></button><div class="dg acd" role="dialog" aria-modal="true" aria-labelledby="myat"><div class="dh"><h3 id="myat" tabindex="-1">提出指控</h3><button type="button" class="x" data-a="x.ask" data-v="" aria-label="關閉">' + icon("close") + "</button></div>" +
-      '<p class="dn' + (leftOf(P) === 1 ? " last" : "") + '">' + items(P) + "項都要對才算破案，錯了不會告訴你錯在哪一項。" + (leftOf(P) === 1 ? "這是最後一次機會，猜錯就算沒有破案。" : "還有 " + leftOf(P) + " 次機會，猜錯一次降一級評級，用完就算沒有破案。") + "</p>" + '<div class="db"><div class="c1">' + who + why + hlp + '</div><div class="c2">' + what + where + "</div></div>" +
-      '<div class="df">' + say + '<div class="bs"><button type="button" class="b2" data-a="x.ask" data-v="">再想想</button><button type="button" class="b1" data-a="x.accuse"' + (full ? "" : " disabled") + ">確定指控</button></div></div></div></div>";
+      '<p class="dn' + (leftOf(P) === 1 ? " last" : "") + '">' + items(P) + "項全部正確才算破案，錯誤時不會告知是哪一項。" + (leftOf(P) === 1 ? "這是最後一次機會，指控錯誤即未能破案。" : "剩餘 " + leftOf(P) + " 次機會，每次指控錯誤降一級評級，用完即未能破案。") + "</p>" + '<div class="db"><div class="c1">' + who + why + hlp + '</div><div class="c2">' + what + where + "</div></div>" +
+      '<div class="df">' + say + '<div class="bs"><button type="button" class="b2" data-a="x.ask" data-v="">取消</button><button type="button" class="b1" data-a="x.accuse"' + (full ? "" : " disabled") + ">確認指控</button></div></div></div></div>";
   }
 
   // ── 浮層：選單、規則、音量、對局紀錄、看解答、結束、離開 ──
   function rulesBody(P) {
     var R = (window.MK_RULES || {})[P.kind] || {}, li = function (x) { return "<li>" + esc(x) + "</li>"; };
-    return '<div class="ru"><h4>這個案件的規則</h4><ol>' + P.rules.map(li).join("") + "</ol><h4>怎麼玩</h4><ol>" + (R.how || []).map(li).join("") + "</ol><h4>怎麼贏</h4><ul>" + (R.win || []).map(li).join("") + '</ul><p><button type="button" class="b2" data-a="x.tour" data-v="1">再看一次操作教學</button></p></div>';
+    return '<div class="ru"><h4>本案規則</h4><ol>' + P.rules.map(li).join("") + "</ol><h4>遊戲流程</h4><ol>" + (R.how || []).map(li).join("") + "</ol><h4>勝利條件</h4><ul>" + (R.win || []).map(li).join("") + '</ul><p><button type="button" class="b2" data-a="x.tour" data-v="1">重新查看操作教學</button></p></div>';
   }
   function sheetHtml(P) {
     if (!sheet) return "";
-    var s = S(), host = s.hostId === s.me, b = "", t = { menu: "選單", rules: "遊戲規則", vol: "音量", log: "對局紀錄", giveup: "要直接看解答嗎？", abort: "要結束這一局嗎？", leave: "要離開房間嗎？" }[sheet];
+    var s = S(), host = s.hostId === s.me, b = "", t = { menu: "選單", rules: "遊戲規則", vol: "音量", log: "對局紀錄", giveup: "直接查看解答？", abort: "結束本局？", leave: "離開房間？" }[sheet];
     var go = function (v, x) { return '<button type="button" class="b2" data-a="x.sheet" data-v="' + v + '">' + x + "</button>"; };
-    if (sheet === "menu") b = '<p class="rno">房號 <b>' + esc(s.code) + '</b></p><div class="mu">' + go("rules", "遊戲規則") + go("vol", "音量 " + U().volPct() + "%") + go("log", "對局紀錄") + (P.mine && !P.mine.done ? go("giveup", "查不出來，看解答") : "") + (host && s.status === "playing" ? go("abort", "結束這一局") : "") + go("leave", "離開房間") + "</div>";
+    if (sheet === "menu") b = '<p class="rno">房號 <b>' + esc(s.code) + '</b></p><div class="mu">' + go("rules", "遊戲規則") + go("vol", "音量 " + U().volPct() + "%") + go("log", "對局紀錄") + (P.mine && !P.mine.done ? go("giveup", "放棄並查看解答") : "") + (host && s.status === "playing" ? go("abort", "結束本局") : "") + go("leave", "離開房間") + "</div>";
     else if (sheet === "rules") b = rulesBody(P);
     else if (sheet === "vol") b = '<div class="vl">' + U().vol() + "</div>";
     else if (sheet === "log") b = '<ol class="lo">' + s.log.slice().reverse().map(function (l) { return "<li>" + esc(l.text) + "</li>"; }).join("") + "</ol>";
-    else if (sheet === "giveup") b = '<p>看了解答，這個案件就算沒有破案。其他人還在調查時，請先不要說出答案。</p><div class="mu">' + go("", "繼續調查") + '<button type="button" class="b1" data-a="x.giveup">看解答</button></div>';
-    else if (sheet === "abort") b = '<p>大家會一起回到等待室，這一局不算結果。</p><div class="mu">' + go("", "繼續玩") + '<button type="button" class="b1" data-a="abortYes">結束這一局</button></div>';
-    else if (sheet === "leave") b = "<p>" + (s.status === "ended" ? "這一局已經結束。" : "這局還沒結束。離開後用這台裝置輸入房號 " + esc(s.code) + "，可以回到這一局。") + '</p><div class="mu">' + go("", "留下") + '<button type="button" class="b1" data-a="' + (s.status === "ended" ? "leave" : "leaveYes") + '">離開房間</button></div>';
+    else if (sheet === "giveup") b = '<p>查看解答後，本案即視為未破案。其他玩家仍在調查時，請勿透露答案。</p><div class="mu">' + go("", "繼續調查") + '<button type="button" class="b1" data-a="x.giveup">查看解答</button></div>';
+    else if (sheet === "abort") b = '<p>所有玩家將返回房間，本局不計分。</p><div class="mu">' + go("", "取消") + '<button type="button" class="b1" data-a="abortYes">結束</button></div>';
+    else if (sheet === "leave") b = "<p>" + (s.status === "ended" ? "本局已結束。" : "使用同一台裝置輸入房號 " + esc(s.code) + "，即可返回本局。") + '</p><div class="mu">' + go("", "取消") + '<button type="button" class="b1" data-a="' + (s.status === "ended" ? "leave" : "leaveYes") + '">離開房間</button></div>';
     return '<div class="myx my-ly"><button type="button" class="ve" tabindex="-1" data-a="x.sheet" data-v="" aria-label="關閉"></button><div class="dg" role="dialog" aria-modal="true" aria-labelledby="mydt"><div class="dh"><h3 id="mydt" tabindex="-1">' + t + '</h3><button type="button" class="x" id="mydx" data-a="x.sheet" data-v="" aria-label="關閉">' + icon("close") + '</button></div><div class="db">' + b + "</div></div></div>";
   }
 
@@ -353,10 +353,10 @@
   function soloPage(P) {
     syncReading(P);
     var ph = phone(), m = P.mine, top = tour ? tourBox(P) : soloGuide(P), cls = "myx my-app sc-" + P.theme + (ph ? " ph" : " dk") + (tour ? " tour-s" + tour : "") + (P.rooms.length > 4 ? " five" : "");
-    var ch = leftOf(P), acc = '<button type="button" class="ac-go' + (ch === 1 ? " last" : "") + '" id="myb-acc" data-a="x.ask" data-v="accuse"><span>提出指控</span><small>' + (ch === 1 ? "最後一次機會" : "還有 " + ch + " 次機會") + "</small></button>";
+    var ch = leftOf(P), acc = '<button type="button" class="ac-go' + (ch === 1 ? " last" : "") + '" id="myb-acc" data-a="x.ask" data-v="accuse"><span>提出指控</span><small>' + (ch === 1 ? "最後一次機會" : "剩餘 " + ch + " 次機會") + "</small></button>";
     if (ph) {
       var tabs = '<div class="tbr" role="tablist">' + [["clue", "線索"], ["note", "筆記"], ["file", "檔案"], ["rule", "規則"]].map(function (t) { return '<button type="button" role="tab" id="myt-' + t[0] + '" aria-selected="' + (tab === t[0]) + '" class="' + (tab === t[0] ? "on" : "") + '" data-a="x.tab" data-v="' + t[0] + '">' + t[1] + (t[0] === "clue" && fresh.length ? '<i class="dt" aria-label="有新線索"></i>' : "") + "</button>"; }).join("") + "</div>";
-      var body = tab === "note" ? '<section class="pn nt">' + notesBody(P) + "</section>" : tab === "file" ? '<section class="pn fl"><h3 class="st">玩家進度</h3>' + progress(P) + '<h3 class="st">' + mapName(P) + "</h3>" + mapBody(P) + (look ? lookHead(P) + fileList(P) : '<p class="nb">點房間、人物或物件，列出手上提到它的線索。在筆記標 ○ 的人和物件，會出現在圖上。</p>') + "</section>" : tab === "rule" ? '<section class="pn rl2">' + rulesBody(P) + "</section>" : '<section class="pn cl">' + clueList(P, true) + offerGrid(P) + "</section>";
+      var body = tab === "note" ? '<section class="pn nt">' + notesBody(P) + "</section>" : tab === "file" ? '<section class="pn fl"><h3 class="st">玩家進度</h3>' + progress(P) + '<h3 class="st">' + mapName(P) + "</h3>" + mapBody(P) + (look ? lookHead(P) + fileList(P) : '<p class="nb">點選房間、人物或物件，即可列出手上提到它的線索。在筆記標記 ○ 的人物和物件會顯示在圖上。</p>') + "</section>" : tab === "rule" ? '<section class="pn rl2">' + rulesBody(P) + "</section>" : '<section class="pn cl">' + clueList(P, true) + offerGrid(P) + "</section>";
       return '<div class="' + cls + '">' + head(P, "各自調查") + '<div class="tp' + (tour ? " t" : "") + '">' + (tour ? "" : heroArt(P)) + '<div class="tw">' + top + tabs + '</div></div>' + (tab === "note" ? reader(P) : "") + '<main class="mn" id="my-main" data-tab="' + tab + '">' + body + '</main><footer class="ft">' + acc + "</footer></div>";
     }
     return '<div class="' + cls + '">' + head(P, "各自調查") + top + '<div class="bd">' + heroArt(P) +
@@ -364,7 +364,7 @@
       '<section class="pn nt">' + title("推理筆記") + reader(P) + '<div class="sc" id="my-nt">' + notesBody(P) + "</div></section>" +
       '<div class="rc"><section class="pn mpn"><span class="bn" aria-hidden="true">' + img("bg-" + P.theme) + "</span>" + title(mapName(P)) + mapBody(P) + '</section><section class="pn pgn">' + title(P.order.length > 1 ? "玩家進度" : "調查進度") + '<div class="sc">' + progress(P) + "</div></section>" + acc + "</div></div></div>";
   }
-  function fileList(P) { var l = known(P).filter(function (c) { return c.subjects.indexOf(look) >= 0; }); return l.length ? '<ul class="cg">' + l.map(function (c) { return clueCard(P, { offerId: c.id, topic: c.topic, cost: c.cost, text: c.text }); }).join("") + "</ul>" : '<p class="em">你手上還沒有提到它的線索。</p>'; }
+  function fileList(P) { var l = known(P).filter(function (c) { return c.subjects.indexOf(look) >= 0; }); return l.length ? '<ul class="cg">' + l.map(function (c) { return clueCard(P, { offerId: c.id, topic: c.topic, cost: c.cost, text: c.text }); }).join("") + "</ul>" : '<p class="em">你手上尚無提到它的線索。</p>'; }
   // 各自調查哪些狀態用新的整頁畫面（其他狀態暫時沿用舊畫面，下一階段再換）
   // 有黑銅電影風美術的場景；郵輪謎案、靜僻孤島先用原本的紫色畫面，主題介面之後再做
   var NEW_LOOK = { manor: 1, train: 1, five: 1, cruise: 1, island: 1 };
@@ -386,28 +386,28 @@
   // ═════════ 現在要做什麼 ＋ 第一次玩的操作教學 ═════════
   // 只教操作；進度只看「拿了幾張、自己有沒有記筆記」，不會透露該懷疑誰
   var tour = 0, redo = false, freshNoted = "";
-  var LABEL = { go: "輪到你", may: "可以回應", wait: "先等一下" };
+  var LABEL = { go: "輪到你", may: "可以回應", wait: "請稍候" };
   function noted() { for (var k in notes) return true; return false; }
   // 自己的筆記裡，每一項都標了 ○
   function settled(P) { var has = function (c) { return Object.keys(notes).some(function (k) { return k.charAt(0) === c && k.charAt(1) === ":" && notes[k] === "o"; }); }; return has("r") && has("w") && has("m") && (!P.helper || has("h")); }
   function items(P) { return P.helper ? "五" : "四"; }
   function accuseGuide(P) {
-    var nd = [["who", "選兇手"], ["why", "選動機"], ["what", "選使用的物件"], ["where", "選案發地點"]].concat(P.helper ? [["helper", "選共犯，或選沒有共犯"]] : []), next = nd.filter(function (x) { return !sel[x[0]]; });
-    return { st: "go", tag: "提出指控", title: next.length ? next[0][1] : "確認下面那句話，沒問題就送出", sub: next.length ? "已選 " + (nd.length - next.length) + " 項，共 " + nd.length + " 項" : "還想再查，就按「再想想」。" };
+    var nd = [["who", "選擇兇手"], ["why", "選擇動機"], ["what", "選擇使用的物件"], ["where", "選擇案發地點"]].concat(P.helper ? [["helper", "選擇共犯，或選擇沒有共犯"]] : []), next = nd.filter(function (x) { return !sel[x[0]]; });
+    return { st: "go", tag: "提出指控", title: next.length ? next[0][1] : "確認下方的內容無誤後送出", sub: next.length ? "已選 " + (nd.length - next.length) + " 項，共 " + nd.length + " 項" : "若要繼續調查，請點選「取消」。" };
   }
   function soloGuide(P) {
     var m = P.mine, spent = P.budget - m.left, o = P.offers.filter(function (x) { return x.offerId === pick; })[0], left = P.offers.length - m.got.length, g, ph = phone(), ch = leftOf(P);
-    var money = spent > P.target ? "已經超過目標花費，評級會低一點，但還可以繼續查。" : "已花費 " + spent + "，目標是 " + P.target + " 以內。";
+    var money = spent > P.target ? "已超過目標花費，評級會降低，但仍可繼續調查。" : "已花費 " + spent + "，目標為 " + P.target + " 以內。";
     if (ask === "accuse") g = accuseGuide(P), g.i = 3;
-    else if (redo) g = { st: "may", tag: "指控不正確", title: "回頭檢查線索和筆記", sub: "不會告訴你錯在哪一項。" + (ch === 1 ? "只剩最後一次機會，" : "還有 " + ch + " 次機會，") + "找到問題再指控。", i: 1, go: tab === "note" ? null : ["tab", "看筆記", "note"] };
-    else if (fresh.length && !o) g = { st: "go", tag: "新線索", title: "把新線索記到筆記", sub: "標了「新」的線索，把確定的畫 ○、可以排除的畫 ✗。", i: 1, go: tab === "note" ? null : ["tab", "開筆記", "note"] };
-    else if (settled(P)) g = { st: "go", title: "筆記都有答案了，可以提出指控", sub: items(P) + "項都要對才算破案，" + (ch === 1 ? "只剩最後一次機會" : "還有 " + ch + " 次機會") + "，送出前再核對一次。", i: 3 };
-    else if (o) g = { st: "go", tag: "下一步", title: "再點一次，就取得線索 " + num(o.offerId), sub: "這張是「" + TOPIC[o.topic][0] + "」，花費 " + o.cost + "。" + (spent + o.cost > P.target ? "取得後會超過目標花費，評級會降低。" : "不想拿這張，就點別張。"), i: 0 };
-    else if (tab === "note") g = { st: "may", title: noted() ? "繼續整理筆記" : "把線索記到格子裡", sub: "點一下 ✗ 排除，兩下 ○ 確定，三下 ？ 考慮，四下清除。", i: 1 };
-    else if (tab === "file") g = { st: "may", title: "對照地圖和人物", sub: "點房間、人物或物件，看手上哪些線索提到它。", i: 2 };
-    else if (!m.got.length) g = { st: "may", title: "先取得一張線索", sub: "點一張線索看種類和花費，再點一次就取得。", i: 0, go: tab === "clue" ? null : ["tab", "看線索", "clue"] };
-    else if (!noted()) g = { st: "may", title: "把線索記到筆記", sub: "記下確定的和可以排除的，再決定要不要拿下一張。", i: 1, go: ["tab", "開筆記", "note"] };
-    else g = { st: "may", title: left ? "取得下一張線索，或對照" + (ph ? "檔案" : "地圖") : "線索都到手了，開始推理", sub: left ? money : "全部線索合起來，一定推得出答案。", i: left ? 0 : 2, go: ["tab", "看檔案", "file"] };
+    else if (redo) g = { st: "may", tag: "指控不正確", title: "請重新檢查線索和筆記", sub: "系統不會告知錯誤的項目。" + (ch === 1 ? "只剩最後一次機會，" : "剩餘 " + ch + " 次機會，") + "確認問題後再提出指控。", i: 1, go: tab === "note" ? null : ["tab", "查看筆記", "note"] };
+    else if (fresh.length && !o) g = { st: "go", tag: "新線索", title: "把新線索記到筆記", sub: "標示「新」的線索中，確定的畫 ○、可排除的畫 ✗。", i: 1, go: tab === "note" ? null : ["tab", "開啟筆記", "note"] };
+    else if (settled(P)) g = { st: "go", title: "筆記已完成，可以提出指控", sub: items(P) + "項全部正確才算破案，" + (ch === 1 ? "只剩最後一次機會" : "剩餘 " + ch + " 次機會") + "，送出前請再核對一次。", i: 3 };
+    else if (o) g = { st: "go", tag: "下一步", title: "再點選一次即可取得線索 " + num(o.offerId), sub: "這張是「" + TOPIC[o.topic][0] + "」，花費 " + o.cost + "。" + (spent + o.cost > P.target ? "取得後會超過目標花費，評級會降低。" : "若不需要，請點選其他線索。"), i: 0 };
+    else if (tab === "note") g = { st: "may", title: noted() ? "繼續整理筆記" : "把線索記到格子裡", sub: "點選一下為 ✗ 排除，兩下為 ○ 確定，三下為 ？ 考慮，四下清除。", i: 1 };
+    else if (tab === "file") g = { st: "may", title: "對照地圖和人物", sub: "點選房間、人物或物件，查看手上哪些線索提到它。", i: 2 };
+    else if (!m.got.length) g = { st: "may", title: "請先取得 1 張線索", sub: "點選線索查看種類和花費，再點選一次即可取得。", i: 0, go: tab === "clue" ? null : ["tab", "查看線索", "clue"] };
+    else if (!noted()) g = { st: "may", title: "把線索記到筆記", sub: "記下確定與可排除的內容，再決定是否取得下一張。", i: 1, go: ["tab", "開啟筆記", "note"] };
+    else g = { st: "may", title: left ? "取得下一張線索，或對照" + (ph ? "檔案" : "地圖") : "已取得全部線索，開始推理", sub: left ? money : "綜合所有線索，必定能推理出答案。", i: left ? 0 : 2, go: ["tab", "查看檔案", "file"] };
     if (!g.tag) g.tag = "下一步";
     g.rail = ["取得線索", "記在筆記", "對照地圖", "提出指控"];
     return nowBar(g);
@@ -422,24 +422,24 @@
   // 輪到別人時，可以先做的事
   function meanwhile(P) {
     var x = P.ex, f = P.fresh.join();
-    if (x.skip[S().me]) return "你剛才指控錯誤，下一次輪到你會跳過。先重新整理筆記。";
-    if (f && f !== freshNoted) return "你有新線索，趁現在記到筆記。";
-    return noted() ? "趁現在到「檔案」對照線索。想通了，隨時可以指控。" : "趁現在把手上的線索記到筆記。";
+    if (x.skip[S().me]) return "你上次指控錯誤，下次輪到你時將跳過。請先重新整理筆記。";
+    if (f && f !== freshNoted) return "你有新線索，請把握時間記到筆記。";
+    return noted() ? "可以利用時間到「檔案」對照線索。推理完成後，隨時可以提出指控。" : "可以利用時間把手上的線索記到筆記。";
   }
   function tradeGuide(P) {
     var x = P.ex, me = S().me, mine = x.turn === me, who = mine ? "" : U().N(x.turn), g, n = picks.length, many = P.asks > 1, wait = function (t, sub) { return { st: "wait", title: t, sub: sub || meanwhile(P) }; };
-    if (!P.inGame) g = wait("你這一局在旁邊看", "下一局就可以一起玩。");
+    if (!P.inGame) g = wait("你本局為觀戰", "下一局即可加入遊戲。");
     else if (ask === "accuse") g = accuseGuide(P);
-    else if (x.step === "ask") g = !mine ? wait(who + " 正在想要問什麼") : n >= P.asks ? { st: "go", title: "可以送出詢問了", sub: "按最下面的按鈕。想換對象，就點別的。" } :
-      { st: "go", title: !many ? "選一個對象來問" : n ? "再選一個對象" : "選兩個對象來問", sub: many ? "別人可以拿出提到其中一個的線索，張數不限；完全沒有人提供時，抽 " + P.drawNone + " 張。" : "別人可以拿出提到它的線索，和你交換。" };
-    else if (x.step === "offer") g = mine ? wait("等大家決定要不要給你線索") : x.answered.indexOf(me) >= 0 ? wait(x.myOffer && x.myOffer.length ? "已經拿出線索 " + x.myOffer.map(num).join("、") + "，等 " + who + " 決定" : "這次不提供，等其他人回應") :
-      !x.canOffer.length ? wait("你手上沒有他需要的線索", "過幾秒會自動回應，其他人不會知道。") :
-      n ? { st: "may", title: "按最下面的按鈕拿出來", sub: "對方只看得到" + (many ? "總" : "") + "點數。" + (many ? "可以再多選幾張。" : "想換一張，就點別張。") } :
-      { st: "may", title: "要不要拿線索和 " + who + " 換？", sub: "要和" + asked(P, "或") + "有關。成交的話，你會換到" + (many ? "總" : "") + "點數相同以上的新線索。" };
+    else if (x.step === "ask") g = !mine ? wait(who + " 正在思考要詢問的內容") : n >= P.asks ? { st: "go", title: "可以送出詢問", sub: "請點選最下方的按鈕。若要更換對象，請點選其他項目。" } :
+      { st: "go", title: !many ? "選擇 1 個詢問對象" : n ? "再選擇 1 個對象" : "選擇 2 個詢問對象", sub: many ? "其他玩家可以提供提到其中一個對象的線索，張數不限；無人提供時，抽取 " + P.drawNone + " 張。" : "其他玩家可以提供提到它的線索與你交換。" };
+    else if (x.step === "offer") g = mine ? wait("等待其他玩家決定是否提供線索") : x.answered.indexOf(me) >= 0 ? wait(x.myOffer && x.myOffer.length ? "已提供線索 " + x.myOffer.map(num).join("、") + "，等待 " + who + " 決定" : "本次不提供，等待其他玩家回應") :
+      !x.canOffer.length ? wait("你手上沒有他需要的線索", "數秒後將自動回應，其他玩家不會得知。") :
+      n ? { st: "may", title: "點選最下方的按鈕提供", sub: "對方只看得到" + (many ? "總" : "") + "點數。" + (many ? "可以再選擇其他線索。" : "若要更換，請點選其他線索。") } :
+      { st: "may", title: "是否提供線索與 " + who + " 交換？", sub: "須與" + asked(P, "或") + "有關。成交後，你會換到" + (many ? "總" : "") + "點數相同以上的新線索。" };
     else {
       var cur = x.offers.filter(function (o) { return o.from === pick; })[0], gap = cur ? cur.cost - cost(P, paid(cur.from)) : 0;
-      g = !mine ? wait(who + " 正在選要和誰交換") : !cur ? { st: "go", title: "選要和誰換", sub: "現在只看得到點數。" + (many ? "可以同時和好幾個人換。" : "") } :
-        gap > 0 ? { st: "go", title: "選要付給 " + U().N(cur.from) + " 的線索", sub: "還差 " + gap + " 點。付出去的內容，你還是看得到。" } : { st: "go", title: "可以交換了", sub: many && x.offers.length > 1 ? "按最下面的按鈕，或再選一個人一起換。" : "按最下面的按鈕。" };
+      g = !mine ? wait(who + " 正在選擇交換對象") : !cur ? { st: "go", title: "選擇交換對象", sub: "目前只看得到點數。" + (many ? "可以同時與多位玩家交換。" : "") } :
+        gap > 0 ? { st: "go", title: "選擇要支付給 " + U().N(cur.from) + " 的線索", sub: "尚差 " + gap + " 點。支付出去的線索內容，你仍看得到。" } : { st: "go", title: "可以交換", sub: many && x.offers.length > 1 ? "請點選最下方的按鈕，或再選擇 1 位玩家一起交換。" : "請點選最下方的按鈕。" };
     }
     g.rail = ["詢問", "回應", "交換"]; g.i = { ask: 0, offer: 1, choose: 2 }[x.step]; g.clock = true;
     return nowBarOld(g);
@@ -452,31 +452,31 @@
     if (set) { seen[k] = 1; try { localStorage.setItem(SEEN, JSON.stringify(seen)); } catch (e) {} }
     return !!seen[k];
   }
-  var NOTE_TIP = "點已取得的線索會定位到筆記。上下滑看全部表格，左右滑線索卡換張。點格子做記號：一下是 ✗ 排除，兩下是 ○ 確定，三下是 ？ 考慮，四下清除。系統不會自動幫你排除，筆記也只有你看得到。";
+  var NOTE_TIP = "點選已取得的線索會定位到筆記。上下滑動可查看全部表格，左右滑動可切換線索卡。點選格子做記號：一下為 ✗ 排除，兩下為 ○ 確定，三下為 ？ 考慮，四下清除。系統不會自動排除，筆記也只有你看得到。";
   function tourSteps(P) {
-    var again = "這個教學之後可以在「規則」再看一次。";
+    var again = "之後可以在「規則」中重新查看本教學。";
     if (P.kind === "mystery" && !NEW_LOOK[P.theme]) return [
-      ["取得線索", "點一張線索，再點一次就取得。取得前只看得到種類和費用；花費越少，評級越高。", "clue", ".my-offers"],
+      ["取得線索", "點選線索後，再點選一次即可取得。取得前只看得到種類和費用；花費越少，評級越高。", "clue", ".my-offers"],
       ["記在筆記", NOTE_TIP, "note", ".my-tbl"],
-      ["對照檔案", "點" + P.place.n + "、人物或物件，會列出手上提到它的線索。筆記標 ○ 的人和物件，會出現在地圖上。", "file", ".my-map"],
-      ["提出指控", "想通了就按「提出指控」，" + items(P) + "項都要對。這局有 " + (P.chances || 3) + " 次機會，猜錯一次降一級評級，也不會告訴你錯在哪裡；機會用完就算沒有破案。" + again, "clue", ".my-acc-go"],
+      ["對照檔案", "點" + P.place.n + "、人物或物件，即可列出手上提到它的線索。在筆記標記 ○ 的人物和物件會顯示在地圖上。", "file", ".my-map"],
+      ["提出指控", "推理完成後點選「提出指控」，" + items(P) + "項全部正確才算破案。本局有 " + (P.chances || 3) + " 次機會，每次指控錯誤降一級評級，且不會告知錯誤的項目；機會用完即未能破案。" + again, "clue", ".my-acc-go"],
     ];
     return P.kind === "mytrade" ? [
-      ["看最上面這一格", "這裡會寫現在輪到誰、你要做什麼，黃色就是輪到你。要按的按鈕都在最下面。教學時倒數照常進行，急的話可以先跳過。", "clue", ".tb-now"],
-      ["輪流問，互相換", "輪到你時，問" + (P.asks > 1 ? "兩" : "一") + "個對象。別人拿出線索，你用點數相同以上的線索換；換之前只看得到點數。", "clue", ".my-who"],
-      ["換到就記筆記", NOTE_TIP + "「檔案」會照人物和房間整理你的線索。", "note", ".my-tbl"],
-      ["想通了就指控", "任何時候都可以按「提出指控」，第一個" + items(P) + "項全對的人贏。說錯要公開自己的一張線索，並停一次詢問。" + again, "clue", ".my-acc-go"],
+      ["請看最上方這一格", "這裡會顯示目前輪到誰、你要做什麼，黃色表示輪到你。操作按鈕都在最下方。教學期間倒數照常進行，必要時可以先跳過。", "clue", ".tb-now"],
+      ["輪流詢問、交換線索", "輪到你時，詢問" + (P.asks > 1 ? "兩" : "一") + "個對象。其他玩家提供線索後，你以點數相同以上的線索交換；交換前只看得到點數。", "clue", ".my-who"],
+      ["取得後記到筆記", NOTE_TIP + "「檔案」會照人物和房間整理你的線索。", "note", ".my-tbl"],
+      ["推理完成即可指控", "任何時候都可以點選「提出指控」，最先" + items(P) + "項全部正確的玩家獲勝。指控錯誤須公開自己的 1 張線索，並暫停一次詢問。" + again, "clue", ".my-acc-go"],
     ] : [
-      ["取得線索", "點一張線索看種類和花費，再點一次就取得。花費越少，評級越高。", "clue", ".of-g"],
+      ["取得線索", "點選線索查看種類和花費，再點選一次即可取得。花費越少，評級越高。", "clue", ".of-g"],
       ["記在筆記", NOTE_TIP, "note", ".tbs"],
-      ["對照地圖", "點房間、人物或物件，會列出手上提到它的線索。筆記標 ○ 的人和物件，會出現在地圖上。", "file", ".mp"],
-      ["提出指控", "想通了就按「提出指控」，" + items(P) + "項都要對。這局有 " + (P.chances || 3) + " 次機會，猜錯一次降一級評級，也不會告訴你錯在哪裡；機會用完就算沒有破案。" + again, "clue", ".ac-go"],
+      ["對照地圖", "點選房間、人物或物件，即可列出手上提到它的線索。在筆記標記 ○ 的人物和物件會顯示在地圖上。", "file", ".mp"],
+      ["提出指控", "推理完成後點選「提出指控」，" + items(P) + "項全部正確才算破案。本局有 " + (P.chances || 3) + " 次機會，每次指控錯誤降一級評級，且不會告知錯誤的項目；機會用完即未能破案。" + again, "clue", ".ac-go"],
     ];
   }
   function tourCard(P) {
     if (!tour) return "";
     var all = tourSteps(P), t = all[tour - 1], last = tour === all.length;
-    return '<section class="my-tour" aria-label="操作教學"><b><i>' + tour + "／" + all.length + "</i>" + t[0] + "</b><p>" + t[1] + '</p><div class="row">' + (last ? "" : btn("tour", "跳過教學", "end", "")) + btn("tour", last ? "開始玩" : "下一步", last ? "end" : String(tour + 1), "primary") + "</div></section>";
+    return '<section class="my-tour" aria-label="操作教學"><b><i>' + tour + "／" + all.length + "</i>" + t[0] + "</b><p>" + t[1] + '</p><div class="row">' + (last ? "" : btn("tour", "跳過教學", "end", "")) + btn("tour", last ? "開始遊戲" : "下一步", last ? "end" : String(tour + 1), "primary") + "</div></section>";
   }
   function root(P) { return '<div class="mys' + (tour ? " tour-" + (P.kind === "mytrade" ? "t" : "s") + tour : "") + '">'; }
   function goTour(P, v) {
@@ -514,12 +514,12 @@
     }).join("") + "</div>";
     h += '<h3 class="my-h">使用的物件</h3><div class="my-objs" style="--k:' + P.weapons.length + '">' + P.weapons.map(function (w) { return '<span class="my-pair">' + cell0("w:" + w.id, w.n) + "<i>" + esc(w.n) + "</i></span>"; }).join("") + "</div>";
     if (P.helper) h += '<h3 class="my-h">共犯</h3><div class="my-objs" style="--k:' + (P.people.length + 1) + '">' + helpers(P).map(function (p) { return '<span class="my-pair">' + cell0("h:" + p.id, p.id === NONE ? "沒有共犯" : "共犯是" + p.n) + "<i>" + esc(p.n) + "</i></span>"; }).join("") + "</div>";
-    return h + '<p class="muted small-t">點一下是 ✗（排除），再點一下是 ○（確定），再點一下是 ？（考慮）。筆記只有你看得到。</p>' + btn("clear", "清除全部筆記", null, "ghost small");
+    return h + '<p class="muted small-t">點選一下為 ✗（排除），再點一下為 ○（確定），再點一下為 ？（考慮）。筆記只有你看得到。</p>' + btn("clear", "清除全部筆記", null, "ghost small");
   }
   function panel(P) {
     var i = look.split(":"), list = known(P).filter(function (c) { return c.subjects.indexOf(look) >= 0; }), h = '<div class="card my-file" id="my-file"><b>' + esc(subj(P, look)) + "</b>";
     h += '<p class="muted small-t">' + lookInfo(P) + "</p>";
-    h += '<p class="small-t">你手上提到「' + esc(subj(P, look)) + "」的線索：" + (list.length ? list.length + " 張" : "還沒有") + "</p>";
+    h += '<p class="small-t">你手上提到「' + esc(subj(P, look)) + "」的線索：" + (list.length ? list.length + " 張" : "尚無") + "</p>";
     return h + (list.length ? '<ul class="my-got">' + list.map(function (c) { return row(P, c); }).join("") + "</ul>" : "") + "</div>";
   }
   // 地圖的形狀照相鄰關係畫：排成一列、圍成一圈（兩端相連）、中間一處連到四周
@@ -560,7 +560,7 @@
   }
   function fileTab(P) {
     var kind = look.split(":")[0];
-    var h = '<h3 class="my-h">地圖</h3>' + mapRooms(P) + '<p class="muted small-t">點一下' + esc(P.place.n) + "，看提到它的線索。在筆記裡標 ○ 的人和物件，會出現在圖上。</p>" + (kind === "room" ? panel(P) : "");
+    var h = '<h3 class="my-h">地圖</h3>' + mapRooms(P) + '<p class="muted small-t">點選' + esc(P.place.n) + "，查看提到它的線索。在筆記標記 ○ 的人物和物件會顯示在圖上。</p>" + (kind === "room" ? panel(P) : "");
     h += '<h3 class="my-h">人物</h3><div class="my-cast">' + P.people.map(function (p) {
       var k = "person:" + p.id, at = P.rooms.filter(function (r) { return sure("p:" + p.id + r.id); })[0];
       return '<button class="my-offer' + (look === k ? " on" : "") + '" data-a="x.look" data-v="' + k + '" aria-pressed="' + (look === k) + '">' + glyph(p.id) + "<b>" + esc(p.n) + "</b><small>" + p.m.map(function (m) { return esc(by(P.motives, m)); }).join("或") + (at ? "・在" + esc(at.n) : "") + "</small></button>";
@@ -569,31 +569,31 @@
     return h + (kind === "object" || kind === "accomplice" ? panel(P) : "");
   }
   function lookBtn(k, n) { return '<button data-a="x.look" data-v="' + k + '" class="' + (look === k ? "on" : "") + '">' + esc(n) + "</button>"; }
-  function rulesTab(P) { return "<p>" + btn("tour", "再看一次操作教學", "1", "") + '</p><ul class="my-rules">' + P.rules.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>"; }
+  function rulesTab(P) { return "<p>" + btn("tour", "重新查看操作教學", "1", "") + '</p><ul class="my-rules">' + P.rules.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>"; }
   function say(P, who, why, where, what, helper) { return esc(by(P.people, who)) + "因" + esc(by(P.motives, why)) + "，在" + esc(by(P.rooms, where)) + "使用了" + keep(by(P.weapons, what)) + (P.helper ? (helper === NONE ? "，沒有共犯" : "，共犯是" + esc(by(P.people, helper))) : "") + "。"; }
   function choices(k, list) { return '<div class="seg wrap">' + list.map(function (x) { return '<button data-a="x.sel" data-v="' + k + ":" + esc(x.id) + '" class="' + (sel[k] === x.id ? "on" : "") + '">' + esc(x.n) + "</button>"; }).join("") + "</div>"; }
   function accuseForm(P) {
-    var next = ["who", "why", "what", "where"].concat(P.helper ? ["helper"] : []).filter(function (k) { return !sel[k]; })[0], lab = function (k, t) { return '<div class="small-t' + (k === next ? " my-next" : "") + '">' + t + (k === next ? "：選一個" : "") + "</div>"; };
+    var next = ["who", "why", "what", "where"].concat(P.helper ? ["helper"] : []).filter(function (k) { return !sel[k]; })[0], lab = function (k, t) { return '<div class="small-t' + (k === next ? " my-next" : "") + '">' + t + (k === next ? "：請選擇" : "") + "</div>"; };
     var p = P.people.filter(function (x) { return x.id === sel.who; })[0], full = sel.who && sel.why && sel.what && sel.where && (!P.helper || sel.helper);
-    var h = '<div class="card my-acc"><b>提出指控</b><div class="muted small-t">' + (P.helper ? "五" : "四") + '項都要對才算破案，錯了不會告訴你哪一項錯。' + (P.kind === "mytrade" ? "指控錯誤要公開自己的一張線索，並失去下一次詢問。" : leftOf(P) === 1 ? "這是最後一次機會，猜錯就算沒有破案。" : "還有 " + leftOf(P) + " 次機會，猜錯一次降一級評級。") + '</div>';
+    var h = '<div class="card my-acc"><b>提出指控</b><div class="muted small-t">' + (P.helper ? "五" : "四") + '項全部正確才算破案，錯誤時不會告知是哪一項。' + (P.kind === "mytrade" ? "指控錯誤須公開自己的 1 張線索，並失去下一次詢問。" : leftOf(P) === 1 ? "這是最後一次機會，指控錯誤即未能破案。" : "剩餘 " + leftOf(P) + " 次機會，每次指控錯誤降一級評級。") + '</div>';
     h += lab("who", "兇手") + choices("who", P.people);
-    h += lab("why", "動機") + (p ? choices("why", p.m.map(function (m) { return { id: m, n: by(P.motives, m) }; })) : '<p class="muted small-t">先選兇手</p>');
+    h += lab("why", "動機") + (p ? choices("why", p.m.map(function (m) { return { id: m, n: by(P.motives, m) }; })) : '<p class="muted small-t">請先選擇兇手</p>');
     h += lab("what", "物件") + choices("what", P.weapons) + lab("where", "案發地點") + choices("where", P.rooms);
-    if (P.helper) h += lab("helper", "共犯") + (sel.who && sel.why ? choices("helper", partners(P)) : '<p class="muted small-t">先選兇手和動機</p>');
+    if (P.helper) h += lab("helper", "共犯") + (sel.who && sel.why ? choices("helper", partners(P)) : '<p class="muted small-t">請先選擇兇手和動機</p>');
     if (full) h += '<p class="my-say">' + say(P, sel.who, sel.why, sel.where, sel.what, sel.helper) + "</p>";
-    return h + '<div class="row">' + btn("ask", "再想想", "", "") + btn("accuse", "確定指控", null, "primary", !full) + "</div></div>";
+    return h + '<div class="row">' + btn("ask", "取消", "", "") + btn("accuse", "確認指控", null, "primary", !full) + "</div></div>";
   }
   function others(P) {
     var list = P.order.filter(function (id) { return id !== S().me; });
     if (!list.length) return "";
     return '<div class="my-who">' + list.map(function (id) {
       var x = P.prog[id], p = ply(id);
-      return "<span>" + U().N(id) + "<small>" + (x.out ? "機會用完" : x.done === "-" ? "看了解答" : x.done ? "破案，評級 " + x.done : (p.left ? "已離開" : p.connected === false ? "離線" : "線索 " + x.n + " 條") + (x.wrong ? "，失敗 " + x.wrong + " 次" : "")) + "</small></span>";
+      return "<span>" + U().N(id) + "<small>" + (x.out ? "機會用完" : x.done === "-" ? "已看解答" : x.done ? "破案，評級 " + x.done : (p.left ? "已離開" : p.connected === false ? "離線" : "線索 " + x.n + " 條") + (x.wrong ? "，失敗 " + x.wrong + " 次" : "")) + "</small></span>";
     }).join("") + "</div>";
   }
   function ending(P) {
     var f = P.final, solo = P.order.length === 1;
-    return (P.win ? '<div class="trophy">' + U().GI("trophy") + "</div>" : "") + '<div class="head">' + (!P.win ? (solo ? (P.mine && P.mine.out ? "指控機會用完了，這是解答" : "這個案件的解答") : esc(f.none)) : solo ? "破案了！" + esc(f.big) : esc(f.winners.join("、")) + " 獲勝！") + "</div>" +
+    return (P.win ? '<div class="trophy">' + U().GI("trophy") + "</div>" : "") + '<div class="head">' + (!P.win ? (solo ? (P.mine && P.mine.out ? "指控機會已用完，以下為解答" : "本案解答") : esc(f.none)) : solo ? "破案" + esc(f.big) : esc(f.winners.join("、")) + " 獲勝") + "</div>" +
       '<div class="ranklist">' + f.rank.map(function (r, i) { return "<div><span>" + (solo ? "" : i + 1 + ". ") + esc(r.name) + '<small class="rk-note">' + esc(r.note) + "</small></span><b>" + esc(r.score) + "</b></div>"; }).join("") + "</div>";
   }
   function solution(P) {
@@ -612,8 +612,8 @@
   function seats(P) {
     var x = P.ex;
     return '<div class="my-who tr">' + x.order.map(function (id) {
-      var p = S().players.filter(function (q) { return q.id === id; })[0], off = p && p.left ? "已離開，電腦代打" : p && p.connected === false ? "離線" : "";
-      return '<span class="' + (x.turn === id && x.step !== "over" ? "on" : "") + '">' + (id === S().me ? "<b>你</b>" : U().N(id)) + "<small>" + (off || "線索 " + x.counts[id] + " 張") + (x.wrong[id] ? "・失敗 " + x.wrong[id] : "") + (x.skip[id] ? "・停一次" : "") + "</small></span>";
+      var p = S().players.filter(function (q) { return q.id === id; })[0], off = p && p.left ? "已離開，由電腦代為行動" : p && p.connected === false ? "離線" : "";
+      return '<span class="' + (x.turn === id && x.step !== "over" ? "on" : "") + '">' + (id === S().me ? "<b>你</b>" : U().N(id)) + "<small>" + (off || "線索 " + x.counts[id] + " 張") + (x.wrong[id] ? "・失敗 " + x.wrong[id] : "") + (x.skip[id] ? "・暫停一次" : "") + "</small></span>";
     }).join("") + "</div>";
   }
   function points(n) { return '<em class="my-pt">' + n + " 點</em>"; }
@@ -634,28 +634,28 @@
         h += '<div class="seg my-subj">' + g[1].map(function (o) { var k = g[0] + ":" + o.id; return '<button data-a="x.about" data-v="' + k + '" class="' + (picks.indexOf(k) >= 0 ? "on" : "") + '">' + esc(o.n) + "</button>"; }).join("") + "</div>";
       });
       var left = P.asks - picks.length;
-      bar = btn("askgo", left ? (P.asks === 1 ? "先選一個對象" : left === 2 ? "先選兩個對象" : "再選一個對象") : "詢問" + picks.map(function (k) { return "「" + esc(subj(P, k)) + "」"; }).join("和"), null, "primary", left > 0);
-      return h + "<p>" + btn("draw", x.archive ? "不問，抽一張（檔案櫃剩 " + x.archive + " 張）" : "檔案櫃空了，這次跳過", null, "ghost small") + "</p></div>";
+      bar = btn("askgo", left ? (P.asks === 1 ? "請先選擇 1 個對象" : left === 2 ? "請先選擇 2 個對象" : "再選擇 1 個對象") : "詢問" + picks.map(function (k) { return "「" + esc(subj(P, k)) + "」"; }).join("和"), null, "primary", left > 0);
+      return h + "<p>" + btn("draw", x.archive ? "不詢問，抽取 1 張（檔案櫃剩餘 " + x.archive + " 張）" : "檔案櫃已空，本次跳過", null, "ghost small") + "</p></div>";
     }
     if (x.step === "offer") {
       if (mine || x.answered.indexOf(me) >= 0 || !x.canOffer.length) return "";
       var many = P.asks > 1;
       h += '<div class="card my-do"><b>你有這些線索提到' + asked(P, "或") + '</b><div class="my-pick">' + x.canOffer.map(function (id) { return row(P, card(P, id), { act: "offpick", on: picks.indexOf(id) >= 0 }); }).join("") + "</div>";
-      bar = btn("offno", "這次不提供", null, "") + btn("offgo", !picks.length ? "選要拿出的線索" : many ? "拿出 " + picks.length + " 張（" + cost(P, picks) + " 點）" : "拿出這張", null, "primary", !picks.length);
+      bar = btn("offno", "本次不提供", null, "") + btn("offgo", !picks.length ? "選擇要提供的線索" : many ? "提供 " + picks.length + " 張（" + cost(P, picks) + " 點）" : "提供這張", null, "primary", !picks.length);
       return h + "</div>";
     }
     if (x.step === "choose") {
       if (!mine) return "";
       var cur = x.offers.filter(function (o) { return o.from === pick; })[0];
       var on = x.offers.filter(function (o) { return paid(o.from).length; }), short = on.filter(function (o) { return cost(P, paid(o.from)) < o.cost; })[0];
-      h += '<div class="card my-do"><b>他們拿出和' + asked(P, "或") + "有關的線索" + '</b><div class="seg my-subj">' + x.offers.map(function (o) { var full = paid(o.from).length && cost(P, paid(o.from)) >= o.cost; return '<button data-a="x.from" data-v="' + esc(o.from) + '" class="' + (pick === o.from ? "on" : "") + '">' + (full ? "✓ " : "") + U().N(o.from) + " " + points(o.cost) + "</button>"; }).join("") + "</div>";
+      h += '<div class="card my-do"><b>他們提供與' + asked(P, "或") + "有關的線索" + '</b><div class="seg my-subj">' + x.offers.map(function (o) { var full = paid(o.from).length && cost(P, paid(o.from)) >= o.cost; return '<button data-a="x.from" data-v="' + esc(o.from) + '" class="' + (pick === o.from ? "on" : "") + '">' + (full ? "✓ " : "") + U().N(o.from) + " " + points(o.cost) + "</button>"; }).join("") + "</div>";
       if (cur) {
         var used = {}, sum = cost(P, paid(cur.from));
         x.offers.forEach(function (o) { if (o.from !== cur.from) paid(o.from).forEach(function (id) { used[id] = o.from; }); });
         var can = cost(P, cur.payable.filter(function (id) { return !used[id]; }));
-        h += '<p class="small-t">選要給 ' + U().N(cur.from) + " 的線索，合計至少 " + cur.cost + " 點" + (sum ? "（已選 " + sum + " 點）" : "") + "</p>" + (can < cur.cost ? '<p class="muted">你手上他沒看過的線索，點數不夠換這一份。</p>' : "") + '<div class="my-pick">' + cur.payable.map(function (id) { return row(P, card(P, id), { act: "pay", on: pay[cur.from] && pay[cur.from][id], dis: used[id], note: used[id] ? "要付給 " + U().N(used[id]) : "" }); }).join("") + "</div>";
+        h += '<p class="small-t">選擇要交給 ' + U().N(cur.from) + " 的線索，合計至少 " + cur.cost + " 點" + (sum ? "（已選 " + sum + " 點）" : "") + "</p>" + (can < cur.cost ? '<p class="muted">你手上他未看過的線索，點數不足以交換這一份。</p>' : "") + '<div class="my-pick">' + cur.payable.map(function (id) { return row(P, card(P, id), { act: "pay", on: pay[cur.from] && pay[cur.from][id], dis: used[id], note: used[id] ? "要支付給 " + U().N(used[id]) : "" }); }).join("") + "</div>";
       }
-      bar = btn("swapno", x.archive ? "不換，抽一張" : "不換", null, "") + btn("swapgo", !on.length ? (cur ? "選要付的線索" : "先選一個人") : short ? (on.length > 1 ? U().N(short.from) + " " : "") + "還差 " + (short.cost - cost(P, paid(short.from))) + " 點" : on.length > 1 ? "和 " + on.length + " 人交換" : "用 " + cost(P, paid(on[0].from)) + " 點交換", null, "primary", !on.length || !!short);
+      bar = btn("swapno", x.archive ? "不交換，抽取 1 張" : "不交換", null, "") + btn("swapgo", !on.length ? (cur ? "選擇要支付的線索" : "請先選擇 1 位玩家") : short ? (on.length > 1 ? U().N(short.from) + " " : "") + "尚差 " + (short.cost - cost(P, paid(short.from))) + " 點" : on.length > 1 ? "和 " + on.length + " 人交換" : "用 " + cost(P, paid(on[0].from)) + " 點交換", null, "primary", !on.length || !!short);
       return h + "</div>";
     }
     return "";
@@ -677,7 +677,7 @@
       h += tradeGuide(P) + tourCard(P) + seats(P);
       if (P.last) h += '<p class="my-last" aria-live="polite">' + esc(P.last.text) + "</p>";
       if (ask === "accuse") return h + accuseForm(P) + "</div>";
-      if (ask === "giveup") return h + '<div class="card"><b>要結束這一局，公布解答嗎？</b><div class="muted small-t">所有人都會看到答案，這一局沒有人獲勝。</div><div class="row" style="margin-top:8px">' + btn("ask", "繼續玩", "", "") + btn("wrap", "公布解答", null, "bad") + "</div></div></div>";
+      if (ask === "giveup") return h + '<div class="card"><b>結束本局並公布解答？</b><div class="muted small-t">所有玩家都會看到答案，本局無人獲勝。</div><div class="row" style="margin-top:8px">' + btn("ask", "取消", "", "") + btn("wrap", "公布解答", null, "bad") + "</div></div></div>";
       h += action(P);
       h += tabs([["clue", "線索 " + x.clues.length], ["note", "筆記"], ["file", "檔案"], ["rule", "規則"]]);
       if (tab === "note") { syncReading(P); h += '<div class="my-reading">' + reader(P) + notesTab(P) + '</div>'; }
@@ -685,7 +685,7 @@
       else if (tab === "rule") h += rulesTab(P);
       else h += '<ul class="my-got">' + x.clues.slice().reverse().sort(function (a, b) { return (P.fresh.indexOf(b.id) >= 0) - (P.fresh.indexOf(a.id) >= 0); }).map(function (c) { return row(P, c); }).join("") + "</ul>";
       if (P.inGame) h += bar ? '<div class="row my-acc-go">' + btn("ask", "提出指控", "accuse", "") + '</div><div class="stick-bar my-bar">' + bar + "</div>" : '<div class="stick-bar my-acc-go">' + btn("ask", "提出指控", "accuse", "primary") + "</div>";
-      return h + (s.hostId === s.me ? "<p>" + btn("ask", "大家都想不出來，公布解答", "giveup", "ghost small") + "</p>" : "") + "</div>";
+      return h + (s.hostId === s.me ? "<p>" + btn("ask", "無人破案，公布解答", "giveup", "ghost small") + "</p>" : "") + "</div>";
     },
     click: function (a, v) {
       var send = U().send;
@@ -716,27 +716,27 @@
   function cluesTab(P) {
     var m = P.mine, h = "", left = P.offers.filter(function (o) { return m.got.indexOf(o.offerId) < 0; });
     if (left.length) {
-      h += '<h3 class="my-h">還沒取得（' + left.length + '）</h3><div class="my-offers">' + left.map(function (o) {
+      h += '<h3 class="my-h">尚未取得（' + left.length + '）</h3><div class="my-offers">' + left.map(function (o) {
         var on = pick === o.offerId;
-        return '<button class="my-offer' + (on ? " on" : "") + '" data-a="x.offer" data-v="' + o.offerId + '"' + (o.cost > m.left ? " disabled" : "") + ">" + ic(o.topic) + "<b>" + TOPIC[o.topic][0] + "</b><small>" + (on ? "再按一次取得" : "線索 " + num(o.offerId) + "・費用&nbsp;" + o.cost) + "</small></button>";
+        return '<button class="my-offer' + (on ? " on" : "") + '" data-a="x.offer" data-v="' + o.offerId + '"' + (o.cost > m.left ? " disabled" : "") + ">" + ic(o.topic) + "<b>" + TOPIC[o.topic][0] + "</b><small>" + (on ? "再按一次以取得" : "線索 " + num(o.offerId) + "・費用&nbsp;" + o.cost) + "</small></button>";
       }).join("") + "</div>";
     }
     h += '<h3 class="my-h">已取得（' + m.clues.length + "）</h3>";
-    if (!m.clues.length) return h + '<p class="muted">先選一張線索。取得前只看得到種類和費用。</p>';
+    if (!m.clues.length) return h + '<p class="muted">請先選擇 1 張線索。取得前只看得到種類和費用。</p>';
     return h + '<ul class="my-got">' + m.clues.slice().reverse().map(function (c) { return '<li class="my-gl"><button type="button" class="my-gb" data-a="x.locate" data-v="' + esc(c.offerId) + '" aria-label="線索 ' + num(c.offerId) + '，到筆記標記">' + ic(c.topic) + "<span><small>線索 " + num(c.offerId) + "・" + TOPIC[c.topic][0] + "・費用 " + c.cost + "</small>" + esc(c.text) + "</span></button></li>"; }).join("") + "</ul>";
   }
   function purpleGuide(P) {
     var m = P.mine, spent = P.budget - m.left, o = P.offers.filter(function (x) { return x.offerId === pick; })[0], left = P.offers.length - m.got.length, ch = leftOf(P), g;
-    var money = spent > P.target ? "已經超過目標花費，評級會低一點，但還可以繼續查。" : "已花費 " + spent + "，目標是 " + P.target + " 以內。";
+    var money = spent > P.target ? "已超過目標花費，評級會降低，但仍可繼續調查。" : "已花費 " + spent + "，目標為 " + P.target + " 以內。";
     if (ask === "accuse") g = accuseGuide(P), g.i = 3;
-    else if (redo) g = { st: "may", tag: "指控不正確", title: "回頭檢查線索和筆記", sub: "不會告訴你錯在哪一項。" + (ch === 1 ? "只剩最後一次機會，" : "還有 " + ch + " 次機會，") + "找到問題再指控。", i: 1, go: tab === "note" ? null : ["tab", "看筆記", "note"] };
-    else if (settled(P)) g = { st: "go", title: "筆記都有答案了，可以提出指控", sub: items(P) + "項都要對才算破案，" + (ch === 1 ? "只剩最後一次機會" : "還有 " + ch + " 次機會") + "，送出前再核對一次。", i: 3 };
-    else if (tab === "note") g = { st: "may", title: noted() ? "繼續整理筆記" : "把線索記到格子裡", sub: "點一下 ✗ 排除，兩下 ○ 確定，三下 ？ 考慮，四下清除。", i: 1 };
-    else if (tab === "file") g = { st: "may", title: "對照地圖和人物", sub: "點" + P.place.n + "、人物或物件，看手上哪些線索提到它。", i: 2 };
-    else if (o) g = { st: "go", tag: "下一步", title: "再點一次，就取得線索 " + num(o.offerId), sub: "費用 " + o.cost + "。不想拿這張，就點別張。", i: 0 };
-    else if (!m.got.length) g = { st: "may", title: "先取得一張線索", sub: "點一張線索，再點一次就取得。", i: 0, go: tab === "clue" ? null : ["tab", "看線索", "clue"] };
-    else if (!noted()) g = { st: "may", title: "把線索記到筆記", sub: "記下確定的和可以排除的，再決定要不要拿下一張。", i: 1, go: ["tab", "開筆記", "note"] };
-    else g = { st: "may", title: left ? "取得下一張線索，或對照檔案" : "線索都到手了，開始推理", sub: left ? money : "全部線索合起來，一定推得出答案。", i: left ? 0 : 2, go: ["tab", "看檔案", "file"] };
+    else if (redo) g = { st: "may", tag: "指控不正確", title: "請重新檢查線索和筆記", sub: "系統不會告知錯誤的項目。" + (ch === 1 ? "只剩最後一次機會，" : "剩餘 " + ch + " 次機會，") + "確認問題後再提出指控。", i: 1, go: tab === "note" ? null : ["tab", "查看筆記", "note"] };
+    else if (settled(P)) g = { st: "go", title: "筆記已完成，可以提出指控", sub: items(P) + "項全部正確才算破案，" + (ch === 1 ? "只剩最後一次機會" : "剩餘 " + ch + " 次機會") + "，送出前請再核對一次。", i: 3 };
+    else if (tab === "note") g = { st: "may", title: noted() ? "繼續整理筆記" : "把線索記到格子裡", sub: "點選一下為 ✗ 排除，兩下為 ○ 確定，三下為 ？ 考慮，四下清除。", i: 1 };
+    else if (tab === "file") g = { st: "may", title: "對照地圖和人物", sub: "點" + P.place.n + "、人物或物件，查看手上哪些線索提到它。", i: 2 };
+    else if (o) g = { st: "go", tag: "下一步", title: "再點選一次即可取得線索 " + num(o.offerId), sub: "費用 " + o.cost + "。若不需要，請點選其他線索。", i: 0 };
+    else if (!m.got.length) g = { st: "may", title: "請先取得 1 張線索", sub: "點選線索後，再點選一次即可取得。", i: 0, go: tab === "clue" ? null : ["tab", "查看線索", "clue"] };
+    else if (!noted()) g = { st: "may", title: "把線索記到筆記", sub: "記下確定與可排除的內容，再決定是否取得下一張。", i: 1, go: ["tab", "開啟筆記", "note"] };
+    else g = { st: "may", title: left ? "取得下一張線索，或對照檔案" : "已取得全部線索，開始推理", sub: left ? money : "綜合所有線索，必定能推理出答案。", i: left ? 0 : 2, go: ["tab", "查看檔案", "file"] };
     if (!g.tag) g.tag = "下一步";
     g.rail = ["線索", "筆記", "檔案", "指控"];
     return nowBarOld(g);
@@ -744,23 +744,23 @@
   function purpleSolo(P) {
     var m = P.mine, s = S(), ch = leftOf(P), h = root(P);
     h += purpleGuide(P) + tourCard(P) + others(P);
-    h += '<div class="my-stat"><span>已花費 <b>' + (P.budget - m.left) + "</b></span><span>目標 <b>" + P.target + "</b> 以內</span><span>剩餘機會 <b>" + ch + "／" + (P.chances || 3) + "</b></span>" + (P.limit && s.timerEndsAt ? '<span>剩下 <b data-my-end="' + s.timerEndsAt + '">' + remain(s.timerEndsAt).t + "</b></span>" : "") + "</div>";
+    h += '<div class="my-stat"><span>已花費 <b>' + (P.budget - m.left) + "</b></span><span>目標 <b>" + P.target + "</b> 以內</span><span>剩餘機會 <b>" + ch + "／" + (P.chances || 3) + "</b></span>" + (P.limit && s.timerEndsAt ? '<span>剩餘 <b data-my-end="' + s.timerEndsAt + '">' + remain(s.timerEndsAt).t + "</b></span>" : "") + "</div>";
     if (ask === "accuse") return h + accuseForm(P) + "</div>";
-    if (ask === "giveup") return h + '<div class="card"><b>要直接看解答嗎？</b><div class="muted small-t">看了解答，這個案件就算沒有破案。</div><div class="row" style="margin-top:8px">' + btn("ask", "繼續調查", "", "") + btn("giveup", "看解答", null, "bad") + "</div></div></div>";
+    if (ask === "giveup") return h + '<div class="card"><b>直接查看解答？</b><div class="muted small-t">查看解答後，本案即視為未破案。</div><div class="row" style="margin-top:8px">' + btn("ask", "繼續調查", "", "") + btn("giveup", "查看解答", null, "bad") + "</div></div></div>";
     h += tabs([["clue", "線索"], ["note", "筆記"], ["file", "檔案"], ["rule", "規則"]]);
     if (tab === "note") syncReading(P);
     h += tab === "note" ? '<div class="my-reading">' + reader(P) + notesTab(P) + "</div>" : tab === "file" ? fileTab(P) : tab === "rule" ? rulesTab(P) : cluesTab(P);
-    h += '<div class="stick-bar my-acc-go">' + btn("ask", "提出指控（" + (ch === 1 ? "最後一次機會" : "還有 " + ch + " 次機會") + "）", "accuse", "primary") + "</div>";
-    return h + "<p>" + btn("ask", "查不出來，看解答", "giveup", "ghost small") + "</p></div>";
+    h += '<div class="stick-bar my-acc-go">' + btn("ask", "提出指控（" + (ch === 1 ? "最後一次機會" : "剩餘 " + ch + " 次機會") + "）", "accuse", "primary") + "</div>";
+    return h + "<p>" + btn("ask", "放棄並查看解答", "giveup", "ghost small") + "</p></div>";
   }
 
   // ═════════ 各自調查 ═════════
   function oldSolo(P) {
     var m = P.mine, s = S(), h = root(P);
     if (P.step === "over") return h + ending(P) + solution(P) + "</div>";
-    if (!m) return h + '<div class="head">大家正在調查</div>' + others(P) + "</div>";
-    h += '<div class="head">' + (m.out ? "指控機會用完了，這是解答" : m.done === "-" ? "這個案件的解答" : "破案了！評級 " + m.done) + '</div><p class="muted">其他人還在調查，先不要說出答案。</p>' + others(P);
-    if (s.hostId === s.me) h += "<p>" + btn("wrap", "不等了，直接結算", null, "small") + "</p>";
+    if (!m) return h + '<div class="head">所有玩家正在調查</div>' + others(P) + "</div>";
+    h += '<div class="head">' + (m.out ? "指控機會已用完，以下為解答" : m.done === "-" ? "本案解答" : "破案，評級 " + m.done) + '</div><p class="muted">其他玩家仍在調查，請勿透露答案。</p>' + others(P);
+    if (s.hostId === s.me) h += "<p>" + btn("wrap", "立即結算", null, "small") + "</p>";
     return h + solution(P) + "</div>";
   }
   V.mystery = {
@@ -777,7 +777,7 @@
       if (m) {
         watchSolo(P);
         var k = m.wrong + "|" + m.done;
-        if (k !== key) { if (key && m.wrong > Number(key.split("|")[0]) && !m.done) U().toast("指控不正確（第 " + m.wrong + " 次）" + (leftOf(P) === 1 ? "，只剩最後一次機會" : "，還有 " + leftOf(P) + " 次機會")), redo = true; key = k; ask = ""; }
+        if (k !== key) { if (key && m.wrong > Number(key.split("|")[0]) && !m.done) U().toast("指控不正確（第 " + m.wrong + " 次）" + (leftOf(P) === 1 ? "，只剩最後一次機會" : "，剩餘 " + leftOf(P) + " 次機會")), redo = true; key = k; ask = ""; }
       }
       if (!soloFull(P)) { sheet = ""; return playing(P) ? purpleSolo(P) : oldSolo(P); }
       return soloPage(P) + accuseHtml(P) + sheetHtml(P);
