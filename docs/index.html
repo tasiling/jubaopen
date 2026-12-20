@@ -1619,8 +1619,8 @@ body.cl-on { background: #082D38; } .cl-on #banner, .cl-on #turnTip { display: n
   .mys .my-acc .my-next { color: var(--warn); font-weight: 700; } @media (max-width: 380px) { .mys .my-offer { padding: 10px 7px; gap: 2px 7px; } }
 
 /* ═════════ 霧港宅邸新畫面（黑銅電影風）：深炭黑底、銅色細框、米色紙卡、裝飾藝術扇形花飾。所有樣式都限制在 .myx 裡 ═════════ */
-@font-face { font-family: "MY Serif"; font-weight: 900; font-display: swap; src: url(mystery/fonts/serif-900.woff2?v=f323d488) format("woff2"); }
-@font-face { font-family: "MY Serif"; font-weight: 700; font-display: swap; src: url(mystery/fonts/serif-700.woff2?v=f323d488) format("woff2"); }
+@font-face { font-family: "MY Serif"; font-weight: 900; font-display: swap; src: url(mystery/fonts/serif-900.woff2?v=bce542f6) format("woff2"); }
+@font-face { font-family: "MY Serif"; font-weight: 700; font-display: swap; src: url(mystery/fonts/serif-700.woff2?v=bce542f6) format("woff2"); }
 /* --u 是一個設計像素：手機以 390×664、電腦以 1280×720 為準等比放大縮小，文字另外守住最小值（輔助 13、內文 15） */
 .myx {
   --u: clamp(.86px, min(100vw / 390, 100vh / 664), 1.62px); --u: clamp(.86px, min(100vw / 390, 100dvh / 664), 1.62px);
@@ -1890,15 +1890,15 @@ body.cl-on { background: #082D38; } .cl-on #banner, .cl-on #turnTip { display: n
 
 /* 只在案件使用共用版面時啟用，離開或進入 .myx 後由 render 清除。 */
 body[data-case-scene] {
-  --case-art: url(mystery/img/bg-manor.webp?v=f323d488);
+  --case-art: url(mystery/img/bg-manor.webp?v=bce542f6);
   --bg:#14161a; --ink:#fff0da; --mute:#dfcdb7; --panel:#1d2025; --panel2:#28292c;
   --line:#996a45; --cyan:#ffbc7d; --pink:#f4ae74; --warn:#ffd397; --accent:#ef9e60;
   --glow-c:none; --glow-p:none;
   background:#14161a; color:var(--ink);
 }
-body[data-case-scene="train"] { --case-art:url(mystery/img/bg-train.webp?v=f323d488); }
-body[data-case-scene="cruise"] { --case-art:url(mystery/img/bg-cruise.webp?v=f323d488); }
-body[data-case-scene="island"] { --case-art:url(mystery/img/bg-island.webp?v=f323d488); }
+body[data-case-scene="train"] { --case-art:url(mystery/img/bg-train.webp?v=bce542f6); }
+body[data-case-scene="cruise"] { --case-art:url(mystery/img/bg-cruise.webp?v=bce542f6); }
+body[data-case-scene="island"] { --case-art:url(mystery/img/bg-island.webp?v=bce542f6); }
 body[data-case-scene]::before, body[data-case-scene]::after { display:none; }
 body[data-case-scene] #app :is(.stage,.card,.room-sign,.pill,.list-pl,.setting-sum,.pace-in,.waiting) {
   background:var(--panel); color:var(--ink); border-color:var(--line); border-radius:3px;
@@ -2456,8 +2456,8 @@ body.qk-on { background: #0B1A31; padding: 0; } .qk-on #banner, .qk-on #turnTip 
 .qkx.m-phone .smk .s1 { width: 15%; left: 6%; top: 12%; } .qkx.m-phone .smk .s2 { width: 15%; left: 79%; top: 13%; } .qkx.m-phone .pz > :not(.qk-pot) { z-index: 1; }
 .qkx.m-desk.kb .qk-wait.bm { gap: calc(8 * var(--u)); padding-top: calc(16 * var(--u)); padding-bottom: calc(18 * var(--u)); } .qkx.m-desk.kb .qk-wait.bm b { font-size: calc(44 * var(--u)); } .qkx.m-desk.kb .qk-tb { container-type: size; flex: 1 1 0; align-items: center; padding-top: calc(12 * var(--u)); } .qkx.m-desk.kb .qk-tb .fc.big { width: min(calc(130 * var(--u)), calc(100cqh - 100 * var(--u))); } .qkx.m-desk.kb .qk-tb .l1 { margin-top: calc(8 * var(--u)); }
 /* 璀璨寶石：珠寶商的暗色絨布與金框風格。所有樣式都限制在 .spx（和 body.spx-on）裡，不影響其他遊戲 */
-@font-face { font-family: "SPX Serif"; font-weight: 600; font-display: swap; src: url(splendor/fonts/serif-600.woff2?v=3826af4a) format("woff2"); }
-@font-face { font-family: "SPX Serif"; font-weight: 700; font-display: swap; src: url(splendor/fonts/serif-700.woff2?v=3826af4a) format("woff2"); }
+@font-face { font-family: "SPX Serif"; font-weight: 600; font-display: swap; src: url(splendor/fonts/serif-600.woff2?v=1348cd47) format("woff2"); }
+@font-face { font-family: "SPX Serif"; font-weight: 700; font-display: swap; src: url(splendor/fonts/serif-700.woff2?v=1348cd47) format("woff2"); }
 
 /* 框線都是 SVG 九宮格：角落不變形，中間隨內容伸縮 */
 .spx {
@@ -2511,7 +2511,7 @@ body.spx-on .update-bar { position: static; margin: 0; border-radius: 0; backgro
 
 /* ── 卡片 ── */
 .spx .sx-mk { display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); min-height: 0; min-width: 0; }
-.spx .sx-dk { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; min-height: 0; border: 12px solid transparent; border-image: var(--xd) 14 fill stretch; white-space: nowrap; } .spx .sx-dk::before { content: ""; position: absolute; inset: -9px; z-index: -1; background: radial-gradient(ellipse 60% 44% at 50% 50%, rgba(38, 10, 22, .94) 55%, transparent 100%), url(splendor/img/card-back.webp?v=3826af4a) 50% / cover no-repeat #4E1228; clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px); } .spx .sx-dk { isolation: isolate; } .spx .sx-dk > * { margin: 0 -10px; text-shadow: 0 0 3px #1D0710, 0 1px 3px #1D0710; } .spx .sx-dk .sx-rn { color: #F0CE85; line-height: 1.15; } .spx .sx-dk:disabled { filter: grayscale(.6) brightness(.7); }
+.spx .sx-dk { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; min-height: 0; border: 12px solid transparent; border-image: var(--xd) 14 fill stretch; white-space: nowrap; } .spx .sx-dk::before { content: ""; position: absolute; inset: -9px; z-index: -1; background: radial-gradient(ellipse 60% 44% at 50% 50%, rgba(38, 10, 22, .94) 55%, transparent 100%), url(splendor/img/card-back.webp?v=1348cd47) 50% / cover no-repeat #4E1228; clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px); } .spx .sx-dk { isolation: isolate; } .spx .sx-dk > * { margin: 0 -10px; text-shadow: 0 0 3px #1D0710, 0 1px 3px #1D0710; } .spx .sx-dk .sx-rn { color: #F0CE85; line-height: 1.15; } .spx .sx-dk:disabled { filter: grayscale(.6) brightness(.7); }
 .spx .sx-cd { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; min-height: 0; border: 1.5px solid #9B8770; border-radius: 7px; background: linear-gradient(#2A2120, #1D1514); box-shadow: 0 2px 5px rgba(0, 0, 0, .45); } .spx .sx-cd .sx-sn { position: relative; min-height: 0; overflow: hidden; border-radius: 5px 5px 0 0; border-bottom: 1px solid #7C6648; } .spx .sx-cd .sx-si { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .spx .sx-cd img.sx-si { object-position: 50% 56%; filter: sepia(.28) brightness(.86) contrast(1.04); } .spx .sx-cd .sx-sn::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 0 0, rgba(22, 14, 12, .82), transparent 46%), radial-gradient(circle at 100% 0, rgba(22, 14, 12, .6), transparent 44%), linear-gradient(transparent 70%, rgba(22, 14, 12, .45)); } .spx .sx-cd i.sx-si { border: 0; background-color: #2C2422; }
 .spx .sx-cd > .sx-pt { position: absolute; color: #FFF6DC; text-shadow: 0 0 3px #17100E, 0 1px 3px #17100E, 0 0 6px #17100E; } .spx .sx-cd > .sx-gm { position: absolute; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .7)); } .spx .sx-cd .sx-co { display: flex; justify-content: space-evenly; align-items: center; } .spx .sx-cd .sx-co > span { display: inline-flex; align-items: center; gap: 2px; } .spx .sx-cd:hover { border-color: #E2BF78; } .spx .sx-cd.sx-no { place-items: center; grid-template-rows: 1fr; border-style: dashed; background: none; box-shadow: none; color: var(--soft); }
 .spx .sx-cd.sx-can { border-color: transparent; box-shadow: 0 0 0 1px rgba(255, 224, 138, .3), 0 0 14px rgba(255, 213, 120, .55); } .spx .sx-cd.sx-can::after { content: ""; position: absolute; inset: -3px; border: 12px solid transparent; border-image: var(--xg) 12 stretch; pointer-events: none; } .spx .sx-cd > .sx-tk { position: absolute; z-index: 1; box-shadow: 0 1px 4px rgba(0, 0, 0, .6); }
@@ -3316,8 +3316,8 @@ body.eg-active .cmx { --u: clamp(.88px, min(100vw / 390, (100dvh - 38px) / 664),
 @media (min-width: 1000px) and (min-height: 560px) { body.eg-active .cmx { --u: clamp(.78px, min(100vw / 1280, (100dvh - 38px) / 720), 1.75px); } }
 @media (max-height: 700px) { body.eg-active .cmx.ph { --g3: calc(var(--u) * 8); } } /* 矮手機又有提示條時：大間隔收一點點，鬥士插圖才不會太小（文字大小不變） */
 </style>
-<script>window.MK_ASSETS={"clues": ["clues/art/axe.svg?v=22e31f13", "clues/art/back-case.svg?v=22e31f13", "clues/art/back-informant.svg?v=22e31f13", "clues/art/bow.svg?v=22e31f13", "clues/art/butcher.svg?v=22e31f13", "clues/art/candelabrum.svg?v=22e31f13", "clues/art/captain.svg?v=22e31f13", "clues/art/cellar.svg?v=22e31f13", "clues/art/cemetery.svg?v=22e31f13", "clues/art/countess.svg?v=22e31f13", "clues/art/crossbow.svg?v=22e31f13", "clues/art/dagger.svg?v=22e31f13", "clues/art/dart.svg?v=22e31f13", "clues/art/doctor.svg?v=22e31f13", "clues/art/gardener.svg?v=22e31f13", "clues/art/harbor.svg?v=22e31f13", "clues/art/housekeeper.svg?v=22e31f13", "clues/art/library.svg?v=22e31f13", "clues/art/maid.svg?v=22e31f13", "clues/art/market.svg?v=22e31f13", "clues/art/museum.svg?v=22e31f13", "clues/art/nurse.svg?v=22e31f13", "clues/art/officer.svg?v=22e31f13", "clues/art/park.svg?v=22e31f13", "clues/art/revolver.svg?v=22e31f13", "clues/art/rifle.svg?v=22e31f13", "clues/art/rope.svg?v=22e31f13", "clues/art/singer.svg?v=22e31f13", "clues/art/station.svg?v=22e31f13", "clues/art/sword.svg?v=22e31f13", "clues/art/tavern.svg?v=22e31f13", "clues/art/theater.svg?v=22e31f13", "clues/fonts/sans-400.woff?v=22e31f13", "clues/fonts/sans-700.woff?v=22e31f13", "clues/fonts/serif-700.woff?v=22e31f13", "clues/fonts/serif-900.woff?v=22e31f13"], "quacks": ["quacks/img/bag.webp?v=1793c8c1", "quacks/img/banner-blue.webp?v=1793c8c1", "quacks/img/banner-red.webp?v=1793c8c1", "quacks/img/book.webp?v=1793c8c1", "quacks/img/boom.webp?v=1793c8c1", "quacks/img/candle.webp?v=1793c8c1", "quacks/img/cap.svg?v=1793c8c1", "quacks/img/cherry.webp?v=1793c8c1", "quacks/img/chip-b.webp?v=1793c8c1", "quacks/img/chip-g.webp?v=1793c8c1", "quacks/img/chip-k.webp?v=1793c8c1", "quacks/img/chip-o.webp?v=1793c8c1", "quacks/img/chip-p.webp?v=1793c8c1", "quacks/img/chip-r.webp?v=1793c8c1", "quacks/img/chip-w.webp?v=1793c8c1", "quacks/img/chip-y.webp?v=1793c8c1", "quacks/img/coins.webp?v=1793c8c1", "quacks/img/corner.webp?v=1793c8c1", "quacks/img/dragon-fire.webp?v=1793c8c1", "quacks/img/dragon.webp?v=1793c8c1", "quacks/img/eye.webp?v=1793c8c1", "quacks/img/flame.webp?v=1793c8c1", "quacks/img/flask-empty.webp?v=1793c8c1", "quacks/img/flask.webp?v=1793c8c1", "quacks/img/fleur.webp?v=1793c8c1", "quacks/img/flourish.webp?v=1793c8c1", "quacks/img/flourish2.webp?v=1793c8c1", "quacks/img/grass.webp?v=1793c8c1", "quacks/img/hand.webp?v=1793c8c1", "quacks/img/intro.webp?v=1793c8c1", "quacks/img/margin-r.webp?v=1793c8c1", "quacks/img/margin-rb.webp?v=1793c8c1", "quacks/img/margin.webp?v=1793c8c1", "quacks/img/orn-l.webp?v=1793c8c1", "quacks/img/orn-r.webp?v=1793c8c1", "quacks/img/paper.webp?v=1793c8c1", "quacks/img/portraits/badger.webp?v=1793c8c1", "quacks/img/portraits/cat.webp?v=1793c8c1", "quacks/img/portraits/fox.webp?v=1793c8c1", "quacks/img/portraits/hare.webp?v=1793c8c1", "quacks/img/portraits/hedgehog.webp?v=1793c8c1", "quacks/img/portraits/owl.webp?v=1793c8c1", "quacks/img/pot.webp?v=1793c8c1", "quacks/img/rat.webp?v=1793c8c1", "quacks/img/ring.webp?v=1793c8c1", "quacks/img/rope.webp?v=1793c8c1", "quacks/img/ruby.webp?v=1793c8c1", "quacks/img/rule.webp?v=1793c8c1", "quacks/img/smoke.webp?v=1793c8c1", "quacks/img/spark.webp?v=1793c8c1", "quacks/img/sprig.webp?v=1793c8c1", "quacks/img/sprig2.webp?v=1793c8c1", "quacks/img/star.webp?v=1793c8c1", "quacks/img/stem.webp?v=1793c8c1", "quacks/img/vbar.webp?v=1793c8c1", "quacks/img/vine.webp?v=1793c8c1", "quacks/img/win.webp?v=1793c8c1", "quacks/fonts/num-700.woff?v=1793c8c1", "quacks/fonts/num-700i.woff?v=1793c8c1", "quacks/fonts/serif-600.woff?v=1793c8c1", "quacks/fonts/serif-700.woff?v=1793c8c1"], "splendor": ["splendor/img/card-back.webp?v=3826af4a", "splendor/img/crown.webp?v=3826af4a", "splendor/img/gem-g.webp?v=3826af4a", "splendor/img/gem-k.webp?v=3826af4a", "splendor/img/gem-r.webp?v=3826af4a", "splendor/img/gem-u.webp?v=3826af4a", "splendor/img/gem-w.webp?v=3826af4a", "splendor/img/gem-y.webp?v=3826af4a", "splendor/img/leaf-corner.webp?v=3826af4a", "splendor/img/merchant-0.webp?v=3826af4a", "splendor/img/merchant-1.webp?v=3826af4a", "splendor/img/merchant-2.webp?v=3826af4a", "splendor/img/merchant-3.webp?v=3826af4a", "splendor/img/noble-0.webp?v=3826af4a", "splendor/img/noble-1.webp?v=3826af4a", "splendor/img/noble-2.webp?v=3826af4a", "splendor/img/noble-3.webp?v=3826af4a", "splendor/img/noble-4.webp?v=3826af4a", "splendor/img/noble-5.webp?v=3826af4a", "splendor/img/noble-6.webp?v=3826af4a", "splendor/img/noble-7.webp?v=3826af4a", "splendor/img/noble-8.webp?v=3826af4a", "splendor/img/noble-9.webp?v=3826af4a", "splendor/img/player-0.webp?v=3826af4a", "splendor/img/player-1.webp?v=3826af4a", "splendor/img/player-2.webp?v=3826af4a", "splendor/img/player-3.webp?v=3826af4a", "splendor/img/player-4.webp?v=3826af4a", "splendor/img/player-5.webp?v=3826af4a", "splendor/img/player-6.webp?v=3826af4a", "splendor/img/player-7.webp?v=3826af4a", "splendor/img/scene-1-1.webp?v=3826af4a", "splendor/img/scene-1-2.webp?v=3826af4a", "splendor/img/scene-1-3.webp?v=3826af4a", "splendor/img/scene-1-4.webp?v=3826af4a", "splendor/img/scene-2-1.webp?v=3826af4a", "splendor/img/scene-2-2.webp?v=3826af4a", "splendor/img/scene-2-3.webp?v=3826af4a", "splendor/img/scene-2-4.webp?v=3826af4a", "splendor/img/scene-3-1.webp?v=3826af4a", "splendor/img/scene-3-2.webp?v=3826af4a", "splendor/img/scene-3-3.webp?v=3826af4a", "splendor/img/scene-3-4.webp?v=3826af4a", "splendor/fonts/serif-600.woff2?v=3826af4a", "splendor/fonts/serif-700.woff2?v=3826af4a"], "letter": ["letter/img/assassin-s.webp?v=904d74c3", "letter/img/assassin.webp?v=904d74c3", "letter/img/baron-s.webp?v=904d74c3", "letter/img/baron.webp?v=904d74c3", "letter/img/baroness-s.webp?v=904d74c3", "letter/img/baroness.webp?v=904d74c3", "letter/img/bishop-s.webp?v=904d74c3", "letter/img/bishop.webp?v=904d74c3", "letter/img/cardinal-s.webp?v=904d74c3", "letter/img/cardinal.webp?v=904d74c3", "letter/img/constable-s.webp?v=904d74c3", "letter/img/constable.webp?v=904d74c3", "letter/img/count-s.webp?v=904d74c3", "letter/img/count.webp?v=904d74c3", "letter/img/countess-s.webp?v=904d74c3", "letter/img/countess.webp?v=904d74c3", "letter/img/dowager-s.webp?v=904d74c3", "letter/img/dowager.webp?v=904d74c3", "letter/img/envelope.webp?v=904d74c3", "letter/img/envpink-back.webp?v=904d74c3", "letter/img/envpink-front.webp?v=904d74c3", "letter/img/garden.webp?v=904d74c3", "letter/img/guard-s.webp?v=904d74c3", "letter/img/guard.webp?v=904d74c3", "letter/img/guard2-s.webp?v=904d74c3", "letter/img/guard2.webp?v=904d74c3", "letter/img/jester-s.webp?v=904d74c3", "letter/img/jester.webp?v=904d74c3", "letter/img/king-s.webp?v=904d74c3", "letter/img/king.webp?v=904d74c3", "letter/img/maid-s.webp?v=904d74c3", "letter/img/maid.webp?v=904d74c3", "letter/img/priest-s.webp?v=904d74c3", "letter/img/priest.webp?v=904d74c3", "letter/img/prince-s.webp?v=904d74c3", "letter/img/prince.webp?v=904d74c3", "letter/img/princess-s.webp?v=904d74c3", "letter/img/princess.webp?v=904d74c3", "letter/img/rose-big.webp?v=904d74c3", "letter/img/rose-bud.webp?v=904d74c3", "letter/img/rose-corner.webp?v=904d74c3", "letter/img/rose-row.webp?v=904d74c3", "letter/img/rose.webp?v=904d74c3", "letter/img/seal-jester.webp?v=904d74c3", "letter/img/seal.webp?v=904d74c3", "letter/img/sheet.webp?v=904d74c3", "letter/img/shield.webp?v=904d74c3", "letter/img/sycophant-s.webp?v=904d74c3", "letter/img/sycophant.webp?v=904d74c3", "letter/fonts/serif-700.woff2?v=904d74c3", "letter/fonts/serif-900.woff2?v=904d74c3"], "fs": ["fs/img/bg-m.webp?v=92189fe1", "fs/img/bg-pc.webp?v=92189fe1", "fs/img/c-actress.webp?v=92189fe1", "fs/img/c-blackcat.webp?v=92189fe1", "fs/img/c-butler.webp?v=92189fe1", "fs/img/c-captain.webp?v=92189fe1", "fs/img/c-chief.webp?v=92189fe1", "fs/img/c-dancer.webp?v=92189fe1", "fs/img/c-decoder.webp?v=92189fe1", "fs/img/c-doctor.webp?v=92189fe1", "fs/img/c-driver.webp?v=92189fe1", "fs/img/c-gardener.webp?v=92189fe1", "fs/img/c-nightingale.webp?v=92189fe1", "fs/img/c-pianist.webp?v=92189fe1", "fs/img/c-postman.webp?v=92189fe1", "fs/img/c-priest.webp?v=92189fe1", "fs/img/c-reporter.webp?v=92189fe1", "fs/img/c-shopkeeper.webp?v=92189fe1", "fs/img/c-student.webp?v=92189fe1", "fs/img/c-tailor.webp?v=92189fe1", "fs/img/f-aid.webp?v=92189fe1", "fs/img/f-back.webp?v=92189fe1", "fs/img/f-burn.webp?v=92189fe1", "fs/img/f-deny.webp?v=92189fe1", "fs/img/f-file.webp?v=92189fe1", "fs/img/f-grab.webp?v=92189fe1", "fs/img/f-lock.webp?v=92189fe1", "fs/img/f-peek.webp?v=92189fe1", "fs/img/f-probe.webp?v=92189fe1", "fs/img/f-rumor.webp?v=92189fe1", "fs/img/f-skip.webp?v=92189fe1", "fs/img/f-swap.webp?v=92189fe1", "fs/img/p-actress.webp?v=92189fe1", "fs/img/p-blackcat.webp?v=92189fe1", "fs/img/p-butler.webp?v=92189fe1", "fs/img/p-captain.webp?v=92189fe1", "fs/img/p-chief.webp?v=92189fe1", "fs/img/p-dancer.webp?v=92189fe1", "fs/img/p-decoder.webp?v=92189fe1", "fs/img/p-doctor.webp?v=92189fe1", "fs/img/p-driver.webp?v=92189fe1", "fs/img/p-gardener.webp?v=92189fe1", "fs/img/p-nightingale.webp?v=92189fe1", "fs/img/p-pianist.webp?v=92189fe1", "fs/img/p-postman.webp?v=92189fe1", "fs/img/p-priest.webp?v=92189fe1", "fs/img/p-reporter.webp?v=92189fe1", "fs/img/p-shopkeeper.webp?v=92189fe1", "fs/img/p-student.webp?v=92189fe1", "fs/img/p-tailor.webp?v=92189fe1", "fs/img/title-m.webp?v=92189fe1", "fs/img/title-pc.webp?v=92189fe1", "fs/fonts/num.woff2?v=92189fe1"], "mystery": ["mystery/img/bg-cruise.webp?v=f323d488", "mystery/img/bg-island.webp?v=f323d488", "mystery/img/bg-manor.webp?v=f323d488", "mystery/img/bg-train.webp?v=f323d488", "mystery/img/obj-O1.webp?v=f323d488", "mystery/img/obj-O2.webp?v=f323d488", "mystery/img/obj-O3.webp?v=f323d488", "mystery/img/obj-O4.webp?v=f323d488", "mystery/img/obj-Q1.webp?v=f323d488", "mystery/img/obj-Q2.webp?v=f323d488", "mystery/img/obj-Q3.webp?v=f323d488", "mystery/img/obj-Q4.webp?v=f323d488", "mystery/img/obj-V1.webp?v=f323d488", "mystery/img/obj-V2.webp?v=f323d488", "mystery/img/obj-V3.webp?v=f323d488", "mystery/img/obj-V4.webp?v=f323d488", "mystery/img/obj-Y1.webp?v=f323d488", "mystery/img/obj-Y2.webp?v=f323d488", "mystery/img/obj-Y3.webp?v=f323d488", "mystery/img/obj-Y4.webp?v=f323d488", "mystery/img/obj-Y5.webp?v=f323d488", "mystery/img/room-C1.webp?v=f323d488", "mystery/img/room-C2.webp?v=f323d488", "mystery/img/room-C3.webp?v=f323d488", "mystery/img/room-C4.webp?v=f323d488", "mystery/img/room-C5.webp?v=f323d488", "mystery/img/room-G.webp?v=f323d488", "mystery/img/room-H.webp?v=f323d488", "mystery/img/room-I1.webp?v=f323d488", "mystery/img/room-I2.webp?v=f323d488", "mystery/img/room-I3.webp?v=f323d488", "mystery/img/room-I4.webp?v=f323d488", "mystery/img/room-I5.webp?v=f323d488", "mystery/img/room-L.webp?v=f323d488", "mystery/img/room-S.webp?v=f323d488", "mystery/img/room-T1.webp?v=f323d488", "mystery/img/room-T2.webp?v=f323d488", "mystery/img/room-T3.webp?v=f323d488", "mystery/img/room-T4.webp?v=f323d488", "mystery/img/room-T5.webp?v=f323d488", "mystery/img/scene-cruise.webp?v=f323d488", "mystery/img/scene-island.webp?v=f323d488", "mystery/img/who-A-s.webp?v=f323d488", "mystery/img/who-A.webp?v=f323d488", "mystery/img/who-B-s.webp?v=f323d488", "mystery/img/who-B.webp?v=f323d488", "mystery/img/who-C-s.webp?v=f323d488", "mystery/img/who-C.webp?v=f323d488", "mystery/img/who-D-s.webp?v=f323d488", "mystery/img/who-D.webp?v=f323d488", "mystery/img/who-K1-s.webp?v=f323d488", "mystery/img/who-K1.webp?v=f323d488", "mystery/img/who-K2-s.webp?v=f323d488", "mystery/img/who-K2.webp?v=f323d488", "mystery/img/who-K3-s.webp?v=f323d488", "mystery/img/who-K3.webp?v=f323d488", "mystery/img/who-K4-s.webp?v=f323d488", "mystery/img/who-K4.webp?v=f323d488", "mystery/img/who-N1-s.webp?v=f323d488", "mystery/img/who-N1.webp?v=f323d488", "mystery/img/who-N2-s.webp?v=f323d488", "mystery/img/who-N2.webp?v=f323d488", "mystery/img/who-N3-s.webp?v=f323d488", "mystery/img/who-N3.webp?v=f323d488", "mystery/img/who-N4-s.webp?v=f323d488", "mystery/img/who-N4.webp?v=f323d488", "mystery/img/who-N5-s.webp?v=f323d488", "mystery/img/who-N5.webp?v=f323d488", "mystery/img/who-P1-s.webp?v=f323d488", "mystery/img/who-P1.webp?v=f323d488", "mystery/img/who-P2-s.webp?v=f323d488", "mystery/img/who-P2.webp?v=f323d488", "mystery/img/who-P3-s.webp?v=f323d488", "mystery/img/who-P3.webp?v=f323d488", "mystery/img/who-P4-s.webp?v=f323d488", "mystery/img/who-P4.webp?v=f323d488", "mystery/fonts/serif-700.woff2?v=f323d488", "mystery/fonts/serif-900.woff2?v=f323d488"], "cheaty": ["cheaty/img/arena.webp?v=9d440929", "cheaty/img/f-0.webp?v=9d440929", "cheaty/img/f-1.webp?v=9d440929", "cheaty/img/f-2.webp?v=9d440929", "cheaty/img/f-3.webp?v=9d440929", "cheaty/img/f-4.webp?v=9d440929", "cheaty/img/f-5.webp?v=9d440929", "cheaty/img/f-6.webp?v=9d440929", "cheaty/img/f-7.webp?v=9d440929", "cheaty/img/f-8.webp?v=9d440929", "cheaty/img/f-9.webp?v=9d440929", "cheaty/img/j-0.webp?v=9d440929", "cheaty/img/j-1.webp?v=9d440929", "cheaty/img/j-2.webp?v=9d440929", "cheaty/img/j-3.webp?v=9d440929", "cheaty/img/j-4.webp?v=9d440929", "cheaty/img/j-5.webp?v=9d440929", "cheaty/img/j-6.webp?v=9d440929", "cheaty/img/j-7.webp?v=9d440929", "cheaty/img/o-back.webp?v=9d440929", "cheaty/img/o-chip.webp?v=9d440929", "cheaty/img/o-coin.webp?v=9d440929", "cheaty/img/o-coins.webp?v=9d440929", "cheaty/img/p-0.webp?v=9d440929", "cheaty/img/p-1.webp?v=9d440929", "cheaty/img/p-2.webp?v=9d440929", "cheaty/img/p-3.webp?v=9d440929", "cheaty/img/p-4.webp?v=9d440929", "cheaty/img/p-5.webp?v=9d440929", "cheaty/img/p-6.webp?v=9d440929", "cheaty/img/p-7.webp?v=9d440929", "cheaty/img/s-b0.webp?v=9d440929", "cheaty/img/s-b2.webp?v=9d440929", "cheaty/img/s-b3.webp?v=9d440929", "cheaty/img/s-b4.webp?v=9d440929", "cheaty/img/s-b5.webp?v=9d440929", "cheaty/img/s-c2.webp?v=9d440929", "cheaty/img/s-c3.webp?v=9d440929", "cheaty/img/s-c4.webp?v=9d440929", "cheaty/img/s-c5.webp?v=9d440929", "cheaty/img/s-d1.webp?v=9d440929", "cheaty/img/s-d2.webp?v=9d440929", "cheaty/img/s-fb.webp?v=9d440929", "cheaty/img/s-fc.webp?v=9d440929", "cheaty/img/s-sd.webp?v=9d440929", "cheaty/img/s-sg.webp?v=9d440929", "cheaty/img/s-sw.webp?v=9d440929", "cheaty/img/t-trophy.webp?v=9d440929", "cheaty/fonts/serif-700.woff2?v=9d440929", "cheaty/fonts/serif-900.woff2?v=9d440929"], "masq": ["masq/img/back.webp?v=512a8bcd", "masq/img/bg-desk.webp?v=512a8bcd", "masq/img/bg-phone.webp?v=512a8bcd", "masq/img/btn-off.webp?v=512a8bcd", "masq/img/btn-on.webp?v=512a8bcd", "masq/img/btn.webp?v=512a8bcd", "masq/img/candle.webp?v=512a8bcd", "masq/img/coin.webp?v=512a8bcd", "masq/img/coins.webp?v=512a8bcd", "masq/img/corner.webp?v=512a8bcd", "masq/img/court.webp?v=512a8bcd", "masq/img/court0.webp?v=512a8bcd", "masq/img/crown.webp?v=512a8bcd", "masq/img/divider.webp?v=512a8bcd", "masq/img/frame-crest.webp?v=512a8bcd", "masq/img/frame-on.webp?v=512a8bcd", "masq/img/front.webp?v=512a8bcd", "masq/img/g-0.webp?v=512a8bcd", "masq/img/g-1.webp?v=512a8bcd", "masq/img/g-2.webp?v=512a8bcd", "masq/img/g-3.webp?v=512a8bcd", "masq/img/g-4.webp?v=512a8bcd", "masq/img/g-5.webp?v=512a8bcd", "masq/img/g-6.webp?v=512a8bcd", "masq/img/g-7.webp?v=512a8bcd", "masq/img/h-05af5f2e39.webp?v=512a8bcd", "masq/img/h-10f9aefb94.webp?v=512a8bcd", "masq/img/h-1343e7b520.webp?v=512a8bcd", "masq/img/h-2e0c453409.webp?v=512a8bcd", "masq/img/h-375b9b7b02.webp?v=512a8bcd", "masq/img/h-4914ea0b0f.webp?v=512a8bcd", "masq/img/h-5f74349901.webp?v=512a8bcd", "masq/img/h-854a5261b3.webp?v=512a8bcd", "masq/img/h-ae4282fc2c.webp?v=512a8bcd", "masq/img/h-b1c9c9fda3.webp?v=512a8bcd", "masq/img/h-c5f32b7c56.webp?v=512a8bcd", "masq/img/h-fc96264e1b.webp?v=512a8bcd", "masq/img/i-alert.webp?v=512a8bcd", "masq/img/i-claim.webp?v=512a8bcd", "masq/img/i-menu.webp?v=512a8bcd", "masq/img/i-peek.webp?v=512a8bcd", "masq/img/i-swap.webp?v=512a8bcd", "masq/img/label.webp?v=512a8bcd", "masq/img/logo.webp?v=512a8bcd", "masq/img/m-19dcae5352.webp?v=512a8bcd", "masq/img/m-1af1600c0e.webp?v=512a8bcd", "masq/img/m-26c9518f9d.webp?v=512a8bcd", "masq/img/m-3048969518.webp?v=512a8bcd", "masq/img/m-31cd9a45d6.webp?v=512a8bcd", "masq/img/m-351b2c6093.webp?v=512a8bcd", "masq/img/m-36e45c2fdf.webp?v=512a8bcd", "masq/img/m-3f8a063d63.webp?v=512a8bcd", "masq/img/m-6415cf87ce.webp?v=512a8bcd", "masq/img/m-c584117dac.webp?v=512a8bcd", "masq/img/m-c5a2d99a35.webp?v=512a8bcd", "masq/img/m-ffbcc896f2.webp?v=512a8bcd", "masq/img/panel.webp?v=512a8bcd", "masq/img/plate.webp?v=512a8bcd", "masq/img/ribbon-crest.webp?v=512a8bcd", "masq/img/ribbon.webp?v=512a8bcd", "masq/img/seal-no.webp?v=512a8bcd", "masq/img/seal-ok.webp?v=512a8bcd", "masq/img/side.webp?v=512a8bcd", "masq/img/title-crest.webp?v=512a8bcd"], "faces": ["splendor/img/merchant-0.webp?v=3826af4a", "splendor/img/merchant-1.webp?v=3826af4a", "splendor/img/merchant-2.webp?v=3826af4a", "splendor/img/merchant-3.webp?v=3826af4a", "splendor/img/player-0.webp?v=3826af4a", "splendor/img/player-1.webp?v=3826af4a", "splendor/img/player-2.webp?v=3826af4a", "splendor/img/player-3.webp?v=3826af4a", "splendor/img/player-4.webp?v=3826af4a", "splendor/img/player-5.webp?v=3826af4a", "splendor/img/player-6.webp?v=3826af4a", "splendor/img/player-7.webp?v=3826af4a"]};</script>
-<script>window.MK_VERSION="5febc2b693";</script>
+<script>window.MK_ASSETS={"clues": ["clues/art/axe.svg?v=22e31f13", "clues/art/back-case.svg?v=22e31f13", "clues/art/back-informant.svg?v=22e31f13", "clues/art/bow.svg?v=22e31f13", "clues/art/butcher.svg?v=22e31f13", "clues/art/candelabrum.svg?v=22e31f13", "clues/art/captain.svg?v=22e31f13", "clues/art/cellar.svg?v=22e31f13", "clues/art/cemetery.svg?v=22e31f13", "clues/art/countess.svg?v=22e31f13", "clues/art/crossbow.svg?v=22e31f13", "clues/art/dagger.svg?v=22e31f13", "clues/art/dart.svg?v=22e31f13", "clues/art/doctor.svg?v=22e31f13", "clues/art/gardener.svg?v=22e31f13", "clues/art/harbor.svg?v=22e31f13", "clues/art/housekeeper.svg?v=22e31f13", "clues/art/library.svg?v=22e31f13", "clues/art/maid.svg?v=22e31f13", "clues/art/market.svg?v=22e31f13", "clues/art/museum.svg?v=22e31f13", "clues/art/nurse.svg?v=22e31f13", "clues/art/officer.svg?v=22e31f13", "clues/art/park.svg?v=22e31f13", "clues/art/revolver.svg?v=22e31f13", "clues/art/rifle.svg?v=22e31f13", "clues/art/rope.svg?v=22e31f13", "clues/art/singer.svg?v=22e31f13", "clues/art/station.svg?v=22e31f13", "clues/art/sword.svg?v=22e31f13", "clues/art/tavern.svg?v=22e31f13", "clues/art/theater.svg?v=22e31f13", "clues/fonts/sans-400.woff?v=22e31f13", "clues/fonts/sans-700.woff?v=22e31f13", "clues/fonts/serif-700.woff?v=22e31f13", "clues/fonts/serif-900.woff?v=22e31f13"], "quacks": ["quacks/img/bag.webp?v=1793c8c1", "quacks/img/banner-blue.webp?v=1793c8c1", "quacks/img/banner-red.webp?v=1793c8c1", "quacks/img/book.webp?v=1793c8c1", "quacks/img/boom.webp?v=1793c8c1", "quacks/img/candle.webp?v=1793c8c1", "quacks/img/cap.svg?v=1793c8c1", "quacks/img/cherry.webp?v=1793c8c1", "quacks/img/chip-b.webp?v=1793c8c1", "quacks/img/chip-g.webp?v=1793c8c1", "quacks/img/chip-k.webp?v=1793c8c1", "quacks/img/chip-o.webp?v=1793c8c1", "quacks/img/chip-p.webp?v=1793c8c1", "quacks/img/chip-r.webp?v=1793c8c1", "quacks/img/chip-w.webp?v=1793c8c1", "quacks/img/chip-y.webp?v=1793c8c1", "quacks/img/coins.webp?v=1793c8c1", "quacks/img/corner.webp?v=1793c8c1", "quacks/img/dragon-fire.webp?v=1793c8c1", "quacks/img/dragon.webp?v=1793c8c1", "quacks/img/eye.webp?v=1793c8c1", "quacks/img/flame.webp?v=1793c8c1", "quacks/img/flask-empty.webp?v=1793c8c1", "quacks/img/flask.webp?v=1793c8c1", "quacks/img/fleur.webp?v=1793c8c1", "quacks/img/flourish.webp?v=1793c8c1", "quacks/img/flourish2.webp?v=1793c8c1", "quacks/img/grass.webp?v=1793c8c1", "quacks/img/hand.webp?v=1793c8c1", "quacks/img/intro.webp?v=1793c8c1", "quacks/img/margin-r.webp?v=1793c8c1", "quacks/img/margin-rb.webp?v=1793c8c1", "quacks/img/margin.webp?v=1793c8c1", "quacks/img/orn-l.webp?v=1793c8c1", "quacks/img/orn-r.webp?v=1793c8c1", "quacks/img/paper.webp?v=1793c8c1", "quacks/img/portraits/badger.webp?v=1793c8c1", "quacks/img/portraits/cat.webp?v=1793c8c1", "quacks/img/portraits/fox.webp?v=1793c8c1", "quacks/img/portraits/hare.webp?v=1793c8c1", "quacks/img/portraits/hedgehog.webp?v=1793c8c1", "quacks/img/portraits/owl.webp?v=1793c8c1", "quacks/img/pot.webp?v=1793c8c1", "quacks/img/rat.webp?v=1793c8c1", "quacks/img/ring.webp?v=1793c8c1", "quacks/img/rope.webp?v=1793c8c1", "quacks/img/ruby.webp?v=1793c8c1", "quacks/img/rule.webp?v=1793c8c1", "quacks/img/smoke.webp?v=1793c8c1", "quacks/img/spark.webp?v=1793c8c1", "quacks/img/sprig.webp?v=1793c8c1", "quacks/img/sprig2.webp?v=1793c8c1", "quacks/img/star.webp?v=1793c8c1", "quacks/img/stem.webp?v=1793c8c1", "quacks/img/vbar.webp?v=1793c8c1", "quacks/img/vine.webp?v=1793c8c1", "quacks/img/win.webp?v=1793c8c1", "quacks/fonts/num-700.woff?v=1793c8c1", "quacks/fonts/num-700i.woff?v=1793c8c1", "quacks/fonts/serif-600.woff?v=1793c8c1", "quacks/fonts/serif-700.woff?v=1793c8c1"], "splendor": ["splendor/img/card-back.webp?v=1348cd47", "splendor/img/crown.webp?v=1348cd47", "splendor/img/gem-g.webp?v=1348cd47", "splendor/img/gem-k.webp?v=1348cd47", "splendor/img/gem-r.webp?v=1348cd47", "splendor/img/gem-u.webp?v=1348cd47", "splendor/img/gem-w.webp?v=1348cd47", "splendor/img/gem-y.webp?v=1348cd47", "splendor/img/leaf-corner.webp?v=1348cd47", "splendor/img/merchant-0.webp?v=1348cd47", "splendor/img/merchant-1.webp?v=1348cd47", "splendor/img/merchant-2.webp?v=1348cd47", "splendor/img/merchant-3.webp?v=1348cd47", "splendor/img/noble-0.webp?v=1348cd47", "splendor/img/noble-1.webp?v=1348cd47", "splendor/img/noble-2.webp?v=1348cd47", "splendor/img/noble-3.webp?v=1348cd47", "splendor/img/noble-4.webp?v=1348cd47", "splendor/img/noble-5.webp?v=1348cd47", "splendor/img/noble-6.webp?v=1348cd47", "splendor/img/noble-7.webp?v=1348cd47", "splendor/img/noble-8.webp?v=1348cd47", "splendor/img/noble-9.webp?v=1348cd47", "splendor/img/player-0.webp?v=1348cd47", "splendor/img/player-1.webp?v=1348cd47", "splendor/img/player-2.webp?v=1348cd47", "splendor/img/player-3.webp?v=1348cd47", "splendor/img/player-4.webp?v=1348cd47", "splendor/img/player-5.webp?v=1348cd47", "splendor/img/player-6.webp?v=1348cd47", "splendor/img/player-7.webp?v=1348cd47", "splendor/img/scene-1-1.webp?v=1348cd47", "splendor/img/scene-1-2.webp?v=1348cd47", "splendor/img/scene-1-3.webp?v=1348cd47", "splendor/img/scene-1-4.webp?v=1348cd47", "splendor/img/scene-2-1.webp?v=1348cd47", "splendor/img/scene-2-2.webp?v=1348cd47", "splendor/img/scene-2-3.webp?v=1348cd47", "splendor/img/scene-2-4.webp?v=1348cd47", "splendor/img/scene-3-1.webp?v=1348cd47", "splendor/img/scene-3-2.webp?v=1348cd47", "splendor/img/scene-3-3.webp?v=1348cd47", "splendor/img/scene-3-4.webp?v=1348cd47", "splendor/fonts/serif-600.woff2?v=1348cd47", "splendor/fonts/serif-700.woff2?v=1348cd47"], "letter": ["letter/img/assassin-s.webp?v=904d74c3", "letter/img/assassin.webp?v=904d74c3", "letter/img/baron-s.webp?v=904d74c3", "letter/img/baron.webp?v=904d74c3", "letter/img/baroness-s.webp?v=904d74c3", "letter/img/baroness.webp?v=904d74c3", "letter/img/bishop-s.webp?v=904d74c3", "letter/img/bishop.webp?v=904d74c3", "letter/img/cardinal-s.webp?v=904d74c3", "letter/img/cardinal.webp?v=904d74c3", "letter/img/constable-s.webp?v=904d74c3", "letter/img/constable.webp?v=904d74c3", "letter/img/count-s.webp?v=904d74c3", "letter/img/count.webp?v=904d74c3", "letter/img/countess-s.webp?v=904d74c3", "letter/img/countess.webp?v=904d74c3", "letter/img/dowager-s.webp?v=904d74c3", "letter/img/dowager.webp?v=904d74c3", "letter/img/envelope.webp?v=904d74c3", "letter/img/envpink-back.webp?v=904d74c3", "letter/img/envpink-front.webp?v=904d74c3", "letter/img/garden.webp?v=904d74c3", "letter/img/guard-s.webp?v=904d74c3", "letter/img/guard.webp?v=904d74c3", "letter/img/guard2-s.webp?v=904d74c3", "letter/img/guard2.webp?v=904d74c3", "letter/img/jester-s.webp?v=904d74c3", "letter/img/jester.webp?v=904d74c3", "letter/img/king-s.webp?v=904d74c3", "letter/img/king.webp?v=904d74c3", "letter/img/maid-s.webp?v=904d74c3", "letter/img/maid.webp?v=904d74c3", "letter/img/priest-s.webp?v=904d74c3", "letter/img/priest.webp?v=904d74c3", "letter/img/prince-s.webp?v=904d74c3", "letter/img/prince.webp?v=904d74c3", "letter/img/princess-s.webp?v=904d74c3", "letter/img/princess.webp?v=904d74c3", "letter/img/rose-big.webp?v=904d74c3", "letter/img/rose-bud.webp?v=904d74c3", "letter/img/rose-corner.webp?v=904d74c3", "letter/img/rose-row.webp?v=904d74c3", "letter/img/rose.webp?v=904d74c3", "letter/img/seal-jester.webp?v=904d74c3", "letter/img/seal.webp?v=904d74c3", "letter/img/sheet.webp?v=904d74c3", "letter/img/shield.webp?v=904d74c3", "letter/img/sycophant-s.webp?v=904d74c3", "letter/img/sycophant.webp?v=904d74c3", "letter/fonts/serif-700.woff2?v=904d74c3", "letter/fonts/serif-900.woff2?v=904d74c3"], "fs": ["fs/img/bg-m.webp?v=92189fe1", "fs/img/bg-pc.webp?v=92189fe1", "fs/img/c-actress.webp?v=92189fe1", "fs/img/c-blackcat.webp?v=92189fe1", "fs/img/c-butler.webp?v=92189fe1", "fs/img/c-captain.webp?v=92189fe1", "fs/img/c-chief.webp?v=92189fe1", "fs/img/c-dancer.webp?v=92189fe1", "fs/img/c-decoder.webp?v=92189fe1", "fs/img/c-doctor.webp?v=92189fe1", "fs/img/c-driver.webp?v=92189fe1", "fs/img/c-gardener.webp?v=92189fe1", "fs/img/c-nightingale.webp?v=92189fe1", "fs/img/c-pianist.webp?v=92189fe1", "fs/img/c-postman.webp?v=92189fe1", "fs/img/c-priest.webp?v=92189fe1", "fs/img/c-reporter.webp?v=92189fe1", "fs/img/c-shopkeeper.webp?v=92189fe1", "fs/img/c-student.webp?v=92189fe1", "fs/img/c-tailor.webp?v=92189fe1", "fs/img/f-aid.webp?v=92189fe1", "fs/img/f-back.webp?v=92189fe1", "fs/img/f-burn.webp?v=92189fe1", "fs/img/f-deny.webp?v=92189fe1", "fs/img/f-file.webp?v=92189fe1", "fs/img/f-grab.webp?v=92189fe1", "fs/img/f-lock.webp?v=92189fe1", "fs/img/f-peek.webp?v=92189fe1", "fs/img/f-probe.webp?v=92189fe1", "fs/img/f-rumor.webp?v=92189fe1", "fs/img/f-skip.webp?v=92189fe1", "fs/img/f-swap.webp?v=92189fe1", "fs/img/p-actress.webp?v=92189fe1", "fs/img/p-blackcat.webp?v=92189fe1", "fs/img/p-butler.webp?v=92189fe1", "fs/img/p-captain.webp?v=92189fe1", "fs/img/p-chief.webp?v=92189fe1", "fs/img/p-dancer.webp?v=92189fe1", "fs/img/p-decoder.webp?v=92189fe1", "fs/img/p-doctor.webp?v=92189fe1", "fs/img/p-driver.webp?v=92189fe1", "fs/img/p-gardener.webp?v=92189fe1", "fs/img/p-nightingale.webp?v=92189fe1", "fs/img/p-pianist.webp?v=92189fe1", "fs/img/p-postman.webp?v=92189fe1", "fs/img/p-priest.webp?v=92189fe1", "fs/img/p-reporter.webp?v=92189fe1", "fs/img/p-shopkeeper.webp?v=92189fe1", "fs/img/p-student.webp?v=92189fe1", "fs/img/p-tailor.webp?v=92189fe1", "fs/img/title-m.webp?v=92189fe1", "fs/img/title-pc.webp?v=92189fe1", "fs/fonts/num.woff2?v=92189fe1"], "mystery": ["mystery/img/bg-cruise.webp?v=bce542f6", "mystery/img/bg-island.webp?v=bce542f6", "mystery/img/bg-manor.webp?v=bce542f6", "mystery/img/bg-train.webp?v=bce542f6", "mystery/img/obj-O1.webp?v=bce542f6", "mystery/img/obj-O2.webp?v=bce542f6", "mystery/img/obj-O3.webp?v=bce542f6", "mystery/img/obj-O4.webp?v=bce542f6", "mystery/img/obj-Q1.webp?v=bce542f6", "mystery/img/obj-Q2.webp?v=bce542f6", "mystery/img/obj-Q3.webp?v=bce542f6", "mystery/img/obj-Q4.webp?v=bce542f6", "mystery/img/obj-V1.webp?v=bce542f6", "mystery/img/obj-V2.webp?v=bce542f6", "mystery/img/obj-V3.webp?v=bce542f6", "mystery/img/obj-V4.webp?v=bce542f6", "mystery/img/obj-Y1.webp?v=bce542f6", "mystery/img/obj-Y2.webp?v=bce542f6", "mystery/img/obj-Y3.webp?v=bce542f6", "mystery/img/obj-Y4.webp?v=bce542f6", "mystery/img/obj-Y5.webp?v=bce542f6", "mystery/img/room-C1.webp?v=bce542f6", "mystery/img/room-C2.webp?v=bce542f6", "mystery/img/room-C3.webp?v=bce542f6", "mystery/img/room-C4.webp?v=bce542f6", "mystery/img/room-C5.webp?v=bce542f6", "mystery/img/room-G.webp?v=bce542f6", "mystery/img/room-H.webp?v=bce542f6", "mystery/img/room-I1.webp?v=bce542f6", "mystery/img/room-I2.webp?v=bce542f6", "mystery/img/room-I3.webp?v=bce542f6", "mystery/img/room-I4.webp?v=bce542f6", "mystery/img/room-I5.webp?v=bce542f6", "mystery/img/room-L.webp?v=bce542f6", "mystery/img/room-S.webp?v=bce542f6", "mystery/img/room-T1.webp?v=bce542f6", "mystery/img/room-T2.webp?v=bce542f6", "mystery/img/room-T3.webp?v=bce542f6", "mystery/img/room-T4.webp?v=bce542f6", "mystery/img/room-T5.webp?v=bce542f6", "mystery/img/scene-cruise.webp?v=bce542f6", "mystery/img/scene-island.webp?v=bce542f6", "mystery/img/who-A-s.webp?v=bce542f6", "mystery/img/who-A.webp?v=bce542f6", "mystery/img/who-B-s.webp?v=bce542f6", "mystery/img/who-B.webp?v=bce542f6", "mystery/img/who-C-s.webp?v=bce542f6", "mystery/img/who-C.webp?v=bce542f6", "mystery/img/who-D-s.webp?v=bce542f6", "mystery/img/who-D.webp?v=bce542f6", "mystery/img/who-K1-s.webp?v=bce542f6", "mystery/img/who-K1.webp?v=bce542f6", "mystery/img/who-K2-s.webp?v=bce542f6", "mystery/img/who-K2.webp?v=bce542f6", "mystery/img/who-K3-s.webp?v=bce542f6", "mystery/img/who-K3.webp?v=bce542f6", "mystery/img/who-K4-s.webp?v=bce542f6", "mystery/img/who-K4.webp?v=bce542f6", "mystery/img/who-N1-s.webp?v=bce542f6", "mystery/img/who-N1.webp?v=bce542f6", "mystery/img/who-N2-s.webp?v=bce542f6", "mystery/img/who-N2.webp?v=bce542f6", "mystery/img/who-N3-s.webp?v=bce542f6", "mystery/img/who-N3.webp?v=bce542f6", "mystery/img/who-N4-s.webp?v=bce542f6", "mystery/img/who-N4.webp?v=bce542f6", "mystery/img/who-N5-s.webp?v=bce542f6", "mystery/img/who-N5.webp?v=bce542f6", "mystery/img/who-P1-s.webp?v=bce542f6", "mystery/img/who-P1.webp?v=bce542f6", "mystery/img/who-P2-s.webp?v=bce542f6", "mystery/img/who-P2.webp?v=bce542f6", "mystery/img/who-P3-s.webp?v=bce542f6", "mystery/img/who-P3.webp?v=bce542f6", "mystery/img/who-P4-s.webp?v=bce542f6", "mystery/img/who-P4.webp?v=bce542f6", "mystery/fonts/serif-700.woff2?v=bce542f6", "mystery/fonts/serif-900.woff2?v=bce542f6"], "cheaty": ["cheaty/img/arena.webp?v=9d440929", "cheaty/img/f-0.webp?v=9d440929", "cheaty/img/f-1.webp?v=9d440929", "cheaty/img/f-2.webp?v=9d440929", "cheaty/img/f-3.webp?v=9d440929", "cheaty/img/f-4.webp?v=9d440929", "cheaty/img/f-5.webp?v=9d440929", "cheaty/img/f-6.webp?v=9d440929", "cheaty/img/f-7.webp?v=9d440929", "cheaty/img/f-8.webp?v=9d440929", "cheaty/img/f-9.webp?v=9d440929", "cheaty/img/j-0.webp?v=9d440929", "cheaty/img/j-1.webp?v=9d440929", "cheaty/img/j-2.webp?v=9d440929", "cheaty/img/j-3.webp?v=9d440929", "cheaty/img/j-4.webp?v=9d440929", "cheaty/img/j-5.webp?v=9d440929", "cheaty/img/j-6.webp?v=9d440929", "cheaty/img/j-7.webp?v=9d440929", "cheaty/img/o-back.webp?v=9d440929", "cheaty/img/o-chip.webp?v=9d440929", "cheaty/img/o-coin.webp?v=9d440929", "cheaty/img/o-coins.webp?v=9d440929", "cheaty/img/p-0.webp?v=9d440929", "cheaty/img/p-1.webp?v=9d440929", "cheaty/img/p-2.webp?v=9d440929", "cheaty/img/p-3.webp?v=9d440929", "cheaty/img/p-4.webp?v=9d440929", "cheaty/img/p-5.webp?v=9d440929", "cheaty/img/p-6.webp?v=9d440929", "cheaty/img/p-7.webp?v=9d440929", "cheaty/img/s-b0.webp?v=9d440929", "cheaty/img/s-b2.webp?v=9d440929", "cheaty/img/s-b3.webp?v=9d440929", "cheaty/img/s-b4.webp?v=9d440929", "cheaty/img/s-b5.webp?v=9d440929", "cheaty/img/s-c2.webp?v=9d440929", "cheaty/img/s-c3.webp?v=9d440929", "cheaty/img/s-c4.webp?v=9d440929", "cheaty/img/s-c5.webp?v=9d440929", "cheaty/img/s-d1.webp?v=9d440929", "cheaty/img/s-d2.webp?v=9d440929", "cheaty/img/s-fb.webp?v=9d440929", "cheaty/img/s-fc.webp?v=9d440929", "cheaty/img/s-sd.webp?v=9d440929", "cheaty/img/s-sg.webp?v=9d440929", "cheaty/img/s-sw.webp?v=9d440929", "cheaty/img/t-trophy.webp?v=9d440929", "cheaty/fonts/serif-700.woff2?v=9d440929", "cheaty/fonts/serif-900.woff2?v=9d440929"], "masq": ["masq/img/back.webp?v=512a8bcd", "masq/img/bg-desk.webp?v=512a8bcd", "masq/img/bg-phone.webp?v=512a8bcd", "masq/img/btn-off.webp?v=512a8bcd", "masq/img/btn-on.webp?v=512a8bcd", "masq/img/btn.webp?v=512a8bcd", "masq/img/candle.webp?v=512a8bcd", "masq/img/coin.webp?v=512a8bcd", "masq/img/coins.webp?v=512a8bcd", "masq/img/corner.webp?v=512a8bcd", "masq/img/court.webp?v=512a8bcd", "masq/img/court0.webp?v=512a8bcd", "masq/img/crown.webp?v=512a8bcd", "masq/img/divider.webp?v=512a8bcd", "masq/img/frame-crest.webp?v=512a8bcd", "masq/img/frame-on.webp?v=512a8bcd", "masq/img/front.webp?v=512a8bcd", "masq/img/g-0.webp?v=512a8bcd", "masq/img/g-1.webp?v=512a8bcd", "masq/img/g-2.webp?v=512a8bcd", "masq/img/g-3.webp?v=512a8bcd", "masq/img/g-4.webp?v=512a8bcd", "masq/img/g-5.webp?v=512a8bcd", "masq/img/g-6.webp?v=512a8bcd", "masq/img/g-7.webp?v=512a8bcd", "masq/img/h-05af5f2e39.webp?v=512a8bcd", "masq/img/h-10f9aefb94.webp?v=512a8bcd", "masq/img/h-1343e7b520.webp?v=512a8bcd", "masq/img/h-2e0c453409.webp?v=512a8bcd", "masq/img/h-375b9b7b02.webp?v=512a8bcd", "masq/img/h-4914ea0b0f.webp?v=512a8bcd", "masq/img/h-5f74349901.webp?v=512a8bcd", "masq/img/h-854a5261b3.webp?v=512a8bcd", "masq/img/h-ae4282fc2c.webp?v=512a8bcd", "masq/img/h-b1c9c9fda3.webp?v=512a8bcd", "masq/img/h-c5f32b7c56.webp?v=512a8bcd", "masq/img/h-fc96264e1b.webp?v=512a8bcd", "masq/img/i-alert.webp?v=512a8bcd", "masq/img/i-claim.webp?v=512a8bcd", "masq/img/i-menu.webp?v=512a8bcd", "masq/img/i-peek.webp?v=512a8bcd", "masq/img/i-swap.webp?v=512a8bcd", "masq/img/label.webp?v=512a8bcd", "masq/img/logo.webp?v=512a8bcd", "masq/img/m-19dcae5352.webp?v=512a8bcd", "masq/img/m-1af1600c0e.webp?v=512a8bcd", "masq/img/m-26c9518f9d.webp?v=512a8bcd", "masq/img/m-3048969518.webp?v=512a8bcd", "masq/img/m-31cd9a45d6.webp?v=512a8bcd", "masq/img/m-351b2c6093.webp?v=512a8bcd", "masq/img/m-36e45c2fdf.webp?v=512a8bcd", "masq/img/m-3f8a063d63.webp?v=512a8bcd", "masq/img/m-6415cf87ce.webp?v=512a8bcd", "masq/img/m-c584117dac.webp?v=512a8bcd", "masq/img/m-c5a2d99a35.webp?v=512a8bcd", "masq/img/m-ffbcc896f2.webp?v=512a8bcd", "masq/img/panel.webp?v=512a8bcd", "masq/img/plate.webp?v=512a8bcd", "masq/img/ribbon-crest.webp?v=512a8bcd", "masq/img/ribbon.webp?v=512a8bcd", "masq/img/seal-no.webp?v=512a8bcd", "masq/img/seal-ok.webp?v=512a8bcd", "masq/img/side.webp?v=512a8bcd", "masq/img/title-crest.webp?v=512a8bcd"], "faces": ["splendor/img/merchant-0.webp?v=1348cd47", "splendor/img/merchant-1.webp?v=1348cd47", "splendor/img/merchant-2.webp?v=1348cd47", "splendor/img/merchant-3.webp?v=1348cd47", "splendor/img/player-0.webp?v=1348cd47", "splendor/img/player-1.webp?v=1348cd47", "splendor/img/player-2.webp?v=1348cd47", "splendor/img/player-3.webp?v=1348cd47", "splendor/img/player-4.webp?v=1348cd47", "splendor/img/player-5.webp?v=1348cd47", "splendor/img/player-6.webp?v=1348cd47", "splendor/img/player-7.webp?v=1348cd47"]};</script>
+<script>window.MK_VERSION="14b0d710e0";</script>
 </head>
 <body>
 <div id="app" class="wrap"></div>
@@ -16005,9 +16005,9 @@ var MK_END_UI = (function () {
     name: "璀璨寶石", minPlayers: 1, needsSongs: false,
     start: function (room) {
       var ms = room.ms, humans = shuffle(room.players.map(function (p) { return p.id; }));
-      if (humans.length > 4) fail("璀璨寶石最多 4 個人");
+      if (humans.length > 4) fail("璀璨寶石最多 4 位玩家");
       var bots = Math.min(Math.max(0, Number(room.settings.bots) || 0), 4 - humans.length);
-      if (humans.length + bots < 2) fail("璀璨寶石至少要 2 個位子，請加電腦玩家");
+      if (humans.length + bots < 2) fail("璀璨寶石至少需要 2 個座位，請加入電腦玩家");
       ms.order = humans.slice(); ms.names = {}; ms.botNames = {};
       var bn = shuffle(BOT_NAMES.slice());
       for (var i = 1; i <= bots; i++) { var id = "bot" + i; ms.botNames[id] = bn[i - 1]; ms.order.splice(Math.floor(Math.random() * (ms.order.length + 1)), 0, id); }
@@ -16022,8 +16022,8 @@ var MK_END_UI = (function () {
       ms.P = {};
       ms.order.forEach(function (p) { ms.P[p] = { tok: { w: 0, u: 0, g: 0, r: 0, k: 0, y: 0 }, cards: [], res: [], nobles: [] }; });
       ms.turn = ms.order[0]; ms.k = 0; ms.turnNo = 1; ms.lastRound = false; ms.step = "act";
-      bannerOf(room, "璀璨寶石", "拿寶石、買發展卡、等貴族來訪：先到 15 分的那一輪結束，分數最高的人贏！");
-      this.say(room, "璀璨寶石開始！從 " + this.nm(ms, ms.turn) + " 開始");
+      bannerOf(room, "璀璨寶石", "取得寶石、購買發展卡；有玩家達到 15 分時，本輪結束後總分最高者獲勝。");
+      this.say(room, "遊戲開始，起始玩家為 " + this.nm(ms, ms.turn));
       this.turnTimer(room, SP.turn);
     },
     say: function (room, text) { var ms = room.ms; ms.last = { text: text, seq: ((ms.last && ms.last.seq) || 0) + 1 }; room.addLog(text); },
@@ -16055,67 +16055,67 @@ var MK_END_UI = (function () {
     refill: function (ms, lv, i) { ms.row[lv][i] = ms.deck[lv].length ? ms.deck[lv].pop() : null; },
     act: function (room, pid, a, d) {
       var ms = room.ms, P = ms.P[pid], self = this;
-      if (!P) fail("你不在這局遊戲裡");
-      if (ms.step === "over") fail("遊戲結束了");
-      if (ms.turn !== pid) fail("還沒輪到你");
+      if (!P) fail("你不在本局遊戲中");
+      if (ms.step === "over") fail("遊戲已結束");
+      if (ms.turn !== pid) fail("尚未輪到你");
       if (a === "discard") {
-        if (ms.step !== "discard") fail("現在不用還寶石");
+        if (ms.step !== "discard") fail("目前不需要歸還寶石");
         var back = String(d.gems || "").split(",").filter(Boolean), over = this.tokCount(P) - SP.maxTokens;
-        if (back.length !== over) fail("要還 " + over + " 個寶石");
+        if (back.length !== over) fail("必須歸還 " + over + " 個寶石");
         var cnt = {};
         back.forEach(function (c) { cnt[c] = (cnt[c] || 0) + 1; });
-        Object.keys(cnt).forEach(function (c) { if (!(c in P.tok) || P.tok[c] < cnt[c]) fail("沒有那麼多" + (SP_NAME[c] || "寶石")); });
+        Object.keys(cnt).forEach(function (c) { if (!(c in P.tok) || P.tok[c] < cnt[c]) fail("持有的" + (SP_NAME[c] || "寶石") + "不足"); });
         Object.keys(cnt).forEach(function (c) { P.tok[c] -= cnt[c]; ms.bank[c] += cnt[c]; });
-        this.say(room, this.nm(ms, pid) + " 還了 " + back.length + " 個寶石");
+        this.say(room, this.nm(ms, pid) + " 歸還 " + back.length + " 個寶石");
         return this.endTurn(room);
       }
-      if (ms.step !== "act") fail("現在不能行動");
+      if (ms.step !== "act") fail("目前無法行動");
       if (a === "take") {
         var gems = String(d.gems || "").split(",").filter(Boolean);
-        gems.forEach(function (c) { if (SP_COL.indexOf(c) < 0) fail("只能拿五色寶石（黃金要靠保留卡片）"); });
+        gems.forEach(function (c) { if (SP_COL.indexOf(c) < 0) fail("只能取得五色寶石（黃金須透過保留卡片取得）"); });
         if (gems.length === 2 && gems[0] === gems[1]) {
-          if (ms.bank[gems[0]] < 4) fail("那一堆少於 4 個，不能拿 2 個一樣的");
+          if (ms.bank[gems[0]] < 4) fail("該色寶石少於 4 個，無法取得 2 個同色寶石");
         } else {
-          if (!gems.length || gems.length > 3) fail("拿 3 個不同顏色，或 2 個同顏色");
-          if (gems.some(function (c, i) { return gems.indexOf(c) !== i; })) fail("拿 3 個時顏色要都不一樣");
+          if (!gems.length || gems.length > 3) fail("請取得 3 個不同顏色的寶石，或 2 個同色寶石");
+          if (gems.some(function (c, i) { return gems.indexOf(c) !== i; })) fail("取得 3 個寶石時，顏色必須各不相同");
           var avail = SP_COL.filter(function (c) { return ms.bank[c] > 0; }).length;
-          if (gems.length < Math.min(3, avail)) fail("還有寶石可以拿，要拿 3 個不同顏色");
-          gems.forEach(function (c) { if (ms.bank[c] <= 0) fail(SP_NAME[c] + "沒有了"); });
+          if (gems.length < Math.min(3, avail)) fail("供應區還有足夠的顏色，必須取得 3 個不同顏色的寶石");
+          gems.forEach(function (c) { if (ms.bank[c] <= 0) fail(SP_NAME[c] + "已取完"); });
         }
         gems.forEach(function (c) { ms.bank[c]--; P.tok[c]++; });
-        this.say(room, this.nm(ms, pid) + " 拿了 " + gems.map(function (c) { return SP_NAME[c]; }).join("、"));
+        this.say(room, this.nm(ms, pid) + " 取得 " + gems.map(function (c) { return SP_NAME[c]; }).join("、"));
         return this.afterAction(room);
       }
       if (a === "reserve") {
         if (P.res.length >= SP.maxReserve) fail("最多保留 3 張");
         var card, src = String(d.card || ""), m = /^deck([123])$/.exec(src);
         if (m) {
-          if (!ms.deck[m[1]].length) fail("這一疊沒有牌了");
+          if (!ms.deck[m[1]].length) fail("該牌堆已沒有卡片");
           card = ms.deck[m[1]].pop(); card.blind = true;
         } else {
           var f = this.findCard(ms, pid, src);
-          if (!f || f.res != null) fail("選一張桌上的卡片");
+          if (!f || f.res != null) fail("請選擇桌上的一張卡片");
           card = f.card; this.refill(ms, f.lv, f.i);
         }
         P.res.push(card);
         var gold = ms.bank.y > 0;
         if (gold) { ms.bank.y--; P.tok.y++; }
-        this.say(room, this.nm(ms, pid) + " 保留了一張" + (m ? "第 " + m[1] + " 級的牌堆卡" : "卡片") + (gold ? "，拿到 1 個黃金" : ""));
+        this.say(room, this.nm(ms, pid) + " 保留 1 張" + (m ? "第 " + m[1] + " 級牌堆卡" : "卡片") + (gold ? "，取得 1 個黃金" : ""));
         return this.afterAction(room);
       }
       if (a === "buy") {
         var f2 = this.findCard(ms, pid, String(d.card || ""));
-        if (!f2) fail("選一張卡片");
+        if (!f2) fail("請選擇一張卡片");
         var pay = this.payFor(P, f2.card);
-        if (!pay) fail("寶石不夠");
+        if (!pay) fail("寶石不足");
         Object.keys(pay).forEach(function (c) { P.tok[c] -= pay[c]; ms.bank[c] += pay[c]; });
         if (f2.res != null) P.res.splice(f2.res, 1); else this.refill(ms, f2.lv, f2.i);
         delete f2.card.blind;
         P.cards.push(f2.card);
-        this.say(room, this.nm(ms, pid) + " 買下一張" + SP_NAME[f2.card.c] + "卡" + (f2.card.pt ? "（" + f2.card.pt + " 分）" : ""));
+        this.say(room, this.nm(ms, pid) + " 購買 1 張" + SP_NAME[f2.card.c] + "卡" + (f2.card.pt ? "（" + f2.card.pt + " 分）" : ""));
         return this.afterAction(room);
       }
-      fail("無效的動作");
+      fail("無效的操作");
     },
     afterAction: function (room) {
       var ms = room.ms, P = ms.P[ms.turn];
@@ -16126,8 +16126,8 @@ var MK_END_UI = (function () {
       var ms = room.ms, pid = ms.turn, P = ms.P[pid], self = this;
       // 貴族來訪（一回合最多一位）
       var b = this.bonus(P), nb = ms.nobles.filter(function (x) { return Object.keys(x.need).every(function (c) { return b[c] >= x.need[c]; }); })[0];
-      if (nb) { ms.nobles.splice(ms.nobles.indexOf(nb), 1); P.nobles.push(nb); this.say(room, nb.n + " 來拜訪 " + this.nm(ms, pid) + "（+3 分）"); bannerOf(room, nb.n + " 來訪", this.nm(ms, pid) + " +3 分"); }
-      if (!ms.lastRound && this.points(P) >= SP.goal) { ms.lastRound = true; this.say(room, this.nm(ms, pid) + " 到 " + this.points(P) + " 分了！這一輪結束遊戲就結束"); }
+      if (nb) { ms.nobles.splice(ms.nobles.indexOf(nb), 1); P.nobles.push(nb); this.say(room, nb.n + " 拜訪 " + this.nm(ms, pid) + "（+3 分）"); bannerOf(room, nb.n + " 來訪", this.nm(ms, pid) + " +3 分"); }
+      if (!ms.lastRound && this.points(P) >= SP.goal) { ms.lastRound = true; this.say(room, this.nm(ms, pid) + " 達到 " + this.points(P) + " 分，本輪結束後遊戲結束"); }
       ms.k = (ms.k + 1) % ms.order.length;
       if (ms.k === 0) { if (ms.lastRound) return this.endGame(room); ms.turnNo++; room.qIdx = ms.turnNo; }
       ms.turn = ms.order[ms.k]; ms.step = "act";
@@ -16142,7 +16142,7 @@ var MK_END_UI = (function () {
       ms.step = "over";
       room.clearTimer(); room.status = "ended";
       room.winnerId = wins.filter(function (p) { return !isBot(p); })[0] || null;
-      this.say(room, "遊戲結束！" + ms.final.winners.join("、") + " 獲勝（" + sc[top] + " 分）");
+      this.say(room, "遊戲結束，" + ms.final.winners.join("、") + " 獲勝（" + sc[top] + " 分）");
     },
     // ── 電腦 ──
     // 還差多少寶石才買得起（考慮折扣和黃金）
@@ -16187,7 +16187,7 @@ var MK_END_UI = (function () {
         if (r) return this.act(room, pid, "reserve", { card: r.id });
         for (var lv = 1; lv <= 3; lv++) if (ms.deck[lv].length) return this.act(room, pid, "reserve", { card: "deck" + lv });
       }
-      this.say(room, this.nm(ms, pid) + " 沒有事可以做，跳過");
+      this.say(room, this.nm(ms, pid) + " 無法行動，跳過本回合");
       return this.endTurn(room);
     },
     target: function (ms, P) {
@@ -16201,8 +16201,8 @@ var MK_END_UI = (function () {
       var ms = room.ms;
       if (ms.step === "over") return;
       if (kind === "p_bot") return this.botTurn(room, ms.turn);
-      if (kind === "p_turn" && ms.step === "act") { this.say(room, this.nm(ms, ms.turn) + " 時間到，電腦幫忙走一步"); return this.botTurn(room, ms.turn); }
-      if (kind === "p_discard" && ms.step === "discard") { this.say(room, this.nm(ms, ms.turn) + " 時間到，自動還寶石"); return this.botTurn(room, ms.turn); }
+      if (kind === "p_turn" && ms.step === "act") { this.say(room, this.nm(ms, ms.turn) + " 時間到，由電腦代為行動"); return this.botTurn(room, ms.turn); }
+      if (kind === "p_discard" && ms.step === "discard") { this.say(room, this.nm(ms, ms.turn) + " 時間到，自動歸還寶石"); return this.botTurn(room, ms.turn); }
     },
     view: function (room, pid) {
       var ms = room.ms, self = this, players = {};
@@ -17514,7 +17514,7 @@ var MK_END_UI = (function () {
 if (typeof module !== "undefined") module.exports = MK_PME;
 
 ;
-// 霧港宅邸：同一個案件，每個人各自調查。案件由推理案件引擎（engine.js，原始碼在 pme/）產生並驗證過唯一解，這裡只負責房間流程
+// 眾說紛雲（原名霧港宅邸；霧港宅邸現在是其中一個場景）：同一個案件，每個人各自調查。案件由推理案件引擎（engine.js，原始碼在 pme/）產生並驗證過唯一解，這裡只負責房間流程
 (function (E, PME) {
   var Room = E.Room, fail = E.fail;
   var LEVELS = { easy: "簡單", normal: "普通", hard: "困難" };
@@ -17609,7 +17609,7 @@ if (typeof module !== "undefined") module.exports = MK_PME;
   function chances(ms) { return ms.chances || CHANCES[ms.level] || 3; } // 這個規則加上去之前開的局：照難度補上
 
   Room.modes.mystery = {
-    name: "霧港宅邸", minPlayers: 1, needsSongs: false, chances: CHANCES, // chances：等待室寫出各難度有幾次指控機會
+    name: "眾說紛雲", minPlayers: 1, needsSongs: false, chances: CHANCES, // chances：等待室寫出各難度有幾次指控機會
     start: function (room) {
       var ms = room.ms, level = LEVELS[room.settings.caseLevel] ? room.settings.caseLevel : "easy", pack = chosen(room);
       var made = produce(room, "solo|" + level + "|" + pack.id, function () { return PME.generateCase({ packId: pack.id, packVersion: pack.version, seed: newSeed(), difficulty: level, maxAttempts: 500 }); });
@@ -17741,7 +17741,7 @@ if (typeof module !== "undefined") module.exports = MK_PME;
   function who(ms, id) { return ms.names[id] || "?"; }
 
   Room.modes.mytrade = {
-    name: "霧港宅邸", minPlayers: 1, needsSongs: false,
+    name: "眾說紛雲", minPlayers: 1, needsSongs: false,
     start: function (room) {
       var ms = room.ms, level = LEVELS[room.settings.caseLevel] ? room.settings.caseLevel : "easy", pack = chosen(room), i, id;
       var humans = E.shuffle(room.players.map(function (p) { return p.id; }));
@@ -22601,7 +22601,7 @@ window.MQ_ART = {
 
   // ═════════ 新畫面的零件 ═════════
   // 插圖：檔名是人物、房間、物件的代號（和世界包一致），每個場景固定同一組，不會因為案件答案換圖
-  function A(n) { return "mystery/img/" + n + ".webp?v=f323d488"; }
+  function A(n) { return "mystery/img/" + n + ".webp?v=bce542f6"; }
   // 打包時列出的圖（build.py 的 MK_ASSETS）；還沒有圖的就留空位，不放替代圖
   var HAVE = null;
   function have(n) {
@@ -23772,10 +23772,10 @@ window.MQ_ART = {
       tips: ["藥瓶可以把剛抽到的櫻桃炸彈放回袋子；用過之後要花紅寶石裝滿才能再用。", "分數落後的人有老鼠尾巴，起點會往前。", "每種材料的效果，可以看遊戲中的「材料說明」。"],
     },
     splendor: {
-      intro: "當個寶石商人：拿寶石、買發展卡、等貴族來訪，先拿到 15 分！",
-      how: ["輪到你時，做下面其中一件事：拿 3 個不同顏色的寶石；拿 2 個同顏色的寶石（那一堆要有 4 個以上）；保留一張卡片並拿 1 個黃金；或買下一張卡片。", "買卡要付卡片下方的寶石；你已經有的卡片，每張都讓同顏色永遠少付 1 個。黃金可以當任何顏色用。", "保留的卡最多 3 張，之後可以買下。手上的寶石最多 10 個，多的要還回去。", "湊齊貴族要求的卡片顏色和數量，回合結束時貴族會來拜訪，給你 3 分。"],
-      win: ["有人到 15 分時，這一輪打完就結束，分數最高的人贏；同分時，買的卡比較少的人贏。"],
-      tips: ["點卡片可以看要付多少，買得起的卡會亮金框並打勾。", "前期先買便宜的第一級卡累積折扣，後面買高分卡就輕鬆了。", "也可以點牌堆，保留一張看不到的卡。"],
+      intro: "扮演寶石商人，取得寶石、購買發展卡，並吸引貴族來訪。",
+      how: ["玩家在自己的回合，從下列行動中選擇一項執行：取得 3 個不同顏色的寶石；取得 2 個同色寶石（該色寶石須有 4 個以上）；保留 1 張卡片並取得 1 個黃金；購買 1 張卡片。", "購買卡片時，支付卡片下方標示的寶石。玩家持有的每張發展卡，都使同色寶石的費用永久減少 1 個。黃金可以代替任何顏色的寶石。", "保留卡最多 3 張，之後可以購買。每位玩家最多持有 10 個寶石，超過時須歸還多出的寶石。", "回合結束時，若玩家的發展卡符合貴族要求的顏色與數量，該貴族即來訪，玩家獲得 3 分。"],
+      win: ["有玩家達到 15 分時，本輪結束後遊戲結束，總分最高者獲勝。", "同分時，發展卡較少的玩家獲勝。"],
+      tips: ["點選卡片可以查看需要支付的寶石；可購買的卡片會亮起金框並標示勾號。", "前期購買第一級卡累積折扣，後期購買高分卡會更容易。", "也可以點選牌堆，保留一張尚未公開的卡片。"],
     },
     azul: {
       intro: "拿漂亮的磁磚，貼滿自己的牆，排得越連越高分！",
@@ -24597,8 +24597,8 @@ window.MQ_ART = {
     tenhalf: { name: "10 點半", group: "poker", min: 1, max: 7, songs: false, counts: [5, 8, 12], label: "局數", unit: " 局", desc: "跟莊家比誰接近十點半，J/Q/K 算半點，超過就爆。第一張是暗牌。十點半贏 2 倍、五小（五張沒爆）3 倍、人五小 5 倍，平手算莊家贏。莊家可以是電腦，或大家輪流當。" },
     abraca: { name: "出包魔法師", group: "cards", min: 2, max: 5, songs: false, desc: "每人面前 5 顆咒語石，大家都看得到你的，只有你自己看不到。輪到你就喊一個咒語（1～8 號），有就施放成功，可以繼續喊同號或更大的號碼；喊錯了扣 1 點生命（喊錯古代巨龍要擲骰扣血）。打倒別人得 3 分、其他活著的人得 1 分；一口氣把石頭用完也得 3 分。先到 8 分的人贏。" },
     clues13: { name: "13道線索", group: "cards", min: 2, max: 6, songs: false, desc: "每人挑人物、地點、兇器各一張交給下一位當案件，你看得到別人的案件，卻看不到自己的。用放大鏡問別人「你看到幾張紅色？」「幾個女性？」、偷看線人牌，推理出自己的三張，第一個指控正確的人贏。被問越多的人，下回合行動越多。" },
-    mystery: { name: "霧港宅邸", group: "cards", min: 1, max: 8, songs: false, alt: "各自調查", desc: "各自調查：推理案件。四位客人、四件物件，找出兇手、動機、物件和案發地點。大家查同一個案件、各自取得線索，花費越少、指控越準，評級越高。每局都是新案件。" },
-    mytrade: { name: "霧港宅邸", group: "cards", min: 1, max: 6, seats: [2, 6], songs: false, alt: "交換線索", hidden: true, desc: "交換線索：線索分散在每個人手上。輪流詢問，用自己的線索和別人交換，第一個破案的人贏。" },
+    mystery: { name: "眾說紛雲", group: "cards", min: 1, max: 8, songs: false, alt: "各自調查", desc: "各自調查：推理案件。四位客人、四件物件，找出兇手、動機、物件和案發地點。大家查同一個案件、各自取得線索，花費越少、指控越準，評級越高。每局都是新案件。" },
+    mytrade: { name: "眾說紛雲", group: "cards", min: 1, max: 6, seats: [2, 6], songs: false, alt: "交換線索", hidden: true, desc: "交換線索：線索分散在每個人手上。輪流詢問，用自己的線索和別人交換，第一個破案的人贏。" },
     cheaty: { name: "詐賭巫師", group: "cards", min: 3, max: 6, songs: false, desc: "五隻鬥士上擂台，先偷偷押注（押 1 隻拿 2 倍獎金、2 隻拿 1 倍、3 隻拿一半），再輪流把法術蓋在鬥士身上幫自己押的贏、讓別人押的輸。小心裁判：鬥士身上的魔力超過上限，法術會被驅散或鬥士直接出場。打 3 輪，錢最多的人贏。" },
     quacks: { name: "古堡庸醫", group: "cards", min: 2, max: 4, songs: false, desc: "大家同時從自己的袋子一顆一顆抽材料放進鍋裡，越煮越遠拿越多金幣和分數；但白色櫻桃炸彈加起來超過 7 就爆鍋。回合結束用金幣買更好的材料放進袋子，紅寶石可以讓起點前進或裝滿藥瓶。9 回合後分數最高的人贏。" },
     phantom: { name: "幽靈筆跡", group: "cards", min: 2, max: 8, songs: false, desc: "幽靈心裡想著一個物品，靈媒交 2 張題目卡（例如「如果它是動物，會是什麼？」），幽靈選一題，答案一個字一個字寫出來，靈媒覺得懂了就喊停——寫太多對手也看得到！4 人以上分兩隊搶答，2～3 人是合作模式。8 回合內猜中物品就贏。" },
@@ -24620,7 +24620,7 @@ window.MQ_ART = {
     undercover: { name: "誰是臥底", group: "talk", min: 3, songs: false, counts: [3, 5, 7], label: "局數", unit: " 局", desc: "大家拿到同一個詞，只有臥底不一樣。輪流描述、投票把臥底找出來。" },
     fengsheng: { name: "風聲", group: "talk", min: 1, max: 7, seats: [3, 7], songs: false, desc: "每人一個祕密身分：潛伏戰線（紅）、軍情處（藍）或神秘人。輪流傳出情報，傳到誰面前誰決定收不收；用試探、鎖定、截獲、識破等功能牌互相算計。同陣營有人收到 3 張自己顏色的情報就獲勝，收到 3 張假情報的人死亡。每人挑一個角色，有平常就能用的技能，還有要存膽量才能放的絕招；人不夠可以加電腦。" },
     evolution: { name: "演化論", group: "cards", min: 1, max: 6, seats: [2, 6], songs: false, desc: "經營自己的物種：從 20 種特性裡搭配（搶食、保護色、擬態、毒腺、肉食…），長大、繁衍，在水源區搶植物，肉食動物還能獵捕別人的物種。吃到的食物、族群數和特性數加起來，分數最高的人贏。人不夠可以加電腦。" },
-    splendor: { name: "璀璨寶石", group: "cards", min: 1, max: 4, seats: [2, 4], songs: false, desc: "當個寶石商人：拿寶石、買發展卡（每張卡都是永久的寶石折扣），湊齊條件還會有貴族來拜訪。有人到 15 分時，那一輪打完分數最高的人贏。人不夠可以加電腦。" },
+    splendor: { name: "璀璨寶石", group: "cards", min: 1, max: 4, seats: [2, 4], songs: false, desc: "扮演寶石商人：取得寶石、購買發展卡（每張發展卡都提供永久的寶石折扣），條件達成時貴族會來訪。有玩家達到 15 分時，本輪結束後總分最高者獲勝。人數不足時可以加入電腦玩家。" },
     azul: { name: "花磚物語", group: "cards", min: 1, max: 4, seats: [2, 4], songs: false, desc: "輪流從工坊拿同一種顏色的磁磚，排滿準備區的一行就貼到自己的牆上，和旁邊的磚連起來越長分數越多；拿太多掉到地板會扣分。人不夠可以加電腦。" },
     modernart: { name: "現代藝術", group: "cards", min: 1, max: 5, seats: [3, 5], songs: false, desc: "當藝術品商人：輪流拿出五位畫家的作品拍賣（公開喊價、輪流出價、暗標、定價、雙拍），回合結束時越熱門的畫家每幅越值錢，買到的畫賣給銀行。四個回合後錢最多的人贏。人不夠可以加電腦。" },
     boss: { name: "我是大老闆", group: "cards", min: 1, max: 6, seats: [3, 6], songs: false, desc: "談判遊戲：錢幣停在哪一筆生意，你就能當老闆去湊齊需要的投資家族，跟提供家族的人談好怎麼分股份。大家用影響卡攪局：派家族去旅行、打家族卡頂替、搶走投資人，或大喊「我是大老闆」搶走生意！錢最多的人贏。人不夠可以加電腦。" },
@@ -25338,7 +25338,7 @@ window.MQ_ART = {
     if (R.tips) h += '<section class="rs rs-tips"><h4>💡 小提醒</h4><ul class="tips">' + R.tips.map(li).join("") + "</ul></section>";
     return h;
   }
-  // 霧港宅邸的場景：代號、名稱、等待室的說明
+  // 眾說紛雲的場景：代號、名稱、等待室的說明（「霧港宅邸」現在是其中一個場景的名稱）
   var CASE_SCENES = [
     // 最後兩欄：選場景時的小圖、取景位置。郵輪和孤島有專用的場景小圖；宅邸和列車沒有，從它們的背景長圖取一段
     ["manor", "霧港宅邸", "四個房間、四個人，每個房間剛好一人。第一次玩選這個。", "bg-manor", "52% 50%"],
@@ -25490,7 +25490,7 @@ window.MQ_ART = {
     h += '<div class="card now g-' + MD.group + '"><div class="now-head"><span class="gicon">' + GI(S.mode) + '</span><div><div class="muted small-t">現在要玩</div><div class="now-name">' + esc(MD.name) + '</div><div class="gtags">' + gameTags(S.mode).map(function (x) { return "<span>" + x + "</span>"; }).join("") + "</div></div></div>";
     h += '<p class="gi-intro">' + esc(introOf(S.mode)) + '</p><a class="rules-jump" href="#rules" data-a="rulesJump">看遊戲規則 ↓</a>';
     if (isHost) {
-      if (MD.alt) h += '<div class="muted small-t">霧港宅邸的玩法</div><div class="seg">' + ["mystery", "mytrade"].map(function (m) { return '<button data-a="setMode" data-v="' + m + '" class="' + (S.mode === m ? "on" : "") + '">' + MODES[m].alt + "</button>"; }).join("") + '</div><div class="muted small-t">' + (S.mode === "mytrade" ? "線索在大家手上，輪流詢問、互相交換，第一個破案的人贏。2～6 個位子，可以加電腦。" : "每個人自己取得線索，最後比評級。1～8 人。") + "</div>";
+      if (MD.alt) h += '<div class="muted small-t">眾說紛雲的玩法</div><div class="seg">' + ["mystery", "mytrade"].map(function (m) { return '<button data-a="setMode" data-v="' + m + '" class="' + (S.mode === m ? "on" : "") + '">' + MODES[m].alt + "</button>"; }).join("") + '</div><div class="muted small-t">' + (S.mode === "mytrade" ? "線索在大家手上，輪流詢問、互相交換，第一個破案的人贏。2～6 個位子，可以加電腦。" : "每個人自己取得線索，最後比評級。1～8 人。") + "</div>";
       if (MD.variant) h += '<div class="muted small-t">關鍵字接唱的玩法</div><div class="seg"><button data-a="setMode" data-v="keyword" class="' + (S.mode === "keyword" ? "on" : "") + '">搶答</button><button data-a="setMode" data-v="kwchain" class="' + (S.mode === "kwchain" ? "on" : "") + '">輪流接力</button></div>';
       if (MD.counts) {
         h += '<div class="muted small-t">' + MD.label + '</div><div class="seg">' + MD.counts.map(function (n) { return '<button data-a="setQ" data-v="' + n + '" class="' + (S.qTotalSetting === n ? "on" : "") + '">' + (MD.countLabels ? MD.countLabels[n] : n + MD.unit) + "</button>"; }).join("") + "</div>";
@@ -25528,7 +25528,7 @@ window.MQ_ART = {
       if (S.mode === "pandemic") h += '<div class="muted small-t">難度（疫情擴散卡）</div><div class="seg">' + [[4, "入門・4 張"], [5, "標準・5 張"], [6, "英雄・6 張"]].map(function (o) { return '<button data-a="setPdLv" data-v="' + o[0] + '" class="' + ((Number(S.pandemicLevel) || 4) === o[0] ? "on" : "") + '">' + o[1] + "</button>"; }).join("") + "</div>";
       if (S.mode === "bingo") h += '<div class="muted small-t">道具牌：換歌卡</div><div class="seg">' + [[0, "不用"], [1, "每人 1 張"], [2, "每人 2 張"], [3, "每人 3 張"]].map(function (o) { return '<button data-a="setBgSwaps" data-v="' + o[0] + '" class="' + ((S.bingoSwaps === undefined ? 2 : S.bingoSwaps) === o[0] ? "on" : "") + '">' + o[1] + "</button>"; }).join("") + '</div><div class="muted small-t">' + ((S.bingoSwaps === undefined ? 2 : S.bingoSwaps) ? "卡上的歌已經放過、你又沒圈到時，可以用一張換歌卡把那一格換成一首後面才會放的新歌。" : "這局不用道具牌。") + "</div>";
       if (S.mode === "clues13") h += '<div class="muted small-t">每回合的行動</div><div class="seg wrap"><button data-a="setC13Acts" data-v="turn" class="' + (S.c13Acts === "glass" ? "" : "on") + '">輪流制：每人每回合 1 次</button><button data-a="setC13Acts" data-v="glass" class="' + (S.c13Acts === "glass" ? "on" : "") + '">原版：放大鏡</button></div><div class="muted small-t">' + (S.c13Acts === "glass" ? "原版規則：問誰就把放大鏡給誰，放大鏡越多、下回合行動越多（被問很多次的人會連問好幾題）" : "大家輪流，一回合做一件事（問一題、看線人牌或指控），不會有人一直問") + "</div>";
-      if (MD.alt) h += '<div class="muted small-t">場景</div><div class="scn">' + CASE_SCENES.map(function (o) { var on = (S.caseScene || "manor") === o[0]; return '<button data-a="setCaseScene" data-v="' + o[0] + '" class="' + (on ? "on" : "") + '" aria-pressed="' + on + '"><img src="mystery/img/' + o[3] + '.webp?v=f323d488" alt="" draggable="false" style="object-position:' + o[4] + '"><b>' + o[1] + "</b></button>"; }).join("") + '</div><div class="muted small-t">' + sceneOf(S.caseScene)[2] + "</div>" +
+      if (MD.alt) h += '<div class="muted small-t">場景</div><div class="scn">' + CASE_SCENES.map(function (o) { var on = (S.caseScene || "manor") === o[0]; return '<button data-a="setCaseScene" data-v="' + o[0] + '" class="' + (on ? "on" : "") + '" aria-pressed="' + on + '"><img src="mystery/img/' + o[3] + '.webp?v=bce542f6" alt="" draggable="false" style="object-position:' + o[4] + '"><b>' + o[1] + "</b></button>"; }).join("") + '</div><div class="muted small-t">' + sceneOf(S.caseScene)[2] + "</div>" +
         '<div class="muted small-t">證詞</div><div class="seg">' + [["", "都是真話"], ["1", "有人說謊"]].map(function (o) { return '<button data-a="setCaseTalk" data-v="' + o[0] + '" class="' + (!!S.caseTalk === !!o[0] ? "on" : "") + '">' + o[1] + "</button>"; }).join("") + '</div><div class="muted small-t">' + (S.caseTalk ? (S.caseScene === "island" ? "五" : "四") + "個人各說一句話。兇手說的一定是假話，其他人說的一定是真話。" : "沒有證詞，所有線索都是真的。") + "</div>" +
         '<div class="muted small-t">共犯</div><div class="seg">' + [["", "沒有共犯"], ["1", "可能有共犯"]].map(function (o) { return '<button data-a="setCaseHelper" data-v="' + o[0] + '" class="' + (!!S.caseHelper === !!o[0] ? "on" : "") + '">' + o[1] + "</button>"; }).join("") + '</div><div class="muted small-t">' + (S.caseHelper ? "可能有一名共犯，也可能沒有。有的話，他和兇手有同一個動機，而且就在隔壁" + (S.caseTalk ? "，說的也是假話" : "") + "。破案時要一起說對。" : "兇手只有一個人。第一次玩選這個。") + "</div>";
       if (MD.alt) h += '<div class="muted small-t">案件難度</div><div class="seg">' + [["easy", "簡單"], ["normal", "普通"], ["hard", "困難"]].map(function (o) { return '<button data-a="setCaseLv" data-v="' + o[0] + '" class="' + (S.caseLevel === o[0] ? "on" : "") + '">' + o[1] + "</button>"; }).join("") + '</div><div class="muted small-t">' + { easy: "線索直接，四條關鍵線索就能破案。第一次玩選這個。", normal: "至少要五、六條線索，一定會用到誰在哪個房間。", hard: "至少要七條以上，要把相鄰、位置一步一步推出來。" }[S.caseLevel || "easy"] + "</div>" + (S.mode === "mystery" ? '<div class="small-t my-chances">指控機會 <b>' + Room.modes.mystery.chances[S.caseLevel || "easy"] + ' 次</b>：猜錯一次降一級評級，用完就算沒有破案（簡單 3 次、普通 2 次、困難 1 次）</div>' : "");
@@ -29750,7 +29750,7 @@ menu:'<path d="M24 56h192v20H24zM24 110h192v20H24zM24 164h192v20H24z"/>',
   function S() { return U.S(); }
   function esc(x) { return U.esc(x); }
   function has(n) { return ART.indexOf(" " + n + " ") >= 0; }
-  function A(n) { return "splendor/img/" + n + ".webp?v=3826af4a"; }
+  function A(n) { return "splendor/img/" + n + ".webp?v=1348cd47"; }
   function img(n, cls) { return has(n) ? '<img class="' + cls + '" src="' + A(n) + '" alt="" draggable="false">' : '<i class="sx-slot ' + cls + '" data-art="' + n + '" aria-hidden="true"></i>'; }
   function layout() { return innerWidth >= 1000 && innerHeight >= 600 ? "desk" : "phone"; }
   function bare(t) { return String(t || "").replace(/🤖/g, ""); }
@@ -29810,13 +29810,13 @@ menu:'<path d="M24 56h192v20H24zM24 110h192v20H24zM24 164h192v20H24z"/>',
   function event(P) { // 剛剛發生的事：手機上名字太長就縮短，後面做了什麼才看得完整
     var t = P.last ? bare(P.last.text) : "";
     if (layout() === "phone") P.order.forEach(function (id) { var n = Array.from(bare(P.names[id])); if (n.length > 6) t = t.split(n.join("")).join(n.slice(0, 4).join("") + "…"); });
-    if (layout() === "phone") t = t.replace(/保留了一張第 (\d) 級的牌堆卡/, "保留第 $1 級牌堆卡").replace("拿到 1 個黃金", "拿 1 個黃金").replace("這一輪結束遊戲就結束", "這輪打完就結束");
+    if (layout() === "phone") t = t.replace(/保留 1 張第 (\d) 級牌堆卡/, "保留第 $1 級牌堆卡").replace("本輪結束後遊戲結束", "本輪後結束");
     return '<p class="sx-ev" aria-live="polite"><span id="sxe-' + (P.last ? P.last.seq : 0) + '">' + esc(t) + "</span></p>";
   }
   function turn(P) {
     if (P.step === "settling") return '<div class="sx-turn"><strong>本輪結束</strong></div>';
     var mine = P.turn === S().me, o = mine ? "" : off(P, P.turn);
-    return '<div class="sx-turn' + (mine ? " sx-mine" : "") + '" id="sx-turn"><strong>' + (mine ? (P.step === "discard" ? "請還寶石" : "輪到你") : "輪到 " + esc(bare(P.names[P.turn]))) + "</strong>" + (o ? '<em class="sx-tg sx-of">' + o + "，電腦代打</em>" : "") + clock() + "</div>";
+    return '<div class="sx-turn' + (mine ? " sx-mine" : "") + '" id="sx-turn"><strong>' + (mine ? (P.step === "discard" ? "歸還寶石" : "輪到你") : "輪到 " + esc(bare(P.names[P.turn]))) + "</strong>" + (o ? '<em class="sx-tg sx-of">' + o + "，由電腦代為行動</em>" : "") + clock() + "</div>";
   }
 
   // ── 其他玩家：照出手順序，從我的下一位開始 ──
@@ -29827,12 +29827,12 @@ menu:'<path d="M24 56h192v20H24zM24 110h192v20H24zM24 164h192v20H24z"/>',
   function rivals(P) {
     return '<section class="sx-riv sx-fr" id="sx-riv" aria-label="其他玩家"><h2><span>其他玩家</span></h2><div class="sx-rl">' + others(P).map(function (id) {
       var X = P.players[id];
-      return '<button type="button" id="sxr-' + P.order.indexOf(id) + '" class="sx-rb' + (P.turn === id ? " sx-cur" : "") + '" data-a="x.sheet" data-v="riv:' + P.order.indexOf(id) + '" aria-label="' + esc(bare(X.name)) + "，" + X.points + " 分，保留 " + X.res.length + " 張，貴族 " + X.nobles.length + " 位，折扣：" + (say(X.bonus, GEM) || "沒有") + "，持有：" + (say(X.tok, GEM) || "沒有") + '">' + ava(P, id) +
+      return '<button type="button" id="sxr-' + P.order.indexOf(id) + '" class="sx-rb' + (P.turn === id ? " sx-cur" : "") + '" data-a="x.sheet" data-v="riv:' + P.order.indexOf(id) + '" aria-label="' + esc(bare(X.name)) + "，" + X.points + " 分，保留 " + X.res.length + " 張，貴族 " + X.nobles.length + " 位，折扣：" + (say(X.bonus, GEM) || "無") + "，持有：" + (say(X.tok, GEM) || "無") + '">' + ava(P, id) +
         '<div class="sx-hd"><p class="sx-nl"><b class="sx-nm">' + esc(bare(X.name)) + "</b>" + tags(P, id) + '<span class="sx-sc">' + num(X.points) + ' 分</span></p><p class="sx-sb"><span>保留 ' + num(X.res.length) + "</span><span>貴族 " + num(X.nobles.length) + '</span></p></div><div class="sx-ln sx-bn"><span class="sx-k">折扣</span>' + bonusRow(X) + '</div><div class="sx-ln sx-tn"><span class="sx-k">持有</span>' + tokRow(X) + "</div></button>";
     }).join("") + "</div></section>";
   }
   function strip(P) { // 手機：一列分數，點開看詳細
-    return '<button type="button" class="sx-strip" id="sxb-riv" data-a="x.sheet" data-v="riv" aria-label="看其他玩家的折扣、寶石、保留和貴族">' + others(P).map(function (id) {
+    return '<button type="button" class="sx-strip" id="sxb-riv" data-a="x.sheet" data-v="riv" aria-label="查看其他玩家的折扣、寶石、保留卡與貴族">' + others(P).map(function (id) {
       var X = P.players[id], o = off(P, id);
       return '<span class="sx-p' + (P.turn === id ? " sx-cur" : "") + (o ? " sx-of" : "") + '" id="sxr-' + P.order.indexOf(id) + '">' + ava(P, id) + '<span class="sx-nm">' + esc(bare(X.name)) + '</span><span class="sx-sc">' + num(X.points) + " 分</span></span>";
     }).join("") + ic("next") + "</button>";
@@ -29886,12 +29886,12 @@ menu:'<path d="M24 56h192v20H24zM24 110h192v20H24zM24 164h192v20H24z"/>',
   function goal(P) { return pair() ? 2 : Math.min(3, COL.filter(function (c) { return P.bank[c] > 0; }).length); } // 剩不到三種顏色時，拿剩下的就可以
   function takeOk(P) { return take.length > 0 && take.length === goal(P); }
   function whyNot(P, c) { // 現在不能點這一種的原因；可以點就回傳空字串
-    if (c === "y") return "黃金只能靠保留卡片拿到";
+    if (c === "y") return "黃金只能透過保留卡片取得";
     var n = cnt(take, c);
-    if (n) return take.length === 1 && P.bank[c] < 4 && goal(P) > 1 ? GEM[c] + "只有 " + P.bank[c] + " 個，要有 4 個以上才能拿 2 個一樣的" : "";
-    if (!P.bank[c]) return GEM[c] + "已經拿完了";
-    if (pair()) return "已經拿 2 個一樣的，要換顏色請按重選";
-    if (take.length >= 3) return "已經選滿 3 個，點已選的可以取消";
+    if (n) return take.length === 1 && P.bank[c] < 4 && goal(P) > 1 ? GEM[c] + "只剩 " + P.bank[c] + " 個，須有 4 個以上才能取得 2 個同色寶石" : "";
+    if (!P.bank[c]) return GEM[c] + "已取完";
+    if (pair()) return "已選擇 2 個同色寶石，如要更換顏色，請按「重選」";
+    if (take.length >= 3) return "已選滿 3 個，點選已選的寶石即可取消";
     return "";
   }
   function pickGem(P, c) {
@@ -29904,16 +29904,16 @@ menu:'<path d="M24 56h192v20H24zM24 110h192v20H24zM24 164h192v20H24z"/>',
   function takeMsg(P, me) {
     if (msg) return msg;
     var left = goal(P) - take.length, over = sum(me.tok) + take.length - 10;
-    if (!take.length) return goal(P) < 3 ? "只剩 " + goal(P) + " 種顏色，各拿 1 個" : "選 3 種不同顏色，或同一種點兩次拿 2 個";
-    if (left > 0) return "再選 " + left + " 種不同顏色" + (take.length === 1 && P.bank[take[0]] >= 4 ? "，或再點一次拿 2 個" : "");
-    return over > 0 ? "拿完會超過 10 個，要還 " + over + " 個" : "選好了，按確認拿取";
+    if (!take.length) return goal(P) < 3 ? "只剩 " + goal(P) + " 種顏色，各取得 1 個" : "選擇 3 種不同顏色，或點選同一種兩次以取得 2 個";
+    if (left > 0) return "再選擇 " + left + " 種不同顏色" + (take.length === 1 && P.bank[take[0]] >= 4 ? "，或再點選一次以取得 2 個" : "");
+    return over > 0 ? "取得後將超過 10 個，須歸還 " + over + " 個" : "選擇完成，請按「確認取得」";
   }
   function over(me) { return Math.max(0, sum(me.tok) - 10); }
-  function backMsg(me) { if (msg) return msg; var n = over(me) - back.length; return n > 0 ? "還差 " + n + " 個，點寶石選要還的" : "選好了，按確認歸還"; }
+  function backMsg(me) { if (msg) return msg; var n = over(me) - back.length; return n > 0 ? "還差 " + n + " 個，請點選要歸還的寶石" : "選擇完成，請按「確認歸還」"; }
   function pickBack(me, c) {
     msg = "";
-    if (back.length >= over(me)) msg = "已經選滿了，要換請按重選";
-    else if (me.tok[c] - cnt(back, c) <= 0) msg = "你沒有" + (me.tok[c] ? "更多" : "") + GEM[c] + "了";
+    if (back.length >= over(me)) msg = "已選滿，如要更換，請按「重選」";
+    else if (me.tok[c] - cnt(back, c) <= 0) msg = "你沒有" + (me.tok[c] ? "更多" : "") + GEM[c];
     else back.push(c);
   }
   function mark(n, no) { return '<i class="sx-st' + (n ? " sx-on" : no ? " sx-lk2" : "") + '">' + (n > 1 ? "<b>" + n + "</b>" : ic(n ? "ok" : no ? "lock" : "plus")) + "</i>"; }
@@ -29927,12 +29927,12 @@ menu:'<path d="M24 56h192v20H24zM24 110h192v20H24zM24 164h192v20H24z"/>',
   function hold(me, d) { var a = sum(me.tok), z = a + d; return '<p class="sx-hold">持有 ' + num(a) + (d ? ic("arrow") + num(z, z > 10 ? "sx-bad" : "sx-new") : "") + "／" + num(10) + "</p>"; }
   function pickText(P, me, what) {
     var bk = what === "back", n = bk ? back.length : take.length, g = bk ? over(me) : goal(P);
-    return '<div class="sx-ph"><h2>' + (bk ? "寶石超過 10 個" : "拿寶石") + '</h2><span class="sx-cnt">已選 ' + num(n + "/" + g) + "</span>" + (bk || layout() === "desk" ? "" : '<button type="button" class="sx-x" id="sxb-no" data-a="x.takeNo" aria-label="先不拿寶石">' + ic("close") + "</button>") + '</div><p class="sx-msg' + (msg ? " sx-why" : "") + '" aria-live="polite">' + (bk ? backMsg(me) : takeMsg(P, me)) + "</p>" + hold(me, bk ? -n : n);
+    return '<div class="sx-ph"><h2>' + (bk ? "寶石超過 10 個" : "取得寶石") + '</h2><span class="sx-cnt">已選 ' + num(n + "/" + g) + "</span>" + (bk || layout() === "desk" ? "" : '<button type="button" class="sx-x" id="sxb-no" data-a="x.takeNo" aria-label="取消取得寶石">' + ic("close") + "</button>") + '</div><p class="sx-msg' + (msg ? " sx-why" : "") + '" aria-live="polite">' + (bk ? backMsg(me) : takeMsg(P, me)) + "</p>" + hold(me, bk ? -n : n);
   }
   function pickBtns(P, me, what) {
     var lk = busy();
     if (what === "back") return btn("重選", 'id="sxb-re" data-a="x.backClear"' + (back.length && !lk ? "" : " disabled")) + btn("確認歸還", 'id="sxb-go" data-a="x.backGo"' + (back.length === over(me) && !lk ? "" : " disabled"), "sx-pri");
-    return (take.length ? btn("重選", 'id="sxb-re" data-a="x.takeClear"' + (lk ? " disabled" : "")) : btn("取消", 'id="sxb-re" data-a="x.takeNo"')) + btn("確認拿取", 'id="sxb-go" data-a="x.takeGo"' + (takeOk(P) && !lk ? "" : " disabled"), "sx-pri");
+    return (take.length ? btn("重選", 'id="sxb-re" data-a="x.takeClear"' + (lk ? " disabled" : "")) : btn("取消", 'id="sxb-re" data-a="x.takeNo"')) + btn("確認取得", 'id="sxb-go" data-a="x.takeGo"' + (takeOk(P) && !lk ? "" : " disabled"), "sx-pri");
   }
 
   // ── 寶石供應 ──
@@ -29955,18 +29955,18 @@ menu:'<path d="M24 56h192v20H24zM24 110h192v20H24zM24 164h192v20H24z"/>',
   }
   function mine(P, me, m) {
     var id = S().me, buy = Object.keys(P.canBuy || {}).length, act = myAct(P), what = myBack(P) ? "back" : taking && act ? "take" : "";
-    var sc = '<span class="sx-i">我</span><span class="sx-sc">' + num(me.points) + " 分</span>", vis = '<span class="sx-vs">來訪 ' + num(me.nobles.length) + "</span>", rv = "保留 " + num(me.res.length + "/3"), cb = '<span class="sx-cb' + (buy ? "" : " sx-zero") + '">' + (buy ? tick() : "") + "<span>可買 " + num(buy) + " 張</span></span>";
+    var sc = '<span class="sx-i">我</span><span class="sx-sc">' + num(me.points) + " 分</span>", vis = '<span class="sx-vs">來訪 ' + num(me.nobles.length) + "</span>", rv = "保留 " + num(me.res.length + "/3"), cb = '<span class="sx-cb' + (buy ? "" : " sx-zero") + '">' + (buy ? tick() : "") + "<span>可購買 " + num(buy) + " 張</span></span>";
     var none = !COL.some(function (c) { return P.bank[c] > 0; }), see = btn("查看保留", 'id="sxb-res" data-a="x.sheet" data-v="res"');
-    var go = btn(!act ? "還沒輪到你" : none ? "寶石拿完了" : "拿寶石", 'id="sxb-take" data-a="x.take"' + (act && !none && !busy() ? "" : " disabled"), "sx-pri");
+    var go = btn(!act ? "尚未輪到你" : none ? "寶石已取完" : "取得寶石", 'id="sxb-take" data-a="x.take"' + (act && !none && !busy() ? "" : " disabled"), "sx-pri");
     if (m === "desk") {
       var left = ava(P, id) + '<div class="sxwho"><p>' + sc + "</p>" + vis + "</div>";
       if (what) return '<section class="sx-me sx-fr sx-pk sx-' + what + '" id="sx-me" aria-label="我的資源">' + corners(["tl", "tr", "bl", "br"]) + left + (what === "back" ? cells(P, me, what) : '<div class="sx-rows">' + rowsOf(me, m) + "</div>") + '<div class="sx-pt2">' + pickText(P, me, what) + '</div><div class="sx-acts">' + pickBtns(P, me, what) + "</div></section>";
       return '<section class="sx-me sx-fr" id="sx-me" aria-label="我的資源">' + corners(["tl", "tr", "bl", "br"]) + left + '<div class="sx-rows">' + rowsOf(me, m) + '</div><div class="sx-rv"><p>' + rv + '</p><div class="sx-rsl">' + resSlots(P, me) + "</div></div>" + cb + '<div class="sx-acts">' + go + see + "</div></section>";
     }
-    if (what) return '<section class="sx-pick" id="sx-pick" aria-label="' + (what === "back" ? "還寶石" : "拿寶石") + '">' + pickText(P, me, what) + cells(P, me, what) + rowsOf(me, m) + '</section><div class="sx-bar" id="sx-bar">' + turn(P) + pickBtns(P, me, what) + "</div>";
+    if (what) return '<section class="sx-pick" id="sx-pick" aria-label="' + (what === "back" ? "歸還寶石" : "取得寶石") + '">' + pickText(P, me, what) + cells(P, me, what) + rowsOf(me, m) + '</section><div class="sx-bar" id="sx-bar">' + turn(P) + pickBtns(P, me, what) + "</div>";
     return '<section class="sx-me" id="sx-me" aria-label="我的資源"><p class="sx-l1">' + ava(P, id) + '<span class="sx-who">' + sc + "</span>" + vis + '<span class="sx-rv1">' + rv + "</span>" + cb + "</p>" + rowsOf(me, m) + '</section><div class="sx-bar' + (P.turn === id ? "" : " sx-wait") + '" id="sx-bar">' + turn(P) + (P.turn === id ? go : "") + see + "</div>";
   }
-  function watchBar(P, m) { return '<section class="sx-me sx-watch' + (m === "desk" ? " sx-fr" : "") + '" id="sx-me"><p>你不在這一局，正在旁觀</p>' + (m === "desk" ? "" : turn(P)) + "</section>"; }
+  function watchBar(P, m) { return '<section class="sx-me sx-watch' + (m === "desk" ? " sx-fr" : "") + '" id="sx-me"><p>你不在本局中，正在觀戰</p>' + (m === "desk" ? "" : turn(P)) + "</section>"; }
   function corners(ks) { return ks.map(function (k) { return '<span class="sx-cn sx-cn-' + k + '" aria-hidden="true">' + img("leaf-corner", "") + "</span>"; }).join(""); }
 
   function board(P) {
@@ -29992,60 +29992,60 @@ menu:'<path d="M24 56h192v20H24zM24 110h192v20H24zM24 164h192v20H24z"/>',
     r.gold = Math.min(X.tok.y, r.miss); r.left = r.miss - r.gold; if (r.gold) r.pay.y = r.gold;
     return r;
   }
-  function payLine(b) { return sum(b.pay) ? '<p class="sx-pay"><span>要付</span>' + chips(b.pay) + (b.gold ? "<small>黃金補 " + b.gold + " 個</small>" : "") + "</p>" : '<p class="sx-pay"><span>折扣全抵，不用付</span></p>'; }
+  function payLine(b) { return sum(b.pay) ? '<p class="sx-pay"><span>支付</span>' + chips(b.pay) + (b.gold ? "<small>以黃金補 " + b.gold + " 個</small>" : "") + "</p>" : '<p class="sx-pay"><span>折扣已全額抵用，無須支付</span></p>'; }
   function lackLine(me, b) {
-    return '<div class="sx-lack"><p><b>還差 ' + num(b.left) + " 個寶石</b></p><p>" + b.rows.filter(function (r) { return r.gap; }).map(function (r) { return '<span class="sx-chip">' + gem(r.c) + GEM[r.c] + "差 " + num(r.gap) + "</span>"; }).join("") + "</p>" + (me.tok.y ? "<small>你的黃金可以補 " + b.gold + " 個，已經扣掉了</small>" : "") + "</div>";
+    return '<div class="sx-lack"><p><b>還差 ' + num(b.left) + " 個寶石</b></p><p>" + b.rows.filter(function (r) { return r.gap; }).map(function (r) { return '<span class="sx-chip">' + gem(r.c) + GEM[r.c] + "差 " + num(r.gap) + "</span>"; }).join("") + "</p>" + (me.tok.y ? "<small>你的黃金可補 " + b.gold + " 個，已計入</small>" : "") + "</div>";
   }
   function resNote(P, me) { // 能不能保留、會發生什麼事
-    if (!myAct(P)) return "還沒輪到你，先看看就好";
-    if (me.res.length >= 3) return "保留已經滿 3 張，買下一張才能再保留";
-    if (!P.bank.y) return "黃金拿完了，這次保留不會拿到黃金";
-    return sum(me.tok) >= 10 ? "保留後會有 11 個寶石，要還 1 個" : "";
+    if (!myAct(P)) return "尚未輪到你，目前只能查看";
+    if (me.res.length >= 3) return "保留卡已滿 3 張，購買其中一張後才能再保留";
+    if (!P.bank.y) return "黃金已取完，本次保留不會取得黃金";
+    return sum(me.tok) >= 10 ? "保留後將持有 11 個寶石，須歸還 1 個" : "";
   }
-  function resBtn(P, me, id) { return btn("保留" + (P.bank.y ? '<small>拿 1 個黃金</small>' : ""), 'id="sxb-rsv" data-a="x.reserve" data-v="' + id + '"' + (myAct(P) && me.res.length < 3 && !busy() ? "" : " disabled")); }
+  function resBtn(P, me, id) { return btn("保留" + (P.bank.y ? '<small>取得 1 個黃金</small>' : ""), 'id="sxb-rsv" data-a="x.reserve" data-v="' + id + '"' + (myAct(P) && me.res.length < 3 && !busy() ? "" : " disabled")); }
   function cardSheet(P, f) {
-    var c = f.c, me = P.players[S().me], b = me && bill(me, c), can = me && !b.left, act = myAct(P), note = !me ? "" : f.res ? (act ? "" : "還沒輪到你，輪到時就可以買") : resNote(P, me);
-    return '<div class="sx-det"><div class="sx-big"><div class="sx-cd' + (can ? " sx-can" : "") + '">' + face(c, can) + '</div></div><div class="sx-inf"><p class="sx-get">買下後得 ' + num(c.pt) + " 分，以後每次少付 1 個" + GEM[c.c] + "</p>" +
-      (me ? '<table><thead><tr><th></th><th>花費</th><th>折扣</th><th>要付</th></tr></thead><tbody>' + b.rows.map(function (r) { return "<tr><th>" + gem(r.c) + GEM[r.c] + "</th><td>" + num(r.n) + "</td><td>" + (r.d ? num("−" + r.d) : "—") + "</td><td>" + num(r.need) + "</td></tr>"; }).join("") + "</tbody></table>" : "") + "</div></div>" + (me ? (can ? payLine(b) : lackLine(me, b)) : "") +
-      (me ? (note ? '<p class="sx-note">' + note + "</p>" : "") + '<div class="sx-acts">' + (f.res ? "" : resBtn(P, me, c.id)) + btn(can ? "買下" : "還買不起", 'id="sxb-buy" data-a="x.buy" data-v="' + c.id + '"' + (act && can && !busy() ? "" : " disabled"), "sx-pri") + "</div>" : "");
+    var c = f.c, me = P.players[S().me], b = me && bill(me, c), can = me && !b.left, act = myAct(P), note = !me ? "" : f.res ? (act ? "" : "尚未輪到你，輪到你時才能購買") : resNote(P, me);
+    return '<div class="sx-det"><div class="sx-big"><div class="sx-cd' + (can ? " sx-can" : "") + '">' + face(c, can) + '</div></div><div class="sx-inf"><p class="sx-get">購買後獲得 ' + num(c.pt) + " 分，之後每次少支付 1 個" + GEM[c.c] + "</p>" +
+      (me ? '<table><thead><tr><th></th><th>花費</th><th>折扣</th><th>支付</th></tr></thead><tbody>' + b.rows.map(function (r) { return "<tr><th>" + gem(r.c) + GEM[r.c] + "</th><td>" + num(r.n) + "</td><td>" + (r.d ? num("−" + r.d) : "—") + "</td><td>" + num(r.need) + "</td></tr>"; }).join("") + "</tbody></table>" : "") + "</div></div>" + (me ? (can ? payLine(b) : lackLine(me, b)) : "") +
+      (me ? (note ? '<p class="sx-note">' + note + "</p>" : "") + '<div class="sx-acts">' + (f.res ? "" : resBtn(P, me, c.id)) + btn(can ? "購買" : "無法購買", 'id="sxb-buy" data-a="x.buy" data-v="' + c.id + '"' + (act && can && !busy() ? "" : " disabled"), "sx-pri") + "</div>" : "");
   }
   function deckSheet(P, lv) {
     var me = P.players[S().me], note = me ? resNote(P, me) : "";
-    return '<div class="sx-det"><div class="sx-big"><div class="sx-dk"><b class="sx-rn">' + LV[lv] + "</b><span>" + P.deckN[lv] + ' 張</span></div></div><div class="sx-inf"><p class="sx-get">保留這一疊最上面的一張。保留之前看不到是哪一張，保留之後只有你看得到。</p><p class="sx-note2">保留的卡最多 3 張，之後輪到你時可以買下。</p></div></div>' +
+    return '<div class="sx-det"><div class="sx-big"><div class="sx-dk"><b class="sx-rn">' + LV[lv] + "</b><span>" + P.deckN[lv] + ' 張</span></div></div><div class="sx-inf"><p class="sx-get">保留此牌堆最上方的一張卡片。保留前無法得知內容，保留後只有你看得到。</p><p class="sx-note2">保留卡最多 3 張，之後輪到你時可以購買。</p></div></div>' +
       (me ? (note ? '<p class="sx-note">' + note + "</p>" : "") + '<div class="sx-acts">' + resBtn(P, me, "deck" + lv) + "</div>" : "");
   }
   function resSheet(P) {
     var me = P.players[S().me], act = myAct(P);
-    if (!me || !me.res.length) return '<p class="sx-mt">還沒有保留的卡片。點桌上的卡片或牌堆，就可以保留，最多 3 張。</p>';
+    if (!me || !me.res.length) return '<p class="sx-mt">尚無保留的卡片。點選桌上的卡片或牌堆即可保留，最多 3 張。</p>';
     return '<div class="sx-ress">' + me.res.map(function (c) {
       var b = bill(me, c), can = !b.left;
-      return '<div class="sx-rs1"><div class="sx-big"><div class="sx-cd' + (can ? " sx-can" : "") + '">' + face(c, can) + "</div></div>" + (can ? payLine(b) : '<p class="sx-pay sx-nop"><span>還差 ' + num(b.left) + " 個</span>" + chips(gapOf(b)) + (b.gold ? "<small>黃金已補 " + b.gold + " 個</small>" : "") + "</p>") + btn(can ? "買下" : "還買不起", 'id="sxv-' + c.id + '" data-a="x.buy" data-v="' + c.id + '"' + (act && can && !busy() ? "" : " disabled"), "sx-pri") + "</div>";
-    }).join("") + "</div>" + (act ? "" : '<p class="sx-note">還沒輪到你，輪到時就可以買</p>');
+      return '<div class="sx-rs1"><div class="sx-big"><div class="sx-cd' + (can ? " sx-can" : "") + '">' + face(c, can) + "</div></div>" + (can ? payLine(b) : '<p class="sx-pay sx-nop"><span>還差 ' + num(b.left) + " 個</span>" + chips(gapOf(b)) + (b.gold ? "<small>黃金已補 " + b.gold + " 個</small>" : "") + "</p>") + btn(can ? "購買" : "無法購買", 'id="sxv-' + c.id + '" data-a="x.buy" data-v="' + c.id + '"' + (act && can && !busy() ? "" : " disabled"), "sx-pri") + "</div>";
+    }).join("") + "</div>" + (act ? "" : '<p class="sx-note">尚未輪到你，輪到你時才能購買</p>');
   }
   function gapOf(b) { var o = {}; b.rows.forEach(function (r) { if (r.gap) o[r.c] = r.gap; }); return o; }
   function rivSheet(P, id) {
     var X = P.players[id];
     return '<section class="sx-rd1">' + ava(P, id) + '<div class="sx-hd"><p class="sx-nl"><b class="sx-nm">' + esc(bare(X.name)) + "</b>" + tags(P, id) + '<span class="sx-sc">' + num(X.points) + ' 分</span></p><p class="sx-sb"><span>發展卡 ' + num(X.cards) + " 張</span><span>貴族 " + num(X.nobles.length) + '</span></p></div><div class="sx-ln sx-bn"><span class="sx-k">折扣</span>' + bonusRow(X) + '</div><div class="sx-ln sx-tn"><span class="sx-k">持有</span>' + tokRow(X) + "</div>" +
-      '<div class="sx-rl1"><span class="sx-k">保留</span>' + (X.res.length ? '<span class="sx-rc">' + X.res.map(function (c) { return c.hidden ? '<span class="sx-dk" aria-label="第' + LVN[c.lv] + '級的牌堆卡，看不到內容"><b class="sx-rn">' + LV[c.lv] + "</b></span>" : '<span class="sx-cd" aria-label="' + cname(c) + "，" + c.pt + " 分，花費 " + say(c.cost, GEM) + '">' + face(c) + "</span>"; }).join("") + "</span>" : "<span>沒有</span>") + "</div>" +
+      '<div class="sx-rl1"><span class="sx-k">保留</span>' + (X.res.length ? '<span class="sx-rc">' + X.res.map(function (c) { return c.hidden ? '<span class="sx-dk" aria-label="第' + LVN[c.lv] + '級牌堆卡，內容未公開"><b class="sx-rn">' + LV[c.lv] + "</b></span>" : '<span class="sx-cd" aria-label="' + cname(c) + "，" + c.pt + " 分，花費 " + say(c.cost, GEM) + '">' + face(c) + "</span>"; }).join("") + "</span>" : "<span>無</span>") + "</div>" +
       (X.nobles.length ? '<div class="sx-rl1"><span class="sx-k">貴族</span><span>' + X.nobles.map(function (n) { return esc(n.n); }).join("、") + "</span></div>" : "") + "</section>";
   }
   function nobleSheet(P, x) {
     var me = P.players[S().me];
-    return '<div class="sx-det"><div class="sx-big sx-np">' + img("noble-" + x.id.slice(1), "") + '</div><div class="sx-inf"><p class="sx-get">來訪時加 ' + num(3) + " 分。回合結束時條件湊齊就會來訪，一回合最多一位。</p><table><thead><tr><th></th><th>需要</th>" + (me ? "<th>已有</th><th>還差</th>" : "") + "</tr></thead><tbody>" +
+    return '<div class="sx-det"><div class="sx-big sx-np">' + img("noble-" + x.id.slice(1), "") + '</div><div class="sx-inf"><p class="sx-get">來訪時獲得 ' + num(3) + " 分。回合結束時若條件達成，貴族即來訪；每回合最多一位。</p><table><thead><tr><th></th><th>需要</th>" + (me ? "<th>已有</th><th>還差</th>" : "") + "</tr></thead><tbody>" +
       COL.filter(function (c) { return x.need[c]; }).map(function (c) { var h = me ? Math.min(me.bonus[c], x.need[c]) : 0; return "<tr><th>" + gem(c) + GEM[c] + "卡</th><td>" + num(x.need[c]) + "</td>" + (me ? "<td>" + num(h) + "</td><td>" + (x.need[c] - h ? num(x.need[c] - h) : ic("ok")) + "</td>" : "") + "</tr>"; }).join("") + "</tbody></table></div></div>";
   }
   function menuSheet(P) {
     var s = S(), host = s.hostId === s.me && live();
     return '<div class="sx-menu"><p class="sx-row sx-code"><span>房號</span><b class="sx-n">' + esc(s.code) + "</b></p>" + lnk("sxm-rules", "遊戲規則", "x.sheet", "rules") + lnk("sxm-vol", "音量", "x.sheet", "vol", "<em>" + U.volPct() + "%</em>") + (P ? lnk("sxm-log", "對局紀錄", "x.sheet", "log") : "") +
-      (host && s.botPace && s.botPace.on ? '<div class="sx-row sx-pace"><span>電腦思考時間</span>' + U.paceSeg() + "</div>" : "") + (host ? lnk("sxm-abort", "結束這一局", "x.sheet", "abort") : "") + lnk("sxm-leave", "離開房間", "x.sheet", "leave") + "</div>";
+      (host && s.botPace && s.botPace.on ? '<div class="sx-row sx-pace"><span>電腦思考時間</span>' + U.paceSeg() + "</div>" : "") + (host ? lnk("sxm-abort", "結束本局", "x.sheet", "abort") : "") + lnk("sxm-leave", "離開房間", "x.sheet", "leave") + "</div>";
   }
   function rules() {
     var R = (window.MK_RULES || {}).splendor || {}, li = function (x) { return "<li>" + esc(x) + "</li>"; };
-    return '<div class="sx-ru"><h4>怎麼玩</h4><ol>' + (R.how || []).map(li).join("") + "</ol><h4>怎麼贏</h4><ul>" + (R.win || []).map(li).join("") + "</ul><h4>小提醒</h4><ul>" + (R.tips || []).map(li).join("") + "</ul></div>";
+    return '<div class="sx-ru"><h4>遊戲流程</h4><ol>' + (R.how || []).map(li).join("") + "</ol><h4>勝利條件</h4><ul>" + (R.win || []).map(li).join("") + "</ul><h4>補充說明</h4><ul>" + (R.tips || []).map(li).join("") + "</ul></div>";
   }
   function sheetHtml(P) {
     if (!sheet) return "";
-    var i = sheet.indexOf(":"), k = i < 0 ? sheet : sheet.slice(0, i), a = i < 0 ? "" : sheet.slice(i + 1), s = S(), t = { menu: "選單", rules: "遊戲規則", vol: "音量", log: "對局紀錄", res: "我保留的卡片", riv: "其他玩家", abort: "要結束這一局嗎？", leave: "要離開房間嗎？" }[k] || "", b = "", f;
+    var i = sheet.indexOf(":"), k = i < 0 ? sheet : sheet.slice(0, i), a = i < 0 ? "" : sheet.slice(i + 1), s = S(), t = { menu: "選單", rules: "遊戲規則", vol: "音量", log: "對局紀錄", res: "我保留的卡片", riv: "其他玩家", abort: "結束本局？", leave: "離開房間？" }[k] || "", b = "", f;
     if (k === "menu") b = menuSheet(P);
     else if (k === "rules") b = rules();
     else if (k === "vol") b = '<div class="sx-vl">' + U.vol() + "</div>";
@@ -30055,8 +30055,8 @@ menu:'<path d="M24 56h192v20H24zM24 110h192v20H24zM24 164h192v20H24z"/>',
     else if (k === "res" && P) b = resSheet(P);
     else if (k === "riv" && P) b = (a ? [P.order[a]] : others(P)).map(function (id) { return rivSheet(P, id); }).join("");
     else if (k === "noble" && P && (f = P.nobles.filter(function (n) { return n.id === a; })[0])) { t = esc(f.n); b = nobleSheet(P, f); }
-    else if (k === "abort") b = '<p>大家會一起回到等待室，這一局不算結果。</p><div class="sx-acts">' + btn("繼續玩", 'data-a="x.sheet" data-v=""') + btn("結束這一局", 'data-a="abortYes"', "sx-pri") + "</div>";
-    else if (k === "leave") b = "<p>" + (s.status === "ended" ? "這一局已經結束。" : "這局還沒結束。離開後用這台裝置輸入房號 " + esc(s.code) + "，可以回到這一局。") + '</p><div class="sx-acts">' + btn("留下", 'data-a="x.sheet" data-v=""') + btn("離開", 'data-a="' + (s.status === "ended" ? "leave" : "leaveYes") + '"', "sx-pri") + "</div>";
+    else if (k === "abort") b = '<p>所有玩家將返回房間，本局不計分。</p><div class="sx-acts">' + btn("取消", 'data-a="x.sheet" data-v=""') + btn("結束", 'data-a="abortYes"', "sx-pri") + "</div>";
+    else if (k === "leave") b = "<p>" + (s.status === "ended" ? "本局已結束。" : "使用同一台裝置輸入房號 " + esc(s.code) + "，即可返回本局。") + '</p><div class="sx-acts">' + btn("取消", 'data-a="x.sheet" data-v=""') + btn("離開", 'data-a="' + (s.status === "ended" ? "leave" : "leaveYes") + '"', "sx-pri") + "</div>";
     else return "";
     return '<div class="spx sx-layer m-' + layout() + '" id="sx-layer"><button type="button" class="sx-veil" tabindex="-1" data-a="x.sheet" data-v="" aria-label="關閉"></button><div class="sx-dlg sx-s-' + k + '" id="sxq-' + k + '" role="dialog" aria-modal="true" aria-labelledby="sxdt"><div class="sx-dh"><h3 id="sxdt" tabindex="-1">' + t + '</h3><button type="button" class="sx-x" id="sxdx" data-a="x.sheet" data-v="" aria-label="關閉">' + ic("close") + '</button></div><div class="sx-db">' + b + "</div></div></div>";
   }
@@ -30066,23 +30066,23 @@ menu:'<path d="M24 56h192v20H24zM24 110h192v20H24zM24 164h192v20H24z"/>',
     var a = ann[0]; if (!a) return "";
     if (!annT) annT = setTimeout(function () { annT = 0; ann.shift(); if (U && document.querySelector(".sx-app")) U.render(); }, 3400);
     var who = a.who === S().me ? "你" : esc(bare(P.names[a.who]));
-    return '<div class="spx sx-ann m-' + layout() + '" id="sxa-' + a.n + '" role="status"><div class="sx-plq">' + corners(["tl", "tr"]) + '<span class="sx-np">' + img("noble-" + a.noble.id.slice(1), "") + "</span><div><h2>" + esc(a.noble.n) + "來訪</h2><p>" + who + "加 " + num(3) + " 分</p></div>" + "</div></div>";
+    return '<div class="spx sx-ann m-' + layout() + '" id="sxa-' + a.n + '" role="status"><div class="sx-plq">' + corners(["tl", "tr"]) + '<span class="sx-np">' + img("noble-" + a.noble.id.slice(1), "") + "</span><div><h2>" + esc(a.noble.n) + "來訪</h2><p>" + who + "獲得 " + num(3) + " 分</p></div>" + "</div></div>";
   }
 
   // ── 開場、最後排名 ──
   function screen(cls, html) { return '<div class="spx sx-app ' + cls + " m-" + layout() + '">' + html + "</div>"; }
   function intro() {
     var s = S(), I = s.intro || { ready: [] }, host = s.hostId === s.me, ready = I.ready.indexOf(s.me) >= 0, R = (window.MK_RULES || {}).splendor || {};
-    return screen("sx-intro", corners(["tl", "tr", "bl", "br"]) + menuBtn() + (layout() === "desk" ? '<div class="sx-wing sx-l" aria-hidden="true">' + img("noble-0", "") + '</div><div class="sx-wing sx-r" aria-hidden="true">' + img("noble-9", "") + "</div>" : "") + '<main class="sx-in">' + img("crown", "sx-crw") + '<h1>璀璨寶石</h1><p class="sx-orn" aria-hidden="true">' + COL.map(gem).join("") + '</p><p class="sx-q">' + esc(R.intro || "") + '</p><p class="sx-w">' + esc((R.win || [""])[0]) + '</p><ul class="sx-rdy">' + s.players.map(function (p) { var ok = I.ready.indexOf(p.id) >= 0; return '<li class="' + (ok ? "sx-okk" : "") + '"><span class="sx-nm">' + esc(p.name) + "</span><small>" + (ok ? "準備好了" : p.connected === false ? "離線" : "還沒好") + "</small></li>"; }).join("") + "</ul>" +
-      btn(ready ? "等大家準備好" : "準備好了", 'id="sxi-go" data-a="introReady"' + (ready ? " disabled" : ""), "sx-pri") + '<p class="sx-cdn"><b class="sx-n" data-left="' + s.timerEndsAt + '">' + Math.max(0, Math.ceil((s.timerEndsAt - U.now()) / 1000)) + '</b> 秒後開始，大家都好就提早開始</p><p class="sx-ft">' + (host ? '<button type="button" data-a="introGo">直接開始</button><button type="button" data-a="abortYes">先不玩，回房間</button>' : '<button type="button" data-a="leave">離開房間</button>') + "</p></main>") + sheetHtml(null);
+    return screen("sx-intro", corners(["tl", "tr", "bl", "br"]) + menuBtn() + (layout() === "desk" ? '<div class="sx-wing sx-l" aria-hidden="true">' + img("noble-0", "") + '</div><div class="sx-wing sx-r" aria-hidden="true">' + img("noble-9", "") + "</div>" : "") + '<main class="sx-in">' + img("crown", "sx-crw") + '<h1>璀璨寶石</h1><p class="sx-orn" aria-hidden="true">' + COL.map(gem).join("") + '</p><p class="sx-q">' + esc(R.intro || "") + '</p><p class="sx-w">' + esc((R.win || [""])[0]) + '</p><ul class="sx-rdy">' + s.players.map(function (p) { var ok = I.ready.indexOf(p.id) >= 0; return '<li class="' + (ok ? "sx-okk" : "") + '"><span class="sx-nm">' + esc(p.name) + "</span><small>" + (ok ? "已準備" : p.connected === false ? "離線" : "未準備") + "</small></li>"; }).join("") + "</ul>" +
+      btn(ready ? "等待其他玩家" : "準備", 'id="sxi-go" data-a="introReady"' + (ready ? " disabled" : ""), "sx-pri") + '<p class="sx-cdn"><b class="sx-n" data-left="' + s.timerEndsAt + '">' + Math.max(0, Math.ceil((s.timerEndsAt - U.now()) / 1000)) + '</b> 秒後開始，全員準備後提前開始</p><p class="sx-ft">' + (host ? '<button type="button" data-a="introGo">立即開始</button><button type="button" data-a="abortYes">返回房間</button>' : '<button type="button" data-a="leave">離開房間</button>') + "</p></main>") + sheetHtml(null);
   }
   function endView(P) {
     var s = S(), host = s.hostId === s.me, X = P.players, better = function (a, b) { return X[b].points - X[a].points || X[a].cards - X[b].cards; }, ids = P.order.slice().sort(better), win = ids.filter(function (id) { return !better(ids[0], id); }), won = win.indexOf(s.me) >= 0, nm = function (id) { return esc(bare(X[id].name)); };
     var rest = win.filter(function (id) { return id !== s.me; }).map(nm).join("、");
-    return screen("sx-end", corners(["tl", "tr", "bl", "br"]) + menuBtn() + '<main class="sx-in"><div class="sx-hero">' + win.slice(0, 2).map(function (id) { return ava(P, id); }).join("") + img("crown", "sx-crw") + '</div><div class="sx-res"><p class="sx-kk">' + (P.final ? "第 " + num((/第 (\d+) 輪/.exec(P.progress || "") || [0, 1])[1]) + " 輪結束" : "這一局結束了") + "</p><h1>" + (won ? (rest ? "你和" + rest + "並列第一" : "你贏了！") : rest + (win.length > 1 ? "並列第一" : "贏了！")) + '</h1><ol class="sx-rank">' + ids.map(function (id) {
+    return screen("sx-end", corners(["tl", "tr", "bl", "br"]) + menuBtn() + '<main class="sx-in"><div class="sx-hero">' + win.slice(0, 2).map(function (id) { return ava(P, id); }).join("") + img("crown", "sx-crw") + '</div><div class="sx-res"><p class="sx-kk">' + (P.final ? "第 " + num((/第 (\d+) 輪/.exec(P.progress || "") || [0, 1])[1]) + " 輪結束" : "本局結束") + "</p><h1>" + (won ? (rest ? "你和" + rest + "並列第一" : "你獲勝") : rest + (win.length > 1 ? "並列第一" : "獲勝")) + '</h1><ol class="sx-rank">' + ids.map(function (id) {
       var pl = 1 + ids.filter(function (o) { return better(o, id) < 0; }).length;
       return '<li class="' + (pl === 1 ? "sx-fst" : "") + (id === s.me ? " sx-mine" : "") + '"><b class="sx-n sx-plc">' + pl + "</b>" + ava(P, id) + '<span class="sx-rn1"><span class="sx-nl"><b class="sx-nm">' + nm(id) + "</b>" + (id === s.me ? '<em class="sx-tg">我</em>' : "") + tags(P, id) + "</span><small>發展卡 " + X[id].cards + " 張" + (X[id].nobles.length ? "，貴族 " + X[id].nobles.length + " 位" : "") + '</small></span><span class="sx-sc">' + num(X[id].points) + " 分</span></li>";
-    }).join("") + "</ol>" + (ids.length > 1 && win.length === 1 && X[ids[0]].points === X[ids[1]].points ? '<p class="sx-note2">同分時，發展卡比較少的人贏</p>' : "") + (host ? '<div class="sx-acts">' + btn("回房間換遊戲", 'id="sxe-room" data-a="restart"') + btn("再玩一次", 'id="sxe-again" data-a="again"', "sx-pri") + "</div>" : '<p class="sx-wt">等房主決定：再玩一次，或回房間換遊戲</p>') + "</div></main>");
+    }).join("") + "</ol>" + (ids.length > 1 && win.length === 1 && X[ids[0]].points === X[ids[1]].points ? '<p class="sx-note2">同分時，發展卡較少的玩家獲勝</p>' : "") + (host ? '<div class="sx-acts">' + btn("返回房間", 'id="sxe-room" data-a="restart"') + btn("再玩一局", 'id="sxe-again" data-a="again"', "sx-pri") + "</div>" : '<p class="sx-wt">等待房主選擇</p>') + "</div></main>");
   }
 
   // ── 狀態變化、送出 ──
@@ -30096,7 +30096,7 @@ menu:'<path d="M24 56h192v20H24zM24 110h192v20H24zM24 164h192v20H24z"/>',
       key = nk; sent = ""; msg = ""; back = [];
       if (!myAct(P)) { taking = false; take = []; }
       var id = /^card:(.*)/.exec(sheet), nb = /^noble:(.*)/.exec(sheet);
-      if ((id && !find(P, id[1])) || (nb && !P.nobles.some(function (n) { return n.id === nb[1]; })) || (s.status === "ended" && !/^(leave|menu|vol|rules|log)$/.test(sheet))) { if (id && live()) U.toast("這張卡被拿走了"); sheet = ""; }
+      if ((id && !find(P, id[1])) || (nb && !P.nobles.some(function (n) { return n.id === nb[1]; })) || (s.status === "ended" && !/^(leave|menu|vol|rules|log)$/.test(sheet))) { if (id && live()) U.toast("這張卡已被其他玩家取得"); sheet = ""; }
     }
     news(P);
     prev = { turn: P.turn, row: {}, P: {} };
@@ -30106,7 +30106,7 @@ menu:'<path d="M24 56h192v20H24zM24 110h192v20H24zM24 164h192v20H24z"/>',
   function act(a, d) { // 送出後鎖住，避免重複；太久沒回應就讓人再按一次
     if (busy()) return;
     var k0 = key; sent = key; sentN = S().notice ? S().notice.seq : 0; U.send(a, d); U.render();
-    setTimeout(function () { if (sent === k0 && key === k0) { sent = ""; U.toast("還沒送到，請再按一次"); U.render(); } }, 7000);
+    setTimeout(function () { if (sent === k0 && key === k0) { sent = ""; U.toast("尚未送出，請再試一次"); U.render(); } }, 7000);
   }
 
   // ── 動畫：比較前後兩次的資料，寶石在供應和玩家之間飛，拿走的卡片滑向那位玩家 ──
@@ -30181,7 +30181,7 @@ menu:'<path d="M24 56h192v20H24zM24 110h192v20H24zM24 164h192v20H24z"/>',
         sheet = ""; U.render(); return from && focus(from);
       }
       var me = P && P.players[S().me]; if (!me || busy()) return;
-      if (a === "gem" && !myAct(P)) return U.toast(myBack(P) ? "先還寶石，才能繼續" : "還沒輪到你");
+      if (a === "gem" && !myAct(P)) return U.toast(myBack(P) ? "請先歸還寶石" : "尚未輪到你");
       if (myAct(P)) {
         if (a === "take") { taking = true; msg = ""; return U.render(); }
         if (a === "takeNo") { taking = false; take = []; msg = ""; return U.render(); }
