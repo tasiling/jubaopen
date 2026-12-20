@@ -135,14 +135,14 @@
   function leadView(P) {
     var R0 = P.round, me = S().me, n = P.hand.length, w = sent === key;
     if (R0.leader !== me) {
-      return shell(P, "起始玩家出牌", '<div class="bw-grab" style="--n:2"><div class="bw-stage">' + deco() + '<div class="bw-lead1" id="bwl-' + R0.leader + '">' + face(R0.leader, 132) + "<h3>" + N(R0.leader) + '</h3><p>正在選擇角色<i class="dots"><i></i><i></i><i></i></i></p></div></div></div><div class="bw-strips">' + strip(P, 1) + "</div>" + tabs("等待 " + N(R0.leader) + " 出牌") + '<div class="bw-wait show">' + (n ? "<p>手牌有相同角色時，必須回應</p>" + mini(P) : "<p>手牌已全部使用，等待回合結束</p>") + "</div>" + foot(P));
+      return shell(P, "打出角色", '<div class="bw-grab" style="--n:2"><div class="bw-stage">' + deco() + '<div class="bw-lead1" id="bwl-' + R0.leader + '">' + face(R0.leader, 132) + "<h3>" + N(R0.leader) + '</h3><p>正在選擇角色<i class="dots"><i></i><i></i><i></i></i></p></div></div></div><div class="bw-strips">' + strip(P, 1) + "</div>" + tabs("等待 " + N(R0.leader) + " 出牌") + '<div class="bw-wait show">' + (n ? "<p>手牌有相同角色時，必須回應</p>" + mini(P) : "<p>手牌已全部使用，等待回合結束</p>") + "</div>" + foot(P));
     }
     if (n === 1) lead = P.hand[0];
     var rows = P.hand.map(function (k) {
       var r = P.roles[k], on = lead === k, no = block(P, k);
       return '<button class="bw-row f-' + A.roles[k].fam + (on ? " on" : "") + '" id="bwr-' + k + '" data-a="x.lead" data-v="' + k + '" aria-pressed="' + on + '"' + (w ? " disabled" : "") + ">" + B.card(k, { mode: "pic" }) + "<span><b>" + r.n + "<small>" + (no ? "" : A.fam[A.roles[k].fam].n) + "</small>" + (no ? '<em>' + no + "</em>" : "") + '</b><span class="ab"><i>搶</i>' + short(P, k, 0) + '</span><span class="ab y"><i>讓</i>' + short(P, k, 1) + "</span></span>" + (on ? '<i class="seal">✓</i>' : "") + "</button>";
     }).join("");
-    return shell(P, "起始玩家出牌", tabs("輪到你出牌", "me") + '<div class="bw-rows" style="--n:' + Math.max(n, 2) + '">' + rows + "</div>" + usedRow(P) + '<div class="bw-go">' + B.btn("" + (w ? "wait" : ""), w ? "送出中" : lead ? "我是" + P.roles[lead].n + "！" : "選擇一張角色", lead && !w ? "其他玩家可以搶奪" : "", 'data-a="x.leadGo"' + (lead && !w ? "" : " disabled")) + "</div>" + foot(P), { cls: "ld" });
+    return shell(P, "打出角色", tabs("輪到你出牌", "me") + '<div class="bw-rows" style="--n:' + Math.max(n, 2) + '">' + rows + "</div>" + usedRow(P) + '<div class="bw-go">' + B.btn("" + (w ? "wait" : ""), w ? "送出中" : lead ? "我是" + P.roles[lead].n + "！" : "選擇一張角色", lead && !w ? "其他玩家可以搶奪" : "", 'data-a="x.leadGo"' + (lead && !w ? "" : " disabled")) + "</div>" + foot(P), { cls: "ld" });
   }
 
   // ── 輪到自己選擇：材料、鍋子、試管、補滿櫃子 ──

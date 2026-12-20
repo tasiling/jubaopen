@@ -275,8 +275,8 @@
     if (W.pb && w.length === 1 && W.hands[w[0]] === 8) return "公主贏過主教";
     var v = eff(P, w[0]), tie = al.filter(function (id) { return eff(P, id) === v; }), b = W.bonus && W.bonus[w[0]] ? "（伯爵加 " + W.bonus[w[0]] + "）" : "";
     if (tie.length < 2) return nm(w[0]) + "的手牌數字最大" + b;
-    if (w.length > 1) return "手牌數字相同，已打出的牌總和也相同";
-    return "手牌數字相同，" + nm(w[0]) + "已打出的牌總和較大（" + tie.sort(function (a, b) { return sum(P, b) - sum(P, a); }).map(function (id) { return sum(P, id); }).join(" 比 ") + "）";
+    if (w.length > 1) return "手牌相同，打出的牌總和也相同";
+    return "手牌相同，" + nm(w[0]) + "打出的牌總和較大（" + tie.sort(function (a, b) { return sum(P, b) - sum(P, a); }).map(function (id) { return sum(P, id); }).join(" 比 ") + "）";
   }
   function sealRow(P, id) { // 得到信物的人：最後一枚現在蓋上去
     var n = P.tokens[id] || 0, s = "";

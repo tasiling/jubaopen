@@ -299,7 +299,7 @@ with sync_playwright() as pw:
                 except Exception as e: leak.append("按不下去：" + str(e).split("\n")[0][:80])
                 d = (s["round"], s["deck"], s["turn"]); until(lambda: (lambda z: (z["round"], z["deck"], z["turn"]) != d or z["step"] != "play" or z["st"] != "playing")(S(a)), 4000); a.wait_for_timeout(60)
             check(S(a)["st"] == "ended" and not leak, "%d 人：從頭玩到最後（%d 輪，用過的牌 %s，%.0f 秒）%s" % (n, ends + 1, sorted(used), time.time() - t0, leak or ""))
-            check(all(p.locator("#ltb-rank").count() for p in ps), "%d 人：先停在最後一輪的結果" % n); a.click("#ltb-rank"); check(a.locator(".rks li").count() == n and "2/2" in a.inner_text(".rks .fst"), "%d 人：最後排名，第一名 2 個信物" % n); check(a.locator("[data-a=again]").count() == 1 and until(lambda: ps[1].locator(".lt-app.rk").count() == 1, 9000) and ps[1].locator("[data-a=again]").count() == 0 and "等房主決定" in ps[1].inner_text(".lt-app"), "房主可以再玩一次，其他人看到等房主決定")
+            check(all(p.locator("#ltb-rank").count() for p in ps), "%d 人：先停在最後一輪的結果" % n); a.click("#ltb-rank"); check(a.locator(".rks li").count() == n and "2/2" in a.inner_text(".rks .fst"), "%d 人：最後排名，第一名 2 個信物" % n); check(a.locator("[data-a=again]").count() == 1 and until(lambda: ps[1].locator(".lt-app.rk").count() == 1, 9000) and ps[1].locator("[data-a=again]").count() == 0 and "等待房主選擇" in ps[1].inner_text(".lt-app"), "房主可以再玩一次，其他人看到等房主決定")
             a.click("#ltb-last"); check(a.locator(".lt-app.re").count() == 1, "可以再看最後一輪的結果"); a.click("#ltb-rank"); a.click("[data-a=again]"); check(until(lambda: all(p.locator(".sts").count() for p in ps)) and S(a)["round"] == 1 and "0/2" in a.inner_text(".me"), "再玩一次：重新開始，信物歸零"); [p.context.close() for p in ps]
     if sec("flow"): # 八種牌各出一次，全部從畫面上按；再確認鎖住、取消、重複按
         ps = game(4); a = ps[0]; T = lambda f: room(a, "return " + f + ";")
@@ -308,7 +308,7 @@ with sync_playwright() as pw:
             size(a, (390, 664) if i % 2 else (1280, 720)); setup(a, hand=(c, 2 if c != 2 else 4)); fresh(a); miss = a.inner_text("#ltb-go"); a.click("#lth-0"); w1 = a.inner_text("#ltb-go")
             if t: a.click("#lts-2"); w2 = a.inner_text("#ltb-go")
             if g: check("再猜" in w2 and a.locator("#ltb-go[disabled]").count() == 1, "衛兵：還沒猜時按鈕鎖住，寫「%s」" % w2); a.click("#ltg-%d" % g)
-            txt = a.inner_text("#ltb-go").replace("\n", ""); check(miss == "先選一張手牌" and (not t or w1 == "再選一位玩家") and txt == label, "按鈕文字：" + txt); a.click("#ltb-go")
+            txt = a.inner_text("#ltb-go").replace("\n", ""); check(miss == "請先選擇一張手牌" and (not t or w1 == "再選擇一位玩家") and txt == label, "按鈕文字：" + txt); a.click("#ltb-go")
             check(until(lambda: T("ms.last && ms.last.card === %d && ms.last.by === ids[0] && (%s)" % (c, ok))), label + " → 遊戲收到，結果正確")
         size(a, (390, 664)); setup(a, hand=(6, 7)); fresh(a); check(a.locator("#lth-0[disabled]").count() == 1 and "不能打出這張" in a.inner_text("#lth-0"), "伯爵夫人和國王：國王鎖住並寫出原因")
         setup(a, hand=(5, 1)); fresh(a); a.click("#lth-0"); a.click("#lts-me"); check("讓自己重抽" in a.inner_text("#ltb-go"), "王子可以選自己"); check(a.locator("button#lts-1").count() == 0 and "受保護" in a.locator(".st").first.inner_text(), "受保護的人不能點，寫明「受保護」")
