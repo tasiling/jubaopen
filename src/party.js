@@ -3677,7 +3677,7 @@
         if (d.swap) this.blur(ms, pid);
         if (ms.shown) delete ms.shown[pid]; // 換過（或假裝換過）之後，大家就不確定了
         this.blur(ms, t);
-        this.say(room, name(room, pid) + " 拿了自己和" + this.slotName(room, t) + "的面具到桌子底下，交換（或假裝交換）");
+        this.say(room, name(room, pid) + " 將自己和" + this.slotName(room, t) + "的面具拿到桌下，交換（或假裝交換）");
         return this.nextTurn(room);
       }
       if (ms.turnNo <= 4) fail("前 4 個回合只能交換面具");

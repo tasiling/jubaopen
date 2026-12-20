@@ -50,7 +50,7 @@ with sync_playwright() as pw:
         until(lambda: a.evaluate("!!(MK_UI.S().party && MK_UI.S().party.step)")); return ps
     def room(a, body, arg=None): return a.evaluate("(x) => window.MK_TEST_ROOM((r, M) => { const ms = r.ms, ids = r.players.map(p => p.id), Q = M.masq; " + body + " })", arg)
     # 固定局面：輪到房主、第 9 回合、金幣和法院照設計圖；畫面資料仍由正式引擎產生
-    def setup(a, rnd=9, coins=(9, 10, 5, 8, 7, 3, 6, 4), court=12, memo="king", fresh=True, turn=0, left=32.6, last="阿福 拿了自己和小琪的面具到桌子底下，交換（或假裝交換）", said=()):
+    def setup(a, rnd=9, coins=(9, 10, 5, 8, 7, 3, 6, 4), court=12, memo="king", fresh=True, turn=0, left=32.6, last="阿福 將自己和小琪的面具拿到桌下，交換（或假裝交換）", said=()):
         room(a, """r.clearTimer(); ms.opening = false; ms.claim = null; ms.reveal = null; ms.ask = null; ms.queue = []; ms.fines = []; ms.court = x.court;
           const me = MK_UI.S().me, o = ms.order, i = o.indexOf(me); o.forEach((id, k) => { ms.coins[id] = x.coins[(k - i + o.length) % o.length]; });
           ms.memo[me] = { mask: x.memo, fresh: x.fresh }; ms.turn = o[(i + x.turn) % o.length]; ms.turnNo = x.rnd - 1; Q.beginTurn(r); r.clearTimer(); r.setTimer(x.left * 1000, 'p_turn');
@@ -81,7 +81,7 @@ with sync_playwright() as pw:
         ps = game(6, dpr=2); a = ps[0]
         for nm, s in (("desk", (1280, 720)), ("phone", (390, 664))):
             size(a, s); setup(a, said=[("小滿", "皇后")], last="老吳 偷看了自己的面具"); ready(a); a.mouse.move(2, 2); a.screenshot(path=str(OUT / f"{nm}-turn.png")); measure(a, nm + " 輪到我（6 人）"); contrast(a, nm + " 輪到我")
-            setup(a, rnd=3, memo="queen", fresh=False, court=0, coins=(9, 10, 5, 12, 8, 1, 6, 4), last="小琪 拿了自己和阿福的面具到桌子底下，交換（或假裝交換）"); ready(a); a.screenshot(path=str(OUT / f"{nm}-turn-locked.png")); measure(a, nm + " 前 4 回合（6 人）"); contrast(a, nm + " 前 4 回合")
+            setup(a, rnd=3, memo="queen", fresh=False, court=0, coins=(9, 10, 5, 12, 8, 1, 6, 4), last="小琪 將自己和阿福的面具拿到桌下，交換（或假裝交換）"); ready(a); a.screenshot(path=str(OUT / f"{nm}-turn-locked.png")); measure(a, nm + " 前 4 回合（6 人）"); contrast(a, nm + " 前 4 回合")
             a.click("#mxb-swap"); a.locator(".mx-seat.can").nth(1).click(); a.mouse.move(2, 2); a.wait_for_timeout(250); a.screenshot(path=str(OUT / f"{nm}-swap.png")); measure(a, nm + " 選好交換對象"); contrast(a, nm + " 選好交換對象")
         [p.context.close() for p in ps]
 
@@ -104,7 +104,7 @@ with sync_playwright() as pw:
         setup(a); a.click("#mxb-claim"); a.wait_for_selector(".mx-dg.cl"); check(a.locator(".mx-op").count() == len(room(a, "return ms.setKeys.filter((k, i, l) => l.indexOf(k) === i);")), "宣告：列出這場的面具")
         a.click(".mx-op >> nth=0"); t = a.inner_text("#mxb-ann"); k = room(a, "return ms.setKeys[0];"); check(t.startswith("我要宣告：我是") and room(a, "return Q.constructor && 1;") is not None, "宣告：送出前寫出宣告內容：" + t)
         setup(a, said=[(NAMES[2], "皇后")], last=""); check("說自己是皇后" in a.inner_text(".mx-tb"), "宣告過的人標出「說自己是皇后」")
-        setup(a, said=[(NAMES[2], "皇后")], last=NAMES[1] + " 拿了自己和" + NAMES[2] + "的面具到桌子底下，交換（或假裝交換）"); check("說自己是皇后" not in a.inner_text(".mx-tb"), "之後被換過面具，「說自己是…」就拿掉")
+        setup(a, said=[(NAMES[2], "皇后")], last=NAMES[1] + " 將自己和" + NAMES[2] + "的面具拿到桌下，交換（或假裝交換）"); check("說自己是皇后" not in a.inner_text(".mx-tb"), "之後被換過面具，「說自己是…」就拿掉")
         setup(a, rnd=3); check(a.locator("#mxb-look[disabled]").count() == 1 and a.locator("#mxb-claim[disabled]").count() == 1 and "前 4 個回合只能交換" in a.inner_text("#mxb-look") and "前 4 個回合只能交換" in a.inner_text("#mxb-claim"), "前 4 回合：偷看和宣告鎖住，按鈕上寫出原因")
         [p.context.close() for p in ps]
 

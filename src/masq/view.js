@@ -74,8 +74,8 @@
   // ── 誰說過自己是誰：從這一局公開的紀錄找（「小滿：「我是皇后！」」），之後被換過面具就拿掉 ──
   function byName() { var o = {}; S().players.forEach(function (p) { o[p.name] = o[p.name] ? "?" : p.id; }); return o; }
   function idOf(B, n) { return B[n] && B[n] !== "?" ? B[n] : n && /^中間第 (\d) 張$/.test(n) ? "c" + (Number(n.match(/\d/)[0]) - 1) : null; }
-  function swapPair(t) { // 「A 拿了自己和 B 的面具…」「把 A 和 B 的面具交換」「偷看了自己和 B 的面具，然後交換」：回傳兩個名字
-    var w = /^(.+?) 拿了自己和(.+)的面具到桌子底下/.exec(t); if (w) return [w[1], w[2]];
+  function swapPair(t) { // 「A 將自己和 B 的面具拿到桌下…」「把 A 和 B 的面具交換」「查看了自己和 B 的面具，然後交換」：回傳兩個名字
+    var w = /^(.+?) 將自己和(.+)的面具拿到桌下/.exec(t); if (w) return [w[1], w[2]];
     w = /並把 (.+?) 和 (.+) 的面具交換（或假裝交換）$/.exec(t); if (w) return [w[1], w[2]];
     w = /：(.+?) 查看了自己和(.+)的面具，然後交換（或假裝交換）$/.exec(t); if (w) return [w[1], w[2]];
     return null;
@@ -209,8 +209,8 @@
   }
 
   // ── 剛剛發生的事、我的記憶 ──
-  // 交換的句子比較長，畫面上改短一點（意思不變）：「A 拿了自己和 B 的面具到桌子底下，交換（或假裝交換）」→「A 和 B 交換（或假裝交換）了面具」
-  function short(t) { return String(t || "").replace(/^(.+?) 拿了自己和(.+)的面具到桌子底下，交換（或假裝交換）$/, "$1 和 $2 交換（或假裝交換）了面具"); }
+  // 交換的句子比較長，畫面上改短一點（意思不變）：「A 將自己和 B 的面具拿到桌下，交換（或假裝交換）」→「A 和 B 交換（或假裝交換）了面具」
+  function short(t) { return String(t || "").replace(/^(.+?) 將自己和(.+)的面具拿到桌下，交換（或假裝交換）$/, "$1 和 $2 交換（或假裝交換）了面具"); }
   function memo(P, ph) {
     var M = P.memo; if (!M || !P.masks[M.mask]) return "";
     var n = esc(P.masks[M.mask].n), warnT = M.fresh ? "" : '<em>' + img("i-alert") + "可能已被交換</em>", th = '<span class="hf">' + head(M.mask) + "</span>";
