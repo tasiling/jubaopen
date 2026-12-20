@@ -948,7 +948,7 @@
   /* 花磚物語：磁磚本身小，可以按的範圍往圓盤外側放大，手指才按得準 */
   .az-fac .az-t[data-a] { position: relative; } .az-fac .az-t[data-a]::after { content: ""; position: absolute; inset: -11px; }
   .az-fac .az-t:nth-child(odd)::after { right: -1.5px; } .az-fac .az-t:nth-child(even)::after { left: -1.5px; } .az-fac .az-t:nth-child(-n+2)::after { bottom: -1.5px; } .az-fac .az-t:nth-child(n+3)::after { top: -1.5px; }
-  .az-grp[data-a] { padding: 6px 4px; }
+  .az-grp[data-a] { padding: 6px 4px; min-height: 44px; }
   .fi-tile.landing b { font-size: 13px; letter-spacing: -.5px; }
   .hg-table.many { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 6px; } .many .hg-seat { padding: 8px 4px; } .many .hg-name { font-size: 14px; line-height: 1.6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* 水果排成兩欄，4、5 個也要完整看得到（之前會疊成一直排，上下被切掉） */
