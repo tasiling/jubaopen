@@ -67,7 +67,7 @@ with sync_playwright() as pw:
         for c in ("w", "u", "g"): t.click("#sxg-" + c)
         check("3/3" in t.inner_text(".sx-cnt") and "".join(t.text_content(".sx-hold").split()) == "持有03／10", "璀璨寶石：選 3 個不同顏色，寫出拿完有幾個")
         t.click("#sxb-go")
-        check(wait_for(lambda: "拿了 鑽石、藍寶石、祖母綠" in t.evaluate("() => (document.querySelector('.sx-ev') || {}).textContent || ''") or any("拿了 鑽石、藍寶石、祖母綠" in x for x in a.evaluate("() => MK_TEST_ROOM(r => r.log.map(l => l.text))"))), "璀璨寶石：拿寶石，留下紀錄")
+        check(wait_for(lambda: "取得 鑽石、藍寶石、祖母綠" in t.evaluate("() => (document.querySelector('.sx-ev') || {}).textContent || ''") or any("取得 鑽石、藍寶石、祖母綠" in x for x in a.evaluate("() => MK_TEST_ROOM(r => r.log.map(l => l.text))"))), "璀璨寶石：拿寶石，留下紀錄")
     t2 = my_turn(ps)
     if t2:
         t2.locator(".sx-mk button.sx-cd").first.click()
@@ -77,7 +77,7 @@ with sync_playwright() as pw:
     a.evaluate("""() => MK_TEST_ROOM((r, M) => { const ms = r.ms, p = r.players[0].id; ms.P[p].tok = { w: 4, u: 4, g: 2, r: 0, k: 0, y: 0 }; 'wugrk'.split('').forEach(c => { ms.bank[c] = Math.max(ms.bank[c], 2); }); ms.turn = p; ms.k = ms.order.indexOf(p); ms.step = 'act'; r.clearTimer(); })""")
     a.wait_for_timeout(400)
     for c in ("r", "k", "w"): a.click("#sxg-" + c)
-    check("要還 3 個" in a.inner_text(".sx-msg"), "璀璨寶石：拿之前就提醒會超過、要還幾個")
+    check("須歸還 3 個" in a.inner_text(".sx-msg"), "璀璨寶石：拿之前就提醒會超過、要還幾個")
     a.click("#sxb-go")
     check(wait_for(lambda: "寶石超過 10 個" in a.inner_text(".sx-pick")), "璀璨寶石：超過 10 個要選寶石還回去")
     check("還差 3 個" in a.inner_text(".sx-msg"), "璀璨寶石：寫出要還幾個")

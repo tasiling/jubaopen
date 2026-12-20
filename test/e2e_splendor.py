@@ -32,7 +32,7 @@ STATE = """(x) => MK_TEST_ROOM((r, M) => { const ms = r.ms, ids = r.players.map(
 BASIC = dict(own=[[1, 2, 2, 0, 1], [2, 1, 0, 2, 1], [0, 1, 1, 0, 2], [1, 0, 2, 0, 0]], tok=[[1, 2, 0, 1, 1, 1], [1, 1, 2, 1, 0, 1], [0, 2, 1, 1, 1, 0], [1, 0, 1, 1, 1, 1]], res=[[[2, "r"]], [[1, "u"], [2, "w", 1]], [[3, "g"]], [[2, "k", 1]]],
   row={3: [["w", 4], ["u", 3], ["g", 5], ["r", 4]], 2: [["w", 2], ["r", 1], ["u", 2], ["k", 3]], 1: [["w", 0, 4], ["g", 0, 4], ["k", 0, 4], ["u", 1]]}, nob=[0, 1, 5, 2, 9])
 FULL = dict(BASIC, own=[[5, 4, 6, 4, 5], [4, 3, 4, 3, 5], [3, 3, 2, 4, 2], [2, 2, 2, 2, 2]], tok=[[3, 2, 2, 1, 1, 1], [2, 2, 1, 2, 2, 1], [1, 1, 2, 2, 2, 2], [1, 2, 2, 2, 2, 1]], res=[[[3, "g"], [2, "u"], [1, "k"]], [[1, "u"], [2, "w", 1], [3, "g"]], [[2, "k", 1], [2, "r"], [1, "w"]], [[1, "r"]]],
-  row={3: [["w", 3, 4], ["u", 3, 4], ["g", 3, 4], ["r", 3, 4]], 2: [["w", 1, 3], ["r", 1, 3], ["u", 2, 3], ["k", 1, 3]], 1: [["w", 0, 4], ["g", 0, 4], ["k", 0, 4], ["u", 0, 4]]}, nob=[5, 6, 7, 8, 9], rnd=28, last="安琪拉瓦倫丁女士本人喔 保留了一張第 3 級的牌堆卡，拿到 1 個黃金")
+  row={3: [["w", 3, 4], ["u", 3, 4], ["g", 3, 4], ["r", 3, 4]], 2: [["w", 1, 3], ["r", 1, 3], ["u", 2, 3], ["k", 1, 3]], 1: [["w", 0, 4], ["g", 0, 4], ["k", 0, 4], ["u", 0, 4]]}, nob=[5, 6, 7, 8, 9], rnd=28, last="安琪拉瓦倫丁女士本人喔 保留 1 張第 3 級牌堆卡，取得 1 個黃金")
 
 # 量版面：捲動、字級、文字超出或重疊、圖壓到字、按鈕大小
 MEASURE = """() => { const out = [], W = innerWidth, H = innerHeight, lay = document.querySelector('.sx-layer'), app = lay || document.querySelector('.sx-app'), q = s => [...app.querySelectorAll(s)], box = e => e.getBoundingClientRect(), nm = e => (e.id || e.className) + ':' + e.textContent.slice(0, 12);
@@ -114,20 +114,20 @@ with sync_playwright() as pw:
         for tag, sz in (("手機", (390, 664)), ("電腦", (1280, 720))):
             ps = game(2, 1, size=sz); a, b = ps; put(a, BASIC, bank=[4, 3, 5, 4, 0, 4])
             check(txt(a, ".sx-turn strong") == "輪到你" and txt(b, ".sx-turn strong") == "輪到 全零", tag + "：看得到輪到誰")
-            check(a.locator(".sx-mk .sx-cd.sx-can").count() >= 1 and ("可買 %d 張" % room(a, "const v = M.splendor.view(r, ids[0]); return Object.keys(v.canBuy).length;")) in txt(a, ".sx-cb"), tag + "：買得起的卡片有金框，張數和遊戲資料一致")
-            b.click("#sxg-w"); check(until(lambda: "還沒輪到你" in b.inner_text("body")) and not b.locator(".sx-picking").count(), tag + "：還沒輪到就點寶石，說明原因")
+            check(a.locator(".sx-mk .sx-cd.sx-can").count() >= 1 and ("可購買 %d 張" % room(a, "const v = M.splendor.view(r, ids[0]); return Object.keys(v.canBuy).length;")) in txt(a, ".sx-cb"), tag + "：買得起的卡片有金框，張數和遊戲資料一致")
+            b.click("#sxg-w"); check(until(lambda: "尚未輪到你" in b.inner_text("body")) and not b.locator(".sx-picking").count(), tag + "：還沒輪到就點寶石，說明原因")
             # 拿寶石
-            a.click("#sxb-take"); check(until(lambda: a.locator(".sx-cnt").count() == 1) and "選 3 種不同顏色" in txt(a, ".sx-msg"), tag + "：按「拿寶石」開始")
-            a.click("#sxg-y"); check("黃金只能靠保留" in txt(a, ".sx-msg"), tag + "：點黃金，說明只能靠保留拿到")
-            a.click("#sxg-k"); check("黑瑪瑙已經拿完了" in txt(a, ".sx-msg"), tag + "：點拿完的顏色，說明原因")
-            a.click("#sxg-u"); a.click("#sxg-u"); check("要有 4 個以上才能拿 2 個一樣的" in txt(a, ".sx-msg") and "1/" in txt(a, ".sx-cnt"), tag + "：不到 4 個的那一堆，不能拿 2 個一樣的")
+            a.click("#sxb-take"); check(until(lambda: a.locator(".sx-cnt").count() == 1) and "選擇 3 種不同顏色" in txt(a, ".sx-msg"), tag + "：按「拿寶石」開始")
+            a.click("#sxg-y"); check("黃金只能透過保留" in txt(a, ".sx-msg"), tag + "：點黃金，說明只能靠保留拿到")
+            a.click("#sxg-k"); check("黑瑪瑙已取完" in txt(a, ".sx-msg"), tag + "：點拿完的顏色，說明原因")
+            a.click("#sxg-u"); a.click("#sxg-u"); check("須有 4 個以上才能取得 2 個同色寶石" in txt(a, ".sx-msg") and "1/" in txt(a, ".sx-cnt"), tag + "：不到 4 個的那一堆，不能拿 2 個一樣的")
             a.click("#sxb-re"); a.click("#sxg-g"); a.click("#sxg-g"); check("2/2" in txt(a, ".sx-cnt") and a.locator("#sxb-go:not([disabled])").count() == 1, tag + "：同一種點兩次，拿 2 個")
-            a.click("#sxg-w"); check("已經拿 2 個一樣的" in txt(a, ".sx-msg"), tag + "：拿 2 個一樣的之後，不能再選別的")
+            a.click("#sxg-w"); check("已選擇 2 個同色寶石" in txt(a, ".sx-msg"), tag + "：拿 2 個一樣的之後，不能再選別的")
             a.click("#sxg-g"); check("0/" in txt(a, ".sx-cnt"), tag + "：點已選的可以取消")
             for c in "wug": a.click("#sxg-" + c)
             check("3/3" in txt(a, ".sx-cnt") and txt(a, ".sx-hold").replace(" ", "") == "持有69／10", tag + "：顯示持有 6 → 9／10"); shot(a, tag + "_拿寶石")
-            a.click("#sxg-r"); check("已經選滿 3 個" in txt(a, ".sx-msg"), tag + "：選滿之後再點，說明原因")
-            a.click("#sxb-go"); check(until(lambda: room(a, "return JSON.stringify(P.tok);") == '{"w":2,"u":3,"g":1,"r":1,"k":1,"y":1}') and until(lambda: "拿了 鑽石、藍寶石、祖母綠" in txt(b, ".sx-ev")), tag + "：拿到寶石，別人看得到剛剛發生的事")
+            a.click("#sxg-r"); check("已選滿 3 個" in txt(a, ".sx-msg"), tag + "：選滿之後再點，說明原因")
+            a.click("#sxb-go"); check(until(lambda: room(a, "return JSON.stringify(P.tok);") == '{"w":2,"u":3,"g":1,"r":1,"k":1,"y":1}') and until(lambda: "取得 鑽石、藍寶石、祖母綠" in txt(b, ".sx-ev")), tag + "：拿到寶石，別人看得到剛剛發生的事")
             check(until(lambda: txt(b, ".sx-turn strong") == "輪到你"), tag + "：換下一位")
             # 別人的回合
             put(a, BASIC, turn=2); room(a, "r.setTimer(900000, 'p_bot');"); check(until(lambda: "思考中" in txt(a, ".sx-turn") and not a.locator("[data-sx-end]").count()), tag + "：電腦玩家只寫思考中，不倒數"); check("🤖" not in a.inner_text(".sx-app") and a.locator(".sx-me, #sx-me").count() >= 1, tag + "：沒有機器人符號，我的資源照常顯示"); shot(a, tag + "_電腦思考中")
@@ -138,17 +138,17 @@ with sync_playwright() as pw:
             a.click("#sxb-buy"); check(until(lambda: room(a, "return P.cards.some(c => c.id === '%s');" % cid)) and not a.locator(".sx-layer").count(), tag + "：買下卡片")
             # 買不起：差幾個要算進黃金
             put(a, BASIC); cid = room(a, "return ms.row[3][1].id;"); a.click("#sxc-" + cid); left = room(a, "return M.splendor.lack(P, ms.row[3][1]).total;")
-            check(until(lambda: "還差 %d 個寶石" % left in a.inner_text(".sx-lack")) and "你的黃金可以補 1 個" in a.inner_text(".sx-lack") and a.locator("#sxb-buy[disabled]").count() == 1, tag + "：買不起，寫出還差 %d 個（黃金已經算進去）" % left); shot(a, tag + "_買不起")
+            check(until(lambda: "還差 %d 個寶石" % left in a.inner_text(".sx-lack")) and "你的黃金可補 1 個" in a.inner_text(".sx-lack") and a.locator("#sxb-buy[disabled]").count() == 1, tag + "：買不起，寫出還差 %d 個（黃金已經算進去）" % left); shot(a, tag + "_買不起")
             a.click("#sxb-rsv"); check(until(lambda: room(a, "return P.res.length;") == 2 and room(a, "return P.tok.y;") == 2), tag + "：保留卡片並拿 1 個黃金")
             # 牌堆
             put(a, BASIC); a.click("#sxd-3"); check(until(lambda: a.locator("#sxq-deck").count() == 1), tag + "：點牌堆打開浮層"); a.click("#sxb-rsv"); check(until(lambda: room(a, "return P.res.length === 2 && P.res[1].blind === true;")), tag + "：保留牌堆最上面一張")
             hid = room(a, "return P.res[1].id;"); b.click("#sxb-riv" if tag == "手機" else "#sxr-0"); check(until(lambda: b.locator("#sxq-riv .sx-rc .sx-dk").count() >= 1) and hid not in b.evaluate("JSON.stringify(MK_UI.S().party.players)"), tag + "：別人從牌堆保留的卡只看得到牌背，資料也沒有內容"); shot(b, tag + "_其他玩家"); b.click("#sxdx")
-            put(a, FULL); a.click("#sxd-3"); check(until(lambda: "已經滿 3 張" in a.inner_text("#sxq-deck")) and a.locator("#sxb-rsv[disabled]").count() == 1, tag + "：保留滿 3 張，按鈕變灰並說明"); a.click("#sxdx")
+            put(a, FULL); a.click("#sxd-3"); check(until(lambda: "已滿 3 張" in a.inner_text("#sxq-deck")) and a.locator("#sxb-rsv[disabled]").count() == 1, tag + "：保留滿 3 張，按鈕變灰並說明"); a.click("#sxdx")
             # 查看保留
             a.click("#sxb-res"); check(until(lambda: a.locator("#sxq-res .sx-rs1").count() == 3), tag + "：查看自己保留的 3 張"); shot(a, tag + "_查看保留"); v = a.locator("#sxq-res .sx-rs1 .sx-bt:not([disabled])").first; vid = v.get_attribute("data-v"); v.click(); check(until(lambda: room(a, "return P.cards.some(c => c.id === '%s') && P.res.length === 2;" % vid)), tag + "：從保留買下")
             # 還寶石
             put(a, dict(BASIC, tok=[[3, 3, 2, 1, 2, 1]] + BASIC["tok"][1:]), step="discard"); check(until(lambda: "寶石超過 10 個" in a.inner_text(".sx-app") and "還差 2 個" in txt(a, ".sx-msg")), tag + "：超過 10 個，寫明還差幾個")
-            a.click("#sxb-w"); check("還差 1 個" in txt(a, ".sx-msg") and a.locator("#sxb-go[disabled]").count() == 1, tag + "：選了 1 個，還差 1 個"); shot(a, tag + "_還寶石"); a.click("#sxb-y"); a.click("#sxb-u"); check("已經選滿" in txt(a, ".sx-msg"), tag + "：選滿之後再點，說明原因")
+            a.click("#sxb-w"); check("還差 1 個" in txt(a, ".sx-msg") and a.locator("#sxb-go[disabled]").count() == 1, tag + "：選了 1 個，還差 1 個"); shot(a, tag + "_還寶石"); a.click("#sxb-y"); a.click("#sxb-u"); check("已選滿" in txt(a, ".sx-msg"), tag + "：選滿之後再點，說明原因")
             a.click("#sxb-go"); check(until(lambda: room(a, "return JSON.stringify(P.tok);") == '{"w":2,"u":3,"g":2,"r":1,"k":2,"y":0}'), tag + "：還回去的是選的那兩個")
             # 貴族來訪、最後一輪
             put(a, dict(BASIC, own=[[4, 4, 0, 0, 0]] + BASIC["own"][1:], tok=[[0] * 6] + BASIC["tok"][1:]), bank=[4, 3, 5, 4, 3, 4]); check("條件達成" in txt(a, "#sxn-n0 .sx-lk") or "達成" in txt(a, "#sxn-n0 .sx-lk"), tag + "：條件湊齊的貴族寫達成")
@@ -157,7 +157,7 @@ with sync_playwright() as pw:
             put(a, BASIC, bank=[4, 3, 5, 4, 3, 4]); time.sleep(3.6); room(a, "for (let i = 0; i < 3; i++) P.cards.push(...ms.deck[3].splice(0, 1)); P.cards.forEach(c => { if (c.lv === 3) c.pt = 5; }); P.tok = { w: 0, u: 0, g: 0, r: 0, k: 0, y: 0 };")
             for c in "wug": a.click("#sxg-" + c)
             a.click("#sxb-go"); check(until(lambda: "最後一輪" in a.inner_text("#egBanner")) and a.locator(".sx-fin").count() == 1, tag + "：有人到 15 分，提醒最後一輪"); shot(a, tag + "_最後一輪")
-            room(a, "M.splendor.endGame(r);"); check(until(lambda: a.locator(".sx-rank li").count() == 3 and b.locator(".sx-rank li").count() == 3), tag + "：最後排名"); check(a.locator("#sxe-again").count() == 1 and b.locator("#sxe-again").count() == 0 and "等房主決定" in b.inner_text(".sx-end"), tag + "：只有房主有再玩一次"); shot(a, tag + "_排名")
+            room(a, "M.splendor.endGame(r);"); check(until(lambda: a.locator(".sx-rank li").count() == 3 and b.locator(".sx-rank li").count() == 3), tag + "：最後排名"); check(a.locator("#sxe-again").count() == 1 and b.locator("#sxe-again").count() == 0 and "等待房主選擇" in b.inner_text(".sx-end"), tag + "：只有房主有再玩一次"); shot(a, tag + "_排名")
             face = lambda p: p.evaluate("(() => { const o = {}; document.querySelectorAll('.sx-rank li').forEach(l => { o[l.querySelector('.sx-nm').textContent] = l.querySelector('.sxav img').getAttribute('src').split('?')[0]; }); return JSON.stringify(o, Object.keys(o).sort()); })()")
             f1 = face(a); check(f1 == face(b) and len(set(json.loads(f1).values())) == 3, tag + "：大家看到的頭像一樣，同一局不重複")
             a.click("#sxe-again"); check(until(lambda: a.locator(".sx-tbl").count() == 1 and b.locator(".sx-tbl").count() == 1, 9000), tag + "：再玩一次，回到牌桌")
@@ -165,11 +165,11 @@ with sync_playwright() as pw:
 
     if sec("info"):
         ps = game(2, 2); a, b = ps; put(a, BASIC)
-        a.click("#sxb-menu"); check(until(lambda: all(x in a.inner_text("#sxq-menu") for x in ("房號", "遊戲規則", "音量", "對局紀錄", "電腦思考時間", "結束這一局", "離開房間"))), "選單：該有的都在（房主）"); shot(a, "選單")
-        b.click("#sxb-menu"); check(until(lambda: "離開房間" in b.inner_text("#sxq-menu")) and "結束這一局" not in b.inner_text("#sxq-menu"), "選單：不是房主就沒有結束這一局"); b.click("#sxdx")
-        for k, w in (("rules", "怎麼玩"), ("vol", "測試聲音"), ("log", "")): a.click("#sxm-" + k); check(until(lambda: a.locator("#sxq-" + k).count() == 1 and w in a.inner_text("#sxq-" + k)), "選單：打開" + {"rules": "規則", "vol": "音量", "log": "對局紀錄"}[k]); a.click("#sxdx"); a.click("#sxb-menu")
+        a.click("#sxb-menu"); check(until(lambda: all(x in a.inner_text("#sxq-menu") for x in ("房號", "遊戲規則", "音量", "對局紀錄", "電腦思考時間", "結束本局", "離開房間"))), "選單：該有的都在（房主）"); shot(a, "選單")
+        b.click("#sxb-menu"); check(until(lambda: "離開房間" in b.inner_text("#sxq-menu")) and "結束本局" not in b.inner_text("#sxq-menu"), "選單：不是房主就沒有結束這一局"); b.click("#sxdx")
+        for k, w in (("rules", "遊戲流程"), ("vol", "測試聲音"), ("log", "")): a.click("#sxm-" + k); check(until(lambda: a.locator("#sxq-" + k).count() == 1 and w in a.inner_text("#sxq-" + k)), "選單：打開" + {"rules": "規則", "vol": "音量", "log": "對局紀錄"}[k]); a.click("#sxdx"); a.click("#sxb-menu")
         a.click("[data-a=setPace][data-v=slow]"); check(until(lambda: room(a, "return r.settings.botPace;") == "slow"), "選單：可以改電腦思考時間"); a.click("#sxdx")
-        a.click("#sxn-n5"); check(until(lambda: "王室收藏家" in a.inner_text("#sxq-noble") and "加 3 分" in a.inner_text("#sxq-noble")), "點貴族看說明和還差幾張"); a.click("#sxdx")
+        a.click("#sxn-n5"); check(until(lambda: "王室收藏家" in a.inner_text("#sxq-noble") and "獲得 3 分" in a.inner_text("#sxq-noble")), "點貴族看說明和還差幾張"); a.click("#sxdx")
         lack = a.evaluate("[...document.querySelectorAll('.sx-nb .sx-lk .sx-n')].map(e => e.textContent).join()"); want = room(a, "const b = M.splendor.bonus(P); return ms.nobles.map(n => Object.keys(n.need).reduce((s, c) => s + Math.max(0, n.need[c] - b[c]), 0)).join();"); check(lack == want, "貴族的「差幾張」用我的折扣計算（%s）" % want)
         cost = a.evaluate("[...document.querySelectorAll('.sx-mk button.sx-cd')].map(e => e.id.slice(4) + ':' + [...e.querySelectorAll('.sx-co .sx-n')].map(n => n.textContent).join('')).join()"); want = room(a, "return [3, 2, 1].flatMap(l => ms.row[l]).map(c => c.id + ':' + 'wugrk'.split('').filter(k => c.cost[k]).map(k => c.cost[k]).join('')).join();"); check(cost == want, "十二張卡片的花費和遊戲資料一致")
         sc = a.evaluate("[0, 1, 2].map(r => [...document.querySelectorAll('.sx-mk button.sx-cd .sx-si')].slice(r * 4, r * 4 + 4).map(i => i.getAttribute('src').split('?')[0]))"); check(all(r[i] != r[i + 1] for r in sc for i in range(3)), "相鄰的卡片場景不一樣")

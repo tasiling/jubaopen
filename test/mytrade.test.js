@@ -1,5 +1,5 @@
 // 用法：bun test/mytrade.test.js
-// 霧港宅邸・交換線索：開局人數、完整對局、逾時、離開與斷線、權限隔離、房主交接、結算
+// 眾說紛雲・交換線索：開局人數、完整對局、逾時、離開與斷線、權限隔離、房主交接、結算
 const { Room, GameError } = require("../src/engine.js"); const { TR, PACE } = require("../src/mystery/mode.js");
 const PME = require("../src/mystery/engine.js");
 let passed = 0;
@@ -158,4 +158,4 @@ for (const scene of ["manor", "train", "five", "cruise", "island"]) for (const t
   while (r.status === "playing" && k++ < 6000) { if (!r.ck.step()) break; if (k % 9 === 0 && r.status === "playing") isolate(r, "對局中隔離"); } console.error = ce;
   ok(r.status === "ended" && !errs.length && ex(r).winner && view(r, r.players[0].id).answer.steps.length > 2, [scene, talk, helper, trade] + "：自動玩完，第 " + ex(r).turnNo + " 回合" + errs.join());
 }
-console.log("霧港宅邸・交換線索：" + passed + " 項通過");
+console.log("眾說紛雲・交換線索：" + passed + " 項通過");

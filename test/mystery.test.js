@@ -1,5 +1,5 @@
 // 用法：bun test/mystery.test.js
-// 霧港宅邸：開局、購買、指控、結算、權限隔離、房主交接，以及打包檔和引擎原始碼一致
+// 眾說紛雲：開局、購買、指控、結算、權限隔離、房主交接，以及打包檔和引擎原始碼一致
 const fs = require("fs"), path = require("path");
 const { Room, GameError } = require("../src/engine.js"); require("../src/mystery/mode.js");
 const PME = require("../src/mystery/engine.js");
@@ -155,4 +155,4 @@ for (const [lv, n] of [["easy", 3], ["normal", 2], ["hard", 1]]) {
   ok(g.ok && src.includes("ENGINE_VERSION = '" + PME.ENGINE_VERSION + "'"), "打包檔的引擎版本和原始碼相同");
   ok(!/\?\.|\?\?|structuredClone|hasOwn\(/.test(fs.readFileSync(path.join(__dirname, "../src/mystery/engine.js"), "utf8").replace(/hasOwnProperty/g, "")), "打包檔沒有舊版 Safari 不支援的寫法");
 }
-console.log("霧港宅邸：" + passed + " 項通過");
+console.log("眾說紛雲：" + passed + " 項通過");

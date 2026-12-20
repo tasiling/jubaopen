@@ -41,9 +41,9 @@
     name: "璀璨寶石", minPlayers: 1, needsSongs: false,
     start: function (room) {
       var ms = room.ms, humans = shuffle(room.players.map(function (p) { return p.id; }));
-      if (humans.length > 4) fail("璀璨寶石最多 4 個人");
+      if (humans.length > 4) fail("璀璨寶石最多 4 位玩家");
       var bots = Math.min(Math.max(0, Number(room.settings.bots) || 0), 4 - humans.length);
-      if (humans.length + bots < 2) fail("璀璨寶石至少要 2 個位子，請加電腦玩家");
+      if (humans.length + bots < 2) fail("璀璨寶石至少需要 2 個座位，請加入電腦玩家");
       ms.order = humans.slice(); ms.names = {}; ms.botNames = {};
       var bn = shuffle(BOT_NAMES.slice());
       for (var i = 1; i <= bots; i++) { var id = "bot" + i; ms.botNames[id] = bn[i - 1]; ms.order.splice(Math.floor(Math.random() * (ms.order.length + 1)), 0, id); }
@@ -58,8 +58,8 @@
       ms.P = {};
       ms.order.forEach(function (p) { ms.P[p] = { tok: { w: 0, u: 0, g: 0, r: 0, k: 0, y: 0 }, cards: [], res: [], nobles: [] }; });
       ms.turn = ms.order[0]; ms.k = 0; ms.turnNo = 1; ms.lastRound = false; ms.step = "act";
-      bannerOf(room, "璀璨寶石", "拿寶石、買發展卡、等貴族來訪：先到 15 分的那一輪結束，分數最高的人贏！");
-      this.say(room, "璀璨寶石開始！從 " + this.nm(ms, ms.turn) + " 開始");
+      bannerOf(room, "璀璨寶石", "取得寶石、購買發展卡；有玩家達到 15 分時，本輪結束後總分最高者獲勝。");
+      this.say(room, "遊戲開始，起始玩家為 " + this.nm(ms, ms.turn));
       this.turnTimer(room, SP.turn);
     },
     say: function (room, text) { var ms = room.ms; ms.last = { text: text, seq: ((ms.last && ms.last.seq) || 0) + 1 }; room.addLog(text); },
@@ -91,67 +91,67 @@
     refill: function (ms, lv, i) { ms.row[lv][i] = ms.deck[lv].length ? ms.deck[lv].pop() : null; },
     act: function (room, pid, a, d) {
       var ms = room.ms, P = ms.P[pid], self = this;
-      if (!P) fail("你不在這局遊戲裡");
-      if (ms.step === "over") fail("遊戲結束了");
-      if (ms.turn !== pid) fail("還沒輪到你");
+      if (!P) fail("你不在本局遊戲中");
+      if (ms.step === "over") fail("遊戲已結束");
+      if (ms.turn !== pid) fail("尚未輪到你");
       if (a === "discard") {
-        if (ms.step !== "discard") fail("現在不用還寶石");
+        if (ms.step !== "discard") fail("目前不需要歸還寶石");
         var back = String(d.gems || "").split(",").filter(Boolean), over = this.tokCount(P) - SP.maxTokens;
-        if (back.length !== over) fail("要還 " + over + " 個寶石");
+        if (back.length !== over) fail("必須歸還 " + over + " 個寶石");
         var cnt = {};
         back.forEach(function (c) { cnt[c] = (cnt[c] || 0) + 1; });
-        Object.keys(cnt).forEach(function (c) { if (!(c in P.tok) || P.tok[c] < cnt[c]) fail("沒有那麼多" + (SP_NAME[c] || "寶石")); });
+        Object.keys(cnt).forEach(function (c) { if (!(c in P.tok) || P.tok[c] < cnt[c]) fail("持有的" + (SP_NAME[c] || "寶石") + "不足"); });
         Object.keys(cnt).forEach(function (c) { P.tok[c] -= cnt[c]; ms.bank[c] += cnt[c]; });
-        this.say(room, this.nm(ms, pid) + " 還了 " + back.length + " 個寶石");
+        this.say(room, this.nm(ms, pid) + " 歸還 " + back.length + " 個寶石");
         return this.endTurn(room);
       }
-      if (ms.step !== "act") fail("現在不能行動");
+      if (ms.step !== "act") fail("目前無法行動");
       if (a === "take") {
         var gems = String(d.gems || "").split(",").filter(Boolean);
-        gems.forEach(function (c) { if (SP_COL.indexOf(c) < 0) fail("只能拿五色寶石（黃金要靠保留卡片）"); });
+        gems.forEach(function (c) { if (SP_COL.indexOf(c) < 0) fail("只能取得五色寶石（黃金須透過保留卡片取得）"); });
         if (gems.length === 2 && gems[0] === gems[1]) {
-          if (ms.bank[gems[0]] < 4) fail("那一堆少於 4 個，不能拿 2 個一樣的");
+          if (ms.bank[gems[0]] < 4) fail("該色寶石少於 4 個，無法取得 2 個同色寶石");
         } else {
-          if (!gems.length || gems.length > 3) fail("拿 3 個不同顏色，或 2 個同顏色");
-          if (gems.some(function (c, i) { return gems.indexOf(c) !== i; })) fail("拿 3 個時顏色要都不一樣");
+          if (!gems.length || gems.length > 3) fail("請取得 3 個不同顏色的寶石，或 2 個同色寶石");
+          if (gems.some(function (c, i) { return gems.indexOf(c) !== i; })) fail("取得 3 個寶石時，顏色必須各不相同");
           var avail = SP_COL.filter(function (c) { return ms.bank[c] > 0; }).length;
-          if (gems.length < Math.min(3, avail)) fail("還有寶石可以拿，要拿 3 個不同顏色");
-          gems.forEach(function (c) { if (ms.bank[c] <= 0) fail(SP_NAME[c] + "沒有了"); });
+          if (gems.length < Math.min(3, avail)) fail("供應區還有足夠的顏色，必須取得 3 個不同顏色的寶石");
+          gems.forEach(function (c) { if (ms.bank[c] <= 0) fail(SP_NAME[c] + "已取完"); });
         }
         gems.forEach(function (c) { ms.bank[c]--; P.tok[c]++; });
-        this.say(room, this.nm(ms, pid) + " 拿了 " + gems.map(function (c) { return SP_NAME[c]; }).join("、"));
+        this.say(room, this.nm(ms, pid) + " 取得 " + gems.map(function (c) { return SP_NAME[c]; }).join("、"));
         return this.afterAction(room);
       }
       if (a === "reserve") {
         if (P.res.length >= SP.maxReserve) fail("最多保留 3 張");
         var card, src = String(d.card || ""), m = /^deck([123])$/.exec(src);
         if (m) {
-          if (!ms.deck[m[1]].length) fail("這一疊沒有牌了");
+          if (!ms.deck[m[1]].length) fail("該牌堆已沒有卡片");
           card = ms.deck[m[1]].pop(); card.blind = true;
         } else {
           var f = this.findCard(ms, pid, src);
-          if (!f || f.res != null) fail("選一張桌上的卡片");
+          if (!f || f.res != null) fail("請選擇桌上的一張卡片");
           card = f.card; this.refill(ms, f.lv, f.i);
         }
         P.res.push(card);
         var gold = ms.bank.y > 0;
         if (gold) { ms.bank.y--; P.tok.y++; }
-        this.say(room, this.nm(ms, pid) + " 保留了一張" + (m ? "第 " + m[1] + " 級的牌堆卡" : "卡片") + (gold ? "，拿到 1 個黃金" : ""));
+        this.say(room, this.nm(ms, pid) + " 保留 1 張" + (m ? "第 " + m[1] + " 級牌堆卡" : "卡片") + (gold ? "，取得 1 個黃金" : ""));
         return this.afterAction(room);
       }
       if (a === "buy") {
         var f2 = this.findCard(ms, pid, String(d.card || ""));
-        if (!f2) fail("選一張卡片");
+        if (!f2) fail("請選擇一張卡片");
         var pay = this.payFor(P, f2.card);
-        if (!pay) fail("寶石不夠");
+        if (!pay) fail("寶石不足");
         Object.keys(pay).forEach(function (c) { P.tok[c] -= pay[c]; ms.bank[c] += pay[c]; });
         if (f2.res != null) P.res.splice(f2.res, 1); else this.refill(ms, f2.lv, f2.i);
         delete f2.card.blind;
         P.cards.push(f2.card);
-        this.say(room, this.nm(ms, pid) + " 買下一張" + SP_NAME[f2.card.c] + "卡" + (f2.card.pt ? "（" + f2.card.pt + " 分）" : ""));
+        this.say(room, this.nm(ms, pid) + " 購買 1 張" + SP_NAME[f2.card.c] + "卡" + (f2.card.pt ? "（" + f2.card.pt + " 分）" : ""));
         return this.afterAction(room);
       }
-      fail("無效的動作");
+      fail("無效的操作");
     },
     afterAction: function (room) {
       var ms = room.ms, P = ms.P[ms.turn];
@@ -162,8 +162,8 @@
       var ms = room.ms, pid = ms.turn, P = ms.P[pid], self = this;
       // 貴族來訪（一回合最多一位）
       var b = this.bonus(P), nb = ms.nobles.filter(function (x) { return Object.keys(x.need).every(function (c) { return b[c] >= x.need[c]; }); })[0];
-      if (nb) { ms.nobles.splice(ms.nobles.indexOf(nb), 1); P.nobles.push(nb); this.say(room, nb.n + " 來拜訪 " + this.nm(ms, pid) + "（+3 分）"); bannerOf(room, nb.n + " 來訪", this.nm(ms, pid) + " +3 分"); }
-      if (!ms.lastRound && this.points(P) >= SP.goal) { ms.lastRound = true; this.say(room, this.nm(ms, pid) + " 到 " + this.points(P) + " 分了！這一輪結束遊戲就結束"); }
+      if (nb) { ms.nobles.splice(ms.nobles.indexOf(nb), 1); P.nobles.push(nb); this.say(room, nb.n + " 拜訪 " + this.nm(ms, pid) + "（+3 分）"); bannerOf(room, nb.n + " 來訪", this.nm(ms, pid) + " +3 分"); }
+      if (!ms.lastRound && this.points(P) >= SP.goal) { ms.lastRound = true; this.say(room, this.nm(ms, pid) + " 達到 " + this.points(P) + " 分，本輪結束後遊戲結束"); }
       ms.k = (ms.k + 1) % ms.order.length;
       if (ms.k === 0) { if (ms.lastRound) return this.endGame(room); ms.turnNo++; room.qIdx = ms.turnNo; }
       ms.turn = ms.order[ms.k]; ms.step = "act";
@@ -178,7 +178,7 @@
       ms.step = "over";
       room.clearTimer(); room.status = "ended";
       room.winnerId = wins.filter(function (p) { return !isBot(p); })[0] || null;
-      this.say(room, "遊戲結束！" + ms.final.winners.join("、") + " 獲勝（" + sc[top] + " 分）");
+      this.say(room, "遊戲結束，" + ms.final.winners.join("、") + " 獲勝（" + sc[top] + " 分）");
     },
     // ── 電腦 ──
     // 還差多少寶石才買得起（考慮折扣和黃金）
@@ -223,7 +223,7 @@
         if (r) return this.act(room, pid, "reserve", { card: r.id });
         for (var lv = 1; lv <= 3; lv++) if (ms.deck[lv].length) return this.act(room, pid, "reserve", { card: "deck" + lv });
       }
-      this.say(room, this.nm(ms, pid) + " 沒有事可以做，跳過");
+      this.say(room, this.nm(ms, pid) + " 無法行動，跳過本回合");
       return this.endTurn(room);
     },
     target: function (ms, P) {
@@ -237,8 +237,8 @@
       var ms = room.ms;
       if (ms.step === "over") return;
       if (kind === "p_bot") return this.botTurn(room, ms.turn);
-      if (kind === "p_turn" && ms.step === "act") { this.say(room, this.nm(ms, ms.turn) + " 時間到，電腦幫忙走一步"); return this.botTurn(room, ms.turn); }
-      if (kind === "p_discard" && ms.step === "discard") { this.say(room, this.nm(ms, ms.turn) + " 時間到，自動還寶石"); return this.botTurn(room, ms.turn); }
+      if (kind === "p_turn" && ms.step === "act") { this.say(room, this.nm(ms, ms.turn) + " 時間到，由電腦代為行動"); return this.botTurn(room, ms.turn); }
+      if (kind === "p_discard" && ms.step === "discard") { this.say(room, this.nm(ms, ms.turn) + " 時間到，自動歸還寶石"); return this.botTurn(room, ms.turn); }
     },
     view: function (room, pid) {
       var ms = room.ms, self = this, players = {};

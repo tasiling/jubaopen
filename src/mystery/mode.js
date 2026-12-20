@@ -1,4 +1,4 @@
-// 霧港宅邸：同一個案件，每個人各自調查。案件由推理案件引擎（engine.js，原始碼在 pme/）產生並驗證過唯一解，這裡只負責房間流程
+// 眾說紛雲（原名霧港宅邸；霧港宅邸現在是其中一個場景）：同一個案件，每個人各自調查。案件由推理案件引擎（engine.js，原始碼在 pme/）產生並驗證過唯一解，這裡只負責房間流程
 (function (E, PME) {
   var Room = E.Room, fail = E.fail;
   var LEVELS = { easy: "簡單", normal: "普通", hard: "困難" };
@@ -93,7 +93,7 @@
   function chances(ms) { return ms.chances || CHANCES[ms.level] || 3; } // 這個規則加上去之前開的局：照難度補上
 
   Room.modes.mystery = {
-    name: "霧港宅邸", minPlayers: 1, needsSongs: false, chances: CHANCES, // chances：等待室寫出各難度有幾次指控機會
+    name: "眾說紛雲", minPlayers: 1, needsSongs: false, chances: CHANCES, // chances：等待室寫出各難度有幾次指控機會
     start: function (room) {
       var ms = room.ms, level = LEVELS[room.settings.caseLevel] ? room.settings.caseLevel : "easy", pack = chosen(room);
       var made = produce(room, "solo|" + level + "|" + pack.id, function () { return PME.generateCase({ packId: pack.id, packVersion: pack.version, seed: newSeed(), difficulty: level, maxAttempts: 500 }); });
@@ -225,7 +225,7 @@
   function who(ms, id) { return ms.names[id] || "?"; }
 
   Room.modes.mytrade = {
-    name: "霧港宅邸", minPlayers: 1, needsSongs: false,
+    name: "眾說紛雲", minPlayers: 1, needsSongs: false,
     start: function (room) {
       var ms = room.ms, level = LEVELS[room.settings.caseLevel] ? room.settings.caseLevel : "easy", pack = chosen(room), i, id;
       var humans = E.shuffle(room.players.map(function (p) { return p.id; }));
