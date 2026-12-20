@@ -59,7 +59,7 @@ ok(room(1).ms.level === "easy", "預設是簡單");
   act(r, me, "accuse", wrong(r));
   ok(r.status === "playing" && view(r, me).mine.wrong === 1 && !view(r, me).answer, "指控錯誤：繼續玩、不給解答");
   ok(!/羅盤|燭台|紙鎮|手杖/.test(JSON.stringify(view(r, me).last)), "指控錯誤的訊息不透露內容");
-  ok(view(r, me).chances === 2 && view(r, me).mine.out === false && view(r, me).last.text.includes("還有 1 次機會"), "普通：兩次指控機會，猜錯一次還剩一次");
+  ok(view(r, me).chances === 2 && view(r, me).mine.out === false && view(r, me).last.text.includes("剩餘 1 次機會"), "普通：兩次指控機會，猜錯一次還剩一次");
   act(r, me, "accuse", truth(r));
   const grade = ms.file.targetCost < total ? "C" : "A"; // 目標費用剛好等於全部費用時，全部取得不算超支
   ok(r.status === "ended" && ms.done[me].grade === grade && view(r, me).final.big === "評級 " + grade, "全部取得又猜錯一次，評級 " + grade);
@@ -141,7 +141,7 @@ for (const [lv, n] of [["easy", 3], ["normal", 2], ["hard", 1]]) {
 {
   const r = room(2, "hard"), [a, b] = r.players.map((p) => p.id);
   act(r, a, "accuse", wrong(r));
-  ok(r.status === "playing" && view(r, a).mine.out && view(r, a).answer && !view(r, b).answer && view(r, b).prog[a].out && view(r, b).last.text.includes("機會用完"), "多人：機會用完的人看得到解答，其他人繼續查，只知道他機會用完");
+  ok(r.status === "playing" && view(r, a).mine.out && view(r, a).answer && !view(r, b).answer && view(r, b).prog[a].out && view(r, b).last.text.includes("機會已用完"), "多人：機會用完的人看得到解答，其他人繼續查，只知道他機會用完");
   expectErr(() => act(r, a, "buy", { offer: "offer-01" }), "機會用完後不能再取得線索");
   act(r, b, "accuse", truth(r)); const f = view(r, a).final;
   ok(r.status === "ended" && f.winners.join() === "玩家1" && f.rank[1].score === "未破案", "多人：破案的人排前面，機會用完的人算沒有破案");
