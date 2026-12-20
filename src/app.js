@@ -43,18 +43,18 @@
     brew: { name: "魔女的佳釀", group: "cards", min: 3, max: 5, songs: false, desc: "每回合從 12 張角色牌選擇 5 張。起始玩家宣告「我是女巫」，手牌有相同角色的玩家必須回應：宣告「我才是女巫！」搶奪，或宣告「就這樣吧」讓出並取得較小的效果。蒐集材料購買鍋子得分，第 4 隻烏鴉出現後計分。" },
     muffin: { name: "吸爆鬆餅", group: "cards", min: 2, max: 6, songs: false, desc: "Muffin Time 網路版：每位玩家 3 張，在自己的回合可以先蓋上陷阱，再抽取 1 張或打出行動牌；其他玩家出牌時可以使用反制牌反制。手牌剛好 10 張即進入鬆餅時間，保持到自己的下一回合即獲勝。" },
     nimmt: { name: "誰是牛頭王", group: "cards", min: 2, songs: false, counts: [1, 3, 66], countLabels: { 1: "打 1 局", 3: "打 3 局", 66: "到 66 頭牛" }, label: "局數", unit: "", desc: "所有玩家同時打出 1 張數字牌，依大小排入四列，放到第六張的玩家須收取整列；比每列都小的牌須自行選擇一列收取。牛頭最少的玩家獲勝。" },
-    roach: { name: "蟑螂撲克", group: "talk", min: 2, songs: false, desc: "把一張動物牌蓋著交給別人，說它是什麼。收到的人猜真假，或偷看後再傳給別人。同一種動物收到 4 張的人輸。" },
+    roach: { name: "蟑螂撲克", group: "talk", min: 2, songs: false, desc: "將 1 張動物牌蓋著交給其他玩家，並宣稱它是什麼動物。收到牌的玩家猜測真假，或查看後再傳給其他玩家。同一種動物收取 4 張的玩家落敗。" },
     letter: { name: "情書", group: "cards", min: 2, max: 8, songs: false, counts: [2, 3, 4], label: "要拿到幾個信物", unit: " 個", desc: "每位玩家手上只有一張牌，輪到時抽取一張再打出一張：衛兵猜牌、神父查看、男爵比大小、侍女保護、王子重抽、國王換牌。最後留在場上或手牌最大的玩家取得信物。普通版 2～4 人；豪華版共 32 張，新增小丑、刺客、樞機主教、主教等十種角色，2～8 人。" },
-    liarbar: { name: "騙子酒吧", group: "talk", min: 2, songs: false, desc: "每輪一張桌牌（K、Q 或 A），蓋牌說「這些都是桌牌」，下一位可以喊騙子翻牌。說謊被抓或抓錯的人要對自己開槍，六發只有一發子彈，最後活下來的人贏。" },
+    liarbar: { name: "騙子酒吧", group: "talk", min: 2, songs: false, desc: "每輪一張桌牌（K、Q 或 A），玩家蓋牌並宣稱「這些都是桌牌」，下一位玩家可以喊騙子翻開牌。說謊被抓或抓錯的玩家須對自己開槍，六發中只有一發子彈，最後存活的玩家獲勝。" },
     uno: { name: "UNO", group: "cards", min: 2, songs: false, counts: [1, 3, 5], label: "局數", unit: " 局", desc: "同顏色、同數字或同符號即可打出，有禁止、迴轉、+2、萬用 +4（可以選擇是否疊加）；剩 1 張時須點選「UNO!」，被抓到時罰抽 2 張。" },
     halli: { name: "德國心臟病", group: "cards", min: 2, songs: false, counts: [3, 5, 8], label: "遊戲時間", unit: " 分鐘", desc: "玩家輪流翻開水果牌，桌上同一種水果剛好 5 個時搶先按鈴，最快的玩家收取桌上的牌；按錯時須支付每位玩家 1 張。考驗翻牌後的反應速度。" },
-    dice: { name: "吹牛骰", group: "talk", min: 2, songs: false, counts: [3, 4, 5], label: "每人骰子數", unit: " 顆", desc: "每人幾顆骰子只看得到自己的，輪流喊「幾個幾」，不信就開！一點萬用，輸的人少一顆骰子。" },
+    dice: { name: "吹牛骰", group: "talk", min: 2, songs: false, counts: [3, 4, 5], label: "每人骰子數", unit: " 顆", desc: "每位玩家只看得到自己的骰子，輪流喊「幾個幾」，不相信即可開骰。一點萬用，落敗者失去 1 顆骰子。" },
     guess: { name: "猜歌", group: "listen", min: 1, songs: true, counts: [5, 10, 15, 20], label: "題數", unit: " 題", desc: "聽一小段原曲，從選項裡猜出是哪首歌，越快答對分數越高。" },
     timeline: { name: "年代排排站", group: "listen", min: 1, songs: true, counts: [5, 8, 10], label: "排滿幾首獲勝", unit: " 首", desc: "聽歌判斷年代，把歌排進自己的時間軸；排錯的話別人可以花代幣搶走。" },
     hum: { name: "哼唱猜歌", group: "listen", min: 2, songs: true, counts: [1, 2, 3], label: "每人哼幾次", unit: " 次", desc: "輪到的人只能用哼的（或用抽到的注音唱），其他人從選項裡猜是哪首歌，公布答案時會放原曲。" },
     draw: { name: "你畫我猜", group: "draw", min: 2, songs: "maybe", counts: [1, 2, 3], label: "每人畫幾次", unit: " 次", desc: "輪到的人在手機上畫，其他人即時看到筆畫，打字搶答。" },
     telephone: { name: "傳情畫意", group: "draw", min: 3, songs: "maybe", desc: "畫圖、猜字輪流傳下去，最後一起看題目怎麼變得面目全非。" },
-    undercover: { name: "誰是臥底", group: "talk", min: 3, songs: false, counts: [3, 5, 7], label: "局數", unit: " 局", desc: "大家拿到同一個詞，只有臥底不一樣。輪流描述、投票把臥底找出來。" },
+    undercover: { name: "誰是臥底", group: "talk", min: 3, songs: false, counts: [3, 5, 7], label: "局數", unit: " 局", desc: "所有玩家拿到相同的詞，只有臥底的詞不同。玩家輪流描述，並透過投票找出臥底。" },
     fengsheng: { name: "風聲", group: "talk", min: 1, max: 7, seats: [3, 7], songs: false, desc: "每位玩家擁有一個祕密身分：潛伏戰線（紅）、軍情處（藍）或神秘人。玩家輪流傳出情報，情報傳到誰面前，由該玩家決定是否接收；並以試探、鎖定、截獲、識破等功能牌互相攻防。同陣營有玩家接收 3 張自己顏色的情報即獲勝，接收 3 張假情報的玩家死亡。每位玩家選擇一個角色，擁有隨時可用的技能，以及須累積膽量才能使用的絕招；人數不足時可以加入電腦玩家。" },
     evolution: { name: "演化論", group: "cards", min: 1, max: 6, seats: [2, 6], songs: false, desc: "經營自己的物種：從 20 種特性中搭配（搶食、保護色、擬態、毒腺、肉食…），成長、繁衍，在水源區爭取植物，肉食動物還能獵捕其他玩家的物種。吃到的食物、族群數與特性數合計，分數最高的玩家獲勝。人數不足時可以加入電腦玩家。" },
     splendor: { name: "璀璨寶石", group: "cards", min: 1, max: 4, seats: [2, 4], songs: false, desc: "扮演寶石商人：取得寶石、購買發展卡（每張發展卡都提供永久的寶石折扣），條件達成時貴族會來訪。有玩家達到 15 分時，本輪結束後總分最高者獲勝。人數不足時可以加入電腦玩家。" },
@@ -63,7 +63,7 @@
     boss: { name: "我是大老闆", group: "cards", min: 1, max: 6, seats: [3, 6], songs: false, desc: "談判遊戲：錢幣停在哪一筆生意，你就能當老闆去湊齊需要的投資家族，跟提供家族的人談好怎麼分股份。大家用影響卡攪局：派家族去旅行、打家族卡頂替、搶走投資人，或大喊「我是大老闆」搶走生意！錢最多的人贏。人不夠可以加電腦。" },
     island: { name: "禁制之島", group: "cards", min: 1, max: 4, songs: false, coop: true, desc: "合作遊戲：島嶼正在下沉。所有玩家扮演不同專長的探險家，補強淹水的地、交換寶物卡，取得四件寶物後全員回到降落場搭直升機離開。一位玩家也可以操作多個角色。" },
     pandemic: { name: "瘟疫危機", group: "cards", min: 1, max: 4, songs: false, coop: true, desc: "合作遊戲：四種疾病在世界各地擴散。所有玩家扮演醫生、科學家、調度員等專家，搭飛機前往各地治療、建造研究站、收集同色城市卡研發解藥；爆發次數過多或方塊用完即失敗。一位玩家也可以操作多個角色。" },
-    justone: { name: "一字提示", group: "talk", min: 3, songs: false, counts: [7, 10, 13], label: "卡片張數", unit: " 張", desc: "大家同一隊，各寫一個詞當提示讓一個人猜；和別人重複的提示會被抵消。" }
+    justone: { name: "一字提示", group: "talk", min: 3, songs: false, counts: [7, 10, 13], label: "卡片張數", unit: " 張", desc: "所有玩家同一隊，各寫一個詞作為提示讓猜題者猜詞；與他人重複的提示會被抵消。" }
   };
   var MODE_NAME = {}, MODE_DESC = {};
   Object.keys(MODES).forEach(function (k) { MODE_NAME[k] = MODES[k].name; MODE_DESC[k] = MODES[k].desc; });
@@ -1499,28 +1499,28 @@
   // 喊得不夠大時，按鈕先變灰並寫清楚要喊多少，不要等按下去才跳錯誤
   function diceBad(P) {
     var q = diceSel.qty, f = diceSel.face, b = P.bid;
-    if (b && b.qty >= P.total && b.face === 6) return "已經喊到最大了，只能開！";
+    if (b && b.qty >= P.total && b.face === 6) return "已喊到最大，只能開骰";
     if (q > P.total) return "場上只有 " + P.total + " 顆骰子";
-    if (!b) return q < P.minQty ? "第一個人至少要喊 " + P.minQty + " 個" : "";
+    if (!b) return q < P.minQty ? "第一位玩家至少須喊 " + P.minQty + " 個" : "";
     if (q > b.qty || (q === b.qty && f > b.face)) return "";
-    var more = b.qty < P.total ? "按 ＋ 增加數量" : "", big = b.face < 6 ? "選比 " + DIE[b.face] + " 大的點數" : "";
-    return "要喊得比「" + b.qty + " 個 " + DIE[b.face] + "」大：" + (more && big ? more + "，或" + big : more || big);
+    var more = b.qty < P.total ? "點選 ＋ 增加數量" : "", big = b.face < 6 ? "選擇比 " + DIE[b.face] + " 大的點數" : "";
+    return "須喊得比「" + b.qty + " 個 " + DIE[b.face] + "」大：" + (more && big ? more + "，或" + big : more || big);
   }
   function diceView(P) {
     var me = S.me, mine = P.turn === me && P.step === "bid", h = "";
-    h += '<div class="head">' + (P.step === "bid" ? (mine ? "輪到你喊" : N(P.turn) + " 正在想…") : "開骰！") + "</div>";
-    h += '<div class="desc">場上共 ' + P.total + " 顆骰子・" + (P.wild ? "一點萬用（可以當任何點數）" : "已經有人喊過一點，一點不萬用") + "</div>";
+    h += '<div class="head">' + (P.step === "bid" ? (mine ? "輪到你喊" : N(P.turn) + " 正在思考…") : "開骰！") + "</div>";
+    h += '<div class="desc">場上共 ' + P.total + " 顆骰子・" + (P.wild ? "一點萬用（可以當作任何點數）" : "已有玩家喊過一點，一點不再萬用") + "</div>";
     if (P.result) {
       var r = P.result;
       h += '<div class="word-card"><small>' + N(r.opener) + " 開了 " + N(r.bid.by) + " 喊的</small><b>" + r.bid.qty + " 個 " + DIE[r.bid.face] + "</b><small>場上實際有 " + r.count + " 個" + (r.wild ? "（含萬用的一點）" : "") + "</small></div>";
-      h += '<div class="gain">' + N(r.loser) + " 輸了，少一顆骰子</div>";
+      h += '<div class="gain">' + N(r.loser) + " 落敗，失去 1 顆骰子</div>";
       h += '<div class="dice-all">' + P.order.filter(function (id) { return P.allDice[id]; }).map(function (id) {
         return "<div><span>" + N(id) + "</span><b>" + P.allDice[id].map(function (v) { var hit = v === r.bid.face || (r.wild && v === 1); return '<i class="' + (hit ? "hit" : "") + '">' + DIE[v] + "</i>"; }).join("") + "</b></div>";
       }).join("") + "</div>";
       return h + timerBar();
     }
-    h += '<div class="dice-mine"><small>你的骰子（只有你看得到）</small><div>' + (P.myDice.length ? P.myDice.map(function (v) { return "<i>" + DIE[v] + "</i>"; }).join("") : "你已經出局了") + "</div></div>";
-    h += P.bid ? '<div class="word-card"><small>' + N(P.bid.by) + " 喊</small><b>" + P.bid.qty + " 個 " + DIE[P.bid.face] + "</b></div>" : '<div class="desc">還沒有人喊，第一個人至少要喊 ' + P.minQty + " 個</div>";
+    h += '<div class="dice-mine"><small>你的骰子（只有你看得到）</small><div>' + (P.myDice.length ? P.myDice.map(function (v) { return "<i>" + DIE[v] + "</i>"; }).join("") : "你已出局") + "</div></div>";
+    h += P.bid ? '<div class="word-card"><small>' + N(P.bid.by) + " 喊</small><b>" + P.bid.qty + " 個 " + DIE[P.bid.face] + "</b></div>" : '<div class="desc">尚無玩家喊，第一位玩家至少須喊 ' + P.minQty + " 個</div>";
     h += timerBar();
     if (mine) {
       if (!diceSel || diceSel.round !== P.round || diceSel.hist !== P.history.length) { var dd = diceDefault(P); diceSel = { round: P.round, hist: P.history.length, qty: dd.qty, face: dd.face }; }
@@ -1879,7 +1879,7 @@
       sfxPlay("click");
       if (P.shots.some(function (s) { return s.dead; })) setTimeout(function () { sfxPlay("bang"); }, 350);
     }
-    h += '<div class="lb-table">' + lbCard({ t: P.table }, null, "big") + '<div><div class="head" style="margin:0">' + P.table + " 桌</div><div class=\"desc\">" + P.table + " 和 🃏 鬼牌是真話" + (P.devilLive ? "，😈 惡魔牌只能單獨出" : "") + "</div></div></div>";
+    h += '<div class="lb-table">' + lbCard({ t: P.table }, null, "big") + '<div><div class="head" style="margin:0">' + P.table + " 桌</div><div class=\"desc\">" + P.table + " 和 🃏 鬼牌是真話" + (P.devilLive ? "，😈 惡魔牌只能單獨打出" : "") + "</div></div></div>";
     h += '<div class="lb-seats">' + P.order.map(function (id) {
       var dead = P.alive.indexOf(id) < 0;
       return '<div class="lb-seat' + (id === P.turn && P.step === "play" ? " turn" : "") + (dead ? " dead" : "") + '"><div class="nm">' + N(id) + "</div><div>" + (dead ? "💀 出局" : "🂠 " + P.counts[id] + " 張") + '</div><div class="muted small-t">🔫 已扣 ' + P.pulls[id] + " 次</div></div>";
@@ -1888,26 +1888,26 @@
       var R = P.rev;
       h += '<div class="desc">' + N(R.by) + "：「騙子！」翻開 " + N(R.acc) + " 的牌</div>";
       h += '<div class="lb-hand">' + R.cards.map(function (c) { return lbCard(c, null, c.truth ? "truth" : "lie"); }).join("") + "</div>";
-      h += '<div class="gain" style="color:' + (R.devil || R.lie ? "var(--bad)" : "var(--good)") + '">' + (R.devil ? "😈 是惡魔牌！" + R.shooters.map(N).join("、") + " 都要開槍" : R.lie ? N(R.acc) + " 說謊！要開槍" : N(R.acc) + " 說的是真話！" + N(R.by) + " 要開槍") + "</div>";
+      h += '<div class="gain" style="color:' + (R.devil || R.lie ? "var(--bad)" : "var(--good)") + '">' + (R.devil ? "😈 是惡魔牌！" + R.shooters.map(N).join("、") + " 都須開槍" : R.lie ? N(R.acc) + " 說謊，須開槍" : N(R.acc) + " 說的是真話，" + N(R.by) + " 須開槍") + "</div>";
       if (P.shots) h += P.shots.map(function (s) { return '<div class="lb-shot' + (s.dead ? " dead" : "") + '">🔫 ' + N(s.pid) + "（第 " + s.n + " 發）" + (s.dead ? "💥 砰！出局" : "……喀，空包彈") + "</div>"; }).join("");
       else h += '<div class="lb-shot">🔫 ' + R.shooters.map(N).join("、") + " 舉起槍……</div>";
       return h + timerBar();
     }
-    if (P.last) h += '<div class="desc">' + N(P.last.by) + " 蓋了 " + P.last.n + " 張，說都是 " + P.table + "（桌上共 " + P.pileCount + " 張）</div>";
-    else h += '<div class="desc">' + (mine ? "你先出" : N(P.turn) + " 先出") + "，第一手不能喊騙子</div>";
+    if (P.last) h += '<div class="desc">' + N(P.last.by) + " 蓋上 " + P.last.n + " 張，宣稱都是 " + P.table + "（桌上共 " + P.pileCount + " 張）</div>";
+    else h += '<div class="desc">' + (mine ? "你是起始玩家" : N(P.turn) + " 為起始玩家") + "，第一手不能喊騙子</div>";
     h += timerBar();
     var nSel = Object.keys(lbSel).length;
     h += '<div class="muted small-t">你的手牌' + (mine && !P.mustCall ? "（點選 1～3 張）" : "") + "</div>";
     h += '<div class="lb-hand">' + (P.hand.length ? P.hand.map(function (c) {
       var can = mine && !P.mustCall;
       return lbCard(c, can ? 'data-a="lbSel" data-id="' + esc(c.id) + '"' : "disabled", lbSel[c.id] ? "sel" : "");
-    }).join("") : '<div class="muted">沒有牌了，這輪跳過</div>') + "</div>";
+    }).join("") : '<div class="muted">已沒有手牌，本輪跳過</div>') + "</div>";
     if (mine) {
       var btns = "";
-      if (!P.mustCall) btns += '<button class="btn primary" data-a="lbPlay"' + (nSel ? "" : " disabled") + ">蓋牌出 " + (nSel || "") + " 張，說是 " + P.table + "</button>";
+      if (!P.mustCall) btns += '<button class="btn primary" data-a="lbPlay"' + (nSel ? "" : " disabled") + ">蓋牌打出 " + (nSel || "") + " 張，宣稱是 " + P.table + "</button>";
       if (P.canCall) btns += '<button class="btn bad" data-a="lbCall">騙子！</button>';
       h += '<div class="row" style="justify-content:center;margin-top:10px">' + btns + "</div>";
-      if (P.mustCall) h += '<div class="desc">其他人都沒牌了，你只能喊騙子</div>';
+      if (P.mustCall) h += '<div class="desc">其他玩家都已沒有手牌，你只能喊騙子</div>';
     }
     return h;
   }
@@ -1947,37 +1947,37 @@
     var A = P.animals;
     h += '<div class="ck-fronts">' + P.order.map(function (id) {
       var f = P.front[id], items = f.map(function (n, a) { return n ? '<span class="' + (n >= 3 ? "hot" : "") + '">' + A[a].e + "×" + n + "</span>" : ""; }).join("");
-      return '<div class="ck-front' + ((P.step === "give" && id === P.active) || (ch && ch.to === id) ? " turn" : "") + '"><b>' + N(id) + '</b><small>手牌 ' + P.counts[id] + "</small><div>" + (items || '<span class="muted">（還沒收到）</span>') + "</div></div>";
+      return '<div class="ck-front' + ((P.step === "give" && id === P.active) || (ch && ch.to === id) ? " turn" : "") + '"><b>' + N(id) + '</b><small>手牌 ' + P.counts[id] + "</small><div>" + (items || '<span class="muted">（尚未收取）</span>') + "</div></div>";
     }).join("") + "</div>";
     if (P.last && (P.step === "reveal" || S.status === "ended")) {
       var L = P.last;
       h += '<div class="ck-reveal">' + A[L.card].e + '</div><div class="desc">' + N(L.by) + " 猜「" + (L.sayTrue ? "是" : "不是") + A[L.claim].n + "」，翻開是" + A[L.card].n + "</div>";
-      h += '<div class="gain" style="color:' + (L.right ? "var(--good)" : "var(--bad)") + '">' + (L.right ? "猜對了！" : "猜錯了！") + N(L.loser) + " 收下這張</div>";
+      h += '<div class="gain" style="color:' + (L.right ? "var(--good)" : "var(--bad)") + '">' + (L.right ? "猜對，" : "猜錯，") + N(L.loser) + " 收取這張</div>";
       return h + timerBar();
     }
     if (P.step === "give") {
-      if (P.active !== me) return h + '<div class="desc">' + N(P.active) + " 正在挑一張牌交給別人…</div>" + timerBar();
-      h += '<div class="head">輪到你：挑一張牌，說它是什麼，交給一個人</div>' + timerBar();
+      if (P.active !== me) return h + '<div class="desc">' + N(P.active) + " 正在選擇要交給其他玩家的牌…</div>" + timerBar();
+      h += '<div class="head">輪到你：選擇 1 張牌，宣稱它是什麼動物，再交給一位玩家</div>' + timerBar();
       var cnt = {};
       P.hand.forEach(function (a) { cnt[a] = (cnt[a] || 0) + 1; });
-      h += '<div class="muted small-t">挑一張牌</div><div class="ck-pick">' + Object.keys(cnt).map(function (a) { return '<button class="ck-btn' + (String(ckSel.card) === a ? " on" : "") + '" data-a="ckCard" data-v="' + a + '">' + A[a].e + "<small>" + A[a].n + "×" + cnt[a] + "</small></button>"; }).join("") + "</div>";
+      h += '<div class="muted small-t">選擇 1 張牌</div><div class="ck-pick">' + Object.keys(cnt).map(function (a) { return '<button class="ck-btn' + (String(ckSel.card) === a ? " on" : "") + '" data-a="ckCard" data-v="' + a + '">' + A[a].e + "<small>" + A[a].n + "×" + cnt[a] + "</small></button>"; }).join("") + "</div>";
     } else if (ch && ch.to === me) {
-      h += '<div class="head">' + N(ch.from) + " 交給你一張牌：「這是" + A[ch.claim].e + A[ch.claim].n + "」</div>" + timerBar();
+      h += '<div class="head">' + N(ch.from) + " 交給你 1 張牌：「這是" + A[ch.claim].e + A[ch.claim].n + "」</div>" + timerBar();
       if (!ch.peeked) {
         h += '<div class="row" style="justify-content:center"><button class="btn good" data-a="ckGuess" data-v="1">是' + A[ch.claim].n + '</button><button class="btn bad" data-a="ckGuess" data-v="0">不是' + A[ch.claim].n + "</button></div>";
-        if (P.canPass) h += '<p style="text-align:center"><button class="btn ghost small" data-a="ckPeek">偷看，再傳給別人</button></p>';
+        if (P.canPass) h += '<p style="text-align:center"><button class="btn ghost small" data-a="ckPeek">查看後傳給其他玩家</button></p>';
         return h;
       }
-      h += '<div class="ck-reveal">' + (ch.card != null ? A[ch.card].e : "？") + '</div><div class="desc">偷看了！這張其實是' + (ch.card != null ? A[ch.card].n : "？") + "。要傳給誰、說它是什麼？</div>";
+      h += '<div class="ck-reveal">' + (ch.card != null ? A[ch.card].e : "？") + '</div><div class="desc">已查看，這張其實是' + (ch.card != null ? A[ch.card].n : "？") + "。請選擇要傳給誰，並宣稱它是什麼。</div>";
     } else {
-      h += '<div class="desc">' + N(ch.from) + " 把一張牌交給 " + N(ch.to) + "：「這是" + A[ch.claim].e + A[ch.claim].n + "」" + (ch.card != null ? "（你看過：其實是" + A[ch.card].e + A[ch.card].n + "）" : "") + "</div>";
+      h += '<div class="desc">' + N(ch.from) + " 將 1 張牌交給 " + N(ch.to) + "：「這是" + A[ch.claim].e + A[ch.claim].n + "」" + (ch.card != null ? "（你已查看：其實是" + A[ch.card].e + A[ch.card].n + "）" : "") + "</div>";
       return h + timerBar();
     }
     var targets = P.step === "give" ? P.order.filter(function (id) { return id !== me; }) : P.passTo;
-    h += '<div class="muted small-t">說它是</div><div class="ck-pick">' + A.map(function (x, a) { return '<button class="ck-btn' + (ckSel.claim === a ? " on" : "") + '" data-a="ckClaim" data-v="' + a + '">' + x.e + "<small>" + x.n + "</small></button>"; }).join("") + "</div>";
+    h += '<div class="muted small-t">宣稱是</div><div class="ck-pick">' + A.map(function (x, a) { return '<button class="ck-btn' + (ckSel.claim === a ? " on" : "") + '" data-a="ckClaim" data-v="' + a + '">' + x.e + "<small>" + x.n + "</small></button>"; }).join("") + "</div>";
     h += '<div class="muted small-t">交給</div><div class="seg wrap">' + targets.map(function (id) { return '<button data-a="ckTo" data-id="' + id + '" class="' + (ckSel.to === id ? "on" : "") + '">' + N(id) + "</button>"; }).join("") + "</div>";
     var ready = (P.step !== "give" || ckSel.card != null) && ckSel.claim != null && ckSel.to;
-    h += '<div class="row" style="justify-content:center;margin-top:10px"><button class="btn primary" data-a="ckSend"' + (ready ? "" : " disabled") + ">" + (P.step === "give" ? "交出去" : "傳出去") + "</button></div>";
+    h += '<div class="row" style="justify-content:center;margin-top:10px"><button class="btn primary" data-a="ckSend"' + (ready ? "" : " disabled") + ">" + (P.step === "give" ? "確認" : "確認") + "</button></div>";
     return h;
   }
 
@@ -2664,36 +2664,36 @@
   function undercoverView(P) {
     var me = S.me, alive = P.alive.indexOf(me) >= 0, h = "";
     h += '<div class="head">第 ' + P.game + " 局・第 " + P.round + ' 輪</div>';
-    h += '<div class="word-card"><small>你的詞</small><b>' + esc(P.myWord) + "</b><small>大家拿到的詞一樣，只有臥底不一樣；你不知道自己是不是臥底</small></div>";
+    h += '<div class="word-card"><small>你的詞</small><b>' + esc(P.myWord) + "</b><small>所有玩家拿到相同的詞，只有臥底的詞不同；你不知道自己是否為臥底</small></div>";
     if (P.result) {
       var r = P.result;
-      h += '<div class="gain">' + (r.result === "civ" ? "好人獲勝！" : r.result === "spyguess" ? "臥底猜中翻盤！" : "臥底獲勝！") + "</div>";
-      h += '<div class="desc">臥底是 <b>' + N(r.spy) + "</b>。大家的詞是「" + esc(r.civ) + "」，臥底的詞是「" + esc(r.spyWord) + "」" + (r.guess ? "。臥底猜「" + esc(r.guess) + "」" : "") + "</div>";
+      h += '<div class="gain">' + (r.result === "civ" ? "好人獲勝" : r.result === "spyguess" ? "臥底猜中翻盤" : "臥底獲勝") + "</div>";
+      h += '<div class="desc">臥底是 <b>' + N(r.spy) + "</b>。其他玩家的詞是「" + esc(r.civ) + "」，臥底的詞是「" + esc(r.spyWord) + "」" + (r.guess ? "。臥底猜「" + esc(r.guess) + "」" : "") + "</div>";
       return h + timerBar() + ucHistory(P);
     }
-    if (!alive) h += '<div class="desc">你已經出局了，可以繼續看大家怎麼說。</div>';
+    if (!alive) h += '<div class="desc">你已出局，可以繼續觀看其他玩家的描述。</div>';
     if (P.step === "describe") {
       h += timerBar();
-      if (alive && !P.myDesc) h += '<div class="desc">用一句話描述你的詞，不能直接說出來。</div><div class="row"><input id="ucText" class="field grow" style="margin:0" maxlength="30" placeholder="例如：早餐常常喝"><button class="btn primary" data-a="ucDesc">送出</button></div>';
+      if (alive && !P.myDesc) h += '<div class="desc">以一句話描述你的詞，不能直接說出。</div><div class="row"><input id="ucText" class="field grow" style="margin:0" maxlength="30" placeholder="例如：早餐常常喝"><button class="btn primary" data-a="ucDesc">送出</button></div>';
       else if (alive) h += '<div class="desc">你說：「' + esc(P.myDesc) + "」</div>";
       h += '<div class="desc">已送出 ' + P.submitted.length + " / " + P.alive.length + " 人</div>";
     } else if (P.step === "vote") {
-      h += timerBar() + '<div class="desc">' + (alive && !P.myVote ? "誰最可疑？投他出局：" : alive ? "你投了 " + N(P.myVote) + "，等其他人…" : "大家正在投票…") + "</div>";
+      h += timerBar() + '<div class="desc">' + (alive && !P.myVote ? "投票選出要出局的玩家：" : alive ? "你投了 " + N(P.myVote) + "，等待其他玩家…" : "所有玩家正在投票…") + "</div>";
       h += '<div class="opts">' + P.alive.map(function (id) {
         var can = alive && !P.myVote && id !== me;
         return '<button class="opt' + (P.myVote === id ? " picked" : "") + '" ' + (can ? 'data-a="ucVote" data-id="' + id + '"' : "disabled") + '><span><div class="ti">' + N(id) + '</div><div class="ar">' + esc((P.curDesc || {})[id] || "") + "</div></span></button>";
       }).join("") + "</div>";
     } else if (P.step === "spyguess") {
       h += timerBar();
-      if (P.iAmSpyOut) h += '<div class="desc">你就是臥底！最後一次機會：猜猜大家拿到的詞是什麼？</div><div class="row"><input id="ucGuess" class="field grow" style="margin:0" maxlength="20" placeholder="大家的詞"><button class="btn primary" data-a="ucGuess">猜</button></div>';
-      else h += '<div class="desc">臥底被抓到了！他正在猜大家的詞，猜中就翻盤…</div>';
+      if (P.iAmSpyOut) h += '<div class="desc">你是臥底。最後一次機會：猜測其他玩家拿到的詞。</div><div class="row"><input id="ucGuess" class="field grow" style="margin:0" maxlength="20" placeholder="大家的詞"><button class="btn primary" data-a="ucGuess">猜</button></div>';
+      else h += '<div class="desc">臥底已被抓到，正在猜測其他玩家的詞，猜中即翻盤…</div>';
     }
     return h + ucHistory(P);
   }
   function ucHistory(P) {
     var rows = P.history.filter(function (x) { return x.desc; });
     if (!rows.length) return "";
-    return '<details class="card" open><summary>大家說過的話</summary>' + rows.slice().reverse().map(function (x) {
+    return '<details class="card" open><summary>所有玩家的描述</summary>' + rows.slice().reverse().map(function (x) {
       return '<div class="uc-round"><b>第 ' + x.round + " 輪</b>" + Object.keys(x.desc).map(function (id) { return "<div>" + N(id) + "：" + esc(x.desc[id]) + "</div>"; }).join("") + (x.out ? '<div class="muted">→ ' + N(x.out) + " 出局</div>" : x.out === null && x.desc ? "" : "") + "</div>";
     }).join("") + "</details>";
   }
@@ -2702,34 +2702,34 @@
   var JO_RATING = [[13, "完美！"], [12, "太強了，大家默契滿分"], [11, "很厲害"], [9, "表現不錯"], [7, "還算可以"], [4, "再接再厲"], [0, "下次一定更好"]];
   function justoneView(P) {
     var me = S.me, guesser = P.guesser === me, h = "";
-    h += '<div class="head">' + (guesser ? "這張換你猜" : "幫 " + N(P.guesser) + " 猜出這個詞") + '</div><div class="desc">大家同一隊：目前答對 ' + P.score + " 張，第 " + Math.min(P.total, P.done + 1) + " / " + P.total + " 張</div>";
+    h += '<div class="head">' + (guesser ? "輪到你猜題" : "幫 " + N(P.guesser) + " 猜出這個詞") + '</div><div class="desc">所有玩家同一隊：目前答對 ' + P.score + " 張，第 " + Math.min(P.total, P.done + 1) + " / " + P.total + " 張</div>";
     if (P.outcome) {
       h += '<div class="word-card"><small>答案</small><b>' + esc(P.word) + "</b></div>";
-      h += '<div class="gain">' + (P.outcome === "right" ? (P.fixed ? "改判算對！" : "猜對了！") : P.outcome === "skip" ? "跳過這張" : "猜錯了（猜「" + esc(P.guess) + "」），多丟一張卡") + "</div>";
-      if (P.outcome === "wrong" && !guesser && !P.fixed) h += '<p><button class="btn small" data-a="joFix">其實意思一樣，算對</button></p>';
+      h += '<div class="gain">' + (P.outcome === "right" ? (P.fixed ? "改判為正確" : "猜對了") : P.outcome === "skip" ? "跳過這張" : "猜錯（猜「" + esc(P.guess) + "」），多棄置 1 張卡") + "</div>";
+      if (P.outcome === "wrong" && !guesser && !P.fixed) h += '<p><button class="btn small" data-a="joFix">意思相同，判定為正確</button></p>';
       return h + joClues(P, false) + timerBar();
     }
     if (guesser) {
-      if (P.step === "clue") h += '<div class="desc">大家正在想提示（' + P.submitted.length + " 人寫好了）…</div>" + timerBar();
-      else if (P.step === "check") h += '<div class="desc">大家正在檢查提示，重複的會被拿掉…</div>' + timerBar();
+      if (P.step === "clue") h += '<div class="desc">所有玩家正在思考提示（已完成 ' + P.submitted.length + " 人）…</div>" + timerBar();
+      else if (P.step === "check") h += '<div class="desc">所有玩家正在檢查提示，重複的提示會被移除…</div>' + timerBar();
       else {
-        h += '<div class="desc">看提示猜出這個詞' + (P.hiddenCount ? "（有 " + P.hiddenCount + " 個提示被抵消了）" : "") + "：</div>" + joClues(P, false) + timerBar();
+        h += '<div class="desc">依提示猜出這個詞' + (P.hiddenCount ? "（有 " + P.hiddenCount + " 個提示被抵消）" : "") + "：</div>" + joClues(P, false) + timerBar();
         h += '<div class="row"><input id="joGuess" class="field grow" style="margin:0" maxlength="20" placeholder="你的答案"><button class="btn primary" data-a="joGuess">猜</button><button class="btn ghost" data-a="joSkip">跳過</button></div>';
-        h += '<div class="muted small-t">猜錯會多丟一張卡；沒把握可以跳過。</div>';
+        h += '<div class="muted small-t">猜錯會多棄置 1 張卡；沒有把握時可以跳過。</div>';
       }
       return h;
     }
-    h += '<div class="word-card"><small>要讓他猜的詞</small><b>' + esc(P.word) + "</b></div>";
+    h += '<div class="word-card"><small>猜題者要猜的詞</small><b>' + esc(P.word) + "</b></div>";
     if (P.step === "clue") {
       h += timerBar();
       if (!P.mine) {
-        h += '<div class="desc">寫 ' + P.perGiver + " 個提示，每個只能是一個詞，不能用到答案裡的字；和別人一樣的提示會被抵消。</div>";
-        h += '<div class="row"><input id="jo0" class="field grow" style="margin:0" maxlength="10" placeholder="提示一">' + (P.perGiver > 1 ? '<input id="jo1" class="field grow" style="margin:0" maxlength="10" placeholder="提示二">' : "") + '<button class="btn primary" data-a="joClue">送出</button></div>';
-      } else h += '<div class="desc">你的提示：' + P.mine.map(esc).join("、") + "，等其他人（" + P.submitted.length + " 人寫好了）…</div>";
+        h += '<div class="desc">寫下 ' + P.perGiver + " 個提示，每個提示只能是一個詞，不能使用答案中的字；與他人相同的提示會被抵消。</div>";
+        h += '<div class="row"><input id="jo0" class="field grow" style="margin:0" maxlength="10" placeholder="提示一">' + (P.perGiver > 1 ? '<input id="jo1" class="field grow" style="margin:0" maxlength="10" placeholder="提示二">' : "") + '<button class="btn primary" data-a="joClue">確認</button></div>';
+      } else h += '<div class="desc">你的提示：' + P.mine.map(esc).join("、") + "，等待其他玩家（已完成 " + P.submitted.length + " 人）…</div>";
     } else if (P.step === "check") {
-      h += '<div class="desc">檢查提示：紅色的會被拿掉。意思太像、同音的也可以點一下拿掉。</div>' + joClues(P, true) + timerBar();
-      h += P.confirmed.indexOf(me) >= 0 ? '<div class="desc">已確認，等其他人…</div>' : '<p><button class="btn primary" data-a="joReady">確認，給他猜</button></p>';
-    } else h += '<div class="desc">' + N(P.guesser) + " 正在猜…</div>" + joClues(P, false) + timerBar();
+      h += '<div class="desc">檢查提示：紅色的提示會被移除。意思過於相近或同音的提示也可以點選移除。</div>' + joClues(P, true) + timerBar();
+      h += P.confirmed.indexOf(me) >= 0 ? '<div class="desc">已確認，等待其他玩家…</div>' : '<p><button class="btn primary" data-a="joReady">確認</button></p>';
+    } else h += '<div class="desc">' + N(P.guesser) + " 正在猜題…</div>" + joClues(P, false) + timerBar();
     return h;
   }
   function joClues(P, editable) {

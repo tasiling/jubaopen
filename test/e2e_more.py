@@ -56,13 +56,13 @@ with sync_playwright() as pw:
     for p in ps: p.wait_for_selector(".dice-mine", timeout=8000)
     check(all(p.locator(".dice-mine div svg.ic").count() == 5 for p in ps), "吹牛骰：每人看到自己的五顆骰子")
     t = [p for p in ps if p.locator("[data-a=dBid]").count()][0]
-    check("至少要喊 3 個" in t.inner_text("#app"), "吹牛骰：提示第一個人至少喊幾個")
+    check("至少須喊 3 個" in t.inner_text("#app"), "吹牛骰：提示第一個人至少喊幾個")
     t.screenshot(path=SHOTS + "m_dice_bid.png", full_page=True)
     t.click("[data-a=dQty][data-v='1']"); t.click("[data-a=dFace][data-v='5']"); t.click("[data-a=dBid]")
     check(wait_for(lambda: any(p.locator("[data-a=dOpen]").count() for p in ps if p is not t)), "吹牛骰：換下一位，可以開")
     nx = [p for p in ps if p.locator("[data-a=dOpen]").count()][0]
     nx.click("[data-a=dOpen]")
-    check(wait_for(lambda: a.locator(".dice-all").count() == 1 and "少一顆骰子" in a.inner_text("#app")), "吹牛骰：開了之後公布全部骰子和輸家")
+    check(wait_for(lambda: a.locator(".dice-all").count() == 1 and "失去 1 顆骰子" in a.inner_text("#app")), "吹牛骰：開了之後公布全部骰子和輸家")
     a.screenshot(path=SHOTS + "m_dice_open.png", full_page=True)
     for p in ps: p.close()
 

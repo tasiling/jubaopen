@@ -232,8 +232,8 @@
       ms.total = Math.max(1, Math.min(9, Number(room.settings.questions) || 3));
       ms.game = 0;
       ms.pairs = shuffle(UC_WORDS.slice());
-      room.addLog("誰是臥底開始！共 " + ms.total + " 局");
-      bannerOf(room, "誰是臥底", "大家拿到的詞一樣，只有臥底的不一樣");
+      room.addLog("誰是臥底開始。共 " + ms.total + " 局");
+      bannerOf(room, "誰是臥底", "所有玩家拿到相同的詞，只有臥底的詞不同。");
       this.newGame(room);
     },
     newGame: function (room) {
@@ -250,7 +250,7 @@
       ms.history = [];
       ms.out = [];
       ms.result = null;
-      room.addLog("第 " + ms.game + " 局：每個人看自己的詞，不知道誰是臥底");
+      room.addLog("第 " + ms.game + " 局：每位玩家查看自己的詞，無人知道誰是臥底");
       this.newRound(room);
     },
     newRound: function (room) {
@@ -265,29 +265,29 @@
     act: function (room, pid, a, d) {
       var ms = room.ms;
       if (a === "describe") {
-        if (ms.step !== "describe") fail("現在不是描述的時間");
-        if (ms.alive.indexOf(pid) < 0) fail("你已經出局了");
+        if (ms.step !== "describe") fail("目前不是描述階段");
+        if (ms.alive.indexOf(pid) < 0) fail("你已出局");
         var t = cleanText(d.text, 30);
         if (!t) fail("請輸入描述");
         var w = this.wordOf(ms, pid);
-        if (norm(t).indexOf(norm(w)) >= 0) fail("描述裡不能直接說出你的詞");
+        if (norm(t).indexOf(norm(w)) >= 0) fail("描述中不能直接說出你的詞");
         ms.desc[pid] = t;
         var left = ms.alive.filter(function (id) { var p = room.player(id); return p && p.connected !== false && !ms.desc[id]; });
         if (!left.length) this.toVote(room);
         return;
       }
       if (a === "vote") {
-        if (ms.step !== "vote") fail("現在不是投票時間");
-        if (ms.alive.indexOf(pid) < 0) fail("你已經出局了");
-        if (ms.votes[pid]) fail("你已經投過了");
-        if (ms.alive.indexOf(d.target) < 0 || d.target === pid) fail("請選一位還在場上的其他玩家");
+        if (ms.step !== "vote") fail("目前不是投票階段");
+        if (ms.alive.indexOf(pid) < 0) fail("你已出局");
+        if (ms.votes[pid]) fail("你已投過票");
+        if (ms.alive.indexOf(d.target) < 0 || d.target === pid) fail("請選擇一位仍在場上的其他玩家");
         ms.votes[pid] = d.target;
         var waiting = ms.alive.filter(function (id) { var p = room.player(id); return p && p.connected !== false && !ms.votes[id]; });
         if (!waiting.length) this.tally(room);
         return;
       }
       if (a === "guess") {
-        if (ms.step !== "spyguess" || pid !== ms.spy) fail("現在不能猜");
+        if (ms.step !== "spyguess" || pid !== ms.spy) fail("目前無法猜測");
         var g = cleanText(d.text, 20);
         if (!g) fail("請輸入你猜的詞");
         ms.spyGuess = g;
@@ -309,7 +309,7 @@
       for (var id in count) { if (count[id] > max) { max = count[id]; top = [id]; } else if (count[id] === max) top.push(id); }
       ms.history[ms.history.length - 1].votes = ms.votes;
       if (top.length !== 1) {
-        room.addLog(max ? "平票，這輪沒有人出局" : "沒有人投票，這輪沒有人出局");
+        room.addLog(max ? "平票，本輪無人出局" : "無人投票，本輪無人出局");
         ms.history[ms.history.length - 1].out = null;
         return this.newRound(room);
       }
@@ -318,11 +318,11 @@
       ms.out.push(out);
       ms.history[ms.history.length - 1].out = out;
       if (out === ms.spy) {
-        room.addLog(name(room, out) + " 被投出局了，他就是臥底！臥底還有一次機會猜大家的詞");
+        room.addLog(name(room, out) + " 被投票出局，他就是臥底。臥底還有一次機會猜測其他玩家的詞");
         ms.step = "spyguess";
         return room.setTimer(UC.guess * 1000, "p_guess");
       }
-      room.addLog(name(room, out) + " 被投出局了，可惜他不是臥底");
+      room.addLog(name(room, out) + " 被投票出局，他不是臥底");
       if (ms.alive.length <= 2) return this.endGame(room, "spy");
       this.newRound(room);
     },
@@ -332,15 +332,15 @@
       ms.step = "reveal";
       if (result === "civ") {
         room.players.forEach(function (p) { if (p.id !== ms.spy) addScore(room, p.id, 2); });
-        room.addLog("好人獲勝！臥底是 " + name(room, ms.spy) + "（大家的詞：" + ms.words.civ + "，臥底的詞：" + ms.words.spy + "）");
+        room.addLog("好人獲勝。臥底是 " + name(room, ms.spy) + "（其他玩家的詞：" + ms.words.civ + "，臥底的詞：" + ms.words.spy + "）");
       } else if (result === "spyguess") {
         addScore(room, ms.spy, 3);
-        room.addLog("臥底 " + name(room, ms.spy) + " 猜中了「" + ms.words.civ + "」，翻盤獲勝！");
+        room.addLog("臥底 " + name(room, ms.spy) + " 猜中了「" + ms.words.civ + "」，翻盤獲勝");
       } else {
         addScore(room, ms.spy, 4);
-        room.addLog("臥底 " + name(room, ms.spy) + " 撐到最後，臥底獲勝！（大家的詞：" + ms.words.civ + "，臥底的詞：" + ms.words.spy + "）");
+        room.addLog("臥底 " + name(room, ms.spy) + " 留到最後，臥底獲勝（其他玩家的詞：" + ms.words.civ + "，臥底的詞：" + ms.words.spy + "）");
       }
-      if (ms.game >= ms.total) { room.clearTimer(); return finish(room, "全部 " + ms.total + " 局結束！"); }
+      if (ms.game >= ms.total) { room.clearTimer(); return finish(room, "全部 " + ms.total + " 局結束"); }
       room.setTimer(UC.reveal * 1000, "p_next");
     },
     timer: function (room, kind) {
@@ -401,8 +401,8 @@
       ms.done = 0;
       ms.turn = -1;
       ms.log = [];
-      room.addLog("一字提示開始！大家同一隊，共 " + ms.total + " 張卡");
-      bannerOf(room, "一字提示", "給一個字的提示讓他猜，和別人重複的提示會被抵消");
+      room.addLog("一字提示開始。所有玩家同一隊，共 " + ms.total + " 張卡");
+      bannerOf(room, "一字提示", "每位玩家寫下一個提示讓猜題者猜詞，與他人重複的提示會被抵消。");
       this.next(room);
     },
     perGiver: function (room) { return room.players.length <= 4 ? 2 : 1; },
@@ -437,47 +437,47 @@
     act: function (room, pid, a, d) {
       var ms = room.ms, self = this, isGiver = pid !== ms.guesser;
       if (a === "clue") {
-        if (ms.step !== "clue" || !isGiver) fail("現在不是你寫提示的時候");
+        if (ms.step !== "clue" || !isGiver) fail("目前不是你寫提示的階段");
         var n = this.perGiver(room), list = [];
         for (var i = 0; i < n; i++) {
           var c = cleanText(d["c" + i], 10).replace(/\s/g, "");
           if (!c) fail(n > 1 ? "請寫滿 " + n + " 個提示" : "請寫一個提示");
           list.push(c);
         }
-        if (n > 1 && sameWord(list[0], list[1])) fail("你的兩個提示不能一樣");
+        if (n > 1 && sameWord(list[0], list[1])) fail("你的兩個提示不能相同");
         ms.clues[pid] = list;
         var left = this.givers(room).filter(function (p) { return p.connected !== false && !ms.clues[p.id]; });
         if (!left.length) this.toCheck(room);
         return;
       }
       if (a === "toggle") {
-        if (ms.step !== "check" || !isGiver) fail("現在不能調整");
+        if (ms.step !== "check" || !isGiver) fail("目前無法調整");
         var key = String(d.key || "");
         if (!/^[^:]+:\d$/.test(key) || !ms.clues[key.split(":")[0]]) fail("沒有這個提示");
-        if (ms.cancel[key]) delete ms.cancel[key]; else ms.cancel[key] = "大家覺得不算";
+        if (ms.cancel[key]) delete ms.cancel[key]; else ms.cancel[key] = "經判定不計入";
         return;
       }
       if (a === "ready") {
-        if (ms.step !== "check" || !isGiver) fail("現在不能確認");
+        if (ms.step !== "check" || !isGiver) fail("目前無法確認");
         ms.confirmed[pid] = true;
         var notYet = this.givers(room).filter(function (p) { return p.connected !== false && !ms.confirmed[p.id]; });
         if (!notYet.length) this.toGuess(room);
         return;
       }
       if (a === "guess" || a === "skip") {
-        if (ms.step !== "guess" || pid !== ms.guesser) fail("現在不是你猜的時候");
+        if (ms.step !== "guess" || pid !== ms.guesser) fail("目前不是你猜題的階段");
         if (a === "skip") return this.resolve(room, "skip", null);
         var g = cleanText(d.text, 20);
         if (!g) fail("請輸入答案");
         return this.resolve(room, sameWord(g, ms.word) ? "right" : "wrong", g);
       }
       if (a === "fix") {
-        if (ms.step !== "reveal" || !isGiver || ms.outcome !== "wrong" || ms.fixed) fail("現在不能改判");
+        if (ms.step !== "reveal" || !isGiver || ms.outcome !== "wrong" || ms.fixed) fail("目前無法改判");
         ms.fixed = true;
         ms.outcome = "right";
         ms.score++;
         if (ms.lostNext) { ms.deck.unshift(ms.lostNext); ms.lostNext = null; ms.done--; }
-        room.addLog(name(room, pid) + " 判定這個答案算對！");
+        room.addLog(name(room, pid) + " 判定此答案正確");
         return;
       }
       fail("無效的操作");
@@ -503,7 +503,7 @@
       if (outcome === "right") { ms.score++; room.addLog(name(room, ms.guesser) + " 猜對了「" + ms.word + "」！"); }
       else if (outcome === "skip") room.addLog(name(room, ms.guesser) + " 選擇跳過，答案是「" + ms.word + "」");
       else {
-        room.addLog(name(room, ms.guesser) + " 猜「" + g + "」，答案是「" + ms.word + "」，還要多丟掉一張卡");
+        room.addLog(name(room, ms.guesser) + " 猜「" + g + "」，答案是「" + ms.word + "」，須多棄置 1 張卡");
         if (ms.deck.length) { ms.lostNext = ms.deck.shift(); ms.done++; }
       }
       ms.log.push({ word: ms.word, guesser: ms.guesser, outcome: outcome });
@@ -513,7 +513,7 @@
     end: function (room) {
       var ms = room.ms;
       room.players.forEach(function (p) { room.scores[p.id] = ms.score; });
-      finish(room, "全部結束！大家一起猜對 " + ms.score + " / " + ms.total + " 張");
+      finish(room, "遊戲結束，所有玩家共猜對 " + ms.score + " / " + ms.total + " 張");
       room.winnerId = null;
     },
     timer: function (room, kind) {
@@ -1094,8 +1094,8 @@
       ms.round = 0;
       ms.starter = ms.order[0];
       ms.out = [];
-      room.addLog("吹牛骰開始！每人 " + n + " 顆骰子，一點可以當任何點數");
-      bannerOf(room, "吹牛骰", "喊「幾個幾」，不信就開！一點是萬用的");
+      room.addLog("吹牛骰開始。每位玩家 " + n + " 顆骰子，一點可以當作任何點數");
+      bannerOf(room, "吹牛骰", "輪流喊「幾個幾」，不相信即可開骰；一點為萬用點數。");
       this.newRound(room);
     },
     alive: function (ms) { return ms.order.filter(function (id) { return ms.count[id] > 0; }); },
@@ -1122,15 +1122,15 @@
     next: function (ms, id) { var a = this.alive(ms), i = a.indexOf(id); return a[(i + 1) % a.length]; },
     validBid: function (room, qty, face) {
       var ms = room.ms, b = ms.bid;
-      if (!(face >= 1 && face <= 6) || !(qty >= 1)) return "請選數量和點數";
+      if (!(face >= 1 && face <= 6) || !(qty >= 1)) return "請選擇數量和點數";
       if (qty > this.total(ms)) return "場上只有 " + this.total(ms) + " 顆骰子";
-      if (!b) return qty < this.minQty(room) ? "第一個人至少要喊 " + this.minQty(room) + " 個" : null;
+      if (!b) return qty < this.minQty(room) ? "第一位玩家至少須喊 " + this.minQty(room) + " 個" : null;
       if (qty > b.qty || (qty === b.qty && face > b.face)) return null;
-      return "要喊得比「" + b.qty + " 個 " + b.face + "」更大：數量更多，或數量一樣但點數更大";
+      return "須喊得比「" + b.qty + " 個 " + b.face + "」更大：數量更多，或數量相同但點數更大";
     },
     act: function (room, pid, a, d) {
       var ms = room.ms;
-      if (ms.step !== "bid") fail("現在不能喊");
+      if (ms.step !== "bid") fail("目前不能喊");
       if (pid !== ms.turn) fail("尚未輪到你");
       if (a === "bid") {
         var qty = Math.floor(Number(d.qty)), face = Math.floor(Number(d.face));
@@ -1143,7 +1143,7 @@
         return room.setTimer(DICE.turn * 1000, "p_turn");
       }
       if (a === "open") {
-        if (!ms.bid) fail("還沒有人喊，不能開");
+        if (!ms.bid) fail("尚無玩家喊，不能開");
         return this.open(room, pid);
       }
       fail("無效的操作");
@@ -1156,11 +1156,11 @@
       room.scores[loser] = ms.count[loser];
       ms.result = { opener: pid, bid: b, count: cnt, wild: wild, loser: loser };
       ms.step = "reveal";
-      room.addLog(name(room, pid) + " 開了「" + b.qty + " 個 " + b.face + "」！場上有 " + cnt + " 個" + (wild ? "（含萬用的一點）" : "") + "，" + name(room, loser) + " 少一顆骰子");
-      if (ms.count[loser] === 0) { ms.out.push(loser); room.addLog(name(room, loser) + " 的骰子用完了，出局！"); }
+      room.addLog(name(room, pid) + " 開了「" + b.qty + " 個 " + b.face + "」：場上有 " + cnt + " 個" + (wild ? "（含萬用的一點）" : "") + "，" + name(room, loser) + " 失去 1 顆骰子");
+      if (ms.count[loser] === 0) { ms.out.push(loser); room.addLog(name(room, loser) + " 的骰子已用完，出局"); }
       ms.starter = ms.count[loser] > 0 ? loser : this.next(ms, loser);
       var alive = this.alive(ms);
-      if (alive.length <= 1) { room.clearTimer(); return finish(room, name(room, alive[0]) + " 撐到最後，獲勝！"); }
+      if (alive.length <= 1) { room.clearTimer(); return finish(room, name(room, alive[0]) + " 留到最後，獲勝"); }
       room.setTimer(DICE.reveal * 1000, "p_next");
     },
     timer: function (room, kind) {
@@ -2461,8 +2461,8 @@
       ms.order.forEach(function (id) { ms.gun[id] = { bullet: Math.floor(Math.random() * 6), pulls: 0 }; room.scores[id] = 0; });
       ms.devilOn = room.settings.liarDevil === "on";
       ms.round = 0; ms.deaths = 0; ms.shotSeq = 0;
-      room.addLog("騙子酒吧開始！每人一把六發的槍，裡面只有一發子彈" + (ms.devilOn ? "（有惡魔牌）" : ""));
-      bannerOf(room, "騙子酒吧", "蓋牌說謊，或抓別人說謊！被抓到的人要開槍");
+      room.addLog("騙子酒吧開始。每位玩家持有一把六發的槍，其中只有一發子彈" + (ms.devilOn ? "（有惡魔牌）" : ""));
+      bannerOf(room, "騙子酒吧", "蓋牌宣稱或揭穿謊言；說謊被抓到或抓錯人的玩家須對自己開槍。");
       this.newRound(room, ms.order[0]);
     },
     newRound: function (room, starter) {
@@ -2493,19 +2493,19 @@
     },
     act: function (room, pid, a, d) {
       var ms = room.ms;
-      if (ms.step !== "play") fail("等一下");
+      if (ms.step !== "play") fail("請稍候");
       if (pid !== ms.turn) fail("尚未輪到你");
       if (a === "play") {
-        if (ms.mustCall) fail("其他人都沒牌了，你只能喊騙子");
+        if (ms.mustCall) fail("其他玩家都已沒有手牌，你只能喊騙子");
         var ids = String(d.cards || "").split(",").filter(Boolean), hand = ms.hands[pid], self = this;
-        if (ids.length < 1 || ids.length > 3) fail("一次出 1 到 3 張");
+        if (ids.length < 1 || ids.length > 3) fail("每次打出 1～3 張");
         var cards = ids.map(function (id) { var c = hand.filter(function (x) { return x.id === id; })[0]; if (!c) fail("你沒有這張牌"); return c; });
-        if (cards.length > 1 && cards.some(function (c) { return self.isDevil(ms, c); })) fail("惡魔牌只能單獨出");
+        if (cards.length > 1 && cards.some(function (c) { return self.isDevil(ms, c); })) fail("惡魔牌只能單獨打出");
         ms.hands[pid] = hand.filter(function (x) { return ids.indexOf(x.id) < 0; });
         ms.last = { by: pid, cards: cards };
         ms.pileCount += cards.length;
         ms.first = false;
-        room.addLog(name(room, pid) + " 蓋了 " + cards.length + " 張，說都是 " + LB_NAME[ms.table]);
+        room.addLog(name(room, pid) + " 蓋上 " + cards.length + " 張，宣稱都是 " + LB_NAME[ms.table]);
         // 下一位：還有牌的人；如果只剩一個人有牌（或大家都沒牌了），輪到的人一定要喊騙子
         var holders = ms.alive.filter(function (id) { return ms.hands[id].length; });
         var nx = this.after(ms, pid, true);
@@ -2515,7 +2515,7 @@
         return room.setTimer(LB.turn * 1000, "p_turn");
       }
       if (a === "call") {
-        if (ms.first || !ms.last) fail("這輪還沒有人出牌");
+        if (ms.first || !ms.last) fail("本輪尚無玩家出牌");
         return this.call(room, pid);
       }
       fail("無效的操作");
@@ -2543,7 +2543,7 @@
           ms.deaths++;
           room.scores[id] = ms.deaths;
         }
-        room.addLog("🔫 " + name(room, id) + " 扣下板機（第 " + g.pulls + " 發）…" + (dead ? "砰！出局" : "喀，空包彈"));
+        room.addLog("🔫 " + name(room, id) + " 扣下扳機（第 " + g.pulls + " 發）…" + (dead ? "砰！出局" : "喀，空包彈"));
         return { pid: id, n: g.pulls, dead: dead };
       });
       ms.step = "shot";
@@ -2551,7 +2551,7 @@
         var w = ms.alive[0];
         if (w) room.scores[w] = ms.order.length;
         room.clearTimer();
-        return finish(room, w ? name(room, w) + " 是最後活下來的人，獲勝！" : "大家都倒下了，沒有贏家");
+        return finish(room, w ? name(room, w) + " 是最後存活的玩家，獲勝" : "所有玩家皆已倒下，無人獲勝");
       }
       room.setTimer(LB.shot * 1000, "p_next");
     },
@@ -2561,7 +2561,7 @@
         var p = ms.turn;
         if (ms.mustCall || (!ms.first && !ms.hands[p].length)) { room.addLog(name(room, p) + " 時間到，自動喊騙子"); return this.call(room, p); }
         var c = ms.hands[p][0];
-        room.addLog(name(room, p) + " 時間到，自動蓋一張");
+        room.addLog(name(room, p) + " 時間到，自動蓋上 1 張");
         return this.act(room, p, "play", { cards: c.id });
       }
       if (kind === "p_shoot" && ms.step === "reveal") return this.shoot(room);
@@ -2755,8 +2755,8 @@
       ms.active = ms.order[0];
       ms.chain = null; ms.last = null; ms.no = 0;
       ms.step = "give";
-      room.addLog("蟑螂撲克開始！面前同一種動物收到 4 張的人輸");
-      bannerOf(room, "蟑螂撲克", "把牌蓋著交出去，說它是什麼動物——是真是假，讓對方猜！");
+      room.addLog("蟑螂撲克開始。面前同一種動物收取 4 張的玩家落敗");
+      bannerOf(room, "蟑螂撲克", "將牌蓋著交給其他玩家並宣稱是某種動物，由對方猜測真假。");
       room.setTimer(CK.act * 1000, "p_act");
     },
     act: function (room, pid, a, d) {
@@ -2766,25 +2766,25 @@
         if (ms.step !== "give" || pid !== ms.active) fail("尚未輪到你交牌");
         var card = Math.floor(Number(d.card));
         if (ms.hands[pid].indexOf(card) < 0) fail("你沒有這張牌");
-        if (!(claim >= 0 && claim < 8)) fail("請選你要說的動物");
-        if (to === pid || ms.order.indexOf(to) < 0) fail("請選一個人");
+        if (!(claim >= 0 && claim < 8)) fail("請選擇你要宣稱的動物");
+        if (to === pid || ms.order.indexOf(to) < 0) fail("請選擇一位玩家");
         ms.hands[pid].splice(ms.hands[pid].indexOf(card), 1);
         ms.no++;
         ms.chain = { card: card, from: pid, to: to, claim: claim, seen: [pid], passes: 0 };
         ms.step = "decide";
-        room.addLog(name(room, pid) + " 把一張牌交給 " + name(room, to) + "：「這是" + CK_ANIMALS[claim].n + "」");
+        room.addLog(name(room, pid) + " 將 1 張牌交給 " + name(room, to) + "：「這是" + CK_ANIMALS[claim].n + "」");
         return room.setTimer(CK.act * 1000, "p_act");
       }
-      if (ms.step !== "decide" || pid !== ms.chain.to) fail("現在不是你決定");
+      if (ms.step !== "decide" || pid !== ms.chain.to) fail("目前不是你決定");
       var ch = ms.chain;
       if (a === "peek") {
-        if (!ms.order.some(function (id) { return ch.seen.indexOf(id) < 0 && id !== pid; })) fail("大家都看過這張牌了，只能猜");
+        if (!ms.order.some(function (id) { return ch.seen.indexOf(id) < 0 && id !== pid; })) fail("所有玩家都已查看過這張牌，只能猜測");
         ch.peeked = true;
         if (ch.seen.indexOf(pid) < 0) ch.seen.push(pid);
         return;
       }
       if (a === "guess") {
-        if (ch.peeked) fail("偷看過就要傳出去");
+        if (ch.peeked) fail("查看後須傳給其他玩家");
         var sayTrue = d.yes === true || d.yes === "1" || d.yes === 1, isTrue = ch.card === ch.claim;
         var right = sayTrue === isTrue, loser = right ? ch.from : pid;
         return this.settle(room, loser, sayTrue, right);
@@ -2792,11 +2792,11 @@
       if (a === "pass") {
         if (ch.seen.indexOf(pid) < 0) ch.seen.push(pid);
         var left = ms.order.filter(function (id) { return ch.seen.indexOf(id) < 0; });
-        if (!left.length) fail("大家都看過這張牌了，只能猜");
-        if (left.indexOf(to) < 0) fail("只能傳給還沒看過這張牌的人");
-        if (!(claim >= 0 && claim < 8)) fail("請選你要說的動物");
+        if (!left.length) fail("所有玩家都已查看過這張牌，只能猜測");
+        if (left.indexOf(to) < 0) fail("只能傳給尚未查看過這張牌的玩家");
+        if (!(claim >= 0 && claim < 8)) fail("請選擇你要宣稱的動物");
         ch.from = pid; ch.to = to; ch.claim = claim; ch.passes++; ch.peeked = false;
-        room.addLog(name(room, pid) + " 偷看後傳給 " + name(room, to) + "：「這是" + CK_ANIMALS[claim].n + "」");
+        room.addLog(name(room, pid) + " 查看後傳給 " + name(room, to) + "：「這是" + CK_ANIMALS[claim].n + "」");
         return room.setTimer(CK.act * 1000, "p_act");
       }
       fail("無效的操作");
@@ -2806,10 +2806,10 @@
       ms.front[loser][ch.card]++;
       room.scores[loser] = -Math.max.apply(null, ms.front[loser]);
       ms.last = { card: ch.card, claim: ch.claim, by: ch.to, from: ch.from, sayTrue: sayTrue, right: right, loser: loser };
-      room.addLog(name(room, ch.to) + " 猜「" + (sayTrue ? "是" : "不是") + "」，翻開是" + CK_ANIMALS[ch.card].n + "，" + (right ? "猜對了！" : "猜錯了！") + name(room, loser) + " 收下");
+      room.addLog(name(room, ch.to) + " 猜「" + (sayTrue ? "是" : "不是") + "」，翻開是" + CK_ANIMALS[ch.card].n + "，" + (right ? "猜對，" : "猜錯，") + name(room, loser) + " 收取");
       ms.step = "reveal";
       ms.active = loser;
-      if (ms.front[loser][ch.card] >= 4) return finish(room, name(room, loser) + " 收到 4 張" + CK_ANIMALS[ch.card].n + "，輸了！");
+      if (ms.front[loser][ch.card] >= 4) return finish(room, name(room, loser) + " 收取 4 張" + CK_ANIMALS[ch.card].n + "，落敗");
       room.setTimer(CK.reveal * 1000, "p_next");
     },
     timer: function (room, kind) {
@@ -2818,19 +2818,19 @@
         if (ms.step === "give") {
           var h = ms.hands[ms.active];
           var others = ms.order.filter(function (id) { return id !== ms.active; });
-          room.addLog(name(room, ms.active) + " 時間到，隨便交一張");
+          room.addLog(name(room, ms.active) + " 時間到，隨機交出 1 張");
           return this.act(room, ms.active, "give", { card: h[0], claim: h[0], to: others[Math.floor(Math.random() * others.length)] });
         }
         if (ms.step === "decide" && ms.chain.peeked) {
           var left = ms.order.filter(function (id) { return ms.chain.seen.indexOf(id) < 0; });
-          room.addLog(name(room, ms.chain.to) + " 時間到，照原本的說法傳出去");
+          room.addLog(name(room, ms.chain.to) + " 時間到，依原本的說法傳出");
           return this.act(room, ms.chain.to, "pass", { claim: ms.chain.claim, to: left[Math.floor(Math.random() * left.length)] });
         }
         if (ms.step === "decide") { room.addLog(name(room, ms.chain.to) + " 時間到，自動猜「是」"); return this.act(room, ms.chain.to, "guess", { yes: 1 }); }
       }
       if (kind === "p_next" && ms.step === "reveal") {
         ms.chain = null;
-        if (!ms.hands[ms.active].length) return finish(room, name(room, ms.active) + " 輪到交牌卻沒有牌了，輸了！");
+        if (!ms.hands[ms.active].length) return finish(room, name(room, ms.active) + " 輪到交牌時已沒有手牌，落敗");
         ms.step = "give";
         return room.setTimer(CK.act * 1000, "p_act");
       }

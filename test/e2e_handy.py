@@ -49,7 +49,7 @@ with sync_playwright() as pw:
     q = who()[0]
     check(q.locator("[data-a=dBid]:not([disabled])").count() == 1, "吹牛骰：預設就是可以喊的")
     q.click("[data-a=dFace][data-v='2']")
-    check(wait_for(lambda: q.locator("[data-a=dBid][disabled]").count() == 1) and "要喊得比" in q.inner_text(".dice-bid"), "吹牛骰：不夠大時按鈕變灰並說明")
+    check(wait_for(lambda: q.locator("[data-a=dBid][disabled]").count() == 1) and "須喊得比" in q.inner_text(".dice-bid"), "吹牛骰：不夠大時按鈕變灰並說明")
     q.click("[data-a=dQty][data-v='1']")
     check(wait_for(lambda: q.locator("[data-a=dBid]:not([disabled])").count() == 1), "吹牛骰：加一個就可以喊了")
     close(ps)

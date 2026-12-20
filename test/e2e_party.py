@@ -61,7 +61,7 @@ with sync_playwright() as pw:
     check("不能直接說出" in ps[0].inner_text("#toast"), "臥底：描述裡說出詞會被擋")
     for i, p in enumerate(ps):
         p.fill("#ucText", f"這是我的描述{i}"); p.press("#ucText", "Enter")
-    check(wait_text(a, "誰最可疑"), "臥底：大家描述完進入投票")
+    check(wait_text(a, "投票選出要出局的玩家"), "臥底：大家描述完進入投票")
     a.screenshot(path=SHOTS + "p_uc_vote.png", full_page=True)
     spy_idx = [i for i, w in enumerate(words) if words.count(w) == 1][0]
     spy_name = ["全零", "弟弟", "妹妹"][spy_idx]
@@ -82,7 +82,7 @@ with sync_playwright() as pw:
     a.click("[data-a=start]")
     for p in ps: p.wait_for_selector(".head", timeout=8000)
     a.wait_for_timeout(800)
-    guesser = [p for p in ps if "這張換你猜" in p.inner_text("#app")]
+    guesser = [p for p in ps if "輪到你猜題" in p.inner_text("#app")]
     givers = [p for p in ps if p not in guesser]
     check(len(guesser) == 1 and len(givers) == 2, "一字提示：一人猜、兩人給提示")
     g = guesser[0]
@@ -94,7 +94,7 @@ with sync_playwright() as pw:
     check(givers[0].locator(".clue.off").count() == 2, "一字提示：重複的提示自動抵消")
     givers[0].screenshot(path=SHOTS + "p_jo_check.png", full_page=True)
     for p in givers: p.click("[data-a=joReady]")
-    check(wait_text(g, "看提示猜出這個詞"), "一字提示：換猜的人作答")
+    check(wait_text(g, "依提示猜出這個詞"), "一字提示：換猜的人作答")
     check("重複" not in g.inner_text(".clues") and "嗶啵甲" in g.inner_text(".clues"), "一字提示：猜的人只看到沒被抵消的提示")
     g.fill("#joGuess", word); g.click("[data-a=joGuess]")
     check(wait_text(a, "猜對了"), "一字提示：猜對")
