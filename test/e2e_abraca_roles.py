@@ -11,7 +11,7 @@ errs, fails = [], []
 # 固定的牌局：照座位順序，玩家 A 先施法
 REF = """ms.order=ids.slice();ms.turn=ids[0];ms.step='turn';ms.chain=0;ms.casts=0;ms.result=null;ms.roll=null;
 var S=[[1,4,6,7,8],[5,7,7,7,8],[2,3,3,6,8],[5,6,6,7,8],[4,5,7,8,8]];ids.forEach(function(id,i){ms.stones[id]=S[i].slice();ms.life[id]=6;ms.pts[id]=0;ms.owls[id]=[];});
-ms.secret=[2,3,4,5];ms.pile=ms.pile.slice();for(var u=1;u<=8;u++)ms.used[u]=0;ms.last={text:'第 1 輪開始，由 '+r.players[0].name+' 先施法',seq:(ms.last?ms.last.seq:0)+1};r.setTimer(45000,'p_turn');return 1;"""
+ms.secret=[2,3,4,5];ms.pile=ms.pile.slice();for(var u=1;u<=8;u++)ms.used[u]=0;ms.last={text:'第 1 輪開始，起始玩家為 '+r.players[0].name,seq:(ms.last?ms.last.seq:0)+1};r.setTimer(45000,'p_turn');return 1;"""
 
 def check(c, label):
     print(("✔ " if c else "✘ ") + label)

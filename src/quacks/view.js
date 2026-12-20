@@ -68,7 +68,7 @@
     }).join("");
     L = Ls[nx]; var g = P.pot[nx];
     var fr = '<g class="nx' + (P.step === "brew" && !p.done ? " on" : "") + '"><use href="#qcn" ' + t(L[0], L[1]) + "/>" + (g.ruby ? '<image href="' + A("ruby") + '" x="' + (L[0] - 8.5 * sc) + '" y="' + (L[1] + 15 * sc) + '" width="' + 17 * sc + '" height="' + 17 * sc + '"/>' : "") + '<text x="' + L[0] + '" y="' + (L[1] + fs * 0.36) + '" font-size="' + fs + '">' + nx + "</text></g>";
-    var lab = (id === S().me ? "我的鍋" : U.N(id) + "的鍋") + "：起點第 " + p.start + " 格，放了 " + p.pot.length + " 顆，" + (p.boom ? "爆鍋了，" : "") + "結算格是第 " + nx + " 格，" + g.coin + " 金幣、" + g.vp + " 分" + (g.ruby ? "、有紅寶石" : "");
+    var lab = (id === S().me ? "我的鍋" : U.N(id) + "的鍋") + "：起點第 " + p.start + " 格，放了 " + p.pot.length + " 顆，" + (p.boom ? "已爆鍋，" : "") + "結算格是第 " + nx + " 格，" + g.coin + " 金幣、" + g.vp + " 分" + (g.ruby ? "、有紅寶石" : "");
     return '<div class="qk-pot k-' + lk + (p.boom ? " boom" : "") + '">' + (p.boom ? img("boom", "bring") : "") + '<svg viewBox="-392 -357 784 714" data-l="' + lk + '" role="img" aria-label="' + lab + '"><image href="' + A("pot") + '" x="-392" y="-357" width="784" height="714"/>' +
       (p.boom ? '<circle r="312" fill="#2a0e04" opacity=".14"/>' : "") + '<path class="ln" d="' + K.link[lk] + '"/>' + fl + cells + rb + '<g class="num" font-size="' + fs + '">' + s + '</g><use href="#qkd"/>' + tok + fr + chips + "</svg>" +
       (p.boom ? '<div class="fx"><span class="smk" aria-hidden="true">' + img("smoke", "s1") + img("smoke", "s2") + img("smoke", "s3") + '</span><strong class="stamp">爆鍋</strong></div>' : "") + "</div>";
@@ -108,7 +108,7 @@
   }
   function foot(P) {
     var s = S(), host = s.hostId === s.me && s.status === "playing", l = function (v, t) { return '<button type="button" id="qkb-' + v + '" data-a="x.sheet" data-v="' + v + '">' + t + "</button>"; };
-    return '<footer class="qk-foot">' + (P && P.me ? l("bag", "袋中材料") : "") + l("mats", "材料說明") + l("log", "對局紀錄") + '<span class="gap">' + img("sprig2", "sp1") + img("sprig", "sp2") + "</span>" + (host ? l("abort", "結束這一局") : "") + l("leave", "離開房間") + "</footer>";
+    return '<footer class="qk-foot">' + (P && P.me ? l("bag", "袋中材料") : "") + l("mats", "材料說明") + l("log", "對局紀錄") + '<span class="gap">' + img("sprig2", "sp1") + img("sprig", "sp2") + "</span>" + (host ? l("abort", "結束本局") : "") + l("leave", "離開房間") + "</footer>";
   }
 
   // ── 煮藥：右側（或下方）的每一塊 ──
@@ -119,46 +119,46 @@
   function gauge(P, p) {
     var w = Math.min(7, p.white), lv = p.white > P.boom ? " over" : p.white >= P.boom - 1 ? " hot" : "", cs = "";
     for (var i = 0; i < 7; i++) cs += i < w ? img("cherry", "cy", "left:" + (13.096 * i).toFixed(2) + "%") : img("ring", "rg", "left:" + ((77.4 * i - 5.4) / 5.91).toFixed(2) + "%");
-    return '<section class="qk-gauge' + lv + '" aria-label="櫻桃炸彈 ' + p.white + "，超過 " + P.boom + ' 就爆鍋"><div class="qq"><p class="q"><b class="n">' + p.white + '</b><i>/</i><b class="n s">' + P.boom + "</b></p>" + img("grass", "gr") + "</div>" + img("vbar", "vb") +
-      '<div class="fz"><p><b>櫻桃炸彈</b><span>超過 ' + num(P.boom) + ' 就爆鍋</span></p><div class="fu" aria-hidden="true">' + img("rope", "rp") + '<span class="cs">' + cs + "</span>" + img("spark", "spk") + "</div></div>" + (p.white > P.boom ? img("dragon-fire", "wyv fire") : img("dragon", "wyv")) + "</section>";
+    return '<section class="qk-gauge' + lv + '" aria-label="櫻桃炸彈 ' + p.white + "，超過 " + P.boom + ' 即爆鍋"><div class="qq"><p class="q"><b class="n">' + p.white + '</b><i>/</i><b class="n s">' + P.boom + "</b></p>" + img("grass", "gr") + "</div>" + img("vbar", "vb") +
+      '<div class="fz"><p><b>櫻桃炸彈</b><span>超過 ' + num(P.boom) + ' 即爆鍋</span></p><div class="fu" aria-hidden="true">' + img("rope", "rp") + '<span class="cs">' + cs + "</span>" + img("spark", "spk") + "</div></div>" + (p.white > P.boom ? img("dragon-fire", "wyv fire") : img("dragon", "wyv")) + "</section>";
   }
   function lastLine(P, p) {
     var m = P.me, l = p.pot[p.pot.length - 1], t;
     if (m.note && !/^烏鴉頭骨/.test(m.note)) t = '<span class="nt">' + esc(m.note) + "</span>";
     else if (l) t = '<span class="k">剛抽到</span>' + chip(l.chip, "lc") + "<b>" + P.col[l.chip.charAt(0)] + "</b>" + STAR4 + '<span class="g">第 ' + num(l.at) + " 格</span>";
-    else t = '<span class="k">還沒抽，從第 ' + num(p.start) + " 格開始" + (p.rats ? "（老鼠尾巴 +" + num(p.rats) + "）" : "") + "</span>";
+    else t = '<span class="k">尚未抽取，從第 ' + num(p.start) + " 格開始" + (p.rats ? "（老鼠尾巴 +" + num(p.rats) + "）" : "") + "</span>";
     return '<div class="ls" aria-live="polite">' + t + "</div>";
   }
   function flaskBtn(P, p) {
     var m = P.me, can = brewing(P) && !m.blue && m.flask && m.lastWhite && p.pot.length, lk = sent && sent === key;
-    return '<button type="button" class="qk-flask' + (m.flask ? "" : " em") + '" id="qka-flask" data-a="x.flask"' + (can && !lk ? "" : " disabled") + ' aria-label="' + (m.flask ? "用藥瓶把剛抽到的櫻桃炸彈放回袋子" : "藥瓶已經用掉了") + '">' + img(m.flask ? "flask" : "flask-empty") + "<span>" + (layout() === "phone" ? (m.flask ? "放回" : "空瓶") : m.flask ? "用藥瓶放回" : "藥瓶是空的") + "</span></button>";
+    return '<button type="button" class="qk-flask' + (m.flask ? "" : " em") + '" id="qka-flask" data-a="x.flask"' + (can && !lk ? "" : " disabled") + ' aria-label="' + (m.flask ? "使用藥瓶將剛抽到的櫻桃炸彈放回袋中" : "藥瓶已使用") + '">' + img(m.flask ? "flask" : "flask-empty") + "<span>" + (layout() === "phone" ? (m.flask ? "放回" : "空瓶") : m.flask ? "使用藥瓶放回" : "藥瓶已空") + "</span></button>";
   }
   function payoff(P, p, t) {
     var g = gain(P, p);
-    return '<div class="qk-pay">' + img("orn-l", "on l") + img("coins", "co") + '<span class="k">' + t + "</span>" + SCROLL + '<span class="cv"><b class="n v">' + g.coin + '</b> 金幣</span>' + SCROLL + img("star", "st") + '<span class="cv"><b class="n v">' + g.vp + "</b> 分</span>" + (g.ruby ? img("ruby", "rb") + '<span class="rbt">紅寶石</span>' : "") + (P.roundNo >= P.rounds ? '<span class="fin">每 ' + num(5) + " 金幣換 " + num(1) + " 分</span>" : "") + img("orn-r", "on r") + "</div>";
+    return '<div class="qk-pay">' + img("orn-l", "on l") + img("coins", "co") + '<span class="k">' + t + "</span>" + SCROLL + '<span class="cv"><b class="n v">' + g.coin + '</b> 金幣</span>' + SCROLL + img("star", "st") + '<span class="cv"><b class="n v">' + g.vp + "</b> 分</span>" + (g.ruby ? img("ruby", "rb") + '<span class="rbt">紅寶石</span>' : "") + (P.roundNo >= P.rounds ? '<span class="fin">每 ' + num(5) + " 金幣換取 " + num(1) + " 分</span>" : "") + img("orn-r", "on r") + "</div>";
   }
   function waiting(P) { return P.order.filter(function (id) { return id !== S().me && !off(id) && !(P.step === "brew" ? P.players[id].done : P.players[id].ready); }); }
   function actBox(P, p) { // 抽／停、烏鴉頭骨選材、等待
     var m = P.me, lk = sent && sent === key;
     if (m && m.blue) {
-      return '<section class="qk-blue" aria-label="烏鴉頭骨選材"><p>' + img("chip-b", "bi") + "<b>烏鴉頭骨</b><span>點一顆放進鍋，其他放回袋子</span></p><div class=\"op\">" + m.blue.map(function (c, i) {
+      return '<section class="qk-blue" aria-label="烏鴉頭骨選材"><p>' + img("chip-b", "bi") + "<b>烏鴉頭骨</b><span>點選 1 顆放入鍋中，其餘放回袋中</span></p><div class=\"op\">" + m.blue.map(function (c, i) {
         var bad = c.charAt(0) === "w" && p.white + Number(c.charAt(1)) > P.boom;
-        return '<button type="button" class="' + (bad ? "bad" : "") + '" id="qkbl-' + i + '" data-a="x.blue" data-v="' + i + '"' + (lk ? " disabled" : "") + ' aria-label="放進 ' + cname(P, c) + (bad ? "，會爆鍋" : "") + '">' + chip(c, "lg") + "<small>" + (bad ? "會爆鍋" : P.col[c.charAt(0)]) + "</small></button>";
-      }).join("") + btn("都不要", 'id="qkbl-none" data-a="x.blue" data-v="none"' + (lk ? " disabled" : "")) + "</div></section>";
+        return '<button type="button" class="' + (bad ? "bad" : "") + '" id="qkbl-' + i + '" data-a="x.blue" data-v="' + i + '"' + (lk ? " disabled" : "") + ' aria-label="放入 ' + cname(P, c) + (bad ? "，會爆鍋" : "") + '">' + chip(c, "lg") + "<small>" + (bad ? "會爆鍋" : P.col[c.charAt(0)]) + "</small></button>";
+      }).join("") + btn("全部不選", 'id="qkbl-none" data-a="x.blue" data-v="none"' + (lk ? " disabled" : "")) + "</div></section>";
     }
     if (p.done) {
-      var w = waiting(P), t = p.boom ? "爆鍋了！櫻桃炸彈加到 " + p.white : /滿/.test(m.note || "") ? "鍋子滿了！" : /空/.test(m.note || "") ? "袋子抽空了" : "你停手了";
-      return '<section class="qk-wait' + (p.boom ? " bm" : "") + '" aria-live="polite"><b>' + t + "</b><span>" + (p.boom ? (P.roundNo >= P.rounds ? "最後一回合，自動取比較多的分數。" : "結算時，分數和買材料只能選一個。") : "") + (w.length ? "等 " + names(w) + " 煮完" : "馬上結算") + "</span></section>";
+      var w = waiting(P), t = p.boom ? "已爆鍋，櫻桃炸彈總和為 " + p.white : /滿/.test(m.note || "") ? "鍋子已滿" : /空/.test(m.note || "") ? "袋中材料已抽完" : "你已結束抽取";
+      return '<section class="qk-wait' + (p.boom ? " bm" : "") + '" aria-live="polite"><b>' + t + "</b><span>" + (p.boom ? (P.roundNo >= P.rounds ? "最後一回合，自動取得較高的分數。" : "結算時，取得分數與購買材料只能擇一。") : "") + (w.length ? "等待 " + names(w) + " 煮完" : "立即結算") + "</span></section>";
     }
-    return '<div class="qk-acts">' + bn("blue", "抽一顆", 'id="qka-draw" data-a="x.draw"' + (lk ? " disabled" : ""), "bag") + bn("red", "停手", 'id="qka-stop" data-a="x.stop"' + (lk ? " disabled" : ""), "hand") + "</div>";
+    return '<div class="qk-acts">' + bn("blue", "抽取 1 顆", 'id="qka-draw" data-a="x.draw"' + (lk ? " disabled" : ""), "bag") + bn("red", "結束抽取", 'id="qka-stop" data-a="x.stop"' + (lk ? " disabled" : ""), "hand") + "</div>";
   }
   function stat(P, id) {
     var p = P.players[id], o = off(id);
     if (o) return [o, "of"];
-    if (P.step === "brew") return p.boom ? ["爆鍋", "bm"] : p.done ? ["停手", "dn"] : ["煮中", "go"];
-    return p.ready ? ["好了", "dn"] : [p.boom && id === S().me && !P.me.choice ? "待選" : "進貨", "go"];
+    if (P.step === "brew") return p.boom ? ["爆鍋", "bm"] : p.done ? ["已結束", "dn"] : ["煮中", "go"];
+    return p.ready ? ["完成", "dn"] : [p.boom && id === S().me && !P.me.choice ? "待選" : "進貨", "go"];
   }
-  function lab(P, id, st) { var p = P.players[id]; return "看" + (id === S().me ? "我" : U.N(id)) + "的鍋，" + p.vp + " 分，" + st[0]; }
+  function lab(P, id, st) { var p = P.players[id]; return "查看" + (id === S().me ? "我" : U.N(id)) + "的鍋，" + p.vp + " 分，" + st[0]; }
   function table(P) { // 電腦：拱形肖像一排，點了看他的鍋
     return '<section class="qk-tb n' + P.order.length + '" aria-label="玩家">' + P.order.map(function (id) {
       var p = P.players[id], st = stat(P, id), me = id === S().me, i = P.order.indexOf(id);
@@ -178,99 +178,99 @@
   function canBuy(P) { var m = P.me, p = P.players[S().me]; return P.step === "buy" && S().status === "playing" && m && !p.ready && !m.bought && (!p.boom || m.choice === "buy"); }
   function result(P) {
     var m = P.me, p = P.players[S().me], e = m.eval, ev = e.events || [];
-    return '<section class="qk-res" aria-label="這回合的結果"><p class="g"><span class="k">' + (p.boom ? "爆鍋，停在" : "停在") + "第 " + num(e.space) + " 格</span>" + img("coins", "co") + '<span><b class="n v">' + e.coins + "</b> 金幣</span>" + img("star", "st") + '<span><b class="n v">' + (p.boom ? "" : "+") + e.vp + "</b> 分</span></p>" + (ev.length ? '<ul class="ev">' + ev.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "") + "</section>";
+    return '<section class="qk-res" aria-label="本回合結果"><p class="g"><span class="k">' + (p.boom ? "爆鍋，停在" : "停在") + "第 " + num(e.space) + " 格</span>" + img("coins", "co") + '<span><b class="n v">' + e.coins + "</b> 金幣</span>" + img("star", "st") + '<span><b class="n v">' + (p.boom ? "" : "+") + e.vp + "</b> 分</span></p>" + (ev.length ? '<ul class="ev">' + ev.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "") + "</section>";
   }
   function choose(P) {
     var m = P.me, e = m.eval, lk = sent && sent === key;
-    return '<section class="qk-choose" aria-label="爆鍋二選一"><p><b>爆鍋了，只能選一個</b></p><div class="qk-acts">' + bn("red", "拿 " + num(e.vp) + " 分", 'id="qkc-vp" data-a="x.choose" data-v="vp"' + (lk ? " disabled" : ""), "star") + bn("blue", "買材料", 'id="qkc-buy" data-a="x.choose" data-v="buy"' + (lk ? " disabled" : ""), "coins") + "</div></section>";
+    return '<section class="qk-choose" aria-label="爆鍋二選一"><p><b>已爆鍋，只能擇一</b></p><div class="qk-acts">' + bn("red", "取得 " + num(e.vp) + " 分", 'id="qkc-vp" data-a="x.choose" data-v="vp"' + (lk ? " disabled" : ""), "star") + bn("blue", "購買材料", 'id="qkc-buy" data-a="x.choose" data-v="buy"' + (lk ? " disabled" : ""), "coins") + "</div></section>";
   }
   function shop(P) {
     var m = P.me, on = canBuy(P), lk = sent && sent === key, coins = m.eval.coins, used = cost(P, sel), got = m.bought || [];
-    return '<section class="qk-shop' + (on ? "" : " off") + '" aria-label="買材料">' + K.cols.map(function (c) {
+    return '<section class="qk-shop' + (on ? "" : " off") + '" aria-label="購買材料">' + K.cols.map(function (c) {
       var list = Object.keys(P.price).filter(function (x) { return x.charAt(0) === c; }), lockd = (P.unlock[c] || 0) > P.roundNo, mine = sel.filter(function (x) { return x.charAt(0) === c; })[0];
       return '<div class="rw r-' + c + (lockd ? " lock" : "") + '"><b class="cn">' + P.col[c] + '</b><span class="br">' + K.brief[c] + '</span><span class="its">' + (lockd ? '<span class="lk">第 ' + num(P.unlock[c]) + " 回合開放</span>" : list.map(function (x) {
         var pick = sel.indexOf(x) >= 0, have = got.indexOf(x) >= 0, other = used - (mine ? P.price[mine] : 0), poor = P.price[x] + other > coins, full = !mine && sel.length >= 2;
-        var dis = !on || lk || (!pick && (poor || full)), say = cname(P, x) + "，" + P.price[x] + " 金幣" + (have ? "，買了" : pick ? "，已選" : !on ? "" : poor ? "，金幣不夠" : full ? "，最多選 2 顆" : "");
-        return '<button type="button" id="qki-' + x + '" class="it' + (pick ? " on" : "") + (have ? " got" : "") + (on && !pick && poor ? " poor" : "") + (on && !pick && !poor && full ? " full" : "") + '" data-a="x.pick" data-v="' + x + '" aria-pressed="' + (pick || have) + '"' + (dis ? " disabled" : "") + ' aria-label="' + say + '">' + chip(x) + '<span class="pr"><i class="cr"></i><b class="n">' + P.price[x] + "</b></span>" + (on && !pick && poor ? "<small>不夠</small>" : "") + (pick || have ? '<i class="tk">' + ic("ok") + "</i>" : "") + "</button>";
+        var dis = !on || lk || (!pick && (poor || full)), say = cname(P, x) + "，" + P.price[x] + " 金幣" + (have ? "，已購買" : pick ? "，已選" : !on ? "" : poor ? "，金幣不足" : full ? "，最多選擇 2 顆" : "");
+        return '<button type="button" id="qki-' + x + '" class="it' + (pick ? " on" : "") + (have ? " got" : "") + (on && !pick && poor ? " poor" : "") + (on && !pick && !poor && full ? " full" : "") + '" data-a="x.pick" data-v="' + x + '" aria-pressed="' + (pick || have) + '"' + (dis ? " disabled" : "") + ' aria-label="' + say + '">' + chip(x) + '<span class="pr"><i class="cr"></i><b class="n">' + P.price[x] + "</b></span>" + (on && !pick && poor ? "<small>不足</small>" : "") + (pick || have ? '<i class="tk">' + ic("ok") + "</i>" : "") + "</button>";
       }).join("")) + "</span></div>";
     }).join("") + "</section>";
   }
   function rubyRow(P) {
     var m = P.me, p = P.players[S().me], ok = P.step === "buy" && !p.ready && m.ruby >= 2 && !(sent && sent === key), two = '<span class="c2">' + img("ruby") + img("ruby") + "</span>";
-    return '<section class="qk-ruby" aria-label="用紅寶石"><p>' + img("ruby", "rbg") + '<span class="rtx"><span class="c">' + num(m.ruby) + ' 顆</span><span class="l">紅寶石</span></span></p><div>' + btn(two + "<span>" + (p.drop >= 20 ? "起點到底了" : "起點前進 1 格") + "</span>", 'id="qkr-drop" data-a="x.ruby" data-v="drop"' + (ok && p.drop < 20 ? "" : " disabled")) + btn(two + "<span>" + (m.flask ? "藥瓶是滿的" : "裝滿藥瓶") + "</span>", 'id="qkr-flask" data-a="x.ruby" data-v="flask"' + (ok && !m.flask ? "" : " disabled")) + "</div></section>";
+    return '<section class="qk-ruby" aria-label="用紅寶石"><p>' + img("ruby", "rbg") + '<span class="rtx"><span class="c">' + num(m.ruby) + ' 顆</span><span class="l">紅寶石</span></span></p><div>' + btn(two + "<span>" + (p.drop >= 20 ? "起點已達上限" : "起點前進 1 格") + "</span>", 'id="qkr-drop" data-a="x.ruby" data-v="drop"' + (ok && p.drop < 20 ? "" : " disabled")) + btn(two + "<span>" + (m.flask ? "藥瓶已滿" : "裝滿藥瓶") + "</span>", 'id="qkr-flask" data-a="x.ruby" data-v="flask"' + (ok && !m.flask ? "" : " disabled")) + "</div></section>";
   }
   function buyBar(P) {
     var m = P.me, p = P.players[S().me], lk = sent && sent === key, left = m.eval.coins - cost(P, sel);
-    if (p.ready) { var w = waiting(P); return '<div class="qk-bar"><section class="qk-wait" aria-live="polite"><b>你好了</b><span>' + (w.length ? "等 " + names(w) : "馬上開始下一回合") + "</span></section></div>"; }
+    if (p.ready) { var w = waiting(P); return '<div class="qk-bar"><section class="qk-wait" aria-live="polite"><b>你已完成</b><span>' + (w.length ? "等待 " + names(w) : "立即開始下一回合") + "</span></section></div>"; }
     if (p.boom && !m.choice) return "";
-    var d = lk ? " disabled" : "", t = m.bought ? "買好了：" + m.bought.map(function (c) { return cname(P, c); }).join("、") : p.boom && m.choice === "vp" ? "拿了 " + num(m.eval.vp) + " 分，這回合不買材料" : sel.length ? "選了 " + sel.map(function (c) { return cname(P, c); }).join("、") + "，剩 " + num(left) + " 金幣" : "最多 " + num(2) + " 顆，要不同顏色";
-    return '<div class="qk-bar"><p aria-live="polite">' + t + '</p><div class="qk-acts">' + (canBuy(P) ? bn("blue", "買下", 'id="qka-buy" data-a="x.buy"' + (sel.length ? d : " disabled")) : "") + (sel.length ? btn("取消選取", 'id="qka-clear" data-a="x.clear"' + d) : bn("red", canBuy(P) ? "不買，完成" : "完成", 'id="qka-done" data-a="x.done"' + d, "", canBuy(P) ? "lng" : "")) + "</div></div>";
+    var d = lk ? " disabled" : "", t = m.bought ? "已購買：" + m.bought.map(function (c) { return cname(P, c); }).join("、") : p.boom && m.choice === "vp" ? "已取得 " + num(m.eval.vp) + " 分，本回合不購買材料" : sel.length ? "已選擇 " + sel.map(function (c) { return cname(P, c); }).join("、") + "，剩餘 " + num(left) + " 金幣" : "最多 " + num(2) + " 顆，須為不同顏色";
+    return '<div class="qk-bar"><p aria-live="polite">' + t + '</p><div class="qk-acts">' + (canBuy(P) ? bn("blue", "購買", 'id="qka-buy" data-a="x.buy"' + (sel.length ? d : " disabled")) : "") + (sel.length ? btn("取消選取", 'id="qka-clear" data-a="x.clear"' + d) : bn("red", canBuy(P) ? "跳過" : "完成", 'id="qka-done" data-a="x.done"' + d, "", canBuy(P) ? "lng" : "")) + "</div></div>";
   }
 
   // ── 各步驟的整頁 ──
   function screen(m, cls, html) { return '<div class="qkx qk-app m-' + m + " " + cls + (innerHeight < 480 ? " tiny" : "") + '">' + (m === "desk" ? frame() : "") + html + "</div>"; }
   function title(t, fl, red) { return '<div class="qk-ttl"><h2' + (red ? ' class="rd"' : "") + ">" + t + "</h2>" + img(fl || "flourish", "flo") + timer() + "</div>"; }
   function brewView(P) {
-    var m = layout(), me = P.me ? S().me : P.order[0], p = P.players[me], t = !P.me ? "旁觀中" : P.me.blue ? "挑一顆下鍋" : p.boom ? "爆鍋了" : p.done ? "等大家煮好" : "抽材料煮藥", deco = m === "desk", bl = P.me && P.me.blue;
-    var info = P.me ? '<div class="qk-last">' + lastLine(P, p) + (m === "phone" ? "" : flaskBtn(P, p)) + "</div>" : '<div class="qk-last"><div class="ls"><span class="k">你不在這一局，正在看 ' + U.N(me) + " 的鍋</span></div></div>";
-    var pay = payoff(P, p, p.done ? (p.boom ? "結算格" : "停在這裡") : "現在停手"), act = P.me ? actBox(P, p) : "", pt = pot(P, me);
+    var m = layout(), me = P.me ? S().me : P.order[0], p = P.players[me], t = !P.me ? "觀戰中" : P.me.blue ? "選擇 1 顆放入鍋中" : p.boom ? "爆鍋" : p.done ? "等待其他玩家" : "抽取材料", deco = m === "desk", bl = P.me && P.me.blue;
+    var info = P.me ? '<div class="qk-last">' + lastLine(P, p) + (m === "phone" ? "" : flaskBtn(P, p)) + "</div>" : '<div class="qk-last"><div class="ls"><span class="k">你不在本局中，正在查看 ' + U.N(me) + " 的鍋</span></div></div>";
+    var pay = payoff(P, p, p.done ? (p.boom ? "結算格" : "停在此格") : "結束抽取"), act = P.me ? actBox(P, p) : "", pt = pot(P, me);
     if (m === "phone") return screen(m, "s-brew" + (bl ? " bl" : "") + (p.boom ? " kb" : ""), head(P) + '<main class="qk-main">' + gauge(P, p) + '<div class="pz">' + pt + timer() + fortune(P) + (P.me ? flaskBtn(P, p) + '<p class="rbs" aria-label="紅寶石 ' + p.ruby + ' 顆">' + img("ruby") + num(p.ruby) + "</p>" : "") + "</div>" + '<div class="lp">' + info + pay + img("sprig", "lpo") + "</div>" + act + (bl ? "" : strip(P, innerHeight >= 640)) + "</main>" + foot(P));
     var tb = (deco || (m === "wide" && innerHeight >= 700)) && !bl ? table(P) : strip(P);
     return screen(m, "s-brew" + (bl ? " bl" : "") + (p.boom ? " kb" : ""), head(P) + '<main class="qk-main">' + (deco ? stage(pt, p.boom) : '<div class="lf">' + pt + "</div>") + '<div class="rt">' + title(t, "", p.boom) + fortune(P) + gauge(P, p) + info + pay + act + tb + "</div></main>" + foot(P));
   }
   function buyView(P) {
     var m = layout(), me = P.me ? S().me : P.order[0], p = P.players[me], ch = P.me && p.boom && !P.me.choice && !p.ready;
-    var body = P.me ? result(P) + strip(P) + (ch ? choose(P) : "") + shop(P) : '<p class="sp">大家正在用金幣買材料。</p>' + strip(P), bar = P.me ? (ch ? "" : rubyRow(P)) + buyBar(P) : "";
+    var body = P.me ? result(P) + strip(P) + (ch ? choose(P) : "") + shop(P) : '<p class="sp">所有玩家正在使用金幣購買材料。</p>' + strip(P), bar = P.me ? (ch ? "" : rubyRow(P)) + buyBar(P) : "";
     if (m === "phone") return screen(m, "s-buy", head(P) + '<main class="qk-main">' + title("結算與進貨", "flourish2") + '<div class="bd" data-scr="buy">' + body + "</div>" + bar + "</main>" + foot(P));
     return screen(m, "s-buy", head(P) + '<main class="qk-main">' + (m === "desk" ? stage(pot(P, me), p.boom) : '<div class="lf">' + pot(P, me) + "</div>") + '<div class="rt">' + title("結算與進貨", "flourish2") + '<div class="bd" data-scr="buy">' + body + "</div>" + bar + "</div></main>" + foot(P));
   }
   function endView(P) { // 最終排名：冠軍戴上王冠桂冠，其他人一列一列
     var m = layout(), s = S(), host = s.hostId === s.me, ids = P.order.slice().sort(function (a, b) { return P.players[b].vp - P.players[a].vp; }), top = P.players[ids[0]].vp, win = ids.filter(function (id) { return P.players[id].vp === top; }), done = P.roundNo >= P.rounds && P.result;
-    var me = P.me ? s.me : ids[0], won = win.indexOf(s.me) >= 0, head2 = won ? (win.length > 1 ? "你和 " + names(win.filter(function (x) { return x !== s.me; })) + " 並列第一！" : "你贏了！") : names(win) + (win.length > 1 ? " 並列第一！" : " 贏了！");
+    var me = P.me ? s.me : ids[0], won = win.indexOf(s.me) >= 0, head2 = won ? (win.length > 1 ? "你和 " + names(win.filter(function (x) { return x !== s.me; })) + " 並列第一！" : "你獲勝") : names(win) + (win.length > 1 ? " 並列第一！" : " 獲勝");
     var champ = won ? s.me : win[0];
     var rows = [champ].concat(ids.filter(function (x) { return x !== champ; })).map(function (id, k) {
       var p = P.players[id], R = done && P.result[id], pl = 1 + ids.filter(function (x) { return P.players[x].vp > p.vp; }).length, cv = R ? Math.floor(R.coins / 5) : 0, rv = Math.floor(p.ruby / 2);
       var d = R ? (R.boom ? "<span>最後一鍋爆鍋 +" + num(Math.max(R.vp, cv)) + "</span>" : "<span>最後一鍋 +" + num(R.vp) + "</span>" + (cv ? "<span>金幣 +" + num(cv) + "</span>" : "")) + (rv ? "<span>紅寶石 +" + num(rv) + "</span>" : "") : "";
       var nmx = '<span class="nm"><b>' + U.N(id) + (id === s.me ? "（我）" : "") + "</b>" + (d ? "<small>" + d + "</small>" : "") + "</span>", sc = '<span class="sc"><b class="n">' + p.vp + "</b> 分</span>";
-      if (!k) return '<li class="fst win' + (id === s.me ? " me" : "") + '"><div class="crest" aria-hidden="true">' + img("win", "cr") + face(P, id, "cw") + '</div><div class="wt">' + img("flourish", "flo") + '<p class="kk">' + (done ? "九個回合結束" : "這一局結束了") + "</p><h2>" + head2 + '</h2><i class="rl2" aria-hidden="true"></i><div class="top"><b class="n plc">' + pl + "</b>" + nmx + sc + "</div></div></li>";
+      if (!k) return '<li class="fst win' + (id === s.me ? " me" : "") + '"><div class="crest" aria-hidden="true">' + img("win", "cr") + face(P, id, "cw") + '</div><div class="wt">' + img("flourish", "flo") + '<p class="kk">' + (done ? "9 回合結束" : "本局結束") + "</p><h2>" + head2 + '</h2><i class="rl2" aria-hidden="true"></i><div class="top"><b class="n plc">' + pl + "</b>" + nmx + sc + "</div></div></li>";
       return '<li class="' + (pl === 1 ? "fst" : "") + (id === s.me ? " me" : "") + '"><b class="n plc">' + pl + "</b>" + face(P, id) + nmx + sc + "</li>";
     }).join("");
-    var res = '<section class="qk-end" aria-label="最終排名"><ol class="rk">' + rows + "</ol>" + (host ? '<div class="qk-acts">' + bn("blue", "再玩一局", 'id="qke-again" data-a="again"', "", "lng") + btn("回房間換遊戲", 'id="qke-room" data-a="restart"') + "</div>" : '<p class="wt2">等房主決定：再玩一局，或回房間換遊戲</p>') + "</section>";
+    var res = '<section class="qk-end" aria-label="最終排名"><ol class="rk">' + rows + "</ol>" + (host ? '<div class="qk-acts">' + bn("blue", "再玩一局", 'id="qke-again" data-a="again"', "", "lng") + btn("返回房間", 'id="qke-room" data-a="restart"') + "</div>" : '<p class="wt2">等待房主選擇</p>') + "</section>";
     if (m === "phone") return screen(m, "s-end", head(P) + '<main class="qk-main" data-scr="end">' + res + "</main>" + foot(P));
     return screen(m, "s-end", head(P) + '<main class="qk-main">' + (m === "desk" ? stage(pot(P, me), P.players[me].boom) : '<div class="lf">' + pot(P, me) + "</div>") + '<div class="rt" data-scr="end">' + res + "</div></main>" + foot(P));
   }
   function intro() { // 開場：插圖、一句話玩法、誰準備好了
     var s = S(), I = s.intro || { ready: [] }, host = s.hostId === s.me, ready = I.ready.indexOf(s.me) >= 0, R = (window.MK_RULES || {}).quacks || {}, m = layout();
-    var txt = '<div class="qk-in"><div class="pic">' + img("intro", "ip") + '</div><h2><span class="cap">古</span><span>堡庸醫</span></h2><p class="q">' + esc(R.intro || "").split("，").map(function (x) { return '<span class="ib">' + x + "</span>"; }).join("，") + '</p><p class="w">' + esc((R.win || [""])[0]) + '</p><ul class="rdy">' + s.players.map(function (p) { var ok = I.ready.indexOf(p.id) >= 0; return '<li class="' + (ok ? "ok" : "") + '"><span>' + esc(p.name) + "</span><small>" + (ok ? "準備好了" : p.connected === false ? "離線" : "還沒好") + "</small></li>"; }).join("") + "</ul>" +
-      '<div class="qk-acts one">' + bn("blue", ready ? "等大家準備好" : "準備好了", 'id="qkn-go" data-a="introReady"' + (ready ? " disabled" : ""), "", "lng") + '</div><p class="cd"><b class="n" data-left="' + s.timerEndsAt + '">' + secs(s.timerEndsAt) + "</b> 秒後開始，大家都好就提早開始</p></div>";
-    return screen(m, "s-intro", head(null) + '<main class="qk-main">' + (m === "phone" ? txt : (m === "desk" ? stage(pot0()) : '<div class="lf">' + pot0() + "</div>") + '<div class="rt">' + txt + "</div>") + '</main><footer class="qk-foot"><span class="gap">' + img("sprig2", "sp1") + img("sprig", "sp2") + "</span>" + (host ? '<button type="button" data-a="introGo">直接開始</button><button type="button" data-a="abortYes">先不玩，回房間</button>' : '<button type="button" data-a="leave">離開房間</button>') + "</footer>") + sheetHtml(null);
+    var txt = '<div class="qk-in"><div class="pic">' + img("intro", "ip") + '</div><h2><span class="cap">古</span><span>堡庸醫</span></h2><p class="q">' + esc(R.intro || "").split("，").map(function (x) { return '<span class="ib">' + x + "</span>"; }).join("，") + '</p><p class="w">' + esc((R.win || [""])[0]) + '</p><ul class="rdy">' + s.players.map(function (p) { var ok = I.ready.indexOf(p.id) >= 0; return '<li class="' + (ok ? "ok" : "") + '"><span>' + esc(p.name) + "</span><small>" + (ok ? "已準備" : p.connected === false ? "離線" : "未準備") + "</small></li>"; }).join("") + "</ul>" +
+      '<div class="qk-acts one">' + bn("blue", ready ? "等待其他玩家" : "準備", 'id="qkn-go" data-a="introReady"' + (ready ? " disabled" : ""), "", "lng") + '</div><p class="cd"><b class="n" data-left="' + s.timerEndsAt + '">' + secs(s.timerEndsAt) + "</b> 秒後開始，全員準備完成即提前開始</p></div>";
+    return screen(m, "s-intro", head(null) + '<main class="qk-main">' + (m === "phone" ? txt : (m === "desk" ? stage(pot0()) : '<div class="lf">' + pot0() + "</div>") + '<div class="rt">' + txt + "</div>") + '</main><footer class="qk-foot"><span class="gap">' + img("sprig2", "sp1") + img("sprig", "sp2") + "</span>" + (host ? '<button type="button" data-a="introGo">立即開始</button><button type="button" data-a="abortYes">返回房間</button>' : '<button type="button" data-a="leave">離開房間</button>') + "</footer>") + sheetHtml(null);
   }
 
   // ── 浮層 ──
   function sheetHtml(P) {
     if (!sheet) return "";
-    var i0 = sheet.indexOf(":"), k = i0 < 0 ? sheet : sheet.slice(0, i0), a = i0 < 0 ? "" : sheet.slice(i0 + 1), s = S(), b = "", t = { rules: "遊戲規則", vol: "音量", log: "對局紀錄", bag: "袋中材料", mats: "材料說明", fort: "算命卡", abort: "要結束這一局嗎？", leave: "要離開房間嗎？" }[k] || "", col = P && P.col;
+    var i0 = sheet.indexOf(":"), k = i0 < 0 ? sheet : sheet.slice(0, i0), a = i0 < 0 ? "" : sheet.slice(i0 + 1), s = S(), b = "", t = { rules: "遊戲規則", vol: "音量", log: "對局紀錄", bag: "袋中材料", mats: "材料說明", fort: "算命卡", abort: "結束本局？", leave: "離開房間？" }[k] || "", col = P && P.col;
     if (k === "rules") b = rules();
     else if (k === "vol") b = '<div class="vl">' + U.vol() + "</div>";
     else if (k === "log") b = '<ol class="lg">' + s.log.slice().reverse().map(function (l) { return "<li>" + esc(l.text) + "</li>"; }).join("") + "</ol>";
-    else if (k === "fort" && P) { var f = fort(P); b = '<p class="ft">' + img("eye") + "<b>" + esc(f.n) + "</b></p><p>" + esc(f.d) + '</p><p class="nt">每回合開始時翻一張，大家都適用。</p>'; }
+    else if (k === "fort" && P) { var f = fort(P); b = '<p class="ft">' + img("eye") + "<b>" + esc(f.n) + "</b></p><p>" + esc(f.d) + '</p><p class="nt">每回合開始時翻開 1 張，適用於所有玩家。</p>'; }
     else if (k === "mats" && P) b = '<ul class="mt">' + ["w"].concat(K.cols).map(function (c) { return "<li>" + chip(c + (c === "w" ? "1" : Object.keys(P.price).filter(function (x) { return x.charAt(0) === c; })[0].charAt(1))) + "<span><b>" + col[c] + (P.unlock[c] > P.roundNo ? "<small>第 " + num(P.unlock[c]) + " 回合開放</small>" : "") + "</b>" + esc(P.desc[c]) + "</span></li>"; }).join("") + "</ul>";
     else if (k === "bag" && P && P.me) {
       var all = {}, inb = P.me.bagCount, n = 0, buy = P.step !== "brew"; P.me.bag.forEach(function (c) { all[c] = (all[c] || 0) + 1; }); Object.keys(inb).forEach(function (c) { n += inb[c]; if (!all[c]) all[c] = inb[c]; });
-      b = '<p class="nt">' + (buy ? "下一回合會全部放回袋子，一共 " + num(P.me.bag.length) + " 顆。" : "袋子裡還有 " + num(n) + " 顆，其他的已經在鍋裡。") + '</p><ul class="bg">' + Object.keys(all).sort(function (x, y) { var o = "wogbrypk"; return o.indexOf(x.charAt(0)) - o.indexOf(y.charAt(0)) || x.charAt(1) - y.charAt(1); }).map(function (c) { var r = buy ? all[c] : inb[c] || 0; return '<li class="' + (r ? "" : "no") + '">' + chip(c, "lg") + "<span>" + col[c.charAt(0)] + "</span><b>" + (buy ? "× " + num(r) : "剩 " + num(r) + " 顆") + "</b></li>"; }).join("") + "</ul>" + '<p class="nt">只有你看得到自己的袋子。</p>';
+      b = '<p class="nt">' + (buy ? "下一回合會全部放回袋中，共 " + num(P.me.bag.length) + " 顆。" : "袋中還有 " + num(n) + " 顆，其餘已在鍋中。") + '</p><ul class="bg">' + Object.keys(all).sort(function (x, y) { var o = "wogbrypk"; return o.indexOf(x.charAt(0)) - o.indexOf(y.charAt(0)) || x.charAt(1) - y.charAt(1); }).map(function (c) { var r = buy ? all[c] : inb[c] || 0; return '<li class="' + (r ? "" : "no") + '">' + chip(c, "lg") + "<span>" + col[c.charAt(0)] + "</span><b>" + (buy ? "× " + num(r) : "剩餘 " + num(r) + " 顆") + "</b></li>"; }).join("") + "</ul>" + '<p class="nt">只有你看得到自己的袋子。</p>';
     }
     else if (k === "pot" && P && P.players[a]) {
       var p = P.players[a], st = P.step === "over" ? ["", ""] : stat(P, a); t = (a === s.me ? "我" : U.N(a)) + "的鍋";
-      b = '<div class="pv">' + pot(P, a) + '<dl><div class="who">' + face(P, a) + "<b>" + (a === s.me ? "我" : esc(U.N(a))) + '</b></div><div><dt>分數</dt><dd>' + num(p.vp) + "</dd></div><div><dt>紅寶石</dt><dd>" + num(p.ruby) + "</dd></div><div><dt>櫻桃炸彈</dt><dd>" + num(p.white + " / " + P.boom) + "</dd></div><div><dt>起點</dt><dd>第 " + num(p.start) + " 格" + (p.rats ? "<small>含老鼠尾巴 " + num(p.rats) + "</small>" : "") + "</dd></div><div><dt>藥瓶</dt><dd>" + (p.flask ? "滿的" : "空的") + "</dd></div><div><dt>材料</dt><dd>" + num(p.bagN) + " 顆</dd></div>" + (st[0] ? '<div><dt>狀態</dt><dd class="' + st[1] + '">' + st[0] + "</dd></div>" : "") + "</dl></div>" + (P.step !== "brew" && P.result && P.result[a] && P.result[a].events.length ? '<ul class="ev">' + P.result[a].events.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "");
+      b = '<div class="pv">' + pot(P, a) + '<dl><div class="who">' + face(P, a) + "<b>" + (a === s.me ? "我" : esc(U.N(a))) + '</b></div><div><dt>分數</dt><dd>' + num(p.vp) + "</dd></div><div><dt>紅寶石</dt><dd>" + num(p.ruby) + "</dd></div><div><dt>櫻桃炸彈</dt><dd>" + num(p.white + " / " + P.boom) + "</dd></div><div><dt>起點</dt><dd>第 " + num(p.start) + " 格" + (p.rats ? "<small>含老鼠尾巴 " + num(p.rats) + "</small>" : "") + "</dd></div><div><dt>藥瓶</dt><dd>" + (p.flask ? "已滿" : "已空") + "</dd></div><div><dt>材料</dt><dd>" + num(p.bagN) + " 顆</dd></div>" + (st[0] ? '<div><dt>狀態</dt><dd class="' + st[1] + '">' + st[0] + "</dd></div>" : "") + "</dl></div>" + (P.step !== "brew" && P.result && P.result[a] && P.result[a].events.length ? '<ul class="ev">' + P.result[a].events.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "");
     }
-    else if (k === "abort") b = "<p>大家會一起回到等待室，這一局不算結果。</p>" + '<div class="qk-acts">' + btn("繼續玩", 'data-a="x.sheet" data-v=""') + bn("red", "結束這一局", 'data-a="abortYes"', "", "lng") + "</div>";
-    else if (k === "leave") b = "<p>" + (s.status === "ended" ? "這一局已經結束。" : "這局還沒結束。離開後用這台裝置輸入房號 " + esc(s.code) + "，可以回到這一局。") + '</p><div class="qk-acts">' + btn("留下", 'data-a="x.sheet" data-v=""') + bn("red", "離開", 'data-a="' + (s.status === "ended" ? "leave" : "leaveYes") + '"') + "</div>";
+    else if (k === "abort") b = "<p>所有玩家將返回房間，本局不計分。</p>" + '<div class="qk-acts">' + btn("取消", 'data-a="x.sheet" data-v=""') + bn("red", "結束", 'data-a="abortYes"', "", "lng") + "</div>";
+    else if (k === "leave") b = "<p>" + (s.status === "ended" ? "本局已結束。" : "使用同一台裝置輸入房號 " + esc(s.code) + "，即可返回本局。") + '</p><div class="qk-acts">' + btn("取消", 'data-a="x.sheet" data-v=""') + bn("red", "離開", 'data-a="' + (s.status === "ended" ? "leave" : "leaveYes") + '"') + "</div>";
     else return "";
     return '<div class="qkx qk-layer"><button type="button" class="veil" tabindex="-1" data-a="x.sheet" data-v="" aria-label="關閉"></button><div class="qk-dlg k-' + k + '" role="dialog" aria-modal="true" aria-labelledby="qkdt"><div class="dh"><h3 id="qkdt" tabindex="-1">' + t + '</h3><button type="button" id="qkdx" data-a="x.sheet" data-v="" aria-label="關閉">' + ic("close") + '</button></div><div class="db" data-scr="dlg">' + b + "</div></div></div>";
   }
   function rules() {
     var R = (window.MK_RULES || {}).quacks || {}, li = function (x) { return "<li>" + esc(x) + "</li>"; };
-    return '<div class="ru"><h4>怎麼玩</h4><ol>' + (R.how || []).map(li).join("") + "</ol><h4>怎麼贏</h4><ul>" + (R.win || []).map(li).join("") + "</ul><h4>小提醒</h4><ul>" + (R.tips || []).map(li).join("") + "</ul></div>";
+    return '<div class="ru"><h4>遊戲流程</h4><ol>' + (R.how || []).map(li).join("") + "</ol><h4>勝利條件</h4><ul>" + (R.win || []).map(li).join("") + "</ul><h4>補充說明</h4><ul>" + (R.tips || []).map(li).join("") + "</ul></div>";
   }
 
   // ── 狀態變化、送出 ──
@@ -292,7 +292,7 @@
   function act(a, d) { // 送出後鎖住，避免重複；太久沒回應就讓人再按一次
     if (sent === key) return;
     var k0 = key; sent = key; sentN = S().notice ? S().notice.seq : 0; U.send(a, d); U.render();
-    setTimeout(function () { if (sent === k0 && key === k0) { sent = ""; U.toast("還沒送到，請再按一次"); U.render(); } }, 7000);
+    setTimeout(function () { if (sent === k0 && key === k0) { sent = ""; U.toast("尚未送出，請再試一次"); U.render(); } }, 7000);
   }
   function load() { // 格框放進頁面一次；先載好會突然出現的圖，爆鍋和換畫面時才不會閃
     if (!document.getElementById("qk-defs")) { var d = document.createElement("div"); d.innerHTML = '<svg id="qk-defs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden"><defs>' + K.defs + "</defs></svg>"; document.body.appendChild(d.firstChild); }

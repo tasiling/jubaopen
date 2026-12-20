@@ -28,31 +28,31 @@
     room.status = "ended";
     room.winnerId = tops[0] || null;
     ms.step = "over";
-    room.addLog((text ? text + "" : "") + ms.final.winners.join("、") + " 獲勝！");
+    room.addLog((text ? text + "" : "") + ms.final.winners.join("、") + " 獲勝");
   }
 
   // ═════════ 出包魔法師（Abraca…What?）═════════
   // 咒語石 1～8 號，每種的數量就是它的號碼（共 36 顆）。骰子只有 1～3。
   var AB = { life: 6, hand: 5, secret: 4, goal: 8, turn: 45, roundEnd: 8, maxGain: 3 };
   var AB_SPELLS = [null,
-    { n: "古代巨龍", d: "擲骰，其他所有人失去骰子點數的生命；喊錯的話換你擲骰失去生命" },
-    { n: "黑暗幽靈", d: "其他所有人失去 1 點生命，你回復 1 點" },
+    { n: "古代巨龍", d: "擲骰，其他所有玩家失去骰子點數的生命；宣告錯誤時改由自己擲骰並失去生命" },
+    { n: "黑暗幽靈", d: "其他所有玩家失去 1 點生命，自己回復 1 點" },
     { n: "甜蜜的夢", d: "擲骰，回復骰子點數的生命" },
-    { n: "貓頭鷹", d: "偷看一顆秘密石，蓋在自己面前；這輪你有得分的話，每顆多 1 分" },
-    { n: "閃電暴風雨", d: "左右兩邊的人各失去 1 點生命" },
-    { n: "暴風雪", d: "左邊（下一位）的人失去 1 點生命" },
-    { n: "火球", d: "右邊（上一位）的人失去 1 點生命" },
+    { n: "貓頭鷹", d: "查看 1 顆秘密石並放在自己面前；本輪有得分時，每顆額外 +1 分" },
+    { n: "閃電暴風雨", d: "左右兩側的玩家各失去 1 點生命" },
+    { n: "暴風雪", d: "左側（下一位）玩家失去 1 點生命" },
+    { n: "火球", d: "右側（上一位）玩家失去 1 點生命" },
     { n: "魔法藥水", d: "回復 1 點生命" }];
   Room.modes.abraca = {
     name: "出包魔法師", minPlayers: 2, needsSongs: false,
     start: function (room) {
       var ms = room.ms, n = room.players.length;
-      if (n > 5) fail("出包魔法師最多 5 個人");
+      if (n > 5) fail("出包魔法師最多 5 位玩家");
       ms.order = shuffle(room.players.map(function (p) { return p.id; }));
       ms.pts = {}; ms.order.forEach(function (id) { ms.pts[id] = 0; });
       ms.roundNo = 0; ms.first = 0;
-      room.addLog("出包魔法師開始！先拿到 " + AB.goal + " 分的人贏。");
-      bannerOf(room, "出包魔法師", "大家都看得到你的咒語石，只有你自己看不到！");
+      room.addLog("出包魔法師開始，最先取得 " + AB.goal + " 分的玩家獲勝。");
+      bannerOf(room, "出包魔法師", "每位玩家看得到其他人的咒語石，但看不到自己的。");
       this.newRound(room);
     },
     newRound: function (room) {
@@ -68,7 +68,7 @@
       ms.result = null;
       ms.turn = ms.order[ms.first % ms.order.length];
       ms.first++;
-      say(room, "第 " + ms.roundNo + " 輪開始，由 " + nm(room, ms.turn) + " 先施法");
+      say(room, "第 " + ms.roundNo + " 輪開始，起始玩家為 " + nm(room, ms.turn) + "");
       this.beginTurn(room);
     },
     beginTurn: function (room) {
@@ -80,38 +80,38 @@
     heal: function (ms, id, k) { ms.life[id] = Math.min(AB.life, ms.life[id] + k); },
     act: function (room, pid, a, d) {
       var ms = room.ms, self = this;
-      if (ms.step !== "turn") fail("現在不能施法");
+      if (ms.step !== "turn") fail("目前無法施放咒語");
       if (pid !== ms.turn) fail("尚未輪到你");
       if (a === "stop") {
-        if (!ms.casts) fail("每回合至少要施一次法");
-        say(room, nm(room, pid) + " 收手");
+        if (!ms.casts) fail("每回合至少須施放 1 次咒語");
+        say(room, nm(room, pid) + " 結束施放");
         return this.endTurn(room);
       }
       if (a !== "cast") fail("無效的操作");
       var k = Number(d.n);
-      if (!(k >= 1 && k <= 8)) fail("請選 1～8 號咒語");
-      if (k < ms.chain) fail("連續施法時，號碼不能比上一個小（上一個是 " + ms.chain + " 號）");
+      if (!(k >= 1 && k <= 8)) fail("請選擇 1～8 號咒語");
+      if (k < ms.chain) fail("連續施放時，號碼不能小於上一個（上一個為 " + ms.chain + " 號）");
       var mine = ms.stones[pid], i = mine.indexOf(k), others = ms.order.filter(function (x) { return x !== pid; });
       if (i < 0) {
         var lose = 1, txt = "";
         if (k === 1) { lose = die3(); ms.roll = lose; txt = "，擲骰 " + lose; }
         this.hurt(ms, pid, lose);
-        say(room, nm(room, pid) + " 喊「" + AB_SPELLS[k].n + "」……出包了！手上沒有 " + k + " 號" + txt + "，失去 " + lose + " 點生命");
+        say(room, nm(room, pid) + " 宣告「" + AB_SPELLS[k].n + "」……出包了！手上沒有 " + k + " 號" + txt + "，失去 " + lose + " 點生命");
         if (ms.life[pid] <= 0) return this.roundOver(room, "self", pid);
         return this.endTurn(room);
       }
       mine.splice(i, 1);
       ms.used[k]++; ms.chain = k; ms.casts++;
       var txt2 = "";
-      if (k === 1) { var r = die3(); ms.roll = r; others.forEach(function (o) { self.hurt(ms, o, r); }); txt2 = "擲骰 " + r + "，其他人各失去 " + r + " 點"; }
-      else if (k === 2) { others.forEach(function (o) { self.hurt(ms, o, 1); }); this.heal(ms, pid, 1); txt2 = "其他人各失去 1 點，自己回復 1 點"; }
+      if (k === 1) { var r = die3(); ms.roll = r; others.forEach(function (o) { self.hurt(ms, o, r); }); txt2 = "擲骰 " + r + "，其他玩家各失去 " + r + " 點"; }
+      else if (k === 2) { others.forEach(function (o) { self.hurt(ms, o, 1); }); this.heal(ms, pid, 1); txt2 = "其他玩家各失去 1 點，自己回復 1 點"; }
       else if (k === 3) { var r3 = die3(); ms.roll = r3; this.heal(ms, pid, r3); txt2 = "擲骰 " + r3 + "，回復 " + r3 + " 點"; }
-      else if (k === 4) { if (ms.secret.length) { ms.owls[pid].push(ms.secret.shift()); txt2 = "偷看了一顆秘密石"; } else txt2 = "可是秘密石沒了"; }
+      else if (k === 4) { if (ms.secret.length) { ms.owls[pid].push(ms.secret.shift()); txt2 = "查看了 1 顆秘密石"; } else txt2 = "但秘密石已用完"; }
       else if (k === 5) { var L = seatAfter(ms, pid, 1), R = seatAfter(ms, pid, -1); this.hurt(ms, L, 1); if (R !== L) this.hurt(ms, R, 1); txt2 = (R !== L ? nm(room, L) + "、" + nm(room, R) : nm(room, L)) + " 各失去 1 點"; }
       else if (k === 6) { var L6 = seatAfter(ms, pid, 1); this.hurt(ms, L6, 1); txt2 = nm(room, L6) + " 失去 1 點"; }
       else if (k === 7) { var R7 = seatAfter(ms, pid, -1); this.hurt(ms, R7, 1); txt2 = nm(room, R7) + " 失去 1 點"; }
       else if (k === 8) { this.heal(ms, pid, 1); txt2 = "回復 1 點"; }
-      say(room, nm(room, pid) + " 施放「" + AB_SPELLS[k].n + "」成功！" + txt2);
+      say(room, nm(room, pid) + " 施放「" + AB_SPELLS[k].n + "」成功" + txt2);
       var dead = others.filter(function (o) { return ms.life[o] <= 0; });
       if (dead.length) return this.roundOver(room, "kill", pid, dead);
       if (!mine.length) return this.roundOver(room, "empty", pid);
@@ -132,7 +132,7 @@
       else gain[who] = 3;
       ms.order.forEach(function (id) { if (gain[id] > 0) gain[id] = Math.min(AB.maxGain, gain[id] + ms.owls[id].length); ms.pts[id] += gain[id]; });
       ms.result = { why: why, who: who, dead: dead || [], gain: gain, stones: JSON.parse(JSON.stringify(ms.stones)), owls: JSON.parse(JSON.stringify(ms.owls)) };
-      say(room, why === "kill" ? nm(room, who) + " 打倒了 " + dead.map(function (x) { return nm(room, x); }).join("、") + "！" : why === "self" ? nm(room, who) + " 被自己的魔法反噬倒下了……" : nm(room, who) + " 把面前的咒語石全部施放完了！");
+      say(room, why === "kill" ? nm(room, who) + " 打倒了 " + dead.map(function (x) { return nm(room, x); }).join("、") + "！" : why === "self" ? nm(room, who) + " 被自己的魔法反噬倒下了……" : nm(room, who) + " 施放完面前所有咒語石");
       syncScores(room, ms.pts);
       ms.step = "roundEnd";
       var top = Math.max.apply(null, ms.order.map(function (id) { return ms.pts[id]; }));
@@ -143,9 +143,9 @@
       var ms = room.ms;
       if (kind === "p_next" && ms.step === "roundEnd") return this.newRound(room);
       if (kind === "p_turn" && ms.step === "turn") {
-        if (ms.casts) { say(room, nm(room, ms.turn) + " 時間到，收手"); return this.endTurn(room); }
+        if (ms.casts) { say(room, nm(room, ms.turn) + " 時間到，結束施放"); return this.endTurn(room); }
         this.hurt(ms, ms.turn, 1);
-        say(room, nm(room, ms.turn) + " 時間到沒有施法，失去 1 點生命");
+        say(room, nm(room, ms.turn) + " 時間到仍未施放，失去 1 點生命");
         if (ms.life[ms.turn] <= 0) return this.roundOver(room, "self", ms.turn);
         this.endTurn(room);
       }
@@ -180,7 +180,7 @@
     name: "13道線索", minPlayers: 2, needsSongs: false,
     start: function (room) {
       var ms = room.ms, n = room.players.length;
-      if (n > 6) fail("13道線索最多 6 個人");
+      if (n > 6) fail("13道線索最多 6 位玩家");
       ms.order = shuffle(room.players.map(function (p) { return p.id; }));
       ms.colors = 10 - [0, 0, 4, 3, 2, 1, 0][n];
       var piles = { P: [], L: [], W: [] };
@@ -199,8 +199,8 @@
       ms.glass = {}; ms.order.forEach(function (id) { ms.glass[id] = ms.noGlass ? 0 : 1; });
       ms.supply = ms.noGlass ? 0 : C13.glasses - n;
       ms.step = "pick";
-      room.addLog("13道線索開始！每個人從自己的 5 張牌裡，挑人物、地點、兇器各一張，交給下一位當案件。");
-      bannerOf(room, "13道線索", "你看得到別人的案件，卻看不到自己的！");
+      room.addLog("13道線索開始。每位玩家從自己的 5 張牌中選擇人物、地點、兇器各 1 張，交給下一位玩家作為案件。");
+      bannerOf(room, "13道線索", "每位玩家看得到其他人的案件，但看不到自己的。");
       room.setTimer(C13.pick * 1000, "p_pick");
     },
     autoPick: function (ms, id) {
@@ -221,7 +221,7 @@
         ms.hand[id] = ms.deal[id].filter(function (x) { return p.indexOf(x) < 0; });
       });
       ms.turn = ms.order[0]; ms.turnNo = 0;
-      say(room, "案件都交出去了！從 " + nm(room, ms.turn) + " 開始調查");
+      say(room, "所有案件已交出，由 " + nm(room, ms.turn) + " 開始調查");
       this.beginTurn(room);
     },
     beginTurn: function (room) {
@@ -270,21 +270,21 @@
     act: function (room, pid, a, d) {
       var ms = room.ms, self = this;
       if (a === "pick") {
-        if (ms.step !== "pick") fail("已經開始調查了");
+        if (ms.step !== "pick") fail("調查已經開始");
         var p = listOf(d.cards);
-        if (p.length !== 3) fail("要挑 3 張");
-        if (["P", "L", "W"].some(function (t) { return p.filter(function (x) { return x.charAt(0) === t; }).length !== 1; })) fail("人物、地點、兇器各挑一張");
-        if (!p.every(function (x) { return ms.deal[pid].indexOf(x) >= 0; })) fail("只能挑自己的牌");
+        if (p.length !== 3) fail("須選擇 3 張");
+        if (["P", "L", "W"].some(function (t) { return p.filter(function (x) { return x.charAt(0) === t; }).length !== 1; })) fail("人物、地點、兇器各選擇 1 張");
+        if (!p.every(function (x) { return ms.deal[pid].indexOf(x) >= 0; })) fail("只能選擇自己的牌");
         ms.pickOf[pid] = p;
         if (ms.order.every(function (id) { return ms.pickOf[id]; })) { room.clearTimer(); this.finishPick(room); }
         return;
       }
-      if (ms.step !== "turn") fail("現在不能行動");
+      if (ms.step !== "turn") fail("目前無法行動");
       if (pid !== ms.turn) fail("尚未輪到你");
       if (a === "ask") {
         var to = String(d.to), q = String(d.q), side = ms.two ? (d.side === "R" ? "R" : "L") : null;
-        if (to === pid || ms.order.indexOf(to) < 0) fail("請選一位要問的人");
-        if (!(C13_CAT[q] || (/^\d+$/.test(q) && Number(q) < ms.colors))) fail("問題不對");
+        if (to === pid || ms.order.indexOf(to) < 0) fail("請選擇要詢問的玩家");
+        if (!(C13_CAT[q] || (/^\d+$/.test(q) && Number(q) < ms.colors))) fail("問題無效");
         var ans = this.seen(ms, to, side).filter(function (x) { return c13match(x, q); }).length;
         var qt = C13_CAT[q] ? C13_CAT[q] : C13_COLORS[Number(q)][0] + "色的牌";
         ms.log.push({ by: pid, to: to, q: q, side: side, ans: ans });
@@ -293,21 +293,21 @@
         return this.spend(room);
       }
       if (a === "inform") {
-        if (ms.order.length >= 6 || !ms.informant.length) fail("這局沒有線人");
+        if (ms.order.length >= 6 || !ms.informant.length) fail("本局沒有線人牌");
         var li = Number(d.i);
-        if (!(li >= 0 && li < ms.informant.length)) fail("請選一張線人牌");
+        if (!(li >= 0 && li < ms.informant.length)) fail("請選擇 1 張線人牌");
         if (ms.known[pid].indexOf(li) < 0) ms.known[pid].push(li);
-        say(room, nm(room, pid) + " 偷偷看了線人牌 " + String.fromCharCode(65 + li));
+        say(room, nm(room, pid) + " 查看了線人牌 " + String.fromCharCode(65 + li));
         this.passGlass(ms, pid);
         return this.spend(room);
       }
       if (a === "accuse") {
         var acc = listOf(d.cards);
-        if (acc.length !== 3 || ["P", "L", "W"].some(function (t) { return acc.filter(function (x) { return x.charAt(0) === t; }).length !== 1; })) fail("人物、地點、兇器各選一個");
+        if (acc.length !== 3 || ["P", "L", "W"].some(function (t) { return acc.filter(function (x) { return x.charAt(0) === t; }).length !== 1; })) fail("人物、地點、兇器各選擇一項");
         var vis = this.seen(ms, pid, null);
-        if (acc.some(function (x) { return vis.indexOf(x) >= 0; })) fail("不能指控你看得到的牌");
+        if (acc.some(function (x) { return vis.indexOf(x) >= 0; })) fail("不能指控自己看得到的牌");
         var ok = acc.every(function (x) { return ms.case[pid].indexOf(x) >= 0; });
-        say(room, nm(room, pid) + " 指控：" + acc.map(c13name).join("、") + (ok ? "……答對了！" : "……錯了"));
+        say(room, nm(room, pid) + " 指控：" + acc.map(c13name).join("、") + (ok ? "……正確" : "……錯誤"));
         if (ok) {
           ms.solved = pid;
           var sc = {}; ms.order.forEach(function (id) { sc[id] = id === pid ? 1 : 0; });
@@ -351,14 +351,14 @@
     { n: "幽靈", p: 5, prize: 7, ab: "ghost", d: "飄忽：面朝上的直接法術對它無效" }, { n: "狼人", p: 6, prize: 6 }, { n: "石像鬼", p: 7, prize: 5 },
     { n: "半獸人", p: 8, prize: 4 }, { n: "巨魔", p: 9, prize: 3 }, { n: "獨眼巨人", p: 10, prize: 3 }, { n: "紅龍", p: 11, prize: 2 }];
   var CM_JUDGES = [
-    { n: "慈祥老奶奶", lim: 12, j: "dispel", d: "很寬鬆，超過 12 點魔力才會出手" },
-    { n: "風紀委員長", lim: 4, j: "eject", d: "超嚴格！超過 4 點魔力就判出場" },
+    { n: "慈祥老奶奶", lim: 12, j: "dispel", d: "較寬鬆，魔力超過 12 點才會判決" },
+    { n: "風紀委員長", lim: 4, j: "eject", d: "極嚴格，魔力超過 4 點即判出場" },
     { n: "一般裁判", lim: 7, j: "dispel" },
     { n: "正直騎士", lim: 6, j: "eject", ban: "forbidden", d: "禁止禁忌法術" },
     { n: "貪財商人", lim: 9, j: "dispel" },
     { n: "嚴肅學者", lim: 8, j: "eject", ban: "direct", d: "禁止面朝上的直接法術" },
     { n: "修道院長", lim: 6, j: "dispel", ban: "support", d: "禁止輔助法術" },
-    { n: "喝醉的矮人", lim: 0, j: "random", d: "上限和判決要到最後才擲骰決定（4～10）" }];
+    { n: "喝醉的矮人", lim: 0, j: "random", d: "上限與判決於最後擲骰決定（4～10）" }];
   // 法術：t = enchant（蓋著放在鬥士上）、direct（翻開放在鬥士上）、support（立刻生效）
   var CM_SPELLS = {
     b0: { n: "小祝福", t: "enchant", m: 0, v: 1, c: 2 }, b2: { n: "力量祝福", t: "enchant", m: 1, v: 2, c: 8 }, b3: { n: "鐵壁", t: "enchant", m: 2, v: 3, c: 8 },
@@ -366,16 +366,16 @@
     c2: { n: "虛弱", t: "enchant", m: 1, v: -2, c: 8 }, c3: { n: "詛咒", t: "enchant", m: 2, v: -3, c: 7 }, c4: { n: "衰弱之霧", t: "enchant", m: 3, v: -4, c: 5 }, c5: { n: "死亡宣告", t: "enchant", m: 4, v: -5, c: 3 },
     fb: { n: "狂暴（禁忌）", t: "enchant", m: 5, v: 7, c: 2, forbidden: true }, fc: { n: "石化（禁忌）", t: "enchant", m: 5, v: -7, c: 2, forbidden: true },
     d1: { n: "鼓舞", t: "direct", m: 1, v: 1, c: 4 }, d2: { n: "冰箭", t: "direct", m: 2, v: -2, c: 4 },
-    sg: { n: "守護結界", t: "direct", m: 3, v: 0, c: 2, guard: true, support: true, d: "這隻鬥士身上的扣分法術都無效" },
-    sd: { n: "驅散", t: "support", m: 0, c: 4, dispel: true, d: "丟掉一張面朝上的法術" },
-    sw: { n: "魔力湧泉", t: "support", m: 0, c: 3, draw: 2, d: "抽 2 張牌" },
+    sg: { n: "守護結界", t: "direct", m: 3, v: 0, c: 2, guard: true, support: true, d: "這隻鬥士身上的扣分法術全部無效" },
+    sd: { n: "驅散", t: "support", m: 0, c: 4, dispel: true, d: "棄置 1 張面朝上的法術" },
+    sw: { n: "魔力湧泉", t: "support", m: 0, c: 3, draw: 2, d: "抽取 2 張牌" },
   };
   function cmDesc(k) { var s = CM_SPELLS[k]; if (s.d) return s.d; return (s.v > 0 ? "+" : "") + s.v + " 力量"; }
   Room.modes.cheaty = {
     name: "詐賭巫師", minPlayers: 3, needsSongs: false,
     start: function (room) {
       var ms = room.ms, n = room.players.length;
-      if (n > 6) fail("詐賭巫師最多 6 個人");
+      if (n > 6) fail("詐賭巫師最多 6 位玩家");
       ms.order = shuffle(room.players.map(function (p) { return p.id; }));
       ms.handMax = n <= 4 ? 8 : n === 5 ? 6 : 5; ms.drawN = n <= 4 ? 4 : 3;
       ms.cards = []; Object.keys(CM_SPELLS).forEach(function (k) { for (var i = 0; i < CM_SPELLS[k].c; i++) ms.cards.push(k); });
@@ -385,8 +385,8 @@
       ms.order.forEach(function (id) { ms.hand[id] = []; ms.coins[id] = CM.coins; self.draw(ms, id, ms.handMax); });
       ms.judges = shuffle([0, 1, 2, 3, 4, 5, 6, 7]);
       ms.roundNo = 0; ms.startIdx = Math.floor(Math.random() * n);
-      room.addLog("詐賭巫師開始！押注鬥士，再偷偷用魔法幫牠贏。打 " + CM.rounds + " 輪，錢最多的人獲勝。");
-      bannerOf(room, "詐賭巫師", "押注、作弊、別被裁判抓到！");
+      room.addLog("詐賭巫師開始。押注鬥士，再以法術協助牠獲勝。共 " + CM.rounds + " 輪，金幣最多的玩家獲勝。");
+      bannerOf(room, "詐賭巫師", "暗中押注並施放法術；魔力超過裁判上限的鬥士會被判出場。");
       this.newRound(room);
     },
     draw: function (ms, id, k) {
@@ -411,7 +411,7 @@
       ms.first = ms.order[ms.startIdx];
       ms.step = "bet";
       var J = CM_JUDGES[ms.judge];
-      say(room, "第 " + ms.roundNo + " 輪：裁判是「" + J.n + "」，大家先偷偷押注");
+      say(room, "第 " + ms.roundNo + " 輪：裁判為「" + J.n + "」，所有玩家秘密押注");
       room.setTimer(CM.bet * 1000, "p_bet");
     },
     allowed: function (ms, k) {
@@ -425,7 +425,7 @@
       var ms = room.ms;
       ms.order.forEach(function (id) { if (!ms.bets[id]) ms.bets[id] = [Math.floor(Math.random() * 5)]; });
       ms.step = "cast"; ms.turn = ms.first;
-      say(room, "押注結束！從 " + nm(room, ms.turn) + " 開始施法");
+      say(room, "押注結束，由 " + nm(room, ms.turn) + " 開始施放法術");
       this.turnTimer(room);
     },
     turnTimer: function (room) { room.setTimer(CM.turn * 1000, "p_turn"); },
@@ -433,7 +433,7 @@
       var ms = room.ms;
       for (var k = 1; k <= ms.order.length; k++) {
         var id = seatAfter(ms, ms.turn, k);
-        if (!ms.passed[id] && !ms.hand[id].length) { ms.passed[id] = true; say(room, nm(room, id) + " 沒有牌了，只能跳過"); }
+        if (!ms.passed[id] && !ms.hand[id].length) { ms.passed[id] = true; say(room, nm(room, id) + " 沒有手牌，跳過"); }
         if (!ms.passed[id]) { ms.turn = id; return this.turnTimer(room); }
       }
       this.judgement(room);
@@ -442,50 +442,50 @@
     act: function (room, pid, a, d) {
       var ms = room.ms;
       if (a === "bet") {
-        if (ms.step !== "bet") fail("押注時間已經過了");
+        if (ms.step !== "bet") fail("押注時間已結束");
         var b = listOf(d.fighters).map(Number).filter(function (x, i, arr) { return x >= 0 && x < 5 && arr.indexOf(x) === i; });
-        if (b.length < 1 || b.length > 3) fail("押 1 到 3 隻鬥士");
+        if (b.length < 1 || b.length > 3) fail("請押注 1～3 隻鬥士");
         ms.bets[pid] = b.sort();
         if (ms.order.every(function (id) { return ms.bets[id]; })) { room.clearTimer(); this.startCasting(room); }
         return;
       }
-      if (ms.step !== "cast") fail("現在不能施法");
+      if (ms.step !== "cast") fail("目前無法施放法術");
       if (pid !== ms.turn) fail("尚未輪到你");
-      if (a === "pass") { ms.passed[pid] = true; say(room, nm(room, pid) + " 不再施法了"); return this.nextCaster(room); }
+      if (a === "pass") { ms.passed[pid] = true; say(room, nm(room, pid) + " 結束施放"); return this.nextCaster(room); }
       var c = Number(d.card), f = Number(d.f);
       if (a === "detect") {
-        if (!(f >= 0 && f < 5)) fail("請選一隻鬥士");
+        if (!(f >= 0 && f < 5)) fail("請選擇 1 隻鬥士");
         this.take(ms, pid, c); ms.discard.push(c);
         ms.on[f].forEach(function (x) { if (!x.up) ms.known[pid][x.c] = true; });
-        say(room, nm(room, pid) + " 丟掉一張牌，用偵測魔法偷看 " + CM_FIGHTERS[ms.fighters[f]].n + " 身上的法術");
+        say(room, nm(room, pid) + " 棄置 1 張牌，以偵測魔法查看 " + CM_FIGHTERS[ms.fighters[f]].n + " 身上的法術");
         return this.nextCaster(room);
       }
       if (a !== "cast") fail("無效的操作");
       if (ms.hand[pid].indexOf(c) < 0) fail("你沒有這張牌");
       var k = ms.cards[c], s = CM_SPELLS[k];
-      if (!this.allowed(ms, k)) fail("這個裁判不准用這種法術");
+      if (!this.allowed(ms, k)) fail("本輪裁判禁止此類法術");
       if (s.t === "support") {
         if (s.dispel) {
           var t = Number(d.target);
           var tf = -1, ti = -1;
           ms.on.forEach(function (arr, fi) { arr.forEach(function (x, xi) { if (x.c === t && x.up) { tf = fi; ti = xi; } }); });
-          if (tf < 0) fail("請選一張面朝上的法術");
+          if (tf < 0) fail("請選擇 1 張面朝上的法術");
           this.take(ms, pid, c); ms.discard.push(c);
           var gone = ms.on[tf].splice(ti, 1)[0]; ms.discard.push(gone.c);
-          say(room, nm(room, pid) + " 用驅散丟掉 " + CM_FIGHTERS[ms.fighters[tf]].n + " 身上的「" + CM_SPELLS[ms.cards[gone.c]].n + "」");
+          say(room, nm(room, pid) + " 以驅散棄置 " + CM_FIGHTERS[ms.fighters[tf]].n + " 身上的「" + CM_SPELLS[ms.cards[gone.c]].n + "」");
         } else {
           this.take(ms, pid, c); ms.discard.push(c);
           this.draw(ms, pid, s.draw);
-          say(room, nm(room, pid) + " 用魔力湧泉抽了 " + s.draw + " 張牌");
+          say(room, nm(room, pid) + " 以魔力湧泉抽取 " + s.draw + " 張牌");
         }
         return this.nextCaster(room);
       }
-      if (!(f >= 0 && f < 5)) fail("請選一隻鬥士");
+      if (!(f >= 0 && f < 5)) fail("請選擇 1 隻鬥士");
       if (s.t === "direct" && !s.guard && CM_FIGHTERS[ms.fighters[f]].ab === "ghost") fail("幽靈不受直接法術影響");
       this.take(ms, pid, c);
       ms.on[f].push({ c: c, by: pid, up: s.t === "direct" });
       ms.known[pid][c] = true;
-      say(room, nm(room, pid) + (s.t === "direct" ? " 對 " + CM_FIGHTERS[ms.fighters[f]].n + " 施放「" + s.n + "」" : " 在 " + CM_FIGHTERS[ms.fighters[f]].n + " 身上蓋了一張法術"));
+      say(room, nm(room, pid) + (s.t === "direct" ? " 對 " + CM_FIGHTERS[ms.fighters[f]].n + " 施放「" + s.n + "」" : " 在 " + CM_FIGHTERS[ms.fighters[f]].n + " 身上蓋上 1 張法術"));
       this.nextCaster(room);
     },
     power: function (ms, fi) {
@@ -521,7 +521,7 @@
         ms.coins[id] += gain[id];
       });
       ms.result = { rows: rows, lim: lim, j: jd, winner: best, gain: gain, bets: ms.bets };
-      say(room, best === null ? "所有鬥士都被判出場，這輪沒有人贏錢！" : CM_FIGHTERS[ms.fighters[best]].n + " 贏了！" + ms.order.filter(function (id) { return gain[id]; }).map(function (id) { return nm(room, id) + " +" + gain[id]; }).join("、"));
+      say(room, best === null ? "所有鬥士皆被判出場，本輪無人獲得獎金" : CM_FIGHTERS[ms.fighters[best]].n + " 獲勝" + ms.order.filter(function (id) { return gain[id]; }).map(function (id) { return nm(room, id) + " +" + gain[id]; }).join("、"));
       ms.on.forEach(function (arr) { arr.forEach(function (x) { ms.discard.push(x.c); }); });
       ms.on = [[], [], [], [], []];
       syncScores(room, ms.coins);
@@ -562,10 +562,10 @@
   var QK_PRICE = { o1: 3, g1: 4, g2: 8, g4: 14, b1: 5, b2: 10, b4: 19, r1: 6, r2: 10, r4: 16, y1: 8, y2: 12, y4: 18, p1: 9, k1: 10 };
   var QK_UNLOCK = { y: 2, p: 3 };
   var QK_DESC = {
-    w: "白色：加起來超過 7 就爆鍋", o: "沒有特別效果", g: "結算時是最後或倒數第二顆，就拿 1 顆紅寶石",
-    b: "抽到時，再看袋子裡 1／2／4 顆，可以挑一顆放進鍋裡", r: "抽到時，鍋裡已有 1～2 顆南瓜就多走 1 格，3 顆以上多走 2 格",
-    y: "抽到時，如果前一顆是白色，就把那顆白色放回袋子", p: "結算時：1 顆得 1 分；2 顆得 1 分＋紅寶石；3 顆以上得 2 分＋水滴前進",
-    k: "結算時：比左右其中一位多就水滴前進 1 格；比兩位都多再拿 1 顆紅寶石",
+    w: "白色：總和超過 7 即爆鍋", o: "沒有特別效果", g: "結算時為最後或倒數第二顆，即取得 1 顆紅寶石",
+    b: "抽到時，再查看袋中 1／2／4 顆，可以選擇 1 顆放入鍋中", r: "抽到時，鍋中已有 1～2 顆南瓜即多前進 1 格，3 顆以上多前進 2 格",
+    y: "抽到時，若前一顆為白色，將該白色材料放回袋中", p: "結算時：1 顆得 1 分；2 顆得 1 分＋紅寶石；3 顆以上得 2 分＋水滴前進",
+    k: "結算時：數量多於左右其中一位即水滴前進 1 格；多於兩位時再取得 1 顆紅寶石",
   };
   // 鍋子每一格：金幣、分數、有沒有紅寶石
   var QK_POT = (function () {
@@ -580,17 +580,17 @@
   var QK_RAT = [2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 23, 26, 29, 32, 35, 38, 41, 44, 47, 50, 54, 58, 62, 66, 70, 74, 78, 82, 86, 90, 95, 100];
   var QK_DIE = [["vp1", "1 分"], ["vp1", "1 分"], ["vp2", "2 分"], ["ruby", "1 顆紅寶石"], ["drop", "水滴前進 1 格"], ["o1", "1 顆南瓜"]];
   var QK_FORTUNE = [
-    { k: "ruby", t: "好運降臨：每個人拿 1 顆紅寶石" }, { k: "drop", t: "祝福之雨：每個人的水滴前進 1 格" },
-    { k: "coin2", t: "大豐收：這回合買材料時，每人多 2 枚金幣" }, { k: "pumpkin", t: "南瓜大放送：每人袋子裡多一顆南瓜" },
-    { k: "safe", t: "小心翼翼：這回合抽到的第一顆櫻桃炸彈自動放回袋子" }, { k: "low", t: "鼓勵獎：分數最低的人得 3 分" },
-    { k: "none", t: "風平浪靜：這回合沒有特別的事" }, { k: "ruby", t: "寶石雨：每個人拿 1 顆紅寶石" },
+    { k: "ruby", t: "好運降臨：每位玩家取得 1 顆紅寶石" }, { k: "drop", t: "祝福之雨：每位玩家的水滴前進 1 格" },
+    { k: "coin2", t: "大豐收：本回合購買材料時，每位玩家多 2 枚金幣" }, { k: "pumpkin", t: "南瓜大放送：每位玩家的袋中增加 1 顆南瓜" },
+    { k: "safe", t: "小心翼翼：本回合抽到的第一顆櫻桃炸彈自動放回袋中" }, { k: "low", t: "鼓勵獎：分數最低的玩家得 3 分" },
+    { k: "none", t: "風平浪靜：本回合沒有特殊效果" }, { k: "ruby", t: "寶石雨：每位玩家取得 1 顆紅寶石" },
   ];
   function qkPos(chips) { return chips.length ? chips[chips.length - 1].at : 0; }
   Room.modes.quacks = {
     name: "古堡庸醫", minPlayers: 2, needsSongs: false,
     start: function (room) {
       var ms = room.ms, n = room.players.length;
-      if (n > 4) fail("古堡庸醫最多 4 個人");
+      if (n > 4) fail("古堡庸醫最多 4 位玩家");
       ms.order = shuffle(room.players.map(function (p) { return p.id; }));
       ms.P = {};
       ms.order.forEach(function (id) {
@@ -598,8 +598,8 @@
       });
       ms.fortunes = shuffle(QK_FORTUNE.slice().concat(QK_FORTUNE.slice()));
       ms.roundNo = 0;
-      room.addLog("古堡庸醫開始！9 個回合，每回合大家同時從袋子抽材料，白色櫻桃炸彈超過 7 就爆鍋。");
-      bannerOf(room, "古堡庸醫", "抽材料煮藥水，小心別爆鍋！");
+      room.addLog("古堡庸醫開始。共 9 回合，每回合所有玩家同時從袋中抽取材料；白色櫻桃炸彈總和超過 7 即爆鍋。");
+      bannerOf(room, "古堡庸醫", "從袋中抽取材料放入鍋中；白色材料總和超過 7 即爆鍋。");
       this.newRound(room);
     },
     newRound: function (room) {
@@ -631,29 +631,29 @@
       var at = (P.pot.length ? qkPos(P.pot) : P.start) + v;
       if (c === "r") { var oranges = P.pot.filter(function (x) { return x.chip.charAt(0) === "o"; }).length; at += oranges >= 3 ? 2 : oranges >= 1 ? 1 : 0; }
       at = Math.min(QK.size, at);
-      if (c === "w" && !P.safeUsed) { P.safeUsed = true; P.inBag.splice(Math.floor(Math.random() * (P.inBag.length + 1)), 0, chip); P.note = "小心翼翼：這顆櫻桃炸彈放回袋子了"; return; }
+      if (c === "w" && !P.safeUsed) { P.safeUsed = true; P.inBag.splice(Math.floor(Math.random() * (P.inBag.length + 1)), 0, chip); P.note = "小心翼翼：此顆櫻桃炸彈放回袋中"; return; }
       P.pot.push({ chip: chip, at: at });
       if (c === "w") { P.white += v; P.lastWhite = true; } else P.lastWhite = false;
       if (c === "y" && P.pot.length >= 2 && P.pot[P.pot.length - 2].chip.charAt(0) === "w") {
         var wc = P.pot.splice(P.pot.length - 2, 1)[0];
         P.white -= Number(wc.chip.charAt(1)); P.inBag.push(wc.chip); P.inBag = shuffle(P.inBag);
-        P.note = "曼德拉草把前一顆櫻桃炸彈趕回袋子了";
+        P.note = "曼德拉草將前一顆櫻桃炸彈放回袋中";
       }
-      if (P.white > QK.boom) { P.boom = true; P.done = true; P.note = "爆鍋了！"; return; }
-      if (at >= QK.size) { P.done = true; P.note = "鍋子滿了！"; return; }
+      if (P.white > QK.boom) { P.boom = true; P.done = true; P.note = "爆鍋"; return; }
+      if (at >= QK.size) { P.done = true; P.note = "鍋子滿了"; return; }
       if (c === "b") {
         var k = Math.min(v, P.inBag.length);
-        if (k) { P.blue = P.inBag.splice(0, k); P.note = "烏鴉頭骨：從這幾顆挑一顆放進鍋，或都不要"; }
+        if (k) { P.blue = P.inBag.splice(0, k); P.note = "烏鴉頭骨：從這幾顆選擇 1 顆放入鍋中，或全部不選"; }
       }
     },
     act: function (room, pid, a, d) {
       var ms = room.ms, P = ms.P[pid];
-      if (!P) fail("你不在這局");
+      if (!P) fail("你不在本局中");
       if (ms.step === "brew") {
-        if (P.done) fail("你這回合已經結束了");
+        if (P.done) fail("你本回合已結束");
         P.note = null;
         if (P.blue) {
-          if (a !== "blue") fail("先決定烏鴉頭骨的材料");
+          if (a !== "blue") fail("請先決定烏鴉頭骨的材料");
           var bi = d.i === "none" || d.i === undefined ? -1 : Number(d.i), list = P.blue;
           P.blue = null;
           var chosen = bi >= 0 && bi < list.length ? list.splice(bi, 1)[0] : null;
@@ -662,57 +662,57 @@
           return this.checkBrew(room);
         }
         if (a === "draw") {
-          if (!P.inBag.length) { P.done = true; P.note = "袋子空了"; return this.checkBrew(room); }
+          if (!P.inBag.length) { P.done = true; P.note = "袋子已空"; return this.checkBrew(room); }
           this.place(room, pid, P.inBag.shift());
           return this.checkBrew(room);
         }
         if (a === "flask") {
-          if (!P.flask) fail("藥瓶已經用過了");
-          if (!P.lastWhite || !P.pot.length) fail("最後一顆要是櫻桃炸彈才能用藥瓶");
+          if (!P.flask) fail("藥瓶已使用");
+          if (!P.lastWhite || !P.pot.length) fail("最後一顆須為櫻桃炸彈才能使用藥瓶");
           var w = P.pot.pop(); P.white -= Number(w.chip.charAt(1)); P.inBag.push(w.chip); P.inBag = shuffle(P.inBag);
-          P.flask = false; P.lastWhite = false; P.note = "用藥瓶把櫻桃炸彈放回袋子";
+          P.flask = false; P.lastWhite = false; P.note = "使用藥瓶將櫻桃炸彈放回袋中";
           return;
         }
         if (a === "stop") { P.done = true; return this.checkBrew(room); }
         fail("無效的操作");
       }
       if (ms.step === "buy") {
-        if (P.ready) fail("你已經完成了");
+        if (P.ready) fail("你已完成");
         if (a === "choose") {
-          if (!P.boom || P.choice) fail("不用選");
+          if (!P.boom || P.choice) fail("無須選擇");
           P.choice = d.c === "vp" ? "vp" : "buy";
           if (P.choice === "vp") P.vp += P.eval.vp;
           return;
         }
         if (a === "buy") {
-          if (P.boom && P.choice !== "buy") fail(P.boom && !P.choice ? "爆鍋了，先選要拿分數還是買材料" : "你選了拿分數，不能買材料");
-          if (P.bought) fail("這回合已經買過了");
+          if (P.boom && P.choice !== "buy") fail(P.boom && !P.choice ? "已爆鍋，請先選擇取得分數或購買材料" : "你已選擇取得分數，無法購買材料");
+          if (P.bought) fail("本回合已購買過材料");
           var want = listOf(d.chips).map(String);
-          if (want.length > 2) fail("最多買 2 顆");
-          if (want.length === 2 && want[0].charAt(0) === want[1].charAt(0)) fail("2 顆要不同顏色");
+          if (want.length > 2) fail("最多購買 2 顆");
+          if (want.length === 2 && want[0].charAt(0) === want[1].charAt(0)) fail("2 顆須為不同顏色");
           var cost = 0, self = this;
-          want.forEach(function (c) { if (!QK_PRICE[c]) fail("沒有這種材料"); if (QK_UNLOCK[c.charAt(0)] > ms.roundNo) fail(QK_COL[c.charAt(0)] + "還沒開放"); cost += QK_PRICE[c]; });
-          if (cost > P.eval.coins) fail("金幣不夠（有 " + P.eval.coins + "，要 " + cost + "）");
+          want.forEach(function (c) { if (!QK_PRICE[c]) fail("沒有這種材料"); if (QK_UNLOCK[c.charAt(0)] > ms.roundNo) fail(QK_COL[c.charAt(0)] + "尚未開放"); cost += QK_PRICE[c]; });
+          if (cost > P.eval.coins) fail("金幣不足（持有 " + P.eval.coins + "，需要 " + cost + "）");
           want.forEach(function (c) { P.bag.push(c); });
           P.bought = want;
           return;
         }
         if (a === "ruby") {
-          if (P.ruby < 2) fail("紅寶石不夠");
-          if (d.what === "flask") { if (P.flask) fail("藥瓶是滿的"); P.flask = true; }
+          if (P.ruby < 2) fail("紅寶石不足");
+          if (d.what === "flask") { if (P.flask) fail("藥瓶已滿"); P.flask = true; }
           else P.drop = Math.min(20, P.drop + 1);
           P.ruby -= 2;
           return;
         }
         if (a === "done") {
-          if (P.boom && !P.choice) fail("爆鍋了，先選要拿分數還是買材料");
+          if (P.boom && !P.choice) fail("已爆鍋，請先選擇取得分數或購買材料");
           P.ready = true;
           if (ms.order.every(function (id) { return ms.P[id].ready || !room.player(id); })) { room.clearTimer(); this.endRound(room); }
           return;
         }
         fail("無效的操作");
       }
-      fail("現在不能這樣做");
+      fail("目前無法執行此操作");
     },
     checkBrew: function (room) {
       var ms = room.ms;
@@ -760,7 +760,7 @@
       });
       ms.result = {};
       ms.order.forEach(function (id) { var P = ms.P[id]; ms.result[id] = { space: P.eval.space, boom: P.boom, events: P.eval.events, vp: P.eval.vp, coins: P.eval.coins }; });
-      say(room, "第 " + ms.roundNo + " 回合煮完了！" + ms.order.map(function (id) { var P = ms.P[id]; return nm(room, id) + (P.boom ? " 爆鍋" : " 煮到第 " + P.eval.space + " 格"); }).join("，"));
+      say(room, "第 " + ms.roundNo + " 回合結束" + ms.order.map(function (id) { var P = ms.P[id]; return nm(room, id) + (P.boom ? " 爆鍋" : " 煮到第 " + P.eval.space + " 格"); }).join("，"));
       this.sync(room);
       if (ms.roundNo >= QK.rounds) return this.finishGame(room);
       ms.step = "buy";
@@ -782,7 +782,7 @@
         P.vp += Math.floor(P.ruby / 2);
         sc[id] = P.vp;
       });
-      endGame(room, sc, "分", "九個回合結束！");
+      endGame(room, sc, "分", "9 回合結束");
     },
     sync: function (room) { var ms = room.ms, s = {}; ms.order.forEach(function (id) { s[id] = ms.P[id].vp; }); syncScores(room, s); },
     timer: function (room, kind) {

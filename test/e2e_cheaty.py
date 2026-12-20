@@ -135,7 +135,7 @@ with sync_playwright() as pw:
             size(a, s); fix_bet(a, intro=True); ready(a); settle(a); a.screenshot(path=str(OUT / f"{nm}-6-judge.png")); measure(a, nm + " 裁判介紹")
             a.click("#cmxb-jok"); settle(a); a.screenshot(path=str(OUT / f"{nm}-7-bet.png")); measure(a, nm + " 押注前")
             a.click("#cmxf-0"); a.click("#cmxf-1"); settle(a); a.screenshot(path=str(OUT / f"{nm}-8-bet-pick.png")); measure(a, nm + " 選了兩隻")
-            a.click("#cmxb-go"); a.wait_for_selector("text=已押好，等其他人", timeout=5000); settle(a); a.screenshot(path=str(OUT / f"{nm}-9-bet-wait.png")); measure(a, nm + " 押好了")
+            a.click("#cmxb-go"); a.wait_for_selector("text=已押注，等待其他玩家", timeout=5000); settle(a); a.screenshot(path=str(OUT / f"{nm}-9-bet-wait.png")); measure(a, nm + " 押好了")
             fix_show(a); ready(a); a.wait_for_timeout(2600); a.screenshot(path=str(OUT / f"{nm}-10-show-mid.png"))
             done_anim(a); a.screenshot(path=str(OUT / f"{nm}-11-show.png")); measure(a, nm + " 結算")
             fix_show(a, judge=2, act=(None, None, None, None, "dispel"), round=1); ready(a); done_anim(a); a.screenshot(path=str(OUT / f"{nm}-12-show-dispel.png")); measure(a, nm + " 結算（驅散）")
@@ -155,9 +155,9 @@ with sync_playwright() as pw:
             until(lambda: a.locator(".list-pl").count() == n); a.wait_for_timeout(300); a.click("[data-a=start]")
             check(until(lambda: all(p.locator(".cxa.in").count() for p in ps)), "%d 人：開場是詐賭巫師自己的畫面" % n)
             a.evaluate("window.MK_TEST_ROOM((r) => { r.clearTimer(); r.setTimer(60000, 'intro'); return true; })")
-            check("押注鬥士，再偷偷施法幫牠贏——別被裁判抓到！" in a.inner_text(".cxa"), "開場有一句介紹")
+            check("押注鬥士，再暗中施放法術協助牠獲勝，同時避免被裁判察覺。" in a.inner_text(".cxa"), "開場有一句介紹")
             for p in ps[1:3]: p.click("#cmxn-go")
-            check(until(lambda: a.locator(".rd1 .ok").count() == 2), "看得到誰準備好了"); check(ps[1].locator("#cmxn-go[disabled]").count() == 1 and "等大家準備好" in ps[1].inner_text("#cmxn-go"), "按過之後按鈕鎖住，寫等大家準備好")
+            check(until(lambda: a.locator(".rd1 .ok").count() == 2), "看得到誰準備好了"); check(ps[1].locator("#cmxn-go[disabled]").count() == 1 and "等待其他玩家" in ps[1].inner_text("#cmxn-go"), "按過之後按鈕鎖住，寫等大家準備好")
             for sz in SIZES0: size(a, sz); ready(a); a.wait_for_timeout(700); measure(a, "開場 %d 人 %dx%d" % (n, *sz))
             if n == 4:
                 for nm, sz in (("desk", (1280, 720)), ("phone", (390, 664))): size(a, sz); ready(a); a.wait_for_timeout(700); a.screenshot(path=str(OUT / f"{nm}-0-intro.png"))
@@ -202,11 +202,11 @@ with sync_playwright() as pw:
             for k, p in enumerate(ps[:-1] if rnd == 1 else ps):
                 picks = [k % 5] if k % 3 == 0 else [k % 5, (k + 2) % 5] if k % 3 == 1 else [0, 2, 4]
                 for f in picks: p.click("#cmxf-%d" % f)
-                if k == 0: check(until(lambda: ("押中" + P_(p)["fighters"][picks[0]]["n"]) in p.inner_text(".ht") or "押中拿" in p.inner_text(".ht")), "選了之後寫出押中能拿多少")
+                if k == 0: check(until(lambda: ("押中" + P_(p)["fighters"][picks[0]]["n"]) in p.inner_text(".ht") or "押中可得" in p.inner_text(".ht")), "選了之後寫出押中能拿多少")
                 go(p)
-                if k == 0: check(until(lambda: "已押好" in p.inner_text("#cmxb-go")) and p.locator(".cxa.s-bet button.fx").count() == 0, "押好就不能改，按鈕寫已押好")
+                if k == 0: check(until(lambda: "已押注" in p.inner_text("#cmxb-go")) and p.locator(".cxa.s-bet button.fx").count() == 0, "押好就不能改，按鈕寫已押好")
             if rnd == 1:
-                check(until(lambda: "已押好" in a.inner_text(".ops") or a.locator(".ops .bdn").count() > 0), "看得到誰已經押好")
+                check(until(lambda: "已押注" in a.inner_text(".ops") or a.locator(".ops .bdn").count() > 0), "看得到誰已經押好")
                 a.evaluate("window.MK_TEST_ROOM((r) => { r.clearTimer(); r.setTimer(300, 'p_bet'); return true; })")  # 最後一個人沒押：時間到
             check(until(lambda: all(p.locator(".cxa.s-cast").count() for p in ps), 8000), "%d 人第 %d 輪：押完開始施法" % (n, rnd))
             if rnd == 1:
@@ -230,7 +230,7 @@ with sync_playwright() as pw:
                 if t is A: t.click("#cmxb-pass"); t.click("#cmxb-pass"); t.wait_for_timeout(400); t = turn_page(ps)  # 輪回 A 了（3 人局），A 先跳過
                 give(a, ["fb"], t); t.click("#cmxb-dt"); check(until(lambda: t.locator(".hd2 button.hcd img[src*='s-fb.']").count() >= 1), "偵測時被禁止的牌可以丟")
                 card(t, "fb"); t.click("#cmxf-%d" % f1)
-                check(until(lambda: "偷看" in t.inner_text("#cmxb-go")), "偵測的按鈕寫出丟哪張、偷看哪隻"); go(t); C = t
+                check(until(lambda: "查看" in t.inner_text("#cmxb-go")), "偵測的按鈕寫出丟哪張、偷看哪隻"); go(t); C = t
                 check(until(lambda: "s-b2." in col(C, f1) and "bey" in col(C, f1)), "偵測看到的牌只有自己看得到（有眼睛記號）")
                 check(all("bey" not in col(p, f1) for p in ps if p is not C), "其他人看不到偵測的結果")
                 t.wait_for_timeout(300)
@@ -263,7 +263,7 @@ with sync_playwright() as pw:
         check(li.count() == n and all(int(li.nth(k).locator(".cn b").inner_text()) >= int(li.nth(k + 1).locator(".cn b").inner_text()) for k in range(n - 1)), "排名照金幣多少排")
         measure(a, "%d 人 %dx%d 最後排名" % (n, *sz)); a.screenshot(path=str(OUT / ("g%d-rank.png" % n)))
         a.click("#cmxb-last"); check(a.locator(".cxa.s-show").count() == 1, "可以回去看最後一輪的結果"); a.click("#cmxb-rank")
-        check(ps[1].locator("#cmxf-again").count() == 0 and "等房主決定" in ps[1].inner_text(".cxa"), "不是房主的人等房主決定")
+        check(ps[1].locator("#cmxf-again").count() == 0 and "等待房主選擇" in ps[1].inner_text(".cxa"), "不是房主的人等房主決定")
         a.click("#cmxf-again"); check(until(lambda: all(p.locator(".cxa.s-bet").count() for p in ps), 10000), "再玩一次：重新開始押注")
         [p.context.close() for p in ps]
     if sec("game"):

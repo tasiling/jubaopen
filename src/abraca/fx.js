@@ -145,7 +145,7 @@
     var g = R.gain[S.me] || 0, from = null;
     if (g) {
       var mine = R.who === S.me, dead = (R.dead || []).map(function (id) { return nameOf(S, id); }).join("、"), base = R.why === "empty" || mine ? 3 : 1;
-      from = B.score({ role: V().roleOf(S.me), gain: g, until: q.until, note: (R.why === "empty" ? "石頭全部用完" : mine ? "打倒 " + dead : "還站著") + (g > base ? "＋秘密石" : "") + "！" });
+      from = B.score({ role: V().roleOf(S.me), gain: g, until: q.until, note: (R.why === "empty" ? "用完咒語石" : mine ? "打倒 " + dead : "存活") + (g > base ? "＋秘密石" : "") + "！" });
     }
     q.stars.forEach(function (s) { later(function () { starFly(s, s.own ? from : null); }, s.at - q.at); });
   }

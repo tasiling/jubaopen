@@ -34,7 +34,7 @@
   function boomer(P) { // 剛剛出包的人（只看最新一筆事件，下一件事發生就恢復平常表情）
     if (P.step !== "turn" || !P.last) return null;
     var id = nextTo(P, P.turn, -1);
-    return P.last.text.indexOf(nameOf(id) + " 喊「") === 0 && P.last.text.indexOf("出包了") > 0 ? id : null;
+    return P.last.text.indexOf(nameOf(id) + " 宣告「") === 0 && P.last.text.indexOf("出包了") > 0 ? id : null;
   }
   function moodOf(P, id) {
     if (P.life[id] <= 0) return "down";
@@ -77,16 +77,16 @@
     var s = S(), t = "", right = "", over = ended(P);
     if (P.step === "over") t = "遊戲結束";
     else if (over) t = "第 " + P.roundNo + " 輪結束";
-    else if (mine) t = P.casts ? "繼續喊 " + P.chain + " 號以上" : "輪到你，喊一個咒語";
+    else if (mine) t = P.casts ? "繼續宣告 " + P.chain + " 號以上" : "輪到你，宣告一個咒語";
     else t = "輪到 <span>" + esc(nameOf(P.turn)) + "</span>";
-    if (!mine && !over && P.chain) right += '<span class="wz-chain">已喊' + C.stone(P.chain, true) + "</span>";
+    if (!mine && !over && P.chain) right += '<span class="wz-chain">已宣告' + C.stone(P.chain, true) + "</span>";
     if (s.timerEndsAt) {
       var st = s.timerStartsAt || s.now, total = Math.max(1, s.timerEndsAt - st), left = Math.max(0, Math.ceil((s.timerEndsAt - U().now()) / 1000));
       right += '<span class="wz-sec-t">' + (over ? "<small>下一輪</small>" : "") + '<b data-left="' + s.timerEndsAt + '">' + left + "</b>秒</span>";
       var bar = '<div class="wz-time"><i data-ends="' + s.timerEndsAt + '" data-total="' + total + '"></i></div>';
     }
     return '<div class="wz-turn' + (mine ? " mine" : "") + (over ? " over" : "") + '"><div class="wz-tl"><div class="wz-t"><strong>' + t + "</strong>" + right + "</div>" + (bar || "") + "</div>" +
-      (mine && P.casts ? '<button class="wz-btn wz-stop" data-a="x.stop">收手，<br>換下一位</button>' : "") + "</div>";
+      (mine && P.casts ? '<button class="wz-btn wz-stop" data-a="x.stop">結束施放</button>' : "") + "</div>";
   }
   function eventLine(P) {
     var tx = P.last ? P.last.text : "", roll = P.roll && tx.indexOf("擲骰") >= 0;
@@ -100,14 +100,14 @@
     return '<ol class="wz-ps">' + seatsFromMe(P, me).map(function (id) {
       var p = playerOf(id), tg = neighborTag(P, me, id);
       return C.playerRow({ id: id, i: roleOf(id), name: nameOf(id), mood: FX().mood(id) || moodOf(P, id), tag: tg[0], tagHint: tg[1], off: !p || p.left ? "已離開" : p.connected ? "" : "離線",
-        me: id === me, turn: P.step === "turn" && P.turn === id, down: P.life[id] <= 0, life: P.life[id], max: 6, rack: P.racks[id], empty: over ? "石頭全部用完" : "", pts: FX().pts(id, P.pts[id] || 0), goal: P.goal, owls: P.owlN[id], gain: R ? R.gain[id] || 0 : null, later: !FX().shown(id) });
+        me: id === me, turn: P.step === "turn" && P.turn === id, down: P.life[id] <= 0, life: P.life[id], max: 6, rack: P.racks[id], empty: over ? "用完咒語石" : "", pts: FX().pts(id, P.pts[id] || 0), goal: P.goal, owls: P.owlN[id], gain: R ? R.gain[id] || 0 : null, later: !FX().shown(id) });
     }).join("") + "</ol>";
   }
   function book(P, me, mine) {
     var cnt = counts(P, me), owls = P.myOwls || [];
     var busy = sent && sent.seq === (P.last ? P.last.seq : 0) && Date.now() - sent.at < 1500 ? sent.k : 0;
     var h = '<section class="wz-book"><div class="wz-bh"><h2>' + (mine ? "選擇咒語" : "咒語一覽") + '</h2><button class="wz-btn small wz-fx" data-a="x.sheet" data-v="spells">效果</button>' +
-      (owls.length ? '<span class="wz-my" aria-label="你偷看的秘密石">' + owls.map(function (k) { return C.secret(k); }).join("") + "</span>" : "") + '<span class="wz-lg">共計／已用／看不到</span></div><div class="wz-grid">';
+      (owls.length ? '<span class="wz-my" aria-label="你查看過的秘密石">' + owls.map(function (k) { return C.secret(k); }).join("") + "</span>" : "") + '<span class="wz-lg">共計／已用／看不到</span></div><div class="wz-grid">';
     h += P.spells.map(function (s, i) {
       var k = i + 1, c = cnt[k], lock = P.chain && k < P.chain;
       return C.spellButton({ k: k, n: s.n, total: c.total, used: c.used, left: c.left, state: !P.casts || !lock ? (mine && !busy ? "on" : "wait") : "lock", sent: busy === k });
@@ -120,25 +120,25 @@
     if (!R) return "";
     // 造成這一輪結束的那個咒語（最新一筆是結果，前一筆才是經過）
     var lg = S().log || [], at = lg.length - 1; while (at > 0 && P.last && lg[at].text !== P.last.text) at--;
-    var how = at > 0 && /施放「|喊「|時間到/.test(lg[at - 1].text) ? lg[at - 1].text : "";
+    var how = at > 0 && /施放「|宣告「|時間到/.test(lg[at - 1].text) ? lg[at - 1].text : "";
     var why = function (id) {
       var dead = (R.dead || []).indexOf(id) >= 0, t;
-      if (R.why === "kill") t = id === R.who ? "打倒別人" : dead ? "倒下了" : "還站著";
-      else if (R.why === "self") t = id === R.who ? "被自己的魔法反噬" : "還站著";
-      else t = id === R.who ? "石頭全部用完" : "這輪沒有得分";
+      if (R.why === "kill") t = id === R.who ? "打倒對手" : dead ? "倒下" : "存活";
+      else if (R.why === "self") t = id === R.who ? "被自己的魔法反噬" : "存活";
+      else t = id === R.who ? "用完咒語石" : "本輪未得分";
       var base = R.why === "empty" ? 3 : id === R.who ? 3 : 1;
       return t + (R.gain[id] > base ? "＋秘密石" : "");
     };
-    return '<section class="wz-book wz-res"><div class="wz-bh"><h2>這一輪得分</h2><span class="wz-lg">每輪最多 3 分</span></div>' + (how ? '<p class="wz-how">' + (P.roll && how.indexOf("擲骰") >= 0 ? C.dice(P.roll) : "") + "<span>" + esc(how) + "</span></p>" : "") + "<ul>" + seatsFromMe(P, S().me).map(function (id) {
+    return '<section class="wz-book wz-res"><div class="wz-bh"><h2>本輪得分</h2><span class="wz-lg">每輪最多 3 分</span></div>' + (how ? '<p class="wz-how">' + (P.roll && how.indexOf("擲骰") >= 0 ? C.dice(P.roll) : "") + "<span>" + esc(how) + "</span></p>" : "") + "<ul>" + seatsFromMe(P, S().me).map(function (id) {
       var o = (R.owls && R.owls[id]) || [], g = R.gain[id] || 0, all = P.pts[id] || 0, n = FX().pts(id, all), me = id === S().me, ok = FX().shown(id), st = "";
       for (var i = 0; i < P.goal; i++) st += '<i class="' + (i < all - g ? "on" : i < n ? "on new" : "") + '"></i>'; // 分數條：一分一顆星
       return '<li id="wz-g-' + esc(id) + '" class="' + (g ? "" : "zero") + (me ? " me" : "") + '"><div class="wz-ln"><b>' + esc(nameOf(id)) + "</b><span>" + why(id) + "</span></div>" +
-        '<div class="wz-star" role="img" aria-label="' + all + " 分，" + P.goal + ' 分獲勝">' + st + (me ? '<em class="' + (n < all ? "later" : "") + '">' + (all < P.goal ? "還差 " + (P.goal - all) + " 分" : "達到 " + P.goal + " 分！") + "</em>" : "") + (o.length ? "<span>" + o.map(function (k) { return C.secret(k); }).join("") + "</span>" : "") + '</div><strong class="' + (ok ? "" : "later") + '">+' + g + "</strong></li>";
+        '<div class="wz-star" role="img" aria-label="' + all + " 分，" + P.goal + ' 分獲勝">' + st + (me ? '<em class="' + (n < all ? "later" : "") + '">' + (all < P.goal ? "還差 " + (P.goal - all) + " 分" : "達到 " + P.goal + " 分") + "</em>" : "") + (o.length ? "<span>" + o.map(function (k) { return C.secret(k); }).join("") + "</span>" : "") + '</div><strong class="' + (ok ? "" : "later") + '">+' + g + "</strong></li>";
     }).join("") + "</ul></section>";
   }
   function foot() {
     var s = S(), host = s.hostId === s.me && s.status === "playing";
-    return '<div class="wz-foot"><button data-a="x.sheet" data-v="log"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M1 0l9 6-9 6z" fill="currentColor"/></svg>對局紀錄</button><span></span>' + (host ? '<button data-a="abort">結束這一局</button><i></i>' : "") + '<button data-a="leave">離開房間</button></div>';
+    return '<div class="wz-foot"><button data-a="x.sheet" data-v="log"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M1 0l9 6-9 6z" fill="currentColor"/></svg>對局紀錄</button><span></span>' + (host ? '<button data-a="abort">結束本局</button><i></i>' : "") + '<button data-a="leave">離開房間</button></div>';
   }
 
   // ── 說明、紀錄、確認視窗 ──
@@ -148,18 +148,18 @@
   }
   function rulesBody(P) {
     var R = (window.MK_RULES || {}).abraca || {}, li = function (x) { return "<li>" + esc(x) + "</li>"; };
-    return (R.how ? "<h3>怎麼玩</h3><ol>" + R.how.map(li).join("") + "</ol>" : "") + "<h3>八種咒語</h3>" + spellList(P) + (R.win ? "<h3>怎麼贏</h3><ul>" + R.win.map(li).join("") + "</ul>" : "") + (R.tips ? "<h3>小提醒</h3><ul>" + R.tips.map(li).join("") + "</ul>" : "");
+    return (R.how ? "<h3>遊戲流程</h3><ol>" + R.how.map(li).join("") + "</ol>" : "") + "<h3>八種咒語</h3>" + spellList(P) + (R.win ? "<h3>勝利條件</h3><ul>" + R.win.map(li).join("") + "</ul>" : "") + (R.tips ? "<h3>補充說明</h3><ul>" + R.tips.map(li).join("") + "</ul>" : "");
   }
   function overlays(P) {
     var u = U().state(), s = S(), h = "";
     if (u.rulesOpen) h += C.sheet("出包魔法師規則", rulesBody(P), "rulesToggle");
     else if (u.volOpen) h += C.sheet("音量", U().volControl() + (u.soundHelp ? U().soundHelpBox() : ""), "volToggle", "low");
-    else if (sheet === "spells") h += C.sheet("咒語效果", spellList(P) + '<p class="wz-note">打倒別人 +3・其他活著的人各 +1・一口氣用完石頭 +3。有得分時，每顆偷看過的秘密石多 1 分，每輪最多 3 分。</p>', "x.close");
+    else if (sheet === "spells") h += C.sheet("咒語效果", spellList(P) + '<p class="wz-note">打倒對手 +3・其他存活玩家各 +1・一次用完咒語石 +3。有得分時，每顆查看過的秘密石額外 +1 分，每輪最多 3 分。</p>', "x.close");
     else if (sheet === "log") h += C.sheet("對局紀錄", '<div class="wz-log">' + s.log.slice().reverse().map(function (l) { return "<div>" + esc(l.text) + "</div>"; }).join("") + "</div>", "x.close");
     if (u.leaveAsk && s.status === "playing") {
       var ab = u.leaveAsk === "abort";
-      h += '<div class="wz-ov mid"><button class="wz-back" data-a="leaveNo" aria-label="關閉"></button><section class="wz-sheet ask" role="alertdialog" aria-label="確認"><h2>' + (ab ? "要結束這一局嗎？" : "這局還沒結束，要離開嗎？") + "</h2><p>" +
-        (ab ? "大家會一起回到等待室，這一局不算結果。" : "離開後用這台裝置輸入房號 " + esc(s.code) + "，可以再回到這一局。") + '</p><div class="wz-2"><button class="wz-btn" data-a="leaveNo">繼續玩</button><button class="wz-btn danger" data-a="' + (ab ? "abortYes" : "leaveYes") + '">' + (ab ? "結束這一局" : "離開") + "</button></div></section></div>";
+      h += '<div class="wz-ov mid"><button class="wz-back" data-a="leaveNo" aria-label="關閉"></button><section class="wz-sheet ask" role="alertdialog" aria-label="確認"><h2>' + (ab ? "結束本局？" : "離開房間？") + "</h2><p>" +
+        (ab ? "所有玩家將返回房間，本局不計分。" : "使用同一台裝置輸入房號 " + esc(s.code) + "，即可返回本局。") + '</p><div class="wz-2"><button class="wz-btn" data-a="leaveNo">取消</button><button class="wz-btn danger" data-a="' + (ab ? "abortYes" : "leaveYes") + '">' + (ab ? "結束" : "離開") + "</button></div></section></div>";
     }
     return h;
   }
@@ -168,10 +168,10 @@
     var wins = P.final ? P.order.filter(function (id) { return P.pts[id] === top; }) : [s.winnerId].filter(function (id) { return seatOf(P, id) >= 0; });
     var rank = P.order.slice().sort(function (a, b) { return P.pts[b] - P.pts[a]; });
     var h = '<div class="wz-end"><div class="wz-endin"><div class="wz-win n' + wins.length + '">' + wins.map(function (id) { return C.avatar(roleOf(id), "success", false); }).join("") + C.img(A.url("rosette"), "wz-ros", 60, 78) + "</div>" +
-      '<h2 class="wz-wn' + (wins.map(nameOf).join("、").length > 7 ? " long" : "") + '">' + esc(wins.map(nameOf).join("、")) + "</h2><p>" + (wins.length > 1 ? "平手！" : "獲勝！") + '</p><ol class="wz-rank">' +
+      '<h2 class="wz-wn' + (wins.map(nameOf).join("、").length > 7 ? " long" : "") + '">' + esc(wins.map(nameOf).join("、")) + "</h2><p>" + (wins.length > 1 ? "平手" : "獲勝") + '</p><ol class="wz-rank">' +
       rank.map(function (id) { var no = 1 + rank.filter(function (x) { return P.pts[x] > P.pts[id]; }).length; return '<li><em>' + no + "</em>" + C.avatar(roleOf(id), wins.indexOf(id) >= 0 ? "success" : P.life[id] <= 0 ? "down" : "idle", true) + "<span>" + esc(nameOf(id)) + "</span><b>" + (P.pts[id] || 0) + " 分</b></li>"; }).join("") + "</ol>";
-    if (s.hostId === s.me) h += '<div class="wz-endb"><button class="wz-btn main" data-a="again">再玩一次</button><button class="wz-btn" data-a="restart">回房間換遊戲</button></div>';
-    else h += '<p class="wz-wait">等房主決定：再玩一次，或回房間換一款</p>';
+    if (s.hostId === s.me) h += '<div class="wz-endb"><button class="wz-btn main" data-a="again">再玩一局</button><button class="wz-btn" data-a="restart">返回房間</button></div>';
+    else h += '<p class="wz-wait">等待房主選擇</p>';
     return h + "</div></div>";
   }
 
@@ -198,11 +198,11 @@
       var ord = P && P.order ? P.order : s.players.map(function (p) { return p.id; });
       var h = '<div class="wz wz-intro">' + topBar() + '<div class="wz-cast n' + ord.length + '">' + ord.map(function (id) { return C.avatar(roleOf(id), I.ready.indexOf(id) >= 0 ? "success" : "idle", false); }).join("") + "</div>";
       h += "<h1>出包魔法師</h1><p class=\"wz-it\">" + esc(R.intro || I.sub || "") + "</p>";
-      if (R.win && R.win.length) h += '<div class="wz-iw"><b>怎麼贏</b>' + esc(R.win[0]) + "</div>";
+      if (R.win && R.win.length) h += '<div class="wz-iw"><b>勝利條件</b>' + esc(R.win[0]) + "</div>";
       h += '<div class="wz-ic"><b data-left="' + s.timerEndsAt + '">' + left + "</b>秒後開始</div>";
-      h += '<ul class="wz-rd">' + ord.map(function (id) { var p = playerOf(id), ok = I.ready.indexOf(id) >= 0; return '<li class="' + (ok ? "ok" : "") + (p && p.connected ? "" : " off") + '">' + esc(nameOf(id)) + (ok ? "<i>準備好了</i>" : p && p.connected ? "" : "<i>離線</i>") + "</li>"; }).join("") + "</ul>";
-      h += '<button class="wz-btn main" data-a="introReady"' + (ready ? " disabled" : "") + ">" + (ready ? "等大家準備好…" : "準備好了") + '</button><p class="wz-note">大家都準備好，就會提早開始。</p>';
-      h += '<div class="wz-foot"><span></span>' + (isHost ? '<button data-a="introGo">直接開始</button><i></i><button data-a="abortYes">先不玩，回房間</button>' : '<button data-a="leave">離開房間</button>') + "</div></div>";
+      h += '<ul class="wz-rd">' + ord.map(function (id) { var p = playerOf(id), ok = I.ready.indexOf(id) >= 0; return '<li class="' + (ok ? "ok" : "") + (p && p.connected ? "" : " off") + '">' + esc(nameOf(id)) + (ok ? "<i>已準備</i>" : p && p.connected ? "" : "<i>離線</i>") + "</li>"; }).join("") + "</ul>";
+      h += '<button class="wz-btn main" data-a="introReady"' + (ready ? " disabled" : "") + ">" + (ready ? "等待其他玩家" : "準備") + '</button><p class="wz-note">全員準備完成即提前開始。</p>';
+      h += '<div class="wz-foot"><span></span>' + (isHost ? '<button data-a="introGo">立即開始</button><i></i><button data-a="abortYes">返回房間</button>' : '<button data-a="leave">離開房間</button>') + "</div></div>";
       if (u.volOpen) h += C.sheet("音量", U().volControl() + (u.soundHelp ? U().soundHelpBox() : ""), "volToggle", "low");
       return h;
     },

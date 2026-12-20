@@ -14,7 +14,7 @@ errs, fails = [], []
 # 固定的牌局：照座位順序，玩家 A 先施法
 REF = """ms.order=ids.slice();ms.turn=ids[0];ms.step='turn';ms.chain=0;ms.casts=0;ms.result=null;ms.roll=null;
 var S=[[1,4,6,7,8],[5,7,7,7,8],[2,3,3,6,8],[5,6,6,7,8],[4,5,7,8,8]];ids.forEach(function(id,i){ms.stones[id]=S[i].slice();ms.life[id]=6;ms.pts[id]=0;ms.owls[id]=[];});
-ms.secret=[2,3,4,5];ms.pile=ms.pile.slice();for(var u=1;u<=8;u++)ms.used[u]=0;ms.last={text:'第 1 輪開始，由 '+r.players[0].name+' 先施法',seq:(ms.last?ms.last.seq:0)+1};r.setTimer(45000,'p_turn');return 1;"""
+ms.secret=[2,3,4,5];ms.pile=ms.pile.slice();for(var u=1;u<=8;u++)ms.used[u]=0;ms.last={text:'第 1 輪開始，起始玩家為 '+r.players[0].name,seq:(ms.last?ms.last.seq:0)+1};r.setTimer(45000,'p_turn');return 1;"""
 # 量版面：有沒有超出、字太小、文字互相重疊、按鈕點得到的高度
 AUDIT = """(()=>{const out=[],W=innerWidth,H=innerHeight,de=document.documentElement,vis=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0};
 if(de.scrollWidth>W)out.push('水平捲軸 '+de.scrollWidth);if(de.scrollHeight>H)out.push('要上下捲動 '+(de.scrollHeight-H)+'px');
@@ -114,7 +114,7 @@ with sync_playwright() as pw:
     check(a.evaluate("MK_UI.S().party.casts") == 0, "別人的回合點咒語沒有作用")
     a.screenshot(path=SHOTS + "turn_mine.png"); b.screenshot(path=SHOTS + "turn_other.png")
     a.click("[data-a='x.sheet'][data-v=spells]"); check(a.locator(".wz-sheet .wz-spl li").count() == 8 and a.evaluate("MK_UI.S().party.casts") == 0, "看咒語效果不會施法"); a.screenshot(path=SHOTS + "sheet_spells.png"); a.click(".wz-sheet [data-a='x.close']")
-    a.click("[data-a=rulesToggle]"); check("怎麼贏" in tx(a, ".wz-sheet"), "規則打得開"); a.screenshot(path=SHOTS + "sheet_rules.png"); a.click(".wz-sheet [data-a=rulesToggle]")
+    a.click("[data-a=rulesToggle]"); check("勝利條件" in tx(a, ".wz-sheet"), "規則打得開"); a.screenshot(path=SHOTS + "sheet_rules.png"); a.click(".wz-sheet [data-a=rulesToggle]")
     a.click("[data-a=volToggle]"); check(a.locator("#volRange").count() == 1, "音量打得開"); a.click(".wz-sheet [data-a=volToggle]")
 
     setr(a, "ms.stones[ids[0]]=[4,5,6,7,8];return 1"); a.click(".wz-sp[data-v='5']"); a.wait_for_timeout(420); a.screenshot(path=SHOTS + "cast_flying.png")
@@ -150,7 +150,7 @@ with sync_playwright() as pw:
     check(wait(lambda: "第 2 輪" in tx(a, ".wz-round").replace("\n", " "), 14000), "時間到自動進下一輪")
 
     # 結束這一局的確認、離開的確認
-    a.click("[data-a=abort]"); check("要結束這一局嗎" in tx(a, ".wz-sheet.ask"), "結束這一局要先確認"); a.screenshot(path=SHOTS + "ask.png"); a.click(".wz-sheet [data-a=leaveNo]"); check(b.locator("[data-a=abort]").count() == 0, "只有房主看得到結束這一局"); b.click("[data-a=leave]"); check("要離開嗎" in tx(b, ".wz-sheet.ask"), "離開房間要先確認"); b.click(".wz-sheet [data-a=leaveNo]")
+    a.click("[data-a=abort]"); check("結束本局" in tx(a, ".wz-sheet.ask"), "結束這一局要先確認"); a.screenshot(path=SHOTS + "ask.png"); a.click(".wz-sheet [data-a=leaveNo]"); check(b.locator("[data-a=abort]").count() == 0, "只有房主看得到結束這一局"); b.click("[data-a=leave]"); check("要離開嗎" in tx(b, ".wz-sheet.ask"), "離開房間要先確認"); b.click(".wz-sheet [data-a=leaveNo]")
     a.click("[data-a='x.sheet'][data-v=log]"); check(a.locator(".wz-log div").count() > 3, "對局紀錄打得開"); a.screenshot(path=SHOTS + "sheet_log.png"); a.click(".wz-sheet [data-a='x.close']")
 
     # 遊戲結束
