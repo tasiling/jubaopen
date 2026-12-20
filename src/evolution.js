@@ -22,26 +22,26 @@
   // 食物數字是平衡用的：越強的特性，拿來當食物卡時數字越小
   // def 是「擋得住獵捕」的特性，夜襲和智力可以無視；copy 是擬態學得到的特性
   var EV_TRAITS = {
-    carnivore: { n: "肉食", k: "atk", d: "不吃植物，改成獵捕體型比自己小的物種：獵物多大就拿幾塊肉，獵物族群 -1。也能吃殘骸。", c: "旁邊沒有抓得到的獵物就會挨餓。自己的物種也能獵捕。", f: [-2, -1, 0, 0, 1, 1, 2, 3, 4] },
-    ambush: { n: "夜襲", k: "atk", d: "獵捕時，無視對方 1 項防禦。", c: "要和肉食放在同一個物種。", f: [4, 5, 5, 6, 6, 7] },
-    pack: { n: "群獵", k: "atk", d: "族群 3 以上時，獵捕時體型 +2。", c: "要和肉食放在同一個物種；族群變少就不靈了。", f: [4, 4, 5, 5, 6, 7] },
+    carnivore: { n: "肉食", k: "atk", d: "不吃植物，改為獵捕體型比自己小的物種：獵物體型多大就取得幾塊肉，獵物族群 -1。也能吃殘骸。", c: "沒有可獵捕的對象時就會挨餓。自己的物種也能獵捕。", f: [-2, -1, 0, 0, 1, 1, 2, 3, 4] },
+    ambush: { n: "夜襲", k: "atk", d: "獵捕時，無視對方 1 項防禦。", c: "須與肉食放在同一個物種。", f: [4, 5, 5, 6, 6, 7] },
+    pack: { n: "群獵", k: "atk", d: "族群 3 以上時，獵捕時體型 +2。", c: "須與肉食放在同一個物種；族群減少時即失效。", f: [4, 4, 5, 5, 6, 7] },
     shell: { n: "硬殼", k: "def", d: "被獵捕時體型 +3。", c: "怕體型很大的獵人、群獵和夜襲。", def: 1, copy: 1, f: [3, 3, 4, 4, 5, 6] },
-    climbing: { n: "攀爬", k: "def", d: "體型 3 以上的肉食動物爬不上來，抓不到牠。", c: "怕體型小又會群獵的獵人，和一樣會攀爬的肉食動物。", def: 1, copy: 1, f: [3, 3, 4, 4, 5, 6] },
+    climbing: { n: "攀爬", k: "def", d: "體型 3 以上的肉食動物無法爬上來獵捕牠。", c: "怕體型小又會群獵的獵人，和一樣會攀爬的肉食動物。", def: 1, copy: 1, f: [3, 3, 4, 4, 5, 6] },
     burrowing: { n: "穴居", k: "def", d: "吃到一半以上就躲進洞裡，不會被獵捕。", c: "怕一開始就被盯上；族群越大，要吃越多才躲得進去。", def: 1, copy: 1, f: [3, 4, 4, 5, 5, 6] },
-    camo: { n: "保護色", k: "def", d: "體型 2 以下時，不會被獵捕。", c: "一長大就藏不住了。", def: 1, copy: 1, f: [3, 3, 4, 4, 5, 6] },
-    herding: { n: "群居", k: "def", d: "族群 3 以上時，不會被獵捕。", c: "怕食物不夠：餓到族群變少就沒有保護。", def: 1, copy: 1, f: [3, 3, 4, 4, 5, 6] },
+    camo: { n: "保護色", k: "def", d: "體型 2 以下時，不會被獵捕。", c: "體型變大後即失效。", def: 1, copy: 1, f: [3, 3, 4, 4, 5, 6] },
+    herding: { n: "群居", k: "def", d: "族群 3 以上時，不會被獵捕。", c: "怕食物不足：族群因挨餓減少時即失去保護。", def: 1, copy: 1, f: [3, 3, 4, 4, 5, 6] },
     sentinel: { n: "哨兵", k: "def", d: "左右兩邊的鄰居被獵捕時，體型 +2。", c: "保護不了自己；兩個哨兵放在一起可以互相保護。", def: 1, f: [3, 3, 4, 4, 5, 6] },
-    mimic: { n: "擬態", k: "def", d: "左右鄰居有什麼防禦，牠就當作自己也有。", c: "鄰居滅絕或換掉特性，保護就跟著消失。哨兵學不來。", f: [3, 4, 4, 5, 5, 6] },
-    tail: { n: "斷尾", k: "def", d: "被獵捕時族群不會減少，對方只拿到 1 塊肉。", c: "擋不住對方拿那 1 塊肉。", copy: 1, f: [3, 3, 4, 4, 5, 6] },
-    venom: { n: "毒腺", k: "def", d: "獵捕牠的動物拿不到肉，這回合也不能再獵捕。", c: "自己還是會少 1 個族群。", copy: 1, f: [3, 3, 4, 4, 5, 6] },
-    foraging: { n: "搶食", k: "eat", d: "每回合第一次吃植物時，一次拿 2 個。", c: "食物不夠分的時候最有用。", f: [1, 2, 3, 3, 4, 5] },
-    longneck: { n: "長頸", k: "eat", d: "進食開始前先吃樹梢的葉子：體型 2 以上拿 1 個，4 以上拿 2 個。", c: "體型只有 1 的時候搆不到。", f: [1, 2, 3, 3, 4, 5] },
-    fat: { n: "儲糧", k: "eat", d: "吃飽後還能再存 2 份，下回合先拿來吃；沒吃完的最後也算分。", c: "食物多的時候先存，撐過荒年。", f: [0, 1, 2, 2, 3, 4] },
-    cooperation: { n: "分食", k: "eat", d: "每回合第一次進食時，左右鄰居裡比較餓的那個也拿 1 份。", c: "至少要有兩個物種才有用。", f: [1, 2, 3, 3, 4, 5] },
-    omnivore: { n: "雜食", k: "eat", d: "植物和殘骸都能吃，肉食動物也能靠牠吃植物。都被吃光時，每回合還能自己找到 1 份。", c: "殘骸是獵捕後剩下的肉。", f: [1, 2, 3, 3, 4, 5] },
-    intelligence: { n: "智力", k: "eat", d: "丟 1 張手牌：吃植物的多拿 2 個植物（不占水源區）；肉食的獵捕時多無視 1 項防禦。", c: "出牌時要記得留幾張在手上。", f: [0, 1, 2, 2, 3, 4] },
-    fertile: { n: "多產", k: "grow", d: "回合結束時如果有吃飽，族群 +1。", c: "族群變多，下回合就要吃更多。", f: [1, 2, 3, 3, 4, 5] },
-    hardy: { n: "耐餓", k: "grow", d: "沒吃飽也不會減少族群。", c: "餓著不會加分，也還是會被獵捕。", f: [2, 3, 4, 4, 5, 6] },
+    mimic: { n: "擬態", k: "def", d: "視為擁有左右鄰居的所有防禦。", c: "鄰居滅絕或替換特性時，保護隨之消失。無法模仿哨兵。", f: [3, 4, 4, 5, 5, 6] },
+    tail: { n: "斷尾", k: "def", d: "被獵捕時族群不會減少，對方只取得 1 塊肉。", c: "無法阻止對方取得那 1 塊肉。", copy: 1, f: [3, 3, 4, 4, 5, 6] },
+    venom: { n: "毒腺", k: "def", d: "獵捕牠的動物無法取得肉，本回合也不能再獵捕。", c: "自己仍會減少 1 個族群。", copy: 1, f: [3, 3, 4, 4, 5, 6] },
+    foraging: { n: "搶食", k: "eat", d: "每回合第一次吃植物時，一次取得 2 個。", c: "食物不足時最有效。", f: [1, 2, 3, 3, 4, 5] },
+    longneck: { n: "長頸", k: "eat", d: "進食開始前先吃樹梢的葉子：體型 2 以上取得 1 個，4 以上取得 2 個。", c: "體型只有 1 時無法取得。", f: [1, 2, 3, 3, 4, 5] },
+    fat: { n: "儲糧", k: "eat", d: "吃飽後還能再儲存 2 份，下回合優先食用；未吃完的在最後也計分。", c: "食物充足時先儲存，以度過荒年。", f: [0, 1, 2, 2, 3, 4] },
+    cooperation: { n: "分食", k: "eat", d: "每回合第一次進食時，左右鄰居中較餓的一方也取得 1 份。", c: "至少須有兩個物種才有效。", f: [1, 2, 3, 3, 4, 5] },
+    omnivore: { n: "雜食", k: "eat", d: "植物和殘骸都能吃，肉食動物也能藉此吃植物。食物都被吃光時，每回合仍能自行找到 1 份。", c: "殘骸是獵捕後剩下的肉。", f: [1, 2, 3, 3, 4, 5] },
+    intelligence: { n: "智力", k: "eat", d: "棄置 1 張手牌：植食物種多取得 2 個植物（不占水源區）；肉食物種獵捕時多無視 1 項防禦。", c: "出牌時記得保留數張手牌。", f: [0, 1, 2, 2, 3, 4] },
+    fertile: { n: "多產", k: "grow", d: "回合結束時若已吃飽，族群 +1。", c: "族群增加後，下回合需要吃更多。", f: [1, 2, 3, 3, 4, 5] },
+    hardy: { n: "耐餓", k: "grow", d: "未吃飽也不會減少族群。", c: "挨餓時不會加分，仍會被獵捕。", f: [2, 3, 4, 4, 5, 6] },
   };
   var EV_KIND = { atk: "獵捕", def: "防禦", eat: "覓食", grow: "繁衍" };
   var EV_DEF = Object.keys(EV_TRAITS).filter(function (t) { return EV_TRAITS[t].def; });
@@ -61,9 +61,9 @@
     name: "演化論", minPlayers: 1, needsSongs: false,
     start: function (room) {
       var ms = room.ms, humans = shuffle(room.players.map(function (p) { return p.id; }));
-      if (humans.length > 6) fail("演化論最多 6 個人");
+      if (humans.length > 6) fail("演化論最多 6 位玩家");
       var bots = Math.min(Math.max(0, Number(room.settings.bots) || 0), 6 - humans.length);
-      if (humans.length + bots < 2) fail("演化論至少要 2 個位子，請加電腦玩家");
+      if (humans.length + bots < 2) fail("演化論至少需要 2 個位子，請加入電腦玩家");
       ms.order = humans.slice(); ms.names = {}; ms.botNames = {}; ms.v = 2;
       var names = shuffle(BOT_NAMES.slice());
       for (var i = 1; i <= bots; i++) { var id = "bot" + i; ms.botNames[id] = names[i - 1]; ms.order.splice(Math.floor(Math.random() * (ms.order.length + 1)), 0, id); }
@@ -76,7 +76,7 @@
       ms.nextSid = 0;
       ms.order.forEach(function (pid) { ms.P[pid] = { hand: [], sp: [this.newSp(ms)], bag: 0, food: null }; }, this);
       ms.hole = 0; ms.scrap = 0; ms.first = 0; ms.round = 0; ms.lastRound = false; ms.nextLast = false;
-      bannerOf(room, "演化論", "讓你的物種適應環境：長大、繁衍、長出特性，搶食物活下去！");
+      bannerOf(room, "演化論", "使物種適應環境：成長、繁衍、演化特性，並爭取食物存活。");
       this.newRound(room);
     },
     newSp: function (ms) { return { id: "s" + (ms.nextSid++), bs: 1, pop: 1, food: 0, fat: 0, traits: [], hidden: [] }; },
@@ -117,7 +117,7 @@
       if (ms.nextLast) { ms.lastRound = true; ms.nextLast = false; }
       for (var k = 0; k < ms.order.length; k++) { var pid = this.seat(ms, k); ms.P[pid].food = null; ms.P[pid].done = false; ms.P[pid].auto = false; this.draw(room, pid, EV.hand + ms.P[pid].sp.length); }
       ms.step = "food";
-      this.say(room, (ms.lastRound ? "最後一回合！" : "第 " + ms.round + " 回合：") + "每人蓋一張食物卡");
+      this.say(room, (ms.lastRound ? "最後一回合" : "第 " + ms.round + " 回合：") + "每位玩家蓋上 1 張食物卡");
 
       // 離開的人直接幫他選；電腦各自想一下再選
       ms.order.forEach(function (pid) { if (gone(room, pid)) self.botFood(room, pid); else if (isBot(pid)) room.later(room.think("pick"), "ev_food", { p: pid, n: ms.round }); });
@@ -140,7 +140,7 @@
       ms.step = "play"; ms.k = 0;
       if (ms.turns) {
         ms.turn = this.seat(ms, 0);
-        this.say(room, "出牌：從 " + this.nm(ms, ms.turn) + " 開始，輪流打出特性、長大或增加新物種");
+        this.say(room, "出牌：由 " + this.nm(ms, ms.turn) + " 開始，輪流打出特性、成長或增加新物種");
         return this.turnTimer(room, EV.play);
       }
       // 一起出：先拍下大家現在的樣子，出牌時看到的別人都是這一份，等所有人都好了才一起翻開
@@ -150,7 +150,7 @@
         P.done = false; P.trash = [];
         ms.snap[pid] = JSON.parse(JSON.stringify(P.sp)); ms.back[pid] = JSON.stringify({ hand: P.hand, sp: P.sp });
       });
-      this.say(room, "大家一起出牌，都好了就同時翻開");
+      this.say(room, "所有玩家同時出牌，全員完成後一起翻開");
       ms.order.forEach(function (pid) { if (gone(room, pid)) { self.botPlay(room, pid); ms.P[pid].done = true; } else if (isBot(pid)) room.later(room.think("plan"), "ev_play", { p: pid, n: ms.round }); });
       if (this.allDone(ms)) return this.toFeed(room);
       room.setTimer(EV.play * 1000, "p_turn");
@@ -178,10 +178,10 @@
     act: function (room, pid, a, d) {
       var ms = room.ms, P = ms.P[pid];
       this.fix(ms);
-      if (!P) fail("你不在這局遊戲裡");
-      if (ms.step === "over") fail("遊戲結束了");
+      if (!P) fail("你不在本局中");
+      if (ms.step === "over") fail("遊戲已結束");
       if (a === "food") {
-        if (ms.step !== "food") fail("現在不是選食物卡");
+        if (ms.step !== "food") fail("目前不是選擇食物卡階段");
         var nf = this.takeCard(ms, pid, d.card);
         if (P.food) P.hand.push(P.food); // 還有人沒選好，可以換一張
         P.food = nf;
@@ -191,7 +191,7 @@
         return;
       }
       if (ms.step === "play") {
-        if (ms.turns ? ms.turn !== pid : P.done && a !== "undone") fail(ms.turns ? "尚未輪到你" : "你已經出完了");
+        if (ms.turns ? ms.turn !== pid : P.done && a !== "undone") fail(ms.turns ? "尚未輪到你" : "你已結束出牌");
         if (a === "done") return ms.turns ? this.nextPlay(room) : this.playDone(room, pid);
         if (a === "undone" && !ms.turns) { P.done = false; return; }
         if (a === "reset" && !ms.turns) { var bk = JSON.parse(ms.back[pid]); P.hand = bk.hand; P.sp = bk.sp; P.trash = []; return; }
@@ -205,11 +205,11 @@
         if (a === "eat") return this.eat(room, pid, d);
         if (a === "stop") {
           this.spOf(ms, pid, d.sp).done = true;
-          this.say(room, this.nm(ms, pid) + " 有一個物種這回合不吃了");
+          this.say(room, this.nm(ms, pid) + " 有一個物種本回合不進食");
           return this.nextFeed(room);
         }
       }
-      fail("現在不能這樣做");
+      fail("目前無法執行此操作");
     },
     // 打出一張手牌：trait 當特性、newsp 變成新物種、bs 體型 +1、pop 族群 +1
     playCard: function (room, pid, a, d) {
@@ -221,11 +221,11 @@
           if (all.length >= ms.maxTraits) {
             var rp = String(d.replace || "");
             var li = sp.traits.findIndex(function (x) { return x.id === rp; }), hi = sp.hidden.findIndex(function (x) { return x.id === rp; });
-            if (li < 0 && hi < 0) fail("這個物種的特性滿了，要選一個換掉");
+            if (li < 0 && hi < 0) fail("這個物種的特性已滿，請選擇一個替換");
             dis.push(li >= 0 ? sp.traits.splice(li, 1)[0] : sp.hidden.splice(hi, 1)[0]);
           }
           sp.hidden.push(c);
-          text = " 幫一個物種蓋了一張特性";
+          text = " 為一個物種蓋上 1 張特性";
         } else if (a === "newsp") {
           var ns = this.newSp(ms);
           if (d.side === "left") P.sp.unshift(ns); else P.sp.push(ns);
@@ -272,7 +272,7 @@
       // 儲糧、長頸
       ms.order.forEach(function (pid) { ms.P[pid].sp.forEach(function (s) { if (s.fat) { var mv = Math.min(s.fat, s.pop); s.food += mv; s.fat -= mv; } }); });
       ms.order.forEach(function (pid) { ms.P[pid].sp.forEach(function (s) { if (has(s, "longneck") && (self.hungry(s) || self.wantsFat(s))) self.give(ms, pid, s, "bank", self.neckOf(s)); }); });
-      this.say(room, "特性翻開！食物卡加起來 " + (sum >= 0 ? "+" : "") + sum + "，水源區有 " + ms.hole + " 個植物");
+      this.say(room, "特性翻開。食物卡總和 " + (sum >= 0 ? "+" : "") + sum + "，水源區有 " + ms.hole + " 個植物");
       ms.k = -1;
       this.nextFeed(room);
     },
@@ -336,8 +336,8 @@
     // 為什麼抓不到（給畫面用）
     whyNot: function (ms, apid, A, vpid, V) {
       var b = this.blocks(ms, apid, A, vpid, V);
-      if (!b) return A === V ? "自己" : V.cut ? "剛被獵捕過，躲起來了" : "體型不夠大";
-      var W = { shell: "硬殼太硬", climbing: "爬不上去", burrowing: "躲進洞裡", camo: "保護色，看不到", herding: "群居，不敢靠近", sentinel: "有哨兵" };
+      if (!b) return A === V ? "自己" : V.cut ? "剛被獵捕過，已躲藏" : "體型不足";
+      var W = { shell: "硬殼太硬", climbing: "無法爬上", burrowing: "躲進洞裡", camo: "保護色，無法發現", herding: "群居，無法接近", sentinel: "有哨兵" };
       return b.map(function (t) { return W[t]; }).join("、");
     },
     eatsPlant: function (s) { return !has(s, "carnivore") || has(s, "omnivore"); },
@@ -375,28 +375,28 @@
     // d.target 獵捕、d.scrap 吃殘骸、d.smart 用智力換植物，其他是吃水源區的植物
     eat: function (room, pid, d) {
       var ms = room.ms, P = ms.P[pid], s = this.spOf(ms, pid, d.sp), who = this.nm(ms, pid), n, sh, text;
-      if (!this.canEat(ms, pid, s)) fail("這個物種現在不能吃");
+      if (!this.canEat(ms, pid, s)) fail("這個物種目前無法進食");
       var with1 = function (x) { return x ? "，分給鄰居 1 份" : ""; };
       if (d.target) return this.hunt(room, pid, s, d);
       if (d.scrap) {
-        if (!this.eatsScrap(s)) fail("要有肉食或雜食才能吃殘骸");
-        if (ms.scrap <= 0) fail("沒有殘骸了");
+        if (!this.eatsScrap(s)) fail("須有肉食或雜食才能吃殘骸");
+        if (ms.scrap <= 0) fail("沒有殘骸");
         n = this.give(ms, pid, s, "scrap", 1); sh = this.share(ms, pid, s, "scrap");
         text = who + " 的物種吃了 " + n + " 塊殘骸" + with1(sh);
       } else if (d.dig) {
-        if (!this.canDig(ms, s)) fail("水源區還有東西可以吃");
+        if (!this.canDig(ms, s)) fail("水源區還有食物");
         s.dug = true; this.give(ms, pid, s, "bank", 1); sh = this.share(ms, pid, s, "bank");
-        text = who + " 的雜食物種自己找到 1 份食物" + with1(sh);
+        text = who + " 的雜食物種自行找到 1 份食物" + with1(sh);
       } else if (d.smart) {
         if (!has(s, "intelligence")) fail("沒有智力");
         if (!this.eatsPlant(s)) fail("肉食動物不吃植物");
-        if (!P.hand.length) fail("沒有手牌可以丟");
+        if (!P.hand.length) fail("沒有可棄置的手牌");
         ms.dis.push(this.takeCard(ms, pid, d.card || P.hand[0].id));
         n = this.give(ms, pid, s, "bank", 2); sh = this.share(ms, pid, s, "bank");
-        text = who + " 的聰明物種丟一張牌，多拿 " + n + " 個植物" + with1(sh);
+        text = who + " 的聰明物種棄置 1 張牌，多取得 " + n + " 個植物" + with1(sh);
       } else {
-        if (!this.eatsPlant(s)) fail("肉食動物不吃植物，要去獵捕");
-        if (ms.hole <= 0) fail("水源區沒有植物了");
+        if (!this.eatsPlant(s)) fail("肉食動物不吃植物，須進行獵捕");
+        if (ms.hole <= 0) fail("水源區已沒有植物");
         n = this.give(ms, pid, s, "hole", has(s, "foraging") && !s.bit ? EV.bite : 1); sh = this.share(ms, pid, s, "hole");
         s.bit = true;
         text = who + " 的物種吃了 " + n + " 個植物" + with1(sh) + "（水源區剩 " + ms.hole + "）";
@@ -406,20 +406,20 @@
     },
     hunt: function (room, pid, s, d) {
       var ms = room.ms, P = ms.P[pid], self = this, vpid = String(d.owner), V = ms.P[vpid] && ms.P[vpid].sp.filter(function (x) { return x.id === String(d.target); })[0];
-      if (!has(s, "carnivore")) fail("要有肉食才能獵捕");
-      if (s.done) fail("這個物種這回合不能再獵捕");
-      if (!this.hungry(s)) fail("牠已經吃飽了");
-      if (!V) fail("選一個要獵捕的物種");
+      if (!has(s, "carnivore")) fail("須有肉食才能獵捕");
+      if (s.done) fail("這個物種本回合不能再獵捕");
+      if (!this.hungry(s)) fail("牠已吃飽");
+      if (!V) fail("請選擇要獵捕的物種");
       var q = this.needIgnore(ms, pid, s, vpid, V);
-      if (!q) fail("抓不到：" + this.whyNot(ms, pid, s, vpid, V));
+      if (!q) fail("無法獵捕：" + this.whyNot(ms, pid, s, vpid, V));
       var pay = String(d.cards || "").split(",").filter(Boolean);
-      if (pay.length !== q.pay || pay.some(function (id, k) { return pay.indexOf(id) !== k || !P.hand.some(function (c) { return c.id === id; }); })) fail("要丟 " + q.pay + " 張手牌");
+      if (pay.length !== q.pay || pay.some(function (id, k) { return pay.indexOf(id) !== k || !P.hand.some(function (c) { return c.id === id; }); })) fail("須棄置 " + q.pay + " 張手牌");
       pay.forEach(function (id) { ms.dis.push(self.takeCard(ms, pid, id)); });
       var L = ms.P[vpid].sp, j = L.indexOf(V), venom = this.hasDef(L, j, "venom"), tail = this.hasDef(L, j, "tail");
-      var text = this.nm(ms, pid) + " 的肉食動物" + (q.need.length ? (q.pay ? "用智力（丟 " + q.pay + " 張牌）" : "趁夜") + "繞過" + q.need.map(function (t) { return "「" + EV_TRAITS[t].n + "」"; }).join("") + "，" : "") + "獵捕了" + (vpid === pid ? "自己" : " " + this.nm(ms, vpid) + " ") + "的物種";
+      var text = this.nm(ms, pid) + " 的肉食動物" + (q.need.length ? (q.pay ? "使用智力（棄置 " + q.pay + " 張牌）" : "趁夜") + "繞過" + q.need.map(function (t) { return "「" + EV_TRAITS[t].n + "」"; }).join("") + "，" : "") + "獵捕了" + (vpid === pid ? "自己" : " " + this.nm(ms, vpid) + " ") + "的物種";
       var got;
       V.cut = true;
-      if (tail) { got = this.give(ms, pid, s, "bank", 1); text += "，對方斷尾逃走，只拿到 " + got + " 塊肉"; }
+      if (tail) { got = this.give(ms, pid, s, "bank", 1); text += "，對方斷尾逃走，只取得 " + got + " 塊肉"; }
       else {
         V.pop--;
         if (P.start) P.start.hunt++;
@@ -429,11 +429,11 @@
         }
         if (V.food > V.pop) { ms.P[vpid].bag += V.food - V.pop; V.food = V.pop; }
         got = this.give(ms, pid, s, "bank", venom ? 0 : V.bs);
-        text += "，拿到 " + got + " 塊肉";
+        text += "，取得 " + got + " 塊肉";
         if (!venom) { ms.scrap += V.bs - got + EV.left; text += "，留下 " + (V.bs - got + EV.left) + " 塊殘骸"; }
       }
-      if (venom) { s.done = true; text += "，中了毒，這回合不能再獵捕"; }
-      if (V.pop <= 0) { this.extinct(room, vpid, V); text += "。對方滅絕了"; }
+      if (venom) { s.done = true; text += "，中毒，本回合不能再獵捕"; }
+      if (V.pop <= 0) { this.extinct(room, vpid, V); text += "。對方滅絕"; }
       if (this.share(ms, pid, s, "bank")) text += "，分給鄰居 1 份";
       this.say(room, text);
       return this.nextFeed(room);
@@ -491,7 +491,7 @@
       ms.step = "over";
       room.clearTimer(); room.status = "ended";
       room.winnerId = wins.filter(function (id) { return !isBot(id); })[0] || null;
-      this.say(room, "遊戲結束！" + ms.final.winners.join("、") + " 獲勝");
+      this.say(room, "遊戲結束" + ms.final.winners.join("、") + " 獲勝");
     },
 
     // ── 電腦 ──

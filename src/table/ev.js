@@ -18,7 +18,7 @@
   function dots(s) { var d = ""; for (var i = 0; i < s.pop; i++) d += '<i class="' + (i < s.food ? "on" : "") + '"></i>'; for (var j = 0; j < s.fat; j++) d += '<i class="fat"></i>'; return d; }
   function spHtml(P, s, o) {
     return '<div class="ev-sp ' + (o.cls || "") + '"' + (o.attrs || "") + '><div class="ev-trs">' + s.traits.map(function (t) { return chip(P, t, false, o.rep); }).join("") + s.hidden.map(function (t) { return chip(P, t, true, o.rep); }).join("") + (s.traits.length + s.hidden.length ? "" : '<span class="ev-chip none">沒有特性</span>') + "</div>" +
-      '<div class="ev-stat"><span>體型<b class="bs">' + s.bs + '</b></span><span>族群<b class="pop">' + s.pop + '</b></span></div><div class="ev-dots" role="img" aria-label="吃了 ' + s.food + " 份，要吃 " + s.pop + ' 份">' + dots(s) + (P.step === "feed" ? "<em>" + s.food + "/" + s.pop + "</em>" : "") + "</div>" + (o.tag ? '<div class="ev-tag">' + o.tag + "</div>" : "") + (o.btns ? '<div class="ev-btns">' + o.btns + "</div>" : "") + "</div>";
+      '<div class="ev-stat"><span>體型<b class="bs">' + s.bs + '</b></span><span>族群<b class="pop">' + s.pop + '</b></span></div><div class="ev-dots" role="img" aria-label="已吃 ' + s.food + " 份，需要 " + s.pop + ' 份">' + dots(s) + (P.step === "feed" ? "<em>" + s.food + "/" + s.pop + "</em>" : "") + "</div>" + (o.tag ? '<div class="ev-tag">' + o.tag + "</div>" : "") + (o.btns ? '<div class="ev-btns">' + o.btns + "</div>" : "") + "</div>";
   }
   // 對手的物種平常縮成一小條
   function mini(P, s, feed) {
@@ -29,10 +29,10 @@
     var b = "", carn = has(s, "carnivore"), omni = has(s, "omnivore"), smart = has(s, "intelligence"), hungry = s.food < s.pop, free = false;
     if ((!carn || omni) && P.hole > 0) { b += btn("eat", "吃植物", s.id, "go"); free = true; }
     if ((carn || omni) && P.scrap > 0) { b += btn("scrap", "吃殘骸", s.id, "go"); free = true; }
-    if (omni && P.hole <= 0 && P.scrap <= 0 && hungry && !free && !s.dug) { b += btn("dig", "自己找 1 份", s.id, "go"); free = true; }
+    if (omni && P.hole <= 0 && P.scrap <= 0 && hungry && !free && !s.dug) { b += btn("dig", "自行找到 1 份", s.id, "go"); free = true; }
     if (P.targets && P.targets[s.id] && P.targets[s.id].length) b += btn("hunter", "獵捕", s.id, "hunt");
-    if (!s.done && (!carn || omni) && smart && P.hand.length) b += btn("smart", "丟 1 張拿 2 份", s.id, "fn");
-    if (!free) b += btn("stop", "這回合不吃了", s.id, "line");
+    if (!s.done && (!carn || omni) && smart && P.hand.length) b += btn("smart", "棄置 1 張取得 2 份", s.id, "fn");
+    if (!free) b += btn("stop", "本回合不進食", s.id, "line");
     return b;
   }
 
@@ -42,36 +42,36 @@
     function who(L) { return L.map(function (p) { return N(P, p); }).join("、"); }
     if (P.step === "food") {
       var w = P.order.filter(function (p) { return !P.players[p].chose; });
-      if (mp && !P.myFood) { o.st = "go"; o.title = "選一張手牌，放進水源區"; o.sub = "牌上的數字是食物，大家放的會加在一起"; }
-      else { o.title = "等" + who(w) + "選食物"; o.sub = P.myFood ? "你放了「" + esc(P.traits[P.myFood.t].n) + "」（" + sgn(P.myFood.f) + "），點別張還可以換" : ""; }
+      if (mp && !P.myFood) { o.st = "go"; o.title = "選擇 1 張手牌放入水源區"; o.sub = "牌上的數字即食物數量，所有玩家放入的數字會相加"; }
+      else { o.title = "等" + who(w) + "選食物"; o.sub = P.myFood ? "你已放入「" + esc(P.traits[P.myFood.t].n) + "」（" + sgn(P.myFood.f) + "），點選其他牌可更換" : ""; }
     } else if (P.step === "play") {
       o.i = 1;
       if (playing) {
         o.st = "go";
-        if (ev.rep) { o.title = "要換掉哪個特性？"; o.sub = "這個物種的特性滿了，點一個亮起來的換掉"; }
-        else if (card) { o.title = ev.mode === "new" ? "新物種放哪一邊？" : "點一個物種"; o.sub = { trait: "加上特性「" + esc(P.traits[card.t].n) + "」", bs: "體型 +1：比較不會被獵捕，也能獵捕更大的", pop: "族群 +1：多吃 1 份、多 1 分", "new": "多一個物種：體型 1、族群 1" }[ev.mode]; }
-        else if (P.hand.length) { o.title = "點一張手牌，讓物種變強"; o.sub = "一張牌有四種用法。不想再出，就按「出完了」"; }
-        else { o.title = "手牌用完了"; o.sub = "按「出完了」進到下一步"; }
-      } else if (P.turns) { o.title = N(P, P.turn) + "正在出牌"; o.sub = "輪流出牌，等輪到你"; }
-      else { o.title = "等" + who(P.order.filter(function (p) { return !P.players[p].done; })) + "出牌"; o.sub = "大家都好了就一起翻開"; }
+        if (ev.rep) { o.title = "要替換哪個特性？"; o.sub = "這個物種的特性已滿，請點選一個亮起的特性替換"; }
+        else if (card) { o.title = ev.mode === "new" ? "新物種放哪一邊？" : "點一個物種"; o.sub = { trait: "加上特性「" + esc(P.traits[card.t].n) + "」", bs: "體型 +1：較不易被獵捕，也能獵捕更大的物種", pop: "族群 +1：多吃 1 份、多得 1 分", "new": "新增物種：體型 1、族群 1" }[ev.mode]; }
+        else if (P.hand.length) { o.title = "點選 1 張手牌強化物種"; o.sub = "一張牌有四種用法。不再出牌時，請點選「結束出牌」"; }
+        else { o.title = "手牌已用完"; o.sub = "點選「結束出牌」進入下一步"; }
+      } else if (P.turns) { o.title = N(P, P.turn) + "正在出牌"; o.sub = "輪流出牌，請等待輪到你"; }
+      else { o.title = "等" + who(P.order.filter(function (p) { return !P.players[p].done; })) + "出牌"; o.sub = "全員完成後一起翻開"; }
     } else if (P.step === "feed") {
       o.i = 2;
       var hungry = mp ? mp.sp.filter(function (s) { return s.food < s.pop; }).length : 0;
       if (P.turn === M) {
         o.st = "go";
-        if (ev.hunt) { o.tag = "獵捕"; o.title = "丟 " + ev.hunt.pay + " 張手牌"; o.sub = "用智力繞過" + ev.hunt.need.map(function (t) { return "「" + esc(P.traits[t].n) + "」"; }).join("") + "，已選 " + ev.pay.length + " 張"; }
-        else if (ev.hunter) { o.tag = "獵捕"; o.title = "要獵捕誰？"; o.sub = "點亮起來的物種；抓不到的寫著原因"; }
-        else { o.title = "讓一個物種吃東西"; o.sub = P.need > P.hole ? "植物只剩 " + P.hole + " 份，不夠大家分，先餵最重要的" : "植物還有 " + P.hole + " 份，夠大家吃"; }
-      } else { o.title = N(P, P.turn) + "正在進食"; o.sub = mp && mp.auto ? "輪到你時會自動餵" : hungry ? "輪流吃，你有 " + hungry + " 個物種還沒吃飽" : "你的物種都吃飽了"; }
+        if (ev.hunt) { o.tag = "獵捕"; o.title = "丟 " + ev.hunt.pay + " 張手牌"; o.sub = "使用智力繞過" + ev.hunt.need.map(function (t) { return "「" + esc(P.traits[t].n) + "」"; }).join("") + "，已選 " + ev.pay.length + " 張"; }
+        else if (ev.hunter) { o.tag = "獵捕"; o.title = "要獵捕誰？"; o.sub = "點選亮起的物種；無法獵捕的會標示原因"; }
+        else { o.title = "選擇物種進食"; o.sub = P.need > P.hole ? "植物只剩 " + P.hole + " 份，不足以分配，請優先餵食最重要的物種" : "植物還有 " + P.hole + " 份，足夠所有物種食用"; }
+      } else { o.title = N(P, P.turn) + "正在進食"; o.sub = mp && mp.auto ? "輪到你時會自動餵食" : hungry ? "輪流進食，你有 " + hungry + " 個物種尚未吃飽" : "你的物種都已吃飽"; }
     }
     return o;
   }
 
   function water(P) {
     var pl = "", short = P.need > P.hole;
-    if (P.step !== "feed") return '<div class="ev-hole"><b>水源區</b><span>' + (P.hole ? "剩 " + P.hole + " 份植物" : P.step === "food" ? "等大家放食物" : "出完牌才揭曉") + "</span><small>" + (P.lastRound ? "最後一回合" : "大約還有 " + P.left + " 回合") + "</small></div>";
+    if (P.step !== "feed") return '<div class="ev-hole"><b>水源區</b><span>' + (P.hole ? "剩 " + P.hole + " 份植物" : P.step === "food" ? "等待其他玩家放入食物" : "出牌結束後揭曉") + "</span><small>" + (P.lastRound ? "最後一回合" : "大約還有 " + P.left + " 回合") + "</small></div>";
     for (var i = 0; i < Math.min(P.hole, 14); i++) pl += GI("e-sprout", "e");
-    return '<div class="ev-hole fd"><b>植物 ' + P.hole + (P.scrap ? "・殘骸 " + P.scrap : "") + '</b><span class="plts">' + pl + '</span><small class="' + (short ? "short" : "") + '">大家還要 ' + P.need + " 份" + (short ? "，不夠分" : "") + "</small></div>";
+    return '<div class="ev-hole fd"><b>植物 ' + P.hole + (P.scrap ? "・殘骸 " + P.scrap : "") + '</b><span class="plts">' + pl + '</span><small class="' + (short ? "short" : "") + '">所有物種還需要 ' + P.need + " 份" + (short ? "，不足以分配" : "") + "</small></div>";
   }
   function report(P) {
     if (!P.report || P.step !== "food") return "";
@@ -90,9 +90,9 @@
     var k0 = feed || P.turns ? L.indexOf(P.turn) : -1; if (k0 > 0) L = L.slice(k0).concat(L.slice(0, k0)); // 正在動作的人排第一個，後面就是接下來的順序
     if (ev.hunter) L.sort(function (a, b) { return hits(b) - hits(a); }); // 獵捕時，有抓得到的排前面
     return '<div class="ev-others">' + L.map(function (o) {
-      var X = P.players[o], open = feed && (ev.hunter || P.turn === o), st = P.step === "food" ? (X.chose ? "選好了" : "選食物中") : P.step === "play" ? (P.turns ? (P.turn === o ? "出牌中" : "") : X.done ? "出好了" : "出牌中") : P.turn === o ? "正在吃" : "";
+      var X = P.players[o], open = feed && (ev.hunter || P.turn === o), st = P.step === "food" ? (X.chose ? "已選擇" : "選食物中") : P.step === "play" ? (P.turns ? (P.turn === o ? "出牌中" : "") : X.done ? "已出牌" : "出牌中") : P.turn === o ? "進食中" : "";
       return '<div class="ev-pl' + (P.turn === o && (feed || P.turns) ? " turn" : "") + '"><div class="ev-ph"><b>' + N(P, o) + "</b>" + (P.first === o ? "<i>先吃</i>" : "") + "<small>" + [st, X.hand != null ? "手牌 " + X.hand : ""].filter(Boolean).join("・") + "</small></div>" +
-        (open ? '<div class="ev-row">' + X.sp.map(function (s) { var t = tg[s.id]; return spHtml(P, s, t ? { cls: "lit target" + (ev.hunt && ev.hunt.t === s.id ? " sel" : ""), attrs: ' data-a="x.hunt" data-v="' + o + "|" + s.id + '" role="button"', tag: t.pay ? "抓得到，丟 " + t.pay + " 張" : "抓得到" } : { cls: ev.hunter ? "dim" : s.eat ? "eat" : "", tag: ev.hunter && why[s.id] ? esc(why[s.id]) : "" }); }).join("") + "</div>" :
+        (open ? '<div class="ev-row">' + X.sp.map(function (s) { var t = tg[s.id]; return spHtml(P, s, t ? { cls: "lit target" + (ev.hunt && ev.hunt.t === s.id ? " sel" : ""), attrs: ' data-a="x.hunt" data-v="' + o + "|" + s.id + '" role="button"', tag: t.pay ? "可獵捕，棄置 " + t.pay + " 張" : "可獵捕" } : { cls: ev.hunter ? "dim" : s.eat ? "eat" : "", tag: ev.hunter && why[s.id] ? esc(why[s.id]) : "" }); }).join("") + "</div>" :
           '<button type="button" class="ev-minis" data-a="x.sheet" data-v="pl:' + o + '">' + X.sp.map(function (s) { return mini(P, s, feed); }).join("") + "</button>") + "</div>";
     }).join("") + "</div>";
   }
@@ -100,20 +100,20 @@
     var M = me(), feed = P.step === "feed", my = feed && P.turn === M, card = ev.card && P.hand.filter(function (c) { return c.id === ev.card; })[0], eat = mp.sp.reduce(function (n, s) { return n + s.pop; }, 0), tg = {}, why = {};
     if (ev.hunter && P.targets && P.targets[ev.hunter]) { P.targets[ev.hunter].forEach(function (x) { tg[x.t] = x; }); why = (P.why || {})[ev.hunter] || {}; }
     var slot = card && playing && ev.mode === "new" ? function (v, t) { return '<button type="button" class="ev-slot" data-a="x.newsp" data-v="' + v + '"><b>＋</b>' + t + "</button>"; } : function () { return ""; };
-    return '<div class="ev-pl mine' + (playing || my ? " turn" : "") + '"><div class="ev-ph"><b>我的物種</b>' + (P.first === M ? "<i>先吃</i>" : "") + "<small>" + (feed ? "" : "這回合要吃 " + eat + " 份・") + "目前 " + (mp.score || 0) + ' 分</small></div><div class="ev-row">' + slot("left", "放左邊") + mp.sp.map(function (s) {
+    return '<div class="ev-pl mine' + (playing || my ? " turn" : "") + '"><div class="ev-ph"><b>我的物種</b>' + (P.first === M ? "<i>先吃</i>" : "") + "<small>" + (feed ? "" : "本回合需要 " + eat + " 份・") + "目前 " + (mp.score || 0) + ' 分</small></div><div class="ev-row">' + slot("left", "放左邊") + mp.sp.map(function (s) {
       var o = { cls: "", tag: "" }, all = s.traits.concat(s.hidden);
       if (card && playing && ev.mode !== "new") {
         var dup = ev.mode === "trait" && all.some(function (t) { return t.t === card.t; }), max = ev.mode !== "trait" && s[ev.mode] >= 6, full = ev.mode === "trait" && all.length >= P.maxTraits;
         if (ev.rep === s.id) { o.rep = true; o.cls = "sel"; }
-        else if (ev.rep || dup || max) { o.cls = "dim"; o.tag = dup ? "已經有了" : max ? "已經是 6" : ""; }
-        else { o.cls = "lit"; o.attrs = ' data-a="x.put" data-v="' + s.id + '" role="button"'; o.tag = ev.mode === "trait" ? (full ? "換掉一個特性" : "＋" + esc(P.traits[card.t].n)) : (ev.mode === "bs" ? "體型 " : "族群 ") + s[ev.mode] + " → " + (s[ev.mode] + 1); }
+        else if (ev.rep || dup || max) { o.cls = "dim"; o.tag = dup ? "已擁有" : max ? "已達 6" : ""; }
+        else { o.cls = "lit"; o.attrs = ' data-a="x.put" data-v="' + s.id + '" role="button"'; o.tag = ev.mode === "trait" ? (full ? "替換一個特性" : "＋" + esc(P.traits[card.t].n)) : (ev.mode === "bs" ? "體型 " : "族群 ") + s[ev.mode] + " → " + (s[ev.mode] + 1); }
       } else if (my && !ev.hunter && s.eat) { o.cls = "eat"; o.btns = acts(P, s); }
       else if (my && ev.hunter) {
         if (ev.hunter === s.id) { o.cls = "sel"; o.tag = "牠要獵捕"; }
-        else if (tg[s.id]) { o.cls = "target own"; o.attrs = ' data-a="x.hunt" data-v="' + M + "|" + s.id + '" role="button"'; o.tag = "自己的物種" + (tg[s.id].pay ? "，丟 " + tg[s.id].pay + " 張" : ""); }
+        else if (tg[s.id]) { o.cls = "target own"; o.attrs = ' data-a="x.hunt" data-v="' + M + "|" + s.id + '" role="button"'; o.tag = "自己的物種" + (tg[s.id].pay ? "，棄置 " + tg[s.id].pay + " 張" : ""); }
         else { o.cls = "dim"; o.tag = why[s.id] ? esc(why[s.id]) : ""; }
-      } else if (feed) { o.tag = s.food >= s.pop ? "吃飽了" : my ? "現在不能吃" : ""; if (my) o.cls = "dim"; }
-      else if (P.risk && P.risk[s.id]) { o.cls = "risk"; o.tag = P.risk[s.id].map(function (p) { return N(P, p); }).join("、") + "抓得到牠"; }
+      } else if (feed) { o.tag = s.food >= s.pop ? "已吃飽" : my ? "目前無法進食" : ""; if (my) o.cls = "dim"; }
+      else if (P.risk && P.risk[s.id]) { o.cls = "risk"; o.tag = P.risk[s.id].map(function (p) { return N(P, p); }).join("、") + "可獵捕牠"; }
       return spHtml(P, s, o);
     }).join("") + slot("right", "放右邊") + "</div></div>";
   }
@@ -132,20 +132,20 @@
         h += '<div class="ev-use"><p><b>' + esc(X.n) + "</b>" + esc(X.d) + "<small>" + esc(X.c) + '</small></p><div class="ev-seg">' + md("trait", "當特性") + md("bs", "體型 +1") + md("pop", "族群 +1") + md("new", "新物種") + "</div></div>";
       }
       h += handHtml(P, playing);
-      if (playing) h += '<div class="tb-acts">' + (card ? btn("cancel", "先不用這張", null, "line") : P.turns ? "" : btn("reset", "全部重來", null, "line", !P.moved)) + btn("done", "出完了", null, card ? "line" : P.hand.length && !P.moved ? "fn" : "go") + "</div>";
-      else if (!P.turns && mp.done) h += '<div class="tb-acts">' + btn("undone", "我還想改", null, "line") + "</div>";
+      if (playing) h += '<div class="tb-acts">' + (card ? btn("cancel", "取消", null, "line") : P.turns ? "" : btn("reset", "全部重設", null, "line", !P.moved)) + btn("done", "結束出牌", null, card ? "line" : P.hand.length && !P.moved ? "fn" : "go") + "</div>";
+      else if (!P.turns && mp.done) h += '<div class="tb-acts">' + btn("undone", "返回修改", null, "line") + "</div>";
       return h;
     }
-    if (ev.hunt) return handHtml(P, true) + '<div class="tb-acts">' + btn("payCancel", "取消", null, "line") + btn("payGo", "丟牌並獵捕", null, "go", ev.pay.length !== ev.hunt.pay) + "</div>";
-    if (ev.hunter) return '<div class="tb-acts">' + btn("hunter", "不獵捕了", ev.hunter, "line") + "</div>";
-    return '<div class="tb-acts">' + btn("sheet", "看手牌（" + P.hand.length + "）", "hand", "line") + (mp.auto || mp.sp.some(function (s) { return s.food < s.pop; }) ? btn("auto", mp.auto ? "改回自己餵" : "剩下的自動餵", null, mp.auto ? "fn" : "line") : "") + "</div>";
+    if (ev.hunt) return handHtml(P, true) + '<div class="tb-acts">' + btn("payCancel", "取消", null, "line") + btn("payGo", "棄牌並獵捕", null, "go", ev.pay.length !== ev.hunt.pay) + "</div>";
+    if (ev.hunter) return '<div class="tb-acts">' + btn("hunter", "取消獵捕", ev.hunter, "line") + "</div>";
+    return '<div class="tb-acts">' + btn("sheet", "查看手牌（" + P.hand.length + "）", "hand", "line") + (mp.auto || mp.sp.some(function (s) { return s.food < s.pop; }) ? btn("auto", mp.auto ? "改為手動餵食" : "剩餘自動餵食", null, mp.auto ? "fn" : "line") : "") + "</div>";
   }
   function sheet(P) {
     return function (k, a) {
-      if (k === "tr" && P.traits[a]) { var X = P.traits[a]; return { t: X.n + "（" + P.kinds[X.k] + "）", b: "<p>" + esc(X.d) + "</p><p>" + esc(X.c) + '</p><div class="tb-acts">' + btn("sheet", "看全部特性", "traits", "line") + "</div>" }; }
+      if (k === "tr" && P.traits[a]) { var X = P.traits[a]; return { t: X.n + "（" + P.kinds[X.k] + "）", b: "<p>" + esc(X.d) + "</p><p>" + esc(X.c) + '</p><div class="tb-acts">' + btn("sheet", "查看全部特性", "traits", "line") + "</div>" }; }
       if (k === "traits") return { t: "特性一覽", b: Object.keys(P.kinds).map(function (q) { return "<h4>" + esc(P.kinds[q]) + '</h4><dl class="ex">' + Object.keys(P.traits).filter(function (t) { return P.traits[t].k === q; }).map(function (t) { return "<dt>" + esc(P.traits[t].n) + "</dt><dd>" + esc(P.traits[t].d) + "<br>" + esc(P.traits[t].c) + "</dd>"; }).join("") + "</dl>"; }).join("") };
       if (k === "hand") return { t: "我的手牌", b: '<div class="wrapc">' + handHtml(P, false) + "</div>" };
-      if (k === "pl" && P.players[a]) return { t: P.names[a] + "的物種", b: '<div class="ev-row">' + P.players[a].sp.map(function (s) { return spHtml(P, s, {}); }).join("") + "</div><p>點特性可以看說明。</p>" };
+      if (k === "pl" && P.players[a]) return { t: P.names[a] + "的物種", b: '<div class="ev-row">' + P.players[a].sp.map(function (s) { return spHtml(P, s, {}); }).join("") + "</div><p>點選特性可查看說明。</p>" };
       return null;
     };
   }
@@ -163,8 +163,8 @@
       if (ev.card && !P.hand.some(function (c) { return c.id === ev.card; })) { ev.card = null; ev.rep = null; }
       var o = say(P, mp, playing), sk = key + "|" + P.hand.length + "|" + (mp ? mp.sp.map(function (x) { return [x.bs, x.pop, x.food, x.fat, x.traits.length + x.hidden.length].join(); }).join(";") + (mp.auto ? "a" : "") : "");
       T.watch("evolution", sk, o.st);
-      var fc = P.step === "feed" && P.foodCards && P.foodCards.length ? '<p class="ev-fc">大家放的食物：' + P.foodCards.map(function (f) { return N(P, f.pid) + " " + sgn(f.f); }).join("、") + "</p>" : "";
-      var last = P.step === "feed" && P.last ? '<p class="ev-last">剛剛：' + esc(P.last.text) + "</p>" : "";
+      var fc = P.step === "feed" && P.foodCards && P.foodCards.length ? '<p class="ev-fc">所有玩家放入的食物：' + P.foodCards.map(function (f) { return N(P, f.pid) + " " + sgn(f.f); }).join("、") + "</p>" : "";
+      var last = P.step === "feed" && P.last ? '<p class="ev-last">最新動態：' + esc(P.last.text) + "</p>" : "";
       return T.page("tb-ev", {
         top: T.top("演化論", P.progress), now: T.now(o), sheet: sheet(P),
         main: water(P) + (ev.hunter ? others(P) : last) + (mp ? mine(P, mp, playing) : "") + (ev.hunter ? "" : others(P)) + report(P) + fc,
