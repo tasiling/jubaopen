@@ -151,7 +151,7 @@ with sync_playwright() as pw:
     # 10 點半（輪流當莊）
     ps = setup("tenhalf"); a = ps[0]
     a.click("[data-a=setBanker][data-v=rotate]")
-    check(wait_for(lambda: "輪流擔任莊家" in ps[1].inner_text("#app")), "10 點半：改成輪流當莊")
+    check(wait_for(lambda: "輪流當莊" in ps[1].inner_text("#app")), "10 點半：改成輪流當莊")
     a.click("[data-a=start]")
     for p in ps: p.wait_for_selector(".bk-bank", timeout=8000)
     bettor = [p for p in ps if p.locator("[data-a=bkBet]").count()]
