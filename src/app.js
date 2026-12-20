@@ -1472,7 +1472,7 @@
         if (c.type === "draw") h += (s.prevText || s.page === 0 ? '<div class="muted small-t">他看到的是：「' + esc(s.page === 0 ? s.word : s.prevText) + "」</div>" : "") + padSlot(c.canvas, "view");
         else h += '<div class="word-card"><small>他認為這張圖是</small><b>' + esc(c.text) + "</b></div>";
       }
-      if (S.status !== "ended") h += '<div class="row"><button class="btn ghost" data-a="tpPrev">上一頁</button><button class="btn primary" data-a="tpNext">下一頁</button></div><div class="muted small-t">每個人都可以翻頁，大家看到的畫面會一起換。</div>';
+      if (S.status !== "ended") h += '<div class="row"><button class="btn ghost" data-a="tpPrev">上一頁</button><button class="btn primary" data-a="tpNext">下一頁</button></div><div class="muted small-t">每位玩家都可以翻頁，所有玩家看到的畫面會同步切換。</div>';
       return h;
     }
     var t = P.task;
@@ -1715,7 +1715,7 @@
   // ── Emoji 猜歌 ──
   function guessFeed(feed) {
     return '<div class="feed">' + feed.slice().reverse().map(function (f) {
-      return "<div>" + (f.ok ? '<b style="color:var(--good)">' + N(f.pid) + " 猜對了！</b>" : f.near && f.text === null ? N(f.pid) + "：<i>很接近了</i>" : N(f.pid) + "：" + esc(f.text) + (f.near ? " <i>（很接近）</i>" : "")) + "</div>";
+      return "<div>" + (f.ok ? '<b style="color:var(--good)">' + N(f.pid) + " 猜對了</b>" : f.near && f.text === null ? N(f.pid) + "：<i>很接近了</i>" : N(f.pid) + "：" + esc(f.text) + (f.near ? " <i>（很接近）</i>" : "")) + "</div>";
     }).join("") + "</div>";
   }
   function emojiView(P) {
@@ -2576,7 +2576,7 @@
     stopClip();
     clipKey = localLoad = myKey;
     var slow = setTimeout(function () { if (localLoad === myKey && clipKey === myKey) toast("原曲載入中…"); }, 500);
-    var late = setTimeout(function () { if (localLoad === myKey) { localLoad = ""; if (clipKey === myKey) toast("網路有點慢，原曲還沒載好，可以再按一次"); } }, 12000);
+    var late = setTimeout(function () { if (localLoad === myKey) { localLoad = ""; if (clipKey === myKey) toast("網路較慢，原曲尚未載入完成，可以再按一次"); } }, 12000);
     clipTimers.push(slow, late);
     function done() { if (localLoad === myKey) localLoad = ""; clearTimeout(slow); clearTimeout(late); }
     loadClip(url).then(function (u) {
@@ -2685,7 +2685,7 @@
       }).join("") + "</div>";
     } else if (P.step === "spyguess") {
       h += timerBar();
-      if (P.iAmSpyOut) h += '<div class="desc">你是臥底。最後一次機會：猜測其他玩家拿到的詞。</div><div class="row"><input id="ucGuess" class="field grow" style="margin:0" maxlength="20" placeholder="大家的詞"><button class="btn primary" data-a="ucGuess">猜</button></div>';
+      if (P.iAmSpyOut) h += '<div class="desc">你是臥底。最後一次機會：猜測其他玩家拿到的詞。</div><div class="row"><input id="ucGuess" class="field grow" style="margin:0" maxlength="20" placeholder="其他玩家的詞"><button class="btn primary" data-a="ucGuess">猜</button></div>';
       else h += '<div class="desc">臥底已被抓到，正在猜測其他玩家的詞，猜中即翻盤…</div>';
     }
     return h + ucHistory(P);

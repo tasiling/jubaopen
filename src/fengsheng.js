@@ -883,7 +883,7 @@
       this.say(room, why);
       ms.order.forEach(function (p) { if (!isBot(p) && room.player(p)) room.scores[p] = win.indexOf(p) >= 0 ? 1 : 0; });
       ms.final = {
-        winners: win.map(function (p) { return self.nm(ms, p); }), unit: "", big: win.length ? win.map(function (p) { return self.nm(ms, p); }).join("、") : "沒有人", small: why,
+        winners: win.map(function (p) { return self.nm(ms, p); }), unit: "", big: win.length ? win.map(function (p) { return self.nm(ms, p); }).join("、") : "無人獲勝", small: why,
         rank: ms.order.map(function (p) { return { name: self.nm(ms, p) + "（" + FS_ID[ms.id[p]] + (ms.id[p] === "G" && ms.char[p] ? "・" + FS_MISSIONS[ms.char[p]].n : "") + "）", score: win.indexOf(p) >= 0 ? "獲勝" : ms.alive[p] ? "" : "死亡" }; }),
       };
       room.clearTimer(); room.status = "ended";
@@ -1460,7 +1460,7 @@
       var ch = ms.char[p], n = ms.order.length, self = this;
       if (!ch) return "";
       var x = fsNeed(ch, n), now = this.misNow(ms, p), turn = (ms.turns && ms.turns[p]) || 0;
-      var W = { nightingale: "被接收", pianist: "接收密電", blackcat: "取得", captain: "改過航線", tailor: "縫補和改標籤", doctor: "替別人燒掉", postman: "親自接收", driver: "繞回來", reporter: "採訪", dancer: "連續被接收", student: "文本被接收", decoder: "查看過", priest: "告解和懺悔", chief: "假情報", actress: "連續回合" };
+      var W = { nightingale: "被接收", pianist: "接收密電", blackcat: "取得", captain: "改過航線", tailor: "縫補和改標籤", doctor: "替其他玩家燒毀", postman: "親自接收", driver: "繞回來", reporter: "採訪", dancer: "連續被接收", student: "文本被接收", decoder: "查看過", priest: "告解和懺悔", chief: "假情報", actress: "連續回合" };
       if (now != null) return W[ch] + " " + Math.min(now, x) + "/" + x;
       if (ch === "shopkeeper") return "手牌 " + ms.hand[p].length + "/" + x;
       if (ch === "butler") return (turn < x ? "第 " + turn + "/" + x + " 個回合" : "回合數夠了") + "，面前 " + ms.intel[p].length + " 張";

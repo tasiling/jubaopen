@@ -430,7 +430,7 @@
       all.forEach(function (x) {
         if (shareChar(x.w, ms.word) || shareChar(ms.word, x.w)) cancel[x.key] = "和答案有相同的字";
         var dup = all.filter(function (y) { return y.key !== x.key && sameWord(y.w, x.w); });
-        if (dup.length) cancel[x.key] = "和別人重複";
+        if (dup.length) cancel[x.key] = "與他人重複";
       });
       ms.cancel = cancel;
     },
