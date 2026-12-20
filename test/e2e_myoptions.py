@@ -81,7 +81,7 @@ with sync_playwright() as pw:
         bad = [x.get_attribute("data-v") for x in ch.all() if x.get_attribute("data-v") != "helper:" + t["accompliceId"]][0]; a.click('[data-v="%s"]' % bad); measure(a, scene + " 指控"); shot(a, "o_accuse_" + scene); a.click('[data-a="x.accuse"]')
         left = {"easy": 3, "normal": 2}[level] - 1
         check(until(lambda: ("機會%d" % left) in a.inner_text(".myx .hd .sts").replace("\n", "").replace(" ", "")), "只有共犯錯，也算指控失敗，機會少一次：" + a.inner_text(".myx .hd .sts").replace("\n", " ")); a.evaluate(toast_off)
-        check(a.locator("#myb-acc:not([disabled])").count() == 1 and ("最後一次機會" if left == 1 else "還有 %d 次機會" % left) in a.inner_text("#myb-acc"), "還有機會就可以直接再指控，按鈕寫出剩幾次：" + a.inner_text("#myb-acc").replace("\n", " "))
+        check(a.locator("#myb-acc:not([disabled])").count() == 1 and ("最後一次機會" if left == 1 else "剩餘 %d 次機會" % left) in a.inner_text("#myb-acc"), "還有機會就可以直接再指控，按鈕寫出剩幾次：" + a.inner_text("#myb-acc").replace("\n", " "))
         if scene == "manor":
             accuse(a, t); a.click('[data-a="x.sel"][data-v="helper:%s"]' % t["accompliceId"]); a.click('[data-a="x.accuse"]'); check(until(lambda: a.locator(".my-sol").count() == 1) and "共犯" in a.inner_text(".my-sol .my-say"), "解答寫出共犯：" + a.inner_text(".my-sol .my-say")); a.locator(".mys details summary").first.click(); measure(a, "結算"); shot(a, "o_solution")
         else:

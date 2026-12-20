@@ -150,7 +150,7 @@ with sync_playwright() as pw:
     check(wait(lambda: "第 2 輪" in tx(a, ".wz-round").replace("\n", " "), 14000), "時間到自動進下一輪")
 
     # 結束這一局的確認、離開的確認
-    a.click("[data-a=abort]"); check("結束本局" in tx(a, ".wz-sheet.ask"), "結束這一局要先確認"); a.screenshot(path=SHOTS + "ask.png"); a.click(".wz-sheet [data-a=leaveNo]"); check(b.locator("[data-a=abort]").count() == 0, "只有房主看得到結束這一局"); b.click("[data-a=leave]"); check("要離開嗎" in tx(b, ".wz-sheet.ask"), "離開房間要先確認"); b.click(".wz-sheet [data-a=leaveNo]")
+    a.click("[data-a=abort]"); check("結束本局" in tx(a, ".wz-sheet.ask"), "結束這一局要先確認"); a.screenshot(path=SHOTS + "ask.png"); a.click(".wz-sheet [data-a=leaveNo]"); check(b.locator("[data-a=abort]").count() == 0, "只有房主看得到結束這一局"); b.click("[data-a=leave]"); check("離開房間？" in tx(b, ".wz-sheet.ask"), "離開房間要先確認"); b.click(".wz-sheet [data-a=leaveNo]")
     a.click("[data-a='x.sheet'][data-v=log]"); check(a.locator(".wz-log div").count() > 3, "對局紀錄打得開"); a.screenshot(path=SHOTS + "sheet_log.png"); a.click(".wz-sheet [data-a='x.close']")
 
     # 遊戲結束

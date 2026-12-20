@@ -67,14 +67,14 @@ with sync_playwright() as pw:
     for size, scene in ((PHONE, "manor"), (SMALL, "train")):
         L = "各自" + str(size[0]); ps, code = lobby([size], "mystery", [("setCaseScene", scene), ("setCaseHelper", "1"), ("setCaseLv", "easy")]); a = ps[0]; check("1～8 人" in a.inner_text(".now .gtags") and "人也能玩" not in a.inner_text(".now"), L + "：等待室的人數寫成幾到幾：" + a.inner_text(".now .gtags")); start(ps, ".myx .of")
         check(a.locator(".myx .tr").count() == 1, L + "：第一次玩會出現教學"); walk(a, L, ["of-g", "tbs", "mp", "ac-go"])
-        say(a, "先取得一張線索", L + " 開始"); a.locator(".myx .of").first.click(); say(a, "再點一次，就取得線索", L + " 選了一張"); a.locator(".myx .of.on").click(); say(a, "把新線索記到筆記", L + " 拿到第一張"); measure(a, L + " 提示列"); shot(a, "g_%s_note" % L, False)
+        say(a, "請先取得 1 張線索", L + " 開始"); a.locator(".myx .of").first.click(); say(a, "再點選一次即可取得線索", L + " 選了一張"); a.locator(".myx .of.on").click(); say(a, "把新線索記到筆記", L + " 拿到第一張"); measure(a, L + " 提示列"); shot(a, "g_%s_note" % L, False)
         a.click(".myx .jp"); check(until(lambda: a.locator(".myx .nt .tbs").count() == 1 and a.locator(".myx .jp").count() == 0), L + "：捷徑開筆記：" + now(a)); R0 = [r["id"] for r in a.evaluate("() => window.MK_UI.S().party.rooms")]; P0 = a.evaluate("() => window.MK_UI.S().party.people.map(p => [p.id, p.m[0]])"); W0 = a.evaluate("() => window.MK_UI.S().party.weapons[0].id")
         a.click('[data-a="x.note"][data-v="p:%s%s"]' % (P0[0][0], R0[0])); say(a, "繼續整理筆記", L + " 記了一格"); a.click('[data-a="x.tab"][data-v=clue]'); say(a, "取得下一張線索", L + " 回到線索頁"); a.click('[data-a="x.tab"][data-v=file]'); say(a, "對照地圖和人物", L + " 檔案頁")
         a.reload(); a.wait_for_selector(".myx .nw", timeout=12000); check(a.locator(".myx .tr").count() == 0, L + "：看過就不再自動出現"); a.click('[data-a="x.tab"][data-v=note]')
         for k in ("r:" + R0[1], "w:" + W0, "m:" + P0[0][0] + P0[0][1], "h:none"): [a.click('[data-a="x.note"][data-v="%s"]' % k) for _ in range(2)]
-        say(a, "可以提出指控", L + " 筆記每一項都標 ○"); a.click("#myb-acc"); say(a, "選兇手", L + " 指控第一項"); t = R(a, "r.ms.file.truth"); other = [p for p in P0 if p[0] != t["culpritId"]][0]
-        for k, v, w in (("who", other[0], "選動機"), ("why", other[1], "選使用的物件"), ("what", W0, "選案發地點"), ("where", R0[0], "選共犯"), ("helper", "none", "確認下面那句話")): a.click('[data-a="x.sel"][data-v="%s:%s"]' % (k, v)); say(a, w, L + " 指控下一項")
-        measure(a, L + " 指控"); shot(a, "g_%s_accuse" % L, False); a.click('[data-a="x.accuse"]'); say(a, "回頭檢查線索和筆記", L + " 指控錯誤"); a.evaluate(toast_off)
+        say(a, "可以提出指控", L + " 筆記每一項都標 ○"); a.click("#myb-acc"); say(a, "選擇兇手", L + " 指控第一項"); t = R(a, "r.ms.file.truth"); other = [p for p in P0 if p[0] != t["culpritId"]][0]
+        for k, v, w in (("who", other[0], "選擇動機"), ("why", other[1], "選擇使用的物件"), ("what", W0, "選擇案發地點"), ("where", R0[0], "選擇共犯"), ("helper", "none", "確認下方的內容")): a.click('[data-a="x.sel"][data-v="%s:%s"]' % (k, v)); say(a, w, L + " 指控下一項")
+        measure(a, L + " 指控"); shot(a, "g_%s_accuse" % L, False); a.click('[data-a="x.accuse"]'); say(a, "請重新檢查線索和筆記", L + " 指控錯誤"); a.evaluate(toast_off)
         a.click('[data-a="x.tab"][data-v=rule]'); a.click('[data-a="x.tour"]'); check(until(lambda: a.locator(".myx .tr").count() == 1), L + "：規則頁可以再看一次教學"); a.click('.myx .tr [data-v=end]'); check(a.locator(".myx .tr").count() == 0, L + "：可以跳過"); a.context.close()
 
     # ── 交換線索：兩個人，簡單與進階 ──
@@ -85,7 +85,7 @@ with sync_playwright() as pw:
         seen = set()
         for k in range(12):
             s = st(); T = W[s["turn"]]; O = [W[i] for i in ids if i != s["turn"]][0]
-            if k == 0: check(until(lambda: T.locator(".tb-now.st-go").count() == 1 and O.locator(".tb-now.st-wait").count() == 1), L + "：輪到的人黃色，另一個人是先等一下"); say(T, "選擇 2 個詢問對象" if adv else "選一個對象", L + " 輪到我"); say(O, "正在思考要詢問的內容", L + " 等別人"); check("可以利用時間" in O.inner_text(".tb-now p"), L + "：等待時提醒可以先做的事：" + O.inner_text(".tb-now p")); measure(T, L + " 詢問"); measure(O, L + " 等待"); shot(T, "g_%s_ask" % L, False); shot(O, "g_%s_wait" % L, False)
+            if k == 0: check(until(lambda: T.locator(".tb-now.st-go").count() == 1 and O.locator(".tb-now.st-wait").count() == 1), L + "：輪到的人黃色，另一個人是先等一下"); say(T, "選擇 2 個詢問對象" if adv else "選擇 1 個詢問對象", L + " 輪到我"); say(O, "正在思考要詢問的內容", L + " 等別人"); check("可以利用時間" in O.inner_text(".tb-now p"), L + "：等待時提醒可以先做的事：" + O.inner_text(".tb-now p")); measure(T, L + " 詢問"); measure(O, L + " 等待"); shot(T, "g_%s_ask" % L, False); shot(O, "g_%s_wait" % L, False)
             until(lambda: T.locator('[data-a="x.about"]').count() >= 12); T.locator('[data-a="x.about"]').nth(k % 4).click()
             if adv: say(T, "再選擇 1 個對象", L + " 選了一個") if k == 0 else None; T.locator('[data-a="x.about"]').nth(4 + k % 8).click()
             say(T, "可以送出詢問", L + " 選好了") if k == 0 else None; T.click('[data-a="x.askgo"]'); until(lambda: st()["step"] == "offer")

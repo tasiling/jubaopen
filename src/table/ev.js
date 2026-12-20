@@ -59,7 +59,7 @@
       var hungry = mp ? mp.sp.filter(function (s) { return s.food < s.pop; }).length : 0;
       if (P.turn === M) {
         o.st = "go";
-        if (ev.hunt) { o.tag = "獵捕"; o.title = "丟 " + ev.hunt.pay + " 張手牌"; o.sub = "使用智力繞過" + ev.hunt.need.map(function (t) { return "「" + esc(P.traits[t].n) + "」"; }).join("") + "，已選 " + ev.pay.length + " 張"; }
+        if (ev.hunt) { o.tag = "獵捕"; o.title = "棄置 " + ev.hunt.pay + " 張手牌"; o.sub = "使用智力繞過" + ev.hunt.need.map(function (t) { return "「" + esc(P.traits[t].n) + "」"; }).join("") + "，已選 " + ev.pay.length + " 張"; }
         else if (ev.hunter) { o.tag = "獵捕"; o.title = "要獵捕誰？"; o.sub = "點選亮起的物種；無法獵捕的會標示原因"; }
         else { o.title = "選擇物種進食"; o.sub = P.need > P.hole ? "植物只剩 " + P.hole + " 份，不足以分配，請優先餵食最重要的物種" : "植物還有 " + P.hole + " 份，足夠所有物種食用"; }
       } else { o.title = N(P, P.turn) + "正在進食"; o.sub = mp && mp.auto ? "輪到你時會自動餵食" : hungry ? "輪流進食，你有 " + hungry + " 個物種尚未吃飽" : "你的物種都已吃飽"; }

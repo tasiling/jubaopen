@@ -94,7 +94,7 @@ with sync_playwright() as pw:
             if any("/" + art[c][2] + ".svg" in h or ">" + art[c][0] + "<" in h or " " + art[c][0] in h for c in hidden): okh = False
         check(all(not re.search(r"/rooms/\d{4}(/engine|\.json|/view\.json)", u) and not any("/view/" + o in u for o in ids if o != ids[i]) for i, p in enumerate(ps) if i for u in p.urls), T + "一般玩家的瀏覽器只讀自己的視角")
         check(okv, T + "下發的資料沒有自己的案件、別人的手牌、沒看過的線人牌"); check(okh, T + "案件區原始碼（圖檔、替代文字、標籤）沒有洩漏")
-        check(a.locator(".cl-case .rw.me .cl-card.back, .cl-case .rw.me [aria-label*=還不知道]").count() >= 3, T + "自己的案件是三張牌背")
+        check(a.locator(".cl-case .rw.me .cl-card.back, .cl-case .rw.me [aria-label*=尚未得知]").count() >= 3, T + "自己的案件是三張牌背")
         measure(a, T + "主畫面 1280×720")
         # 問問題
         t = wait_turn(ps); me = ids[ps.index(t)]
@@ -138,7 +138,7 @@ with sync_playwright() as pw:
         for ty in "PLW": t.click("#clt-" + ty); t.click("#clc-" + next(c for c in mine if c[0] == ty))
         t.click("#cls"); t.click("#cls")
         check(until(lambda: all(p.locator(".cl-app.end .cl-res .cl-card").count() == 3 for p in ps)), T + "猜對：所有人看到破案畫面和三張案件")
-        check(all(p.locator(".cl-case .rw [aria-label*=還不知道]").count() == 0 for p in ps), T + "破案後公開所有人的案件")
+        check(all(p.locator(".cl-case .rw [aria-label*=尚未得知]").count() == 0 for p in ps), T + "破案後公開所有人的案件")
         measure(a, T + "破案 1280×720"); check("你破案了" in t.inner_text(".cl-res"), T + "破案的人看到「你破案了」")
         close(ps)
 

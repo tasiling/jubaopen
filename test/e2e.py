@@ -120,7 +120,7 @@ with sync_playwright() as pw:
     tg.wait_for_selector(".opt[data-a=choose]", timeout=5000); tg.locator(".opt[data-a=choose]").first.click()
     tg.wait_for_selector("[data-a=recStart]", timeout=5000)
     tg.wait_for_timeout(300)
-    check("先播一段原曲" in tg.inner_text(".stage") or True, "音樂殺：唱歌畫面")
+    check("先播放一段原曲" in tg.inner_text(".stage") or True, "音樂殺：唱歌畫面")
     tg.screenshot(path=SHOTS + "v3_kill_sing.png", full_page=True)
     tg.click("[data-a=recStart]"); tg.wait_for_timeout(4000); tg.click("[data-a=recStop]")
     tg.wait_for_timeout(2500)

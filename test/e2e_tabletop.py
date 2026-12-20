@@ -65,7 +65,7 @@ with sync_playwright() as pw:
         p.click("#cls")
     check(wait_for(lambda: ps[0].locator(".cl-note").count() == 1, 8000), "13線索：大家挑完，開始調查")
     a = ps[0]; a.click("#clv-case")
-    check(a.locator(".cl-case .rw.me [aria-label*=還不知道]").count() == 3, "13線索：看不到自己的案件")
+    check(a.locator(".cl-case .rw.me [aria-label*=尚未得知]").count() == 3, "13線索：看不到自己的案件")
     t = who(ps, "#cla-ask:not([disabled])")
     if t:
         t.click("#cla-ask"); t.locator("#clw-0").click(); t.click("#clk-0"); t.click("#cls")

@@ -94,7 +94,7 @@ with sync_playwright() as pw:
     a.click('[data-a="x.tab"][data-v=note]'); check(a.locator(".myx .tb-r .nc").count() == 5 * 10, "筆記有五節車廂、四個人、四件物件、空車廂、案發地點"); a.locator(".myx .nc").nth(2).click(); a.locator(".myx .nc").nth(44).click(); a.locator(".myx .nc").nth(44).click()
     measure(a, "列車筆記頁 360 寬"); shot(a, "train_notes"); a.click('[data-a="x.tab"][data-v=rule]'); check("兇手說的一定是假話" in a.inner_text(".myx .ru") and "剛好有一節車廂是空的" in a.inner_text(".myx .ru"), "規則寫明證詞和空車廂"); measure(a, "列車規則頁")
     t = truth(a); accuse(a, dict(t, weaponId="Q1" if t["weaponId"] != "Q1" else "Q2")); check("只有 1 次" in a.inner_text(".acd .dn") or "最後一次" in a.inner_text(".acd .dn"), "困難：指控前提醒只有一次機會：" + a.inner_text(".acd .dn")); measure(a, "列車指控"); shot(a, "train_accuse"); a.click('[data-a="x.accuse"]')
-    check(until(lambda: a.locator(".my-sol").count() == 1) and "機會用完" in a.inner_text(".mys .head") and "空的車廂是" in a.inner_text(".my-sol"), "困難猜錯一次就用完機會，直接看解答，寫出哪一節是空的：" + a.inner_text(".mys .head")); a.locator(".mys details summary").first.click(); measure(a, "列車結算"); shot(a, "train_solution")
+    check(until(lambda: a.locator(".my-sol").count() == 1) and "機會已用完" in a.inner_text(".mys .head") and "空的車廂是" in a.inner_text(".my-sol"), "困難猜錯一次就用完機會，直接看解答，寫出哪一節是空的：" + a.inner_text(".mys .head")); a.locator(".mys details summary").first.click(); measure(a, "列車結算"); shot(a, "train_solution")
     for x in ps: x.context.close()
 
     # ── 五人測試場景（不在等待室列出）：五個人、五個房間，還沒有插圖 ──
