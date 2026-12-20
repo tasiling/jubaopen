@@ -52,7 +52,7 @@ with sync_playwright() as pw:
         until(lambda: all(p.locator(".lt-app").count() for p in ps)); return ps
     def room(a, body, arg=None): return a.evaluate("(x) => window.MK_TEST_ROOM((r, M) => { const ms = r.ms, ids = r.players.map(p => p.id), L = M.letter; " + body + " })", arg)
     # 固定局面：改房主那邊的房間狀態，畫面資料仍由正式引擎產生
-    def setup(a, hand=(1, 7), played=((3,), (1, 4), (2,), (8,)), others=(5, 5), safe=(1,), out=(3,), tokens=(2, 2, 1, 0), last=("莉安 出了侍女，受到保護", 4), deck=6, rnd=4, face=(), left=32.6):
+    def setup(a, hand=(1, 7), played=((3,), (1, 4), (2,), (8,)), others=(5, 5), safe=(1,), out=(3,), tokens=(2, 2, 1, 0), last=("莉安 打出侍女，受到保護", 4), deck=6, rnd=4, face=(), left=32.6):
         room(a, """ms.order = ids.slice(); ms.round = x.rnd; ms.turn = ids[0]; ms.step = "play"; ms.out = {}; ms.safe = {}; ms.hands = {}; ms.secret = {}; ms.peek = {}; ms.roundWin = null; ms.faceUp = x.face;
           ids.forEach((id, i) => { ms.played[id] = (x.played[i] || []).slice(); ms.tokens[id] = x.tokens[i]; if (x.out.includes(i)) ms.out[id] = true; if (x.safe.includes(i)) ms.safe[id] = true; ms.hands[id] = i ? (ms.out[id] ? [] : [x.others[i % 2]]) : x.hand.slice(); });
           ms.deck = [1, 1, 2, 3, 6, 4, 5, 1, 1].slice(0, x.deck); ms.burn = 1; ms.last = x.last ? { text: x.last[0], card: x.last[1], by: ids[1] } : null; r.clearTimer(); r.setTimer(x.left * 1000, "p_turn"); return true;""",
@@ -91,7 +91,7 @@ with sync_playwright() as pw:
         for n in (2, 3, 4):
             ps = game(n, names=LONG); a = ps[0]; many = {2: ((3, 1, 4, 2), (1, 4, 1, 2, 5, 3, 1, 1)), 3: ((3, 4), (1, 4, 2, 1), (2, 1, 5, 3)), 4: ((3, 1), (1, 4, 1), (2, 5, 1), (4, 1, 3, 8))}[n]
             for s in SIZES:
-                size(a, s); setup(a, played=many, safe=() if n == 2 else (1,), out=(3,) if n == 4 else (), face=(1, 3, 6) if n == 2 else (), last=(LONG[0] + " 出了衛兵，猜 " + LONG[1] + " 是伯爵夫人，沒猜中", 1), deck=2); fresh(a); ready(a)
+                size(a, s); setup(a, played=many, safe=() if n == 2 else (1,), out=(3,) if n == 4 else (), face=(1, 3, 6) if n == 2 else (), last=(LONG[0] + " 打出衛兵，猜 " + LONG[1] + " 是伯爵夫人，沒猜中", 1), deck=2); fresh(a); ready(a)
                 measure(a, "%d 人 %dx%d 選牌" % (n, *s)); guard(a, seat=1 if n == 2 else 2); a.mouse.move(1, 1); a.wait_for_timeout(250); measure(a, "%d 人 %dx%d 猜牌" % (n, *s))
                 if s in ((360, 640), (1280, 720), (1024, 768)): contrast(a, "%d 人 %dx%d" % (n, *s))
                 a.screenshot(path=str(OUT / ("z%d-%d.png" % (n, s[0] * 10000 + s[1]))))
@@ -127,7 +127,7 @@ with sync_playwright() as pw:
             until(lambda: a.locator(".list-pl").count() == n); a.wait_for_timeout(300); a.click("[data-a=start]"); check(until(lambda: all(p.locator(".lt-app.in").count() for p in ps)), "%d 人：開場是情書自己的畫面" % n)
             room(a, "r.clearTimer(); r.setTimer(60000, 'intro');"); check("只靠一張手牌，把情書送到公主手上！" in a.inner_text(".lt-app"), "開場有一句介紹")
             for p in ps[1:3]: p.click("#ltn-go")
-            check(until(lambda: a.locator(".rd1 .ok").count() == min(2, n - 1)), "看得到誰準備好了"); check(ps[1].locator("#ltn-go[disabled]").count() == 1 and "等大家準備好" in ps[1].inner_text("#ltn-go"), "按過之後按鈕鎖住，寫等大家準備好")
+            check(until(lambda: a.locator(".rd1 .ok").count() == min(2, n - 1)), "看得到誰準備好了"); check(ps[1].locator("#ltn-go[disabled]").count() == 1 and "等待其他玩家" in ps[1].inner_text("#ltn-go"), "按過之後按鈕鎖住，寫等大家準備好")
             for s in SIZES: size(a, s); ready(a); a.wait_for_timeout(900); measure(a, "開場 %d 人 %dx%d" % (n, *s)); a.screenshot(path=str(OUT / ("intro%d-%d.png" % (n, s[0]))))
             if n == 4: size(a, (1280, 720)); contrast(a, "開場")
             for p in ps: p.locator("#ltn-go:not([disabled])").count() and p.click("#ltn-go")
@@ -193,7 +193,7 @@ with sync_playwright() as pw:
         others7 = [[3], [6], [19], [8], [2], [7], [15]]
         H = lambda me: [me] + others7
         # 輪到我：還沒選牌（追隨者指定了 3 號、小丑在 5 號身上、2 號受保護、6 號出局）
-        pset(H([12, 15]), syco=3, jester=(7, 5), safe=(2,), out=(6,), last=("瑪格麗特 出了追隨者，指定 艾琳 ：下一張要選人的牌一定要選到他", 14, 6, 3)); fresh(a)
+        pset(H([12, 15]), syco=3, jester=(7, 5), safe=(2,), out=(6,), last=("瑪格麗特 打出追隨者，指定 艾琳 ：下一張需要選擇對象的牌必須選擇他", 14, 6, 3)); fresh(a)
         shots(a, "pick", prep=lambda: fresh(a))
         check(a.locator(".tg.m").count() >= 2, "看得到追隨者指定和小丑的標記")
         # 樞機主教：追隨者指定的人自動選好，再選一個；兩個都不是自己時要選偷看誰
@@ -215,7 +215,7 @@ with sync_playwright() as pw:
         pset(H([7]) [:1] + [[3], [6], [19, 2], [8], [2], [7], [15]], turn=3, out=(6,)); pact(3, 19, 1, g=3)
         check(until(lambda: b.locator(".le.rdw").count() == 1) and a.locator(".le.rdw").count() == 0 and "決定" in a.inner_text(".lt-now"), "主教猜中：只有被猜中的人看到重抽的選擇")
         shots(b, "redraw", sizes=[(390, 664), (360, 640), (1280, 720)]); shots(a, "wait-redraw", sizes=[(390, 664), (1280, 720)])
-        b.click("#ltr-yes"); check(until(lambda: b.locator(".le.rdw").count() == 0) and "丟掉男爵重抽" in a.evaluate("window.MK_UI.S().party.last.text"), "按丟掉重抽，換下一位")
+        b.click("#ltr-yes"); check(until(lambda: b.locator(".le.rdw").count() == 0) and "棄置男爵並重新抽取" in a.evaluate("window.MK_UI.S().party.last.text"), "按丟掉重抽，換下一位")
         # 別人的回合：樞機主教交換兩個人，只演牌背
         pset(H([7]) [:1] + [[3], [12, 2], [6], [8], [2], [7], [15]], turn=2, out=(6,)); pact(2, 12, 4, 5, look=4)
         check(a.locator(".sw i").count() == 2 and a.locator(".sw img").count() == 0, "樞機主教交換：只演牌背"); shots(a, "wait-cardinal", sizes=[(390, 664), (1280, 720)])
@@ -303,14 +303,14 @@ with sync_playwright() as pw:
             a.click("#ltb-last"); check(a.locator(".lt-app.re").count() == 1, "可以再看最後一輪的結果"); a.click("#ltb-rank"); a.click("[data-a=again]"); check(until(lambda: all(p.locator(".sts").count() for p in ps)) and S(a)["round"] == 1 and "0/2" in a.inner_text(".me"), "再玩一次：重新開始，信物歸零"); [p.context.close() for p in ps]
     if sec("flow"): # 八種牌各出一次，全部從畫面上按；再確認鎖住、取消、重複按
         ps = game(4); a = ps[0]; T = lambda f: room(a, "return " + f + ";")
-        PLAYS = [(1, 2, 5, "打出衛兵，猜奧斯卡是王子", "ms.out[ids[2]]"), (2, 2, 0, "打出神父，偷看奧斯卡的手牌", "!!ms.secret[ids[0]]"), (3, 2, 0, "打出男爵，和奧斯卡比大小", "!!ms.secret[ids[2]]"), (4, 0, 0, "打出侍女，保護自己", "ms.safe[ids[0]]"), (5, 2, 0, "打出王子，讓奧斯卡重抽", "ms.played[ids[2]].slice(-1)[0] === 5"), (6, 2, 0, "打出國王，和奧斯卡交換手牌", "ms.hands[ids[0]][0] === 5"), (7, 0, 0, "打出伯爵夫人", "ms.last.card === 7"), (8, 0, 0, "打出公主，立刻出局", "ms.out[ids[0]]")]
+        PLAYS = [(1, 2, 5, "打出衛兵，猜奧斯卡是王子", "ms.out[ids[2]]"), (2, 2, 0, "打出神父，查看奧斯卡的手牌", "!!ms.secret[ids[0]]"), (3, 2, 0, "打出男爵，和奧斯卡比大小", "!!ms.secret[ids[2]]"), (4, 0, 0, "打出侍女，保護自己", "ms.safe[ids[0]]"), (5, 2, 0, "打出王子，讓奧斯卡重抽", "ms.played[ids[2]].slice(-1)[0] === 5"), (6, 2, 0, "打出國王，和奧斯卡交換手牌", "ms.hands[ids[0]][0] === 5"), (7, 0, 0, "打出伯爵夫人", "ms.last.card === 7"), (8, 0, 0, "打出公主，立刻出局", "ms.out[ids[0]]")]
         for i, (c, t, g, label, ok) in enumerate(PLAYS):
             size(a, (390, 664) if i % 2 else (1280, 720)); setup(a, hand=(c, 2 if c != 2 else 4)); fresh(a); miss = a.inner_text("#ltb-go"); a.click("#lth-0"); w1 = a.inner_text("#ltb-go")
             if t: a.click("#lts-2"); w2 = a.inner_text("#ltb-go")
             if g: check("再猜" in w2 and a.locator("#ltb-go[disabled]").count() == 1, "衛兵：還沒猜時按鈕鎖住，寫「%s」" % w2); a.click("#ltg-%d" % g)
             txt = a.inner_text("#ltb-go").replace("\n", ""); check(miss == "先選一張手牌" and (not t or w1 == "再選一位玩家") and txt == label, "按鈕文字：" + txt); a.click("#ltb-go")
             check(until(lambda: T("ms.last && ms.last.card === %d && ms.last.by === ids[0] && (%s)" % (c, ok))), label + " → 遊戲收到，結果正確")
-        size(a, (390, 664)); setup(a, hand=(6, 7)); fresh(a); check(a.locator("#lth-0[disabled]").count() == 1 and "不能出這張" in a.inner_text("#lth-0"), "伯爵夫人和國王：國王鎖住並寫出原因")
+        size(a, (390, 664)); setup(a, hand=(6, 7)); fresh(a); check(a.locator("#lth-0[disabled]").count() == 1 and "不能打出這張" in a.inner_text("#lth-0"), "伯爵夫人和國王：國王鎖住並寫出原因")
         setup(a, hand=(5, 1)); fresh(a); a.click("#lth-0"); a.click("#lts-me"); check("讓自己重抽" in a.inner_text("#ltb-go"), "王子可以選自己"); check(a.locator("button#lts-1").count() == 0 and "受保護" in a.locator(".st").first.inner_text(), "受保護的人不能點，寫明「受保護」")
         setup(a, hand=(1, 3), safe=(1, 2)); fresh(a); a.click("#lth-0"); check("不會有效果" in a.inner_text(".lt-app") and a.locator("#ltb-go[disabled]").count() == 0 and a.locator(".gc").count() == 0, "大家都受保護：寫明沒有效果，仍可打出")
         a.click("#ltb-list"); check(a.locator(".lt-ly .lt tbody tr").count() == 8, "手機可以打開牌張一覽"); measure(a, "手機牌張一覽"); a.screenshot(path=str(OUT / "phone-list.png")); a.keyboard.press("Escape")
@@ -318,7 +318,7 @@ with sync_playwright() as pw:
         [p.context.close() for p in ps]
     if sec("states"): # 輪到我的其他情況，檢查用
         ps = game(4, dpr=1); a = ps[0]
-        CASES = {"lock": (dict(hand=(5, 7)), None), "princess": (dict(hand=(8, 3)), "#lth-0"), "nobody": (dict(hand=(3, 1), safe=(1, 2)), "#lth-0"), "prince": (dict(hand=(5, 4), last=("奧斯卡 出了衛兵，猜 全零 是伯爵夫人，沒猜中", 1)), "#lth-0")}
+        CASES = {"lock": (dict(hand=(5, 7)), None), "princess": (dict(hand=(8, 3)), "#lth-0"), "nobody": (dict(hand=(3, 1), safe=(1, 2)), "#lth-0"), "prince": (dict(hand=(5, 4), last=("奧斯卡 打出衛兵，猜 全零 是伯爵夫人，沒猜中", 1)), "#lth-0")}
         for nm, s in (("desk", (1280, 720)), ("phone", (390, 664))):
             size(a, s)
             for c, (kw, tap) in CASES.items():

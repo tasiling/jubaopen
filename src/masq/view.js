@@ -77,14 +77,14 @@
   function swapPair(t) { // 「A 拿了自己和 B 的面具…」「把 A 和 B 的面具交換」「偷看了自己和 B 的面具，然後交換」：回傳兩個名字
     var w = /^(.+?) 拿了自己和(.+)的面具到桌子底下/.exec(t); if (w) return [w[1], w[2]];
     w = /並把 (.+?) 和 (.+) 的面具交換（或假裝交換）$/.exec(t); if (w) return [w[1], w[2]];
-    w = /：(.+?) 偷看了自己和(.+)的面具，然後交換（或假裝交換）$/.exec(t); if (w) return [w[1], w[2]];
+    w = /：(.+?) 查看了自己和(.+)的面具，然後交換（或假裝交換）$/.exec(t); if (w) return [w[1], w[2]];
     return null;
   }
   function said(P) { // 回傳 { 玩家 id: "說自己是國王" 或 "翻開是皇后" }
     var L = S().log || [], out = {}, i, st = 0, B = byName();
-    for (i = L.length - 1; i >= 0; i--) if (/^化妝舞會開始！/.test(L[i].text)) { st = i; break; }
+    for (i = L.length - 1; i >= 0; i--) if (/^化妝舞會開始/.test(L[i].text)) { st = i; break; }
     L.slice(st).forEach(function (l) {
-      var t = l.text, m = /^(.+)：「(?:不，)?我(?:才)?是(.+?)！」$/.exec(t), w = swapPair(t), r = /^大家翻開面具：(.+)$/.exec(t), c = /^(.+) 說自己是(.+?)，翻開(?:果然是！|卻是(.+?)，付給)/.exec(t);
+      var t = l.text, m = /^(.+)：「(?:不，)?我(?:才)?是(.+?)！」$/.exec(t), w = swapPair(t), r = /^所有玩家翻開面具：(.+)$/.exec(t), c = /^(.+) 說自己是(.+?)，翻開(?:確實是|卻是(.+?)，支付給)/.exec(t);
       if (m && idOf(B, m[1])) out[idOf(B, m[1])] = "說自己是" + m[2];
       if (r) r[1].split("、").forEach(function (x) { var k = /^(.+) 是(.+)$/.exec(x); if (k && idOf(B, k[1])) out[idOf(B, k[1])] = "翻開是" + k[2]; });
       if (c && idOf(B, c[1])) out[idOf(B, c[1])] = "翻開是" + (c[3] || c[2]);
@@ -122,10 +122,10 @@
     else if (tn) tag = '<span class="mx-tg gd">' + (o ? o + "，等時間到" : "正在行動") + "</span>";
     else if (ph === "claim" && C) {
       var nmM = esc(P.masks[C.mask].n);
-      tag = C.claimers.indexOf(id) >= 0 ? '<span class="mx-tg pu">不，我才是' + nmM + "！</span>" : C.current === id ? '<span class="mx-tg gd">' + (me ? "輪到你決定！" : "正在決定") + "</span>" : C.by === id ? "" : decided(P, id) ? '<span class="mx-tg o">' + ic("ok") + "不反對</span>" : '<span class="mx-tg gd dim">等待決定</span>';
+      tag = C.claimers.indexOf(id) >= 0 ? '<span class="mx-tg pu">不，我才是' + nmM + "！</span>" : C.current === id ? '<span class="mx-tg gd">' + (me ? "輪到你決定" : "正在決定") + "</span>" : C.by === id ? "" : decided(P, id) ? '<span class="mx-tg o">' + ic("ok") + "不質疑</span>" : '<span class="mx-tg gd dim">等待決定</span>';
     } else if (R && R.cards[id]) {
       var tr = R.truth.indexOf(id) >= 0;
-      res = '<span class="mx-rs ' + (tr ? "t" : "l") + '">' + (tr ? "說真話，用" + esc(P.masks[R.mask].n) + "的能力" : R.confess ? "說錯，付 4 金幣" : "說謊，付 1 金幣") + "</span>";
+      res = '<span class="mx-rs ' + (tr ? "t" : "l") + '">' + (tr ? "說真話，使用" + esc(P.masks[R.mask].n) + "的能力" : R.confess ? "說錯，支付 4 枚金幣" : "說謊，支付 1 枚金幣") + "</span>";
     } else if (o) tag = '<span class="mx-tg o">' + o + "</span>";
     else if (ctx.said[id]) tag = '<span class="mx-tg gd">' + esc(ctx.said[id]) + "</span>";
     else tag = warn(P, id);
@@ -199,11 +199,11 @@
     if (ph === "claim" && C) inner = '<span class="mx-tg gd">' + who + "宣告</span>" + avatar(P, id) + '<div class="tx"><h2>我是' + esc(P.masks[C.mask].n) + "</h2><p>" + head(C.mask).replace('class="hd"', 'class="hd mi"') + esc(P.masks[C.mask].n) + "能力：" + esc(P.masks[C.mask].d) + "</p></div>";
     else if (ph === "reveal" && C) {
       var fk = ctx.face[id], tr = P.reveal && P.reveal.truth.indexOf(id) >= 0;
-      inner = '<span class="mx-tg ' + (tr ? "gd" : "r") + '">' + who + "（" + (fk ? esc(P.masks[fk].n) : "？") + "）</span>" + avatar(P, id) + '<span class="cw">' + (fk ? faceCard(fk) + '<span class="sl2">' + img(tr ? "seal-ok" : "seal-no") + "</span>" : backCard()) + '</span><div class="tx"><h2>' + (tr ? "說真話" : "說謊") + "</h2>" + coins(P, id) + '</div><span class="mx-rs ' + (tr ? "t" : "l") + '">' + (tr ? "真話：" + esc(P.masks[C.mask].d) : "說謊，付 1 金幣給法院") + "</span>";
+      inner = '<span class="mx-tg ' + (tr ? "gd" : "r") + '">' + who + "（" + (fk ? esc(P.masks[fk].n) : "？") + "）</span>" + avatar(P, id) + '<span class="cw">' + (fk ? faceCard(fk) + '<span class="sl2">' + img(tr ? "seal-ok" : "seal-no") + "</span>" : backCard()) + '</span><div class="tx"><h2>' + (tr ? "說真話" : "說謊") + "</h2>" + coins(P, id) + '</div><span class="mx-rs ' + (tr ? "t" : "l") + '">' + (tr ? "真話：" + esc(P.masks[C.mask].d) : "說謊，支付 1 枚金幣至法院") + "</span>";
       return '<section class="mx-stg rv' + (tr ? " tru" : " lie") + '" data-slot="' + esc(id) + '"' + st + ">" + inner + "</section>";
     } else if (ph === "ask" && A) {
       var M = P.masks[A.mask], conf = A.kind === "confess";
-      inner = '<span class="mx-tg gd">' + (conf ? who + "要說出自己的面具" : who + "用" + esc(M.n) + "的能力") + "</span>" + avatar(P, id) + '<span class="cw">' + (ctx.face[id] ? faceCard(ctx.face[id]) : backCard()) + '</span><div class="tx"><div class="r1"><h2>' + (conf ? "審判官問話" : esc(M.n)) + "</h2>" + coins(P, id) + "</div><p>" + (conf ? "說錯要付 4 金幣給審判官" : esc(M.d)) + "</p></div>";
+      inner = '<span class="mx-tg gd">' + (conf ? who + "要說出自己的面具" : who + "使用" + esc(M.n) + "的能力") + "</span>" + avatar(P, id) + '<span class="cw">' + (ctx.face[id] ? faceCard(ctx.face[id]) : backCard()) + '</span><div class="tx"><div class="r1"><h2>' + (conf ? "審判官問話" : esc(M.n)) + "</h2>" + coins(P, id) + "</div><p>" + (conf ? "說錯時須支付 4 枚金幣給審判官" : esc(M.d)) + "</p></div>";
     }
     return '<section class="mx-stg' + (ph === "claim" ? " cl" : "") + '" data-slot="' + esc(id) + '"' + st + ">" + inner + "</section>";
   }
@@ -213,7 +213,7 @@
   function short(t) { return String(t || "").replace(/^(.+?) 拿了自己和(.+)的面具到桌子底下，交換（或假裝交換）$/, "$1 和 $2 交換（或假裝交換）了面具"); }
   function memo(P, ph) {
     var M = P.memo; if (!M || !P.masks[M.mask]) return "";
-    var n = esc(P.masks[M.mask].n), warnT = M.fresh ? "" : '<em>' + img("i-alert") + "可能被換過了</em>", th = '<span class="hf">' + head(M.mask) + "</span>";
+    var n = esc(P.masks[M.mask].n), warnT = M.fresh ? "" : '<em>' + img("i-alert") + "可能已被交換</em>", th = '<span class="hf">' + head(M.mask) + "</span>";
     if (ph) return '<section class="mx-mm' + (M.fresh ? "" : " old") + '" aria-label="我的記憶"><p>' + (M.fresh ? "<small>我的記憶：</small>" : "") + "<span>我最後看到自己是<b>" + n + "</b></span></p>" + th + warnT + "</section>";
     return '<section class="mx-mm' + (M.fresh ? "" : " old") + '" aria-label="我的記憶"><h3>我的記憶</h3><p><span>我最後看到自己是：<b>' + n + "</b></span>" + th + "</p>" + warnT + "</section>";
   }
@@ -224,36 +224,36 @@
   function waitBtn(t) { return '<div class="mx-acts wt"><button type="button" class="mx-b off" disabled><span>' + t + "</span></button></div>"; }
   function acts(P) {
     var lk = sent && sent === key, ph = phase(P), me = S().me, M = mine(P), C = P.claim, pk = picks.map(function (id) { return slot(P, id); });
-    if (P.order.indexOf(me) < 0) return '<div class="mx-acts"><p class="mx-wt">你正在旁觀這一局，可以看大家玩，但是不能操作。</p></div>';
+    if (P.order.indexOf(me) < 0) return '<div class="mx-acts"><p class="mx-wt">你正在觀戰，無法進行操作。</p></div>';
     if (lk) return waitBtn("送出中…");
-    if (ph === "opening") return '<p class="mx-lk">時間到面具就會蓋起來，之後只能靠記憶</p>';
+    if (ph === "opening") return '<p class="mx-lk">時間到時面具會蓋起來，之後只能依靠記憶</p>';
     if (ph === "settling") return waitBtn("結算中…");
     if (ph === "turn") {
-      if (!myTurn(P)) return waitBtn("等" + nick(P.turn) + "行動");
+      if (!myTurn(P)) return waitBtn("等待" + nick(P.turn) + "行動");
       if (mode === "swap") {
-        var d = picks.length === 1, hint = d ? "" : '<small class="why">先點一位玩家' + (P.center.length ? "或中間的面具" : "") + "</small>";
-        return '<div class="mx-acts three sw"><button type="button" class="mx-b" id="mxb-real" data-a="x.swap" data-v="1"' + (d ? "" : " disabled") + "><span>" + (d ? two("和" + pk[0] + "交換面具", "（真的換）") : "真的換") + "</span>" + hint + '</button><button type="button" class="mx-b" id="mxb-fake" data-a="x.swap" data-v="0"' + (d ? "" : " disabled") + "><span>" + (d ? two("和" + pk[0] + "交換面具", "（假裝換）") : "假裝換") + "</span>" + hint + '</button><button type="button" class="mx-b2 bk" id="mxb-back" data-a="x.mode" data-v="">' + ic("prev") + "<span>返回</span></button></div>" +
-          (d && !phone() ? '<p class="mx-lk">真的換和假裝換，在大家眼中一模一樣</p>' : "");
+        var d = picks.length === 1, hint = d ? "" : '<small class="why">先點選一位玩家' + (P.center.length ? "或中間的面具" : "") + "</small>";
+        return '<div class="mx-acts three sw"><button type="button" class="mx-b" id="mxb-real" data-a="x.swap" data-v="1"' + (d ? "" : " disabled") + "><span>" + (d ? two("和" + pk[0] + "交換面具", "（真的交換）") : "真的交換") + "</span>" + hint + '</button><button type="button" class="mx-b" id="mxb-fake" data-a="x.swap" data-v="0"' + (d ? "" : " disabled") + "><span>" + (d ? two("和" + pk[0] + "交換面具", "（假裝交換）") : "假裝交換") + "</span>" + hint + '</button><button type="button" class="mx-b2 bk" id="mxb-back" data-a="x.mode" data-v="">' + ic("prev") + "<span>返回</span></button></div>" +
+          (d && !phone() ? '<p class="mx-lk">真的交換和假裝交換，在其他玩家眼中完全相同</p>' : "");
       }
       var must = P.mustSwap, why = '<small class="why">' + esc(P.swapWhy || "前 4 個回合只能交換") + "</small>"; // 前 4 回合，或面具剛翻開給大家看過
-      return '<div class="mx-acts three"><button type="button" class="mx-b" id="mxb-swap" data-a="x.mode" data-v="swap">' + img("i-swap", "bi") + '<span>交換面具</span></button><button type="button" class="mx-b" id="mxb-look" data-a="x.look"' + (must ? " disabled" : "") + ">" + (must ? '<i class="bl">' + ic("lock") + "</i>" : img("i-peek", "bi")) + "<span>偷看自己</span>" + (must ? why : "") + '</button><button type="button" class="mx-b" id="mxb-claim" data-a="x.mode" data-v="claim"' + (must ? " disabled" : "") + ">" + (must ? '<i class="bl">' + ic("lock") + "</i>" : img("i-claim", "bi")) + "<span>宣告身分</span>" + (must ? why : "") + "</button></div>";
+      return '<div class="mx-acts three"><button type="button" class="mx-b" id="mxb-swap" data-a="x.mode" data-v="swap">' + img("i-swap", "bi") + '<span>交換面具</span></button><button type="button" class="mx-b" id="mxb-look" data-a="x.look"' + (must ? " disabled" : "") + ">" + (must ? '<i class="bl">' + ic("lock") + "</i>" : img("i-peek", "bi")) + "<span>查看自己</span>" + (must ? why : "") + '</button><button type="button" class="mx-b" id="mxb-claim" data-a="x.mode" data-v="claim"' + (must ? " disabled" : "") + ">" + (must ? '<i class="bl">' + ic("lock") + "</i>" : img("i-claim", "bi")) + "<span>宣告身分</span>" + (must ? why : "") + "</button></div>";
     }
     if (ph === "claim" && C) {
       var n = esc(P.masks[C.mask].n);
-      if (C.current === me) return (phone() ? '<p class="mx-q">輪到你決定：你要質疑還是不反對？</p>' : "") + '<div class="mx-acts dc"><div class="bs"><button type="button" class="mx-b" id="mxb-yes" data-a="x.claim" data-v="1">' + img("i-claim", "bi") + "<span>不，我才是" + n + '！</span></button><button type="button" class="mx-b2" id="mxb-no" data-a="x.claim" data-v="0">' + ic("ok") + "<span>不反對</span></button></div>" + dial(12) + "</div>";
-      return waitBtn(C.by === me ? "等大家決定要不要反對" : "等" + nick(C.current) + "決定");
+      if (C.current === me) return (phone() ? '<p class="mx-q">輪到你決定：是否質疑？</p>' : "") + '<div class="mx-acts dc"><div class="bs"><button type="button" class="mx-b" id="mxb-yes" data-a="x.claim" data-v="1">' + img("i-claim", "bi") + "<span>不，我才是" + n + '！</span></button><button type="button" class="mx-b2" id="mxb-no" data-a="x.claim" data-v="0">' + ic("ok") + "<span>跳過</span></button></div>" + dial(12) + "</div>";
+      return waitBtn(C.by === me ? "等待其他玩家決定是否質疑" : "等待" + nick(C.current) + "決定");
     }
-    if (ph === "reveal") return '<p class="mx-q rs">' + revealLine(P) + "</p>" + waitBtn("馬上繼續…");
+    if (ph === "reveal") return '<p class="mx-q rs">' + revealLine(P) + "</p>" + waitBtn("即將繼續…");
     if (ph === "ask") {
-      if (!M) return waitBtn(P.ask && P.ask.kind === "confess" ? "等" + nick(P.ask.pid) + "說出自己的面具" : "等" + nick(P.ask.pid) + "選擇");
+      if (!M) return waitBtn(P.ask && P.ask.kind === "confess" ? "等待" + nick(P.ask.pid) + "說出自己的面具" : "等待" + nick(P.ask.pid) + "選擇");
       var hint2 = function (t) { return '<small class="why">' + t + "</small>"; }, one = picks.length === 1, k = M.kind;
-      if (k === "bishop") return '<div class="mx-acts one">' + btn("mxb-ok", "x.ans", "", one ? "從" + pk[0] + "那裡拿 2 金幣" : "先點一位最有錢的玩家", one) + "</div>";
-      if (k === "witch") return '<div class="mx-acts two">' + btn("mxb-ok", "x.ans", "", one ? two("和" + pk[0] + "交換全部金幣", "（你 " + P.coins[me] + " 枚，" + pk[0] + " " + P.coins[picks[0]] + " 枚）") : "先點一位玩家", one) + '<button type="button" class="mx-b2" id="mxb-no" data-a="x.ans" data-v="none"><span>不交換金幣</span></button></div>';
-      if (k === "inquisitor") return '<div class="mx-acts one">' + btn("mxb-ok", "x.ans", "", one ? two("要" + pk[0] + "說出自己的面具", "（說錯付你 4 金幣）") : "先點一位玩家", one) + "</div>";
-      if (k === "spy" && !M.target) return '<div class="mx-acts one">' + btn("mxb-ok", "x.ans", "", one ? two("偷看" + pk[0] + "的面具", "（也會看到自己的）") : "先點一位玩家或中間的面具", one) + "</div>";
-      if (k === "spy") { var t = slot(P, M.target); return '<p class="mx-q">你看到：自己是<b>' + esc(P.masks[M.seen.mine].n) + "</b>，" + t + "是<b>" + esc(P.masks[M.seen.theirs].n) + '</b></p><div class="mx-acts two">' + btn("mxb-real", "x.ans", "1", two("和" + t + "交換面具", "（真的換）"), 1) + btn("mxb-fake", "x.ans", "0", two("和" + t + "交換面具", "（假裝換）"), 1) + "</div>"; }
-      if (k === "fool") { var ok2 = picks.length === 2, w = ok2 ? pk[0] + "和" + pk[1] : ""; return (ok2 ? "" : '<p class="mx-q">先點兩位玩家（你已經拿到 1 金幣）</p>') + '<div class="mx-acts two">' + btn("mxb-real", "x.ans", "1", ok2 ? two("交換" + w + "的面具", "（真的換）") : "真的換", ok2) + btn("mxb-fake", "x.ans", "0", ok2 ? two("交換" + w + "的面具", "（假裝換）") : "假裝換", ok2) + "</div>"; }
-      if (k === "confess") return '<p class="mx-q">審判官要你說出自己的面具，說錯要付 4 金幣</p><div class="mx-acts one"><button type="button" class="mx-b" id="mxb-conf" data-a="x.sheet" data-v="confess">' + img("i-claim", "bi") + "<span>" + (conf ? "我要說：我是" + esc(P.masks[conf].n) : "選我的面具") + "</span></button></div>";
+      if (k === "bishop") return '<div class="mx-acts one">' + btn("mxb-ok", "x.ans", "", one ? "從" + pk[0] + "處搶奪 2 枚金幣" : "先點選一位金幣最多的玩家", one) + "</div>";
+      if (k === "witch") return '<div class="mx-acts two">' + btn("mxb-ok", "x.ans", "", one ? two("和" + pk[0] + "交換全部金幣", "（你 " + P.coins[me] + " 枚，" + pk[0] + " " + P.coins[picks[0]] + " 枚）") : "先點選一位玩家", one) + '<button type="button" class="mx-b2" id="mxb-no" data-a="x.ans" data-v="none"><span>跳過</span></button></div>';
+      if (k === "inquisitor") return '<div class="mx-acts one">' + btn("mxb-ok", "x.ans", "", one ? two("要" + pk[0] + "說出自己的面具", "（說錯時支付你 4 枚金幣）") : "先點選一位玩家", one) + "</div>";
+      if (k === "spy" && !M.target) return '<div class="mx-acts one">' + btn("mxb-ok", "x.ans", "", one ? two("查看" + pk[0] + "的面具", "（也會看到自己的）") : "先點選一位玩家或中間的面具", one) + "</div>";
+      if (k === "spy") { var t = slot(P, M.target); return '<p class="mx-q">你看到：自己是<b>' + esc(P.masks[M.seen.mine].n) + "</b>，" + t + "是<b>" + esc(P.masks[M.seen.theirs].n) + '</b></p><div class="mx-acts two">' + btn("mxb-real", "x.ans", "1", two("和" + t + "交換面具", "（真的交換）"), 1) + btn("mxb-fake", "x.ans", "0", two("和" + t + "交換面具", "（假裝交換）"), 1) + "</div>"; }
+      if (k === "fool") { var ok2 = picks.length === 2, w = ok2 ? pk[0] + "和" + pk[1] : ""; return (ok2 ? "" : '<p class="mx-q">先點選兩位玩家（你已取得 1 枚金幣）</p>') + '<div class="mx-acts two">' + btn("mxb-real", "x.ans", "1", ok2 ? two("交換" + w + "的面具", "（真的交換）") : "真的交換", ok2) + btn("mxb-fake", "x.ans", "0", ok2 ? two("交換" + w + "的面具", "（假裝交換）") : "假裝交換", ok2) + "</div>"; }
+      if (k === "confess") return '<p class="mx-q">審判官要求你說出自己的面具，說錯時須支付 4 枚金幣</p><div class="mx-acts one"><button type="button" class="mx-b" id="mxb-conf" data-a="x.sheet" data-v="confess">' + img("i-claim", "bi") + "<span>" + (conf ? "我要說：我是" + esc(P.masks[conf].n) : "選擇我的面具") + "</span></button></div>";
     }
     return "";
   }
@@ -266,11 +266,11 @@
     var ph = phase(P), C = P.claim, me = S().me, A = P.ask;
     if (ph === "opening") return "記住面具！";
     if (ph === "settling") return "結算中";
-    if (ph === "claim" && C) return C.current === me ? "輪到你決定" : C.by === me ? "等大家決定" : nick(C.by) + "宣告" + esc(P.masks[C.mask].n);
+    if (ph === "claim" && C) return C.current === me ? "輪到你決定" : C.by === me ? "等待其他玩家決定" : nick(C.by) + "宣告" + esc(P.masks[C.mask].n);
     if (ph === "reveal" && C) return "揭曉面具：誰是" + esc(P.masks[C.mask].n) + "？";
-    if (ph === "ask" && A) return A.pid === me ? (A.kind === "confess" ? "說出你的面具" : "輪到你用能力") : A.kind === "confess" ? "等" + nick(A.pid) + "回答" : nick(A.pid) + "用能力";
+    if (ph === "ask" && A) return A.pid === me ? (A.kind === "confess" ? "說出你的面具" : "輪到你使用能力") : A.kind === "confess" ? "等待" + nick(A.pid) + "回答" : nick(A.pid) + "使用能力";
     if (!myTurn(P)) return "輪到" + nick(P.turn);
-    if (mode === "swap") return picks.length ? "和" + slot(P, picks[0]) + "交換" : "選交換對象";
+    if (mode === "swap") return picks.length ? "和" + slot(P, picks[0]) + "交換" : "選擇交換對象";
     return "輪到你";
   }
   function list(P) { // 這場的面具與能力：名稱和能力都從資料讀
@@ -288,7 +288,7 @@
   function playView(P) {
     var ph = phone(), ctx = { face: faces(P), said: said(P), count: P.step === "opening" };
     var bottom = '<section class="mx-bt">' + memo(P, ph) + (ph ? "" : '<i class="sep" aria-hidden="true"></i>') + '<div class="mx-ac">' + acts(P) + "</div></section>";
-    var aside = ph ? "" : '<aside class="mx-sd" aria-label="這場的面具與能力">' + title("這場的面具與能力") + list(P) + "</aside>";
+    var aside = ph ? "" : '<aside class="mx-sd" aria-label="本局的面具與能力">' + title("本局的面具與能力") + list(P) + "</aside>";
     return '<div class="mqx mx-app ' + (ph ? "ph" : "dk") + " p-" + phase(P) + (isMine(P) ? " my" : "") + (mode ? " m-" + mode : "") + '">' + header(P, ph) + table(P, ph, ctx) + bottom + aside + "</div>";
   }
   // 最後排名：金幣由多到少；房主可以再玩一次
@@ -296,44 +296,44 @@
     var s = S(), host = s.hostId === s.me, ids = P.order.slice().sort(function (a, b) { return P.coins[b] - P.coins[a]; }), top = P.coins[ids[0]], win = ids.filter(function (id) { return P.coins[id] === top; });
     var h = win.length > 1 ? win.map(nm).join("、") + "並列最有錢！" : (win[0] === s.me ? "我" : nick(win[0])) + "贏得這場舞會！";
     var why = (s.log && s.log.length ? s.log[s.log.length - 1].text : "");
-    return '<div class="mqx mx-app mx-end ' + (phone() ? "ph" : "dk") + '"><main class="mx-rk' + (ids.length >= 6 ? " big" : "") + (ids.length >= 7 ? " two" : "") + '"><h1 class="mx-tt"><span class="cr" aria-hidden="true"></span><span>最後排名</span></h1>' + img("crown", "cw2") + '<h2 class="w">' + h + "</h2>" + (why ? '<p class="why2">' + say(why) + "</p>" : "") +
+    return '<div class="mqx mx-app mx-end ' + (phone() ? "ph" : "dk") + '"><main class="mx-rk' + (ids.length >= 6 ? " big" : "") + (ids.length >= 7 ? " two" : "") + '"><h1 class="mx-tt"><span class="cr" aria-hidden="true"></span><span>最終排名</span></h1>' + img("crown", "cw2") + '<h2 class="w">' + h + "</h2>" + (why ? '<p class="why2">' + say(why) + "</p>" : "") +
       '<ol class="rks">' + ids.map(function (id) { var pl = 1 + ids.filter(function (x) { return P.coins[x] > P.coins[id]; }).length; return '<li class="' + (pl === 1 ? "fst" : "") + '" data-slot="' + esc(id) + '"><b class="plc">' + pl + "</b>" + avatar(P, id) + '<b class="nm">' + (id === s.me ? "我" : esc(ply(id).name || "？")) + "</b>" + coins(P, id) + "</li>"; }).join("") + "</ol>" +
-      (host ? '<div class="bs"><button type="button" class="mx-b" id="mxf-again" data-a="again"><span>再玩一次</span></button><button type="button" class="mx-b2" id="mxf-room" data-a="restart"><span>回房間換遊戲</span></button></div>' : '<p class="mx-wt">等房主決定：再玩一次，或回房間換遊戲</p>') +
+      (host ? '<div class="bs"><button type="button" class="mx-b" id="mxf-again" data-a="again"><span>再玩一局</span></button><button type="button" class="mx-b2" id="mxf-room" data-a="restart"><span>返回房間</span></button></div>' : '<p class="mx-wt">等待房主選擇</p>') +
       '<button type="button" class="mx-b2 lg" data-a="x.sheet" data-v="log"><span>對局紀錄</span></button></main></div>';
   }
   // 開場介紹：一句話、準備好了
   function intro() {
     var s = S(), I = s.intro || { ready: [] }, host = s.hostId === s.me, ok = function (id) { return I.ready.indexOf(id) >= 0; }, rd = ok(s.me), R = (window.MK_RULES || {}).masq || {}, G = guests(s.players.map(function (p) { return p.id; }));
     var li = s.players.map(function (p) { var y = ok(p.id); return '<li class="' + (y ? "ok" : "") + '"><span class="mx-av" aria-hidden="true">' + (G[p.id] ? img(G[p.id]) : "") + "</span><span class=\"w\"><b>" + nm(p.id) + "</b><small>" + (y ? "已準備" : p.connected === false ? "離線" : "未準備") + "</small></span>" + (y ? '<i class="ck">' + ic("ok") + "</i>" : "") + "</li>"; }).join("");
-    return '<div class="mqx mx-app mx-in ' + (phone() ? "ph" : "dk") + '"><main class="mx-im' + (s.players.length >= 7 ? " big" : "") + '"><h1 class="mx-tt"><span class="cr" aria-hidden="true"></span><span>化妝舞會</span></h1>' + img("logo", "lg2") + '<p class="su">' + esc(R.intro || "戴上面具、換來換去，你還記得自己是誰嗎？") + '</p><ul class="rd1 n' + s.players.length + '">' + li + "</ul>" +
-      '<button type="button" class="mx-b" id="mxn-go" data-a="introReady"' + (rd ? " disabled" : "") + "><span>" + (rd ? "等大家準備好" : "準備好了") + '</span></button>' + (I.wait || !s.timerEndsAt ? '<p class="cd2">等大家載好畫面就開始</p>' : '<p class="cd2"><b data-mx-sec="' + s.timerEndsAt + '">' + secs(s.timerEndsAt) + "</b> 秒後開始，大家都準備好就提早開始</p>") + '</main><footer class="if"><span>房號 ' + esc(s.code) + "</span>" + (host ? '<button type="button" class="mx-b2" data-a="introGo"><span>直接開始</span></button><button type="button" class="mx-b2" data-a="abortYes"><span>先不玩，回房間</span></button>' : '<button type="button" class="mx-b2" data-a="leave"><span>離開房間</span></button>') + "</footer></div>";
+    return '<div class="mqx mx-app mx-in ' + (phone() ? "ph" : "dk") + '"><main class="mx-im' + (s.players.length >= 7 ? " big" : "") + '"><h1 class="mx-tt"><span class="cr" aria-hidden="true"></span><span>化妝舞會</span></h1>' + img("logo", "lg2") + '<p class="su">' + esc(R.intro || "戴上面具並互相交換，記住自己現在是誰。") + '</p><ul class="rd1 n' + s.players.length + '">' + li + "</ul>" +
+      '<button type="button" class="mx-b" id="mxn-go" data-a="introReady"' + (rd ? " disabled" : "") + "><span>" + (rd ? "等待其他玩家" : "準備") + '</span></button>' + (I.wait || !s.timerEndsAt ? '<p class="cd2">畫面載入完成後開始</p>' : '<p class="cd2"><b data-mx-sec="' + s.timerEndsAt + '">' + secs(s.timerEndsAt) + "</b> 秒後開始，全員準備後提前開始</p>") + '</main><footer class="if"><span>房號 ' + esc(s.code) + "</span>" + (host ? '<button type="button" class="mx-b2" data-a="introGo"><span>立即開始</span></button><button type="button" class="mx-b2" data-a="abortYes"><span>返回房間</span></button>' : '<button type="button" class="mx-b2" data-a="leave"><span>離開房間</span></button>') + "</footer></div>";
   }
 
   // ── 浮層：選單、面具能力、宣告、被審判官問話 ──
   function picker(P, kind) { // 宣告和回答審判官，都是從這場的面具裡選一個
     var cur = kind === "claim" ? ann : conf;
-    return '<div class="mx-pk" role="radiogroup" aria-label="選一個面具">' + P.uniq.map(function (k) { var on = cur === k; return '<button type="button" class="mx-op' + (on ? " on" : "") + '" role="radio" aria-checked="' + on + '" data-a="x.' + (kind === "claim" ? "ann" : "conf") + '" data-v="' + k + '"><span class="hf">' + head(k) + "</span><span><b>" + esc(P.masks[k].n) + "</b><small>" + esc(P.masks[k].d) + "</small></span>" + (on ? '<i class="ck">' + ic("ok") + "</i>" : "") + "</button>"; }).join("") + "</div>";
+    return '<div class="mx-pk" role="radiogroup" aria-label="選擇一個面具">' + P.uniq.map(function (k) { var on = cur === k; return '<button type="button" class="mx-op' + (on ? " on" : "") + '" role="radio" aria-checked="' + on + '" data-a="x.' + (kind === "claim" ? "ann" : "conf") + '" data-v="' + k + '"><span class="hf">' + head(k) + "</span><span><b>" + esc(P.masks[k].n) + "</b><small>" + esc(P.masks[k].d) + "</small></span>" + (on ? '<i class="ck">' + ic("ok") + "</i>" : "") + "</button>"; }).join("") + "</div>";
   }
   function sheetHtml(P) {
     var s = S(), host = s.hostId === s.me, b = "", foot = "", R = (window.MK_RULES || {}).masq || {}, pk = sheet === "claim" || sheet === "confess";
     if (!sheet) return "";
-    var t = { masks: "這場的面具與能力", menu: "選單", rules: "遊戲規則", vol: "音量", log: "對局紀錄", abort: "要結束這一局嗎？", leave: "要離開房間嗎？", claim: "你要宣告自己是誰？", confess: "你的面具是什麼？" }[sheet];
+    var t = { masks: "本局的面具與能力", menu: "選單", rules: "遊戲規則", vol: "音量", log: "對局紀錄", abort: "結束本局？", leave: "離開房間？", claim: "你要宣告自己是誰？", confess: "你的面具是什麼？" }[sheet];
     var li = function (x) { return "<li>" + esc(x) + "</li>"; }, go = function (v, x) { return '<button type="button" class="mx-b2" data-a="x.sheet" data-v="' + v + '">' + x + "</button>"; };
     if (sheet === "masks") b = list(P);
     else if (sheet === "claim") {
       var m = ann && P.masks[ann];
-      b = '<p class="mx-sub">有人反對就全部翻開；說謊的人要付 1 金幣給法院</p>' + picker(P, "claim");
-      foot = '<div class="mx-df">' + (myTurn(P) ? clock() : "") + btn("mxb-ann", "x.announce", null, m ? "我要宣告：我是" + esc(m.n) + "，" + esc(m.d) : "先選一個面具", !!m) + "</div>";
+      b = '<p class="mx-sub">有人質疑時全部翻開；說謊的玩家須支付 1 枚金幣至法院</p>' + picker(P, "claim");
+      foot = '<div class="mx-df">' + (myTurn(P) ? clock() : "") + btn("mxb-ann", "x.announce", null, m ? "我要宣告：我是" + esc(m.n) + "，" + esc(m.d) : "請先選擇一個面具", !!m) + "</div>";
     } else if (sheet === "confess") {
       var c = conf && P.masks[conf];
-      b = '<p class="mx-sub">審判官要你說出自己的面具；說錯要付 4 金幣給審判官</p>' + picker(P, "confess");
-      foot = '<div class="mx-df">' + clock() + btn("mxb-say", "x.confess", null, c ? "我要說：我是" + esc(c.n) : "先選一個面具", !!c) + "</div>";
-    } else if (sheet === "menu") b = '<p class="mx-rm">房號 <b>' + esc(s.code) + '</b></p><div class="mx-mu">' + go("rules", "遊戲規則") + go("vol", "音量 " + U.volPct() + "%") + go("log", "對局紀錄") + (host && s.status === "playing" ? go("abort", "結束這一局") : "") + go("leave", "離開房間") + "</div>";
-    else if (sheet === "rules") b = '<div class="mx-ru"><h4>怎麼玩</h4><ol>' + (R.how || []).map(li).join("") + "</ol><h4>怎麼贏</h4><ul>" + (R.win || []).map(li).join("") + "</ul><h4>這場的面具</h4>" + list(P) + "</div>";
+      b = '<p class="mx-sub">審判官要求你說出自己的面具；說錯時須支付 4 枚金幣給審判官</p>' + picker(P, "confess");
+      foot = '<div class="mx-df">' + clock() + btn("mxb-say", "x.confess", null, c ? "我要說：我是" + esc(c.n) : "請先選擇一個面具", !!c) + "</div>";
+    } else if (sheet === "menu") b = '<p class="mx-rm">房號 <b>' + esc(s.code) + '</b></p><div class="mx-mu">' + go("rules", "遊戲規則") + go("vol", "音量 " + U.volPct() + "%") + go("log", "對局紀錄") + (host && s.status === "playing" ? go("abort", "結束本局") : "") + go("leave", "離開房間") + "</div>";
+    else if (sheet === "rules") b = '<div class="mx-ru"><h4>遊戲流程</h4><ol>' + (R.how || []).map(li).join("") + "</ol><h4>勝利條件</h4><ul>" + (R.win || []).map(li).join("") + "</ul><h4>本局的面具</h4>" + list(P) + "</div>";
     else if (sheet === "vol") b = '<div class="mx-vl">' + U.vol() + "</div>";
     else if (sheet === "log") b = '<ol class="mx-lo">' + s.log.slice().reverse().map(function (l) { return "<li>" + say(l.text) + "</li>"; }).join("") + "</ol>";
-    else if (sheet === "abort") b = '<p>大家會一起回到等待室，這一局不算結果。</p><div class="mx-mu">' + go("", "繼續玩") + '<button type="button" class="mx-b" data-a="abortYes"><span>結束這一局</span></button></div>';
-    else if (sheet === "leave") b = "<p>" + (s.status === "ended" ? "這一局已經結束。" : "這局還沒結束。離開後用這台裝置輸入房號 " + esc(s.code) + "，可以回到這一局。") + '</p><div class="mx-mu">' + go("", "留下") + '<button type="button" class="mx-b" data-a="' + (s.status === "ended" ? "leave" : "leaveYes") + '"><span>離開房間</span></button></div>';
+    else if (sheet === "abort") b = '<p>所有玩家將返回房間，本局不計分。</p><div class="mx-mu">' + go("", "取消") + '<button type="button" class="mx-b" data-a="abortYes"><span>結束</span></button></div>';
+    else if (sheet === "leave") b = "<p>" + (s.status === "ended" ? "本局已結束。" : "使用同一台裝置輸入房號 " + esc(s.code) + "，即可返回本局。") + '</p><div class="mx-mu">' + go("", "取消") + '<button type="button" class="mx-b" data-a="' + (s.status === "ended" ? "leave" : "leaveYes") + '"><span>離開房間</span></button></div>';
     return '<div class="mqx mx-ly"><button type="button" class="ve" tabindex="-1" data-a="x.sheet" data-v="" aria-label="關閉"></button><div class="mx-dg' + (pk ? " cl" : "") + '" role="dialog" aria-modal="true" aria-labelledby="mxdt"><div class="dh"><h3 id="mxdt" tabindex="-1">' + t + '</h3><button type="button" id="mxdx" data-a="x.sheet" data-v="" aria-label="關閉">' + ic("close") + '</button></div><div class="db">' + b + "</div>" + foot + "</div></div>";
   }
 
@@ -361,7 +361,7 @@
   function send(a, d) {
     var k0 = key; sent = key; sentN = S().notice ? S().notice.seq : 0; if (sheet === "claim" || sheet === "confess") sheet = "";
     U.send(a, d || {}); U.render();
-    setTimeout(function () { if (sent === k0 && key === k0) { sent = ""; U.toast("還沒送到，請再按一次"); U.render(); } }, 7000);
+    setTimeout(function () { if (sent === k0 && key === k0) { sent = ""; U.toast("尚未送出，請再試一次"); U.render(); } }, 7000);
   }
 
   // ── 動畫：只用移動、縮放、旋轉、淡入淡出；系統設定減少動態效果時不做 ──

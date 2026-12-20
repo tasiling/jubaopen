@@ -79,7 +79,7 @@
       var has = P.hand.indexOf(k) >= 0, msg = mine && mine.kind === "claim" ? (R0.holder === me ? "你是目前的持有者，其他玩家仍可搶奪" : r.n + "已被 " + N(R0.holder) + " 搶奪") : mine && mine.kind === "favor" ? "你已讓出" + r.n : has ? "你的手牌有" + r.n + "，輪到你時必須回應" : "你的手牌沒有" + r.n + "，本輪不需回應";
       h += tabs("等待 " + N(R0.current) + " 行動") + '<div class="bw-wait' + (mine && mine.kind === "claim" && R0.holder !== me ? " bad" : "") + '"><p>' + msg + "</p>" + mini(P, k) + "</div>";
     }
-    return shell(P, P.step === "ask" && P.ask.mode === "full" ? "執行能力" : "搶角色", '<div class="bw-grab" style="--n:' + (P.order.length - 1) + '">' + h + "</div>" + foot(P));
+    return shell(P, P.step === "ask" && P.ask.mode === "full" ? "執行能力" : "搶奪角色", '<div class="bw-grab" style="--n:' + (P.order.length - 1) + '">' + h + "</div>" + foot(P));
   }
   function btn(kind, v, label, sub, dis, wait) { return B.btn(kind + (wait ? " wait" : ""), label, sub, 'data-a="x.' + v + '"' + (dis ? " disabled" : "")); }
   // 自己的資源列：數量變動時，數字彈一下並飄出增減
@@ -114,7 +114,7 @@
     var me = S().me, high = innerHeight >= COMPACT;
     if (P.picked) {
       var wait = P.order.filter(function (id) { return !P.players[id].picked; });
-      return shell(P, "挑角色", '<div class="bw-mid"><h3 class="bw-cap">你的角色牌</h3><div class="bw-five">' + (P.five || P.hand).map(function (k) { return B.card(k, { attrs: 'type="button" data-a="x.peek" data-v="' + k + '" aria-label="' + P.roles[k].n + '，看能力"' }); }).join("") + "</div>" + B.rule() +
+      return shell(P, "選擇角色", '<div class="bw-mid"><h3 class="bw-cap">你的角色牌</h3><div class="bw-five">' + (P.five || P.hand).map(function (k) { return B.card(k, { attrs: 'type="button" data-a="x.peek" data-v="' + k + '" aria-label="' + P.roles[k].n + '，看能力"' }); }).join("") + "</div>" + B.rule() +
         '<div class="bw-done">' + P.order.map(function (id) { var ok = P.players[id].picked, q = ply(id); return '<div class="' + (ok ? "ok" : "") + '">' + face(id, 54) + "<b>" + N(id) + "</b><small>" + (ok ? "已完成" : q.connected === false || q.left ? "離線" : "選擇中") + "</small></div>"; }).join("") + '</div></div><div class="bw-strips">' + strip(P, 1) + "</div>" + tabs(wait.length === 1 ? "等待 " + N(wait[0]) : "等待 " + wait.length + " 位玩家") + foot(P));
     }
     var n = sel.length, w = sent === key, L = look && P.roles[look];
@@ -126,7 +126,7 @@
     h += '<div class="bw-look' + (L ? " f-" + A.roles[look].fam : "") + '" id="bwlk-' + look + '">' + (L ? '<b class="nm">' + L.n + (P.blocked.indexOf(look) >= 0 ? "<small>停用</small>" : "") + '</b><span class="ab"><span><i>搶</i>' + short(P, look, 0) + '</span><span class="y"><i>讓</i>' + short(P, look, 1) + "</span></span>" : '<span class="hint">點選角色牌，查看能力</span>') + '<button class="bw-link" data-a="x.sheet" data-v="roles">能力表</button></div>';
     var slots = ""; for (var i = 0; i < 5; i++) slots += sel[i] ? '<button class="on f-' + A.roles[sel[i]].fam + '" id="bws-' + sel[i] + '" data-a="x.pick" data-v="' + sel[i] + '" aria-label="取消' + P.roles[sel[i]].n + '"' + (w ? " disabled" : "") + ">" + P.roles[sel[i]].n + "</button>" : '<span class="em">' + (i + 1) + "</span>";
     h += '<div class="bw-slots">' + slots + '</div><div class="bw-go">' + B.btn("slim" + (w ? " wait" : ""), w ? "送出中" : n === 5 ? "確認選擇" : "已選 " + n + "/5", "", 'data-a="x.pickGo"' + (n === 5 && !w ? "" : " disabled")) + "</div>";
-    return shell(P, "挑角色", h + foot(P), { cls: "pk" + (cols === 3 ? " big" : "") });
+    return shell(P, "選擇角色", h + foot(P), { cls: "pk" + (cols === 3 ? " big" : "") });
   }
 
   // ── 帶頭出牌 ──
@@ -135,14 +135,14 @@
   function leadView(P) {
     var R0 = P.round, me = S().me, n = P.hand.length, w = sent === key;
     if (R0.leader !== me) {
-      return shell(P, "帶頭出牌", '<div class="bw-grab" style="--n:2"><div class="bw-stage">' + deco() + '<div class="bw-lead1" id="bwl-' + R0.leader + '">' + face(R0.leader, 132) + "<h3>" + N(R0.leader) + '</h3><p>正在選擇角色<i class="dots"><i></i><i></i><i></i></i></p></div></div></div><div class="bw-strips">' + strip(P, 1) + "</div>" + tabs("等待 " + N(R0.leader) + " 出牌") + '<div class="bw-wait show">' + (n ? "<p>手牌有相同角色時，必須回應</p>" + mini(P) : "<p>手牌已全部使用，等待回合結束</p>") + "</div>" + foot(P));
+      return shell(P, "起始玩家出牌", '<div class="bw-grab" style="--n:2"><div class="bw-stage">' + deco() + '<div class="bw-lead1" id="bwl-' + R0.leader + '">' + face(R0.leader, 132) + "<h3>" + N(R0.leader) + '</h3><p>正在選擇角色<i class="dots"><i></i><i></i><i></i></i></p></div></div></div><div class="bw-strips">' + strip(P, 1) + "</div>" + tabs("等待 " + N(R0.leader) + " 出牌") + '<div class="bw-wait show">' + (n ? "<p>手牌有相同角色時，必須回應</p>" + mini(P) : "<p>手牌已全部使用，等待回合結束</p>") + "</div>" + foot(P));
     }
     if (n === 1) lead = P.hand[0];
     var rows = P.hand.map(function (k) {
       var r = P.roles[k], on = lead === k, no = block(P, k);
       return '<button class="bw-row f-' + A.roles[k].fam + (on ? " on" : "") + '" id="bwr-' + k + '" data-a="x.lead" data-v="' + k + '" aria-pressed="' + on + '"' + (w ? " disabled" : "") + ">" + B.card(k, { mode: "pic" }) + "<span><b>" + r.n + "<small>" + (no ? "" : A.fam[A.roles[k].fam].n) + "</small>" + (no ? '<em>' + no + "</em>" : "") + '</b><span class="ab"><i>搶</i>' + short(P, k, 0) + '</span><span class="ab y"><i>讓</i>' + short(P, k, 1) + "</span></span>" + (on ? '<i class="seal">✓</i>' : "") + "</button>";
     }).join("");
-    return shell(P, "帶頭出牌", tabs("輪到你出牌", "me") + '<div class="bw-rows" style="--n:' + Math.max(n, 2) + '">' + rows + "</div>" + usedRow(P) + '<div class="bw-go">' + B.btn("" + (w ? "wait" : ""), w ? "送出中" : lead ? "我是" + P.roles[lead].n + "！" : "選擇一張角色", lead && !w ? "其他玩家可以搶奪" : "", 'data-a="x.leadGo"' + (lead && !w ? "" : " disabled")) + "</div>" + foot(P), { cls: "ld" });
+    return shell(P, "起始玩家出牌", tabs("輪到你出牌", "me") + '<div class="bw-rows" style="--n:' + Math.max(n, 2) + '">' + rows + "</div>" + usedRow(P) + '<div class="bw-go">' + B.btn("" + (w ? "wait" : ""), w ? "送出中" : lead ? "我是" + P.roles[lead].n + "！" : "選擇一張角色", lead && !w ? "其他玩家可以搶奪" : "", 'data-a="x.leadGo"' + (lead && !w ? "" : " disabled")) + "</div>" + foot(P), { cls: "ld" });
   }
 
   // ── 輪到自己選擇：材料、鍋子、試管、補滿櫃子 ──

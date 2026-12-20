@@ -98,7 +98,7 @@ with sync_playwright() as pw:
         ps = game(5); a = ps[0]; size(a, (390, 664)); setup(a)
         a.click("#mxb-swap"); check(a.locator(".mx-seat.can").count() == 4 and a.locator("button.mx-mc").count() == 1, "交換：其他 4 人和中間 1 張可以點")
         check(a.locator("#mxb-real[disabled]").count() == 1, "交換：還沒選對象時，按鈕不能按")
-        a.locator(".mx-seat.can").first.click(); t = a.inner_text("#mxb-real").replace("\n", ""); check("交換面具（真的換）" in t and a.inner_text("#mxb-fake").endswith("（假裝換）"), "交換：按鈕寫清楚和誰、真的換或假裝換：" + t)
+        a.locator(".mx-seat.can").first.click(); t = a.inner_text("#mxb-real").replace("\n", ""); check("交換面具（真的交換）" in t and a.inner_text("#mxb-fake").endswith("（假裝交換）"), "交換：按鈕寫清楚和誰、真的換或假裝換：" + t)
         before = room(a, "return JSON.stringify(ms.card);"); a.click("#mxb-fake")
         check(until(lambda: room(a, "return ms.turnNo;") == 10), "交換：送出後換下一個人"); check(room(a, "return JSON.stringify(ms.card);") == before, "假裝換：面具沒有變")
         setup(a); a.click("#mxb-claim"); a.wait_for_selector(".mx-dg.cl"); check(a.locator(".mx-op").count() == len(room(a, "return ms.setKeys.filter((k, i, l) => l.indexOf(k) === i);")), "宣告：列出這場的面具")
@@ -193,7 +193,7 @@ with sync_playwright() as pw:
             cs = [5] * n; oi = st("return ms.order;"); cs[oi.index(others[0])] = 9; cs[oi.index(others[-1])] = 9
             claim("bishop", coins=cs, court=0); a.wait_for_selector(".mx-app.p-ask")
             check(a.locator(".mx-seat.can").count() == 2, "%d 人：主教只能點最有錢的兩位" % n)
-            a.locator('.mx-seat.can[data-slot="%s"]' % others[-1]).click(); check(a.inner_text("#mxb-ok").startswith("從") and "拿 2 金幣" in a.inner_text("#mxb-ok"), "%d 人：主教的按鈕寫清楚：%s" % (n, a.inner_text("#mxb-ok")))
+            a.locator('.mx-seat.can[data-slot="%s"]' % others[-1]).click(); check(a.inner_text("#mxb-ok").startswith("從") and "搶奪 2 枚金幣" in a.inner_text("#mxb-ok"), "%d 人：主教的按鈕寫清楚：%s" % (n, a.inner_text("#mxb-ok")))
             a.click("#mxb-ok"); check(until(lambda: coins()[host] == 7 and coins()[others[-1]] == 7), "%d 人：主教拿走 2 金幣" % n)
             # 女巫：選一個人交換全部金幣
             cs = [3] * n; cs[oi.index(others[0])] = 11; claim("witch", coins=cs, court=0); a.wait_for_selector(".mx-app.p-ask")
@@ -210,7 +210,7 @@ with sync_playwright() as pw:
             if n >= 3:
                 claim("fool", coins=[5] * n, court=0); a.wait_for_selector(".mx-app.p-ask"); a.locator(".mx-seat.can").nth(0).click(); a.locator(".mx-seat.can").nth(1).click()
                 t2 = a.inner_text("#mxb-fake").replace("\n", ""); c0 = st("return JSON.stringify(ms.card);"); a.click("#mxb-fake")
-                check(until(lambda: st("return ms.step;") == "turn") and st("return JSON.stringify(ms.card);") == c0 and coins()[host] == 6 and "（假裝換）" in t2, "%d 人：弄臣選兩個人假裝換（%s）" % (n, t2))
+                check(until(lambda: st("return ms.step;") == "turn") and st("return JSON.stringify(ms.card);") == c0 and coins()[host] == 6 and "（假裝交換）" in t2, "%d 人：弄臣選兩個人假裝換（%s）" % (n, t2))
             # 審判官：選一個人說出自己的面具，說錯付 4 金幣
             claim("inquisitor", coins=[5] * n, court=0); a.wait_for_selector(".mx-app.p-ask"); tg = others[0]; tp = by[tg]
             a.locator('.mx-seat.can[data-slot="%s"]' % tg).click(); a.click("#mxb-ok")
