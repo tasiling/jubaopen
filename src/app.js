@@ -59,6 +59,8 @@
     evolution: { name: "演化論", group: "cards", min: 1, max: 6, seats: [2, 6], songs: false, desc: "經營自己的物種：從 20 種特性裡搭配（搶食、保護色、擬態、毒腺、肉食…），長大、繁衍，在水源區搶植物，肉食動物還能獵捕別人的物種。吃到的食物、族群數和特性數加起來，分數最高的人贏。人不夠可以加電腦。" },
     splendor: { name: "璀璨寶石", group: "cards", min: 1, max: 4, seats: [2, 4], songs: false, desc: "當個寶石商人：拿寶石、買發展卡（每張卡都是永久的寶石折扣），湊齊條件還會有貴族來拜訪。有人到 15 分時，那一輪打完分數最高的人贏。人不夠可以加電腦。" },
     azul: { name: "花磚物語", group: "cards", min: 1, max: 4, seats: [2, 4], songs: false, desc: "輪流從工坊拿同一種顏色的磁磚，排滿準備區的一行就貼到自己的牆上，和旁邊的磚連起來越長分數越多；拿太多掉到地板會扣分。人不夠可以加電腦。" },
+    modernart: { name: "現代藝術", group: "cards", min: 1, max: 5, seats: [3, 5], songs: false, desc: "當藝術品商人：輪流拿出五位畫家的作品拍賣（公開喊價、輪流出價、暗標、定價、雙拍），回合結束時越熱門的畫家每幅越值錢，買到的畫賣給銀行。四個回合後錢最多的人贏。人不夠可以加電腦。" },
+    boss: { name: "我是大老闆", group: "cards", min: 1, max: 6, seats: [3, 6], songs: false, desc: "談判遊戲：錢幣停在哪一筆生意，你就能當老闆去湊齊需要的投資家族，跟提供家族的人談好怎麼分股份。大家用影響卡攪局：派家族去旅行、打家族卡頂替、搶走投資人，或大喊「我是大老闆」搶走生意！錢最多的人贏。人不夠可以加電腦。" },
     island: { name: "禁制之島", group: "cards", min: 1, max: 4, songs: false, coop: true, desc: "合作遊戲：島正在下沉！大家扮演不同專長的探險家，補強淹水的地、交換寶物卡，拿到四件寶物後全員回到降落場搭直升機離開。一個人也能操作好幾個角色。" },
     pandemic: { name: "瘟疫危機", group: "cards", min: 1, max: 4, songs: false, coop: true, desc: "合作遊戲：四種疾病在世界各地擴散。大家扮演醫生、科學家、調度員等專家，搭飛機到處治療、蓋研究站、收集同色城市卡研發解藥；爆發太多次或方塊用完就輸。一個人也能操作好幾個角色。" },
     justone: { name: "一字提示", group: "talk", min: 3, songs: false, counts: [7, 10, 13], label: "卡片張數", unit: " 張", desc: "大家同一隊，各寫一個詞當提示讓一個人猜；和別人重複的提示會被抵消。" }
@@ -1062,7 +1064,7 @@
   }
 
   // 這些遊戲的桌面上已經有每個人的名字和分數，上面不重複列（手機才不用一直往下滑），只留下離線、離開的人
-  var SEATS_BELOW = { halli: 1, masq: 1, fengsheng: 1, evolution: 1, island: 1, pandemic: 1, clues13: 1, mystery: 1, mytrade: 1, big2: 1, sevens: 1, fishing: 1, holdem: 1, blackjack: 1, tenhalf: 1, mjtw: 1, mjjp: 1, splendor: 1, azul: 1 };
+  var SEATS_BELOW = { halli: 1, masq: 1, fengsheng: 1, evolution: 1, island: 1, pandemic: 1, clues13: 1, mystery: 1, mytrade: 1, big2: 1, sevens: 1, fishing: 1, holdem: 1, blackjack: 1, tenhalf: 1, mjtw: 1, mjjp: 1, splendor: 1, azul: 1, modernart: 1, boss: 1 };
   function paceSeg() {
     var now = (S.botPace && S.botPace.v) || "normal";
     return '<div class="seg pace">' + [["fast", "快"], ["normal", "普通"], ["slow", "慢"], ["deep", "很慢"]].map(function (x) { return '<button data-a="setPace" data-v="' + x[0] + '" class="' + (now === x[0] ? "on" : "") + '">' + x[1] + "</button>"; }).join("") + "</div>";

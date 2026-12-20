@@ -26,6 +26,8 @@ var MK_PACE = (function (settle) {
     pending: (p.only || []).filter(id => p.step === "roundEnd" || !p.out[id]) }));
   register("azul", (p, ids) => race(5, values(ids, id =>
     Math.max(...p.players[id].wall.map(row => row.filter(Boolean).length))), "格", "有玩家快排滿一橫列"));
+  register("modernart", p => rounds(p.round, 4, "回合"));
+  register("boss", p => signal(p.done >= 9, p.done >= 9 ? "之後每談成一筆，都可能擲骰結束遊戲" : "已談成 " + p.done + " 筆生意"));
   register("bingo", (p, ids) => ({ ...race(p.need, values(ids, id => p.prog[id]?.lines || 0), "條線"),
     warning: Object.values(p.prog).some(x => x.lines >= Math.max(1, p.need - 1) || (p.need === 1 && x.marked >= 3)),
     text: p.need === 1 ? "已有玩家標記至少 3 格" : "" }));

@@ -372,7 +372,7 @@ const THINK = {
 // 房主可以選的速度：乘在上面的時間上。idle 不跟著變慢（那是真人已經沒事可做的時候）
 const PACE = { fast: 0.6, normal: 1, slow: 1.6, deep: 2.4 };
 // 等待室裡寫「這一款電腦每一步大約想幾秒」，用哪一種時間來算
-const PACE_KIND = { azul: "board", splendor: "board", mytrade: "board", fengsheng: "fsPlay", evolution: "small", blackjack: "small", tenhalf: "small" };
+const PACE_KIND = { azul: "board", splendor: "board", modernart: "board", boss: "board", mytrade: "board", fengsheng: "fsPlay", evolution: "small", blackjack: "small", tenhalf: "small" };
 
 // ───────── 房間與遊戲引擎 ─────────
 class Room {
