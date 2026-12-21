@@ -54,8 +54,8 @@
     gardener: { n: "花匠", g: "女", s: "修剪", d: "每回合一次，可以把一張紅色或藍色手牌當【調虎離山】使用。", u: { n: "連根拔起", c: 2, w: "turn", r: "taken", p: ["intel"], d: "燒掉任一位玩家面前的一張紅色或藍色情報。別人剛收下情報的時候，也可以馬上燒掉那一張。" } },
     tailor: { n: "老裁縫", g: "男", s: "縫補", d: "出牌階段限一次：棄 2 張手牌，燒掉任一位玩家面前的一張假情報。", u: { n: "改標籤", c: 3, w: "turn", r: "fake", p: ["target"], d: "把自己面前的一張假情報，移到另一位玩家面前。剛收下假情報的時候也可以用，就算是第三張也來得及。" } },
     postman: { n: "郵差", g: "男", s: "快遞", d: "你傳出的密電或文本，可以改成直達，傳給任何一位玩家。", u: { n: "掛號信", c: 1, w: "turn", p: [], d: "這回合你傳出的情報不能被截獲、調虎離山、退回、掉包，也不會被別人的絕招改變。" } },
-    driver: { n: "車夫", g: "男", s: "繞路", d: "你傳出密電或文本時，可以選擇往下家或上家的方向傳。", u: { n: "拒載", c: 2, w: "turn", p: ["target"], d: "摸 1 張牌，再選一位玩家：這回合他不能接收情報，情報會直接跳過他。" } },
-    shopkeeper: { n: "掌櫃", g: "男", s: "記帳", d: "你接收紅色或藍色情報後，摸 1 張牌。", u: { n: "盤點", c: 3, w: "turn", p: ["target"], d: "看一位玩家的全部手牌，再挑一張拿走。" } },
+    driver: { n: "飛車手", g: "男", s: "繞路", d: "你傳出密電或文本時，可以選擇往下家或上家的方向傳。", u: { n: "拒載", c: 2, w: "turn", p: ["target"], d: "摸 1 張牌，再選一位玩家：這回合他不能接收情報，情報會直接跳過他。" } },
+    shopkeeper: { n: "黑市商人", g: "男", s: "記帳", d: "你接收紅色或藍色情報後，摸 1 張牌。", u: { n: "盤點", c: 3, w: "turn", p: ["target"], d: "看一位玩家的全部手牌，再挑一張拿走。" } },
     reporter: { n: "記者", g: "女", s: "追問", d: "你的【試探】生效後，你摸 1 張牌。", u: { n: "頭條", c: 2, w: "turn", p: ["target", "fac"], d: "公開猜一位玩家的身分。猜中：他的身分公開、棄 2 張牌，你摸 2 張；猜錯：你棄 1 張。" } },
     doctor: { n: "醫生", g: "女", s: "巡房", d: "抽牌階段，只要有人面前有 2 張以上假情報，你就多抽 1 張。", u: { n: "急救", c: 3, w: "turn", p: ["intel"], d: "燒掉任一位玩家面前的一張假情報。有人收到第三張、就要死亡時也能用，會跳出來問你（也能救自己）。" } },
     dancer: { n: "舞女", g: "女", s: "謝禮", d: "別人收下你傳出的情報時，你摸 1 張牌。", u: { n: "迷魂", c: 1, w: "flow", p: [], d: "讓正要決定的玩家一定要接收這份情報。" } },
@@ -240,7 +240,7 @@
       this.addNerve(ms, p, FS_NERVE.fake);
       if (ms.char[p] === "actress") { this.draw(room, p, 1); this.say(room, this.nm(ms, p) + "（女伶・入戲）收到假情報，摸 1 張牌", { by: p, kind: "skill" }); }
     },
-    // 下一個可以收情報的人（被車夫拒載的人跳過）
+    // 下一個可以收情報的人（被飛車手拒載的人跳過）
     nextOpen: function (ms, p, dir) {
       var q = this.next(ms, p, dir);
       return q === ms.ban && this.living(ms).length > 2 ? this.next(ms, q, dir) : q;
@@ -396,7 +396,7 @@
       if (a === "ult") return this.ult(room, pid, d);
       if (ms.step === "react") { if (a === "noreact") { if (ms.react.who.indexOf(pid) >= 0) { ms.react.no[pid] = 1; this.reactNext(room); } return; } fail("等大家決定要不要用絕招"); }
       if (a === "noreact") return;
-      if (ms.step === "look") { if (ms.look.by !== pid) fail("等掌櫃挑完"); if (a === "lookTake") return this.lookTake(room, pid, d); fail("先挑一張牌"); }
+      if (ms.step === "look") { if (ms.look.by !== pid) fail("等黑市商人挑完"); if (a === "lookTake") return this.lookTake(room, pid, d); fail("先挑一張牌"); }
       if (a === "rescue") return this.rescue(room, pid, d.yes === true || d.yes === 1 || d.yes === "1");
       if (a === "rumorPick") return this.rumorPick(room, pid, d);
       if (ms.step === "play") {
@@ -725,13 +725,13 @@
       if (ms.step === "react") return this.reactNext(room);
       if (ms.step === "pass" && ms.flow) this.timerFor(room, ms.flow.at, "pass", "p_pass");
     },
-    // 掌櫃盤點：看過手牌後挑一張
+    // 黑市商人盤點：看過手牌後挑一張
     lookTake: function (room, pid, d) {
       var ms = room.ms, L = ms.look, t = L.t, i = this.cardIdx(ms, t, d.card);
       if (i < 0) fail("沒有這張牌");
       ms.hand[pid].push(ms.hand[t].splice(i, 1)[0]);
       ms.look = null; ms.step = "play";
-      this.say(room, this.nm(ms, pid) + "（掌櫃・盤點）從 " + this.nm(ms, t) + " 手上拿走一張牌", { by: pid, to: t, kind: "ult" });
+      this.say(room, this.nm(ms, pid) + "（黑市商人・盤點）從 " + this.nm(ms, t) + " 手上拿走一張牌", { by: pid, to: t, kind: "ult" });
       return this.resume(room);
     },
     forced: function (ms) { var F = ms.flow; return F.at === F.from || F.at === ms.lockT || F.must === F.at; },
@@ -740,12 +740,12 @@
       try {
         if (d.zhi && card.m !== "zhi") { if (ms.char[pid] !== "postman") fail("只有郵差能改成直達"); m = "zhi"; }
         if (m === "zhi") { tgt = String(d.target); if (!ms.alive[tgt] || tgt === pid) fail("直達要選一位其他玩家"); if (tgt === ms.ban) fail("他這回合不能接收情報"); }
-        if (d.dir === -1 || d.dir === "-1") { if (ms.char[pid] !== "driver") fail("只有車夫能選方向"); dir = -1; }
+        if (d.dir === -1 || d.dir === "-1") { if (ms.char[pid] !== "driver") fail("只有飛車手能選方向"); dir = -1; }
       } catch (e) { ms.hand[pid].push(card); throw e; }
       ms.flow = { card: card, from: pid, m: m, dir: dir, at: m === "zhi" ? tgt : this.nextOpen(ms, pid, dir), to: tgt, seen: {}, hops: 0, must: null, seal: !!ms.seal };
       ms.flow.seen[pid] = 1;
       ms.step = "pass";
-      this.say(room, this.nm(ms, pid) + " 用" + FS_METHOD[m] + "傳出一份情報" + (m === "wen" ? "（" + FS_COL[card.c] + "・" + FS_FUNC[card.f].n + "）" : "") + (m !== card.m ? "（郵差・快遞改成直達）" : dir < 0 ? "（車夫・繞路往上家）" : "") + "，傳到 " + this.nm(ms, ms.flow.at), { by: pid, to: ms.flow.at, m: m, card: m === "wen" ? card : null, kind: "send" });
+      this.say(room, this.nm(ms, pid) + " 用" + FS_METHOD[m] + "傳出一份情報" + (m === "wen" ? "（" + FS_COL[card.c] + "・" + FS_FUNC[card.f].n + "）" : "") + (m !== card.m ? "（郵差・快遞改成直達）" : dir < 0 ? "（飛車手・繞路往上家）" : "") + "，傳到 " + this.nm(ms, ms.flow.at), { by: pid, to: ms.flow.at, m: m, card: m === "wen" ? card : null, kind: "send" });
       this.timerFor(room, ms.flow.at, "pass", "p_pass");
       this.arrived(room);
     },
@@ -782,7 +782,7 @@
       this.say(room, this.nm(ms, pid) + " 接收了情報：" + FS_COL[card.c] + "（" + FS_FUNC[card.f].n + "）", { by: pid, c: card.c, card: card, kind: "accept" });
       this.gain(room, pid, card);
       if (F.from !== pid && ms.char[F.from] === "dancer" && ms.alive[F.from]) { this.draw(room, F.from, 1); this.say(room, this.nm(ms, F.from) + "（舞女・謝禮）情報被收下，摸 1 張牌", { by: F.from, kind: "skill" }); }
-      if (ms.char[pid] === "shopkeeper" && isTrue(card.c)) { this.draw(room, pid, 1); this.say(room, this.nm(ms, pid) + "（掌櫃・記帳）收到" + FS_COL[card.c] + "情報，摸 1 張牌", { by: pid, kind: "skill" }); }
+      if (ms.char[pid] === "shopkeeper" && isTrue(card.c)) { this.draw(room, pid, 1); this.say(room, this.nm(ms, pid) + "（黑市商人・記帳）收到" + FS_COL[card.c] + "情報，摸 1 張牌", { by: pid, kind: "skill" }); }
       if (F.m === "wen" && ms.char[F.from] === "student" && ms.alive[F.from]) { this.draw(room, F.from, 1); this.say(room, this.nm(ms, F.from) + "（學生・傳單）文本被接收，摸 1 張牌", { by: F.from, kind: "skill" }); }
       ms.afterTurn = true;
       if (this.checkEnd(room)) return; // 先看有沒有人獲勝，再看有沒有人死亡
