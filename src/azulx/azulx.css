@@ -1,0 +1,443 @@
+/* 花磚物語：白天石造工坊裡的彩繪玻璃。全部限制在 .azx 裡（body 上是 .azx-on），class 用 ax- 開頭；舊畫面用過 .az-，不要沿用。
+   比例尺 --u：手機以 390×664、電腦以 1280×720 為 1；文字另外有下限（輔助文字 13px、內文 15px），不跟著縮到太小。
+   電腦和手機的分界（寬 1000、高 560）要和 view.js 的 layout() 一致。圖片由 tools/azulx_art.py 產生，九宮格的切線照它輸出的尺寸寫。 */
+@font-face { font-family: "AzxSerif"; font-weight: 700; font-display: swap; src: url("azulx/fonts/serif-700.woff2?v=@@AZULX_V@@") format("woff2"); }
+@font-face { font-family: "AzxSerif"; font-weight: 900; font-display: swap; src: url("azulx/fonts/serif-900.woff2?v=@@AZULX_V@@") format("woff2"); }
+body.azx-on { background: #2c1f14; padding: 0; }
+body.azx-on.azx-light { background: #f1e2c6; }
+body.azx-on::before, body.azx-on::after { display: none; }
+body.azx-on #banner, body.azx-on #turnTip { display: none !important; }
+body.azx-on #app { max-width: none; padding: 0; margin: 0; }
+body.azx-on .update-bar { position: static; margin: 0; border-radius: 0; background: #fff3d6; border: 0; border-bottom: 1px solid #c9a25a; color: #3a2610; box-shadow: none; }
+body.azx-on .update-bar .btn { background: #ffd23c; border-color: #b8860b; color: #3a2610; box-shadow: none; }
+body.azx-on .toast { background: #fff8ea; border: 1px solid #c9a25a; border-radius: 6px; color: #3a2610; }
+
+.azx { --u: clamp(.88px, min(100vw / 390, 100dvh / 664), 1.62px);
+  --ink: #3a2610; --ink2: #4a3317; --line: #c9a25a; --paper: rgba(255, 249, 235, .2); --glass: blur(3px) brightness(1.12) saturate(1.1); --warn: #8f2a10; --lit: #ffbf1f;
+  --dark: #3a2610; --chip: #fff9eb; --dlg: rgba(255, 249, 235, .86); --tag: #6b5a48; --xb: #3a2610; --xi: #fff8ea; --rowbg: rgba(255, 255, 255, .6); --first: #ffe9a6; --focus: #1c5fb8; --good: #1f6b2c; --wallbg: rgba(201, 162, 90, .35);
+  --f13: max(13px, calc(var(--u) * 13)); --f15: max(15px, calc(var(--u) * 15)); --f17: max(16px, calc(var(--u) * 17));
+  --t: calc(var(--u) * 28); --gp: calc(var(--u) * 3);
+  --im-panel: url("azulx/img/fr-panel.webp?v=@@AZULX_V@@"); --im-pri: url("azulx/img/btn-pri.webp?v=@@AZULX_V@@"); --im-sec: url("azulx/img/btn-sec.webp?v=@@AZULX_V@@");
+  font-family: "AzxSerif", "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-weight: 700; font-size: var(--f15); line-height: 1.35; color: var(--ink); -webkit-text-size-adjust: 100%; }
+@media (min-width: 1000px) and (min-height: 560px) { .azx { --u: clamp(.78px, min(100vw / 1280, 100dvh / 720), 1.75px); } }
+.azx *, .azx *::before, .azx *::after { box-sizing: border-box; }
+.azx h1, .azx h2, .azx h3, .azx h4, .azx p, .azx ul, .azx ol { margin: 0; padding: 0; font-size: inherit; font-weight: inherit; letter-spacing: 0; line-height: inherit; }
+.azx ul, .azx ol { list-style: none; }
+.azx button { margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; text-align: inherit; -webkit-appearance: none; appearance: none; }
+.azx button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.azx img { display: block; }
+.azx b { font-weight: 900; }
+.azx em { font-style: normal; }
+
+/* ── 磁磚：五種顏色各有花紋（藍鳶尾、黃日出、紅花瓣、黑菱形、冰晶），cF 是先手標記 ── */
+.azx .ax-t { display: block; flex: none; width: var(--t); height: var(--t); background: center / 100% 100% no-repeat; }
+.azx .ax-t.c0, .azx .ax-w.c0::after { background-image: url("azulx/img/t0.webp?v=@@AZULX_V@@"); }
+.azx .ax-t.c1, .azx .ax-w.c1::after { background-image: url("azulx/img/t1.webp?v=@@AZULX_V@@"); }
+.azx .ax-t.c2, .azx .ax-w.c2::after { background-image: url("azulx/img/t2.webp?v=@@AZULX_V@@"); }
+.azx .ax-t.c3, .azx .ax-w.c3::after { background-image: url("azulx/img/t3.webp?v=@@AZULX_V@@"); }
+.azx .ax-t.c4, .azx .ax-w.c4::after { background-image: url("azulx/img/t4.webp?v=@@AZULX_V@@"); }
+.azx .ax-t.cF { background-image: url("azulx/img/mark.webp?v=@@AZULX_V@@"); }
+.azx .ax-t.ax-dim { opacity: .3; filter: grayscale(.7); }
+.azx .ax-t.ax-pick { transform: scale(1.1); filter: drop-shadow(0 0 calc(var(--u) * 3) #fff0a0) drop-shadow(0 0 calc(var(--u) * 2) #ffb300); }
+.azx .ax-t.ax-ghost { opacity: .5; }
+.azx .ax-t { transition: transform .15s, opacity .15s; }
+
+/* ── 外框（九宮格）：底色畫在框的下面，角落用圓角收在金線裡 ── */
+.azx .ax-pn { position: relative; background: var(--paper); -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass); border: solid transparent; border-width: calc(var(--u) * 10); border-radius: calc(var(--u) * 9); border-image: var(--im-panel) 66 / calc(var(--u) * 27) stretch; }
+.azx .ax-pn.ax-cur { box-shadow: 0 0 0 calc(var(--u) * 2) #ffc93a, 0 0 calc(var(--u) * 14) calc(var(--u) * 3) rgba(255, 190, 40, .85); }
+.azx .ax-fl { position: absolute; pointer-events: none; }
+
+/* ── 按鈕（左右兩端是花飾，中間隨文字伸縮）：ax-b1 主要、ax-b2 次要、ax-b3 小的文字按鈕 ── */
+.azx .ax-b { --bh: max(44px, calc(var(--u) * 46)); display: inline-flex; align-items: center; justify-content: center; height: var(--bh); min-width: calc(var(--bh) * 2.1); border: solid transparent; border-width: 0 calc(var(--bh) * .64); font-size: var(--f17); font-weight: 900; white-space: nowrap; color: var(--dark); flex: none; }
+.azx .ax-b2 { border-image: var(--im-sec) 0 78 fill / 0 calc(var(--bh) * .82) stretch; }
+.azx .ax-b1 { border-width: 0 calc(var(--bh) * .74); border-image: var(--im-pri) 0 100 fill / 0 calc(var(--bh) * .877) stretch; }
+.azx .ax-b1:active:not(:disabled) { border-image-source: url("azulx/img/btn-prs.webp?v=@@AZULX_V@@"); }
+.azx .ax-b2:active:not(:disabled) { filter: brightness(.94); }
+.azx .ax-b:disabled { cursor: default; color: #5a5046; }
+.azx .ax-b1:disabled { border-image-source: url("azulx/img/btn-dis.webp?v=@@AZULX_V@@"); }
+.azx .ax-b2:disabled { filter: grayscale(.8) brightness(.95); }
+.azx .ax-b3 { --bh: max(44px, calc(var(--u) * 44)); min-width: 0; border: 0; padding: 0 calc(var(--u) * 4); font-size: var(--f13); font-weight: 700; color: var(--ink2); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ── 小牌子：第幾輪、倒數、選單、輪到誰、分數 ── */
+.azx .ax-chip, .azx .ax-turn, .azx .ax-sc { --bh: calc(var(--u) * 32); display: inline-flex; align-items: center; justify-content: center; gap: calc(var(--u) * 4); flex: none; height: var(--bh); padding: 0 calc(var(--bh) * .2); background: var(--chip); border: solid transparent; border-width: calc(var(--bh) * .2); border-radius: calc(var(--bh) * .24); border-image: var(--im-panel) 66 / calc(var(--bh) * .46) stretch; font-size: var(--f13); white-space: nowrap; }
+.azx .ax-chip b { font-size: var(--f15); }
+.azx .ax-ic { width: auto; height: calc(var(--u) * 22); flex: none; }
+.azx .ax-ck.ax-low { color: var(--warn); }
+.azx .ax-mn { position: relative; }
+.azx .ax-mn::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(44px, 100%); height: 44px; transform: translate(-50%, -50%); }
+.azx .ax-turn { font-size: var(--f15); font-weight: 900; }
+.azx .ax-turn.ax-mine, .azx .ax-sc { background: linear-gradient(180deg, #ffe763, #ffc41f); color: var(--dark); }
+.azx .ax-turn { padding: 0 calc(var(--bh) * .42); }
+.azx .ax-sc { --bh: calc(var(--u) * 28); font-size: var(--f13); padding: 0 calc(var(--bh) * .3); }
+.azx .ax-sc b { font-size: var(--f17); }
+.azx .ax-tg { display: inline-block; padding: 0 calc(var(--u) * 7); border-radius: 99px; background: var(--tag); color: #fff8ea; font-size: var(--f13); font-weight: 700; line-height: 1.45; white-space: nowrap; }
+.azx .ax-tg.ax-of { background: #7b2f1c; }
+.azx .ax-tg.ax-fin { background: #8f2a10; }
+.azx .ax-hint { font-size: var(--f13); color: var(--ink); }
+.azx .ax-em { --eh: calc(var(--u) * 30); display: block; flex: none; width: calc(var(--eh) * var(--ew, .8)); height: var(--eh); object-fit: contain; object-position: center bottom; pointer-events: none; }
+.azx .ax-chev { display: block; flex: none; width: calc(var(--u) * 9); height: calc(var(--u) * 9); border: solid var(--ink); border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-2px, -2px); }
+
+/* ── 工坊和中央 ── */
+.azx .ax-fac { position: relative; display: grid; grid-template-columns: repeat(2, var(--ft)); gap: calc(var(--u) * 2); place-content: center; width: var(--fd); height: var(--fd); border-radius: 50%; background: url("azulx/img/disc.webp?v=@@AZULX_V@@") center / 100% 100% no-repeat; flex: none; transition: box-shadow .15s; }
+.azx .ax-fac .ax-t { --t: var(--ft); }
+.azx .ax-fac.ax-empty { opacity: .55; }
+.azx .ax-fac.ax-sel, .azx .ax-ctr.ax-sel { box-shadow: 0 0 0 calc(var(--u) * 3) var(--lit), 0 0 calc(var(--u) * 14) calc(var(--u) * 4) rgba(255, 185, 30, .8); }
+.azx .ax-tb { position: relative; display: block; }
+/* 按在磁磚外側一點也算：四個角的磁磚各自往外多 9px，往裡只到一半的間隙，不會蓋到旁邊那塊 */
+.azx .ax-fac .ax-tb::after { content: ""; position: absolute; inset: -1px; }
+.azx .ax-fac > .ax-tb:nth-child(1)::after { top: -9px; left: -9px; }
+.azx .ax-fac > .ax-tb:nth-child(2)::after { top: -9px; right: -9px; }
+.azx .ax-fac > .ax-tb:nth-child(3)::after { bottom: -9px; left: -9px; }
+.azx .ax-fac > .ax-tb:nth-child(4)::after { bottom: -9px; right: -9px; }
+.azx .ax-cg { position: relative; display: block; flex: none; }
+.azx .ax-cg.ax-tb::after { content: ""; position: absolute; inset: calc(var(--u) * -7) calc(var(--u) * -4); }
+.azx .ax-x { position: absolute; right: calc(var(--u) * -8); bottom: calc(var(--u) * -6); min-width: 20px; padding: 0 3px; border-radius: 99px; background: var(--xb); color: var(--xi); font-size: 13px; line-height: 20px; text-align: center; box-shadow: 0 0 0 1.5px #fff3d0; }
+.azx .ax-none { font-size: var(--f13); color: var(--ink2); }
+.azx .ax-ci { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; }
+
+/* ── 板子：準備區靠右、牆 5×5、地板 ── */
+.azx .ax-bd { display: flex; justify-content: center; align-items: flex-start; gap: calc(var(--u) * 8); }
+.azx .ax-lines { display: grid; gap: var(--gp); padding-left: var(--gut, 0px); }
+.azx .ax-ln { position: relative; display: flex; justify-content: flex-end; gap: var(--gp); width: calc(var(--t) * 5 + var(--gp) * 4); height: var(--t); }
+.azx .ax-s { position: relative; display: block; flex: none; width: var(--t); height: var(--t); background: url("azulx/img/slot.webp?v=@@AZULX_V@@") center / 100% 100% no-repeat; transition: box-shadow .15s, opacity .15s; }
+.azx .ax-s .ax-t { position: absolute; inset: 0; width: 100%; height: 100%; }
+.azx button.ax-ln { margin-left: calc(var(--gut, 0px) * -1); padding-left: var(--gut, 0px); width: calc(var(--t) * 5 + var(--gp) * 4 + var(--gut, 0px)); }
+.azx button.ax-ln::before { content: ""; position: absolute; inset: calc(var(--gp) / -2) 0; }
+.azx .ax-ln.ax-ok .ax-s { box-shadow: 0 0 0 calc(var(--u) * 2) var(--lit), 0 0 calc(var(--u) * 8) calc(var(--u) * 2) rgba(255, 185, 30, .85); border-radius: calc(var(--t) * .14); }
+.azx .ax-ln.ax-no { cursor: default; }
+.azx .ax-ln.ax-no .ax-s { opacity: .38; }
+.azx .ax-why { position: absolute; left: 0; top: 50%; z-index: 2; transform: translateY(-50%); padding: 0 calc(var(--u) * 7); border-radius: 99px; background: #fff8ea; border: 1px solid var(--line); color: var(--dark); font-size: var(--f13); line-height: 1.5; white-space: nowrap; }
+.azx .ax-why.ax-drop { background: #8f2a10; border-color: #8f2a10; color: #fff8ea; }
+.azx .ax-wall { display: grid; grid-template-columns: repeat(5, var(--t)); gap: var(--gp); padding: var(--gp); margin: calc(var(--gp) * -1); border-radius: calc(var(--u) * 5); background: var(--wallbg); box-shadow: 0 0 0 1px var(--line); }
+.azx .ax-w { position: relative; display: block; width: var(--t); height: var(--t); background: url("azulx/img/wall.webp?v=@@AZULX_V@@") center / 100% 100% no-repeat; }
+.azx .ax-w::after { content: ""; position: absolute; inset: 0; background: center / 100% 100% no-repeat; opacity: .25; filter: saturate(.85) brightness(1.1); }
+.azx .ax-w.ax-set::after { opacity: 1; filter: none; }
+.azx .ax-floor { display: flex; justify-content: center; gap: calc(var(--u) * 4); }
+.azx .ax-fc { display: grid; justify-items: center; gap: calc(var(--u) * 1); }
+.azx .ax-fs { position: relative; display: block; width: var(--ft2, var(--t)); height: var(--ft2, var(--t)); background: url("azulx/img/floor.webp?v=@@AZULX_V@@") center / 100% 100% no-repeat; }
+.azx .ax-fs .ax-t { position: absolute; inset: 0; width: 100%; height: 100%; }
+.azx .ax-fc small { font-size: var(--f13); line-height: 1.2; color: var(--warn); font-weight: 900; }
+.azx .ax-wait { font-size: var(--f15); color: var(--ink2); }
+
+/* ── 整頁 ── */
+.azx.ax-app { position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; padding: calc(var(--u) * 6) calc(var(--u) * 10) calc(var(--u) * 6); padding-left: max(calc(var(--u) * 10), env(safe-area-inset-left)); padding-right: max(calc(var(--u) * 10), env(safe-area-inset-right)); overflow: hidden; }
+.azx .ax-bg { position: absolute; inset: 0; z-index: -1; background: #f3e4c8 url("azulx/img/bg-phone.webp?v=@@AZULX_V@@") center / cover no-repeat; }
+.azx .ax-bg::after { content: ""; position: absolute; inset: 0; background: rgba(255, 248, 232, .28); }
+
+/* 手機：由上往下一欄，區塊之間留 8，其他玩家收成一列、點開再看 */
+.azx.ax-app.ph { --g: calc(var(--u) * 8); --fd: calc(var(--u) * 60); --ft: calc(var(--u) * 24); --t: calc(var(--u) * 28); --gut: calc(var(--u) * 34); gap: var(--g); align-items: center; }
+.azx.ax-app.ph > :not(.ax-bg) { width: min(100%, calc(var(--u) * 370)); }
+.azx.ax-app.ph .ax-top { display: flex; align-items: center; gap: calc(var(--u) * 6); height: calc(var(--u) * 44); }
+.azx.ax-app.ph .ax-title { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; justify-content: center; height: calc(var(--u) * 40); background: var(--paper); -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass); border: solid transparent; border-width: calc(var(--u) * 8); border-radius: calc(var(--u) * 8); border-image: var(--im-panel) 66 / calc(var(--u) * 20) stretch; font-size: max(20px, calc(var(--u) * 22)); font-weight: 900; letter-spacing: .1em; white-space: nowrap; }
+.azx.ax-app.ph .ax-title > span { margin-right: -.1em; }
+.azx.ax-app.ph .ax-mn { --bh: calc(var(--u) * 40); width: calc(var(--u) * 44); padding: 0; }
+.azx.ax-app.ph .ax-mn .ax-ic { height: calc(var(--u) * 16); }
+.azx.ax-app.ph .ax-now { display: flex; align-items: center; gap: calc(var(--u) * 8); min-height: calc(var(--u) * 36); }
+.azx.ax-app.ph .ax-now .ax-chip, .azx.ax-app.ph .ax-now .ax-turn { --bh: calc(var(--u) * 34); }
+.azx.ax-app.ph .ax-now .ax-hint { flex: 1; min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.4; }
+.azx.ax-app.ph .ax-main { display: flex; flex-direction: column; gap: var(--g); flex: 1 1 auto; }
+.azx.ax-app.ph .ax-mkt { display: flex; flex-direction: column; align-items: center; gap: var(--g); }
+.azx.ax-app.ph .ax-facs { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--u) * 6) calc(var(--u) * 10); width: calc(var(--fd) * var(--per) + var(--u) * 10 * (var(--per) - 1)); max-width: 100%; }
+.azx.ax-app.ph .ax-ctr { display: flex; align-items: center; gap: calc(var(--u) * 10); width: 100%; height: calc(var(--u) * 46); padding: 0 calc(var(--u) * 6); background: var(--paper); -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass); border: solid transparent; border-width: calc(var(--u) * 6); border-radius: calc(var(--u) * 8); border-image: var(--im-panel) 66 / calc(var(--u) * 20) stretch; }
+.azx.ax-app.ph .ax-cl { flex: none; font-size: var(--f15); font-weight: 900; }
+.azx.ax-app.ph .ax-ci { flex: 1; gap: calc(var(--u) * 14); flex-wrap: nowrap; justify-content: flex-start; }
+.azx.ax-app.ph .ax-ctr .ax-t { --t: calc(var(--u) * 28); }
+.azx.ax-app.ph .ax-opps { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: calc(var(--u) * 6); }
+.azx.ax-app.ph .ax-op { display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 5); min-height: max(44px, calc(var(--u) * 44)); border-width: calc(var(--u) * 5); border-image-width: calc(var(--u) * 16); padding: 0 calc(var(--u) * 4); }
+.azx.ax-app.ph .ax-on { display: grid; justify-items: center; min-width: 0; line-height: 1.2; }
+.azx.ax-app.ph .ax-op .ax-nm { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--f15); }
+.azx.ax-app.ph .ax-op .ax-tg { line-height: 1.3; }
+.azx.ax-app.ph .ax-k3 .ax-op .ax-chev { display: none; }
+.azx.ax-app.ph .ax-op .ax-em { --eh: calc(var(--u) * 34); --ew: .7; margin: 0 calc(var(--u) * -3) 0 calc(var(--u) * -2); }
+.azx.ax-app.ph .ax-op .ax-sc, .azx.ax-dark.ax-app.ph .ax-op .ax-sc { height: auto; padding: 0; border: 0; background: none; color: #7a4b00; }
+.azx.ax-app.ph .ax-op .ax-sc > span { margin: 0; }
+.azx.ax-dark.ax-app.ph .ax-op .ax-sc { color: var(--gold); }
+.azx.ax-app.ph .ax-op .ax-sc b { font-size: max(17px, calc(var(--u) * 18)); color: inherit; }
+.azx.ax-app.ph .ax-me { display: flex; flex-direction: column; gap: calc(var(--u) * 7); padding: 0 calc(var(--u) * 2) calc(var(--u) * 1); }
+.azx.ax-app.ph .ax-me > .ax-fl { left: calc(var(--u) * -12); top: calc(var(--u) * -12); width: calc(var(--u) * 44); }
+.azx.ax-app.ph .ax-mh { display: flex; align-items: center; gap: calc(var(--u) * 6); height: calc(var(--u) * 30); padding-left: calc(var(--u) * 24); }
+.azx.ax-app.ph .ax-mh .ax-em { --eh: calc(var(--u) * 30); margin-right: calc(var(--u) * -2); }
+.azx.ax-app.ph .ax-mh h2 { font-size: max(17px, calc(var(--u) * 19)); font-weight: 900; letter-spacing: .06em; margin-right: auto; }
+.azx.ax-app.ph .ax-mh .ax-b3 { margin: -8px 0; }
+.azx.ax-app.ph .ax-me .ax-floor { --ft2: calc(var(--u) * 30); gap: calc(var(--u) * 6); }
+.azx.ax-app.ph .ax-acts { display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 8); min-height: max(44px, calc(var(--u) * 44)); }
+.azx.ax-app.ph .ax-acts .ax-b { --bh: max(44px, calc(var(--u) * 44)); font-size: var(--f15); }
+.azx.ax-app.ph .ax-acts .ax-b1 { flex: 1 1 auto; border-width: 0 calc(var(--bh) * .6); }
+.azx.ax-app.ph .ax-acts .ax-b2 { border-width: 0 calc(var(--bh) * .56); min-width: 0; }
+
+/* 電腦：上面標題列、左邊工坊圍著中央、右邊我的板子、下面其他玩家 */
+@media (min-width: 1000px) and (min-height: 560px) {
+  .azx .ax-bg { background-image: url("azulx/img/bg-desk.webp?v=@@AZULX_V@@"); }
+}
+.azx.ax-app.dk { --fd: calc(var(--u) * 112); --ft: calc(var(--u) * 36); --t: calc(var(--u) * 46); --gp: calc(var(--u) * 4); --gut: calc(var(--u) * 14); --f13: max(13px, calc(var(--u) * 14)); --f15: max(15px, calc(var(--u) * 17)); --f17: max(16px, calc(var(--u) * 20));
+  height: 100vh; height: 100dvh; display: grid; grid-template-rows: calc(var(--u) * 54) minmax(0, 1fr) calc(var(--u) * 132); gap: calc(var(--u) * 8); justify-items: center; padding: calc(var(--u) * 6) calc(var(--u) * 16) calc(var(--u) * 8); }
+.azx.ax-app.dk > :not(.ax-bg) { width: min(100%, calc(var(--u) * 1248)); }
+.azx.ax-app.dk .ax-top { display: flex; align-items: center; gap: calc(var(--u) * 14); padding: 0 calc(var(--u) * 82); }
+.azx.ax-app.dk .ax-title { position: relative; flex: 0 0 calc(var(--u) * 500); display: flex; align-items: center; justify-content: center; height: calc(var(--u) * 52); background: var(--paper); -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass); border: solid transparent; border-width: calc(var(--u) * 10); border-radius: calc(var(--u) * 9); border-image: var(--im-panel) 66 / calc(var(--u) * 26) stretch; font-size: calc(var(--u) * 34); font-weight: 900; letter-spacing: .14em; }
+.azx.ax-app.dk .ax-title > span { margin-right: -.14em; }
+.azx.ax-app.dk .ax-stat { flex: 1; display: flex; align-items: center; justify-content: flex-end; gap: calc(var(--u) * 12); }
+.azx.ax-app.dk .ax-chip, .azx.ax-app.dk .ax-turn { --bh: calc(var(--u) * 40); }
+.azx.ax-app.dk .ax-turn { font-size: var(--f17); }
+.azx.ax-app.dk .ax-ic { height: calc(var(--u) * 24); }
+.azx.ax-app.dk .ax-mn .ax-ic { height: calc(var(--u) * 16); }
+.azx.ax-app.dk .ax-main { display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--u) * 600); gap: calc(var(--u) * 14); align-items: center; padding: 0 calc(var(--u) * 82); min-height: 0; }
+.azx.ax-app.dk .ax-mkt { display: grid; justify-items: center; align-content: center; gap: calc(var(--u) * 6); min-height: 0; }
+.azx.ax-app.dk .ax-mkt .ax-hint { --bh: calc(var(--u) * 36); display: flex; align-items: center; justify-content: center; max-width: 100%; height: var(--bh); padding: 0 calc(var(--u) * 16); background: var(--chip); border: solid transparent; border-width: calc(var(--bh) * .2); border-radius: calc(var(--bh) * .24); border-image: var(--im-panel) 66 / calc(var(--bh) * .46) stretch; font-size: var(--f13); }
+.azx.ax-app.dk .ax-mkt .ax-hint > span { display: block; max-width: calc(var(--u) * 440); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.azx.ax-app.dk .ax-facs { position: relative; width: calc(var(--u) * 462); height: calc(var(--u) * 462); --r: calc(var(--u) * 175); }
+.azx.ax-app.dk .ax-facs.ax-f7 { --r: calc(var(--u) * 172); }
+.azx.ax-app.dk .ax-facs.ax-f5 { --r: calc(var(--u) * 168); }
+.azx.ax-app.dk .ax-fac { position: absolute; left: 50%; top: 50%; --a: calc(360deg / var(--n) * var(--i)); margin: calc(var(--fd) / -2) 0 0 calc(var(--fd) / -2); transform: rotate(var(--a)) translateY(calc(var(--r) * -1)) rotate(calc(var(--a) * -1)); }
+.azx.ax-app.dk .ax-ctr { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: calc(var(--u) * 226); height: calc(var(--u) * 226); margin: calc(var(--u) * -113) 0 0 calc(var(--u) * -113); border-radius: 50%; background: url("azulx/img/disc.webp?v=@@AZULX_V@@") center / 100% 100% no-repeat; }
+.azx.ax-app.dk .ax-cl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.azx.ax-app.dk .ax-ci { display: grid; grid-template-columns: repeat(3, auto); gap: calc(var(--u) * 14) calc(var(--u) * 14); }
+.azx.ax-app.dk .ax-ctr .ax-t { --t: calc(var(--u) * 42); }
+.azx.ax-app.dk .ax-me { display: flex; flex-direction: column; gap: calc(var(--u) * 10); padding: calc(var(--u) * 4) calc(var(--u) * 12) calc(var(--u) * 6); }
+.azx.ax-app.dk .ax-me > .ax-fl { left: calc(var(--u) * -14); top: calc(var(--u) * -14); width: calc(var(--u) * 62); }
+.azx.ax-app.dk .ax-mh { display: flex; align-items: center; height: calc(var(--u) * 42); padding-left: calc(var(--u) * 46); }
+.azx.ax-app.dk .ax-mh .ax-em { --eh: calc(var(--u) * 40); margin-right: calc(var(--u) * 8); }
+.azx.ax-app.dk .ax-mh h2 { margin-right: auto; font-size: calc(var(--u) * 26); font-weight: 900; letter-spacing: .1em; }
+.azx.ax-app.dk .ax-mh .ax-sc { --bh: calc(var(--u) * 40); font-size: var(--f15); }
+.azx.ax-app.dk .ax-mh .ax-sc b { font-size: calc(var(--u) * 26); }
+.azx.ax-app.dk .ax-me .ax-bd { gap: calc(var(--u) * 18); }
+.azx.ax-app.dk .ax-me .ax-floor { --ft2: calc(var(--u) * 46); gap: calc(var(--u) * 8); margin-top: calc(var(--u) * 4); }
+.azx.ax-app.dk .ax-acts { display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 10); min-height: max(44px, calc(var(--u) * 48)); }
+.azx.ax-app.dk .ax-acts .ax-b { --bh: max(44px, calc(var(--u) * 48)); }
+.azx.ax-app.dk .ax-acts .ax-b2 { font-size: var(--f15); }
+.azx.ax-app.dk .ax-acts .ax-b1 { font-size: max(16px, calc(var(--u) * 18)); }
+.azx.ax-app.dk .ax-acts .ax-wait { flex: 1; text-align: center; }
+.azx.ax-app.dk .ax-opps { display: flex; justify-content: center; gap: calc(var(--u) * 14); }
+.azx.ax-app.dk .ax-op { flex: 0 1 calc(var(--u) * 406); min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: calc(var(--u) * 10); padding: 0 calc(var(--u) * 10) 0 calc(var(--u) * 64); }
+.azx.ax-app.dk .ax-op > .ax-emb { --eh: calc(var(--u) * 92); position: absolute; left: calc(var(--u) * 6); top: 50%; width: calc(var(--u) * 52); object-position: center; transform: translateY(-50%); }
+.azx.ax-app.dk .ax-oi { display: grid; grid-template-columns: auto auto; justify-content: start; justify-items: start; align-items: center; gap: calc(var(--u) * 5) calc(var(--u) * 6); min-width: 0; }
+.azx.ax-app.dk .ax-oi > .ax-on, .azx.ax-app.dk .ax-oi > .ax-fn { grid-column: 1 / -1; }
+.azx.ax-app.dk .ax-on { display: flex; align-items: center; gap: calc(var(--u) * 6); max-width: 100%; }
+.azx.ax-app.dk .ax-op .ax-nm { font-size: calc(var(--u) * 22); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.azx.ax-app.dk .ax-op .ax-sc { --bh: calc(var(--u) * 30); }
+.azx.ax-app.dk .ax-fn { font-size: var(--f13); color: var(--ink2); white-space: nowrap; }
+.azx .ax-mini { --t: calc(var(--u) * 17); --gp: calc(var(--u) * 2); --gut: 0px; gap: calc(var(--u) * 10); flex: none; }
+
+/* ── 浮層 ── */
+.azx.ax-layer { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 12px; }
+.azx .ax-veil { position: absolute; inset: 0; width: 100%; height: 100%; background: rgba(58, 38, 16, .5); animation: axFade .2s; }
+.azx .ax-dlg { display: grid; grid-template-rows: auto minmax(0, 1fr); width: min(calc(var(--u) * 560), 100%); max-height: min(88dvh, 820px); border-width: 14px; border-image-width: 30px; background: var(--dlg); box-shadow: 0 12px 34px rgba(58, 38, 16, .45); animation: axPop .2s ease-out; ; -webkit-backdrop-filter: blur(10px) saturate(1.1); backdrop-filter: blur(10px) saturate(1.1)}
+.azx.ax-layer.ph { place-items: end center; padding: 0; }
+.azx.ax-layer.ph .ax-dlg { width: min(100%, 620px); max-height: 86dvh; padding-bottom: max(6px, env(safe-area-inset-bottom)); animation: axUp .26s ease-out; }
+.azx .ax-dh { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 4px 8px 10px; }
+.azx .ax-dh h3 { font-size: max(19px, calc(var(--u) * 21)); font-weight: 900; letter-spacing: .06em; outline: none; }
+.azx .ax-xb { position: relative; width: 44px; height: 44px; flex: none; }
+.azx .ax-xb i::before, .azx .ax-xb i::after { content: ""; position: absolute; left: 12px; right: 12px; top: 21px; height: 2.5px; border-radius: 2px; background: var(--ink); transform: rotate(45deg); }
+.azx .ax-xb i::after { transform: rotate(-45deg); }
+.azx .ax-db { overflow: auto; padding: 0 10px 8px; font-size: var(--f15); line-height: 1.7; -webkit-overflow-scrolling: touch; }
+.azx .ax-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 50px; padding: 4px 6px; border-top: 1px solid rgba(201, 162, 90, .6); font-size: var(--f15); }
+.azx .ax-row > span { flex: 1; }
+.azx .ax-row .ax-ic { width: 30px; height: 30px; object-fit: contain; }
+.azx .ax-row em { color: var(--ink2); font-size: var(--f13); }
+.azx .ax-ru h4 { margin: 12px 0 4px; font-size: var(--f17); font-weight: 900; }
+.azx .ax-ru h4:first-child { margin-top: 0; }
+.azx .ax-ru ol, .azx .ax-ru ul { padding-left: 1.4em; } .azx .ax-ru ol { list-style: decimal; } .azx .ax-ru ul { list-style: disc; }
+.azx .ax-ru li { margin: 4px 0; }
+.azx .ax-lg { padding-left: 0; } .azx .ax-lg li { padding: 6px 2px; border-top: 1px solid rgba(201, 162, 90, .5); }
+.azx .ax-da { display: flex; justify-content: center; gap: 12px; margin-top: 16px; }
+.azx .ax-od { display: grid; justify-items: center; gap: 12px; --t: min(34px, calc((100vw - 110px) / 10)); --gp: 3px; --gut: 0px; padding-bottom: 6px; }
+.azx .ax-oh { display: flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.azx .ax-oh small { font-size: var(--f13); color: var(--ink2); }
+.azx .ax-od .ax-floor { --ft2: 34px; }
+
+/* ── 開場、最後排名（暫時的版面）── */
+.azx.ax-app.ax-intro { display: grid; place-items: center; height: auto; min-height: 100dvh; grid-template-rows: none; }
+.azx.ax-app.ax-intro > .ax-mn { position: absolute; right: 12px; top: 10px; width: auto; }
+/* 開場：面板固定寬度置中，選單在面板上方，不壓到面板 */
+.azx.ax-app.ax-intro { padding-top: 64px; padding-bottom: 20px; }
+.azx.ax-app.ax-intro > .ax-in { width: min(100%, 560px); }
+.azx.ax-app.ax-intro .ax-wr h1 { font-size: max(28px, calc(var(--u) * 32)); text-shadow: 0 1px 3px rgba(0, 0, 0, .55); }
+.azx.ax-app.ax-intro .ax-row5 { --t: 40px; }
+.azx .ax-in { display: grid; justify-items: center; gap: calc(var(--u) * 12); width: min(100%, 520px); padding: calc(var(--u) * 14) calc(var(--u) * 12); text-align: center; }
+.azx .ax-wr { position: relative; display: grid; place-items: center; }
+.azx .ax-wr img { width: min(72vw, 300px); height: auto; }
+.azx .ax-wr h1 { position: absolute; font-size: max(26px, calc(var(--u) * 30)); font-weight: 900; letter-spacing: .1em; }
+.azx .ax-row5 { display: flex; gap: 8px; --t: 36px; }
+.azx .ax-q { font-size: var(--f17); } .azx .ax-wn, .azx .ax-cdn { font-size: var(--f15); color: var(--ink2); }
+.azx .ax-rdy { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 14px; } .azx .ax-rdy li { display: grid; } .azx .ax-rdy small { font-size: var(--f13); color: var(--ink2); } .azx .ax-rdy .ax-okk small { color: var(--good); }
+.azx .ax-ft { display: flex; gap: 18px; } .azx .ax-ft button { min-height: 44px; padding: 0 8px; text-decoration: underline; text-underline-offset: 3px; font-size: var(--f15); }
+.azx .ax-oh .ax-em { --eh: 36px; }
+
+/* ── 最後一輪、飛行中的磁磚 ── */
+.azx .ax-rd.ax-lastr { color: var(--warn); font-weight: 900; box-shadow: 0 0 calc(var(--u) * 10) rgba(255, 120, 60, .45); }
+.azx.ax-fx { position: fixed; inset: 0; z-index: 80; pointer-events: none; }
+.azx.ax-fx .ax-t { position: fixed; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .35)); }
+
+/* ── 這一輪結束 ── */
+.azx .ax-rn5 { display: grid; place-items: center; flex: none; width: calc(var(--t) * .95); height: calc(var(--t) * .78); margin-right: auto; border-radius: 99px; background: var(--chip); box-shadow: 0 0 0 1px var(--line); font-size: var(--f13); font-weight: 900; line-height: 1; }
+.azx .ax-sbd .ax-ln { width: calc(var(--t) * 5.95 + var(--gp) * 5); }
+.azx .ax-ln.ax-done .ax-s { box-shadow: 0 0 0 calc(var(--u) * 2) var(--lit), 0 0 calc(var(--u) * 8) rgba(255, 185, 30, .7); border-radius: calc(var(--t) * .14); }
+.azx .ax-w.ax-new { box-shadow: 0 0 0 calc(var(--u) * 2) var(--lit), 0 0 calc(var(--u) * 10) calc(var(--u) * 2) rgba(255, 185, 30, .8); border-radius: calc(var(--t) * .12); z-index: 1; }
+.azx .ax-gt { position: absolute; z-index: 2; right: -38%; top: -34%; min-width: 30px; padding: 0 5px; border-radius: 6px; background: linear-gradient(180deg, #ffe763, #ffc41f); box-shadow: 0 0 0 1px #8a5a00; color: #3a2610; font-size: 13px; font-weight: 900; line-height: 20px; text-align: center; white-space: nowrap; }
+.azx .ax-sh { display: flex; align-items: center; justify-content: center; }
+.azx .ax-sh > span { --bh: calc(var(--u) * 30); display: inline-flex; align-items: center; gap: .3em; height: var(--bh); padding: 0 calc(var(--u) * 18); border-radius: 99px; background: var(--chip); box-shadow: 0 0 0 1px var(--line); font-size: var(--f15); font-weight: 900; }
+.azx .ax-neg { color: var(--warn); }
+.azx .ax-fc.ax-hit .ax-fs { box-shadow: 0 0 0 calc(var(--u) * 2) #e0603a; border-radius: calc(var(--t) * .12); }
+.azx .ax-sban { display: flex; justify-content: center; outline: none; }
+.azx .ax-sban > span { --bh: calc(var(--u) * 42); display: inline-flex; align-items: center; height: var(--bh); padding: 0 calc(var(--u) * 30); border-radius: calc(var(--u) * 8); background: var(--chip); box-shadow: 0 0 0 1px var(--line); font-size: max(20px, calc(var(--u) * 24)); font-weight: 900; letter-spacing: .1em; }
+.azx .ax-sscore { display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 8); }
+.azx .ax-sscore .ax-big { --bh: calc(var(--u) * 38); font-size: var(--f15); }
+.azx .ax-sscore .ax-big b { font-size: max(20px, calc(var(--u) * 24)); }
+.azx .ax-sscore .ax-gold { background: linear-gradient(180deg, #ffe763, #ffc41f); color: var(--dark); }
+.azx .ax-sscore .ax-dlt { --bh: calc(var(--u) * 32); }
+.azx .ax-sscore .ax-dlt b { font-size: var(--f17); color: #1f6b2c; }
+.azx .ax-sscore .ax-dlt.ax-neg b { color: var(--warn); }
+.azx .ax-arr { position: relative; display: block; flex: none; width: calc(var(--u) * 22); height: 2px; background: var(--ink); }
+.azx .ax-arr::after { content: ""; position: absolute; right: 0; top: 50%; width: calc(var(--u) * 8); height: calc(var(--u) * 8); border: solid var(--ink); border-width: 2px 2px 0 0; transform: translateY(-50%) rotate(45deg); }
+.azx .ax-tot { display: grid; gap: calc(var(--u) * 2); padding: calc(var(--u) * 6) calc(var(--u) * 14); }
+.azx .ax-tot > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-height: calc(var(--u) * 26); padding: calc(var(--u) * 2) 0; border-bottom: 1px solid rgba(201, 162, 90, .45); }
+.azx .ax-tot dt { font-size: var(--f15); }
+.azx .ax-tot dd { margin: 0; font-size: var(--f17); font-weight: 900; }
+.azx .ax-tot dd small { font-size: var(--f13); font-weight: 700; color: var(--ink2); margin-right: .4em; }
+.azx .ax-tot .ax-all { border-bottom: 0; margin-top: calc(var(--u) * 2); padding: calc(var(--u) * 4) calc(var(--u) * 10); border-radius: calc(var(--u) * 8); background: var(--first); }
+.azx .ax-tot .ax-all dt, .azx .ax-tot .ax-all dd { font-size: max(17px, calc(var(--u) * 19)); font-weight: 900; }
+.azx .ax-clamp { font-size: var(--f13); color: var(--ink2); }
+.azx .ax-oth { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--u) * 4) calc(var(--u) * 14); }
+.azx .ax-oth li { display: flex; align-items: center; gap: calc(var(--u) * 4); font-size: var(--f13); }
+.azx .ax-oth .ax-em { --eh: calc(var(--u) * 24); --ew: .7; }
+.azx .ax-oth .ax-nm { font-size: var(--f15); }
+.azx .ax-oth .ax-dv { font-weight: 900; font-size: var(--f15); }
+.azx .ax-oth small { color: var(--ink2); font-size: var(--f13); }
+.azx .ax-sft { display: grid; justify-items: center; gap: calc(var(--u) * 6); }
+.azx .ax-nxt { font-size: var(--f13); color: var(--ink2); text-align: center; }
+.azx .ax-sft .ax-b1 { min-width: min(100%, calc(var(--u) * 260)); }
+/* 手機：由上往下 */
+.azx.ax-app.ph.ax-sum { overflow: visible; }
+.azx.ax-app.ph.ax-sum .ax-main { gap: calc(var(--u) * 6); }
+.azx.ax-app.ph.ax-sum { gap: calc(var(--u) * 6); }
+.azx.ax-app.ph .ax-sban > span { --bh: calc(var(--u) * 38); font-size: max(19px, calc(var(--u) * 22)); }
+.azx.ax-app.ph .ax-sscore .ax-big { --bh: calc(var(--u) * 36); }
+.azx.ax-app.ph .ax-oth small { display: none; }
+.azx.ax-app.ph .ax-sum .ax-tot > div, .azx.ax-app.ph.ax-sum .ax-tot > div { min-height: calc(var(--u) * 22); padding: 0; }
+.azx.ax-app.ph.ax-sum .ax-tot .ax-all { padding: calc(var(--u) * 2) calc(var(--u) * 10); }
+.azx.ax-app.ph .ax-sfl .ax-sh > span { --bh: calc(var(--u) * 26); }
+.azx.ax-app.ph .ax-sme { display: grid; gap: calc(var(--u) * 6); padding: 0 calc(var(--u) * 2) calc(var(--u) * 2); }
+.azx.ax-app.ph .ax-sme > .ax-fl { left: calc(var(--u) * -12); top: calc(var(--u) * -12); width: calc(var(--u) * 44); }
+.azx.ax-app.ph .ax-sme .ax-mh { display: flex; align-items: center; gap: calc(var(--u) * 6); height: calc(var(--u) * 26); padding-left: calc(var(--u) * 24); }
+.azx.ax-app.ph .ax-sme .ax-mh .ax-em { --eh: calc(var(--u) * 26); }
+.azx.ax-app.ph .ax-sme h2 { font-size: max(17px, calc(var(--u) * 18)); font-weight: 900; letter-spacing: .06em; }
+.azx.ax-app.ph .ax-sbd { --t: calc(var(--u) * 27); --gut: 0px; gap: calc(var(--u) * 10); }
+.azx.ax-app.ph .ax-sfl { display: grid; gap: calc(var(--u) * 4); padding: calc(var(--u) * 2) 0; border-width: calc(var(--u) * 6); }
+.azx.ax-app.ph .ax-sfl .ax-floor { --ft2: calc(var(--u) * 27); gap: calc(var(--u) * 6); }
+.azx.ax-app.ph .ax-sum .ax-tot, .azx.ax-app.ph.ax-sum .ax-tot { border-width: calc(var(--u) * 6); }
+.azx.ax-app.ph.ax-sum .ax-sft .ax-b1 { --bh: max(44px, calc(var(--u) * 46)); }
+/* 電腦：左邊是板子和地板，右邊是分數、合計、其他玩家 */
+.azx.ax-app.dk.ax-sum .ax-main { grid-template-columns: minmax(0, 1fr) calc(var(--u) * 470); align-items: stretch; gap: calc(var(--u) * 18); }
+.azx.ax-app.dk .ax-sl { display: grid; align-content: center; gap: calc(var(--u) * 12); min-height: 0; }
+.azx.ax-app.dk .ax-sme { display: grid; gap: calc(var(--u) * 8); padding: calc(var(--u) * 4) calc(var(--u) * 14) calc(var(--u) * 10); }
+.azx.ax-app.dk .ax-sme > .ax-fl { left: calc(var(--u) * -14); top: calc(var(--u) * -14); width: calc(var(--u) * 62); }
+.azx.ax-app.dk .ax-sme .ax-mh { display: flex; align-items: center; gap: calc(var(--u) * 8); height: calc(var(--u) * 40); padding-left: calc(var(--u) * 46); }
+.azx.ax-app.dk .ax-sme .ax-mh .ax-em { --eh: calc(var(--u) * 38); }
+.azx.ax-app.dk .ax-sme h2 { font-size: calc(var(--u) * 24); font-weight: 900; letter-spacing: .1em; }
+.azx.ax-app.dk .ax-sbd { --t: calc(var(--u) * 44); --gut: 0px; gap: calc(var(--u) * 22); }
+.azx.ax-app.dk .ax-sfl { display: grid; gap: calc(var(--u) * 8); padding: calc(var(--u) * 6) 0; }
+.azx.ax-app.dk .ax-sfl .ax-floor { --ft2: calc(var(--u) * 44); gap: calc(var(--u) * 8); }
+.azx.ax-app.dk .ax-sr { display: grid; align-content: center; gap: calc(var(--u) * 16); padding: calc(var(--u) * 16) calc(var(--u) * 18); }
+.azx.ax-app.dk .ax-sr .ax-tot { padding: 0; }
+.azx.ax-app.dk .ax-sr .ax-oth { justify-content: flex-start; }
+.azx.ax-app.dk.ax-sum .ax-sft .ax-b1 { --bh: max(44px, calc(var(--u) * 50)); }
+
+/* ── 遊戲結束：排名、我的最後加分 ── */
+.azx.ax-app.ax-end { height: auto; min-height: 100vh; min-height: 100dvh; overflow: visible; }
+.azx.ax-app.ax-end .ax-main { display: grid; gap: calc(var(--u) * 12); align-content: start; }
+.azx .ax-res { display: grid; justify-items: center; gap: calc(var(--u) * 10); padding: calc(var(--u) * 12) calc(var(--u) * 10) calc(var(--u) * 14); text-align: center; }
+.azx .ax-res h2 { font-size: max(22px, calc(var(--u) * 26)); font-weight: 900; letter-spacing: .04em; outline: none; }
+.azx .ax-sub { font-size: var(--f15); color: var(--ink2); }
+.azx .ax-medal { width: calc(var(--u) * 96); height: auto; margin-bottom: calc(var(--u) * -4); }
+.azx .ax-rank { display: grid; gap: calc(var(--u) * 8); width: 100%; }
+.azx .ax-rank li { display: flex; align-items: center; gap: calc(var(--u) * 8); min-height: calc(var(--u) * 56); padding: calc(var(--u) * 6) calc(var(--u) * 10); border-radius: calc(var(--u) * 8); background: var(--rowbg); box-shadow: 0 0 0 1px var(--line); text-align: left; }
+.azx .ax-rank .ax-fst { background: var(--first); box-shadow: 0 0 0 calc(var(--u) * 2) var(--lit); }
+.azx .ax-rank .ax-mine .ax-nm { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+.azx .ax-plc { display: grid; place-items: center; flex: none; width: calc(var(--u) * 30); height: calc(var(--u) * 30); border-radius: 50%; background: var(--chip); box-shadow: 0 0 0 1px var(--line); font-size: var(--f17); font-weight: 900; }
+.azx .ax-fst .ax-plc { background: linear-gradient(180deg, #ffe763, #ffc41f); color: #3a2610; }
+.azx .ax-rank .ax-em { --eh: calc(var(--u) * 40); --ew: .7; }
+.azx .ax-rnm { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.azx.ax-app .ax-rnm .ax-on { display: flex; flex-wrap: wrap; align-items: center; justify-items: start; gap: 4px 6px; line-height: 1.3; }
+.azx .ax-rnm .ax-nm { font-size: var(--f17); }
+.azx .ax-rnm small { font-size: var(--f13); color: var(--ink2); }
+.azx .ax-rank .ax-sc { --bh: calc(var(--u) * 34); font-size: var(--f13); }
+.azx .ax-rank .ax-sc b { font-size: max(18px, calc(var(--u) * 20)); }
+.azx .ax-note { font-size: var(--f13); color: var(--ink2); }
+.azx .ax-res .ax-da { margin-top: calc(var(--u) * 4); flex-wrap: wrap; }
+.azx .ax-bon { display: grid; justify-items: center; gap: calc(var(--u) * 10); padding: calc(var(--u) * 10) calc(var(--u) * 10) calc(var(--u) * 12); }
+.azx .ax-bwall { --t: calc(var(--u) * 30); }
+.azx .ax-w.ax-bon { box-shadow: 0 0 0 calc(var(--u) * 2) var(--lit), 0 0 calc(var(--u) * 8) rgba(255, 185, 30, .7); border-radius: calc(var(--t) * .12); }
+.azx .ax-bon .ax-tot { width: 100%; padding: 0 calc(var(--u) * 4); }
+.azx.ax-app.ph.ax-end .ax-main > * { width: 100%; }
+.azx.ax-app.dk.ax-end { display: grid; grid-template-rows: calc(var(--u) * 54) auto; align-content: start; }
+.azx.ax-app.dk.ax-end .ax-main { grid-template-columns: minmax(0, calc(var(--u) * 640)) calc(var(--u) * 420); justify-content: center; align-items: start; gap: calc(var(--u) * 20); padding: calc(var(--u) * 10) 0 calc(var(--u) * 20); }
+.azx.ax-app.dk .ax-bwall { --t: calc(var(--u) * 40); }
+
+/* ── 深色版（預設）：琥珀暮色的石造工坊。根元素加 ax-dark；選單可以切回淺色（view.js 存在這台裝置上）。
+   按鈕、黃色牌子、磁磚都是同一套圖，字維持深色；準備區和地板的空格先把淺色圖壓暗，等深色素材補上再換 ── */
+.azx.ax-dark { --glass: blur(2.5px) brightness(.84) saturate(1.3); --ink: #fbf0d8; --ink2: #e0cba4; --paper: rgba(30, 20, 12, .1); --warn: #ffb49c; --chip: #2e2014; --dlg: rgba(34, 23, 14, .84); --tag: #7a6248; --xb: #fff3d0; --xi: #3a2610; --rowbg: rgba(255, 240, 210, .08); --first: rgba(255, 196, 40, .24); --focus: #9cc7ff; --good: #9be3a8; --wallbg: rgba(201, 162, 90, .28); }
+.azx.ax-dark .ax-bg { background-color: #2c1f14; background-image: url("azulx/img/bg-phone-dark.webp?v=@@AZULX_V@@"); }
+.azx.ax-dark .ax-bg::after { background: none; }
+@media (min-width: 1000px) and (min-height: 560px) { .azx.ax-dark .ax-bg { background-image: url("azulx/img/bg-desk-dark.webp?v=@@AZULX_V@@"); } }
+/* 深色素材（tools/azulx_art.py 的 04_dark）：九宮格的切線照輸出的尺寸寫——d-pri 360×127 兩端花飾 92、d-sec 330×97 角 28、d-chip／d-chipg 330×99 尖角 44、
+   d-bar 330×53 兩端花 56、d-pill 260×88 圓頭 44、d-title 1100×133 兩端百合 280 */
+.azx.ax-dark { --im-dpri: url("azulx/img/d-pri.webp?v=@@AZULX_V@@"); --im-dsec: url("azulx/img/d-sec.webp?v=@@AZULX_V@@"); --im-dchip: url("azulx/img/d-chip.webp?v=@@AZULX_V@@"); --im-dchipg: url("azulx/img/d-chipg.webp?v=@@AZULX_V@@"); --gold: #ffd56b; }
+.azx.ax-dark .ax-s { background-image: url("azulx/img/d-slot.webp?v=@@AZULX_V@@"); }
+.azx.ax-dark .ax-fs { background-image: url("azulx/img/d-floor.webp?v=@@AZULX_V@@"); }
+.azx.ax-dark .ax-w { background-image: url("azulx/img/d-wall.webp?v=@@AZULX_V@@"); }
+.azx.ax-dark .ax-w::after { opacity: .3; filter: saturate(.8) brightness(1.15); }
+.azx.ax-dark .ax-w.ax-set::after { opacity: 1; filter: none; }
+.azx.ax-dark .ax-wall { background: rgba(20, 13, 7, .55); }
+.azx.ax-dark .ax-fac { background-image: url("azulx/img/d-disc.webp?v=@@AZULX_V@@"); }
+.azx.ax-dark.ax-app.dk .ax-ctr { background-image: url("azulx/img/d-ctr.webp?v=@@AZULX_V@@"); }
+/* 牌子：第幾輪、倒數、分數用深色六角；輪到你用亮金六角；選單用深色八角 */
+.azx.ax-dark .ax-chip, .azx.ax-dark .ax-turn, .azx.ax-dark .ax-sc { background: none; border-radius: 0; padding: 0 calc(var(--bh) * .08); border-width: 0 calc(var(--bh) * .44); border-image: var(--im-dchip) 0 44 fill / 0 calc(var(--bh) * .444) stretch; color: var(--ink); }
+.azx.ax-dark .ax-turn.ax-mine { border-image-source: var(--im-dchipg); color: var(--dark); }
+.azx.ax-dark .ax-sc b { color: var(--gold); }
+.azx.ax-dark .ax-mn { border-width: 0 calc(var(--bh) * .29); border-image: var(--im-dsec) 0 28 fill / 0 calc(var(--bh) * .289) stretch; }
+.azx.ax-dark.ax-app.ph .ax-mn { padding: 0; }
+.azx.ax-dark .ax-ck.ax-low { color: #ffb49c; }
+/* 提示：兩端有金色小花的橫條 */
+.azx.ax-dark.ax-app.dk .ax-mkt .ax-hint { background: none; border-radius: 0; padding: 0 calc(var(--u) * 6); border-width: 0 calc(var(--bh) * 1.06); border-image: url("azulx/img/d-bar.webp?v=@@AZULX_V@@") 0 56 fill / 0 calc(var(--bh) * 1.057) stretch; }
+/* 「電腦」標籤：深色膠囊 */
+.azx.ax-dark .ax-tg:not(.ax-of):not(.ax-fin) { background: none; border-radius: 0; padding: 0 calc(var(--u) * 1); border: solid transparent; border-width: 0 .72em; border-image: url("azulx/img/d-pill.webp?v=@@AZULX_V@@") 0 44 fill / 0 .73em stretch; color: var(--ink); }
+/* 按鈕：主要按鈕是兩端有花的琥珀八角，次要按鈕是深色八角 */
+.azx.ax-dark .ax-b1 { border-width: 0 calc(var(--bh) * .72); border-image: var(--im-dpri) 0 92 fill / 0 calc(var(--bh) * .724) stretch; color: var(--dark); }
+.azx.ax-dark .ax-b1:active:not(:disabled) { border-image-source: url("azulx/img/d-prs.webp?v=@@AZULX_V@@"); color: #fff3d0; }
+.azx.ax-dark .ax-b1:disabled { border-image-source: url("azulx/img/d-dis.webp?v=@@AZULX_V@@"); color: #f3e8d6; }
+.azx.ax-dark .ax-b2 { padding: 0 calc(var(--bh) * .3); border-width: 0 calc(var(--bh) * .29); border-image: var(--im-dsec) 0 28 fill / 0 calc(var(--bh) * .289) stretch; color: var(--ink); }
+.azx.ax-dark .ax-b2:disabled { filter: none; color: #a8977c; }
+.azx.ax-dark.ax-app.ph .ax-acts .ax-b1 { border-width: 0 calc(var(--bh) * .72); }
+.azx.ax-dark.ax-app.ph .ax-acts .ax-b2 { border-width: 0 calc(var(--bh) * .29); padding: 0 calc(var(--bh) * .4); }
+/* 標題：兩端是彩繪玻璃百合的橫幅 */
+.azx.ax-dark.ax-app .ax-title { --th: calc(var(--u) * 52); height: var(--th); background: none; border-radius: 0; border-width: 0 calc(var(--th) * 2.1); border-image: url("azulx/img/d-title.webp?v=@@AZULX_V@@") 0 280 fill / 0 calc(var(--th) * 2.105) stretch; color: var(--ink); text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
+.azx.ax-dark.ax-app.ph .ax-title { --th: calc(var(--u) * 38); flex: 0 0 auto; padding: 0 calc(var(--u) * 4); font-size: max(18px, calc(var(--u) * 21)); letter-spacing: .04em; border-width: 0 calc(var(--th) * 1.9); border-image: url("azulx/img/d-title.webp?v=@@AZULX_V@@") 0 280 fill / 0 calc(var(--th) * 1.9) stretch; }
+.azx.ax-dark.ax-app.ph .ax-title > span { margin-right: -.04em; }
+.azx.ax-dark.ax-app.ph .ax-top { justify-content: space-between; }
+.azx.ax-dark .ax-x { box-shadow: 0 0 0 1.5px #3a2610; }
+.azx.ax-dark .ax-veil { background: rgba(12, 7, 3, .62); }
+.azx.ax-dark .ax-dlg { box-shadow: 0 12px 34px rgba(0, 0, 0, .6); }
+.azx.ax-dark .ax-xb i::before, .azx.ax-dark .ax-xb i::after { background: var(--ink); }
+
+/* 這一輪結束、遊戲結束：橫幅和名次用深色素材 */
+.azx.ax-dark .ax-sban > span { background: none; box-shadow: none; border-radius: 0; padding: 0 calc(var(--u) * 6); border: solid transparent; border-width: 0 calc(var(--bh) * .72); border-image: var(--im-dpri) 0 92 fill / 0 calc(var(--bh) * .724) stretch; color: var(--dark); }
+.azx.ax-dark .ax-sh > span { background: none; box-shadow: none; border-radius: 0; padding: 0 calc(var(--u) * 4); border: solid transparent; border-width: 0 calc(var(--bh) * 1.06); border-image: url("azulx/img/d-bar.webp?v=@@AZULX_V@@") 0 56 fill / 0 calc(var(--bh) * 1.057) stretch; }
+.azx.ax-dark .ax-rn5 { background: none; box-shadow: none; border-radius: 0; border: solid transparent; border-width: 0 calc(var(--t) * .14); border-image: url("azulx/img/d-rowno.webp?v=@@AZULX_V@@") 0 26 fill / 0 calc(var(--t) * .16) stretch; color: var(--gold); }
+.azx.ax-dark .ax-plc { box-shadow: 0 0 0 1px var(--gold); color: var(--gold); }
+.azx.ax-dark .ax-fst .ax-plc { color: #3a2610; }
+.azx.ax-dark .ax-gt { width: auto; min-width: 34px; padding: 0 9px; background: none; box-shadow: none; border-radius: 0; border: solid transparent; border-width: 0 9px; border-image: url("azulx/img/d-tag.webp?v=@@AZULX_V@@") 0 34 fill / 0 10px stretch; padding: 0 2px; }
+.azx.ax-dark .ax-sscore .ax-gold { background: none; border-image-source: var(--im-dchipg); color: var(--dark); }
+.azx.ax-dark .ax-sscore .ax-gold b { color: var(--dark); }
+.azx.ax-dark .ax-sscore .ax-dlt b { color: #9be3a8; }
+.azx.ax-dark .ax-tot .ax-all { background: rgba(255, 196, 40, .16); box-shadow: 0 0 0 1px rgba(255, 213, 107, .55); }
+.azx.ax-dark .ax-tot .ax-all dd { color: var(--gold); }
+.azx.ax-dark .ax-rank .ax-fst small { color: var(--ink); }
+
+@keyframes axFade { from { opacity: 0; } }
+@keyframes axPop { from { opacity: 0; transform: scale(.96); } }
+@keyframes axUp { from { transform: translateY(40px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .azx *, .azx *::before, .azx *::after { animation: none !important; transition: none !important; } }
+/* 最後幾輪上方會多一條 38px 的提示條（src/endgame-ui.js 的 #egBar，body 掛 eg-active）：整頁高度和比例尺都扣掉那一條 */
+body.eg-active .azx.ax-app { min-height: calc(100dvh - 38px); }
+body.eg-active .azx.ax-app.dk { height: calc(100dvh - 38px); }
+body.eg-active .azx { --u: clamp(.88px, min(100vw / 390, (100dvh - 38px) / 664), 1.62px); }
+@media (min-width: 1000px) and (min-height: 560px) { body.eg-active .azx { --u: clamp(.78px, min(100vw / 1280, (100dvh - 38px) / 720), 1.75px); } }
