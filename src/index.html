@@ -858,43 +858,11 @@
   .az-floor { display: flex; justify-content: center; gap: 3px; margin-top: 8px; } .az-fs { display: flex; flex-direction: column; align-items: center; } .az-fs small { font-size: 13px; color: #ff8fa4; margin-top: 4px; line-height: 1.35; }
   .az-others { display: grid; gap: 8px; margin: 10px 0 4px; }
   .az-board.small .az-t, .az-board.small .az-w, .az-floor.small .az-t { width: 17px; height: 17px; } .az-board.small .az-wall { grid-template-columns: repeat(5, 17px); } .az-floor.small { margin-top: 4px; }
-  /* ── 現代藝術 ── */
-  .xg-ma .glass2, .ma-col, .ma-stage, .ma-me, .ma-pl, .ma-score, .bs-sp, .bs-fams > span, .bs-acts, .bs-deal, .bs-stop, .bs-rec, .bs-hand, .bs-pl, .bs-feed { background: linear-gradient(180deg, rgba(40,28,82,.72), rgba(15,9,32,.8)); border: 1px solid var(--line); box-shadow: inset 0 1px 0 rgba(255,255,255,.09); border-radius: 14px; }
-  .ma-board { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 10px 0 6px; }
-  .ma-col { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 3px 9px; border-top: 3px solid var(--ac); text-align: center; line-height: 1.35; }
-  .ma-col > b { font-size: 15px; color: var(--ac); } .ma-col > small { font-size: 13px; color: var(--mute); }
-  .ma-dots { display: flex; gap: 3px; } .ma-dots i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--ac); opacity: .55; } .ma-dots i.on { background: var(--ac); opacity: 1; box-shadow: 0 0 6px var(--ac); }
-  .ma-vals { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; min-height: 22px; margin-bottom: 2px; } .ma-vals em { font-style: normal; font-size: 13px; font-weight: 800; padding: 2px 5px; border-radius: 6px; background: rgba(255,216,77,.18); color: var(--warn); line-height: 1.6; } .ma-vals em.z { background: rgba(255,255,255,.06); color: var(--mute); }
-  .ma-cum { font-size: 13px; color: var(--mute); }
-  .ma-note { font-size: 13px; color: var(--mute); line-height: 1.55; margin: 6px 2px 12px; }
-  .ma-card { position: relative; display: inline-flex; flex-direction: column; width: 74px; border-radius: 10px; overflow: hidden; background: #0d0a1c; border: 2px solid var(--ac); box-shadow: 0 3px 10px rgba(0,0,0,.45); flex: none; transition: transform .15s; }
-  .ma-card[data-a] { cursor: pointer; } .ma-card .ma-art { display: block; width: 100%; aspect-ratio: 3 / 4; height: auto; }
-  .ma-cl { display: flex; flex-direction: column; gap: 3px; padding: 5px 5px 6px; line-height: 1.35; } .ma-cl b { font-size: 13px; color: var(--ac); } .ma-cl small { font-size: 13px; color: var(--ink); white-space: nowrap; }
-  .ma-cl svg.ic.e { width: 1.15em !important; height: 1.15em !important; margin-right: 2px; }
-  .ma-card.big { width: 104px; } .ma-card.big .ma-cl b { font-size: 15px; } .ma-card.big .ma-cl small { font-size: 13px; }
-  .ma-card.sel { transform: translateY(-5px); box-shadow: 0 0 0 2px var(--cyan), 0 0 16px rgba(62,242,255,.6); } .ma-card.dim { opacity: .35; filter: grayscale(.5); }
-  .ma-hand { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 9px; padding: 6px 0 4px; }
-  .ma-stage { padding: 12px; margin: 12px 0; border-color: var(--accent); box-shadow: var(--glow-p); }
-  .ma-cards { display: flex; justify-content: center; gap: 10px; margin-bottom: 10px; }
-  .ma-st > b { font-size: 16px; display: block; text-align: center; } .ma-st > p { font-size: 13px; color: var(--mute); line-height: 1.55; margin: 6px 0 10px; text-align: center; }
-  .ma-hi { text-align: center; font-size: 15px; margin: 8px 0 10px; } .ma-hi b { font-size: 22px; color: var(--warn); margin: 0 2px; }
-  .ma-q { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 6px; margin: 8px 0 10px; } .ma-q span { font-size: 13px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); line-height: 1.5; } .ma-q span.now { border-color: var(--cyan); box-shadow: var(--glow-c); } .ma-q span.done { color: var(--mute); } .ma-q span.pass { text-decoration: line-through; color: var(--mute); }
-  .ma-amt { display: grid; gap: 8px; justify-items: center; margin: 10px 0 4px; } .ma-ar { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
-  .ma-av { min-width: 76px; text-align: center; } .ma-av b { font-size: 28px; color: var(--warn); } .ma-av small { font-size: 15px; color: var(--mute); margin-left: 2px; }
-  .ma-amt > small { font-size: 13px; line-height: 1.5; text-align: center; }
-  .xg-ma .hint, .xg-bs .hint { color: var(--cyan); font-size: 15px; line-height: 1.55; margin: 8px 0; text-align: center; } .xg-ma .warn, .xg-bs .warn { color: var(--warn); font-size: 15px; line-height: 1.55; margin: 8px 0; }
-  .ma-me { padding: 10px 10px 12px; margin: 12px 0; }
-  .ma-mh { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; } .ma-money { font-size: 22px; font-weight: 900; color: var(--warn); } .ma-money small { font-size: 13px; color: var(--mute); font-weight: 400; }
-  .ma-pick { display: flex; gap: 12px; align-items: flex-start; padding: 8px; margin-bottom: 10px; border-radius: 12px; background: rgba(62,242,255,.06); border: 1px solid rgba(62,242,255,.3); }
-  .ma-pt { flex: 1; min-width: 0; } .ma-pt > b { font-size: 15px; } .ma-pt p { font-size: 13px; line-height: 1.55; color: var(--mute); margin: 6px 0; } .ma-pt .row { margin: 8px 0 0; }
-  .ma-pls { display: grid; gap: 8px; margin: 12px 0; } .ma-pl { padding: 9px 11px; } .ma-pl.turn { border-color: var(--accent); box-shadow: var(--glow-p); } .ma-pl.seller { border-color: var(--warn); }
-  .ma-ph { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; } .ma-ph small { font-size: 13px; color: var(--mute); }
-  .ma-got { display: flex; flex-wrap: wrap; gap: 5px; min-height: 30px; align-items: center; } .ma-got small { font-size: 13px; }
-  .ma-mini { width: 26px; border-radius: 4px; overflow: hidden; border: 1.5px solid var(--ac); line-height: 0; } .ma-mini .ma-art { width: 100%; height: auto; aspect-ratio: 3 / 4; }
-  .ma-score { padding: 12px; margin: 12px 0; } .ma-score > b { display: block; font-size: 16px; margin-bottom: 8px; text-align: center; }
-  .ma-rank { display: grid; gap: 6px; margin-bottom: 10px; } .ma-rank span { display: flex; align-items: baseline; gap: 8px; padding: 6px 10px; border-radius: 10px; border-left: 4px solid var(--ac); background: rgba(255,255,255,.04); } .ma-rank b { color: var(--ac); min-width: 3em; } .ma-rank small { flex: 1; font-size: 13px; color: var(--mute); } .ma-rank em { font-style: normal; font-weight: 800; color: var(--warn); font-size: 15px; } .ma-rank span.out { opacity: .5; }
-  .ma-sales { display: grid; gap: 4px; font-size: 15px; margin-bottom: 6px; } .ma-sales b { color: var(--good); }
   /* ── 我是大老闆 ── */
+  .bs-sp, .bs-fams > span, .bs-acts, .bs-deal, .bs-stop, .bs-rec, .bs-hand, .bs-pl, .bs-feed { background: linear-gradient(180deg, rgba(40,28,82,.72), rgba(15,9,32,.8)); border: 1px solid var(--line); box-shadow: inset 0 1px 0 rgba(255,255,255,.09); border-radius: 14px; }
+  .ma-note { font-size: 13px; color: var(--mute); line-height: 1.55; margin: 6px 2px 12px; } /* 我是大老闆的說明文字也用這個 */
+  .xg-bs .hint { color: var(--cyan); font-size: 15px; line-height: 1.55; margin: 8px 0; text-align: center; } .xg-bs .warn { color: var(--warn); font-size: 15px; line-height: 1.55; margin: 8px 0; }
+  .ma-mh { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; } /* 我是大老闆的手牌標題 */
   .bs-info { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; font-size: 15px; margin: 10px 0; } .bs-info b { color: var(--warn); font-size: 15px; }
   .bs-board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 7px; margin: 6px 0; }
   .bs-sp { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 7px 6px 8px; line-height: 1.3; min-height: 86px; } .bs-sp > b { font-size: 15px; } .bs-sp > small { font-size: 13px; color: var(--mute); }
@@ -924,7 +892,7 @@
   .bs-pl.turn { border-color: var(--accent); box-shadow: var(--glow-p); } .bs-pl.boss { border-color: var(--warn); }
   .bs-feed > b { font-size: 15px; color: var(--mute); } .bs-feed p { font-size: 13px; line-height: 1.5; margin: 5px 0; } .bs-feed p.k-deal { color: var(--good); } .bs-feed p.k-boss, .bs-feed p.k-travel, .bs-feed p.k-recruit { color: var(--warn); } .bs-feed p.k-stop { color: var(--bad); } .bs-feed p.k-fail { color: var(--mute); }
   .bs-acts .row, .bs-deal .row { flex-wrap: wrap; gap: 8px; }
-  /* 現代藝術、我是大老闆：開局說明卡、步驟提示 */
+  /* 我是大老闆：開局說明卡、步驟提示 */
   .bx-intro { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 18px 16px; background: rgba(6,3,14,.78); backdrop-filter: blur(3px); overflow-y: auto; }
   .bx-ic { width: min(420px, 100%); padding: 18px 16px 16px; border-radius: 18px; background: linear-gradient(180deg, rgba(48,32,98,.97), rgba(18,10,38,.97)); border: 1px solid var(--accent); box-shadow: var(--glow-p); }
   .bx-it { display: flex; align-items: center; gap: 10px; } .bx-it .gicon svg { width: 44px; height: 44px; } .bx-it b { font-size: 18px; line-height: 1.4; }
@@ -987,7 +955,6 @@
   .rules-jump { display: inline-flex; align-items: center; min-height: 44px; }
   .pad-size input[type=range] { height: 44px; }
   .pad-colors .sw, .pad-tools .sw { position: relative; width: 34px; height: 34px; } .pad-colors .sw::after, .pad-tools .sw::after { content: ""; position: absolute; inset: -6px; } /* 看起來 34px，手指按得到 46px */
-  .ma-ar .btn { min-width: 44px; }
   .cg-seat small, .mj-who small, .timer-t { font-size: 14px; } /* 常看的座位資訊和倒數：和新版畫面的次要文字一樣 14px */
   /* 禁制之島：手機上地名 13px、長的拆兩行（bigui.js 的 fiName），圖示改成淡淡的底圖，格子稍微拉高放得下名字和棋子 */
   @media (max-width: 520px) {

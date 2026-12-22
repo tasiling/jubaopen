@@ -41,7 +41,7 @@ if out.exists():
 out.mkdir(parents=True)
 common = ["net.js", "audio.js", "engine.js", "kwbuild.js"]
 import hashlib
-_index = bundle("index.html", common + ["endgame.js", "endgame-modes.js", "endgame-ui.js", "party.js", "cardgames.js", "mahjong.js", "tabletop.js", "island.js", "pandemic.js", "evolution.js", "fengsheng.js", "splendor.js", "azul.js", "modernart.js", "boss.js", "mystery/engine.js", "mystery/mode.js", "host.js", "icons.js", "brew/assets.js", "brew/kit.js", "brew/view.js", "clues/data.js", "clues/kit.js", "clues/view.js", "quacks/data.js", "quacks/view.js", "letter/view.js", "masq/art.js", "masq/view.js", "cheaty/view.js", "mystery/view.js", "logo.js", "mjtiles.js", "rules.js", "abraca/assets.js", "abraca/parts.js", "abraca/show.js", "abraca/fx.js", "abraca/view.js", "app.js", "bigui.js", "bidui.js", "table/kit.js", "fs/icons.js", "fs/art.js", "fs/board.js", "fs/view.js", "table/ev.js", "splendor/view.js", "flow.js"])
+_index = bundle("index.html", common + ["endgame.js", "endgame-modes.js", "endgame-ui.js", "party.js", "cardgames.js", "mahjong.js", "tabletop.js", "island.js", "pandemic.js", "evolution.js", "fengsheng.js", "splendor.js", "azul.js", "modernart.js", "boss.js", "mystery/engine.js", "mystery/mode.js", "host.js", "icons.js", "brew/assets.js", "brew/kit.js", "brew/view.js", "clues/data.js", "clues/kit.js", "clues/view.js", "quacks/data.js", "quacks/view.js", "letter/view.js", "masq/art.js", "masq/view.js", "cheaty/view.js", "mystery/view.js", "logo.js", "mjtiles.js", "rules.js", "abraca/assets.js", "abraca/parts.js", "abraca/show.js", "abraca/fx.js", "abraca/view.js", "app.js", "bigui.js", "bidui.js", "modernart/view.js", "table/kit.js", "fs/icons.js", "fs/art.js", "fs/board.js", "fs/view.js", "table/ev.js", "splendor/view.js", "flow.js"])
 _index = _index.replace("</style>\n</head>", (SRC / "endgame.css").read_text(encoding="utf-8") + "</style>\n</head>", 1)
 _index = _index.replace("</style>\n</head>", (SRC / "brew" / "brew.css").read_text(encoding="utf-8") + "</style>\n</head>", 1)  # 魔女的佳釀：獨立樣式，限制在 .bw 裡
 _index = _index.replace("</style>\n</head>", (SRC / "table" / "table.css").read_text(encoding="utf-8") + "</style>\n</head>", 1)  # 風聲、演化論：單頁桌面，限制在 .tbx 裡
@@ -65,10 +65,13 @@ _mqv = hashlib.sha1(b"".join(f.read_bytes() for f in sorted((SRC / "masq" / "img
 _index = _index.replace("</style>\n</head>", (SRC / "masq" / "masq.css").read_text(encoding="utf-8") + "</style>\n</head>", 1).replace("@@MASQ_V@@", _mqv)
 _cxv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "fonts") for f in sorted((SRC / "cheaty" / d).iterdir()))).hexdigest()[:8]  # 詐賭巫師：獨立樣式，限制在 .cmx 裡；圖片和字體同樣帶內容雜湊
 _index = _index.replace("</style>\n</head>", (SRC / "cheaty" / "cheaty.css").read_text(encoding="utf-8") + "</style>\n</head>", 1).replace("@@CHEATY_V@@", _cxv)
+_mdv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "fonts") for f in sorted((SRC / "modernart" / d).iterdir()))).hexdigest()[:8]  # 現代藝術：獨立樣式，限制在 .mdx 裡；圖片和字體同樣帶內容雜湊
+_index = _index.replace("</style>\n</head>", (SRC / "modernart" / "modernart.css").read_text(encoding="utf-8") + "</style>\n</head>", 1).replace("@@MODERNART_V@@", _mdv)
 # 開場先載好的圖片和字體（src/flow.js）：網址要和畫面用的一字不差（含 ?v=），瀏覽器才會直接用載好的
 _assets = {}
-for _k, _subs, _v in (("clues", ("art", "fonts"), _clv), ("quacks", ("img", "fonts"), _qkv), ("splendor", ("img", "fonts"), _spv), ("letter", ("img", "fonts"), _ltv), ("fs", ("img", "fonts"), _fsv), ("mystery", ("img", "fonts"), _myv), ("cheaty", ("img", "fonts"), _cxv), ("masq", ("img",), _mqv)):
+for _k, _subs, _v in (("clues", ("art", "fonts"), _clv), ("quacks", ("img", "fonts"), _qkv), ("splendor", ("img", "fonts"), _spv), ("letter", ("img", "fonts"), _ltv), ("fs", ("img", "fonts"), _fsv), ("mystery", ("img", "fonts"), _myv), ("cheaty", ("img", "fonts"), _cxv), ("masq", ("img",), _mqv), ("modernart", ("img", "fonts"), _mdv)):
     _assets[_k] = [_k + "/" + _d + "/" + f.relative_to(SRC / _k / _d).as_posix() + "?v=" + _v for _d in _subs for f in sorted((SRC / _k / _d).rglob("*")) if f.is_file()]  # 含子資料夾（古堡庸醫有）
+_assets["modernart"] = [x for x in _assets["modernart"] if not re.search(r"/w\d-", x)]  # 現代藝術的 70 幅畫（w 開頭）不在開場載，出現在畫面上才載
 _assets["faces"] = [x for x in _assets["splendor"] if re.search(r"/(player|merchant)-\d+\.webp", x)]  # 玩家頭像：情書和璀璨寶石共用
 _index = _index.replace("</head>", "<script>window.MK_ASSETS=" + json.dumps(_assets) + ";</script>\n</head>", 1)
 # 版本號：網站更新後，開著的頁面會發現 version.txt 不一樣，提示重新整理
@@ -107,6 +110,7 @@ for d in ("img", "fonts"):  # 魔女的佳釀的圖片與字體
     shutil.copytree(SRC / "letter" / d, out / "letter" / d)  # 情書
     shutil.copytree(SRC / "mystery" / d, out / "mystery" / d)  # 霧港宅邸
     shutil.copytree(SRC / "cheaty" / d, out / "cheaty" / d)  # 詐賭巫師
+    shutil.copytree(SRC / "modernart" / d, out / "modernart" / d)  # 現代藝術
 shutil.copytree(SRC / "masq" / "img", out / "masq" / "img")  # 化妝舞會（字體用情書的）
 for d in ("art", "fonts"):  # 13道線索的插畫與字體
     shutil.copytree(SRC / "clues" / d, out / "clues" / d)
