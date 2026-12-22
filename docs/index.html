@@ -528,7 +528,7 @@
   .ar-chip.am small { color: #ff9db3; }
   .ar-status { display: flex; align-items: center; gap: 8px; margin: -2px 0 10px; font-size: 15px; line-height: 1.5; color: var(--mute); }
   .ar-status.ok { color: #8ef0b8; }
-  .ar-status.bad { color: #ffb37a; }
+  .ar-status.bad { color: #ffb37a; } .ar-status > span { flex: 1; min-width: 0; } .ar-status > .ar-spin { flex: none; } .ar-status .btn { flex: none; }
   .ar-spin { flex: none; width: 13px; height: 13px; border-radius: 50%; border: 2px solid rgba(255,255,255,.2); border-top-color: var(--gc, #a46bff); animation: arspin .8s linear infinite; }
   @keyframes arspin { to { transform: rotate(360deg); } }
   .ar-amq { display: flex; align-items: center; gap: 6px; width: 100%; margin-top: 10px; padding: 9px 12px; border-radius: 10px; font-size: 15px; font-weight: 700; color: #ffd0dc; background: rgba(255,90,130,.1); border: 1px dashed rgba(255,120,150,.4); font-family: inherit; cursor: pointer; }
@@ -3987,7 +3987,7 @@ body.eg-active .azx { --u: clamp(.88px, min(100vw / 390, (100dvh - 38px) / 664),
 @media (min-width: 1000px) and (min-height: 560px) { body.eg-active .azx { --u: clamp(.78px, min(100vw / 1280, (100dvh - 38px) / 720), 1.75px); } }
 </style>
 <script>window.MK_ASSETS={"clues": ["clues/art/axe.svg?v=ed647017", "clues/art/back-case.svg?v=ed647017", "clues/art/back-informant.svg?v=ed647017", "clues/art/bow.svg?v=ed647017", "clues/art/butcher.svg?v=ed647017", "clues/art/candelabrum.svg?v=ed647017", "clues/art/captain.svg?v=ed647017", "clues/art/cellar.svg?v=ed647017", "clues/art/cemetery.svg?v=ed647017", "clues/art/countess.svg?v=ed647017", "clues/art/crossbow.svg?v=ed647017", "clues/art/dagger.svg?v=ed647017", "clues/art/dart.svg?v=ed647017", "clues/art/doctor.svg?v=ed647017", "clues/art/gardener.svg?v=ed647017", "clues/art/harbor.svg?v=ed647017", "clues/art/housekeeper.svg?v=ed647017", "clues/art/library.svg?v=ed647017", "clues/art/maid.svg?v=ed647017", "clues/art/market.svg?v=ed647017", "clues/art/museum.svg?v=ed647017", "clues/art/nurse.svg?v=ed647017", "clues/art/officer.svg?v=ed647017", "clues/art/park.svg?v=ed647017", "clues/art/revolver.svg?v=ed647017", "clues/art/rifle.svg?v=ed647017", "clues/art/rope.svg?v=ed647017", "clues/art/singer.svg?v=ed647017", "clues/art/station.svg?v=ed647017", "clues/art/sword.svg?v=ed647017", "clues/art/tavern.svg?v=ed647017", "clues/art/theater.svg?v=ed647017", "clues/fonts/sans-400.woff?v=ed647017", "clues/fonts/sans-700.woff?v=ed647017", "clues/fonts/serif-700.woff?v=ed647017", "clues/fonts/serif-900.woff?v=ed647017"], "quacks": ["quacks/img/bag.webp?v=dbae3d40", "quacks/img/banner-blue.webp?v=dbae3d40", "quacks/img/banner-red.webp?v=dbae3d40", "quacks/img/book.webp?v=dbae3d40", "quacks/img/boom.webp?v=dbae3d40", "quacks/img/candle.webp?v=dbae3d40", "quacks/img/cap.svg?v=dbae3d40", "quacks/img/cherry.webp?v=dbae3d40", "quacks/img/chip-b.webp?v=dbae3d40", "quacks/img/chip-g.webp?v=dbae3d40", "quacks/img/chip-k.webp?v=dbae3d40", "quacks/img/chip-o.webp?v=dbae3d40", "quacks/img/chip-p.webp?v=dbae3d40", "quacks/img/chip-r.webp?v=dbae3d40", "quacks/img/chip-w.webp?v=dbae3d40", "quacks/img/chip-y.webp?v=dbae3d40", "quacks/img/coins.webp?v=dbae3d40", "quacks/img/corner.webp?v=dbae3d40", "quacks/img/dragon-fire.webp?v=dbae3d40", "quacks/img/dragon.webp?v=dbae3d40", "quacks/img/eye.webp?v=dbae3d40", "quacks/img/flame.webp?v=dbae3d40", "quacks/img/flask-empty.webp?v=dbae3d40", "quacks/img/flask.webp?v=dbae3d40", "quacks/img/fleur.webp?v=dbae3d40", "quacks/img/flourish.webp?v=dbae3d40", "quacks/img/flourish2.webp?v=dbae3d40", "quacks/img/grass.webp?v=dbae3d40", "quacks/img/hand.webp?v=dbae3d40", "quacks/img/intro.webp?v=dbae3d40", "quacks/img/margin-r.webp?v=dbae3d40", "quacks/img/margin-rb.webp?v=dbae3d40", "quacks/img/margin.webp?v=dbae3d40", "quacks/img/orn-l.webp?v=dbae3d40", "quacks/img/orn-r.webp?v=dbae3d40", "quacks/img/paper.webp?v=dbae3d40", "quacks/img/portraits/badger.webp?v=dbae3d40", "quacks/img/portraits/cat.webp?v=dbae3d40", "quacks/img/portraits/fox.webp?v=dbae3d40", "quacks/img/portraits/hare.webp?v=dbae3d40", "quacks/img/portraits/hedgehog.webp?v=dbae3d40", "quacks/img/portraits/owl.webp?v=dbae3d40", "quacks/img/pot.webp?v=dbae3d40", "quacks/img/rat.webp?v=dbae3d40", "quacks/img/ring.webp?v=dbae3d40", "quacks/img/rope.webp?v=dbae3d40", "quacks/img/ruby.webp?v=dbae3d40", "quacks/img/rule.webp?v=dbae3d40", "quacks/img/smoke.webp?v=dbae3d40", "quacks/img/spark.webp?v=dbae3d40", "quacks/img/sprig.webp?v=dbae3d40", "quacks/img/sprig2.webp?v=dbae3d40", "quacks/img/star.webp?v=dbae3d40", "quacks/img/stem.webp?v=dbae3d40", "quacks/img/vbar.webp?v=dbae3d40", "quacks/img/vine.webp?v=dbae3d40", "quacks/img/win.webp?v=dbae3d40", "quacks/fonts/num-700.woff?v=dbae3d40", "quacks/fonts/num-700i.woff?v=dbae3d40", "quacks/fonts/serif-600.woff?v=dbae3d40", "quacks/fonts/serif-700.woff?v=dbae3d40"], "splendor": ["splendor/img/card-back.webp?v=1348cd47", "splendor/img/crown.webp?v=1348cd47", "splendor/img/gem-g.webp?v=1348cd47", "splendor/img/gem-k.webp?v=1348cd47", "splendor/img/gem-r.webp?v=1348cd47", "splendor/img/gem-u.webp?v=1348cd47", "splendor/img/gem-w.webp?v=1348cd47", "splendor/img/gem-y.webp?v=1348cd47", "splendor/img/leaf-corner.webp?v=1348cd47", "splendor/img/merchant-0.webp?v=1348cd47", "splendor/img/merchant-1.webp?v=1348cd47", "splendor/img/merchant-2.webp?v=1348cd47", "splendor/img/merchant-3.webp?v=1348cd47", "splendor/img/noble-0.webp?v=1348cd47", "splendor/img/noble-1.webp?v=1348cd47", "splendor/img/noble-2.webp?v=1348cd47", "splendor/img/noble-3.webp?v=1348cd47", "splendor/img/noble-4.webp?v=1348cd47", "splendor/img/noble-5.webp?v=1348cd47", "splendor/img/noble-6.webp?v=1348cd47", "splendor/img/noble-7.webp?v=1348cd47", "splendor/img/noble-8.webp?v=1348cd47", "splendor/img/noble-9.webp?v=1348cd47", "splendor/img/player-0.webp?v=1348cd47", "splendor/img/player-1.webp?v=1348cd47", "splendor/img/player-2.webp?v=1348cd47", "splendor/img/player-3.webp?v=1348cd47", "splendor/img/player-4.webp?v=1348cd47", "splendor/img/player-5.webp?v=1348cd47", "splendor/img/player-6.webp?v=1348cd47", "splendor/img/player-7.webp?v=1348cd47", "splendor/img/scene-1-1.webp?v=1348cd47", "splendor/img/scene-1-2.webp?v=1348cd47", "splendor/img/scene-1-3.webp?v=1348cd47", "splendor/img/scene-1-4.webp?v=1348cd47", "splendor/img/scene-2-1.webp?v=1348cd47", "splendor/img/scene-2-2.webp?v=1348cd47", "splendor/img/scene-2-3.webp?v=1348cd47", "splendor/img/scene-2-4.webp?v=1348cd47", "splendor/img/scene-3-1.webp?v=1348cd47", "splendor/img/scene-3-2.webp?v=1348cd47", "splendor/img/scene-3-3.webp?v=1348cd47", "splendor/img/scene-3-4.webp?v=1348cd47", "splendor/fonts/serif-600.woff2?v=1348cd47", "splendor/fonts/serif-700.woff2?v=1348cd47"], "letter": ["letter/img/assassin-s.webp?v=ab2b48c2", "letter/img/assassin.webp?v=ab2b48c2", "letter/img/baron-s.webp?v=ab2b48c2", "letter/img/baron.webp?v=ab2b48c2", "letter/img/baroness-s.webp?v=ab2b48c2", "letter/img/baroness.webp?v=ab2b48c2", "letter/img/bishop-s.webp?v=ab2b48c2", "letter/img/bishop.webp?v=ab2b48c2", "letter/img/cardinal-s.webp?v=ab2b48c2", "letter/img/cardinal.webp?v=ab2b48c2", "letter/img/constable-s.webp?v=ab2b48c2", "letter/img/constable.webp?v=ab2b48c2", "letter/img/count-s.webp?v=ab2b48c2", "letter/img/count.webp?v=ab2b48c2", "letter/img/countess-s.webp?v=ab2b48c2", "letter/img/countess.webp?v=ab2b48c2", "letter/img/dowager-s.webp?v=ab2b48c2", "letter/img/dowager.webp?v=ab2b48c2", "letter/img/envelope.webp?v=ab2b48c2", "letter/img/envpink-back.webp?v=ab2b48c2", "letter/img/envpink-front.webp?v=ab2b48c2", "letter/img/garden.webp?v=ab2b48c2", "letter/img/guard-s.webp?v=ab2b48c2", "letter/img/guard.webp?v=ab2b48c2", "letter/img/guard2-s.webp?v=ab2b48c2", "letter/img/guard2.webp?v=ab2b48c2", "letter/img/jester-s.webp?v=ab2b48c2", "letter/img/jester.webp?v=ab2b48c2", "letter/img/king-s.webp?v=ab2b48c2", "letter/img/king.webp?v=ab2b48c2", "letter/img/maid-s.webp?v=ab2b48c2", "letter/img/maid.webp?v=ab2b48c2", "letter/img/priest-s.webp?v=ab2b48c2", "letter/img/priest.webp?v=ab2b48c2", "letter/img/prince-s.webp?v=ab2b48c2", "letter/img/prince.webp?v=ab2b48c2", "letter/img/princess-s.webp?v=ab2b48c2", "letter/img/princess.webp?v=ab2b48c2", "letter/img/rose-big.webp?v=ab2b48c2", "letter/img/rose-bud.webp?v=ab2b48c2", "letter/img/rose-corner.webp?v=ab2b48c2", "letter/img/rose-row.webp?v=ab2b48c2", "letter/img/rose.webp?v=ab2b48c2", "letter/img/seal-jester.webp?v=ab2b48c2", "letter/img/seal.webp?v=ab2b48c2", "letter/img/sheet.webp?v=ab2b48c2", "letter/img/shield.webp?v=ab2b48c2", "letter/img/sycophant-s.webp?v=ab2b48c2", "letter/img/sycophant.webp?v=ab2b48c2", "letter/fonts/serif-700.woff2?v=ab2b48c2", "letter/fonts/serif-900.woff2?v=ab2b48c2"], "fs": ["fs/img/bg-m.webp?v=ab7ed1fa", "fs/img/bg-pc.webp?v=ab7ed1fa", "fs/img/c-actress.webp?v=ab7ed1fa", "fs/img/c-blackcat.webp?v=ab7ed1fa", "fs/img/c-butler.webp?v=ab7ed1fa", "fs/img/c-captain.webp?v=ab7ed1fa", "fs/img/c-chief.webp?v=ab7ed1fa", "fs/img/c-dancer.webp?v=ab7ed1fa", "fs/img/c-decoder.webp?v=ab7ed1fa", "fs/img/c-doctor.webp?v=ab7ed1fa", "fs/img/c-driver.webp?v=ab7ed1fa", "fs/img/c-gardener.webp?v=ab7ed1fa", "fs/img/c-nightingale.webp?v=ab7ed1fa", "fs/img/c-pianist.webp?v=ab7ed1fa", "fs/img/c-postman.webp?v=ab7ed1fa", "fs/img/c-priest.webp?v=ab7ed1fa", "fs/img/c-reporter.webp?v=ab7ed1fa", "fs/img/c-shopkeeper.webp?v=ab7ed1fa", "fs/img/c-student.webp?v=ab7ed1fa", "fs/img/c-tailor.webp?v=ab7ed1fa", "fs/img/f-aid.webp?v=ab7ed1fa", "fs/img/f-back.webp?v=ab7ed1fa", "fs/img/f-burn.webp?v=ab7ed1fa", "fs/img/f-deny.webp?v=ab7ed1fa", "fs/img/f-file.webp?v=ab7ed1fa", "fs/img/f-grab.webp?v=ab7ed1fa", "fs/img/f-lock.webp?v=ab7ed1fa", "fs/img/f-peek.webp?v=ab7ed1fa", "fs/img/f-probe.webp?v=ab7ed1fa", "fs/img/f-rumor.webp?v=ab7ed1fa", "fs/img/f-skip.webp?v=ab7ed1fa", "fs/img/f-swap.webp?v=ab7ed1fa", "fs/img/p-actress.webp?v=ab7ed1fa", "fs/img/p-blackcat.webp?v=ab7ed1fa", "fs/img/p-butler.webp?v=ab7ed1fa", "fs/img/p-captain.webp?v=ab7ed1fa", "fs/img/p-chief.webp?v=ab7ed1fa", "fs/img/p-dancer.webp?v=ab7ed1fa", "fs/img/p-decoder.webp?v=ab7ed1fa", "fs/img/p-doctor.webp?v=ab7ed1fa", "fs/img/p-driver.webp?v=ab7ed1fa", "fs/img/p-gardener.webp?v=ab7ed1fa", "fs/img/p-nightingale.webp?v=ab7ed1fa", "fs/img/p-pianist.webp?v=ab7ed1fa", "fs/img/p-postman.webp?v=ab7ed1fa", "fs/img/p-priest.webp?v=ab7ed1fa", "fs/img/p-reporter.webp?v=ab7ed1fa", "fs/img/p-shopkeeper.webp?v=ab7ed1fa", "fs/img/p-student.webp?v=ab7ed1fa", "fs/img/p-tailor.webp?v=ab7ed1fa", "fs/img/title-m.webp?v=ab7ed1fa", "fs/img/title-pc.webp?v=ab7ed1fa", "fs/fonts/num.woff2?v=ab7ed1fa"], "mystery": ["mystery/img/bg-cruise.webp?v=53ad4245", "mystery/img/bg-island.webp?v=53ad4245", "mystery/img/bg-manor.webp?v=53ad4245", "mystery/img/bg-train.webp?v=53ad4245", "mystery/img/obj-O1.webp?v=53ad4245", "mystery/img/obj-O2.webp?v=53ad4245", "mystery/img/obj-O3.webp?v=53ad4245", "mystery/img/obj-O4.webp?v=53ad4245", "mystery/img/obj-Q1.webp?v=53ad4245", "mystery/img/obj-Q2.webp?v=53ad4245", "mystery/img/obj-Q3.webp?v=53ad4245", "mystery/img/obj-Q4.webp?v=53ad4245", "mystery/img/obj-V1.webp?v=53ad4245", "mystery/img/obj-V2.webp?v=53ad4245", "mystery/img/obj-V3.webp?v=53ad4245", "mystery/img/obj-V4.webp?v=53ad4245", "mystery/img/obj-Y1.webp?v=53ad4245", "mystery/img/obj-Y2.webp?v=53ad4245", "mystery/img/obj-Y3.webp?v=53ad4245", "mystery/img/obj-Y4.webp?v=53ad4245", "mystery/img/obj-Y5.webp?v=53ad4245", "mystery/img/room-C1.webp?v=53ad4245", "mystery/img/room-C2.webp?v=53ad4245", "mystery/img/room-C3.webp?v=53ad4245", "mystery/img/room-C4.webp?v=53ad4245", "mystery/img/room-C5.webp?v=53ad4245", "mystery/img/room-G.webp?v=53ad4245", "mystery/img/room-H.webp?v=53ad4245", "mystery/img/room-I1.webp?v=53ad4245", "mystery/img/room-I2.webp?v=53ad4245", "mystery/img/room-I3.webp?v=53ad4245", "mystery/img/room-I4.webp?v=53ad4245", "mystery/img/room-I5.webp?v=53ad4245", "mystery/img/room-L.webp?v=53ad4245", "mystery/img/room-S.webp?v=53ad4245", "mystery/img/room-T1.webp?v=53ad4245", "mystery/img/room-T2.webp?v=53ad4245", "mystery/img/room-T3.webp?v=53ad4245", "mystery/img/room-T4.webp?v=53ad4245", "mystery/img/room-T5.webp?v=53ad4245", "mystery/img/scene-cruise.webp?v=53ad4245", "mystery/img/scene-island.webp?v=53ad4245", "mystery/img/who-A-s.webp?v=53ad4245", "mystery/img/who-A.webp?v=53ad4245", "mystery/img/who-B-s.webp?v=53ad4245", "mystery/img/who-B.webp?v=53ad4245", "mystery/img/who-C-s.webp?v=53ad4245", "mystery/img/who-C.webp?v=53ad4245", "mystery/img/who-D-s.webp?v=53ad4245", "mystery/img/who-D.webp?v=53ad4245", "mystery/img/who-K1-s.webp?v=53ad4245", "mystery/img/who-K1.webp?v=53ad4245", "mystery/img/who-K2-s.webp?v=53ad4245", "mystery/img/who-K2.webp?v=53ad4245", "mystery/img/who-K3-s.webp?v=53ad4245", "mystery/img/who-K3.webp?v=53ad4245", "mystery/img/who-K4-s.webp?v=53ad4245", "mystery/img/who-K4.webp?v=53ad4245", "mystery/img/who-N1-s.webp?v=53ad4245", "mystery/img/who-N1.webp?v=53ad4245", "mystery/img/who-N2-s.webp?v=53ad4245", "mystery/img/who-N2.webp?v=53ad4245", "mystery/img/who-N3-s.webp?v=53ad4245", "mystery/img/who-N3.webp?v=53ad4245", "mystery/img/who-N4-s.webp?v=53ad4245", "mystery/img/who-N4.webp?v=53ad4245", "mystery/img/who-N5-s.webp?v=53ad4245", "mystery/img/who-N5.webp?v=53ad4245", "mystery/img/who-P1-s.webp?v=53ad4245", "mystery/img/who-P1.webp?v=53ad4245", "mystery/img/who-P2-s.webp?v=53ad4245", "mystery/img/who-P2.webp?v=53ad4245", "mystery/img/who-P3-s.webp?v=53ad4245", "mystery/img/who-P3.webp?v=53ad4245", "mystery/img/who-P4-s.webp?v=53ad4245", "mystery/img/who-P4.webp?v=53ad4245", "mystery/fonts/serif-700.woff2?v=53ad4245", "mystery/fonts/serif-900.woff2?v=53ad4245"], "cheaty": ["cheaty/img/arena.webp?v=9689e1a2", "cheaty/img/f-0.webp?v=9689e1a2", "cheaty/img/f-1.webp?v=9689e1a2", "cheaty/img/f-2.webp?v=9689e1a2", "cheaty/img/f-3.webp?v=9689e1a2", "cheaty/img/f-4.webp?v=9689e1a2", "cheaty/img/f-5.webp?v=9689e1a2", "cheaty/img/f-6.webp?v=9689e1a2", "cheaty/img/f-7.webp?v=9689e1a2", "cheaty/img/f-8.webp?v=9689e1a2", "cheaty/img/f-9.webp?v=9689e1a2", "cheaty/img/j-0.webp?v=9689e1a2", "cheaty/img/j-1.webp?v=9689e1a2", "cheaty/img/j-2.webp?v=9689e1a2", "cheaty/img/j-3.webp?v=9689e1a2", "cheaty/img/j-4.webp?v=9689e1a2", "cheaty/img/j-5.webp?v=9689e1a2", "cheaty/img/j-6.webp?v=9689e1a2", "cheaty/img/j-7.webp?v=9689e1a2", "cheaty/img/o-back.webp?v=9689e1a2", "cheaty/img/o-chip.webp?v=9689e1a2", "cheaty/img/o-coin.webp?v=9689e1a2", "cheaty/img/o-coins.webp?v=9689e1a2", "cheaty/img/p-0.webp?v=9689e1a2", "cheaty/img/p-1.webp?v=9689e1a2", "cheaty/img/p-2.webp?v=9689e1a2", "cheaty/img/p-3.webp?v=9689e1a2", "cheaty/img/p-4.webp?v=9689e1a2", "cheaty/img/p-5.webp?v=9689e1a2", "cheaty/img/p-6.webp?v=9689e1a2", "cheaty/img/p-7.webp?v=9689e1a2", "cheaty/img/s-b0.webp?v=9689e1a2", "cheaty/img/s-b2.webp?v=9689e1a2", "cheaty/img/s-b3.webp?v=9689e1a2", "cheaty/img/s-b4.webp?v=9689e1a2", "cheaty/img/s-b5.webp?v=9689e1a2", "cheaty/img/s-c2.webp?v=9689e1a2", "cheaty/img/s-c3.webp?v=9689e1a2", "cheaty/img/s-c4.webp?v=9689e1a2", "cheaty/img/s-c5.webp?v=9689e1a2", "cheaty/img/s-d1.webp?v=9689e1a2", "cheaty/img/s-d2.webp?v=9689e1a2", "cheaty/img/s-fb.webp?v=9689e1a2", "cheaty/img/s-fc.webp?v=9689e1a2", "cheaty/img/s-sd.webp?v=9689e1a2", "cheaty/img/s-sg.webp?v=9689e1a2", "cheaty/img/s-sw.webp?v=9689e1a2", "cheaty/img/t-trophy.webp?v=9689e1a2", "cheaty/fonts/serif-700.woff2?v=9689e1a2", "cheaty/fonts/serif-900.woff2?v=9689e1a2"], "masq": ["masq/img/back.webp?v=512a8bcd", "masq/img/bg-desk.webp?v=512a8bcd", "masq/img/bg-phone.webp?v=512a8bcd", "masq/img/btn-off.webp?v=512a8bcd", "masq/img/btn-on.webp?v=512a8bcd", "masq/img/btn.webp?v=512a8bcd", "masq/img/candle.webp?v=512a8bcd", "masq/img/coin.webp?v=512a8bcd", "masq/img/coins.webp?v=512a8bcd", "masq/img/corner.webp?v=512a8bcd", "masq/img/court.webp?v=512a8bcd", "masq/img/court0.webp?v=512a8bcd", "masq/img/crown.webp?v=512a8bcd", "masq/img/divider.webp?v=512a8bcd", "masq/img/frame-crest.webp?v=512a8bcd", "masq/img/frame-on.webp?v=512a8bcd", "masq/img/front.webp?v=512a8bcd", "masq/img/g-0.webp?v=512a8bcd", "masq/img/g-1.webp?v=512a8bcd", "masq/img/g-2.webp?v=512a8bcd", "masq/img/g-3.webp?v=512a8bcd", "masq/img/g-4.webp?v=512a8bcd", "masq/img/g-5.webp?v=512a8bcd", "masq/img/g-6.webp?v=512a8bcd", "masq/img/g-7.webp?v=512a8bcd", "masq/img/h-05af5f2e39.webp?v=512a8bcd", "masq/img/h-10f9aefb94.webp?v=512a8bcd", "masq/img/h-1343e7b520.webp?v=512a8bcd", "masq/img/h-2e0c453409.webp?v=512a8bcd", "masq/img/h-375b9b7b02.webp?v=512a8bcd", "masq/img/h-4914ea0b0f.webp?v=512a8bcd", "masq/img/h-5f74349901.webp?v=512a8bcd", "masq/img/h-854a5261b3.webp?v=512a8bcd", "masq/img/h-ae4282fc2c.webp?v=512a8bcd", "masq/img/h-b1c9c9fda3.webp?v=512a8bcd", "masq/img/h-c5f32b7c56.webp?v=512a8bcd", "masq/img/h-fc96264e1b.webp?v=512a8bcd", "masq/img/i-alert.webp?v=512a8bcd", "masq/img/i-claim.webp?v=512a8bcd", "masq/img/i-menu.webp?v=512a8bcd", "masq/img/i-peek.webp?v=512a8bcd", "masq/img/i-swap.webp?v=512a8bcd", "masq/img/label.webp?v=512a8bcd", "masq/img/logo.webp?v=512a8bcd", "masq/img/m-19dcae5352.webp?v=512a8bcd", "masq/img/m-1af1600c0e.webp?v=512a8bcd", "masq/img/m-26c9518f9d.webp?v=512a8bcd", "masq/img/m-3048969518.webp?v=512a8bcd", "masq/img/m-31cd9a45d6.webp?v=512a8bcd", "masq/img/m-351b2c6093.webp?v=512a8bcd", "masq/img/m-36e45c2fdf.webp?v=512a8bcd", "masq/img/m-3f8a063d63.webp?v=512a8bcd", "masq/img/m-6415cf87ce.webp?v=512a8bcd", "masq/img/m-c584117dac.webp?v=512a8bcd", "masq/img/m-c5a2d99a35.webp?v=512a8bcd", "masq/img/m-ffbcc896f2.webp?v=512a8bcd", "masq/img/panel.webp?v=512a8bcd", "masq/img/plate.webp?v=512a8bcd", "masq/img/ribbon-crest.webp?v=512a8bcd", "masq/img/ribbon.webp?v=512a8bcd", "masq/img/seal-no.webp?v=512a8bcd", "masq/img/seal-ok.webp?v=512a8bcd", "masq/img/side.webp?v=512a8bcd", "masq/img/title-crest.webp?v=512a8bcd"], "azulx": ["azulx/img/bg-desk-dark.webp?v=53eaab07", "azulx/img/bg-desk.webp?v=53eaab07", "azulx/img/bg-phone-dark.webp?v=53eaab07", "azulx/img/bg-phone.webp?v=53eaab07", "azulx/img/btn-dis.webp?v=53eaab07", "azulx/img/btn-pri.webp?v=53eaab07", "azulx/img/btn-prs.webp?v=53eaab07", "azulx/img/btn-sec.webp?v=53eaab07", "azulx/img/corner.webp?v=53eaab07", "azulx/img/d-bar.webp?v=53eaab07", "azulx/img/d-chip.webp?v=53eaab07", "azulx/img/d-chipg.webp?v=53eaab07", "azulx/img/d-ctr.webp?v=53eaab07", "azulx/img/d-dis.webp?v=53eaab07", "azulx/img/d-disc.webp?v=53eaab07", "azulx/img/d-floor.webp?v=53eaab07", "azulx/img/d-pill.webp?v=53eaab07", "azulx/img/d-pri.webp?v=53eaab07", "azulx/img/d-prs.webp?v=53eaab07", "azulx/img/d-rowno.webp?v=53eaab07", "azulx/img/d-sec.webp?v=53eaab07", "azulx/img/d-slot.webp?v=53eaab07", "azulx/img/d-tag.webp?v=53eaab07", "azulx/img/d-title.webp?v=53eaab07", "azulx/img/d-wall.webp?v=53eaab07", "azulx/img/disc.webp?v=53eaab07", "azulx/img/divider.webp?v=53eaab07", "azulx/img/em-0.webp?v=53eaab07", "azulx/img/em-1.webp?v=53eaab07", "azulx/img/em-2.webp?v=53eaab07", "azulx/img/em-3.webp?v=53eaab07", "azulx/img/em-4.webp?v=53eaab07", "azulx/img/em-5.webp?v=53eaab07", "azulx/img/em-6.webp?v=53eaab07", "azulx/img/em-7.webp?v=53eaab07", "azulx/img/flare-1.webp?v=53eaab07", "azulx/img/flare-2.webp?v=53eaab07", "azulx/img/flare-3.webp?v=53eaab07", "azulx/img/floor.webp?v=53eaab07", "azulx/img/fr-board.webp?v=53eaab07", "azulx/img/fr-cur.webp?v=53eaab07", "azulx/img/fr-panel.webp?v=53eaab07", "azulx/img/i-bag.webp?v=53eaab07", "azulx/img/i-glass.webp?v=53eaab07", "azulx/img/i-leave.webp?v=53eaab07", "azulx/img/i-lid.webp?v=53eaab07", "azulx/img/i-menu.webp?v=53eaab07", "azulx/img/i-rules.webp?v=53eaab07", "azulx/img/i-score.webp?v=53eaab07", "azulx/img/i-vol.webp?v=53eaab07", "azulx/img/mark.webp?v=53eaab07", "azulx/img/medal.webp?v=53eaab07", "azulx/img/pip.webp?v=53eaab07", "azulx/img/slot.webp?v=53eaab07", "azulx/img/t0.webp?v=53eaab07", "azulx/img/t1.webp?v=53eaab07", "azulx/img/t2.webp?v=53eaab07", "azulx/img/t3.webp?v=53eaab07", "azulx/img/t4.webp?v=53eaab07", "azulx/img/wall.webp?v=53eaab07", "azulx/img/wreath.webp?v=53eaab07", "azulx/fonts/serif-700.woff2?v=53eaab07", "azulx/fonts/serif-900.woff2?v=53eaab07"], "modernart": ["modernart/img/b-a0.webp?v=fec1185c", "modernart/img/b-a1.webp?v=fec1185c", "modernart/img/b-a2.webp?v=fec1185c", "modernart/img/b-a3.webp?v=fec1185c", "modernart/img/b-a4.webp?v=fec1185c", "modernart/img/b-host.webp?v=fec1185c", "modernart/img/b-p0.webp?v=fec1185c", "modernart/img/b-p1.webp?v=fec1185c", "modernart/img/b-p2.webp?v=fec1185c", "modernart/img/b-p3.webp?v=fec1185c", "modernart/img/b-p4.webp?v=fec1185c", "modernart/img/b-p5.webp?v=fec1185c", "modernart/img/b-p6.webp?v=fec1185c", "modernart/img/b-p7.webp?v=fec1185c", "modernart/img/bag.webp?v=fec1185c", "modernart/img/bg-desk.webp?v=fec1185c", "modernart/img/bg-intro.webp?v=fec1185c", "modernart/img/bg-phone.webp?v=fec1185c", "modernart/img/bg-wall.webp?v=fec1185c", "modernart/img/bg-window.webp?v=fec1185c", "modernart/img/board.webp?v=fec1185c", "modernart/img/btn-off.webp?v=fec1185c", "modernart/img/btn-on.webp?v=fec1185c", "modernart/img/btn-red.webp?v=fec1185c", "modernart/img/btn.webp?v=fec1185c", "modernart/img/btn2-on.webp?v=fec1185c", "modernart/img/btn2.webp?v=fec1185c", "modernart/img/c-a0.webp?v=fec1185c", "modernart/img/c-a1.webp?v=fec1185c", "modernart/img/c-a2.webp?v=fec1185c", "modernart/img/c-a3.webp?v=fec1185c", "modernart/img/c-a4.webp?v=fec1185c", "modernart/img/c-host.webp?v=fec1185c", "modernart/img/c-p0.webp?v=fec1185c", "modernart/img/c-p1.webp?v=fec1185c", "modernart/img/c-p2.webp?v=fec1185c", "modernart/img/c-p3.webp?v=fec1185c", "modernart/img/c-p4.webp?v=fec1185c", "modernart/img/c-p5.webp?v=fec1185c", "modernart/img/c-p6.webp?v=fec1185c", "modernart/img/c-p7.webp?v=fec1185c", "modernart/img/cash.webp?v=fec1185c", "modernart/img/cup.webp?v=fec1185c", "modernart/img/easel-base.webp?v=fec1185c", "modernart/img/easel-top.webp?v=fec1185c", "modernart/img/easel-wide.webp?v=fec1185c", "modernart/img/edge-in.webp?v=fec1185c", "modernart/img/edge.webp?v=fec1185c", "modernart/img/field.webp?v=fec1185c", "modernart/img/frame.webp?v=fec1185c", "modernart/img/gavel.webp?v=fec1185c", "modernart/img/lamp.webp?v=fec1185c", "modernart/img/m-1.webp?v=fec1185c", "modernart/img/m-2.webp?v=fec1185c", "modernart/img/m-3.webp?v=fec1185c", "modernart/img/panel.webp?v=fec1185c", "modernart/img/plate-on.webp?v=fec1185c", "modernart/img/plate.webp?v=fec1185c", "modernart/img/post.webp?v=fec1185c", "modernart/img/still.webp?v=fec1185c", "modernart/img/t-double.webp?v=fec1185c", "modernart/img/t-fixed.webp?v=fec1185c", "modernart/img/t-once.webp?v=fec1185c", "modernart/img/t-open.webp?v=fec1185c", "modernart/img/t-sealed.webp?v=fec1185c", "modernart/img/table.webp?v=fec1185c", "modernart/img/title.webp?v=fec1185c", "modernart/fonts/serif-700.woff2?v=fec1185c", "modernart/fonts/serif-900.woff2?v=fec1185c"], "faces": ["splendor/img/merchant-0.webp?v=1348cd47", "splendor/img/merchant-1.webp?v=1348cd47", "splendor/img/merchant-2.webp?v=1348cd47", "splendor/img/merchant-3.webp?v=1348cd47", "splendor/img/player-0.webp?v=1348cd47", "splendor/img/player-1.webp?v=1348cd47", "splendor/img/player-2.webp?v=1348cd47", "splendor/img/player-3.webp?v=1348cd47", "splendor/img/player-4.webp?v=1348cd47", "splendor/img/player-5.webp?v=1348cd47", "splendor/img/player-6.webp?v=1348cd47", "splendor/img/player-7.webp?v=1348cd47"]};</script>
-<script>window.MK_VERSION="ebd18dee11";</script>
+<script>window.MK_VERSION="653c57686d";</script>
 </head>
 <body>
 <div id="app" class="wrap"></div>
@@ -5998,7 +5998,7 @@ class Room {
       me: pid,
       useDemo: this.useDemo,
       lib: { cats: this.settings.cats || ["zh"], themes: this.settings.themes || ["hot"], pickBy: this.settings.pickBy === "artist" ? "artist" : "theme",
-        artists: Array.isArray(this.settings.artists) ? this.settings.artists : this.settings.artists ? Object.values(this.settings.artists) : [], count: this.libInfo ? this.libInfo.count : null, mine: this.libInfo ? this.libInfo.mine : null, pending: this.libInfo ? this.libInfo.pending || 0 : 0, themeCounts: this.libInfo ? this.libInfo.themeCounts || null : null, look: this.libInfo && this.libInfo.look ? { err: this.libInfo.look.err || 0, lastErr: this.libInfo.look.lastErr || "" } : null,
+        artists: Array.isArray(this.settings.artists) ? this.settings.artists : this.settings.artists ? Object.values(this.settings.artists) : [], count: this.libInfo ? this.libInfo.count : null, mine: this.libInfo ? this.libInfo.mine : null, pending: this.libInfo ? this.libInfo.pending || 0 : 0, themeCounts: this.libInfo ? this.libInfo.themeCounts || null : null, look: this.libInfo && this.libInfo.look ? { err: this.libInfo.look.err || 0, lastErr: this.libInfo.look.lastErr || "", per: Math.round((this.libInfo.look.per || 0) * 10) / 10 } : null,
         artistCounts: this.libInfo ? this.libInfo.artistCounts || null : null, amCount: this.libInfo ? this.libInfo.amCount || 0 : 0, amState: this.libInfo ? this.libInfo.amState || null : null },
       phase: this.phase,
       phaseName: PHASES[this.phase].name,
@@ -18703,14 +18703,28 @@ MKHost.prototype.library = function (room) {
       bank.push(s);
     });
     var mine = byArtist ? r[1].filter(function (s) { return mkArtistOk(s, byArtist); }) : r[1];
-    // 歌單外補抓的歌：和歌單（含還在查試聽的）、自己加的歌同名就不重複
+    // 整批查歌手時查到的歌，剛好是歌單裡還沒有試聽的：直接補上，不用一首一首再查
+    if (pending.length && r[3] && r[3].length) {
+      var need = {};
+      pending.forEach(function (s) { mkSplitArtists(s.artist).forEach(function (a) { [s.title].concat(s.alts || []).forEach(function (t) { need[a.toLowerCase() + "|" + mkLoose(t)] = s; }); }); });
+      r[3].forEach(function (x) {
+        [x.song.title].concat(x.song.alts || []).some(function (t) {
+          var s = need[x.name.toLowerCase() + "|" + mkLoose(t)];
+          if (!s) return false;
+          if (!s.preview) { self.saveFound(s, { u: x.song.preview, a: x.song.art || "" }); bank.push(s); }
+          return true;
+        });
+      });
+      pending = pending.filter(function (s) { return !s.preview; });
+    }
+    // 歌單外補抓的歌：和歌單（含還在查試聽的）、自己加的歌同名就不重複，每位歌手最多補 60 首
     var have = {}, extra = [];
     function mark(s) { mkSplitArtists(s.artist).forEach(function (a) { [s.title].concat(s.alts || []).forEach(function (t) { have[a.toLowerCase() + "|" + mkLoose(t)] = 1; }); }); }
     bank.forEach(mark); pending.forEach(mark); mine.forEach(mark);
     var firstY = {}, cntA = {};
     (r[3] || []).forEach(function (x) {
       var key = x.name.toLowerCase() + "|" + mkLoose(x.song.title), id = x.song.id;
-      if (have[key] || have["#" + id]) return;
+      if (have[key] || have["#" + id] || (cntA[x.name] || 0) >= 60) return;
       have[key] = 1; have["#" + id] = 1;
       var y = x.song.year || 0, h = parseInt(String(id).replace(/\D/g, "").slice(-6), 10) || 0;
       var s = {
@@ -18754,6 +18768,7 @@ MKHost.prototype.updateLibInfo = function () {
       room.libInfo.amState = self.amState || {};
     }
     self.flush();
+    res[1].forEach(function (s) { if (s.search) s.search.sel = false; });
     (songs.pending || []).forEach(function (s) { s.search.sel = true; });
     if (songs.pending && songs.pending.length) self.resolvePreviews(songs.pending);
     // 其他主題、語言還沒查過的新歌，也在背景慢慢查好存起來，之後選到就不用等
@@ -18775,6 +18790,23 @@ function mkJsonp(url, ms) {
     sc.onload = function () { setTimeout(function () { if (done) return; finish(); reject(new Error("沒有回應資料")); }, 300); };
     sc.src = url + "&callback=" + cb;
     document.head.appendChild(sc);
+  });
+}
+// ── Apple 的搜尋 ──
+// iPhone 查 /search 會被 Apple 轉去「音樂」App（musics://…），網頁拿不到資料；//search 照常回資料。
+// 先用這台裝置會通的那一種，都沒通過才換另一種；兩種都不通就先停一陣子，歌改到 Deezer 查，不要每首都等
+var MK_AM_WAYS = ["/search?", "//search?"];
+var mkAm = { way: /iPhone|iPod/.test((typeof navigator !== "undefined" && navigator.userAgent) || "") ? 1 : 0, ok: false, bad: 0, until: 0 };
+function mkAppleDown() { return Date.now() < mkAm.until; }
+function mkAppleReset() { mkAm.ok = false; mkAm.bad = 0; mkAm.until = 0; }
+function mkWait(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
+function mkAppleSearch(query, ms) {
+  var base = (window.MK_CONFIG && window.MK_CONFIG.itunesBase) || "https://itunes.apple.com";
+  if (mkAppleDown()) return Promise.reject(new Error("連線被拒"));
+  function go(w) { return mkJsonp(base + MK_AM_WAYS[w] + query, ms).then(function (d) { mkAm.way = w; mkAm.ok = true; mkAm.bad = 0; return d; }); }
+  return go(mkAm.way).catch(function (e) {
+    if (mkAm.ok) { if (++mkAm.bad >= 3) { mkAm.bad = 0; mkAm.until = Date.now() + 3 * 60000; } throw e; } // 之前通過：多半是查太快被擋，換網址沒有用
+    return mkWait(Math.min(mkGap(), 1200)).then(function () { return go(1 - mkAm.way); }).catch(function (e2) { mkAm.until = Date.now() + 10 * 60000; throw e2; });
   });
 }
 function mkLoose(s) { return String(s || "").toLowerCase().replace(/[\s\-_.,，。！!？?、'’"()（）\[\]【】《》〈〉~～♪℃…:：]/g, ""); }
@@ -18825,14 +18857,18 @@ function mkResolveAudio(url) {
     return u;
   });
 }
+// 歌手在 Apple、Deezer 上只寫英文名的：知道英文名，才分得出是本人還是同名的別首歌
+var MK_ALSO = { "薛之謙": ["Joker Xue", "Jacky Xue"] };
 var MK_STORES = { zh: ["TW", "CN"], tw: ["TW"], yue: ["HK", "TW"], jp: ["TW", "JP"], kr: ["TW", "KR"], en: ["TW", "US"], ot: ["TW", "US"] };
 MKHost.prototype.findPreview = function (s) {
-  var cfg = window.MK_CONFIG || {}, base = cfg.itunesBase || "https://itunes.apple.com";
   return Promise.all([mkLoadS2T(), mkLoadT2S()]).then(function (cv) {
     var s2t = cv[0] || function (x) { return x; }, t2s = cv[1] || function (x) { return x; };
     function L(x) { return mkLoose(s2t(String(x || ""))); }
     var want = [s.title].concat(s.alts || []).map(L).filter(Boolean);
-    var artists = String(s.artist).split(/[、&,，\/]/).map(L).filter(Boolean);
+    var names = String(s.artist).split(/[、&,，\/]/).map(function (x) { return x.trim(); }).filter(Boolean), also = [];
+    names.forEach(function (n) { also = also.concat(MK_ALSO[n] || []); });
+    var artists = names.concat(also).map(L).filter(Boolean), han = /[\u4e00-\u9fff]/;
+    var strict = (s.cat === "zh" || s.cat === "tw" || s.cat === "yue") && han.test(names.join(""));
     var kw = L(s.search.kw);
     var stores = s.store ? [s.store] : [];
     (MK_STORES[s.cat] || ["TW"]).forEach(function (st) { if (stores.indexOf(st) < 0) stores.push(st); });
@@ -18844,6 +18880,8 @@ MKHost.prototype.findPreview = function (s) {
       var who = L(r.artistName) + "|" + L(r.collectionName);
       if (kw) return who.indexOf(kw) >= 0 ? 2 : 0;
       if (artists.some(function (a) { return who.indexOf(a) >= 0; })) return 2;
+      // 歌手寫的是別人的中文名，或知道英文名卻對不上：同名的別首歌（例如張學友的〈情書〉），不要
+      if (also.length || (strict && han.test(r.artistName || ""))) return 0;
       var core = L(String(r.trackName || "").replace(/\s*[（(\[【].*$/, "").replace(/\s+-\s+.*$/, ""));
       return core.length >= 2 && want.indexOf(core) >= 0 ? 1 : 0;
     }
@@ -18864,15 +18902,19 @@ MKHost.prototype.findPreview = function (s) {
       if (i >= stores.length) return finish();
       var st = stores[i++];
       var term = st === "CN" ? t2s(q) : q;
-      return mkJsonp(base + "/search?term=" + encodeURIComponent(term) + "&country=" + st + "&media=music&entity=song&limit=20").then(function (d) {
+      return mkAppleSearch("term=" + encodeURIComponent(term) + "&country=" + st + "&media=music&entity=song&limit=20").then(function (d) {
         var list = (d.results || []).filter(function (r) { return r.previewUrl; }), best = null;
         list.forEach(function (r) { var sc = score(r); if (sc === 2 && !best) best = r; else if (sc === 1 && !weak) weak = { u: r.previewUrl, a: (r.artworkUrl100 || "").replace("100x100", "200x200") }; });
         if (best) return { u: best.previewUrl, a: (best.artworkUrl100 || "").replace("100x100", "200x200") };
         return new Promise(function (ok) { setTimeout(ok, mkGap()); }).then(next);
-      }, function (e) { errs++; lastErr = e.message; return new Promise(function (ok) { setTimeout(ok, mkGap() * 3); }).then(next); });
+      }, function (e) { errs++; lastErr = e.message; return mkWait(mkAppleDown() ? 0 : mkGap() * 3).then(next); });
     }
     return next();
   });
+};
+MKHost.prototype.saveFound = function (s, found) {
+  s.preview = found.dz ? "dz:" + found.dz : found.u; s.art = found.a;
+  this.fb.put("previews/" + (s.search.redo ? "r1_" : "v3_") + s.id, JSON.stringify(found.dz ? { dz: found.dz, a: found.a } : { u: found.u, a: found.a })).catch(function () {});
 };
 MKHost.prototype.resolvePreviews = function (list) {
   var self = this;
@@ -18882,16 +18924,23 @@ MKHost.prototype.resolvePreviews = function (list) {
   this.resolving = true;
   (function step() {
     if (self.stopped || !self.resolveQueue.length) { self.resolving = false; return; }
-    var s = self.resolveQueue.shift();
+    // 正在整批查歌手的歌：先讓它查完（Apple 一分鐘只給查大約 20 次）
+    if (Object.keys(self.amBusy || {}).length) { setTimeout(step, 400); return; }
+    // 這局選到的歌先查，其他主題的排後面
+    var q = self.resolveQueue, at = 0;
+    for (var i = 0; i < q.length; i++) if (q[i].search.sel) { at = i; break; }
+    var s = q.splice(at, 1)[0], sel = !!s.search.sel, t0 = Date.now(), gen = self.lookGen || 0;
+    if (s.preview || s.search.failed) { step(); return; }
     var st = self.lookStats || (self.lookStats = { ok: 0, nf: 0, err: 0 });
     self.findPreview(s).then(function (found) {
       if (found && (found.u || found.dz)) {
-        s.preview = found.dz ? "dz:" + found.dz : found.u; s.art = found.a; st.ok++;
+        self.saveFound(s, found); st.ok++;
         if (found.dz) st.dz = (st.dz || 0) + 1;
-        self.fb.put("previews/" + (s.search.redo ? "r1_" : "v3_") + s.id, JSON.stringify(found.dz ? { dz: found.dz, a: found.a } : { u: found.u, a: found.a })).catch(function () {});
+      } else if (found && found.err && gen !== (self.lookGen || 0)) {
+        self.resolveQueue.unshift(s); return; // 查到一半房主按了「重新查詢」：這首重查，不算失敗
       } else if (found && found.err) {
-        // 連不上 Apple：這次先跳過，不記成「找不到」，下次開房再試
-        s.search.failed = true; st.err++; st.lastErr = found.err;
+        // 連不上：這次先跳過，不記成「找不到」，按「重新查詢」或下次開房再試
+        s.search.failed = "net"; st.err++; st.lastErr = found.err;
       } else {
         s.search.failed = true; st.nf++;
         self.fb.put("previews/" + (s.search.redo ? "r1_" : "v3_") + s.id, "nf3").catch(function () {});
@@ -18902,8 +18951,25 @@ MKHost.prototype.resolvePreviews = function (list) {
         if (s.search.sel && info.pending > 0) { info.pending--; if (found && (found.u || found.dz)) info.count++; }
         self.flush();
       }
-    }, function () { s.search.failed = true; }).then(function () { setTimeout(step, mkGap()); });
+    }, function () { s.search.failed = true; }).then(function () {
+      // Apple 停查時只問 Deezer，可以快一點；背景慢慢查的放慢，留次數給選到的歌
+      var gap = mkAppleDown() ? Math.min(mkGap(), 1000) : sel ? mkGap() : mkGap() * 1.4;
+      if (sel) { var per = (Date.now() - t0 + gap) / 1000; st.per = st.per ? st.per * 0.7 + per * 0.3 : per; }
+      setTimeout(step, gap);
+    });
   })();
+};
+// 房主按「重新查詢」：連線失敗的歌手和歌再查一次
+MKHost.prototype.retryLook = function () {
+  var self = this;
+  this.lookGen = (this.lookGen || 0) + 1;
+  mkAppleReset();
+  Object.keys(this.amState || {}).forEach(function (n) { if (self.amState[n].st === "fail") delete self.amState[n]; });
+  var st = this.lookStats; if (st) { st.err = 0; st.lastErr = ""; st.per = 0; }
+  return this.loadBank().then(function (all) {
+    all.forEach(function (s) { if (s.search && s.search.failed === "net") { s.search.failed = false; s.search.queued = false; } });
+    return self.updateLibInfo();
+  });
 };
 
 // ── 指定歌手：到 Apple Music 補抓這位歌手更多的歌（只在房主的瀏覽器查，結果存在這台裝置 7 天）──
@@ -18938,7 +19004,7 @@ function mkAmKey(name) { return "mk_am_" + String(name).toLowerCase(); }
 function mkAmLoadCache(name) {
   try {
     var c = JSON.parse(localStorage.getItem(mkAmKey(name)) || "null");
-    if (c && c.v === 1 && Date.now() - c.t < MK_AM_TTL) return c;
+    if (c && c.v === 2 && Date.now() - c.t < MK_AM_TTL) return c;
   } catch (e) {}
   return null;
 }
@@ -18955,8 +19021,8 @@ function mkAmSaveCache(name, data) {
   } catch (e) {}
 }
 // 查一位歌手的歌：回傳 { cat, songs: [{ id, title, alts, year, preview, art }] }
-MKHost.prototype.fetchArtistAM = function (name, cat) {
-  var cfg = window.MK_CONFIG || {}, base = cfg.itunesBase || "https://itunes.apple.com";
+// need：歌單裡這位歌手還沒有試聽的歌名，還有缺就多查一個商店
+MKHost.prototype.fetchArtistAM = function (name, cat, need) {
   return Promise.all([mkLoadS2T(), mkLoadT2S()]).then(function (cv) {
     var s2t = cv[0] || function (x) { return x; }, t2s = cv[1] || function (x) { return x; };
     function L(x) { return mkLoose(s2t(String(x || ""))); }
@@ -18985,13 +19051,17 @@ MKHost.prototype.fetchArtistAM = function (name, cat) {
         order.push(k);
       });
     }
+    var needs = (need || []).map(function (ts) { return ts.map(L); });
+    function lack() { return needs.some(function (ts) { return !ts.some(function (k) { return byTitle[k]; }); }); }
     function next() {
-      if (i >= stores.length || order.length >= 40) {
+      if (i >= stores.length || (order.length >= 40 && !lack())) {
         if (!order.length && errs) throw new Error(lastErr || "連不上 Apple Music");
-        return { cat: cat || mkAmCatOf(name, genres), songs: order.slice(0, 60).map(function (k) { return byTitle[k]; }) };
+        var isNeed = {}; needs.forEach(function (ts) { ts.forEach(function (k) { isNeed[k] = 1; }); });
+        var n = 0, keep = order.filter(function (k) { return isNeed[k] || ++n <= 60; });
+        return { cat: cat || mkAmCatOf(name, genres), songs: keep.map(function (k) { return byTitle[k]; }), part: errs > 0 };
       }
       var st = stores[i++], term = st === "CN" ? t2s(name) : name;
-      return mkJsonp(base + "/search?term=" + encodeURIComponent(term) + "&country=" + st + "&media=music&entity=song&attribute=artistTerm&limit=200", 12000)
+      return mkAppleSearch("term=" + encodeURIComponent(term) + "&country=" + st + "&media=music&entity=song&attribute=artistTerm&limit=200", 12000)
         .then(function (d) { take(d, st); }, function (e) { errs++; lastErr = e.message; })
         .then(function () { return new Promise(function (ok) { setTimeout(ok, Math.min(mkGap(), 1200)); }); }).then(next);
     }
@@ -19000,8 +19070,7 @@ MKHost.prototype.fetchArtistAM = function (name, cat) {
 };
 // 找歌手名字（歌單裡沒有的歌手）：回傳 [{ name, cat }]
 MKHost.prototype.searchArtistsAM = function (q) {
-  var cfg = window.MK_CONFIG || {}, base = cfg.itunesBase || "https://itunes.apple.com";
-  return mkJsonp(base + "/search?term=" + encodeURIComponent(q) + "&country=TW&media=music&entity=musicArtist&limit=12", 10000).then(function (d) {
+  return mkAppleSearch("term=" + encodeURIComponent(q) + "&country=TW&media=music&entity=musicArtist&limit=12", 10000).then(function (d) {
     var seen = {}, out = [];
     (d.results || []).forEach(function (r) {
       var n = String(r.artistName || "").trim(), k = mkLoose(n);
@@ -19035,9 +19104,10 @@ MKHost.prototype.artistExtras = function (names, bankSongs) {
       if (!self.amBusy[k]) {
         info[n] = { st: "loading" };
         if (self.room && self.room.libInfo) { self.room.libInfo.amState = info; self.flush(); }
-        self.amBusy[k] = self.fetchArtistAM(n, bankCat(n)).then(function (r) {
-          var data = { v: 1, t: Date.now(), c: r.cat, s: r.songs };
-          mkAmSaveCache(n, data);
+        var need = (bankSongs || []).filter(function (s) { return !s.preview && s.search && s.search.failed !== true && mkArtistOk(s, [n]); }).map(function (s) { return [s.title].concat(s.alts || []); });
+        self.amBusy[k] = self.fetchArtistAM(n, bankCat(n), need).then(function (r) {
+          var data = { v: 2, t: Date.now(), c: r.cat, s: r.songs };
+          if (!r.part) mkAmSaveCache(n, data); // 有一個商店沒連上：這次先用，不存 7 天
           self.amMem[k] = data; info[n] = { st: "ok", n: r.songs.length };
           return data;
         }, function (e) { info[n] = { st: "fail", err: e.message }; return null; }).then(function (d) { delete self.amBusy[k]; return d; });
@@ -26107,6 +26177,11 @@ window.MQ_ART = {
     var label = am && am.st === "loading" ? "找歌中…" : n != null ? n + " 首" : tag || "";
     return '<button class="ar-chip' + (chosen ? " on" : "") + (tag ? " am" : "") + '" data-a="' + act + '" data-v="' + esc(name) + '"><span>' + esc(name) + "</span>" + (label ? "<small>" + label + "</small>" : "") + (chosen ? '<i class="ar-x">×</i>' : "") + "</button>";
   }
+  // 還要查多久：用剛剛幾首實際花的時間估
+  function lookEta(lib) {
+    var sec = lib.pending * ((lib.look && lib.look.per) || 3.5);
+    return sec < 60 ? "不到 1 分鐘" : "大約需要 " + Math.ceil(sec / 60) + " 分鐘";
+  }
   function amStatus(lib) {
     var st = lib.amState || {}, names = lib.artists || [];
     var loading = names.filter(function (n) { return st[n] && st[n].st === "loading"; });
@@ -26114,7 +26189,7 @@ window.MQ_ART = {
     var h = "";
     if (loading.length) h += '<div class="ar-status busy"><span class="ar-spin"></span>正在到 Apple Music 找 ' + esc(loading.join("、")) + " 更多的歌…</div>";
     else if (lib.amCount) h += '<div class="ar-status ok">✓ 從 Apple Music 多補了 ' + lib.amCount + " 首歌單裡沒有的歌</div>";
-    if (failed.length) h += '<div class="ar-status bad">⚠ Apple Music 連不上，' + esc(failed.join("、")) + " 先只用歌單裡的歌</div>";
+    if (failed.length) h += '<div class="ar-status bad"><span>⚠ Apple Music 連不上，' + esc(failed.join("、")) + '先用歌單裡的歌</span><button class="btn small ghost" data-a="arRetry">重新查詢</button></div>';
     return h;
   }
   function artistPicker(lib) {
@@ -26277,7 +26352,11 @@ window.MQ_ART = {
     // 專屬歌單不分語言，不加「華語的」
     var thNames = (thLang.length ? (lib.cats || ["zh"]).map(function (c) { return nameOf(CATS, c); }).join("、") + "的" + thLang.map(function (t) { return nameOf(THEMES, t); }).join("、") : "") + (thLang.length && thOwn.length ? "，加上" : "") + thOwn.map(function (t) { return nameOf(THEMES, t); }).join("、");
     if (lib.pickBy === "artist") thNames = (lib.artists || []).length ? (lib.artists.length > 4 ? lib.artists.slice(0, 4).join("、") + " 等 " + lib.artists.length + " 位歌手" : lib.artists.join("、")) + "的歌" : "還沒選歌手";
-    if (modeUsesSongs(S.mode, { drawSource: S.drawSource })) h += '<div class="muted small-t">' + (S.useDemo ? "這局使用示範曲庫（歌名與歌詞都是示範文字，沒有原曲片段）。" : "這局的歌：" + esc(thNames) + (lib.count != null ? "，共 " + lib.count + " 首" + (lib.mine ? "，含你自己加的 " + lib.mine + " 首" : "") : "，讀取中…") + "。" + (lib.pending ? "另外有 " + lib.pending + " 首新歌正在查原曲片段，查到就會加進來（第一次大約需要 " + Math.ceil(lib.pending * 3.5 / 60) + " 分鐘，之後就不用再等）。" : "") + (lib.look && lib.look.err ? "有 " + lib.look.err + " 首查片段時連線失敗（" + esc(lib.look.lastErr || "") + "），下次開房會再試。" : "")) + "</div>";
+    if (modeUsesSongs(S.mode, { drawSource: S.drawSource })) h += '<div class="muted small-t">' + (S.useDemo ? "這局使用示範曲庫（歌名與歌詞都是示範文字，沒有原曲片段）。" : "這局的歌：" + esc(thNames) + (lib.count != null ? "，共 " + lib.count + " 首" + (lib.mine ? "，含你自己加的 " + lib.mine + " 首" : "") : "，讀取中…") + "。" + (lib.pending ? "另外有 " + lib.pending + " 首新歌正在查原曲片段，查到就會加進來（" + lookEta(lib) + "，之後就不用再等）。" : "") + (lib.look && lib.look.err ? "有 " + lib.look.err + " 首連線失敗（" + esc(lib.look.lastErr || "") + "）" + (S.hostId === S.me ? "，可以按「重新查詢」。" : "。") : "")) + "</div>";
+    if (modeUsesSongs(S.mode, { drawSource: S.drawSource }) && !S.useDemo && S.hostId === S.me && lib.look && lib.look.err && !(lib.pickBy === "artist" && (lib.artists || []).some(function (n) { return ((lib.amState || {})[n] || {}).st === "fail"; }))) h += '<p><button class="btn small ghost" data-a="arRetry">重新查詢</button></p>';
+    // 這款要的歌數不夠：先說，不要等按了開始才知道
+    var minSongs = { bingo: 20, quiz: 12, timeline: S.players.length * 3 + 5 }[S.mode] || 0;
+    if (minSongs && !S.useDemo && lib.count != null && lib.count < minSongs && !(lib.pickBy === "artist" && !(lib.artists || []).length)) h += '<div class="ar-status bad"><span>⚠ ' + esc(MODES[S.mode].name) + "至少需要 " + minSongs + " 首歌，目前 " + lib.count + " 首。" + (lib.pending ? "請等候查詢，或多選幾位歌手、幾個主題。" : "請多選幾位歌手或幾個主題。") + "</span></div>";
     var minP = MD.min, maxP = S.mode === "letter" && S.llSet !== "premium" ? 4 : MD.max || 99, seatN = S.players.length + (MD.seats ? Math.min(Number(S.bots) || 0, MD.seats[1] - S.players.length) : 0);
     if (MD.group === "sing") {
       h += '<details class="mic"' + (micTest ? " open" : "") + '><summary>🎤 麥克風測試</summary><div class="muted small-t">按下後唱六秒，確認系統聽得到旋律和歌詞。</div>';
@@ -28311,6 +28390,7 @@ window.MQ_ART = {
     }
     if (a === "arLang") { artistLang = v; artistMore = false; return render(); }
     if (a === "arMore") { artistMore = !artistMore; return render(); }
+    if (a === "arRetry") { b.disabled = true; if (host && host.retryLook) host.retryLook(); return toast("重新查詢中"); }
     if (a === "arAMQ") {
       var qq = artistQ.trim();
       if (!qq || !host || !host.searchArtistsAM) return;
