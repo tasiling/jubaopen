@@ -42,7 +42,7 @@
   function abText(F) { return ab(F) === "undead" ? "身上法術的加減相反" : ab(F) === "ghost" ? "不受直接法術影響" : ""; }
   function sp(P, k) { return P.spells[k] || {}; }
   function sname(P, k) { return String(sp(P, k).n || "").replace(/（禁忌）$/, ""); }
-  function eff(P, k) { var s = sp(P, k); return s.guard ? "扣分無效" : s.dispel ? "棄置翻開的牌" : s.draw ? "抽取 " + s.draw + " 張牌" : "力量 " + (s.v > 0 ? "+" : "−") + Math.abs(s.v); }
+  function eff(P, k) { var s = sp(P, k); return s.guard ? "扣分無效" : s.dispel ? "棄翻開的牌" : s.draw ? "抽取 " + s.draw + " 張牌" : "力量 " + (s.v > 0 ? "+" : "−") + Math.abs(s.v); }
   function sign(v) { return v > 0 ? "+" + v : v < 0 ? "−" + Math.abs(v) : "0"; }
   function judge(P) { return P.judge || {}; }
   function rolled(P) { return (P.step === "show" || P.step === "over") && P.result ? P.result : null; } // 結算後：上限和判決以實際結果為準（喝醉的矮人擲過骰了）

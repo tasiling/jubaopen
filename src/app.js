@@ -7,7 +7,7 @@
     dodge: ["閃", "被音樂卡指定時抵銷"],
     peach: ["桃", "回復 1 點血量，或救援瀕死者"],
     duel: ["兩軍對決", "輪流選歌演唱，先唱錯者失去血量"],
-    grab: ["搶歌", "最先搶到者演唱，對錯決定勝負"],
+    grab: ["搶歌", "先搶到者演唱，對錯定勝負"],
     singer: ["歌手對決", "輪流唱同一位歌手的歌"]
   };
   var TARGETED = { music: 1, duel: 1, grab: 1, singer: 1 };
@@ -1814,7 +1814,7 @@
     if (swapping) {
       h += '<div class="head">換歌卡：點選一格錯過的歌</div><div class="desc">該格會換成一首稍後才會播放的新歌</div>';
     } else {
-      h += '<div class="head">' + (rev ? "剛剛是〈" + esc(P.last.title) + "〉" : "🔊 聽出是哪首歌，卡上有這首歌就點選它") + "</div>";
+      h += '<div class="head">' + (rev ? "剛剛是〈" + esc(P.last.title) + "〉" : "🔊 聽出是哪首歌，卡上有就點選它") + "</div>";
       h += '<div class="desc">' + (rev ? esc(P.last.artist) + (P.last.onCard ? "・你的卡上有這首" : "・你的卡上沒有這首") : P.swapped ? "剛才那首無法播放，已換了一首，不算錯過" : "先" + goal + "的玩家獲勝") + "</div>";
     }
     if (P.wrongNow && !rev && !swapping) h += '<div class="desc" style="color:var(--bad)">點選錯誤，該格將鎖住至下一首歌結束</div>';
@@ -2251,7 +2251,7 @@
     var C = P.claim, head;
     if (C && C.mine && !C.chosen) head = N(C.from) + (C.kakan ? " 加槓 " : " 打出 ") + mjName(C.tile) + "，是否要這張牌？";
     else if (C) head = (C.mine ? "等待其他玩家決定…" : N(C.from) + " 打出 " + mjName(C.tile) + "…");
-    else if (mine) head = O.locked ? "已立直：只能打出摸到的牌" : mjRiichi ? "立直：選擇 1 張牌打出（亮起的牌才會聽牌）" : O.tsumo ? "可以自摸" : "輪到你：點選 1 張牌，再點選一次即打出";
+    else if (mine) head = O.locked ? "已立直：只能打出摸到的牌" : mjRiichi ? "立直：選擇 1 張牌打出（亮起的牌才會聽牌）" : O.tsumo ? "可以自摸" : "輪到你：同一張牌點選兩次即打出";
     else head = P.turn ? "輪到 " + N(P.turn) : "";
     h += '<div class="head">' + head + "</div>";
     if (C && C.mine && !C.chosen) {
@@ -2868,7 +2868,7 @@
     }
     if (r.prompt) h += '<div class="lyric"><span class="lb">提示歌詞</span>' + esc(r.prompt) + "</div>";
     if (pd.step === "listen") {
-      h += '<div class="desc">' + (r.clip ? "🔊 請仔細聆聽，原曲停下後搶唱並接著唱下去" : "本題沒有原曲片段，請依提示歌詞準備搶唱") + "</div>" + timerBar();
+      h += '<div class="desc">' + (r.clip ? "🔊 仔細聆聽，原曲停下後搶唱並接唱下去" : "本題沒有原曲片段，請依提示歌詞準備搶唱") + "</div>" + timerBar();
       h += '<button class="bigbtn" disabled>🙋 搶唱</button>';
       return h;
     }

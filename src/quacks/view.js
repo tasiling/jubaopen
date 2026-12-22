@@ -135,16 +135,16 @@
   }
   function payoff(P, p, t) {
     var g = gain(P, p);
-    return '<div class="qk-pay">' + img("orn-l", "on l") + img("coins", "co") + '<span class="k">' + t + "</span>" + SCROLL + '<span class="cv"><b class="n v">' + g.coin + '</b> 金幣</span>' + SCROLL + img("star", "st") + '<span class="cv"><b class="n v">' + g.vp + "</b> 分</span>" + (g.ruby ? img("ruby", "rb") + '<span class="rbt">紅寶石</span>' : "") + (P.roundNo >= P.rounds ? '<span class="fin">每 ' + num(5) + " 金幣換取 " + num(1) + " 分</span>" : "") + img("orn-r", "on r") + "</div>";
+    return '<div class="qk-pay">' + img("orn-l", "on l") + img("coins", "co") + '<span class="k">' + t + "</span>" + SCROLL + '<span class="cv"><b class="n v">' + g.coin + '</b> 金幣</span>' + SCROLL + img("star", "st") + '<span class="cv"><b class="n v">' + g.vp + "</b> 分</span>" + (g.ruby ? img("ruby", "rb") + '<span class="rbt">紅寶石</span>' : "") + (P.roundNo >= P.rounds ? '<span class="fin">每 ' + num(5) + " 金幣換 " + num(1) + " 分</span>" : "") + img("orn-r", "on r") + "</div>";
   }
   function waiting(P) { return P.order.filter(function (id) { return id !== S().me && !off(id) && !(P.step === "brew" ? P.players[id].done : P.players[id].ready); }); }
   function actBox(P, p) { // 抽／停、烏鴉頭骨選材、等待
     var m = P.me, lk = sent && sent === key;
     if (m && m.blue) {
-      return '<section class="qk-blue" aria-label="烏鴉頭骨選材"><p>' + img("chip-b", "bi") + "<b>烏鴉頭骨</b><span>點選 1 顆放入鍋中，其餘放回袋中</span></p><div class=\"op\">" + m.blue.map(function (c, i) {
+      return '<section class="qk-blue" aria-label="烏鴉頭骨選材"><p>' + img("chip-b", "bi") + "<b>烏鴉頭骨</b><span>點選 1 顆入鍋，其餘放回袋中</span></p><div class=\"op\">" + m.blue.map(function (c, i) {
         var bad = c.charAt(0) === "w" && p.white + Number(c.charAt(1)) > P.boom;
         return '<button type="button" class="' + (bad ? "bad" : "") + '" id="qkbl-' + i + '" data-a="x.blue" data-v="' + i + '"' + (lk ? " disabled" : "") + ' aria-label="放入 ' + cname(P, c) + (bad ? "，會爆鍋" : "") + '">' + chip(c, "lg") + "<small>" + (bad ? "會爆鍋" : P.col[c.charAt(0)]) + "</small></button>";
-      }).join("") + btn("全部不選", 'id="qkbl-none" data-a="x.blue" data-v="none"' + (lk ? " disabled" : "")) + "</div></section>";
+      }).join("") + btn("不選", 'id="qkbl-none" data-a="x.blue" data-v="none"' + (lk ? " disabled" : "")) + "</div></section>";
     }
     if (p.done) {
       var w = waiting(P), t = p.boom ? "已爆鍋，櫻桃炸彈總和為 " + p.white : /滿/.test(m.note || "") ? "鍋子已滿" : /空/.test(m.note || "") ? "袋中材料已抽完" : "你已結束抽取";
@@ -155,7 +155,7 @@
   function stat(P, id) {
     var p = P.players[id], o = off(id);
     if (o) return [o, "of"];
-    if (P.step === "brew") return p.boom ? ["爆鍋", "bm"] : p.done ? ["已結束", "dn"] : ["煮中", "go"];
+    if (P.step === "brew") return p.boom ? ["爆鍋", "bm"] : p.done ? ["停手", "dn"] : ["煮中", "go"];
     return p.ready ? ["完成", "dn"] : [p.boom && id === S().me && !P.me.choice ? "待選" : "進貨", "go"];
   }
   function lab(P, id, st) { var p = P.players[id]; return "查看" + (id === S().me ? "我" : U.N(id)) + "的鍋，" + p.vp + " 分，" + st[0]; }
