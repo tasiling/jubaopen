@@ -222,7 +222,7 @@ function pickAll(r) { const ms = r.ms; ms.order.forEach((p) => { if (!ms.char[p]
   ok(r3.status === "ended" && m3.winners.indexOf(q) >= 0, "收齊 3 張紅色情報：潛伏戰線獲勝");
 }
 {
-  // 角色技能：黑貓夜襲、郵差快遞、車夫繞路、真偽莫辨
+  // 角色技能：黑貓夜襲、郵差快遞、飛車手繞路、真偽莫辨
   const r = room(4), ms = r.ms;
   pickAll(r);
   ms.order.forEach((p) => { ms.char[p] = "shopkeeper"; });
@@ -243,7 +243,7 @@ function pickAll(r) { const ms = r.ms; ms.order.forEach((p) => { if (!ms.char[p]
   ok(ms.step === "play" || r.status === "ended", "大家挑完回到出牌");
   if (ms.step === "play") {
     act(r, t, "send", { card: ms.hand[t][0].id, dir: -1 });
-    ok(ms.flow.at === M.next(ms, t, -1), "車夫：往上家方向傳");
+    ok(ms.flow.at === M.next(ms, t, -1), "飛車手：往上家方向傳");
   }
 }
 {
@@ -335,7 +335,7 @@ function pickAll(r) { const ms = r.ms; ms.order.forEach((p) => { if (!ms.char[p]
 }
 // ═════ 膽量和絕招 ═════
 const cnt = (ms) => ms.deck.length + ms.dis.length + ms.order.reduce((t, p) => t + ms.hand[p].length + ms.intel[p].length, 0) + (ms.flow ? 1 : 0) + (ms.rumor ? ms.rumor.cards.length : 0);
-// 準備一局：第一位是 ch，大家都是掌櫃、沒有人會剛好獲勝
+// 準備一局：第一位是 ch，大家都是黑市商人、沒有人會剛好獲勝
 function setup(n, ch, nerve, o) {
   const r = room(n), ms = r.ms; pickAll(r);
   const L = [ms.turn]; while (L.length < n) L.push(M.next(ms, L[L.length - 1], 1));
@@ -424,7 +424,7 @@ function setup(n, ch, nerve, o) {
   const { r, ms, L, me } = setup(3, "shopkeeper", 3);
   const want = card("burn", "K"); ms.hand[L[1]] = [card("peek", "R"), want];
   act(r, me, "ult", { target: L[1] });
-  ok(ms.step === "look" && M.view(r, me).look.hand.length === 2 && !M.view(r, L[2]).look.hand, "掌櫃盤點：只有自己看得到對方手牌");
+  ok(ms.step === "look" && M.view(r, me).look.hand.length === 2 && !M.view(r, L[2]).look.hand, "黑市商人盤點：只有自己看得到對方手牌");
   expectErr(() => act(r, me, "send", { card: ms.hand[me][0].id }), "挑完之前不能傳情報");
   act(r, me, "lookTake", { card: want.id });
   ok(ms.step === "play" && ms.hand[me].some((x) => x.id === want.id) && ms.hand[L[1]].length === 1, "挑一張拿走，回到出牌階段");
@@ -436,7 +436,7 @@ function setup(n, ch, nerve, o) {
   expectErr(() => act(r, me, "lock", { card: (ms.hand[me].push(card("lock", "R")), ms.hand[me][ms.hand[me].length - 1].id), target: L[1] }), "不能鎖定被拒載的人");
   const z = card("burn", "R"); ms.hand[me].push(z); expectErr(() => act(r, me, "send", { card: z.id, target: L[1] }), "直達不能傳給被拒載的人");
   act(r, me, "send", { card: ms.hand[me][0].id });
-  ok(ms.flow.at === L[2], "車夫拒載：情報跳過那個人");
+  ok(ms.flow.at === L[2], "飛車手拒載：情報跳過那個人");
   ms.hand[L[1]].push(card("grab", "K")); expectErr(() => act(r, L[1], "grab", { card: ms.hand[L[1]][2].id }), "被拒載的人不能截獲");
   act(r, L[2], "decline"); act(r, L[3], "decline"); ok(ms.flow.at === me, "繞完回到自己");
 }
@@ -510,7 +510,7 @@ function setup(n, ch, nerve, o) {
   for (const ch in fill) for (const n of [3, 5, 7]) ok(chk(ch, n, (q) => fill[ch](q, q.x)) && !chk(ch, n, (q) => fill[ch](q, q.x - 1)), FSX.FS_CHARS[ch].n + "（" + n + " 人）：只看一個數字，達到門檻才贏");
   for (const ch in fill) ok(chk(ch, 3, (q) => { q.ms.alive[q.L[1]] = false; q.ms.intel[q.L[1]] = []; fill[ch](q, q.x); }), FSX.FS_CHARS[ch].n + "（3 人）：有人死亡之後，任務一樣做得到");
   ok(Object.values(FSX.FS_MISSIONS).every((m) => !m.own && !m.d2 && (m.d.match(/\{x\}/g) || []).length === 1 && !/不同的人/.test(m.d)), "每個任務只有一個數字，也不用湊幾個不同的人");
-  ok(chk("shopkeeper", 5, (q) => { q.ms.hand[q.me] = Array.from({ length: q.x }, () => R()); }) && !chk("shopkeeper", 5, (q) => { q.ms.hand[q.me] = Array.from({ length: q.x - 1 }, () => R()); }), "掌櫃：回合結束時手牌夠多");
+  ok(chk("shopkeeper", 5, (q) => { q.ms.hand[q.me] = Array.from({ length: q.x }, () => R()); }) && !chk("shopkeeper", 5, (q) => { q.ms.hand[q.me] = Array.from({ length: q.x - 1 }, () => R()); }), "黑市商人：回合結束時手牌夠多");
   ok(chk("gardener", 5, (q) => { q.ms.turns[q.me] = q.x; q.ms.intel[q.L[1]] = [R(), B(), K(), K()]; }) && !chk("gardener", 5, (q) => { q.ms.turns[q.me] = q.x; q.ms.intel[q.L[1]] = [R(), card("lock", "RK")]; }) && !chk("gardener", 5, (q) => { q.ms.turns[q.me] = q.x - 1; }), "花匠：沒有人有 2 張同色真情報（雙色也算），而且回合數要到");
   ok(chk("butler", 3, (q) => { q.ms.turns[q.me] = q.x; q.ms.intel[q.me] = [R()]; }) && !chk("butler", 3, (q) => { q.ms.turns[q.me] = q.x - 1; }) && !chk("butler", 3, (q) => { q.ms.turns[q.me] = q.x; q.ms.intel[q.me] = [R(), B()]; }), "管家：到了指定回合，情報不到 2 張");
   { const q = setup(3, "actress", 0); q.ms.intel[q.me] = [K(), card("lock", "RK")]; M.endTurn(q.r); const e1 = M.stOf(q.ms, q.me).edge; q.ms.intel[q.me].pop(); q.ms.turn = q.me; M.endTurn(q.r); ok(e1 === 1 && M.stOf(q.ms, q.me).edge === 0, "女伶：中間斷掉就重新算"); }

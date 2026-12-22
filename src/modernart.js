@@ -15,9 +15,9 @@
   var ARTISTS = [
     { n: "藍汐", s: "海浪", c: 12 },
     { n: "赤焰", s: "幾何", c: 13 },
-    { n: "金砂", s: "點彩", c: 14 },
-    { n: "翠林", s: "線條", c: 15 },
-    { n: "紫霧", s: "光暈", c: 16 },
+    { n: "金砂", s: "拼貼", c: 14 },
+    { n: "翠林", s: "新表現", c: 15 },
+    { n: "紫霧", s: "塗鴉", c: 16 },
   ];
   var TYPES = { open: "公開喊價", once: "輪流出價", sealed: "暗標", fixed: "定價", double: "雙拍" };
   var MIX = [
@@ -298,11 +298,11 @@
       ms.order.forEach(function (p) {
         var got = 0;
         ms.bought[p].forEach(function (c) { got += value[c.a]; });
-        sales[p] = { n: ms.bought[p].length, got: got, cards: ms.bought[p].map(function (c) { return c.a; }) };
+        sales[p] = { n: ms.bought[p].length, got: got, cards: ms.bought[p].map(function (c) { return c.a; }), art: ms.bought[p].map(function (c) { return { a: c.a, v: c.v }; }) }; // art：賣掉的是哪幾幅（買到的畫本來就公開），結算畫面用
         ms.money[p] += got;
         ms.bought[p] = [];
       });
-      ms.lastScore = { round: r, cnt: ms.cnt.slice(), top: top, value: value, sales: sales, unsold: (unsold || []).map(function (c) { return c.a; }) };
+      ms.lastScore = { round: r, cnt: ms.cnt.slice(), top: top, value: value, sales: sales, unsold: (unsold || []).map(function (c) { return c.a; }), unsoldArt: (unsold || []).map(function (c) { return { a: c.a, v: c.v }; }) };
       this.say(room, "第 " + r + " 回合結算：" + top.map(function (a, i) { return self.an(a) + " 第 " + (i + 1) + " 名（每幅 " + value[a] + " 萬）"; }).join("、"));
       ms.auc = null; ms.dbl = null; ms.result = null;
       ms.k = (this.idx(ms, ender) + 1) % ms.order.length;

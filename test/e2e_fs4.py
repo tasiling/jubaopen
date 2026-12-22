@@ -69,7 +69,7 @@ with sync_playwright() as pw:
     turn("priest", 2); a.click(ult); seat().click(); wait_for(lambda: G("(ms.secret && ms.secret[pa] || []).length") or True); time.sleep(.6); a.click(".fs-me"); check(wait_for(lambda: a.locator(".tb-dlg .fs-sec").count() == 1 and "軍情處" in a.locator(".tb-dlg .fs-sec").inner_html()), "神父懺悔：結果寫在自己的線索裡"); a.click(".dh button")
     check("查看 弟弟" not in b.inner_text("#app"), "別人看不到懺悔的結果")
 
-    turn("shopkeeper", 3); a.click(ult); seat().click(); check(wait_for(lambda: a.locator("[data-a=\"x.lookTake\"]").count() == 2), "掌櫃盤點：看到弟弟的 2 張手牌")
+    turn("shopkeeper", 3); a.click(ult); seat().click(); check(wait_for(lambda: a.locator("[data-a=\"x.lookTake\"]").count() == 2), "黑市商人盤點：看到弟弟的 2 張手牌")
     a.locator("[data-a=\"x.lookTake\"]").first.click(); check(wait_for(lambda: G("ms.hand[pb].length") == 1 and G("ms.step") == "play"), "挑一張拿走")
 
     turn("gardener", 3, "ms.intel[pb] = [c('lock', 'B', 'zhi'), c('grab', 'K', 'mi')];"); a.click(ult); check(a.locator("[data-a=\"x.ultIntel\"]").count() == 1, "花匠連根拔起：只能選紅藍情報")
@@ -79,7 +79,7 @@ with sync_playwright() as pw:
     a.locator(".fs-hand .fs-card.lit").first.click(); check(wait_for(lambda: a.locator(".fs-seat.can").count() == 2) and seat().count() == 0, "特務長栽贓：已經有 2 張假情報的人不能選")
     a.locator(".fs-seat.can").first.click(); check(wait_for(lambda: G("ms.order.filter(p => ms.intel[p].length === 1).length") == 1), "假情報放到別人面前")
 
-    turn("driver", 2); a.click(ult); seat().click(); check(wait_for(lambda: "不能接收" in a.locator(".fs-seat").filter(has_text="弟弟").inner_text()), "車夫拒載：座位上有標示")
+    turn("driver", 2); a.click(ult); seat().click(); check(wait_for(lambda: "不能接收" in a.locator(".fs-seat").filter(has_text="弟弟").inner_text()), "飛車手拒載：座位上有標示")
     turn("nightingale", 2); a.click(ult); a.click("[data-a=\"x.ultSend\"]"); wait_for(lambda: G("ms.encore") is True)
     a.locator(".fs-hand .fs-card").first.click(); a.click("[data-a=\"x.sendGo\"]"); wait_for(lambda: G("!!ms.flow"))
     a.evaluate("() => MK_TEST_ROOM((r, M) => M.fengsheng.accept(r, r.ms.flow.at))"); check(wait_for(lambda: "作為情報傳出" in a.inner_text(".tb-say") and G("ms.encore") is False), "夜鶯安可：傳完還能再傳一份")

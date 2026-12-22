@@ -1,6 +1,8 @@
 """風聲：把美術原圖整理成網頁用的檔案，輸出到 src/fs/img/ 和 src/fs/icons.js。
 用法：python3 tools/fs_art.py <角色01> <角色02> <角色03> <功能牌04> <圖示透明底>
+      python3 tools/fs_art.py --faces <角色01> <角色02> <角色03>   只換人像，功能牌、圖示都不動
       python3 tools/fs_art.py --more <第二批功能牌>
+角色圖每張 3 欄 2 列，照實際尺寸平均切成 6 格；順序要和下面的 FACE 一樣。
 人像：去掉紙張的黃色，變成和介面一樣的中性黑白；c-* 是座位用的頭像，p-* 是挑角色和資料用的大圖。"""
 import json
 import pathlib
@@ -13,20 +15,23 @@ from PIL import Image
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "src" / "fs" / "img"
 S = sys.argv[1:6]
+if not S:
+    sys.exit(__doc__)
 
 
 def rd(p, f=cv2.IMREAD_COLOR):
     return cv2.imdecode(np.fromfile(p, np.uint8), f)
 
 
-# 每格 512：角色、頭像的中心和邊長
+# 座位頭像的中心和邊長，以一格 512 為單位（格子大小不同時照比例換算）。
+# 2026-12-18 第三版角色圖量的：眼睛到下巴都要在圓形裡，帽子和頭飾可以切掉一部分
 FACE = [
-    [("nightingale", 262, 212, 372), ("pianist", 288, 214, 384), ("blackcat", 256, 232, 392),
-     ("captain", 272, 208, 384), ("gardener", 268, 200, 376), ("tailor", 294, 196, 384)],
-    [("postman", 286, 192, 372), ("driver", 292, 200, 392), ("shopkeeper", 262, 204, 396),
-     ("reporter", 282, 206, 388), ("doctor", 270, 204, 388), ("dancer", 282, 222, 396)],
-    [("butler", 276, 192, 376), ("student", 284, 192, 376), ("decoder", 274, 208, 400),
-     ("priest", 296, 228, 396), ("chief", 270, 226, 404), ("actress", 270, 216, 392)],
+    [("nightingale", 300, 203, 378), ("pianist", 300, 263, 378), ("blackcat", 228, 255, 370),
+     ("captain", 300, 223, 378), ("gardener", 290, 192, 330), ("tailor", 296, 205, 391)],
+    [("postman", 162, 220, 324), ("driver", 280, 193, 345), ("shopkeeper", 222, 215, 386),
+     ("reporter", 280, 273, 410), ("doctor", 255, 265, 418), ("dancer", 302, 258, 350)],
+    [("butler", 310, 191, 383), ("student", 240, 202, 369), ("decoder", 300, 265, 356),
+     ("priest", 312, 291, 410), ("chief", 268, 268, 420), ("actress", 305, 218, 378)],
 ]
 INK = np.array([25, 22, 18], np.float32)  # BGR：墨色
 PAPER = np.array([240, 242, 238], np.float32)  # 介面的白
@@ -44,14 +49,33 @@ def save(name, im, q):
     cv2.imwrite(str(OUT / name), im, [cv2.IMWRITE_WEBP_QUALITY, q])
 
 
-def portraits():
-    for sheet, chars in zip(S[:3], FACE):
+def strays(cell):
+    """隔壁格子越過格線的小碎片（衣角、髮簪尖）：碰到左右邊、離邊不到 12 像素、面積不大的才塗白，人物本身不動"""
+    g = cv2.cvtColor(cell, cv2.COLOR_BGR2GRAY)
+    n, lab, st, _ = cv2.connectedComponentsWithStats((g < 200).astype(np.uint8), 8)
+    w = cell.shape[1]
+    for j in range(1, n):
+        x, y, bw, bh, a = st[j]
+        if a < 1500 and bw <= 12 and (x == 0 or x + bw == w):
+            m = cv2.dilate((lab == j).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+            cell[m] = PAPER.astype(np.uint8)
+    return cell
+
+
+def portraits(sheets):
+    for sheet, chars in zip(sheets, FACE):
         im = neutral(rd(sheet))
+        H, W = im.shape[:2]
+        cw, ch = W / 3, H / 2
         for i, (k, cx, cy, side) in enumerate(chars):
-            x0, y0 = (i % 3) * 512, (i // 3) * 512
-            cell = im[y0 + 5:y0 + 507, x0 + 5:x0 + 507]
-            h = side // 2
-            cx, cy = int(np.clip(cx - 5, h, 502 - h)), int(np.clip(cy - 5, h, 502 - h))
+            x0, y0 = int(round((i % 3) * cw)), int(round((i // 3) * ch))
+            cell = im[y0:int(round(y0 + ch)), x0:int(round(x0 + cw))]
+            n = min(cell.shape[:2])
+            cell = cell[(cell.shape[0] - n) // 2:(cell.shape[0] - n) // 2 + n, (cell.shape[1] - n) // 2:(cell.shape[1] - n) // 2 + n]
+            cell = strays(cell.copy())
+            f = n / 512
+            h = int(side * f / 2)
+            cx, cy = int(np.clip(cx * f, h, n - h)), int(np.clip(cy * f, h, n - h))  # 超出格子就往內移，不補白邊
             save("c-%s.webp" % k, cv2.resize(cell[cy - h:cy + h, cx - h:cx + h], (216, 216), interpolation=cv2.INTER_AREA), 72)
             save("p-%s.webp" % k, cv2.resize(cell, (460, 460), interpolation=cv2.INTER_AREA), 66)
 
@@ -136,8 +160,10 @@ def icons():
 
 if S[0] == "--more":
     more(S[1])
+elif S[0] == "--faces":
+    portraits(sys.argv[2:5])
 else:
-    portraits()
+    portraits(S[:3])
     functions()
     icons()
 for p in "cpfb":

@@ -195,4 +195,59 @@ function give(r, p, a, t) { const c = { id: "t" + Math.random().toString(36).sli
   const va = M.view(r, a), vb = M.view(r, b);
   ok(va.auc.sent.includes(b) && va.auc.myBid === null && vb.auc.myBid === 7 && !JSON.stringify(va).includes('"bids"'), "暗標只看得到誰出過價");
 }
+{
+  // 畫家的風格名稱；牌的 id 和順序沒有變（畫面用畫家和編號對應畫作）
+  ok(MAX.ARTISTS.map((x) => x.n + x.s).join() === "藍汐海浪,赤焰幾何,金砂拼貼,翠林新表現,紫霧塗鴉", "五位畫家的風格名稱");
+  const d = MAX.makeDeck();
+  ok(d.every((c, i) => c.id === "c" + i) && new Set(d.map((c) => c.a + "-" + c.v)).size === 70, "70 幅畫的 id 照順序、畫家加編號不重複");
+}
+{
+  // 保密：每一步都檢查每個人收到的資料。別人的手牌只有張數、結束前只有自己的錢、暗標只有誰出過價、牌堆只有張數
+  let steps = 0, sealedSeen = 0;
+  const audit = (r) => {
+    const ms = r.ms, A = ms.auc, over = ms.step === "over";
+    for (const p of ms.order.filter((x) => r.player(x))) {
+      const v = M.view(r, p), s = JSON.stringify(v), ids = new Set((s.match(/"id":"([^"]+)"/g) || []).map((x) => x.slice(6, -1)));
+      const open = new Set([].concat(ms.hand[p], ...ms.order.map((q) => ms.bought[q]), A ? A.cards : [], ms.dbl ? [ms.dbl.first] : [], ms.result ? ms.result.cards : []).map((c) => c.id));
+      for (const id of ids) ok(open.has(id), "下發了不該看到的牌 " + id + "（" + ms.step + "）");
+      for (const q of ms.order) {
+        ok(Object.keys(v.players[q]).sort().join() === "bot,bought,money,n,name" && v.players[q].n === ms.hand[q].length, "別人的手牌只有張數");
+        ok(over || q === p ? v.players[q].money === ms.money[q] : v.players[q].money === null, "結束前只下發自己的錢");
+      }
+      ok(typeof v.deckN === "number" && !("deck" in v), "牌堆只下發張數");
+      if (v.auc) {
+        ok(!("bids" in v.auc) && !("reveal" in v.auc), "進行中的拍賣不帶出價表");
+        if (A.type === "sealed") { sealedSeen++; ok(v.auc.high === null && v.auc.sent.length === Object.keys(A.bids).length && v.auc.myBid === (A.bids[p] == null ? null : A.bids[p]), "暗標：只有誰出過價，和自己的金額"); }
+      }
+      steps++;
+    }
+  };
+  for (let g = 0; g < 12; g++) {
+    const r = room(2, { bots: 1 + (g % 3) }), hs = r.players.map((p) => p.id);
+    let n = 0;
+    while (r.status === "playing" && n++ < 4000) {
+      const ms = r.ms, A = ms.auc;
+      audit(r);
+      const p = hs.find((h) => (ms.step === "play" && ms.turn === h) || (ms.step === "dbl" && ms.dbl.who === h) || (ms.step === "fixset" && A.seller === h) || (ms.step === "auc" && (A.type === "sealed" ? A.bids[h] == null : A.type !== "open" && A.q[A.qi] === h)));
+      if (p) {
+        if (ms.step === "play") act(r, p, "play", { id: ms.hand[p][Math.floor(Math.random() * ms.hand[p].length)].id });
+        else if (ms.step === "dbl") act(r, p, "noadd");
+        else if (ms.step === "fixset") act(r, p, "price", { amt: Math.min(ms.money[p], 7) });
+        else if (A.type === "sealed") act(r, p, "bid", { amt: Math.floor(Math.random() * Math.min(20, ms.money[p] + 1)) });
+        else act(r, p, "pass");
+        audit(r);
+      } else { T += 1000; fire(); }
+    }
+    ok(r.status === "ended", "檢查保密時整局玩得完");
+    audit(r);
+  }
+  ok(steps > 500 && sealedSeen > 20, "保密檢查有走過夠多步（" + steps + " 份資料、暗標 " + sealedSeen + " 份）");
+}
+{
+  // 回合結算帶出賣掉的是哪幾幅（買到的畫本來就公開）
+  const r = room(3), ms = r.ms, [a] = ms.order;
+  ms.cnt = [4, 1, 0, 0, 0]; ms.bought[a] = [{ id: "s1", a: 1, t: "open", v: 5 }]; ms.k = 0; ms.turn = a; ms.step = "play";
+  const f = give(r, a, 0, "open"); act(r, a, "play", { id: f.id });
+  ok(JSON.stringify(ms.lastScore.sales[a].art) === '[{"a":1,"v":5}]' && ms.lastScore.unsoldArt.length === 1, "結算：哪幾幅、第五幅是哪一幅");
+}
 console.log("全部通過：" + passed + " 項檢查");

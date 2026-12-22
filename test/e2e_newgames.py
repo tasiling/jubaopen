@@ -50,28 +50,65 @@ with sync_playwright() as pw:
         try: a.locator(sel).first.click(timeout=1500); return True
         except Exception: return False
 
-    # ── 現代藝術 ──
-    a = setup("modernart", 2)
-    check(has(a, ".ma-board .ma-col") and a.locator(".ma-board .ma-col").count() == 5, "現代藝術：五位畫家的行情")
-    check(a.locator(".ma-hand .ma-card").count() == 10, "3 人：手上 10 幅畫")
-    seen = set(); t0 = time.time(); acted = 0
-    while time.time() - t0 < 240 and status(a) == "playing":
-        if has(a, "[data-a='x.play']"): click(a, "[data-a='x.play']"); seen.add("play"); acted += 1
-        elif has(a, ".ma-hand [data-a='x.pick']") and "輪到你" in a.inner_text(".stage .head"): click(a, ".ma-hand [data-a='x.pick']"); seen.add("pick")
-        elif has(a, "[data-a='x.noadd']"): click(a, ".ma-hand [data-a='x.addPick']") if random.random() < 0.5 and has(a, ".ma-hand [data-a='x.addPick']") else click(a, "[data-a='x.noadd']"); seen.add("dbl")
-        elif has(a, "[data-a='x.price']"): click(a, "[data-a='x.price']"); seen.add("price")
-        elif has(a, "[data-a='x.sealed']"): click(a, "[data-a='x.sealed']"); seen.add("sealed")
-        elif has(a, "[data-a='x.buy']"): click(a, "[data-a='x.buy']" if random.random() < 0.3 and a.locator("[data-a='x.buy']:not([disabled])").count() else "[data-a='x.pass']"); seen.add("fixed")
-        elif has(a, "[data-a='x.bid']"):
-            if random.random() < 0.35: click(a, "[data-a='x.bid']"); seen.add("bid")
-            elif has(a, "[data-a='x.pass']"): click(a, "[data-a='x.pass']"); seen.add("pass")
-        if has(a, ".ma-score"): seen.add("score")
-        a.wait_for_timeout(250)
+    # ── 現代藝術 ──（整頁畫面在 src/modernart/，版面和每個狀態的截圖另外在 e2e_modernart.py）
+    # 真人從頭按到尾：五種拍賣方式都由我拿出來一次，雙拍加畫、不加各一次；回合結算、中途重新整理、遊戲結束、再玩一次
+    urllib.request.urlopen(BASE + "/_reset"); a = page()
+    a.evaluate("localStorage.setItem('mk_lastMode','modernart')"); a.fill("#name", "全零"); a.click("[data-a=create]")
+    a.wait_for_selector(".lobby-code", timeout=8000); a.click('[data-a=setBots][data-v="2"]'); a.wait_for_timeout(400); a.click("[data-a=start]")
+    check(wait_for(lambda: has(a, ".mdx-app"), 15000) and a.evaluate("document.body.classList.contains('mdx-on')"), "modernart：開始遊戲，用自己的整頁畫面")
+    a.evaluate("() => MK_TEST_ROOM((r) => { r.thinkScale = 0.06; })")
+    check(wait_for(lambda: a.locator(".mdx-ly.gd li").count() == 5), "modernart：開局說明卡列出步驟")
+    a.click("[data-a='x.introOk']"); check(wait_for(lambda: a.locator(".mdx-ly").count() == 0), "modernart：按「知道了」關掉說明卡")
+    a.click("#mdxb-menu"); a.click("[data-a='x.introOpen']"); check(wait_for(lambda: a.locator(".mdx-ly.gd").count() == 1), "modernart：選單裡可以重看開局說明"); a.click("[data-a='x.introOk']")
+    a.click("#mdxb-menu"); a.click(".mdx-ly [data-v=rules]"); a.wait_for_timeout(300); txt = a.inner_text(".mdx-dg")
+    check(len(a.locator(".mdx-dg ol li").all()) >= 8 and "五種拍賣方式" in txt and "怎麼贏" in txt, "modernart：規則有完整步驟、對照表、怎麼贏"); a.click("#mdxdx")
+    check(a.locator(".mdx-bd .mdx-ar").count() == 5 and a.locator(".mdx-bd .cl em").count() == 20 and "新表現" in a.inner_text(".mdx-bd"), "行情板：五位畫家 × 四個回合")
+    check(a.locator(".mdx-hs .mdx-card").count() == 10 and a.locator(".mdx-hs .mdx-card .ti").count() == a.locator(".mdx-hs .mdx-card").count(), "3 人：手上 10 幅畫，每幅都有拍賣方式的圖示")
+    check(a.locator(".mdx-pl").count() == 3 and len({x.get_attribute("src") for x in a.locator(".mdx-pl .mdx-av img").all()}) == 3, "三個位子、三張不同的臉（電腦也有）")
+    GIVE = """(x) => MK_TEST_ROOM((r) => { const ms = r.ms, me = r.players[0].id; if (ms.step !== 'play' || ms.turn !== me) return null; const a = [0, 1, 2, 3, 4].sort((p, q) => ms.cnt[p] - ms.cnt[q])[0]; if (ms.cnt[a] > 2) return null;
+      const H = ms.hand[me], mk = (t) => ({ id: 'z' + Math.random().toString(36).slice(2, 8), a: a, v: 0, t: t }); const c = mk(x.t); if (x.pair) H.push(mk('open')); else if (x.t === 'double') ms.order.forEach(p => { ms.hand[p] = ms.hand[p].filter(h => h.a !== a); }); ms.hand[me].push(c); return c.id; })"""
+    plan = [("open", False), ("once", False), ("sealed", False), ("fixed", False), ("double", True), ("double", False)]; sold = set(); given = None; todo = None
+    seen = set(); t0 = time.time(); reloaded = False; reveal = False; phases = set(); deal = False
+    while time.time() - t0 < 300 and status(a) == "playing":
+        act = a.evaluate("() => { const e = document.querySelector('.mdx-ac'); return e ? e.dataset.act : document.querySelector('.mdx-app.a-play') ? 'pick' : ''; }")
+        if act == "pick":
+            if not given and plan:
+                todo = plan[0]; given = a.evaluate(GIVE, {"t": todo[0], "pair": todo[1]}); a.wait_for_timeout(250)
+            sel = "#mdxh-" + given if given and has(a, "#mdxh-" + str(given)) else ".mdx-card.can"
+            if click(a, sel): seen.add("pick")
+        elif act == "play":
+            if click(a, "#mdxb-play"):
+                seen.add("play")
+                if given: sold.add(todo); plan.remove(todo); given = None
+        elif act == "dbl":
+            if has(a, ".mdx-card.can") and (todo and todo[1]):
+                click(a, ".mdx-card.can"); a.wait_for_timeout(120)
+                if click(a, "#mdxb-add"): seen.add("dbl_add")
+            elif click(a, "#mdxb-noadd"): seen.add("dbl_no")
+        elif act == "price": click(a, "#mdxb-price") and seen.add("price")
+        elif act == "sealed": click(a, "#mdxb-sealed") and seen.add("sealed")
+        elif act == "fixed": click(a, "#mdxb-buy" if random.random() < 0.3 and a.locator("#mdxb-buy:not([disabled])").count() else "#mdxb-pass") and seen.add("fixed")
+        elif act in ("open", "once"):
+            if random.random() < 0.4 and has(a, "#mdxb-bid"): click(a, "#mdxb-bid") and seen.add(act + "_bid")
+            elif has(a, "#mdxb-pass"): click(a, "#mdxb-pass") and seen.add(act + "_pass")
+        if has(a, ".mdx-app.sc .mdx-po"):
+            if "score" not in seen: check(a.locator(".mdx-sa li").count() == 3 and a.locator(".mdx-po .pd").count() >= 1 and has(a, ".mdx-ho img[src*='c-host']"), "回合結算：前三名畫家、每個人賣了幾幅、拍賣官公告")
+            seen.add("score")
+        deal = deal or has(a, ".mdx-sold"); reveal = reveal or has(a, ".mdx-rv li")
+        if not reloaded and {"play", "score"} <= seen: # 第一次結算之後重新整理
+            a.reload(); reloaded = wait_for(lambda: has(a, ".mdx-app"), 15000); check(reloaded and wait_for(lambda: a.evaluate("() => MK_TEST_ROOM((r) => r.ms.round + r.ms.step) === MK_UI.S().party.round + MK_UI.S().party.step"), 15000), "重新整理：回到進行中的畫面"); a.evaluate("() => MK_TEST_ROOM((r) => { r.thinkScale = 0.06; })"); click(a, "[data-a='x.introOk']")
+        a.wait_for_timeout(150)
     check(status(a) == "ended", "現代藝術：整局玩完（用了 " + str(int(time.time() - t0)) + " 秒）")
-    check({"play", "score"} <= seen, "拿畫拍賣、回合結算都出現過（" + "、".join(sorted(seen)) + "）")
+    check(not plan, "五種拍賣方式、雙拍加畫和不加，都從我手上拿出來過" + ("" if not plan else "（還缺 " + str(plan) + "）"))
+    check({"play", "score", "price", "sealed", "dbl_add", "dbl_no"} <= seen and any(k.startswith("open") for k in seen) and any(k.startswith("once") for k in seen), "每種出價方式都從畫面上按過（" + "、".join(sorted(seen)) + "）")
+    check(deal, "看得到成交結果")
     fin = a.evaluate("() => MK_TEST_ROOM((r) => r.ms.final)")
     check(fin and fin["unit"] == "萬" and len(fin["rank"]) == 3, "結算排名用萬當單位")
+    check(wait_for(lambda: a.locator(".mdx-app.en .mdx-rk li").count() == 3, 12000), "遊戲結束：先看第 4 回合結算，再換到最後排名")
+    check([int(x.inner_text()) for x in a.locator(".mdx-rk strong b").all()] == [x["score"] for x in fin["rank"]], "最後排名公開所有人的錢，和引擎算的一樣")
     a.screenshot(path="/tmp/bigshots/ma_end.png")
+    a.reload(); check(wait_for(lambda: a.locator(".mdx-app.en .mdx-rk li").count() == 3, 15000), "重新整理：回到遊戲結束的畫面")
+    a.click("#mdxf-room"); check(wait_for(lambda: has(a, ".lobby-code") and not a.evaluate("document.body.classList.contains('mdx-on')")), "回房間：現代藝術的樣式拿掉")
     a.context.close()
 
     # ── 我是大老闆 ──
