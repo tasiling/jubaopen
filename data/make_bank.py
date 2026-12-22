@@ -63,8 +63,11 @@ def build():
             titles = [t.strip() for t in f[0].split("/") if t.strip()]
             artist = f[1]
             tags = [t for t in (f[3].split(",") if len(f) > 3 else []) if t]
-            # 同語言、同歌名才算同一首（避免台語兒歌「天黑黑」併到孫燕姿的〈天黑黑〉）
-            hits = [x for t in titles for x in by_title.get(t, []) if x["c"] == cat]
+            # 同語言、同歌名、同歌手才算同一首（避免台語兒歌「天黑黑」併到孫燕姿的〈天黑黑〉，
+            # 也避免薛之謙的〈曖昧〉併到楊丞琳的〈曖昧〉）；合唱的歌只要有一位歌手相同就算
+            mine = set(p.strip().lower() for p in artist.split("、") if p.strip())
+            hits = [x for t in titles for x in by_title.get(t, []) if x["c"] == cat
+                    and mine & set(p.strip().lower() for p in x["a"].split("、") if p.strip())]
             if hits:
                 x = hits[0]
                 have = [t for t in x.get("g", "").split(",") if t]
