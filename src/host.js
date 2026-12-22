@@ -152,14 +152,28 @@ MKHost.prototype.library = function (room) {
       bank.push(s);
     });
     var mine = byArtist ? r[1].filter(function (s) { return mkArtistOk(s, byArtist); }) : r[1];
-    // 歌單外補抓的歌：和歌單（含還在查試聽的）、自己加的歌同名就不重複
+    // 整批查歌手時查到的歌，剛好是歌單裡還沒有試聽的：直接補上，不用一首一首再查
+    if (pending.length && r[3] && r[3].length) {
+      var need = {};
+      pending.forEach(function (s) { mkSplitArtists(s.artist).forEach(function (a) { [s.title].concat(s.alts || []).forEach(function (t) { need[a.toLowerCase() + "|" + mkLoose(t)] = s; }); }); });
+      r[3].forEach(function (x) {
+        [x.song.title].concat(x.song.alts || []).some(function (t) {
+          var s = need[x.name.toLowerCase() + "|" + mkLoose(t)];
+          if (!s) return false;
+          if (!s.preview) { self.saveFound(s, { u: x.song.preview, a: x.song.art || "" }); bank.push(s); }
+          return true;
+        });
+      });
+      pending = pending.filter(function (s) { return !s.preview; });
+    }
+    // 歌單外補抓的歌：和歌單（含還在查試聽的）、自己加的歌同名就不重複，每位歌手最多補 60 首
     var have = {}, extra = [];
     function mark(s) { mkSplitArtists(s.artist).forEach(function (a) { [s.title].concat(s.alts || []).forEach(function (t) { have[a.toLowerCase() + "|" + mkLoose(t)] = 1; }); }); }
     bank.forEach(mark); pending.forEach(mark); mine.forEach(mark);
     var firstY = {}, cntA = {};
     (r[3] || []).forEach(function (x) {
       var key = x.name.toLowerCase() + "|" + mkLoose(x.song.title), id = x.song.id;
-      if (have[key] || have["#" + id]) return;
+      if (have[key] || have["#" + id] || (cntA[x.name] || 0) >= 60) return;
       have[key] = 1; have["#" + id] = 1;
       var y = x.song.year || 0, h = parseInt(String(id).replace(/\D/g, "").slice(-6), 10) || 0;
       var s = {
@@ -203,6 +217,7 @@ MKHost.prototype.updateLibInfo = function () {
       room.libInfo.amState = self.amState || {};
     }
     self.flush();
+    res[1].forEach(function (s) { if (s.search) s.search.sel = false; });
     (songs.pending || []).forEach(function (s) { s.search.sel = true; });
     if (songs.pending && songs.pending.length) self.resolvePreviews(songs.pending);
     // 其他主題、語言還沒查過的新歌，也在背景慢慢查好存起來，之後選到就不用等
@@ -224,6 +239,23 @@ function mkJsonp(url, ms) {
     sc.onload = function () { setTimeout(function () { if (done) return; finish(); reject(new Error("沒有回應資料")); }, 300); };
     sc.src = url + "&callback=" + cb;
     document.head.appendChild(sc);
+  });
+}
+// ── Apple 的搜尋 ──
+// iPhone 查 /search 會被 Apple 轉去「音樂」App（musics://…），網頁拿不到資料；//search 照常回資料。
+// 先用這台裝置會通的那一種，都沒通過才換另一種；兩種都不通就先停一陣子，歌改到 Deezer 查，不要每首都等
+var MK_AM_WAYS = ["/search?", "//search?"];
+var mkAm = { way: /iPhone|iPod/.test((typeof navigator !== "undefined" && navigator.userAgent) || "") ? 1 : 0, ok: false, bad: 0, until: 0 };
+function mkAppleDown() { return Date.now() < mkAm.until; }
+function mkAppleReset() { mkAm.ok = false; mkAm.bad = 0; mkAm.until = 0; }
+function mkWait(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
+function mkAppleSearch(query, ms) {
+  var base = (window.MK_CONFIG && window.MK_CONFIG.itunesBase) || "https://itunes.apple.com";
+  if (mkAppleDown()) return Promise.reject(new Error("連線被拒"));
+  function go(w) { return mkJsonp(base + MK_AM_WAYS[w] + query, ms).then(function (d) { mkAm.way = w; mkAm.ok = true; mkAm.bad = 0; return d; }); }
+  return go(mkAm.way).catch(function (e) {
+    if (mkAm.ok) { if (++mkAm.bad >= 3) { mkAm.bad = 0; mkAm.until = Date.now() + 3 * 60000; } throw e; } // 之前通過：多半是查太快被擋，換網址沒有用
+    return mkWait(Math.min(mkGap(), 1200)).then(function () { return go(1 - mkAm.way); }).catch(function (e2) { mkAm.until = Date.now() + 10 * 60000; throw e2; });
   });
 }
 function mkLoose(s) { return String(s || "").toLowerCase().replace(/[\s\-_.,，。！!？?、'’"()（）\[\]【】《》〈〉~～♪℃…:：]/g, ""); }
@@ -274,14 +306,18 @@ function mkResolveAudio(url) {
     return u;
   });
 }
+// 歌手在 Apple、Deezer 上只寫英文名的：知道英文名，才分得出是本人還是同名的別首歌
+var MK_ALSO = { "薛之謙": ["Joker Xue", "Jacky Xue"] };
 var MK_STORES = { zh: ["TW", "CN"], tw: ["TW"], yue: ["HK", "TW"], jp: ["TW", "JP"], kr: ["TW", "KR"], en: ["TW", "US"], ot: ["TW", "US"] };
 MKHost.prototype.findPreview = function (s) {
-  var cfg = window.MK_CONFIG || {}, base = cfg.itunesBase || "https://itunes.apple.com";
   return Promise.all([mkLoadS2T(), mkLoadT2S()]).then(function (cv) {
     var s2t = cv[0] || function (x) { return x; }, t2s = cv[1] || function (x) { return x; };
     function L(x) { return mkLoose(s2t(String(x || ""))); }
     var want = [s.title].concat(s.alts || []).map(L).filter(Boolean);
-    var artists = String(s.artist).split(/[、&,，\/]/).map(L).filter(Boolean);
+    var names = String(s.artist).split(/[、&,，\/]/).map(function (x) { return x.trim(); }).filter(Boolean), also = [];
+    names.forEach(function (n) { also = also.concat(MK_ALSO[n] || []); });
+    var artists = names.concat(also).map(L).filter(Boolean), han = /[\u4e00-\u9fff]/;
+    var strict = (s.cat === "zh" || s.cat === "tw" || s.cat === "yue") && han.test(names.join(""));
     var kw = L(s.search.kw);
     var stores = s.store ? [s.store] : [];
     (MK_STORES[s.cat] || ["TW"]).forEach(function (st) { if (stores.indexOf(st) < 0) stores.push(st); });
@@ -293,6 +329,8 @@ MKHost.prototype.findPreview = function (s) {
       var who = L(r.artistName) + "|" + L(r.collectionName);
       if (kw) return who.indexOf(kw) >= 0 ? 2 : 0;
       if (artists.some(function (a) { return who.indexOf(a) >= 0; })) return 2;
+      // 歌手寫的是別人的中文名，或知道英文名卻對不上：同名的別首歌（例如張學友的〈情書〉），不要
+      if (also.length || (strict && han.test(r.artistName || ""))) return 0;
       var core = L(String(r.trackName || "").replace(/\s*[（(\[【].*$/, "").replace(/\s+-\s+.*$/, ""));
       return core.length >= 2 && want.indexOf(core) >= 0 ? 1 : 0;
     }
@@ -313,15 +351,19 @@ MKHost.prototype.findPreview = function (s) {
       if (i >= stores.length) return finish();
       var st = stores[i++];
       var term = st === "CN" ? t2s(q) : q;
-      return mkJsonp(base + "/search?term=" + encodeURIComponent(term) + "&country=" + st + "&media=music&entity=song&limit=20").then(function (d) {
+      return mkAppleSearch("term=" + encodeURIComponent(term) + "&country=" + st + "&media=music&entity=song&limit=20").then(function (d) {
         var list = (d.results || []).filter(function (r) { return r.previewUrl; }), best = null;
         list.forEach(function (r) { var sc = score(r); if (sc === 2 && !best) best = r; else if (sc === 1 && !weak) weak = { u: r.previewUrl, a: (r.artworkUrl100 || "").replace("100x100", "200x200") }; });
         if (best) return { u: best.previewUrl, a: (best.artworkUrl100 || "").replace("100x100", "200x200") };
         return new Promise(function (ok) { setTimeout(ok, mkGap()); }).then(next);
-      }, function (e) { errs++; lastErr = e.message; return new Promise(function (ok) { setTimeout(ok, mkGap() * 3); }).then(next); });
+      }, function (e) { errs++; lastErr = e.message; return mkWait(mkAppleDown() ? 0 : mkGap() * 3).then(next); });
     }
     return next();
   });
+};
+MKHost.prototype.saveFound = function (s, found) {
+  s.preview = found.dz ? "dz:" + found.dz : found.u; s.art = found.a;
+  this.fb.put("previews/" + (s.search.redo ? "r1_" : "v3_") + s.id, JSON.stringify(found.dz ? { dz: found.dz, a: found.a } : { u: found.u, a: found.a })).catch(function () {});
 };
 MKHost.prototype.resolvePreviews = function (list) {
   var self = this;
@@ -331,16 +373,23 @@ MKHost.prototype.resolvePreviews = function (list) {
   this.resolving = true;
   (function step() {
     if (self.stopped || !self.resolveQueue.length) { self.resolving = false; return; }
-    var s = self.resolveQueue.shift();
+    // 正在整批查歌手的歌：先讓它查完（Apple 一分鐘只給查大約 20 次）
+    if (Object.keys(self.amBusy || {}).length) { setTimeout(step, 400); return; }
+    // 這局選到的歌先查，其他主題的排後面
+    var q = self.resolveQueue, at = 0;
+    for (var i = 0; i < q.length; i++) if (q[i].search.sel) { at = i; break; }
+    var s = q.splice(at, 1)[0], sel = !!s.search.sel, t0 = Date.now(), gen = self.lookGen || 0;
+    if (s.preview || s.search.failed) { step(); return; }
     var st = self.lookStats || (self.lookStats = { ok: 0, nf: 0, err: 0 });
     self.findPreview(s).then(function (found) {
       if (found && (found.u || found.dz)) {
-        s.preview = found.dz ? "dz:" + found.dz : found.u; s.art = found.a; st.ok++;
+        self.saveFound(s, found); st.ok++;
         if (found.dz) st.dz = (st.dz || 0) + 1;
-        self.fb.put("previews/" + (s.search.redo ? "r1_" : "v3_") + s.id, JSON.stringify(found.dz ? { dz: found.dz, a: found.a } : { u: found.u, a: found.a })).catch(function () {});
+      } else if (found && found.err && gen !== (self.lookGen || 0)) {
+        self.resolveQueue.unshift(s); return; // 查到一半房主按了「重新查詢」：這首重查，不算失敗
       } else if (found && found.err) {
-        // 連不上 Apple：這次先跳過，不記成「找不到」，下次開房再試
-        s.search.failed = true; st.err++; st.lastErr = found.err;
+        // 連不上：這次先跳過，不記成「找不到」，按「重新查詢」或下次開房再試
+        s.search.failed = "net"; st.err++; st.lastErr = found.err;
       } else {
         s.search.failed = true; st.nf++;
         self.fb.put("previews/" + (s.search.redo ? "r1_" : "v3_") + s.id, "nf3").catch(function () {});
@@ -351,8 +400,25 @@ MKHost.prototype.resolvePreviews = function (list) {
         if (s.search.sel && info.pending > 0) { info.pending--; if (found && (found.u || found.dz)) info.count++; }
         self.flush();
       }
-    }, function () { s.search.failed = true; }).then(function () { setTimeout(step, mkGap()); });
+    }, function () { s.search.failed = true; }).then(function () {
+      // Apple 停查時只問 Deezer，可以快一點；背景慢慢查的放慢，留次數給選到的歌
+      var gap = mkAppleDown() ? Math.min(mkGap(), 1000) : sel ? mkGap() : mkGap() * 1.4;
+      if (sel) { var per = (Date.now() - t0 + gap) / 1000; st.per = st.per ? st.per * 0.7 + per * 0.3 : per; }
+      setTimeout(step, gap);
+    });
   })();
+};
+// 房主按「重新查詢」：連線失敗的歌手和歌再查一次
+MKHost.prototype.retryLook = function () {
+  var self = this;
+  this.lookGen = (this.lookGen || 0) + 1;
+  mkAppleReset();
+  Object.keys(this.amState || {}).forEach(function (n) { if (self.amState[n].st === "fail") delete self.amState[n]; });
+  var st = this.lookStats; if (st) { st.err = 0; st.lastErr = ""; st.per = 0; }
+  return this.loadBank().then(function (all) {
+    all.forEach(function (s) { if (s.search && s.search.failed === "net") { s.search.failed = false; s.search.queued = false; } });
+    return self.updateLibInfo();
+  });
 };
 
 // ── 指定歌手：到 Apple Music 補抓這位歌手更多的歌（只在房主的瀏覽器查，結果存在這台裝置 7 天）──
@@ -387,7 +453,7 @@ function mkAmKey(name) { return "mk_am_" + String(name).toLowerCase(); }
 function mkAmLoadCache(name) {
   try {
     var c = JSON.parse(localStorage.getItem(mkAmKey(name)) || "null");
-    if (c && c.v === 1 && Date.now() - c.t < MK_AM_TTL) return c;
+    if (c && c.v === 2 && Date.now() - c.t < MK_AM_TTL) return c;
   } catch (e) {}
   return null;
 }
@@ -404,8 +470,8 @@ function mkAmSaveCache(name, data) {
   } catch (e) {}
 }
 // 查一位歌手的歌：回傳 { cat, songs: [{ id, title, alts, year, preview, art }] }
-MKHost.prototype.fetchArtistAM = function (name, cat) {
-  var cfg = window.MK_CONFIG || {}, base = cfg.itunesBase || "https://itunes.apple.com";
+// need：歌單裡這位歌手還沒有試聽的歌名，還有缺就多查一個商店
+MKHost.prototype.fetchArtistAM = function (name, cat, need) {
   return Promise.all([mkLoadS2T(), mkLoadT2S()]).then(function (cv) {
     var s2t = cv[0] || function (x) { return x; }, t2s = cv[1] || function (x) { return x; };
     function L(x) { return mkLoose(s2t(String(x || ""))); }
@@ -434,13 +500,17 @@ MKHost.prototype.fetchArtistAM = function (name, cat) {
         order.push(k);
       });
     }
+    var needs = (need || []).map(function (ts) { return ts.map(L); });
+    function lack() { return needs.some(function (ts) { return !ts.some(function (k) { return byTitle[k]; }); }); }
     function next() {
-      if (i >= stores.length || order.length >= 40) {
+      if (i >= stores.length || (order.length >= 40 && !lack())) {
         if (!order.length && errs) throw new Error(lastErr || "連不上 Apple Music");
-        return { cat: cat || mkAmCatOf(name, genres), songs: order.slice(0, 60).map(function (k) { return byTitle[k]; }) };
+        var isNeed = {}; needs.forEach(function (ts) { ts.forEach(function (k) { isNeed[k] = 1; }); });
+        var n = 0, keep = order.filter(function (k) { return isNeed[k] || ++n <= 60; });
+        return { cat: cat || mkAmCatOf(name, genres), songs: keep.map(function (k) { return byTitle[k]; }), part: errs > 0 };
       }
       var st = stores[i++], term = st === "CN" ? t2s(name) : name;
-      return mkJsonp(base + "/search?term=" + encodeURIComponent(term) + "&country=" + st + "&media=music&entity=song&attribute=artistTerm&limit=200", 12000)
+      return mkAppleSearch("term=" + encodeURIComponent(term) + "&country=" + st + "&media=music&entity=song&attribute=artistTerm&limit=200", 12000)
         .then(function (d) { take(d, st); }, function (e) { errs++; lastErr = e.message; })
         .then(function () { return new Promise(function (ok) { setTimeout(ok, Math.min(mkGap(), 1200)); }); }).then(next);
     }
@@ -449,8 +519,7 @@ MKHost.prototype.fetchArtistAM = function (name, cat) {
 };
 // 找歌手名字（歌單裡沒有的歌手）：回傳 [{ name, cat }]
 MKHost.prototype.searchArtistsAM = function (q) {
-  var cfg = window.MK_CONFIG || {}, base = cfg.itunesBase || "https://itunes.apple.com";
-  return mkJsonp(base + "/search?term=" + encodeURIComponent(q) + "&country=TW&media=music&entity=musicArtist&limit=12", 10000).then(function (d) {
+  return mkAppleSearch("term=" + encodeURIComponent(q) + "&country=TW&media=music&entity=musicArtist&limit=12", 10000).then(function (d) {
     var seen = {}, out = [];
     (d.results || []).forEach(function (r) {
       var n = String(r.artistName || "").trim(), k = mkLoose(n);
@@ -484,9 +553,10 @@ MKHost.prototype.artistExtras = function (names, bankSongs) {
       if (!self.amBusy[k]) {
         info[n] = { st: "loading" };
         if (self.room && self.room.libInfo) { self.room.libInfo.amState = info; self.flush(); }
-        self.amBusy[k] = self.fetchArtistAM(n, bankCat(n)).then(function (r) {
-          var data = { v: 1, t: Date.now(), c: r.cat, s: r.songs };
-          mkAmSaveCache(n, data);
+        var need = (bankSongs || []).filter(function (s) { return !s.preview && s.search && s.search.failed !== true && mkArtistOk(s, [n]); }).map(function (s) { return [s.title].concat(s.alts || []); });
+        self.amBusy[k] = self.fetchArtistAM(n, bankCat(n), need).then(function (r) {
+          var data = { v: 2, t: Date.now(), c: r.cat, s: r.songs };
+          if (!r.part) mkAmSaveCache(n, data); // 有一個商店沒連上：這次先用，不存 7 天
           self.amMem[k] = data; info[n] = { st: "ok", n: r.songs.length };
           return data;
         }, function (e) { info[n] = { st: "fail", err: e.message }; return null; }).then(function (d) { delete self.amBusy[k]; return d; });

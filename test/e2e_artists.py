@@ -27,7 +27,8 @@ with sync_playwright() as pw:
     b = page(); b.fill("#name", "弟弟"); b.fill("#room", code); b.click("[data-a=join]"); b.wait_for_selector(".lobby-code")
     a.click("[data-a=lobbyTab][data-v=listen]"); a.click("[data-a=pickGame][data-v=quiz]")
     check(wait_for(lambda: a.locator("[data-a=setPickBy][data-v=artist]").count() == 1), "選歌方式：有「指定歌手」")
-    a.click("[data-a=setPickBy][data-v=artist]")
+    # 剛換遊戲、畫面還在捲動時按會按空：等一下再按
+    time.sleep(0.8); a.click("[data-a=setPickBy][data-v=artist]")
     check(wait_for(lambda: a.locator(".ar-list .ar-chip").count() >= 10), "顯示熱門歌手")
     check("還沒選歌手" in a.inner_text(".now"), "還沒選時有提示")
     a.locator(".ar-pick").screenshot(path="/tmp/rshots/ar_empty.png")

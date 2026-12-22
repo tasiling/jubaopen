@@ -105,7 +105,16 @@ Bun.serve({
       return json({ id_token: "tok-admin", user_id: "admin-uid", refresh_token: "ref-admin", expires_in: "3600" });
     }
     // ── Apple 搜尋（JSONP）──
-    if (u.pathname === "/itunes/search") {
+    // 真的 Apple 會把 iPhone 的 /search 轉去「音樂」App（musics://…），網頁拿不到資料；//search 照常回資料
+    // /_apple?mode=down：兩種網址都不通；/_apple?mode=ok：恢復
+    if (u.pathname === "/_apple") { stats.appleMode = u.searchParams.get("mode") || "ok"; return json(stats.appleMode); }
+    if (u.pathname === "/itunes/search" || u.pathname === "/itunes//search") {
+      stats.am = (stats.am || 0) + 1;
+      if (stats.appleMode === "down") return new Response("Forbidden", { status: 403 });
+      if (u.pathname === "/itunes/search" && /iPhone|iPod/.test(req.headers.get("user-agent") || "")) {
+        stats.amRedirect = (stats.amRedirect || 0) + 1;
+        return new Response(null, { status: 301, headers: { location: "musics://itunes.apple.com/search" + u.search } });
+      }
       const cb = u.searchParams.get("callback");
       const term = u.searchParams.get("term") || "";
       const jsonp = (results) => new Response(cb + "(" + JSON.stringify({ resultCount: results.length, results }) + ");", { headers: { "content-type": "text/javascript" } });
@@ -130,6 +139,7 @@ Bun.serve({
         list.push(mk(34, "別人的歌", { artistName: "別人" }));     // 不是這位歌手：不要
         list.push(mk(35, term + "合唱曲 (feat. 某人)", { artistName: term + " & 某人" })); // 合唱：要，拿掉 feat
         if (term === "五月天") list.push(mk(36, "倔強"));          // 歌單已經有：不重複
+        if (/^薛之[谦謙]$/.test(term)) ["苏黎世的从前", "你过得好吗", "深深爱过你", "伏笔", "情书", "媚人"].forEach((t, i) => list.push(mk(60 + i, t))); // 歌單有、還沒有試聽的歌：直接補上
         return jsonp(list);
       }
       const results = fakeSongs.map((s) => ({ ...s, previewUrl: u.origin + "/preview/" + s.trackId + ".m4a", artworkUrl100: "" }))

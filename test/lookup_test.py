@@ -9,9 +9,9 @@ async () => {
   const R = {}; Object.keys(MAP).forEach(k => R[MAP[k]] = k);
   mkT2S = Promise.resolve(s => String(s).split("").map(c => R[c] || c).join(""));
   window.MK_CONFIG.resolveGapMs = 5;
-  const calls = [];
+  const calls = [], paths = [];
   let reply = () => ({ results: [] });
-  mkJsonp = (url) => { const u = new URL(url); calls.push(u.searchParams.get("country") + ":" + u.searchParams.get("term")); const r = reply(u); return r instanceof Error ? Promise.reject(r) : Promise.resolve(r); };
+  mkJsonp = (url) => { const u = new URL(url); paths.push(u.pathname); calls.push(u.searchParams.get("country") + ":" + u.searchParams.get("term")); const r = reply(u); return r instanceof Error ? Promise.reject(r) : Promise.resolve(r); };
   const h = Object.create(MKHost.prototype);
   const song = (title, artist, cat, extra) => Object.assign({ title, alts: [], artist, cat, search: { kw: "" } }, extra || {});
   const out = {};
@@ -34,7 +34,25 @@ async () => {
   out.kids = { r: await h.findPreview(song("小星星", "童謠", "zh", { search: { kw: "兒歌" } })) };
   // 連不上 Apple：回報錯誤，不當成找不到
   reply = () => new Error("連線被拒");
-  out.err = { r: await h.findPreview(song("飛鳥和蟬", "任然", "zh")) };
+  mkAppleReset();
+  calls.length = 0;
+  out.err = { r: await h.findPreview(song("飛鳥和蟬", "任然", "zh")), calls: calls.slice(), down: mkAppleDown() };
+  // 停查期間：直接問 Deezer，不再等 Apple
+  calls.length = 0; paths.length = 0;
+  await h.findPreview(song("飛鳥和蟬", "任然", "zh"));
+  out.paused = { apple: paths.filter(p => p.indexOf("deezer") < 0).length, dz: paths.filter(p => p.indexOf("deezer") >= 0).length };
+  mkAppleReset();
+  // iPhone：/search 被轉走（失敗），換 //search 就有資料，之後記住用這一種
+  mkAm.way = 0; paths.length = 0;
+  reply = (u) => u.pathname.indexOf("/deezer") >= 0 ? { data: [] } : u.pathname.endsWith("//search") ? { results: [{ trackName: "飛鳥和蟬", artistName: "任然", previewUrl: "u-ip" }] } : new Error("連線被拒");
+  const ip1 = await h.findPreview(song("飛鳥和蟬", "任然", "zh")), n1 = paths.length; await h.findPreview(song("飛鳥和蟬", "任然", "zh"));
+  out.iphone = { r: ip1, n1, n2: paths.length - n1, way: mkAm.way, last: paths[paths.length - 1] };
+  // 同名的別首歌：歌手寫的是別人的中文名，不要；知道英文名的歌手要對得上英文名
+  mkAppleReset();
+  reply = (u) => u.pathname.indexOf("/deezer") >= 0 ? { data: [] } : { results: [{ trackName: "情書", artistName: "張學友", previewUrl: "u-wrong" }] };
+  out.other = { r: await h.findPreview(song("情書", "薛之謙", "zh")), r2: await h.findPreview(song("情書", "任然", "zh")) };
+  reply = (u) => u.pathname.indexOf("/deezer") >= 0 ? { data: [{ id: 1, title: "情書", artist: { name: "Jacky Cheung" }, album: {}, preview: "p" }, { id: 2, title: "情書", artist: { name: "Joker Xue" }, album: {}, preview: "p" }] } : { results: [] };
+  out.alias = { r: await h.findPreview(song("情書", "薛之謙", "zh")) };
   // 有回應但沒有這首：找不到
   reply = () => ({ results: [{ trackName: "別首歌", artistName: "任然", previewUrl: "x" }] });
   out.nf = { r: await h.findPreview(song("飛鳥和蟬", "任然", "zh")) };
@@ -48,8 +66,10 @@ async () => {
   out.applefirst = { r: await h.findPreview(song("飛鳥和蟬", "任然", "zh")) };
   // Apple 連不上、Deezer 找不到：先不算找不到
   reply = (u) => isDz(u) ? { data: [] } : new Error("連線被拒");
+  mkAppleReset();
   out.halferr = { r: await h.findPreview(song("飛鳥和蟬", "任然", "zh")) };
   // Apple 和 Deezer 都說沒有：找不到
+  mkAppleReset();
   reply = (u) => isDz(u) ? { data: [] } : { results: [] };
   out.bothnf = { r: await h.findPreview(song("飛鳥和蟬", "任然", "zh")) };
   // 播放前換成新連結；快過期才重抓
@@ -82,6 +102,11 @@ check(o["weak"]["r"] and o["weak"]["r"]["u"] == "u-weak", "歌手是英文名時
 check(o["short"]["r"] is None, "一個字的歌名不靠歌名猜")
 check(o["kids"]["r"] and o["kids"]["r"]["u"] == "u-kids", "兒歌只從兒歌專輯找")
 check(o["err"]["r"] and "連線被拒" in o["err"]["r"].get("err", ""), "連不上 Apple 時回報原因")
+check(o["err"]["down"] and o["paused"]["apple"] == 0 and o["paused"]["dz"] >= 1, "Apple 兩種網址都不通就先停查，直接問 Deezer")
+check(o["iphone"]["r"] and o["iphone"]["r"]["u"] == "u-ip" and o["iphone"]["way"] == 1, "iPhone：/search 被轉走時換 //search 查得到")
+check(o["iphone"]["n1"] == 2 and o["iphone"]["n2"] == 1 and o["iphone"]["last"].endswith("//search"), "記住會通的網址，下一首直接用")
+check(o["other"]["r"] is None and o["other"]["r2"] is None, "同名但歌手是別人：不採用")
+check(o["alias"]["r"] and o["alias"]["r"].get("dz") == "2", "歌手寫英文名（Joker Xue）認得是薛之謙")
 check(o["nf"]["r"] is None, "沒有這首歌就是找不到")
 check(o["dz"]["r"] and o["dz"]["r"].get("dz") == "42", "Apple 沒有的歌改從 Deezer 找到")
 check(len(o["dz"]["calls"]) == 3 and o["dz"]["calls"][-1].startswith("null"), "Apple 兩個商店找完才查 Deezer")

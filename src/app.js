@@ -829,6 +829,11 @@
     var label = am && am.st === "loading" ? "找歌中…" : n != null ? n + " 首" : tag || "";
     return '<button class="ar-chip' + (chosen ? " on" : "") + (tag ? " am" : "") + '" data-a="' + act + '" data-v="' + esc(name) + '"><span>' + esc(name) + "</span>" + (label ? "<small>" + label + "</small>" : "") + (chosen ? '<i class="ar-x">×</i>' : "") + "</button>";
   }
+  // 還要查多久：用剛剛幾首實際花的時間估
+  function lookEta(lib) {
+    var sec = lib.pending * ((lib.look && lib.look.per) || 3.5);
+    return sec < 60 ? "不到 1 分鐘" : "大約需要 " + Math.ceil(sec / 60) + " 分鐘";
+  }
   function amStatus(lib) {
     var st = lib.amState || {}, names = lib.artists || [];
     var loading = names.filter(function (n) { return st[n] && st[n].st === "loading"; });
@@ -836,7 +841,7 @@
     var h = "";
     if (loading.length) h += '<div class="ar-status busy"><span class="ar-spin"></span>正在到 Apple Music 找 ' + esc(loading.join("、")) + " 更多的歌…</div>";
     else if (lib.amCount) h += '<div class="ar-status ok">✓ 從 Apple Music 多補了 ' + lib.amCount + " 首歌單裡沒有的歌</div>";
-    if (failed.length) h += '<div class="ar-status bad">⚠ Apple Music 連不上，' + esc(failed.join("、")) + " 先只用歌單裡的歌</div>";
+    if (failed.length) h += '<div class="ar-status bad"><span>⚠ Apple Music 連不上，' + esc(failed.join("、")) + '先用歌單裡的歌</span><button class="btn small ghost" data-a="arRetry">重新查詢</button></div>';
     return h;
   }
   function artistPicker(lib) {
@@ -999,7 +1004,11 @@
     // 專屬歌單不分語言，不加「華語的」
     var thNames = (thLang.length ? (lib.cats || ["zh"]).map(function (c) { return nameOf(CATS, c); }).join("、") + "的" + thLang.map(function (t) { return nameOf(THEMES, t); }).join("、") : "") + (thLang.length && thOwn.length ? "，加上" : "") + thOwn.map(function (t) { return nameOf(THEMES, t); }).join("、");
     if (lib.pickBy === "artist") thNames = (lib.artists || []).length ? (lib.artists.length > 4 ? lib.artists.slice(0, 4).join("、") + " 等 " + lib.artists.length + " 位歌手" : lib.artists.join("、")) + "的歌" : "還沒選歌手";
-    if (modeUsesSongs(S.mode, { drawSource: S.drawSource })) h += '<div class="muted small-t">' + (S.useDemo ? "這局使用示範曲庫（歌名與歌詞都是示範文字，沒有原曲片段）。" : "這局的歌：" + esc(thNames) + (lib.count != null ? "，共 " + lib.count + " 首" + (lib.mine ? "，含你自己加的 " + lib.mine + " 首" : "") : "，讀取中…") + "。" + (lib.pending ? "另外有 " + lib.pending + " 首新歌正在查原曲片段，查到就會加進來（第一次大約需要 " + Math.ceil(lib.pending * 3.5 / 60) + " 分鐘，之後就不用再等）。" : "") + (lib.look && lib.look.err ? "有 " + lib.look.err + " 首查片段時連線失敗（" + esc(lib.look.lastErr || "") + "），下次開房會再試。" : "")) + "</div>";
+    if (modeUsesSongs(S.mode, { drawSource: S.drawSource })) h += '<div class="muted small-t">' + (S.useDemo ? "這局使用示範曲庫（歌名與歌詞都是示範文字，沒有原曲片段）。" : "這局的歌：" + esc(thNames) + (lib.count != null ? "，共 " + lib.count + " 首" + (lib.mine ? "，含你自己加的 " + lib.mine + " 首" : "") : "，讀取中…") + "。" + (lib.pending ? "另外有 " + lib.pending + " 首新歌正在查原曲片段，查到就會加進來（" + lookEta(lib) + "，之後就不用再等）。" : "") + (lib.look && lib.look.err ? "有 " + lib.look.err + " 首連線失敗（" + esc(lib.look.lastErr || "") + "）" + (S.hostId === S.me ? "，可以按「重新查詢」。" : "。") : "")) + "</div>";
+    if (modeUsesSongs(S.mode, { drawSource: S.drawSource }) && !S.useDemo && S.hostId === S.me && lib.look && lib.look.err && !(lib.pickBy === "artist" && (lib.artists || []).some(function (n) { return ((lib.amState || {})[n] || {}).st === "fail"; }))) h += '<p><button class="btn small ghost" data-a="arRetry">重新查詢</button></p>';
+    // 這款要的歌數不夠：先說，不要等按了開始才知道
+    var minSongs = { bingo: 20, quiz: 12, timeline: S.players.length * 3 + 5 }[S.mode] || 0;
+    if (minSongs && !S.useDemo && lib.count != null && lib.count < minSongs && !(lib.pickBy === "artist" && !(lib.artists || []).length)) h += '<div class="ar-status bad"><span>⚠ ' + esc(MODES[S.mode].name) + "至少需要 " + minSongs + " 首歌，目前 " + lib.count + " 首。" + (lib.pending ? "請等候查詢，或多選幾位歌手、幾個主題。" : "請多選幾位歌手或幾個主題。") + "</span></div>";
     var minP = MD.min, maxP = S.mode === "letter" && S.llSet !== "premium" ? 4 : MD.max || 99, seatN = S.players.length + (MD.seats ? Math.min(Number(S.bots) || 0, MD.seats[1] - S.players.length) : 0);
     if (MD.group === "sing") {
       h += '<details class="mic"' + (micTest ? " open" : "") + '><summary>🎤 麥克風測試</summary><div class="muted small-t">按下後唱六秒，確認系統聽得到旋律和歌詞。</div>';
@@ -3033,6 +3042,7 @@
     }
     if (a === "arLang") { artistLang = v; artistMore = false; return render(); }
     if (a === "arMore") { artistMore = !artistMore; return render(); }
+    if (a === "arRetry") { b.disabled = true; if (host && host.retryLook) host.retryLook(); return toast("重新查詢中"); }
     if (a === "arAMQ") {
       var qq = artistQ.trim();
       if (!qq || !host || !host.searchArtistsAM) return;

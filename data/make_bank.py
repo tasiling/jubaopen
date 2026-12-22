@@ -74,11 +74,13 @@ def build():
                 x["g"] = ",".join(have + [t for t in tags if t not in have])
                 continue
             h = fnv(titles[0] + "|" + artist)
+            e = P.get(titles[0] + "|" + artist)  # tools/find_previews.js 已經查好的
             out.append({
                 "t": titles[0], **({"x": titles[1:]} if len(titles) > 1 else {}), "a": artist,
                 "y": int(f[2]) if len(f) > 2 and f[2].isdigit() else 0, "c": cat,
                 **({"g": ",".join(tags)} if tags else {}),
                 **({"s": f[4]} if len(f) > 4 and f[4] else {}),
+                **({"p": e[0], "r": e[1] or ""} if e and e[0] else {}),
                 "q": f[5] if len(f) > 5 else "",
                 **({"st": store} if store else {}),
                 "k": "b" + format(h, "x"),

@@ -528,7 +528,7 @@
   .ar-chip.am small { color: #ff9db3; }
   .ar-status { display: flex; align-items: center; gap: 8px; margin: -2px 0 10px; font-size: 15px; line-height: 1.5; color: var(--mute); }
   .ar-status.ok { color: #8ef0b8; }
-  .ar-status.bad { color: #ffb37a; }
+  .ar-status.bad { color: #ffb37a; } .ar-status > span { flex: 1; min-width: 0; } .ar-status > .ar-spin { flex: none; } .ar-status .btn { flex: none; }
   .ar-spin { flex: none; width: 13px; height: 13px; border-radius: 50%; border: 2px solid rgba(255,255,255,.2); border-top-color: var(--gc, #a46bff); animation: arspin .8s linear infinite; }
   @keyframes arspin { to { transform: rotate(360deg); } }
   .ar-amq { display: flex; align-items: center; gap: 6px; width: 100%; margin-top: 10px; padding: 9px 12px; border-radius: 10px; font-size: 15px; font-weight: 700; color: #ffd0dc; background: rgba(255,90,130,.1); border: 1px dashed rgba(255,120,150,.4); font-family: inherit; cursor: pointer; }

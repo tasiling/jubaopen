@@ -1,0 +1,48 @@
+# 歌單有更新時，自動到 Apple 查好新歌的試聽連結，放進網站（不用等房主的手機一首一首查）
+# 也可以在 Actions 頁面手動按「Run workflow」
+name: 補齊歌單的試聽連結
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [data/bank.txt, data/extra.txt, tools/find_previews.js]
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: previews
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 安裝簡繁轉換
+        run: npm install --no-save --no-package-lock opencc-js@1.0.5
+      - name: 用最新的歌單
+        run: python3 data/make_bank.py > /tmp/bank.json && cp /tmp/bank.json docs/bank.json
+      - name: 查試聽連結
+        run: node tools/find_previews.js --out /tmp/found.json
+      - name: 存回 repo
+        run: |
+          [ -s /tmp/found.json ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          node -e 'const l=require("/tmp/found.json").log;console.log("補齊歌單的試聽連結："+l.found+" 首\n\n要查 "+l.todo+" 首，查到 "+l.found+" 首，Apple 沒有的 "+l.nf+" 首，問了 "+l.asked+" 次\n"+Object.entries(l.probe).map(x=>x.join("：")).join("\n"))' > /tmp/msg.txt
+          cat /tmp/msg.txt
+          for i in 1 2 3 4 5; do
+            git fetch origin main && git reset --hard origin/main
+            node tools/find_previews.js --apply /tmp/found.json
+            python3 data/make_bank.py > /tmp/bank.json && cp /tmp/bank.json docs/bank.json
+            git add data/previews.json docs/bank.json
+            git commit -F /tmp/msg.txt && git push origin HEAD:main && break
+            sleep 8
+          done
+      - name: 重新發布網站
+        run: |
+          curl -fsS -X POST -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/pages/builds" || echo "網站會在下一次更新時一起發布"

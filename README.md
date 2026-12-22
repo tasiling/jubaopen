@@ -101,6 +101,14 @@ AUDIT=size_audit.js python3 test/spacing.py 名稱 玩法   # 列出小於 13px 
 - 房主也抓不到的內建片段會記在資料庫 `previews/bad1_<歌 id>`，之後自動改用重新查到的片段（`r1_<歌 id>`）。
 - 測試：`bun test/clip.test.js`、`python3 test/e2e_clip.py`。
 
+## 查歌（Apple、Deezer）
+
+- 查 Apple 一律用 `src/host.js` 的 `mkAppleSearch`，不要自己組網址。Apple 會把 **iPhone** 的 `/search` 轉去「音樂」App（`musics://…`），網頁拿不到資料；改用 `//search` 就有。電腦、iPad、Android 兩種都可以，所以只用電腦測不出來。兩種都不通就停查 10 分鐘，歌直接問 Deezer。
+- Apple 一分鐘大約只能查 20 次：這局選到的歌優先（`search.sel`），其他主題在背景慢慢查；指定歌手時先整批查那位歌手，查到的歌直接補給歌單裡還沒有試聽的。連線失敗的歌記成 `failed = "net"`，房主按「重新查詢」（`retryLook`）再查。
+- 同名的歌：歌手寫的是別人的中文名就不採用；Apple、Deezer 上只寫英文名的歌手，把英文名加進 `MK_ALSO`。
+- **新增歌單的歌**（`data/bank.txt`、`data/extra.txt`）推上 main 後，GitHub 會自動跑「補齊歌單的試聽連結」（`.github/workflows/previews.yml`、`tools/find_previews.js`），查好存進 `data/previews.json` 並更新 `docs/bank.json`，手機就不用現場查。提交訊息裡有查到幾首，以及 Apple 對 iPhone 兩種網址的反應。
+- 測試：`python3 test/lookup_test.py`、`python3 test/e2e_applephone.py`、`python3 test/e2e_artists.py`（測試站會模擬 iPhone 被轉走；`/_apple?mode=down` 模擬完全不通）。
+
 ## 電腦玩家的思考時間
 
 - 全部集中在 `src/engine.js` 的 `THINK` 表，要調快調慢只改這裡；各遊戲用 `room.think("board")` 這種方式取時間，計時器名稱要含 `bot`（例如 `p_bot`），畫面就會自動顯示「○○ 思考中」而不是倒數。
