@@ -11,8 +11,8 @@ def check(c, label):
     print(("✔ " if c else "✘ ") + label, flush=True)
     if not c: fails.append(label)
 def num(t):
-    m = re.search(r"[−+-]?\d+", t.replace("−", "-"))
-    return int(m.group(0)) if m else 0
+    m = re.findall(r"[−+-]?\d+", t.replace("−", "-"))  # 取最後一個數字：合計那一行前面可能有「總分不會低於 0」
+    return int(m[-1]) if m else 0
 
 BOT = """() => MK_TEST_ROOM((r, M) => { const ms = r.ms; if (r.status === 'playing' && ms.step === 'pick' && String(ms.turn).startsWith('bot')) { r.clearTimer(); M.azul.botTurn(r, ms.turn); } })"""
 ME = "() => MK_TEST_ROOM((r) => { const id = r.players[0].id; return { score: r.ms.P[id].score, status: r.status, round: r.ms.round, scores: r.ms.order.map(p => r.ms.P[p].score) }; })"
@@ -33,7 +33,7 @@ with sync_playwright() as pw:
         tag = "花磚物語 %d 個位子（%d×%d）：" % (seats, vp[0], vp[1])
         check(p.locator(".ax-fac").count() == {2: 5, 3: 7, 4: 9}[seats], tag + "工坊數量對")
         check(p.locator(".ax-op").count() == seats - 1, tag + "看得到其他 %d 位玩家" % (seats - 1))
-        turns = sums = scroll_bad = why_bad = sum_bad = 0
+        turns = sums = scroll_bad = why_bad = sum_bad = sum_scroll = eg_sums = 0
         t0 = time.time(); ended = False; shot_turn = shot_sum = False
         while time.time() - t0 < 300:
             st = p.evaluate(ME)
@@ -46,6 +46,8 @@ with sync_playwright() as pw:
                 clamp = p.locator(".ax-clamp").count() > 0
                 ok = len(vals) == 3 and (vals[0] + vals[1] == vals[2] or clamp) and len(sc) == 3 and sc[1] - sc[0] == vals[2] and sc[1] == st["score"]
                 if not ok: sum_bad += 1; print("  結算對不上：", vals, sc, st["score"])
+                if p.evaluate("document.body.classList.contains('eg-active')"): eg_sums += 1  # 上方有終局預警條時也要放得下
+                if p.evaluate("document.scrollingElement.scrollHeight > innerHeight + 1"): sum_scroll += 1
                 if not shot_sum: p.wait_for_timeout(2500); p.screenshot(path=SHOTS + "azul_sum_%d.png" % seats); shot_sum = True
                 p.click("#axs-next"); p.wait_for_timeout(150); continue
             if p.locator(".ax-turn.ax-mine").count() and p.locator(".ax-tb").count():
@@ -63,6 +65,7 @@ with sync_playwright() as pw:
         check(turns > 0 and scroll_bad == 0, tag + "輪到自己時都不用捲動（%d 次裡有 %d 次要捲）" % (turns, scroll_bad))
         check(why_bad == 0, tag + "不能放的行都寫出原因")
         check(sums >= 1 and sum_bad == 0, tag + "每一輪的結算分數和遊戲資料一致（%d 輪）" % sums)
+        check(sum_scroll == 0, tag + "這一輪結束的畫面不用捲動（%d 輪裡有 %d 輪要捲，其中 %d 輪上方有終局預警條）" % (sums, sum_scroll, eg_sums))
         check(p.locator(".ax-rank li").count() == seats or (p.wait_for_timeout(6000) or p.locator(".ax-rank li").count() == seats), tag + "結束畫面的排名有 %d 位" % seats)
         shown = sorted(num(x) for x in p.locator(".ax-rank .ax-sc").all_inner_texts())
         check(shown == sorted(p.evaluate(ME)["scores"]), tag + "排名上的分數和遊戲資料一致")

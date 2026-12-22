@@ -21,7 +21,7 @@ body.azx-on .toast { background: #fff8ea; border: 1px solid #c9a25a; border-radi
   font-family: "AzxSerif", "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-weight: 700; font-size: var(--f15); line-height: 1.35; color: var(--ink); -webkit-text-size-adjust: 100%; }
 @media (min-width: 1000px) and (min-height: 560px) { .azx { --u: clamp(.78px, min(100vw / 1280, 100dvh / 720), 1.75px); } }
 .azx *, .azx *::before, .azx *::after { box-sizing: border-box; }
-.azx h1, .azx h2, .azx h3, .azx h4, .azx p, .azx ul, .azx ol { margin: 0; padding: 0; font-size: inherit; font-weight: inherit; letter-spacing: 0; line-height: inherit; }
+.azx h1, .azx h2, .azx h3, .azx h4, .azx p, .azx ul, .azx ol, .azx dl, .azx dd { margin: 0; padding: 0; font-size: inherit; font-weight: inherit; letter-spacing: 0; line-height: inherit; }
 .azx ul, .azx ol { list-style: none; }
 .azx button { margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; text-align: inherit; -webkit-appearance: none; appearance: none; }
 .azx button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }

@@ -236,11 +236,12 @@
       '<div class="ax-floor">' + pens(P).map(function (p, i) { var x = R.floor ? R.floor[i] : null; return '<span class="ax-fc' + (i < n ? " ax-hit" : "") + '"><span class="ax-fs">' + (x != null ? tile(x) : "") + "</span><small>" + String(p).replace("-", "−") + "</small></span>"; }).join("") + "</div></section>";
   }
   function floorN(P, pen) { var s = 0, p = pens(P); for (var i = 0; i < p.length; i++) { if (s === pen) return i; s += p[i]; } return s === pen ? p.length : 0; }
-  function sumTotals(R) {
+  function sumTotals(R) { // 總分不夠扣時，說明寫在地板扣分那一行，不另佔一行
     var raw = R.before + R.plus + R.pen;
-    return '<dl class="ax-tot ax-pn" id="axs-tot"><div><dt>貼磚得分</dt><dd>' + sgn(R.plus) + '</dd></div><div><dt>地板扣分</dt><dd class="ax-neg">' + sgn(R.pen) + '</dd></div><div class="ax-all"><dt>本輪合計</dt><dd>' + sgn(R.after - R.before) + "</dd></div>" +
-      (raw < 0 ? '<p class="ax-clamp">總分不會低於 0，所以只扣到 0 分</p>' : "") + "</dl>";
+    return '<dl class="ax-tot ax-pn" id="axs-tot"><div><dt>貼磚得分</dt><dd>' + sgn(R.plus) + '</dd></div><div><dt>地板扣分</dt><dd class="ax-neg">' +
+      (raw < 0 ? '<small class="ax-clamp">總分扣到 0 分為止</small>' : "") + sgn(R.pen) + '</dd></div><div class="ax-all"><dt>本輪合計</dt><dd>' + sgn(R.after - R.before) + "</dd></div></dl>";
   }
+
   function sumOthers(P) {
     var me = S().me, ids = P.order.filter(function (id) { return id !== me && sum.rows[id]; });
     if (!ids.length) return "";
