@@ -114,8 +114,9 @@ with sync_playwright() as pw:
 
     # ── 花磚物語：磁磚旁邊一點也按得到；璀璨寶石：自己的資源固定在下面 ──
     ps = setup("azul", 3)
-    t = [p for p in ps if p.locator(".az-fac .az-t[data-a]").count()][0]
-    hit = t.evaluate("""() => { const b = document.querySelector('.az-fac .az-t[data-a]'), r = b.getBoundingClientRect(); return document.elementFromPoint(r.left - 8, r.top - 8) === b && document.elementFromPoint(r.right - 2, r.bottom - 2) === b; }""")
+    wait_for(lambda: any(p.locator(".ax-fac .ax-tb").count() for p in ps), 14000)
+    t = [p for p in ps if p.locator(".ax-fac .ax-tb").count()][0]
+    hit = t.evaluate("""() => { const b = document.querySelector('.ax-fac .ax-tb'), r = b.getBoundingClientRect(); return document.elementFromPoint(r.left - 8, r.top - 8) === b && document.elementFromPoint(r.right - 2, r.bottom - 2) === b; }""")
     check(hit, "花磚物語：按在磁磚外側一點也算")
     close(ps)
     ps = setup("splendor", 3)
