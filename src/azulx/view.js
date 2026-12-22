@@ -35,7 +35,7 @@
 
   // ── 小零件 ──
   function pic(n, cls) { return '<img class="' + cls + '" src="' + A(n) + '" alt="" draggable="false">'; }
-  function tile(c, cls) { return '<i class="ax-t ' + (c === "F" ? "cF" : "c" + c) + (cls ? " " + cls : "") + '" role="img" aria-label="' + (c === "F" ? "先手標記" : CN[c] + "色磁磚") + '"></i>'; }
+  function tile(c, cls) { return '<i class="ax-t ' + (c === "F" ? "cF" : "c" + c) + (cls ? " " + cls : "") + '" role="img" aria-label="' + (c === "F" ? "起始玩家標記" : CN[c] + "色磁磚") + '"></i>'; }
   function btn(label, attrs, cls) { return '<button type="button" class="ax-b ' + (cls || "ax-b2") + '" ' + attrs + "><span>" + label + "</span></button>"; }
   function tags(P, id) { var o = off(P, id); return (P.players[id].bot ? '<em class="ax-tg">電腦</em>' : "") + (o ? '<em class="ax-tg ax-of">' + o + "</em>" : ""); }
   function glow(id) { var e = S().endGameState; return e && e.threats && e.threats.indexOf(id) >= 0 ? " eg-glow" : ""; }
@@ -67,9 +67,9 @@
   function plan(P, X, k, r) { // r = -1 是全部放到地板
     var L = r >= 0 ? X.lines[r] : null, why = "";
     if (r >= 0) {
-      if (L.length >= r + 1) why = "這一行已經放滿";
-      else if (L.length && L[0] !== k.color) why = "這一行已經放了" + CN[L[0]] + "色";
-      else if (X.wall[r][wallCol(r, k.color)]) why = "這一列牆上已經有" + CN[k.color] + "色";
+      if (L.length >= r + 1) why = "這一行已放滿";
+      else if (L.length && L[0] !== k.color) why = "這一行已放置" + CN[L[0]] + "色";
+      else if (X.wall[r][wallCol(r, k.color)]) why = "這一列牆上已有" + CN[k.color] + "色";
     }
     var fit = r >= 0 && !why ? Math.min(k.n, r + 1 - L.length) : 0, over = k.n - fit, f0 = X.floor.length + (k.mark ? 1 : 0);
     return { ok: !why, why: why, fit: fit, over: over, full: r >= 0 && !why && L.length + fit === r + 1, lose: -floorCost(P, X, f0, over), all: -floorCost(P, X, X.floor.length, over + (k.mark ? 1 : 0)) };
@@ -80,16 +80,16 @@
   function turnTag(P) {
     if (!live()) return "";
     var me = P.turn === S().me, o = me ? "" : off(P, P.turn);
-    return '<strong class="ax-turn' + (me ? " ax-mine" : "") + '" id="ax-turn"><span>' + (me ? "輪到你" : "輪到 " + nm(P, P.turn)) + "</span></strong>" + (o ? '<em class="ax-tg ax-of">' + o + "，電腦代拿</em>" : "");
+    return '<strong class="ax-turn' + (me ? " ax-mine" : "") + '" id="ax-turn"><span>' + (me ? "輪到你" : "輪到 " + nm(P, P.turn)) + "</span></strong>" + (o ? '<em class="ax-tg ax-of">' + o + "，由電腦代為行動</em>" : "");
   }
-  function roundTag(P, n) { var f = n == null && finalRound(); return '<span class="ax-chip ax-rd' + (f ? " ax-lastr" : "") + '"' + (f ? ' aria-label="第 ' + P.round + ' 輪，這一輪結束後遊戲結束"' : "") + "><span>" + (f ? "最後一輪" : "第 <b>" + (n == null ? P.round : n) + "</b> 輪") + "</span></span>"; }
+  function roundTag(P, n) { var f = n == null && finalRound(); return '<span class="ax-chip ax-rd' + (f ? " ax-lastr" : "") + '"' + (f ? ' aria-label="第 ' + P.round + ' 輪，本輪結束後遊戲結束"' : "") + "><span>" + (f ? "最後一輪" : "第 <b>" + (n == null ? P.round : n) + "</b> 輪") + "</span></span>"; }
   function hint(P) {
     var k = mine(P) ? picked(P) : null, me = P.players[S().me], t;
     if (mine(P) && k) {
       var any = [0, 1, 2, 3, 4].some(function (r) { return plan(P, me, k, r).ok; });
-      t = "已選取 " + k.n + " 塊" + CN[k.color] + "色磁磚" + (k.mark ? "和先手標記" : "") + (any ? "" : "，只能放到地板");
-    } else if (mine(P)) t = "點工坊或中央的一種顏色";
-    else t = P.step === "settling" ? "這一輪結束，即將公布結果" : P.last ? bare(P.last.text) : "";
+      t = "已選取 " + k.n + " 塊" + CN[k.color] + "色磁磚" + (k.mark ? "和起始玩家標記" : "") + (any ? "" : "，只能放到地板");
+    } else if (mine(P)) t = "點選工坊或中央的一種顏色";
+    else t = P.step === "settling" ? "本輪結束，即將公布結果" : P.last ? bare(P.last.text) : "";
     return '<p class="ax-hint" aria-live="polite"><span id="axh-' + (P.last ? P.last.seq : 0) + (k ? "s" : "") + '">' + esc(t) + "</span></p>";
   }
   function head(P, m) {
@@ -115,7 +115,7 @@
     P.center.forEach(function (c) { cnt[c]++; });
     var h = (P.marker ? '<span class="ax-cg ax-mk" id="axc-F">' + tile("F", on ? "ax-pick" : "") + "</span>" : "") + [0, 1, 2, 3, 4].filter(function (c) { return cnt[c]; }).map(function (c) {
       var cls = on && sel.color === c ? "ax-pick" : "", body = tile(c, cls) + (cnt[c] > 1 ? '<b class="ax-x">×' + cnt[c] + "</b>" : "");
-      return my ? '<button type="button" class="ax-cg ax-tb" id="axc-' + c + '" data-a="x.pick" data-v="c:' + c + '" aria-label="中央的' + CN[c] + "色磁磚 " + cnt[c] + " 塊" + (P.marker ? "，會連同先手標記一起拿" : "") + '">' + body + "</button>" : '<span class="ax-cg" id="axc-' + c + '">' + body + "</span>";
+      return my ? '<button type="button" class="ax-cg ax-tb" id="axc-' + c + '" data-a="x.pick" data-v="c:' + c + '" aria-label="中央的' + CN[c] + "色磁磚 " + cnt[c] + " 塊" + (P.marker ? "，會一併取得起始玩家標記" : "") + '">' + body + "</button>" : '<span class="ax-cg" id="axc-' + c + '">' + body + "</span>";
     }).join("");
     return '<div class="ax-ctr' + (on ? " ax-sel" : "") + '" id="ax-ctr"><span class="ax-cl">中央</span><div class="ax-ci">' + (h || '<span class="ax-none">沒有磁磚</span>') + "</div></div>";
   }
@@ -135,32 +135,32 @@
   }
   function wallHtml(X) {
     var h = "";
-    for (var r = 0; r < 5; r++) for (var c = 0; c < 5; c++) { var x = wallColor(r, c), on = X.wall[r][c]; h += '<i class="ax-w c' + x + (on ? " ax-set" : "") + '" role="img" aria-label="第 ' + (r + 1) + " 列" + CN[x] + "色" + (on ? "，已貼上" : "，還沒貼") + '"></i>'; }
+    for (var r = 0; r < 5; r++) for (var c = 0; c < 5; c++) { var x = wallColor(r, c), on = X.wall[r][c]; h += '<i class="ax-w c' + x + (on ? " ax-set" : "") + '" role="img" aria-label="第 ' + (r + 1) + " 列" + CN[x] + "色" + (on ? "，已貼上" : "，尚未貼上") + '"></i>'; }
     return '<div class="ax-wall">' + h + "</div>";
   }
   function floorHtml(P, X) {
     return '<div class="ax-floor" role="group" aria-label="地板，扣分依序是 ' + pens(P).join("、") + '">' + pens(P).map(function (p, i) { var x = X.floor[i]; return '<span class="ax-fc"><span class="ax-fs">' + (x != null ? tile(x) : "") + '</span><small>' + String(p).replace("-", "−") + "</small></span>"; }).join("") + "</div>";
   }
   function myBoard(P, m) {
-    var me = S().me, X = P.players[me]; if (!X) return '<section class="ax-me ax-pn" id="ax-me"><p class="ax-wait">你正在觀看這一局</p></section>';
+    var me = S().me, X = P.players[me]; if (!X) return '<section class="ax-me ax-pn" id="ax-me"><p class="ax-wait">你正在觀戰</p></section>';
     var my = mine(P), k = my && !busy() ? picked(P) : null, fl = k ? plan(P, X, k, -1) : null, acts;
-    if (my) acts = btn("全部放到地板" + (fl ? "（扣 " + fl.all + " 分）" : "（扣分）"), 'id="axb-floor" data-a="x.line" data-v="-1"' + (k ? "" : " disabled"), "ax-b1") + btn("重選", 'id="axb-re" data-a="x.cancel"' + (k ? "" : " disabled")) + (m === "dk" ? btn("計分方式", 'id="axb-score" data-a="x.sheet" data-v="score"') : "");
-    else acts = '<p class="ax-wait">' + (live() ? "等 " + nm(P, P.turn) + " 拿磁磚" : "") + "</p>" + (m === "dk" ? btn("計分方式", 'id="axb-score" data-a="x.sheet" data-v="score"') : "");
+    if (my) acts = btn("全部放到地板" + (fl ? "（扣 " + fl.all + " 分）" : "（扣分）"), 'id="axb-floor" data-a="x.line" data-v="-1"' + (k ? "" : " disabled"), "ax-b1") + btn("取消", 'id="axb-re" data-a="x.cancel"' + (k ? "" : " disabled")) + (m === "dk" ? btn("計分方式", 'id="axb-score" data-a="x.sheet" data-v="score"') : "");
+    else acts = '<p class="ax-wait">' + (live() ? "等待 " + nm(P, P.turn) + " 取得磁磚" : "") + "</p>" + (m === "dk" ? btn("計分方式", 'id="axb-score" data-a="x.sheet" data-v="score"') : "");
     return '<section class="ax-me ax-pn' + (my ? " ax-cur" : "") + glow(me) + '" id="ax-me" aria-label="我的板子">' + pic("corner", "ax-fl") + '<div class="ax-mh">' + embImg(P, me) + '<h2>我的板子</h2><span class="ax-sc" id="ax-mysc"><span><b>' + X.score + "</b> 分</span></span>" + (m === "ph" ? btn("計分方式", 'id="axb-score" data-a="x.sheet" data-v="score"', "ax-b3") : "") + "</div>" +
       '<div class="ax-bd' + (k ? " ax-choose" : "") + '">' + linesHtml(P, X, k, true) + wallHtml(X) + "</div>" + floorHtml(P, X) + '<div class="ax-acts' + (my ? "" : " ax-idle") + '">' + acts + "</div></section>";
   }
   function floorShort(P, X) { var n = X.floor.length, s = -floorCost(P, X, 0, n); return n ? (s ? "地板扣 " + s + " 分" : "地板 " + n + " 塊") : "地板沒有磁磚"; }
-  function floorNote(P, X) { var n = X.floor.length, s = -floorCost(P, X, 0, n), f = X.floor.indexOf("F") >= 0; return n ? (s ? "地板扣 " + s + " 分" : "地板 " + n + " 塊") + (f ? "・先手" : "") : "地板沒有磁磚"; }
+  function floorNote(P, X) { var n = X.floor.length, s = -floorCost(P, X, 0, n), f = X.floor.indexOf("F") >= 0; return n ? (s ? "地板扣 " + s + " 分" : "地板 " + n + " 塊") + (f ? "・起始玩家" : "") : "地板沒有磁磚"; }
   function opps(P, m) {
     var ids = others(P);
     if (m === "ph") return '<section class="ax-opps ax-k' + ids.length + '" aria-label="其他玩家">' + ids.map(function (id) {
       var X = P.players[id];
-      return '<button type="button" class="ax-op ax-pn' + (P.turn === id && live() ? " ax-cur" : "") + glow(id) + '" id="axo-' + P.order.indexOf(id) + '" data-a="x.sheet" data-v="opp:' + P.order.indexOf(id) + '" aria-label="' + nm(P, id) + "，" + X.score + " 分，" + floorNote(P, X) + '，點開看板子">' + embImg(P, id) + '<span class="ax-on"><b class="ax-nm">' + nm(P, id) + "</b>" + tags(P, id) + '</span><span class="ax-sc"><span><b>' + X.score + '</b></span></span><i class="ax-chev" aria-hidden="true"></i></button>';
+      return '<button type="button" class="ax-op ax-pn' + (P.turn === id && live() ? " ax-cur" : "") + glow(id) + '" id="axo-' + P.order.indexOf(id) + '" data-a="x.sheet" data-v="opp:' + P.order.indexOf(id) + '" aria-label="' + nm(P, id) + "，" + X.score + " 分，" + floorNote(P, X) + '，點選查看板子">' + embImg(P, id) + '<span class="ax-on"><b class="ax-nm">' + nm(P, id) + "</b>" + tags(P, id) + '</span><span class="ax-sc"><span><b>' + X.score + '</b></span></span><i class="ax-chev" aria-hidden="true"></i></button>';
     }).join("") + "</section>";
     return '<section class="ax-opps ax-k' + ids.length + '" aria-label="其他玩家">' + ids.map(function (id) {
       var X = P.players[id];
-      return '<button type="button" class="ax-op ax-pn' + (P.turn === id && live() ? " ax-cur" : "") + glow(id) + '" id="axo-' + P.order.indexOf(id) + '" data-a="x.sheet" data-v="opp:' + P.order.indexOf(id) + '" aria-label="' + nm(P, id) + "，" + X.score + " 分，" + floorNote(P, X) + '，點開放大">' + embImg(P, id, "ax-emb") +
-        '<span class="ax-oi"><span class="ax-on"><b class="ax-nm">' + nm(P, id) + "</b>" + tags(P, id) + '</span><span class="ax-sc"><span><b>' + X.score + '</b> 分</span></span>' + (X.floor.indexOf("F") >= 0 ? '<em class="ax-tg ax-first">先手</em>' : "") + '<small class="ax-fn">' + floorShort(P, X) + '</small></span><span class="ax-bd ax-mini">' + linesHtml(P, X, null, false) + wallHtml(X) + "</span></button>";
+      return '<button type="button" class="ax-op ax-pn' + (P.turn === id && live() ? " ax-cur" : "") + glow(id) + '" id="axo-' + P.order.indexOf(id) + '" data-a="x.sheet" data-v="opp:' + P.order.indexOf(id) + '" aria-label="' + nm(P, id) + "，" + X.score + " 分，" + floorNote(P, X) + '，點選放大">' + embImg(P, id, "ax-emb") +
+        '<span class="ax-oi"><span class="ax-on"><b class="ax-nm">' + nm(P, id) + "</b>" + tags(P, id) + '</span><span class="ax-sc"><span><b>' + X.score + '</b> 分</span></span>' + (X.floor.indexOf("F") >= 0 ? '<em class="ax-tg ax-first">起始</em>' : "") + '<small class="ax-fn">' + floorShort(P, X) + '</small></span><span class="ax-bd ax-mini">' + linesHtml(P, X, null, false) + wallHtml(X) + "</span></button>";
     }).join("") + "</section>";
   }
   function board(P) {
@@ -177,12 +177,12 @@
     return '<div class="ax-menu"><p class="ax-row ax-code"><i class="ax-ic"></i><span>房號</span><b>' + esc(s.code) + "</b></p>" +
       (P ? '<p class="ax-row ax-stock">' + pic("i-bag", "ax-ic") + "<span>袋子裡</span><b>" + P.bagN + " 塊</b></p>" + '<p class="ax-row ax-stock">' + pic("i-lid", "ax-ic") + "<span>盒蓋裡</span><b>" + P.lidN + " 塊</b></p>" : "") +
       lnk("axm-score", "i-score", "計分方式", "score") + lnk("axm-rules", "i-rules", "遊戲規則", "rules") + lnk("axm-vol", "i-vol", "音量", "vol", "<em>" + U.volPct() + "%</em>") + (P ? lnk("axm-log", "", "對局紀錄", "log") : "") +
-      '<button type="button" id="axm-theme" class="ax-row" data-a="x.theme" aria-label="畫面色調，現在是' + (theme === "light" ? "淺色" : "深色") + '，按一下切換"><i class="ax-ic"></i><span>畫面色調</span><em>' + (theme === "light" ? "淺色" : "深色") + "</em></button>" +
-      (host && s.botPace && s.botPace.on ? '<div class="ax-row ax-pace"><i class="ax-ic"></i><span>電腦思考時間</span>' + U.paceSeg() + "</div>" : "") + (host ? lnk("axm-abort", "", "結束這一局", "abort") : "") + lnk("axm-leave", "i-leave", "離開房間", "leave") + "</div>";
+      '<button type="button" id="axm-theme" class="ax-row" data-a="x.theme" aria-label="畫面色調，現在是' + (theme === "light" ? "淺色" : "深色") + '，點選切換"><i class="ax-ic"></i><span>畫面色調</span><em>' + (theme === "light" ? "淺色" : "深色") + "</em></button>" +
+      (host && s.botPace && s.botPace.on ? '<div class="ax-row ax-pace"><i class="ax-ic"></i><span>電腦思考時間</span>' + U.paceSeg() + "</div>" : "") + (host ? lnk("axm-abort", "", "結束本局", "abort") : "") + lnk("axm-leave", "i-leave", "離開房間", "leave") + "</div>";
   }
   function scoreSheet(P) {
     var p = P ? pens(P) : PEN;
-    return '<div class="ax-ru"><h4>貼磚得分</h4><ul><li>這一輪結束時，排滿的行會貼一塊到牆上。</li><li>旁邊沒有磚：得 1 分。</li><li>旁邊有相連的磚：橫的連幾塊、直的連幾塊，加起來就是得分。</li></ul><h4>地板扣分</h4><p>地板 7 格，由左到右分別扣 ' + p.map(function (x) { return -x; }).join("、") + ' 分；先手標記也算一格。超過 7 格的磁磚直接進盒蓋，不再扣分。總分不會低於 0。</p><h4>最後加分</h4><ul><li>完整的橫排：每排加 2 分。</li><li>完整的直排：每排加 7 分。</li><li>同一種顏色貼滿 5 塊：每種加 10 分。</li></ul></div>';
+    return '<div class="ax-ru"><h4>貼磚得分</h4><ul><li>本輪結束時，排滿的行會貼一塊到牆上。</li><li>周圍沒有磚：得 1 分。</li><li>有相連的磚：橫向與直向相連的磚數相加，即為得分。</li></ul><h4>地板扣分</h4><p>地板 7 格，由左到右分別扣 ' + p.map(function (x) { return -x; }).join("、") + ' 分；起始玩家標記也算一格。超過 7 格的磁磚直接放入盒蓋，不再扣分。總分不會低於 0。</p><h4>最後加分</h4><ul><li>完整的橫排：每排加 2 分。</li><li>完整的直排：每排加 7 分。</li><li>同一種顏色貼滿 5 塊：每種加 10 分。</li></ul></div>';
   }
   function rules() {
     var R = (window.MK_RULES || {}).azul || {}, li = function (x) { return "<li>" + esc(x) + "</li>"; };
@@ -194,15 +194,15 @@
   }
   function sheetHtml(P) {
     if (!sheet) return "";
-    var i = sheet.indexOf(":"), k = i < 0 ? sheet : sheet.slice(0, i), a = i < 0 ? "" : sheet.slice(i + 1), s = S(), t = { menu: "選單", score: "計分方式", rules: "遊戲規則", vol: "音量", log: "對局紀錄", abort: "結束這一局？", leave: "離開房間？" }[k] || "", b = "";
+    var i = sheet.indexOf(":"), k = i < 0 ? sheet : sheet.slice(0, i), a = i < 0 ? "" : sheet.slice(i + 1), s = S(), t = { menu: "選單", score: "計分方式", rules: "遊戲規則", vol: "音量", log: "對局紀錄", abort: "結束本局？", leave: "離開房間？" }[k] || "", b = "";
     if (k === "menu") b = menuSheet(P);
     else if (k === "score") b = scoreSheet(P);
     else if (k === "rules") b = rules();
     else if (k === "vol") b = '<div class="ax-vl">' + U.vol() + "</div>";
     else if (k === "log") b = '<ol class="ax-lg">' + s.log.slice().reverse().map(function (l) { return "<li>" + esc(bare(l.text)) + "</li>"; }).join("") + "</ol>";
     else if (k === "opp" && P && P.order[a]) { t = nm(P, P.order[a]) + " 的板子"; b = oppSheet(P, P.order[a]); }
-    else if (k === "abort") b = '<p>所有人會回到房間，這一局不計分。</p><div class="ax-da">' + btn("取消", 'data-a="x.sheet" data-v=""') + btn("結束", 'data-a="abortYes"', "ax-b1") + "</div>";
-    else if (k === "leave") b = "<p>" + (s.status === "ended" ? "這一局已經結束。" : "用同一台裝置輸入房號 " + esc(s.code) + "，就能回到這一局。") + '</p><div class="ax-da">' + btn("取消", 'data-a="x.sheet" data-v=""') + btn("離開", 'data-a="' + (s.status === "ended" ? "leave" : "leaveYes") + '"', "ax-b1") + "</div>";
+    else if (k === "abort") b = '<p>所有玩家將返回房間，本局不計分。</p><div class="ax-da">' + btn("取消", 'data-a="x.sheet" data-v=""') + btn("結束", 'data-a="abortYes"', "ax-b1") + "</div>";
+    else if (k === "leave") b = "<p>" + (s.status === "ended" ? "本局已結束。" : "使用同一台裝置輸入房號 " + esc(s.code) + "，即可返回本局。") + '</p><div class="ax-da">' + btn("取消", 'data-a="x.sheet" data-v=""') + btn("離開", 'data-a="' + (s.status === "ended" ? "leave" : "leaveYes") + '"', "ax-b1") + "</div>";
     else return "";
     return '<div class="' + rc() + " ax-layer " + layout() + '" id="ax-layer"><button type="button" class="ax-veil" tabindex="-1" data-a="x.sheet" data-v="" aria-label="關閉"></button><div class="ax-dlg ax-pn ax-s-' + k + '" role="dialog" aria-modal="true" aria-labelledby="axdt"><div class="ax-dh"><h3 id="axdt" tabindex="-1">' + t + '</h3><button type="button" class="ax-xb" id="axdx" data-a="x.sheet" data-v="" aria-label="關閉"><i aria-hidden="true"></i></button></div><div class="ax-db">' + b + "</div></div></div>";
   }
@@ -211,7 +211,7 @@
   function intro() {
     var s = S(), I = s.intro || { ready: [] }, host = s.hostId === s.me, ready = I.ready.indexOf(s.me) >= 0, R = (window.MK_RULES || {}).azul || {}, m = layout();
     return '<div class="' + rc() + ' ax-app ax-intro ' + m + '"><div class="ax-bg" aria-hidden="true"></div>' + menuBtn(m) + '<main class="ax-in ax-pn"><div class="ax-wr">' + pic("wreath", "") + '<h1>花磚物語</h1></div><p class="ax-row5" aria-hidden="true">' + [0, 1, 2, 3, 4].map(function (c) { return tile(c); }).join("") + '</p><p class="ax-q">' + esc(R.intro || "") + '</p><p class="ax-wn">' + esc((R.win || [""])[0]) + '</p><ul class="ax-rdy">' + s.players.map(function (p) { var ok = I.ready.indexOf(p.id) >= 0; return '<li class="' + (ok ? "ax-okk" : "") + '"><span class="ax-nm">' + esc(p.name) + "</span><small>" + (ok ? "已準備" : p.connected === false ? "離線" : "未準備") + "</small></li>"; }).join("") + "</ul>" +
-      btn(ready ? "等其他人準備" : "準備", 'id="axi-go" data-a="introReady"' + (ready ? " disabled" : ""), "ax-b1") + '<p class="ax-cdn"><b data-left="' + s.timerEndsAt + '">' + secs(s.timerEndsAt) + '</b> 秒後開始，大家都準備好就提前開始</p><p class="ax-ft">' + (host ? '<button type="button" data-a="introGo">直接開始</button><button type="button" data-a="abortYes">回到房間</button>' : '<button type="button" data-a="leave">離開房間</button>') + "</p></main></div>" + sheetHtml(null);
+      btn(ready ? "等待其他玩家" : "準備", 'id="axi-go" data-a="introReady"' + (ready ? " disabled" : ""), "ax-b1") + '<p class="ax-cdn"><b data-left="' + s.timerEndsAt + '">' + secs(s.timerEndsAt) + '</b> 秒後開始，全員準備完成即提前開始</p><p class="ax-ft">' + (host ? '<button type="button" data-a="introGo">立即開始</button><button type="button" data-a="abortYes">返回房間</button>' : '<button type="button" data-a="leave">離開房間</button>') + "</p></main></div>" + sheetHtml(null);
   }
   // ── 這一輪結束：一行一行貼到牆上、每塊的得分、地板扣分、這一輪的總分變化 ──
   function sgn(n) { return (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n); }
@@ -222,11 +222,11 @@
     for (var r = 0; r < 5; r++) {
       var L = R.lines[r] || [], cells = "";
       for (var i = 0; i <= r; i++) cells += '<span class="ax-s">' + (i < L.length ? tile(L[i]) : "") + "</span>";
-      h += '<div class="ax-ln' + (done[r] ? " ax-done" : "") + '" id="axs-l-' + r + '" role="group" aria-label="第 ' + (r + 1) + " 行" + (done[r] ? "排滿，貼到牆上得 " + done[r].s + " 分" : L.length ? "，還沒排滿" : "，空的") + '">' + rowNo(r) + cells + "</div>";
+      h += '<div class="ax-ln' + (done[r] ? " ax-done" : "") + '" id="axs-l-' + r + '" role="group" aria-label="第 ' + (r + 1) + " 行" + (done[r] ? "排滿，貼到牆上得 " + done[r].s + " 分" : L.length ? "，尚未排滿" : "，空的") + '">' + rowNo(r) + cells + "</div>";
     }
     for (r = 0; r < 5; r++) for (var c = 0; c < 5; c++) {
       var x = wallColor(r, c), on = R.wall[r][c], nw = done[r] && done[r].c === c;
-      w += '<i class="ax-w c' + x + (on ? " ax-set" : "") + (nw ? " ax-new" : "") + '"' + (nw ? ' id="axs-w-' + r + '"' : "") + ' role="img" aria-label="第 ' + (r + 1) + " 列" + CN[x] + "色" + (nw ? "，這一輪貼上，得 " + done[r].s + " 分" : on ? "，已貼上" : "，還沒貼") + '">' + (nw ? '<b class="ax-gt" id="axs-g-' + r + '">+' + done[r].s + "</b>" : "") + "</i>";
+      w += '<i class="ax-w c' + x + (on ? " ax-set" : "") + (nw ? " ax-new" : "") + '"' + (nw ? ' id="axs-w-' + r + '"' : "") + ' role="img" aria-label="第 ' + (r + 1) + " 列" + CN[x] + "色" + (nw ? "，本輪貼上，得 " + done[r].s + " 分" : on ? "，已貼上" : "，尚未貼上") + '">' + (nw ? '<b class="ax-gt" id="axs-g-' + r + '">+' + done[r].s + "</b>" : "") + "</i>";
     }
     return '<div class="ax-bd ax-sbd' + (big ? " ax-big" : "") + '"><div class="ax-lines">' + h + '</div><div class="ax-wall">' + w + "</div></div>";
   }
@@ -245,12 +245,12 @@
   function sumOthers(P) {
     var me = S().me, ids = P.order.filter(function (id) { return id !== me && sum.rows[id]; });
     if (!ids.length) return "";
-    return '<ul class="ax-oth" aria-label="其他玩家這一輪的分數">' + ids.map(function (id) { var R = sum.rows[id]; return "<li>" + embImg(P, id) + '<b class="ax-nm">' + nm(P, id) + '</b><span class="ax-dv">' + sgn(R.after - R.before) + "</span><small>" + R.before + " → " + R.after + "</small></li>"; }).join("") + "</ul>";
+    return '<ul class="ax-oth" aria-label="其他玩家本輪的分數">' + ids.map(function (id) { var R = sum.rows[id]; return "<li>" + embImg(P, id) + '<b class="ax-nm">' + nm(P, id) + '</b><span class="ax-dv">' + sgn(R.after - R.before) + "</span><small>" + R.before + " → " + R.after + "</small></li>"; }).join("") + "</ul>";
   }
   function sumPage(P) {
     var m = layout(), me = S().me, R = sum.rows[me], d = R.after - R.before, nx = P.step === "pick" && live();
     var foot = sum.ended || !nx ? '<p class="ax-wait" id="axs-wait">即將公布最後結果</p>'
-      : '<p class="ax-nxt">第 ' + P.round + " 輪已經開始，" + (P.turn === me ? "輪到你拿磁磚" + (S().timerEndsAt && !S().botTime ? "（剩 <b data-ax-end=\"" + S().timerEndsAt + "\">" + secs(S().timerEndsAt) + "</b> 秒）" : "") : "輪到 " + nm(P, P.turn)) + "</p>" + btn(P.turn === me ? "回到工坊拿磁磚" : "下一輪", 'id="axs-next" data-a="x.sum"', "ax-b1");
+      : '<p class="ax-nxt">第 ' + P.round + " 輪已開始，" + (P.turn === me ? "輪到你取得磁磚" + (S().timerEndsAt && !S().botTime ? "（剩 <b data-ax-end=\"" + S().timerEndsAt + "\">" + secs(S().timerEndsAt) + "</b> 秒）" : "") : "輪到 " + nm(P, P.turn)) + "</p>" + btn(P.turn === me ? "返回工坊取得磁磚" : "下一輪", 'id="axs-next" data-a="x.sum"', "ax-b1");
     var top = m === "ph" ? '<header class="ax-top"><h1 class="ax-title"><span>花磚物語</span></h1>' + roundTag(P, sum.round) + menuBtn(m) + "</header>"
       : '<header class="ax-top"><h1 class="ax-title"><span>花磚物語</span></h1><div class="ax-stat">' + roundTag(P, sum.round) + clock() + menuBtn(m) + "</div></header>";
     var score = '<div class="ax-sscore" aria-label="總分從 ' + R.before + " 分變成 " + R.after + ' 分"><span class="ax-chip ax-big"><span><b>' + R.before + '</b> 分</span></span><i class="ax-arr" aria-hidden="true"></i><span class="ax-chip ax-big ax-gold"><span><b>' + R.after + '</b> 分</span></span><span class="ax-chip ax-dlt' + (d < 0 ? " ax-neg" : "") + '"><span><b>' + sgn(d) + "</b> 分</span></span></div>";
@@ -280,14 +280,14 @@
     var rank = '<ol class="ax-rank">' + ids.map(function (id) {
       var pl = 1 + ids.filter(function (o) { return !same(o, id) && ids.indexOf(o) < ids.indexOf(id); }).length, B = end(id), lr = last(id);
       return '<li class="' + (pl === 1 ? "ax-fst" : "") + (id === me ? " ax-mine" : "") + '"><b class="ax-plc">' + pl + "</b>" + embImg(P, id) + '<span class="ax-rnm"><span class="ax-on"><b class="ax-nm">' + nm(P, id) + "</b>" + (id === me ? '<em class="ax-tg">我</em>' : "") + tags(P, id) + "</span><small>" + (lr != null ? "最後一輪 " + sgn(lr) + "・" : "") + "最後加分 " + sgn(B.pts) + '</small></span><span class="ax-sc"><span><b>' + X[id].score + "</b> 分</span></span></li>";
-    }).join("") + "</ol>" + (ids.length > 1 && win.length === 1 && X[ids[0]].score === X[ids[1]].score ? '<p class="ax-note">同分時，完整橫排比較多的玩家獲勝</p>' : "");
+    }).join("") + "</ol>" + (ids.length > 1 && win.length === 1 && X[ids[0]].score === X[ids[1]].score ? '<p class="ax-note">同分時，完整橫排較多的玩家獲勝</p>' : "");
     var mine = X[me] ? (function () {
       var B = end(me);
       return '<section class="ax-bon ax-pn" aria-label="我的最後加分"><h2 class="ax-sh"><span>我的最後加分 <b>' + sgn(B.pts) + "</b></span></h2>" + bonusWall(X[me]) +
         '<dl class="ax-tot">' + bonusRows(B).map(function (q) { return "<div><dt>" + q[0] + "</dt><dd><small>" + q[1] + " × " + q[2] + "</small> " + sgn(q[1] * q[2]) + "</dd></div>"; }).join("") + '<div class="ax-all"><dt>最後加分合計</dt><dd>' + sgn(B.pts) + "</dd></div></dl></section>";
     })() : "";
-    var acts = host ? '<div class="ax-da">' + btn("回到房間", 'id="axe-room" data-a="restart"') + btn("再玩一次", 'id="axe-again" data-a="again"', "ax-b1") + "</div>" : '<p class="ax-wait">等房主決定要不要再玩一次</p>';
-    var title = won ? (rest ? "你和" + rest + "並列第一" : "你獲勝了") : rest + (win.length > 1 ? "並列第一" : "獲勝");
+    var acts = host ? '<div class="ax-da">' + btn("返回房間", 'id="axe-room" data-a="restart"') + btn("再玩一局", 'id="axe-again" data-a="again"', "ax-b1") + "</div>" : '<p class="ax-wait">等待房主選擇</p>';
+    var title = won ? (rest ? "你和" + rest + "並列第一" : "你獲勝") : rest + (win.length > 1 ? "並列第一" : "獲勝");
     return '<div class="' + rc() + " ax-app ax-end " + m + '"><div class="ax-bg" aria-hidden="true"></div><header class="ax-top"><h1 class="ax-title"><span>花磚物語</span></h1>' + (m === "dk" ? '<div class="ax-stat">' + menuBtn(m) + "</div>" : menuBtn(m)) + "</header>" +
       '<main class="ax-main"><section class="ax-res ax-pn" aria-labelledby="axe-t">' + pic("medal", "ax-medal") + '<h2 id="axe-t" tabindex="-1">' + title + '</h2><p class="ax-sub">遊戲結束：' + (X[me] ? "你的總分 " + X[me].score + " 分" : "加上最後加分後的排名") + "</p>" + rank + acts + "</section>" + mine + "</main></div>";
   }
@@ -430,7 +430,7 @@
   function act(a, d) { // 送出後鎖住，避免重複；太久沒回應就讓人再按一次
     if (busy()) return;
     var k0 = key; sent = key; sentN = S().notice ? S().notice.seq : 0; U.send(a, d); U.render();
-    setTimeout(function () { if (sent === k0 && key === k0) { sent = ""; U.toast("還沒送出去，請再按一次"); U.render(); } }, 7000);
+    setTimeout(function () { if (sent === k0 && key === k0) { sent = ""; U.toast("尚未送出，請再試一次"); U.render(); } }, 7000);
   }
   function load() { if (loaded) return; loaded = true; ["t0", "t1", "t2", "t3", "t4", "mark", "disc", "slot", "floor", "wall", "fr-panel", "btn-pri", "btn-sec"].forEach(function (n) { new Image().src = A(n); }); }
   function focus(id) { setTimeout(function () { var e = document.getElementById(id); if (e) e.focus({ preventScroll: true }); }, 0); }
@@ -457,11 +457,11 @@
       if (a === "sum") { sumOpen = false; U.render(); return setTimeout(function () { var e = document.querySelector(".ax-fac .ax-tb, #axb-menu"); if (e) e.focus({ preventScroll: true }); }, 0); }
       if (a === "theme") { theme = theme === "light" ? "dark" : "light"; try { localStorage.setItem("azx_theme", theme); } catch (e) {} U.render(); return focus("axm-theme"); }
       if (!P || !P.players[S().me] || busy()) return;
-      if (!mine(P)) return a === "pick" || a === "line" ? U.toast("還沒輪到你") : null;
+      if (!mine(P)) return a === "pick" || a === "line" ? U.toast("尚未輪到你") : null;
       if (a === "pick") { var q = v.split(":"); sel = sel && sel.src === q[0] && sel.color === Number(q[1]) ? null : { src: q[0], color: Number(q[1]) }; return U.render(); }
       if (a === "cancel") { sel = null; return U.render(); }
       if (a === "line") {
-        var k = picked(P); if (!k) return U.toast("先點工坊或中央的一種顏色");
+        var k = picked(P); if (!k) return U.toast("請先點選工坊或中央的一種顏色");
         var r = Number(v), pl = plan(P, P.players[S().me], k, r);
         if (!pl.ok) return U.toast(pl.why);
         var d = { src: sel.src, color: sel.color, line: r }; sel = null; return act("take", d);

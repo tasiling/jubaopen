@@ -73,10 +73,10 @@ with sync_playwright() as pw:
       const put = (k, c, add) => { play(k); ms.hand[P(k)].unshift(c); Q.act(r, P(k), 'play', { id: c.id }); };
       """
     ST = {
-        "play": ("輪到我：還沒選畫", "ms.last = { text: '第 2 回合開始：每人多拿 4 張畫', seq: 900 }; play(0);"),
-        "play_sel": ("輪到我：選好一幅", "ms.last = { text: '第 2 回合開始：每人多拿 4 張畫', seq: 900 }; play(0);", ".mdx-card.can"),
+        "play": ("輪到我：還沒選畫", "ms.last = { text: '第 2 回合開始：每人多取得 4 幅畫', seq: 900 }; play(0);"),
+        "play_sel": ("輪到我：選好一幅", "ms.last = { text: '第 2 回合開始：每人多取得 4 幅畫', seq: 900 }; play(0);", ".mdx-card.can"),
         "play_fifth": ("輪到我：選的是第五幅", "ms.cnt = [4,2,1,3,2]; play(0);", ".mdx-card.can"),
-        "wait": ("等別人拿畫出來", "ms.last = { text: '第 2 回合開始：每人多拿 4 張畫', seq: 900 }; play(1);"),
+        "wait": ("等別人拿畫出來", "ms.last = { text: '第 2 回合開始：每人多取得 4 幅畫', seq: 900 }; play(1);"),
         "deal": ("成交結果，等下一位", "put(1, D(3,8)); Q.act(r, P(2), 'bid', { amt: 14 }); Q.act(r, me, 'bid', { amt: 18 }); Q.settle(r, me, 18); r.clearTimer(); r.setTimer(4000, 't_bot');"),
         "deal_sealed": ("暗標揭曉和成交結果", "put(1, D(1,7)); o.forEach((p, k) => { if (ms.auc) Q.act(r, p, 'bid', { amt: [12, 0, 21, 9, 15][k] }); });"),
         "deal_free": ("沒有人出價，免費拿走", "put(1, D(2,1)); o.forEach(p => { if (ms.auc) Q.act(r, p, 'pass'); });"),
@@ -158,20 +158,20 @@ with sync_playwright() as pw:
         check(a.locator("#mdxqm1").is_disabled(), "不能低於最高價加 1")
         for b in ("1", "5", "10"): a.click("#mdxq" + b)
         a.click("#mdxqm1"); check(until(lambda: v() == "40" and "喊 40 萬" in a.inner_text("#mdxb-bid")), "＋1、＋5、＋10、−1")
-        a.fill("#mdxAmt", "500"); check(until(lambda: a.locator("#mdxb-bid").is_disabled() and "你的錢不夠" in a.inner_text(".mdx-bar")), "自己輸入超過自己的錢：按鈕不能按、寫出原因")
+        a.fill("#mdxAmt", "500"); check(until(lambda: a.locator("#mdxb-bid").is_disabled() and "你的金錢不足" in a.inner_text(".mdx-bar")), "自己輸入超過自己的錢：按鈕不能按、寫出原因")
         a.fill("#mdxAmt", "33"); check(until(lambda: "喊 33 萬" in a.inner_text("#mdxb-bid") and a.locator("#mdxb-bid").is_enabled()), "自己輸入 33")
         act(a, "bid", {"amt": 28}, 1); a.wait_for_timeout(300); check(v() == "33", "別人喊 28：我打好的 33 還在"); act(a, "bid", {"amt": 35}, 2); a.wait_for_timeout(300); a.locator("h1, .mdx-hd").first.click(); check(until(lambda: v() == "36"), "別人喊 35：換成 36（" + v() + "）")
-        a.click("#mdxb-bid"); check(until(lambda: (M(a)["auc"] or {}).get("high") == {"by": M(a)["me"], "amt": 36}), "喊價送出"); check(until(lambda: a.locator(".mdx-bar").count() == 0 and "你是目前最高價" in a.inner_text(".mdx-in")), "我是最高價：操作列收起來")
-        act(a, "bid", {"amt": 50}, 1); a.wait_for_selector("#mdxb-pass"); a.click("#mdxb-pass"); check(until(lambda: M(a)["auc"]["passed"].get(M(a)["me"]) == 1 and "你這輪不跟了" in a.inner_text(".mdx-bar") and a.locator("#mdxb-bid").count() == 1), "不跟了：還可以再加價")
+        a.click("#mdxb-bid"); check(until(lambda: (M(a)["auc"] or {}).get("high") == {"by": M(a)["me"], "amt": 36}), "喊價送出"); check(until(lambda: a.locator(".mdx-bar").count() == 0 and "你目前出價最高" in a.inner_text(".mdx-in")), "我是最高價：操作列收起來")
+        act(a, "bid", {"amt": 50}, 1); a.wait_for_selector("#mdxb-pass"); a.click("#mdxb-pass"); check(until(lambda: M(a)["auc"]["passed"].get(M(a)["me"]) == 1 and "你本輪暫不出價" in a.inner_text(".mdx-bar") and a.locator("#mdxb-bid").count() == 1), "不跟了：還可以再加價")
         put(a, "once"); a.click("#mdxb-bid"); check(until(lambda: M(a)["auc"]["high"]["amt"] == 10 and M(a)["auc"]["qi"] == 1), "輪流出價：出 10 萬"); check(until(lambda: a.locator(".mdx-bar").count() == 0), "輪流出價：出完就等別人")
         put(a, "once"); a.click("#mdxb-pass"); check(until(lambda: M(a)["auc"]["qi"] == 1), "輪流出價：不出價")
-        put(a, "sealed"); a.fill("#mdxAmt", "0"); check(until(lambda: a.inner_text("#mdxb-sealed").strip() == "不出價"), "暗標：0 就是不出價"); a.fill("#mdxAmt", "22"); a.wait_for_timeout(150); a.click("#mdxb-sealed"); check(until(lambda: M(a)["auc"]["bids"].get(M(a)["me"]) == 22 and "你出了 22 萬" in a.inner_text(".mdx-in")), "暗標：偷偷出 22 萬")
-        a.reload(); check(until(lambda: "你出了 22 萬" in a.inner_text(".mdx-in") and a.locator(".mdx-bar").count() == 0, 15000), "重新整理：回到暗標出價後的畫面")
+        put(a, "sealed"); a.fill("#mdxAmt", "0"); check(until(lambda: a.inner_text("#mdxb-sealed").strip() == "不出價"), "暗標：0 就是不出價"); a.fill("#mdxAmt", "22"); a.wait_for_timeout(150); a.click("#mdxb-sealed"); check(until(lambda: M(a)["auc"]["bids"].get(M(a)["me"]) == 22 and "你出價 22 萬" in a.inner_text(".mdx-in")), "暗標：秘密出價 22 萬")
+        a.reload(); check(until(lambda: "你出價 22 萬" in a.inner_text(".mdx-in") and a.locator(".mdx-bar").count() == 0, 15000), "重新整理：回到暗標出價後的畫面")
         if a.locator("#mdxg-ok").count(): a.click("#mdxg-ok")
         put(a, "fixset"); a.fill("#mdxAmt", "30"); a.wait_for_timeout(150); a.click("#mdxb-price"); check(until(lambda: M(a)["auc"]["price"] == 30 and M(a)["step"] == "auc"), "定價：開價 30 萬")
         put(a, "fixbuy"); m0 = M(a)["money"][M(a)["me"]]; a.click("#mdxb-buy"); check(until(lambda: M(a)["money"][M(a)["me"]] == m0 - 28), "定價：用 28 萬買下")
         put(a, "fixbuy"); a.click("#mdxb-pass"); check(until(lambda: M(a)["auc"]["qi"] == 1), "定價：不買")
-        put(a, "fixbuy", {"money": 20}); check(a.locator("#mdxb-buy").is_disabled() and "你的錢不夠" in a.inner_text(".mdx-bar"), "定價：錢不夠不能買、寫出原因")
+        put(a, "fixbuy", {"money": 20}); check(a.locator("#mdxb-buy").is_disabled() and "你的金錢不足" in a.inner_text(".mdx-bar"), "定價：錢不夠不能買、寫出原因")
         put(a, "dbl"); a.locator(".mdx-card.can").first.click(); check(until(lambda: "第五幅" in a.inner_text(".mdx-in")), "雙拍：要加的是第五幅時先提醒")
         put(a, "wait"); put(a, "dbl", {"cnt": [2, 2, 1, 1, 2]}); check(a.locator("#mdxb-add").is_disabled() and a.locator(".mdx-card.can").count() == 2, "雙拍：只有同一位畫家、不是雙拍的畫可以加"); a.locator(".mdx-card.can").first.click(); a.wait_for_timeout(150); a.click("#mdxb-add"); check(until(lambda: M(a)["step"] == "fixset" and M(a)["auc"]["n"] == 2), "雙拍：加上去，兩幅一起用第二幅的方式拍賣")
         put(a, "wait"); a.evaluate("document.querySelector('.mdx-hs').scrollTo(9999, 0)"); put(a, "dbl"); check(a.evaluate("document.querySelector('.mdx-card.can').getBoundingClientRect().left >= 0"), "雙拍：可以加的畫排在最前面，手牌滑回開頭")
@@ -179,6 +179,7 @@ with sync_playwright() as pw:
         for st, sel, txt in (("wait", ".mdx-in.ce", ""), ("dbl_wait", ".mdx-in", "雙拍"), ("fixbuy_wait", ".mdx-in", "定價"), ("score", ".mdx-po", ""), ("play", ".mdx-hs", ""), ("deal", ".mdx-sold", "成交")):
             put(a, st); a.reload(); check(until(lambda: a.locator(sel).count() == 1 and txt in a.inner_text(sel), 15000), "重新整理：回到「%s」" % ST[st][0])
             if a.locator("#mdxg-ok").count(): a.click("#mdxg-ok")
+        put(a, "score"); check(until(lambda: "本回合的第五幅畫" in a.inner_text(".mdx-sg.lf .mdx-ho")), "回合結算：寫出回合結束的原因")
         put(a, "end"); check(until(lambda: a.locator(".mdx-sc .mdx-po").count() == 1 and a.locator(".mdx-app.en").count() == 0, 3000), "最後一回合：先停在第 4 回合結算"); check(until(lambda: a.locator(".mdx-app.en .mdx-rk li").count() == 4, 9000), "接著換到最後排名，公開所有人的錢")
         a.reload(); check(until(lambda: a.locator(".mdx-app.en .mdx-rk li").count() == 4, 15000), "重新整理：回到遊戲結束"); a.click("#mdxf-again"); check(until(lambda: a.locator("#mdxg-ok").count() == 1 and room(a, "return r.status;") == "playing", 15000), "再玩一次：新的一局，說明卡再出現"); a.context.close()
         # 成交時畫飛到買家那邊（沒有設定減少動態效果時才有）

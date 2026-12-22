@@ -61,7 +61,7 @@ with sync_playwright() as pw:
     a.click("[data-a='x.introOk']"); check(wait_for(lambda: a.locator(".mdx-ly").count() == 0), "modernart：按「知道了」關掉說明卡")
     a.click("#mdxb-menu"); a.click("[data-a='x.introOpen']"); check(wait_for(lambda: a.locator(".mdx-ly.gd").count() == 1), "modernart：選單裡可以重看開局說明"); a.click("[data-a='x.introOk']")
     a.click("#mdxb-menu"); a.click(".mdx-ly [data-v=rules]"); a.wait_for_timeout(300); txt = a.inner_text(".mdx-dg")
-    check(len(a.locator(".mdx-dg ol li").all()) >= 8 and "五種拍賣方式" in txt and "怎麼贏" in txt, "modernart：規則有完整步驟、對照表、怎麼贏"); a.click("#mdxdx")
+    check(len(a.locator(".mdx-dg ol li").all()) >= 8 and "五種拍賣方式" in txt and "勝利條件" in txt, "modernart：規則有完整步驟、對照表、勝利條件"); a.click("#mdxdx")
     check(a.locator(".mdx-bd .mdx-ar").count() == 5 and a.locator(".mdx-bd .cl em").count() == 20 and "新表現" in a.inner_text(".mdx-bd"), "行情板：五位畫家 × 四個回合")
     check(a.locator(".mdx-hs .mdx-card").count() == 10 and a.locator(".mdx-hs .mdx-card .ti").count() == a.locator(".mdx-hs .mdx-card").count(), "3 人：手上 10 幅畫，每幅都有拍賣方式的圖示")
     check(a.locator(".mdx-pl").count() == 3 and len({x.get_attribute("src") for x in a.locator(".mdx-pl .mdx-av img").all()}) == 3, "三個位子、三張不同的臉（電腦也有）")

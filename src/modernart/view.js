@@ -24,11 +24,11 @@
   // ── 小零件 ──
   var COL = ["#3d8bff", "#ff4e4e", "#ffc93c", "#2fd47a", "#b06bff"]; // 五位畫家的代表色
   var TIP = {
-    open: "大家（拍賣人也可以）隨時喊價，喊價後 8 秒內沒人更高就成交",
-    once: "從拍賣人左手邊開始，每人只能出一次價或不出，拍賣人最後",
-    sealed: "每個人偷偷寫一個價錢，同時打開，最高的人買下（同價時拍賣人優先，再來是他左手邊最近的人）",
-    fixed: "拍賣人先定一個價錢，從他左手邊開始問要不要買；都沒人買，拍賣人自己用這個價錢買",
-    double: "再拿一幅同一位畫家的畫，兩幅一起用第二幅的方式拍賣；不拿就往下問",
+    open: "所有玩家（含拍賣人）隨時可喊價，8 秒內無人出更高價即成交",
+    once: "從拍賣人左手邊開始，每人只能出價一次或不出價，拍賣人最後決定",
+    sealed: "每位玩家秘密出價，同時公開，最高者買下（同價時拍賣人優先，其次是他左手邊最近的玩家）",
+    fixed: "拍賣人先定價，從他左手邊開始依序詢問是否購買；無人購買時，拍賣人須以定價自己買下",
+    double: "再加入一幅同一位畫家的畫，兩幅一起以第二幅的方式拍賣；不加入則詢問下一位",
   };
   var IC = { close: "M6 6l12 12M18 6L6 18", menu: "M4 6.5h16M4 12h16M4 17.5h16", clock: "M12 4.6a8 8 0 1 1 0 16 8 8 0 0 1 0-16zM12 8.4v4.4l3 1.8M9.4 2.4h5.2", ok: "M4.5 12.5l5 5L19.5 7", pen: "M4.5 19.5l.9-4L16 4.9l3.1 3.1L8.5 18.6z" };
   function ic(n) { return '<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="' + IC[n] + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'; }
@@ -107,15 +107,15 @@
   function headText(P) {
     var A = P.auc, M = me();
     return P.step === "over" ? "遊戲結束" : P.step === "score" ? "第 " + (P.lastScore ? P.lastScore.round : P.round) + " 回合結算" :
-      P.step === "play" ? (P.turn === M ? "輪到你：選一幅畫拿出來拍賣" : "輪到 " + nm(P, P.turn) + " 拿畫出來拍賣") :
-      P.step === "dbl" ? (P.dbl.who === M ? "雙拍：要不要加一幅" + esc(P.artists[P.dbl.first.a].n) + "的畫？" : "雙拍：等 " + nm(P, P.dbl.who) + " 決定要不要加畫") :
-      P.step === "fixset" ? (A.seller === M ? "定價拍賣：你要賣多少錢？" : "等 " + nm(P, A.seller) + " 定價") :
+      P.step === "play" ? (P.turn === M ? "輪到你：選擇一幅畫拍賣" : "輪到 " + nm(P, P.turn) + " 拍賣畫作") :
+      P.step === "dbl" ? (P.dbl.who === M ? "雙拍：是否加入一幅" + esc(P.artists[P.dbl.first.a].n) + "的畫？" : "雙拍：等待 " + nm(P, P.dbl.who) + " 決定是否加畫") :
+      P.step === "fixset" ? (A.seller === M ? "定價拍賣：請決定售價" : "等待 " + nm(P, A.seller) + " 定價") :
       A ? (A.seller === M ? "你的畫正在拍賣（" : nm(P, A.seller) + " 的畫正在拍賣（") + esc(P.types[A.type]) + "）" : "";
   }
 
   // ── 最上面：標題、回合、倒數、我的錢、選單 ──
   function header(P) {
-    var ph = phone(), auc = !!P.auc, act = myAct(P), money = P.money != null ? '<span class="mdx-mo" aria-label="我的錢 ' + P.money + ' 萬">' + img("bag") + "<small>我的錢</small>" + wan(P.money) + "</span>" : "";
+    var ph = phone(), auc = !!P.auc, act = myAct(P), money = P.money != null ? '<span class="mdx-mo" aria-label="我的金錢 ' + P.money + ' 萬">' + img("bag") + "<small>我的金錢</small>" + wan(P.money) + "</span>" : "";
     var rd = '<span class="mdx-rd">' + esc(P.progress || "") + "</span>", ck = auc ? "" : clock(P), menu = '<button type="button" class="mdx-b s2 mn" id="mdxb-menu" data-a="x.sheet" data-v="menu">' + ic("menu") + "<span>選單</span></button>";
     if (ph) return '<header class="mdx-hd"><h1><span>現代藝術</span></h1>' + menu + '</header><div class="mdx-st">' + rd + ck + money + "</div>";
     return '<header class="mdx-hd"><h1><span>現代藝術</span></h1>' + rd + (act && act !== "open" ? '<span class="mdx-you">輪到你</span>' : "") + '<i class="sp"></i>' + ck + money + menu + "</header>";
@@ -140,7 +140,7 @@
       if (A.high && A.high.by === p) { t = "最高 " + A.high.amt + " 萬"; c = "hi"; }
       else if (A.type === "sealed") { if (A.sent.indexOf(p) >= 0) { t = "已出價"; c = "ok"; } else if (A.seller === p) t = "拍賣人"; }
       else if (A.q && A.q[A.qi] === p) { t = "考慮中"; c = "now"; }
-      else if (A.passed[p]) { t = A.type === "open" ? "不跟了" : A.type === "fixed" ? "不買" : "不出價"; c = "off"; }
+      else if (A.passed[p]) { t = A.type === "open" ? "暫不出價" : A.type === "fixed" ? "不購買" : "不出價"; c = "off"; }
       else if (A.seller === p) t = "拍賣人";
     }
     return t ? '<span class="tg ' + c + '">' + t + "</span>" : "";
@@ -151,7 +151,7 @@
     return '<section class="mdx-ps n' + P.order.length + '" aria-label="玩家">' + P.order.map(function (p, i) {
       var X = P.players[p], cur = P.step === "play" ? P.turn === p : P.step === "dbl" ? P.dbl.who === p : P.step === "fixset" ? A.seller === p : A && A.q ? A.q[A.qi] === p : false, off = offline(p);
       var got = ph ? X.bought.map(function (c) { return '<i style="--ac:' + COL[c.a] + '"></i>'; }).join("") : X.bought.map(function (c) { return '<span class="mm" style="--ac:' + COL[c.a] + '">' + pic(P, c) + "</span>"; }).join("");
-      return '<button type="button" class="mdx-pl' + (cur ? " cur" : "") + (p === me() ? " me" : "") + '" id="mdxp-' + i + '" data-seat="' + esc(p) + '" data-a="x.sheet" data-v="players" aria-label="' + nm(P, p) + "，手上 " + X.n + " 幅，這回合買到 " + X.bought.length + ' 幅">' +
+      return '<button type="button" class="mdx-pl' + (cur ? " cur" : "") + (p === me() ? " me" : "") + '" id="mdxp-' + i + '" data-seat="' + esc(p) + '" data-a="x.sheet" data-v="players" aria-label="' + nm(P, p) + "，手上 " + X.n + " 幅，本回合買到 " + X.bought.length + ' 幅">' +
         face(P, p) + '<span class="ww"><b class="nm">' + nm(P, p) + (p === me() ? "<u>（我）</u>" : "") + "</b><small>" + (off ? off + " · " : "") + "手上 " + X.n + " 幅</small></span>" + tagOf(P, p) + '<span class="gt">' + got + "</span></button>";
     }).join("") + "</section>";
   }
@@ -163,7 +163,7 @@
     return '<section class="mdx-ha' + (a === "play" || a === "dbl" ? " act" : "") + (n > 12 ? " many" : "") + '" aria-label="我的畫"><h2 class="mdx-pt"><span>我的畫 · ' + n + " 幅</span></h2>" + (n ? '<div class="mdx-hs" id="mdx-hs">' + H.map(function (c) {
       var can = a === "play" || (a === "dbl" && canAdd(P, c));
       return card(P, c, { can: can, sel: can && sel === c.id, dim: a === "dbl" && !can });
-    }).join("") + "</div>" : '<p class="mdx-no">手上沒有畫了</p>') + "</section>";
+    }).join("") + "</div>" : '<p class="mdx-no">手上已沒有畫</p>') + "</section>";
   }
 
   // ── 拍賣區 ──
@@ -172,15 +172,15 @@
   function easel(P, cards, o) { // 畫架：一幅或兩幅；o.slot 是雙拍還沒加上去的空位
     var n = cards.length + (o.slot ? 1 : 0), k = (P.auc ? P.auc.seq : "x") + "";
     return '<div class="mdx-ea n' + n + '"><div class="cv">' + cards.map(function (c, i) {
-      return '<button type="button" class="mdx-fr big" id="mdxe-' + k + "-" + c.a + "-" + c.v + '" data-a="x.zoom" data-v="' + c.a + "-" + c.v + (c.t ? "-" + c.t : "") + '" aria-label="放大看' + esc(P.artists[c.a].n) + '的畫">' + pic(P, c, true) + "</button>";
+      return '<button type="button" class="mdx-fr big" id="mdxe-' + k + "-" + c.a + "-" + c.v + '" data-a="x.zoom" data-v="' + c.a + "-" + c.v + (c.t ? "-" + c.t : "") + '" aria-label="放大查看' + esc(P.artists[c.a].n) + '的畫">' + pic(P, c, true) + "</button>";
     }).join("") + (o.slot ? '<span class="mdx-fr big slot"><span>' + tic("double") + "</span></span>" : "") + (n ? "" : '<span class="mdx-fr big slot"><span>' + img("gavel") + "</span></span>") + '</div><i class="tr" aria-hidden="true"></i>' + (phone() ? DC : "") + "</div>";
   }
   function typeHead(P, t, two) { return '<h3 class="mdx-ty">' + tic(t) + "<span>" + esc(P.types[t]) + (two ? "<small>（兩幅一起）</small>" : "") + "</span></h3>"; }
   function dealOn(P) { return P.step === "play" && P.result && (P.turn !== me() || (Date.now() < dealTill && !sel)); }
   function dealInfo(P) { // 成交結果
     var R = P.result, self = R.winner === R.seller;
-    return '<div class="mdx-in deal"><p class="mdx-sold">' + img("gavel") + "<b>" + (R.free ? "免費拿走" : "成交") + '</b></p><div class="wn">' + face(P, R.winner, "lg") + '<p><b class="nm">' + nm(P, R.winner) + "</b>" + (R.free ? "" : '<span class="pr">' + wan(R.price) + "</span>") + "</p></div>" +
-      (R.free ? "" : '<p class="mdx-tp">' + (self ? "付給銀行" : "錢付給 " + nm(P, R.seller)) + "</p>") +
+    return '<div class="mdx-in deal"><p class="mdx-sold">' + img("gavel") + "<b>" + (R.free ? "免費取得" : "成交") + '</b></p><div class="wn">' + face(P, R.winner, "lg") + '<p><b class="nm">' + nm(P, R.winner) + "</b>" + (R.free ? "" : '<span class="pr">' + wan(R.price) + "</span>") + "</p></div>" +
+      (R.free ? "" : '<p class="mdx-tp">' + (self ? "支付給銀行" : "金錢支付給 " + nm(P, R.seller)) + "</p>") +
       (R.reveal ? '<ul class="mdx-rv">' + R.reveal.slice().sort(function (x, y) { return y.amt - x.amt; }).map(function (x) { return '<li class="' + (x.p === R.winner && !R.free ? "w" : "") + '">' + face(P, x.p, "xs") + "<span>" + nm(P, x.p) + "</span><b>" + (x.amt ? x.amt + " 萬" : "不出價") + "</b></li>"; }).join("") + "</ul>" : "") + "</div>";
   }
   function stage(P) {
@@ -188,25 +188,25 @@
     if (A) {
       cards = A.cards;
       var note = "";
-      if (P.step === "fixset") note = a ? "" : '<p class="mdx-tp hl">等 ' + nm(P, A.seller) + " 定價</p>";
-      else if (A.type === "open" && A.high && A.high.by === M) note = '<p class="mdx-tp hl">你是目前最高價，等別人加價或時間到。</p>';
-      else if (A.type === "sealed" && !a && A.myBid != null) note = '<p class="mdx-tp hl">你出了 ' + A.myBid + " 萬，等大家出完一起打開。</p>";
+      if (P.step === "fixset") note = a ? "" : '<p class="mdx-tp hl">等待 ' + nm(P, A.seller) + " 定價</p>";
+      else if (A.type === "open" && A.high && A.high.by === M) note = '<p class="mdx-tp hl">你目前出價最高，等待其他玩家加價或時間到。</p>';
+      else if (A.type === "sealed" && !a && A.myBid != null) note = '<p class="mdx-tp hl">你出價 ' + A.myBid + " 萬，等待所有玩家出價後一起公開。</p>";
       var hi = P.step === "fixset" ? "" : A.type === "fixed" ? '<p class="mdx-hi"><small>定價</small><span>' + wan(A.price) + "</span></p>" :
-        A.type === "sealed" ? '<p class="mdx-hi t"><small>暗標：看不到別人出多少</small></p>' :
-        A.high ? '<p class="mdx-hi"><small>目前最高</small><span>' + wan(A.high.amt) + '</span><em>' + face(P, A.high.by, "xs") + "<i>" + nm(P, A.high.by) + "</i></em></p>" : '<p class="mdx-hi t"><small>還沒有人出價</small></p>';
+        A.type === "sealed" ? '<p class="mdx-hi t"><small>暗標：看不到其他玩家的出價</small></p>' :
+        A.high ? '<p class="mdx-hi"><small>目前最高</small><span>' + wan(A.high.amt) + '</span><em>' + face(P, A.high.by, "xs") + "<i>" + nm(P, A.high.by) + "</i></em></p>" : '<p class="mdx-hi t"><small>尚無玩家出價</small></p>';
       info = '<div class="mdx-in">' + typeHead(P, A.type, A.cards.length > 1) + '<p class="mdx-tp">' + TIP[A.type] + "</p>" + hi + note + clock(P, "bg") + "</div>";
     } else if (D) {
       cards = [D.first].concat(a === "dbl" && c && canAdd(P, c) ? [c] : []);
       o.slot = cards.length < 2;
       var ok = P.hand.some(function (x) { return canAdd(P, x); });
-      info = '<div class="mdx-in">' + typeHead(P, "double") + '<p class="mdx-tp">' + TIP.double + "</p>" + (a !== "dbl" ? "" : ok ? '<p class="mdx-tp hl">點手上亮起來的' + esc(P.artists[D.first.a].n) + "畫加上去" + (D.from !== M ? "，你會變成拍賣人、收到這次的錢" : "") + "。</p>" : '<p class="mdx-tp hl">你手上沒有可以加的畫。</p>') + (c && a === "dbl" && canAdd(P, c) ? '<p class="mdx-ty sub">' + tic(c.t) + "<span>" + esc(P.types[c.t]) + "</span></p>" + (P.cnt[c.a] >= 4 ? '<p class="mdx-wa">這是' + esc(P.artists[c.a].n) + "的第五幅：拿出來回合就結束，不會拍賣。</p>" : "") : "") + "</div>";
+      info = '<div class="mdx-in">' + typeHead(P, "double") + '<p class="mdx-tp">' + TIP.double + "</p>" + (a !== "dbl" ? "" : ok ? '<p class="mdx-tp hl">點選手上亮起的' + esc(P.artists[D.first.a].n) + "畫加入" + (D.from !== M ? "，你將成為拍賣人並收取這次的金錢" : "") + "。</p>" : '<p class="mdx-tp hl">你手上沒有可以加入的畫。</p>') + (c && a === "dbl" && canAdd(P, c) ? '<p class="mdx-ty sub">' + tic(c.t) + "<span>" + esc(P.types[c.t]) + "</span></p>" + (P.cnt[c.a] >= 4 ? '<p class="mdx-wa">這是' + esc(P.artists[c.a].n) + "的第五幅：選擇這幅時回合立即結束，不進行拍賣。</p>" : "") : "") + "</div>";
     } else if (a === "play" && c) {
       cards = [c];
-      info = '<div class="mdx-in">' + typeHead(P, c.t) + '<p class="mdx-tp">' + TIP[c.t] + "</p>" + (P.cnt[c.a] >= 4 ? '<p class="mdx-wa">這是' + esc(P.artists[c.a].n) + "的第五幅：拿出來回合就結束，不會拍賣。</p>" : "") + "</div>";
+      info = '<div class="mdx-in">' + typeHead(P, c.t) + '<p class="mdx-tp">' + TIP[c.t] + "</p>" + (P.cnt[c.a] >= 4 ? '<p class="mdx-wa">這是' + esc(P.artists[c.a].n) + "的第五幅：選擇這幅時回合立即結束，不進行拍賣。</p>" : "") + "</div>";
     } else if (dealOn(P)) {
       cards = P.result.cards; info = dealInfo(P);
     } else if (a === "play") {
-      info = '<div class="mdx-in ce"><p class="mdx-tp hl">點一幅畫，看看它用哪種方式拍賣，再按「拍賣這幅」。</p></div>';
+      info = '<div class="mdx-in ce"><p class="mdx-tp hl">點選一幅畫查看它的拍賣方式，再按「拍賣這幅」。</p></div>';
     } else {
       info = '<div class="mdx-in ce">' + face(P, P.turn, "lg") + '<p class="nm2">' + nm(P, P.turn) + "</p></div>";
     }
@@ -226,32 +226,32 @@
     var a = myAct(P), A = P.auc, M = me(), money = P.money || 0, lk = !!sent && sent === key, h = "", note = "", c = selCard(P);
     if (!a) return "";
     var bad = function () { var r = range(P, a); return amt < r[0] || amt > r[1]; };
-    var why = function () { var r = range(P, a); return amt > r[1] ? "你的錢不夠（只有 " + money + " 萬）" : amt < r[0] ? (a === "price" ? "價錢至少 " + r[0] : "要出比 " + (r[0] - 1) + " 萬更高的價") : ""; };
+    var why = function () { var r = range(P, a); return amt > r[1] ? "你的金錢不足（只有 " + money + " 萬）" : amt < r[0] ? (a === "price" ? "價格至少 " + r[0] : "出價須高於 " + (r[0] - 1) + " 萬") : ""; };
     var min = A && A.high ? A.high.amt + 1 : 1;
     if (a === "play") {
       if (!c) return "";
-      h = btn("mdxb-play", "play", c.id, P.cnt[c.a] >= 4 ? "拿出來（結束回合）" : "拍賣這幅", "w2", lk) + btn("mdxb-unsel", "unsel", null, "再想想", "s2", lk);
+      h = btn("mdxb-play", "play", c.id, P.cnt[c.a] >= 4 ? "選擇這幅（結束回合）" : "拍賣這幅", "w2", lk) + btn("mdxb-unsel", "unsel", null, "取消", "s2", lk);
     } else if (a === "dbl") {
       var ok = P.hand.some(function (x) { return canAdd(P, x); });
-      h = (ok ? btn("mdxb-add", "add", c ? c.id : "", "加上去", "w2", lk || !c || !canAdd(P, c)) : "") + btn("mdxb-noadd", "noadd", null, "不加", "s2", lk);
+      h = (ok ? btn("mdxb-add", "add", c ? c.id : "", "加入", "w2", lk || !c || !canAdd(P, c)) : "") + btn("mdxb-noadd", "noadd", null, "跳過", "s2", lk);
     } else if (a === "price") {
-      note = "定價不能超過你自己的錢；沒人買的話你要自己用這個價錢買";
-      h = amtBox(P, a, lk) + btn("mdxb-price", "price", null, "就賣這個價", "w2", lk || bad());
+      note = "定價不能超過你的金錢；無人購買時須以定價買下";
+      h = amtBox(P, a, lk) + btn("mdxb-price", "price", null, "確認定價", "w2", lk || bad());
     } else if (a === "open") {
       if (A.high && A.high.by === M) return "";
-      if (A.passed[M]) note = "你這輪不跟了；有人再出價你還可以加。"; else if (money >= min && A.seller === M) note = "拍賣人自己買，錢付給銀行";
-      var ps = A.passed[M] ? "" : btn("mdxb-pass", "pass", null, "不跟了", "s2", lk);
+      if (A.passed[M]) note = "你本輪暫不出價；有玩家再出價時你仍可加價。"; else if (money >= min && A.seller === M) note = "拍賣人自己買下時，金錢支付給銀行";
+      var ps = A.passed[M] ? "" : btn("mdxb-pass", "pass", null, "暫不出價", "s2", lk);
       if (money >= min) h = amtBox(P, a, lk) + btn("mdxb-bid", "bid", null, "喊 " + amt + " 萬", "w2", lk || bad()) + ps;
-      else { note = "你的錢不夠再加價了。"; h = ps; }
+      else { note = "你的金錢不足以再加價。"; h = ps; }
     } else if (a === "once") {
-      note = money >= min ? (A.seller === M ? "你是最後一個：出價就是自己買下（付給銀行）" : "只有這一次機會") : "你的錢不夠出更高的價。";
+      note = money >= min ? (A.seller === M ? "你是最後一位：出價即為自己買下（支付給銀行）" : "只有一次出價機會") : "你的金錢不足以出更高的價。";
       h = (money >= min ? amtBox(P, a, lk) + btn("mdxb-bid", "bid", null, "出 " + amt + " 萬", "w2", lk || bad()) : "") + btn("mdxb-pass", "pass", null, "不出價", "s2", lk);
     } else if (a === "fixed") {
-      if (money < A.price) note = "你的錢不夠";
-      h = btn("mdxb-buy", "buy", null, "用 " + A.price + " 萬買下", "w2", lk || money < A.price) + btn("mdxb-pass", "pass", null, "不買", "s2", lk);
+      if (money < A.price) note = "你的金錢不足";
+      h = btn("mdxb-buy", "buy", null, "以 " + A.price + " 萬買下", "w2", lk || money < A.price) + btn("mdxb-pass", "pass", null, "不購買", "s2", lk);
     } else if (a === "sealed") {
-      note = "出 0 就是不出價";
-      h = amtBox(P, a, lk) + btn("mdxb-sealed", "sealed", null, amt ? "偷偷出 " + amt + " 萬" : "不出價", "w2", lk || bad());
+      note = "出價 0 即為不出價";
+      h = amtBox(P, a, lk) + btn("mdxb-sealed", "sealed", null, amt ? "秘密出價 " + amt + " 萬" : "不出價", "w2", lk || bad());
     }
     if (typing() && why()) note = why();
     return '<div class="mdx-ac" data-act="' + a + '">' + (note ? '<p class="mdx-tp nt">' + note + "</p>" : "") + '<div class="rw">' + h + "</div></div>";
@@ -271,17 +271,17 @@
   }
   function losers(P, L) {
     var o = [0, 1, 2, 3, 4].filter(function (a) { return L.top.indexOf(a) < 0; });
-    return o.length ? '<ul class="mdx-lo">' + o.map(function (a) { return '<li style="--ac:' + COL[a] + '"><span class="mdx-av xs" aria-hidden="true">' + img("c-a" + a) + "</span><b>" + esc(P.artists[a].n) + "</b><small>" + L.cnt[a] + " 幅 · 沒進前三名 · 不值錢</small></li>"; }).join("") + "</ul>" : "";
+    return o.length ? '<ul class="mdx-lo">' + o.map(function (a) { return '<li style="--ac:' + COL[a] + '"><span class="mdx-av xs" aria-hidden="true">' + img("c-a" + a) + "</span><b>" + esc(P.artists[a].n) + "</b><small>" + L.cnt[a] + " 幅 · 未進前三名 · 沒有價值</small></li>"; }).join("") + "</ul>" : "";
   }
   function sales(P, L) {
     return '<ul class="mdx-sa">' + P.order.map(function (p) {
       var s = L.sales[p], art = (s.art || []).slice().sort(function (x, y) { return L.value[y.a] - L.value[x.a] || x.a - y.a; });
-      return "<li" + (p === me() ? ' class="me"' : "") + ">" + face(P, p) + '<span class="ww"><b class="nm">' + nm(P, p) + (p === me() ? "<u>（我）</u>" : "") + "</b><small>賣 " + s.n + ' 幅</small></span><strong class="gt2">+' + s.got + "<small> 萬</small></strong>" + (art.length ? '<span class="al">' + art.map(function (c) { return mini(P, c, L.value[c.a]); }).join("") + "</span>" : "") + "</li>";
+      return "<li" + (p === me() ? ' class="me"' : "") + ">" + face(P, p) + '<span class="ww"><b class="nm">' + nm(P, p) + (p === me() ? "<u>（我）</u>" : "") + "</b><small>賣出 " + s.n + ' 幅</small></span><strong class="gt2">+' + s.got + "<small> 萬</small></strong>" + (art.length ? '<span class="al">' + art.map(function (c) { return mini(P, c, L.value[c.a]); }).join("") + "</span>" : "") + "</li>";
     }).join("") + "</ul>";
   }
   function whyEnd(P) { // 對局紀錄裡，結算那一句前面寫的是回合為什麼結束
     var L = (S().log || []).map(function (l) { return String(l.text || ""); }), k = "第 " + P.lastScore.round + " 回合結算：";
-    for (var i = L.length - 1; i > 0; i--) if (L[i].indexOf(k) === 0) return /回合結束！$/.test(L[i - 1]) ? L[i - 1] : "";
+    for (var i = L.length - 1; i > 0; i--) if (L[i].indexOf(k) === 0) return /回合結束！?$/.test(L[i - 1]) ? L[i - 1] : "";
     return "";
   }
   function settleBody(P) {
@@ -291,7 +291,7 @@
   function scoreView(P) {
     var L = P.lastScore, ph = phone();
     if (!L) return playView(P);
-    var next = L.round < 4 && S().timerEndsAt ? '<p class="mdx-nx">' + (L.round < 3 ? "下一回合馬上開始，每人會再拿到新的畫。" : "下一回合馬上開始") + "</p>" : "";
+    var next = L.round < 4 && S().timerEndsAt ? '<p class="mdx-nx">' + (L.round < 3 ? "下一回合即將開始，每人會再取得新的畫。" : "下一回合即將開始") + "</p>" : "";
     return '<div class="mdx mdx-app sc ' + (ph ? "ph" : "dk") + '">' + header(P) + (ph ? "" : board(P)) + '<main class="mdx-sc"><section class="mdx-sg lf"><h2 class="mdx-pt on"><span>' + headText(P) + '</span></h2><div class="hu">' + settleBody(P) + "</div>" + (ph ? '<div class="mdx-pw">' + DC + podium(P, L) + "</div>" : podium(P, L)) + losers(P, L) + '</section><section class="mdx-sg rt" aria-label="賣畫">' + sales(P, L) + next + "</section>" + (ph ? "" : DC) + "</main>" + (ph ? board(P) : "") + "</div>";
   }
 
@@ -301,7 +301,7 @@
     var win = ids.filter(function (p) { return P.players[p].money === top; });
     return '<div class="mdx mdx-app en ' + (ph ? "ph" : "dk") + '">' + header(P) + '<main class="mdx-sc"><section class="mdx-sg lf"><h2 class="mdx-pt on"><span>遊戲結束</span></h2><div class="mdx-wi n' + win.length + '">' + img("cup", "cup") + win.slice(0, 3).map(function (p) { return '<div class="wp"><span class="mdx-fr on"><span class="bu">' + img("b-" + F[p]) + '</span></span><b class="nm">' + nm(P, p) + "</b></div>"; }).join("") + "</div>" + (P.last ? host(P, say(P, P.last.text)) : "") + '</section><section class="mdx-sg rt" aria-label="排名"><ol class="mdx-rk">' +
       ids.map(function (p) { var k = 1 + ids.filter(function (x) { return P.players[x].money > P.players[p].money; }).length; return '<li class="' + (k === 1 ? "fst" : "") + (p === me() ? " me" : "") + '"><em>' + k + "</em>" + face(P, p) + '<b class="nm">' + nm(P, p) + (p === me() ? "<u>（我）</u>" : "") + '</b><strong>' + wan(P.players[p].money) + "</strong></li>"; }).join("") + "</ol>" +
-      (isHost ? '<div class="mdx-eb"><button type="button" class="mdx-b w2" id="mdxf-again" data-a="again"><span>再玩一次</span></button><button type="button" class="mdx-b s2" id="mdxf-room" data-a="restart"><span>回房間換遊戲</span></button></div>' : '<p class="mdx-tp ce">等房主決定：再玩一次，或回房間換一款</p>') + "</section>" + (ph ? "" : DC) + "</main>" +
+      (isHost ? '<div class="mdx-eb"><button type="button" class="mdx-b w2" id="mdxf-again" data-a="again"><span>再玩一局</span></button><button type="button" class="mdx-b s2" id="mdxf-room" data-a="restart"><span>返回房間</span></button></div>' : '<p class="mdx-tp ce">等待房主選擇</p>') + "</section>" + (ph ? "" : DC) + "</main>" +
       (P.lastScore ? '<section class="mdx-sg ls"><h2 class="mdx-pt"><span>第 ' + P.lastScore.round + " 回合結算</span></h2>" + podium(P, P.lastScore) + losers(P, P.lastScore) + sales(P, P.lastScore) + "</section>" : "") + board(P) + "</div>";
   }
 
@@ -310,28 +310,28 @@
     var s = S(), I = s.intro || { ready: [] }, isHost = s.hostId === s.me, rd = I.ready.indexOf(s.me) >= 0, R = (window.MK_RULES || {}).modernart || {};
     return '<div class="mdx mdx-app in ' + (phone() ? "ph" : "dk") + '"><main class="mdx-sg mdx-im"><div class="fl" aria-hidden="true">' + [0, 1, 2, 3, 4].map(function (a) { return '<span class="mdx-av ar" style="--ac:' + COL[a] + '">' + img("c-a" + a) + "</span>"; }).join("") + '</div><h1><span>現代藝術</span></h1><div class="mdx-ih"><span class="mdx-fr"><span class="bu">' + img("b-host") + "</span></span><div><p>" + esc(R.intro || "") + '</p><p class="mdx-tp">' + esc((R.win || [""])[0]) + "</p></div></div>" +
       '<ul class="mdx-re">' + s.players.map(function (p) { var ok = I.ready.indexOf(p.id) >= 0; return '<li class="' + (ok ? "ok" : "") + '">' + (ok ? ic("ok") : "") + "<span>" + esc(cut(p.name)) + (p.connected === false ? "（離線）" : "") + "</span></li>"; }).join("") + "</ul>" +
-      '<button type="button" class="mdx-b w2" id="mdxn-go" data-a="introReady"' + (rd ? " disabled" : "") + "><span>" + (rd ? "等大家準備好…" : "準備好了") + "</span></button>" + (I.wait || !s.timerEndsAt ? '<p class="mdx-tp ce">等大家載好畫面就開始</p>' : '<p class="mdx-tp ce"><b data-mdx-sec="' + s.timerEndsAt + '">' + secs(s.timerEndsAt) + "</b> 秒後開始。大家都準備好，就會提早開始。</p>") +
-      '<div class="mdx-eb">' + (isHost ? '<button type="button" class="mdx-b s2" data-a="introGo"><span>直接開始</span></button><button type="button" class="mdx-b s2" data-a="abortYes"><span>先不玩，回房間</span></button>' : '<button type="button" class="mdx-b s2" data-a="leave"><span>離開房間</span></button>') + "</div></main></div>";
+      '<button type="button" class="mdx-b w2" id="mdxn-go" data-a="introReady"' + (rd ? " disabled" : "") + "><span>" + (rd ? "等待其他玩家" : "準備") + "</span></button>" + (I.wait || !s.timerEndsAt ? '<p class="mdx-tp ce">畫面載入完成後開始</p>' : '<p class="mdx-tp ce"><b data-mdx-sec="' + s.timerEndsAt + '">' + secs(s.timerEndsAt) + "</b> 秒後開始，全員準備完成即提前開始</p>") +
+      '<div class="mdx-eb">' + (isHost ? '<button type="button" class="mdx-b s2" data-a="introGo"><span>立即開始</span></button><button type="button" class="mdx-b s2" data-a="abortYes"><span>返回房間</span></button>' : '<button type="button" class="mdx-b s2" data-a="leave"><span>離開房間</span></button>') + "</div></main></div>";
   }
 
   // ── 浮層：開局說明、選單、規則、音量、對局紀錄、畫家、玩家、放大的畫 ──
   function guide(P) { // 開局說明卡：每一局第一次進來時跳出來；選單裡可以重看
     if (P.step === "over" || S().status !== "playing" || (gdSeen[S().gid || ""] && !gdOpen)) return "";
-    var L = ["輪到你時，從「我的畫」點一幅畫，按「拍賣這幅」拿出來拍賣。", "每幅畫下方標著拍賣方式：公開喊價、輪流出價、暗標、定價或雙拍。拍賣時畫面會說明現在怎麼出價。", "得標的人把錢付給拍賣人；拍賣人自己買回來，錢付給銀行。", "某位畫家這回合的第五幅畫一出來，回合就結束（那一幅不拍賣）。", "結算：這回合出現最多幅的前三名畫家，每幅值 30／20／10 萬，再加上他以前得過的獎勵；其他畫家的畫不值錢。買到的畫全部賣給銀行換成錢。"];
-    return '<div class="mdx mdx-ly gd"><i class="ve"></i><div class="mdx-dg" role="dialog" aria-modal="true" aria-labelledby="mdxgt"><div class="gh"><span class="mdx-fr"><span class="bu">' + img("b-host") + '</span></span><div><h3 id="mdxgt">現代藝術：這局要做什麼</h3><p>你是藝術品商人。四個回合後，錢最多的人贏。</p></div></div><div class="db"><ol>' + L.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol>" + (P.money != null ? '<p class="nb">' + img("bag") + "<span>你一開始有 100 萬，只有你自己看得到。</span></p>" : "") + '</div><div class="df"><button type="button" class="mdx-b w2" id="mdxg-ok" data-a="x.introOk"><span>知道了，開始玩</span></button><small>完整規則在「選單」裡的「遊戲規則」。</small></div></div></div>';
+    var L = ["輪到你時，從「我的畫」點選一幅畫，按「拍賣這幅」進行拍賣。", "每幅畫下方標著拍賣方式：公開喊價、輪流出價、暗標、定價或雙拍。拍賣時畫面會說明目前的出價方式。", "得標者將金錢支付給拍賣人；拍賣人自己買回時，金錢支付給銀行。", "某位畫家本回合的第五幅畫一出現，回合立即結束（該幅不進行拍賣）。", "結算：本回合出現幅數最多的前三名畫家，每幅價值 30／20／10 萬，再加上該畫家先前獲得的獎勵；其他畫家的畫沒有價值。買到的畫全部賣給銀行換成金錢。"];
+    return '<div class="mdx mdx-ly gd"><i class="ve"></i><div class="mdx-dg" role="dialog" aria-modal="true" aria-labelledby="mdxgt"><div class="gh"><span class="mdx-fr"><span class="bu">' + img("b-host") + '</span></span><div><h3 id="mdxgt">現代藝術：本局目標</h3><p>你是藝術品商人。四個回合後，金錢最多的玩家獲勝。</p></div></div><div class="db"><ol>' + L.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol>" + (P.money != null ? '<p class="nb">' + img("bag") + "<span>你一開始有 100 萬，只有你自己看得到。</span></p>" : "") + '</div><div class="df"><button type="button" class="mdx-b w2" id="mdxg-ok" data-a="x.introOk"><span>開始遊戲</span></button><small>完整規則請查看「選單」中的「遊戲規則」。</small></div></div></div>';
   }
   function rulesBody(P) {
     var R = (window.MK_RULES || {}).modernart || {}, li = function (x) { return "<li>" + esc(x) + "</li>"; }, K = ["open", "once", "sealed", "fixed", "double"];
-    return '<div class="ru"><h4>怎麼玩</h4><ol>' + (R.how || []).map(li).join("") + "</ol>" + (R.extra ? "<h4>" + esc(R.extra[0]) + "</h4><dl>" + R.extra[1].map(function (r, i) { return "<dt>" + tic(K[i]) + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd>"; }).join("") + "</dl>" : "") + "<h4>怎麼贏</h4><ul>" + (R.win || []).map(li).join("") + "</ul>" + (R.tips ? "<h4>小提醒</h4><ul>" + R.tips.map(li).join("") + "</ul>" : "") + "</div>";
+    return '<div class="ru"><h4>遊戲流程</h4><ol>' + (R.how || []).map(li).join("") + "</ol>" + (R.extra ? "<h4>" + esc(R.extra[0]) + "</h4><dl>" + R.extra[1].map(function (r, i) { return "<dt>" + tic(K[i]) + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd>"; }).join("") + "</dl>" : "") + "<h4>勝利條件</h4><ul>" + (R.win || []).map(li).join("") + "</ul>" + (R.tips ? "<h4>補充說明</h4><ul>" + R.tips.map(li).join("") + "</ul>" : "") + "</div>";
   }
   function artistBody(P, a) {
     var ar = P.artists[a], now = P.step === "score" || P.step === "over" ? P.round : P.round - 1, cum = P.vals[a].reduce(function (s, x) { return s + x; }, 0);
-    return '<div class="ab" style="--ac:' + COL[a] + '"><span class="mdx-fr"><span class="bu">' + img("b-a" + a) + '</span></span><div><p class="an"><b>' + esc(ar.n) + "</b><small>" + esc(ar.s) + "</small></p>" + dots(P, a) + '<ul class="ro">' + P.vals[a].map(function (v, r) { return "<li><span>第 " + (r + 1) + " 回合</span><b>" + (r < now ? (v ? v + " 萬" : "–") : "") + "</b></li>"; }).join("") + '</ul><p class="cu">' + (cum ? "累積 " + cum + " 萬" : "還沒得獎") + '</p></div></div><p class="mdx-tp">圓點是這回合拿出來的幅數（第五幅出現回合就結束）。回合結束時前三名的畫家每幅值 30／20／10 萬，再加上以前回合得過的獎勵。</p>';
+    return '<div class="ab" style="--ac:' + COL[a] + '"><span class="mdx-fr"><span class="bu">' + img("b-a" + a) + '</span></span><div><p class="an"><b>' + esc(ar.n) + "</b><small>" + esc(ar.s) + "</small></p>" + dots(P, a) + '<ul class="ro">' + P.vals[a].map(function (v, r) { return "<li><span>第 " + (r + 1) + " 回合</span><b>" + (r < now ? (v ? v + " 萬" : "–") : "") + "</b></li>"; }).join("") + '</ul><p class="cu">' + (cum ? "累積 " + cum + " 萬" : "尚未得獎") + '</p></div></div><p class="mdx-tp">圓點是本回合已拍賣的幅數（第五幅出現時回合立即結束）。回合結束時前三名的畫家每幅價值 30／20／10 萬，再加上先前回合獲得的獎勵。</p>';
   }
   function playersBody(P) {
     return '<ul class="pb">' + P.order.map(function (p) {
       var X = P.players[p], off = offline(p);
-      return "<li>" + face(P, p, "lg") + '<div><p><b class="nm">' + nm(P, p) + (p === me() ? "（我）" : "") + "</b><small>" + (off ? off + " · " : "") + "手上 " + X.n + " 幅 · " + (X.money != null ? X.money + " 萬" : "錢保密") + "</small></p>" + (X.bought.length ? '<span class="al">' + X.bought.map(function (c) { return mini(P, c); }).join("") + "</span>" : "<small>這回合還沒買畫</small>") + "</div></li>";
+      return "<li>" + face(P, p, "lg") + '<div><p><b class="nm">' + nm(P, p) + (p === me() ? "（我）" : "") + "</b><small>" + (off ? off + " · " : "") + "手上 " + X.n + " 幅 · " + (X.money != null ? X.money + " 萬" : "金錢保密") + "</small></p>" + (X.bought.length ? '<span class="al">' + X.bought.map(function (c) { return mini(P, c); }).join("") + "</span>" : "<small>本回合尚未買畫</small>") + "</div></li>";
     }).join("") + "</ul>";
   }
   function sheetHtml(P) {
@@ -341,8 +341,8 @@
     }
     if (!sheet) return "";
     var s = S(), isHost = s.hostId === s.me, k = sheet.split(":"), b = "", go = function (v, x) { return '<button type="button" class="mdx-b s2" data-a="x.sheet" data-v="' + v + '"><span>' + x + "</span></button>"; };
-    var t = { menu: "選單", rules: "遊戲規則", vol: "音量", log: "對局紀錄", abort: "結束本局？", leave: "離開房間？", players: "這回合買到的畫", artist: "畫家" }[k[0]];
-    if (k[0] === "menu") b = '<p class="rm">房號 <b>' + esc(s.code) + '</b></p><div class="mu">' + go("rules", "遊戲規則") + (s.status === "playing" ? '<button type="button" class="mdx-b s2" id="mdxm-guide" data-a="x.introOpen"><span>重看開局說明</span></button>' : "") + go("vol", "音量 " + U.volPct() + "%") + go("log", "對局紀錄") + (isHost && s.status === "playing" ? go("abort", "結束本局") : "") + go("leave", "離開房間") + "</div>" + (isHost && s.status === "playing" && s.botPace && s.botPace.on ? '<div class="pa"><span>電腦思考時間</span>' + U.paceSeg() + "</div>" : "");
+    var t = { menu: "選單", rules: "遊戲規則", vol: "音量", log: "對局紀錄", abort: "結束本局？", leave: "離開房間？", players: "本回合買到的畫", artist: "畫家" }[k[0]];
+    if (k[0] === "menu") b = '<p class="rm">房號 <b>' + esc(s.code) + '</b></p><div class="mu">' + go("rules", "遊戲規則") + (s.status === "playing" ? '<button type="button" class="mdx-b s2" id="mdxm-guide" data-a="x.introOpen"><span>重新查看開局說明</span></button>' : "") + go("vol", "音量 " + U.volPct() + "%") + go("log", "對局紀錄") + (isHost && s.status === "playing" ? go("abort", "結束本局") : "") + go("leave", "離開房間") + "</div>" + (isHost && s.status === "playing" && s.botPace && s.botPace.on ? '<div class="pa"><span>電腦思考時間</span>' + U.paceSeg() + "</div>" : "");
     else if (k[0] === "rules") b = rulesBody(P);
     else if (k[0] === "artist") b = artistBody(P, +k[1] || 0);
     else if (k[0] === "players") b = playersBody(P);

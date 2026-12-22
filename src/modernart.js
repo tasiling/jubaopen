@@ -69,7 +69,7 @@
       ms.order.forEach(function (p) { for (var i = 0; i < give && ms.deck.length; i++) ms.hand[p].push(ms.deck.pop()); ms.bought[p] = []; });
       ms.cnt = [0, 0, 0, 0, 0]; ms.played = [];
       ms.auc = null; ms.dbl = null; ms.result = null;
-      this.say(room, "第 " + ms.round + " 回合開始" + (give ? "：每人多取得 " + give + " 張畫" : "：本回合不發新畫，使用手上剩餘的畫"));
+      this.say(room, "第 " + ms.round + " 回合開始" + (give ? "：每人多取得 " + give + " 幅畫" : "：本回合不發新畫，使用手上剩餘的畫"));
       this.nextTurn(room, ms.k, true);
     },
     // 從第 k 個人（inclusive 就包含他）往下找手上還有畫的人
@@ -276,8 +276,8 @@
       ms.result = { seq: A.seq, cards: A.cards, winner: winner, price: price, seller: seller, type: A.type, free: free, reveal: A.reveal || null };
       var what = A.cards.length > 1 ? "兩幅" + this.an(A.a) + "的畫" : this.an(A.a) + "的畫";
       this.say(room, free ? "無人出價，" + this.nm(ms, seller) + " 免費取得" + what :
-        winner === seller ? this.nm(ms, seller) + " 用 " + price + " 萬買回自己的" + what + "（支付給銀行）" :
-        this.nm(ms, winner) + " 用 " + price + " 萬買下" + what + "，金錢支付給 " + this.nm(ms, seller));
+        winner === seller ? this.nm(ms, seller) + " 以 " + price + " 萬買回自己的" + what + "（支付給銀行）" :
+        this.nm(ms, winner) + " 以 " + price + " 萬買下" + what + "，金錢支付給 " + this.nm(ms, seller));
       var k = this.idx(ms, seller);
       ms.auc = null;
       return this.nextTurn(room, k, false);
