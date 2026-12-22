@@ -858,43 +858,11 @@
   .az-floor { display: flex; justify-content: center; gap: 3px; margin-top: 8px; } .az-fs { display: flex; flex-direction: column; align-items: center; } .az-fs small { font-size: 13px; color: #ff8fa4; margin-top: 4px; line-height: 1.35; }
   .az-others { display: grid; gap: 8px; margin: 10px 0 4px; }
   .az-board.small .az-t, .az-board.small .az-w, .az-floor.small .az-t { width: 17px; height: 17px; } .az-board.small .az-wall { grid-template-columns: repeat(5, 17px); } .az-floor.small { margin-top: 4px; }
-  /* ── 現代藝術 ── */
-  .xg-ma .glass2, .ma-col, .ma-stage, .ma-me, .ma-pl, .ma-score, .bs-sp, .bs-fams > span, .bs-acts, .bs-deal, .bs-stop, .bs-rec, .bs-hand, .bs-pl, .bs-feed { background: linear-gradient(180deg, rgba(40,28,82,.72), rgba(15,9,32,.8)); border: 1px solid var(--line); box-shadow: inset 0 1px 0 rgba(255,255,255,.09); border-radius: 14px; }
-  .ma-board { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 10px 0 6px; }
-  .ma-col { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 3px 9px; border-top: 3px solid var(--ac); text-align: center; line-height: 1.35; }
-  .ma-col > b { font-size: 15px; color: var(--ac); } .ma-col > small { font-size: 13px; color: var(--mute); }
-  .ma-dots { display: flex; gap: 3px; } .ma-dots i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--ac); opacity: .55; } .ma-dots i.on { background: var(--ac); opacity: 1; box-shadow: 0 0 6px var(--ac); }
-  .ma-vals { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; min-height: 22px; margin-bottom: 2px; } .ma-vals em { font-style: normal; font-size: 13px; font-weight: 800; padding: 2px 5px; border-radius: 6px; background: rgba(255,216,77,.18); color: var(--warn); line-height: 1.6; } .ma-vals em.z { background: rgba(255,255,255,.06); color: var(--mute); }
-  .ma-cum { font-size: 13px; color: var(--mute); }
-  .ma-note { font-size: 13px; color: var(--mute); line-height: 1.55; margin: 6px 2px 12px; }
-  .ma-card { position: relative; display: inline-flex; flex-direction: column; width: 74px; border-radius: 10px; overflow: hidden; background: #0d0a1c; border: 2px solid var(--ac); box-shadow: 0 3px 10px rgba(0,0,0,.45); flex: none; transition: transform .15s; }
-  .ma-card[data-a] { cursor: pointer; } .ma-card .ma-art { display: block; width: 100%; aspect-ratio: 3 / 4; height: auto; }
-  .ma-cl { display: flex; flex-direction: column; gap: 3px; padding: 5px 5px 6px; line-height: 1.35; } .ma-cl b { font-size: 13px; color: var(--ac); } .ma-cl small { font-size: 13px; color: var(--ink); white-space: nowrap; }
-  .ma-cl svg.ic.e { width: 1.15em !important; height: 1.15em !important; margin-right: 2px; }
-  .ma-card.big { width: 104px; } .ma-card.big .ma-cl b { font-size: 15px; } .ma-card.big .ma-cl small { font-size: 13px; }
-  .ma-card.sel { transform: translateY(-5px); box-shadow: 0 0 0 2px var(--cyan), 0 0 16px rgba(62,242,255,.6); } .ma-card.dim { opacity: .35; filter: grayscale(.5); }
-  .ma-hand { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 9px; padding: 6px 0 4px; }
-  .ma-stage { padding: 12px; margin: 12px 0; border-color: var(--accent); box-shadow: var(--glow-p); }
-  .ma-cards { display: flex; justify-content: center; gap: 10px; margin-bottom: 10px; }
-  .ma-st > b { font-size: 16px; display: block; text-align: center; } .ma-st > p { font-size: 13px; color: var(--mute); line-height: 1.55; margin: 6px 0 10px; text-align: center; }
-  .ma-hi { text-align: center; font-size: 15px; margin: 8px 0 10px; } .ma-hi b { font-size: 22px; color: var(--warn); margin: 0 2px; }
-  .ma-q { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 6px; margin: 8px 0 10px; } .ma-q span { font-size: 13px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); line-height: 1.5; } .ma-q span.now { border-color: var(--cyan); box-shadow: var(--glow-c); } .ma-q span.done { color: var(--mute); } .ma-q span.pass { text-decoration: line-through; color: var(--mute); }
-  .ma-amt { display: grid; gap: 8px; justify-items: center; margin: 10px 0 4px; } .ma-ar { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
-  .ma-av { min-width: 76px; text-align: center; } .ma-av b { font-size: 28px; color: var(--warn); } .ma-av small { font-size: 15px; color: var(--mute); margin-left: 2px; }
-  .ma-amt > small { font-size: 13px; line-height: 1.5; text-align: center; }
-  .xg-ma .hint, .xg-bs .hint { color: var(--cyan); font-size: 15px; line-height: 1.55; margin: 8px 0; text-align: center; } .xg-ma .warn, .xg-bs .warn { color: var(--warn); font-size: 15px; line-height: 1.55; margin: 8px 0; }
-  .ma-me { padding: 10px 10px 12px; margin: 12px 0; }
-  .ma-mh { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; } .ma-money { font-size: 22px; font-weight: 900; color: var(--warn); } .ma-money small { font-size: 13px; color: var(--mute); font-weight: 400; }
-  .ma-pick { display: flex; gap: 12px; align-items: flex-start; padding: 8px; margin-bottom: 10px; border-radius: 12px; background: rgba(62,242,255,.06); border: 1px solid rgba(62,242,255,.3); }
-  .ma-pt { flex: 1; min-width: 0; } .ma-pt > b { font-size: 15px; } .ma-pt p { font-size: 13px; line-height: 1.55; color: var(--mute); margin: 6px 0; } .ma-pt .row { margin: 8px 0 0; }
-  .ma-pls { display: grid; gap: 8px; margin: 12px 0; } .ma-pl { padding: 9px 11px; } .ma-pl.turn { border-color: var(--accent); box-shadow: var(--glow-p); } .ma-pl.seller { border-color: var(--warn); }
-  .ma-ph { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; } .ma-ph small { font-size: 13px; color: var(--mute); }
-  .ma-got { display: flex; flex-wrap: wrap; gap: 5px; min-height: 30px; align-items: center; } .ma-got small { font-size: 13px; }
-  .ma-mini { width: 26px; border-radius: 4px; overflow: hidden; border: 1.5px solid var(--ac); line-height: 0; } .ma-mini .ma-art { width: 100%; height: auto; aspect-ratio: 3 / 4; }
-  .ma-score { padding: 12px; margin: 12px 0; } .ma-score > b { display: block; font-size: 16px; margin-bottom: 8px; text-align: center; }
-  .ma-rank { display: grid; gap: 6px; margin-bottom: 10px; } .ma-rank span { display: flex; align-items: baseline; gap: 8px; padding: 6px 10px; border-radius: 10px; border-left: 4px solid var(--ac); background: rgba(255,255,255,.04); } .ma-rank b { color: var(--ac); min-width: 3em; } .ma-rank small { flex: 1; font-size: 13px; color: var(--mute); } .ma-rank em { font-style: normal; font-weight: 800; color: var(--warn); font-size: 15px; } .ma-rank span.out { opacity: .5; }
-  .ma-sales { display: grid; gap: 4px; font-size: 15px; margin-bottom: 6px; } .ma-sales b { color: var(--good); }
   /* ── 我是大老闆 ── */
+  .bs-sp, .bs-fams > span, .bs-acts, .bs-deal, .bs-stop, .bs-rec, .bs-hand, .bs-pl, .bs-feed { background: linear-gradient(180deg, rgba(40,28,82,.72), rgba(15,9,32,.8)); border: 1px solid var(--line); box-shadow: inset 0 1px 0 rgba(255,255,255,.09); border-radius: 14px; }
+  .ma-note { font-size: 13px; color: var(--mute); line-height: 1.55; margin: 6px 2px 12px; } /* 我是大老闆的說明文字也用這個 */
+  .xg-bs .hint { color: var(--cyan); font-size: 15px; line-height: 1.55; margin: 8px 0; text-align: center; } .xg-bs .warn { color: var(--warn); font-size: 15px; line-height: 1.55; margin: 8px 0; }
+  .ma-mh { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; } /* 我是大老闆的手牌標題 */
   .bs-info { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; font-size: 15px; margin: 10px 0; } .bs-info b { color: var(--warn); font-size: 15px; }
   .bs-board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 7px; margin: 6px 0; }
   .bs-sp { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 7px 6px 8px; line-height: 1.3; min-height: 86px; } .bs-sp > b { font-size: 15px; } .bs-sp > small { font-size: 13px; color: var(--mute); }
@@ -924,7 +892,7 @@
   .bs-pl.turn { border-color: var(--accent); box-shadow: var(--glow-p); } .bs-pl.boss { border-color: var(--warn); }
   .bs-feed > b { font-size: 15px; color: var(--mute); } .bs-feed p { font-size: 13px; line-height: 1.5; margin: 5px 0; } .bs-feed p.k-deal { color: var(--good); } .bs-feed p.k-boss, .bs-feed p.k-travel, .bs-feed p.k-recruit { color: var(--warn); } .bs-feed p.k-stop { color: var(--bad); } .bs-feed p.k-fail { color: var(--mute); }
   .bs-acts .row, .bs-deal .row { flex-wrap: wrap; gap: 8px; }
-  /* 現代藝術、我是大老闆：開局說明卡、步驟提示 */
+  /* 我是大老闆：開局說明卡、步驟提示 */
   .bx-intro { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 18px 16px; background: rgba(6,3,14,.78); backdrop-filter: blur(3px); overflow-y: auto; }
   .bx-ic { width: min(420px, 100%); padding: 18px 16px 16px; border-radius: 18px; background: linear-gradient(180deg, rgba(48,32,98,.97), rgba(18,10,38,.97)); border: 1px solid var(--accent); box-shadow: var(--glow-p); }
   .bx-it { display: flex; align-items: center; gap: 10px; } .bx-it .gicon svg { width: 44px; height: 44px; } .bx-it b { font-size: 18px; line-height: 1.4; }
@@ -987,7 +955,6 @@
   .rules-jump { display: inline-flex; align-items: center; min-height: 44px; }
   .pad-size input[type=range] { height: 44px; }
   .pad-colors .sw, .pad-tools .sw { position: relative; width: 34px; height: 34px; } .pad-colors .sw::after, .pad-tools .sw::after { content: ""; position: absolute; inset: -6px; } /* 看起來 34px，手指按得到 46px */
-  .ma-ar .btn { min-width: 44px; }
   .cg-seat small, .mj-who small, .timer-t { font-size: 14px; } /* 常看的座位資訊和倒數：和新版畫面的次要文字一樣 14px */
   /* 禁制之島：手機上地名 13px、長的拆兩行（bigui.js 的 fiName），圖示改成淡淡的底圖，格子稍微拉高放得下名字和棋子 */
   @media (max-width: 520px) {
@@ -3359,6 +3326,222 @@ body.eg-active .cmx.cxa { height: calc(100vh - 38px); height: calc(100dvh - 38px
 body.eg-active .cmx { --u: clamp(.88px, min(100vw / 390, (100dvh - 38px) / 664), 1.62px); }
 @media (min-width: 1000px) and (min-height: 560px) { body.eg-active .cmx { --u: clamp(.78px, min(100vw / 1280, (100dvh - 38px) / 720), 1.75px); } }
 @media (max-height: 700px) { body.eg-active .cmx.ph { --g3: calc(var(--u) * 8); } } /* 矮手機又有提示條時：大間隔收一點點，鬥士插圖才不會太小（文字大小不變） */
+/* 現代藝術：夜晚的畫室（深石板牆、木畫框、深藍按鈕）。版面照電腦版和手機版的定案設計圖，設計圖和規則不同的地方以規則為準
+   所有樣式都限制在 .mdx（和 body.mdx-on）裡，class 一律用 mdx- 開頭，不影響其他遊戲
+   圖片由 tools/ma_art.py 從美術包切出來（img/），窗外的月夜、檯燈、畫筆罐也是；按鈕、面板、名牌、畫框、行情板木框、細邊框、畫架、木檯面切自邊框素材十張。border-image 裡圖後面的數字是角落在圖上的大小（按鈕 35、面板 42、標題牌 34、名牌 12、畫框 40、行情板木框 41、細邊框 30），重切時縮放倍數有變要一起改；字體由 tools/ma_fonts.py 打包（fonts/），改了畫面文字要重跑
+   .ph 手機和平板直放（整頁可以往下捲，操作列黏在畫面最下面）、.dk 電腦（寬 1200、高 560 以上，不用捲動），分界和 view.js 的 phone() 一致 */
+@font-face { font-family: "MDX Serif"; font-weight: 700; font-display: swap; src: url(modernart/fonts/serif-700.woff2?v=7b5f05bf) format("woff2"); }
+@font-face { font-family: "MDX Serif"; font-weight: 900; font-display: swap; src: url(modernart/fonts/serif-900.woff2?v=7b5f05bf) format("woff2"); }
+.mdx {
+  --cream: #f8ecd2; --soft: #d3c9b4; --gold: #e3b152; --line: rgba(222, 212, 190, .38); --wood: #9a6328; --gap: 12px;
+  --edge: url(modernart/img/edge.webp?v=7b5f05bf); --ink: url(modernart/img/edge-in.webp?v=7b5f05bf);
+  --brush: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 28' preserveAspectRatio='none'%3E%3Cpath d='M13 2.6C15.500 .8 19.600 .4 21 2.200c1.300 1.800 .3 4.400-1 7.300l1 .5-2.300 3 .5 1-3 4.200.4 1-3.600 4.200C10.600 26 6.500 28 3.500 27.300 1 26.700.3 24.600 1 21.800l-.7-.9L2.500 17l-.3-1.200 3.200-4-.1-1.200z' fill='%23000'/%3E%3C/svg%3E");
+  color: var(--cream); font: 700 15px/1.5 "MDX Serif", "Noto Serif TC", "Noto Serif CJK TC", "Source Han Serif TC", "Songti TC", "PMingLiU", serif; letter-spacing: 0; text-align: left;
+}
+.mdx *, .mdx *::before, .mdx *::after { box-sizing: border-box; }
+.mdx button { font: inherit; color: inherit; background: none; border: 0; border-radius: 0; padding: 0; margin: 0; cursor: pointer; text-align: inherit; text-shadow: none; box-shadow: none; letter-spacing: inherit; -webkit-tap-highlight-color: transparent; touch-action: manipulation; } .mdx button:disabled { cursor: default; opacity: 1; }
+.mdx h1, .mdx h2, .mdx h3, .mdx h4, .mdx p, .mdx ul, .mdx ol, .mdx dl, .mdx dd { margin: 0; padding: 0; font-size: inherit; letter-spacing: 0; } .mdx ul, .mdx ol { list-style: none; } .mdx i, .mdx em, .mdx u { font-style: normal; text-decoration: none; }
+.mdx small { font-size: 13px; font-weight: 700; } .mdx img { display: block; flex: none; -webkit-user-select: none; user-select: none; } .mdx b, .mdx strong, .mdx h1, .mdx h2, .mdx h3, .mdx h4 { font-weight: 900; }
+.mdx .li { width: 1.25em; height: 1.25em; flex: none; } .mdx .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .mdx svg.ic.e { width: 1.1em !important; height: 1.1em !important; vertical-align: -.16em; }
+.mdx :focus-visible { outline: 3px solid #ffe3a0; outline-offset: 2px; } .mdx [tabindex="-1"]:focus { outline: none; }
+body.mdx-on { background: #2b2d31; padding: 0; } body.mdx-on::before, body.mdx-on::after { display: none; } .mdx-on #banner, .mdx-on #turnTip { display: none !important; } .mdx-on #app { max-width: none; padding: 0; margin: 0; }
+.mdx-on .toast { background: #1d1f24; border: 1px solid #e3b152; border-radius: 4px; color: #f8ecd2; bottom: calc(190px + env(safe-area-inset-bottom)); } .mdx-on .update-bar { position: static; margin: 0; border-radius: 0; background: #14294f; border: 0; border-bottom: 1px solid #e3b152; color: #f8ecd2; box-shadow: none; }
+
+/* ── 零件 ── */
+.mdx .mdx-b { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border: 1px solid transparent; border-image: url(modernart/img/btn.webp?v=7b5f05bf) 35 fill / 13px; padding: 5px 18px; color: #fff4dc; font-size: 18px; font-weight: 900; line-height: 1.25; text-align: center; text-shadow: 0 1px 2px rgba(4, 10, 26, .9); }
+.mdx .mdx-b.s2 { border-image-source: url(modernart/img/btn2.webp?v=7b5f05bf); font-size: 16px; } .mdx .mdx-b:disabled { border-image-source: url(modernart/img/btn-off.webp?v=7b5f05bf); color: #cfcbd2; text-shadow: none; } .mdx .mdx-b.s2:disabled { border-image-source: url(modernart/img/btn2.webp?v=7b5f05bf); color: #8d8b88; }
+@media (hover: hover) { .mdx .mdx-b:not(:disabled):hover { filter: brightness(1.16); } } .mdx .mdx-b:not(:disabled):active { border-image-source: url(modernart/img/btn-on.webp?v=7b5f05bf); transform: translateY(1px); } .mdx .mdx-b.s2:not(:disabled):active { border-image-source: url(modernart/img/btn2-on.webp?v=7b5f05bf); }
+.mdx .mdx-av { position: relative; display: block; flex: none; width: 44px; height: 44px; border-radius: 50%; border: 2px solid #b9b2a2; box-shadow: 0 0 0 1px rgba(12, 12, 14, .75), 0 2px 5px rgba(0, 0, 0, .55); overflow: hidden; background: #4d4f54; } .mdx .mdx-av img { width: 100%; height: 100%; object-fit: cover; } .mdx .mdx-av.xs { width: 30px; height: 30px; border-width: 1.5px; } .mdx .mdx-av.lg { width: 64px; height: 64px; } .mdx .mdx-av.ar { border-color: var(--ac); } .mdx .mdx-av.ho { width: 48px; height: 48px; border-color: var(--gold); }
+/* 畫：底下是畫家的代表色和名字（圖還沒載到或載不到時看得到），上面是圖 */
+.mdx .mdx-pic { position: relative; display: block; width: 100%; aspect-ratio: 2 / 3; overflow: hidden; background: var(--ac) 50% 50% / cover no-repeat; box-shadow: inset 0 0 0 999px rgba(20, 20, 26, .28); } .mdx .mdx-pic > b { position: absolute; inset: 0; display: grid; place-items: center; font-size: clamp(13px, 1em, 22px); color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .8); } .mdx .mdx-pic > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .mdx .mdx-pic > img:not([src]), .mdx .mdx-pic > img.bad { opacity: 0; } .mdx .mdx-pic[style*="background-image"] > b { display: none; } .mdx .mdx-pic[style*="background-image"] { box-shadow: none; }
+.mdx .mdx-fr { position: relative; display: block; border: 8px solid transparent; border-image: url(modernart/img/frame.webp?v=7b5f05bf) 40 / 8px; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, .5)); } .mdx .mdx-fr .bu { display: block; } .mdx .mdx-fr .bu img { width: 100%; height: auto; }
+.mdx .mdx-mini { position: relative; display: inline-flex; flex-direction: column; align-items: center; flex: none; width: 44px; } .mdx .mdx-mini .mdx-pic, .mdx .mdx-pl .mm .mdx-pic { border: 4px solid transparent; border-image: url(modernart/img/frame.webp?v=7b5f05bf) 40 / 4px; background-clip: padding-box; } .mdx .mdx-mini small { line-height: 1.5; color: #ffe2a0; } .mdx .mdx-mini.zero small { color: #a7a49c; } .mdx .mdx-mini.zero .mdx-pic { filter: grayscale(.75) brightness(.7); } .mdx .mdx-mini .mdx-pic > b { font-size: 13px; }
+.mdx .mdx-dots { display: inline-flex; gap: 2px; } .mdx .mdx-dots i { width: 10px; height: 14px; background: #74777d; -webkit-mask: var(--brush) 50% 50% / 100% 100% no-repeat; mask: var(--brush) 50% 50% / 100% 100% no-repeat; } .mdx .mdx-dots i.on { background: linear-gradient(200deg, color-mix(in srgb, var(--ac) 70%, #fff), var(--ac) 45%, color-mix(in srgb, var(--ac) 80%, #000)); }
+.mdx .mdx-pt { justify-self: center; display: flex; align-items: center; justify-content: center; min-height: 40px; max-width: 100%; border: 1px solid transparent; border-image: url(modernart/img/title.webp?v=7b5f05bf) 34 fill / 11px; padding: 4px 22px; font-size: 17px; line-height: 1.35; text-align: center; } .mdx .mdx-pt.on { border-image: url(modernart/img/btn.webp?v=7b5f05bf) 35 fill / 11px; color: #ffe9b8; text-shadow: 0 1px 2px rgba(4, 10, 26, .9); }
+.mdx .mdx-tp { font-size: 14px; line-height: 1.6; color: var(--soft); } .mdx .mdx-tp.hl { color: #ffdf9a; } .mdx .mdx-tp.ce { text-align: center; } .mdx .mdx-wa { font-size: 14px; line-height: 1.6; color: #ffb48a; }
+.mdx .mdx-ty { display: flex; align-items: center; gap: 9px; font-size: 19px; line-height: 1.3; } .mdx .mdx-ty .ti { width: 30px; height: 26px; object-fit: contain; } .mdx .mdx-ty small { display: block; } .mdx .mdx-ty.sub { font-size: 16px; font-weight: 900; color: #ffe2a0; }
+.mdx .mdx-ck { display: inline-flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap; font-size: 15px; } .mdx .mdx-ck b { min-width: 1.15em; text-align: center; font-size: 22px; line-height: 1.1; font-variant-numeric: lining-nums tabular-nums; } .mdx .mdx-ck .li { width: 22px; height: 22px; } .mdx .mdx-ck.low b { color: #ffd23c; } .mdx .mdx-ck.th { min-width: 0; font-size: 14px; color: var(--soft); } .mdx .mdx-ck.th > span { overflow: hidden; text-overflow: ellipsis; }
+.mdx .mdx-ck .ds b { min-width: 0; font-size: 14px; animation: mdxDot 1.2s infinite; } .mdx .mdx-ck .ds b:nth-child(2) { animation-delay: .2s; } .mdx .mdx-ck .ds b:nth-child(3) { animation-delay: .4s; } @keyframes mdxDot { 0%, 100% { opacity: .2; } 40% { opacity: 1; } }
+.mdx .mdx-ck.bg { min-height: 46px; padding: 3px 12px; border: 1px solid transparent; border-image: url(modernart/img/btn-red.webp?v=7b5f05bf) 35 fill / 11px; } .mdx .mdx-ck.bg b { font-size: 27px; color: #ffd84d; } .mdx .mdx-ck.bg .ds b { font-size: 14px; color: inherit; } .mdx.ph .st .mdx-ck.th { flex-wrap: wrap; gap: 0 4px; padding: 3px 6px; line-height: 1.35; } .mdx.ph .st .mdx-ck.th > span { white-space: normal; text-align: center; } .mdx.ph .st .mdx-ck .ds b { margin: 0 -2.5px; } .mdx .mdx-ck.bg.th { border-image-source: url(modernart/img/btn2.webp?v=7b5f05bf); }
+.mdx .mdx-mo { display: inline-flex; align-items: baseline; gap: 5px; white-space: nowrap; } .mdx .mdx-mo img { align-self: center; width: 24px; height: 26px; object-fit: contain; } .mdx .mdx-mo b { font-size: 22px; line-height: 1.1; color: #fff4dc; }
+.mdx .mdx-rd { display: inline-flex; align-items: center; min-height: 36px; border: 1px solid transparent; border-image: url(modernart/img/title.webp?v=7b5f05bf) 34 fill / 10px; padding: 2px 14px; font-size: 15px; font-weight: 900; white-space: nowrap; }
+
+/* ── 整頁 ── */
+.mdx.mdx-app { position: relative; overflow-anchor: none; overflow-x: clip; isolation: isolate; display: flex; flex-direction: column; gap: var(--gap); min-height: 100vh; min-height: 100dvh; padding: calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 0 calc(10px + env(safe-area-inset-left)); }
+.mdx.mdx-app::before { content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none; background: #393c41 url(modernart/img/bg-wall.webp?v=7b5f05bf) 50% 0 / 620px auto; }
+.mdx.mdx-app.dk::before { background: #393c41 url(modernart/img/bg-desk.webp?v=7b5f05bf) 0 100% / cover no-repeat; } .mdx.mdx-app.in::before { background: #393c41 url(modernart/img/bg-phone.webp?v=7b5f05bf) 0 100% / cover no-repeat; } .mdx.mdx-app.dk.in::before { background-image: url(modernart/img/bg-intro.webp?v=7b5f05bf); }
+/* 手機：窗外的月夜在左上角，跟著頁面往上捲 */
+.mdx.mdx-app.ph:not(.in)::before { position: absolute; background: url(modernart/img/bg-window.webp?v=7b5f05bf) 0 0 / 170px auto no-repeat, #2b2d31 url(modernart/img/bg-wall.webp?v=7b5f05bf) 50% 0 / max(620px, 100%) auto repeat-y; }
+.mdx.mdx-app.ph::after { content: ""; flex: none; order: 90; height: calc(8px + env(safe-area-inset-bottom)); } .mdx.ph > * { width: 100%; max-width: 620px; margin-left: auto; margin-right: auto; }
+.mdx .mdx-hd { display: flex; align-items: center; gap: 12px; } .mdx h1 { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 26px; line-height: 1.2; letter-spacing: .08em; white-space: nowrap; text-shadow: 0 2px 4px rgba(0, 0, 0, .6); } .mdx h1::before, .mdx h1::after { content: ""; flex: 0 1 34px; height: 1px; background: var(--soft); } .mdx h1 > span { margin-right: -.08em; }
+.mdx .mdx-b.mn { min-height: 44px; padding: 3px 11px; gap: 6px; border-image-source: url(modernart/img/btn.webp?v=7b5f05bf); }
+.mdx .mdx-st { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; } .mdx.ph .mdx-mo small:first-of-type { display: none; }
+/* 行情板：木框裡五欄，頭像在上面，名字、風格、圓點、四個回合的獎勵格 */
+.mdx .mdx-bd { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 11px solid transparent; border-image: url(modernart/img/board.webp?v=7b5f05bf) 41 / 11px / 0 round stretch; background: linear-gradient(180deg, rgba(30, 33, 38, .94), rgba(20, 22, 26, .94)) padding-box; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .45)); }
+.mdx .mdx-ar { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 5px; position: relative; min-width: 0; padding: 9px 3px 9px; text-align: center; background: linear-gradient(180deg, var(--ac), var(--ac)) 50% 0 / 100% 4px no-repeat; } .mdx .mdx-ar + .mdx-ar { margin-left: 5px; } .mdx .mdx-ar + .mdx-ar::before { content: ""; position: absolute; left: -5px; top: 0; bottom: 0; width: 5px; background: url(modernart/img/post.webp?v=7b5f05bf) 0 0 / 100% 100%; box-shadow: 1px 0 3px rgba(0, 0, 0, .5); }
+.mdx .mdx-ar .nn { display: flex; flex-direction: column; line-height: 1.3; } .mdx .mdx-ar .nn b { font-size: 16px; } .mdx .mdx-ar .nn small { color: var(--soft); white-space: nowrap; } .mdx .mdx-ar.on { background-color: color-mix(in srgb, var(--ac) 20%, transparent); } .mdx .mdx-ar.hot .mdx-dots { filter: drop-shadow(0 0 4px var(--ac)); }
+.mdx .mdx-ar .cl { display: grid; grid-template-columns: repeat(2, 25px); gap: 4px; margin-top: 2px; } .mdx .mdx-ar .cl em { display: grid; place-items: center; height: 22px; border: 1px solid transparent; border-image: url(modernart/img/plate.webp?v=7b5f05bf) 12 fill / 3px; font-size: 14px; font-weight: 900; line-height: 1; } .mdx .mdx-ar .cl em.v { border-image: url(modernart/img/plate.webp?v=7b5f05bf) 12 / 2px; background: linear-gradient(180deg, color-mix(in srgb, var(--ac) 80%, #fff), var(--ac) 50%, color-mix(in srgb, var(--ac) 82%, #000)); color: #16171a; } .mdx .mdx-ar .cl em.z { color: #a9a59b; } .mdx .mdx-ar .cl em.now { border-image-source: url(modernart/img/plate-on.webp?v=7b5f05bf); }
+.mdx .mdx-bd.sm .mdx-ar { gap: 4px; padding: 9px 3px 8px; } .mdx .mdx-bd.sm .mdx-av { width: 36px; height: 36px; } .mdx .mdx-bd.sm .nn small { display: none; }
+/* 區塊的底和細框 */
+.mdx .mdx-sg, .mdx .mdx-ha { border: 1px solid transparent; border-image: var(--edge) 30 fill / 12px; padding: 12px; }
+
+/* ── 畫室裡的東西：檯燈（帶著一圈暖光）、畫筆罐 ── */
+.mdx .mdx-dc { position: absolute; z-index: 3; pointer-events: none; background: 0 0 / 100% 100% no-repeat; } .mdx .mdx-dc.lamp { width: 88px; aspect-ratio: 280 / 286; } .mdx .mdx-dc.lamp::before { content: ""; position: absolute; inset: 0; background: url(modernart/img/lamp.webp?v=7b5f05bf) 0 0 / 100% 100% no-repeat; } .mdx .mdx-dc.jar { width: 62px; aspect-ratio: 180 / 430; background-image: url(modernart/img/still.webp?v=7b5f05bf); filter: brightness(1.06); }
+.mdx .mdx-dc.lamp::after { content: ""; position: absolute; left: 62%; top: 82%; width: 360%; aspect-ratio: 1; transform: translate(-50%, -30%); background: radial-gradient(closest-side, rgba(255, 188, 96, .46), rgba(255, 160, 66, .17) 36%, rgba(255, 140, 50, .05) 68%, transparent); mix-blend-mode: screen; }
+
+/* ── 拍賣區（手機）：不加框，畫架站在木檯面上，左邊是檯燈和畫筆罐，右邊是說明牌 ── */
+.mdx .mdx-sg.st { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 12px; align-items: end; border: 0; padding: 0; } .mdx.ph .st { --pw: clamp(104px, min(29.5vw, 15.2vh), 190px); --lx: 44px; }
+.mdx .st > .mdx-pt, .mdx .st > .mdx-ho { grid-column: 1 / -1; } .mdx.ph .st > .mdx-pt { justify-self: center; }
+.mdx .mdx-ho { display: flex; align-items: center; gap: 10px; min-width: 0; } .mdx .mdx-ho p { text-wrap: pretty; position: relative; flex: 1 1 auto; min-width: 0; min-height: 40px; display: flex; align-items: center; padding: 6px 12px; border-radius: 8px; background: rgba(248, 236, 210, .1); font-size: 14px; line-height: 1.5; } .mdx .mdx-ho p::before { content: ""; position: absolute; left: -7px; top: 50%; margin-top: -6px; border: 6px solid transparent; border-left: 0; border-right: 7px solid rgba(248, 236, 210, .1); }
+.mdx .mdx-ea { position: relative; z-index: 0; padding: 34px 0 40px; } .mdx.ph .mdx-ea { margin-left: var(--lx); }
+.mdx .mdx-ea::before { content: ""; position: absolute; left: 50%; bottom: calc(100% - 39px); width: 64px; aspect-ratio: 245 / 178; transform: translateX(-50%); background: url(modernart/img/easel-top.webp?v=7b5f05bf) 0 0 / 100% 100% no-repeat; }
+.mdx.ph .mdx-ea::after { content: ""; position: absolute; z-index: -1; left: -100vw; right: -100vw; bottom: 0; height: 28px; background: url(modernart/img/table.webp?v=7b5f05bf) 50% 0 / auto 70px repeat-x; box-shadow: 0 5px 9px rgba(0, 0, 0, .5); }
+.mdx.ph .mdx-ea .lamp { left: calc(-10px - var(--lx) - 13px); top: -2px; } .mdx.ph .mdx-ea .jar { left: calc(-10px - var(--lx)); bottom: 17px; }
+.mdx .mdx-ea .cv { position: relative; z-index: 1; display: flex; gap: 10px; } .mdx .mdx-fr.big { width: calc(var(--pw) + 24px); border-width: 12px; border-image-width: 12px; } .mdx button.mdx-fr.big { border: 12px solid transparent; border-image: url(modernart/img/frame.webp?v=7b5f05bf) 40 / 12px; cursor: zoom-in; }
+.mdx .mdx-ea .tr { position: absolute; z-index: 2; left: -13px; right: -13px; bottom: 5px; height: 43px; background: url(modernart/img/easel-base.webp?v=7b5f05bf) 0 0 / 100% auto no-repeat; }
+.mdx .mdx-fr.slot { border-image-source: url(modernart/img/frame.webp?v=7b5f05bf); background: rgba(248, 236, 210, .07) padding-box; } .mdx .mdx-fr.slot > span { display: grid; place-items: center; aspect-ratio: 2 / 3; } .mdx .mdx-fr.slot img { width: 46%; height: auto; opacity: .55; }
+.mdx .mdx-in { display: grid; gap: 9px; align-content: start; min-width: 0; } .mdx.ph .st .mdx-in { position: relative; z-index: 1; align-self: center; margin-bottom: 20px; border: 1px solid transparent; border-image: url(modernart/img/panel.webp?v=7b5f05bf) 42 fill / 19px; padding: 12px 12px 13px; }
+/* 還沒選畫：只有檯燈和一句說明，手牌才不會被推到下面 */
+.mdx.ph .mdx-ea.no { width: 34px; height: 112px; padding: 0; margin-left: 0; } .mdx.ph .mdx-ea.no::before { display: none; } .mdx.ph .mdx-ea.no .lamp { left: -23px; } .mdx.ph .mdx-ea.no .jar { display: none; } .mdx.ph .st.bare .mdx-in { margin-bottom: 32px; margin-left: 40px; align-self: end; padding: 14px 16px; } .mdx .mdx-in.ce { align-self: center; justify-items: center; text-align: center; gap: 10px; } .mdx .mdx-in .nm2 { font-size: 18px; font-weight: 900; }
+.mdx .mdx-hi { display: grid; gap: 1px; padding: 6px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); } .mdx .mdx-hi small { font-size: 14px; color: var(--soft); } .mdx .mdx-hi > span { line-height: 1.15; } .mdx .mdx-hi > span b { font-size: 34px; } .mdx .mdx-hi > span small { font-size: 18px; color: var(--cream); } .mdx .mdx-hi em { display: flex; align-items: center; gap: 7px; min-width: 0; margin-top: 3px; } .mdx .mdx-hi em i { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mdx.ph .st.two { --pw: clamp(84px, min(24vw, 12.5vh), 170px); row-gap: 9px; } .mdx.ph .st.two .mdx-ea, .mdx.ph .st.two .mdx-in { grid-column: 1 / -1; } .mdx.ph .st.two .mdx-ea { justify-self: start; margin-left: max(calc(var(--lx) + 4px), calc(50% - var(--pw) - 20px)); } .mdx.ph .st.two .mdx-in { margin-bottom: 0; padding-top: 9px; padding-bottom: 10px; }
+/* 手機：價錢和倒數排在說明前面，畫面矮的時候先被操作列擋到的是說明 */
+.mdx.ph .st .mdx-in > .mdx-hi { order: 1; } .mdx.ph .st .mdx-in > .mdx-ck { order: 2; } .mdx.ph .st .mdx-in > .hl, .mdx.ph .st .mdx-in > .sub { order: 3; } .mdx.ph.a-dbl .st .mdx-in > .mdx-wa { order: 3 !important; } .mdx.ph .st .mdx-in > .mdx-tp:not(.hl), .mdx.ph .st .mdx-in > .mdx-wa, .mdx.ph .st .deal > * { order: 4; } .mdx.ph .st .mdx-in.ce > * { order: 0; }
+.mdx.ph.two .st .mdx-ea { padding-top: 28px; padding-bottom: 34px; } .mdx.ph.two .st .mdx-ea .jar { width: 46px; } .mdx.ph.two .st .mdx-ea .lamp { width: 80px; } .mdx.ph.two .st .mdx-ea::before { bottom: calc(100% - 32px); width: 56px; } .mdx.ph.two .st .mdx-ea .tr { height: 40px; } .mdx.ph.two.auc .st .mdx-in { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; align-items: center; } .mdx.ph.two .st .mdx-in > * { grid-column: 1 / -1; } .mdx.ph.two .st .mdx-in > .mdx-ty:not(.sub) { grid-column: 1; } .mdx.ph.two .st .mdx-in > .mdx-ck { grid-column: 2; order: 0; min-width: 104px; } .mdx.ph.two .st .mdx-in > .mdx-hi { border-bottom: 0; padding: 5px 0 0; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; column-gap: 12px; } .mdx.ph.two .st .mdx-hi.t { display: block; } .mdx.ph.two .st .mdx-hi em { margin: 0; } .mdx.ph.two .st .mdx-hi > span b { font-size: 27px; } .mdx.ph.two .st .mdx-ty small { display: inline; }
+/* 成交 */
+.mdx .mdx-sold { display: flex; align-items: center; gap: 9px; } .mdx .mdx-sold img { width: 42px; height: auto; } .mdx .mdx-sold b { font-size: 22px; color: #ffdf9a; } .mdx .deal .wn { display: flex; align-items: center; gap: 11px; min-width: 0; padding: 9px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); } .mdx .deal .wn p { min-width: 0; display: grid; } .mdx .deal .wn .nm { font-size: 17px; } .mdx .deal .pr b { font-size: 28px; line-height: 1.15; }
+.mdx .mdx-rv { display: grid; gap: 5px; } .mdx .mdx-rv li { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 14px; } .mdx .mdx-rv .mdx-av { width: 26px; height: 26px; } .mdx .mdx-rv span:not(.mdx-av) { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .mdx .mdx-rv b { flex: none; } .mdx .mdx-rv .w { color: #ffdf9a; }
+
+/* ── 我的操作 ── */
+.mdx .mdx-bar { position: sticky; bottom: 0; z-index: 20; order: 99; margin-top: auto; padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); background: #2a1a10; clip-path: inset(-18px -100vmax 0 -100vmax); }
+.mdx .mdx-bar::before, .mdx .mdx-bar::after { pointer-events: none; } .mdx .mdx-bar::before { content: ""; position: absolute; z-index: -1; inset: 0 -100vw 0; background: linear-gradient(180deg, rgba(14, 10, 8, .3), rgba(14, 10, 8, .5)), url(modernart/img/table.webp?v=7b5f05bf) 50% 100% / auto 210px repeat-x, #2a1a10; } .mdx .mdx-bar::after { content: ""; position: absolute; z-index: -1; left: -100vw; right: -100vw; top: -11px; height: 24px; background: url(modernart/img/table.webp?v=7b5f05bf) 50% 0 / auto 88px repeat-x; -webkit-mask: linear-gradient(180deg, #000 72%, transparent); mask: linear-gradient(180deg, #000 72%, transparent); }
+.mdx.mdx-app.ph:has(.mdx-bar)::after { height: 0; margin-top: -8px; }
+.mdx .mdx-ac { display: grid; gap: 10px; min-width: 0; } .mdx .mdx-ac .nt { text-align: center; } .mdx .mdx-ac .rw { display: flex; flex-wrap: wrap; gap: 10px; } .mdx .mdx-ac .rw > .mdx-b { flex: 1 1 0; min-width: 0; min-height: 50px; padding: 4px 10px; } .mdx .mdx-ac .rw > .mdx-b.w2 { flex-grow: 1.7; font-size: 19px; }
+.mdx .mdx-am { flex: 1 0 100%; display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px 48px 54px; gap: 8px; } .mdx .mdx-b.q { min-height: 48px; padding: 0; font-size: 17px; }
+.mdx .mdx-am .fd { position: relative; display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; height: 48px; padding: 0 8px; border: 1px solid transparent; border-image: url(modernart/img/field.webp?v=7b5f05bf) 35 fill / 12px; cursor: text; } .mdx .mdx-am .fd small { font-size: 15px; } .mdx.dk .st.two .fd .li { display: none; }  .mdx .mdx-am .fd .li { width: 15px; height: 15px; color: var(--soft); }
+.mdx .mdx-am input { width: 2.1em; min-width: 0; height: 44px; margin: 0; padding: 0; border: 0; background: none; color: #ffe2a0; font: 900 25px/1 "MDX Serif", "Noto Serif TC", serif; text-align: right; outline: none; border-radius: 0; -webkit-appearance: none; appearance: none; } .mdx .mdx-am .fd:focus-within { box-shadow: 0 0 0 2px rgba(255, 227, 160, .7); }
+
+/* ── 玩家（手機是一排小格，點開看全部）── */
+.mdx .mdx-ps { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.mdx .mdx-pl { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; border: 1px solid transparent; border-image: var(--edge) 30 fill / 9px; padding: 26px 3px 8px; text-align: center; } .mdx .mdx-pl .ww { display: grid; width: 100%; line-height: 1.4; } .mdx .mdx-pl .nm { font-size: 14px; } .mdx .mdx-pl small { color: var(--soft); white-space: nowrap; } .mdx.ph .mdx-pl .nm u { display: none; }
+.mdx .mdx-pl.me .nm { color: #ffdf9a; } .mdx .mdx-pl.me .mdx-av { border-color: var(--gold); } .mdx .mdx-pl.cur { filter: drop-shadow(0 0 6px rgba(255, 200, 100, .75)); } .mdx .mdx-pl.cur .mdx-av { border-color: #ffd76e; box-shadow: 0 0 0 2px rgba(255, 215, 110, .5); }
+.mdx .mdx-pl .tg { position: absolute; left: 0; right: 0; top: 4px; font-size: 13px; line-height: 20px; white-space: nowrap; color: var(--soft); } .mdx .mdx-pl .tg.now { color: #ffd76e; } .mdx .mdx-pl .tg.hi { color: #16171a; background: #e3b152; margin: 0 2px; border-radius: 3px; } .mdx .mdx-pl .tg.ok { color: #9fe0b4; } .mdx .mdx-pl .tg.off { color: #a7a49c; }
+.mdx.ph .mdx-pl .gt { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; min-height: 13px; } .mdx.ph .mdx-pl .gt i { width: 9px; height: 13px; background: var(--ac); border: 1px solid #6f4519; }
+.mdx.ph .mdx-ps.n3 .mdx-pl, .mdx.ph .mdx-ps.n4 .mdx-pl { padding-left: 6px; padding-right: 6px; }
+
+/* ── 我的畫 ── */
+.mdx .mdx-ha { display: grid; gap: 10px; min-width: 0; } .mdx .mdx-no { text-align: center; color: var(--soft); padding: 18px 0; }
+.mdx .mdx-hs { display: flex; gap: 10px; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; margin: -5px -8px 0; padding: 11px 8px 8px; scrollbar-width: thin; scrollbar-color: #7d6a4c transparent; }
+.mdx .mdx-card { position: relative; flex: none; width: 100px; display: flex; flex-direction: column; } .mdx .mdx-card .mdx-fr { border-width: 7px; border-image-width: 7px; } .mdx .mdx-card .lb { position: relative; display: grid; justify-items: center; gap: 1px; margin: 4px 1px 0; border: 1px solid transparent; border-image: url(modernart/img/plate.webp?v=7b5f05bf) 12 fill / 5px; padding: 6px 2px 5px; line-height: 1.35; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .5)); } .mdx .mdx-card .lb::before, .mdx .mdx-po .pn::before { content: ""; position: absolute; left: 3px; right: 3px; top: 2px; height: 3px; background: var(--ac); } /* 金屬名牌：上緣是畫家的顏色 */ .mdx .mdx-card .lb b { font-size: 15px; } .mdx .mdx-card .lb small { display: flex; align-items: center; gap: 4px; white-space: nowrap; } .mdx .mdx-card .ti { width: 17px; height: 15px; object-fit: contain; }
+.mdx .mdx-card.can { cursor: pointer; } .mdx .mdx-card.dim { opacity: .4; } .mdx .mdx-card.sel { transform: translateY(-4px); } .mdx .mdx-card.sel::after { content: ""; position: absolute; inset: -3px; border: 3px solid #ffc861; border-radius: 4px; box-shadow: 0 0 12px rgba(255, 190, 80, .8); pointer-events: none; }
+.mdx .mdx-card.sel .lb { border-image-source: url(modernart/img/plate-on.webp?v=7b5f05bf); } @media (hover: hover) { .mdx .mdx-card.can:hover .mdx-fr { filter: brightness(1.1) drop-shadow(0 3px 6px rgba(0, 0, 0, .6)); } }
+
+/* ── 電腦：一頁放完，不用捲。大小都用 --u 表示：--u 是設計圖（1672×941）上的 1px 在目前視窗有多大，
+   所以字、牌、框的比例和設計圖一樣；視窗矮或窄時整體一起縮，字最小 13px、按鈕最矮 44px ── */
+.mdx.dk { --H: 100vh; --H: 100dvh; --u: min(calc(var(--H) / 941), calc(100vw / 1672)); --gap: calc(12 * var(--u)); --R: max(calc(16 * var(--u)), calc((100vw - 1800 * var(--u)) / 2)); --L: max(calc(92 * var(--u)), calc((100vw - 1800 * var(--u)) / 2 + 76 * var(--u))); --W: calc(100vw - var(--L) - var(--R) - var(--gap)); /* --L 左邊留給窗戶、檯燈和畫筆罐，--W 中間兩塊加起來的寬度 */ height: 100vh; height: 100dvh; min-height: 560px; padding: calc(10 * var(--u)) var(--R) calc(14 * var(--u)) var(--L); overflow: hidden; font-size: max(13px, calc(21 * var(--u))); } body.eg-active .mdx.dk { --H: calc(100vh - 38px); --H: calc(100dvh - 38px); height: calc(100vh - 38px); height: calc(100dvh - 38px); } body.eg-active .mdx.ph { min-height: calc(100vh - 38px); min-height: calc(100dvh - 38px); }
+/* 標題列：現代藝術、回合牌、輪到你，右邊倒數、我的錢、選單，中間用細線隔開 */
+.mdx.dk .mdx-hd { flex: none; gap: calc(22 * var(--u)); min-height: calc(68 * var(--u)); } .mdx.dk h1 { flex: none; gap: calc(16 * var(--u)); font-size: calc(52 * var(--u)); letter-spacing: .1em; text-shadow: 0 calc(3 * var(--u)) calc(6 * var(--u)) rgba(0, 0, 0, .7), 0 -1px 0 rgba(255, 255, 255, .12); } .mdx.dk h1::before, .mdx.dk h1::after { flex: none; width: calc(44 * var(--u)); height: max(1px, calc(2 * var(--u))); background: linear-gradient(90deg, transparent, var(--soft)); } .mdx.dk h1::after { background: linear-gradient(90deg, var(--soft), transparent); } .mdx.dk .sp { flex: 1 1 auto; }
+.mdx.dk .mdx-rd { min-height: calc(50 * var(--u)); border-image-width: calc(13 * var(--u)); padding: calc(3 * var(--u)) calc(24 * var(--u)); font-size: max(13px, calc(27 * var(--u))); letter-spacing: .08em; } .mdx.dk .mdx-you { min-height: calc(58 * var(--u)); border-image-width: calc(14 * var(--u)); padding: calc(3 * var(--u)) calc(40 * var(--u)); font-size: calc(34 * var(--u)); letter-spacing: .12em; }
+.mdx.dk .mdx-hd > .mdx-ck, .mdx.dk .mdx-hd > .mdx-mo, .mdx.dk .mdx-hd > .mn { position: relative; } .mdx.dk .mdx-hd > .mdx-ck::before, .mdx.dk .mdx-hd > .mdx-mo::before, .mdx.dk .mdx-hd > .mn::before { content: ""; position: absolute; left: calc(-12 * var(--u)); top: 12%; bottom: 12%; width: 1px; background: var(--line); } .mdx.dk .mdx-hd > .mdx-ck:first-of-type::before { display: none; }
+.mdx.dk .mdx-ck { gap: calc(8 * var(--u)); font-size: max(13px, calc(25 * var(--u))); } .mdx.dk .mdx-hd > .mdx-ck { min-height: calc(64 * var(--u)); } .mdx.dk .mdx-hd > .mdx-ck b, .mdx.dk .mdx-mo b { line-height: 1.15; } .mdx.dk .mdx-ck b { font-size: calc(48 * var(--u)); } .mdx.dk .mdx-ck .li { width: calc(38 * var(--u)); height: calc(38 * var(--u)); } .mdx.dk .mdx-ck:not(.th) small { position: relative; top: .3em; font-size: max(13px, calc(25 * var(--u))); } .mdx.dk .mdx-ck.th { font-size: max(13px, calc(22 * var(--u))); } .mdx.dk .mdx-ck.th .ds b { font-size: max(13px, calc(22 * var(--u))); } .mdx.dk .mdx-mo { gap: calc(8 * var(--u)); } .mdx.dk .mdx-mo b { font-size: calc(48 * var(--u)); } .mdx.dk .mdx-mo small { font-size: max(13px, calc(25 * var(--u))); } .mdx.dk .mdx-mo img { width: calc(40 * var(--u)); height: calc(44 * var(--u)); } .mdx.dk .mdx-b.mn { min-height: max(44px, calc(56 * var(--u))); border-image-width: calc(14 * var(--u)); padding: calc(3 * var(--u)) calc(22 * var(--u)); gap: calc(10 * var(--u)); font-size: max(13px, calc(26 * var(--u))); }
+.mdx .mdx-you { display: inline-flex; align-items: center; min-height: 44px; border: 1px solid transparent; border-image: url(modernart/img/btn.webp?v=7b5f05bf) 35 fill / 12px; padding: 3px 24px; font-size: 21px; font-weight: 900; color: #ffe9b8; text-shadow: 0 1px 2px rgba(4, 10, 26, .9); }
+/* 行情板 */
+.mdx.dk .mdx-bd { flex: none; border-width: calc(16 * var(--u)); border-image-width: calc(16 * var(--u)); } .mdx.dk .mdx-ar { display: grid; grid-template-columns: calc(80 * var(--u)) minmax(0, 1fr); grid-template-areas: "a n" "a d" "a c"; column-gap: calc(14 * var(--u)); row-gap: calc(5 * var(--u)); align-content: center; align-items: center; justify-items: start; padding: calc(6 * var(--u)) calc(10 * var(--u)) calc(6 * var(--u)) calc(24 * var(--u)); text-align: left; background-size: calc(9 * var(--u)) 100%; background-position: 0 0; } .mdx.dk .mdx-ar + .mdx-ar { margin-left: calc(12 * var(--u)); } .mdx.dk .mdx-ar + .mdx-ar::before { left: calc(-12 * var(--u)); width: calc(12 * var(--u)); }
+.mdx.dk .mdx-ar .mdx-av { grid-area: a; width: calc(80 * var(--u)); height: calc(80 * var(--u)); border-width: calc(3 * var(--u)); } .mdx.dk .mdx-ar .nn { grid-area: n; flex-direction: row; align-items: baseline; gap: calc(10 * var(--u)); } .mdx.dk .mdx-ar .nn { line-height: 1.15; } .mdx.dk .mdx-ar .nn b { font-size: calc(29 * var(--u)); letter-spacing: .06em; } .mdx.dk .mdx-ar .nn small { font-size: max(13px, calc(19 * var(--u))); } .mdx.dk .mdx-ar .mdx-dots { grid-area: d; gap: calc(6 * var(--u)); } .mdx.dk .mdx-ar .mdx-dots i { width: calc(18 * var(--u)); height: calc(24 * var(--u)); }
+.mdx.dk .mdx-ar .cl { grid-area: c; grid-template-columns: repeat(4, calc(40 * var(--u))); gap: calc(5 * var(--u)); margin: 0; } .mdx.dk .mdx-ar .cl em { height: calc(28 * var(--u)); font-size: max(13px, calc(20 * var(--u))); border-radius: calc(2 * var(--u)); }
+/* 主區：左邊我的畫，右邊拍賣區；檯燈和畫筆罐疊在左邊 */
+.mdx.dk .mdx-mn, .mdx.dk .mdx-sc { position: relative; } .mdx.dk .mdx-dc.lamp { left: calc(-1 * var(--L)); top: calc(-12 * var(--u)); width: calc(var(--L) + calc(30 * var(--u))); } .mdx.dk .mdx-dc.jar { left: calc(-1 * var(--L) - calc(2 * var(--u))); bottom: calc(-6 * var(--u)); width: calc(var(--L) + calc(8 * var(--u))); }
+.mdx.dk .mdx-mn { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap); } .mdx.dk.auc .mdx-mn { grid-template-columns: minmax(0, 42fr) minmax(0, 58fr); } .mdx.dk.auc.two .mdx-mn { grid-template-columns: minmax(0, 385fr) minmax(0, 615fr); } .mdx.dk .mdx-mn > * { min-height: 0; }
+.mdx.dk .mdx-ha, .mdx.dk .mdx-sg { border-image-width: calc(13 * var(--u)); } .mdx.dk .mdx-ha { grid-template-rows: auto minmax(0, 1fr); gap: calc(6 * var(--u)); padding: calc(14 * var(--u)); } .mdx.dk .mdx-pt { min-height: calc(48 * var(--u)); border-image-width: calc(13 * var(--u)); padding: calc(3 * var(--u)) calc(26 * var(--u)); font-size: max(13px, calc(26 * var(--u))); letter-spacing: .06em; } .mdx.dk .mdx-ha > .mdx-pt { justify-self: start; margin: calc(-24 * var(--u)) 0 0 calc(30 * var(--u)); }
+/* 我的畫：牌的寬度先看高度裝不裝得下兩排，再看寬度一排放五張；畫切成 3:4 */
+.mdx.dk { --cw: min(calc((var(--H) - 650 * var(--u)) * .375 + 18 * var(--u)), calc(var(--W) * .1 - 22 * var(--u))); } .mdx.dk.auc { --cw: min(calc((var(--H) - 650 * var(--u)) * .375 + 18 * var(--u)), calc(var(--W) * .084 - 22 * var(--u))); } .mdx.dk.auc.two { --cw: min(calc((var(--H) - 650 * var(--u)) * .375 + 18 * var(--u)), calc(var(--W) * .077 - 18 * var(--u))); } .mdx.dk .many { --cw: min(calc((var(--H) - 650 * var(--u)) * .375 + 18 * var(--u)), calc(var(--W) * .084 - 22 * var(--u))); }
+.mdx.dk .mdx-hs { flex-wrap: wrap; justify-content: center; align-content: safe center; gap: calc(12 * var(--u)) calc(16 * var(--u)); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; margin: calc(-8 * var(--u)) calc(-8 * var(--u)) 0; padding: calc(14 * var(--u)) calc(8 * var(--u)) calc(6 * var(--u)); } .mdx.dk.auc.two .mdx-hs { column-gap: calc(10 * var(--u)); } .mdx.dk.auc.two .mdx-card .lb small { gap: calc(2 * var(--u)); font-size: max(13px, calc(16 * var(--u))); } .mdx.dk.auc.two .mdx-card .ti { width: calc(17 * var(--u)); }
+.mdx.dk .mdx-card { width: max(78px, var(--cw)); } .mdx.dk .mdx-card .mdx-fr { border-width: calc(9 * var(--u)); border-image-width: calc(9 * var(--u)); } .mdx.dk .mdx-card .mdx-pic { aspect-ratio: 3 / 4; } .mdx.dk .mdx-card .lb { margin: calc(5 * var(--u)) calc(1 * var(--u)) 0; padding: calc(8 * var(--u)) calc(3 * var(--u)) calc(6 * var(--u)); border-image-width: calc(7 * var(--u)); line-height: 1.22; } .mdx.dk .mdx-card .lb::before, .mdx.dk .mdx-po .pn::before { left: calc(4 * var(--u)); right: calc(4 * var(--u)); top: calc(3 * var(--u)); height: calc(4 * var(--u)); } .mdx.dk .mdx-card .lb b { font-size: max(13px, calc(22 * var(--u))); letter-spacing: .06em; } .mdx.dk .mdx-card .lb small { gap: calc(5 * var(--u)); font-size: max(13px, calc(17 * var(--u))); } .mdx.dk .mdx-card .ti { width: calc(21 * var(--u)); height: calc(19 * var(--u)); } .mdx.dk .mdx-card.sel { transform: translateY(calc(-5 * var(--u))); } .mdx.dk .mdx-card.sel::after { inset: calc(-5 * var(--u)); border-width: calc(3 * var(--u)); border-radius: calc(6 * var(--u)); box-shadow: 0 0 calc(16 * var(--u)) rgba(255, 190, 80, .85), inset 0 0 calc(10 * var(--u)) rgba(255, 190, 80, .35); }
+/* 拍賣區：左邊畫架，右邊說明牌 */
+.mdx.dk .mdx-sg.st { position: relative; --pw: clamp(110px, min(calc((var(--H) - 538 * var(--u)) * .667), calc(var(--W) * .5 - 480 * var(--u))), calc(330 * var(--u))); border: 1px solid transparent; border-image: var(--edge) 30 fill / calc(13 * var(--u)); grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; grid-template-areas: "e t" "e h" "e i" "e a"; gap: calc(10 * var(--u)) calc(30 * var(--u)); align-items: start; padding: calc(14 * var(--u)) calc(18 * var(--u)) calc(16 * var(--u)) calc(34 * var(--u)); overflow: hidden; }
+.mdx.dk .st::after { content: ""; grid-column: 2; grid-row: 2 / 5; align-self: stretch; border: 1px solid transparent; border-image: url(modernart/img/panel.webp?v=7b5f05bf) 42 fill / calc(26 * var(--u)); }
+.mdx.dk .st > .mdx-pt { grid-area: t; justify-self: stretch; padding: calc(3 * var(--u)) calc(16 * var(--u)); font-size: max(13px, calc(24 * var(--u))); text-wrap: balance; } .mdx.dk .st > .mdx-ho { grid-area: h; z-index: 1; margin: calc(12 * var(--u)) calc(18 * var(--u)) 0; } .mdx.dk .st > .mdx-ea { grid-area: e; align-self: end; margin-bottom: calc(-16 * var(--u)); padding: calc(62 * var(--u)) 0 calc(70 * var(--u)); } .mdx.dk .st > .mdx-in { grid-area: i; z-index: 1; margin: calc(4 * var(--u)) calc(20 * var(--u)) 0; } .mdx.dk .st > .mdx-ac { grid-area: a; z-index: 1; margin: 0 calc(18 * var(--u)) calc(16 * var(--u)); }
+/* 不在拍賣時（選畫、等別人、成交）：說明牌跟著內容的高度，放在中間，按鈕上下排 */
+.mdx.dk:not(.auc) .mdx-sg.st { grid-template-rows: minmax(0, 1fr) auto auto auto auto minmax(0, 1fr); grid-template-areas: "e ." "e t" "e h" "e i" "e a" "e ."; } .mdx.dk:not(.auc) .st::after { grid-row: 3 / 6; } .mdx.dk .st > .mdx-in:last-child { margin-bottom: calc(22 * var(--u)); } .mdx.dk:not(.auc) .st .mdx-ac { margin-top: calc(8 * var(--u)); } .mdx.dk:not(.auc) .st .mdx-ac .rw { display: grid; gap: calc(14 * var(--u)); } .mdx.dk:not(.auc) .st .mdx-ac .mdx-b { min-height: max(44px, calc(62 * var(--u))); font-size: max(13px, calc(28 * var(--u))); letter-spacing: .1em; }
+.mdx.dk.auc .mdx-sg.st { --pw: clamp(110px, min(calc((var(--H) - 538 * var(--u)) * .667), calc(var(--W) * .58 - 500 * var(--u))), calc(330 * var(--u))); }
+.mdx.dk .mdx-ea::before { bottom: calc(100% - calc(70 * var(--u))); width: calc(136 * var(--u)); } .mdx.dk .mdx-ea .tr { left: calc(-24 * var(--u)); right: calc(-24 * var(--u)); bottom: 0; height: calc(87 * var(--u)); } .mdx.dk .st.two .mdx-ea .tr { height: calc(84 * var(--u)); background-image: url(modernart/img/easel-wide.webp?v=7b5f05bf); } .mdx.dk .mdx-ea .cv { gap: calc(12 * var(--u)); }
+.mdx.dk .mdx-fr.big, .mdx.dk button.mdx-fr.big { width: calc(var(--pw) + calc(30 * var(--u))); border-width: calc(15 * var(--u)); border-image-width: calc(15 * var(--u)); } .mdx.dk .mdx-ho { gap: calc(12 * var(--u)); } .mdx.dk .mdx-ho .mdx-av.ho { width: calc(52 * var(--u)); height: calc(52 * var(--u)); } .mdx.dk .mdx-ho p { min-height: calc(48 * var(--u)); padding: calc(6 * var(--u)) calc(14 * var(--u)); border-radius: calc(10 * var(--u)); font-size: max(13px, calc(19 * var(--u))); line-height: 1.45; } .mdx.dk .mdx-ho p::before { left: calc(-8 * var(--u)); margin-top: calc(-7 * var(--u)); border-width: calc(7 * var(--u)); border-right-width: calc(8 * var(--u)); } .mdx.dk .mdx-in { gap: calc(9 * var(--u)); } .mdx.dk .mdx-in .mdx-tp, .mdx.dk .mdx-in .mdx-wa { font-size: max(13px, calc(19 * var(--u))); line-height: 1.5; } .mdx.dk .mdx-ac { gap: calc(12 * var(--u)); } .mdx.dk .mdx-ac .nt { text-align: left; }
+.mdx.dk.auc .mdx-sg.st.two, .mdx.dk .mdx-sg.st.two { --pw: clamp(90px, min(calc((var(--H) - 538 * var(--u)) * .667), calc((var(--W) * .615 - 600 * var(--u)) / 2)), calc(290 * var(--u))); } .mdx.dk.two .st .mdx-in > .mdx-tp, .mdx.dk.two .st .mdx-in > .mdx-wa { font-size: max(13px, calc(18 * var(--u))); line-height: 1.45; }
+.mdx.dk .mdx-ty { gap: calc(12 * var(--u)); font-size: calc(29 * var(--u)); } .mdx.dk .mdx-ty .ti { width: calc(42 * var(--u)); height: calc(36 * var(--u)); } .mdx.dk .mdx-ty.sub { font-size: max(13px, calc(22 * var(--u))); } .mdx.dk .mdx-ty small { font-size: max(13px, calc(20 * var(--u))); }
+.mdx.dk .mdx-hi { grid-template-columns: auto auto minmax(0, 1fr); align-items: center; column-gap: calc(16 * var(--u)); padding: calc(4 * var(--u)) 0; } .mdx.dk .mdx-hi.t { display: block; } .mdx.dk .mdx-hi em { margin: 0; gap: calc(9 * var(--u)); } .mdx.dk .mdx-hi em .mdx-av { width: calc(40 * var(--u)); height: calc(40 * var(--u)); } .mdx.dk .mdx-hi > span b { font-size: calc(50 * var(--u)); } .mdx.dk .mdx-hi > span small { font-size: max(13px, calc(24 * var(--u))); } .mdx.dk .mdx-hi small { font-size: max(13px, calc(20 * var(--u))); }
+.mdx.dk.auc .st .mdx-in { grid-template-columns: minmax(0, 1fr) auto; column-gap: calc(14 * var(--u)); } .mdx.dk.auc .st .mdx-in > * { grid-column: 1 / -1; } .mdx.dk.auc .st .mdx-in > .mdx-ty:not(.sub) { grid-column: 1; grid-row: 1; } .mdx.dk.auc .st .mdx-in > .mdx-ck { grid-column: 2; grid-row: 1; } .mdx.dk .st .mdx-ck.bg { min-width: calc(150 * var(--u)); min-height: calc(58 * var(--u)); padding: calc(3 * var(--u)) calc(14 * var(--u)); border-image-width: calc(14 * var(--u)); } .mdx.dk .st .mdx-ck.bg b { font-size: calc(42 * var(--u)); } .mdx.dk .st .mdx-ck.bg .ds b { font-size: max(13px, calc(20 * var(--u))); }
+.mdx.dk .mdx-ac .rw { gap: calc(12 * var(--u)); } .mdx.dk .mdx-ac .rw > .mdx-b { min-height: max(44px, calc(56 * var(--u))); border-image-width: calc(14 * var(--u)); padding: calc(4 * var(--u)) calc(12 * var(--u)); font-size: max(13px, calc(25 * var(--u))); } .mdx.dk .mdx-ac .rw > .mdx-b.w2 { font-size: max(13px, calc(26 * var(--u))); } .mdx.dk .mdx-am { grid-template-columns: max(44px, calc(56 * var(--u))) minmax(calc(96 * var(--u)), 1fr) max(44px, calc(56 * var(--u))) max(44px, calc(56 * var(--u))) max(44px, calc(64 * var(--u))); gap: calc(10 * var(--u)); } .mdx.dk .mdx-b.q { min-height: max(44px, calc(56 * var(--u))); font-size: max(13px, calc(23 * var(--u))); } .mdx.dk .mdx-am .fd { height: max(44px, calc(56 * var(--u))); gap: calc(5 * var(--u)); padding: 0 calc(10 * var(--u)); } .mdx.dk .mdx-am .fd small { font-size: max(13px, calc(20 * var(--u))); } .mdx.dk .mdx-am .fd .li { width: calc(18 * var(--u)); height: calc(18 * var(--u)); } .mdx.dk .mdx-am input { height: max(44px, calc(52 * var(--u))); font-size: calc(32 * var(--u)); }
+/* 成交 */
+.mdx.dk .mdx-sold { gap: calc(12 * var(--u)); } .mdx.dk .mdx-sold img { width: calc(56 * var(--u)); } .mdx.dk .mdx-sold b { font-size: calc(32 * var(--u)); } .mdx.dk .deal .wn { gap: calc(14 * var(--u)); padding: calc(10 * var(--u)) 0; } .mdx.dk .deal .wn .mdx-av { width: calc(80 * var(--u)); height: calc(80 * var(--u)); } .mdx.dk .deal .wn .nm { font-size: max(13px, calc(25 * var(--u))); } .mdx.dk .deal .pr b { font-size: calc(40 * var(--u)); } .mdx.dk .deal .pr small { font-size: max(13px, calc(22 * var(--u))); } .mdx.dk .mdx-rv { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(5 * var(--u)) calc(10 * var(--u)); } .mdx.dk .mdx-rv li { gap: calc(6 * var(--u)); font-size: max(13px, calc(18 * var(--u))); } .mdx.dk .mdx-rv .mdx-av { width: calc(28 * var(--u)); height: calc(28 * var(--u)); } .mdx.dk .mdx-in.ce .nm2 { font-size: max(13px, calc(25 * var(--u))); }
+/* 玩家：一排，上緣是木檯面 */
+.mdx.dk .mdx-ps { position: relative; z-index: 0; flex: none; gap: calc(12 * var(--u)); } .mdx.dk .mdx-ps::before { content: ""; position: absolute; z-index: -1; left: calc(calc(4 * var(--u)) - var(--L)); right: calc(calc(6 * var(--u)) - var(--R)); top: calc(-15 * var(--u)); height: calc(22 * var(--u)); background: url(modernart/img/table.webp?v=7b5f05bf) 0 0 / auto calc(80 * var(--u)) repeat-x; -webkit-mask: linear-gradient(180deg, #000 75%, transparent); mask: linear-gradient(180deg, #000 75%, transparent); } .mdx.dk .mdx-ps::after { content: ""; position: absolute; z-index: -2; left: calc(calc(10 * var(--u)) - var(--L)); right: calc(calc(12 * var(--u)) - var(--R)); top: calc(-6 * var(--u)); bottom: calc(-14 * var(--u)); background: url(modernart/img/table.webp?v=7b5f05bf) 0 100% / auto calc(160 * var(--u)) repeat-x; box-shadow: 0 calc(-10 * var(--u)) calc(14 * var(--u)) rgba(0, 0, 0, .35); }
+.mdx.dk .mdx-pl { border-image-source: var(--ink); display: grid; grid-template-columns: calc(68 * var(--u)) minmax(calc(80 * var(--u)), auto) minmax(0, 1fr); align-items: center; gap: calc(2 * var(--u)) calc(14 * var(--u)); min-height: calc(90 * var(--u)); border-image-width: calc(12 * var(--u)); padding: calc(9 * var(--u)) calc(14 * var(--u)); text-align: left; } .mdx.dk .mdx-pl .mdx-av { grid-row: 1 / 3; width: calc(68 * var(--u)); height: calc(68 * var(--u)); border-width: calc(2.5 * var(--u)); } .mdx.dk .mdx-pl .ww { width: auto; line-height: 1.35; } .mdx.dk .mdx-pl .nm { font-size: max(13px, calc(25 * var(--u))); } .mdx.dk .mdx-pl small { font-size: max(13px, calc(19 * var(--u))); } .mdx.dk .mdx-pl .tg { position: static; grid-column: 2; grid-row: 2; justify-self: start; font-size: max(13px, calc(19 * var(--u))); line-height: 1.45; } .mdx.dk .mdx-pl .tg.hi { padding: 0 calc(8 * var(--u)); margin: 0; border-radius: calc(4 * var(--u)); } .mdx.dk .mdx-pl:not(:has(.tg)) .ww { grid-row: 1 / 3; }
+.mdx.dk .mdx-pl .gt { grid-column: 3; grid-row: 1 / 3; display: flex; justify-content: flex-end; min-width: 0; padding-right: calc(2 * var(--u)); } .mdx.dk .mdx-pl .mm { flex: 0 1 calc(50 * var(--u)); min-width: 9px; } .mdx.dk .mdx-pl .mm .mdx-pic { width: calc(48 * var(--u)); border-width: calc(4.5 * var(--u)); border-image-width: calc(4.5 * var(--u)); } .mdx.dk .mdx-pl .mm .mdx-pic > b { font-size: 13px; }
+/* ── 回合結算、遊戲結束 ── */
+.mdx .mdx-sc { display: grid; gap: var(--gap); } .mdx .mdx-sc .mdx-sg, .mdx .ls { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.mdx.ph .mdx-sc .lf, .mdx.ph .mdx-sc > .mdx-sg:not(.ls) { border: 0; padding: 0; } .mdx.ph .lf > .mdx-pt { justify-self: center; } .mdx.ph .mdx-pw { position: relative; padding: 2px 0 6px 40px; } .mdx.ph .mdx-pw .lamp { left: -23px; top: -8px; } .mdx.ph .mdx-pw .jar { left: -10px; bottom: 9px; width: 56px; } .mdx.ph .mdx-pw::after { content: ""; position: absolute; left: -10px; bottom: -12px; width: 96px; height: 24px; background: url(modernart/img/table.webp?v=7b5f05bf) 0 0 / auto 64px repeat-x; -webkit-mask: linear-gradient(90deg, #000 40%, transparent); mask: linear-gradient(90deg, #000 40%, transparent); } .mdx.ph .mdx-pw .mdx-po { position: relative; z-index: 1; gap: 14px; } .mdx.ph .mdx-pw .pd { position: relative; } .mdx.ph .mdx-pw .pd + .pd::before { content: ""; position: absolute; left: -8px; top: 34px; bottom: 6px; width: 1px; background: var(--line); }
+.mdx .hu { display: flex; align-items: center; gap: 12px; } .mdx .hu .mdx-ho { flex: 1 1 auto; } .mdx .mdx-un { flex: none; display: flex; gap: 6px; }
+.mdx .mdx-po { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } .mdx .mdx-po .pd { display: flex; flex-direction: column; align-items: center; min-width: 0; } .mdx .mdx-po .md { position: relative; z-index: 2; width: min(100%, 118px); margin-bottom: -14px; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .5)); } .mdx .mdx-po .md img { width: 100%; height: auto; } .mdx .mdx-po .md b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 21px; line-height: 1; color: #241503; text-shadow: 0 1px 0 rgba(255, 255, 255, .45); } .mdx .mdx-po .md small { font-size: 13px; font-weight: 900; margin-left: 1px; } .mdx .mdx-po .mdx-fr { width: 100%; }
+.mdx .mdx-po .bu, .mdx .mdx-wi .bu { aspect-ratio: 1 / 1.12; overflow: hidden; } .mdx .mdx-po .bu img, .mdx .mdx-wi .bu img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.mdx .mdx-po .pn { display: grid; justify-items: center; gap: 1px; width: 100%; position: relative; margin-top: 5px; border: 1px solid transparent; border-image: url(modernart/img/plate.webp?v=7b5f05bf) 12 fill / 5px; padding: 8px 2px 7px; text-align: center; line-height: 1.4; } .mdx .mdx-po .pn b { font-size: 18px; } .mdx .mdx-po .pn small { color: var(--soft); } .mdx .mdx-po .pn em { font-size: 15px; font-weight: 900; color: #ffdf9a; }
+.mdx .mdx-lo { display: grid; gap: 8px; } .mdx .mdx-lo li { display: flex; align-items: center; gap: 9px; } .mdx .mdx-lo .mdx-av { border-color: var(--ac); filter: grayscale(.6); } .mdx .mdx-lo b { font-size: 15px; } .mdx .mdx-lo small { color: var(--soft); }
+.mdx .mdx-sa { display: grid; gap: 10px; } .mdx .mdx-sa li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px 11px; border: 1px solid transparent; border-image: var(--ink) 30 fill / 9px; padding: 10px 12px; } .mdx .mdx-sa .ww { display: grid; min-width: 0; line-height: 1.4; } .mdx .mdx-sa .nm { font-size: 16px; } .mdx .mdx-sa .ww small { color: var(--soft); } .mdx .mdx-sa .gt2 { font-size: 25px; color: #ffdf9a; white-space: nowrap; } .mdx .mdx-sa .gt2 small { font-size: 15px; } .mdx .mdx-sa .me .nm { color: #ffdf9a; } .mdx .al { display: flex; flex-wrap: wrap; gap: 8px; } .mdx .mdx-sa .al { grid-column: 1 / -1; }
+.mdx.dk .mdx-sc::before { content: ""; position: absolute; z-index: -1; left: calc(calc(4 * var(--u)) - var(--L)); bottom: calc(-14 * var(--u)); width: calc(var(--L) + calc(60 * var(--u))); height: calc(20 * var(--u)); background: url(modernart/img/table.webp?v=7b5f05bf) 0 0 / auto calc(80 * var(--u)) repeat-x; -webkit-mask: linear-gradient(90deg, #000 55%, transparent); mask: linear-gradient(90deg, #000 55%, transparent); }
+/* 手機：買到三幅以內，畫排在名字和賺到的錢中間；四幅以上才另外排一行 */
+.mdx.ph .mdx-sa li:has(.al):not(:has(.al > :nth-child(4))) { grid-template-columns: auto minmax(0, 1fr) auto auto; column-gap: 9px; } .mdx.ph .mdx-sa li:not(:has(.al > :nth-child(4))) .al { grid-column: 3; grid-row: 1; flex-wrap: nowrap; gap: 6px; } .mdx.ph .mdx-sa li:has(.al):not(:has(.al > :nth-child(4))) .gt2 { grid-column: 4; grid-row: 1; min-width: 66px; text-align: right; font-size: 22px; } .mdx.ph .mdx-sa li:not(:has(.al > :nth-child(4))) .mdx-mini { width: 38px; } .mdx.ph .mdx-sa .mdx-av { width: 40px; height: 40px; }
+.mdx .mdx-nx { text-align: center; font-size: 15px; color: var(--soft); }
+.mdx.dk .mdx-sc { flex: 1 1 0; min-height: 0; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); } .mdx.dk .mdx-sc > * { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #7d6a4c transparent; } .mdx.dk .mdx-sc .mdx-sg, .mdx.dk .ls { gap: calc(16 * var(--u)); padding: calc(16 * var(--u)) calc(22 * var(--u)); } .mdx.dk .mdx-sc .lf > .mdx-pt { font-size: max(13px, calc(28 * var(--u))); }
+.mdx.dk .hu { gap: calc(14 * var(--u)); } .mdx.dk .mdx-un .mdx-mini { width: calc(58 * var(--u)); } .mdx.dk .mdx-mini small { font-size: max(13px, calc(18 * var(--u))); }
+.mdx.dk .mdx-po { max-width: calc(760 * var(--u)); width: 100%; justify-self: center; gap: calc(28 * var(--u)); } .mdx.dk .mdx-po .mdx-fr { width: min(100%, calc((var(--H) - 610 * var(--u)) * .5)); border-width: calc(10 * var(--u)); border-image-width: calc(10 * var(--u)); } .mdx.dk .mdx-po .md { width: min(100%, calc(150 * var(--u))); margin-bottom: calc(-18 * var(--u)); } .mdx.dk .mdx-po .md b { font-size: calc(30 * var(--u)); } .mdx.dk .mdx-po .md small { font-size: max(13px, calc(17 * var(--u))); } .mdx.dk .mdx-po .pn { width: 100%; margin-top: calc(6 * var(--u)); border-image-width: calc(7 * var(--u)); padding: calc(10 * var(--u)) calc(3 * var(--u)) calc(8 * var(--u)); } .mdx.dk .mdx-po .pn b { font-size: calc(27 * var(--u)); } .mdx.dk .mdx-po .pn small { font-size: max(13px, calc(19 * var(--u))); } .mdx.dk .mdx-po .pn em { font-size: max(13px, calc(22 * var(--u))); }
+.mdx.dk .mdx-lo { grid-auto-flow: column; justify-content: center; gap: calc(30 * var(--u)); } .mdx.dk .mdx-lo li { gap: calc(10 * var(--u)); } .mdx.dk .mdx-lo .mdx-av { width: calc(48 * var(--u)); height: calc(48 * var(--u)); } .mdx.dk .mdx-lo b { font-size: max(13px, calc(22 * var(--u))); } .mdx.dk .mdx-lo small { font-size: max(13px, calc(19 * var(--u))); } .mdx.dk .mdx-nx { font-size: max(13px, calc(20 * var(--u))); }
+.mdx.dk .mdx-sa { gap: calc(12 * var(--u)); } .mdx.dk .mdx-sa li { grid-template-columns: auto minmax(calc(110 * var(--u)), auto) minmax(0, 1fr) auto; gap: calc(8 * var(--u)) calc(14 * var(--u)); border-image-width: calc(11 * var(--u)); padding: calc(10 * var(--u)) calc(16 * var(--u)); } .mdx.dk .mdx-sa .mdx-av { grid-column: 1; grid-row: 1; width: calc(58 * var(--u)); height: calc(58 * var(--u)); } .mdx.dk .mdx-sa .ww { grid-column: 2; grid-row: 1; } .mdx.dk .mdx-sa .nm { font-size: max(13px, calc(23 * var(--u))); } .mdx.dk .mdx-sa .ww small { font-size: max(13px, calc(19 * var(--u))); } .mdx.dk .mdx-sa .al { grid-column: 3; grid-row: 1; gap: calc(8 * var(--u)); } .mdx.dk .mdx-sa .gt2 { grid-column: 4; grid-row: 1; font-size: calc(36 * var(--u)); } .mdx.dk .mdx-sa .gt2 small { font-size: max(13px, calc(21 * var(--u))); } .mdx.dk .mdx-sa .mdx-mini { width: calc(54 * var(--u)); }
+.mdx .mdx-wi { display: flex; align-items: flex-end; justify-content: center; gap: 16px; } .mdx .mdx-wi .cup { width: 92px; height: auto; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .5)); } .mdx .mdx-wi .wp { display: grid; justify-items: center; gap: 6px; width: min(150px, 36vw); min-width: 0; } .mdx .mdx-wi .wp .mdx-fr { width: 100%; border-width: 11px; border-image-width: 11px; } .mdx .mdx-wi .nm { max-width: 100%; font-size: 20px; color: #ffdf9a; } .mdx .mdx-wi.n2 .cup, .mdx .mdx-wi.n3 .cup { width: 60px; } .mdx.ph .mdx-wi.n2 .wp { width: 29vw; } .mdx.ph .mdx-wi.n3 { flex-wrap: wrap; } .mdx.ph .mdx-wi.n3 .cup { flex: 0 0 auto; margin: 0 40%; } .mdx.ph .mdx-wi.n3 .wp { width: 26vw; }
+.mdx .mdx-rk { display: grid; gap: 9px; } .mdx .mdx-rk li { display: grid; grid-template-columns: 26px auto minmax(0, 1fr) auto; align-items: center; gap: 11px; border: 1px solid transparent; border-image: var(--ink) 30 fill / 9px; padding: 8px 14px 8px 10px; } .mdx .mdx-rk em { font-size: 21px; font-weight: 900; text-align: center; color: var(--soft); } .mdx .mdx-rk .nm { font-size: 17px; } .mdx .mdx-rk strong b { font-size: 25px; } .mdx .mdx-rk .fst em, .mdx .mdx-rk .fst strong { color: #ffd76e; }
+.mdx .mdx-eb { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; } .mdx .mdx-eb .mdx-b { flex: 1 1 150px; max-width: 280px; }
+.mdx.dk.en { height: auto; min-height: 100vh; min-height: 100dvh; overflow: visible; } .mdx.dk.en .mdx-sc { flex: none; } .mdx.dk.en .mdx-sc > * { overflow: visible; } .mdx.dk.en .mdx-wi { gap: calc(22 * var(--u)); } .mdx.dk.en .mdx-wi .wp { width: calc(250 * var(--u)); gap: calc(8 * var(--u)); } .mdx.dk.en .mdx-wi .wp .mdx-fr { border-width: calc(14 * var(--u)); border-image-width: calc(14 * var(--u)); } .mdx.dk.en .mdx-wi .nm { font-size: max(13px, calc(28 * var(--u))); } .mdx.dk.en .cup { width: calc(170 * var(--u)); } .mdx.dk.en .mdx-po .mdx-fr { width: calc(190 * var(--u)); } .mdx.dk.en .mdx-sa { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mdx.dk .mdx-rk { gap: calc(10 * var(--u)); } .mdx.dk .mdx-rk li { grid-template-columns: calc(34 * var(--u)) auto minmax(0, 1fr) auto; gap: calc(14 * var(--u)); border-image-width: calc(11 * var(--u)); padding: calc(10 * var(--u)) calc(18 * var(--u)) calc(10 * var(--u)) calc(12 * var(--u)); } .mdx.dk .mdx-rk .mdx-av { width: calc(54 * var(--u)); height: calc(54 * var(--u)); } .mdx.dk .mdx-rk em { font-size: calc(30 * var(--u)); } .mdx.dk .mdx-rk .nm { font-size: max(13px, calc(25 * var(--u))); } .mdx.dk .mdx-rk strong b { font-size: calc(36 * var(--u)); } .mdx.dk .mdx-rk strong small { font-size: max(13px, calc(20 * var(--u))); } .mdx.dk .mdx-eb { gap: calc(14 * var(--u)); } .mdx.dk .mdx-eb .mdx-b { min-height: max(44px, calc(62 * var(--u))); max-width: calc(340 * var(--u)); font-size: max(13px, calc(25 * var(--u))); border-image-width: calc(14 * var(--u)); }
+
+/* ── 開場 ── */
+.mdx.in { justify-content: center; padding-bottom: 14px; } .mdx.in::after { display: none; } .mdx .mdx-im { display: grid; gap: 16px; justify-items: center; max-width: 560px !important; padding: 20px 18px; } .mdx .mdx-im .fl { display: flex; gap: 12px; } .mdx .mdx-im .fl .mdx-av { width: 50px; height: 50px; border-width: 3px; } .mdx .mdx-im h1 { flex: none; font-size: 40px; } .mdx .mdx-ih { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 16px; align-items: center; font-size: 16px; line-height: 1.7; } .mdx .mdx-ih > div { display: grid; gap: 8px; } .mdx .mdx-im > .w2 { width: min(100%, 300px); min-height: 54px; font-size: 21px; } .mdx .mdx-im .mdx-eb { width: 100%; }
+.mdx .mdx-re { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; } .mdx .mdx-re li { display: inline-flex; align-items: center; gap: 5px; font-size: 16px; color: var(--soft); } .mdx .mdx-re .ok { color: #9fe0b4; } .mdx.dk.in { overflow: auto; } .mdx.dk.in .mdx-im { margin: auto; width: 560px; }
+
+/* ── 浮層 ── */
+.mdx.mdx-ly { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: calc(14px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom)); } .mdx.mdx-ly .ve { position: absolute; inset: 0; background: rgba(10, 11, 14, .74); cursor: default; }
+.mdx .mdx-dg { position: relative; display: flex; flex-direction: column; gap: 12px; width: min(560px, 100%); max-height: min(100%, 780px); min-height: 0; border: 1px solid transparent; border-image: url(modernart/img/panel.webp?v=7b5f05bf) 42 fill / 24px; padding: 18px 18px 18px; filter: drop-shadow(0 10px 30px rgba(0, 0, 0, .6)); } .mdx .mdx-ly, .mdx.mdx-ly { max-height: 100vh; max-height: 100dvh; }
+.mdx .mdx-dg .dh { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-left: 4px; } .mdx .mdx-dg h3 { font-size: 21px; line-height: 1.35; } .mdx .mdx-dg .dh button { display: grid; place-items: center; width: 44px; height: 44px; } .mdx .mdx-dg .dh .li { width: 26px; height: 26px; }
+.mdx .mdx-dg .db { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 4px; line-height: 1.7; scrollbar-width: thin; scrollbar-color: #7d6a4c transparent; } .mdx .mdx-dg .db > p { margin-bottom: 12px; } .mdx .mdx-dg .db > p:last-child { margin-bottom: 0; }
+.mdx .mu { display: grid; gap: 10px; } .mdx .rm { font-size: 17px; } .mdx .rm b { font-size: 21px; letter-spacing: .08em; } .mdx .pa { display: grid; gap: 8px; margin-top: 16px; } .mdx .pa .seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0; padding: 0; background: none; border: 0; box-shadow: none; } .mdx .pa .seg button { min-height: 44px; text-align: center; border: 1px solid transparent; border-image: url(modernart/img/btn2.webp?v=7b5f05bf) 35 fill / 11px; background: none; border-radius: 0; font-size: 15px; } .mdx .pa .seg button.on { border-image-source: url(modernart/img/btn.webp?v=7b5f05bf); background: none; color: #ffe9b8; box-shadow: none; text-shadow: none; }
+.mdx .ru h4 { margin: 18px 0 8px; font-size: 18px; color: #ffdf9a; } .mdx .ru h4:first-child { margin-top: 0; } .mdx .ru ol, .mdx .gd ol, .mdx.gd ol { counter-reset: n; display: grid; gap: 10px; } .mdx .ru ol li, .mdx.gd ol li { position: relative; padding-left: 30px; counter-increment: n; } .mdx .ru ol li::before, .mdx.gd ol li::before { content: counter(n); position: absolute; left: 0; top: 2px; width: 21px; height: 21px; display: grid; place-items: center; font-size: 13px; font-weight: 900; line-height: 1; color: #1a1408; background: #e3b152; border-radius: 50%; } .mdx .ru ul { display: grid; gap: 8px; } .mdx .ru dl { display: grid; gap: 4px; } .mdx .ru dt { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-weight: 900; font-size: 16px; } .mdx .ru dt .ti { width: 24px; height: 21px; object-fit: contain; }
+.mdx .lg { display: grid; gap: 8px; } .mdx .lg li { padding-bottom: 8px; border-bottom: 1px solid rgba(222, 212, 190, .16); }
+.mdx .ab { display: grid; grid-template-columns: minmax(0, 11fr) minmax(136px, 10fr); gap: 16px; align-items: start; margin-bottom: 14px; } .mdx .ab > div { display: grid; gap: 10px; } .mdx .ab .an { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; padding-left: 10px; border-left: 5px solid var(--ac); } .mdx .ab .an b { font-size: 25px; line-height: 1.3; } .mdx .ab .an small { font-size: 16px; color: var(--soft); } .mdx .ab .mdx-dots { gap: 7px; } .mdx .ab .mdx-dots i { width: 17px; height: 22px; } .mdx .ab .ro { display: grid; } .mdx .ab .ro li { display: flex; justify-content: space-between; gap: 8px; min-height: 32px; align-items: center; border-bottom: 1px solid rgba(222, 212, 190, .2); font-size: 14px; white-space: nowrap; } .mdx .ab .ro b { font-size: 16px; } .mdx .ab .cu { font-weight: 900; color: #ffdf9a; }
+.mdx .pb { display: grid; gap: 14px; } .mdx .pb li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start; padding-bottom: 14px; border-bottom: 1px solid rgba(222, 212, 190, .18); } .mdx .pb li:last-child { border: 0; padding-bottom: 0; } .mdx .pb li > div { display: grid; gap: 8px; min-width: 0; } .mdx .pb p { display: grid; line-height: 1.45; } .mdx .pb .nm { font-size: 17px; } .mdx .pb small { font-size: 14px; color: var(--soft); }
+.mdx .vl { display: grid; gap: 12px; } .mdx .vl .vol-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; } .mdx .vl input[type=range] { flex: 1 1 140px; min-width: 0; height: 44px; accent-color: #e3b152; } .mdx .vl .btn { min-height: 44px; padding: 6px 14px; border: 1px solid transparent; border-image: url(modernart/img/btn2.webp?v=7b5f05bf) 35 fill / 11px; background: none; color: var(--cream); border-radius: 0; box-shadow: none; } .mdx .vl .muted { color: var(--soft); font-size: 13px; }
+.mdx.gd .gh { flex: none; display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; align-items: center; } .mdx.gd .gh > div { display: grid; gap: 7px; } .mdx.gd .gh p { color: #ffdf9a; font-size: 16px; line-height: 1.6; } .mdx.gd .gh .bu { aspect-ratio: 1 / 1.16; overflow: hidden; } .mdx.gd .nb { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 10px 12px; border: 1px solid transparent; border-image: url(modernart/img/plate-on.webp?v=7b5f05bf) 12 fill / 5px; } .mdx.gd .nb img { width: 32px; height: auto; } .mdx.gd .df { flex: none; display: grid; justify-items: center; gap: 8px; } .mdx.gd .df .mdx-b { width: min(100%, 300px); min-height: 52px; font-size: 20px; } .mdx.gd .df small { color: var(--soft); }
+.mdx.zm .ve { background: rgba(10, 11, 14, .88); } .mdx .zb { position: relative; display: grid; justify-items: center; gap: 14px; } .mdx .zb .mdx-fr.big { width: min(86vw, calc((100dvh - 190px) * .667), 510px); border-width: 16px; border-image: url(modernart/img/frame.webp?v=7b5f05bf) 40 / 16px; } .mdx .zb p { display: flex; align-items: center; gap: 12px; } .mdx .zb p > b { font-size: 21px; } .mdx .zb p > small { font-size: 15px; color: var(--soft); } .mdx .zb .mdx-ty { font-size: 16px; } .mdx .zb .mdx-b { min-width: 130px; }
+.mdx-fly { position: fixed; z-index: 70; pointer-events: none; background-position: 50% 50%; background-size: cover; border: 6px solid #a56c2f; box-shadow: 0 8px 20px rgba(0, 0, 0, .55); opacity: 0; will-change: transform; }
+
+/* 最後兩個回合上方多一條 38px 的提示條、手機瀏覽器有網址列時畫面比較矮：標題那一行收掉，選單移到回合那一行 */
+body.eg-active .mdx.ph:not(.in) .mdx-hd { position: absolute; z-index: 2; top: calc(8px + env(safe-area-inset-top)); right: max(calc(10px + env(safe-area-inset-right)), calc((100vw - 620px) / 2)); width: auto; margin: 0; } body.eg-active .mdx.ph .mdx-hd h1 { display: none; } body.eg-active .mdx.ph .mdx-st { min-height: 44px; padding-right: 98px; gap: 6px; } body.eg-active .mdx.ph .mdx-rd { padding: 2px 9px; } body.eg-active .mdx.ph .mdx-st .ds { display: none; } body.eg-active .mdx.ph .mdx-st .th { font-size: 13px; }
+@media (max-height: 740px) {
+  .mdx.ph:not(.in) .mdx-hd { position: absolute; z-index: 2; top: calc(8px + env(safe-area-inset-top)); right: max(calc(10px + env(safe-area-inset-right)), calc((100vw - 620px) / 2)); width: auto; margin: 0; } .mdx.ph .mdx-hd h1 { display: none; } .mdx.ph .mdx-st { min-height: 44px; padding-right: 98px; gap: 6px; } .mdx.ph .mdx-rd { padding: 2px 9px; } .mdx.ph .mdx-st .ds { display: none; } .mdx.ph .mdx-st .th { font-size: 13px; }
+}
+/* 一般手機的高度：說明牌壓到木檯面前緣、間隔收一點，拍賣時不用捲就看得到全部 */
+@media (max-height: 830px) { .mdx.ph.auc .mdx-sg.st { row-gap: 8px; } .mdx.ph.auc .st > .mdx-pt { min-height: 36px; padding-top: 2px; padding-bottom: 2px; } .mdx.ph.auc .st .mdx-in { gap: 6px; margin-bottom: 7px; padding: 8px 9px 8px; } .mdx.ph.auc .st .mdx-tp { line-height: 1.5; } .mdx.ph.two.auc .st .mdx-in { margin-bottom: 0; } .mdx.ph.auc .st.two { --pw: clamp(80px, min(20.8vw, 11.3vh), 170px); } }
+/* 更矮（網址列和工具列都在）：最高價和出價的人排同一行；兩幅一起拍賣時畫縮小，和說明並排 */
+@media (max-height: 740px) {
+  .mdx.ph .st .mdx-hi { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 10px; } .mdx.ph .st .mdx-hi small:first-child { grid-column: 1 / -1; } .mdx.ph .st .mdx-hi em { margin: 0; } .mdx.ph .st .mdx-hi em .mdx-av { width: 26px; height: 26px; }
+  .mdx.ph.auc .st.two { --pw: clamp(54px, 15vw, 150px); } .mdx.ph .st.two .mdx-ea { margin-left: var(--lx); } .mdx.ph.two .st .mdx-hi > * { grid-column: 1 / -1; } .mdx.ph .st .mdx-in > .mdx-ck { min-width: 0 !important; } .mdx.ph .st .mdx-in { align-self: start; } .mdx.ph .st.two .mdx-ea, .mdx.ph .st.two .mdx-in { grid-column: auto; } .mdx.ph .st.two .mdx-ea .cv { gap: 4px; } .mdx.ph.two.auc .st .mdx-in { grid-template-columns: minmax(0, 1fr); } .mdx.ph.two .st .mdx-in > .mdx-ck, .mdx.ph.two .st .mdx-in > .mdx-hi { grid-column: 1; } .mdx.ph.two .st .mdx-ty small { display: block; } .mdx.ph .mdx-sg.st.st { row-gap: 7px; } .mdx.ph .st.st > .mdx-pt { min-height: 34px; } .mdx.ph.auc .st.st .mdx-in { gap: 5px; padding-top: 6px; }
+}
+/* 電腦視窗很小（設計圖的七成五以下）時字有最小 13px，比例會變大：拍賣中先收掉拍賣方式的說明文字（規則裡有） */
+@media (max-height: 700px), (max-width: 1240px) { .mdx.dk.auc .st .mdx-in > .mdx-tp:not(.hl) { display: none; } } @media (max-height: 738px) { body.eg-active .mdx.dk.auc .st .mdx-in > .mdx-tp:not(.hl) { display: none; } }
+/* 手機橫放：操作列不黏在下面，排在拍賣區後面 */
+@media (max-height: 500px) { .mdx.ph .mdx-bar { position: relative; z-index: 0; order: 1; margin-top: 0; padding-bottom: 12px; } .mdx.ph > .mdx-ps, .mdx.ph > .mdx-ha { order: 2; } }
+@media (max-width: 400px) { .mdx .mdx-am { grid-template-columns: 46px minmax(0, 1fr) 46px 46px 52px; gap: 7px; } }
+@media (min-width: 600px) and (min-height: 831px) { .mdx.ph { --gap: 16px; } } @media (min-width: 600px) { /* 平板：燈臂的末端淡出（不靠在畫面邊上），說明牌比較寬，內容並排 */
+  .mdx.ph .mdx-ea .lamp::before, .mdx.ph .mdx-pw .lamp::before { -webkit-mask: linear-gradient(90deg, transparent 2%, #000 24%); mask: linear-gradient(90deg, transparent 2%, #000 24%); } .mdx.ph .st .mdx-hi { grid-template-columns: auto auto minmax(0, 1fr); align-items: center; column-gap: 14px; } .mdx.ph .st .mdx-hi.t { display: block; } .mdx.ph .st .mdx-hi small:first-child { grid-column: auto; } .mdx.ph .st .mdx-hi em { margin: 0; } .mdx.ph .st .mdx-rv { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 14px; } }
+@media (min-width: 600px) and (max-height: 830px) { .mdx.ph .mdx-sg.st { --pw: 104px; } .mdx.ph.auc .mdx-sg.st.two { --pw: 90px; } .mdx.ph .st.two .mdx-ea, .mdx.ph .st.two .mdx-in { grid-column: auto; } .mdx.ph .st.two .mdx-ea { margin-left: var(--lx); } .mdx.ph.two.auc .st .mdx-in { grid-template-columns: minmax(0, 1fr); } .mdx.ph.two .st .mdx-in > .mdx-ck { grid-column: 1; } }
+@media (min-width: 600px) { .mdx.ph .mdx-bd:not(.sm) .mdx-av { width: 56px; height: 56px; } .mdx.ph .mdx-ar .cl { grid-template-columns: repeat(4, 23px); } }
+@media (prefers-reduced-motion: reduce) { .mdx .mdx-ck .ds b { animation: none; opacity: .8; } }
 /* 花磚物語：白天石造工坊裡的彩繪玻璃。全部限制在 .azx 裡（body 上是 .azx-on），class 用 ax- 開頭；舊畫面用過 .az-，不要沿用。
    比例尺 --u：手機以 390×664、電腦以 1280×720 為 1；文字另外有下限（輔助文字 13px、內文 15px），不跟著縮到太小。
    電腦和手機的分界（寬 1000、高 560）要和 view.js 的 layout() 一致。圖片由 tools/azulx_art.py 產生，九宮格的切線照它輸出的尺寸寫。 */
@@ -3803,8 +3986,8 @@ body.eg-active .azx.ax-app.dk { height: calc(100dvh - 38px); }
 body.eg-active .azx { --u: clamp(.88px, min(100vw / 390, (100dvh - 38px) / 664), 1.62px); }
 @media (min-width: 1000px) and (min-height: 560px) { body.eg-active .azx { --u: clamp(.78px, min(100vw / 1280, (100dvh - 38px) / 720), 1.75px); } }
 </style>
-<script>window.MK_ASSETS={"clues": ["clues/art/axe.svg?v=22e31f13", "clues/art/back-case.svg?v=22e31f13", "clues/art/back-informant.svg?v=22e31f13", "clues/art/bow.svg?v=22e31f13", "clues/art/butcher.svg?v=22e31f13", "clues/art/candelabrum.svg?v=22e31f13", "clues/art/captain.svg?v=22e31f13", "clues/art/cellar.svg?v=22e31f13", "clues/art/cemetery.svg?v=22e31f13", "clues/art/countess.svg?v=22e31f13", "clues/art/crossbow.svg?v=22e31f13", "clues/art/dagger.svg?v=22e31f13", "clues/art/dart.svg?v=22e31f13", "clues/art/doctor.svg?v=22e31f13", "clues/art/gardener.svg?v=22e31f13", "clues/art/harbor.svg?v=22e31f13", "clues/art/housekeeper.svg?v=22e31f13", "clues/art/library.svg?v=22e31f13", "clues/art/maid.svg?v=22e31f13", "clues/art/market.svg?v=22e31f13", "clues/art/museum.svg?v=22e31f13", "clues/art/nurse.svg?v=22e31f13", "clues/art/officer.svg?v=22e31f13", "clues/art/park.svg?v=22e31f13", "clues/art/revolver.svg?v=22e31f13", "clues/art/rifle.svg?v=22e31f13", "clues/art/rope.svg?v=22e31f13", "clues/art/singer.svg?v=22e31f13", "clues/art/station.svg?v=22e31f13", "clues/art/sword.svg?v=22e31f13", "clues/art/tavern.svg?v=22e31f13", "clues/art/theater.svg?v=22e31f13", "clues/fonts/sans-400.woff?v=22e31f13", "clues/fonts/sans-700.woff?v=22e31f13", "clues/fonts/serif-700.woff?v=22e31f13", "clues/fonts/serif-900.woff?v=22e31f13"], "quacks": ["quacks/img/bag.webp?v=1793c8c1", "quacks/img/banner-blue.webp?v=1793c8c1", "quacks/img/banner-red.webp?v=1793c8c1", "quacks/img/book.webp?v=1793c8c1", "quacks/img/boom.webp?v=1793c8c1", "quacks/img/candle.webp?v=1793c8c1", "quacks/img/cap.svg?v=1793c8c1", "quacks/img/cherry.webp?v=1793c8c1", "quacks/img/chip-b.webp?v=1793c8c1", "quacks/img/chip-g.webp?v=1793c8c1", "quacks/img/chip-k.webp?v=1793c8c1", "quacks/img/chip-o.webp?v=1793c8c1", "quacks/img/chip-p.webp?v=1793c8c1", "quacks/img/chip-r.webp?v=1793c8c1", "quacks/img/chip-w.webp?v=1793c8c1", "quacks/img/chip-y.webp?v=1793c8c1", "quacks/img/coins.webp?v=1793c8c1", "quacks/img/corner.webp?v=1793c8c1", "quacks/img/dragon-fire.webp?v=1793c8c1", "quacks/img/dragon.webp?v=1793c8c1", "quacks/img/eye.webp?v=1793c8c1", "quacks/img/flame.webp?v=1793c8c1", "quacks/img/flask-empty.webp?v=1793c8c1", "quacks/img/flask.webp?v=1793c8c1", "quacks/img/fleur.webp?v=1793c8c1", "quacks/img/flourish.webp?v=1793c8c1", "quacks/img/flourish2.webp?v=1793c8c1", "quacks/img/grass.webp?v=1793c8c1", "quacks/img/hand.webp?v=1793c8c1", "quacks/img/intro.webp?v=1793c8c1", "quacks/img/margin-r.webp?v=1793c8c1", "quacks/img/margin-rb.webp?v=1793c8c1", "quacks/img/margin.webp?v=1793c8c1", "quacks/img/orn-l.webp?v=1793c8c1", "quacks/img/orn-r.webp?v=1793c8c1", "quacks/img/paper.webp?v=1793c8c1", "quacks/img/portraits/badger.webp?v=1793c8c1", "quacks/img/portraits/cat.webp?v=1793c8c1", "quacks/img/portraits/fox.webp?v=1793c8c1", "quacks/img/portraits/hare.webp?v=1793c8c1", "quacks/img/portraits/hedgehog.webp?v=1793c8c1", "quacks/img/portraits/owl.webp?v=1793c8c1", "quacks/img/pot.webp?v=1793c8c1", "quacks/img/rat.webp?v=1793c8c1", "quacks/img/ring.webp?v=1793c8c1", "quacks/img/rope.webp?v=1793c8c1", "quacks/img/ruby.webp?v=1793c8c1", "quacks/img/rule.webp?v=1793c8c1", "quacks/img/smoke.webp?v=1793c8c1", "quacks/img/spark.webp?v=1793c8c1", "quacks/img/sprig.webp?v=1793c8c1", "quacks/img/sprig2.webp?v=1793c8c1", "quacks/img/star.webp?v=1793c8c1", "quacks/img/stem.webp?v=1793c8c1", "quacks/img/vbar.webp?v=1793c8c1", "quacks/img/vine.webp?v=1793c8c1", "quacks/img/win.webp?v=1793c8c1", "quacks/fonts/num-700.woff?v=1793c8c1", "quacks/fonts/num-700i.woff?v=1793c8c1", "quacks/fonts/serif-600.woff?v=1793c8c1", "quacks/fonts/serif-700.woff?v=1793c8c1"], "splendor": ["splendor/img/card-back.webp?v=1348cd47", "splendor/img/crown.webp?v=1348cd47", "splendor/img/gem-g.webp?v=1348cd47", "splendor/img/gem-k.webp?v=1348cd47", "splendor/img/gem-r.webp?v=1348cd47", "splendor/img/gem-u.webp?v=1348cd47", "splendor/img/gem-w.webp?v=1348cd47", "splendor/img/gem-y.webp?v=1348cd47", "splendor/img/leaf-corner.webp?v=1348cd47", "splendor/img/merchant-0.webp?v=1348cd47", "splendor/img/merchant-1.webp?v=1348cd47", "splendor/img/merchant-2.webp?v=1348cd47", "splendor/img/merchant-3.webp?v=1348cd47", "splendor/img/noble-0.webp?v=1348cd47", "splendor/img/noble-1.webp?v=1348cd47", "splendor/img/noble-2.webp?v=1348cd47", "splendor/img/noble-3.webp?v=1348cd47", "splendor/img/noble-4.webp?v=1348cd47", "splendor/img/noble-5.webp?v=1348cd47", "splendor/img/noble-6.webp?v=1348cd47", "splendor/img/noble-7.webp?v=1348cd47", "splendor/img/noble-8.webp?v=1348cd47", "splendor/img/noble-9.webp?v=1348cd47", "splendor/img/player-0.webp?v=1348cd47", "splendor/img/player-1.webp?v=1348cd47", "splendor/img/player-2.webp?v=1348cd47", "splendor/img/player-3.webp?v=1348cd47", "splendor/img/player-4.webp?v=1348cd47", "splendor/img/player-5.webp?v=1348cd47", "splendor/img/player-6.webp?v=1348cd47", "splendor/img/player-7.webp?v=1348cd47", "splendor/img/scene-1-1.webp?v=1348cd47", "splendor/img/scene-1-2.webp?v=1348cd47", "splendor/img/scene-1-3.webp?v=1348cd47", "splendor/img/scene-1-4.webp?v=1348cd47", "splendor/img/scene-2-1.webp?v=1348cd47", "splendor/img/scene-2-2.webp?v=1348cd47", "splendor/img/scene-2-3.webp?v=1348cd47", "splendor/img/scene-2-4.webp?v=1348cd47", "splendor/img/scene-3-1.webp?v=1348cd47", "splendor/img/scene-3-2.webp?v=1348cd47", "splendor/img/scene-3-3.webp?v=1348cd47", "splendor/img/scene-3-4.webp?v=1348cd47", "splendor/fonts/serif-600.woff2?v=1348cd47", "splendor/fonts/serif-700.woff2?v=1348cd47"], "letter": ["letter/img/assassin-s.webp?v=ab2b48c2", "letter/img/assassin.webp?v=ab2b48c2", "letter/img/baron-s.webp?v=ab2b48c2", "letter/img/baron.webp?v=ab2b48c2", "letter/img/baroness-s.webp?v=ab2b48c2", "letter/img/baroness.webp?v=ab2b48c2", "letter/img/bishop-s.webp?v=ab2b48c2", "letter/img/bishop.webp?v=ab2b48c2", "letter/img/cardinal-s.webp?v=ab2b48c2", "letter/img/cardinal.webp?v=ab2b48c2", "letter/img/constable-s.webp?v=ab2b48c2", "letter/img/constable.webp?v=ab2b48c2", "letter/img/count-s.webp?v=ab2b48c2", "letter/img/count.webp?v=ab2b48c2", "letter/img/countess-s.webp?v=ab2b48c2", "letter/img/countess.webp?v=ab2b48c2", "letter/img/dowager-s.webp?v=ab2b48c2", "letter/img/dowager.webp?v=ab2b48c2", "letter/img/envelope.webp?v=ab2b48c2", "letter/img/envpink-back.webp?v=ab2b48c2", "letter/img/envpink-front.webp?v=ab2b48c2", "letter/img/garden.webp?v=ab2b48c2", "letter/img/guard-s.webp?v=ab2b48c2", "letter/img/guard.webp?v=ab2b48c2", "letter/img/guard2-s.webp?v=ab2b48c2", "letter/img/guard2.webp?v=ab2b48c2", "letter/img/jester-s.webp?v=ab2b48c2", "letter/img/jester.webp?v=ab2b48c2", "letter/img/king-s.webp?v=ab2b48c2", "letter/img/king.webp?v=ab2b48c2", "letter/img/maid-s.webp?v=ab2b48c2", "letter/img/maid.webp?v=ab2b48c2", "letter/img/priest-s.webp?v=ab2b48c2", "letter/img/priest.webp?v=ab2b48c2", "letter/img/prince-s.webp?v=ab2b48c2", "letter/img/prince.webp?v=ab2b48c2", "letter/img/princess-s.webp?v=ab2b48c2", "letter/img/princess.webp?v=ab2b48c2", "letter/img/rose-big.webp?v=ab2b48c2", "letter/img/rose-bud.webp?v=ab2b48c2", "letter/img/rose-corner.webp?v=ab2b48c2", "letter/img/rose-row.webp?v=ab2b48c2", "letter/img/rose.webp?v=ab2b48c2", "letter/img/seal-jester.webp?v=ab2b48c2", "letter/img/seal.webp?v=ab2b48c2", "letter/img/sheet.webp?v=ab2b48c2", "letter/img/shield.webp?v=ab2b48c2", "letter/img/sycophant-s.webp?v=ab2b48c2", "letter/img/sycophant.webp?v=ab2b48c2", "letter/fonts/serif-700.woff2?v=ab2b48c2", "letter/fonts/serif-900.woff2?v=ab2b48c2"], "fs": ["fs/img/bg-m.webp?v=ab7ed1fa", "fs/img/bg-pc.webp?v=ab7ed1fa", "fs/img/c-actress.webp?v=ab7ed1fa", "fs/img/c-blackcat.webp?v=ab7ed1fa", "fs/img/c-butler.webp?v=ab7ed1fa", "fs/img/c-captain.webp?v=ab7ed1fa", "fs/img/c-chief.webp?v=ab7ed1fa", "fs/img/c-dancer.webp?v=ab7ed1fa", "fs/img/c-decoder.webp?v=ab7ed1fa", "fs/img/c-doctor.webp?v=ab7ed1fa", "fs/img/c-driver.webp?v=ab7ed1fa", "fs/img/c-gardener.webp?v=ab7ed1fa", "fs/img/c-nightingale.webp?v=ab7ed1fa", "fs/img/c-pianist.webp?v=ab7ed1fa", "fs/img/c-postman.webp?v=ab7ed1fa", "fs/img/c-priest.webp?v=ab7ed1fa", "fs/img/c-reporter.webp?v=ab7ed1fa", "fs/img/c-shopkeeper.webp?v=ab7ed1fa", "fs/img/c-student.webp?v=ab7ed1fa", "fs/img/c-tailor.webp?v=ab7ed1fa", "fs/img/f-aid.webp?v=ab7ed1fa", "fs/img/f-back.webp?v=ab7ed1fa", "fs/img/f-burn.webp?v=ab7ed1fa", "fs/img/f-deny.webp?v=ab7ed1fa", "fs/img/f-file.webp?v=ab7ed1fa", "fs/img/f-grab.webp?v=ab7ed1fa", "fs/img/f-lock.webp?v=ab7ed1fa", "fs/img/f-peek.webp?v=ab7ed1fa", "fs/img/f-probe.webp?v=ab7ed1fa", "fs/img/f-rumor.webp?v=ab7ed1fa", "fs/img/f-skip.webp?v=ab7ed1fa", "fs/img/f-swap.webp?v=ab7ed1fa", "fs/img/p-actress.webp?v=ab7ed1fa", "fs/img/p-blackcat.webp?v=ab7ed1fa", "fs/img/p-butler.webp?v=ab7ed1fa", "fs/img/p-captain.webp?v=ab7ed1fa", "fs/img/p-chief.webp?v=ab7ed1fa", "fs/img/p-dancer.webp?v=ab7ed1fa", "fs/img/p-decoder.webp?v=ab7ed1fa", "fs/img/p-doctor.webp?v=ab7ed1fa", "fs/img/p-driver.webp?v=ab7ed1fa", "fs/img/p-gardener.webp?v=ab7ed1fa", "fs/img/p-nightingale.webp?v=ab7ed1fa", "fs/img/p-pianist.webp?v=ab7ed1fa", "fs/img/p-postman.webp?v=ab7ed1fa", "fs/img/p-priest.webp?v=ab7ed1fa", "fs/img/p-reporter.webp?v=ab7ed1fa", "fs/img/p-shopkeeper.webp?v=ab7ed1fa", "fs/img/p-student.webp?v=ab7ed1fa", "fs/img/p-tailor.webp?v=ab7ed1fa", "fs/img/title-m.webp?v=ab7ed1fa", "fs/img/title-pc.webp?v=ab7ed1fa", "fs/fonts/num.woff2?v=ab7ed1fa"], "mystery": ["mystery/img/bg-cruise.webp?v=bce542f6", "mystery/img/bg-island.webp?v=bce542f6", "mystery/img/bg-manor.webp?v=bce542f6", "mystery/img/bg-train.webp?v=bce542f6", "mystery/img/obj-O1.webp?v=bce542f6", "mystery/img/obj-O2.webp?v=bce542f6", "mystery/img/obj-O3.webp?v=bce542f6", "mystery/img/obj-O4.webp?v=bce542f6", "mystery/img/obj-Q1.webp?v=bce542f6", "mystery/img/obj-Q2.webp?v=bce542f6", "mystery/img/obj-Q3.webp?v=bce542f6", "mystery/img/obj-Q4.webp?v=bce542f6", "mystery/img/obj-V1.webp?v=bce542f6", "mystery/img/obj-V2.webp?v=bce542f6", "mystery/img/obj-V3.webp?v=bce542f6", "mystery/img/obj-V4.webp?v=bce542f6", "mystery/img/obj-Y1.webp?v=bce542f6", "mystery/img/obj-Y2.webp?v=bce542f6", "mystery/img/obj-Y3.webp?v=bce542f6", "mystery/img/obj-Y4.webp?v=bce542f6", "mystery/img/obj-Y5.webp?v=bce542f6", "mystery/img/room-C1.webp?v=bce542f6", "mystery/img/room-C2.webp?v=bce542f6", "mystery/img/room-C3.webp?v=bce542f6", "mystery/img/room-C4.webp?v=bce542f6", "mystery/img/room-C5.webp?v=bce542f6", "mystery/img/room-G.webp?v=bce542f6", "mystery/img/room-H.webp?v=bce542f6", "mystery/img/room-I1.webp?v=bce542f6", "mystery/img/room-I2.webp?v=bce542f6", "mystery/img/room-I3.webp?v=bce542f6", "mystery/img/room-I4.webp?v=bce542f6", "mystery/img/room-I5.webp?v=bce542f6", "mystery/img/room-L.webp?v=bce542f6", "mystery/img/room-S.webp?v=bce542f6", "mystery/img/room-T1.webp?v=bce542f6", "mystery/img/room-T2.webp?v=bce542f6", "mystery/img/room-T3.webp?v=bce542f6", "mystery/img/room-T4.webp?v=bce542f6", "mystery/img/room-T5.webp?v=bce542f6", "mystery/img/scene-cruise.webp?v=bce542f6", "mystery/img/scene-island.webp?v=bce542f6", "mystery/img/who-A-s.webp?v=bce542f6", "mystery/img/who-A.webp?v=bce542f6", "mystery/img/who-B-s.webp?v=bce542f6", "mystery/img/who-B.webp?v=bce542f6", "mystery/img/who-C-s.webp?v=bce542f6", "mystery/img/who-C.webp?v=bce542f6", "mystery/img/who-D-s.webp?v=bce542f6", "mystery/img/who-D.webp?v=bce542f6", "mystery/img/who-K1-s.webp?v=bce542f6", "mystery/img/who-K1.webp?v=bce542f6", "mystery/img/who-K2-s.webp?v=bce542f6", "mystery/img/who-K2.webp?v=bce542f6", "mystery/img/who-K3-s.webp?v=bce542f6", "mystery/img/who-K3.webp?v=bce542f6", "mystery/img/who-K4-s.webp?v=bce542f6", "mystery/img/who-K4.webp?v=bce542f6", "mystery/img/who-N1-s.webp?v=bce542f6", "mystery/img/who-N1.webp?v=bce542f6", "mystery/img/who-N2-s.webp?v=bce542f6", "mystery/img/who-N2.webp?v=bce542f6", "mystery/img/who-N3-s.webp?v=bce542f6", "mystery/img/who-N3.webp?v=bce542f6", "mystery/img/who-N4-s.webp?v=bce542f6", "mystery/img/who-N4.webp?v=bce542f6", "mystery/img/who-N5-s.webp?v=bce542f6", "mystery/img/who-N5.webp?v=bce542f6", "mystery/img/who-P1-s.webp?v=bce542f6", "mystery/img/who-P1.webp?v=bce542f6", "mystery/img/who-P2-s.webp?v=bce542f6", "mystery/img/who-P2.webp?v=bce542f6", "mystery/img/who-P3-s.webp?v=bce542f6", "mystery/img/who-P3.webp?v=bce542f6", "mystery/img/who-P4-s.webp?v=bce542f6", "mystery/img/who-P4.webp?v=bce542f6", "mystery/fonts/serif-700.woff2?v=bce542f6", "mystery/fonts/serif-900.woff2?v=bce542f6"], "cheaty": ["cheaty/img/arena.webp?v=9d440929", "cheaty/img/f-0.webp?v=9d440929", "cheaty/img/f-1.webp?v=9d440929", "cheaty/img/f-2.webp?v=9d440929", "cheaty/img/f-3.webp?v=9d440929", "cheaty/img/f-4.webp?v=9d440929", "cheaty/img/f-5.webp?v=9d440929", "cheaty/img/f-6.webp?v=9d440929", "cheaty/img/f-7.webp?v=9d440929", "cheaty/img/f-8.webp?v=9d440929", "cheaty/img/f-9.webp?v=9d440929", "cheaty/img/j-0.webp?v=9d440929", "cheaty/img/j-1.webp?v=9d440929", "cheaty/img/j-2.webp?v=9d440929", "cheaty/img/j-3.webp?v=9d440929", "cheaty/img/j-4.webp?v=9d440929", "cheaty/img/j-5.webp?v=9d440929", "cheaty/img/j-6.webp?v=9d440929", "cheaty/img/j-7.webp?v=9d440929", "cheaty/img/o-back.webp?v=9d440929", "cheaty/img/o-chip.webp?v=9d440929", "cheaty/img/o-coin.webp?v=9d440929", "cheaty/img/o-coins.webp?v=9d440929", "cheaty/img/p-0.webp?v=9d440929", "cheaty/img/p-1.webp?v=9d440929", "cheaty/img/p-2.webp?v=9d440929", "cheaty/img/p-3.webp?v=9d440929", "cheaty/img/p-4.webp?v=9d440929", "cheaty/img/p-5.webp?v=9d440929", "cheaty/img/p-6.webp?v=9d440929", "cheaty/img/p-7.webp?v=9d440929", "cheaty/img/s-b0.webp?v=9d440929", "cheaty/img/s-b2.webp?v=9d440929", "cheaty/img/s-b3.webp?v=9d440929", "cheaty/img/s-b4.webp?v=9d440929", "cheaty/img/s-b5.webp?v=9d440929", "cheaty/img/s-c2.webp?v=9d440929", "cheaty/img/s-c3.webp?v=9d440929", "cheaty/img/s-c4.webp?v=9d440929", "cheaty/img/s-c5.webp?v=9d440929", "cheaty/img/s-d1.webp?v=9d440929", "cheaty/img/s-d2.webp?v=9d440929", "cheaty/img/s-fb.webp?v=9d440929", "cheaty/img/s-fc.webp?v=9d440929", "cheaty/img/s-sd.webp?v=9d440929", "cheaty/img/s-sg.webp?v=9d440929", "cheaty/img/s-sw.webp?v=9d440929", "cheaty/img/t-trophy.webp?v=9d440929", "cheaty/fonts/serif-700.woff2?v=9d440929", "cheaty/fonts/serif-900.woff2?v=9d440929"], "masq": ["masq/img/back.webp?v=512a8bcd", "masq/img/bg-desk.webp?v=512a8bcd", "masq/img/bg-phone.webp?v=512a8bcd", "masq/img/btn-off.webp?v=512a8bcd", "masq/img/btn-on.webp?v=512a8bcd", "masq/img/btn.webp?v=512a8bcd", "masq/img/candle.webp?v=512a8bcd", "masq/img/coin.webp?v=512a8bcd", "masq/img/coins.webp?v=512a8bcd", "masq/img/corner.webp?v=512a8bcd", "masq/img/court.webp?v=512a8bcd", "masq/img/court0.webp?v=512a8bcd", "masq/img/crown.webp?v=512a8bcd", "masq/img/divider.webp?v=512a8bcd", "masq/img/frame-crest.webp?v=512a8bcd", "masq/img/frame-on.webp?v=512a8bcd", "masq/img/front.webp?v=512a8bcd", "masq/img/g-0.webp?v=512a8bcd", "masq/img/g-1.webp?v=512a8bcd", "masq/img/g-2.webp?v=512a8bcd", "masq/img/g-3.webp?v=512a8bcd", "masq/img/g-4.webp?v=512a8bcd", "masq/img/g-5.webp?v=512a8bcd", "masq/img/g-6.webp?v=512a8bcd", "masq/img/g-7.webp?v=512a8bcd", "masq/img/h-05af5f2e39.webp?v=512a8bcd", "masq/img/h-10f9aefb94.webp?v=512a8bcd", "masq/img/h-1343e7b520.webp?v=512a8bcd", "masq/img/h-2e0c453409.webp?v=512a8bcd", "masq/img/h-375b9b7b02.webp?v=512a8bcd", "masq/img/h-4914ea0b0f.webp?v=512a8bcd", "masq/img/h-5f74349901.webp?v=512a8bcd", "masq/img/h-854a5261b3.webp?v=512a8bcd", "masq/img/h-ae4282fc2c.webp?v=512a8bcd", "masq/img/h-b1c9c9fda3.webp?v=512a8bcd", "masq/img/h-c5f32b7c56.webp?v=512a8bcd", "masq/img/h-fc96264e1b.webp?v=512a8bcd", "masq/img/i-alert.webp?v=512a8bcd", "masq/img/i-claim.webp?v=512a8bcd", "masq/img/i-menu.webp?v=512a8bcd", "masq/img/i-peek.webp?v=512a8bcd", "masq/img/i-swap.webp?v=512a8bcd", "masq/img/label.webp?v=512a8bcd", "masq/img/logo.webp?v=512a8bcd", "masq/img/m-19dcae5352.webp?v=512a8bcd", "masq/img/m-1af1600c0e.webp?v=512a8bcd", "masq/img/m-26c9518f9d.webp?v=512a8bcd", "masq/img/m-3048969518.webp?v=512a8bcd", "masq/img/m-31cd9a45d6.webp?v=512a8bcd", "masq/img/m-351b2c6093.webp?v=512a8bcd", "masq/img/m-36e45c2fdf.webp?v=512a8bcd", "masq/img/m-3f8a063d63.webp?v=512a8bcd", "masq/img/m-6415cf87ce.webp?v=512a8bcd", "masq/img/m-c584117dac.webp?v=512a8bcd", "masq/img/m-c5a2d99a35.webp?v=512a8bcd", "masq/img/m-ffbcc896f2.webp?v=512a8bcd", "masq/img/panel.webp?v=512a8bcd", "masq/img/plate.webp?v=512a8bcd", "masq/img/ribbon-crest.webp?v=512a8bcd", "masq/img/ribbon.webp?v=512a8bcd", "masq/img/seal-no.webp?v=512a8bcd", "masq/img/seal-ok.webp?v=512a8bcd", "masq/img/side.webp?v=512a8bcd", "masq/img/title-crest.webp?v=512a8bcd"], "azulx": ["azulx/img/bg-desk-dark.webp?v=b4980345", "azulx/img/bg-desk.webp?v=b4980345", "azulx/img/bg-phone-dark.webp?v=b4980345", "azulx/img/bg-phone.webp?v=b4980345", "azulx/img/btn-dis.webp?v=b4980345", "azulx/img/btn-pri.webp?v=b4980345", "azulx/img/btn-prs.webp?v=b4980345", "azulx/img/btn-sec.webp?v=b4980345", "azulx/img/corner.webp?v=b4980345", "azulx/img/d-bar.webp?v=b4980345", "azulx/img/d-chip.webp?v=b4980345", "azulx/img/d-chipg.webp?v=b4980345", "azulx/img/d-ctr.webp?v=b4980345", "azulx/img/d-dis.webp?v=b4980345", "azulx/img/d-disc.webp?v=b4980345", "azulx/img/d-floor.webp?v=b4980345", "azulx/img/d-pill.webp?v=b4980345", "azulx/img/d-pri.webp?v=b4980345", "azulx/img/d-prs.webp?v=b4980345", "azulx/img/d-rowno.webp?v=b4980345", "azulx/img/d-sec.webp?v=b4980345", "azulx/img/d-slot.webp?v=b4980345", "azulx/img/d-tag.webp?v=b4980345", "azulx/img/d-title.webp?v=b4980345", "azulx/img/d-wall.webp?v=b4980345", "azulx/img/disc.webp?v=b4980345", "azulx/img/divider.webp?v=b4980345", "azulx/img/em-0.webp?v=b4980345", "azulx/img/em-1.webp?v=b4980345", "azulx/img/em-2.webp?v=b4980345", "azulx/img/em-3.webp?v=b4980345", "azulx/img/em-4.webp?v=b4980345", "azulx/img/em-5.webp?v=b4980345", "azulx/img/em-6.webp?v=b4980345", "azulx/img/em-7.webp?v=b4980345", "azulx/img/flare-1.webp?v=b4980345", "azulx/img/flare-2.webp?v=b4980345", "azulx/img/flare-3.webp?v=b4980345", "azulx/img/floor.webp?v=b4980345", "azulx/img/fr-board.webp?v=b4980345", "azulx/img/fr-cur.webp?v=b4980345", "azulx/img/fr-panel.webp?v=b4980345", "azulx/img/i-bag.webp?v=b4980345", "azulx/img/i-glass.webp?v=b4980345", "azulx/img/i-leave.webp?v=b4980345", "azulx/img/i-lid.webp?v=b4980345", "azulx/img/i-menu.webp?v=b4980345", "azulx/img/i-rules.webp?v=b4980345", "azulx/img/i-score.webp?v=b4980345", "azulx/img/i-vol.webp?v=b4980345", "azulx/img/mark.webp?v=b4980345", "azulx/img/medal.webp?v=b4980345", "azulx/img/pip.webp?v=b4980345", "azulx/img/slot.webp?v=b4980345", "azulx/img/t0.webp?v=b4980345", "azulx/img/t1.webp?v=b4980345", "azulx/img/t2.webp?v=b4980345", "azulx/img/t3.webp?v=b4980345", "azulx/img/t4.webp?v=b4980345", "azulx/img/wall.webp?v=b4980345", "azulx/img/wreath.webp?v=b4980345", "azulx/fonts/serif-700.woff2?v=b4980345", "azulx/fonts/serif-900.woff2?v=b4980345"], "faces": ["splendor/img/merchant-0.webp?v=1348cd47", "splendor/img/merchant-1.webp?v=1348cd47", "splendor/img/merchant-2.webp?v=1348cd47", "splendor/img/merchant-3.webp?v=1348cd47", "splendor/img/player-0.webp?v=1348cd47", "splendor/img/player-1.webp?v=1348cd47", "splendor/img/player-2.webp?v=1348cd47", "splendor/img/player-3.webp?v=1348cd47", "splendor/img/player-4.webp?v=1348cd47", "splendor/img/player-5.webp?v=1348cd47", "splendor/img/player-6.webp?v=1348cd47", "splendor/img/player-7.webp?v=1348cd47"]};</script>
-<script>window.MK_VERSION="51d7fa99cd";</script>
+<script>window.MK_ASSETS={"clues": ["clues/art/axe.svg?v=22e31f13", "clues/art/back-case.svg?v=22e31f13", "clues/art/back-informant.svg?v=22e31f13", "clues/art/bow.svg?v=22e31f13", "clues/art/butcher.svg?v=22e31f13", "clues/art/candelabrum.svg?v=22e31f13", "clues/art/captain.svg?v=22e31f13", "clues/art/cellar.svg?v=22e31f13", "clues/art/cemetery.svg?v=22e31f13", "clues/art/countess.svg?v=22e31f13", "clues/art/crossbow.svg?v=22e31f13", "clues/art/dagger.svg?v=22e31f13", "clues/art/dart.svg?v=22e31f13", "clues/art/doctor.svg?v=22e31f13", "clues/art/gardener.svg?v=22e31f13", "clues/art/harbor.svg?v=22e31f13", "clues/art/housekeeper.svg?v=22e31f13", "clues/art/library.svg?v=22e31f13", "clues/art/maid.svg?v=22e31f13", "clues/art/market.svg?v=22e31f13", "clues/art/museum.svg?v=22e31f13", "clues/art/nurse.svg?v=22e31f13", "clues/art/officer.svg?v=22e31f13", "clues/art/park.svg?v=22e31f13", "clues/art/revolver.svg?v=22e31f13", "clues/art/rifle.svg?v=22e31f13", "clues/art/rope.svg?v=22e31f13", "clues/art/singer.svg?v=22e31f13", "clues/art/station.svg?v=22e31f13", "clues/art/sword.svg?v=22e31f13", "clues/art/tavern.svg?v=22e31f13", "clues/art/theater.svg?v=22e31f13", "clues/fonts/sans-400.woff?v=22e31f13", "clues/fonts/sans-700.woff?v=22e31f13", "clues/fonts/serif-700.woff?v=22e31f13", "clues/fonts/serif-900.woff?v=22e31f13"], "quacks": ["quacks/img/bag.webp?v=1793c8c1", "quacks/img/banner-blue.webp?v=1793c8c1", "quacks/img/banner-red.webp?v=1793c8c1", "quacks/img/book.webp?v=1793c8c1", "quacks/img/boom.webp?v=1793c8c1", "quacks/img/candle.webp?v=1793c8c1", "quacks/img/cap.svg?v=1793c8c1", "quacks/img/cherry.webp?v=1793c8c1", "quacks/img/chip-b.webp?v=1793c8c1", "quacks/img/chip-g.webp?v=1793c8c1", "quacks/img/chip-k.webp?v=1793c8c1", "quacks/img/chip-o.webp?v=1793c8c1", "quacks/img/chip-p.webp?v=1793c8c1", "quacks/img/chip-r.webp?v=1793c8c1", "quacks/img/chip-w.webp?v=1793c8c1", "quacks/img/chip-y.webp?v=1793c8c1", "quacks/img/coins.webp?v=1793c8c1", "quacks/img/corner.webp?v=1793c8c1", "quacks/img/dragon-fire.webp?v=1793c8c1", "quacks/img/dragon.webp?v=1793c8c1", "quacks/img/eye.webp?v=1793c8c1", "quacks/img/flame.webp?v=1793c8c1", "quacks/img/flask-empty.webp?v=1793c8c1", "quacks/img/flask.webp?v=1793c8c1", "quacks/img/fleur.webp?v=1793c8c1", "quacks/img/flourish.webp?v=1793c8c1", "quacks/img/flourish2.webp?v=1793c8c1", "quacks/img/grass.webp?v=1793c8c1", "quacks/img/hand.webp?v=1793c8c1", "quacks/img/intro.webp?v=1793c8c1", "quacks/img/margin-r.webp?v=1793c8c1", "quacks/img/margin-rb.webp?v=1793c8c1", "quacks/img/margin.webp?v=1793c8c1", "quacks/img/orn-l.webp?v=1793c8c1", "quacks/img/orn-r.webp?v=1793c8c1", "quacks/img/paper.webp?v=1793c8c1", "quacks/img/portraits/badger.webp?v=1793c8c1", "quacks/img/portraits/cat.webp?v=1793c8c1", "quacks/img/portraits/fox.webp?v=1793c8c1", "quacks/img/portraits/hare.webp?v=1793c8c1", "quacks/img/portraits/hedgehog.webp?v=1793c8c1", "quacks/img/portraits/owl.webp?v=1793c8c1", "quacks/img/pot.webp?v=1793c8c1", "quacks/img/rat.webp?v=1793c8c1", "quacks/img/ring.webp?v=1793c8c1", "quacks/img/rope.webp?v=1793c8c1", "quacks/img/ruby.webp?v=1793c8c1", "quacks/img/rule.webp?v=1793c8c1", "quacks/img/smoke.webp?v=1793c8c1", "quacks/img/spark.webp?v=1793c8c1", "quacks/img/sprig.webp?v=1793c8c1", "quacks/img/sprig2.webp?v=1793c8c1", "quacks/img/star.webp?v=1793c8c1", "quacks/img/stem.webp?v=1793c8c1", "quacks/img/vbar.webp?v=1793c8c1", "quacks/img/vine.webp?v=1793c8c1", "quacks/img/win.webp?v=1793c8c1", "quacks/fonts/num-700.woff?v=1793c8c1", "quacks/fonts/num-700i.woff?v=1793c8c1", "quacks/fonts/serif-600.woff?v=1793c8c1", "quacks/fonts/serif-700.woff?v=1793c8c1"], "splendor": ["splendor/img/card-back.webp?v=1348cd47", "splendor/img/crown.webp?v=1348cd47", "splendor/img/gem-g.webp?v=1348cd47", "splendor/img/gem-k.webp?v=1348cd47", "splendor/img/gem-r.webp?v=1348cd47", "splendor/img/gem-u.webp?v=1348cd47", "splendor/img/gem-w.webp?v=1348cd47", "splendor/img/gem-y.webp?v=1348cd47", "splendor/img/leaf-corner.webp?v=1348cd47", "splendor/img/merchant-0.webp?v=1348cd47", "splendor/img/merchant-1.webp?v=1348cd47", "splendor/img/merchant-2.webp?v=1348cd47", "splendor/img/merchant-3.webp?v=1348cd47", "splendor/img/noble-0.webp?v=1348cd47", "splendor/img/noble-1.webp?v=1348cd47", "splendor/img/noble-2.webp?v=1348cd47", "splendor/img/noble-3.webp?v=1348cd47", "splendor/img/noble-4.webp?v=1348cd47", "splendor/img/noble-5.webp?v=1348cd47", "splendor/img/noble-6.webp?v=1348cd47", "splendor/img/noble-7.webp?v=1348cd47", "splendor/img/noble-8.webp?v=1348cd47", "splendor/img/noble-9.webp?v=1348cd47", "splendor/img/player-0.webp?v=1348cd47", "splendor/img/player-1.webp?v=1348cd47", "splendor/img/player-2.webp?v=1348cd47", "splendor/img/player-3.webp?v=1348cd47", "splendor/img/player-4.webp?v=1348cd47", "splendor/img/player-5.webp?v=1348cd47", "splendor/img/player-6.webp?v=1348cd47", "splendor/img/player-7.webp?v=1348cd47", "splendor/img/scene-1-1.webp?v=1348cd47", "splendor/img/scene-1-2.webp?v=1348cd47", "splendor/img/scene-1-3.webp?v=1348cd47", "splendor/img/scene-1-4.webp?v=1348cd47", "splendor/img/scene-2-1.webp?v=1348cd47", "splendor/img/scene-2-2.webp?v=1348cd47", "splendor/img/scene-2-3.webp?v=1348cd47", "splendor/img/scene-2-4.webp?v=1348cd47", "splendor/img/scene-3-1.webp?v=1348cd47", "splendor/img/scene-3-2.webp?v=1348cd47", "splendor/img/scene-3-3.webp?v=1348cd47", "splendor/img/scene-3-4.webp?v=1348cd47", "splendor/fonts/serif-600.woff2?v=1348cd47", "splendor/fonts/serif-700.woff2?v=1348cd47"], "letter": ["letter/img/assassin-s.webp?v=ab2b48c2", "letter/img/assassin.webp?v=ab2b48c2", "letter/img/baron-s.webp?v=ab2b48c2", "letter/img/baron.webp?v=ab2b48c2", "letter/img/baroness-s.webp?v=ab2b48c2", "letter/img/baroness.webp?v=ab2b48c2", "letter/img/bishop-s.webp?v=ab2b48c2", "letter/img/bishop.webp?v=ab2b48c2", "letter/img/cardinal-s.webp?v=ab2b48c2", "letter/img/cardinal.webp?v=ab2b48c2", "letter/img/constable-s.webp?v=ab2b48c2", "letter/img/constable.webp?v=ab2b48c2", "letter/img/count-s.webp?v=ab2b48c2", "letter/img/count.webp?v=ab2b48c2", "letter/img/countess-s.webp?v=ab2b48c2", "letter/img/countess.webp?v=ab2b48c2", "letter/img/dowager-s.webp?v=ab2b48c2", "letter/img/dowager.webp?v=ab2b48c2", "letter/img/envelope.webp?v=ab2b48c2", "letter/img/envpink-back.webp?v=ab2b48c2", "letter/img/envpink-front.webp?v=ab2b48c2", "letter/img/garden.webp?v=ab2b48c2", "letter/img/guard-s.webp?v=ab2b48c2", "letter/img/guard.webp?v=ab2b48c2", "letter/img/guard2-s.webp?v=ab2b48c2", "letter/img/guard2.webp?v=ab2b48c2", "letter/img/jester-s.webp?v=ab2b48c2", "letter/img/jester.webp?v=ab2b48c2", "letter/img/king-s.webp?v=ab2b48c2", "letter/img/king.webp?v=ab2b48c2", "letter/img/maid-s.webp?v=ab2b48c2", "letter/img/maid.webp?v=ab2b48c2", "letter/img/priest-s.webp?v=ab2b48c2", "letter/img/priest.webp?v=ab2b48c2", "letter/img/prince-s.webp?v=ab2b48c2", "letter/img/prince.webp?v=ab2b48c2", "letter/img/princess-s.webp?v=ab2b48c2", "letter/img/princess.webp?v=ab2b48c2", "letter/img/rose-big.webp?v=ab2b48c2", "letter/img/rose-bud.webp?v=ab2b48c2", "letter/img/rose-corner.webp?v=ab2b48c2", "letter/img/rose-row.webp?v=ab2b48c2", "letter/img/rose.webp?v=ab2b48c2", "letter/img/seal-jester.webp?v=ab2b48c2", "letter/img/seal.webp?v=ab2b48c2", "letter/img/sheet.webp?v=ab2b48c2", "letter/img/shield.webp?v=ab2b48c2", "letter/img/sycophant-s.webp?v=ab2b48c2", "letter/img/sycophant.webp?v=ab2b48c2", "letter/fonts/serif-700.woff2?v=ab2b48c2", "letter/fonts/serif-900.woff2?v=ab2b48c2"], "fs": ["fs/img/bg-m.webp?v=ab7ed1fa", "fs/img/bg-pc.webp?v=ab7ed1fa", "fs/img/c-actress.webp?v=ab7ed1fa", "fs/img/c-blackcat.webp?v=ab7ed1fa", "fs/img/c-butler.webp?v=ab7ed1fa", "fs/img/c-captain.webp?v=ab7ed1fa", "fs/img/c-chief.webp?v=ab7ed1fa", "fs/img/c-dancer.webp?v=ab7ed1fa", "fs/img/c-decoder.webp?v=ab7ed1fa", "fs/img/c-doctor.webp?v=ab7ed1fa", "fs/img/c-driver.webp?v=ab7ed1fa", "fs/img/c-gardener.webp?v=ab7ed1fa", "fs/img/c-nightingale.webp?v=ab7ed1fa", "fs/img/c-pianist.webp?v=ab7ed1fa", "fs/img/c-postman.webp?v=ab7ed1fa", "fs/img/c-priest.webp?v=ab7ed1fa", "fs/img/c-reporter.webp?v=ab7ed1fa", "fs/img/c-shopkeeper.webp?v=ab7ed1fa", "fs/img/c-student.webp?v=ab7ed1fa", "fs/img/c-tailor.webp?v=ab7ed1fa", "fs/img/f-aid.webp?v=ab7ed1fa", "fs/img/f-back.webp?v=ab7ed1fa", "fs/img/f-burn.webp?v=ab7ed1fa", "fs/img/f-deny.webp?v=ab7ed1fa", "fs/img/f-file.webp?v=ab7ed1fa", "fs/img/f-grab.webp?v=ab7ed1fa", "fs/img/f-lock.webp?v=ab7ed1fa", "fs/img/f-peek.webp?v=ab7ed1fa", "fs/img/f-probe.webp?v=ab7ed1fa", "fs/img/f-rumor.webp?v=ab7ed1fa", "fs/img/f-skip.webp?v=ab7ed1fa", "fs/img/f-swap.webp?v=ab7ed1fa", "fs/img/p-actress.webp?v=ab7ed1fa", "fs/img/p-blackcat.webp?v=ab7ed1fa", "fs/img/p-butler.webp?v=ab7ed1fa", "fs/img/p-captain.webp?v=ab7ed1fa", "fs/img/p-chief.webp?v=ab7ed1fa", "fs/img/p-dancer.webp?v=ab7ed1fa", "fs/img/p-decoder.webp?v=ab7ed1fa", "fs/img/p-doctor.webp?v=ab7ed1fa", "fs/img/p-driver.webp?v=ab7ed1fa", "fs/img/p-gardener.webp?v=ab7ed1fa", "fs/img/p-nightingale.webp?v=ab7ed1fa", "fs/img/p-pianist.webp?v=ab7ed1fa", "fs/img/p-postman.webp?v=ab7ed1fa", "fs/img/p-priest.webp?v=ab7ed1fa", "fs/img/p-reporter.webp?v=ab7ed1fa", "fs/img/p-shopkeeper.webp?v=ab7ed1fa", "fs/img/p-student.webp?v=ab7ed1fa", "fs/img/p-tailor.webp?v=ab7ed1fa", "fs/img/title-m.webp?v=ab7ed1fa", "fs/img/title-pc.webp?v=ab7ed1fa", "fs/fonts/num.woff2?v=ab7ed1fa"], "mystery": ["mystery/img/bg-cruise.webp?v=bce542f6", "mystery/img/bg-island.webp?v=bce542f6", "mystery/img/bg-manor.webp?v=bce542f6", "mystery/img/bg-train.webp?v=bce542f6", "mystery/img/obj-O1.webp?v=bce542f6", "mystery/img/obj-O2.webp?v=bce542f6", "mystery/img/obj-O3.webp?v=bce542f6", "mystery/img/obj-O4.webp?v=bce542f6", "mystery/img/obj-Q1.webp?v=bce542f6", "mystery/img/obj-Q2.webp?v=bce542f6", "mystery/img/obj-Q3.webp?v=bce542f6", "mystery/img/obj-Q4.webp?v=bce542f6", "mystery/img/obj-V1.webp?v=bce542f6", "mystery/img/obj-V2.webp?v=bce542f6", "mystery/img/obj-V3.webp?v=bce542f6", "mystery/img/obj-V4.webp?v=bce542f6", "mystery/img/obj-Y1.webp?v=bce542f6", "mystery/img/obj-Y2.webp?v=bce542f6", "mystery/img/obj-Y3.webp?v=bce542f6", "mystery/img/obj-Y4.webp?v=bce542f6", "mystery/img/obj-Y5.webp?v=bce542f6", "mystery/img/room-C1.webp?v=bce542f6", "mystery/img/room-C2.webp?v=bce542f6", "mystery/img/room-C3.webp?v=bce542f6", "mystery/img/room-C4.webp?v=bce542f6", "mystery/img/room-C5.webp?v=bce542f6", "mystery/img/room-G.webp?v=bce542f6", "mystery/img/room-H.webp?v=bce542f6", "mystery/img/room-I1.webp?v=bce542f6", "mystery/img/room-I2.webp?v=bce542f6", "mystery/img/room-I3.webp?v=bce542f6", "mystery/img/room-I4.webp?v=bce542f6", "mystery/img/room-I5.webp?v=bce542f6", "mystery/img/room-L.webp?v=bce542f6", "mystery/img/room-S.webp?v=bce542f6", "mystery/img/room-T1.webp?v=bce542f6", "mystery/img/room-T2.webp?v=bce542f6", "mystery/img/room-T3.webp?v=bce542f6", "mystery/img/room-T4.webp?v=bce542f6", "mystery/img/room-T5.webp?v=bce542f6", "mystery/img/scene-cruise.webp?v=bce542f6", "mystery/img/scene-island.webp?v=bce542f6", "mystery/img/who-A-s.webp?v=bce542f6", "mystery/img/who-A.webp?v=bce542f6", "mystery/img/who-B-s.webp?v=bce542f6", "mystery/img/who-B.webp?v=bce542f6", "mystery/img/who-C-s.webp?v=bce542f6", "mystery/img/who-C.webp?v=bce542f6", "mystery/img/who-D-s.webp?v=bce542f6", "mystery/img/who-D.webp?v=bce542f6", "mystery/img/who-K1-s.webp?v=bce542f6", "mystery/img/who-K1.webp?v=bce542f6", "mystery/img/who-K2-s.webp?v=bce542f6", "mystery/img/who-K2.webp?v=bce542f6", "mystery/img/who-K3-s.webp?v=bce542f6", "mystery/img/who-K3.webp?v=bce542f6", "mystery/img/who-K4-s.webp?v=bce542f6", "mystery/img/who-K4.webp?v=bce542f6", "mystery/img/who-N1-s.webp?v=bce542f6", "mystery/img/who-N1.webp?v=bce542f6", "mystery/img/who-N2-s.webp?v=bce542f6", "mystery/img/who-N2.webp?v=bce542f6", "mystery/img/who-N3-s.webp?v=bce542f6", "mystery/img/who-N3.webp?v=bce542f6", "mystery/img/who-N4-s.webp?v=bce542f6", "mystery/img/who-N4.webp?v=bce542f6", "mystery/img/who-N5-s.webp?v=bce542f6", "mystery/img/who-N5.webp?v=bce542f6", "mystery/img/who-P1-s.webp?v=bce542f6", "mystery/img/who-P1.webp?v=bce542f6", "mystery/img/who-P2-s.webp?v=bce542f6", "mystery/img/who-P2.webp?v=bce542f6", "mystery/img/who-P3-s.webp?v=bce542f6", "mystery/img/who-P3.webp?v=bce542f6", "mystery/img/who-P4-s.webp?v=bce542f6", "mystery/img/who-P4.webp?v=bce542f6", "mystery/fonts/serif-700.woff2?v=bce542f6", "mystery/fonts/serif-900.woff2?v=bce542f6"], "cheaty": ["cheaty/img/arena.webp?v=9d440929", "cheaty/img/f-0.webp?v=9d440929", "cheaty/img/f-1.webp?v=9d440929", "cheaty/img/f-2.webp?v=9d440929", "cheaty/img/f-3.webp?v=9d440929", "cheaty/img/f-4.webp?v=9d440929", "cheaty/img/f-5.webp?v=9d440929", "cheaty/img/f-6.webp?v=9d440929", "cheaty/img/f-7.webp?v=9d440929", "cheaty/img/f-8.webp?v=9d440929", "cheaty/img/f-9.webp?v=9d440929", "cheaty/img/j-0.webp?v=9d440929", "cheaty/img/j-1.webp?v=9d440929", "cheaty/img/j-2.webp?v=9d440929", "cheaty/img/j-3.webp?v=9d440929", "cheaty/img/j-4.webp?v=9d440929", "cheaty/img/j-5.webp?v=9d440929", "cheaty/img/j-6.webp?v=9d440929", "cheaty/img/j-7.webp?v=9d440929", "cheaty/img/o-back.webp?v=9d440929", "cheaty/img/o-chip.webp?v=9d440929", "cheaty/img/o-coin.webp?v=9d440929", "cheaty/img/o-coins.webp?v=9d440929", "cheaty/img/p-0.webp?v=9d440929", "cheaty/img/p-1.webp?v=9d440929", "cheaty/img/p-2.webp?v=9d440929", "cheaty/img/p-3.webp?v=9d440929", "cheaty/img/p-4.webp?v=9d440929", "cheaty/img/p-5.webp?v=9d440929", "cheaty/img/p-6.webp?v=9d440929", "cheaty/img/p-7.webp?v=9d440929", "cheaty/img/s-b0.webp?v=9d440929", "cheaty/img/s-b2.webp?v=9d440929", "cheaty/img/s-b3.webp?v=9d440929", "cheaty/img/s-b4.webp?v=9d440929", "cheaty/img/s-b5.webp?v=9d440929", "cheaty/img/s-c2.webp?v=9d440929", "cheaty/img/s-c3.webp?v=9d440929", "cheaty/img/s-c4.webp?v=9d440929", "cheaty/img/s-c5.webp?v=9d440929", "cheaty/img/s-d1.webp?v=9d440929", "cheaty/img/s-d2.webp?v=9d440929", "cheaty/img/s-fb.webp?v=9d440929", "cheaty/img/s-fc.webp?v=9d440929", "cheaty/img/s-sd.webp?v=9d440929", "cheaty/img/s-sg.webp?v=9d440929", "cheaty/img/s-sw.webp?v=9d440929", "cheaty/img/t-trophy.webp?v=9d440929", "cheaty/fonts/serif-700.woff2?v=9d440929", "cheaty/fonts/serif-900.woff2?v=9d440929"], "masq": ["masq/img/back.webp?v=512a8bcd", "masq/img/bg-desk.webp?v=512a8bcd", "masq/img/bg-phone.webp?v=512a8bcd", "masq/img/btn-off.webp?v=512a8bcd", "masq/img/btn-on.webp?v=512a8bcd", "masq/img/btn.webp?v=512a8bcd", "masq/img/candle.webp?v=512a8bcd", "masq/img/coin.webp?v=512a8bcd", "masq/img/coins.webp?v=512a8bcd", "masq/img/corner.webp?v=512a8bcd", "masq/img/court.webp?v=512a8bcd", "masq/img/court0.webp?v=512a8bcd", "masq/img/crown.webp?v=512a8bcd", "masq/img/divider.webp?v=512a8bcd", "masq/img/frame-crest.webp?v=512a8bcd", "masq/img/frame-on.webp?v=512a8bcd", "masq/img/front.webp?v=512a8bcd", "masq/img/g-0.webp?v=512a8bcd", "masq/img/g-1.webp?v=512a8bcd", "masq/img/g-2.webp?v=512a8bcd", "masq/img/g-3.webp?v=512a8bcd", "masq/img/g-4.webp?v=512a8bcd", "masq/img/g-5.webp?v=512a8bcd", "masq/img/g-6.webp?v=512a8bcd", "masq/img/g-7.webp?v=512a8bcd", "masq/img/h-05af5f2e39.webp?v=512a8bcd", "masq/img/h-10f9aefb94.webp?v=512a8bcd", "masq/img/h-1343e7b520.webp?v=512a8bcd", "masq/img/h-2e0c453409.webp?v=512a8bcd", "masq/img/h-375b9b7b02.webp?v=512a8bcd", "masq/img/h-4914ea0b0f.webp?v=512a8bcd", "masq/img/h-5f74349901.webp?v=512a8bcd", "masq/img/h-854a5261b3.webp?v=512a8bcd", "masq/img/h-ae4282fc2c.webp?v=512a8bcd", "masq/img/h-b1c9c9fda3.webp?v=512a8bcd", "masq/img/h-c5f32b7c56.webp?v=512a8bcd", "masq/img/h-fc96264e1b.webp?v=512a8bcd", "masq/img/i-alert.webp?v=512a8bcd", "masq/img/i-claim.webp?v=512a8bcd", "masq/img/i-menu.webp?v=512a8bcd", "masq/img/i-peek.webp?v=512a8bcd", "masq/img/i-swap.webp?v=512a8bcd", "masq/img/label.webp?v=512a8bcd", "masq/img/logo.webp?v=512a8bcd", "masq/img/m-19dcae5352.webp?v=512a8bcd", "masq/img/m-1af1600c0e.webp?v=512a8bcd", "masq/img/m-26c9518f9d.webp?v=512a8bcd", "masq/img/m-3048969518.webp?v=512a8bcd", "masq/img/m-31cd9a45d6.webp?v=512a8bcd", "masq/img/m-351b2c6093.webp?v=512a8bcd", "masq/img/m-36e45c2fdf.webp?v=512a8bcd", "masq/img/m-3f8a063d63.webp?v=512a8bcd", "masq/img/m-6415cf87ce.webp?v=512a8bcd", "masq/img/m-c584117dac.webp?v=512a8bcd", "masq/img/m-c5a2d99a35.webp?v=512a8bcd", "masq/img/m-ffbcc896f2.webp?v=512a8bcd", "masq/img/panel.webp?v=512a8bcd", "masq/img/plate.webp?v=512a8bcd", "masq/img/ribbon-crest.webp?v=512a8bcd", "masq/img/ribbon.webp?v=512a8bcd", "masq/img/seal-no.webp?v=512a8bcd", "masq/img/seal-ok.webp?v=512a8bcd", "masq/img/side.webp?v=512a8bcd", "masq/img/title-crest.webp?v=512a8bcd"], "azulx": ["azulx/img/bg-desk-dark.webp?v=b4980345", "azulx/img/bg-desk.webp?v=b4980345", "azulx/img/bg-phone-dark.webp?v=b4980345", "azulx/img/bg-phone.webp?v=b4980345", "azulx/img/btn-dis.webp?v=b4980345", "azulx/img/btn-pri.webp?v=b4980345", "azulx/img/btn-prs.webp?v=b4980345", "azulx/img/btn-sec.webp?v=b4980345", "azulx/img/corner.webp?v=b4980345", "azulx/img/d-bar.webp?v=b4980345", "azulx/img/d-chip.webp?v=b4980345", "azulx/img/d-chipg.webp?v=b4980345", "azulx/img/d-ctr.webp?v=b4980345", "azulx/img/d-dis.webp?v=b4980345", "azulx/img/d-disc.webp?v=b4980345", "azulx/img/d-floor.webp?v=b4980345", "azulx/img/d-pill.webp?v=b4980345", "azulx/img/d-pri.webp?v=b4980345", "azulx/img/d-prs.webp?v=b4980345", "azulx/img/d-rowno.webp?v=b4980345", "azulx/img/d-sec.webp?v=b4980345", "azulx/img/d-slot.webp?v=b4980345", "azulx/img/d-tag.webp?v=b4980345", "azulx/img/d-title.webp?v=b4980345", "azulx/img/d-wall.webp?v=b4980345", "azulx/img/disc.webp?v=b4980345", "azulx/img/divider.webp?v=b4980345", "azulx/img/em-0.webp?v=b4980345", "azulx/img/em-1.webp?v=b4980345", "azulx/img/em-2.webp?v=b4980345", "azulx/img/em-3.webp?v=b4980345", "azulx/img/em-4.webp?v=b4980345", "azulx/img/em-5.webp?v=b4980345", "azulx/img/em-6.webp?v=b4980345", "azulx/img/em-7.webp?v=b4980345", "azulx/img/flare-1.webp?v=b4980345", "azulx/img/flare-2.webp?v=b4980345", "azulx/img/flare-3.webp?v=b4980345", "azulx/img/floor.webp?v=b4980345", "azulx/img/fr-board.webp?v=b4980345", "azulx/img/fr-cur.webp?v=b4980345", "azulx/img/fr-panel.webp?v=b4980345", "azulx/img/i-bag.webp?v=b4980345", "azulx/img/i-glass.webp?v=b4980345", "azulx/img/i-leave.webp?v=b4980345", "azulx/img/i-lid.webp?v=b4980345", "azulx/img/i-menu.webp?v=b4980345", "azulx/img/i-rules.webp?v=b4980345", "azulx/img/i-score.webp?v=b4980345", "azulx/img/i-vol.webp?v=b4980345", "azulx/img/mark.webp?v=b4980345", "azulx/img/medal.webp?v=b4980345", "azulx/img/pip.webp?v=b4980345", "azulx/img/slot.webp?v=b4980345", "azulx/img/t0.webp?v=b4980345", "azulx/img/t1.webp?v=b4980345", "azulx/img/t2.webp?v=b4980345", "azulx/img/t3.webp?v=b4980345", "azulx/img/t4.webp?v=b4980345", "azulx/img/wall.webp?v=b4980345", "azulx/img/wreath.webp?v=b4980345", "azulx/fonts/serif-700.woff2?v=b4980345", "azulx/fonts/serif-900.woff2?v=b4980345"], "modernart": ["modernart/img/b-a0.webp?v=7b5f05bf", "modernart/img/b-a1.webp?v=7b5f05bf", "modernart/img/b-a2.webp?v=7b5f05bf", "modernart/img/b-a3.webp?v=7b5f05bf", "modernart/img/b-a4.webp?v=7b5f05bf", "modernart/img/b-host.webp?v=7b5f05bf", "modernart/img/b-p0.webp?v=7b5f05bf", "modernart/img/b-p1.webp?v=7b5f05bf", "modernart/img/b-p2.webp?v=7b5f05bf", "modernart/img/b-p3.webp?v=7b5f05bf", "modernart/img/b-p4.webp?v=7b5f05bf", "modernart/img/b-p5.webp?v=7b5f05bf", "modernart/img/b-p6.webp?v=7b5f05bf", "modernart/img/b-p7.webp?v=7b5f05bf", "modernart/img/bag.webp?v=7b5f05bf", "modernart/img/bg-desk.webp?v=7b5f05bf", "modernart/img/bg-intro.webp?v=7b5f05bf", "modernart/img/bg-phone.webp?v=7b5f05bf", "modernart/img/bg-wall.webp?v=7b5f05bf", "modernart/img/bg-window.webp?v=7b5f05bf", "modernart/img/board.webp?v=7b5f05bf", "modernart/img/btn-off.webp?v=7b5f05bf", "modernart/img/btn-on.webp?v=7b5f05bf", "modernart/img/btn-red.webp?v=7b5f05bf", "modernart/img/btn.webp?v=7b5f05bf", "modernart/img/btn2-on.webp?v=7b5f05bf", "modernart/img/btn2.webp?v=7b5f05bf", "modernart/img/c-a0.webp?v=7b5f05bf", "modernart/img/c-a1.webp?v=7b5f05bf", "modernart/img/c-a2.webp?v=7b5f05bf", "modernart/img/c-a3.webp?v=7b5f05bf", "modernart/img/c-a4.webp?v=7b5f05bf", "modernart/img/c-host.webp?v=7b5f05bf", "modernart/img/c-p0.webp?v=7b5f05bf", "modernart/img/c-p1.webp?v=7b5f05bf", "modernart/img/c-p2.webp?v=7b5f05bf", "modernart/img/c-p3.webp?v=7b5f05bf", "modernart/img/c-p4.webp?v=7b5f05bf", "modernart/img/c-p5.webp?v=7b5f05bf", "modernart/img/c-p6.webp?v=7b5f05bf", "modernart/img/c-p7.webp?v=7b5f05bf", "modernart/img/cash.webp?v=7b5f05bf", "modernart/img/cup.webp?v=7b5f05bf", "modernart/img/easel-base.webp?v=7b5f05bf", "modernart/img/easel-top.webp?v=7b5f05bf", "modernart/img/easel-wide.webp?v=7b5f05bf", "modernart/img/edge-in.webp?v=7b5f05bf", "modernart/img/edge.webp?v=7b5f05bf", "modernart/img/field.webp?v=7b5f05bf", "modernart/img/frame.webp?v=7b5f05bf", "modernart/img/gavel.webp?v=7b5f05bf", "modernart/img/lamp.webp?v=7b5f05bf", "modernart/img/m-1.webp?v=7b5f05bf", "modernart/img/m-2.webp?v=7b5f05bf", "modernart/img/m-3.webp?v=7b5f05bf", "modernart/img/panel.webp?v=7b5f05bf", "modernart/img/plate-on.webp?v=7b5f05bf", "modernart/img/plate.webp?v=7b5f05bf", "modernart/img/post.webp?v=7b5f05bf", "modernart/img/still.webp?v=7b5f05bf", "modernart/img/t-double.webp?v=7b5f05bf", "modernart/img/t-fixed.webp?v=7b5f05bf", "modernart/img/t-once.webp?v=7b5f05bf", "modernart/img/t-open.webp?v=7b5f05bf", "modernart/img/t-sealed.webp?v=7b5f05bf", "modernart/img/table.webp?v=7b5f05bf", "modernart/img/title.webp?v=7b5f05bf", "modernart/fonts/serif-700.woff2?v=7b5f05bf", "modernart/fonts/serif-900.woff2?v=7b5f05bf"], "faces": ["splendor/img/merchant-0.webp?v=1348cd47", "splendor/img/merchant-1.webp?v=1348cd47", "splendor/img/merchant-2.webp?v=1348cd47", "splendor/img/merchant-3.webp?v=1348cd47", "splendor/img/player-0.webp?v=1348cd47", "splendor/img/player-1.webp?v=1348cd47", "splendor/img/player-2.webp?v=1348cd47", "splendor/img/player-3.webp?v=1348cd47", "splendor/img/player-4.webp?v=1348cd47", "splendor/img/player-5.webp?v=1348cd47", "splendor/img/player-6.webp?v=1348cd47", "splendor/img/player-7.webp?v=1348cd47"]};</script>
+<script>window.MK_VERSION="e9c813f8e0";</script>
 </head>
 <body>
 <div id="app" class="wrap"></div>
@@ -16949,9 +17132,9 @@ var MK_END_UI = (function () {
   var ARTISTS = [
     { n: "藍汐", s: "海浪", c: 12 },
     { n: "赤焰", s: "幾何", c: 13 },
-    { n: "金砂", s: "點彩", c: 14 },
-    { n: "翠林", s: "線條", c: 15 },
-    { n: "紫霧", s: "光暈", c: 16 },
+    { n: "金砂", s: "拼貼", c: 14 },
+    { n: "翠林", s: "新表現", c: 15 },
+    { n: "紫霧", s: "塗鴉", c: 16 },
   ];
   var TYPES = { open: "公開喊價", once: "輪流出價", sealed: "暗標", fixed: "定價", double: "雙拍" };
   var MIX = [
@@ -17232,11 +17415,11 @@ var MK_END_UI = (function () {
       ms.order.forEach(function (p) {
         var got = 0;
         ms.bought[p].forEach(function (c) { got += value[c.a]; });
-        sales[p] = { n: ms.bought[p].length, got: got, cards: ms.bought[p].map(function (c) { return c.a; }) };
+        sales[p] = { n: ms.bought[p].length, got: got, cards: ms.bought[p].map(function (c) { return c.a; }), art: ms.bought[p].map(function (c) { return { a: c.a, v: c.v }; }) }; // art：賣掉的是哪幾幅（買到的畫本來就公開），結算畫面用
         ms.money[p] += got;
         ms.bought[p] = [];
       });
-      ms.lastScore = { round: r, cnt: ms.cnt.slice(), top: top, value: value, sales: sales, unsold: (unsold || []).map(function (c) { return c.a; }) };
+      ms.lastScore = { round: r, cnt: ms.cnt.slice(), top: top, value: value, sales: sales, unsold: (unsold || []).map(function (c) { return c.a; }), unsoldArt: (unsold || []).map(function (c) { return { a: c.a, v: c.v }; }) };
       this.say(room, "第 " + r + " 回合結算：" + top.map(function (a, i) { return self.an(a) + " 第 " + (i + 1) + " 名（每幅 " + value[a] + " 萬）"; }).join("、"));
       ms.auc = null; ms.dbl = null; ms.result = null;
       ms.k = (this.idx(ms, ender) + 1) % ms.order.length;
@@ -26168,7 +26351,7 @@ window.MQ_ART = {
     if (S.hostId !== S.me) return '<p class="muted">等房主決定：再玩一次，或回房間換一款</p>';
     return '<div class="end-btns"><button class="btn primary" data-a="again">' + GI("again", "bi") + '再玩一次' + esc(MODE_NAME[S.mode]) + '</button><button class="btn cyan" data-a="restart">' + GI("tent", "bi") + '回房間換遊戲</button></div>';
   }
-  // 有自己全螢幕畫面的遊戲（魔女的佳釀 src/brew/view.js、出包魔法師 src/abraca/view.js、13道線索 src/clues/view.js、古堡庸醫 src/quacks/view.js、情書 src/letter/view.js、詐賭巫師 src/cheaty/view.js）：從開場到結束都由它接手，不畫共用的外框
+  // 有自己全螢幕畫面的遊戲（魔女的佳釀 src/brew/view.js、出包魔法師 src/abraca/view.js、13道線索 src/clues/view.js、古堡庸醫 src/quacks/view.js、情書 src/letter/view.js、詐賭巫師 src/cheaty/view.js、現代藝術 src/modernart/view.js）：從開場到結束都由它接手，不畫共用的外框
   function fullView() { var v = S && (S.status === "playing" || S.status === "ended") && S.party && window.MK_VIEWS && MK_VIEWS[S.party.kind]; return v && v.full && v.full(S.party) ? v : null; }
   // 整頁畫面有自己的樣式時（skin，例如出包魔法師的 wz-on）：畫面打開才掛上 class，離開就拿掉；選到那款遊戲就先載圖
   var skinNow = "";
@@ -28927,7 +29110,7 @@ window.MQ_ART = {
 })();
 
 ;
-// 娛樂聚寶盆：現代藝術、我是大老闆的遊戲畫面（主程式 app.js 透過 MK_VIEWS 呼叫）
+// 娛樂聚寶盆：我是大老闆的遊戲畫面（主程式 app.js 透過 MK_VIEWS 呼叫）。現代藝術有自己的整頁畫面，在 src/modernart/view.js
 (function () {
   var U = window.MK_UI, V = (window.MK_VIEWS = window.MK_VIEWS || {});
   var esc = U.esc, GI = U.GI;
@@ -28951,212 +29134,6 @@ window.MQ_ART = {
     if (a === "introOpen") { intro.open = true; rr(); return true; }
     return false;
   }
-  // 固定亂數：同一幅畫每次畫出來都一樣
-  function rng(seed) { var s = seed >>> 0 || 1; return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
-
-  // ═════════ 現代藝術 ═════════
-  var MA_COL = ["#3d8bff", "#ff4e4e", "#ffc93c", "#2fd47a", "#b06bff"];
-  var MA_TIC = { open: "e-megaphone", once: "e-raise", sealed: "e-letter", fixed: "e-tag", double: "e-frames" };
-  var MA_TIP = {
-    open: "大家（拍賣人也可以）隨時喊價，喊價後 8 秒內沒人更高就成交",
-    once: "從拍賣人左手邊開始，每人只能出一次價或不出，拍賣人最後",
-    sealed: "每個人偷偷寫一個價錢，同時打開，最高的人買下（同價時拍賣人優先，再來是他左手邊最近的人）",
-    fixed: "拍賣人先定一個價錢，從他左手邊開始問要不要買；都沒人買，拍賣人自己用這個價錢買",
-    double: "再拿一幅同一位畫家的畫，兩幅一起用第二幅的方式拍賣；不拿就往下問",
-  };
-  var artCache = {};
-  // 五位畫家各自的畫風（原創）：海浪、幾何、點彩、線條、光暈
-  function maArt(a, v) {
-    var key = a + ":" + v;
-    if (artCache[key]) return artCache[key];
-    var R = rng(a * 977 + v * 131 + 7), h = "", i;
-    var r = function (lo, hi) { return lo + R() * (hi - lo); };
-    var id = "ma" + a + "_" + v;
-    if (a === 0) {
-      h += '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + ["#0b2a6b", "#123d8f", "#0a1f4f"][v % 3] + '"/><stop offset="1" stop-color="#5fd0ff"/></linearGradient></defs><rect width="60" height="80" fill="url(#' + id + ')"/>';
-      h += '<circle cx="' + r(12, 48) + '" cy="' + r(10, 24) + '" r="' + r(5, 9) + '" fill="#fff4c2" opacity=".85"/>';
-      var cols = ["#9fe6ff", "#2f7dff", "#0b4fd0", "#e8fbff", "#1b3a8a"];
-      for (i = 0; i < 4; i++) {
-        var y = 34 + i * 11 + r(-3, 3), amp = r(3, 8), ph = r(0, 20);
-        h += '<path d="M-5 ' + y + " Q" + (5 + ph) + " " + (y - amp) + " " + (20 + ph / 2) + " " + y + " T" + (50 + ph / 3) + " " + y + " T70 " + y + ' V80 H-5 Z" fill="' + cols[(i + v) % 5] + '" opacity="' + (0.55 + i * 0.12).toFixed(2) + '"/>';
-      }
-    } else if (a === 1) {
-      h += '<rect width="60" height="80" fill="' + ["#2a0a12", "#1d0a1f", "#33100c"][v % 3] + '"/>';
-      var rc = ["#ff4e4e", "#ff8a2a", "#ffd23c", "#ff2f6d", "#fff1e0", "#7a0a1c"];
-      for (i = 0; i < 7; i++) {
-        var cx = r(4, 56), cy = r(6, 74), s = r(8, 22), c = rc[Math.floor(r(0, 6))], rot = Math.round(r(0, 90));
-        h += R() < 0.5 ? '<rect x="' + (cx - s / 2).toFixed(1) + '" y="' + (cy - s / 2).toFixed(1) + '" width="' + s.toFixed(1) + '" height="' + (s * r(0.4, 1.2)).toFixed(1) + '" fill="' + c + '" opacity=".88" transform="rotate(' + rot + " " + cx.toFixed(1) + " " + cy.toFixed(1) + ')"/>' :
-          '<path d="M' + cx.toFixed(1) + " " + (cy - s / 2).toFixed(1) + " L" + (cx + s / 2).toFixed(1) + " " + (cy + s / 2).toFixed(1) + " L" + (cx - s / 2).toFixed(1) + " " + (cy + s / 2).toFixed(1) + ' Z" fill="' + c + '" opacity=".9" transform="rotate(' + rot + " " + cx.toFixed(1) + " " + cy.toFixed(1) + ')"/>';
-      }
-      h += '<path d="M0 ' + r(20, 60).toFixed(1) + " L60 " + r(20, 60).toFixed(1) + '" stroke="#fff1e0" stroke-width="1.6"/>';
-    } else if (a === 2) {
-      h += '<rect width="60" height="80" fill="' + ["#121633", "#1a1230", "#0f1d2a"][v % 3] + '"/>';
-      var gc = ["#ffe9a0", "#ffc93c", "#e09a00", "#fff7d6", "#ff9f40"], ox = r(20, 40), oy = r(25, 55);
-      for (i = 0; i < 70; i++) {
-        var ang = i * 2.399 + v, dist = Math.sqrt(i) * 4.2, x = ox + Math.cos(ang) * dist, y2 = oy + Math.sin(ang) * dist * 1.25;
-        if (x < -2 || x > 62 || y2 < -2 || y2 > 82) continue;
-        h += '<circle cx="' + x.toFixed(1) + '" cy="' + y2.toFixed(1) + '" r="' + (2.6 - i / 40).toFixed(2) + '" fill="' + gc[i % 5] + '"/>';
-      }
-    } else if (a === 3) {
-      h += '<rect width="60" height="80" fill="' + ["#f4efe0", "#eef2e2", "#f6ead8"][v % 3] + '"/><rect y="62" width="60" height="18" fill="#cfe7c0"/>';
-      var gcol = ["#0b7d45", "#2fd47a", "#145c3a", "#7ad19a", "#3a8f4f"];
-      for (i = 0; i < 9; i++) {
-        var x3 = 4 + i * 6.5 + r(-1.5, 1.5), top = r(8, 40), w = r(1.6, 3.2), bend = r(-6, 6);
-        h += '<path d="M' + x3.toFixed(1) + " 80 Q" + (x3 + bend).toFixed(1) + " " + ((80 + top) / 2).toFixed(1) + " " + (x3 + bend / 2).toFixed(1) + " " + top.toFixed(1) + '" stroke="' + gcol[(i + v) % 5] + '" stroke-width="' + w.toFixed(1) + '" fill="none" stroke-linecap="round"/>';
-        if (R() < 0.6) h += '<ellipse cx="' + (x3 + bend / 2 + 3).toFixed(1) + '" cy="' + (top + r(4, 16)).toFixed(1) + '" rx="3.6" ry="1.4" fill="' + gcol[(i + 2) % 5] + '" transform="rotate(-30 ' + (x3 + bend / 2 + 3).toFixed(1) + " " + (top + 8).toFixed(1) + ')"/>';
-      }
-    } else {
-      h += '<defs><radialGradient id="' + id + '" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#5a2a9a"/><stop offset="1" stop-color="#160a2e"/></radialGradient></defs><rect width="60" height="80" fill="url(#' + id + ')"/>';
-      var pc = ["#ff4fbf", "#b06bff", "#3ef2ff", "#ffd6f5", "#7a5cff"];
-      for (i = 0; i < 6; i++) h += '<circle cx="' + r(6, 54).toFixed(1) + '" cy="' + r(8, 72).toFixed(1) + '" r="' + r(8, 20).toFixed(1) + '" fill="' + pc[(i + v) % 5] + '" opacity="' + r(0.25, 0.55).toFixed(2) + '"/>';
-      h += '<circle cx="' + r(15, 45).toFixed(1) + '" cy="' + r(20, 60).toFixed(1) + '" r="3" fill="#fff" opacity=".9"/>';
-    }
-    artCache[key] = '<svg class="ma-art" viewBox="0 0 60 80" preserveAspectRatio="xMidYMid slice">' + h + "</svg>";
-    return artCache[key];
-  }
-  function maCard(P, c, opts) {
-    opts = opts || {};
-    return '<span class="ma-card' + (opts.sel ? " sel" : "") + (opts.dim ? " dim" : "") + (opts.big ? " big" : "") + '" style="--ac:' + MA_COL[c.a] + '"' + (opts.attr || "") + ">" + maArt(c.a, c.v) +
-      '<span class="ma-cl"><b>' + esc(P.artists[c.a].n) + "</b>" + (c.t ? "<small>" + GI(MA_TIC[c.t], "e") + esc(P.types[c.t]) + "</small>" : "") + "</span></span>";
-  }
-  function maMini(c) { return '<span class="ma-mini" style="--ac:' + MA_COL[c.a] + '">' + maArt(c.a, c.v) + "</span>"; }
-  var ma = { key: null, sel: null, amt: 1, akey: null };
-  function maAmtBox(P, min, max, label) {
-    if (ma.amt < min) ma.amt = min;
-    if (ma.amt > max) ma.amt = max;
-    var q = function (d) { return '<button class="btn ghost small" data-a="x.amt" data-v="' + d + '"' + (ma.amt + d < min || ma.amt + d > max ? " disabled" : "") + ">" + (d > 0 ? "+" : "") + d + "</button>"; };
-    return '<div class="ma-amt"><div class="ma-ar">' + q(-5) + q(-1) + '<span class="ma-av"><b>' + ma.amt + "</b><small>萬</small></span>" + q(1) + q(5) + "</div>" +
-      '<div class="ma-ar">' + q(10) + '<button class="btn ghost small" data-a="x.amtMax"' + (ma.amt >= max ? " disabled" : "") + ">全部 " + max + "</button></div>" + (label ? '<small class="muted">' + label + "</small>" : "") + "</div>";
-  }
-  V.modernart = {
-    reset: function () { ma = { key: null, sel: null, amt: 1, akey: null }; },
-    view: function (P) {
-      var h = "", M = me(), A = P.auc, mine = P.step === "play" && P.turn === M, money = P.money == null ? 0 : P.money;
-      var key = P.step + "|" + P.turn + "|" + P.round + "|" + (A ? A.seq : "") + "|" + (P.dbl ? P.dbl.who : "");
-      if (key !== ma.key) { ma.key = key; ma.sel = null; }
-      // 出價框：有新的最高價就從「最高價＋1」開始
-      var akey = A ? A.seq + "|" + (A.high ? A.high.amt : 0) + "|" + A.qi + "|" + P.step : "";
-      if (akey !== ma.akey) { ma.akey = akey; ma.amt = A && A.high ? A.high.amt + 1 : Math.min(money, 10) || 1; }
-      var head = P.step === "over" ? "遊戲結束" : P.step === "score" ? "第 " + P.round + " 回合結算" :
-        P.step === "play" ? (mine ? "輪到你：選一幅畫拿出來拍賣" : "輪到 " + nm(P, P.turn) + " 拿畫出來拍賣") :
-        P.step === "dbl" ? (P.dbl.who === M ? "雙拍：要不要加一幅" + esc(P.artists[P.dbl.first.a].n) + "的畫？" : "雙拍：等 " + nm(P, P.dbl.who) + " 決定要不要加畫") :
-        P.step === "fixset" ? (A.seller === M ? "定價拍賣：你要賣多少錢？" : "等 " + nm(P, A.seller) + " 定價") :
-        A ? (A.seller === M ? "你的畫正在拍賣（" + esc(P.types[A.type]) + "）" : nm(P, A.seller) + " 的畫正在拍賣（" + esc(P.types[A.type]) + "）") : "";
-      h += '<div class="head">' + head + "</div>";
-      if (P.last) h += '<div class="desc">' + esc(P.last.text) + "</div>";
-      h += U.timerBar();
-      // 畫家行情：這回合拿出幾幅、以前回合拿到的獎勵
-      h += '<div class="ma-board">' + P.artists.map(function (ar, a) {
-        var dots = ""; for (var k = 0; k < 5; k++) dots += '<i class="' + (k < P.cnt[a] ? "on" : "") + '"></i>';
-        var cum = P.vals[a].reduce(function (s, x) { return s + x; }, 0);
-        return '<div class="ma-col" style="--ac:' + MA_COL[a] + '"><b>' + esc(ar.n) + "</b><small>" + esc(ar.s) + '</small><span class="ma-dots">' + dots + '</span><span class="ma-vals">' +
-          P.vals[a].map(function (v, r) { return r < P.round - (P.step === "score" || P.step === "over" ? 0 : 1) ? '<em class="' + (v ? "" : "z") + '">' + (v || "–") + "</em>" : ""; }).join("") + "</span>" +
-          '<small class="ma-cum">' + (cum ? "累積 " + cum : "還沒得獎") + "</small></div>";
-      }).join("") + "</div>";
-      h += '<p class="ma-note">圓點是這回合拿出來的幅數（第五幅出現回合就結束）。回合結束時前三名的畫家每幅值 30／20／10 萬，再加上以前回合得過的獎勵。</p>';
-      // 拍賣台
-      if (A || P.dbl) h += this.stage(P, A, money);
-      if (P.step === "score" && P.lastScore) h += this.score(P);
-      // 我的錢和手上的畫
-      if (P.money != null) {
-        var H = P.hand.slice().sort(function (x, y) { return x.a - y.a || x.t.localeCompare(y.t); });
-        h += '<div class="ma-me"><div class="ma-mh"><b>我的畫</b><span class="ma-money">' + GI("e-coin", "e") + money + "<small> 萬</small></span></div>";
-        if (mine && ma.sel) {
-          var sc = P.hand.find(function (c) { return c.id === ma.sel; });
-          if (sc) h += '<div class="ma-pick">' + maCard(P, sc, { big: true }) + '<div class="ma-pt"><b>' + GI(MA_TIC[sc.t], "e") + esc(P.types[sc.t]) + "</b><p>" + MA_TIP[sc.t] + "</p>" +
-            (P.cnt[sc.a] >= 4 ? '<p class="warn">這是' + esc(P.artists[sc.a].n) + "的第五幅：拿出來回合就結束，不會拍賣。</p>" : "") +
-            '<div class="row">' + btn("play", P.cnt[sc.a] >= 4 ? "拿出來（結束回合）" : "拍賣這幅", sc.id, "primary") + btn("unsel", "再想想", null, "ghost") + "</div></div></div>";
-        }
-        if (mine && !ma.sel) h += '<p class="hint">點一幅畫，看看它用哪種方式拍賣，再按「拍賣這幅」。</p>';
-        var dblMe = P.step === "dbl" && P.dbl.who === M;
-        h += '<div class="ma-hand">' + (H.length ? H.map(function (c) {
-          var can = mine || (dblMe && c.a === P.dbl.first.a && c.t !== "double");
-          return maCard(P, c, { sel: ma.sel === c.id, dim: (mine || dblMe) && !can, attr: can ? ' data-a="x.' + (dblMe ? "addPick" : "pick") + '" data-v="' + c.id + '"' : "" });
-        }).join("") : '<small class="muted">手上沒有畫了</small>') + "</div></div>";
-      }
-      // 每個人
-      h += '<div class="ma-pls">' + P.order.map(function (p) {
-        var X = P.players[p];
-        return '<div class="ma-pl' + (P.turn === p ? " turn" : "") + (A && A.seller === p ? " seller" : "") + '"><div class="ma-ph"><b>' + nm(P, p) + (p === M ? "（我）" : "") + "</b><small>手上 " + X.n + " 幅 · " + (X.money != null ? X.money + " 萬" : "錢保密") + "</small></div>" +
-          '<div class="ma-got">' + (X.bought.length ? X.bought.map(maMini).join("") : '<small class="muted">這回合還沒買畫</small>') + "</div></div>";
-      }).join("") + "</div>";
-      h += '<div class="row bx-again">' + btn("introOpen", "重看開局說明", null, "ghost small") + "</div>";
-      h += introCard(P, "現代藝術：這局要做什麼", "你是藝術品商人。四個回合後，錢最多的人贏。", [
-        "輪到你時，從「我的畫」點一幅畫，按「拍賣這幅」拿出來拍賣。",
-        "每幅畫下方標著拍賣方式：公開喊價、輪流出價、暗標、定價或雙拍。拍賣時畫面會說明現在怎麼出價。",
-        "得標的人把錢付給拍賣人；拍賣人自己買回來，錢付給銀行。",
-        "某位畫家這回合的第五幅畫一出來，回合就結束（那一幅不拍賣）。",
-        "結算：這回合出現最多幅的前三名畫家，每幅值 30／20／10 萬，再加上他以前得過的獎勵；其他畫家的畫不值錢。買到的畫全部賣給銀行換成錢。",
-      ], '<p class="bx-note">你一開始有 ' + (P.money == null ? 100 : P.money) + " 萬，只有你自己看得到。</p>");
-      h += '<details class="ev-help"><summary>五種拍賣方式</summary>' + Object.keys(MA_TIP).map(function (t) { return "<p>" + GI(MA_TIC[t], "e") + "<b>" + esc(P.types[t]) + "</b>：" + MA_TIP[t] + "</p>"; }).join("") +
-        "<p>得標的人把錢付給拍賣人；拍賣人買回自己的畫，錢付給銀行。沒有人出價時，拍賣人免費拿走。</p></details>";
-      return '<div class="xg xg-ma">' + h + "</div>";
-    },
-    stage: function (P, A, money) {
-      var M = me(), h = "", cards = A ? A.cards : [P.dbl.first];
-      h += '<div class="ma-stage"><div class="ma-cards">' + cards.map(function (c) { return maCard(P, c, { big: true }); }).join("") + "</div>";
-      if (P.dbl && !A) {
-        h += '<div class="ma-st"><b>' + GI("e-frames", "e") + "雙拍</b><p>" + MA_TIP.double + "</p>";
-        if (P.dbl.who === M) {
-          var ok = P.hand.some(function (c) { return c.a === P.dbl.first.a && c.t !== "double"; });
-          h += ok ? '<p class="hint">點手上亮起來的' + esc(P.artists[P.dbl.first.a].n) + "畫加上去" + (P.dbl.from !== M ? "，你會變成拍賣人、收到這次的錢" : "") + "。</p>" : '<p class="muted">你手上沒有可以加的畫。</p>';
-          h += '<div class="row">' + btn("noadd", "不加", null, "ghost") + "</div>";
-        }
-        return h + "</div></div>";
-      }
-      var seller = A.seller === M, iHigh = A.high && A.high.by === M;
-      h += '<div class="ma-st"><b>' + GI(MA_TIC[A.type], "e") + esc(P.types[A.type]) + (A.cards.length > 1 ? "（兩幅一起）" : "") + "</b><p>" + MA_TIP[A.type] + "</p>";
-      h += '<div class="ma-hi">' + (A.type === "fixed" && A.price != null ? "定價 <b>" + A.price + "</b> 萬" : A.type === "sealed" ? "暗標：看不到別人出多少" : A.high ? "目前最高：<b>" + A.high.amt + "</b> 萬（" + nm(P, A.high.by) + "）" : "還沒有人出價") + "</div>";
-      // 輪流出價、定價：順序
-      if (A.q) h += '<div class="ma-q">' + A.q.map(function (p, i) { return '<span class="' + (i === A.qi ? "now" : i < A.qi ? "done" : "") + (A.passed[p] ? " pass" : "") + '">' + nm(P, p) + "</span>"; }).join("") + "</div>";
-      if (A.type === "sealed") h += '<div class="ma-q">' + P.order.map(function (p) { return '<span class="' + (A.sent.indexOf(p) >= 0 ? "done" : "") + '">' + nm(P, p) + (A.sent.indexOf(p) >= 0 ? " 已出價" : "") + "</span>"; }).join("") + "</div>";
-      // 我能做什麼
-      var min = A.high ? A.high.amt + 1 : 1;
-      if (P.step === "fixset") {
-        if (seller) h += maAmtBox(P, money > 0 ? 1 : 0, money, "定價不能超過你自己的錢；沒人買的話你要自己用這個價錢買") + '<div class="row">' + btn("price", "就賣這個價", null, "primary") + "</div>";
-      } else if (A.type === "open") {
-        if (A.passed[M]) h += '<p class="muted">你這輪不跟了；有人再出價你還可以加。</p>';
-        if (iHigh) h += '<p class="hint">你是目前最高價，等別人加價或時間到。</p>';
-        else if (money >= min) h += maAmtBox(P, min, money, seller ? "拍賣人自己買，錢付給銀行" : "") + '<div class="row">' + btn("bid", "喊 " + ma.amt + " 萬", null, "primary") + (A.passed[M] ? "" : btn("pass", "不跟了", null, "ghost")) + "</div>";
-        else h += '<p class="muted">你的錢不夠再加價了。</p>' + (A.passed[M] ? "" : '<div class="row">' + btn("pass", "不跟了", null, "ghost") + "</div>");
-      } else if (A.type === "once" && A.q[A.qi] === M) {
-        h += (money >= min ? maAmtBox(P, min, money, seller ? "你是最後一個：出價就是自己買下（付給銀行）" : "只有這一次機會") : '<p class="muted">你的錢不夠出更高的價。</p>') +
-          '<div class="row">' + (money >= min ? btn("bid", "出 " + ma.amt + " 萬", null, "primary") : "") + btn("pass", "不出價", null, "ghost") + "</div>";
-      } else if (A.type === "fixed" && A.q[A.qi] === M) {
-        h += '<div class="row">' + btn("buy", "用 " + A.price + " 萬買下", null, "primary", money < A.price) + btn("pass", "不買", null, "ghost") + "</div>";
-      } else if (A.type === "sealed" && A.sent.indexOf(M) < 0) {
-        ma.amt = Math.max(0, ma.amt);
-        h += maAmtBox(P, 0, money, "出 0 就是不出價") + '<div class="row">' + btn("sealed", ma.amt ? "偷偷出 " + ma.amt + " 萬" : "不出價", null, "primary") + "</div>";
-      } else if (A.type === "sealed") h += '<p class="hint">你出了 ' + A.myBid + " 萬，等大家出完一起打開。</p>";
-      return h + "</div></div>";
-    },
-    score: function (P) {
-      var L = P.lastScore, h = '<div class="ma-score"><b>第 ' + L.round + " 回合結算</b>";
-      h += '<div class="ma-rank">' + [0, 1, 2, 3, 4].slice().sort(function (x, y) { var ix = L.top.indexOf(x), iy = L.top.indexOf(y); return (ix < 0 ? 9 : ix) - (iy < 0 ? 9 : iy) || L.cnt[y] - L.cnt[x]; }).map(function (a) {
-        var i = L.top.indexOf(a);
-        return '<span class="' + (i < 0 ? "out" : "") + '" style="--ac:' + MA_COL[a] + '"><b>' + esc(P.artists[a].n) + "</b><small>" + L.cnt[a] + " 幅 · " + (i < 0 ? "沒進前三名" : "第 " + (i + 1) + " 名") + "</small><em>" + (L.value[a] ? "每幅 " + L.value[a] + " 萬" : "不值錢") + "</em></span>";
-      }).join("") + "</div>";
-      h += '<div class="ma-sales">' + P.order.map(function (p) { var s = L.sales[p]; return "<span>" + nm(P, p) + "：賣 " + s.n + " 幅，<b>+" + s.got + "</b> 萬</span>"; }).join("") + "</div>";
-      return h + '<small class="muted">' + (P.round < 4 ? "下一回合馬上開始，每人會再拿到新的畫。" : "") + "</small></div>";
-    },
-    click: function (a, v) {
-      var P = S().party;
-      if (introClick(a)) return;
-      if (a === "pick") { ma.sel = ma.sel === v ? null : v; return rr(); }
-      if (a === "unsel") { ma.sel = null; return rr(); }
-      if (a === "play") { send("play", { id: v }); ma.sel = null; return; }
-      if (a === "addPick") return send("add", { id: v });
-      if (a === "noadd") return send("noadd", {});
-      if (a === "amt") { ma.amt += Number(v); return rr(); }
-      if (a === "amtMax") { ma.amt = (P && P.money) || 0; return rr(); }
-      if (a === "bid") return send("bid", { amt: ma.amt });
-      if (a === "sealed") return send("bid", { amt: ma.amt });
-      if (a === "pass") return send("pass", {});
-      if (a === "buy") return send("buy", {});
-      if (a === "price") return send("price", { amt: ma.amt });
-    },
-  };
-
   // ═════════ 我是大老闆 ═════════
   var BS_COL = ["#ff4e4e", "#3d8bff", "#2fd47a", "#ffc93c", "#b06bff", "#ff8a2a"];
   var BS_KIC = { travel: "e-plane", clan: "e-shield", recruit: "e-handshake", boss: "e-crown", stop: "e-stopsign" };
@@ -29377,6 +29354,484 @@ window.MQ_ART = {
       if (a === "trav") { var t = v.split(":"); return t[1] === "f" ? send("travel", { id: t[0], f: Number(t[2]) }) : send("travel", { id: t[0], cid: t.slice(2).join(":") }); }
     },
   };
+})();
+
+;
+// 現代藝術：整頁畫面（夜晚的畫室、木畫框、深藍按鈕）。主程式 app.js 透過 MK_VIEWS.modernart 呼叫
+// 從開場、輪到我拍賣、五種拍賣方式、雙拍加畫、成交、回合結算，到最後排名和再玩一次，都是這裡的整頁畫面
+// 規則、倒數、權限都以房主的遊戲引擎為準（src/modernart.js），這裡只負責顯示和送出 play、add、noadd、bid、pass、buy、price
+// 保密：別人的手牌只有張數、別人的金錢在結束前是 null、暗標只知道誰出過價，這些在引擎的 view() 就沒有下發，這裡也不推測
+// 畫作：w畫家-編號.webp（小圖）、w畫家-編號-l.webp（大圖），由 tools/ma_art.py 切；出現在畫面上才載入，載不到就顯示畫家的代表色和名字
+(function () {
+  var U = null, V = (window.MK_VIEWS = window.MK_VIEWS || {});
+  function S() { return U.S(); }
+  function me() { return S().me; }
+  function esc(x) { return U.esc(x); }
+  // 名字很長時縮短（中文 6 個字、英文 12 個字以內照原樣）
+  function cut(n) { var w = 0, o = "", a = Array.from(String(n || "")), W = function (c) { return /[\x00-\xff]/.test(c) ? (/[A-Z@%]/.test(c) ? 1.5 : 1) : 2; }; if (a.reduce(function (t, c) { return t + W(c); }, 0) <= 14) return a.join(""); for (var i = 0; w + W(a[i]) <= 11; i++) { w += W(a[i]); o += a[i]; } return o + "…"; }
+  function nm(P, p) { return esc(cut((P.names && P.names[p]) || "?")); }
+  // 引擎送來的句子：太長的名字縮短
+  function say(P, t) {
+    var L = P.order.map(function (p) { return P.names[p] || ""; }).filter(function (n) { return n && cut(n) !== n; }).sort(function (a, b) { return b.length - a.length; });
+    L.forEach(function (n) { t = t.split(n).join(cut(n)); });
+    return esc(t);
+  }
+  function A(n) { return "modernart/img/" + n + ".webp?v=7b5f05bf"; }
+  function img(n, cls) { return '<img class="' + (cls || "") + '" src="' + A(n) + '" alt="" draggable="false">'; }
+  function phone() { return !(innerWidth >= 1200 && innerHeight >= 560); } // 和 modernart.css 的 .ph／.dk 一致
+
+  // ── 小零件 ──
+  var COL = ["#3d8bff", "#ff4e4e", "#ffc93c", "#2fd47a", "#b06bff"]; // 五位畫家的代表色
+  var TIP = {
+    open: "大家（拍賣人也可以）隨時喊價，喊價後 8 秒內沒人更高就成交",
+    once: "從拍賣人左手邊開始，每人只能出一次價或不出，拍賣人最後",
+    sealed: "每個人偷偷寫一個價錢，同時打開，最高的人買下（同價時拍賣人優先，再來是他左手邊最近的人）",
+    fixed: "拍賣人先定一個價錢，從他左手邊開始問要不要買；都沒人買，拍賣人自己用這個價錢買",
+    double: "再拿一幅同一位畫家的畫，兩幅一起用第二幅的方式拍賣；不拿就往下問",
+  };
+  var IC = { close: "M6 6l12 12M18 6L6 18", menu: "M4 6.5h16M4 12h16M4 17.5h16", clock: "M12 4.6a8 8 0 1 1 0 16 8 8 0 0 1 0-16zM12 8.4v4.4l3 1.8M9.4 2.4h5.2", ok: "M4.5 12.5l5 5L19.5 7", pen: "M4.5 19.5l.9-4L16 4.9l3.1 3.1L8.5 18.6z" };
+  function ic(n) { return '<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="' + IC[n] + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'; }
+  function tic(t) { return img("t-" + t, "ti"); }
+  function btn(id, a, v, label, cls, dis) { return '<button type="button" class="mdx-b' + (cls ? " " + cls : "") + '" id="' + id + '" data-a="x.' + a + '"' + (v != null ? ' data-v="' + esc(v) + '"' : "") + (dis ? " disabled" : "") + "><span>" + label + "</span></button>"; }
+  function wan(n) { return "<b>" + n + "</b><small> 萬</small>"; }
+  function dots(P, a) { var h = "", n = Math.min(5, P.cnt[a] || 0); for (var k = 0; k < 5; k++) h += '<i class="' + (k < n ? "on" : "") + '"></i>'; return '<span class="mdx-dots" role="img" aria-label="' + n + ' 幅">' + h + "</span>"; }
+
+  // ── 畫作 ──
+  var seen = {}, ok = {}, bad = {}, io = null; // seen：已經出現過、可以直接放網址的圖；ok：真的載好的圖（大圖還沒到時先墊在下面）；bad：載不到的圖（收起來，露出代表色和名字；flow.js 會自動再試，載到就換回來）
+  function mark(good) { return function (e) { var im = e.target, f = im && im.getAttribute && im.getAttribute("data-w"); if (!f) return; if (good) { ok[f] = 1; delete bad[f]; } else bad[f] = 1; im.classList.toggle("bad", !good); }; }
+  document.addEventListener("load", mark(true), true); document.addEventListener("error", mark(false), true);
+  function pic(P, c, big) {
+    var s = "w" + c.a + "-" + c.v, f = s + (big ? "-l" : "");
+    return '<span class="mdx-pic" style="--ac:' + COL[c.a] + (big && ok[s] ? ";background-image:url(" + A(s) + ")" : "") + '"><b>' + esc(P.artists[c.a].n) + "</b><img" + (bad[f] ? ' class="bad"' : "") + (seen[f] ? ' src="' + A(f) + '"' : "") + ' data-w="' + f + '" alt="" draggable="false"></span>';
+  }
+  function show(el) { var f = el.getAttribute("data-w"); seen[f] = 1; el.src = A(f); }
+  function lazy() { // 出現在畫面上才載入
+    var L = document.querySelectorAll(".mdx img[data-w]:not([src])");
+    if (!window.IntersectionObserver) return [].forEach.call(L, show);
+    if (!io) io = new IntersectionObserver(function (E) { E.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); if (!e.target.getAttribute("src")) show(e.target); } }); });
+    [].forEach.call(L, function (el) { io.observe(el); });
+  }
+  // 手牌：畫作、畫家、拍賣方式
+  function card(P, c, o) {
+    var lab = esc(P.artists[c.a].n) + "，" + esc(P.types[c.t]);
+    return '<button type="button" class="mdx-card' + (o.sel ? " sel" : "") + (o.dim ? " dim" : "") + (o.can ? " can" : "") + '" id="mdxh-' + esc(c.id) + '" style="--ac:' + COL[c.a] + '" data-a="x.' + (o.can ? "pick" : "zoom") + '" data-v="' + (o.can ? esc(c.id) : c.a + "-" + c.v + "-" + c.t) + '" aria-label="' + lab + '"' + (o.can ? ' aria-pressed="' + !!o.sel + '"' : "") + ">" +
+      '<span class="mdx-fr">' + pic(P, c) + '</span><span class="lb"><b>' + esc(P.artists[c.a].n) + "</b><small>" + tic(c.t) + esc(P.types[c.t]) + "</small></span></button>";
+  }
+  function mini(P, c, val) { return '<button type="button" class="mdx-mini' + (val === 0 ? " zero" : "") + '" data-a="x.zoom" data-v="' + c.a + "-" + c.v + '" aria-label="' + esc(P.artists[c.a].n) + '" style="--ac:' + COL[c.a] + '">' + pic(P, c) + (val != null ? "<small>+" + val + "</small>" : "") + "</button>"; }
+
+  // ── 玩家的臉：八位人物用「這一局的代號」打散，照座位順序分配，不重複；每個人的畫面算出來都一樣 ──
+  function faces(P) {
+    var g = "ma" + (S().gid || ""), h = 7, i, L = [0, 1, 2, 3, 4, 5, 6, 7], out = {};
+    for (i = 0; i < g.length; i++) h = (h * 33 + g.charCodeAt(i)) % 1000003;
+    for (i = 7; i > 0; i--) { h = (h * 1103 + 12345) % 1000003; var j = h % (i + 1), t = L[i]; L[i] = L[j]; L[j] = t; }
+    P.order.forEach(function (p, k) { out[p] = "p" + L[k % 8]; });
+    return out;
+  }
+  function face(P, p, cls) { return '<span class="mdx-av ' + (cls || "") + '" aria-hidden="true">' + img("c-" + faces(P)[p]) + "</span>"; }
+
+  // ── 倒數 ──
+  function secs(end) { return Math.max(0, Math.ceil((end - U.now()) / 1000)); }
+  function thinking(P) { // 正在等電腦：顯示「思考中」，不顯示秒數
+    var A = P.auc, id = P.step === "play" ? P.turn : P.step === "dbl" ? P.dbl.who : P.step === "fixset" ? A.seller : A && A.q ? A.q[A.qi] : null;
+    if (!id) return "";
+    if (P.players[id] && P.players[id].bot) return nm(P, id) + " 思考中";
+    return S().botTime ? nm(P, id) + "（電腦代打）思考中" : "";
+  }
+  function clock(P, cls) {
+    var end = S().timerEndsAt, th = thinking(P);
+    if (!end || S().status !== "playing") return "";
+    if (th) return '<span class="mdx-ck th ' + (cls || "") + '"><span>' + th + '</span><i class="ds" aria-hidden="true"><b>・</b><b>・</b><b>・</b></i></span>';
+    var s = secs(end);
+    return '<span class="mdx-ck ' + (cls || "") + (s <= 5 ? " low" : "") + '" role="timer">' + ic("clock") + '<b data-mdx-sec="' + end + '">' + s + "</b><small>秒</small></span>";
+  }
+  setInterval(function () {
+    if (!U) return;
+    document.querySelectorAll(".mdx [data-mdx-sec]").forEach(function (el) { var s = secs(+el.getAttribute("data-mdx-sec")); if (el.textContent !== String(s)) { el.textContent = s; var c = el.closest(".mdx-ck"); if (c) c.classList.toggle("low", s <= 5); } });
+  }, 250);
+
+  // ── 現在輪到我做什麼："" 是在等別人 ──
+  function myAct(P) {
+    var A = P.auc, M = me();
+    if (S().status !== "playing" || P.order.indexOf(M) < 0) return "";
+    if (P.step === "play") return P.turn === M ? "play" : "";
+    if (P.step === "dbl") return P.dbl.who === M ? "dbl" : "";
+    if (P.step === "fixset") return A.seller === M ? "price" : "";
+    if (P.step !== "auc" || !A) return "";
+    if (A.type === "open") return "open";
+    if (A.type === "sealed") return A.sent.indexOf(M) < 0 ? "sealed" : "";
+    return A.q[A.qi] === M ? A.type : "";
+  }
+  function canAdd(P, c) { return c.a === P.dbl.first.a && c.t !== "double"; }
+  function selCard(P) { return sel ? P.hand.filter(function (c) { return c.id === sel; })[0] || null : null; }
+  function headText(P) {
+    var A = P.auc, M = me();
+    return P.step === "over" ? "遊戲結束" : P.step === "score" ? "第 " + (P.lastScore ? P.lastScore.round : P.round) + " 回合結算" :
+      P.step === "play" ? (P.turn === M ? "輪到你：選一幅畫拿出來拍賣" : "輪到 " + nm(P, P.turn) + " 拿畫出來拍賣") :
+      P.step === "dbl" ? (P.dbl.who === M ? "雙拍：要不要加一幅" + esc(P.artists[P.dbl.first.a].n) + "的畫？" : "雙拍：等 " + nm(P, P.dbl.who) + " 決定要不要加畫") :
+      P.step === "fixset" ? (A.seller === M ? "定價拍賣：你要賣多少錢？" : "等 " + nm(P, A.seller) + " 定價") :
+      A ? (A.seller === M ? "你的畫正在拍賣（" : nm(P, A.seller) + " 的畫正在拍賣（") + esc(P.types[A.type]) + "）" : "";
+  }
+
+  // ── 最上面：標題、回合、倒數、我的錢、選單 ──
+  function header(P) {
+    var ph = phone(), auc = !!P.auc, act = myAct(P), money = P.money != null ? '<span class="mdx-mo" aria-label="我的錢 ' + P.money + ' 萬">' + img("bag") + "<small>我的錢</small>" + wan(P.money) + "</span>" : "";
+    var rd = '<span class="mdx-rd">' + esc(P.progress || "") + "</span>", ck = auc ? "" : clock(P), menu = '<button type="button" class="mdx-b s2 mn" id="mdxb-menu" data-a="x.sheet" data-v="menu">' + ic("menu") + "<span>選單</span></button>";
+    if (ph) return '<header class="mdx-hd"><h1><span>現代藝術</span></h1>' + menu + '</header><div class="mdx-st">' + rd + ck + money + "</div>";
+    return '<header class="mdx-hd"><h1><span>現代藝術</span></h1>' + rd + (act && act !== "open" ? '<span class="mdx-you">輪到你</span>' : "") + '<i class="sp"></i>' + ck + money + menu + "</header>";
+  }
+
+  // ── 行情板：五位畫家 × 四個回合的獎勵格；圓點是這回合拿出來幾幅 ──
+  function board(P, small) {
+    var now = P.step === "score" || P.step === "over" ? P.round : P.round - 1; // 已經結算過幾個回合
+    return '<section class="mdx-bd' + (small ? " sm" : "") + '" aria-label="行情板">' + P.artists.map(function (ar, a) {
+      var cells = P.vals[a].map(function (v, r) { return '<em class="' + (r < now ? (v ? "v" : "z") : r === now ? "now" : "") + '">' + (r < now ? v || "–" : "") + "</em>"; }).join("");
+      return '<button type="button" class="mdx-ar' + (P.auc && P.auc.a === a || P.dbl && P.dbl.first.a === a ? " on" : "") + (P.cnt[a] >= 4 && P.step !== "score" && P.step !== "over" ? " hot" : "") + '" id="mdxa-' + a + '" style="--ac:' + COL[a] + '" data-a="x.sheet" data-v="artist:' + a + '" aria-label="' + esc(ar.n) + "，" + esc(ar.s) + "，" + P.cnt[a] + ' 幅">' +
+        '<span class="mdx-av ar" aria-hidden="true">' + img("c-a" + a) + '</span><span class="nn"><b>' + esc(ar.n) + "</b><small>" + esc(ar.s) + "</small></span>" + dots(P, a) + (small ? "" : '<span class="cl">' + cells + "</span>") + "</button>";
+    }).join("") + "</section>";
+  }
+
+  // ── 玩家：頭像、手上幾幅、這回合買到哪些畫；拍賣時加上每個人的狀態 ──
+  function tagOf(P, p) {
+    var A = P.auc, t = "", c = "";
+    if (P.step === "dbl") { if (P.dbl.who === p) { t = "考慮中"; c = "now"; } else if (P.dbl.from === p) t = "拍賣人"; }
+    else if (P.step === "fixset") { if (A.seller === p) { t = "拍賣人"; c = "now"; } }
+    else if (A && P.step === "auc") {
+      if (A.high && A.high.by === p) { t = "最高 " + A.high.amt + " 萬"; c = "hi"; }
+      else if (A.type === "sealed") { if (A.sent.indexOf(p) >= 0) { t = "已出價"; c = "ok"; } else if (A.seller === p) t = "拍賣人"; }
+      else if (A.q && A.q[A.qi] === p) { t = "考慮中"; c = "now"; }
+      else if (A.passed[p]) { t = A.type === "open" ? "不跟了" : A.type === "fixed" ? "不買" : "不出價"; c = "off"; }
+      else if (A.seller === p) t = "拍賣人";
+    }
+    return t ? '<span class="tg ' + c + '">' + t + "</span>" : "";
+  }
+  function offline(p) { var x = S().players.filter(function (q) { return q.id === p; })[0]; return !x ? "" : x.left ? "已離開" : x.connected === false ? "離線" : ""; }
+  function seats(P) {
+    var ph = phone(), A = P.auc;
+    return '<section class="mdx-ps n' + P.order.length + '" aria-label="玩家">' + P.order.map(function (p, i) {
+      var X = P.players[p], cur = P.step === "play" ? P.turn === p : P.step === "dbl" ? P.dbl.who === p : P.step === "fixset" ? A.seller === p : A && A.q ? A.q[A.qi] === p : false, off = offline(p);
+      var got = ph ? X.bought.map(function (c) { return '<i style="--ac:' + COL[c.a] + '"></i>'; }).join("") : X.bought.map(function (c) { return '<span class="mm" style="--ac:' + COL[c.a] + '">' + pic(P, c) + "</span>"; }).join("");
+      return '<button type="button" class="mdx-pl' + (cur ? " cur" : "") + (p === me() ? " me" : "") + '" id="mdxp-' + i + '" data-seat="' + esc(p) + '" data-a="x.sheet" data-v="players" aria-label="' + nm(P, p) + "，手上 " + X.n + " 幅，這回合買到 " + X.bought.length + ' 幅">' +
+        face(P, p) + '<span class="ww"><b class="nm">' + nm(P, p) + (p === me() ? "<u>（我）</u>" : "") + "</b><small>" + (off ? off + " · " : "") + "手上 " + X.n + " 幅</small></span>" + tagOf(P, p) + '<span class="gt">' + got + "</span></button>";
+    }).join("") + "</section>";
+  }
+
+  // ── 我的手牌 ──
+  function handView(P) {
+    if (P.money == null) return "";
+    var a = myAct(P), H = P.hand.slice().sort(function (x, y) { return (a === "dbl" ? canAdd(P, y) - canAdd(P, x) : 0) || x.a - y.a || x.t.localeCompare(y.t) || x.v - y.v; }), n = H.length;
+    return '<section class="mdx-ha' + (a === "play" || a === "dbl" ? " act" : "") + (n > 12 ? " many" : "") + '" aria-label="我的畫"><h2 class="mdx-pt"><span>我的畫 · ' + n + " 幅</span></h2>" + (n ? '<div class="mdx-hs" id="mdx-hs">' + H.map(function (c) {
+      var can = a === "play" || (a === "dbl" && canAdd(P, c));
+      return card(P, c, { can: can, sel: can && sel === c.id, dim: a === "dbl" && !can });
+    }).join("") + "</div>" : '<p class="mdx-no">手上沒有畫了</p>') + "</section>";
+  }
+
+  // ── 拍賣區 ──
+  function host(P, t) { return '<div class="mdx-ho"><span class="mdx-av ho" aria-hidden="true">' + img("c-host") + '</span><p aria-live="polite"><span>' + t + "</span></p></div>"; }
+  var DC = '<i class="mdx-dc lamp" aria-hidden="true"></i><i class="mdx-dc jar" aria-hidden="true"></i>'; // 畫室的檯燈和畫筆罐，只是裝飾：手機放在畫架旁邊，電腦放在手牌左邊
+  function easel(P, cards, o) { // 畫架：一幅或兩幅；o.slot 是雙拍還沒加上去的空位
+    var n = cards.length + (o.slot ? 1 : 0), k = (P.auc ? P.auc.seq : "x") + "";
+    return '<div class="mdx-ea n' + n + '"><div class="cv">' + cards.map(function (c, i) {
+      return '<button type="button" class="mdx-fr big" id="mdxe-' + k + "-" + c.a + "-" + c.v + '" data-a="x.zoom" data-v="' + c.a + "-" + c.v + (c.t ? "-" + c.t : "") + '" aria-label="放大看' + esc(P.artists[c.a].n) + '的畫">' + pic(P, c, true) + "</button>";
+    }).join("") + (o.slot ? '<span class="mdx-fr big slot"><span>' + tic("double") + "</span></span>" : "") + (n ? "" : '<span class="mdx-fr big slot"><span>' + img("gavel") + "</span></span>") + '</div><i class="tr" aria-hidden="true"></i>' + (phone() ? DC : "") + "</div>";
+  }
+  function typeHead(P, t, two) { return '<h3 class="mdx-ty">' + tic(t) + "<span>" + esc(P.types[t]) + (two ? "<small>（兩幅一起）</small>" : "") + "</span></h3>"; }
+  function dealOn(P) { return P.step === "play" && P.result && (P.turn !== me() || (Date.now() < dealTill && !sel)); }
+  function dealInfo(P) { // 成交結果
+    var R = P.result, self = R.winner === R.seller;
+    return '<div class="mdx-in deal"><p class="mdx-sold">' + img("gavel") + "<b>" + (R.free ? "免費拿走" : "成交") + '</b></p><div class="wn">' + face(P, R.winner, "lg") + '<p><b class="nm">' + nm(P, R.winner) + "</b>" + (R.free ? "" : '<span class="pr">' + wan(R.price) + "</span>") + "</p></div>" +
+      (R.free ? "" : '<p class="mdx-tp">' + (self ? "付給銀行" : "錢付給 " + nm(P, R.seller)) + "</p>") +
+      (R.reveal ? '<ul class="mdx-rv">' + R.reveal.slice().sort(function (x, y) { return y.amt - x.amt; }).map(function (x) { return '<li class="' + (x.p === R.winner && !R.free ? "w" : "") + '">' + face(P, x.p, "xs") + "<span>" + nm(P, x.p) + "</span><b>" + (x.amt ? x.amt + " 萬" : "不出價") + "</b></li>"; }).join("") + "</ul>" : "") + "</div>";
+  }
+  function stage(P) {
+    var A = P.auc, D = P.dbl, a = myAct(P), M = me(), c = selCard(P), cards = [], info = "", o = {}, ph = phone(), money = P.money || 0;
+    if (A) {
+      cards = A.cards;
+      var note = "";
+      if (P.step === "fixset") note = a ? "" : '<p class="mdx-tp hl">等 ' + nm(P, A.seller) + " 定價</p>";
+      else if (A.type === "open" && A.high && A.high.by === M) note = '<p class="mdx-tp hl">你是目前最高價，等別人加價或時間到。</p>';
+      else if (A.type === "sealed" && !a && A.myBid != null) note = '<p class="mdx-tp hl">你出了 ' + A.myBid + " 萬，等大家出完一起打開。</p>";
+      var hi = P.step === "fixset" ? "" : A.type === "fixed" ? '<p class="mdx-hi"><small>定價</small><span>' + wan(A.price) + "</span></p>" :
+        A.type === "sealed" ? '<p class="mdx-hi t"><small>暗標：看不到別人出多少</small></p>' :
+        A.high ? '<p class="mdx-hi"><small>目前最高</small><span>' + wan(A.high.amt) + '</span><em>' + face(P, A.high.by, "xs") + "<i>" + nm(P, A.high.by) + "</i></em></p>" : '<p class="mdx-hi t"><small>還沒有人出價</small></p>';
+      info = '<div class="mdx-in">' + typeHead(P, A.type, A.cards.length > 1) + '<p class="mdx-tp">' + TIP[A.type] + "</p>" + hi + note + clock(P, "bg") + "</div>";
+    } else if (D) {
+      cards = [D.first].concat(a === "dbl" && c && canAdd(P, c) ? [c] : []);
+      o.slot = cards.length < 2;
+      var ok = P.hand.some(function (x) { return canAdd(P, x); });
+      info = '<div class="mdx-in">' + typeHead(P, "double") + '<p class="mdx-tp">' + TIP.double + "</p>" + (a !== "dbl" ? "" : ok ? '<p class="mdx-tp hl">點手上亮起來的' + esc(P.artists[D.first.a].n) + "畫加上去" + (D.from !== M ? "，你會變成拍賣人、收到這次的錢" : "") + "。</p>" : '<p class="mdx-tp hl">你手上沒有可以加的畫。</p>') + (c && a === "dbl" && canAdd(P, c) ? '<p class="mdx-ty sub">' + tic(c.t) + "<span>" + esc(P.types[c.t]) + "</span></p>" + (P.cnt[c.a] >= 4 ? '<p class="mdx-wa">這是' + esc(P.artists[c.a].n) + "的第五幅：拿出來回合就結束，不會拍賣。</p>" : "") : "") + "</div>";
+    } else if (a === "play" && c) {
+      cards = [c];
+      info = '<div class="mdx-in">' + typeHead(P, c.t) + '<p class="mdx-tp">' + TIP[c.t] + "</p>" + (P.cnt[c.a] >= 4 ? '<p class="mdx-wa">這是' + esc(P.artists[c.a].n) + "的第五幅：拿出來回合就結束，不會拍賣。</p>" : "") + "</div>";
+    } else if (dealOn(P)) {
+      cards = P.result.cards; info = dealInfo(P);
+    } else if (a === "play") {
+      info = '<div class="mdx-in ce"><p class="mdx-tp hl">點一幅畫，看看它用哪種方式拍賣，再按「拍賣這幅」。</p></div>';
+    } else {
+      info = '<div class="mdx-in ce">' + face(P, P.turn, "lg") + '<p class="nm2">' + nm(P, P.turn) + "</p></div>";
+    }
+    var two = cards.length + (o.slot ? 1 : 0) > 1, bare = ph && a === "play" && !cards.length; // 手機上還沒選畫時不放空畫架，手牌才不會被推到下面
+    return '<section class="mdx-sg st' + (A || D || cards === (P.result && P.result.cards) ? " cp" : "") + (two ? " two" : "") + (bare ? " bare" : "") + (a ? " my" : "") + '" aria-label="拍賣區"><h2 class="mdx-pt' + (a && a !== "open" ? " on" : "") + '"><span>' + headText(P) + "</span></h2>" + (P.last && !(ph && two && (A || D)) ? host(P, say(P, P.last.text)) : "") + (bare ? '<div class="mdx-ea no" aria-hidden="true">' + DC + "</div>" : easel(P, cards, o)) + info + (ph ? "" : acts(P)) + "</section>";
+  }
+
+  // ── 我的操作：手機固定在畫面最下面，電腦在畫的旁邊 ──
+  function range(P, a) { var A = P.auc, m = P.money || 0; return a === "price" ? [m > 0 ? 1 : 0, m] : a === "sealed" ? [0, m] : [A && A.high ? A.high.amt + 1 : 1, m]; }
+  function amtBox(P, a, lk) {
+    var r = range(P, a), lo = r[0], hi = r[1];
+    if (!typing()) amt = Math.max(lo, Math.min(hi, amt));
+    var q = function (d) { return '<button type="button" class="mdx-b s2 q" id="mdxq' + (d < 0 ? "m" + -d : d) + '" data-a="x.amt" data-v="' + d + '"' + (lk || (d > 0 ? amt >= hi : amt <= lo) ? " disabled" : "") + "><span>" + (d > 0 ? "+" : "−") + Math.abs(d) + "</span></button>"; };
+    return '<div class="mdx-am">' + q(-1) + '<label class="fd"><input id="mdxAmt" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="自己輸入" value="' + amt + '"' + (lk ? " disabled" : "") + "><small>萬</small>" + ic("pen") + "</label>" + q(1) + q(5) + q(10) + "</div>";
+  }
+  function acts(P) {
+    var a = myAct(P), A = P.auc, M = me(), money = P.money || 0, lk = !!sent && sent === key, h = "", note = "", c = selCard(P);
+    if (!a) return "";
+    var bad = function () { var r = range(P, a); return amt < r[0] || amt > r[1]; };
+    var why = function () { var r = range(P, a); return amt > r[1] ? "你的錢不夠（只有 " + money + " 萬）" : amt < r[0] ? (a === "price" ? "價錢至少 " + r[0] : "要出比 " + (r[0] - 1) + " 萬更高的價") : ""; };
+    var min = A && A.high ? A.high.amt + 1 : 1;
+    if (a === "play") {
+      if (!c) return "";
+      h = btn("mdxb-play", "play", c.id, P.cnt[c.a] >= 4 ? "拿出來（結束回合）" : "拍賣這幅", "w2", lk) + btn("mdxb-unsel", "unsel", null, "再想想", "s2", lk);
+    } else if (a === "dbl") {
+      var ok = P.hand.some(function (x) { return canAdd(P, x); });
+      h = (ok ? btn("mdxb-add", "add", c ? c.id : "", "加上去", "w2", lk || !c || !canAdd(P, c)) : "") + btn("mdxb-noadd", "noadd", null, "不加", "s2", lk);
+    } else if (a === "price") {
+      note = "定價不能超過你自己的錢；沒人買的話你要自己用這個價錢買";
+      h = amtBox(P, a, lk) + btn("mdxb-price", "price", null, "就賣這個價", "w2", lk || bad());
+    } else if (a === "open") {
+      if (A.high && A.high.by === M) return "";
+      if (A.passed[M]) note = "你這輪不跟了；有人再出價你還可以加。"; else if (money >= min && A.seller === M) note = "拍賣人自己買，錢付給銀行";
+      var ps = A.passed[M] ? "" : btn("mdxb-pass", "pass", null, "不跟了", "s2", lk);
+      if (money >= min) h = amtBox(P, a, lk) + btn("mdxb-bid", "bid", null, "喊 " + amt + " 萬", "w2", lk || bad()) + ps;
+      else { note = "你的錢不夠再加價了。"; h = ps; }
+    } else if (a === "once") {
+      note = money >= min ? (A.seller === M ? "你是最後一個：出價就是自己買下（付給銀行）" : "只有這一次機會") : "你的錢不夠出更高的價。";
+      h = (money >= min ? amtBox(P, a, lk) + btn("mdxb-bid", "bid", null, "出 " + amt + " 萬", "w2", lk || bad()) : "") + btn("mdxb-pass", "pass", null, "不出價", "s2", lk);
+    } else if (a === "fixed") {
+      if (money < A.price) note = "你的錢不夠";
+      h = btn("mdxb-buy", "buy", null, "用 " + A.price + " 萬買下", "w2", lk || money < A.price) + btn("mdxb-pass", "pass", null, "不買", "s2", lk);
+    } else if (a === "sealed") {
+      note = "出 0 就是不出價";
+      h = amtBox(P, a, lk) + btn("mdxb-sealed", "sealed", null, amt ? "偷偷出 " + amt + " 萬" : "不出價", "w2", lk || bad());
+    }
+    if (typing() && why()) note = why();
+    return '<div class="mdx-ac" data-act="' + a + '">' + (note ? '<p class="mdx-tp nt">' + note + "</p>" : "") + '<div class="rw">' + h + "</div></div>";
+  }
+
+  // ── 整頁：進行中 ──
+  function playView(P) {
+    var ph = phone(), a = myAct(P), auc = !!(P.auc || P.dbl), bar = ph ? acts(P) : "";
+    return '<div class="mdx mdx-app ' + (ph ? "ph" : "dk") + (auc ? " auc" : "") + (P.dbl || (P.auc && P.auc.cards.length > 1) ? " two" : "") + (a ? " a-" + a : "") + '">' + header(P) + board(P, ph && auc) + (ph ? "" : '<main class="mdx-mn">') + (ph ? stage(P) : handView(P) + stage(P) + DC) + (ph ? "" : "</main>") + (ph && (a === "play" || a === "dbl") ? handView(P) + seats(P) : seats(P) + (ph ? handView(P) : "")) + (bar ? '<div class="mdx-bar">' + bar + "</div>" : "") + "</div>";
+  }
+
+  // ── 回合結算 ──
+  function podium(P, L) {
+    return '<div class="mdx-po n' + L.top.length + '">' + L.top.map(function (a, i) {
+      return '<div class="pd" style="--ac:' + COL[a] + '"><span class="md">' + img("m-" + (i + 1)) + "<b>" + P.tile[i] + "<small>萬</small></b></span>" + '<span class="mdx-fr">' + '<span class="bu">' + img("b-a" + a) + '</span></span><span class="pn"><b>' + esc(P.artists[a].n) + "</b><small>" + L.cnt[a] + " 幅 · 第 " + (i + 1) + " 名</small><em>每幅 " + L.value[a] + " 萬</em></span></div>";
+    }).join("") + "</div>";
+  }
+  function losers(P, L) {
+    var o = [0, 1, 2, 3, 4].filter(function (a) { return L.top.indexOf(a) < 0; });
+    return o.length ? '<ul class="mdx-lo">' + o.map(function (a) { return '<li style="--ac:' + COL[a] + '"><span class="mdx-av xs" aria-hidden="true">' + img("c-a" + a) + "</span><b>" + esc(P.artists[a].n) + "</b><small>" + L.cnt[a] + " 幅 · 沒進前三名 · 不值錢</small></li>"; }).join("") + "</ul>" : "";
+  }
+  function sales(P, L) {
+    return '<ul class="mdx-sa">' + P.order.map(function (p) {
+      var s = L.sales[p], art = (s.art || []).slice().sort(function (x, y) { return L.value[y.a] - L.value[x.a] || x.a - y.a; });
+      return "<li" + (p === me() ? ' class="me"' : "") + ">" + face(P, p) + '<span class="ww"><b class="nm">' + nm(P, p) + (p === me() ? "<u>（我）</u>" : "") + "</b><small>賣 " + s.n + ' 幅</small></span><strong class="gt2">+' + s.got + "<small> 萬</small></strong>" + (art.length ? '<span class="al">' + art.map(function (c) { return mini(P, c, L.value[c.a]); }).join("") + "</span>" : "") + "</li>";
+    }).join("") + "</ul>";
+  }
+  function whyEnd(P) { // 對局紀錄裡，結算那一句前面寫的是回合為什麼結束
+    var L = (S().log || []).map(function (l) { return String(l.text || ""); }), k = "第 " + P.lastScore.round + " 回合結算：";
+    for (var i = L.length - 1; i > 0; i--) if (L[i].indexOf(k) === 0) return /回合結束！$/.test(L[i - 1]) ? L[i - 1] : "";
+    return "";
+  }
+  function settleBody(P) {
+    var L = P.lastScore, w = whyEnd(P), un = L.unsoldArt || [];
+    return host(P, say(P, w || (P.last ? P.last.text : ""))) + (un.length ? '<div class="mdx-un">' + un.map(function (c) { return mini(P, c); }).join("") + "</div>" : "");
+  }
+  function scoreView(P) {
+    var L = P.lastScore, ph = phone();
+    if (!L) return playView(P);
+    var next = L.round < 4 && S().timerEndsAt ? '<p class="mdx-nx">' + (L.round < 3 ? "下一回合馬上開始，每人會再拿到新的畫。" : "下一回合馬上開始") + "</p>" : "";
+    return '<div class="mdx mdx-app sc ' + (ph ? "ph" : "dk") + '">' + header(P) + (ph ? "" : board(P)) + '<main class="mdx-sc"><section class="mdx-sg lf"><h2 class="mdx-pt on"><span>' + headText(P) + '</span></h2><div class="hu">' + settleBody(P) + "</div>" + (ph ? '<div class="mdx-pw">' + DC + podium(P, L) + "</div>" : podium(P, L)) + losers(P, L) + '</section><section class="mdx-sg rt" aria-label="賣畫">' + sales(P, L) + next + "</section>" + (ph ? "" : DC) + "</main>" + (ph ? board(P) : "") + "</div>";
+  }
+
+  // ── 遊戲結束 ──
+  function endView(P) {
+    var s = S(), isHost = s.hostId === s.me, ph = phone(), ids = P.order.slice().sort(function (a, b) { return P.players[b].money - P.players[a].money; }), top = P.players[ids[0]].money, F = faces(P);
+    var win = ids.filter(function (p) { return P.players[p].money === top; });
+    return '<div class="mdx mdx-app en ' + (ph ? "ph" : "dk") + '">' + header(P) + '<main class="mdx-sc"><section class="mdx-sg lf"><h2 class="mdx-pt on"><span>遊戲結束</span></h2><div class="mdx-wi n' + win.length + '">' + img("cup", "cup") + win.slice(0, 3).map(function (p) { return '<div class="wp"><span class="mdx-fr on"><span class="bu">' + img("b-" + F[p]) + '</span></span><b class="nm">' + nm(P, p) + "</b></div>"; }).join("") + "</div>" + (P.last ? host(P, say(P, P.last.text)) : "") + '</section><section class="mdx-sg rt" aria-label="排名"><ol class="mdx-rk">' +
+      ids.map(function (p) { var k = 1 + ids.filter(function (x) { return P.players[x].money > P.players[p].money; }).length; return '<li class="' + (k === 1 ? "fst" : "") + (p === me() ? " me" : "") + '"><em>' + k + "</em>" + face(P, p) + '<b class="nm">' + nm(P, p) + (p === me() ? "<u>（我）</u>" : "") + '</b><strong>' + wan(P.players[p].money) + "</strong></li>"; }).join("") + "</ol>" +
+      (isHost ? '<div class="mdx-eb"><button type="button" class="mdx-b w2" id="mdxf-again" data-a="again"><span>再玩一次</span></button><button type="button" class="mdx-b s2" id="mdxf-room" data-a="restart"><span>回房間換遊戲</span></button></div>' : '<p class="mdx-tp ce">等房主決定：再玩一次，或回房間換一款</p>') + "</section>" + (ph ? "" : DC) + "</main>" +
+      (P.lastScore ? '<section class="mdx-sg ls"><h2 class="mdx-pt"><span>第 ' + P.lastScore.round + " 回合結算</span></h2>" + podium(P, P.lastScore) + losers(P, P.lastScore) + sales(P, P.lastScore) + "</section>" : "") + board(P) + "</div>";
+  }
+
+  // ── 開場 ──
+  function intro() {
+    var s = S(), I = s.intro || { ready: [] }, isHost = s.hostId === s.me, rd = I.ready.indexOf(s.me) >= 0, R = (window.MK_RULES || {}).modernart || {};
+    return '<div class="mdx mdx-app in ' + (phone() ? "ph" : "dk") + '"><main class="mdx-sg mdx-im"><div class="fl" aria-hidden="true">' + [0, 1, 2, 3, 4].map(function (a) { return '<span class="mdx-av ar" style="--ac:' + COL[a] + '">' + img("c-a" + a) + "</span>"; }).join("") + '</div><h1><span>現代藝術</span></h1><div class="mdx-ih"><span class="mdx-fr"><span class="bu">' + img("b-host") + "</span></span><div><p>" + esc(R.intro || "") + '</p><p class="mdx-tp">' + esc((R.win || [""])[0]) + "</p></div></div>" +
+      '<ul class="mdx-re">' + s.players.map(function (p) { var ok = I.ready.indexOf(p.id) >= 0; return '<li class="' + (ok ? "ok" : "") + '">' + (ok ? ic("ok") : "") + "<span>" + esc(cut(p.name)) + (p.connected === false ? "（離線）" : "") + "</span></li>"; }).join("") + "</ul>" +
+      '<button type="button" class="mdx-b w2" id="mdxn-go" data-a="introReady"' + (rd ? " disabled" : "") + "><span>" + (rd ? "等大家準備好…" : "準備好了") + "</span></button>" + (I.wait || !s.timerEndsAt ? '<p class="mdx-tp ce">等大家載好畫面就開始</p>' : '<p class="mdx-tp ce"><b data-mdx-sec="' + s.timerEndsAt + '">' + secs(s.timerEndsAt) + "</b> 秒後開始。大家都準備好，就會提早開始。</p>") +
+      '<div class="mdx-eb">' + (isHost ? '<button type="button" class="mdx-b s2" data-a="introGo"><span>直接開始</span></button><button type="button" class="mdx-b s2" data-a="abortYes"><span>先不玩，回房間</span></button>' : '<button type="button" class="mdx-b s2" data-a="leave"><span>離開房間</span></button>') + "</div></main></div>";
+  }
+
+  // ── 浮層：開局說明、選單、規則、音量、對局紀錄、畫家、玩家、放大的畫 ──
+  function guide(P) { // 開局說明卡：每一局第一次進來時跳出來；選單裡可以重看
+    if (P.step === "over" || S().status !== "playing" || (gdSeen[S().gid || ""] && !gdOpen)) return "";
+    var L = ["輪到你時，從「我的畫」點一幅畫，按「拍賣這幅」拿出來拍賣。", "每幅畫下方標著拍賣方式：公開喊價、輪流出價、暗標、定價或雙拍。拍賣時畫面會說明現在怎麼出價。", "得標的人把錢付給拍賣人；拍賣人自己買回來，錢付給銀行。", "某位畫家這回合的第五幅畫一出來，回合就結束（那一幅不拍賣）。", "結算：這回合出現最多幅的前三名畫家，每幅值 30／20／10 萬，再加上他以前得過的獎勵；其他畫家的畫不值錢。買到的畫全部賣給銀行換成錢。"];
+    return '<div class="mdx mdx-ly gd"><i class="ve"></i><div class="mdx-dg" role="dialog" aria-modal="true" aria-labelledby="mdxgt"><div class="gh"><span class="mdx-fr"><span class="bu">' + img("b-host") + '</span></span><div><h3 id="mdxgt">現代藝術：這局要做什麼</h3><p>你是藝術品商人。四個回合後，錢最多的人贏。</p></div></div><div class="db"><ol>' + L.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol>" + (P.money != null ? '<p class="nb">' + img("bag") + "<span>你一開始有 100 萬，只有你自己看得到。</span></p>" : "") + '</div><div class="df"><button type="button" class="mdx-b w2" id="mdxg-ok" data-a="x.introOk"><span>知道了，開始玩</span></button><small>完整規則在「選單」裡的「遊戲規則」。</small></div></div></div>';
+  }
+  function rulesBody(P) {
+    var R = (window.MK_RULES || {}).modernart || {}, li = function (x) { return "<li>" + esc(x) + "</li>"; }, K = ["open", "once", "sealed", "fixed", "double"];
+    return '<div class="ru"><h4>怎麼玩</h4><ol>' + (R.how || []).map(li).join("") + "</ol>" + (R.extra ? "<h4>" + esc(R.extra[0]) + "</h4><dl>" + R.extra[1].map(function (r, i) { return "<dt>" + tic(K[i]) + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd>"; }).join("") + "</dl>" : "") + "<h4>怎麼贏</h4><ul>" + (R.win || []).map(li).join("") + "</ul>" + (R.tips ? "<h4>小提醒</h4><ul>" + R.tips.map(li).join("") + "</ul>" : "") + "</div>";
+  }
+  function artistBody(P, a) {
+    var ar = P.artists[a], now = P.step === "score" || P.step === "over" ? P.round : P.round - 1, cum = P.vals[a].reduce(function (s, x) { return s + x; }, 0);
+    return '<div class="ab" style="--ac:' + COL[a] + '"><span class="mdx-fr"><span class="bu">' + img("b-a" + a) + '</span></span><div><p class="an"><b>' + esc(ar.n) + "</b><small>" + esc(ar.s) + "</small></p>" + dots(P, a) + '<ul class="ro">' + P.vals[a].map(function (v, r) { return "<li><span>第 " + (r + 1) + " 回合</span><b>" + (r < now ? (v ? v + " 萬" : "–") : "") + "</b></li>"; }).join("") + '</ul><p class="cu">' + (cum ? "累積 " + cum + " 萬" : "還沒得獎") + '</p></div></div><p class="mdx-tp">圓點是這回合拿出來的幅數（第五幅出現回合就結束）。回合結束時前三名的畫家每幅值 30／20／10 萬，再加上以前回合得過的獎勵。</p>';
+  }
+  function playersBody(P) {
+    return '<ul class="pb">' + P.order.map(function (p) {
+      var X = P.players[p], off = offline(p);
+      return "<li>" + face(P, p, "lg") + '<div><p><b class="nm">' + nm(P, p) + (p === me() ? "（我）" : "") + "</b><small>" + (off ? off + " · " : "") + "手上 " + X.n + " 幅 · " + (X.money != null ? X.money + " 萬" : "錢保密") + "</small></p>" + (X.bought.length ? '<span class="al">' + X.bought.map(function (c) { return mini(P, c); }).join("") + "</span>" : "<small>這回合還沒買畫</small>") + "</div></li>";
+    }).join("") + "</ul>";
+  }
+  function sheetHtml(P) {
+    if (zoom) {
+      var z = zoom.split("-"), zc = { a: +z[0], v: +z[1], t: z[2] };
+      return '<div class="mdx mdx-ly zm"><button type="button" class="ve" tabindex="-1" data-a="x.zoom" data-v="" aria-label="關閉"></button><div class="zb" role="dialog" aria-modal="true" aria-label="' + esc(P.artists[zc.a].n) + '的畫"><span class="mdx-fr big" id="mdxz-' + zc.a + "-" + zc.v + '">' + pic(P, zc, true) + '</span><p><b>' + esc(P.artists[zc.a].n) + "</b><small>" + esc(P.artists[zc.a].s) + "</small>" + (zc.t ? '<span class="mdx-ty">' + tic(zc.t) + "<span>" + esc(P.types[zc.t]) + "</span></span>" : "") + '</p><button type="button" class="mdx-b s2" id="mdxz-x" data-a="x.zoom" data-v=""><span>關閉</span></button></div></div>';
+    }
+    if (!sheet) return "";
+    var s = S(), isHost = s.hostId === s.me, k = sheet.split(":"), b = "", go = function (v, x) { return '<button type="button" class="mdx-b s2" data-a="x.sheet" data-v="' + v + '"><span>' + x + "</span></button>"; };
+    var t = { menu: "選單", rules: "遊戲規則", vol: "音量", log: "對局紀錄", abort: "結束本局？", leave: "離開房間？", players: "這回合買到的畫", artist: "畫家" }[k[0]];
+    if (k[0] === "menu") b = '<p class="rm">房號 <b>' + esc(s.code) + '</b></p><div class="mu">' + go("rules", "遊戲規則") + (s.status === "playing" ? '<button type="button" class="mdx-b s2" id="mdxm-guide" data-a="x.introOpen"><span>重看開局說明</span></button>' : "") + go("vol", "音量 " + U.volPct() + "%") + go("log", "對局紀錄") + (isHost && s.status === "playing" ? go("abort", "結束本局") : "") + go("leave", "離開房間") + "</div>" + (isHost && s.status === "playing" && s.botPace && s.botPace.on ? '<div class="pa"><span>電腦思考時間</span>' + U.paceSeg() + "</div>" : "");
+    else if (k[0] === "rules") b = rulesBody(P);
+    else if (k[0] === "artist") b = artistBody(P, +k[1] || 0);
+    else if (k[0] === "players") b = playersBody(P);
+    else if (k[0] === "vol") b = '<div class="vl">' + U.vol() + "</div>";
+    else if (k[0] === "log") b = '<ol class="lg">' + (s.log || []).slice().reverse().map(function (l) { return "<li>" + say(P, l.text) + "</li>"; }).join("") + "</ol>";
+    else if (k[0] === "abort") b = '<p>所有玩家將返回房間，本局不計分。</p><div class="mu">' + go("", "取消") + '<button type="button" class="mdx-b" data-a="abortYes"><span>結束</span></button></div>';
+    else if (k[0] === "leave") b = "<p>" + (s.status === "ended" ? "本局已結束。" : "使用同一台裝置輸入房號 " + esc(s.code) + "，即可返回本局。") + '</p><div class="mu">' + go("", "取消") + '<button type="button" class="mdx-b" data-a="' + (s.status === "ended" ? "leave" : "leaveYes") + '"><span>離開房間</span></button></div>';
+    return '<div class="mdx mdx-ly"><button type="button" class="ve" tabindex="-1" data-a="x.sheet" data-v="" aria-label="關閉"></button><div class="mdx-dg" role="dialog" aria-modal="true" aria-labelledby="mdxdt"><div class="dh"><h3 id="mdxdt" tabindex="-1">' + t + '</h3><button type="button" id="mdxdx" data-a="x.sheet" data-v="" aria-label="關閉">' + ic("close") + '</button></div><div class="db">' + b + "</div></div></div>";
+  }
+
+  // ── 狀態變化、送出 ──
+  // 只留在自己裝置上的畫面狀態：sel 選中的手牌、amt 出價框的數字、sheet 打開的浮層、zoom 放大的畫、dealTill 成交畫面留到什麼時候
+  var sel = null, amt = 10, akey = "", key = "", sent = "", sentN = 0, sheet = "", zoom = "", back = "", gid = "", gdSeen = {}, gdOpen = false, dealTill = 0, lastRes = null, dealT = 0;
+  function reset() { sel = null; amt = 10; akey = key = sent = sheet = zoom = ""; gdOpen = false; dealTill = 0; lastRes = null; }
+  function typing() { var e = document.activeElement; return !!e && e.id === "mdxAmt"; }
+  function watch(P) {
+    var s = S(), A = P.auc, g = s.gid || "", nk = [g, s.status, P.step, P.turn, P.round, P.last ? P.last.seq : 0, A ? A.seq + ":" + A.qi + ":" + (A.high ? A.high.amt : 0) + ":" + Object.keys(A.passed || {}).join() + ":" + (A.sent || []).join() : "", P.dbl ? P.dbl.who : ""].join("|");
+    if (gid !== g) { reset(); gid = g; }
+    if (s.notice && s.notice.seq !== sentN && sent) sent = ""; // 被遊戲退回（原因會跳提示），可以再按
+    if (nk !== key) { key = nk; sent = ""; }
+    if (sel && (!/^(play|dbl)$/.test(myAct(P)) || !selCard(P) || (P.dbl && !canAdd(P, selCard(P))))) sel = null;
+    // 出價框：新的一場從 10 萬開始；有新的最高價，就從「最高價＋1」開始（自己已經打好更高的數字就留著）
+    var ak = A ? A.seq + "|" + P.step : "", m = P.money || 0;
+    if (ak !== akey) { akey = ak; amt = A && A.high ? A.high.amt + 1 : Math.min(m, 10) || 1; }
+    else if (A && A.high && amt <= A.high.amt && !typing()) amt = A.high.amt + 1;
+    // 新的成交：我接著要拿畫時，成交畫面留 3 秒再換成選畫
+    var rs = P.result ? P.result.seq : 0;
+    if (lastRes !== null && rs && rs !== lastRes) { dealTill = Date.now() + 3000; clearTimeout(dealT); dealT = setTimeout(function () { if (document.querySelector(".mdx-app")) U.render(); }, 3050); }
+    lastRes = rs;
+    if (S().status !== "playing" && /^(abort|players)/.test(sheet)) sheet = "";
+  }
+  function focus(id) { setTimeout(function () { var e = document.getElementById(id); if (e) e.focus({ preventScroll: true }); }, 0); }
+  function send(a, d) {
+    var k0 = key; sent = key; sentN = S().notice ? S().notice.seq : 0;
+    if (typing()) document.activeElement.blur();
+    U.send(a, d || {}); U.render();
+    setTimeout(function () { if (sent === k0 && key === k0) { sent = ""; U.toast("尚未送出，請再試一次"); U.render(); } }, 7000);
+  }
+
+  // ── 動畫：成交時畫飛到買家那邊。系統設定減少動態效果時不做 ──
+  var flown = null, flownGid = "", order = "";
+  function still() { return !document.body.animate || matchMedia("(prefers-reduced-motion: reduce)").matches; }
+  function fly(P) {
+    var R = P.result, g = S().gid || "", k = R ? R.seq : 0, first = flownGid !== g, was = flown;
+    flown = k; flownGid = g;
+    if (first || !R || k === was || k < was || still() || sheet || zoom) return;
+    var to = document.querySelector('.mdx [data-seat="' + CSS.escape(R.winner) + '"] .mdx-av'), src = document.querySelectorAll(".mdx-ea .mdx-fr.big:not(.slot)");
+    if (!to || !src.length || !dealOn(P)) return;
+    var b = to.getBoundingClientRect();
+    [].forEach.call(src, function (el, i) {
+      var a = el.getBoundingClientRect(), im = el.querySelector("img"), e = document.createElement("i"), c = R.cards[i] || R.cards[0];
+      e.className = "mdx-fly"; e.setAttribute("aria-hidden", "true");
+      e.style.cssText = "left:" + a.left + "px;top:" + a.top + "px;width:" + a.width + "px;height:" + a.height + "px;background-color:" + COL[c.a] + (im && im.currentSrc ? ';background-image:url("' + im.currentSrc + '")' : "");
+      document.body.appendChild(e);
+      var dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2), z = Math.max(.12, b.width / a.width * .7);
+      var an = e.animate([{ transform: "none", opacity: 0 }, { transform: "none", opacity: 1, offset: .05 }, { transform: "translate(0,-10px) scale(1.04)", opacity: 1, offset: .25 }, { transform: "translate(" + dx + "px," + dy + "px) scale(" + z + ")", opacity: 1, offset: .92 }, { transform: "translate(" + dx + "px," + dy + "px) scale(" + z * .8 + ")", opacity: 0 }], { duration: 1200, delay: 700 + i * 120, easing: "ease-in-out", fill: "both" });
+      an.onfinish = an.oncancel = function () { e.remove(); };
+    });
+  }
+  function after() {
+    var P = S() && S().party; if (!P || P.kind !== "modernart") { lazy(); return; }
+    var f = document.getElementById("mdxAmt");
+    if (f && !typing() && f.value !== String(amt)) f.value = amt; // 主程式會把輸入框的舊內容放回去，這裡改成現在的數字
+    // 雙拍時可以加的畫排在最前面：手牌先滑回開頭，才看得到
+    var hs = document.getElementById("mdx-hs"), od = myAct(P) === "dbl" ? "d" + P.dbl.first.id : "";
+    if (hs && od !== order) hs.scrollTo(0, 0);
+    order = od;
+    lazy(); fly(P);
+  }
+
+  V.modernart = {
+    cls: "mdx-on",
+    // 最後一回合的結算和「遊戲結束」是同一次更新：先停在第 4 回合結算，等共用的終局提示播完，再換到最後排名
+    settlement: function (v) {
+      var P = v.party, pl = {};
+      P.order.forEach(function (p) { pl[p] = Object.assign({}, P.players[p], { money: p === v.me ? P.players[p].money : null }); });
+      return Object.assign({}, v, { status: "playing", timerEndsAt: null, party: Object.assign({}, P, { step: "score", final: null, players: pl }) });
+    },
+    full: function (P) { return !!P && P.kind === "modernart"; },
+    intro: function () { U = window.MK_UI; return intro(); },
+    view: function (P) {
+      U = window.MK_UI; watch(P);
+      return (S().status === "ended" || P.step === "over" ? endView(P) : P.step === "score" ? scoreView(P) : playView(P)) + (sheet || zoom ? sheetHtml(P) : guide(P));
+    },
+    after: after,
+    reset: reset,
+    click: function (a, v) {
+      U = window.MK_UI; var P = S().party;
+      if (a === "introOk") { gdSeen[S().gid || ""] = 1; gdOpen = false; return U.render(); }
+      if (a === "introOpen") { gdOpen = true; sheet = ""; U.render(); return focus("mdxg-ok"); }
+      if (a === "zoom") { zoom = v || ""; U.render(); return zoom && focus("mdxz-x"); }
+      if (a === "sheet") {
+        if (v) { if (!sheet) back = document.activeElement && document.activeElement.id; sheet = v; U.render(); return focus("mdxdt"); }
+        sheet = ""; U.render(); return back && focus(back);
+      }
+      if (!P || (sent && sent === key)) return;
+      var k = myAct(P), c = selCard(P), r = k && range(P, k), ok = r && amt >= r[0] && amt <= r[1];
+      if (a === "pick" && (k === "play" || k === "dbl")) { var x = P.hand.filter(function (h) { return h.id === v; })[0]; if (x && (k === "play" || canAdd(P, x))) { sel = sel === v ? null : v; U.render(); if (sel && phone()) { var st = document.querySelector(".mdx-sg.st"); if (st && st.getBoundingClientRect().top < 0) window.scrollTo(0, 0); } } return; }
+      if (a === "unsel") { sel = null; return U.render(); }
+      if (a === "play" && k === "play" && c) return send("play", { id: c.id });
+      if (a === "add" && k === "dbl" && c && canAdd(P, c)) return send("add", { id: c.id });
+      if (a === "noadd" && k === "dbl") return send("noadd");
+      if (a === "amt" && r) { amt = Math.max(r[0], Math.min(r[1], amt + Number(v))); return U.render(); }
+      if (a === "bid" && (k === "open" || k === "once") && ok) return send("bid", { amt: amt });
+      if (a === "sealed" && k === "sealed" && ok) return send("bid", { amt: amt });
+      if (a === "price" && k === "price" && ok) return send("price", { amt: amt });
+      if (a === "buy" && k === "fixed" && P.money >= P.auc.price) return send("buy");
+      if (a === "pass" && /^(open|once|fixed)$/.test(k)) return send("pass");
+    },
+  };
+
+  // 自己輸入金額：打字時按鈕上的數字跟著變；離開輸入框時收回到可以出的範圍
+  document.addEventListener("input", function (e) { if (e.target.id !== "mdxAmt" || !U) return; var t = e.target.value.replace(/\D/g, "").slice(0, 4); if (e.target.value !== t) e.target.value = t; amt = Number(t) || 0; U.render(); });
+  document.addEventListener("focusin", function (e) { if (e.target.id === "mdxAmt") e.target.select(); });
+  document.addEventListener("focusout", function (e) { if (e.target.id !== "mdxAmt" || !U) return;
+    // 數字超出範圍時晚一點才收回來：不然手指按在「不能按」的按鈕上時，按鈕剛好變成能按，會出到沒打算出的價
+    var P = S() && S().party, k = P && P.kind === "modernart" && myAct(P), r = k && range(P, k), ok = r && amt >= r[0] && amt <= r[1];
+    setTimeout(function () { if (document.getElementById("mdxAmt")) U.render(); }, ok ? 0 : 350);
+  });
+  document.addEventListener("keydown", function (e) { // Esc 關閉浮層，Tab 留在浮層裡，Enter 結束輸入
+    if (!document.querySelector(".mdx-app")) return;
+    if (e.key === "Enter" && e.target.id === "mdxAmt") { e.preventDefault(); return e.target.blur(); }
+    var d = document.querySelector(".mdx-ly [role=dialog]");
+    if (e.key === "Escape" && (sheet || zoom)) { e.preventDefault(); return V.modernart.click(zoom ? "zoom" : "sheet", ""); }
+    if (e.key !== "Tab" || !d) return;
+    var f = [].filter.call(d.querySelectorAll("button,input"), function (x) { return !x.disabled && x.getClientRects().length; }), i = f.indexOf(document.activeElement);
+    if (f.length && (e.shiftKey ? i <= 0 : i === f.length - 1 || i < 0)) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
+  });
+  var rt = 0;
+  window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { if (U && U.inRoom() && document.querySelector(".mdx-app") && !typing()) U.render(); }, 80); });
 })();
 
 ;
@@ -31304,6 +31759,7 @@ menu:'<path d="M24 56h192v20H24zM24 110h192v20H24zM24 164h192v20H24z"/>',
   var SETS = {
     clues13: { lists: ["clues"], css: "clues/" }, quacks: { lists: ["quacks"], css: "quacks/" }, splendor: { lists: ["splendor"], css: "splendor/" },
     letter: { lists: ["letter", "faces"], css: "letter/" }, fengsheng: { lists: ["fs"], css: "fs/" }, abraca: { css: "abraca/" }, brew: { css: "brew/" }, mystery: { lists: ["mystery"], css: "mystery/" }, cheaty: { lists: ["cheaty"], css: "cheaty/" },
+    modernart: { lists: ["modernart"], css: "modernart/" }, // 現代藝術：肖像、頭像、圖示、框和背景；70 幅畫不在清單裡，出現在畫面上才載
     masq: { lists: ["masq"], css: "masq/" }, azul: { lists: ["azulx"], css: "azulx/" }, // 化妝舞會：十二張面具人物照雜湊後的檔名一起載；字體和情書共用（畫面模組的 assets()）
   };
   var FONT = /\.(woff2?|ttf|otf)(\?|$)/i, LD = {}, keep = [], cssList = null, faceOf = {};
