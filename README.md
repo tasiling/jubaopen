@@ -22,6 +22,8 @@
 - `pme/`：推理案件引擎的 TypeScript 原始碼、測試、命令列工具和說明。改完執行 `cd pme && npm install && npm run check && npm run site`，會重新產生 `src/mystery/engine.js`
 - `src/evolution.js`：演化論的規則、20 種特性、電腦玩家和下發給每個人的資料；設計理由與平衡數據在 `dev/evolution-balance.md`，改數字後用 `bun tools/evolution_sim.js 人數 局數` 重新量。測試：`bun test/evolution.test.js`（含每一步的保密檢查）
 - `src/evolution/`：演化論的整頁畫面（像素風的雨林水源區、木框面板、金色按鈕）。畫面只讀資料、送出 `food`、`trait`、`bs`、`pop`、`newsp`、`done`、`undone`、`reset`、`eat`、`stop`、`auto`。`view.js` 從開場（`intro()`）、選食物（先選一張再按「放入水源區」，別人選好之前可以換）、出牌（四種用法、替換特性、新物種放左邊或右邊）、進食（獵捕、用智力棄牌、自動餵食）、回合結算到最後排名（`full()` 接手整局）；最後一回合的結算和遊戲結束是同一次更新，`settlement` 先停在回合結算，共用的終局提示播完再換到排名。物種上的「搶食 +2」「分食 +1」「長頸 +1」「儲糧 +1」「被獵捕」是比對前後兩份資料算出來的（`effects`），五秒後消失。手機：標題、階段、提示固定在上面，中間捲動，按鈕列固定在下面；物種 1 個一欄、2 或 4 個兩欄、3 個或 5 個以上三欄窄卡（`cols`），窄卡的特性點一下看整個物種的說明；電腦三欄（水源區或選到的牌、物種和手牌、其他玩家和按鈕），4 個物種以上用窄卡排在同一列。`evolution.css` 樣式全部限制在 `.evx`（body 上是 `.evx-on`），class 用 `evx-` 開頭；電腦和手機的分界（寬 1240、高 600）在 `view.js` 的 `phone()`。`img/` 由 `python3 tools/evolution_art.py` 從美術圖切出來，裁切表寫在檔案最上面，給哪幾張就重做哪幾張（`t-特性` 手牌和卡片用、`l-特性` 說明用、`i-` 圖示、`c-` 卡片外框、`back` 牌背、`sp` 物種卡木框、`b-` 按鈕、`f0`～`f7` 圓形頭像、`h0`～`h7` 半身像、`pond` 水源區）。玩家的臉用這一局的代號打散、照座位順序分配，每支手機算出來都一樣。改了畫面文字後要跑 `python3 tools/evolution_fonts.py`。測試：`python3 test/e2e_evolution.py 截圖資料夾`（操作流程）、`python3 test/e2e_evolution_ui.py 截圖資料夾`（每個狀態的版面、截圖、手機頁面長度；`SIZES`、`SEATS`、`SP`、`STATES` 可以縮小範圍）
+- `src/island.js`：禁制之島的規則和下發給每個人的資料。除了局面本身，另外下發剛剛抽到的寶物卡（`drew`）和這次翻開的淹水卡順序（`wave`），都是翻開後大家看得到的；兩個牌堆只給張數（`deckN`、`floodN`），順序不下發。測試：`bun test/island.test.js`（含把牌堆順序打亂、下發資料要一字不變的保密檢查）
+- `src/island/`：禁制之島的整頁畫面（青銅王庭：深綠大理石、回紋金框、米色石板）。畫面只讀資料、送出 `move`、`shore`、`give`、`capture`、`nav`、`end`、`discard`、`swim`、`heli`、`sand`。`view.js` 從開場（`intro()`）、行動、抽卡、淹水、棄牌、游泳到成功逃離或探險失敗（`full()` 接手整局）。抽寶物卡、水位上升、淹水是比對前後兩份資料後在自己的裝置上一張一張播放（`begin`、`play`），可以按「跳過」；播放中不跳「輪到你了」（`flow.js` 的 `TURN.island` 看 `playing()`）；重新整理或斷線重連不會重播，直接回到目前的局面；最後一步的淹水播完才換到結果。選到一半的直升機和沙包不會因為隊友行動而清掉。點不亮的地塊看詳情，那塊地可以移動或補強時，面板裡也有按鈕。玩家頭像八選四，用遊戲代號和玩家順序決定（`faces`）。手機：標題和提示固定在上面，中間捲動，按鈕列固定在下面；畫面高度 740px 以下（瀏覽器上下列還在）行動排成一列、不寫能力說明。`island.css` 樣式全部限制在 `.isx`（body 上是 `.isx-on`），電腦和手機的分界（寬 1100、高 600）在 `view.js` 的 `phone()`。`img/` 由 `python3 tools/island_art.py` 從美術圖切出來，裁切表寫在檔案最上面，給哪幾張就重做哪幾張；字體是霞鶩文楷，改了畫面文字要重跑 `python3 tools/island_fonts.py 字體檔`。版面檢查和截圖：`python3 test/e2e_island_ui.py 截圖資料夾`
 - `src/admin.js`、`src/admin.html`：曲庫管理（登入、查 Apple 試聽、設停點、錄旋律、整批匯入匯出）
 - `data/bank.txt`、`data/previews.json`：內建歌單（取自 songla 的歌單與 Apple 試聽連結），`data/make_bank.py` 轉成 `bank.json`
 - `build.py`：組成網站（含 `bank.json`）
@@ -75,7 +77,7 @@ sh test/run_intro.sh                         # 開場標題的整合測試
 
 ## 字和按鈕大小
 
-所有遊戲用同一個標準（新版整頁畫面和舊版畫面一致）：內文 15px，最小的字 13px，能按的東西至少 44px 高。舊版畫面的共用樣式在 `src/index.html` 的「字和按鈕大小」；沒寫字級的 `<small>` 也至少 13px。手機上字放不下時，先拆行、搬位置或拿掉重複的資訊，不要把字縮小（例：禁制之島的地名拆兩行，`bigui.js` 的 `fiName`）。新增畫面後量一次：
+所有遊戲用同一個標準（新版整頁畫面和舊版畫面一致）：內文 15px，最小的字 13px，能按的東西至少 44px 高。舊版畫面的共用樣式在 `src/index.html` 的「字和按鈕大小」；沒寫字級的 `<small>` 也至少 13px。手機上字放不下時，先拆行、搬位置或拿掉重複的資訊，不要把字縮小。新增畫面後量一次：
 
 ```
 AUDIT=size_audit.js python3 test/spacing.py 名稱 玩法   # 列出小於 13px 的字、矮於 44px 的按鈕

@@ -700,47 +700,17 @@
 
 
 
-  /* ── 禁制之島／瘟疫危機（演化論的樣式在 src/evolution/evolution.css，風聲在 src/fs/fs.css） ── */
+  /* ── 瘟疫危機（.fi-rh、.fi-rd 是角色列的標題和說明，原本和禁制之島共用；禁制之島的樣式在 src/island/island.css，演化論在 src/evolution/evolution.css，風聲在 src/fs/fs.css） ── */
   .xg svg.ic.e { display: inline-block; width: 1.25em; height: 1.25em; vertical-align: -.25em; }
-  .xg .glass, .fi-role, .pd-role, .pd-panel, .pd-status, .fi-status { background: linear-gradient(180deg, rgba(40,28,82,.72), rgba(15,9,32,.8)); border: 1px solid var(--line); box-shadow: inset 0 1px 0 rgba(255,255,255,.09); border-radius: 14px; }
+  .xg .glass, .pd-role, .pd-panel, .pd-status { background: linear-gradient(180deg, rgba(40,28,82,.72), rgba(15,9,32,.8)); border: 1px solid var(--line); box-shadow: inset 0 1px 0 rgba(255,255,255,.09); border-radius: 14px; }
   .fi-rh { display: flex; align-items: center; gap: 7px; } .fi-rh i { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 900; font-size: 15px; color: #0a0614; background: radial-gradient(circle at 35% 30%, #fff, var(--pc) 45%, color-mix(in srgb, var(--pc) 55%, #000)); box-shadow: 0 0 8px var(--pc); }
   .fi-rh b { font-size: 15px; } .fi-rh small { color: var(--mute); font-size: 13px; margin-left: auto; text-align: right; }
   .fi-rd { display: block; color: var(--mute); font-size: 13px; margin: 4px 0 6px; line-height: 1.45; }
-  /* 禁制之島 */
-  .fi-status { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding: 8px 10px; margin: 6px 0 8px; }
-  .fi-water { display: grid; grid-template-columns: auto auto; gap: 2px 8px; align-items: center; } .fi-water span { font-weight: 800; color: var(--cyan); font-size: 15px; } .fi-water small { color: var(--mute); font-size: 13px; grid-column: 1 / -1; }
-  .fi-wbar { display: flex; gap: 2px; align-items: flex-end; } .fi-wbar i { width: 11px; height: 16px; border-radius: 3px; background: rgba(255,255,255,.08); border: 1px solid rgba(62,242,255,.25); }
-  .fi-wbar i.on { background: linear-gradient(180deg, #8ff6ff, #1f8fd8); box-shadow: 0 0 6px rgba(62,242,255,.6); } .fi-wbar i.skull { width: 20px; height: 20px; border-color: rgba(255,85,119,.6); display: grid; place-items: center; } .fi-wbar i.skull svg.ic.e { width: 15px; height: 15px; }
-  .fi-tr { display: flex; gap: 6px; } .fi-tr span { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px 5px; border-radius: 10px; border: 1px solid rgba(255,255,255,.08); opacity: .42; filter: grayscale(.85); }
-  .fi-tr span svg.ic.e { width: 28px; height: 28px; } .fi-tr small { font-size: 13px; color: var(--mute); } .fi-tr span.got { opacity: 1; filter: none; border-color: var(--warn); box-shadow: 0 0 10px rgba(255,216,77,.45); }
-  .fi-island { display: grid; grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(6, auto); gap: 5px; max-width: 440px; margin: 8px auto 10px; padding: 10px; border-radius: 22px; background: radial-gradient(ellipse at 50% 45%, rgba(31,143,216,.35), rgba(10,6,20,0) 70%), repeating-radial-gradient(circle at 50% 50%, rgba(62,242,255,.06) 0 2px, transparent 2px 14px); }
-  .fi-tile { position: relative; aspect-ratio: 1; border-radius: 12px; padding: 4px 3px 3px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; font: inherit; color: #2a1a05; border: 1.5px solid rgba(255,255,255,.35);
-    background: linear-gradient(160deg, #ffe6b0, #e3b46a 60%, #a8742e); box-shadow: 0 3px 0 #6b4510, 0 5px 10px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.6); overflow: hidden; transition: transform .2s, box-shadow .2s; }
-  .fi-tile b { font-size: 13px; line-height: 1.15; font-weight: 800; word-break: keep-all; }
-  .fi-tic { line-height: 0; } .fi-tile .fi-tic svg.ic.e { width: 20px; height: 20px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
-  .fi-tile.tr-earth { background: linear-gradient(160deg, #ead8ff, #b08ad8 60%, #6a4a96); box-shadow: 0 3px 0 #3f2a63, 0 5px 10px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.6); }
-  .fi-tile.tr-wind { background: linear-gradient(160deg, #e6fff4, #8fd9b8 60%, #3f8f6a); box-shadow: 0 3px 0 #1f5a40, 0 5px 10px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.6); }
-  .fi-tile.tr-fire { background: linear-gradient(160deg, #ffe0cc, #ff9a6b 60%, #c2441a); box-shadow: 0 3px 0 #7a250a, 0 5px 10px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.6); }
-  .fi-tile.tr-ocean { background: linear-gradient(160deg, #e0f2ff, #7fb8ff 60%, #2a5fc2); box-shadow: 0 3px 0 #173a7a, 0 5px 10px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.6); }
-  .fi-tile.landing { background: linear-gradient(160deg, #f4f6ff, #b9c0dc 60%, #6a7090); } .fi-tile.landing::before { content: ""; position: absolute; inset: 14% 14%; border: 2px dashed rgba(42,26,5,.25); border-radius: 50%; }
-  .fi-tile.st-flood { filter: saturate(.55) brightness(.72); border-color: #3ef2ff; box-shadow: 0 0 0 1px rgba(62,242,255,.5), 0 4px 10px rgba(0,0,0,.4); }
-  .fi-tile.st-flood::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 55%; background: linear-gradient(180deg, rgba(62,180,255,.15), rgba(31,110,216,.75)), repeating-linear-gradient(135deg, rgba(255,255,255,.22) 0 3px, transparent 3px 9px); pointer-events: none; }
-  .fi-tile.st-sunk { background: transparent; border: 1.5px dashed rgba(62,242,255,.18); box-shadow: none; }
-  .fi-tile.just { animation: fiJust 1.2s ease-out 1; } @keyframes fiJust { 0% { transform: scale(1.12); box-shadow: 0 0 0 3px #3ef2ff, 0 0 18px #3ef2ff; } 100% { transform: none; } }
-  button.fi-tile.hot { cursor: pointer; outline: 2.5px solid var(--cyan); outline-offset: 1px; animation: fiHot 1.1s ease-in-out infinite alternate; } button.fi-tile.hot.st-sunk { background: rgba(62,242,255,.1); }
   @keyframes fiHot { from { box-shadow: 0 0 4px rgba(62,242,255,.5); } to { box-shadow: 0 0 16px rgba(62,242,255,.95); } }
-  .fi-tile.picked { outline: 3px solid var(--accent) !important; }
-  .fi-pawns { display: flex; gap: 1px; justify-content: center; min-height: 16px; position: relative; z-index: 1; } .fi-pawns i { width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 13px; font-weight: 900; color: #0a0614; background: radial-gradient(circle at 35% 30%, #fff, var(--pc) 50%); border: 1.5px solid #0a0614; }
-  .fi-pawns i.cur { box-shadow: 0 0 0 2px #fff, 0 0 8px var(--pc); }
-  .fi-acts, .pd-acts { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 6px 0; }
-  .fi-roles, .pd-roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin: 10px 0 6px; }
-  .fi-role, .pd-role { padding: 8px 10px; border-left: 4px solid var(--pc); } .fi-role.turn, .pd-role.turn { box-shadow: 0 0 0 1px var(--pc), 0 0 14px color-mix(in srgb, var(--pc) 55%, transparent); } .fi-role.mine .fi-rh b::after, .pd-role.mine .fi-rh b::after { content: "（你）"; color: var(--cyan); font-size: 13px; }
-  .fi-hand, .pd-hand { display: flex; flex-wrap: wrap; gap: 5px; }
-  .fi-card { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px 4px 5px; border-radius: 9px; font-size: 13px; font-weight: 700; background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.04)); border: 1px solid rgba(255,255,255,.18); }
-  .fi-card svg.ic.e { width: 20px !important; height: 20px !important; } .fi-card[data-a] { cursor: pointer; } .fi-card[data-a]:active { transform: scale(.96); }
-  .fi-card.k-earth { border-color: #b08ad8; } .fi-card.k-wind { border-color: #8fd9b8; } .fi-card.k-fire { border-color: #ff9a6b; } .fi-card.k-ocean { border-color: #7fb8ff; } .fi-card.k-heli, .fi-card.k-sand { border-color: var(--warn); background: linear-gradient(180deg, rgba(255,216,77,.2), rgba(255,216,77,.05)); }
-  .fi-card.on { box-shadow: 0 0 0 2px var(--accent), var(--glow-p); }
-  .fi-heli { margin: 6px 0; }
+  .pd-acts { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 6px 0; }
+  .pd-roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin: 10px 0 6px; }
+  .pd-role { padding: 8px 10px; border-left: 4px solid var(--pc); } .pd-role.turn { box-shadow: 0 0 0 1px var(--pc), 0 0 14px color-mix(in srgb, var(--pc) 55%, transparent); } .pd-role.mine .fi-rh b::after { content: "（你）"; color: var(--cyan); font-size: 13px; }
+  .pd-hand { display: flex; flex-wrap: wrap; gap: 5px; }
   /* 瘟疫危機 */
   .pd-status { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; padding: 8px 10px; margin: 6px 0 8px; align-items: center; }
   .pd-track { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--mute); } .pd-track span { flex: none; width: 3.2em; }
@@ -828,10 +798,9 @@
   .cp-lane { margin: 10px 0; padding: 9px 10px; } .cp-show { margin: 12px 0; padding: 10px; } .hd-table, .bk-bank { margin: 12px 0; } .hd-pot { margin-bottom: 8px; } .hd-pot b { line-height: 1.4; } .bk-players { gap: 8px; margin: 12px 0; }
   .mj-seats { gap: 8px; } .mj-seat { padding: 10px; } .mj-river { margin-top: 10px; } .mj-hand.mine { row-gap: 10px; margin: 14px 0 12px; } .mj-dora { margin: 10px auto 14px; } .mj-dora .md-col { gap: 8px; } .mj-dora small, .mj-dora .md-note { line-height: 1.7; }
 
-  /* 禁制之島、瘟疫危機 */
-  .fi-tile { line-height: 1.35; }
-  .fi-status, .pd-status { gap: 10px 12px; padding: 11px 12px; margin: 10px 0 12px; } .fi-water { gap: 6px 8px; } .fi-tr { gap: 8px 6px; } .fi-tr span { gap: 4px; padding: 6px 5px; line-height: 1.5; } .fi-rh small, .fi-tr small { line-height: 1.6; } .fi-rd { line-height: 1.7; margin: 8px 0 10px; }
-  .fi-island { margin: 12px auto 14px; } .fi-acts, .pd-acts { gap: 8px; margin: 12px 0; } .fi-roles, .pd-roles { gap: 10px; margin: 12px 0; } .fi-role, .pd-role { padding: 11px 12px; } .fi-hand, .pd-hand { gap: 8px 6px; } .fi-card, .pd-card { line-height: 1.6; } .fi-heli { margin: 12px 0; }
+  /* 瘟疫危機 */
+  .pd-status { gap: 10px 12px; padding: 11px 12px; margin: 10px 0 12px; } .fi-rh small { line-height: 1.6; } .fi-rd { line-height: 1.7; margin: 8px 0 10px; }
+  .pd-acts { gap: 8px; margin: 12px 0; } .pd-roles { gap: 10px; margin: 12px 0; } .pd-role { padding: 11px 12px; } .pd-hand { gap: 8px 6px; } .pd-card { line-height: 1.6; }
   .pd-cures > span { gap: 4px; } .pd-decks, .pd-cl { gap: 8px 10px; } .pd-ob, .pd-rate { gap: 5px 2px; } .pd-zoom { margin: 10px 0 12px; } .pd-hit { gap: 8px 6px; margin: 12px 0; } .pd-hit span, .pd-chip { line-height: 1.6; } .pd-panel { gap: 10px 8px; padding: 12px; margin: 12px 0; } .pd-mv, .pd-fc { gap: 8px; }
   .xg > .small-t { margin: 10px 0; } .xg .row { margin: 10px 0; }
 
@@ -917,13 +886,12 @@
   .az-fac .az-t[data-a] { position: relative; } .az-fac .az-t[data-a]::after { content: ""; position: absolute; inset: -11px; }
   .az-fac .az-t:nth-child(odd)::after { right: -1.5px; } .az-fac .az-t:nth-child(even)::after { left: -1.5px; } .az-fac .az-t:nth-child(-n+2)::after { bottom: -1.5px; } .az-fac .az-t:nth-child(n+3)::after { top: -1.5px; }
   .az-grp[data-a] { padding: 6px 4px; min-height: 44px; }
-  .fi-tile.landing b { font-size: 13px; letter-spacing: -.5px; }
   .hg-table.many { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 6px; } .many .hg-seat { padding: 8px 4px; } .many .hg-name { font-size: 15px; line-height: 1.6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* 水果排成兩欄，4、5 個也要完整看得到（之前會疊成一直排，上下被切掉） */
   .hg-card { gap: 4px 2px; } .hg-card i { flex: 0 0 calc(50% - 3px); line-height: 0; text-align: center; } .hg-card i svg.ic.e { width: min(34px, 100%); height: auto; aspect-ratio: 1; margin: 0; vertical-align: top; }
   .hg-card.n1 i { flex-basis: 60%; } .hg-card.n1 i svg.ic.e { width: min(48px, 100%); } .hg-card.n2 i { flex-basis: 100%; } .hg-card.n5 i svg.ic.e { width: min(30px, 100%); }
   .many .hg-card { padding: 5px; gap: 2px; } .many .hg-card i svg.ic.e { width: min(25px, 100%); } .many .hg-card.n1 i svg.ic.e { width: min(36px, 100%); } .many .hg-card.n5 i svg.ic.e { width: min(22px, 100%); } .many .small-t { font-size: 13px; }
-  .fi-card[data-a], .pd-card[data-a], .stage .btn.small { min-height: 36px; }
+  .pd-card[data-a], .stage .btn.small { min-height: 36px; }
 
   /* ── 手牌排序、牌型挑選 ── */
   .hs-bar { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 8px 0 4px; } .hs-bar > small { color: var(--mute); font-size: 13px; }
@@ -948,7 +916,7 @@
 
   /* ── 字和按鈕大小（和新版畫面一致）：字至少 13px、能按的東西至少 44px 高。量測：AUDIT=size_audit.js python3 test/spacing.py 名稱 玩法 ── */
   .topbar .pill { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; }
-  .btn.small, .stage .btn.small, .fi-card[data-a], .pd-card[data-a], .hs-bar .seg button { min-height: 44px; }
+  .btn.small, .stage .btn.small, .pd-card[data-a], .hs-bar .seg button { min-height: 44px; }
   .pk-k { min-height: 44px; align-items: center; }
   :where(#app) small { font-size: max(13px, .85em); }
   .seg button, .tab, .pad-seg button, .pad-mini, .ph-q { min-height: 44px; }
@@ -956,15 +924,6 @@
   .pad-size input[type=range] { height: 44px; }
   .pad-colors .sw, .pad-tools .sw { position: relative; width: 34px; height: 34px; } .pad-colors .sw::after, .pad-tools .sw::after { content: ""; position: absolute; inset: -6px; } /* 看起來 34px，手指按得到 46px */
   .cg-seat small, .mj-who small, .timer-t { font-size: 14px; } /* 常看的座位資訊和倒數：和新版畫面的次要文字一樣 14px */
-  /* 禁制之島：手機上地名 13px、長的拆兩行（bigui.js 的 fiName），圖示改成淡淡的底圖，格子稍微拉高放得下名字和棋子 */
-  @media (max-width: 520px) {
-    .fi-island { gap: 4px; padding: 6px; margin-left: -6px; margin-right: -6px; }
-    .fi-tile { aspect-ratio: 1 / 1.14; justify-content: center; gap: 2px; padding: 3px 1px 2px; }
-    .fi-tile b { word-break: normal; line-height: 1.12; position: relative; z-index: 1; }
-    .fi-tile .fi-tic { position: absolute; inset: 0; display: grid; place-items: center; opacity: .32; pointer-events: none; }
-    .fi-tile .fi-tic svg.ic.e { width: 32px; height: 32px; }
-    .fi-pawns { min-height: 18px; } .fi-pawns i { width: 18px; height: 18px; }
-  }
   .small-t a { display: inline-block; padding: 12px 2px; margin: -12px -2px; }
 </style>
 </head>

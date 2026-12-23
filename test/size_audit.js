@@ -16,7 +16,7 @@
   for (const b of root.querySelectorAll("button, [data-a], a[href], input, select")) {
     if (b.disabled && !b.textContent.trim()) continue;
     const r = b.getBoundingClientRect(); if (!r.width || !r.height || !vis(b)) continue;
-    if (b.closest(".pc, .uno-card, .mj, .bingo-cell, .fi-tile, .tile, svg")) continue; // 牌和地圖格本身另外看
+    if (b.closest(".pc, .uno-card, .mj, .bingo-cell, .tile, svg")) continue; // 牌和地圖格本身另外看
     const h = Math.round(r.height), wd = Math.round(r.width);
     if (h < 44 || wd < 40) out.push({ k: "鈕 " + sel(b), g: Math.min(h, wd), t: (b.textContent.trim() || b.getAttribute("aria-label") || "").slice(0, 12) + " " + wd + "×" + h, fs: parseFloat(getComputedStyle(b).fontSize) });
   }

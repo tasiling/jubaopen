@@ -44,32 +44,37 @@ with sync_playwright() as pw:
     def close(ps):
         for p in ps: p.close()
     def head(p):
-        for q in (".tb-say", ".evx-now", ".stage .head"):
+        for q in (".tb-say", ".evx-now", ".isx-now", ".stage .head"):
             if p.locator(q).count(): return p.inner_text(q)
         return ""
 
     # ── 禁制之島 ──
     ps = setup("island", 1, roles=3); a = ps[0]
-    a.wait_for_selector(".fi-island", timeout=8000)
-    check(a.locator(".fi-tile").count() == 24, "禁制之島：島上有 24 塊地")
-    check(a.locator(".fi-role").count() == 3, "禁制之島：一個人可以操作 3 個角色")
-    check(a.locator(".fi-tile.st-flood").count() == 6, "禁制之島：開局有 6 塊地淹水")
+    a.wait_for_selector(".isx-gr", timeout=8000)
+    check(a.locator(".isx-t").count() == 24, "禁制之島：島上有 24 塊地")
+    check(a.locator(".isx-ex").count() + a.locator(".isx-ro").count() == 3, "禁制之島：一個人可以操作 3 個角色")
+    check(a.locator(".isx-t.st-flood").count() == 6, "禁制之島：開局有 6 塊地淹水")
+    rows = a.evaluate("() => { const n = {}; document.querySelectorAll('.isx-t').forEach(t => { const y = Math.round(t.getBoundingClientRect().top); n[y] = (n[y] || 0) + 1; }); return Object.keys(n).map(Number).sort((x, y) => x - y).map(y => n[y]).join(); }")
+    check(rows == "2,4,6,6,4,2", "禁制之島：島排成菱形，每列 2、4、6、6、4、2 塊（%s）" % rows)
+    check(a.locator(".isx-t.tr .isx-tb").count() == 8, "禁制之島：八座神殿標出供奉的寶物")
     a.click("[data-a=\"x.mode\"][data-v=move]")
-    check(wait_for(lambda: a.locator("button.fi-tile.hot").count() > 0), "禁制之島：按移動後，走得到的地會亮起來")
-    a.locator("button.fi-tile.hot").first.click()
+    check(wait_for(lambda: a.locator("button.isx-t.hot").count() > 0), "禁制之島：按移動後，走得到的地會亮起來")
+    a.locator("button.isx-t.hot").first.click()
     check(wait_for(lambda: "還有 2 個行動" in head(a)), "禁制之島：移動後剩 2 個行動")
-    if a.locator("[data-a=\"x.mode\"][data-v=shore]:not([disabled])").count():
+    if a.locator("[data-a=\"x.mode\"][data-v=shore]").count():
         a.click("[data-a=\"x.mode\"][data-v=shore]")
-        if a.locator("button.fi-tile.hot").count():
-            a.locator("button.fi-tile.hot").first.click()
+        if a.locator("button.isx-t.hot").count():
+            a.locator("button.isx-t.hot").first.click()
             if a.locator("[data-a=\"x.shoreGo\"]").count(): a.click("[data-a=\"x.shoreGo\"]")
             check(wait_for(lambda: "還有 1 個行動" in head(a)), "禁制之島：補強淹水的地")
     a.wait_for_timeout(300); a.screenshot(path=SHOTS + "big_island.png", full_page=True)
-    first = a.inner_text(".fi-role.turn .fi-rh b")
+    first = a.inner_text(".isx-ex.turn .isx-e1 strong")
     a.click("[data-a=\"x.end\"]")
-    check(wait_for(lambda: a.locator(".fi-role.turn .fi-rh b").count() and a.inner_text(".fi-role.turn .fi-rh b") != first, 6000), "禁制之島：結束行動後輪到下一個角色")
+    check(wait_for(lambda: a.locator("[data-a=\"x.skip\"]").count() == 1), "禁制之島：結束行動後一張一張翻開，可以跳過")
+    if a.locator("[data-a=\"x.skip\"]").count(): a.click("[data-a=\"x.skip\"]")
+    check(wait_for(lambda: a.locator(".isx-ex.turn .isx-e1 strong").count() and a.inner_text(".isx-ex.turn .isx-e1 strong") != first, 6000), "禁制之島：結束行動後輪到下一個角色")
     a.evaluate("() => MK_TEST_ROOM((r, M) => { M.island.finish(r, true, '全員搭直升機離開了禁制之島！'); })")
-    check(wait_for(lambda: "成功逃離" in a.inner_text("body"), 6000), "禁制之島：勝利畫面")
+    check(wait_for(lambda: "成功逃離" in a.inner_text("body") and a.locator(".isx-end.win").count() == 1, 12000), "禁制之島：勝利畫面")  # 終局提示要播大約 7 秒
     a.wait_for_timeout(300); a.screenshot(path=SHOTS + "big_island_end.png")
     close(ps)
 
@@ -159,7 +164,7 @@ with sync_playwright() as pw:
     check(wait_for(lambda: sum(a.locator(".fs-intel i").count() for _ in [0]) > 0, 5000), "風聲：收到的情報顯示在座位上")
     a.wait_for_timeout(300); a.screenshot(path=SHOTS + "big_fs.png", full_page=True)
     a.evaluate("() => MK_TEST_ROOM((r, M) => { const ms = r.ms; M.fengsheng.finish(r, ms.order.filter(p => ms.id[p] === 'R'), '測試：潛伏戰線獲勝！'); })")
-    check(wait_for(lambda: "潛伏戰線獲勝" in a.inner_text("body"), 6000), "風聲：結束畫面顯示獲勝陣營")
+    check(wait_for(lambda: "潛伏戰線獲勝" in a.inner_text("body"), 12000), "風聲：結束畫面顯示獲勝陣營")
     a.wait_for_timeout(300); a.screenshot(path=SHOTS + "big_fs_end.png")
     close(ps)
     br.close()
