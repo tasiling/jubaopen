@@ -120,7 +120,7 @@ for d in ("img", "fonts"):  # 魔女的佳釀的圖片與字體
 shutil.copytree(SRC / "masq" / "img", out / "masq" / "img")  # 化妝舞會（字體用情書的）
 for d in ("art", "fonts"):  # 13道線索的插畫與字體
     shutil.copytree(SRC / "clues" / d, out / "clues" / d)
-kwidx = ROOT / "data" / "kwidx"  # 關鍵字接唱的歌詞索引（GitHub Actions 用 tools/build_kw_index.js 產生）
+kwidx = ROOT / "data" / "kwidx"  # 關鍵字接唱的歌詞索引（備用，用 tools/build_kw_index.js 產生）
 if args.kwidx:
     kwidx = pathlib.Path(args.kwidx)
 if kwidx.exists():
