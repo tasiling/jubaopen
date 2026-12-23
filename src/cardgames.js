@@ -868,7 +868,7 @@
         ms.round++; room.qIdx = ms.round;
         ms.deck = shuffle(deck52().concat(deck52()));
         ms.hands = {}; ms.bets = {}; ms.done = {}; ms.doubled = {}; ms.result = null; ms.bankHand = []; ms.bankOpen = false;
-        say(room, "第 " + ms.round + " 局，莊家為 " + this.bankName(room));
+        say(room, "第 " + ms.round + " 局，" + (ms.banker === "cpu" ? "電腦當莊家" : "莊家為 " + this.bankName(room)));
         if (spec.cardFirst) { this.dealOne(ms); ms.step = "bet"; }
         else ms.step = "bet";
         room.setTimer(BK.bet * 1000, "p_bet");
@@ -891,7 +891,7 @@
         }
         if (ms.step === "bank") {
           if (pid !== ms.banker) fail("尚未輪到你");
-          if (a === "hit") { ms.bankHand.push(ms.deck.pop()); var v = spec.value(ms.bankHand); say(room, "莊家 " + this.bankName(room) + " 要牌：" + ctxt(ms.bankHand[ms.bankHand.length - 1])); if (v.bust || v.stop) return this.settle(room); return room.setTimer(BK.bank * 1000, "p_bank"); }
+          if (a === "hit") { ms.bankHand.push(ms.deck.pop()); var v = spec.value(ms.bankHand); say(room, "莊家" + (ms.banker === "cpu" ? "" : " " + this.bankName(room) + " ") + "要牌：" + ctxt(ms.bankHand[ms.bankHand.length - 1])); if (v.bust || v.stop) return this.settle(room); return room.setTimer(BK.bank * 1000, "p_bank"); }
           if (a === "stand") return this.settle(room);
         }
         fail("無效的操作");

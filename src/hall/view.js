@@ -152,6 +152,7 @@ window.MK_HALL = (function () {
   function noInvite() { st.invite = ""; try { if (/[?&]room=/.test(location.search)) history.replaceState(null, "", location.pathname); } catch (e) {} }
   var m = /[?&]room=(\d{4})(?:&|$)/.exec(location.search); if (m) st.invite = m[1];
   return {
+    coverUrl: function (m) { return COVERS.indexOf(m) >= 0 ? "hall/covers/" + m + ".webp?v=@@HALL_V@@" : ""; }, // 開場面板上方的封面
     setup: function (c) { C = c; }, home: home, room: room, click: click, st: st, noInvite: noInvite,
     picked: function () { st.tab = "room"; window.scrollTo(0, 0); },
     close: function () { if (!st.sheet) return false; st.sheet = ""; st.sel = ""; return true; },

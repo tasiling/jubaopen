@@ -1,20 +1,21 @@
 // 娛樂聚寶盆：我是大老闆的遊戲畫面（主程式 app.js 透過 MK_VIEWS 呼叫）。現代藝術有自己的整頁畫面，在 src/modernart/view.js
 (function () {
   var U = window.MK_UI, V = (window.MK_VIEWS = window.MK_VIEWS || {});
-  var esc = U.esc, GI = U.GI;
+  var esc = U.esc, GI = U.GI, X = U.NX, px = X.px;
+  function nb(t) { return esc(String(t).replace(/🤖\s*/g, "")); } // 新外框裡電腦玩家不加機器人圖示
   function S() { return U.S(); }
   function me() { return S().me; }
   function send(a, d) { U.send(a, d); }
   function rr() { U.render(); }
   function btn(a, label, v, cls, dis) { return '<button class="btn ' + (cls || "") + '" data-a="x.' + a + '"' + (v != null ? ' data-v="' + esc(v) + '"' : "") + (dis ? " disabled" : "") + ">" + label + "</button>"; }
-  function nm(P, p) { return esc((P.names && P.names[p]) || "?"); }
+  function nm(P, p) { return nb((P.names && P.names[p]) || "?"); }
   // 開局說明卡：每一局第一次進來時跳出來；按「重看開局說明」可以再打開
   var intro = { seen: {}, open: false };
   function introCard(P, title, goal, steps, more) {
     var k = (S().gid || "") + "|" + P.kind;
     if (P.step === "over" || (intro.seen[k] && !intro.open)) return "";
-    return '<div class="bx-intro"><div class="bx-ic"><div class="bx-it"><span class="gicon">' + GI(P.kind) + "</span><b>" + esc(title) + '</b></div><p class="bx-goal">' + esc(goal) + "</p><ol>" +
-      steps.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol>" + (more || "") + '<div class="row">' + btn("introOk", "開始遊戲", null, "primary") + '</div><small class="muted">完整規則請查看左上角遊戲名稱旁的「規則」。</small></div></div>';
+    return '<div class="nx-scrim"></div><div class="nx-sheet bx-ic" role="dialog" aria-label="' + esc(title) + '"><div class="nx-sh"><h2>' + esc(title) + '</h2></div><div class="nx-sb"><p class="bx-goal">' + esc(goal) + "</p><ol>" +
+      steps.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol>" + (more || "") + '<p class="nx-tip">完整規則在右上角選單的「遊戲規則」。</p></div>' + X.acts(btn("introOk", "開始遊戲", null, "primary"), "in") + "</div>";
   }
   function introClick(a) {
     var P = S().party;
@@ -48,76 +49,72 @@
       var head = P.step === "over" ? "遊戲結束" : P.step === "nego" ? (ng.boss === M ? "你是老闆：湊齊家族並談妥分配" : nm(P, ng.boss) + " 是老闆，正在談" + esc(P.spaces[ng.sp].city) + "的生意") :
         P.step === "discard" ? (mine ? "手牌超過 " + P.hl + " 張：請選擇要棄置的牌" : "等待 " + nm(P, P.turn) + " 棄牌") :
         mine ? (P.t.rolled ? "請選擇談這筆生意或抽取 3 張牌" : "輪到你：談這筆生意，或擲骰子移動錢幣") : "輪到 " + nm(P, P.turn);
+      var A = "", N = ng ? this.nego(P) : null;
       h += '<div class="head">' + head + "</div>";
-      if (P.last) h += '<div class="desc">' + esc(P.last.text) + "</div>";
-      h += U.timerBar();
-      h += '<div class="bs-info"><span>' + GI("e-coin", "e") + "下一筆每股 <b>" + P.nextV + "</b> 萬</span><span>已談成 <b>" + P.done + "</b>／15 筆</span>" + (P.die ? '<span class="bs-die" data-seq="' + P.die.seq + '">' + GI("e-dice", "e") + "擲出 <b>" + P.die.v + "</b></span>" : "") + "</div>";
-      // 版圖：16 筆生意
-      h += '<div class="bs-board">' + P.spaces.map(function (sp, i) {
-        var on = P.pos === i, done = P.covered[i];
-        return '<div class="bs-sp' + (on ? " on" : "") + (done ? " done" : "") + (ng && ng.sp === i ? " nego" : "") + '"><b>' + esc(sp.city) + "</b><small>" + sp.sh + " 股</small>" +
-          (done ? '<span class="bs-ok">已成交</span>' : '<span class="bs-req">' + sp.must.map(function (f) { return fam(P, f); }).join("") + (sp.need ? '<span class="bs-opt">' + sp.opt.map(function (f) { return fam(P, f, "o"); }).join("") + "<i>選" + sp.need + "</i></span>" : "") + "</span>") +
-          (on ? '<span class="bs-pin">' + GI("e-coin", "e") + "</span>" : "") + "</div>";
-      }).join("") + "</div>";
-      h += '<p class="ma-note">實心圓是必須有的家族，空心圓中須再選擇幾個（見「選幾」）。錢幣停在哪一筆，輪到的玩家就能談那一筆生意。</p>';
-      // 六大家族的投資人在誰手上
-      h += '<div class="bs-fams">' + P.fam.map(function (F, f) {
-        var o = P.inv[f], tr = ng && ng.trav[f];
-        return '<span class="' + (tr ? "trav" : "") + '">' + fam(P, f) + "<b>" + esc(F.n) + "</b><small>" + (o ? nm(P, o) : "版圖旁") + (tr ? " · 旅行中" : "") + "</small></span>";
-      }).join("") + "</div>";
+      if (P.last && !/^輪到/.test(P.last.text)) h += '<div class="desc">' + nb(P.last.text) + "</div>";
+      h += '<div class="bs-info"><span>' + GI("e-coin", "e") + "下一筆每股 <b>" + P.nextV + "</b> 萬</span><span>已談成 <b>" + P.done + "</b>／15 筆</span>" + (P.die ? '<span class="bs-die" data-seq="' + P.die.seq + '">' + GI("e-dice", "e") + "擲出 <b>" + P.die.v + "</b></span>" : "") + "</div>" + U.timerBar();
+      h = '<div class="xa">' + px(h, "sm");
       if (P.step === "turn" && mine) {
         var sp0 = P.spaces[P.pos];
         var canMe = sp0.must.concat(sp0.opt).filter(function (f) { return P.inv[f] === M || P.hand.some(function (c) { return c.k === "clan" && c.f === f; }); });
-        h += '<div class="bs-acts"><p class="bs-need"><b>' + esc(sp0.city) + "</b>（" + sp0.sh + " 股 × 每股 " + P.nextV + " 萬）需要：" + (sp0.must.length ? "必須有" + sp0.must.map(function (f) { return famN(P, f); }).join("、") : "") +
+        h += px('<p class="bs-need"><b>' + esc(sp0.city) + "</b>（" + sp0.sh + " 股 × 每股 " + P.nextV + " 萬）需要：" + (sp0.must.length ? "必須有" + sp0.must.map(function (f) { return famN(P, f); }).join("、") : "") +
           (sp0.need ? (sp0.must.length ? "，再" : "") + "從" + sp0.opt.map(function (f) { return famN(P, f); }).join("、") + "選 " + sp0.need + " 個" : "") + "。</p>" +
           (function () { var nobody = sp0.must.concat(sp0.opt).filter(function (f) { return P.inv[f] == null; }); return nobody.length ? '<p class="bs-need">' + nobody.map(function (f) { return famN(P, f); }).join("、") + "的投資人在版圖旁、無人擁有：只能以家族卡加入，或先使用 3 張招募卡招募他。</p>" : ""; })() +
           '<p class="bs-need">' + (canMe.length ? "你自己能提供：" + canMe.map(function (f) { return famN(P, f) + (P.inv[f] === M ? "（你的投資人）" : "（家族卡）"); }).join("、") + "。其他家族須與其他玩家合作。" : "你沒有這筆生意需要的家族，須與其他玩家合作，或擲骰子換一筆。") + "</p>" +
-          '<div class="row">' + btn("deal", "談這筆：" + esc(sp0.city), null, "primary") + (P.t.rolled ? "" : btn("roll", GI("e-dice", "e") + "擲骰子", null, "")) + (P.t.rolled ? btn("draw", "不談，抽取 3 張", null, "", P.mustDeal) : "") + "</div>" +
-          (P.mustDeal ? '<p class="warn">回合開始時你有 ' + P.mustN + " 張以上的牌，本回合必須談生意。</p>" : "") + "</div>";
+          (P.mustDeal ? '<p class="warn">回合開始時你有 ' + P.mustN + " 張以上的牌，本回合必須談生意。</p>" : ""), "sm");
+        A = (P.t.rolled ? btn("draw", "抽取 3 張", null, "", P.mustDeal) : btn("roll", "擲骰子", null, "")) + btn("deal", "談這筆", null, "primary");
       }
       if (P.step === "discard" && mine) {
         var over = P.hand.length - P.hl;
-        h += '<div class="bs-acts"><p class="hint">點選 ' + over + " 張要棄置的牌（已選 " + bs.disc.length + " 張）。</p><div class=\"row\">" + btn("discGo", "確認棄置", null, "primary", bs.disc.length !== over) + "</div></div>";
+        h += '<p class="nx-tip hot">點選 ' + over + " 張要棄置的牌（已選 " + bs.disc.length + " 張）</p>";
+        A = btn("discGo", "確認棄置", null, "primary", bs.disc.length !== over);
       }
-      if (ng) h += this.nego(P);
+      if (N) { h += N.h; A = N.a; }
       // 阻止卡：上一張旅行、我是大老闆、招募在幾秒內可以取消
       if (P.lp && P.lp.by !== M && S().now < P.lp.until) {
         var st = P.hand.find(function (c) { return c.k === "stop"; });
-        h += '<div class="bs-stop"><b>' + GI("e-stopsign", "e") + "可以阻止</b><p>" + esc(P.lp.text) + "</p>" + (st ? btn("stop", "打出阻止卡", st.id, "danger") : '<small class="muted">你沒有阻止卡</small>') + "</div>";
+        h += px("<h4>可以阻止</h4><p>" + nb(P.lp.text) + "</p>" + (st ? btn("stop", "打出阻止卡", st.id, "primary") : '<small class="muted">你沒有阻止卡</small>'), "sm bs-stop");
       }
       // 招募
       var rec = P.hand.filter(function (c) { return c.k === "recruit"; });
       var recOk = rec.length >= 3 && ((P.step === "turn" && mine) || P.step === "nego" || (P.step === "discard" && mine));
       if (recOk) {
         var free = [0, 1, 2, 3, 4, 5].filter(function (f) { return P.inv[f] == null; }), tg = free.length ? free : [0, 1, 2, 3, 4, 5].filter(function (f) { return P.inv[f] && P.inv[f] !== M; });
-        h += '<div class="bs-rec">' + (bs.rec ? '<b>' + GI("e-handshake", "e") + "使用 3 張招募卡搶奪一位投資人</b>" + (free.length ? "<p>版圖旁還有無人擁有的投資人，須先招募他們。</p>" : "") + '<div class="row">' + tg.map(function (f) { return btn("recGo", fam(P, f) + famN(P, f) + (P.inv[f] ? "（" + nm(P, P.inv[f]) + "）" : ""), f, "small"); }).join("") + btn("recOff", "取消", null, "ghost small") + "</div>" :
-          btn("recOn", GI("e-handshake", "e") + "招募投資人（3 張招募卡）", null, "ghost small")) + "</div>";
+        h += bs.rec ? px("<h4>用 3 張招募卡招募投資人</h4>" + (free.length ? "<p>版圖旁還有無人擁有的投資人，須先招募他們。</p>" : "") + '<div class="bs-opts">' + tg.map(function (f) { return btn("recGo", fam(P, f) + famN(P, f) + (P.inv[f] ? "（" + nm(P, P.inv[f]) + "）" : ""), f, "small"); }).join("") + btn("recOff", "取消", null, "ghost small") + "</div>", "sm bs-rec") :
+          btn("recOn", "用 3 張招募卡招募投資人", null, "bs-recon");
       }
+      // 版圖：16 筆生意
+      h += '</div><div class="xb"><div class="bs-board">' + P.spaces.map(function (sp, i) {
+        var on = P.pos === i, done = P.covered[i];
+        return '<div class="bs-sp' + (on ? " on" : "") + (done ? " done" : "") + (ng && ng.sp === i ? " nego" : "") + '"><b>' + esc(sp.city) + "</b><small>" + sp.sh + " 股</small>" +
+          (done ? '<span class="bs-ok">已成交</span>' : '<span class="bs-req">' + sp.must.map(function (f) { return fam(P, f); }).join("") + (sp.need ? '<span class="bs-opt">' + sp.opt.map(function (f) { return fam(P, f, "o"); }).join("") + "<i>選" + sp.need + "</i></span>" : "") + "</span>") +
+          (on ? '<span class="bs-pin">' + GI("e-coin", "e") + "</span>" : "") + "</div>";
+      }).join("") + "</div>";
+      h += '<p class="nx-tip">實心圓是必須有的家族，空心圓中須再選擇幾個（見「選幾」）。錢幣停在哪一筆，輪到的玩家就能談那一筆生意。</p>';
+      // 六大家族的投資人在誰手上
+      h += '<div class="bs-fams">' + P.fam.map(function (F, f) {
+        var o = P.inv[f], tr = ng && ng.trav[f];
+        return '<span class="' + (tr ? "trav" : "") + (o === M ? " mine" : "") + '">' + fam(P, f) + "<b>" + esc(F.n) + "</b><small>" + (o ? nm(P, o) : "版圖旁") + (tr ? " · 旅行中" : "") + "</small></span>";
+      }).join("") + '</div></div><div class="xc">';
       // 我的手牌
       h += this.hand(P);
-      // 每個人
-      h += '<div class="bs-pls">' + P.order.map(function (p) {
-        var X = P.players[p];
-        return '<div class="bs-pl' + (P.turn === p ? " turn" : "") + (ng && ng.boss === p ? " boss" : "") + '"><b>' + (ng && ng.boss === p ? GI("e-crown", "e") : "") + MK_AV.img(p, "in") + nm(P, p) + (p === M ? "（我）" : "") + '</b><span class="bs-money">' + X.money + "<small> 萬</small></span><small>手牌 " + X.n + " 張</small><span>" + X.inv.map(function (f) { return fam(P, f); }).join("") + "</span></div>";
-      }).join("") + "</div>";
-      if (P.feed && P.feed.length) h += '<div class="bs-feed"><b>最近發生的事</b>' + P.feed.slice().reverse().map(function (x) { return '<p class="k-' + esc(x.kind || "") + '">' + esc(x.text) + "</p>"; }).join("") + "</div>";
+      if (P.feed && P.feed.length) h += px("<h4>最近發生的事</h4>" + P.feed.slice(-5).reverse().map(function (x) { return '<p class="k-' + esc(x.kind || "") + '">' + nb(x.text) + "</p>"; }).join(""), "sm bs-feed");
       var myInv = [0, 1, 2, 3, 4, 5].filter(function (f) { return P.inv[f] === M; });
-      h += '<div class="row bx-again">' + btn("introOpen", "重新查看開局說明", null, "ghost small") + "</div>";
-      h += introCard(P, "我是大老闆：本局目標", "談成越多生意、分到越多股份，遊戲結束時金錢最多的玩家獲勝。", [
+      var card = introCard(P, "我是大老闆：本局目標", "談成越多生意、分到越多股份，遊戲結束時金錢最多的玩家獲勝。", [
         "輪到你時：直接「談這筆」（金色錢幣停留的那一筆），或「擲骰子」換一筆，再決定要談生意或抽取 3 張牌。",
         "談生意時你是老闆：每筆生意需要數個家族。你自己的投資人會自動計入，缺少的家族須由擁有該投資人或打出家族卡的玩家提供。",
         "老闆決定每位提供家族的玩家分得幾股，按「提出分配」；他們都同意即可成交，每人取得「股數 × 每股金額」。",
         "其他玩家擔任老闆時，收到提案後按同意或不同意，也可以向老闆開價要求股數。",
         "談生意期間任何玩家都能打出影響卡攪局：旅行（派家族去旅行）、家族卡（代替家族加入）、三張招募（搶奪投資人）、我是大老闆（搶奪老闆位子）、阻止（7 秒內取消上一張）。",
       ], '<p class="bx-note">' + (myInv.length ? "你擁有的投資人：" + myInv.map(function (f) { return fam(P, f) + famN(P, f); }).join("、") : "你目前沒有投資人，可以使用 3 張招募卡搶奪一位。") + "</p>");
-      h += '<details class="ev-help"><summary>影響卡怎麼用</summary><p>' + GI("e-plane", "e") + "<b>旅行</b>：派某個家族去旅行，該家族無法參加這筆生意（被派走的家族卡直接棄置）。灰色的旅行卡可以派任何家族。</p><p>" + GI("e-shield", "e") +
+      h += '<details class="bs-help"><summary>影響卡怎麼用</summary><p>' + GI("e-plane", "e") + "<b>旅行</b>：派某個家族去旅行，該家族無法參加這筆生意（被派走的家族卡直接棄置）。灰色的旅行卡可以派任何家族。</p><p>" + GI("e-shield", "e") +
         "<b>家族卡</b>：放到桌面上，代替該家族加入，你就能與老闆談股份。未使用時會收回手上。</p><p>" + GI("e-handshake", "e") + "<b>招募</b>：3 張一起打出，搶奪一位投資人（版圖旁有無人擁有的投資人時，須先招募他們）。</p><p>" + GI("e-crown", "e") +
-        "<b>我是大老闆</b>：搶走這筆生意的老闆位子，原本的提案作廢。</p><p>" + GI("e-stopsign", "e") + "<b>阻止</b>：在 7 秒內取消上一張旅行、我是大老闆或招募；阻止卡不能再被阻止。</p><p>回合開始時手上有 10 張以上，必須談生意；手牌最多 12 張。完成第 10 筆生意起，每筆談成後擲骰子，遊戲可能隨即結束；第 15 筆後必定結束。</p></details>";
-      return '<div class="xg xg-bs">' + h + "</div>";
+        "<b>我是大老闆</b>：搶走這筆生意的老闆位子，原本的提案作廢。</p><p>" + GI("e-stopsign", "e") + "<b>阻止</b>：在 7 秒內取消上一張旅行、我是大老闆或招募；阻止卡不能再被阻止。</p><p>回合開始時手上有 10 張以上，必須談生意；手牌最多 12 張。完成第 10 筆生意起，每筆談成後擲骰子，遊戲可能隨即結束；第 15 筆後必定結束。</p>" + btn("introOpen", "重新查看開局說明", null, "ghost small") + "</details></div>";
+      return '<div class="xg xg-bs' + (A ? "" : " noa") + '">' + h + X.acts(A) + "</div>" + card;
     },
     nego: function (P) {
-      var ng = P.ng, M = me(), sp = P.spaces[ng.sp], h = "", isBoss = ng.boss === M;
-      h += '<div class="bs-deal"><div class="bs-dh"><b>' + esc(sp.city) + "</b><span>" + ng.S + " 股 × " + ng.V + " 萬 ＝ <b>" + ng.S * ng.V + "</b> 萬</span></div><small>老闆：" + GI("e-crown", "e") + nm(P, ng.boss) + "</small>";
+      var ng = P.ng, M = me(), sp = P.spaces[ng.sp], h = "", A = "", isBoss = ng.boss === M;
+      h += '<div class="bs-dh"><b>' + esc(sp.city) + "</b><span>" + ng.S + " 股 × " + ng.V + " 萬 ＝ <b>" + ng.S * ng.V + "</b> 萬</span></div>";
       if (isBoss && !bs.use) { var d = bsDefault(P); bs.use = d.use; bs.sh = d.sh; }
       if (isBoss) {
         var full = sp.must.every(function (f) { return bs.use[f] != null; }) && sp.opt.filter(function (f) { return bs.use[f] != null; }).length === sp.need;
@@ -149,14 +146,15 @@
           return '<div class="bs-sr"><span>' + nm(P, p) + (ng.ask[p] != null ? '<small>想要 ' + ng.ask[p] + " 股</small>" : "") + "</span>" + btn("sh", "−", p + ":-1", "ghost small", n <= 0) + "<b>" + n + "</b>" + btn("sh", "+", p + ":1", "ghost small", tot >= ng.S) +
             (ng.offer && ng.needYes.indexOf(p) >= 0 ? '<em class="' + (ng.yes[p] === true ? "y" : ng.yes[p] === false ? "n" : "") + '">' + (ng.yes[p] === true ? "同意" : ng.yes[p] === false ? "不同意" : "考慮中") + "</em>" : "") + "</div>";
         }).join("") + '<div class="bs-sr me"><span>我（老闆）</span><b>' + (ng.S - tot) + "</b><small>＝ " + (ng.S - tot) * ng.V + " 萬</small></div></div>";
-        h += '<div class="row">' + btn("offer", ng.offer ? "改提案" : "提出分配", null, ng.offer ? "" : "primary") + (ng.ready ? btn("close", "成交", null, "primary") : "") + btn("giveup", "放棄這筆", null, "ghost") + "</div>";
+        A = btn("giveup", "放棄這筆", null, "ghost") + btn("offer", ng.offer ? "改提案" : "提出分配", null, ng.offer ? "" : "primary") + (ng.ready ? btn("close", "成交", null, "primary") : "");
         if (ng.why && ng.offer) h += '<p class="warn">' + esc(ng.why) + "</p>";
       } else if (ng.offer) {
         var my = ng.offer.sh[M] || 0, needMe = ng.needYes.indexOf(M) >= 0;
         h += '<div class="bs-split"><b>老闆的提案</b>' + ng.needYes.map(function (p) { return '<div class="bs-sr"><span>' + nm(P, p) + "</span><b>" + (ng.offer.sh[p] || 0) + ' 股</b><em class="' + (ng.yes[p] === true ? "y" : ng.yes[p] === false ? "n" : "") + '">' + (ng.yes[p] === true ? "同意" : ng.yes[p] === false ? "不同意" : "考慮中") + "</em></div>"; }).join("") +
           '<div class="bs-sr me"><span>' + nm(P, ng.boss) + "（老闆）</span><b>" + ng.bossShare + " 股</b></div></div>";
         if (needMe) {
-          h += '<p class="hint">分給你 ' + my + " 股（＝ " + my * ng.V + " 萬）。</p>" + (ng.yes[M] == null ? '<div class="row">' + btn("yes", "同意", ng.oseq, "primary") + btn("no", "不同意", ng.oseq, "ghost") + "</div>" : '<p class="muted">你' + (ng.yes[M] ? "已同意" : "不同意") + "。</p>");
+          h += '<p class="hint">分給你 ' + my + " 股（＝ " + my * ng.V + " 萬）。</p>" + (ng.yes[M] == null ? "" : '<p class="muted">你' + (ng.yes[M] ? "已同意" : "不同意") + "。</p>");
+          if (ng.yes[M] == null) A = btn("no", "不同意", ng.oseq, "ghost") + btn("yes", "同意", ng.oseq, "primary");
         } else if (my) h += '<p class="hint">老闆也分給你 ' + my + " 股。</p>";
       } else h += '<p class="muted">等待老闆提出分配…</p>';
       if (ng.closeAt) h += '<p class="hint">所有玩家都已同意，數秒後自動成交（仍可打出卡牌攪局）</p>';
@@ -168,7 +166,7 @@
       }
       // 出影響卡
       var acts = [], hand = P.hand;
-      if (!isBoss) { var bc = hand.find(function (c) { return c.k === "boss"; }); if (bc) acts.push(btn("bossCard", GI("e-crown", "e") + "我是大老闆！", bc.id, "danger small")); }
+      if (!isBoss) { var bc = hand.find(function (c) { return c.k === "boss"; }); if (bc) acts.push(btn("bossCard", GI("e-crown", "e") + "我是大老闆！", bc.id, "small")); }
       var need = sp.must.concat(sp.opt), seenClan = {};
       // 家族卡：這筆用得到、而且我還不能提供這個家族時才列出來
       var iGive = function (f) { var L = (ng.prov.find(function (x) { return x.f === f; }) || { list: [] }).list; return L.some(function (x) { return x.p === M; }); };
@@ -183,21 +181,21 @@
           ng.clans.forEach(function (cl) { if ((c.f === cl.f || c.f < 0) && cl.by !== M && !seenT["c" + cl.id]) { seenT["c" + cl.id] = 1; acts.push(btn("trav", GI("e-plane", "e") + "派" + nm(P, cl.by) + "的" + famN(P, cl.f) + "家族卡去旅行", c.id + ":c:" + cl.id, "small")); } });
         });
       }
-      if (acts.length) h += '<div class="bs-cards"><b>打出影響卡</b><div class="row">' + acts.join("") + "</div>" + (!bs.more && hand.some(function (c) { return c.k === "travel"; }) && acts.length >= 3 ? btn("more", "更多旅行卡…", null, "ghost small") : "") + "</div>";
-      return h + "</div>";
+      if (acts.length) h += '<div class="bs-cards"><b>打出影響卡</b><div class="bs-opts">' + acts.join("") + "</div>" + (!bs.more && hand.some(function (c) { return c.k === "travel"; }) && acts.length >= 3 ? btn("more", "更多旅行卡…", null, "ghost small") : "") + "</div>";
+      return { h: px(h, "sm bs-deal"), a: A };
     },
     hand: function (P) {
       var M = me(), groups = {}, disc = P.step === "discard" && P.turn === M;
       P.hand.forEach(function (c) { var k = c.k + (c.f != null ? ":" + c.f : ""); (groups[k] = groups[k] || []).push(c); });
       var order = ["boss", "stop", "travel", "clan", "recruit"];
       var keys = Object.keys(groups).sort(function (a, b) { return order.indexOf(a.split(":")[0]) - order.indexOf(b.split(":")[0]) || a.localeCompare(b); });
-      var h = '<div class="bs-hand"><div class="ma-mh"><b>我的影響卡</b><small class="muted">' + P.hand.length + "／" + P.hl + " 張</small></div><div class=\"bs-hc\">";
+      var h = "<h4>我的影響卡 " + P.hand.length + "／" + P.hl + '</h4><div class="bs-hc">';
       h += keys.length ? keys.map(function (k) {
         var L = groups[k], c = L[0], f = c.f != null ? c.f : null;
-        if (disc) return L.map(function (x) { var on = bs.disc.indexOf(x.id) >= 0; return '<span class="bs-card' + (on ? " sel" : "") + '" data-a="x.disc" data-v="' + x.id + '">' + GI(BS_KIC[x.k], "e") + "<b>" + esc(P.kinds[x.k]) + "</b>" + (f != null ? fam(P, f) : "") + "</span>"; }).join("");
+        if (disc) return L.map(function (x) { var on = bs.disc.indexOf(x.id) >= 0; return '<button class="bs-card' + (on ? " sel" : "") + '" data-a="x.disc" data-v="' + x.id + '">' + GI(BS_KIC[x.k], "e") + "<b>" + esc(P.kinds[x.k]) + "</b>" + (f != null ? fam(P, f) : "") + "</button>"; }).join("");
         return '<span class="bs-card k-' + c.k + '">' + GI(BS_KIC[c.k], "e") + "<b>" + esc(P.kinds[c.k]) + "</b>" + (f != null ? fam(P, f) : "") + (L.length > 1 ? "<em>×" + L.length + "</em>" : "") + "</span>";
       }).join("") : '<small class="muted">沒有影響卡</small>';
-      return h + "</div></div>";
+      return px(h + "</div>", "sm bs-hand");
     },
     click: function (a, v) {
       var P = S().party, ng = P && P.ng, M = me();

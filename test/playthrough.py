@@ -1,7 +1,7 @@
 """三支手機像真人一樣從畫面上亂玩，找出：按了被擋住、按了沒反應、輪到你卻沒東西可按、重新整理回不來、左右超出、程式錯誤。
 先執行：bun test/fakefb.js 8800 /tmp/mk2dist
 用法：python3 test/playthrough.py <埠> <輸出名> 玩法,玩法…（截圖在 /tmp/play/<輸出名>/）
-環境變數：SEC 每款玩幾秒、SEED 亂數、LAT 模擬網路延遲毫秒、RELOAD 每輪重新整理的機率、FOLD=1 量按鈕大小和要捲多遠"""
+環境變數：SEC 每款玩幾秒、SEED 亂數、LAT 模擬網路延遲毫秒、RELOAD 每輪重新整理的機率、FOLD=1 量按鈕大小和要捲多遠、SHOT=1 每個階段各截一張圖"""
 import sys, time, json, os, random, re, urllib.request
 from playwright.sync_api import sync_playwright
 import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
@@ -10,13 +10,13 @@ LAT = int(os.environ.get("LAT", "0")); RELOAD = float(os.environ.get("RELOAD", "
 SLOW = """(() => { const f = window.fetch; window.fetch = function () { const a = arguments, me = this; return new Promise(r => setTimeout(r, %d + Math.random() * 60)).then(() => f.apply(me, a)); }; })()""" % LAT
 BASE = "http://localhost:" + PORT; SEC = int(os.environ.get("SEC", "50")); OUT = "/tmp/play/" + OUTN + "/"; os.makedirs(OUT, exist_ok=True)
 random.seed(int(os.environ.get("SEED", "11"))); urllib.request.urlopen(BASE + "/_reset")
-issues = {}; folds = {}
+issues = {}; folds = {}; SHOT = os.environ.get("SHOT"); seen = {}
 def note(mode, kind, msg, ex=""):
     k = (mode, kind, msg); e = issues.setdefault(k, [0, ex]); e[0] += 1
 INIT = r"""() => { if (window.__pl) return; const P = window.__pl = { toasts: [] };
  new MutationObserver(() => { const t = document.getElementById('toast'); if (t && t.style.display !== 'none' && t.innerText.trim()) P.toasts.push([Date.now(), t.innerText.trim()]); }).observe(document.getElementById('toast'), { childList: true, attributes: true, subtree: true });
  P.snap = () => document.getElementById('app').innerHTML.replace(/width: ?[\d.]+%/g, '').replace(/剩 \d+ 秒|剩 \d+ 分 \d+ 秒/g, '').replace(/data-(ends|total|start|left)[^ >]*/g, '');
- P.list = () => [...document.querySelectorAll('.stage [data-a], .hand [data-a], .players [data-a]')].filter(b => !b.disabled && b.offsetParent && !/^(leave|abort|volToggle|rulesToggle|rulesJump|ansReplay|humReplay|replay|soundTest|soundHelp|playBlocked|noop|reloadApp|pdZoom)/.test(b.getAttribute('data-a')));
+ P.list = () => [...document.querySelectorAll('.nx-mid [data-a], .stage [data-a], .hand [data-a], .players [data-a]')].filter(b => !b.disabled && b.offsetParent && !/^(leave|abort|volToggle|rulesToggle|rulesJump|ansReplay|humReplay|replay|soundTest|soundHelp|playBlocked|noop|reloadApp|pdZoom)/.test(b.getAttribute('data-a')));
  P.click = async (i) => { const L = P.list(); if (!L.length) return null; const b = L[i % L.length]; const a = b.getAttribute('data-a'), v = b.getAttribute('data-v') || b.getAttribute('data-id') || '';
    b.scrollIntoView({ block: 'center' }); await new Promise(r => setTimeout(r, 30)); const r = b.getBoundingClientRect(); const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); const ban = document.getElementById('banner');
    const covered = !(el && (el === b || b.contains(el) || el.closest('[data-a]') === b)) ? (el ? el.tagName + '.' + (el.className.baseVal !== undefined ? el.className.baseVal : el.className) : '畫面外') : '';
@@ -24,7 +24,7 @@ INIT = r"""() => { if (window.__pl) return; const P = window.__pl = { toasts: []
    await new Promise(r => setTimeout(r, 60)); return { a, v, label: (b.innerText || '').trim().slice(0, 18), covered, changed, w: Math.round(r.width), h: Math.round(r.height), toast: P.toasts.filter(t => t[0] >= t0).map(t => t[1])[0] || '' }; }; }"""
 CHECK = r"""() => { const d = document.documentElement, o = d.scrollWidth - innerWidth; let who = ''; if (o > 1) for (const e of document.querySelectorAll('#app *')) { const r = e.getBoundingClientRect(); if (r.right > innerWidth + 1) { who = e.tagName + '.' + e.className; } }
  const st = document.querySelector('.stage'), t = st ? st.innerText : ''; const m = /[^\n]*(輪到你|換你)[^\n]*/.exec(t); const odd = /undefined|NaN|\[object/.exec(document.getElementById('app').innerText);
- const cut = new Set(); if (st) for (const e of st.querySelectorAll('svg, b, small, span, i')) { if (e.children.length && e.tagName !== 'svg') continue; if (e.ownerSVGElement) continue; const r = e.getBoundingClientRect(); if (r.width < 6 || r.height < 6) continue;
+ const cut = new Set(); if (st) for (const e of st.querySelectorAll('svg, b, small, span, i')) { if (e.children.length && e.tagName !== 'svg') continue; if (e.ownerSVGElement || e.closest('.timer')) continue; const r = e.getBoundingClientRect(); if (r.width < 6 || r.height < 6) continue;
   for (let a = e.parentElement; a && a !== st; a = a.parentElement) { const c = getComputedStyle(a); if (/auto|scroll/.test(c.overflowX + c.overflowY)) break; if (!/hidden|clip/.test(c.overflowX + c.overflowY)) continue; if (c.textOverflow === 'ellipsis' || c.webkitLineClamp !== 'none') break;
    const q = a.getBoundingClientRect(), d = Math.max(q.top - r.top, r.bottom - q.bottom, q.left - r.left, r.right - q.right); if (d > 3) cut.add((a.className || a.tagName) + ' ⊃ ' + (e.className.baseVal !== undefined ? e.className.baseVal : e.className || e.tagName) + (e.tagName === 'svg' ? '' : '「' + e.textContent.slice(0, 8) + '」') + ' 切掉約 ' + Math.ceil(d / 4) * 4 + 'px'); break; } }
  return { cut: [...cut].slice(0, 5), over: o, who: String(who).slice(0, 60), mine: m ? m[0].slice(0, 30) : '', odd: odd ? odd[0] : '', n: document.querySelectorAll('.stage [data-a]:not([disabled]):not([data-a=noop]), .hand [data-a]:not([disabled])').length + document.querySelectorAll('.stage canvas').length, small: [...document.querySelectorAll('input[type=text], input:not([type]), textarea, select, input[type=number]')].filter(e => e.offsetParent && parseFloat(getComputedStyle(e).fontSize) < 16).map(e => (e.id || e.className || e.tagName) + ' ' + getComputedStyle(e).fontSize) }; }"""
@@ -50,7 +50,7 @@ with sync_playwright() as pw:
         cur["m"] = g
         try:
             a.click("[data-a=lobbyTab][data-v=%s]" % where[g]); time.sleep(.1)
-            if g == "kwchain": a.click("[data-a=pickGame][data-v=keyword]"); time.sleep(.3); a.locator("[data-v=kwchain]").first.click()
+            if g == "kwchain": a.click("[data-a=pickGame][data-v=keyword]"); time.sleep(.3); a.locator("[data-a=setMode][data-v=kwchain]").first.click()
             else: a.click("[data-a=pickGame][data-v=%s]" % g)
             time.sleep(.4)
             if a.locator("[data-a=setQ]").count(): a.locator("[data-a=setQ]").first.click(); time.sleep(.2)
@@ -67,6 +67,11 @@ with sync_playwright() as pw:
                 st = a.evaluate("() => window.MK_TEST_ROOM(r => [r.status, (r.ms && r.ms.step) || (r.pending && r.pending.kind + '_' + r.pending.step) || r.stage, r.timerKind, r.timerEndsAt ? Math.round((r.timerEndsAt - r.now()) / 1000) : null])")
                 if not st or st[0] != "playing": break
                 acted = 0
+                if SHOT:
+                    k = (g, str(st[1]))
+                    if seen.get(k, 0) < 2:
+                        seen[k] = seen.get(k, 0) + 1
+                        for pi, p in enumerate(ps[:2]): p.wait_for_timeout(350); p.screenshot(path="%s%s_%s_%d%d.png" % (OUT, g, re.sub(r"\W", "", str(st[1])), seen[k], pi))
                 for pi, p in enumerate(ps):
                     c = p.evaluate(CHECK)
                     if c["over"] > 1: note(g, "畫面左右超出", "%d px" % c["over"], "%s %s" % (st[1], c["who"]))
@@ -121,10 +126,10 @@ with sync_playwright() as pw:
             time.sleep(.6)
             for p in ps:
                 if "undefined" in p.inner_text("#app") or "NaN" in p.inner_text("#app"): note(g, "結算畫面怪字", "undefined/NaN")
-            a.locator("[data-a=restart]").first.click(); a.wait_for_selector(".lobby-code", timeout=8000); time.sleep(.2)
+            a.locator("[data-a=restart]").first.click(timeout=15000); a.wait_for_selector(".lobby-code", timeout=8000); time.sleep(.2)
         except Exception as e:
             note(g, "測試中斷", str(e)[:200].replace("\n", " ")); print(g, "中斷", str(e)[:100].replace("\n", " "), flush=True)
-            try: a.screenshot(path=OUT + g + "_err.png"); a.evaluate("window.MK_TEST_END()"); time.sleep(.5); a.locator("[data-a=restart]").first.click(); a.wait_for_selector(".lobby-code", timeout=8000)
+            try: a.screenshot(path=OUT + g + "_err.png"); a.evaluate("window.MK_TEST_END()"); time.sleep(.5); a.locator("[data-a=restart]").first.click(timeout=15000); a.wait_for_selector(".lobby-code", timeout=8000)
             except Exception: pass
     br.close()
 if folds: print("\n== 第一個按鈕最遠在幾 px／最後一個 =="); [print("%-10s %5d  %5d  %s" % (k, v[0], v[2], v[1])) for k, v in sorted(folds.items(), key=lambda x: -x[1][0])]
