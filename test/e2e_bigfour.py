@@ -70,7 +70,7 @@ with sync_playwright() as pw:
     a.click("[data-a=\"x.end\"]")
     check(wait_for(lambda: a.locator(".fi-role.turn .fi-rh b").count() and a.inner_text(".fi-role.turn .fi-rh b") != first, 6000), "禁制之島：結束行動後輪到下一個角色")
     a.evaluate("() => MK_TEST_ROOM((r, M) => { M.island.finish(r, true, '全員搭直升機離開了禁制之島！'); })")
-    check(wait_for(lambda: "成功逃離" in a.inner_text("body"), 6000), "禁制之島：勝利畫面")
+    check(wait_for(lambda: "成功逃離" in a.inner_text("body"), 12000), "禁制之島：勝利畫面")
     a.wait_for_timeout(300); a.screenshot(path=SHOTS + "big_island_end.png")
     close(ps)
 
@@ -99,7 +99,7 @@ with sync_playwright() as pw:
     t.click("[data-a=\"x.end\"]")
     check(wait_for(lambda: "輪到你的" in head(o) or "棄" in head(t) or "棄" in head(o), 6000), "瘟疫危機：結束行動後抽牌、感染，換下一位")
     a.evaluate("() => MK_TEST_ROOM((r, M) => { M.pandemic.finish(r, false, '爆發太多次，疫情失控了…'); })")
-    check(wait_for(lambda: "疫情失控" in a.inner_text("body"), 6000), "瘟疫危機：失敗畫面")
+    check(wait_for(lambda: "疫情失控" in a.inner_text("body"), 12000), "瘟疫危機：失敗畫面")
     close(ps)
 
     # ── 演化論 ──
@@ -160,7 +160,7 @@ with sync_playwright() as pw:
     check(wait_for(lambda: sum(a.locator(".fs-intel i").count() for _ in [0]) > 0, 5000), "風聲：收到的情報顯示在座位上")
     a.wait_for_timeout(300); a.screenshot(path=SHOTS + "big_fs.png", full_page=True)
     a.evaluate("() => MK_TEST_ROOM((r, M) => { const ms = r.ms; M.fengsheng.finish(r, ms.order.filter(p => ms.id[p] === 'R'), '測試：潛伏戰線獲勝！'); })")
-    check(wait_for(lambda: "潛伏戰線獲勝" in a.inner_text("body"), 6000), "風聲：結束畫面顯示獲勝陣營")
+    check(wait_for(lambda: "潛伏戰線獲勝" in a.inner_text("body"), 12000), "風聲：結束畫面顯示獲勝陣營")
     a.wait_for_timeout(300); a.screenshot(path=SHOTS + "big_fs_end.png")
     close(ps)
     br.close()

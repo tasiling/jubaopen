@@ -92,7 +92,8 @@ with sync_playwright() as pw:
         t.locator("button[data-a=fsPlay]").first.click()
         if t.locator("[data-a=fsTake]").count(): t.locator("[data-a=fsTake]").first.click()
         go = t.locator("[data-a=fsGo]:not([disabled])")
-        if go.count(): go.click()
+        try: go.click(timeout=800)
+        except Exception: pass # 只有一張可以吃時，點那張就直接打出了
         wait_for(lambda: t.locator("[data-a=fsFlip]").count() or t.locator("button[data-a=fsPlay]").count() < before, 3000)
         if t.locator("[data-a=fsFlip]").count(): t.locator("[data-a=fsFlip]").first.click()
         time.sleep(0.5)
@@ -131,8 +132,8 @@ with sync_playwright() as pw:
             else: x.click("[data-a=hdAct][data-v=call]")
             acted += 1; time.sleep(0.5)
         else: time.sleep(0.6)
-        if a.locator(".hd-table .pc").count() >= 3: break
-    check(acted >= 1 and wait_for(lambda: a.locator(".hd-table .pc").count() >= 3, 10000), "德州撲克：跟注、過牌後翻牌")
+        if a.locator(".hd-mid .pc:not(.back)").count() >= 3: break
+    check(acted >= 1 and wait_for(lambda: a.locator(".hd-mid .pc:not(.back)").count() >= 3, 10000), "德州撲克：跟注、過牌後翻牌")
     a.screenshot(path=SHOTS + "pk_holdem.png", full_page=True)
     for p in ps: p.close()
 
