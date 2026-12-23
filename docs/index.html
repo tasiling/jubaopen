@@ -2,6 +2,8 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-QCBFhewJGdIEHrBwh8Xx4/jKLY3C6ebo0nJllZuHf98=' 'sha256-+lVy7guuQ57EcHyV+K3xMiMgtgbfnPgO3q6V0pzwLoo=' 'sha256-M2QR4Kf0emZXScXskUodalBk6nmNto0xLssMahuBcU0=' 'sha256-PqlbtA1QoagR7QA7nN5JKW7d5SKYQG6xdsoPUZsZ1eY=' 'sha256-wLfzxVToM/yYGlEMl2JnuuaQ7lkQKzZ7QrjsKyPdR4o=' https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/ https://itunes.apple.com https://api.deezer.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: https://lrclib.net https://itunes.apple.com https://*.itunes.apple.com https://*.mzstatic.com https://*.dzcdn.net https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://music-kill-default-rtdb.asia-southeast1.firebasedatabase.app; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>娛樂聚寶盆</title>
 <meta name="theme-color" content="#0a0614">
@@ -511,7 +513,7 @@
   .hl-room.t-shelf, .hl-room.t-rules { padding-bottom: calc(108px + env(safe-area-inset-bottom)); }
   .hl-top h1 { width: min(54vw, 27dvh, 250px); margin: 0 auto; font-size: 0; line-height: 0; letter-spacing: 0; } .hl-volb { position: absolute !important; right: 12px; top: calc(12px + env(safe-area-inset-top)); z-index: 3; }
   .hl-lm { margin-top: 26px; padding: 0 24px 14px; } .hl-codes { display: flex; gap: 8px; position: relative; top: -20px; margin-bottom: -10px; }
-  .hl-code { flex: 1.05; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border: solid transparent; border-width: 1px; border-image: url(hall/img/f-tab.webp?v=9bb36a35) 0 80 fill / 0 26px stretch; font-size: 16px; font-weight: 600; white-space: nowrap; } .hall .lobby-code { font-size: 25px; font-weight: 800; letter-spacing: 1px; color: #ffd98a; font-variant-numeric: tabular-nums; line-height: 1; text-shadow: 0 0 12px rgba(255,170,50,.5); }
+  .hl-codes .hl-inv { flex: 1 0 auto; } .hl-code { flex: 1 0 auto; padding: 0 20px; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border: solid transparent; border-width: 1px; border-image: url(hall/img/f-tab.webp?v=9bb36a35) 0 80 fill / 0 26px stretch; font-size: 16px; font-weight: 600; white-space: nowrap; } .hall .lobby-code { font-size: 25px; font-weight: 800; letter-spacing: 1px; color: #ffd98a; font-variant-numeric: tabular-nums; line-height: 1; text-shadow: 0 0 12px rgba(255,170,50,.5); }
   .hl-inv { flex: 1; } .hl-h { font-size: 16px; font-weight: 700; letter-spacing: .04em; line-height: 1.5; } .hl-h span { margin-left: 6px; font-weight: 600; color: var(--dim); font-variant-numeric: tabular-nums; } .hl-only { display: none; }
   .hl-slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 6px; margin-top: 16px; }
   .hl-slots > * { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; padding: 0; margin: 0; border: 0; background: none; border-radius: 0; color: var(--cream); font-size: 15px; line-height: 1.35; }
@@ -588,8 +590,8 @@
     .hl-dock .go { min-height: 56px; font-size: 21px; } .hl-nav .hl-btn { min-height: 54px; } .hl-room { padding-bottom: calc(150px + env(safe-area-inset-bottom)); } .hall .waiting { min-height: 50px; }
     .hl-mine { width: 88px; } .hl-lab { margin-top: 6px; } .hl-door { padding-top: 20px; } .hl-lead { font-size: 15px; }
   }
-  @media (max-width: 374px) { .hl-code { font-size: 15px; gap: 5px; } .hall .lobby-code { font-size: 20px; letter-spacing: 0; } .hl-codes .hl-btn { font-size: 15px; } .hall .tag { padding: 0 5px; } .hl-tags { gap: 3px; } }
-  @media (max-width: 359px) { .hl-cats .hl-btn { font-size: 14px; } .hl-chg { min-width: 0; } .hall .now-name { font-size: 26px; } }
+  @media (max-width: 374px) { .hl-code { font-size: 15px; gap: 5px; padding: 0 20px; } .hall .lobby-code { font-size: 20px; letter-spacing: 0; } .hl-codes .hl-btn { font-size: 15px; } .hall .tag { padding: 0 5px; } .hl-tags { gap: 3px; } }
+  @media (max-width: 359px) { .hl-codes .hl-inv .hl-ic { display: none; } .hl-code { padding: 0 18px; } .hl-cats .hl-btn { font-size: 14px; } .hl-chg { min-width: 0; } .hall .now-name { font-size: 26px; } }
 
   /* ── 電腦版 ── */
   @media (min-width: 1000px) and (min-height: 560px) {
@@ -611,7 +613,7 @@
     .hl-l, .hl-m, .hl-r { position: relative; isolation: isolate; min-height: 0; } .hl-l::before, .hl-m::before { content: ""; position: absolute; inset: 0; z-index: -1; border: solid transparent; border-width: 40px; border-image: url(hall/img/panel.webp?v=9bb36a35) 104 fill / 46px stretch; filter: drop-shadow(0 10px 22px rgba(0,0,0,.55)); }
     .hl-l { grid-area: 1 / 1; display: flex; flex-direction: column; padding: calc(min(210px, 23dvh) - 26px) 28px 24px; } .hl-top, .t-shelf .hl-top, .t-rules .hl-top { display: block; grid-area: 1 / 1; z-index: 2; pointer-events: none; padding: 0; } .hl-top h1 { width: min(84%, 38dvh, 330px); }
     .hl-volb, .t-shelf .hl-volb, .t-rules .hl-volb { display: grid; position: relative !important; right: auto; top: calc(min(210px, 23dvh) - 27px); grid-area: 1 / 1; justify-self: end; margin-right: 28px; width: 48px; height: 48px; }
-    .hl-codes { top: 0; margin: 0; flex-wrap: wrap; } .hl-code { flex: 1 0 100%; justify-content: flex-start; min-height: 48px; padding: 0 60px 0 2px; border-image: none; border: 0; font-size: 19px; } .hall .lobby-code { font-size: clamp(31px, 2.7vw, 40px); } .hl-inv { flex: 1 0 100%; }
+    .hl-codes { top: 0; margin: 0; flex-wrap: wrap; } .hl-code { flex: 1 0 100%; justify-content: flex-start; min-height: 48px; padding: 0 60px 0 2px; border-image: none; border: 0; font-size: 19px; } .hall .lobby-code { font-size: clamp(31px, 2.7vw, 40px); } .hl-codes .hl-inv { flex: 1 0 100%; }
     .hl-l .hl-h { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--hair); font-size: 17px; } .hl-slots { grid-auto-rows: max-content; align-content: start; gap: 5px 8px; flex: 1; min-height: 0; overflow-y: auto; margin: 6px -8px 44px; padding: 12px 8px 4px; scrollbar-width: thin; scrollbar-color: rgba(214,190,146,.4) transparent; }
     .hall .hl-slots > * { grid-column: 1 / -1; display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; align-content: center; justify-items: start; gap: 2px 12px; min-height: 66px; padding: 6px 42px 6px 8px; text-align: left; font-size: 17px; border-radius: 14px; position: relative; } .hall .hl-slots > .hl-emp { display: block; } .hall .hl-slots > .hl-emp { grid-column: auto; min-height: 0; padding: 0; margin-top: 8px; } .hl-emp .nm { display: none; } .hl-slots .me { background: rgba(217,154,66,.13); box-shadow: inset 0 0 0 1.5px rgba(217,154,66,.75); } .hl-slots .hl-pf0 { width: 52px; grid-row: 1 / span 2; } .hl-slots .nm { grid-column: 2; } .hl-slots .nm:last-child { grid-row: 1 / span 2; } .hl-tags, .hall .wish-t { grid-column: 2; } .hl-slots > .hl-bot { min-height: 60px; }
     .hl-crown { top: -12px; width: 34px; } .hl-slots .hl-pf0.mn { position: static; } .hl-mn { right: 8px; top: 50%; width: 28px; height: 28px; margin-top: -14px; } .hall .wish-t { margin: 1px 0 0; text-align: left; } .hall .wish-t::before { left: 12px; top: -4px; margin: 0; } .hl-slots .hl-emp .hl-pf0 { width: 100%; aspect-ratio: 1.1; border-radius: 14px; font-size: 19px; }
@@ -2134,7 +2136,7 @@ body.eg-active #mkTurn { --mk-turn-offset: 38px; }
 </style>
 <script>window.MK_ASSETS={"clues": ["clues/art/axe.svg?v=ed647017", "clues/art/back-case.svg?v=ed647017", "clues/art/back-informant.svg?v=ed647017", "clues/art/bow.svg?v=ed647017", "clues/art/butcher.svg?v=ed647017", "clues/art/candelabrum.svg?v=ed647017", "clues/art/captain.svg?v=ed647017", "clues/art/cellar.svg?v=ed647017", "clues/art/cemetery.svg?v=ed647017", "clues/art/countess.svg?v=ed647017", "clues/art/crossbow.svg?v=ed647017", "clues/art/dagger.svg?v=ed647017", "clues/art/dart.svg?v=ed647017", "clues/art/doctor.svg?v=ed647017", "clues/art/gardener.svg?v=ed647017", "clues/art/harbor.svg?v=ed647017", "clues/art/housekeeper.svg?v=ed647017", "clues/art/library.svg?v=ed647017", "clues/art/maid.svg?v=ed647017", "clues/art/market.svg?v=ed647017", "clues/art/museum.svg?v=ed647017", "clues/art/nurse.svg?v=ed647017", "clues/art/officer.svg?v=ed647017", "clues/art/park.svg?v=ed647017", "clues/art/revolver.svg?v=ed647017", "clues/art/rifle.svg?v=ed647017", "clues/art/rope.svg?v=ed647017", "clues/art/singer.svg?v=ed647017", "clues/art/station.svg?v=ed647017", "clues/art/sword.svg?v=ed647017", "clues/art/tavern.svg?v=ed647017", "clues/art/theater.svg?v=ed647017", "clues/fonts/sans-400.woff?v=ed647017", "clues/fonts/sans-700.woff?v=ed647017", "clues/fonts/serif-700.woff?v=ed647017", "clues/fonts/serif-900.woff?v=ed647017"], "quacks": ["quacks/img/bag.webp?v=195c25de", "quacks/img/banner-blue.webp?v=195c25de", "quacks/img/banner-red.webp?v=195c25de", "quacks/img/book.webp?v=195c25de", "quacks/img/boom.webp?v=195c25de", "quacks/img/candle.webp?v=195c25de", "quacks/img/cap.svg?v=195c25de", "quacks/img/cherry.webp?v=195c25de", "quacks/img/chip-b.webp?v=195c25de", "quacks/img/chip-g.webp?v=195c25de", "quacks/img/chip-k.webp?v=195c25de", "quacks/img/chip-o.webp?v=195c25de", "quacks/img/chip-p.webp?v=195c25de", "quacks/img/chip-r.webp?v=195c25de", "quacks/img/chip-w.webp?v=195c25de", "quacks/img/chip-y.webp?v=195c25de", "quacks/img/clover.webp?v=195c25de", "quacks/img/coins.webp?v=195c25de", "quacks/img/corner.webp?v=195c25de", "quacks/img/dragon-fire.webp?v=195c25de", "quacks/img/dragon.webp?v=195c25de", "quacks/img/eye.webp?v=195c25de", "quacks/img/flame.webp?v=195c25de", "quacks/img/flask-empty.webp?v=195c25de", "quacks/img/flask.webp?v=195c25de", "quacks/img/fleur.webp?v=195c25de", "quacks/img/flourish.webp?v=195c25de", "quacks/img/flourish2.webp?v=195c25de", "quacks/img/grass.webp?v=195c25de", "quacks/img/hand.webp?v=195c25de", "quacks/img/intro.webp?v=195c25de", "quacks/img/margin-r.webp?v=195c25de", "quacks/img/margin-rb.webp?v=195c25de", "quacks/img/margin.webp?v=195c25de", "quacks/img/orn-l.webp?v=195c25de", "quacks/img/orn-r.webp?v=195c25de", "quacks/img/paper.webp?v=195c25de", "quacks/img/portraits/badger.webp?v=195c25de", "quacks/img/portraits/cat.webp?v=195c25de", "quacks/img/portraits/fox.webp?v=195c25de", "quacks/img/portraits/hare.webp?v=195c25de", "quacks/img/portraits/hedgehog.webp?v=195c25de", "quacks/img/portraits/owl.webp?v=195c25de", "quacks/img/pot.webp?v=195c25de", "quacks/img/ring.webp?v=195c25de", "quacks/img/rope.webp?v=195c25de", "quacks/img/ruby.webp?v=195c25de", "quacks/img/rule.webp?v=195c25de", "quacks/img/smoke.webp?v=195c25de", "quacks/img/spark.webp?v=195c25de", "quacks/img/sprig.webp?v=195c25de", "quacks/img/sprig2.webp?v=195c25de", "quacks/img/star.webp?v=195c25de", "quacks/img/stem.webp?v=195c25de", "quacks/img/vbar.webp?v=195c25de", "quacks/img/vine.webp?v=195c25de", "quacks/img/win.webp?v=195c25de", "quacks/fonts/num-700.woff?v=195c25de", "quacks/fonts/num-700i.woff?v=195c25de", "quacks/fonts/serif-600.woff?v=195c25de", "quacks/fonts/serif-700.woff?v=195c25de"], "splendor": ["splendor/img/card-back.webp?v=1348cd47", "splendor/img/crown.webp?v=1348cd47", "splendor/img/gem-g.webp?v=1348cd47", "splendor/img/gem-k.webp?v=1348cd47", "splendor/img/gem-r.webp?v=1348cd47", "splendor/img/gem-u.webp?v=1348cd47", "splendor/img/gem-w.webp?v=1348cd47", "splendor/img/gem-y.webp?v=1348cd47", "splendor/img/leaf-corner.webp?v=1348cd47", "splendor/img/merchant-0.webp?v=1348cd47", "splendor/img/merchant-1.webp?v=1348cd47", "splendor/img/merchant-2.webp?v=1348cd47", "splendor/img/merchant-3.webp?v=1348cd47", "splendor/img/noble-0.webp?v=1348cd47", "splendor/img/noble-1.webp?v=1348cd47", "splendor/img/noble-2.webp?v=1348cd47", "splendor/img/noble-3.webp?v=1348cd47", "splendor/img/noble-4.webp?v=1348cd47", "splendor/img/noble-5.webp?v=1348cd47", "splendor/img/noble-6.webp?v=1348cd47", "splendor/img/noble-7.webp?v=1348cd47", "splendor/img/noble-8.webp?v=1348cd47", "splendor/img/noble-9.webp?v=1348cd47", "splendor/img/player-0.webp?v=1348cd47", "splendor/img/player-1.webp?v=1348cd47", "splendor/img/player-2.webp?v=1348cd47", "splendor/img/player-3.webp?v=1348cd47", "splendor/img/player-4.webp?v=1348cd47", "splendor/img/player-5.webp?v=1348cd47", "splendor/img/player-6.webp?v=1348cd47", "splendor/img/player-7.webp?v=1348cd47", "splendor/img/scene-1-1.webp?v=1348cd47", "splendor/img/scene-1-2.webp?v=1348cd47", "splendor/img/scene-1-3.webp?v=1348cd47", "splendor/img/scene-1-4.webp?v=1348cd47", "splendor/img/scene-2-1.webp?v=1348cd47", "splendor/img/scene-2-2.webp?v=1348cd47", "splendor/img/scene-2-3.webp?v=1348cd47", "splendor/img/scene-2-4.webp?v=1348cd47", "splendor/img/scene-3-1.webp?v=1348cd47", "splendor/img/scene-3-2.webp?v=1348cd47", "splendor/img/scene-3-3.webp?v=1348cd47", "splendor/img/scene-3-4.webp?v=1348cd47", "splendor/fonts/serif-600.woff2?v=1348cd47", "splendor/fonts/serif-700.woff2?v=1348cd47"], "letter": ["letter/img/assassin-s.webp?v=ab2b48c2", "letter/img/assassin.webp?v=ab2b48c2", "letter/img/baron-s.webp?v=ab2b48c2", "letter/img/baron.webp?v=ab2b48c2", "letter/img/baroness-s.webp?v=ab2b48c2", "letter/img/baroness.webp?v=ab2b48c2", "letter/img/bishop-s.webp?v=ab2b48c2", "letter/img/bishop.webp?v=ab2b48c2", "letter/img/cardinal-s.webp?v=ab2b48c2", "letter/img/cardinal.webp?v=ab2b48c2", "letter/img/constable-s.webp?v=ab2b48c2", "letter/img/constable.webp?v=ab2b48c2", "letter/img/count-s.webp?v=ab2b48c2", "letter/img/count.webp?v=ab2b48c2", "letter/img/countess-s.webp?v=ab2b48c2", "letter/img/countess.webp?v=ab2b48c2", "letter/img/dowager-s.webp?v=ab2b48c2", "letter/img/dowager.webp?v=ab2b48c2", "letter/img/envelope.webp?v=ab2b48c2", "letter/img/envpink-back.webp?v=ab2b48c2", "letter/img/envpink-front.webp?v=ab2b48c2", "letter/img/garden.webp?v=ab2b48c2", "letter/img/guard-s.webp?v=ab2b48c2", "letter/img/guard.webp?v=ab2b48c2", "letter/img/guard2-s.webp?v=ab2b48c2", "letter/img/guard2.webp?v=ab2b48c2", "letter/img/jester-s.webp?v=ab2b48c2", "letter/img/jester.webp?v=ab2b48c2", "letter/img/king-s.webp?v=ab2b48c2", "letter/img/king.webp?v=ab2b48c2", "letter/img/maid-s.webp?v=ab2b48c2", "letter/img/maid.webp?v=ab2b48c2", "letter/img/priest-s.webp?v=ab2b48c2", "letter/img/priest.webp?v=ab2b48c2", "letter/img/prince-s.webp?v=ab2b48c2", "letter/img/prince.webp?v=ab2b48c2", "letter/img/princess-s.webp?v=ab2b48c2", "letter/img/princess.webp?v=ab2b48c2", "letter/img/rose-big.webp?v=ab2b48c2", "letter/img/rose-bud.webp?v=ab2b48c2", "letter/img/rose-corner.webp?v=ab2b48c2", "letter/img/rose-row.webp?v=ab2b48c2", "letter/img/rose.webp?v=ab2b48c2", "letter/img/seal-jester.webp?v=ab2b48c2", "letter/img/seal.webp?v=ab2b48c2", "letter/img/sheet.webp?v=ab2b48c2", "letter/img/shield.webp?v=ab2b48c2", "letter/img/sycophant-s.webp?v=ab2b48c2", "letter/img/sycophant.webp?v=ab2b48c2", "letter/fonts/serif-700.woff2?v=ab2b48c2", "letter/fonts/serif-900.woff2?v=ab2b48c2"], "fs": ["fs/img/bg-m.webp?v=ab7ed1fa", "fs/img/bg-pc.webp?v=ab7ed1fa", "fs/img/c-actress.webp?v=ab7ed1fa", "fs/img/c-blackcat.webp?v=ab7ed1fa", "fs/img/c-butler.webp?v=ab7ed1fa", "fs/img/c-captain.webp?v=ab7ed1fa", "fs/img/c-chief.webp?v=ab7ed1fa", "fs/img/c-dancer.webp?v=ab7ed1fa", "fs/img/c-decoder.webp?v=ab7ed1fa", "fs/img/c-doctor.webp?v=ab7ed1fa", "fs/img/c-driver.webp?v=ab7ed1fa", "fs/img/c-gardener.webp?v=ab7ed1fa", "fs/img/c-nightingale.webp?v=ab7ed1fa", "fs/img/c-pianist.webp?v=ab7ed1fa", "fs/img/c-postman.webp?v=ab7ed1fa", "fs/img/c-priest.webp?v=ab7ed1fa", "fs/img/c-reporter.webp?v=ab7ed1fa", "fs/img/c-shopkeeper.webp?v=ab7ed1fa", "fs/img/c-student.webp?v=ab7ed1fa", "fs/img/c-tailor.webp?v=ab7ed1fa", "fs/img/f-aid.webp?v=ab7ed1fa", "fs/img/f-back.webp?v=ab7ed1fa", "fs/img/f-burn.webp?v=ab7ed1fa", "fs/img/f-deny.webp?v=ab7ed1fa", "fs/img/f-file.webp?v=ab7ed1fa", "fs/img/f-grab.webp?v=ab7ed1fa", "fs/img/f-lock.webp?v=ab7ed1fa", "fs/img/f-peek.webp?v=ab7ed1fa", "fs/img/f-probe.webp?v=ab7ed1fa", "fs/img/f-rumor.webp?v=ab7ed1fa", "fs/img/f-skip.webp?v=ab7ed1fa", "fs/img/f-swap.webp?v=ab7ed1fa", "fs/img/p-actress.webp?v=ab7ed1fa", "fs/img/p-blackcat.webp?v=ab7ed1fa", "fs/img/p-butler.webp?v=ab7ed1fa", "fs/img/p-captain.webp?v=ab7ed1fa", "fs/img/p-chief.webp?v=ab7ed1fa", "fs/img/p-dancer.webp?v=ab7ed1fa", "fs/img/p-decoder.webp?v=ab7ed1fa", "fs/img/p-doctor.webp?v=ab7ed1fa", "fs/img/p-driver.webp?v=ab7ed1fa", "fs/img/p-gardener.webp?v=ab7ed1fa", "fs/img/p-nightingale.webp?v=ab7ed1fa", "fs/img/p-pianist.webp?v=ab7ed1fa", "fs/img/p-postman.webp?v=ab7ed1fa", "fs/img/p-priest.webp?v=ab7ed1fa", "fs/img/p-reporter.webp?v=ab7ed1fa", "fs/img/p-shopkeeper.webp?v=ab7ed1fa", "fs/img/p-student.webp?v=ab7ed1fa", "fs/img/p-tailor.webp?v=ab7ed1fa", "fs/img/title-m.webp?v=ab7ed1fa", "fs/img/title-pc.webp?v=ab7ed1fa", "fs/fonts/num.woff2?v=ab7ed1fa"], "mystery": ["mystery/img/bg-cruise.webp?v=53ad4245", "mystery/img/bg-island.webp?v=53ad4245", "mystery/img/bg-manor.webp?v=53ad4245", "mystery/img/bg-train.webp?v=53ad4245", "mystery/img/obj-O1.webp?v=53ad4245", "mystery/img/obj-O2.webp?v=53ad4245", "mystery/img/obj-O3.webp?v=53ad4245", "mystery/img/obj-O4.webp?v=53ad4245", "mystery/img/obj-Q1.webp?v=53ad4245", "mystery/img/obj-Q2.webp?v=53ad4245", "mystery/img/obj-Q3.webp?v=53ad4245", "mystery/img/obj-Q4.webp?v=53ad4245", "mystery/img/obj-V1.webp?v=53ad4245", "mystery/img/obj-V2.webp?v=53ad4245", "mystery/img/obj-V3.webp?v=53ad4245", "mystery/img/obj-V4.webp?v=53ad4245", "mystery/img/obj-Y1.webp?v=53ad4245", "mystery/img/obj-Y2.webp?v=53ad4245", "mystery/img/obj-Y3.webp?v=53ad4245", "mystery/img/obj-Y4.webp?v=53ad4245", "mystery/img/obj-Y5.webp?v=53ad4245", "mystery/img/room-C1.webp?v=53ad4245", "mystery/img/room-C2.webp?v=53ad4245", "mystery/img/room-C3.webp?v=53ad4245", "mystery/img/room-C4.webp?v=53ad4245", "mystery/img/room-C5.webp?v=53ad4245", "mystery/img/room-G.webp?v=53ad4245", "mystery/img/room-H.webp?v=53ad4245", "mystery/img/room-I1.webp?v=53ad4245", "mystery/img/room-I2.webp?v=53ad4245", "mystery/img/room-I3.webp?v=53ad4245", "mystery/img/room-I4.webp?v=53ad4245", "mystery/img/room-I5.webp?v=53ad4245", "mystery/img/room-L.webp?v=53ad4245", "mystery/img/room-S.webp?v=53ad4245", "mystery/img/room-T1.webp?v=53ad4245", "mystery/img/room-T2.webp?v=53ad4245", "mystery/img/room-T3.webp?v=53ad4245", "mystery/img/room-T4.webp?v=53ad4245", "mystery/img/room-T5.webp?v=53ad4245", "mystery/img/scene-cruise.webp?v=53ad4245", "mystery/img/scene-island.webp?v=53ad4245", "mystery/img/who-A-s.webp?v=53ad4245", "mystery/img/who-A.webp?v=53ad4245", "mystery/img/who-B-s.webp?v=53ad4245", "mystery/img/who-B.webp?v=53ad4245", "mystery/img/who-C-s.webp?v=53ad4245", "mystery/img/who-C.webp?v=53ad4245", "mystery/img/who-D-s.webp?v=53ad4245", "mystery/img/who-D.webp?v=53ad4245", "mystery/img/who-K1-s.webp?v=53ad4245", "mystery/img/who-K1.webp?v=53ad4245", "mystery/img/who-K2-s.webp?v=53ad4245", "mystery/img/who-K2.webp?v=53ad4245", "mystery/img/who-K3-s.webp?v=53ad4245", "mystery/img/who-K3.webp?v=53ad4245", "mystery/img/who-K4-s.webp?v=53ad4245", "mystery/img/who-K4.webp?v=53ad4245", "mystery/img/who-N1-s.webp?v=53ad4245", "mystery/img/who-N1.webp?v=53ad4245", "mystery/img/who-N2-s.webp?v=53ad4245", "mystery/img/who-N2.webp?v=53ad4245", "mystery/img/who-N3-s.webp?v=53ad4245", "mystery/img/who-N3.webp?v=53ad4245", "mystery/img/who-N4-s.webp?v=53ad4245", "mystery/img/who-N4.webp?v=53ad4245", "mystery/img/who-N5-s.webp?v=53ad4245", "mystery/img/who-N5.webp?v=53ad4245", "mystery/img/who-P1-s.webp?v=53ad4245", "mystery/img/who-P1.webp?v=53ad4245", "mystery/img/who-P2-s.webp?v=53ad4245", "mystery/img/who-P2.webp?v=53ad4245", "mystery/img/who-P3-s.webp?v=53ad4245", "mystery/img/who-P3.webp?v=53ad4245", "mystery/img/who-P4-s.webp?v=53ad4245", "mystery/img/who-P4.webp?v=53ad4245", "mystery/fonts/serif-700.woff2?v=53ad4245", "mystery/fonts/serif-900.woff2?v=53ad4245"], "cheaty": ["cheaty/img/arena.webp?v=9689e1a2", "cheaty/img/f-0.webp?v=9689e1a2", "cheaty/img/f-1.webp?v=9689e1a2", "cheaty/img/f-2.webp?v=9689e1a2", "cheaty/img/f-3.webp?v=9689e1a2", "cheaty/img/f-4.webp?v=9689e1a2", "cheaty/img/f-5.webp?v=9689e1a2", "cheaty/img/f-6.webp?v=9689e1a2", "cheaty/img/f-7.webp?v=9689e1a2", "cheaty/img/f-8.webp?v=9689e1a2", "cheaty/img/f-9.webp?v=9689e1a2", "cheaty/img/j-0.webp?v=9689e1a2", "cheaty/img/j-1.webp?v=9689e1a2", "cheaty/img/j-2.webp?v=9689e1a2", "cheaty/img/j-3.webp?v=9689e1a2", "cheaty/img/j-4.webp?v=9689e1a2", "cheaty/img/j-5.webp?v=9689e1a2", "cheaty/img/j-6.webp?v=9689e1a2", "cheaty/img/j-7.webp?v=9689e1a2", "cheaty/img/o-back.webp?v=9689e1a2", "cheaty/img/o-chip.webp?v=9689e1a2", "cheaty/img/o-coin.webp?v=9689e1a2", "cheaty/img/o-coins.webp?v=9689e1a2", "cheaty/img/p-0.webp?v=9689e1a2", "cheaty/img/p-1.webp?v=9689e1a2", "cheaty/img/p-2.webp?v=9689e1a2", "cheaty/img/p-3.webp?v=9689e1a2", "cheaty/img/p-4.webp?v=9689e1a2", "cheaty/img/p-5.webp?v=9689e1a2", "cheaty/img/p-6.webp?v=9689e1a2", "cheaty/img/p-7.webp?v=9689e1a2", "cheaty/img/s-b0.webp?v=9689e1a2", "cheaty/img/s-b2.webp?v=9689e1a2", "cheaty/img/s-b3.webp?v=9689e1a2", "cheaty/img/s-b4.webp?v=9689e1a2", "cheaty/img/s-b5.webp?v=9689e1a2", "cheaty/img/s-c2.webp?v=9689e1a2", "cheaty/img/s-c3.webp?v=9689e1a2", "cheaty/img/s-c4.webp?v=9689e1a2", "cheaty/img/s-c5.webp?v=9689e1a2", "cheaty/img/s-d1.webp?v=9689e1a2", "cheaty/img/s-d2.webp?v=9689e1a2", "cheaty/img/s-fb.webp?v=9689e1a2", "cheaty/img/s-fc.webp?v=9689e1a2", "cheaty/img/s-sd.webp?v=9689e1a2", "cheaty/img/s-sg.webp?v=9689e1a2", "cheaty/img/s-sw.webp?v=9689e1a2", "cheaty/img/t-trophy.webp?v=9689e1a2", "cheaty/fonts/serif-700.woff2?v=9689e1a2", "cheaty/fonts/serif-900.woff2?v=9689e1a2"], "masq": ["masq/img/back.webp?v=512a8bcd", "masq/img/bg-desk.webp?v=512a8bcd", "masq/img/bg-phone.webp?v=512a8bcd", "masq/img/btn-off.webp?v=512a8bcd", "masq/img/btn-on.webp?v=512a8bcd", "masq/img/btn.webp?v=512a8bcd", "masq/img/candle.webp?v=512a8bcd", "masq/img/coin.webp?v=512a8bcd", "masq/img/coins.webp?v=512a8bcd", "masq/img/corner.webp?v=512a8bcd", "masq/img/court.webp?v=512a8bcd", "masq/img/court0.webp?v=512a8bcd", "masq/img/crown.webp?v=512a8bcd", "masq/img/divider.webp?v=512a8bcd", "masq/img/frame-crest.webp?v=512a8bcd", "masq/img/frame-on.webp?v=512a8bcd", "masq/img/front.webp?v=512a8bcd", "masq/img/g-0.webp?v=512a8bcd", "masq/img/g-1.webp?v=512a8bcd", "masq/img/g-2.webp?v=512a8bcd", "masq/img/g-3.webp?v=512a8bcd", "masq/img/g-4.webp?v=512a8bcd", "masq/img/g-5.webp?v=512a8bcd", "masq/img/g-6.webp?v=512a8bcd", "masq/img/g-7.webp?v=512a8bcd", "masq/img/h-05af5f2e39.webp?v=512a8bcd", "masq/img/h-10f9aefb94.webp?v=512a8bcd", "masq/img/h-1343e7b520.webp?v=512a8bcd", "masq/img/h-2e0c453409.webp?v=512a8bcd", "masq/img/h-375b9b7b02.webp?v=512a8bcd", "masq/img/h-4914ea0b0f.webp?v=512a8bcd", "masq/img/h-5f74349901.webp?v=512a8bcd", "masq/img/h-854a5261b3.webp?v=512a8bcd", "masq/img/h-ae4282fc2c.webp?v=512a8bcd", "masq/img/h-b1c9c9fda3.webp?v=512a8bcd", "masq/img/h-c5f32b7c56.webp?v=512a8bcd", "masq/img/h-fc96264e1b.webp?v=512a8bcd", "masq/img/i-alert.webp?v=512a8bcd", "masq/img/i-claim.webp?v=512a8bcd", "masq/img/i-menu.webp?v=512a8bcd", "masq/img/i-peek.webp?v=512a8bcd", "masq/img/i-swap.webp?v=512a8bcd", "masq/img/label.webp?v=512a8bcd", "masq/img/logo.webp?v=512a8bcd", "masq/img/m-19dcae5352.webp?v=512a8bcd", "masq/img/m-1af1600c0e.webp?v=512a8bcd", "masq/img/m-26c9518f9d.webp?v=512a8bcd", "masq/img/m-3048969518.webp?v=512a8bcd", "masq/img/m-31cd9a45d6.webp?v=512a8bcd", "masq/img/m-351b2c6093.webp?v=512a8bcd", "masq/img/m-36e45c2fdf.webp?v=512a8bcd", "masq/img/m-3f8a063d63.webp?v=512a8bcd", "masq/img/m-6415cf87ce.webp?v=512a8bcd", "masq/img/m-c584117dac.webp?v=512a8bcd", "masq/img/m-c5a2d99a35.webp?v=512a8bcd", "masq/img/m-ffbcc896f2.webp?v=512a8bcd", "masq/img/panel.webp?v=512a8bcd", "masq/img/plate.webp?v=512a8bcd", "masq/img/ribbon-crest.webp?v=512a8bcd", "masq/img/ribbon.webp?v=512a8bcd", "masq/img/seal-no.webp?v=512a8bcd", "masq/img/seal-ok.webp?v=512a8bcd", "masq/img/side.webp?v=512a8bcd", "masq/img/title-crest.webp?v=512a8bcd"], "azulx": ["azulx/img/bg-desk-dark.webp?v=53eaab07", "azulx/img/bg-desk.webp?v=53eaab07", "azulx/img/bg-phone-dark.webp?v=53eaab07", "azulx/img/bg-phone.webp?v=53eaab07", "azulx/img/btn-dis.webp?v=53eaab07", "azulx/img/btn-pri.webp?v=53eaab07", "azulx/img/btn-prs.webp?v=53eaab07", "azulx/img/btn-sec.webp?v=53eaab07", "azulx/img/corner.webp?v=53eaab07", "azulx/img/d-bar.webp?v=53eaab07", "azulx/img/d-chip.webp?v=53eaab07", "azulx/img/d-chipg.webp?v=53eaab07", "azulx/img/d-ctr.webp?v=53eaab07", "azulx/img/d-dis.webp?v=53eaab07", "azulx/img/d-disc.webp?v=53eaab07", "azulx/img/d-floor.webp?v=53eaab07", "azulx/img/d-pill.webp?v=53eaab07", "azulx/img/d-pri.webp?v=53eaab07", "azulx/img/d-prs.webp?v=53eaab07", "azulx/img/d-rowno.webp?v=53eaab07", "azulx/img/d-sec.webp?v=53eaab07", "azulx/img/d-slot.webp?v=53eaab07", "azulx/img/d-tag.webp?v=53eaab07", "azulx/img/d-title.webp?v=53eaab07", "azulx/img/d-wall.webp?v=53eaab07", "azulx/img/disc.webp?v=53eaab07", "azulx/img/divider.webp?v=53eaab07", "azulx/img/em-0.webp?v=53eaab07", "azulx/img/em-1.webp?v=53eaab07", "azulx/img/em-2.webp?v=53eaab07", "azulx/img/em-3.webp?v=53eaab07", "azulx/img/em-4.webp?v=53eaab07", "azulx/img/em-5.webp?v=53eaab07", "azulx/img/em-6.webp?v=53eaab07", "azulx/img/em-7.webp?v=53eaab07", "azulx/img/flare-1.webp?v=53eaab07", "azulx/img/flare-2.webp?v=53eaab07", "azulx/img/flare-3.webp?v=53eaab07", "azulx/img/floor.webp?v=53eaab07", "azulx/img/fr-board.webp?v=53eaab07", "azulx/img/fr-cur.webp?v=53eaab07", "azulx/img/fr-panel.webp?v=53eaab07", "azulx/img/i-bag.webp?v=53eaab07", "azulx/img/i-glass.webp?v=53eaab07", "azulx/img/i-leave.webp?v=53eaab07", "azulx/img/i-lid.webp?v=53eaab07", "azulx/img/i-menu.webp?v=53eaab07", "azulx/img/i-rules.webp?v=53eaab07", "azulx/img/i-score.webp?v=53eaab07", "azulx/img/i-vol.webp?v=53eaab07", "azulx/img/mark.webp?v=53eaab07", "azulx/img/medal.webp?v=53eaab07", "azulx/img/pip.webp?v=53eaab07", "azulx/img/slot.webp?v=53eaab07", "azulx/img/t0.webp?v=53eaab07", "azulx/img/t1.webp?v=53eaab07", "azulx/img/t2.webp?v=53eaab07", "azulx/img/t3.webp?v=53eaab07", "azulx/img/t4.webp?v=53eaab07", "azulx/img/wall.webp?v=53eaab07", "azulx/img/wreath.webp?v=53eaab07", "azulx/fonts/serif-700.woff2?v=53eaab07", "azulx/fonts/serif-900.woff2?v=53eaab07"], "modernart": ["modernart/img/b-a0.webp?v=fec1185c", "modernart/img/b-a1.webp?v=fec1185c", "modernart/img/b-a2.webp?v=fec1185c", "modernart/img/b-a3.webp?v=fec1185c", "modernart/img/b-a4.webp?v=fec1185c", "modernart/img/b-host.webp?v=fec1185c", "modernart/img/b-p0.webp?v=fec1185c", "modernart/img/b-p1.webp?v=fec1185c", "modernart/img/b-p2.webp?v=fec1185c", "modernart/img/b-p3.webp?v=fec1185c", "modernart/img/b-p4.webp?v=fec1185c", "modernart/img/b-p5.webp?v=fec1185c", "modernart/img/b-p6.webp?v=fec1185c", "modernart/img/b-p7.webp?v=fec1185c", "modernart/img/bag.webp?v=fec1185c", "modernart/img/bg-desk.webp?v=fec1185c", "modernart/img/bg-intro.webp?v=fec1185c", "modernart/img/bg-phone.webp?v=fec1185c", "modernart/img/bg-wall.webp?v=fec1185c", "modernart/img/bg-window.webp?v=fec1185c", "modernart/img/board.webp?v=fec1185c", "modernart/img/btn-off.webp?v=fec1185c", "modernart/img/btn-on.webp?v=fec1185c", "modernart/img/btn-red.webp?v=fec1185c", "modernart/img/btn.webp?v=fec1185c", "modernart/img/btn2-on.webp?v=fec1185c", "modernart/img/btn2.webp?v=fec1185c", "modernart/img/c-a0.webp?v=fec1185c", "modernart/img/c-a1.webp?v=fec1185c", "modernart/img/c-a2.webp?v=fec1185c", "modernart/img/c-a3.webp?v=fec1185c", "modernart/img/c-a4.webp?v=fec1185c", "modernart/img/c-host.webp?v=fec1185c", "modernart/img/c-p0.webp?v=fec1185c", "modernart/img/c-p1.webp?v=fec1185c", "modernart/img/c-p2.webp?v=fec1185c", "modernart/img/c-p3.webp?v=fec1185c", "modernart/img/c-p4.webp?v=fec1185c", "modernart/img/c-p5.webp?v=fec1185c", "modernart/img/c-p6.webp?v=fec1185c", "modernart/img/c-p7.webp?v=fec1185c", "modernart/img/cash.webp?v=fec1185c", "modernart/img/cup.webp?v=fec1185c", "modernart/img/easel-base.webp?v=fec1185c", "modernart/img/easel-top.webp?v=fec1185c", "modernart/img/easel-wide.webp?v=fec1185c", "modernart/img/edge-in.webp?v=fec1185c", "modernart/img/edge.webp?v=fec1185c", "modernart/img/field.webp?v=fec1185c", "modernart/img/frame.webp?v=fec1185c", "modernart/img/gavel.webp?v=fec1185c", "modernart/img/lamp.webp?v=fec1185c", "modernart/img/m-1.webp?v=fec1185c", "modernart/img/m-2.webp?v=fec1185c", "modernart/img/m-3.webp?v=fec1185c", "modernart/img/panel.webp?v=fec1185c", "modernart/img/plate-on.webp?v=fec1185c", "modernart/img/plate.webp?v=fec1185c", "modernart/img/post.webp?v=fec1185c", "modernart/img/still.webp?v=fec1185c", "modernart/img/t-double.webp?v=fec1185c", "modernart/img/t-fixed.webp?v=fec1185c", "modernart/img/t-once.webp?v=fec1185c", "modernart/img/t-open.webp?v=fec1185c", "modernart/img/t-sealed.webp?v=fec1185c", "modernart/img/table.webp?v=fec1185c", "modernart/img/title.webp?v=fec1185c", "modernart/fonts/serif-700.woff2?v=fec1185c", "modernart/fonts/serif-900.woff2?v=fec1185c"], "evolution": ["evolution/img/b-go.webp?v=62f51af7", "evolution/img/b-hunt.webp?v=62f51af7", "evolution/img/b-off.webp?v=62f51af7", "evolution/img/b-on.webp?v=62f51af7", "evolution/img/b-sub.webp?v=62f51af7", "evolution/img/back.webp?v=62f51af7", "evolution/img/bg-desk.webp?v=62f51af7", "evolution/img/bg-phone.webp?v=62f51af7", "evolution/img/c-atk.webp?v=62f51af7", "evolution/img/c-def.webp?v=62f51af7", "evolution/img/c-eat.webp?v=62f51af7", "evolution/img/c-grow.webp?v=62f51af7", "evolution/img/clock.webp?v=62f51af7", "evolution/img/f0.webp?v=62f51af7", "evolution/img/f1.webp?v=62f51af7", "evolution/img/f2.webp?v=62f51af7", "evolution/img/f3.webp?v=62f51af7", "evolution/img/f4.webp?v=62f51af7", "evolution/img/f5.webp?v=62f51af7", "evolution/img/f6.webp?v=62f51af7", "evolution/img/f7.webp?v=62f51af7", "evolution/img/h0.webp?v=62f51af7", "evolution/img/h1.webp?v=62f51af7", "evolution/img/h2.webp?v=62f51af7", "evolution/img/h3.webp?v=62f51af7", "evolution/img/h4.webp?v=62f51af7", "evolution/img/h5.webp?v=62f51af7", "evolution/img/h6.webp?v=62f51af7", "evolution/img/h7.webp?v=62f51af7", "evolution/img/i-atk.webp?v=62f51af7", "evolution/img/i-bs.webp?v=62f51af7", "evolution/img/i-def.webp?v=62f51af7", "evolution/img/i-eat.webp?v=62f51af7", "evolution/img/i-egg.webp?v=62f51af7", "evolution/img/i-fat.webp?v=62f51af7", "evolution/img/i-first.webp?v=62f51af7", "evolution/img/i-grow.webp?v=62f51af7", "evolution/img/i-meat.webp?v=62f51af7", "evolution/img/i-plant.webp?v=62f51af7", "evolution/img/i-pool.webp?v=62f51af7", "evolution/img/i-pop.webp?v=62f51af7", "evolution/img/l-ambush.webp?v=62f51af7", "evolution/img/l-burrowing.webp?v=62f51af7", "evolution/img/l-camo.webp?v=62f51af7", "evolution/img/l-carnivore.webp?v=62f51af7", "evolution/img/l-climbing.webp?v=62f51af7", "evolution/img/l-cooperation.webp?v=62f51af7", "evolution/img/l-fat.webp?v=62f51af7", "evolution/img/l-fertile.webp?v=62f51af7", "evolution/img/l-foraging.webp?v=62f51af7", "evolution/img/l-hardy.webp?v=62f51af7", "evolution/img/l-herding.webp?v=62f51af7", "evolution/img/l-intelligence.webp?v=62f51af7", "evolution/img/l-longneck.webp?v=62f51af7", "evolution/img/l-mimic.webp?v=62f51af7", "evolution/img/l-omnivore.webp?v=62f51af7", "evolution/img/l-pack.webp?v=62f51af7", "evolution/img/l-sentinel.webp?v=62f51af7", "evolution/img/l-shell.webp?v=62f51af7", "evolution/img/l-tail.webp?v=62f51af7", "evolution/img/l-venom.webp?v=62f51af7", "evolution/img/panel.webp?v=62f51af7", "evolution/img/pond.webp?v=62f51af7", "evolution/img/rail.webp?v=62f51af7", "evolution/img/sp.webp?v=62f51af7", "evolution/img/t-ambush.webp?v=62f51af7", "evolution/img/t-burrowing.webp?v=62f51af7", "evolution/img/t-camo.webp?v=62f51af7", "evolution/img/t-carnivore.webp?v=62f51af7", "evolution/img/t-climbing.webp?v=62f51af7", "evolution/img/t-cooperation.webp?v=62f51af7", "evolution/img/t-fat.webp?v=62f51af7", "evolution/img/t-fertile.webp?v=62f51af7", "evolution/img/t-foraging.webp?v=62f51af7", "evolution/img/t-hardy.webp?v=62f51af7", "evolution/img/t-herding.webp?v=62f51af7", "evolution/img/t-intelligence.webp?v=62f51af7", "evolution/img/t-longneck.webp?v=62f51af7", "evolution/img/t-mimic.webp?v=62f51af7", "evolution/img/t-omnivore.webp?v=62f51af7", "evolution/img/t-pack.webp?v=62f51af7", "evolution/img/t-sentinel.webp?v=62f51af7", "evolution/img/t-shell.webp?v=62f51af7", "evolution/img/t-tail.webp?v=62f51af7", "evolution/img/t-venom.webp?v=62f51af7", "evolution/img/tag.webp?v=62f51af7", "evolution/fonts/sans-500.woff2?v=62f51af7", "evolution/fonts/sans-900.woff2?v=62f51af7"], "island": ["island/img/a-go.webp?v=6f88fa60", "island/img/a-off.webp?v=6f88fa60", "island/img/a-on.webp?v=6f88fa60", "island/img/a-sub.webp?v=6f88fa60", "island/img/a-warn.webp?v=6f88fa60", "island/img/act.webp?v=6f88fa60", "island/img/b-go.webp?v=6f88fa60", "island/img/b-off.webp?v=6f88fa60", "island/img/b-on.webp?v=6f88fa60", "island/img/b-sub.webp?v=6f88fa60", "island/img/b-warn.webp?v=6f88fa60", "island/img/back-f.webp?v=6f88fa60", "island/img/back-t.webp?v=6f88fa60", "island/img/bg-desk.webp?v=6f88fa60", "island/img/bg-phone.webp?v=6f88fa60", "island/img/clock.webp?v=6f88fa60", "island/img/f0.webp?v=6f88fa60", "island/img/f1.webp?v=6f88fa60", "island/img/f2.webp?v=6f88fa60", "island/img/f3.webp?v=6f88fa60", "island/img/f4.webp?v=6f88fa60", "island/img/f5.webp?v=6f88fa60", "island/img/f6.webp?v=6f88fa60", "island/img/f7.webp?v=6f88fa60", "island/img/frame.webp?v=6f88fa60", "island/img/gauge.webp?v=6f88fa60", "island/img/gem.webp?v=6f88fa60", "island/img/i-earth.webp?v=6f88fa60", "island/img/i-fire.webp?v=6f88fa60", "island/img/i-ocean.webp?v=6f88fa60", "island/img/i-wind.webp?v=6f88fa60", "island/img/k-earth.webp?v=6f88fa60", "island/img/k-fire.webp?v=6f88fa60", "island/img/k-heli.webp?v=6f88fa60", "island/img/k-ocean.webp?v=6f88fa60", "island/img/k-rise.webp?v=6f88fa60", "island/img/k-sand.webp?v=6f88fa60", "island/img/k-wind.webp?v=6f88fa60", "island/img/p-diver.webp?v=6f88fa60", "island/img/p-engineer.webp?v=6f88fa60", "island/img/p-explorer.webp?v=6f88fa60", "island/img/p-messenger.webp?v=6f88fa60", "island/img/p-navigator.webp?v=6f88fa60", "island/img/p-pilot.webp?v=6f88fa60", "island/img/panel.webp?v=6f88fa60", "island/img/paper.webp?v=6f88fa60", "island/img/r-diver.webp?v=6f88fa60", "island/img/r-engineer.webp?v=6f88fa60", "island/img/r-explorer.webp?v=6f88fa60", "island/img/r-messenger.webp?v=6f88fa60", "island/img/r-navigator.webp?v=6f88fa60", "island/img/r-pilot.webp?v=6f88fa60", "island/img/ring.webp?v=6f88fa60", "island/img/stone.webp?v=6f88fa60", "island/img/t-bridge.webp?v=6f88fa60", "island/img/t-bronze.webp?v=6f88fa60", "island/img/t-cliff.webp?v=6f88fa60", "island/img/t-copper.webp?v=6f88fa60", "island/img/t-coral.webp?v=6f88fa60", "island/img/t-dunes.webp?v=6f88fa60", "island/img/t-ember.webp?v=6f88fa60", "island/img/t-forest.webp?v=6f88fa60", "island/img/t-gold.webp?v=6f88fa60", "island/img/t-hollow.webp?v=6f88fa60", "island/img/t-howl.webp?v=6f88fa60", "island/img/t-iron.webp?v=6f88fa60", "island/img/t-lagoon.webp?v=6f88fa60", "island/img/t-landing.webp?v=6f88fa60", "island/img/t-marsh.webp?v=6f88fa60", "island/img/t-moon.webp?v=6f88fa60", "island/img/t-observ.webp?v=6f88fa60", "island/img/t-phantom.webp?v=6f88fa60", "island/img/t-shadow.webp?v=6f88fa60", "island/img/t-silver.webp?v=6f88fa60", "island/img/t-sun.webp?v=6f88fa60", "island/img/t-tidal.webp?v=6f88fa60", "island/img/t-tower.webp?v=6f88fa60", "island/img/t-whisper.webp?v=6f88fa60", "island/img/tag.webp?v=6f88fa60", "island/img/water.webp?v=6f88fa60", "island/fonts/kai-700.woff2?v=6f88fa60"], "faces": ["splendor/img/merchant-0.webp?v=1348cd47", "splendor/img/merchant-1.webp?v=1348cd47", "splendor/img/merchant-2.webp?v=1348cd47", "splendor/img/merchant-3.webp?v=1348cd47", "splendor/img/player-0.webp?v=1348cd47", "splendor/img/player-1.webp?v=1348cd47", "splendor/img/player-2.webp?v=1348cd47", "splendor/img/player-3.webp?v=1348cd47", "splendor/img/player-4.webp?v=1348cd47", "splendor/img/player-5.webp?v=1348cd47", "splendor/img/player-6.webp?v=1348cd47", "splendor/img/player-7.webp?v=1348cd47"]};</script>
 <script>window.MK_PACKS={"brew": ["g/brew.js?v=ead93394"], "clues13": ["g/clues.js?v=2411d40f"], "quacks": ["g/quacks.js?v=abaffd25"], "letter": ["g/splendor.js?v=523608c3", "g/letter.js?v=58d53e6b"], "masq": ["g/masq.js?v=9cf74964"], "cheaty": ["g/cheaty.js?v=f9c177e3"], "abraca": ["g/abraca.js?v=7c5b2589"], "fengsheng": ["g/fs.js?v=c1312350"], "mystery": ["g/mystery.js?v=7af3a3ff"], "mytrade": ["g/mystery.js?v=7af3a3ff"], "modernart": ["g/modernart.js?v=3938bed0"], "evolution": ["g/evolution.js?v=0c7e9a42"], "island": ["g/island.js?v=3acf055e"], "splendor": ["g/splendor.js?v=523608c3"], "azul": ["g/azulx.js?v=8a44d698"]};</script>
-<script>window.MK_VERSION="cc8516000a";</script>
+<script>window.MK_VERSION="57832aa94c";</script>
 </head>
 <body>
 <div id="app" class="wrap"></div>
@@ -2150,6 +2152,7 @@ var FB = (function () {
     this.apiKey = apiKey || "";
     this.idToken = null;
     this.offset = 0; // 伺服器時間 - 本機時間
+    this.guest = null; // 玩家的匿名身分（signInGuest）
   }
   var SV = { ".sv": "timestamp" };
   FB.SV = SV;
@@ -2158,14 +2161,16 @@ var FB = (function () {
     var u = this.base + "/" + String(path || "").replace(/^\/+/, "") + ".json";
     return this.idToken ? u + "?auth=" + encodeURIComponent(this.idToken) : u;
   };
-  FB.prototype.req = function (method, path, body) {
-    var opt = { method: method };
+  FB.prototype.req = function (method, path, body, again) {
+    var self = this, opt = { method: method };
     if (body !== undefined) { opt.body = JSON.stringify(body); opt.headers = { "content-type": "application/json" }; }
-    return fetch(this.url(path), opt).then(function (r) {
+    return this.ready().then(function () { return fetch(self.url(path), opt); }).then(function (r) {
       return r.text().then(function (t) {
         var d = t ? JSON.parse(t) : null;
         if (!r.ok) {
           var msg = d && d.error ? String(d.error) : "HTTP " + r.status;
+          // 登入憑證過期（手機睡了很久才醒來）：換一張新的再送一次
+          if (self.guest && r.status === 401 && !/permission/i.test(msg) && !again) { self.guest.expires = 0; return self.req(method, path, body, true); }
           if (/permission/i.test(msg)) msg = "沒有權限（請確認資料庫規則或重新登入）";
           throw new Error(msg);
         }
@@ -2206,7 +2211,7 @@ var FB = (function () {
 
   // 監聽一個路徑；cb(資料) 會在每次變動時呼叫。串流連不上就改成每秒查一次
   FB.prototype.listen = function (path, cb) {
-    var self = this, data = null, es = null, poll = null, closed = false, fails = 0, lastAt = Date.now(), retry = null;
+    var self = this, data = null, es = null, poll = null, closed = false, fails = 0, lastAt = Date.now(), retry = null, opening = false;
     function emit() { try { cb(data); } catch (e) { console.error(e); } }
     function startPolling() {
       if (poll || closed) return;
@@ -2225,7 +2230,14 @@ var FB = (function () {
     }
     // Firebase 每 30 秒會送一次 keep-alive；太久沒消息就當作斷線
     function wake() { if (!closed && !poll && typeof document !== "undefined" && !document.hidden && Date.now() - lastAt > 45000) { lastAt = Date.now(); reopen(0); } }
+    // 玩家的登入憑證一小時會過期：每次開串流前先確認還有效
     function open() {
+      if (closed || opening) return;
+      if (!self.guest) return connect();
+      opening = true;
+      self.ready().then(function () { opening = false; connect(); }, function () { opening = false; reopen(2000); });
+    }
+    function connect() {
       if (closed) return;
       if (typeof EventSource === "undefined") return startPolling();
       try { es = new EventSource(self.url(path)); } catch (e) { return startPolling(); }
@@ -2244,7 +2256,7 @@ var FB = (function () {
         emit();
       });
       es.addEventListener("cancel", function () { es.close(); startPolling(); });
-      es.addEventListener("auth_revoked", function () { es.close(); setTimeout(open, 1000); });
+      es.addEventListener("auth_revoked", function () { es.close(); if (self.guest) self.guest.expires = 0; setTimeout(open, 1000); });
       es.onerror = function () {
         if (mine !== es) return;
         fails++;
@@ -2259,6 +2271,61 @@ var FB = (function () {
       closed = true; if (es) es.close(); if (poll) clearInterval(poll); clearInterval(watch); clearTimeout(retry);
       if (typeof document !== "undefined") document.removeEventListener("visibilitychange", wake);
     } };
+  };
+
+  // ── 玩家身分：匿名登入，不用帳號密碼 ──
+  // 每台裝置拿到一個固定代號（uid），資料庫規則靠它分辨誰是誰（src/dbrules.js）。
+  // 回傳 uid；Firebase 還沒開啟「匿名」登入時回傳 null，照舊用隨機代號（規則更新後就一定要開）
+  var GUEST = "mk_guest";
+  function token(url, opt) {
+    return fetch(url, opt).then(function (r) { return r.json().then(function (d) {
+      if (r.ok) return d;
+      var e = new Error("登入服務沒有回應，請再試一次"); e.code = String(d && d.error && d.error.message || r.status); throw e;
+    }); });
+  }
+  FB.prototype.signInGuest = function (cfg) {
+    var self = this;
+    if (cfg) { this.authBase = cfg.authBase; this.tokenBase = cfg.tokenBase; }
+    if (this.guest) return this.ready().then(function () { return self.guest.uid; });
+    if (!this.apiKey) return Promise.resolve(null);
+    if (this.guestP) return this.guestP;
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(GUEST) || "null"); } catch (e) {}
+    this.guestP = (saved && saved.refresh ? this.guestRefresh(saved.refresh).catch(function (e) {
+      if (!e.code || /^5|TOO_MANY/.test(e.code)) throw e; // 只是連不上：不要換代號，不然會回不到原來的座位
+      return self.guestNew();
+    }) : this.guestNew()).then(function () { self.guestP = null; return self.guest.uid; }, function (e) {
+      self.guestP = null;
+      if (/ADMIN_ONLY_OPERATION|OPERATION_NOT_ALLOWED|CONFIGURATION_NOT_FOUND/.test(e.code || "")) return null;
+      throw e;
+    });
+    return this.guestP;
+  };
+  FB.prototype.guestKeep = function (uid, refresh, idToken, sec) {
+    this.guest = { uid: uid, refresh: refresh, expires: Date.now() + Number(sec || 3600) * 1000 };
+    this.idToken = idToken;
+    try { localStorage.setItem(GUEST, JSON.stringify({ uid: uid, refresh: refresh })); } catch (e) {}
+  };
+  FB.prototype.guestNew = function () {
+    var self = this;
+    return token((this.authBase || "https://identitytoolkit.googleapis.com/v1") + "/accounts:signUp?key=" + encodeURIComponent(this.apiKey), {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ returnSecureToken: true })
+    }).then(function (d) { self.guestKeep(d.localId, d.refreshToken, d.idToken, d.expiresIn); });
+  };
+  FB.prototype.guestRefresh = function (refresh) {
+    var self = this;
+    return token((this.tokenBase || "https://securetoken.googleapis.com/v1") + "/token?key=" + encodeURIComponent(this.apiKey), {
+      method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: "grant_type=refresh_token&refresh_token=" + encodeURIComponent(refresh)
+    }).then(function (d) { self.guestKeep(d.user_id, d.refresh_token, d.id_token, d.expires_in); });
+  };
+  // 送出前確認憑證還有五分鐘以上；快過期就先換新的（同時很多個請求只換一次）
+  FB.prototype.ready = function () {
+    var self = this;
+    if (!this.guest || Date.now() < this.guest.expires - 5 * 60000) return Promise.resolve();
+    if (!this.renewing) {
+      this.renewing = this.guestRefresh(this.guest.refresh).then(function () { self.renewing = null; }, function (e) { self.renewing = null; throw e; });
+    }
+    return this.renewing;
   };
 
   // Firebase 帳號登入（曲庫管理員用）
@@ -18689,7 +18756,7 @@ window.MK_HALL = (function () {
     h += '<div class="hl-who"><button class="hl-mine" data-a="hl.av" aria-label="換頭像">' + ring(av) + '</button><button class="hl-btn hl-chg" data-a="hl.av">' + I("swap") + "換頭像</button></div>";
     h += '<label class="hl-lab" for="name">暱稱</label><div class="hl-in"><input id="name" class="field" maxlength="12" placeholder="例如：全零" autocomplete="off" value="' + esc(o.name) + '"><label for="name" aria-hidden="true">' + I("pen") + "</label></div>";
     if (st.invite) h += '<button class="hl-red" data-a="join"' + dis + ">加入房間 " + esc(st.invite) + '</button><input id="room" type="hidden" value="' + esc(st.invite) + '"><div class="hl-or"><span>或是</span></div><div class="hl-row"><button class="hl-btn" data-a="create"' + dis + '>自己開新房間</button><button class="hl-btn" data-a="hl.noInvite">改填其他房號</button></div>';
-    else h += '<button class="hl-red" data-a="create"' + dis + '>開新房間</button><div class="hl-or"><span>加入房間</span></div><div class="hl-row"><div class="hl-in dk grow"><input id="room" class="field code-field" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="四位數房號" placeholder="四位數房號"></div><button class="hl-btn hl-join" data-a="join"' + dis + ">加入</button></div>";
+    else h += '<button class="hl-red" data-a="create"' + dis + '>開新房間</button><div class="hl-or"><span>加入房間</span></div><div class="hl-row"><div class="hl-in dk grow"><input id="room" class="field code-field" inputmode="numeric" autocomplete="off" maxlength="6" aria-label="六位數房號" placeholder="六位數房號"></div><button class="hl-btn hl-join" data-a="join"' + dis + ">加入</button></div>";
     h += '<a class="hl-link" href="admin.html">' + I("note") + "<span>曲庫管理</span></a></main>";
     return h + (st.sheet === "av" ? picker(o.name, null) : "") + "</div>";
   }
@@ -18802,7 +18869,7 @@ window.MK_HALL = (function () {
     if (top) window.scrollTo(0, 0);
   }
   function noInvite() { st.invite = ""; try { if (/[?&]room=/.test(location.search)) history.replaceState(null, "", location.pathname); } catch (e) {} }
-  var m = /[?&]room=(\d{4})(?:&|$)/.exec(location.search); if (m) st.invite = m[1];
+  var m = /[?&]room=(\d{6}|\d{4})(?:&|$)/.exec(location.search); if (m) st.invite = m[1];
   return {
     coverUrl: function (m) { return COVERS.indexOf(m) >= 0 ? "hall/covers/" + m + ".webp?v=9bb36a35" : ""; }, // 開場面板上方的封面
     setup: function (c) { C = c; }, home: home, room: room, click: click, st: st, noInvite: noInvite,
@@ -18828,6 +18895,8 @@ window.MK_HALL = (function () {
 (function () {
   var CFG = window.MK_CONFIG || {};
   var fb = new FB(CFG.firebaseUrl, CFG.apiKey);
+  // 封面圖載不到就拿掉（網頁的安全設定不允許把程式寫在 HTML 標籤裡，所以統一在這裡處理）
+  document.addEventListener("error", function (e) { var t = e.target; if (t && t.tagName === "IMG" && t.hasAttribute("data-x")) t.remove(); }, true);
   var CARD = {
     music: ["音樂卡", "指定一位對手，五選一接唱"],
     dodge: ["閃", "被音樂卡指定時抵銷"],
@@ -19174,7 +19243,7 @@ window.MK_HALL = (function () {
 
   // ── 連線 ──
   // 換了一局：清掉上一局留在畫面上的選取和記錄（很多是用「第幾張、第幾輪」當記號，新的一局會重複）
-  var curGid = null, leaveAsk = "";
+  var curGid = null, leaveAsk = "", joinAt = 0; // joinAt：這次加入房間的時間
   function newGame(gid) {
     curGid = gid; leaveAsk = "";
     hgSeen = {}; hgRang = {}; lbHeardShot = 0; unoWild = null; bgSwapMode = false; diceSel = null; tlOpt = null;
@@ -19190,7 +19259,7 @@ window.MK_HALL = (function () {
       if (typeof d !== "string") return;
       var v = JSON.parse(d);
       if (v.notice && v.notice.seq > noticeSeq) { noticeSeq = v.notice.seq; toast(v.notice.msg); }
-      if (v.rejected) { leaveRoom(true); return; }
+      if (v.rejected) { if (!(v.notice && v.notice.seq < joinAt - 300)) leaveRoom(true); return; } // 重新加入之前的「被移出」不算
       viewTick++;
       if ((v.gid || "") !== curGid) newGame(v.gid || "");
       MK_END_UI.receive(S, v, applyView);
@@ -19239,21 +19308,41 @@ window.MK_HALL = (function () {
     }).catch(function () {});
   }
 
+  // 自己開過的房間，超過一天沒人用就從資料庫刪掉，暱稱和牌局不會一直留著
+  function sweepRooms(now) {
+    var old = [];
+    try { old = JSON.parse(localStorage.getItem("mk_rooms") || "[]"); } catch (e) {}
+    if (!Array.isArray(old)) old = [];
+    function save() { try { localStorage.setItem("mk_rooms", JSON.stringify(old.slice(-30))); } catch (e) {} }
+    old = old.filter(function (c) { return c !== now; }).concat([now]); save();
+    old.slice(0, -1).forEach(function (c) {
+      function drop() { old = old.filter(function (x) { return x !== c; }); save(); }
+      fb.get("rooms/" + c + "/meta").then(function (m) {
+        if (!m) return drop();
+        if (fb.now() - (m.hb || 0) > 25 * 3600 * 1000) return fb.del("rooms/" + c).then(drop);
+      }).catch(function () {});
+    });
+  }
   function createRoom(name, mode, demo) {
     if (!CFG.firebaseUrl) return toast("還沒設定 Firebase（config.js）");
     busy = true; render();
-    var pid = rid(10), code;
+    var pid, code, len = 6; // 房號六位數，外人很難猜中
     function tryCode(n) {
-      code = String(Math.floor(1000 + Math.random() * 9000));
+      code = String(Math.floor((1 + Math.random() * 9) * Math.pow(10, len - 1)));
       return fb.get("rooms/" + code + "/meta").then(function (m) {
         if (m && fb.now() - (m.hb || 0) < 6 * 3600 * 1000 && n < 10) return tryCode(n + 1);
+      }, function (e) {
+        // 資料庫還在用舊規則（只收四位數房號）：先開四位數的，發布新規則後就不會走到這裡
+        if (len === 6 && /沒有權限/.test(e.message)) { len = 4; return tryCode(n); }
+        throw e;
       });
     }
-    fb.syncClock(pid).then(function () { return tryCode(0); }).then(function () {
+    fb.signInGuest(CFG).then(function (uid) { pid = uid || rid(10); return fb.syncClock(pid); }).then(function () { return tryCode(0); }).then(function () {
       return fb.put("rooms/" + code, { meta: { host: pid, hb: FB.SV, created: FB.SV }, players: (function () { var o = {}; o[pid] = { name: name, joined: FB.SV, seen: FB.SV }; return o; })() });
     }).then(function () {
       session = { room: code, pid: pid, name: name };
       saveSession();
+      sweepRooms(code);
       host = new MKHost(fb, code, pid);
       return host.init({ name: name, mode: mode, demo: demo, av: MK_AV.mine() });
     }).then(function () { attach(); }).catch(function (e) { toast("開房失敗：" + e.message); session = null; })
@@ -19267,13 +19356,17 @@ window.MK_HALL = (function () {
     var was = null;
     try { was = JSON.parse(localStorage.getItem("mk_left") || "null"); } catch (e) {}
     var reuse = session && session.room === code ? session.pid : was && was.room === code && Date.now() - was.at < 6 * 3600 * 1000 ? was.pid : null;
-    var pid = reuse || rid(10);
-    fb.syncClock(pid).then(function () { return fb.get("rooms/" + code + "/meta"); }).then(function (m) {
+    var pid;
+    fb.signInGuest(CFG).then(function (uid) { pid = uid || reuse || rid(10); return fb.syncClock(pid); }).then(function () { return fb.get("rooms/" + code + "/meta"); }).then(function (m) {
       if (!m) throw new Error("找不到這個房間，請確認房號");
       return fb.get("rooms/" + code + "/players/" + pid);
     }).then(function (old) {
+      joinAt = old ? 0 : fb.now();
       if (old) return fb.patch("rooms/" + code + "/players/" + pid, { seen: FB.SV, name: old.name || name });
-      return fb.put("rooms/" + code + "/players/" + pid, { name: name, joined: FB.SV, seen: FB.SV });
+      // 同一台裝置的代號是固定的：先清掉上次在這間房留下的畫面（例如被移出房間），再重新加入
+      return fb.del("rooms/" + code + "/view/" + pid).catch(function () {}).then(function () {
+        return fb.put("rooms/" + code + "/players/" + pid, { name: name, joined: FB.SV, seen: FB.SV });
+      });
     }).then(function () {
       session = { room: code, pid: pid, name: name };
       saveSession();
@@ -20144,7 +20237,7 @@ window.MK_HALL = (function () {
     if (!pids.length) return "";
     return '<span class="who">' + pids.map(function (id) { return face(id, id === S.me ? "me" : ""); }).join("") + "</span>";
   }
-  function vinyl(art, spin) { return '<div class="vinyl' + (spin ? " spin" : "") + '"><img src="' + NXI("vinyl") + '" alt="">' + (art ? '<img class="lab" src="' + esc(art) + '" alt="" onerror="this.remove()">' : "") + "</div>"; }
+  function vinyl(art, spin) { return '<div class="vinyl' + (spin ? " spin" : "") + '"><img src="' + NXI("vinyl") + '" alt="">' + (art ? '<img class="lab" src="' + esc(art) + '" alt="" data-x="1">' : "") + "</div>"; }
   function NXI(n) { return "neon/img/" + n + ".webp?v=37956285"; }
   function answerLine(title, artist, more) { return '<div class="reveal-title">〈' + esc(title) + "〉<small>" + esc(artist) + (more || "") + "</small></div>"; }
   function guessView() {
@@ -21601,7 +21694,7 @@ window.MK_HALL = (function () {
       clipTimers.push(setTimeout(function () { try { audio.pause(); } catch (e) {} }, (to - from) * 1000));
     }
   }
-  function coverImg(src) { return src ? '<img class="cover" src="' + esc(src) + '" alt="" onerror="this.remove()">' : ""; }
+  function coverImg(src) { return src ? '<img class="cover" src="' + esc(src) + '" alt="" data-x="1">' : ""; }
 
   // ── 年代排排站 ──
 
@@ -21745,7 +21838,7 @@ window.MK_HALL = (function () {
       try { localStorage.setItem("mk_name", name); } catch (x) {}
       if (a === "create") return createRoom(name, lastMode(), false);
       var room = (document.getElementById("room").value || "").trim();
-      if (!/^\d{4}$/.test(room)) return toast("房號是四位數字");
+      if (!/^(\d{6}|\d{4})$/.test(room)) return toast("房號是六位數字");
       return joinRoom(room, name);
     }
     if (a === "start") { try { localStorage.setItem("mk_lastMode", S.mode); } catch (x) {} return send({ t: "start" }); }

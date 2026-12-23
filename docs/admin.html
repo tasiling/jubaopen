@@ -2,6 +2,8 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-QCBFhewJGdIEHrBwh8Xx4/jKLY3C6ebo0nJllZuHf98=' 'sha256-tJIdiIQgm6AbfRXiwULQai/IKfVCqrFsGBIgqipE6GQ=' https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/ https://itunes.apple.com https://api.deezer.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: https://lrclib.net https://itunes.apple.com https://*.itunes.apple.com https://*.mzstatic.com https://*.dzcdn.net https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://music-kill-default-rtdb.asia-southeast1.firebasedatabase.app; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>娛樂聚寶盆｜曲庫管理</title>
 <meta name="theme-color" content="#0a0614">
@@ -170,6 +172,7 @@ var FB = (function () {
     this.apiKey = apiKey || "";
     this.idToken = null;
     this.offset = 0; // 伺服器時間 - 本機時間
+    this.guest = null; // 玩家的匿名身分（signInGuest）
   }
   var SV = { ".sv": "timestamp" };
   FB.SV = SV;
@@ -178,14 +181,16 @@ var FB = (function () {
     var u = this.base + "/" + String(path || "").replace(/^\/+/, "") + ".json";
     return this.idToken ? u + "?auth=" + encodeURIComponent(this.idToken) : u;
   };
-  FB.prototype.req = function (method, path, body) {
-    var opt = { method: method };
+  FB.prototype.req = function (method, path, body, again) {
+    var self = this, opt = { method: method };
     if (body !== undefined) { opt.body = JSON.stringify(body); opt.headers = { "content-type": "application/json" }; }
-    return fetch(this.url(path), opt).then(function (r) {
+    return this.ready().then(function () { return fetch(self.url(path), opt); }).then(function (r) {
       return r.text().then(function (t) {
         var d = t ? JSON.parse(t) : null;
         if (!r.ok) {
           var msg = d && d.error ? String(d.error) : "HTTP " + r.status;
+          // 登入憑證過期（手機睡了很久才醒來）：換一張新的再送一次
+          if (self.guest && r.status === 401 && !/permission/i.test(msg) && !again) { self.guest.expires = 0; return self.req(method, path, body, true); }
           if (/permission/i.test(msg)) msg = "沒有權限（請確認資料庫規則或重新登入）";
           throw new Error(msg);
         }
@@ -226,7 +231,7 @@ var FB = (function () {
 
   // 監聽一個路徑；cb(資料) 會在每次變動時呼叫。串流連不上就改成每秒查一次
   FB.prototype.listen = function (path, cb) {
-    var self = this, data = null, es = null, poll = null, closed = false, fails = 0, lastAt = Date.now(), retry = null;
+    var self = this, data = null, es = null, poll = null, closed = false, fails = 0, lastAt = Date.now(), retry = null, opening = false;
     function emit() { try { cb(data); } catch (e) { console.error(e); } }
     function startPolling() {
       if (poll || closed) return;
@@ -245,7 +250,14 @@ var FB = (function () {
     }
     // Firebase 每 30 秒會送一次 keep-alive；太久沒消息就當作斷線
     function wake() { if (!closed && !poll && typeof document !== "undefined" && !document.hidden && Date.now() - lastAt > 45000) { lastAt = Date.now(); reopen(0); } }
+    // 玩家的登入憑證一小時會過期：每次開串流前先確認還有效
     function open() {
+      if (closed || opening) return;
+      if (!self.guest) return connect();
+      opening = true;
+      self.ready().then(function () { opening = false; connect(); }, function () { opening = false; reopen(2000); });
+    }
+    function connect() {
       if (closed) return;
       if (typeof EventSource === "undefined") return startPolling();
       try { es = new EventSource(self.url(path)); } catch (e) { return startPolling(); }
@@ -264,7 +276,7 @@ var FB = (function () {
         emit();
       });
       es.addEventListener("cancel", function () { es.close(); startPolling(); });
-      es.addEventListener("auth_revoked", function () { es.close(); setTimeout(open, 1000); });
+      es.addEventListener("auth_revoked", function () { es.close(); if (self.guest) self.guest.expires = 0; setTimeout(open, 1000); });
       es.onerror = function () {
         if (mine !== es) return;
         fails++;
@@ -279,6 +291,61 @@ var FB = (function () {
       closed = true; if (es) es.close(); if (poll) clearInterval(poll); clearInterval(watch); clearTimeout(retry);
       if (typeof document !== "undefined") document.removeEventListener("visibilitychange", wake);
     } };
+  };
+
+  // ── 玩家身分：匿名登入，不用帳號密碼 ──
+  // 每台裝置拿到一個固定代號（uid），資料庫規則靠它分辨誰是誰（src/dbrules.js）。
+  // 回傳 uid；Firebase 還沒開啟「匿名」登入時回傳 null，照舊用隨機代號（規則更新後就一定要開）
+  var GUEST = "mk_guest";
+  function token(url, opt) {
+    return fetch(url, opt).then(function (r) { return r.json().then(function (d) {
+      if (r.ok) return d;
+      var e = new Error("登入服務沒有回應，請再試一次"); e.code = String(d && d.error && d.error.message || r.status); throw e;
+    }); });
+  }
+  FB.prototype.signInGuest = function (cfg) {
+    var self = this;
+    if (cfg) { this.authBase = cfg.authBase; this.tokenBase = cfg.tokenBase; }
+    if (this.guest) return this.ready().then(function () { return self.guest.uid; });
+    if (!this.apiKey) return Promise.resolve(null);
+    if (this.guestP) return this.guestP;
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(GUEST) || "null"); } catch (e) {}
+    this.guestP = (saved && saved.refresh ? this.guestRefresh(saved.refresh).catch(function (e) {
+      if (!e.code || /^5|TOO_MANY/.test(e.code)) throw e; // 只是連不上：不要換代號，不然會回不到原來的座位
+      return self.guestNew();
+    }) : this.guestNew()).then(function () { self.guestP = null; return self.guest.uid; }, function (e) {
+      self.guestP = null;
+      if (/ADMIN_ONLY_OPERATION|OPERATION_NOT_ALLOWED|CONFIGURATION_NOT_FOUND/.test(e.code || "")) return null;
+      throw e;
+    });
+    return this.guestP;
+  };
+  FB.prototype.guestKeep = function (uid, refresh, idToken, sec) {
+    this.guest = { uid: uid, refresh: refresh, expires: Date.now() + Number(sec || 3600) * 1000 };
+    this.idToken = idToken;
+    try { localStorage.setItem(GUEST, JSON.stringify({ uid: uid, refresh: refresh })); } catch (e) {}
+  };
+  FB.prototype.guestNew = function () {
+    var self = this;
+    return token((this.authBase || "https://identitytoolkit.googleapis.com/v1") + "/accounts:signUp?key=" + encodeURIComponent(this.apiKey), {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ returnSecureToken: true })
+    }).then(function (d) { self.guestKeep(d.localId, d.refreshToken, d.idToken, d.expiresIn); });
+  };
+  FB.prototype.guestRefresh = function (refresh) {
+    var self = this;
+    return token((this.tokenBase || "https://securetoken.googleapis.com/v1") + "/token?key=" + encodeURIComponent(this.apiKey), {
+      method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: "grant_type=refresh_token&refresh_token=" + encodeURIComponent(refresh)
+    }).then(function (d) { self.guestKeep(d.user_id, d.refresh_token, d.id_token, d.expires_in); });
+  };
+  // 送出前確認憑證還有五分鐘以上；快過期就先換新的（同時很多個請求只換一次）
+  FB.prototype.ready = function () {
+    var self = this;
+    if (!this.guest || Date.now() < this.guest.expires - 5 * 60000) return Promise.resolve();
+    if (!this.renewing) {
+      this.renewing = this.guestRefresh(this.guest.refresh).then(function () { self.renewing = null; }, function (e) { self.renewing = null; throw e; });
+    }
+    return this.renewing;
   };
 
   // Firebase 帳號登入（曲庫管理員用）
@@ -2478,6 +2545,88 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
 })();
 
 ;
+// Firebase 資料庫規則：管理頁「資料庫規則」複製出來的內容，也給 test/fakefb.js 測試用。
+// 遊戲用匿名登入，玩家代號就是登入後的 uid，所以規則分得出誰是誰：
+//   房主：整間房可以讀寫。其他玩家：只能讀自己的畫面、只能用自己的名義送出動作。沒進房間的人：只查得到房間在不在。
+function MK_DB_RULES(uid) {
+  var admin = "auth != null && auth.uid === '" + uid + "'";
+  var inRoom = "root.child('rooms/' + $code + '/players/' + auth.uid).exists()";
+  var no = { ".validate": false };
+  function str(n) { return { ".validate": "newData.isString() && newData.val().length <= " + n }; }
+  var time = { ".validate": "newData.isNumber() && newData.val() <= now" };
+  return {
+    rules: {
+      songs: {
+        ".read": true,
+        ".write": admin,
+        // 旋律：歌要先在曲庫裡，而且還沒有旋律，玩家才能補
+        "$id": { melody: { ".write": "auth != null && !data.exists() && data.parent().child('title').exists() && newData.isString() && newData.val().length < 20000" } }
+      },
+      previews: {
+        ".read": true,
+        ".write": admin,
+        "$id": { ".write": "auth != null && !data.exists() && $id.matches(/^[a-z]+[0-9]+_b[0-9a-f]{6,10}$/) && newData.isString() && newData.val().length < 600 && (newData.val().matches(/^(1|nf[0-9]+)$/) || newData.val().beginsWith('{\"dz\":') || newData.val().beginsWith('{\"u\":\"https://audio-ssl.itunes.apple.com/'))" }
+      },
+      melodies: {
+        ".read": true,
+        ".write": admin,
+        "$id": { ".write": "auth != null && !data.exists() && $id.matches(/^b[0-9a-f]{6,12}_v[0-9]+$/) && newData.isString() && newData.val().length < 20000" }
+      },
+      kwidx: { ".read": true, ".write": admin },
+      rooms: {
+        "$code": {
+          ".read": "auth != null && data.child('meta/host').val() === auth.uid",
+          // 房主；或是開新房間（這個房號沒人用，或六小時沒有動靜）；或是清掉超過一天沒人用的房間
+          ".write": "auth != null && ((!newData.exists() && data.child('meta/hb').exists() && data.child('meta/hb').val() < now - 86400000) || ($code.matches(/^[0-9]{6}$/) && (data.child('meta/host').val() === auth.uid || ((!data.child('meta/hb').exists() || data.child('meta/hb').val() < now - 21600000) && newData.child('meta/host').val() === auth.uid))))",
+          meta: {
+            ".read": "auth != null",
+            // 接手房主：房主超過 15 秒沒有回應，房裡的人才能接
+            ".write": "auth != null && " + inRoom + " && data.child('hb').val() < now - 15000 && newData.child('host').val() === auth.uid",
+            ".validate": "newData.hasChildren(['host', 'hb'])",
+            host: str(60), hb: time, created: time, "$other": no
+          },
+          players: {
+            ".read": "auth != null && data.child(auth.uid).exists()",
+            "$pid": {
+              ".read": "auth != null && auth.uid === $pid",
+              ".write": "auth != null && auth.uid === $pid && root.child('rooms/' + $code + '/meta').exists()",
+              ".validate": "newData.hasChildren(['name', 'joined', 'seen'])",
+              name: str(40), joined: time, seen: time, "$other": no
+            }
+          },
+          view: {
+            "$pid": {
+              ".read": "auth != null && auth.uid === $pid",
+              ".write": "auth != null && auth.uid === $pid && !newData.exists()",
+              ".validate": "newData.isString() && newData.val().length < 200000"
+            }
+          },
+          engine: { ".validate": "newData.isString() && newData.val().length < 600000" },
+          actions: {
+            "$id": {
+              ".write": "auth != null && !data.exists() && newData.child('pid').val() === auth.uid && " + inRoom,
+              ".validate": "newData.hasChildren(['t', 'pid', 'ts'])",
+              t: str(20), pid: str(60), ts: time,
+              "$f": { ".validate": "!newData.isString() || newData.val().length <= 20000", "$g": { ".validate": "!newData.isString() || newData.val().length <= 2000" } }
+            }
+          },
+          canvas: {
+            ".read": "auth != null && " + inRoom,
+            "$key": {
+              ".write": "auth != null && $key.length <= 80 && " + inRoom,
+              "$stroke": { ".validate": "newData.isString() && newData.val().length <= 8000" }
+            }
+          },
+          "$other": no
+        }
+      },
+      clock: { "$id": { ".read": "auth != null && auth.uid === $id", ".write": "auth != null && auth.uid === $id && newData.val() === now" } }
+    }
+  };
+}
+if (typeof module !== "undefined") module.exports = MK_DB_RULES;
+
+;
 // 娛樂聚寶盆：曲庫管理（Firebase 帳號登入，資料存在 /songs）
 (function () {
   // 標題換成和主畫面一樣的招牌
@@ -2521,20 +2670,7 @@ if (typeof module !== "undefined") module.exports = { Room, GameError, demoSongs
     var box = $("rulesBox");
     if (box.style.display === "block") { box.style.display = "none"; return; }
     var uid = auth ? auth.uid : "你的UID";
-    var rules = {
-      rules: {
-        songs: {
-          ".read": true,
-          ".write": "auth != null && auth.uid === '" + uid + "'",
-          "$id": { melody: { ".write": "(auth != null && auth.uid === '" + uid + "') || (!data.exists() && newData.isString() && newData.val().length < 20000)" } }
-        },
-        previews: { ".read": true, "$id": { ".write": "!data.exists() && newData.isString() && newData.val().length < 600" } },
-        melodies: { ".read": true, "$id": { ".write": "!data.exists() && newData.isString() && newData.val().length < 20000" } },
-        kwidx: { ".read": true, ".write": "auth != null && auth.uid === '" + uid + "'" },
-        rooms: { "$code": { ".read": "$code.matches(/^[0-9]{4}$/)", ".write": "$code.matches(/^[0-9]{4}$/)" } },
-        clock: { "$id": { ".read": true, ".write": true } }
-      }
-    };
+    var rules = MK_DB_RULES(uid); // src/dbrules.js
     var text = JSON.stringify(rules, null, 2);
     box.innerHTML = '<p class="muted">按「複製規則」，到 Firebase 主控台 → Realtime Database → 規則，把原本的內容全部刪掉、貼上，然後按「發布」。你的 UID 已經填好了。</p><div class="row"><button class="primary small" id="copyRules">複製規則</button><span class="muted" id="copyState"></span></div><pre>' + esc(text) + "</pre>";
     box.style.display = "block";
