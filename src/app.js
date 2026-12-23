@@ -1843,18 +1843,20 @@
       if (seated) { var ready = (P.ready || []).indexOf(me) >= 0; h += acts('<button class="btn primary" data-a="mjNext"' + (ready ? " disabled" : "") + ">" + (ready ? "等待其他玩家…" : "下一局") + "</button>"); }
       return h;
     }
-    // 牌桌：四邊是每個人的牌河，角落是頭像、分數和吃碰槓的牌；自己在下面，下家在右邊
+    // 牌桌：四邊是每個人的牌河；自己在下面，下家在右邊。手機的頭像和吃碰槓在四個角（正方形的桌子放不下），電腦的頭像在四個邊（neon.css 最後的電腦版）
     var start = seated ? P.seats.indexOf(me) : 0, n = P.seats.length, pos = n === 3 ? [0, 1, 3] : [0, 1, 2, 3], most = 0;
-    P.seats.forEach(function (id) { most = Math.max(most, Math.ceil((P.discards[id] || []).length / 6)); });
-    var tb = "";
+    var tb = "", rows = function (id, per) { var d = P.discards[id] || []; return Math.ceil((d.length + (d.some(function (x) { return x.riichi; }) ? 1 : 0)) / per); }; // 立直那張橫放，多算一張的位置
+    P.seats.forEach(function (id) { most = Math.max(most, rows(id, 6)); });
+    // 電腦版：上下兩家一排 11 張（--r 是排數）、左右兩家一排 6 張（--c 是排數）
+    var longest = function (qs, per, min) { return qs.reduce(function (a, q) { var j = pos.indexOf(q); return j < 0 ? a : Math.max(a, rows(P.seats[(start + j) % n], per)); }, min); };
     for (var k = 0; k < n; k++) {
       var id = P.seats[(start + k) % n], disc = P.discards[id] || [], lastI = P.lastDisc === id ? disc.length - 1 : -1, q = pos[k], M = P.melds[id] || [], F = P.flowers[id] || [];
       tb += '<div class="mj-seat s' + q + (P.turn === id ? " turn" : "") + (id === me ? " me" : "") + '"><div class="mj-who"><span class="pf">' + face(id) + (id === me ? '<i class="you">你</i>' : "") + '</span><div><b>' + N(id) + '</b><small><span class="wind' + (P.dealer === id ? " dealer" : "") + '">' + P.winds[id] + (P.dealer === id ? "・莊家" : "") + "</span>" + P.score[id] + '<i class="un">' + (TW ? " 分" : " 點") + "</i></small>" + (P.riichi.indexOf(id) >= 0 ? '<span class="rc">立直</span>' : "") + "</div></div>" +
-        ((M.length || F.length) && id !== me ? '<div class="mj-open">' + mjMelds(M) + (F.length ? '<span class="mj-meld fl">' + mtRow(F) + "</span>" : "") + "</div>" : "") + "</div>" +
+        ((M.length || F.length) && id !== me ? '<div class="mj-open' + (M.length + (F.length ? 1 : 0) > 2 ? " many" : "") + '">' + mjMelds(M) + (F.length ? '<span class="mj-meld fl">' + mtRow(F) + "</span>" : "") + "</div>" : "") + "</div>" +
         '<div class="mj-river r' + q + '"><div>' + disc.map(function (d, i) { return mt(d.t, null, "xs" + (d.riichi ? " rot" : "") + (d.taken ? " taken" : "") + (i === lastI ? " last" : "")); }).join("") + "</div></div>";
     }
     var lab = String(P.label), mid = '<div class="mj-info"><b>' + esc(lab) + "</b><span>剩 " + P.wall + " 張</span>" + (n === 3 || !TW ? "" : "") + "<small>莊家 " + N(P.dealer) + "</small>" + (P.sticks ? "<small>立直棒 " + P.sticks + "</small>" : "") + "</div>";
-    h += '<div class="mj-table w' + Math.max(3, most) + '">' + tb + '<div class="mj-mid">' + mid + "</div></div>";
+    h += '<div class="mj-table w' + Math.max(3, most) + '" style="--r:' + longest([0, 2], 11, 2) + ";--c:" + longest([1, 3], 6, 3) + '">' + tb + '<div class="mj-mid">' + mid + "</div>" + ((P.myWaits || []).length ? '<div class="mj-wait' + (P.myWaits.length > 6 ? " many" : "") + '"><b>聽牌</b>' + mtRow(P.myWaits, "xs") + "</div>" : "") + "</div>"; // 聽牌：電腦版放在桌子右下角，手機版放在手牌下面
     if (!TW) h += '<div class="mj-dora"><small>寶牌指示牌</small>' + P.dora.map(function (t) { return mt(t, null, "sm ind"); }).join("") + '<i class="ar"></i><small>本局的寶牌</small>' + (P.doraNext || []).map(function (t) { return mt(t, null, "sm"); }).join("") + "</div>";
     // 提示
     var C = P.claim, head;
