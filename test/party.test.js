@@ -260,6 +260,41 @@ const yearSongs = () => {
   for (let k = 0; k < 40 && r.status === "playing"; k++) fire();
   ok(r.status === "ended", "歌詞填空：題目做完就結束");
 }
+// 最後 5 秒的四個選項
+{
+  const zh = ["我們的愛過了就不再回來\n直到現在我還默默的等待\n我們都忘了那一天的約定", "我想起你的溫柔\n的確我也不想再說\n我不懂為什麼", "過去的日子像風一樣\n過了今天就忘記吧\n的士開過那條長長的街", "等待著你回來的那一天\n等到花都開了又謝\n默默看著你離開"];
+  const en = ["I never knew that love could hurt\nNever gonna give this dream away\nYou were always there beside me", "Now that you have gone away\nNothing really matters anymore\nEvery single night without you", "Take another little piece of love\nThere is always something there for me\nHold the night and never let it go"];
+  for (const [cat, L] of [["zh", zh], ["en", en]]) {
+    const songs = yearSongs().map((s, i) => ({ ...s, cat, lyricsAll: L[i % L.length] })), M = Room.modes.fill;
+    const { r, ps } = room("fill", 2, songs), ms = r.ms, P = (k) => r.view(ps[k].id).party;
+    fire();
+    let same = 0, N = 0;
+    for (let k = 0; k < 60; k++) for (const lv of [2, 3, 4]) {
+      const q = M.makeQ(r.songs.find((s) => s.id === ms.cands[k % 12]), lv); if (!q) continue;
+      const o = M.makeOpts(r, q); N++;
+      if (!o || o.length !== 4 || new Set(o.map((t) => t.toLowerCase())).size !== 4 || o.indexOf(q.answer) < 0) { ok(false, "歌詞填空選項不對：" + JSON.stringify([q.answer, o])); break; }
+      if (!q.en && !o.every((t) => Array.from(t).length === q.n)) { ok(false, "歌詞填空選項字數不同：" + JSON.stringify([q.answer, o])); break; }
+      if (o.every((t) => t[0].toLowerCase() === q.answer[0].toLowerCase())) same++;
+    }
+    ok(N > 60 && (cat === "zh" ? same === N : same > N * 0.4), "歌詞填空（" + cat + "）：四個選項字數相同、不重複，" + same + "/" + N + " 題的第一個字都相同");
+    ok(!P(0).opts, "歌詞填空：一開始沒有選項");
+    expectErr(() => r.act(ps[0].id, "opt", { i: 0 }), "歌詞填空：還沒到最後 5 秒不能選");
+    M.later(r, "hint", ms.done);
+    ok(P(0).optSoon && !P(0).opts, "歌詞填空：提示後先預告會有選項");
+    M.later(r, "opts", ms.done - 1);
+    ok(!P(0).opts, "歌詞填空：上一題的計時不會影響這一題");
+    M.later(r, "opts", ms.done);
+    ok(P(0).opts && P(0).opts.length === 4 && !JSON.stringify(P(0)).includes('"answer":"'), "歌詞填空：最後 5 秒出現四個選項，不會洩漏答案");
+    const good = ms.opts.indexOf(ms.q.answer), bad = (good + 1) % 4;
+    r.act(ps[0].id, "opt", { i: bad });
+    ok(P(0).optWrong && !P(0).opts && P(1).opts, "歌詞填空：選錯後選項收起來，別人不受影響");
+    expectErr(() => r.act(ps[0].id, "opt", { i: good }), "歌詞填空：選項只能選一次");
+    r.act(ps[0].id, "fill", { text: ms.q.answer });
+    const full = ms.solved[ps[0].id];
+    r.act(ps[1].id, "opt", { i: good });
+    ok(full > 0 && ms.solved[ps[1].id] > 0 && ms.solved[ps[1].id] <= full / 2 && ms.step === "reveal", "歌詞填空：選錯仍可輸入；用選項答對分數減半（" + full + "、" + ms.solved[ps[1].id] + "）");
+  }
+}
 {
   const songs = yearSongs().map((s) => ({ ...s, cat: "jp" }));
   timers = [];
