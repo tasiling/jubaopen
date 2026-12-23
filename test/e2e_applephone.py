@@ -6,6 +6,9 @@ BASE = "http://localhost:8800"
 SHOTS = pathlib.Path("/tmp/rshots"); SHOTS.mkdir(exist_ok=True)
 IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Safari Line/15.9.0"
 fails, errs = [], []
+NOLINK = json.load(urllib.request.urlopen(BASE + "/bank.json"))
+for _x in NOLINK["songs"]:
+    if "q" in _x: _x.pop("p", None); _x.pop("r", None)
 def check(c, label):
     print(("✔ " if c else "✘ ") + label)
     if not c: fails.append(label)
@@ -25,6 +28,7 @@ with sync_playwright() as pw:
         get("/_reset"); get("/_apple?mode=" + apple)
         a = br.new_context(viewport={"width": 390, "height": 700}, device_scale_factor=2, has_touch=True, is_mobile=True, user_agent=IPHONE).new_page()
         a.on("pageerror", lambda e: errs.append(str(e)))
+        a.route("**/bank.json*", lambda r: r.fulfill(json=NOLINK))  # 補充歌單當成還沒有連結（實際上都查好了，見 README「查歌」）
         a.goto(BASE); a.evaluate("localStorage.setItem('mk_lastMode','bingo')")
         a.fill("#name", "全零"); a.click("[data-a=create]"); a.wait_for_selector(".lobby-code")
         a.click("[data-a=setPickBy][data-v=artist]"); a.wait_for_selector("#arQ")
@@ -36,7 +40,7 @@ with sync_playwright() as pw:
     a = room("ok")
     check(wait_for(lambda: lib(a)["amState"].get("薛之謙", {}).get("st") == "ok"), "iPhone 當房主：查得到歌手的歌")
     check(wait_for(lambda: lib(a)["count"] >= 30, 3000), "一次補進來很多首，不用一首一首等（%s 首）" % lib(a)["count"])
-    bank = json.load(open("/tmp/mk2dist/bank.json"))["songs"] if BASE.endswith("8800") else get("/bank.json")["songs"]
+    bank = NOLINK["songs"]
     want = ["v3_" + x["k"] for x in bank if x["a"] == "薛之謙" and x["t"] in ("蘇黎世的從前", "你過得好嗎", "深深愛過你", "伏筆", "情書", "媚人") and not x.get("p")]
     saved = get("/previews.json") or {}
     got = sum(1 for k in want if "/preview/" in str(saved.get(k)))
