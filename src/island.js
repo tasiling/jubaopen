@@ -265,13 +265,16 @@
     // 行動結束：抽 2 張寶物卡、再翻淹水卡
     endActions: function (room) {
       var ms = room.ms, R = this.cur(ms);
+      // 這次抽到的卡（畫面一張一張翻開用）：抽到就公開，還在牌堆裡的不會出現在這裡
+      var D = ms.draw = { seq: ms.evN = (ms.evN || 0) + 1, role: R.i, cards: [], from: ms.water, to: ms.water };
       for (var i = 0; i < 2; i++) {
         if (!ms.deck.length) { ms.deck = shuffle(ms.discard); ms.discard = []; }
         var c = ms.deck.pop();
         if (!c) break;
+        D.cards.push({ id: c.id, k: c.k });
         if (c.k === "rise") {
           ms.discard.push(c);
-          ms.water++;
+          D.to = ++ms.water;
           ms.flood = ms.flood.concat(shuffle(ms.floodDis)); ms.floodDis = [];
           this.say(room, "水位上升，目前第 " + ms.water + " 格");
           bannerOf(room, "水位上升。", "淹水卡重新洗回，本次須翻開 " + (FI_WATER[ms.water] >= 99 ? "—" : FI_WATER[ms.water]) + " 張");
@@ -300,13 +303,14 @@
       var ms = room.ms, n = FI_WATER[ms.water], sunk = [];
       ms.step = "flood";
       ms.flooded = [];
+      var W = ms.wave = { seq: ms.evN = (ms.evN || 0) + 1, list: [] }; // 這次翻開的淹水卡，照順序：第幾塊地、翻完變成什麼
       for (var i = 0; i < n; i++) {
         if (!ms.flood.length) { ms.flood = shuffle(ms.floodDis); ms.floodDis = []; }
         var ti = ms.flood.pop();
         if (ti == null) break;
         var t = ms.tiles[ti];
-        if (t.st === "dry") { t.st = "flood"; ms.floodDis.push(ti); ms.flooded.push(ti); }
-        else if (t.st === "flood") { t.st = "sunk"; sunk.push(ti); ms.flooded.push(ti); }
+        if (t.st === "dry") { t.st = "flood"; ms.floodDis.push(ti); ms.flooded.push(ti); W.list.push([ti, "flood"]); }
+        else if (t.st === "flood") { t.st = "sunk"; sunk.push(ti); ms.flooded.push(ti); W.list.push([ti, "sunk"]); }
       }
       this.say(room, "淹水：" + ms.flooded.map(function (j) { return "「" + ms.tiles[j].n + "」" + (ms.tiles[j].st === "sunk" ? "沉沒了" : "淹水"); }).join("、"));
       // 檢查輸的條件
@@ -405,7 +409,8 @@
         tiles: ms.tiles, roles: ms.roles.map(function (X) { return { i: X.i, r: X.r, owner: X.owner, ownerName: nm(room, X.owner), pos: X.pos, hand: X.hand, flew: X.flew }; }),
         roleInfo: FI_ROLES, trName: FI_TR, cardName: FI_CARD, captured: ms.captured, turn: ms.turn, left: ms.left, mine: mine, need: ms.need,
         deckN: ms.deck.length, floodN: ms.flood.length, flooded: ms.flooded || [], last: ms.last, final: ms.final || null, win: ms.win,
-        progress: "第 " + ms.turnNo + " 輪・水位 " + ms.water,
+        progress: "第 " + ms.turnNo + " 輪・水位 " + ms.water, round: ms.turnNo, waters: FI_WATER,
+        drew: ms.draw || null, wave: ms.wave || null, // 剛剛抽到的寶物卡、翻開的淹水卡（都已經公開）；兩個牌堆只給張數，順序不下發
       };
       if (ms.step === "act" && R.owner === pid) {
         v.moves = this.moves(ms, R); v.shores = this.shores(ms, R);

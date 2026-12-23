@@ -159,4 +159,39 @@ function fixedIsland(ms) {
   ms.turn = 0; M.nextTurn(r);
   ok(ms.roles.every((R) => R.owner === a), "中途離開的人，他的角色交給還在房裡的人");
 }
+{
+  // 抽到的卡和翻開的淹水卡：照順序下發給畫面
+  const r = room(1, { coopRoles: 2 }), ms = r.ms, p = r.players[0].id;
+  fixedIsland(ms); ms.roles.forEach((X) => { X.r = "engineer"; X.pos = tileOf(ms, "landing"); X.hand = []; });
+  ms.water = 2; ms.tiles[tileOf(ms, "forest")].st = "flood"; ms.floodDis = []; ms.flood = ["gold", "cliff", "bridge", "forest"].map((k) => tileOf(ms, k)); ms.deck.push({ id: "y2", k: "wind" }, { id: "y1", k: "rise" });
+  act(r, p, "end");
+  const v = M.view(r, p);
+  ok(v.drew.role === 0 && v.drew.cards.map((c) => c.k).join() === "rise,wind" && v.drew.from === 2 && v.drew.to === 3, "這次抽到的卡照順序下發，水位 2 → 3");
+  ok(v.wave.seq > v.drew.seq && v.wave.list.map((e) => ms.tiles[e[0]].k + ":" + e[1]).join() === "forest:sunk,bridge:flood,cliff:flood", "翻開的淹水卡照順序下發：淹過的沉沒、乾的淹水");
+}
+{
+  // 保密：兩個牌堆的順序怎麼換，下發的資料都一個字不變；也沒有任何一格放牌堆的內容
+  const KEYS = "kind step level levelName water draw tiles roles roleInfo trName cardName captured turn left mine need deckN floodN flooded last final win progress round waters drew wave moves shores navMoves swimOpts".split(" ");
+  let steps = 0, ends = 0;
+  for (let g = 0; g < 60; g++) {
+    const n = 1 + (g % 4), r = room(n, { coopRoles: 2 + (g % 3), islandLevel: 1 + (g % 4) }), ms = r.ms;
+    for (let k = 0; k < 120 && r.status === "playing"; k++) {
+      const ids = r.players.map((q) => q.id), before = ids.map((id) => JSON.stringify(r.view(id))), deck = ms.deck.slice(), flood = ms.flood.slice(), dis = ms.discard.slice(), fd = ms.floodDis.slice();
+      ms.deck.reverse(); ms.flood.sort((x, y) => x - y); ms.discard.reverse(); ms.floodDis.reverse();
+      ids.forEach((id, i) => { ok(JSON.stringify(r.view(id)) === before[i], "牌堆順序不同，下發的資料要一樣"); });
+      ms.deck = deck; ms.flood = flood; ms.discard = dis; ms.floodDis = fd;
+      ids.forEach((id) => { const v = M.view(r, id); ok(Object.keys(v).every((q) => KEYS.includes(q)) && v.deckN === deck.length && v.floodN === flood.length, "只下發張數"); });
+      ok(ids.every((id) => M.view(r, id).roles.every((X, i) => X.hand.length === ms.roles[i].hand.length && X.hand.every((c) => c.k))), "所有角色的手牌大家都看得到");
+      steps++;
+      const R = ms.roles[ms.step === "act" ? ms.turn : ms.need], v = M.view(r, R.owner);
+      if (ms.step === "discard") act(r, R.owner, "discard", { card: R.hand[0].id });
+      else if (ms.step === "swim") act(r, R.owner, "swim", { tile: v.swimOpts[0] });
+      else if (v.shores.length && k % 3) act(r, R.owner, "shore", { tiles: String(v.shores[0]) });
+      else if (v.moves.length && k % 2) act(r, R.owner, "move", { tile: v.moves[k % v.moves.length] });
+      else act(r, R.owner, "end");
+    }
+    if (r.status === "ended") ends++;
+  }
+  ok(steps > 800 && ends > 20, "保密檢查跑過 " + steps + " 步、" + ends + " 局結束");
+}
 console.log("全部通過：" + passed + " 項檢查");

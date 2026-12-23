@@ -33,30 +33,6 @@ b = rd(UI / "03_Drawing_Party/04_Ghost.png"); k = b[377:671, 199:409]; save("bac
 # 紙條：把字補掉
 pp = b[376:556, 660:1146].copy(); g = cv2.cvtColor(pp, cv2.COLOR_BGR2GRAY); ink = np.zeros_like(g); ink[40:140, 40:450] = (g[40:140, 40:450] < 175) * 255
 pp = cv2.inpaint(pp, cv2.dilate(ink, np.ones((7, 7), np.uint8)), 7, cv2.INPAINT_TELEA); save("paper", cut(pp, 26), 80)
-# 寶物
-t = rd(UI / "04_Tabletop/04_Island_Pandemic.png")
-for n, (x0, x1) in {"earth": (112, 212), "wind": (240, 324), "fire": (358, 442), "ocean": (470, 552)}.items(): save("t-" + n, cut(t[254:322, x0:x1], 22, feather=.8), 88)
-# 島上 24 塊地：只取畫面，名字由網頁寫
-box = {"lagoon": (177, 420, 299, 538), "ember": (309, 420, 431, 538), "coral": (77, 546, 187, 655), "copper": (195, 546, 301, 655), "howl": (309, 546, 415, 655), "dunes": (423, 546, 528, 655),
-       "bronze": (33, 667, 123, 771), "tower": (129, 667, 215, 771), "tidal": (222, 667, 303, 771), "whisper": (309, 667, 392, 771), "forest": (399, 667, 480, 771), "hollow": (487, 667, 567, 771),
-       "phantom": (33, 782, 121, 886), "shadow": (129, 782, 214, 886), "bridge": (219, 782, 303, 886), "sun": (309, 782, 392, 886), "moon": (400, 782, 480, 886), "silver": (487, 782, 567, 886),
-       "gold": (65, 897, 175, 1008), "iron": (182, 897, 297, 1008), "landing": (304, 897, 419, 1008), "observ": (427, 897, 538, 1008), "cliff": (151, 1019, 294, 1137)}
-def tile(n):
-    x0, y0, x1, y1 = box[n]; c = t[y0:y1, x0:x1].copy(); w = x1 - x0; H = y1 - y0
-    if n == "bronze": c[:, :w // 2] = cv2.flip(c, 1)[:, :w // 2]
-    if n == "iron": c[:56, :56] = cv2.flip(c, 1)[:56, :56]
-    if n == "landing": gr = np.linspace(0, 1, 52)[:, None, None]; c[:52, :50] = (c[8, 60].astype(np.float32) * (1 - gr) + np.array([236, 226, 214], np.float32) * gr).astype(np.uint8)
-    c = c[5:-5 if n == "cliff" else int(H * .74), 5:w - 5]; h, w = c.shape[:2]; s = min(h, w)
-    return cv2.resize(c, (152, 132), interpolation=cv2.INTER_CUBIC) if n != "cliff" else cv2.resize(c[: int(w * 132 / 152)], (152, 132), interpolation=cv2.INTER_AREA)
-TL = ["landing", "moon", "sun", "whisper", "howl", "ember", "shadow", "coral", "tidal", "bronze", "copper", "gold", "iron", "silver", "bridge", "cliff", "forest", "dunes", "lagoon", "marsh", "observ", "phantom", "hollow", "tower"]
-sheet = np.zeros((132 * 4, 152 * 6, 3), np.uint8); rs = np.random.RandomState(5)
-for i, n in enumerate(TL):
-    if n == "marsh":  # 設計圖沒有迷霧沼澤：用潟湖加上霧
-        c = tile("lagoon").astype(np.float32); gr = c.mean(2, keepdims=True); c = gr * .55 + c * .45; c *= np.array([.72, .86, .74]); f = cv2.resize(rs.rand(5, 4).astype(np.float32), (152, 132), interpolation=cv2.INTER_CUBIC); f = np.clip(f * .75 + np.linspace(0, .38, 132)[:, None] - .1, 0, .8)[..., None]
-        c = (c * (1 - f) + np.array([186, 200, 186]) * f).astype(np.uint8)
-    else: c = tile(n)
-    sheet[i // 6 * 132:i // 6 * 132 + 132, i % 6 * 152:i % 6 * 152 + 152] = c
-save("tiles", sheet, 82)
 # 紅色方按鈕：兩端留著，中間換成沒有字的那一欄
 r = rd(UI / "03_Drawing_Party/02_Undercover.png")[1110:1210, 31:575]; L, R = r[:, :110], r[:, -110:]; n = 60; mid = np.stack([(r[:, 150].astype(np.float32) * (1 - i / n) + r[:, -150].astype(np.float32) * (i / n)) for i in range(n)], 1).astype(np.uint8)
 q = np.hstack([L, mid, R]); save("b-rect", cut(q, 14, feather=.8), 88)

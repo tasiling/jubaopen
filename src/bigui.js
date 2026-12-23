@@ -1,4 +1,4 @@
-// 娛樂聚寶盆：禁制之島、瘟疫危機的遊戲畫面（主程式 app.js 透過 MK_VIEWS 呼叫；外框和樣式在 src/neon/neon.css）
+// 娛樂聚寶盆：瘟疫危機的遊戲畫面（主程式 app.js 透過 MK_VIEWS 呼叫；外框和樣式在 src/neon/neon.css）。禁制之島有自己的整頁畫面，在 src/island/
 (function () {
   var U = window.MK_UI, V = (window.MK_VIEWS = window.MK_VIEWS || {});
   var esc = U.esc, GI = U.GI, X0 = U.NX, px = X0.px, acts = X0.acts, face = X0.face, img = X0.img;
@@ -8,122 +8,8 @@
   function rr() { U.render(); }
   function btn(a, label, v, cls, dis) { return '<button class="btn ' + (cls || "") + '" data-a="x.' + a + '"' + (v != null ? ' data-v="' + esc(v) + '"' : "") + (dis ? " disabled" : "") + ">" + label + "</button>"; }
 
-  // ═════════ 禁制之島 ═════════
-  var fi = { mode: null, sel: [], role: null, card: null, key: null };
-  var FI_SHORT = { pilot: "飛", engineer: "工", explorer: "探", diver: "潛", navigator: "領", messenger: "信" };
-  var FI_IC = { earth: "e-fi_earth", wind: "e-fi_wind", fire: "e-fi_fire", ocean: "e-fi_ocean", heli: "e-heli", sand: "e-sandbag", rise: "e-waterrise" };
-  var FI_ORDER = "landing moon sun whisper howl ember shadow coral tidal bronze copper gold iron silver bridge cliff forest dunes lagoon marsh observ phantom hollow tower".split(" "); // 圖片 tiles.webp 的順序（6 欄 × 4 列）
-  function trPic(k) { return '<img class="tr-i" src="' + img("t-" + k) + '" alt="">'; }
-  function kPic(k) { return /^(earth|wind|fire|ocean)$/.test(k) ? trPic(k) : GI(FI_IC[k], "e"); }
-  function fiCard(P, c, attrs, on) {
-    return "<" + (attrs ? "button" + attrs : "span") + ' class="fi-card k-' + c.k + (on ? " on" : "") + '">' + kPic(c.k) + "<b>" + esc(P.cardName[c.k]) + "</b></" + (attrs ? "button" : "span") + ">";
-  }
-  // 棋子：玩家的頭像，外圈是角色的顏色
-  function pawn(X, info, cur) { return '<i class="pawn' + (cur ? " cur" : "") + '" style="--pc:' + info[X.r].c + '" title="' + esc(info[X.r].n) + '">' + face(X.owner) + "</i>"; }
+  // 角色列的標題：頭像、角色名、玩家、所在位置、能力說明
   function roleHead(X, info, where, n) { return '<div class="fi-rh"><i style="--pc:' + info[X.r].c + '">' + face(X.owner) + "</i><div><b>" + info[X.r].n + "</b><small>" + esc(X.ownerName) + "・在" + esc(where) + (n || "") + '</small></div></div><p class="fi-rd">' + esc(info[X.r].d) + "</p>"; }
-  V.island = {
-    reset: function () { fi = { mode: null, sel: [], role: null, card: null, key: null }; },
-    view: function (P) {
-      var h = "", R = P.roles[P.turn], mine = P.step === "act" && R.owner === me(), info = P.roleInfo;
-      var key = P.step + "|" + P.turn + "|" + P.left + "|" + (P.need == null ? "" : P.need);
-      if (key !== fi.key) { fi.key = key; fi.mode = null; fi.sel = []; fi.role = null; fi.card = null; }
-      var needMe = P.need != null && P.roles[P.need] && P.roles[P.need].owner === me();
-      var head = P.step === "act" ? (mine ? "輪到你的" + info[R.r].n + "：還有 " + P.left + " 個行動" : "輪到 " + esc(R.ownerName) + " 的" + info[R.r].n) :
-        P.step === "discard" ? (needMe ? "手牌超過 5 張：棄置 1 張（或使用特殊卡）" : "等待 " + info[P.roles[P.need].r].n + " 棄牌中…") :
-        P.step === "swim" ? (needMe ? "腳下的地已沉沒，請點選一塊地游過去" : "等待 " + info[P.roles[P.need].r].n + " 游泳中…") : P.win ? "成功逃離" : "探險結束";
-      var wl = "";
-      for (var i = 1; i <= 10; i++) wl += '<i class="' + (i <= P.water ? "on" : "") + (i === 10 ? " skull" : "") + '"></i>';
-      h += px('<div class="head">' + head + '</div><div class="fi-water"><span>水位 ' + P.water + '</span><div class="fi-wbar">' + wl + "</div><small>每次淹 " + (P.draw >= 99 ? "—" : P.draw) + " 塊</small></div>" +
-        '<div class="fi-tr">' + ["earth", "wind", "fire", "ocean"].map(function (t) { return '<span class="' + (P.captured[t] ? "got" : "") + '">' + trPic(t) + "<small>" + P.trName[t] + "</small></span>"; }).join("") + "</div>" +
-        (P.last ? '<div class="desc last">' + esc(P.last.text) + "</div>" : "") + U.timerBar(), "sm");
-      h = '<div class="xa">' + h + '</div><div class="xb">';
-      // 可以點的地
-      var hot = {}, can = "";
-      if (mine && fi.mode === "move") (P.moves || []).forEach(function (j) { hot[j] = 1; });
-      if (mine && fi.mode === "shore") (P.shores || []).forEach(function (j) { hot[j] = 1; });
-      if (mine && fi.mode === "nav" && fi.role != null) ((P.navMoves || {})[fi.role] || []).forEach(function (j) { hot[j] = 1; });
-      if (fi.mode === "sand") P.tiles.forEach(function (t, j) { if (t.st === "flood") hot[j] = 1; });
-      if (fi.mode === "heli" && fi.sel.length) P.tiles.forEach(function (t, j) { if (t.st !== "sunk" && j !== P.roles[fi.sel[0]].pos) hot[j] = 1; });
-      if (P.step === "swim" && needMe) (P.swimOpts || []).forEach(function (j) { hot[j] = 1; });
-      // 島：五個字的地名拆成兩行
-      var fiName = function (n) { var c = Array.from(n); return c.length < 5 ? esc(n) : esc(c.slice(0, 2).join("")) + "<br>" + esc(c.slice(2).join("")); };
-      h += px('<div class="fi-island">' + P.tiles.map(function (t, j) {
-        var pawns = P.roles.filter(function (X) { return X.pos === j; }), n = Math.max(0, FI_ORDER.indexOf(t.k));
-        var cls = "fi-tile st-" + t.st + (hot[j] ? " hot" : "") + (fi.sel.indexOf(j) >= 0 && fi.mode === "shore" ? " picked" : "") + (P.flooded.indexOf(j) >= 0 ? " just" : "");
-        var inner = t.st === "sunk" ? "" : '<span class="art" style="background-position:' + (n % 6) * 20 + "% " + ((Math.floor(n / 6) * 100) / 3).toFixed(2) + '%"></span>' + (t.t ? '<span class="fi-tic">' + trPic(t.t) + "</span>" : "") + "<b>" + fiName(t.n) + "</b>";
-        inner += pawns.length ? '<span class="fi-pawns n' + pawns.length + '">' + pawns.map(function (X) { return pawn(X, info, X.i === P.turn); }).join("") + "</span>" : "";
-        return "<" + (hot[j] ? 'button data-a="x.tile" data-v="' + j + '"' : "div") + ' class="' + cls + '" style="grid-column:' + (t.x + 1) + ";grid-row:" + (t.y + 1) + '">' + inner + "</" + (hot[j] ? "button" : "div") + ">";
-      }).join("") + "</div>", "sm isle");
-      var bar = "";
-      // 行動按鈕
-      if (mine) {
-        var Rr = R, tile = P.tiles[Rr.pos], capOk = tile.t && !P.captured[tile.t] && Rr.hand.filter(function (c) { return c.k === tile.t; }).length >= 4;
-        bar = (capOk ? btn("capture", "取得「" + P.trName[tile.t] + "」", null, "primary wide") : "") +
-          (fi.mode === "shore" && Rr.r === "engineer" ? btn("shoreGo", "補強選擇的 " + fi.sel.length + " 塊", null, "primary wide", !fi.sel.length) : "") +
-          (Rr.r === "navigator" ? btn("mode", "帶隊友移動", "nav", "wide" + (fi.mode === "nav" ? " on" : "")) : "") +
-          btn("mode", "移動", "move", fi.mode === "move" ? "on" : "", !(P.moves || []).length) +
-          btn("mode", "補強" + (Rr.r === "engineer" ? "<small>可選 2 塊</small>" : ""), "shore", fi.mode === "shore" ? "on" : "", !(P.shores || []).length) +
-          btn("mode", "交寶物卡", "give", fi.mode === "give" ? "on" : "", !Rr.hand.some(function (c) { return P.trName[c.k]; })) +
-          btn("end", "結束行動", null, "primary");
-        if (fi.mode === "nav") h += '<div class="nx-tip">先選擇要帶的隊友，再點選亮起的地</div><div class="seg wrap">' + P.roles.filter(function (X) { return X.i !== Rr.i; }).map(function (X) { return '<button data-a="x.navRole" data-v="' + X.i + '" class="' + (fi.role === X.i ? "on" : "") + '">' + P.roleInfo[X.r].n + "</button>"; }).join("") + "</div>";
-        if (fi.mode === "give") {
-          var mates = P.roles.filter(function (X) { return X.i !== Rr.i && (Rr.r === "messenger" || X.pos === Rr.pos); });
-          h += '<div class="nx-tip">' + (mates.length ? "選擇 1 張寶物卡，再選擇要交給的隊友" : "須與隊友站在同一塊地上才能交牌") + '</div><div class="fi-hand">' + Rr.hand.filter(function (c) { return P.trName[c.k]; }).map(function (c) { return fiCard(P, c, ' data-a="x.giveCard" data-v="' + c.id + '"', fi.card === c.id); }).join("") + "</div>";
-          if (fi.card) h += '<div class="seg wrap">' + mates.map(function (X) { return '<button data-a="x.giveTo" data-v="' + X.i + '">交給' + P.roleInfo[X.r].n + "</button>"; }).join("") + "</div>";
-        }
-        if (fi.mode === "move" && Rr.r === "pilot" && !Rr.flew) h += '<div class="nx-tip">飛行員本回合還能飛行一次：可前往任何亮起的地</div>';
-      }
-      if (fi.mode === "heli") h += '<div class="fi-heli"><div class="nx-tip">選擇要載送的角色（同一塊地上），再點選要降落的地</div><div class="seg wrap">' + P.roles.map(function (X) { return '<button data-a="x.heliWho" data-v="' + X.i + '" class="' + (fi.sel.indexOf(X.i) >= 0 ? "on" : "") + '">' + P.roleInfo[X.r].n + "</button>"; }).join("") + '</div><p style="text-align:center">' + btn("cancel", "取消", null, "ghost small") + "</p></div>";
-      if (fi.mode === "sand") h += '<p class="nx-tip">點選一塊淹水的地，使用沙包補強　' + btn("cancel", "取消", null, "ghost small") + "</p>";
-      // 角色和手牌
-      var allIn = Object.keys(P.captured).length === 4 && P.roles.every(function (X) { return P.tiles[X.pos].k === "landing"; });
-      h += '</div><div class="xc"><div class="fi-roles">' + P.roles.map(function (X) {
-        var mineR = X.owner === me(), disc = P.step === "discard" && P.need === X.i && mineR;
-        return px(roleHead(X, info, P.tiles[X.pos].n) + '<div class="fi-hand">' + X.hand.map(function (c) {
-          var sp = (c.k === "heli" || c.k === "sand") && mineR && P.step !== "over";
-          var a = disc ? ' data-a="x.discard" data-v="' + c.id + '"' : sp ? ' data-a="x.special" data-v="' + X.i + ":" + c.id + ":" + c.k + '"' : "";
-          return fiCard(P, c, a, fi.card === c.id);
-        }).join("") + (X.hand.length ? "" : '<small class="muted">沒有牌</small>') + "</div>" +
-          (mineR && allIn && X.hand.some(function (c) { return c.k === "heli"; }) ? btn("win", "全員搭直升機離開", X.i + ":" + X.hand.filter(function (c) { return c.k === "heli"; })[0].id, "primary") : ""), "sm fi-role" + (X.i === P.turn && P.step === "act" ? " turn" : "") + (mineR ? " mine" : ""));
-      }).join("") + "</div>";
-      h += '<div class="nx-tip">寶物牌堆 ' + P.deckN + " 張・淹水牌堆 " + P.floodN + " 張</div>";
-      return '<div class="xg xg-fi">' + h + "</div>" + acts(bar, "wrap four") + "</div>";
-    },
-    click: function (a, v) {
-      var P = S().party;
-      if (a === "mode") { fi.mode = fi.mode === v ? null : v; fi.sel = []; fi.role = null; fi.card = null; return rr(); }
-      if (a === "cancel") { fi.mode = null; fi.sel = []; fi.card = null; return rr(); }
-      if (a === "end") return send("end");
-      if (a === "capture") return send("capture");
-      if (a === "navRole") { fi.role = Number(v); return rr(); }
-      if (a === "giveCard") { fi.card = v; return rr(); }
-      if (a === "giveTo") { send("give", { role: Number(v), card: fi.card }); fi.card = null; fi.mode = null; return; }
-      if (a === "discard") return send("discard", { card: v });
-      if (a === "shoreGo") { send("shore", { tiles: fi.sel.join(",") }); fi.sel = []; fi.mode = null; return; }
-      if (a === "win") { var w = v.split(":"); return send("heli", { role: Number(w[0]), card: w[1], win: 1 }); }
-      if (a === "special") {
-        var p = v.split(":");
-        fi.mode = p[2]; fi.card = p[1]; fi.role = Number(p[0]); fi.sel = [];
-        return rr();
-      }
-      if (a === "heliWho") { var x = Number(v), i = fi.sel.indexOf(x); if (i >= 0) fi.sel.splice(i, 1); else fi.sel.push(x); return rr(); }
-      if (a === "tile") {
-        var j = Number(v);
-        if (P.step === "swim") return send("swim", { tile: j });
-        if (fi.mode === "move") { fi.mode = null; return send("move", { tile: j }); }
-        if (fi.mode === "shore") {
-          var R = P.roles[P.turn];
-          if (R.r !== "engineer") { fi.mode = null; return send("shore", { tiles: String(j) }); }
-          var k = fi.sel.indexOf(j);
-          if (k >= 0) fi.sel.splice(k, 1); else if (fi.sel.length < 2) fi.sel.push(j);
-          return rr();
-        }
-        if (fi.mode === "nav") { fi.mode = null; return send("nav", { role: fi.role, tile: j }); }
-        if (fi.mode === "sand") { fi.mode = null; return send("sand", { role: fi.role, card: fi.card, tile: j }); }
-        if (fi.mode === "heli") { var who = fi.sel.join(","); fi.mode = null; fi.sel = []; return send("heli", { role: fi.role, card: fi.card, who: who, tile: j }); }
-      }
-    },
-  };
 
   // ═════════ 瘟疫危機 ═════════
   var pd = { key: null, sel: null, mover: null, mode: null, ev: null, cure: [], fc: [], zoom: window.innerWidth >= 1000 ? 1 : 2.4, rmFor: null, centered: null };

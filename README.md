@@ -12,6 +12,7 @@
 - `src/hall/`：主介面（首頁、選頭像、房間、遊戲櫃、遊戲設定、規則）。`view.js` 畫面和操作，資料由 `app.js` 的 `homeView`、`lobbyView` 準備好傳進來；`hall.css` 全部限制在 `html.hall-on` 和 `.hall` 裡；`img/` 由 `tools/hall_art.py` 從美術包切出來；`fonts/` 是遊戲名稱用的字體，新增遊戲或改名後要重跑 `python3 tools/hall_fonts.py`；`covers/<遊戲代號>.webp` 放遊戲封面，還沒有封面的遊戲先用圖示
 - `src/icons.js`：小圖示（規則標題、標籤、按鈕、血量、骰子）。線條圖示顏色跟著文字，標題和標籤是奶油金漸層；大部分取自 Phosphor Icons（MIT License, Copyright (c) 2023 Phosphor Icons），其餘自己畫。文字裡的 emoji 由 `app.js` 的 `EMO_MAP` 換成這些圖示。
 - `src/hall/avatars.js`：65 個玩家頭像和分配規則（`MK_AV`）。頭像存在房主的房間狀態 `player.av`，同一間房不重複；每款遊戲都從這裡拿頭像：`MK_AV.img(玩家)`、`MK_AV.src(玩家)`，有自己頭像的遊戲用 `MK_AV.cast(...)`（選到這款遊戲的頭像就用原圖，電腦玩家避開已經有人用的）。圖片由 `tools/hall_av.py` 裁切。測試：`python3 test/e2e_hall.py`
+- `src/hall/avatars.js`：73 個玩家頭像和分配規則（`MK_AV`）。頭像存在房主的房間狀態 `player.av`，同一間房不重複；每款遊戲都從這裡拿頭像：`MK_AV.img(玩家)`、`MK_AV.src(玩家)`，有自己頭像的遊戲用 `MK_AV.cast(...)`（選到這款遊戲的頭像就用原圖，電腦玩家避開已經有人用的）。圖片由 `tools/hall_av.py` 裁切。測試：`python3 test/e2e_hall.py`
 - `src/brew/`：魔女的佳釀的全部畫面（復古版畫風格）。`view.js` 從開場到榮譽榜的每個階段；`kit.js` 共用元件；`brew.css` 色彩與樣式，全部限制在 `.bwx` 裡；`assets.js` 圖片登記表，換插畫只改這裡；`img/`、`fonts/`。`app.js` 的 `fullView()`、`ownIntro()` 會把畫面整個交給它。`python3 tools/brew_kit.py` 產生元件展示頁；改了畫面文字後要跑 `tools/brew_fonts.py` 重新打包字體；插畫的生圖指令和換圖方法在 `dev/brew-art-prompts.md`
 - `src/clues/`：13道線索的全部畫面（1930 年代裝飾藝術偵探風格）。`data.js` 線索牌對照表（牌號順序＝引擎，不能調換）；`kit.js` 牌框、牌背、記號；`view.js` 從開場到破案的每個階段，電腦三欄、平板兩欄、手機三分頁；`clues.css` 色彩與樣式，全部限制在 `.clx` 裡；`art/` 30 張插畫（換圖只要同檔名覆蓋）；`fonts/`。改了畫面文字後要跑 `python3 tools/clues_fonts.py`。地點和兇器的圖由 `tools/clues_art/` 的程式產生，人物圖直接改 SVG。測試：`bun test/clues.test.js`、`python3 test/e2e_clues.py`
 - `src/quacks/`：古堡庸醫的全部畫面（深靛藍羊皮紙、琥珀藥水、彩繪花窗，照 2026-12-18 定案美術包）。`data.js` 鍋面資料：所有裝置共用花瓣迴旋格位，第 0 格是鍋心的水滴、1～53 格沿連線排，格框（四瓣、八瓣、十瓣、尖角＝紅寶石格、星形＝最後一格、方框＝結算格）是向量，只放進頁面一次；格數、金幣、紅寶石格都以遊戲引擎為準；`view.js` 從開場到最終排名的每個階段，電腦鍋在左、操作在右，手機直放鍋在上、操作在下；爆鍋時鍋子上面蓋一整團爆炸火焰、旁邊換成燒焦的兔子、櫻桃引信換成噴火的龍、爆鍋的人頭像冒煙；最終排名第一名放在王冠藥瓶徽章裡；`quacks.css` 色彩與樣式，全部限制在 `.qkx` 裡；`img/`（換圖只要同檔名覆蓋；玩家肖像在 `img/portraits/`，六位動物醫生：野兔、狐狸、貓頭鷹、獾、黑貓、刺蝟，每局依房號打散後照座位分配）、`fonts/`。圖都從定案美術包切出來：`python3 tools/quacks_art/run.py 美術包資料夾` 會重切圖片和 `data.js`。改了畫面文字後要跑 `python3 tools/quacks_fonts.py`。哪張圖從美術包哪裡來、要補圖怎麼生，寫在 `dev/quacks-art-prompts.md`。測試：`python3 test/e2e_quacks.py`
@@ -25,13 +26,15 @@
 - `pme/`：推理案件引擎的 TypeScript 原始碼、測試、命令列工具和說明。改完執行 `cd pme && npm install && npm run check && npm run site`，會重新產生 `src/mystery/engine.js`
 - `src/evolution.js`：演化論的規則、20 種特性、電腦玩家和下發給每個人的資料；設計理由與平衡數據在 `dev/evolution-balance.md`，改數字後用 `bun tools/evolution_sim.js 人數 局數` 重新量。測試：`bun test/evolution.test.js`（含每一步的保密檢查）
 - `src/evolution/`：演化論的整頁畫面（像素風的雨林水源區、木框面板、金色按鈕）。畫面只讀資料、送出 `food`、`trait`、`bs`、`pop`、`newsp`、`done`、`undone`、`reset`、`eat`、`stop`、`auto`。`view.js` 從開場（`intro()`）、選食物（先選一張再按「放入水源區」，別人選好之前可以換）、出牌（四種用法、替換特性、新物種放左邊或右邊）、進食（獵捕、用智力棄牌、自動餵食）、回合結算到最後排名（`full()` 接手整局）；最後一回合的結算和遊戲結束是同一次更新，`settlement` 先停在回合結算，共用的終局提示播完再換到排名。物種上的「搶食 +2」「分食 +1」「長頸 +1」「儲糧 +1」「被獵捕」是比對前後兩份資料算出來的（`effects`），五秒後消失。手機：標題、階段、提示固定在上面，中間捲動，按鈕列固定在下面；物種 1 個一欄、2 或 4 個兩欄、3 個或 5 個以上三欄窄卡（`cols`），窄卡的特性點一下看整個物種的說明；電腦三欄（水源區或選到的牌、物種和手牌、其他玩家和按鈕），4 個物種以上用窄卡排在同一列。`evolution.css` 樣式全部限制在 `.evx`（body 上是 `.evx-on`），class 用 `evx-` 開頭；電腦和手機的分界（寬 1240、高 600）在 `view.js` 的 `phone()`。`img/` 由 `python3 tools/evolution_art.py` 從美術圖切出來，裁切表寫在檔案最上面，給哪幾張就重做哪幾張（`t-特性` 手牌和卡片用、`l-特性` 說明用、`i-` 圖示、`c-` 卡片外框、`back` 牌背、`sp` 物種卡木框、`b-` 按鈕、`f0`～`f7` 圓形頭像、`h0`～`h7` 半身像、`pond` 水源區）。玩家的臉用這一局的代號打散、照座位順序分配，每支手機算出來都一樣。改了畫面文字後要跑 `python3 tools/evolution_fonts.py`。測試：`python3 test/e2e_evolution.py 截圖資料夾`（操作流程）、`python3 test/e2e_evolution_ui.py 截圖資料夾`（每個狀態的版面、截圖、手機頁面長度；`SIZES`、`SEATS`、`SP`、`STATES` 可以縮小範圍）
+- `src/island.js`：禁制之島的規則和下發給每個人的資料。除了局面本身，另外下發剛剛抽到的寶物卡（`drew`）和這次翻開的淹水卡順序（`wave`），都是翻開後大家看得到的；兩個牌堆只給張數（`deckN`、`floodN`），順序不下發。測試：`bun test/island.test.js`（含把牌堆順序打亂、下發資料要一字不變的保密檢查）
+- `src/island/`：禁制之島的整頁畫面（青銅王庭：深綠大理石、回紋金框、米色石板）。畫面只讀資料、送出 `move`、`shore`、`give`、`capture`、`nav`、`end`、`discard`、`swim`、`heli`、`sand`。`view.js` 從開場（`intro()`）、行動、抽卡、淹水、棄牌、游泳到成功逃離或探險失敗（`full()` 接手整局）。抽寶物卡、水位上升、淹水是比對前後兩份資料後在自己的裝置上一張一張播放（`begin`、`play`），可以按「跳過」；播放中不跳「輪到你了」（`flow.js` 的 `TURN.island` 看 `playing()`）；重新整理或斷線重連不會重播，直接回到目前的局面；最後一步的淹水播完才換到結果。選到一半的直升機和沙包不會因為隊友行動而清掉。點不亮的地塊看詳情，那塊地可以移動或補強時，面板裡也有按鈕。玩家頭像用玩家自己選的（`MK_AV.cast`，美術包的八位人物也加進主介面的頭像清單 `is-0`～`is-7`）；沒有頭像資料的人，才從八位裡用遊戲代號和玩家順序分配（`faces`）。手機：標題和提示固定在上面，中間捲動，按鈕列固定在下面；畫面高度 740px 以下（瀏覽器上下列還在）行動排成一列、不寫能力說明。`island.css` 樣式全部限制在 `.isx`（body 上是 `.isx-on`），電腦和手機的分界（寬 1100、高 600）在 `view.js` 的 `phone()`。`img/` 由 `python3 tools/island_art.py` 從美術圖切出來，裁切表寫在檔案最上面，給哪幾張就重做哪幾張；字體是霞鶩文楷，改了畫面文字要重跑 `python3 tools/island_fonts.py 字體檔`。版面檢查和截圖：`python3 test/e2e_island_ui.py 截圖資料夾`
 - `src/admin.js`、`src/admin.html`：曲庫管理（登入、查 Apple 試聽、設停點、錄旋律、整批匯入匯出）
 - `data/bank.txt`、`data/previews.json`：內建歌單（取自 songla 的歌單與 Apple 試聽連結），`data/make_bank.py` 轉成 `bank.json`
 - `build.py`：組成網站（含 `bank.json`）
 
-### 34 款遊戲的共用外框（`src/neon/`）
+### 33 款遊戲的共用外框（`src/neon/`）
 
-沒有自己整頁畫面的遊戲（唱歌聽歌、畫畫推理、卡牌、撲克牌、麻將、禁制之島、瘟疫危機、我是大老闆）都走 `src/app.js` 的 `gameView()`，外框和樣式在 `src/neon/neon.css`，素材在 `src/neon/img/`（`tools/neon_art.py` 產生）和 `src/hall/img/`。
+沒有自己整頁畫面的遊戲（唱歌聽歌、畫畫推理、卡牌、撲克牌、麻將、瘟疫危機、我是大老闆）都走 `src/app.js` 的 `gameView()`，外框和樣式在 `src/neon/neon.css`，素材在 `src/neon/img/`（`tools/neon_art.py` 產生）和 `src/hall/img/`。
 
 - `neon.css` 由 `build.py` 的 `scope()` 在每個選擇器前面加上 `html.nx-on`，不會影響等待室和有自己整頁畫面的遊戲；寫的時候照平常寫。
 - 組畫面的小工具：`px()` 面板、`hd()` 標題加說明、`word()` 大字、`opt()` 選項列、`acts()` 固定在下緣的主要按鈕、`face()` 頭像、`timerBar()` 倒數。撲克牌桌的畫面回傳 `tableView(牌桌, 手牌, 按鈕)`。
@@ -93,7 +96,7 @@ sh test/run_intro.sh                         # 開場標題的整合測試
 
 ## 字和按鈕大小
 
-所有遊戲用同一個標準（新版整頁畫面和舊版畫面一致）：內文 15px，最小的字 13px，能按的東西至少 44px 高。舊版畫面的共用樣式在 `src/index.html` 的「字和按鈕大小」；沒寫字級的 `<small>` 也至少 13px。手機上字放不下時，先拆行、搬位置或拿掉重複的資訊，不要把字縮小（例：禁制之島的地名拆兩行，`bigui.js` 的 `fiName`）。新增畫面後量一次：
+所有遊戲用同一個標準（新版整頁畫面和舊版畫面一致）：內文 15px，最小的字 13px，能按的東西至少 44px 高。舊版畫面的共用樣式在 `src/index.html` 的「字和按鈕大小」；沒寫字級的 `<small>` 也至少 13px。手機上字放不下時，先拆行、搬位置或拿掉重複的資訊，不要把字縮小。新增畫面後量一次：
 
 ```
 AUDIT=size_audit.js python3 test/spacing.py 名稱 玩法   # 列出小於 13px 的字、矮於 44px 的按鈕

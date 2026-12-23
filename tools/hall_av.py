@@ -31,6 +31,7 @@ for n in ("badger", "cat", "fox", "hare", "hedgehog", "owl"): i = op(f"quacks/im
 for k in range(8): save(f"sp-{k}", op(f"splendor/img/player-{k}.webp"), ("#d9c29a", "#5e4526"))
 for k in range(4): save(f"sm-{k}", op(f"splendor/img/merchant-{k}.webp"), ("#d9c29a", "#5e4526"))
 for k in range(8): save(f"ev-{k}", op(f"evolution/img/f{k}.webp"))
+for k in range(8): save(f"is-{k}", op(f"island/img/f{k}.webp"))
 for k in range(8):
     i = bb(op(f"azulx/img/em-{k}.webp")); h = max(i.size); c = Image.new("RGBA", (h, h), (0, 0, 0, 0)); c.paste(i, ((h - i.width) // 2, (h - i.height) // 2)); save(f"az-{k}", c, ("#3a6070", "#10212c"), 14)
 print(len(list(O.glob("*.webp"))), "個，共", sum(f.stat().st_size for f in O.glob("*.webp")) // 1024, "KB")
