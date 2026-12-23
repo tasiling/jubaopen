@@ -23,8 +23,8 @@ w("ruby", width=96, q=90)
 for n in ("book", "vine", "flourish", "flourish2", "eye", "fleur", "grass", "vbar", "dragon", "coins", "star", "orn-l", "orn-r", "flask", "stem", "rule", "sprig", "sprig2", "corner", "candle", "flame", "rope", "cherry", "ring", "spark", "bag", "hand", "dragon-fire"):
     w(n)
 w("margin", q=80); w("margin-r", q=76); w("margin-rb", q=66)
-# 美術包另外附的網頁補圖（櫻桃炸彈籌碼、空藥瓶、煙、老鼠、開場、最終排名）照原檔使用；爆鍋火焰已換成另外生的實心版（keep_old），美術包的中空火焰圈不再使用
-for n in ("chip-w", "flask-empty", "smoke", "rat", "intro", "win"): shutil.copy(P + "src/quacks/img/%s.webp" % n, IMG + n + ".webp")
+# 美術包另外附的網頁補圖（櫻桃炸彈籌碼、空藥瓶、煙、開場、最終排名）照原檔使用；爆鍋火焰已換成另外生的實心版（keep_old），美術包的中空火焰圈不再使用
+for n in ("chip-w", "flask-empty", "smoke", "intro", "win"): shutil.copy(P + "src/quacks/img/%s.webp" % n, IMG + n + ".webp")
 if "boom.webp" not in keep_old: Image.open(P + "06_高解析插圖/boom_1024.webp").convert("RGBA").resize((660, 660), Image.LANCZOS).save(IMG + "boom.webp", "WEBP", quality=62, method=6, alpha_quality=70)
 # title cap frame (vector, from the pack)
 shutil.copy(P + "03_標題/首字空框.svg", IMG + "cap.svg")

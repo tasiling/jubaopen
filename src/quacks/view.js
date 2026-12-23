@@ -58,10 +58,10 @@
       s += '<text x="' + L[0] + '" y="' + (L[1] + fs * 0.36 - (P.pot[i].ruby && i !== LAST ? 2 * sc : 0)) + '"' + (i < p.start ? ' class="pre"' : "") + ">" + i + "</text>";
     }
     var fl = K.fl[lk].map(function (f) { return '<use href="#qkfl" x="' + f[0] + '" y="' + f[1] + '"/>'; }).join("");
-    // 起點：鍋心的水滴是第 0 格；水滴往前走了就在那一格掛一顆小水滴，有老鼠尾巴時起點再往前
-    var tok = "", mark = function (i) { L = Ls[i]; return [L[0] - 19 * sc, L[1] - 21 * sc]; }, q;
+    // 起點：鍋心的水滴是第 0 格；水滴往前走了就在那一格掛一顆小水滴，有幸運草時起點再往前
+    var tok = "", luck = "", mark = function (i) { L = Ls[i]; return [L[0] - 19 * sc, L[1] - 21 * sc]; }, q;
     if (p.drop > 0 && !taken[p.drop]) { q = mark(p.drop); tok += '<use href="#qkd" transform="translate(' + q[0] + " " + q[1] + ') scale(' + 0.42 * sc + ')"/>'; }
-    if (p.rats > 0 && !taken[p.start]) { L = Ls[p.start]; tok += '<image href="' + A("rat") + '" x="' + (L[0] - 2 * sc) + '" y="' + (L[1] - 30 * sc) + '" width="' + 34 * sc + '" height="' + 18 * sc + '"/>'; }
+    if (p.rats > 0 && !taken[p.start]) { L = Ls[p.start]; luck = '<image href="' + A("clover") + '" x="' + (L[0] + 5 * sc) + '" y="' + (L[1] - 33 * sc) + '" width="' + 29 * sc + '" height="' + 29 * sc + '"/>'; } // 疊在下一格的標記上面，才不會被遮住
     var chips = p.pot.map(function (x) {
       L = Ls[x.at]; var r = 27 * sc;
       return '<g class="ch qc-' + x.chip.charAt(0) + '" transform="translate(' + L[0] + " " + L[1] + ')"><g class="dp"><image href="' + A("chip-" + x.chip.charAt(0)) + '" x="' + -r + '" y="' + -r + '" width="' + 2 * r + '" height="' + 2 * r + '"/><circle cx="' + 17 * sc + '" cy="' + 17 * sc + '" r="' + 10.5 * sc + '"/><text x="' + 17 * sc + '" y="' + (17 + 5.4) * sc + '" font-size="' + 15.5 * sc + '">' + x.chip.charAt(1) + "</text></g></g>";
@@ -70,7 +70,7 @@
     var fr = '<g class="nx' + (P.step === "brew" && !p.done ? " on" : "") + '"><use href="#qcn" ' + t(L[0], L[1]) + "/>" + (g.ruby ? '<image href="' + A("ruby") + '" x="' + (L[0] - 8.5 * sc) + '" y="' + (L[1] + 15 * sc) + '" width="' + 17 * sc + '" height="' + 17 * sc + '"/>' : "") + '<text x="' + L[0] + '" y="' + (L[1] + fs * 0.36) + '" font-size="' + fs + '">' + nx + "</text></g>";
     var lab = (id === S().me ? "我的鍋" : U.N(id) + "的鍋") + "：起點第 " + p.start + " 格，放了 " + p.pot.length + " 顆，" + (p.boom ? "已爆鍋，" : "") + "結算格是第 " + nx + " 格，" + g.coin + " 金幣、" + g.vp + " 分" + (g.ruby ? "、有紅寶石" : "");
     return '<div class="qk-pot k-' + lk + (p.boom ? " boom" : "") + '">' + (p.boom ? img("boom", "bring") : "") + '<svg viewBox="-392 -357 784 714" data-l="' + lk + '" role="img" aria-label="' + lab + '"><image href="' + A("pot") + '" x="-392" y="-357" width="784" height="714"/>' +
-      (p.boom ? '<circle r="312" fill="#2a0e04" opacity=".14"/>' : "") + '<path class="ln" d="' + K.link[lk] + '"/>' + fl + cells + rb + '<g class="num" font-size="' + fs + '">' + s + '</g><use href="#qkd"/>' + tok + fr + chips + "</svg>" +
+      (p.boom ? '<circle r="312" fill="#2a0e04" opacity=".14"/>' : "") + '<path class="ln" d="' + K.link[lk] + '"/>' + fl + cells + rb + '<g class="num" font-size="' + fs + '">' + s + '</g><use href="#qkd"/>' + tok + fr + chips + luck + "</svg>" +
       (p.boom ? '<div class="fx"><span class="smk" aria-hidden="true">' + img("smoke", "s1") + img("smoke", "s2") + img("smoke", "s3") + '</span><strong class="stamp">爆鍋</strong></div>' : "") + "</div>";
   }
   function pot0() { // 開場用的空鍋，同樣使用花瓣迴旋
@@ -126,7 +126,7 @@
     var m = P.me, l = p.pot[p.pot.length - 1], t;
     if (m.note && !/^烏鴉頭骨/.test(m.note)) t = '<span class="nt">' + esc(m.note) + "</span>";
     else if (l) t = '<span class="k">剛抽到</span>' + chip(l.chip, "lc") + "<b>" + P.col[l.chip.charAt(0)] + "</b>" + STAR4 + '<span class="g">第 ' + num(l.at) + " 格</span>";
-    else t = '<span class="k">尚未抽取，從第 ' + num(p.start) + " 格開始" + (p.rats ? "（老鼠尾巴 +" + num(p.rats) + "）" : "") + "</span>";
+    else t = '<span class="k">尚未抽取，從第 ' + num(p.start) + " 格開始" + (p.rats ? "（幸運草 +" + num(p.rats) + "）" : "") + "</span>";
     return '<div class="ls" aria-live="polite">' + t + "</div>";
   }
   function flaskBtn(P, p) {
@@ -261,7 +261,7 @@
     }
     else if (k === "pot" && P && P.players[a]) {
       var p = P.players[a], st = P.step === "over" ? ["", ""] : stat(P, a); t = (a === s.me ? "我" : U.N(a)) + "的鍋";
-      b = '<div class="pv">' + pot(P, a) + '<dl><div class="who">' + face(P, a) + "<b>" + (a === s.me ? "我" : esc(U.N(a))) + '</b></div><div><dt>分數</dt><dd>' + num(p.vp) + "</dd></div><div><dt>紅寶石</dt><dd>" + num(p.ruby) + "</dd></div><div><dt>櫻桃炸彈</dt><dd>" + num(p.white + " / " + P.boom) + "</dd></div><div><dt>起點</dt><dd>第 " + num(p.start) + " 格" + (p.rats ? "<small>含老鼠尾巴 " + num(p.rats) + "</small>" : "") + "</dd></div><div><dt>藥瓶</dt><dd>" + (p.flask ? "已滿" : "已空") + "</dd></div><div><dt>材料</dt><dd>" + num(p.bagN) + " 顆</dd></div>" + (st[0] ? '<div><dt>狀態</dt><dd class="' + st[1] + '">' + st[0] + "</dd></div>" : "") + "</dl></div>" + (P.step !== "brew" && P.result && P.result[a] && P.result[a].events.length ? '<ul class="ev">' + P.result[a].events.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "");
+      b = '<div class="pv">' + pot(P, a) + '<dl><div class="who">' + face(P, a) + "<b>" + (a === s.me ? "我" : esc(U.N(a))) + '</b></div><div><dt>分數</dt><dd>' + num(p.vp) + "</dd></div><div><dt>紅寶石</dt><dd>" + num(p.ruby) + "</dd></div><div><dt>櫻桃炸彈</dt><dd>" + num(p.white + " / " + P.boom) + "</dd></div><div><dt>起點</dt><dd>第 " + num(p.start) + " 格" + (p.rats ? "<small>含幸運草 " + num(p.rats) + "</small>" : "") + "</dd></div><div><dt>藥瓶</dt><dd>" + (p.flask ? "已滿" : "已空") + "</dd></div><div><dt>材料</dt><dd>" + num(p.bagN) + " 顆</dd></div>" + (st[0] ? '<div><dt>狀態</dt><dd class="' + st[1] + '">' + st[0] + "</dd></div>" : "") + "</dl></div>" + (P.step !== "brew" && P.result && P.result[a] && P.result[a].events.length ? '<ul class="ev">' + P.result[a].events.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "");
     }
     else if (k === "abort") b = "<p>所有玩家將返回房間，本局不計分。</p>" + '<div class="qk-acts">' + btn("取消", 'data-a="x.sheet" data-v=""') + bn("red", "結束", 'data-a="abortYes"', "", "lng") + "</div>";
     else if (k === "leave") b = "<p>" + (s.status === "ended" ? "本局已結束。" : "使用同一台裝置輸入房號 " + esc(s.code) + "，即可返回本局。") + '</p><div class="qk-acts">' + btn("取消", 'data-a="x.sheet" data-v=""') + bn("red", "離開", 'data-a="' + (s.status === "ended" ? "leave" : "leaveYes") + '"') + "</div>";

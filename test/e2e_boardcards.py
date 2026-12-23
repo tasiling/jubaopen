@@ -63,7 +63,7 @@ with sync_playwright() as pw:
     g.click("[data-a=ckSend]")
     check(wait_for(lambda: any(p.locator("[data-a=ckGuess]").count() for p in ps)), "蟑螂撲克：收到牌的人可以猜")
     r = [p for p in ps if p.locator("[data-a=ckGuess]").count()][0]
-    check("這是蒼蠅" in r.inner_text("#app").replace(" ", "") and r.locator("use[href='#ic-e-fly']").count() > 0, "蟑螂撲克：看到對方說的動物")
+    check("這是蒼蠅" in r.inner_text("#app").replace(" ", "") and r.locator("img[src*='c-fly.webp']").count() > 0, "蟑螂撲克：看到對方說的動物")
     r.click("[data-a=ckPeek]")
     check(wait_for(lambda: r.locator(".ck-reveal").count() and r.locator("[data-a=ckTo]").count() == 1), "蟑螂撲克：偷看後只能傳給還沒看過的人")
     r.locator("[data-a=ckClaim]").nth(0).click(); r.locator("[data-a=ckTo]").first.click(); r.click("[data-a=ckSend]")

@@ -164,8 +164,8 @@ with sync_playwright() as pw:
         setup(a, me=blue, pot=pot); views = {i: db("/rooms/%s/view/%s.json" % (code, pid)) for i, pid in enumerate(ids)}; txt = {i: v if isinstance(v, str) else json.dumps(v, ensure_ascii=False) for i, v in views.items()}
         check(all(("inBag" not in t) for t in txt.values()) and all(t.count('bagCount') == 1 for t in txt.values()), "每個人收到的資料只有自己的袋子"); check('"y1"' in txt[0] and all('"blue": ["g2"' not in t and '"blue":["g2"' not in t for i, t in txt.items() if i), "烏鴉頭骨翻到的材料只送給我")
         a.click("#qkb-bag"); t = a.inner_text(".k-bag"); check("只有你看得到" in t and sum(int(x) for x in a.locator(".bg li b .n").all_inner_texts()) == me(a, "P.inBag.length + P.blue.length"), "袋中材料的數量和引擎一致"); a.keyboard.press("Escape")
-        # 滿鍋、空袋、老鼠尾巴
-        setup(a, pot=[["o1", 52]]); room(a, P0 + "P.inBag.unshift('o1'); return 1;"); time.sleep(.3); a.click("#qka-draw"); time.sleep(.5); v = me(a, "P.pot[1].at"); check(v == 53 and until(lambda: a.locator(".s-buy").count() == 1) and me(a, "P.eval.coins") == 35, "放到最後一格：鍋子滿了，拿 35 金幣"); setup(a, me={"rats": 3, "start": 4, "drop": 1}, pot=[]); check("老鼠尾巴" in a.inner_text(".ls") and a.locator('.qk-pot image[href*="rat"]').count() == 1 and a.inner_text(".mid text").strip() == "4" if False else a.locator('.qk-pot image[href*="rat"]').count() == 1, "分數落後：起點有老鼠尾巴")
+        # 滿鍋、空袋、落後補助（幸運草）
+        setup(a, pot=[["o1", 52]]); room(a, P0 + "P.inBag.unshift('o1'); return 1;"); time.sleep(.3); a.click("#qka-draw"); time.sleep(.5); v = me(a, "P.pot[1].at"); check(v == 53 and until(lambda: a.locator(".s-buy").count() == 1) and me(a, "P.eval.coins") == 35, "放到最後一格：鍋子滿了，拿 35 金幣"); setup(a, me={"rats": 3, "start": 4, "drop": 1}, pot=[]); check(a.locator('.qk-pot image[href*="clover"]').count() == 1, "分數落後：起點有幸運草")
         close(ps)
 
     # ── 版面：各種視窗大小 × 每個畫面 ──

@@ -13,12 +13,13 @@
   var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // ───────── 一、開場先載好圖片和字體 ─────────
-  // lists：打包時列好的整個資料夾（build.py 的 MK_ASSETS）；css：樣式表裡用到、網址開頭是這個的；畫面模組的 assets() 再補程式組出來的圖
+  // lists：打包時列好的整個資料夾（build.py 的 MK_ASSETS）；pics：共用畫面 neon/img 裡的幾張；css：樣式表裡用到、網址開頭是這個的；畫面模組的 assets() 再補程式組出來的圖
   var SETS = {
     clues13: { lists: ["clues"], css: "clues/" }, quacks: { lists: ["quacks"], css: "quacks/" }, splendor: { lists: ["splendor"], css: "splendor/" },
     letter: { lists: ["letter", "faces"], css: "letter/" }, fengsheng: { lists: ["fs"], css: "fs/" }, abraca: { css: "abraca/" }, brew: { css: "brew/" }, mystery: { lists: ["mystery"], css: "mystery/" }, cheaty: { lists: ["cheaty"], css: "cheaty/" },
     modernart: { lists: ["modernart"], css: "modernart/" }, // 現代藝術：肖像、頭像、圖示、框和背景；70 幅畫不在清單裡，出現在畫面上才載
     masq: { lists: ["masq"], css: "masq/" }, azul: { lists: ["azulx"], css: "azulx/" }, evolution: { lists: ["evolution"], css: "evolution/" }, island: { lists: ["island"], css: "island/" }, // 化妝舞會：十二張面具人物照雜湊後的檔名一起載；字體和情書共用（畫面模組的 assets()）
+    halli: { pics: ["strawberry", "banana", "grape", "orange"] }, roach: { pics: ["cockroach", "snail", "fly", "frog", "scorpion", "bug", "bat", "spider"] }, // 水果和動物：翻牌前先載好
   };
   var FONT = /\.(woff2?|ttf|otf)(\?|$)/i, LD = {}, keep = [], cssList = null, faceOf = {};
   function cssUrls(prefix) {
@@ -44,7 +45,8 @@
     (c.lists || []).forEach(function (k) { ((window.MK_ASSETS || {})[k] || []).forEach(add); });
     var mv = window.MK_VIEWS && MK_VIEWS[mode];
     if (mv && mv.assets) try { mv.assets().forEach(add); } catch (e) {}
-    cssUrls(c.css).forEach(add);
+    (c.pics || []).forEach(function (k) { add("neon/img/c-" + k + ".webp?v=@@NEON_V@@"); });
+    if (c.css) cssUrls(c.css).forEach(add);
     return out;
   }
   // 一個檔案：圖片用 Image（留著參照，換畫面時直接用記憶體裡的），字體用 fetch。失敗或 15 秒沒回應就再試，最多 3 次

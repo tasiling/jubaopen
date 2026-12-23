@@ -651,12 +651,13 @@
   var EMO_MAP = {
     "🔊": "speaker", "🎤": "mic", "🎧": "headphones", "🎵": "note", "👑": "crown", "🤖": "robot", "▶": "play", "🪙": "coin", "💌": "letter", "🧁": "pancake", "🔫": "boom", "🃏": "cards", "🎲": "dice",
     "⚀": "d1", "⚁": "d2", "⚂": "d3", "⚃": "d4", "⚄": "d5", "⚅": "d6", "✅": "check", "⚠": "warn", "📖": "book", "💡": "bulb", "🏆": "=trophy", "🔍": "magnifier", "⭐": "star", "☀": "sun", "🌙": "moon", "✨": "sparkles", "🔮": "wand",
-    "🍓": "strawberry", "🍌": "banana", "🍇": "grape", "🍊": "orange", "🪳": "cockroach", "🐀": "rat", "🪰": "fly", "🐸": "frog", "🦂": "scorpion", "🐞": "ladybug", "🦇": "bat", "🕷": "spider",
+    "🍓": "+strawberry", "🍌": "+banana", "🍇": "+grape", "🍊": "+orange", "🪳": "+cockroach", "🐌": "+snail", "🪰": "+fly", "🐸": "+frog", "🦂": "+scorpion", "🐞": "+bug", "🦇": "+bat", "🕷": "+spider", // ＋：彩繪圖片 neon/img/c-…
   };
   var EMO_RE = new RegExp("(?:" + Object.keys(EMO_MAP).sort(function (a, b) { return b.length - a.length; }).map(function (k) { return k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join("|") + ")️?", "g");
   function emoIcon(m) {
     var k = EMO_MAP[m.replace(/️/g, "")];
     if (!k) return m;
+    if (k.charAt(0) === "+") return '<img class="ic e" src="' + NXI("c-" + k.slice(1)) + '" alt="" draggable="false">';
     return GI(k.charAt(0) === "=" ? k.slice(1) : "e-" + k, "e") || m;
   }
   function emoText(t) { return t.replace(EMO_RE, emoIcon); }
