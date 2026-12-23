@@ -166,6 +166,8 @@ with sync_playwright() as pw:
     lay("set(['engineer', 'cliff', 'earth wind fire ocean'], ['diver', 'moon']); deck('heli', 'wind'); flood('forest', 'iron');"); a.click("[data-a=\"x.end\"]"); skip(a)
     check(wait_for(lambda: "手牌超過 5 張" in head(a)), "禁制之島：抽到第 6 張要棄牌"); sec = int(a.inner_text(".isx-ck b")); check(80 <= sec <= 90, "禁制之島：棄牌倒數 90 秒（%d）" % sec)
     a.reload(); check(wait_for(lambda: "手牌超過 5 張" in head(a) and a.locator(".isx-ex.turn [data-a=\"x.pick\"]").count() == 6, 15000), "禁制之島：棄牌中重新整理，回到同一個畫面")
+    a.click(".isx-ex.turn .isx-c.k-heli"); a.locator("[data-a=\"x.special\"]").last.click(); a.click("[data-a=\"x.heliWho\"][data-v=\"0\"]"); a.click(".isx-ex.turn .isx-c.k-fire"); a.wait_for_timeout(80)
+    check(a.locator("button.isx-t.hot").count() == 0 and "棄置「火之水晶」" in a.inner_text("[data-a=\"x.discard\"]"), "禁制之島：選了直升機又改點別張牌，回到棄牌，不會送出錯的牌")
     a.click(".isx-ex.turn .isx-c.k-heli"); a.locator("[data-a=\"x.special\"]").last.click(); a.click("[data-a=\"x.heliWho\"][data-v=\"0\"]"); a.wait_for_timeout(80); tile("tower"); skip(a)
     check(wait_for(lambda: ms("k(ms.roles[0]) + ms.roles[0].hand.length + ms.step") == "tower5act"), "禁制之島：棄牌時改用直升機，手牌剩 5 張，遊戲繼續")
     # 勝利

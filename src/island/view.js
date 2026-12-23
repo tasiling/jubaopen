@@ -409,7 +409,7 @@
       if (a === "goShore") return done("shore", { tiles: String(j) });
       if (a === "end" || a === "capture") return done(a);
       if (a === "navRole") { m.role = j; return U.render(); }
-      if (a === "pick") { v = v.split(":")[1]; m.card = m.card === v ? null : v; return U.render(); }
+      if (a === "pick") { v = v.split(":")[1]; if (m.mode === "heli" || m.mode === "sand") m = fresh(); m.card = m.card === v ? null : v; return U.render(); }
       if (a === "giveTo") return done("give", { role: j, card: m.card });
       if (a === "shoreGo") return done("shore", { tiles: m.sel.join(",") });
       if (a === "discard") return m.card && done("discard", { card: m.card });
