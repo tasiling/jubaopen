@@ -21,7 +21,7 @@
     cards: { name: "歌卡比大小", group: "listen", min: 2, songs: true, counts: [5, 8, 10], label: "題數", unit: " 題", desc: "每人五張歌卡，依照題目（哪首最新、歌名最長、最適合分手時唱…）打出最符合的一張，比較數據或由玩家投票決定。" },
     emoji: { name: "Emoji 猜歌", group: "listen", min: 2, songs: true, counts: [1, 2, 3], label: "每人出題幾次", unit: " 次", desc: "出題者只能用表情符號形容歌名，其他玩家輸入歌名猜歌；40 秒後仍未猜到的玩家可以改用四選一（分數減半）。" },
     quiz: { name: "音樂快問快答", group: "listen", min: 1, songs: true, counts: [10, 15, 20], label: "題數", unit: " 題", desc: "由曲庫自動出四選一的題目：誰唱的、哪一年、哪部劇的歌、聽片段猜歌手、這句歌詞出自哪首。越快答對分數越高。" },
-    fill: { name: "歌詞填空", group: "listen", min: 1, songs: true, counts: [10, 15], label: "題數", unit: " 題", desc: "真實歌詞挖空幾個字，輸入缺少的字；越後面挖空越多。只出華語和英文歌。" },
+    fill: { name: "歌詞填空", group: "listen", min: 1, songs: true, counts: [10, 15], label: "題數", unit: " 題", desc: "真實歌詞挖空幾個字，輸入缺少的字；越後面挖空越多，最後 5 秒會出現四個選項。只出華語和英文歌。" },
     bingo: { name: "音樂賓果", group: "listen", min: 1, songs: true, counts: [1, 2, 10], countLabels: { 1: "一條線", 2: "兩條線", 10: "全滿" }, label: "勝利條件", unit: "", desc: "每人一張 4×4 的歌名賓果卡，播歌時不顯示歌名，聽出是哪首歌且卡上有這首歌時點選；點錯會鎖住一首歌的時間。" },
     big2: { name: "大老二", group: "poker", min: 1, max: 4, seats: [3, 4], songs: false, counts: [1, 3, 5], label: "局數", unit: " 局", desc: "台灣規則：3 最小，2 最大，花色黑桃＞紅心＞方塊＞梅花。牌型有單張、一對、順子、葫蘆、鐵支、同花順，鐵支和同花順可以壓過單張和一對。持有梅花 3 的玩家先出牌，最先出完手牌的玩家獲勝，其他玩家依剩餘張數支付分數。3 個位子時每人 17 張。" },
     sevens: { name: "牌七", group: "poker", min: 1, max: 4, seats: [2, 4], songs: false, counts: [1, 3, 5], label: "局數", unit: " 局", desc: "持有黑桃 7 的玩家先出牌。輪到你時，有可接的牌就必須打出（7 可以開新的一排，或接在上一張、下一張），沒有則蓋 1 張牌。牌出完後，蓋牌的點數即為扣分，扣分最少的玩家獲勝。" },
@@ -1590,7 +1590,15 @@
     if (!rev && P.myPts) h += '<div class="gain">答對了 +' + P.myPts + "</div>";
     h = px(h + timerBar(), rev || P.myPts ? "gr" : "");
     if (!rev) {
-      if (!P.myPts) h += ask("flAns", P.en ? "缺的英文單字" : "缺的字", "flAns", "確認") + (P.myTries ? '<div class="nx-tip hot">不對，再試試（已猜 ' + P.myTries + " 次）</div>" : "");
+      if (!P.myPts) {
+        // 最後 5 秒的選項：還沒打字的人，輸入框換成選項（鍵盤會收起來，不會擋住）；打到一半的人保留輸入框，選項排在下面
+        var box = document.getElementById("flAns"), typing = !!(box && box.value.trim());
+        if (!P.opts || typing) h += ask("flAns", P.en ? "缺的英文單字" : "缺的字", "flAns", "確認");
+        if (P.opts) h += '<div class="opts c two fl-opts">' + P.opts.map(function (t, i) { return opt(esc(t), "", "", 'data-a="flOpt" data-v="' + i + '"'); }).join("") + '</div><div class="nx-tip">選對得一半分數，只能選擇一次</div>';
+        else if (P.optWrong) h += '<div class="nx-tip hot">選擇錯誤，仍可繼續輸入</div>';
+        else if (P.myTries) h += '<div class="nx-tip hot">不對，再試試（已猜 ' + P.myTries + " 次）</div>";
+        if (P.optSoon) h += '<div class="nx-tip">最後 5 秒會出現四個選項</div>';
+      }
       if (P.solved.length) h += '<div class="nx-tip">已答對：' + P.solved.map(N).join("、") + "</div>";
     }
     return h;
@@ -2994,6 +3002,7 @@
     if (a === "emGuess") { var eg = document.getElementById("emGuess"), egv = (eg.value || "").trim(); if (!egv) return; eg.value = ""; return send({ t: "act", a: "guess", text: egv }); }
     if (a === "emOpt") return send({ t: "act", a: "opt", id: id });
     if (a === "qzAns") { document.querySelectorAll('[data-a="qzAns"]').forEach(function (x) { x.disabled = true; }); b.classList.add("picked"); return send({ t: "act", a: "ans", i: Number(v) }); }
+    if (a === "flOpt") return send({ t: "act", a: "opt", i: Number(v) });
     if (a === "flAns") { var fa = document.getElementById("flAns"), fv = (fa.value || "").trim(); if (!fv) return; fa.value = ""; return send({ t: "act", a: "fill", text: fv }); }
     if (a === "bgAgain") return send({ t: "act", a: "again" });
     if (a === "bgNoSound") return send({ t: "act", a: "nosound" });

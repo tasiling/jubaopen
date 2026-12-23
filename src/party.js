@@ -2135,8 +2135,8 @@
   };
 
   // ═════════ 歌詞填空 ═════════
-  // 從真正的歌詞挑一句挖掉幾個字，大家打出缺的字。只出華語和英文歌。10 秒後提示第一個字。
-  var FL = { answer: 25, hint: 10, wait: 1.5, maxWait: 30 };
+  // 從真正的歌詞挑一句挖掉幾個字，大家打出缺的字。只出華語和英文歌。10 秒後提示第一個字，最後 5 秒出現四個選項（分數減半，每人只能選一次，選錯仍可輸入）。
+  var FL = { answer: 25, hint: 10, opt: 20, wait: 1.5, maxWait: 30 };
   Room.modes.fill = {
     name: "歌詞填空", minPlayers: 1, needsSongs: true, songLists: ["cands"],
     start: function (room) {
@@ -2154,7 +2154,7 @@
       bannerOf(room, "歌詞填空", "依照歌詞，輸入被挖空的字。");
       room.setTimer(FL.wait * 1000, "p_wait");
     },
-    later: function (room, kind, n) { var ms = room.ms; if (kind === "hint" && ms.done === n && ms.step === "answer") ms.hint = true; },
+    later: function (room, kind, n) { var ms = room.ms; if (ms.done !== n || ms.step !== "answer") return; if (kind === "hint") ms.hint = true; if (kind === "opts" && ms.opts) ms.optOpen = true; },
     wantMore: function (ms, n) { ms.want = Math.min(ms.cands.length, ms.want + n); ms.lyricWant = ms.cands.slice(0, ms.want); },
     level: function (ms) { var r = ms.done / ms.total; return r < 0.3 ? 2 : r < 0.7 ? 3 : 4; },
     makeQ: function (s, level) {
@@ -2188,6 +2188,35 @@
       var shown2 = chars.map(function (c, k) { return k >= st2 && k < st2 + L2 ? "＿" : c; }).join("");
       return { sid: s.id, prev: lines[li - 1] || "", shown: shown2, answer: ans2, line: line, en: false, n: L2 };
     },
+    // 四個選項：字數相同、第一個字也相同（不然配上「第一個字」的提示就等於公布答案），從同一首歌、句子裡同樣的位置優先挑
+    makeOpts: function (room, q) {
+      var ms = room.ms, A = q.answer, key = function (t) { return q.en ? t.toLowerCase().replace(/[^a-z0-9]/g, "") : norm(t); }, seen = {}, pool = [], other = [];
+      var f = Array.from(A)[0].toLowerCase(), cap = /^[A-Z]/.test(A), at = q.line.indexOf(A), pos = at <= 0 ? 0 : at + A.length >= q.line.length ? 2 : 1;
+      seen[key(A)] = 1;
+      var add = function (t, p, same) {
+        if (q.en) { t = t.replace(/^[^a-z0-9']+|[^a-z0-9']+$/gi, ""); if (t && !/^I\b/.test(t)) t = (cap ? t.charAt(0).toUpperCase() : t.charAt(0).toLowerCase()) + t.slice(1); }
+        var k = key(t); if (!k || seen[k]) return;
+        seen[k] = 1;
+        (t.charAt(0).toLowerCase() === f ? pool : other).push({ t: t, w: (same ? 2 : 0) + (p === pos ? 1 : 0) + Math.random() });
+      };
+      ms.cands.forEach(function (id) {
+        var s = songById(room, id); if (!s || !s.lyricsAll || (s.cat === "en") !== q.en) return;
+        lyricLines(s).forEach(function (l) {
+          if (q.en) {
+            var w = l.split(" ");
+            for (var i = 0; i + q.n <= w.length; i++) if (w.slice(i, i + q.n).every(function (x) { return /[a-z]{3,}/i.test(x); })) add(w.slice(i, i + q.n).join(" "), i === 0 ? 0 : i + q.n === w.length ? 2 : 1, id === q.sid);
+          } else (l.match(/[㐀-鿿]+/g) || []).forEach(function (r) { var c = Array.from(r); for (var i = 0; i + q.n <= c.length; i++) add(c.slice(i, i + q.n).join(""), i === 0 ? 0 : i + q.n === c.length ? 2 : 1, id === q.sid); });
+        });
+      });
+      var by = function (a, b) { return b.w - a.w; }, out = pool.sort(by).slice(0, 3).map(function (x) { return x.t; });
+      other.sort(by);
+      // 同一個字開頭的不夠：接上別句的後半段；英文單字就直接用別的字
+      for (var i = 0; i < other.length && out.length < 3; i++) {
+        var t = other[i].t, m = q.en ? (q.n > 1 ? A.split(" ")[0] + " " + t.split(" ").slice(1).join(" ") : t) : Array.from(A)[0] + Array.from(t).slice(1).join("");
+        if (q.en && q.n === 1 ? out.indexOf(m) < 0 : !seen[key(m)]) { seen[key(m)] = 1; out.push(m); }
+      }
+      return out.length < 3 ? null : shuffle(out.concat([A]));
+    },
     next: function (room) {
       var ms = room.ms;
       if (ms.done >= ms.total) return finish(room, "歌詞填空結束");
@@ -2213,9 +2242,11 @@
       ms.done++;
       room.qIdx = ms.done;
       ms.solved = {}; ms.tries = {}; ms.hint = false; ms.ansClip = null; ms.first = null;
+      ms.opts = this.makeOpts(room, q); ms.optOpen = false; ms.optWrong = {};
       ms.openAt = room.now();
       ms.step = "answer";
       room.later(FL.hint * 1000, "hint", ms.done);
+      room.later(FL.opt * 1000, "opts", ms.done);
       room.setTimer(FL.answer * 1000, "p_ans");
     },
     same: function (q, t) {
@@ -2226,14 +2257,23 @@
     },
     act: function (room, pid, a, d) {
       var ms = room.ms;
-      if (a !== "fill") fail("無效的操作");
+      if (a !== "fill" && a !== "opt") fail("無效的操作");
       if (ms.step !== "answer") fail("本題已結束");
       if (ms.solved[pid]) fail("你已答對");
-      var t = cleanText(d.text, 40);
-      if (!t) fail("請輸入缺少的字");
-      if (!this.same(ms.q, t)) { ms.tries[pid] = (ms.tries[pid] || 0) + 1; return; }
+      if (a === "opt") {
+        if (!ms.optOpen) fail("最後 5 秒才會出現選項");
+        if (ms.optWrong[pid]) fail("選項只能選擇一次");
+        var i = Math.floor(Number(d.i));
+        if (!(i >= 0 && i < ms.opts.length)) fail("沒有這個選項");
+        if (ms.opts[i] !== ms.q.answer) { ms.optWrong[pid] = true; return; }
+      } else {
+        var t = cleanText(d.text, 40);
+        if (!t) fail("請輸入缺少的字");
+        if (!this.same(ms.q, t)) { ms.tries[pid] = (ms.tries[pid] || 0) + 1; return; }
+      }
       var left = Math.max(0, ms.openAt + FL.answer * 1000 - room.now());
       var pts = 100 + Math.round(400 * left / (FL.answer * 1000)) + (ms.first ? 0 : 100);
+      if (a === "opt") pts = Math.round(pts / 2); // 用選項答對，分數減半
       if (!ms.first) ms.first = pid;
       ms.solved[pid] = pts;
       addScore(room, pid, pts);
@@ -2262,6 +2302,7 @@
         hint: q && (ms.hint || rev) ? Array.from(q.answer)[0] : null,
         answer: rev && q ? q.answer : null, line: rev && q ? q.line : null,
         solved: Object.keys(ms.solved || {}), myPts: (ms.solved || {})[pid] || null, myTries: (ms.tries || {})[pid] || 0,
+        opts: ms.step === "answer" && ms.optOpen && !ms.solved[pid] && !ms.optWrong[pid] ? ms.opts : null, optSoon: !!(ms.opts && ms.hint && !ms.optOpen), optWrong: !!(ms.optWrong || {})[pid],
         ansClip: rev ? ms.ansClip || null : null,
         progress: "第 " + ms.done + " / " + ms.total + " 題",
       };

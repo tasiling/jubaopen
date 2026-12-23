@@ -92,6 +92,14 @@ with sync_playwright() as pw:
     b.fill("#flAns", ans); b.click("[data-a=flAns]")
     check(wait_for(lambda: a.locator(".fill-ans").count() == 1, 5000), "歌詞填空：大家都答對就公布整句")
     a.screenshot(path=SHOTS + "fill_reveal.png", full_page=True)
+    # 第二題不作答，等最後 5 秒的四個選項：沒打字的人換成選項，打到一半的人保留輸入框
+    check(wait_for(lambda: "第 2" in a.inner_text(".nx-prog") and a.locator("#flAns").count() == 1, 20000), "歌詞填空：進到第二題")
+    b.fill("#flAns", "打到一半")
+    check(wait_for(lambda: a.locator(".fl-opts .opt").count() == 4, 26000), "歌詞填空：最後 5 秒出現四個選項")
+    check(a.locator("#flAns").count() == 0 and b.input_value("#flAns") == "打到一半" and b.locator(".fl-opts .opt").count() == 4, "歌詞填空：沒打字的人換成選項，打到一半的人保留輸入框")
+    good = a.evaluate("() => window.MK_TEST_ROOM(r => r.ms.opts.indexOf(r.ms.q.answer))")
+    b.locator(".fl-opts .opt").nth((good + 1) % 4).click(); a.locator(".fl-opts .opt").nth(good).click()
+    check(wait_for(lambda: "答對了" in a.inner_text("#app"), 3000) and wait_for(lambda: b.locator(".fl-opts").count() == 0, 3000), "歌詞填空：選對得分，選錯的人選項收起來")
     for p in ps: p.close()
 
     # ───── 音樂賓果 ─────
