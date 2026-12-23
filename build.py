@@ -28,9 +28,27 @@ args = ap.parse_args()
 out = pathlib.Path(args.out)
 
 
+# 有自己整頁畫面的遊戲：畫面程式和樣式各打包成 g/<名稱>.js，等待室選到那款才下載（app.js 的 packLoad）；首頁和其他遊戲不用等這些
+# 鍵是 src 底下的檔案或資料夾；規則引擎（mystery/engine.js 等）留在主程式，房主和測試都要用
+PACK_OF = {"brew": "brew", "clues": "clues", "quacks": "quacks", "letter": "letter", "masq": "masq", "cheaty": "cheaty", "abraca": "abraca", "table": "fs", "fs": "fs",
+           "mystery/view.js": "mystery", "mystery/mystery.css": "mystery", "modernart": "modernart", "evolution": "evolution", "splendor": "splendor", "azulx": "azulx"}
+PACK_MODES = {"brew": ["brew"], "clues13": ["clues"], "quacks": ["quacks"], "letter": ["splendor", "letter"], "masq": ["masq"], "cheaty": ["cheaty"], "abraca": ["abraca"], "fengsheng": ["fs"],
+              "mystery": ["mystery"], "mytrade": ["mystery"], "modernart": ["modernart"], "evolution": ["evolution"], "splendor": ["splendor"], "azul": ["azulx"]}  # 情書的玩家頭像用璀璨寶石的 MK_FACES
+
+
+def part(path):
+    """讀一個原始檔；屬於某個遊戲包的話前後加記號，最後再切出去（中間的 @@…_V@@ 照常替換）"""
+    text = (SRC / path).read_text(encoding="utf-8")
+    pk = PACK_OF.get(path) or PACK_OF.get(path.split("/")[0]) if "/" in path else None
+    if not pk or path.endswith(("mystery/engine.js", "mystery/mode.js")):
+        return text
+    kind = "css" if path.endswith(".css") else "js"
+    return "/*@@PK:%s:%s*/%s/*@@PKEND*/" % (pk, kind, text)
+
+
 def bundle(page, scripts):
     html = (SRC / page).read_text(encoding="utf-8")
-    js = "\n;\n".join((SRC / s).read_text(encoding="utf-8") for s in scripts)
+    js = "\n;\n".join(part(s) for s in scripts)
     js = re.sub(r"</(script)", r"<\\/\1", js, flags=re.I)
     assert html.count("/*@@SCRIPTS*/") == 1, page
     return html.replace("/*@@SCRIPTS*/", "\n" + js + "\n")
@@ -43,38 +61,38 @@ common = ["net.js", "audio.js", "engine.js", "kwbuild.js"]
 import hashlib
 _index = bundle("index.html", common + ["endgame.js", "endgame-modes.js", "endgame-ui.js", "party.js", "cardgames.js", "mahjong.js", "tabletop.js", "island.js", "pandemic.js", "evolution.js", "fengsheng.js", "splendor.js", "azul.js", "modernart.js", "boss.js", "mystery/engine.js", "mystery/mode.js", "host.js", "icons.js", "brew/assets.js", "brew/kit.js", "brew/view.js", "clues/data.js", "clues/kit.js", "clues/view.js", "quacks/data.js", "quacks/view.js", "letter/view.js", "masq/art.js", "masq/view.js", "cheaty/view.js", "mystery/view.js", "logo.js", "mjtiles.js", "rules.js", "hall/avatars.js", "hall/view.js", "abraca/assets.js", "abraca/parts.js", "abraca/show.js", "abraca/fx.js", "abraca/view.js", "app.js", "bigui.js", "bidui.js", "modernart/view.js", "table/kit.js", "fs/icons.js", "fs/art.js", "fs/board.js", "fs/view.js", "evolution/view.js", "splendor/view.js", "azulx/view.js", "flow.js"])
 _hlv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "av", "covers", "fonts") if (SRC / "hall" / d).exists() for f in sorted((SRC / "hall" / d).iterdir()))).hexdigest()[:8]  # 主介面（首頁、房間、遊戲櫃、選頭像）：樣式限制在 html.hall-on 和 .hl 裡；covers/ 放遊戲封面（檔名＝遊戲代號），還沒有封面的遊戲先用圖示
-_index = _index.replace("</style>\n</head>", (SRC / "hall" / "hall.css").read_text(encoding="utf-8") + "</style>\n</head>", 1).replace("@@HALL_V@@", _hlv).replace("@@HALL_COVERS@@", " ".join(sorted(f.stem for f in (SRC / "hall" / "covers").glob("*.webp") if not f.stem.endswith("-s"))) if (SRC / "hall" / "covers").exists() else "")
+_index = _index.replace("</style>\n</head>", part("hall/hall.css") + "</style>\n</head>", 1).replace("@@HALL_V@@", _hlv).replace("@@HALL_COVERS@@", " ".join(sorted(f.stem for f in (SRC / "hall" / "covers").glob("*.webp") if not f.stem.endswith("-s"))) if (SRC / "hall" / "covers").exists() else "")
 _nxv = hashlib.sha1(b"".join(f.read_bytes() for f in sorted((SRC / "neon" / "img").iterdir()))).hexdigest()[:8]  # 遊戲中的共用外框與 34 款遊戲：樣式限制在 html.nx-on 和 .nx 裡；圖由 tools/neon_art.py 產生（按鈕和面板用主介面的 hall/img）
-_index = _index.replace("</style>\n</head>", (SRC / "neon" / "neon.css").read_text(encoding="utf-8").replace("@@HALL_V@@", _hlv) + "</style>\n</head>", 1).replace("@@NEON_V@@", _nxv)
+_index = _index.replace("</style>\n</head>", part("neon/neon.css").replace("@@HALL_V@@", _hlv) + "</style>\n</head>", 1).replace("@@NEON_V@@", _nxv)
 _index = _index.replace("</style>\n</head>", (SRC / "endgame.css").read_text(encoding="utf-8") + "</style>\n</head>", 1)
-_index = _index.replace("</style>\n</head>", (SRC / "brew" / "brew.css").read_text(encoding="utf-8") + "</style>\n</head>", 1)  # 魔女的佳釀：獨立樣式，限制在 .bw 裡
-_index = _index.replace("</style>\n</head>", (SRC / "table" / "table.css").read_text(encoding="utf-8") + "</style>\n</head>", 1)  # 風聲的面板和倒數：限制在 .tbx 裡
+_index = _index.replace("</style>\n</head>", part("brew/brew.css") + "</style>\n</head>", 1)  # 魔女的佳釀：獨立樣式，限制在 .bw 裡
+_index = _index.replace("</style>\n</head>", part("table/table.css") + "</style>\n</head>", 1)  # 風聲的面板和倒數：限制在 .tbx 裡
 _fsv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "fonts") for f in sorted((SRC / "fs" / d).iterdir()))).hexdigest()[:8]  # 風聲：賽博龐克畫面，樣式限制在 .fz 和 body.fz-on 裡
-_index = _index.replace("</style>\n</head>", (SRC / "fs" / "fs.css").read_text(encoding="utf-8") + "</style>\n</head>", 1).replace("@@FS_V@@", _fsv)
-_index = _index.replace("</style>\n</head>", (SRC / "clues" / "clues.css").read_text(encoding="utf-8") + "</style>\n</head>", 1)  # 13道線索：獨立樣式，限制在 .clx 裡
+_index = _index.replace("</style>\n</head>", part("fs/fs.css") + "</style>\n</head>", 1).replace("@@FS_V@@", _fsv)
+_index = _index.replace("</style>\n</head>", part("clues/clues.css") + "</style>\n</head>", 1)  # 13道線索：獨立樣式，限制在 .clx 裡
 _myv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "fonts") for f in sorted((SRC / "mystery" / d).iterdir()))).hexdigest()[:8]  # 霧港宅邸：新畫面限制在 .myx 裡（舊畫面 .mys）；圖片和字體帶內容雜湊
-_index = _index.replace("</style>\n</head>", (SRC / "mystery" / "mystery.css").read_text(encoding="utf-8") + "</style>\n</head>", 1).replace("@@MYSTERY_V@@", _myv)
+_index = _index.replace("</style>\n</head>", part("mystery/mystery.css") + "</style>\n</head>", 1).replace("@@MYSTERY_V@@", _myv)
 # 出包魔法師：獨立樣式，限制在 html.wz-on 裡；圖片和字體的網址帶內容雜湊，換圖後不會讀到舊的
 _abv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "fonts") for f in sorted((SRC / "abraca" / d).iterdir()))).hexdigest()[:8]
-_index = _index.replace("</style>\n</head>", (SRC / "abraca" / "abraca.css").read_text(encoding="utf-8") + "</style>\n</head>", 1).replace("@@ABRACA_V@@", _abv)
+_index = _index.replace("</style>\n</head>", part("abraca/abraca.css") + "</style>\n</head>", 1).replace("@@ABRACA_V@@", _abv)
 _clv = hashlib.sha1(b"".join(f.read_bytes() for d in ("art", "fonts") for f in sorted((SRC / "clues" / d).iterdir()))).hexdigest()[:8]  # 13道線索的圖片和字體也帶內容雜湊
 _index = _index.replace("@@CLUES_V@@", _clv)
 _qkv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "fonts") for f in sorted((SRC / "quacks" / d).rglob("*")) if f.is_file())).hexdigest()[:8]  # 古堡庸醫：獨立樣式，限制在 .qkx 裡；圖片和字體同樣帶內容雜湊
-_index = _index.replace("</style>\n</head>", (SRC / "quacks" / "quacks.css").read_text(encoding="utf-8") + "</style>\n</head>", 1).replace("@@QUACKS_V@@", _qkv)
+_index = _index.replace("</style>\n</head>", part("quacks/quacks.css") + "</style>\n</head>", 1).replace("@@QUACKS_V@@", _qkv)
 _spv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "fonts") for f in sorted((SRC / "splendor" / d).iterdir()))).hexdigest()[:8]  # 璀璨寶石：獨立樣式，限制在 .spx 裡；圖片和字體同樣帶內容雜湊，img/ 裡有哪些圖也寫進去（還沒放的圖會先畫空位）
-_index = _index.replace("</style>\n</head>", (SRC / "splendor" / "splendor.css").read_text(encoding="utf-8") + "</style>\n</head>", 1).replace("@@SPLENDOR_V@@", _spv).replace("@@SPLENDOR_ART@@", " ".join(sorted(f.stem for f in (SRC / "splendor" / "img").glob("*.webp"))))
+_index = _index.replace("</style>\n</head>", part("splendor/splendor.css") + "</style>\n</head>", 1).replace("@@SPLENDOR_V@@", _spv).replace("@@SPLENDOR_ART@@", " ".join(sorted(f.stem for f in (SRC / "splendor" / "img").glob("*.webp"))))
 _ltv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "fonts") for f in sorted((SRC / "letter" / d).iterdir()))).hexdigest()[:8]  # 情書：獨立樣式，限制在 .ltx 裡；圖片和字體同樣帶內容雜湊
-_index = _index.replace("</style>\n</head>", (SRC / "letter" / "frames.css").read_text(encoding="utf-8") + (SRC / "letter" / "letter.css").read_text(encoding="utf-8") + "</style>\n</head>", 1).replace("@@LETTER_V@@", _ltv)
+_index = _index.replace("</style>\n</head>", part("letter/frames.css") + part("letter/letter.css") + "</style>\n</head>", 1).replace("@@LETTER_V@@", _ltv)
 _mqv = hashlib.sha1(b"".join(f.read_bytes() for f in sorted((SRC / "masq" / "img").iterdir()))).hexdigest()[:8]  # 化妝舞會：獨立樣式，限制在 .mqx 裡；圖片帶內容雜湊（字體直接用情書的 letter/fonts）
-_index = _index.replace("</style>\n</head>", (SRC / "masq" / "masq.css").read_text(encoding="utf-8") + "</style>\n</head>", 1).replace("@@MASQ_V@@", _mqv)
+_index = _index.replace("</style>\n</head>", "".join(re.findall(r"@font-face \{[^}]*\}\n", (SRC / "letter" / "letter.css").read_text(encoding="utf-8"))).join(["/*@@PK:masq:css*/", "/*@@PKEND*/"]).replace("@@LETTER_V@@", _ltv) + part("masq/masq.css") + "</style>\n</head>", 1).replace("@@MASQ_V@@", _mqv)
 _cxv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "fonts") for f in sorted((SRC / "cheaty" / d).iterdir()))).hexdigest()[:8]  # 詐賭巫師：獨立樣式，限制在 .cmx 裡；圖片和字體同樣帶內容雜湊
-_index = _index.replace("</style>\n</head>", (SRC / "cheaty" / "cheaty.css").read_text(encoding="utf-8") + "</style>\n</head>", 1).replace("@@CHEATY_V@@", _cxv)
+_index = _index.replace("</style>\n</head>", part("cheaty/cheaty.css") + "</style>\n</head>", 1).replace("@@CHEATY_V@@", _cxv)
 _mdv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "fonts") for f in sorted((SRC / "modernart" / d).iterdir()))).hexdigest()[:8]  # 現代藝術：獨立樣式，限制在 .mdx 裡；圖片和字體同樣帶內容雜湊
-_index = _index.replace("</style>\n</head>", (SRC / "modernart" / "modernart.css").read_text(encoding="utf-8") + "</style>\n</head>", 1).replace("@@MODERNART_V@@", _mdv)
+_index = _index.replace("</style>\n</head>", part("modernart/modernart.css") + "</style>\n</head>", 1).replace("@@MODERNART_V@@", _mdv)
 _azv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "fonts") for f in sorted((SRC / "azulx" / d).iterdir()))).hexdigest()[:8]  # 花磚物語：獨立樣式，限制在 .azx 裡；圖片和字體同樣帶內容雜湊（azulx/view.js 排在 bigui.js 後面，接手 MK_VIEWS.azul）
-_index = _index.replace("</style>\n</head>", (SRC / "azulx" / "azulx.css").read_text(encoding="utf-8") + "</style>\n</head>", 1).replace("@@AZULX_V@@", _azv)
+_index = _index.replace("</style>\n</head>", part("azulx/azulx.css") + "</style>\n</head>", 1).replace("@@AZULX_V@@", _azv)
 _evv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "fonts") for f in sorted((SRC / "evolution" / d).iterdir()))).hexdigest()[:8]  # 演化論：獨立樣式，限制在 .evx 裡；圖片和字體同樣帶內容雜湊
-_index = _index.replace("</style>\n</head>", (SRC / "evolution" / "evolution.css").read_text(encoding="utf-8") + "</style>\n</head>", 1).replace("@@EVOLUTION_V@@", _evv)
+_index = _index.replace("</style>\n</head>", part("evolution/evolution.css") + "</style>\n</head>", 1).replace("@@EVOLUTION_V@@", _evv)
 # 開場先載好的圖片和字體（src/flow.js）：網址要和畫面用的一字不差（含 ?v=），瀏覽器才會直接用載好的
 _assets = {}
 for _k, _subs, _v in (("clues", ("art", "fonts"), _clv), ("quacks", ("img", "fonts"), _qkv), ("splendor", ("img", "fonts"), _spv), ("letter", ("img", "fonts"), _ltv), ("fs", ("img", "fonts"), _fsv), ("mystery", ("img", "fonts"), _myv), ("cheaty", ("img", "fonts"), _cxv), ("masq", ("img",), _mqv), ("azulx", ("img", "fonts"), _azv), ("modernart", ("img", "fonts"), _mdv), ("evolution", ("img", "fonts"), _evv)):
@@ -82,6 +100,18 @@ for _k, _subs, _v in (("clues", ("art", "fonts"), _clv), ("quacks", ("img", "fon
 _assets["modernart"] = [x for x in _assets["modernart"] if not re.search(r"/w\d-", x)]  # 現代藝術的 70 幅畫（w 開頭）不在開場載，出現在畫面上才載
 _assets["faces"] = [x for x in _assets["splendor"] if re.search(r"/(player|merchant)-\d+\.webp", x)]  # 玩家頭像：情書和璀璨寶石共用
 _index = _index.replace("</head>", "<script>window.MK_ASSETS=" + json.dumps(_assets) + ";</script>\n</head>", 1)
+# 把遊戲包切出去
+_packs = {}
+for _p, _k, _t in re.findall(r"/\*@@PK:(\w+):(\w+)\*/(.*?)/\*@@PKEND\*/", _index, re.S):
+    _packs.setdefault(_p, {"css": [], "js": []})[_k].append(_t)
+_index = re.sub(r"/\*@@PK:\w+:\w+\*/.*?/\*@@PKEND\*/", "", _index, flags=re.S)
+(out / "g").mkdir()
+_url = {}
+for _p, _d in _packs.items():
+    _t = "// 娛樂聚寶盆：遊戲畫面（build.py 打包，原始碼在 src/）\nMK_CSS(" + json.dumps(_p) + "," + json.dumps("\n".join(_d["css"]), ensure_ascii=False) + ");\n" + "\n;\n".join(_d["js"]) + "\n"
+    (out / "g" / (_p + ".js")).write_text(_t, encoding="utf-8")
+    _url[_p] = "g/" + _p + ".js?v=" + hashlib.sha1(_t.encode("utf-8")).hexdigest()[:8]
+_index = _index.replace("</head>", "<script>window.MK_PACKS=" + json.dumps({m: [_url[p] for p in ps] for m, ps in PACK_MODES.items()}) + ";</script>\n</head>", 1)
 # 版本號：網站更新後，開著的頁面會發現 version.txt 不一樣，提示重新整理
 _ver = hashlib.sha1(_index.encode("utf-8")).hexdigest()[:10]
 (out / "index.html").write_text(_index.replace("</head>", '<script>window.MK_VERSION="' + _ver + '";</script>\n</head>', 1), encoding="utf-8")

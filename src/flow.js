@@ -68,14 +68,16 @@
     document.fonts.forEach(function (ff) { if (!hit && nq(ff.family) === nq(f[0]) && wt(ff.weight) === wt(f[1]) && (nq(ff.style) || "normal") === (nq(f[2]) || "normal")) hit = ff; });
     return hit;
   }
+  function packed(mode) { var u = U(); return !u || !u.packOk || u.packOk(mode); } // 這款的畫面程式下載好了沒（app.js 的 packLoad）
   function loadMode(mode) {
-    if (!mode) return null;
+    if (!mode || !packed(mode)) return null;
     if (LD[mode]) return LD[mode];
     var list = urlsFor(mode), st = LD[mode] = { total: list.length, done: 0, bad: 0, fin: !list.length }, q = list.slice(), run = 0;
     var next = function () { while (run < 6 && q.length) { run++; loadOne(q.shift(), function (ok) { run--; st.done++; if (!ok) st.bad++; if (st.done >= st.total) st.fin = true; loadChanged(); next(); }); } };
     next();
     return st;
   }
+  function stOf(mode) { return LD[mode] || (packed(mode) ? null : { total: 1, done: 0, bad: 0, fin: false }); }
   function pctOf(st) { return !st || st.fin ? 100 : Math.min(99, Math.floor((st.done * 100) / Math.max(1, st.total))); }
   var sentPct = {}, lobbyT = 0, lobbyMode = "";
   function loadSync() {
@@ -85,7 +87,7 @@
       if (s.mode !== lobbyMode) { lobbyMode = s.mode; clearTimeout(lobbyT); lobbyT = setTimeout(function () { var x = S(); if (x && x.status === "lobby" && x.mode === lobbyMode) loadMode(lobbyMode); }, 2500); }
     } else if (s.status === "intro" || s.status === "playing") loadMode(s.mode);
     if (s.status === "intro") {
-      var p = pctOf(LD[s.mode]), k = s.gid || "", was = sentPct[k];
+      var p = pctOf(stOf(s.mode)), k = s.gid || "", was = sentPct[k];
       if (was == null || Math.floor(p / 20) > Math.floor(was / 20)) { sentPct[k] = p; U().post({ t: "introLoad", p: p }); } // 每多 20% 回報一次，別人看得到在動
     }
     loadPill();
@@ -94,7 +96,7 @@
   function loadPill() {
     var s = S(), el = box("mkLoad"), on = false, h = "";
     if (s && s.status === "intro") {
-      var I = s.intro || {}, L = I.load || {}, st = LD[s.mode], p = pctOf(st);
+      var I = s.intro || {}, L = I.load || {}, st = stOf(s.mode), p = pctOf(st);
       var others = (s.players || []).filter(function (x) { return x.id !== s.me && x.connected !== false && !x.left && L[x.id] != null && L[x.id] < 100; });
       if (st && !st.fin) { on = true; h = '<b>載入遊戲畫面 ' + p + '%</b><i style="width:' + p + '%"></i>'; }
       else if (others.length) {
@@ -345,6 +347,7 @@
   document.head.appendChild(css);
 
   window.MK_FLOW = {
+    packed: function () { cssList = null; var s = S(); if (s && s.status !== "lobby") loadSync(); else loadPill(); }, // 遊戲畫面剛下載好：樣式表變了，重新找圖片網址；已經開場的話馬上接著載圖
     // 收到新狀態：prev 是上一個狀態
     state: function (prev) {
       var s = S();

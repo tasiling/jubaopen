@@ -398,7 +398,7 @@ MKHost.prototype.resolvePreviews = function (list) {
       if (info) {
         info.look = st;
         if (s.search.sel && info.pending > 0) { info.pending--; if (found && (found.u || found.dz)) info.count++; }
-        self.flush();
+        if (self.room.status === "lobby") self.flush(); // 查歌的進度只有等待室看得到，遊戲進行中不用為了它重傳整個房間
       }
     }, function () { s.search.failed = true; }).then(function () {
       // Apple 停查時只問 Deezer，可以快一點；背景慢慢查的放慢，留次數給選到的歌

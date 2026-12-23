@@ -704,9 +704,12 @@
     // 打到一半的字要留著；滑桿的位置則跟著畫面狀態走（不留）
     app.querySelectorAll("input[id]").forEach(function (el) { if (el.type !== "range") keep[el.id] = el.type === "checkbox" ? el.checked : el.value; });
     var html;
-    nxNow = nxOn();
+    var packing = false;
+    if (session && S) { packLoad(S.mode); packing = S.status !== "lobby" && !packOk(S.mode); }
+    nxNow = packing || nxOn();
     if (!session || !S) html = homeView();
     else if (S.status === "lobby") html = lobbyView();
+    else if (packing) html = packView();
     else if (S.status === "intro") html = ownIntro() ? ownIntro().intro() : MODES[S.mode].alt ? caseIntro() : introView();
     else html = gameView();
     if (newVer) html = '<div class="update-bar"><span>✨ 網站有新版本了</span><button class="btn small primary" data-a="reloadApp">更新</button></div>' + html;
@@ -714,7 +717,7 @@
     var next = document.createElement("div"), own = session && S ? fullView() || ownIntro() : null, fvCls = own && !own.skin ? own.cls || "bw-on" : "";
     setSkin(own);
     // 等待室沿用大廳樣式，片頭、交換線索與結算才使用案件主題。
-    var caseUI = session && S && S.status !== "lobby" && !own && (S.mode === "mystery" || S.mode === "mytrade");
+    var caseUI = session && S && S.status !== "lobby" && !own && !packing && (S.mode === "mystery" || S.mode === "mytrade");
     // 每個場景用自己的背景圖；不公開的五人測試場景沿用宅邸。之後新增、還沒有主題圖的場景維持原本的紫色
     var scene = caseUI && (!S.party ? S.caseScene : S.party.theme || S.caseScene), art = { manor: "manor", train: "train", five: "manor", cruise: "cruise", island: "island" }[scene || "manor"];
     if (caseUI && art) document.body.dataset.caseScene = art;
@@ -724,16 +727,20 @@
     document.documentElement.classList.toggle("nx-on", nxNow);
     document.body.classList.toggle("hl-lock", hallOn ? MK_HALL.locked() || !!(S && volOpen) : nxNow && !!(nxSheet || rulesOpen || volOpen || leaveAsk));
     if (fvCls !== fvOn) { if (fvOn) document.body.classList.remove(fvOn); if (fvCls) document.body.classList.add(fvCls); fvOn = fvCls; window.scrollTo(0, 0); }
-    next.innerHTML = emo(html);
-    app.querySelectorAll("[data-mk]").forEach(function (el) { el.removeAttribute("data-mk"); });
-    if (active) { mkMarkPath(app, activeEl); mkMarkPath(next, next.querySelector("#" + CSS.escape(active))); }
-    morphChildren(app, next);
-    Object.keys(keep).forEach(function (id) {
-      var el = document.getElementById(id);
-      if (!el || el === document.activeElement) return;
-      if (el.type === "checkbox") el.checked = keep[id]; else if (el.value !== keep[id]) el.value = keep[id];
-    });
-    if (active) { var a = document.getElementById(active); if (a && a !== document.activeElement) a.focus(); }
+    // 內容和上一次一模一樣（中間也沒有人按過）：畫面不用重做，手機比較省電也比較順
+    var same = (nxNow || hallOn) && html === lastHtml; lastHtml = html;
+    if (!same) {
+      next.innerHTML = emo(html);
+      app.querySelectorAll("[data-mk]").forEach(function (el) { el.removeAttribute("data-mk"); });
+      if (active) { mkMarkPath(app, activeEl); mkMarkPath(next, next.querySelector("#" + CSS.escape(active))); }
+      morphChildren(app, next);
+      Object.keys(keep).forEach(function (id) {
+        var el = document.getElementById(id);
+        if (!el || el === document.activeElement) return;
+        if (el.type === "checkbox") el.checked = keep[id]; else if (el.value !== keep[id]) el.value = keep[id];
+      });
+      if (active) { var a = document.getElementById(active); if (a && a !== document.activeElement) a.focus(); }
+    }
     mountPad();
     tick();
     // 換畫面（等待室 → 片頭 → 遊戲）時回到最上面，不然會停在剛剛按「開始」的位置，一進遊戲就看到一半
@@ -743,7 +750,7 @@
     if (own && own.after) own.after();
     if (window.MK_FLOW) MK_FLOW.rendered();
   }
-  var lastPh = "home", fvOn = "";
+  var lastPh = "home", fvOn = "", lastHtml = "";
   // 輪到我、可是能按的東西都在畫面外：浮出「輪到你了」，點一下捲過去
   var tipWait = false, TIP_SKIP = /^(volToggle|rulesToggle|rulesJump|leave|leaveNo|leaveYes|abort|abortYes|reloadApp|ansReplay|replay|soundTest|soundHelp|x\.zoom)$/;
   function turnTipSoon() { if (tipWait) return; tipWait = true; requestAnimationFrame(function () { tipWait = false; turnTip(); }); }
@@ -2288,6 +2295,26 @@
     }).join("") + (S.hand.length ? "" : '<div class="nx-tip">沒有手牌</div>') + "</div>";
   }
 
+  // 有自己整頁畫面的遊戲：畫面程式和樣式各自一個檔案（build.py 的 PACK_OF），等待室選到那款就下載；還沒好的時候先顯示載入畫面
+  var PACKS = window.MK_PACKS || {}, packSt = {}; // 網址 → 1 下載中、2 好了、3 失敗（會自己再試）
+  window.MK_CSS = function (name, css) { var e = document.createElement("style"); e.setAttribute("data-pack", name); e.textContent = css; document.head.appendChild(e); };
+  function packOk(mode) { return !(PACKS[mode] || []).some(function (u) { return packSt[u] !== 2; }); }
+  function packLoad(mode) {
+    (PACKS[mode] || []).forEach(function (u) {
+      if (packSt[u]) return;
+      packSt[u] = 1;
+      var e = document.createElement("script");
+      e.async = false; e.src = u;
+      e.onload = function () { packSt[u] = 2; if (!packOk(mode)) return; if (window.MK_FLOW && MK_FLOW.packed) MK_FLOW.packed(); render(); };
+      e.onerror = function () { e.remove(); packSt[u] = 3; if (session && S && S.status !== "lobby") render(); setTimeout(function () { packSt[u] = 0; if (session && S && PACKS[S.mode] && PACKS[S.mode].indexOf(u) >= 0) packLoad(S.mode); }, 2500); };
+      document.head.appendChild(e);
+    });
+  }
+  function packView() {
+    var bad = PACKS[S.mode].some(function (u) { return packSt[u] === 3; }), cov = MK_HALL.coverUrl(S.mode);
+    return '<div class="nx nx-load"><div class="px intro-card">' + (cov ? '<span class="nx-cov"><img src="' + cov + '" alt=""></span>' : "") + '<div class="intro-title">' + esc(MODES[S.mode].name) + '</div><p class="nx-tip" role="status">' + (bad ? "網路不穩，正在重新載入遊戲畫面…" : "正在載入遊戲畫面…") + "</p></div></div>";
+  }
+
   // 這些遊戲的桌面上已經有每個人的名字和分數，上面不重複列（手機才不用一直往下滑），只留下離線、離開的人
   // 有自己全螢幕畫面的遊戲（魔女的佳釀 src/brew/view.js、出包魔法師 src/abraca/view.js、13道線索 src/clues/view.js、古堡庸醫 src/quacks/view.js、情書 src/letter/view.js、詐賭巫師 src/cheaty/view.js、現代藝術 src/modernart/view.js）：從開場到結束都由它接手，不畫共用的外框
   function fullView() { var v = S && (S.status === "playing" || S.status === "ended") && S.party && window.MK_VIEWS && MK_VIEWS[S.party.kind]; return v && v.full && v.full(S.party) ? v : null; }
@@ -2796,11 +2823,14 @@
     var names = w.map(function (id) { var p = P(id); return id === S.me ? "你" : p ? p.name : ""; }).filter(Boolean);
     return "等待 " + names.slice(0, 3).join("、") + (names.length > 3 ? " 等人" : "") + "的手機載入歌曲…";
   }
+  function setText(el, t) { t = String(t); if (el.textContent !== t) el.textContent = t; }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) tick(); });
   function tick() {
     var now = fb.now();
     if (rec && !rec.sending && S && S.timerEndsAt && now > S.timerEndsAt - 1500) recStop();
     if (kwRec && !kwRec.sending && S && S.timerEndsAt && now > S.timerEndsAt - 1500) kwStop();
     if (kcRec && !kcRec.sending && S && S.timerEndsAt && now > S.timerEndsAt - 1500) kcStop();
+    if (document.hidden) return;
     document.querySelectorAll("[data-ends]").forEach(function (el) {
       var ends = +el.getAttribute("data-ends"), total = +el.getAttribute("data-total") || 1;
       var pct = Math.max(0, Math.min(100, ((ends - now) / total) * 100));
@@ -2808,16 +2838,17 @@
     });
     document.querySelectorAll("[data-wait]").forEach(function (el) { el.disabled = now < +el.getAttribute("data-wait"); }); // 歌開始播了才能按
     document.querySelectorAll("[data-low]").forEach(function (el) { el.classList.toggle("low", +el.getAttribute("data-low") - now <= 5000); });
-    document.querySelectorAll("[data-left]").forEach(function (el) { el.textContent = Math.max(0, Math.ceil((+el.getAttribute("data-left") - now) / 1000)); });
+    document.querySelectorAll("[data-left]").forEach(function (el) { setText(el, Math.max(0, Math.ceil((+el.getAttribute("data-left") - now) / 1000))); });
     document.querySelectorAll("[data-ends-t]").forEach(function (el) {
       var st = +el.getAttribute("data-start") || 0;
-      el.textContent = now < st ? gateWait() || "音樂播放後開始倒數" : "剩 " + Math.max(0, Math.ceil((+el.getAttribute("data-ends-t") - now) / 1000)) + " 秒";
+      setText(el, now < st ? gateWait() || "音樂播放後開始倒數" : "剩 " + Math.max(0, Math.ceil((+el.getAttribute("data-ends-t") - now) / 1000)) + " 秒");
     });
   }
   setInterval(tick, 250);
 
   // ── 操作 ──
   document.addEventListener("click", function (e) {
+    lastHtml = ""; // 按下去的按鈕可能被直接改成不能按，下一次要重畫
     unlockAudio();
     var b = e.target.closest("[data-a]");
     if (!b || b.disabled) return;
@@ -3186,7 +3217,7 @@
     S: function () { return S; }, post: function (o) { send(o); }, inRoom: function () { return !!(session && S); }, send: function (a, d) { var o = { t: "act", a: a }; for (var k in d || {}) o[k] = d[k]; send(o); },
     // 整頁版面共用的零件：遊戲廳標誌、音量面板、目前打開了哪些面板
     NX: { px: px, acts: acts, face: face, img: NXI }, // 共用外框的零件（bigui.js 用）
-    paceSeg: paceSeg, now: function () { return fb.now(); }, volPct: function () { return Math.round(vol * 100); }, logoMini: logoMini, volControl: volControl, soundHelpBox: soundHelpBox,
+    packOk: packOk, paceSeg: paceSeg, now: function () { return fb.now(); }, volPct: function () { return Math.round(vol * 100); }, logoMini: logoMini, volControl: volControl, soundHelpBox: soundHelpBox,
     state: function () { return { vol: vol, volOpen: volOpen, soundHelp: soundHelp, rulesOpen: rulesOpen, leaveAsk: leaveAsk }; },
   };
   // 只在本機測試環境：直接改主機上的房間狀態（e2e 用來快轉計時）
