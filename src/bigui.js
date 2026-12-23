@@ -74,7 +74,7 @@
       var allIn = Object.keys(P.captured).length === 4 && P.roles.every(function (X) { return P.tiles[X.pos].k === "landing"; });
       h += '<div class="fi-roles">' + P.roles.map(function (X) {
         var mineR = X.owner === me(), disc = P.step === "discard" && P.need === X.i && mineR;
-        return '<div class="fi-role' + (X.i === P.turn && P.step === "act" ? " turn" : "") + (mineR ? " mine" : "") + '" style="--pc:' + P.roleInfo[X.r].c + '"><div class="fi-rh"><i>' + FI_SHORT[X.r] + "</i><b>" + P.roleInfo[X.r].n + "</b><small>" + esc(X.ownerName) + "・" + esc(P.tiles[X.pos].n) + "</small></div><small class=\"fi-rd\">" + esc(P.roleInfo[X.r].d) + '</small><div class="fi-hand">' +
+        return '<div class="fi-role' + (X.i === P.turn && P.step === "act" ? " turn" : "") + (mineR ? " mine" : "") + '" style="--pc:' + P.roleInfo[X.r].c + '"><div class="fi-rh"><i>' + FI_SHORT[X.r] + "</i><b>" + P.roleInfo[X.r].n + "</b><small>" + MK_AV.img(X.owner, "in") + esc(X.ownerName) + "・" + esc(P.tiles[X.pos].n) + "</small></div><small class=\"fi-rd\">" + esc(P.roleInfo[X.r].d) + '</small><div class="fi-hand">' +
           X.hand.map(function (c) {
             var sp = (c.k === "heli" || c.k === "sand") && mineR && P.step !== "over";
             var a = disc ? ' data-a="x.discard" data-v="' + c.id + '"' : sp ? ' data-a="x.special" data-v="' + X.i + ":" + c.id + ":" + c.k + '"' : "";
@@ -286,7 +286,7 @@
       h += '<div class="pd-roles">' + P.roles.map(function (X) {
         var mineR = X.owner === me(), cur = X.i === P.turn && P.step === "act", disc = P.step === "discard" && P.need === X.i && mineR;
         var evOk = mineR && P.step !== "forecast" && P.step !== "over";
-        return '<div class="pd-role' + (cur ? " turn" : "") + (mineR ? " mine" : "") + '" style="--pc:' + info[X.r].c + '"><div class="fi-rh"><i>' + PD_SHORT[X.r] + "</i><b>" + info[X.r].n + "</b><small>" + esc(X.ownerName) + "・" + esc(cn(P, X.pos)) + "・" + X.hand.length + "/7</small></div><small class=\"fi-rd\">" + esc(info[X.r].d) + '</small><div class="pd-hand">' +
+        return '<div class="pd-role' + (cur ? " turn" : "") + (mineR ? " mine" : "") + '" style="--pc:' + info[X.r].c + '"><div class="fi-rh"><i>' + PD_SHORT[X.r] + "</i><b>" + info[X.r].n + "</b><small>" + MK_AV.img(X.owner, "in") + esc(X.ownerName) + "・" + esc(cn(P, X.pos)) + "・" + X.hand.length + "/7</small></div><small class=\"fi-rd\">" + esc(info[X.r].d) + '</small><div class="pd-hand">' +
           X.hand.map(function (c) {
             var a = "";
             if (disc) a = ' data-a="x.disc" data-v="' + c.id + '"';

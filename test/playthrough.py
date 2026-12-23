@@ -4,6 +4,7 @@
 環境變數：SEC 每款玩幾秒、SEED 亂數、LAT 模擬網路延遲毫秒、RELOAD 每輪重新整理的機率、FOLD=1 量按鈕大小和要捲多遠"""
 import sys, time, json, os, random, re, urllib.request
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 PORT, OUTN, ONLY = sys.argv[1], sys.argv[2], sys.argv[3].split(",")
 LAT = int(os.environ.get("LAT", "0")); RELOAD = float(os.environ.get("RELOAD", "0"))
 SLOW = """(() => { const f = window.fetch; window.fetch = function () { const a = arguments, me = this; return new Promise(r => setTimeout(r, %d + Math.random() * 60)).then(() => f.apply(me, a)); }; })()""" % LAT

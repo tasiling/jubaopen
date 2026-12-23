@@ -22,6 +22,7 @@
   function playerOf(id) { return (S().players || []).filter(function (p) { return p.id === id; })[0]; }
   // 這個人是哪個角色：照加入房間的順序對到這個房間的角色表，從開場到再玩一次都是同一位
   function roleOf(id) {
+    var a = MK_AV.of(id); if (a) return a.indexOf("ab-") === 0 ? Number(a.slice(3)) : a; // 玩家自己選的頭像：這款遊戲的角色有表情，別款遊戲的用圓形頭像
     var ps = S().players || [], i = -1, L = A.lineup(S().code);
     for (var k = 0; k < ps.length; k++) if (ps[k].id === id) i = k;
     if (i < 0 && S().party && S().party.order) i = S().party.order.indexOf(id);

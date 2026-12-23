@@ -32,12 +32,17 @@
   function url(f) { return BASE + f + ".webp?v=" + V; }
   var loaded = {};
   function load(list) { list.forEach(function (f) { if (loaded[f]) return; var im = loaded[f] = new Image(); im.src = url(f); }); }
+  // 這個房間有人選的角色（主介面的頭像代號 ab-0 到 ab-6）；都還沒有頭像時，先載房間的前五位
+  function cast(code) {
+    var s = window.MK_UI && MK_UI.S(), ps = (s && s.players) || [], l = ps.map(function (p) { return p.av || ""; }).filter(function (a) { return a.indexOf("ab-") === 0; }).map(function (a) { return Number(a.slice(3)); });
+    return l.length || ps.some(function (p) { return p.av; }) ? l : lineup(code).slice(0, 5);
+  }
   window.MK_ABRACA_ASSETS = {
     url: url, roles: ROLES, lineup: lineup,
     stone: function (k, small) { return url((k ? SPELL[k] : "stone-back") + (small ? "-s" : "")); },
     secret: function (small) { return url("stone-secret" + (small ? "-s" : "")); },
     glyph: function (k) { return url("glyph-" + SPELL[k]); },
-    avatar: function (i, mood, small) { return url((ROLES[i] || ROLES[0]).f + "-" + (MOODS.indexOf(mood) < 0 ? "idle" : mood) + (small ? "-s" : "") + edge()); },
+    avatar: function (i, mood, small) { return typeof i === "string" ? MK_AV.url(i) : url((ROLES[i] || ROLES[0]).f + "-" + (MOODS.indexOf(mood) < 0 ? "idle" : mood) + (small ? "-s" : "") + edge()); },
     dark: true, // 由 view.js 設定
     dice: function (n) { return url("dice-" + n); },
     // 先載好會突然出現的圖，換表情、翻石頭時才不會閃白。角色只載這個房間會用到的五位
@@ -47,11 +52,11 @@
     names: function (code, mine) {
       var l = ["stone-back-s", "stone-secret-s", "heart-full", "heart-empty", "eye-secret", "burst", "dice-1", "dice-2", "dice-3"];
       for (var k = 1; k <= 8; k++) l.push(SPELL[k], SPELL[k] + "-s", "glyph-" + SPELL[k]);
-      lineup(code).slice(0, 5).forEach(function (i) { MOODS.forEach(function (m) { l.push(ROLES[i].f + "-" + m + "-s" + edge()); }); });
-      if (mine != null) ["idle", "hit", "success", "cast"].forEach(function (m) { l.push(ROLES[mine].f + "-" + m + edge()); }); // 自己的大圖：被打中、得分時登場
+      cast(code).forEach(function (i) { MOODS.forEach(function (m) { l.push(ROLES[i].f + "-" + m + "-s" + edge()); }); });
+      if (typeof mine === "number") ["idle", "hit", "success", "cast"].forEach(function (m) { l.push(ROLES[mine].f + "-" + m + edge()); }); // 自己的大圖：被打中、得分時登場
       return l;
     },
-    bigNames: function (code) { return ["rosette", "stone-back"].concat(lineup(code).slice(0, 5).map(function (i) { return ROLES[i].f + "-success" + edge(); })); },
+    bigNames: function (code) { return ["rosette", "stone-back"].concat(cast(code).map(function (i) { return ROLES[i].f + "-success" + edge(); })); },
     preloadBig: function (code) { load(this.bigNames(code)); },
   };
 })();

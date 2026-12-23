@@ -41,7 +41,9 @@ if out.exists():
 out.mkdir(parents=True)
 common = ["net.js", "audio.js", "engine.js", "kwbuild.js"]
 import hashlib
-_index = bundle("index.html", common + ["endgame.js", "endgame-modes.js", "endgame-ui.js", "party.js", "cardgames.js", "mahjong.js", "tabletop.js", "island.js", "pandemic.js", "evolution.js", "fengsheng.js", "splendor.js", "azul.js", "modernart.js", "boss.js", "mystery/engine.js", "mystery/mode.js", "host.js", "icons.js", "brew/assets.js", "brew/kit.js", "brew/view.js", "clues/data.js", "clues/kit.js", "clues/view.js", "quacks/data.js", "quacks/view.js", "letter/view.js", "masq/art.js", "masq/view.js", "cheaty/view.js", "mystery/view.js", "logo.js", "mjtiles.js", "rules.js", "abraca/assets.js", "abraca/parts.js", "abraca/show.js", "abraca/fx.js", "abraca/view.js", "app.js", "bigui.js", "bidui.js", "modernart/view.js", "table/kit.js", "fs/icons.js", "fs/art.js", "fs/board.js", "fs/view.js", "table/ev.js", "splendor/view.js", "azulx/view.js", "flow.js"])
+_index = bundle("index.html", common + ["endgame.js", "endgame-modes.js", "endgame-ui.js", "party.js", "cardgames.js", "mahjong.js", "tabletop.js", "island.js", "pandemic.js", "evolution.js", "fengsheng.js", "splendor.js", "azul.js", "modernart.js", "boss.js", "mystery/engine.js", "mystery/mode.js", "host.js", "icons.js", "brew/assets.js", "brew/kit.js", "brew/view.js", "clues/data.js", "clues/kit.js", "clues/view.js", "quacks/data.js", "quacks/view.js", "letter/view.js", "masq/art.js", "masq/view.js", "cheaty/view.js", "mystery/view.js", "logo.js", "mjtiles.js", "rules.js", "hall/avatars.js", "hall/view.js", "abraca/assets.js", "abraca/parts.js", "abraca/show.js", "abraca/fx.js", "abraca/view.js", "app.js", "bigui.js", "bidui.js", "modernart/view.js", "table/kit.js", "fs/icons.js", "fs/art.js", "fs/board.js", "fs/view.js", "table/ev.js", "splendor/view.js", "azulx/view.js", "flow.js"])
+_hlv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "av", "covers", "fonts") if (SRC / "hall" / d).exists() for f in sorted((SRC / "hall" / d).iterdir()))).hexdigest()[:8]  # 主介面（首頁、房間、遊戲櫃、選頭像）：樣式限制在 html.hall-on 和 .hl 裡；covers/ 放遊戲封面（檔名＝遊戲代號），還沒有封面的遊戲先用圖示
+_index = _index.replace("</style>\n</head>", (SRC / "hall" / "hall.css").read_text(encoding="utf-8") + "</style>\n</head>", 1).replace("@@HALL_V@@", _hlv).replace("@@HALL_COVERS@@", " ".join(sorted(f.stem for f in (SRC / "hall" / "covers").glob("*.webp"))) if (SRC / "hall" / "covers").exists() else "")
 _index = _index.replace("</style>\n</head>", (SRC / "endgame.css").read_text(encoding="utf-8") + "</style>\n</head>", 1)
 _index = _index.replace("</style>\n</head>", (SRC / "brew" / "brew.css").read_text(encoding="utf-8") + "</style>\n</head>", 1)  # 魔女的佳釀：獨立樣式，限制在 .bw 裡
 _index = _index.replace("</style>\n</head>", (SRC / "table" / "table.css").read_text(encoding="utf-8") + "</style>\n</head>", 1)  # 風聲、演化論：單頁桌面，限制在 .tbx 裡
@@ -114,6 +116,9 @@ for d in ("img", "fonts"):  # 魔女的佳釀的圖片與字體
     shutil.copytree(SRC / "cheaty" / d, out / "cheaty" / d)  # 詐賭巫師
     shutil.copytree(SRC / "modernart" / d, out / "modernart" / d)  # 現代藝術
     shutil.copytree(SRC / "azulx" / d, out / "azulx" / d)  # 花磚物語
+for d in ("img", "av", "covers", "fonts"):  # 主介面、玩家頭像、遊戲封面
+    if (SRC / "hall" / d).exists():
+        shutil.copytree(SRC / "hall" / d, out / "hall" / d)
 shutil.copytree(SRC / "masq" / "img", out / "masq" / "img")  # 化妝舞會（字體用情書的）
 for d in ("art", "fonts"):  # 13道線索的插畫與字體
     shutil.copytree(SRC / "clues" / d, out / "clues" / d)

@@ -1,6 +1,7 @@
 """試聽查詢的比對規則（簡繁、商店順序、歌手名對不上、連線失敗）。先執行：bun test/fakefb.js 8800 /tmp/mk2dist"""
 import json, sys
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 
 JS = r"""
 async () => {

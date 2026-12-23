@@ -91,7 +91,7 @@
     if (ev.hunter) L.sort(function (a, b) { return hits(b) - hits(a); }); // 獵捕時，有抓得到的排前面
     return '<div class="ev-others">' + L.map(function (o) {
       var X = P.players[o], open = feed && (ev.hunter || P.turn === o), st = P.step === "food" ? (X.chose ? "已選擇" : "選食物中") : P.step === "play" ? (P.turns ? (P.turn === o ? "出牌中" : "") : X.done ? "已出牌" : "出牌中") : P.turn === o ? "進食中" : "";
-      return '<div class="ev-pl' + (P.turn === o && (feed || P.turns) ? " turn" : "") + '"><div class="ev-ph"><b>' + N(P, o) + "</b>" + (P.first === o ? "<i>先吃</i>" : "") + "<small>" + [st, X.hand != null ? "手牌 " + X.hand : ""].filter(Boolean).join("・") + "</small></div>" +
+      return '<div class="ev-pl' + (P.turn === o && (feed || P.turns) ? " turn" : "") + '"><div class="ev-ph"><b>' + MK_AV.img(o, "in") + N(P, o) + "</b>" + (P.first === o ? "<i>先吃</i>" : "") + "<small>" + [st, X.hand != null ? "手牌 " + X.hand : ""].filter(Boolean).join("・") + "</small></div>" +
         (open ? '<div class="ev-row">' + X.sp.map(function (s) { var t = tg[s.id]; return spHtml(P, s, t ? { cls: "lit target" + (ev.hunt && ev.hunt.t === s.id ? " sel" : ""), attrs: ' data-a="x.hunt" data-v="' + o + "|" + s.id + '" role="button"', tag: t.pay ? "可獵捕，棄置 " + t.pay + " 張" : "可獵捕" } : { cls: ev.hunter ? "dim" : s.eat ? "eat" : "", tag: ev.hunter && why[s.id] ? esc(why[s.id]) : "" }); }).join("") + "</div>" :
           '<button type="button" class="ev-minis" data-a="x.sheet" data-v="pl:' + o + '">' + X.sp.map(function (s) { return mini(P, s, feed); }).join("") + "</button>") + "</div>";
     }).join("") + "</div>";

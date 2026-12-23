@@ -2,6 +2,7 @@
 先建測試站並啟動假的 Firebase（見 README），再執行：python3 test/e2e_abraca.py [截圖資料夾]"""
 import os, sys, time, urllib.request
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 
 BASE = os.environ.get("BASE", "http://localhost:8800")
 SHOTS = sys.argv[1] if len(sys.argv) > 1 else "/tmp/abraca/"

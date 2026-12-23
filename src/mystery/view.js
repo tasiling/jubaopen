@@ -71,7 +71,7 @@
   function phone() { return !(innerWidth >= 1000 && innerHeight >= 560); } // 和 mystery.css 的 @media 一致
   function ply(id) { return S().players.filter(function (p) { return p.id === id; })[0] || {}; }
   // 玩家頭像：這款還沒有玩家頭像的插圖，先留同樣大小的框，放名字的第一個字（不用其他遊戲的頭像，也不畫替代品）
-  function face(id, nm) { return '<span class="mav" aria-hidden="true">' + esc(Array.from(String(nm || ply(id).name || "？"))[0]) + "</span>"; }
+  function face(id, nm) { var u = MK_AV.src(id); return u ? '<span class="mav" aria-hidden="true"><img src="' + u + '" alt="" draggable="false"></span>' : '<span class="mav" aria-hidden="true">' + esc(Array.from(String(nm || ply(id).name || "？"))[0]) + "</span>"; }
   function clock(end) { var s = Math.max(0, Math.ceil((end - U().now()) / 1000)); return ("0" + Math.floor(s / 60)).slice(-2) + ":" + ("0" + s % 60).slice(-2); }
   setInterval(function () {
     if (!window.MK_UI) return;
@@ -588,7 +588,7 @@
     if (!list.length) return "";
     return '<div class="my-who">' + list.map(function (id) {
       var x = P.prog[id], p = ply(id);
-      return "<span>" + U().N(id) + "<small>" + (x.out ? "機會用完" : x.done === "-" ? "已看解答" : x.done ? "破案，評級 " + x.done : (p.left ? "已離開" : p.connected === false ? "離線" : "線索 " + x.n + " 條") + (x.wrong ? "，失敗 " + x.wrong + " 次" : "")) + "</small></span>";
+      return "<span>" + MK_AV.img(id, "in") + U().N(id) + "<small>" + (x.out ? "機會用完" : x.done === "-" ? "已看解答" : x.done ? "破案，評級 " + x.done : (p.left ? "已離開" : p.connected === false ? "離線" : "線索 " + x.n + " 條") + (x.wrong ? "，失敗 " + x.wrong + " 次" : "")) + "</small></span>";
     }).join("") + "</div>";
   }
   function ending(P) {
@@ -613,7 +613,7 @@
     var x = P.ex;
     return '<div class="my-who tr">' + x.order.map(function (id) {
       var p = S().players.filter(function (q) { return q.id === id; })[0], off = p && p.left ? "已離開，由電腦代為行動" : p && p.connected === false ? "離線" : "";
-      return '<span class="' + (x.turn === id && x.step !== "over" ? "on" : "") + '">' + (id === S().me ? "<b>你</b>" : U().N(id)) + "<small>" + (off || "線索 " + x.counts[id] + " 張") + (x.wrong[id] ? "・失敗 " + x.wrong[id] : "") + (x.skip[id] ? "・暫停一次" : "") + "</small></span>";
+      return '<span class="' + (x.turn === id && x.step !== "over" ? "on" : "") + '">' + MK_AV.img(id, "in") + (id === S().me ? "<b>你</b>" : U().N(id)) + "<small>" + (off || "線索 " + x.counts[id] + " 張") + (x.wrong[id] ? "・失敗 " + x.wrong[id] : "") + (x.skip[id] ? "・暫停一次" : "") + "</small></span>";
     }).join("") + "</div>";
   }
   function points(n) { return '<em class="my-pt">' + n + " 點</em>"; }

@@ -966,6 +966,10 @@
     .fi-pawns { min-height: 18px; } .fi-pawns i { width: 18px; height: 18px; }
   }
   .small-t a { display: inline-block; padding: 12px 2px; margin: -12px -2px; }
+  /* 名字前面的小頭像（hall/avatars.js 的 MK_AV.img） */
+  img.mk-av { display: inline-block; width: 1.7em; height: 1.7em; margin: -.2em .35em -.1em 0; vertical-align: middle; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1.5px rgba(255,255,255,.75), 0 1px 4px rgba(0,0,0,.5); }
+  img.mk-av + svg.ic { display: none !important; } /* 電腦玩家：頭像已經是機器人，名字前面的小機器人圖示就不重複 */
+  .hg-name img.mk-av { display: block; margin: 2px auto; }
 </style>
 </head>
 <body>

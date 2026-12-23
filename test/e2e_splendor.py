@@ -3,6 +3,7 @@
 加 SHOTS=資料夾 會存截圖"""
 import json, os, sys, time, urllib.request
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 
 BASE = os.environ.get("BASE", "http://localhost:8800"); SHOTS = os.environ.get("SHOTS", "")
 fails, errs = [], []

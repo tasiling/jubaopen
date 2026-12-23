@@ -2,6 +2,7 @@
 先執行：bun test/fakefb.js 8800 /tmp/mk2dist　　用法：python3 test/e2e_table.py [每場秒數]"""
 import sys, time, random, urllib.request
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 BASE = "http://localhost:8800"; SEC = int(sys.argv[1]) if len(sys.argv) > 1 else 40
 fails, errs = [], []
 def check(ok, msg):

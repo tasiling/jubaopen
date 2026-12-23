@@ -1,6 +1,7 @@
 """瀏覽器測試：風聲的節奏。手上有牌能插手或識破的人，要按過才往下走；真人一下子就決定，也會等其他人確認。先執行：bun test/fakefb.js 8800 /tmp/mk2dist"""
 import sys, time, pathlib, urllib.request
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 import fshelp
 BASE = "http://localhost:8800"; SHOTS = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/fs5shots"); SHOTS.mkdir(parents=True, exist_ok=True)
 fails, errs = [], []

@@ -1,6 +1,7 @@
 """音樂賓果的換歌卡（道具牌）。先執行：bun test/fakefb.js 8800 /tmp/mk2dist"""
 import sys, time, urllib.request
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 BASE = "http://localhost:8800"
 fails, errs = [], []
 def check(c, label):

@@ -2,6 +2,7 @@
 先執行：bun test/fakefb.js 8800 /tmp/mk2dist；可以另外給網址：python3 test/e2e_room.py http://localhost:8802"""
 import sys, time, json, urllib.request
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8800"
 errs, fails = [], []

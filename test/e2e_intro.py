@@ -1,6 +1,7 @@
 """瀏覽器整合測試：開場標題。用 sh test/run_intro.sh 執行（測試站要用 --intro 建置）"""
 import os, sys, time, urllib.request
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8802"
 SHOTS = "/tmp/rshots/"; os.makedirs(SHOTS, exist_ok=True)

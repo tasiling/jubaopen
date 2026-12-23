@@ -1,6 +1,7 @@
 """瀏覽器測試：風聲的選牌（好幾張識破、調虎離山時選要用哪一張）、管家的送客按鈕。先執行：bun test/fakefb.js 8800 /tmp/mk2dist"""
 import sys, time, pathlib, urllib.request
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 import fshelp
 BASE = "http://localhost:8800"; SHOTS = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/fs7shots"); SHOTS.mkdir(parents=True, exist_ok=True)
 fails, errs = [], []

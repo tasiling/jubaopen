@@ -1,6 +1,7 @@
 # 新版本提示：網站更新（version.txt 改變）後，房間裡的頁面出現「更新」提示，按下去重新整理後還在同一個房間
 import sys, time, urllib.request, shutil
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 BASE = "http://localhost:8800"; DIST = sys.argv[1] if len(sys.argv) > 1 else "/tmp/mk2dist"
 fails, errs = [], []
 def check(c, label):

@@ -1,6 +1,7 @@
 """Deezer 的歌（dz:編號）在玩家的手機上會先換成新連結再播放。先執行：bun test/fakefb.js 8800 /tmp/mk2dist"""
 import json, sys, urllib.request
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 
 BASE = "http://localhost:8800"
 fails, errs = [], []

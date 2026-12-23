@@ -17,8 +17,8 @@
   // 每位玩家一種徽記（花卉或彩繪玻璃常見的圖案），同一局裡不重複；起點依這一局的編號輪替，所以每一局的搭配不一樣
   // em-0 到 em-7 依序是百合、玫瑰、鳶尾、向日葵、蜻蜓、孔雀羽毛、蝴蝶、白鴿（tools/azulx_art.py 從 15_emblems_4x2.png 切出來）
   var EMB = ["em-0", "em-1", "em-2", "em-3", "em-4", "em-5", "em-6", "em-7"];
-  function emb(P, id) { var g = String(S().gid || ""), h = 0; for (var i = 0; i < g.length; i++) h = (h * 31 + g.charCodeAt(i)) % 9973; return EMB[(h + Math.max(0, P.order.indexOf(id))) % EMB.length]; }
-  function embImg(P, id, cls) { return pic(emb(P, id), "ax-em" + (cls ? " " + cls : "")); }
+  function emb(P, id) { var g = String(S().gid || ""), h = 0; for (var i = 0; i < g.length; i++) h = (h * 31 + g.charCodeAt(i)) % 9973; return MK_AV.cast(P.order, EMB, function (x, k) { return h + k; }, { az: 0 })[id] || EMB[h % EMB.length]; }
+  function embImg(P, id, cls) { var f = emb(P, id); return f.charAt(0) === "@" ? '<img class="ax-em av0' + (cls ? " " + cls : "") + '" src="' + MK_AV.url(f.slice(1)) + '" alt="" draggable="false">' : pic(f, "ax-em" + (cls ? " " + cls : "")); }
   function esc(x) { return U.esc(x); }
   function A(n) { return "azulx/img/" + n + ".webp?v=" + VER; }
   function layout() { return innerWidth >= 1000 && innerHeight >= 560 ? "dk" : "ph"; }

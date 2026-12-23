@@ -5,6 +5,7 @@
 import io, json, os, sys, time, pathlib, urllib.request
 from PIL import Image
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 BASE = os.environ.get("BASE", "http://localhost:8800"); OUT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/letter"); OUT.mkdir(parents=True, exist_ok=True); only = sys.argv[2:]
 fails, errs = [], []
 NAMES = ["全零", "莉安", "奧斯卡", "艾琳"]; LONG = ["超級無敵長名字的小琪姐", "安琪拉・瓦倫丁女士本人", "WWWWWWWWWWWW", "小滿"]

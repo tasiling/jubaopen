@@ -1,6 +1,7 @@
 """瀏覽器整合測試：手機上順不順手（捲動、提示、灰掉的按鈕、點手牌回應、沒有贏家的結算）。先執行：bun test/fakefb.js 8800 /tmp/mk2dist"""
 import time, urllib.request
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 
 BASE = "http://localhost:8800"
 errs, fails = [], []

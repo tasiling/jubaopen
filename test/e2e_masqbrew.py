@@ -1,6 +1,7 @@
 """瀏覽器整合測試：化妝舞會、魔女的佳釀（三人連線）。先執行：bun test/fakefb.js 8800 /tmp/mk2dist"""
 import os, sys, time, urllib.request
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 
 BASE = "http://localhost:8800"
 SHOTS = os.environ.get("SHOTS", "/tmp/masqbrew_shots/"); os.makedirs(SHOTS, exist_ok=True)
@@ -43,7 +44,7 @@ with sync_playwright() as pw:
     # ── 化妝舞會 ──
     ps = setup("masq")
     a = ps[0]
-    check("面具組合" in a.inner_text(".now") and "化妝舞會" in ps[1].inner_text(".now-name"), "化妝舞會：房間裡可以選面具組合")
+    check("面具組合" in a.inner_text(".hl-set") and "化妝舞會" in ps[1].inner_text(".now-name"), "化妝舞會：房間裡可以選面具組合")
     a.click("[data-a=setMasqSet][data-v=random]")
     check(wait_for(lambda: "隨機面具" in ps[2].inner_text("#app")), "化妝舞會：改成隨機面具，其他人看得到")
     a.click("[data-a=setMasqSet][data-v=classic]")

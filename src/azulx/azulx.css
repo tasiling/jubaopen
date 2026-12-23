@@ -441,3 +441,6 @@ body.eg-active .azx.ax-app { min-height: calc(100dvh - 38px); }
 body.eg-active .azx.ax-app.dk { height: calc(100dvh - 38px); }
 body.eg-active .azx { --u: clamp(.88px, min(100vw / 390, (100dvh - 38px) / 664), 1.62px); }
 @media (min-width: 1000px) and (min-height: 560px) { body.eg-active .azx { --u: clamp(.78px, min(100vw / 1280, (100dvh - 38px) / 720), 1.75px); } }
+/* 玩家選了別款遊戲的頭像：圓形金邊，高度和徽記一樣 */
+.azx img.ax-em.av0 { box-sizing: border-box; width: var(--eh); height: var(--eh); object-fit: cover; object-position: center; border-radius: 50%; border: 2px solid #c79a55; box-shadow: 0 0 0 1px rgba(20,26,30,.8); }
+.azx.ax-app.dk .ax-op > img.ax-em.av0 { width: calc(var(--u) * 54); height: calc(var(--u) * 54); }

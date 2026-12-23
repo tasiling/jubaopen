@@ -1,6 +1,7 @@
 """瀏覽器整合測試：現代藝術、我是大老闆。真人用畫面上的按鈕把整局玩完（電腦加速）。先開測試伺服器（見 test/fakefb.js）"""
 import sys, time, random, urllib.request
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 
 BASE = "http://localhost:8800"
 errs, fails = [], []

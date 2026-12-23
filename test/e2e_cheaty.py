@@ -4,6 +4,7 @@
 import io, json, os, sys, time, pathlib, urllib.request
 from PIL import Image
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 BASE = os.environ.get("BASE", "http://localhost:8800"); OUT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/cheaty"); OUT.mkdir(parents=True, exist_ok=True); only = sys.argv[2:]
 fails, errs = [], []
 BASE_NOW = [BASE]

@@ -5,6 +5,7 @@
 尺寸用環境變數 SIZES=375x812,1280x800、狀態用 STATES=play,open 縮小範圍；整局玩完的測試在 e2e_newgames.py"""
 import json, os, re, sys, time, pathlib, urllib.request
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 BASE = os.environ.get("BASE", "http://localhost:8800"); OUT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/ma"); OUT.mkdir(parents=True, exist_ok=True); only = sys.argv[2:]
 SIZES = [tuple(map(int, s.split("x"))) for s in os.environ.get("SIZES", "375x812,390x844,412x915,1280x800,1440x900").split(",")]
 STATES = [s for s in os.environ.get("STATES", "").split(",") if s]

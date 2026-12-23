@@ -72,3 +72,4 @@
 
 /* 能按的東西至少 44px 高（和其他遊戲一致） */
 .ev-minis { min-height: 44px; align-content: center; } .ev-btns .tbb { min-height: 44px; }
+  .ev-ph img.mk-av { width: 1.45em; height: 1.45em; margin: 0 .4em 0 1px; vertical-align: -.35em; }

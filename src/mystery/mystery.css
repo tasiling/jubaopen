@@ -449,3 +449,5 @@ body[data-case-scene] #app .mys .my-room span { background: rgba(255, 188, 125, 
 .mys .my-map .hubs.ring { grid-template-rows: auto 10px auto; }
 .mys .my-map .hubs .door.h.long { width: auto; height: 8px; }
 @media (max-aspect-ratio: 8 / 5) { .myx.dk .rms:is(.ring, .hub) .rmt .ri { aspect-ratio: 3 / 2; } } /* 16:10 以上比較高的螢幕，右欄有空間，圖可以高一點 */
+/* 玩家頭像（主介面選的） */
+.myx .mav img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }

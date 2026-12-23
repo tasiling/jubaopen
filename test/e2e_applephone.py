@@ -1,6 +1,7 @@
 """房主用 iPhone 查歌：Apple 會把 /search 轉去「音樂」App，要改用 //search；兩種都不通時提醒、可以重新查詢；選到的歌優先查。先執行：bun test/fakefb.js 8800 /tmp/mk2dist"""
 import json, pathlib, sys, time, urllib.request
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 
 BASE = "http://localhost:8800"
 SHOTS = pathlib.Path("/tmp/rshots"); SHOTS.mkdir(exist_ok=True)

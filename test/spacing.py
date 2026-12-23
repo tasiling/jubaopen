@@ -4,6 +4,7 @@
 環境變數：PORT 測試站、W 手機寬度（預設 390）、STEPS 每款跑幾個階段、AUDIT=size_audit.js 改量太小的字和按鈕"""
 import sys, time, json, os, random, urllib.request
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 BASE = "http://localhost:" + os.environ.get("PORT", "8800"); TAG = sys.argv[1]; ONLY = sys.argv[2].split(",") if len(sys.argv) > 2 and sys.argv[2] else None
 STEPS = int(os.environ.get("STEPS", "12")); W = int(os.environ.get("W", "390"))
 OUT = "/tmp/spacing/" + TAG + "/"; os.makedirs(OUT, exist_ok=True)

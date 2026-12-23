@@ -1,6 +1,7 @@
 """瀏覽器整合測試：出包魔法師、13道線索、詐賭巫師、古堡庸醫、幽靈筆跡。先執行：bun test/fakefb.js 8800 /tmp/mk2dist"""
 import sys, time, urllib.request
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 
 BASE = "http://localhost:8800"
 SHOTS = "/home/claude/musickill2/shots/"

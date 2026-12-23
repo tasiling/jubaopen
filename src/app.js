@@ -427,7 +427,7 @@
       session = { room: code, pid: pid, name: name };
       saveSession();
       host = new MKHost(fb, code, pid);
-      return host.init({ name: name, mode: mode, demo: demo });
+      return host.init({ name: name, mode: mode, demo: demo, av: MK_AV.mine() });
     }).then(function () { attach(); }).catch(function (e) { toast("開房失敗：" + e.message); session = null; })
       .then(function () { busy = false; render(); });
   }
@@ -450,10 +450,11 @@
       session = { room: code, pid: pid, name: name };
       saveSession();
       attach();
-      send({ t: "join", name: name });
+      send({ t: "join", name: name, av: MK_AV.mine() });
+      MK_HALL.noInvite();
     }).catch(function (e) {
       if (!quiet) toast(e.message);
-      if (/找不到這個房間/.test(e.message)) clearSession();
+      if (/找不到這個房間/.test(e.message)) { clearSession(); MK_HALL.noInvite(); }
     }).then(function () { busy = false; render(); });
   }
 
@@ -715,6 +716,9 @@
     var scene = caseUI && (!S.party ? S.caseScene : S.party.theme || S.caseScene), art = { manor: "manor", train: "train", five: "manor", cruise: "cruise", island: "island" }[scene || "manor"];
     if (caseUI && art) document.body.dataset.caseScene = art;
     else delete document.body.dataset.caseScene;
+    var hallOn = !session || !S || S.status === "lobby";
+    document.documentElement.classList.toggle("hall-on", hallOn);
+    document.body.classList.toggle("hl-lock", hallOn && (MK_HALL.locked() || (S && volOpen)));
     if (fvCls !== fvOn) { if (fvOn) document.body.classList.remove(fvOn); if (fvCls) document.body.classList.add(fvCls); fvOn = fvCls; window.scrollTo(0, 0); }
     next.innerHTML = emo(html);
     app.querySelectorAll("[data-mk]").forEach(function (el) { el.removeAttribute("data-mk"); });
@@ -730,7 +734,7 @@
     tick();
     // 換畫面（等待室 → 片頭 → 遊戲）時回到最上面，不然會停在剛剛按「開始」的位置，一進遊戲就看到一半
     var ph = !session || !S ? "home" : S.status === "ended" ? lastPh : (S.status === "lobby" ? "lobby" : S.status + "|" + (S.gid || ""));
-    if (ph !== lastPh) { lastPh = ph; window.scrollTo(0, 0); }
+    if (ph !== lastPh) { lastPh = ph; window.scrollTo(0, 0); if (hallOn) MK_HALL.reset(); }
     turnTipSoon();
     if (own && own.after) own.after();
     if (window.MK_FLOW) MK_FLOW.rendered();
@@ -886,17 +890,8 @@
   function lastMode() { try { var m = localStorage.getItem("mk_lastMode"); return MODES[m] ? m : "kill"; } catch (e) { return "kill"; } }
   function logoBig() { return window.MK_LOGO ? MK_LOGO.big() : '<h1 class="logo-t">娛樂聚寶盆</h1>'; }
   function logoMini() { return window.MK_LOGO ? MK_LOGO.mini() : '<span class="brand-mini">娛樂聚寶盆</span>'; }
-  function homeView() {
-    var h = logoBig() + '<p class="sub">開一間房，把家人朋友找進來，' + GAME_COUNT + ' 款遊戲隨時換著玩。</p>';
-    var mq = GROUPS.map(function (g) { return "<span>" + GI("cat-" + g[0]) + g[1] + "</span>"; }).join("") + Object.keys(MODES).filter(function (m) { return !MODES[m].hidden; }).map(function (m) { return "<span>" + GI(m) + MODES[m].name + "</span>"; }).join("");
-    h += '<div class="marquee" aria-hidden="true"><div>' + mq + mq + "</div></div>";
-    if (session && !S) h += '<div class="card">正在連回房間 ' + esc(session.room) + '…<p><button class="btn small ghost" data-a="forget">不連了，回首頁</button></p></div>';
-    h += '<div class="card"><h2>你的暱稱</h2><input id="name" class="field" maxlength="12" placeholder="例如：全零" value="' + esc(lastName()) + '"></div>';
-    h += '<div class="card ticket"><h2>🎟️ 開新房間</h2><div class="muted small-t">你當房主，進房後再挑要玩哪一款，玩完可以直接換下一款。</div><button class="btn primary full" data-a="create" ' + (busy ? "disabled" : "") + ">開新房間</button></div>";
-    h += '<div class="card"><h2>🔑 加入房間</h2><div class="row"><input id="room" class="field grow code-field" inputmode="numeric" maxlength="4" placeholder="四位數房號"><button class="btn cyan" data-a="join" ' + (busy ? "disabled" : "") + ">加入</button></div></div>";
-    h += '<p class="muted small-t" style="text-align:center">想加歌到曲庫？到 <a href="admin.html">曲庫管理</a></p>';
-    return h;
-  }
+  // 主介面（src/hall/view.js）：首頁、房間、遊戲櫃、規則、選頭像
+  function homeView() { return MK_HALL.home({ count: GAME_COUNT, name: lastName(), busy: busy, back: session && !S ? session.room : "" }); }
 
   var GUESS_LV = [["auto", "漸進"], ["easy", "簡單"], ["normal", "普通"], ["hard", "困難"]];
   function guessLvName(v) { return (GUESS_LV.filter(function (x) { return x[0] === (v || "auto"); })[0] || GUESS_LV[0])[1]; }
@@ -915,22 +910,8 @@
     var isHost = S.hostId === S.me, MD = MODES[S.mode], wishes = S.wishes || {};
     var shown = S.mode === "kwchain" ? "keyword" : S.mode === "mytrade" ? "mystery" : S.mode;
     if (!lobbyTab) lobbyTab = MD.group;
-    var h = '<div class="topbar lobby-top">' + logoMini() + '<button class="pill pill-btn" data-a="volToggle">🔊 <span data-vol-label>' + Math.round(vol * 100) + "%</span></button></div>";
-    if (volOpen) h += '<div class="card">' + volControl() + (soundHelp ? soundHelpBox() : '<div class="muted small-t">按「測試聲音」會響兩聲。聽不到的話，<a href="#" data-a="soundHelp">看檢查方法</a>。</div>') + "</div>";
-    h += '<div class="room-sign"><div class="muted small-t">房號</div><div class="lobby-code">' + esc(S.code) + '</div><div class="muted small-t">把網址和房號傳給大家，就能一起進來</div></div>';
-    h += '<div class="card"><h2>房裡的人（' + S.players.length + ' / 8）</h2><div class="pl-chips">';
-    S.players.forEach(function (p) {
-      var w = wishes[p.id];
-      h += '<div class="list-pl' + (p.connected ? "" : " off") + '"><span class="av">' + esc(p.name.slice(0, 1)) + '</span><div class="grow"><b>' + esc(p.name) + "</b>" + (p.id === S.hostId ? '<span class="tag host">👑 房主</span>' : "") + (p.id === S.me ? '<span class="tag me">你</span>' : "") + (p.connected ? "" : '<span class="tag">離線</span>') +
-        (w && MODES[w] ? '<div class="wish-t">🙋 想玩' + MODES[w].name + "</div>" : "") + "</div>";
-      if (isHost && p.id !== S.me) h += '<button class="btn small ghost" data-a="kick" data-id="' + p.id + '">移除</button>';
-      h += "</div>";
-    });
-    h += "</div></div>";
-
-    // 現在要玩
-    h += '<div class="card now g-' + MD.group + '"><div class="now-head"><span class="gicon">' + GI(S.mode) + '</span><div><div class="muted small-t">現在要玩</div><div class="now-name">' + esc(MD.name) + '</div><div class="gtags">' + gameTags(S.mode).map(function (x) { return "<span>" + x + "</span>"; }).join("") + "</div></div></div>";
-    h += '<p class="gi-intro">' + esc(introOf(S.mode)) + '</p><a class="rules-jump" href="#rules" data-a="rulesJump">看遊戲規則 ↓</a>';
+    // set：房主的設定項目；sum：目前的設定；info：歌單狀態；mic：麥克風測試
+    var h = "", set, sum, info, mic, bnowAll = MD.seats ? Math.min(Number(S.bots) || 0, Math.max(0, MD.seats[1] - S.players.length)) : 0;
     if (isHost) {
       if (MD.alt) h += '<div class="muted small-t">眾說紛雲的玩法</div><div class="seg">' + ["mystery", "mytrade"].map(function (m) { return '<button data-a="setMode" data-v="' + m + '" class="' + (S.mode === m ? "on" : "") + '">' + MODES[m].alt + "</button>"; }).join("") + '</div><div class="muted small-t">' + (S.mode === "mytrade" ? "線索在大家手上，輪流詢問、互相交換，第一個破案的人贏。2～6 個位子，可以加電腦。" : "每個人自己取得線索，最後比評級。1～8 人。") + "</div>";
       if (MD.variant) h += '<div class="muted small-t">關鍵字接唱的玩法</div><div class="seg"><button data-a="setMode" data-v="keyword" class="' + (S.mode === "keyword" ? "on" : "") + '">搶答</button><button data-a="setMode" data-v="kwchain" class="' + (S.mode === "kwchain" ? "on" : "") + '">輪流接力</button></div>';
@@ -998,7 +979,8 @@
         }
       }
     }
-    else { var extra = ((MODES[S.mode].counts ? "，" + MODES[S.mode].label + " " + (MODES[S.mode].countLabels ? MODES[S.mode].countLabels[S.qTotalSetting] || S.qTotalSetting : S.qTotalSetting + MODES[S.mode].unit) : "") + (S.mode === "hum" ? "，" + (S.humStyle === "zhuyin" ? "隨機注音" : "用哼的") : "") + (MD.alt ? "，" + MD.alt + "，" + sceneOf(S.caseScene)[1] + (S.caseTalk ? "，有人說謊" : "") + (S.caseHelper ? "，可能有共犯" : "") + "，" + { easy: "簡單", normal: "普通", hard: "困難" }[S.caseLevel || "easy"] + "案件" + (S.mode === "mystery" ? "，指控機會 " + Room.modes.mystery.chances[S.caseLevel || "easy"] + " 次" : "") + (S.mode === "mytrade" ? "，" + (S.caseTrade === "advanced" ? "進階交換" : "簡單交換") + "，節奏" + { slow: "慢", normal: "一般", fast: "快" }[S.casePace || "normal"] : Number(S.caseLimit) ? "，限時 " + S.caseLimit + " 分鐘" : "") : "") + (S.mode === "liarbar" ? (S.liarDevil === "on" ? "，有惡魔牌" : "，沒有惡魔牌") : "") + (S.mode === "uno" ? (S.unoStack === "off" ? "，+2／+4 不疊加" : "，+2／+4 可以疊加") : "") + (S.mode === "masq" ? (S.masqSet === "random" ? "，隨機面具" : "，經典面具") : "") + (S.mode === "letter" ? (S.llSet === "premium" ? "，豪華版" : "，普通版") : "") + (S.mode === "fengsheng" && S.fsSplit === "teams" && S.players.length + (Number(S.bots) || 0) === 4 ? "，2 紅對 2 藍" : "") + (S.mode === "evolution" ? (S.evPlay === "turns" ? "，輪流出牌" : "，一起出牌") : "") + (MODES[S.mode].seats && Number(S.bots) ? "，電腦 " + S.bots + " 位" : "") + (S.mode === "blackjack" || S.mode === "tenhalf" ? (S.banker === "rotate" ? "，輪流當莊" : "，電腦當莊") : "") + (S.mode === "guess" ? "，難度：" + guessLvName(S.guessLevel) + "（" + guessLvDesc(S.guessLevel) + "）" : "")); if (extra) h += '<div class="setting-sum">房主的設定：' + extra.replace(/^，/, "") + "</div>"; }
+    set = h; h = "";
+    { var extra = ((MODES[S.mode].counts ? "，" + MODES[S.mode].label + " " + (MODES[S.mode].countLabels ? MODES[S.mode].countLabels[S.qTotalSetting] || S.qTotalSetting : S.qTotalSetting + MODES[S.mode].unit) : "") + (S.mode === "hum" ? "，" + (S.humStyle === "zhuyin" ? "隨機注音" : "用哼的") : "") + (MD.alt ? "，" + MD.alt + "，" + sceneOf(S.caseScene)[1] + (S.caseTalk ? "，有人說謊" : "") + (S.caseHelper ? "，可能有共犯" : "") + "，" + { easy: "簡單", normal: "普通", hard: "困難" }[S.caseLevel || "easy"] + "案件" + (S.mode === "mystery" ? "，指控機會 " + Room.modes.mystery.chances[S.caseLevel || "easy"] + " 次" : "") + (S.mode === "mytrade" ? "，" + (S.caseTrade === "advanced" ? "進階交換" : "簡單交換") + "，節奏" + { slow: "慢", normal: "一般", fast: "快" }[S.casePace || "normal"] : Number(S.caseLimit) ? "，限時 " + S.caseLimit + " 分鐘" : "") : "") + (S.mode === "liarbar" ? (S.liarDevil === "on" ? "，有惡魔牌" : "，沒有惡魔牌") : "") + (S.mode === "uno" ? (S.unoStack === "off" ? "，+2／+4 不疊加" : "，+2／+4 可以疊加") : "") + (S.mode === "masq" ? (S.masqSet === "random" ? "，隨機面具" : "，經典面具") : "") + (S.mode === "letter" ? (S.llSet === "premium" ? "，豪華版" : "，普通版") : "") + (S.mode === "fengsheng" && S.fsSplit === "teams" && S.players.length + (Number(S.bots) || 0) === 4 ? "，2 紅對 2 藍" : "") + (S.mode === "evolution" ? (S.evPlay === "turns" ? "，輪流出牌" : "，一起出牌") : "") + (MD.seats ? "，" + (bnowAll ? "電腦玩家 " + bnowAll + " 位" : "沒有電腦玩家") : "") + (S.mode === "blackjack" || S.mode === "tenhalf" ? (S.banker === "rotate" ? "，輪流當莊" : "，電腦當莊") : "") + (S.mode === "guess" ? "，難度：" + guessLvName(S.guessLevel) + "（" + guessLvDesc(S.guessLevel) + "）" : "")); sum = extra.replace(/^，/, "").replace(/（[^）]*）/g, "").split("，").join("・"); }
     function nameOf(list, k) { return (list.filter(function (x) { return x[0] === k; })[0] || [k, k])[1]; }
     var lib = S.lib || {}, thAll = lib.themes || ["hot"], thLang = thAll.filter(function (t) { return !OWN_LISTS[t]; }), thOwn = thAll.filter(function (t) { return OWN_LISTS[t]; });
     // 專屬歌單不分語言，不加「華語的」
@@ -1010,6 +992,7 @@
     var minSongs = { bingo: 20, quiz: 12, timeline: S.players.length * 3 + 5 }[S.mode] || 0;
     if (minSongs && !S.useDemo && lib.count != null && lib.count < minSongs && !(lib.pickBy === "artist" && !(lib.artists || []).length)) h += '<div class="ar-status bad"><span>⚠ ' + esc(MODES[S.mode].name) + "至少需要 " + minSongs + " 首歌，目前 " + lib.count + " 首。" + (lib.pending ? "請等候查詢，或多選幾位歌手、幾個主題。" : "請多選幾位歌手或幾個主題。") + "</span></div>";
     var minP = MD.min, maxP = S.mode === "letter" && S.llSet !== "premium" ? 4 : MD.max || 99, seatN = S.players.length + (MD.seats ? Math.min(Number(S.bots) || 0, MD.seats[1] - S.players.length) : 0);
+    info = h; h = "";
     if (MD.group === "sing") {
       h += '<details class="mic"' + (micTest ? " open" : "") + '><summary>🎤 麥克風測試</summary><div class="muted small-t">按下後唱六秒，確認系統聽得到旋律和歌詞。</div>';
       if (micTest && micTest.running) h += '<div class="meter"><i id="testLevel"></i></div><div class="heard" id="testText"></div><div class="muted small-t"><span class="rec-dot"></span>錄音中…</div>';
@@ -1028,25 +1011,14 @@
       }
       h += "</details>";
     }
+    mic = h;
     var seatShort = MD.seats && seatN < MD.seats[0];
-    if (isHost) h += '<button class="btn primary full go" data-a="start" ' + (S.players.length < minP || S.players.length > maxP || seatShort ? "disabled" : "") + ">" + (S.players.length < minP ? "這款至少需要 " + minP + " 位玩家" : S.players.length > maxP ? (S.mode === "letter" ? "普通版最多 4 位玩家，請改選豪華版" : "這款最多 " + maxP + " 位玩家") : seatShort ? "至少要 " + MD.seats[0] + " 個位子，請加電腦玩家" : "▶ 開始" + esc(MD.name)) + "</button>";
-    else h += '<div class="waiting">等房主按開始…</div>';
-    h += "</div>";
-
-    // 遊戲規則
-    h += '<div id="rules">' + rulesCard(S.mode, false) + "</div>";
-
-    // 遊戲櫃
-    h += '<div class="card"><h2>' + GI("tent", "hi") + '遊戲櫃（' + GAME_COUNT + " 款）" + (isHost ? "：點一下就換" : "：點一下跟房主許願") + "</h2>";
-    h += '<div class="tabs">' + GROUPS.map(function (g) { return '<button data-a="lobbyTab" data-v="' + g[0] + '" class="tab g-' + g[0] + (lobbyTab === g[0] ? " on" : "") + '">' + GI("cat-" + g[0]) + g[1] + "</button>"; }).join("") + "</div>";
-    h += '<div class="games">' + Object.keys(MODES).filter(function (m) { return MODES[m].group === lobbyTab && !MODES[m].hidden; }).map(function (m) {
-      var who = Object.keys(wishes).filter(function (pid) { return wishes[pid] === m && P(pid); });
-      var mine = wishes[S.me] === m;
-      return '<button class="gcard g-' + MODES[m].group + (m === shown ? " on" : "") + (mine ? " wished" : "") + (who.length ? " has-wish" : "") + '" data-a="pickGame" data-v="' + m + '"><span class="gicon">' + GI(m) + '</span><b>' + MODES[m].name + "</b><small>" + gameTags(m).join("・") + "</small>" +
-        (m === shown ? '<i class="now-badge">現在</i>' : "") + (who.length ? '<i class="wish-badge">🙋' + who.map(function (pid) { return P(pid).name; }).map(esc).join("、") + "</i>" : "") + "</button>";
-    }).join("") + "</div></div>";
-    h += '<p><button class="btn ghost small" data-a="leave">離開房間</button></p>';
-    return h;
+    return MK_HALL.room({
+      S: S, isHost: isHost, shown: shown, cat: lobbyTab, count: GAME_COUNT, bots: bnowAll, pct: Math.round(vol * 100), alt: MD.alt || (MD.variant ? (S.mode === "kwchain" ? "接力版" : "搶答版") : ""),
+      set: set, sum: sum, info: info, mic: mic, intro: introOf(S.mode), rules: rulesHtml(S.mode),
+      start: { off: S.players.length < minP || S.players.length > maxP || seatShort, text: S.players.length < minP ? "至少需要 " + minP + " 位玩家" : S.players.length > maxP ? (S.mode === "letter" ? "普通版最多 4 位玩家，請改選豪華版" : "這款最多 " + maxP + " 位玩家") : seatShort ? "至少要 " + MD.seats[0] + " 個位子，請加電腦玩家" : "開始" + MD.name },
+      vol: volOpen ? volControl() + (soundHelp ? soundHelpBox() : '<div class="muted small-t">按「測試聲音」會響兩聲。聽不到的話，<a href="#" data-a="soundHelp">看檢查方法</a>。</div>') : "",
+    });
   }
 
   // 開場標題：先讓大家看清楚要玩什麼、準備好，再開始
@@ -1065,7 +1037,7 @@
     var LDp = I.load || {};
     if (I.wait) h += '<div class="intro-count"><small>畫面載入完成後開始</small></div>';
     else h += '<div class="intro-count"><b data-left="' + S.timerEndsAt + '">' + left + "</b><small>秒後開始</small></div>";
-    h += '<div class="intro-who">' + S.players.map(function (p) { var ok = I.ready.indexOf(p.id) >= 0, ld = LDp[p.id] != null && LDp[p.id] < 100 && p.connected; return '<span class="' + (ok ? "ok" : "") + (p.connected ? "" : " off") + '">' + (ok ? "✅ " : "") + esc(p.name) + (p.connected ? "" : "（離線）") + (ld ? "・載入中 " + LDp[p.id] + "%" : "") + "</span>"; }).join("") + "</div>";
+    h += '<div class="intro-who">' + S.players.map(function (p) { var ok = I.ready.indexOf(p.id) >= 0, ld = LDp[p.id] != null && LDp[p.id] < 100 && p.connected; return '<span class="' + (ok ? "ok" : "") + (p.connected ? "" : " off") + '">' + (ok ? "✅ " : "") + AV(p.id) + esc(p.name) + (p.connected ? "" : "（離線）") + (ld ? "・載入中 " + LDp[p.id] + "%" : "") + "</span>"; }).join("") + "</div>";
     h += '<button class="btn primary full go" data-a="introReady"' + (ready ? " disabled" : "") + ">" + (ready ? "等待其他玩家" : "準備") + "</button>";
     h += '<div class="muted small-t">' + (MD.songs === true ? "請開啟音量。" : "") + "全員準備完成即提前開始。</div></div>";
     h += '<p class="intro-foot">' + (iAmHost ? '<button class="btn ghost small" data-a="introGo">立即開始</button> <button class="btn ghost small" data-a="abortYes">返回房間</button>' : '<button class="btn ghost small" data-a="leave">離開房間</button>') + "</p>";
@@ -1098,6 +1070,7 @@
     window.scrollTo(0, 0);
   }
   function ownIntro() { var v = S && S.status === "intro" && window.MK_VIEWS && MK_VIEWS[S.mode]; return v && v.intro ? v : null; }
+  function AV(id) { return MK_AV.img(id, "in"); } // 名字前面的小頭像（電腦玩家是機器人）
   function gameView() {
     var relay = S.mode !== "kill", party = !!S.party, FV = fullView();
     if (FV) return FV.view(S.party);
@@ -1118,7 +1091,7 @@
       var pickable = targetMode && p.alive && p.id !== S.me;
       if (pickable) cls += " pickable";
       h += "<" + (pickable ? 'button data-a="target" data-id="' + p.id + '"' : "div") + ' class="' + cls + '">';
-      h += '<div class="nm">' + esc(p.name) + (p.id === S.me ? ' <span class="tag me">你</span>' : "") + "</div>";
+      h += '<div class="nm">' + AV(p.id) + esc(p.name) + (p.id === S.me ? ' <span class="tag me">你</span>' : "") + "</div>";
       if (S.party && S.party.score && S.party.seats && ["big2", "sevens", "fishing", "chinese", "holdem", "blackjack", "tenhalf", "mjtw", "mjjp"].indexOf(S.mode) >= 0) h += '<div class="hp" style="color:var(--warn)">' + (S.party.score[p.id] || 0) + ({ sevens: " 點", holdem: " 籌碼", blackjack: " 籌碼", tenhalf: " 籌碼", mjjp: " 點" }[S.mode] || " 分") + "</div>";
       else if (S.mode === "masq" && S.party) h += '<div class="hp" style="color:var(--warn)">💰 ' + (S.party.coins[p.id] || 0) + " / " + S.party.goal + "</div>";
       else if (S.mode === "nimmt" && S.party) h += '<div class="hp" style="color:var(--warn)">🐮 ' + (S.party.heads[p.id] || 0) + " 頭</div>";
@@ -1173,7 +1146,7 @@
       if (FIN && FIN.rank && FIN.rank.length) h += '<div class="ranklist">' + FIN.rank.map(function (r, i) { return "<div><span>" + (i + 1) + ". " + esc(r.name) + (r.note ? '<small class="rk-note">' + esc(r.note) + "</small>" : "") + "</span><b>" + r.score + (FIN.unit ? " " + FIN.unit : "") + "</b></div>"; }).join("") + "</div>";
       else if (relay) {
         var rank = S.players.slice().sort(function (a, b) { return scoreOf(b.id) - scoreOf(a.id); });
-        h += '<div class="ranklist">' + rank.map(function (p, i) { return "<div><span>" + (i + 1) + ". " + esc(p.name) + "</span><b>" + scoreOf(p.id) + (S.mode === "dice" ? " 顆骰子" : " 分") + "</b></div>"; }).join("") + "</div>";
+        h += '<div class="ranklist">' + rank.map(function (p, i) { return "<div><span>" + (i + 1) + ". " + AV(p.id) + esc(p.name) + "</span><b>" + scoreOf(p.id) + (S.mode === "dice" ? " 顆骰子" : " 分") + "</b></div>"; }).join("") + "</div>";
       }
       h += endButtons();
       h += "</div>";
@@ -1666,7 +1639,7 @@
     var many = P.order.length > 3; // 四個人以上縮成一排四張，所有的牌和鈴才能同時看到
     h += '<div class="hg-table' + (many ? " many" : "") + '">' + P.order.map(function (id) {
       var out = P.out.indexOf(id) >= 0;
-      return '<div class="hg-seat' + (id === P.turn && P.step === "play" ? " turn" : "") + (out ? " out" : "") + '"><div class="hg-name">' + N(id) + (id === me ? "（你）" : "") + "</div>" + hgCard(P.tops[id], P) + '<div class="muted small-t">' + (many ? "手上 " + P.deck[id] + "<br>桌上 " + P.up[id] : "手上 " + P.deck[id] + " 張・桌上 " + P.up[id] + " 張") + "</div></div>";
+      return '<div class="hg-seat' + (id === P.turn && P.step === "play" ? " turn" : "") + (out ? " out" : "") + '"><div class="hg-name">' + AV(id) + N(id) + (id === me ? "（你）" : "") + "</div>" + hgCard(P.tops[id], P) + '<div class="muted small-t">' + (many ? "手上 " + P.deck[id] + "<br>桌上 " + P.up[id] : "手上 " + P.deck[id] + " 張・桌上 " + P.up[id] + " 張") + "</div></div>";
     }).join("") + "</div>";
     if (S.status !== "playing") return h;
     var rang = hgRang[P.seq];
@@ -1891,7 +1864,7 @@
     h += '<div class="lb-table">' + lbCard({ t: P.table }, null, "big") + '<div><div class="head" style="margin:0">' + P.table + " 桌</div><div class=\"desc\">" + P.table + " 和 🃏 鬼牌是真話" + (P.devilLive ? "，😈 惡魔牌只能單獨打出" : "") + "</div></div></div>";
     h += '<div class="lb-seats">' + P.order.map(function (id) {
       var dead = P.alive.indexOf(id) < 0;
-      return '<div class="lb-seat' + (id === P.turn && P.step === "play" ? " turn" : "") + (dead ? " dead" : "") + '"><div class="nm">' + N(id) + "</div><div>" + (dead ? "💀 出局" : "🂠 " + P.counts[id] + " 張") + '</div><div class="muted small-t">🔫 已扣 ' + P.pulls[id] + " 次</div></div>";
+      return '<div class="lb-seat' + (id === P.turn && P.step === "play" ? " turn" : "") + (dead ? " dead" : "") + '"><div class="nm">' + AV(id) + N(id) + "</div><div>" + (dead ? "💀 出局" : "🂠 " + P.counts[id] + " 張") + '</div><div class="muted small-t">🔫 已扣 ' + P.pulls[id] + " 次</div></div>";
     }).join("") + "</div>";
     if (P.step === "reveal" || P.step === "shot" || (S.status === "ended" && P.rev)) {
       var R = P.rev;
@@ -2008,7 +1981,7 @@
     if (key !== mfKey) { mfSel = null; mfTarget = null; mfKey = key; }
     h += '<div class="head">' + (P.step === "counter" ? "⏱️ 是否反制？" : P.step === "rps" ? "✊ 猜拳對決" : P.step === "peek" ? "👀 偷看口袋" : mine ? "輪到你" : "輪到 " + N(P.turn)) + "</div>";
     h += '<div class="mf-seats">' + P.order.map(function (id) {
-      return '<div class="mf-seat' + (id === P.turn ? " turn" : "") + (P.muffin[id] ? " muffin" : "") + '"><b>' + N(id) + (P.muffin[id] ? " 🧁" : "") + "</b><div>" + P.counts[id] + " 張" + (P.traps[id] ? "・🪤" + P.traps[id] : "") + (P.sleep[id] ? "・💤" : "") + "</div></div>";
+      return '<div class="mf-seat' + (id === P.turn ? " turn" : "") + (P.muffin[id] ? " muffin" : "") + '"><b>' + AV(id) + N(id) + (P.muffin[id] ? " 🧁" : "") + "</b><div>" + P.counts[id] + " 張" + (P.traps[id] ? "・🪤" + P.traps[id] : "") + (P.sleep[id] ? "・💤" : "") + "</div></div>";
     }).join("") + '</div><div class="muted small-t" style="text-align:center">' + (P.dir === 1 ? "↻ 順時針" : "↺ 逆時針") + "・牌堆 " + P.deckCount + " 張・剛好 10 張並保持一輪即獲勝</div>";
     if (P.last) h += '<div class="desc">' + esc(P.last.text) + "</div>";
     if (P.step === "counter" && P.stack) {
@@ -2278,7 +2251,7 @@
     for (var k = 0; k < P.seats.length; k++) order.push(P.seats[(start + k) % P.seats.length]);
     var seatBox = function (id, isMe) {
       var disc = P.discards[id] || [], lastI = P.lastDisc === id ? disc.length - 1 : -1;
-      return '<div class="mj-seat' + (P.turn === id ? " turn" : "") + (isMe ? " me" : "") + '"><div class="mj-who"><span class="wind' + (P.dealer === id ? " dealer" : "") + '">' + P.winds[id] + "</span><b>" + N(id) + (isMe ? "（你）" : "") + "</b>" +
+      return '<div class="mj-seat' + (P.turn === id ? " turn" : "") + (isMe ? " me" : "") + '"><div class="mj-who"><span class="wind' + (P.dealer === id ? " dealer" : "") + '">' + P.winds[id] + "</span><b>" + AV(id) + N(id) + (isMe ? "（你）" : "") + "</b>" +
         (P.riichi.indexOf(id) >= 0 ? '<span class="rc">立直</span>' : "") + "<small>" + P.score[id] + (TW ? " 分" : " 點") + (isMe ? "" : "・" + P.counts[id] + " 張") + "</small></div>" +
         ((P.melds[id] || []).length || (P.flowers[id] || []).length ? '<div class="mj-hand">' + mjMelds(P.melds[id] || []) + ((P.flowers[id] || []).length ? '<span class="mj-meld fl">' + mtRow(P.flowers[id]) + "</span>" : "") + "</div>" : "") +
         '<div class="mj-river">' + disc.map(function (d, i) { return mt(d.t, null, "xs" + (d.riichi ? " rot" : "") + (d.taken ? " taken" : "") + (i === lastI ? " last" : "")); }).join("") + "</div></div>";
@@ -2317,7 +2290,7 @@
   function pcRow(cards, cls) { return '<div class="pc-row ' + (cls || "") + '">' + cards.map(function (c) { return pc(c, null, "sm"); }).join("") + "</div>"; }
   function cgSeats(P, extra) {
     return '<div class="cg-seats">' + P.seats.map(function (id) {
-      return '<div class="cg-seat' + (P.turn === id ? " turn" : "") + (id === S.me ? " me" : "") + '"><b>' + N(id) + (id === S.me ? "（你）" : "") + "</b>" + (extra ? extra(id) : "") + "</div>";
+      return '<div class="cg-seat' + (P.turn === id ? " turn" : "") + (id === S.me ? " me" : "") + '"><b>' + AV(id) + N(id) + (id === S.me ? "（你）" : "") + "</b>" + (extra ? extra(id) : "") + "</div>";
     }).join("") + "</div>";
   }
   function cgHead(P, mine, txt) { return '<div class="head">' + (txt || (mine ? "輪到你" : P.turn ? "輪到 " + N(P.turn) : "")) + "</div>"; }
@@ -3010,6 +2983,7 @@
     var a = b.getAttribute("data-a"), id = b.getAttribute("data-id"), v = b.getAttribute("data-v");
     // 外掛的遊戲畫面（src/bigui.js）：data-a 以 "x." 開頭
     if (a.indexOf("x.") === 0) { var xm = S && S.party && window.MK_VIEWS && MK_VIEWS[S.party.kind]; if (xm && xm.click) xm.click(a.slice(2), v, b, e); return; }
+    if (a.indexOf("hl.") === 0) { MK_HALL.click(a.slice(3), v, id); return; } // 主介面自己的按鈕
     if (a === "setDemo") return send({ t: "settings", demo: v === "1" });
     if (a === "setTheme") {
       var curT = ((S.lib && S.lib.themes) || ["hot"]).slice(), j = curT.indexOf(v);
@@ -3051,9 +3025,9 @@
         function () { if (amFind && amFind.q === qq) { amFind = { q: qq, st: "fail", list: [] }; render(); } });
       return;
     }
-    if (a === "lobbyTab") { lobbyTab = v; return render(); }
+    if (a === "lobbyTab") { lobbyTab = v; MK_HALL.search(""); var gq = document.getElementById("gq"); if (gq) gq.value = ""; render(); var gl = document.getElementById("hlGames"); if (gl) gl.scrollTop = 0; return; }
     if (a === "pickGame") {
-      if (S.hostId === S.me) return send({ t: "settings", mode: v });
+      if (S.hostId === S.me) { send({ t: "settings", mode: v }); return MK_HALL.picked(); }
       return send({ t: "wish", mode: (S.wishes || {})[S.me] === v ? "" : v });
     }
     if (a === "introReady") { b.disabled = true; return send({ t: "introReady" }); }
@@ -3076,7 +3050,7 @@
     if (a === "recStop") return recStop();
     if (a === "micTest") return runMicTest();
     if (a === "sttTest") return runSttTest();
-    if (a === "kick") return send({ t: "kick", target: id });
+    if (a === "kick") { MK_HALL.close(); send({ t: "kick", target: id }); return render(); }
     if (a === "leave" && S && S.status === "playing") { leaveAsk = "leave"; return render(); }
     if (a === "abort") { leaveAsk = "abort"; return render(); }
     if (a === "leaveNo") { leaveAsk = ""; return render(); }
@@ -3189,7 +3163,7 @@
       return;
     }
     if (a === "rulesToggle") { rulesOpen = !rulesOpen; render(); if (rulesOpen) { var rc = document.querySelector(".rules-card"); if (rc) rc.scrollIntoView({ behavior: "smooth", block: "start" }); } return; }
-    if (a === "rulesJump") { if (e && e.preventDefault) e.preventDefault(); var rj = document.getElementById("rules"); if (rj) rj.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    if (a === "rulesJump") return MK_HALL.click("tab", "rules");
     if (a === "soundTest") return testTone();
     if (a === "soundHelp") { e.preventDefault(); soundHelp = true; return render(); }
     if (a === "clipRetry") { clipBad = null; clipKey = null; gateTold = ""; syncClip(); syncGate(); return render(); }
@@ -3332,8 +3306,10 @@
       pad.showSize(sv);
     }
     if (e.target && e.target.id === "arQ") { artistQ = e.target.value; render(); }
+    if (e.target && e.target.id === "gq") { MK_HALL.search(e.target.value); render(); }
   });
   document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && document.documentElement.classList.contains("hall-on")) { if (MK_HALL.close()) return render(); if (volOpen) { volOpen = false; return render(); } }
     if (e.key !== "Enter" || e.isComposing || e.keyCode === 229) return;
     if (e.target.id === "songTitle") { var b = document.querySelector('[data-a="sname"]'); if (b) b.click(); }
     if (e.target.id === "room") { var j = document.querySelector('[data-a="join"]'); if (j) j.click(); }
@@ -3390,6 +3366,7 @@
     return res === undefined ? true : res;
   };
   window.MK_DEBUG = function () { return { host: host ? { stopped: host.stopped, timers: host.timers.length, kind: host.room && host.room.timerKind, songArtists: host.room && host.room.songs ? host.room.songs.map(function (x) { return x.artist; }) : null, songList: host.room && host.room.songs ? host.room.songs.map(function (x) { return x.artist + "|" + x.title + "|" + (x.year || 0); }) : null } : null, hostStarting: hostStarting, meta: meta, pid: session && session.pid }; };
+  MK_HALL.setup({ esc: esc, GI: GI, MODES: MODES, GROUPS: GROUPS, tags: gameTags, S: function () { return S; }, send: send, toast: function (t) { toast(t); }, render: function () { render(); } });
   render();
   if (session) joinRoom(session.room, session.name, true);
 })();

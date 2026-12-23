@@ -1,6 +1,7 @@
 """出包魔法師：角色分配（開場、遊戲中、結算、再玩一次是不是同一位；男女平均）。測試站要用 --intro 建置，用 sh test/run_abraca_roles.sh 執行"""
 import os, sys, time, urllib.request
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 
 BASE = os.environ.get("BASE", "http://localhost:8800")
 SHOTS = sys.argv[1] if len(sys.argv) > 1 else "/tmp/abraca/"

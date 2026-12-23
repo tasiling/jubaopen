@@ -31,14 +31,12 @@
   function ic(n) { return '<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="' + IC[n] + '" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'; }
   // 八位舞會賓客：跟著人走（房號加玩家），同一間房裡從開場到再玩一次都是同一位；撞到就換下一位，所以同一局不會重複
   function guests(ids) {
-    var used = {}, out = {};
-    ids.slice().sort().forEach(function (id) {
-      var t = "mq" + (S().code || "") + id, h = 11, i; for (i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) % 10007;
-      for (i = h % 8; used[i]; i = (i + 1) % 8); used[i] = 1; out[id] = "g-" + i;
-    });
-    return out;
+    return MK_AV.cast(ids.slice().sort(), [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { return "g-" + i; }), function (id) {
+      var t = "mq" + (S().code || "") + id, h = 11, i; for (i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) % 10007; return h;
+    }, { mq: 0 });
   }
-  function avatar(P, id) { var g = guests(P.order)[id], w = (S().endGameState && S().endGameState.threats || []).indexOf(id) >= 0; return '<span class="mx-av' + (w ? " eg-glow" : "") + '" aria-hidden="true">' + (g ? img(g) : "") + "</span>"; }
+  function gimg(g) { return g.charAt(0) === "@" ? '<img src="' + MK_AV.url(g.slice(1)) + '" alt="" draggable="false">' : img(g); }
+  function avatar(P, id) { var g = guests(P.order)[id], w = (S().endGameState && S().endGameState.threats || []).indexOf(id) >= 0; return '<span class="mx-av' + (w ? " eg-glow" : "") + '" aria-hidden="true">' + (g ? gimg(g) : "") + "</span>"; }
   function backCard(cls) { return '<span class="mx-cd ' + (cls || "") + '" role="img" aria-label="蓋著的面具">' + img("back") + "</span>"; }
   function coins(P, id) {
     var c = P.coins[id] || 0, hi = c >= P.goal - 2, lo = c <= 2;
@@ -304,7 +302,7 @@
   // 開場介紹：一句話、準備好了
   function intro() {
     var s = S(), I = s.intro || { ready: [] }, host = s.hostId === s.me, ok = function (id) { return I.ready.indexOf(id) >= 0; }, rd = ok(s.me), R = (window.MK_RULES || {}).masq || {}, G = guests(s.players.map(function (p) { return p.id; }));
-    var li = s.players.map(function (p) { var y = ok(p.id); return '<li class="' + (y ? "ok" : "") + '"><span class="mx-av" aria-hidden="true">' + (G[p.id] ? img(G[p.id]) : "") + "</span><span class=\"w\"><b>" + nm(p.id) + "</b><small>" + (y ? "已準備" : p.connected === false ? "離線" : "未準備") + "</small></span>" + (y ? '<i class="ck">' + ic("ok") + "</i>" : "") + "</li>"; }).join("");
+    var li = s.players.map(function (p) { var y = ok(p.id); return '<li class="' + (y ? "ok" : "") + '"><span class="mx-av" aria-hidden="true">' + (G[p.id] ? gimg(G[p.id]) : "") + "</span><span class=\"w\"><b>" + nm(p.id) + "</b><small>" + (y ? "已準備" : p.connected === false ? "離線" : "未準備") + "</small></span>" + (y ? '<i class="ck">' + ic("ok") + "</i>" : "") + "</li>"; }).join("");
     return '<div class="mqx mx-app mx-in ' + (phone() ? "ph" : "dk") + '"><main class="mx-im' + (s.players.length >= 7 ? " big" : "") + '"><h1 class="mx-tt"><span class="cr" aria-hidden="true"></span><span>化妝舞會</span></h1>' + img("logo", "lg2") + '<p class="su">' + esc(R.intro || "戴上面具並互相交換，記住自己現在是誰。") + '</p><ul class="rd1 n' + s.players.length + '">' + li + "</ul>" +
       '<button type="button" class="mx-b" id="mxn-go" data-a="introReady"' + (rd ? " disabled" : "") + "><span>" + (rd ? "等待其他玩家" : "準備") + '</span></button>' + (I.wait || !s.timerEndsAt ? '<p class="cd2">畫面載入完成後開始</p>' : '<p class="cd2"><b data-mx-sec="' + s.timerEndsAt + '">' + secs(s.timerEndsAt) + "</b> 秒後開始，全員準備後提前開始</p>") + '</main><footer class="if"><span>房號 ' + esc(s.code) + "</span>" + (host ? '<button type="button" class="mx-b2" data-a="introGo"><span>立即開始</span></button><button type="button" class="mx-b2" data-a="abortYes"><span>返回房間</span></button>' : '<button type="button" class="mx-b2" data-a="leave"><span>離開房間</span></button>') + "</footer></div>";
   }

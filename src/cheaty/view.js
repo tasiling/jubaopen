@@ -21,7 +21,10 @@
   function nick(id) { return esc(cut(ply(id).name || "？")); }
   function nm(id) { return id === S().me ? "我" : nick(id); }
   function avN(id) { var ps = S().players || [], i = -1; for (var k = 0; k < ps.length; k++) if (ps[k].id === id) i = k; return (i < 0 ? 0 : i) % 8; } // 玩家頭像：照房間裡的順序輪流用 8 張
-  function pav(id, cls) { return '<span class="pav' + (cls ? " " + cls : "") + '" aria-hidden="true">' + img("p-" + avN(id)) + "</span>"; }
+  function pim(id) { // 自己選的頭像：是這款遊戲的就用原圖，別款遊戲的用圓形頭像
+    var a = MK_AV.of(id); return !a || a.indexOf("cm-") === 0 ? img("p-" + (a ? a.slice(3) : avN(id))) : '<img class="av0" src="' + MK_AV.url(a) + '" alt="" draggable="false">';
+  }
+  function pav(id, cls) { return '<span class="pav' + (cls ? " " + cls : "") + '" aria-hidden="true">' + pim(id) + "</span>"; }
   // 遊戲送來的句子：自己的名字改成「我」、太長的名字縮短，中文名字旁邊的空格拿掉
   function say(t) {
     var L = S().players.map(function (p) { return { n: p.name, t: p.id === S().me ? "我" : cut(p.name) }; }).sort(function (a, b) { return b.n.length - a.n.length; });
@@ -254,7 +257,7 @@
   // ── 下方：我、手牌、按鈕 ──
   function meBox(P) {
     var me = S().me, b = P.myBet || [];
-    return '<section class="me" aria-label="我"><span class="cav" aria-hidden="true">' + img("p-" + avN(me)) + '</span><b class="mt">我</b><span class="cn">' + img("o-coins") + "<b>" + (P.coins[me] || 0) + "</b>金</span>" + (b.length ? '<span class="mb2">押 ' + b.length + " 隻・" + (b.length === 1 ? "獎金 ×2" : b.length === 2 ? "獎金 ×1" : "獎金 ÷2") + "</span>" : "") + "</section>";
+    return '<section class="me" aria-label="我"><span class="cav" aria-hidden="true">' + pim(me) + '</span><b class="mt">我</b><span class="cn">' + img("o-coins") + "<b>" + (P.coins[me] || 0) + "</b>金</span>" + (b.length ? '<span class="mb2">押 ' + b.length + " 隻・" + (b.length === 1 ? "獎金 ×2" : b.length === 2 ? "獎金 ×1" : "獎金 ÷2") + "</span>" : "") + "</section>";
   }
   function handCard(P, x, my) {
     var s = sp(P, x.k), on = pick === x.c, can = my && (detect || x.ok), ban = !x.ok, tag = can ? "button" : "div";
