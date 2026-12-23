@@ -1,4 +1,4 @@
-// 玩家頭像：57 個，全部來自遊戲裡代表玩家的頭像（圖片由 tools/hall_av.py 裁成同一種大小）。
+// 玩家頭像：65 個，全部來自遊戲裡代表玩家的頭像（圖片由 tools/hall_av.py 裁成同一種大小）。
 // 頭像存在房主的房間狀態裡（player.av），主介面和每一款遊戲都用 MK_AV 查同一份，所以進了遊戲還是同一個人。
 (function () {
   "use strict";
@@ -11,6 +11,7 @@
     ["quacks", "古堡庸醫", ["qk-badger", "qk-cat", "qk-fox", "qk-hare", "qk-hedgehog", "qk-owl"]],
     ["splendor", "璀璨寶石", seq("sp", 8).concat(seq("sm", 4))],
     ["azul", "花磚物語", seq("az", 8)],
+    ["evolution", "演化論", seq("ev", 8)],
   ];
   var ALL = GROUPS.reduce(function (a, g) { return a.concat(g[2]); }, []), KEY = "mk_av";
   function ok(a) { return ALL.indexOf(a) >= 0; }

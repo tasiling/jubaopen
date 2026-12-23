@@ -1,7 +1,7 @@
 // 補齊歌單的試聽連結：把 docs/bank.json 裡還沒有原曲片段的歌到 Apple 查好，存進 data/previews.json。
 // 補好的歌一開房就能用，不用等房主的手機一首一首查（iPhone 查 Apple 還會被轉去「音樂」App）。
 //
-// 平常由 GitHub Actions 自動執行（.github/workflows/previews.yml：歌單檔有更新時）。比對規則直接用遊戲的 src/host.js，兩邊一定一樣。
+// 不會自動執行，也不是必要的（遊戲會自己查）；想先一次查好時，在自己的電腦上跑（要先 npm install --no-save opencc-js@1.0.5）。比對規則直接用遊戲的 src/host.js，兩邊一定一樣。
 // 用法：node tools/find_previews.js --out found.json [--base https://itunes.apple.com] [--gap 3300] [--max 0] [--prefix 試聽網址的開頭，測試用]
 //       node tools/find_previews.js --apply found.json      把查到的結果併進 data/previews.json
 const fs = require("fs"), path = require("path"), vm = require("vm");

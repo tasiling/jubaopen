@@ -27,8 +27,8 @@ with sync_playwright() as pw:
     # 首頁和選頭像
     a = page()
     check(a.evaluate("MK_AV.ok(localStorage.mk_av)"), "第一次來就有一個隨機頭像，而且記住了")
-    a.click(".hl-chg"); check(a.locator(".hl-avs button").count() == 57, "選頭像：57 個玩家頭像")
-    check(a.locator(".hl-chips button").count() == 8, "選頭像：全部加上七款遊戲的分類")
+    a.click(".hl-chg"); check(a.locator(".hl-avs button").count() == 65, "選頭像：65 個玩家頭像")
+    check(a.locator(".hl-chips button").count() == 9, "選頭像：全部加上八款遊戲的分類")
     a.click('.hl-chips [data-v=quacks]'); check(a.locator(".hl-avs button").count() == 6, "分類：古堡庸醫六個")
     a.click('.hl-avs [data-v=qk-owl]'); check("qk-owl" in a.locator(".hl-big .f").get_attribute("src"), "點一下先放大看"); a.click(".hl-pf .hl-red")
     check(a.locator(".hl-pick").count() == 0 and "qk-owl" in a.locator(".hl-mine .f").get_attribute("src") and a.evaluate("localStorage.mk_av") == "qk-owl", "使用這個頭像：首頁換掉，下次打開還在")

@@ -104,11 +104,11 @@
       }
     },
     seat: function (ms, k) { return ms.order[(ms.first + k) % ms.order.length]; },
-    // 大約還剩幾回合（包含這一回合）
-    roundsLeft: function (ms) {
+    // 大約還剩幾回合（包含這一回合）。snap：一起出牌時改用出牌前的物種數，畫面上的回合數才不會透露別人這回合多了幾個物種
+    roundsLeft: function (ms, snap) {
       if (ms.lastRound) return 1;
       if (ms.nextLast) return 2;
-      var need = 0; ms.order.forEach(function (p) { need += EV.hand + Math.max(3, ms.P[p].sp.length) + EV.extra; }); // 大家通常會長到 3 個物種，再加上滅絕和被獵捕多抽的牌
+      var need = 0; ms.order.forEach(function (p) { need += EV.hand + Math.max(3, (snap && snap[p] ? snap[p] : ms.P[p].sp).length) + EV.extra; }); // 大家通常會長到 3 個物種，再加上滅絕和被獵捕多抽的牌
       return 2 + Math.floor(ms.deck.length / need);
     },
     newRound: function (room) {
@@ -261,7 +261,7 @@
       ms.order.forEach(function (pid) {
         var P = ms.P[pid];
         (P.trash || []).forEach(function (c) { ms.dis.push(c); }); P.trash = [];
-        P.sp.forEach(function (s) { s.traits = s.traits.concat(s.hidden); s.hidden = []; s.food = 0; s.done = false; s.bit = false; s.cut = false; s.dug = false; s.gave = false; });
+        P.sp.forEach(function (s) { s.traits = s.traits.concat(s.hidden); s.hidden = []; s.food = 0; s.done = false; s.bit = false; s.cut = false; s.dug = false; s.gave = false; s.sick = false; });
         P.start = { bag: P.bag, hunt: 0, hurt: 0, starve: 0, dead: 0 };
         if (P.food) { sum += P.food.f; ms.dis.push(P.food); }
       });
@@ -432,7 +432,7 @@
         text += "，取得 " + got + " 塊肉";
         if (!venom) { ms.scrap += V.bs - got + EV.left; text += "，留下 " + (V.bs - got + EV.left) + " 塊殘骸"; }
       }
-      if (venom) { s.done = true; text += "，中毒，本回合不能再獵捕"; }
+      if (venom) { s.done = true; s.sick = true; text += "，中毒，本回合不能再獵捕"; }
       if (V.pop <= 0) { this.extinct(room, vpid, V); text += "。對方滅絕"; }
       if (this.share(ms, pid, s, "bank")) text += "，分給鄰居 1 份";
       this.say(room, text);
@@ -452,18 +452,21 @@
       ms.step = "end"; ms.turn = null;
       ms.order.forEach(function (pid) {
         var P = ms.P[pid], st = P.start || (P.start = { bag: P.bag, hunt: 0, hurt: 0, starve: 0, dead: 0 });
+        st.sp = []; // 每個物種這回合怎麼了（給結算畫面用，都是進食時大家已經看得到的資訊）
         P.sp.slice().forEach(function (s) {
+          var row = { id: s.id, bs: s.bs, from: s.pop, to: s.pop, t: s.traits.map(function (x) { return x.t; }), why: "full" };
+          st.sp.push(row);
           if (s.food < s.pop) {
             var to = has(s, "hardy") ? s.pop : s.food;
-            st.starve += s.pop - to; s.pop = to;
+            st.starve += s.pop - to; s.pop = to; row.to = to; row.why = to <= 0 ? "dead" : to < row.from ? "starve" : "hardy";
             if (s.pop <= 0) return self.extinct(room, pid, s);
-          } else if (has(s, "fertile") && s.pop < EV.maxStat) s.pop++;
-          P.bag += s.food; s.food = 0; s.done = false; s.cut = false;
+          } else if (has(s, "fertile") && s.pop < EV.maxStat) { s.pop++; row.to = s.pop; row.why = "fertile"; }
+          P.bag += s.food; s.food = 0; s.done = false; s.cut = false; s.sick = false;
         });
         if (!P.sp.length) P.sp.push(self.newSp(ms));
       });
       // 這回合的結果，下一回合選食物卡時給大家看
-      ms.report = ms.order.map(function (pid) { var P = ms.P[pid], st = P.start; return { pid: pid, ate: P.bag - st.bag, hunt: st.hunt, hurt: st.hurt, starve: st.starve, dead: st.dead }; });
+      ms.report = ms.order.map(function (pid) { var P = ms.P[pid], st = P.start; return { pid: pid, ate: P.bag - st.bag, hunt: st.hunt, hurt: st.hurt, starve: st.starve, dead: st.dead, sp: st.sp }; });
       room.addLog("第 " + ms.round + " 回合結束：" + ms.report.map(function (r) { return self.nm(ms, r.pid) + (r.dead ? " 有 " + r.dead + " 個物種滅絕" : r.starve ? " 餓死 " + r.starve + " 個族群" : " 平安"); }).join("、"));
       if (ms.lastRound) return this.endGame(room);
       ms.first = this.nextFirst(ms);
@@ -681,24 +684,29 @@
         var P = ms.P[o], open = o === pid || ms.step === "over", cover = !open && ms.step === "play" && ms.snap && ms.snap[o];
         players[o] = {
           name: self.nm(ms, o), bot: isBot(o), bag: open ? P.bag : null, hand: cover ? null : P.hand.length, chose: !!P.food, done: !!P.done, auto: o === pid && !!P.auto, score: open ? self.score(ms, o) : null,
-          sp: (cover || P.sp).map(function (s) { return { id: s.id, bs: s.bs, pop: s.pop, food: s.food, fat: s.fat, done: !!s.done, dug: !!s.dug, traits: s.traits, hidden: o === pid ? s.hidden : s.hidden.map(function () { return { id: "?", t: "?" }; }), eat: ms.step === "feed" && ms.turn === o && self.canEat(ms, o, s) }; }),
+          sp: (cover || P.sp).map(function (s) { return { id: s.id, bs: s.bs, pop: s.pop, food: s.food, fat: s.fat, done: !!s.done, sick: !!s.sick, dug: !!s.dug, traits: s.traits, hidden: o === pid ? s.hidden : s.hidden.map(function () { return { id: "?", t: "?" }; }), eat: ms.step === "feed" && ms.turn === o && self.canEat(ms, o, s) }; }),
         };
       });
-      var me = ms.P[pid], need = 0;
+      var me = ms.P[pid], need = 0, together = ms.step === "play" && ms.snap; // together：一起出牌中，別人的東西都用出牌前的樣子
+      // 別人這回合吃到幾份不下發（加起來就是他的分數），結束後才給
+      var report = ms.step === "food" || ms.step === "over" ? ms.report || null : null;
+      if (report && ms.step !== "over") report = report.map(function (r) { return r.pid === pid ? r : Object.assign({}, r, { ate: null }); });
       if (ms.step === "feed") ms.order.forEach(function (o) { ms.P[o].sp.forEach(function (s) { if (self.eatsPlant(s)) need += Math.max(0, s.pop - s.food); }); });
       var v = {
-        kind: "evolution", step: ms.step, order: ms.order, first: ms.order[ms.first], turn: ms.turn, turns: !!ms.turns, round: ms.round, lastRound: ms.lastRound, left: this.roundsLeft(ms), hole: ms.hole, scrap: ms.scrap || 0, need: need,
+        kind: "evolution", step: ms.step, order: ms.order, first: ms.order[ms.first], turn: ms.turn, turns: !!ms.turns, round: ms.round, lastRound: ms.lastRound, left: this.roundsLeft(ms, together), hole: ms.hole, scrap: ms.scrap || 0, need: need,
         players: players, hand: me ? me.hand : [], myFood: me && me.food ? me.food : null, traits: EV_TRAITS, kinds: EV_KIND, maxTraits: ms.maxTraits, deckN: ms.deck.length,
-        foodCards: ms.step === "feed" || ms.step === "over" ? ms.foodCards || [] : null, report: ms.step === "food" || ms.step === "over" ? ms.report || null : null, names: ms.names, bots: ms.botNames,
+        foodCards: ms.step === "feed" || ms.step === "over" ? ms.foodCards || [] : null, report: report, names: ms.names, bots: ms.botNames,
         last: ms.last, final: ms.final || null, progress: ms.lastRound ? "最後一回合" : "第 " + ms.round + " 回合",
       };
       if (me && ms.step === "play" && ms.back) v.moved = JSON.parse(ms.back[pid]).hand.length !== me.hand.length; // 出過牌才能全部重來
       if (me && (ms.step === "food" || ms.step === "play")) {
         // 我的哪些物種，現在檯面上的肉食動物抓得到
-        var g = this.look(ms, pid);
+        // 別人的手牌張數在一起出牌時不下發，所以判斷「智力丟得起幾張牌」也用出牌前的張數，提醒才不會跟著別人出牌改變
+        var g = this.look(ms, pid), cards = {};
+        ms.order.forEach(function (o) { cards[o] = together && ms.back && ms.back[o] ? JSON.parse(ms.back[o]).hand.length : g.P[o].hand.length; });
         v.risk = {};
         g.P[pid].sp.forEach(function (s) {
-          var by = ms.order.filter(function (o) { return o !== pid && g.P[o].sp.some(function (h) { var k = self.needIgnore(g, o, h, pid, s); return k && k.pay <= g.P[o].hand.length; }); });
+          var by = ms.order.filter(function (o) { return o !== pid && g.P[o].sp.some(function (h) { var k = self.needIgnore(g, o, h, pid, s); return k && k.pay <= cards[o]; }); });
           if (by.length) v.risk[s.id] = by;
         });
       }

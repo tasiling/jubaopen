@@ -63,9 +63,9 @@ window.MK_HALL = (function () {
     });
   }
   // ── 房間 ──
-  function cover(m, cls) {
-    var g = C.MODES[m].group;
-    return '<span class="hl-cov g-' + g + " " + (cls || "") + (COVERS.indexOf(m) >= 0 ? " pic" : "") + '">' + (COVERS.indexOf(m) >= 0 ? '<img src="hall/covers/' + m + ".webp?v=@@HALL_V@@" + '" alt="" loading="lazy" draggable="false">' : '<span class="gicon">' + C.GI(m) + "</span>") + "</span>";
+  function cover(m, small) { // 遊戲封面：遊戲櫃用小圖，現在要玩用大圖；還沒有封面的新遊戲先用圖示
+    var g = C.MODES[m].group, has = COVERS.indexOf(m) >= 0;
+    return '<span class="hl-cov g-' + g + (has ? " pic" : "") + '">' + (has ? '<img src="hall/covers/' + m + (small ? "-s" : "") + ".webp?v=@@HALL_V@@" + '" alt="" loading="' + (small ? "lazy" : "eager") + '" draggable="false">' : '<span class="gicon">' + C.GI(m) + "</span>") + "</span>";
   }
   function people(S, o) {
     var w = S.wishes || {}, n = S.players.length, bots = o.bots, all = Math.min(8, Math.max(4, Math.ceil((n + bots) / 4) * 4)), h = "", i; // all：手機上畫到第幾格；電腦版八格都畫
@@ -87,7 +87,7 @@ window.MK_HALL = (function () {
     h += '<p class="hl-hint">' + (o.isHost ? "點一款遊戲就換成那一款。" : "點一款遊戲，房主會看到你想玩。") + "</p>";
     h += '<div class="games" id="hlGames">' + (list.length ? list.map(function (m) {
       var who = S.players.filter(function (p) { return w[p.id] === m; }), on = m === o.shown;
-      return '<button class="gcard g-' + C.MODES[m].group + (on ? " on" : "") + (w[S.me] === m ? " wished" : "") + (who.length ? " has-wish" : "") + '" data-a="pickGame" data-v="' + m + '">' + cover(m) + "<b>" + C.MODES[m].name + "</b><small>" + C.tags(m).map(function (x) { return x.replace(/^(?:🎤|🎵) /, ""); }).join("・") + "</small>" + (on ? '<i class="now-badge">現在</i>' : "") + (who.length ? '<i class="wish-badge">' + who.map(function (p) { return p.id === S.me ? "你" : esc(p.name); }).join("、") + "想玩</i>" : "") + "</button>";
+      return '<button class="gcard g-' + C.MODES[m].group + (on ? " on" : "") + (w[S.me] === m ? " wished" : "") + (who.length ? " has-wish" : "") + '" data-a="pickGame" data-v="' + m + '">' + cover(m, true) + "<b>" + C.MODES[m].name + "</b><small>" + C.tags(m).map(function (x) { return x.replace(/^(?:🎤|🎵) /, ""); }).join("・") + "</small>" + (on ? '<i class="now-badge">現在</i>' : "") + (who.length ? '<i class="wish-badge">' + who.map(function (p) { return p.id === S.me ? "你" : esc(p.name); }).join("、") + "想玩</i>" : "") + "</button>";
     }).join("") : '<p class="hl-none">沒有名稱包含「' + esc(st.q.trim()) + "」的遊戲。</p>") + "</div></div>";
     return h;
   }
