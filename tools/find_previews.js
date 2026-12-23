@@ -2,7 +2,7 @@
 // 補好的歌一開房就能用，不用等房主的手機一首一首查（iPhone 查 Apple 還會被轉去「音樂」App）。
 //
 // 不會自動執行：加歌時由幫忙加歌的人（Claude）順手跑一次（要先 npm install --no-save opencc-js@1.0.5；走代理時加 NODE_USE_ENV_PROXY=1）。
-// 卡拉OK、純伴奏、鋼琴、音樂盒、混音、加速版不採用（COVER）；跑完仍要核對對到的歌手是不是原唱。比對規則直接用遊戲的 src/host.js，兩邊一定一樣。
+// 卡拉OK、純伴奏、鋼琴、音樂盒、混音、加速版不採用（src/host.js 的 mkIsCover）；跑完仍要核對對到的歌手是不是原唱。比對規則直接用遊戲的 src/host.js，兩邊一定一樣。
 // 用法：node tools/find_previews.js --out found.json [--base https://itunes.apple.com] [--gap 3300] [--max 0] [--prefix 試聽網址的開頭，測試用]
 //       node tools/find_previews.js --apply found.json      把查到的結果併進 data/previews.json
 const fs = require("fs"), path = require("path"), vm = require("vm");
@@ -26,9 +26,6 @@ const BASE = arg("base", "https://itunes.apple.com").replace(/\/$/, ""), GAP = N
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const DESK = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15";
 const PHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1";
-// 不是原唱原版：歌名或歌手寫明是卡拉OK、伴奏、音樂盒；括號裡寫鋼琴版、混音、加速
-const COVER = /カラオケ|karaoke|原曲歌手|オリジナル(歌手|アーティスト)|originally performed|オルゴール|orgel|music box|八音盒|歌っちゃ王|relaxing piano|純音樂|纯音乐|伴奏|off vocal|instrumental|[(（[【][^)）\]】]*(piano|ピアノ|鋼琴|钢琴|remix|sped up|slowed)/i;
-const real = (d) => Object.assign(d, { results: (d.results || []).filter((r) => !COVER.test((r.trackName || "") + " " + (r.artistName || "")) && !/ピアノ|piano|鋼琴|钢琴/i.test(r.artistName || "") && !/カラオケ|karaoke|オルゴール|八音盒|ピアノ/i.test(r.collectionName || "")) });
 let last = 0, blocked = 0, asked = 0;
 async function slow() { const w = last + GAP - Date.now(); if (w > 0) await sleep(w); last = Date.now(); asked++; }
 
@@ -48,7 +45,7 @@ function loadHost() {
     for (let t = 0; ; t++) {
       await slow();
       const r = await fetch(url, { headers: { "User-Agent": DESK } }).catch((e) => ({ ok: false, status: String(e.message) }));
-      if (r.ok) { blocked = 0; return real(JSON.parse((await r.text()).replace(/^\s*[\w$]*\(/, "").replace(/\);?\s*$/, ""))); } // 有沒有包成 JSONP 都可以
+      if (r.ok) { blocked = 0; return JSON.parse((await r.text()).replace(/^\s*[\w$]*\(/, "").replace(/\);?\s*$/, "")); } // 有沒有包成 JSONP 都可以
       if (t >= 2) { blocked++; throw new Error("Apple 回應 " + r.status); }
       await sleep(GAP * 15 * (t + 1)); // 查太快：等久一點再試
     }

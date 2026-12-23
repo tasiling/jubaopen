@@ -41,7 +41,7 @@ with sync_playwright() as pw:
     check(wait_for(lambda: lib(a)["amState"].get("薛之謙", {}).get("st") == "ok"), "iPhone 當房主：查得到歌手的歌")
     check(wait_for(lambda: lib(a)["count"] >= 30, 3000), "一次補進來很多首，不用一首一首等（%s 首）" % lib(a)["count"])
     bank = NOLINK["songs"]
-    want = ["v3_" + x["k"] for x in bank if x["a"] == "薛之謙" and x["t"] in ("蘇黎世的從前", "你過得好嗎", "深深愛過你", "伏筆", "情書", "媚人") and not x.get("p")]
+    want = ["v4_" + x["k"] for x in bank if x["a"] == "薛之謙" and x["t"] in ("蘇黎世的從前", "你過得好嗎", "深深愛過你", "伏筆", "情書", "媚人") and not x.get("p")]
     saved = get("/previews.json") or {}
     got = sum(1 for k in want if "/preview/" in str(saved.get(k)))
     check(want and got == len(want), "整批查到的歌直接補給歌單裡還沒有試聽的歌，並存起來（%d／%d）" % (got, len(want)))

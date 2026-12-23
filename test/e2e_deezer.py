@@ -9,10 +9,13 @@ def check(c, label):
     if not c: fails.append(label)
 
 urllib.request.urlopen(BASE + "/_reset")
-bank = json.load(open("/tmp/mk2dist/bank.json"))["songs"]
+NOLINK = json.load(urllib.request.urlopen(BASE + "/bank.json"))  # 補充歌單當成還沒有 Apple 連結（實際上都查好了）
+for _x in NOLINK["songs"]:
+    if "q" in _x: _x.pop("p", None); _x.pop("r", None)
+bank = NOLINK["songs"]
 dy = [s for s in bank if s["c"] == "zh" and "dy" in s.get("g", "").split(",") and not s.get("p")]
 for i, s in enumerate(dy):
-    req = urllib.request.Request(BASE + "/previews/v3_" + s["k"] + ".json", data=json.dumps(json.dumps({"dz": str(700 + i), "a": ""})).encode(), method="PUT")
+    req = urllib.request.Request(BASE + "/previews/v4_" + s["k"] + ".json", data=json.dumps(json.dumps({"dz": str(700 + i), "a": ""})).encode(), method="PUT")
     urllib.request.urlopen(req)
 print("預先放了", len(dy), "首 Deezer 的歌")
 
@@ -23,6 +26,7 @@ with sync_playwright() as pw:
         p = br.new_context(viewport={"width": 390, "height": 844}).new_page()
         p.on("pageerror", lambda e: errs.append(str(e)))
         p.on("request", lambda r: reqs[tag].append(r.url))
+        p.route("**/bank.json*", lambda r: r.fulfill(json=NOLINK))
         p.goto(BASE)
         return p
     a, b = page("a"), page("b")

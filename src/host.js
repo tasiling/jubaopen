@@ -111,9 +111,8 @@ MKHost.prototype.loadBank = function () {
         if (!x.p || gone) {
           s.search = { kw: x.q || "", redo: gone };
           if (x.st) s.store = x.st;
-          var c = cached[(gone ? "r1_" : "v3_") + x.k];
-          if (typeof c !== "string" && typeof cached["v2_" + x.k] === "string" && cached["v2_" + x.k] !== "nf2") c = cached["v2_" + x.k];
-          if (typeof c !== "string" && typeof cached[x.k] === "string" && cached[x.k] !== "none") c = cached[x.k];
+          // 代號 v4_、r2_：不收卡拉OK 和鋼琴版的規則查到的；更早的（v3_、r1_…）不再使用
+          var c = cached[(gone ? "r2_" : "v4_") + x.k];
           if (typeof c === "string") {
             if (c === "nf3") s.search.failed = true;
             else { try { c = JSON.parse(c); s.preview = c.dz ? "dz:" + c.dz : c.u; s.art = c.a || ""; } catch (e) {} }
@@ -309,6 +308,14 @@ function mkResolveAudio(url) {
 // 歌手在 Apple、Deezer 上只寫英文名的：知道英文名，才分得出是本人還是同名的別首歌
 var MK_ALSO = { "薛之謙": ["Joker Xue", "Jacky Xue"] };
 var MK_STORES = { zh: ["TW", "CN"], tw: ["TW"], yue: ["HK", "TW"], jp: ["TW", "JP"], kr: ["TW", "KR"], en: ["TW", "US"], ot: ["TW", "US"] };
+// 不是原唱原版的不採用：卡拉OK、純伴奏、鋼琴版、音樂盒、水晶音樂、混音、加速版、好幾首連唱的組曲。歌名本來就有這些字的歌不算
+var MK_COVER = /カラオケ|karaoke|原曲歌手|オリジナル(歌手|アーティスト)|originally performed|オルゴール|orgel|music box|八音盒|歌っちゃ王|純音樂|纯音乐|伴奏|伴唱|off vocal|instrumental|medley|メドレー|串燒|(\s\/\s[^\/]+){3,}|[(（[【][^)）\]】]*(piano|ピアノ|鋼琴|钢琴|remix|sped up|slowed)/i;
+var MK_COVER_WHO = /クリスタルメロディー|crystal mel|α波|アルファ波|リラクシング|relaxing|ピアノ|piano|鋼琴|钢琴|オルゴール|orgel|music box|八音盒|karaoke|カラオケ/i;
+function mkIsCover(r, s) {
+  if (MK_COVER.test(r.trackName || "") && !MK_COVER.test([s.title].concat(s.alts || []).join(" "))) return true;
+  if (MK_COVER_WHO.test(s.artist || "")) return false;
+  return MK_COVER_WHO.test(r.artistName || "") || MK_COVER.test(r.artistName || "") || /カラオケ|karaoke|オルゴール|music box|八音盒|ピアノ|piano collection|鋼琴純音樂|鋼琴搖籃曲/i.test(r.collectionName || "");
+}
 MKHost.prototype.findPreview = function (s) {
   return Promise.all([mkLoadS2T(), mkLoadT2S()]).then(function (cv) {
     var s2t = cv[0] || function (x) { return x; }, t2s = cv[1] || function (x) { return x; };
@@ -324,6 +331,7 @@ MKHost.prototype.findPreview = function (s) {
     stores = stores.slice(0, 2);
     var q = s.title + " " + (s.search.kw || String(s.artist).split(/[、&,]/)[0]);
     function score(r) {
+      if (mkIsCover(r, s)) return 0;
       var tn = L(r.trackName);
       if (!want.some(function (w) { return tn.indexOf(w) >= 0 || (tn.length >= 2 && w.indexOf(tn) >= 0); })) return 0;
       var who = L(r.artistName) + "|" + L(r.collectionName);
@@ -363,7 +371,7 @@ MKHost.prototype.findPreview = function (s) {
 };
 MKHost.prototype.saveFound = function (s, found) {
   s.preview = found.dz ? "dz:" + found.dz : found.u; s.art = found.a;
-  this.fb.put("previews/" + (s.search.redo ? "r1_" : "v3_") + s.id, JSON.stringify(found.dz ? { dz: found.dz, a: found.a } : { u: found.u, a: found.a })).catch(function () {});
+  this.fb.put("previews/" + (s.search.redo ? "r2_" : "v4_") + s.id, JSON.stringify(found.dz ? { dz: found.dz, a: found.a } : { u: found.u, a: found.a })).catch(function () {});
 };
 MKHost.prototype.resolvePreviews = function (list) {
   var self = this;
@@ -392,7 +400,7 @@ MKHost.prototype.resolvePreviews = function (list) {
         s.search.failed = "net"; st.err++; st.lastErr = found.err;
       } else {
         s.search.failed = true; st.nf++;
-        self.fb.put("previews/" + (s.search.redo ? "r1_" : "v3_") + s.id, "nf3").catch(function () {});
+        self.fb.put("previews/" + (s.search.redo ? "r2_" : "v4_") + s.id, "nf3").catch(function () {});
       }
       var info = self.room && self.room.libInfo;
       if (info) {

@@ -61,6 +61,17 @@ async () => {
   calls.length = 0;
   reply = (u) => isDz(u) ? { data: [{ id: 42, title: "七彩的微風", artist: { name: "真珠美人魚" }, album: { title: "真珠美人魚 中文版", cover_medium: "c" }, preview: "p" }] } : { results: [] };
   out.dz = { r: await h.findPreview(song("七彩的微風", "真珠美人魚", "zh", { search: { kw: "真珠美人魚" } })), calls: calls.slice() };
+  // 卡拉OK、鋼琴版、音樂盒、混音：不採用；同一批裡有原唱就用原唱。歌名、歌手本來就有這些字的不受影響
+  const bad = [["はいよろこんで (原曲歌手:こっちのけんと)", "歌っちゃ王", "はいよろこんで(ガイド無しカラオケ)"], ["BADモード (Piano Ver.)", "鋼琴迴聲", "宇多田ヒカル - ピアノで聴きたい"], ["夜空ノムコウ", "リラクシング・ピアノ", "リラクシング・ピアノ〜SMAPコレクション"], ["夜空ノムコウ (オルゴール)", "Relaxing Orgel", "SMAP精選集"], ["夜空ノムコウ (Instrumental)", "SMAP", "x"], ["夜空ノムコウ (Night Remix)", "SMAP", "x"], ["夜空ノムコウ [Karaoke]", "SMAP", "x"], ["Hero", "クリスタルメロディー", "Crystal Merody 安室奈美恵 作品集Ⅱ"], ["一個紅蛋 / 孤女的願望 / 人客的要求 / 水車姑娘 (Live)", "江蕙", "初登場 (Live)"]];
+  const asSong = (b) => ({ trackName: b[0], artistName: b[1], collectionName: b[2], previewUrl: "u-cover" });
+  out.cover = [];
+  for (const b of bad) { const t = b[0].split(" ")[0]; reply = (u) => isDz(u) ? { data: [{ id: 9, title: b[0], artist: { name: b[1] }, album: { title: b[2] }, preview: "p" }] } : { results: [asSong(b)] }; mkAppleReset(); out.cover.push(await h.findPreview(song(t, t === "一個紅蛋" ? "江蕙" : t === "Hero" ? "安室奈美恵" : t[0] === "B" ? "宇多田ヒカル" : t[0] === "は" ? "こっちのけんと" : "SMAP", "jp"))); }
+  reply = (u) => isDz(u) ? { data: [] } : { results: [asSong(bad[4]), { trackName: "夜空ノムコウ", artistName: "SMAP", collectionName: "x", previewUrl: "u-real" }] };
+  out.coverskip = await h.findPreview(song("夜空ノムコウ", "SMAP", "jp"));
+  reply = (u) => isDz(u) ? { data: [] } : { results: [{ trackName: "Ignition (Remix)", artistName: "Someone", collectionName: "x", previewUrl: "u-own" }] };
+  out.owntitle = await h.findPreview(song("Ignition (Remix)", "Someone", "en"));
+  reply = (u) => isDz(u) ? { data: [] } : { results: [{ trackName: "The Truth That You Leave", artistName: "Pianoboy", collectionName: "x", previewUrl: "u-pb" }] };
+  out.ownartist = await h.findPreview(song("The Truth That You Leave", "Pianoboy", "en"));
   // Apple 有就不用 Deezer
   reply = (u) => isDz(u) ? { data: [{ id: 43, title: "飛鳥和蟬", artist: { name: "任然" }, album: {}, preview: "p" }] } : { results: [{ trackName: "飛鳥和蟬", artistName: "任然", previewUrl: "u-apple" }] };
   out.applefirst = { r: await h.findPreview(song("飛鳥和蟬", "任然", "zh")) };
@@ -115,5 +126,8 @@ check(o["halferr"]["r"] and o["halferr"]["r"].get("err", "").startswith("Apple")
 check(o["bothnf"]["r"] is None, "兩邊都沒有才算找不到")
 check(o["resolve"]["u1"].startswith("https://x/p.mp3") and o["resolve"]["same"] and o["resolve"]["n"] == 1, "Deezer 連結會暫存、不重複抓")
 check(o["resolve"]["plain"] == "https://a/b.m4a", "一般的試聽連結照原樣播放")
+check(len(o["cover"]) == 9 and all(x is None for x in o["cover"]), "卡拉OK、鋼琴版、音樂盒、伴奏、混音、組曲都不採用（Apple 和 Deezer）")
+check(o["coverskip"] and o["coverskip"]["u"] == "u-real", "伴奏版排在前面也會略過，用原唱")
+check(o["owntitle"] and o["owntitle"]["u"] == "u-own" and o["ownartist"] and o["ownartist"]["u"] == "u-pb", "歌名或歌手本來就有這些字：照常採用")
 print("頁面錯誤：", errs or "沒有")
 sys.exit(1 if fails or errs else 0)
