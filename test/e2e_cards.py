@@ -73,7 +73,7 @@ with sync_playwright() as pw:
     for i in range(10):
         if not wait_for(lambda: any(p.locator("[data-a=unoDraw], [data-a=unoPass]").count() for p in ps), 5000): break
         t = [p for p in ps if p.locator("[data-a=unoDraw], [data-a=unoPass]").count()][0]
-        before = t.inner_text(".uno-hand")
+        before = t.inner_html(".uno-hand") # 功能牌是圖案，比對文字看不出變化
         if "累積" in t.inner_text(".head"):
             seen_stack = True
             check("抽取 " in t.inner_text("[data-a=unoDraw]") and "請疊加或抽取" in t.inner_text(".head"), "UNO：被 +2 時出現「抽 N 張」按鈕")
@@ -86,7 +86,7 @@ with sync_playwright() as pw:
         else:
             t.click("[data-a=unoDraw]")
             if t.locator("[data-a=unoPass]").count(): t.click("[data-a=unoPass]")
-        check(wait_for(lambda: not t.locator("[data-a=unoDraw], [data-a=unoPass]").count() or t.inner_text(".uno-hand") != before, 5000), f"UNO：第 {i + 1} 手出牌或抽牌後換人")
+        check(wait_for(lambda: not t.locator("[data-a=unoDraw], [data-a=unoPass]").count() or t.inner_html(".uno-hand") != before, 5000), f"UNO：第 {i + 1} 手出牌或抽牌後換人")
         time.sleep(0.4)
     print("（這次對局" + ("有" if seen_stack else "沒有") + "出現疊加）")
     a.screenshot(path=SHOTS + "uno_table.png", full_page=True)
