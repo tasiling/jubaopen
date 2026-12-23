@@ -30,7 +30,7 @@ with sync_playwright() as pw:
     a.click(".hl-chg"); check(a.locator(".hl-avs button").count() == 57, "選頭像：57 個玩家頭像")
     check(a.locator(".hl-chips button").count() == 8, "選頭像：全部加上七款遊戲的分類")
     a.click('.hl-chips [data-v=quacks]'); check(a.locator(".hl-avs button").count() == 6, "分類：古堡庸醫六個")
-    a.click('.hl-avs [data-v=qk-owl]'); check("qk-owl" in a.locator(".hl-big .f").get_attribute("src"), "點一下先放大看"); a.click(".hl-pf .hb-red")
+    a.click('.hl-avs [data-v=qk-owl]'); check("qk-owl" in a.locator(".hl-big .f").get_attribute("src"), "點一下先放大看"); a.click(".hl-pf .hl-red")
     check(a.locator(".hl-pick").count() == 0 and "qk-owl" in a.locator(".hl-mine .f").get_attribute("src") and a.evaluate("localStorage.mk_av") == "qk-owl", "使用這個頭像：首頁換掉，下次打開還在")
     a.click(".hl-chg"); a.click('.hl-avs [data-v=ab-2]'); a.click(".hl-pick > .hl-x"); check("qk-owl" in a.locator(".hl-mine .f").get_attribute("src"), "按關閉就不換")
     a.fill("#name", "全零"); a.click(".hl-chg"); a.click(".hl-pick > .hl-x"); check(a.input_value("#name") == "全零", "開關選頭像，打好的暱稱還在")
@@ -38,13 +38,13 @@ with sync_playwright() as pw:
     a.click("[data-a=create]"); a.wait_for_selector(".lobby-code"); code = a.inner_text(".lobby-code").strip()
     check(av(a, "全零") == "qk-owl", "開房後帶著選好的頭像")
     a.click(".hl-inv"); check(until(lambda: "?room=" + code in a.evaluate("navigator.clipboard.readText()")), "複製邀請：有房號和網址")
-    b = page("qk-owl", url="/?room=" + code); check("加入房間 " + code in b.inner_text(".hl-door .hb-red"), "點邀請網址：直接顯示加入這一間")
-    b.fill("#name", "弟弟"); b.click(".hl-door .hb-red"); b.wait_for_selector(".lobby-code")
+    b = page("qk-owl", url="/?room=" + code); check("加入房間 " + code in b.inner_text(".hl-door .hl-red"), "點邀請網址：直接顯示加入這一間")
+    b.fill("#name", "弟弟"); b.click(".hl-door .hl-red"); b.wait_for_selector(".lobby-code")
     until(lambda: a.locator(".list-pl").count() == 2); bv = av(b, "弟弟")
     check(bv != "qk-owl" and bv.startswith("qk-"), "同一個頭像已經有人用：先換成同一款遊戲的另一個（%s）" % bv)
     check(until(lambda: "已經選了你原本的頭像" in b.inner_text("#toast"), 4000), "並告訴他為什麼換了"); check("room=" not in b.url, "加入後網址不再帶房號")
     b.click(".list-pl.me"); b.wait_for_selector(".hl-pick"); no = b.locator('.hl-avs [data-v=qk-owl]'); check(no.is_disabled() and "全零" in no.inner_text(), "選頭像：別人選走的不能選，寫著誰選的")
-    b.click('.hl-avs [data-v=mq-6]'); b.click(".hl-pf .hb-red"); check(until(lambda: av(a, "弟弟") == "mq-6" and av(b, "弟弟") == "mq-6"), "房間裡換頭像，大家都看得到")
+    b.click('.hl-avs [data-v=mq-6]'); b.click(".hl-pf .hl-red"); check(until(lambda: av(a, "弟弟") == "mq-6" and av(b, "弟弟") == "mq-6"), "房間裡換頭像，大家都看得到")
     c = page("sp-3"); c.fill("#name", "妹妹"); c.fill("#room", code); c.click("[data-a=join]"); c.wait_for_selector(".lobby-code")
     # 遊戲櫃：搜尋、許願
     b.click('.hl-nav [data-v=shelf]'); b.fill("#gq", "情"); check(until(lambda: b.locator(".gcard").count() == 2) and "情書" in b.inner_text(".games") and "傳情畫意" in b.inner_text(".games"), "搜尋「情」：跨分類找到情書、傳情畫意")
@@ -52,11 +52,11 @@ with sync_playwright() as pw:
     b.click("[data-a=lobbyTab][data-v=cards]"); check(b.input_value("#gq") == "" and b.locator(".gcard").count() == 19, "按分類就清掉搜尋"); b.click("[data-a=pickGame][data-v=splendor]")
     check(until(lambda: "想玩璀璨寶石" in a.inner_text(".hl-slots")), "弟弟許願，房主在他的頭像下面看得到")
     a.click('.list-pl:has(.nm:text-is("弟弟"))'); a.wait_for_selector(".hl-menu"); check("想玩「璀璨寶石」" in a.inner_text(".hl-menu") and a.locator(".hl-menu [data-a=kick]").count() == 1, "點玩家：小選單有他想玩的遊戲和移除")
-    a.click(".hl-menu .hb-red"); check(until(lambda: "璀璨寶石" in c.inner_text(".now-name")) and a.locator(".hl-menu").count() == 0, "換成這款：大家一起換成璀璨寶石")
+    a.click(".hl-menu .hl-red"); check(until(lambda: "璀璨寶石" in c.inner_text(".now-name")) and a.locator(".hl-menu").count() == 0, "換成這款：大家一起換成璀璨寶石")
     b.click('.hl-nav [data-v=room]'); b.click('.list-pl:has(.nm:text-is("妹妹"))', timeout=1500, no_wait_after=True) if b.locator('button.list-pl:has(.nm:text-is("妹妹"))').count() else None; check(b.locator(".hl-menu").count() == 0, "不是房主，沒有移除別人的選單")
     a.click('.hl-nav [data-v=rules]'); check(a.locator(".rules-card .steps li").first.is_visible() and not a.locator(".hl-lm").is_visible(), "規則：獨立一頁"); a.click('.hl-nav [data-v=room]')
     # 設定
-    a.click("[data-a='hl.set']"); a.click("[data-a=setBots][data-v='1']"); check(until(lambda: "電腦玩家 1 位" in b.inner_text(".setting-sum")) and until(lambda: a.locator(".hl-bot").count() == 1), "遊戲設定：加一位電腦，座位上出現機器人"); a.click(".hl-df .hb-red"); check(not a.locator(".hl-set").is_visible(), "完成：關掉設定")
+    a.click("[data-a='hl.set']"); a.click("[data-a=setBots][data-v='1']"); check(until(lambda: "電腦玩家 1 位" in b.inner_text(".setting-sum")) and until(lambda: a.locator(".hl-bot").count() == 1), "遊戲設定：加一位電腦，座位上出現機器人"); a.click(".hl-df .hl-red"); check(not a.locator(".hl-set").is_visible(), "完成：關掉設定")
     # 重新整理還是同一個頭像
     c.evaluate("localStorage.setItem('mk_av','az-0')"); c.reload(); c.wait_for_selector(".lobby-code"); check(av(c, "妹妹") == "sp-3", "重新整理回到房間，頭像不變")
     # 帶進遊戲
@@ -72,15 +72,15 @@ with sync_playwright() as pw:
     check(a.locator(".hl-home").count() == 1, "離開房間回到首頁")
     # 移除玩家
     h, g = (b, c) if b.locator("[data-a=start]").count() else (c, b); h.click(".list-pl:not(.me)"); h.click(".hl-menu [data-a=kick]"); check(until(lambda: g.locator(".hl-home").count() == 1) and h.locator(".list-pl").count() == 1, "移除玩家：他回到首頁")
-    d = page(url="/?room=0001"); d.fill("#name", "路人"); d.click(".hl-door .hb-red"); check(until(lambda: "找不到這個房間" in d.inner_text("#toast")) and until(lambda: d.locator("#room").is_visible()), "邀請的房間不在了：說明原因，並可以改填房號")
+    d = page(url="/?room=0001"); d.fill("#name", "路人"); d.click(".hl-door .hl-red"); check(until(lambda: "找不到這個房間" in d.inner_text("#toast")) and until(lambda: d.locator("#room").is_visible()), "邀請的房間不在了：說明原因，並可以改填房號")
     # 八個人：手機放得下，全部頭像都不同
     for p in (a, b, c, d): p.close()
     ps = [page("ab-0") for _ in range(8)]; ps[0].fill("#name", "玩家1"); ps[0].click("[data-a=create]"); ps[0].wait_for_selector(".lobby-code"); code = ps[0].inner_text(".lobby-code").strip()
     for i, p in enumerate(ps[1:]): p.fill("#name", ["WWWWWWWWWWWW", "十二個字的暱稱看看會不會", "玩家4", "玩家5", "玩家6", "玩家7", "玩家8"][i]); p.fill("#room", code); p.click("[data-a=join]"); p.wait_for_selector(".lobby-code")
     until(lambda: ps[0].locator(".list-pl").count() == 8); av8 = ps[0].evaluate("() => MK_UI.S().players.map(p => p.av)"); check(len(set(av8)) == 8, "八個人都想要同一個頭像：分到八個不同的 " + str(av8))
-    OVER = "() => { const W = innerWidth, o = []; document.querySelectorAll('.hl *').forEach(e => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); if (r.width && c.visibility !== 'hidden' && !e.closest('.hl-chips,.hl-signs,svg,.sr-only') && (r.right > W + 1 || r.left < -1)) o.push(e.className + ' ' + Math.round(r.left) + '~' + Math.round(r.right)); }); return [document.documentElement.scrollWidth > W + 1, o.slice(0, 5)]; }"
-    SMALL = "() => [...document.querySelectorAll('.hl button, .hl a')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.height && (r.width < 43.5 || r.height < 43.5) && !e.closest('.shut'); }).map(e => (e.className || e.dataset.a) + ' ' + Math.round(e.getBoundingClientRect().width) + '×' + Math.round(e.getBoundingClientRect().height)).slice(0, 6)"
-    TINY = "() => { const o = new Set(), w = document.createTreeWalker(document.querySelector('.hl'), 4); let n; while ((n = w.nextNode())) { const e = n.parentElement; if (n.textContent.trim() && e.getClientRects().length && !e.closest('.sr-only,svg') && parseFloat(getComputedStyle(e).fontSize) < 13) o.add(n.textContent.trim().slice(0, 12) + ' ' + getComputedStyle(e).fontSize); } return [...o].slice(0, 6); }"
+    OVER = "() => { const W = innerWidth, o = []; document.querySelectorAll('.hall *').forEach(e => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); if (r.width && c.visibility !== 'hidden' && !e.closest('.hl-chips,.hl-signs,svg,.sr-only') && (r.right > W + 1 || r.left < -1)) o.push(e.className + ' ' + Math.round(r.left) + '~' + Math.round(r.right)); }); return [document.documentElement.scrollWidth > W + 1, o.slice(0, 5)]; }"
+    SMALL = "() => [...document.querySelectorAll('.hall button, .hl a')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.height && (r.width < 43.5 || r.height < 43.5) && !e.closest('.shut'); }).map(e => (e.className || e.dataset.a) + ' ' + Math.round(e.getBoundingClientRect().width) + '×' + Math.round(e.getBoundingClientRect().height)).slice(0, 6)"
+    TINY = "() => { const o = new Set(), w = document.createTreeWalker(document.querySelector('.hall'), 4); let n; while ((n = w.nextNode())) { const e = n.parentElement; if (n.textContent.trim() && e.getClientRects().length && !e.closest('.sr-only,svg') && parseFloat(getComputedStyle(e).fontSize) < 13) o.add(n.textContent.trim().slice(0, 12) + ' ' + getComputedStyle(e).fontSize); } return [...o].slice(0, 6); }"
     p = ps[0]
     for w, h0 in ((390, 844), (375, 667), (360, 640), (320, 568), (412, 915), (768, 1024), (1000, 600), (1280, 720), (1440, 900), (1920, 1080)):
         p.set_viewport_size({"width": w, "height": h0}); bad = []

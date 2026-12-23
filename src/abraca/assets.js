@@ -34,7 +34,7 @@
   function load(list) { list.forEach(function (f) { if (loaded[f]) return; var im = loaded[f] = new Image(); im.src = url(f); }); }
   // 這個房間有人選的角色（主介面的頭像代號 ab-0 到 ab-6）；都還沒有頭像時，先載房間的前五位
   function cast(code) {
-    var s = window.MK_UI && MK_UI.S(), ps = (s && s.players) || [], l = ps.map(function (p) { return p.av || ""; }).filter(function (a) { return a.indexOf("ab-") === 0; }).map(function (a) { return Number(a.slice(3)); });
+    var s = window.MK_UI && window.MK_UI.S(), ps = (s && s.players) || [], l = ps.map(function (p) { return p.av || ""; }).filter(function (a) { return a.indexOf("ab-") === 0; }).map(function (a) { return Number(a.slice(3)); });
     return l.length || ps.some(function (p) { return p.av; }) ? l : lineup(code).slice(0, 5);
   }
   window.MK_ABRACA_ASSETS = {

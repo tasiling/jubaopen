@@ -31,7 +31,7 @@
     if (!memo) try { memo = localStorage.getItem(KEY) || ""; } catch (e) {}
     return ok(memo) ? memo : mine(rnd(ALL));
   }
-  function S() { return window.MK_UI && MK_UI.S(); }
+  function S() { return window.MK_UI && window.MK_UI.S(); }
   // 房間裡某個人的頭像代號：真人是自己選的；電腦玩家（bot1、bot2…）是機器人
   function of(id) {
     var s = S(), b = /^bot(\d+)$/.exec(id || ""), p;

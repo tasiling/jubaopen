@@ -11,6 +11,8 @@ const ctx = vm.createContext({
   Image: function () {}, setInterval() {}, setTimeout() {}, clearTimeout() {},
   innerWidth: 1280, innerHeight: 720,
 });
+ctx.localStorage = { getItem: () => null, setItem() {} };
+vm.runInContext(fs.readFileSync(path.join(root, "src/hall/avatars.js"), "utf8") + ";var MK_AV = window.MK_AV;", ctx); // 玩家頭像
 for (const file of ["data.js", "view.js"]) vm.runInContext(fs.readFileSync(path.join(root, "src/quacks", file), "utf8"), ctx);
 const K = ctx.window.MK_QUACKS, view = ctx.window.MK_VIEWS.quacks;
 assert.deepEqual(Object.keys(K.lay), ["p"]);
