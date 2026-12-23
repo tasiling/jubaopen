@@ -42,7 +42,7 @@ with sync_playwright() as pw:
         a.click("[data-a=start]")
         return ps
     def head(p):
-        for q in (".tb-say", ".stage .head"):
+        for q in (".tb-say", ".evx-now", ".stage .head"):
             if p.locator(q).count(): return p.inner_text(q)
         return ""
     def close(ps):
@@ -94,7 +94,7 @@ with sync_playwright() as pw:
 
     # ── 演化論：肉食動物獵捕 ──
     ps = setup("evolution", 1, bots=1); a = ps[0]
-    a.wait_for_selector(".ev-hand .ev-card", timeout=8000)
+    a.wait_for_selector(".evx-hand .evx-card", timeout=8000)
     a.evaluate("""() => MK_TEST_ROOM((r, M) => { const ms = r.ms, me = r.players[0].id, bot = ms.order.filter(x => x !== me)[0];
       r.clearTimer();
       ms.P[me].sp = [{ id: 'm1', bs: 3, pop: 2, food: 0, fat: 0, traits: [{ id: 'tc', t: 'carnivore', f: 0 }], hidden: [] }];
@@ -102,15 +102,15 @@ with sync_playwright() as pw:
       ms.step = 'feed'; ms.turn = me; ms.k = (ms.order.indexOf(me) - ms.first + ms.order.length) % ms.order.length; ms.hole = 0; })""")
     check(wait_for(lambda: a.locator("[data-a=\"x.hunter\"]").count() == 1), "演化論：肉食動物有獵捕按鈕")
     a.click("[data-a=\"x.hunter\"]")
-    check(wait_for(lambda: a.locator(".ev-sp.target[data-a=\"x.hunt\"]").count() >= 1), "演化論：可以攻擊的物種亮起來")
-    a.locator(".ev-sp.target[data-a=\"x.hunt\"]").first.click(position={"x": 60, "y": 45})
+    check(wait_for(lambda: a.locator(".evx-sp.target[data-a=\"x.hunt\"]").count() >= 1), "演化論：可以攻擊的物種亮起來")
+    a.locator(".evx-sp.target[data-a=\"x.hunt\"]").first.click()
     check(wait_for(lambda: a.evaluate("() => MK_TEST_ROOM((r) => r.ms.P[r.players[0].id].sp[0].food)") >= 1), "演化論：獵捕成功拿到肉")
     a.wait_for_timeout(300); a.screenshot(path=SHOTS + "big_evolution_hunt.png", full_page=True)
     close(ps)
 
     # ── 演化論：智力丟牌繞過防禦 ──
     ps = setup("evolution", 1, bots=1); a = ps[0]
-    a.wait_for_selector(".ev-hand .ev-card", timeout=8000)
+    a.wait_for_selector(".evx-hand .evx-card", timeout=8000)
     a.evaluate("""() => MK_TEST_ROOM((r, M) => { const ms = r.ms, me = r.players[0].id, bot = ms.order.filter(x => x !== me)[0];
       r.clearTimer();
       ms.P[me].sp = [{ id: 'm1', bs: 3, pop: 3, food: 0, fat: 0, traits: [{ id: 'tc', t: 'carnivore', f: 0 }, { id: 'ti', t: 'intelligence', f: 0 }], hidden: [] }];
@@ -119,11 +119,11 @@ with sync_playwright() as pw:
       ms.step = 'feed'; ms.turn = me; ms.k = (ms.order.indexOf(me) - ms.first + ms.order.length) % ms.order.length; ms.hole = 0; })""")
     check(wait_for(lambda: a.locator("[data-a=\"x.hunter\"]").count() == 1), "演化論：有智力的肉食動物可以獵捕")
     a.click("[data-a=\"x.hunter\"]")
-    check(wait_for(lambda: "棄置 1 張" in a.inner_text(".ev-others")), "演化論：有硬殼的目標標出要丟幾張牌")
-    a.locator(".ev-sp.target[data-a=\"x.hunt\"]").first.click(position={"x": 60, "y": 45})
+    check(wait_for(lambda: "棄置 1 張" in a.inner_text(".evx-prey")), "演化論：有硬殼的目標標出要丟幾張牌")
+    a.locator(".evx-sp.target[data-a=\"x.hunt\"]").first.click()
     check(wait_for(lambda: "棄置 1 張" in head(a) and "硬殼" in head(a)), "演化論：最上面寫出要丟幾張、繞過硬殼")
     check(a.locator("[data-a=\"x.payGo\"][disabled]").count() == 1, "演化論：還沒選牌時不能確定")
-    a.locator(".ev-hand [data-v=k2]").click()
+    a.locator(".evx-hand [data-v=k2]").click()
     a.click("[data-a=\"x.payGo\"]")
     check(wait_for(lambda: a.evaluate("() => MK_TEST_ROOM((r) => r.ms.P[r.players[0].id].sp[0].food)") == 2), "演化論：丟牌後獵捕成功，拿到 2 塊肉")
     check(a.evaluate("() => MK_TEST_ROOM((r) => r.ms.P[r.players[0].id].hand.map(c => c.id).join())") == "k1", "演化論：丟掉的是自己選的那張")

@@ -44,7 +44,7 @@ with sync_playwright() as pw:
     def close(ps):
         for p in ps: p.close()
     def head(p):
-        for q in (".tb-say", ".stage .head"):
+        for q in (".tb-say", ".evx-now", ".stage .head"):
             if p.locator(q).count(): return p.inner_text(q)
         return ""
 
@@ -103,26 +103,26 @@ with sync_playwright() as pw:
 
     # ── 演化論 ──
     ps = setup("evolution", 1, bots=2); a = ps[0]
-    a.wait_for_selector(".ev-hand .ev-card", timeout=8000)
-    check(a.locator(".ev-pl").count() == 3, "演化論：自己加 2 位電腦，共 3 個板子")
-    n0 = a.locator(".ev-hand .ev-card").count()
-    a.locator(".ev-hand .ev-card").first.click()
-    check(wait_for(lambda: a.locator(".ev-hand .ev-card").count() == n0 - 1), "演化論：選好食物卡")
-    check("出牌" in a.inner_text(".tb-rail span.on") or "選食物" in a.inner_text(".tb-rail span.on"), "演化論：最上面標出現在走到哪一步")
+    a.wait_for_selector(".evx-hand .evx-card", timeout=8000)
+    check(a.locator(".evx-pl").count() + a.locator(".evx-mine").count() == 3, "演化論：自己加 2 位電腦，共 3 個板子")
+    n0 = a.locator(".evx-hand .evx-card").count()
+    a.locator(".evx-hand .evx-card").first.click(); a.click("[data-a=\"x.food\"]")
+    check(wait_for(lambda: a.locator(".evx-hand .evx-card").count() == n0 - 1), "演化論：選好食物卡")
+    check("出牌" in a.inner_text(".evx-rail .on") or "選食物" in a.inner_text(".evx-rail .on"), "演化論：最上面標出現在走到哪一步")
     check(wait_for(lambda: a.locator("[data-a=\"x.done\"]").count() > 0, 15000), "演化論：輪到自己出牌")
-    a.locator(".ev-hand .ev-card").first.click()
+    a.locator(".evx-hand .evx-card").first.click()
     check(wait_for(lambda: a.locator("[data-a=\"x.put\"]").count() > 0), "演化論：選手牌後物種亮起來")
     a.click("[data-a=\"x.mode\"][data-v=bs]"); a.locator("[data-a=\"x.put\"]").first.click()
-    check(wait_for(lambda: a.locator(".mine .ev-stat b.bs").first.inner_text() == "2"), "演化論：體型 +1")
-    a.locator(".ev-hand .ev-card").first.click()
+    check(wait_for(lambda: a.locator(".evx-mine .evx-bs b").first.inner_text() == "2"), "演化論：體型 +1")
+    a.locator(".evx-hand .evx-card").first.click()
     a.locator("[data-a=\"x.put\"]").first.click()
-    check(wait_for(lambda: a.locator(".mine .ev-chip.hid").count() == 1), "演化論：蓋一張特性（只有自己看得到）")
+    check(wait_for(lambda: a.locator(".evx-mine .evx-tr.hid").count() == 1), "演化論：蓋一張特性（只有自己看得到）")
     a.wait_for_timeout(300); a.screenshot(path=SHOTS + "big_evolution.png", full_page=True)
     a.click("[data-a=\"x.done\"]")
-    check(wait_for(lambda: "進食" in a.inner_text(".tb-rail span.on") or "放入水源區" in head(a), 20000), "演化論：出牌結束後進入進食")
+    check(wait_for(lambda: "進食" in a.inner_text(".evx-rail .on") or "放入水源區" in head(a), 20000), "演化論：出牌結束後進入進食")
     if wait_for(lambda: a.locator("[data-a=\"x.eat\"]").count() > 0, 15000):
         a.locator("[data-a=\"x.eat\"]").first.click()
-        check(wait_for(lambda: a.locator(".mine .ev-dots i.on").count() >= 1), "演化論：物種吃到植物")
+        check(wait_for(lambda: a.locator(".evx-mine .evx-pp i.on").count() >= 1), "演化論：物種吃到植物")
     a.wait_for_timeout(300); a.screenshot(path=SHOTS + "big_evolution_feed.png", full_page=True)
     close(ps)
 

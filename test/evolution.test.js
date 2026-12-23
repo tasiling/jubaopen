@@ -210,6 +210,47 @@ const can = (x, A, V) => { const q = M.needIgnore(x.ms, x.a, A, x.ms.P[x.b].sp.i
   y.ms.deck = [card("tail")]; y.ms.dis = Array.from({ length: 60 }, () => card("tail")); M.endRound(y.r);
   ok(y.ms.lastRound && y.ms.step === "food" && M.view(y.r, y.a).left === 1, "回合開始抽牌時用完：這回合就是最後一回合");
 }
+// ── 保密：每個人拿到的資料裡，不能有別人的手牌、蓋著的特性、食物卡、牌堆、分數 ──
+function secretCheck(r) {
+  const ms = r.ms, bad = [];
+  for (const v of ms.order) {
+    const P = M.view(r, v), txt = JSON.stringify(P), over = ms.step === "over";
+    if (over) continue; // 結束後全部公開
+    const hide = ms.deck.map((c) => c.id); if (P.deck) bad.push("牌堆");
+    for (const o of ms.order) {
+      const X = ms.P[o], Y = P.players[o]; if (o === v) continue;
+      hide.push(...X.hand.map((c) => c.id), ...(X.food ? [X.food.id] : []), ...X.sp.flatMap((s) => s.hidden.map((c) => c.id)));
+      if (Y.score !== null || Y.bag !== null) bad.push("別人的分數或食物");
+      if (ms.step === "play" && !ms.turns ? Y.hand !== null : Y.hand !== X.hand.length) bad.push("手牌張數");
+      if (Y.sp.some((s) => s.hidden.some((h) => h.t !== "?" || h.id !== "?" || Object.keys(h).length !== 2))) bad.push("蓋著的特性");
+      if (P.report && P.report.some((q) => q.pid !== v && q.ate !== null)) bad.push("上回合別人吃到幾份");
+    }
+    if (ms.step !== "feed" && P.foodCards) bad.push("食物卡");
+    for (const id of hide) if (txt.includes('"' + id + '"')) bad.push("牌 " + id);
+  }
+  return bad;
+}
+for (const evPlay of ["together", "turns"]) for (const n of [2, 4, 6]) {
+  const r = room(n, { evPlay }), ms = r.ms, bad = []; let steps = 0;
+  for (; steps < 5000 && r.status === "playing"; steps++) {
+    bad.push(...secretCheck(r));
+    const who = ms.order.find((p) => ms.step === "food" ? !ms.P[p].food : ms.step === "play" ? (ms.turns ? ms.turn === p : !ms.P[p].done) : ms.turn === p);
+    if (ms.step === "food") act(r, who, "food", { card: ms.P[who].hand[0].id });
+    else if (ms.step === "play") { if (ms.turns) M.botPlay(r, who); else { M.botPlay(r, who); bad.push(...secretCheck(r)); act(r, who, "done"); } }
+    else M.botFeed(r, who);
+  }
+  ok(!bad.length && r.status === "ended", "保密（" + n + " 人、" + (evPlay === "turns" ? "輪流" : "一起") + "出牌，" + steps + " 步都檢查）：" + [...new Set(bad)].slice(0, 5).join("、"));
+}
+{
+  // 一起出牌時，別人出了什麼牌，我拿到的資料一個字都不會變（包括天敵提醒、大約還有幾回合）
+  const r = room(3), ms = r.ms, [a, b, c] = ms.order;
+  ms.P[a].sp = [sp({ id: "h1", bs: 4, pop: 2, traits: [tr("carnivore"), tr("intelligence")] }), sp({ id: "h2" }), sp({ id: "h3" })]; ms.P[b].sp = [sp({ id: "p1", bs: 1, traits: [tr("shell"), tr("camo")] })];
+  ms.order.forEach((p) => act(r, p, "food", { card: ms.P[p].hand[0].id }));
+  ms.P[a].hand = [card("fat"), card("tail"), card("hardy"), card("fat"), card("tail")]; ms.back[a] = JSON.stringify({ hand: ms.P[a].hand, sp: ms.P[a].sp });
+  const v0 = JSON.stringify(M.view(r, b)); ok(M.view(r, b).risk.p1, "棄置手牌就抓得到的，也算天敵");
+  act(r, a, "newsp", { card: ms.P[a].hand[0].id }); act(r, a, "newsp", { card: ms.P[a].hand[0].id }); act(r, a, "bs", { card: ms.P[a].hand[0].id, sp: "h1" }); act(r, a, "trait", { card: ms.P[a].hand[0].id, sp: "h2" }); act(r, a, "pop", { card: ms.P[a].hand[0].id, sp: "h2" });
+  ok(!ms.P[a].hand.length && JSON.stringify(M.view(r, b)) === v0, "一起出牌：別人出完整手牌，我拿到的資料完全不變");
+}
 // ── 電腦、離開的人、存檔 ──
 function playOut(r, me, label) {
   const ms = r.ms; let i = 0;

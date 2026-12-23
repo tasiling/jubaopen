@@ -18,7 +18,7 @@
     clues13: { lists: ["clues"], css: "clues/" }, quacks: { lists: ["quacks"], css: "quacks/" }, splendor: { lists: ["splendor"], css: "splendor/" },
     letter: { lists: ["letter", "faces"], css: "letter/" }, fengsheng: { lists: ["fs"], css: "fs/" }, abraca: { css: "abraca/" }, brew: { css: "brew/" }, mystery: { lists: ["mystery"], css: "mystery/" }, cheaty: { lists: ["cheaty"], css: "cheaty/" },
     modernart: { lists: ["modernart"], css: "modernart/" }, // 現代藝術：肖像、頭像、圖示、框和背景；70 幅畫不在清單裡，出現在畫面上才載
-    masq: { lists: ["masq"], css: "masq/" }, azul: { lists: ["azulx"], css: "azulx/" }, // 化妝舞會：十二張面具人物照雜湊後的檔名一起載；字體和情書共用（畫面模組的 assets()）
+    masq: { lists: ["masq"], css: "masq/" }, azul: { lists: ["azulx"], css: "azulx/" }, evolution: { lists: ["evolution"], css: "evolution/" }, // 化妝舞會：十二張面具人物照雜湊後的檔名一起載；字體和情書共用（畫面模組的 assets()）
   };
   var FONT = /\.(woff2?|ttf|otf)(\?|$)/i, LD = {}, keep = [], cssList = null, faceOf = {};
   function cssUrls(prefix) {
@@ -117,6 +117,7 @@
     modernart: function (P, me) { var A = P.auc; return (P.step === "play" && P.turn === me) || (P.step === "dbl" && P.dbl && P.dbl.who === me) || (P.step === "fixset" && A && A.seller === me) || !!(A && P.step === "auc" && ((A.q && A.q[A.qi] === me) || (A.type === "sealed" && A.sent.indexOf(me) < 0))); },
     boss: function (P, me) { var N = P.ng; return ((P.step === "turn" || P.step === "discard") && P.turn === me) || !!(N && (N.boss === me || (N.needYes.indexOf(me) >= 0 && N.yes[me] == null))); },
     abraca: function (P, me) { return P.step === "turn" && P.turn === me; },
+    evolution: function (P, me) { var X = P.players && P.players[me]; return !!X && (P.step === "food" ? !P.myFood : P.step === "play" ? (P.turns ? P.turn === me : !X.done) : P.step === "feed" && P.turn === me && !X.auto); }, // 選食物、一起出牌是大家同時；自己按了自動餵食就不提醒
     letter: play, uno: play, liarbar: play, big2: play, sevens: play, halli: play,
     clues13: function (P, me) { return P.step === "turn" && P.turn === me; },
     brew: function (P, me) { return !!(P.mustFollow || P.myAsk || (P.step === "lead" && P.round && P.round.leader === me)); },
@@ -135,7 +136,7 @@
     cards: function (P, me) { return P.step === "pick" && P.turn === me; },
     roach: function (P, me) { return (P.step === "give" && P.active === me) || (P.step === "decide" && !!P.chain && P.chain.to === me); },
   };
-  var BY_NOW = { fengsheng: 1, evolution: 1, mytrade: 1 }; // 這幾款最上面有「現在要做什麼」，黃色（st-go）就是要你動作（霧港宅邸各自調查是大家一起動，不提示）
+  var BY_NOW = { fengsheng: 1, mytrade: 1 }; // 這幾款最上面有「現在要做什麼」，黃色（st-go）就是要你動作（霧港宅邸各自調查是大家一起動，不提示）
   function isMine(s) {
     if (!s || s.status !== "playing") return false;
     var P = s.party, me = s.me;
