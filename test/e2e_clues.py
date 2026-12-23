@@ -93,7 +93,7 @@ with sync_playwright() as pw:
             h = p.evaluate("document.querySelector('.cl-case').outerHTML")
             art = p.evaluate("() => { const K = window.MK_CLUES, o = {}; 'PLW'.split('').forEach(t => K.cards[t].forEach((c, i) => { o[t + i] = c; })); return o; }")
             if any("/" + art[c][2] + ".svg" in h or ">" + art[c][0] + "<" in h or " " + art[c][0] in h for c in hidden): okh = False
-        check(all(not re.search(r"/rooms/\d{4}(/engine|\.json|/view\.json)", u) and not any("/view/" + o in u for o in ids if o != ids[i]) for i, p in enumerate(ps) if i for u in p.urls), T + "一般玩家的瀏覽器只讀自己的視角")
+        check(all(not re.search(r"/rooms/\d{4,6}(/engine|\.json|/view\.json)", u) and not any("/view/" + o in u for o in ids if o != ids[i]) for i, p in enumerate(ps) if i for u in p.urls), T + "一般玩家的瀏覽器只讀自己的視角")
         check(okv, T + "下發的資料沒有自己的案件、別人的手牌、沒看過的線人牌"); check(okh, T + "案件區原始碼（圖檔、替代文字、標籤）沒有洩漏")
         check(a.locator(".cl-case .rw.me .cl-card.back, .cl-case .rw.me [aria-label*=尚未得知]").count() >= 3, T + "自己的案件是三張牌背")
         measure(a, T + "主畫面 1280×720")

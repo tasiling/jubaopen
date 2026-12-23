@@ -29,8 +29,8 @@ function MK_DB_RULES(uid) {
       rooms: {
         "$code": {
           ".read": "auth != null && data.child('meta/host').val() === auth.uid",
-          // 房主；或是開新房間（這個房號沒人用，或六小時沒有動靜）
-          ".write": "auth != null && $code.matches(/^[0-9]{4}$/) && (data.child('meta/host').val() === auth.uid || ((!data.child('meta/hb').exists() || data.child('meta/hb').val() < now - 21600000) && newData.child('meta/host').val() === auth.uid))",
+          // 房主；或是開新房間（這個房號沒人用，或六小時沒有動靜）；或是清掉超過一天沒人用的房間
+          ".write": "auth != null && ((!newData.exists() && data.child('meta/hb').exists() && data.child('meta/hb').val() < now - 86400000) || ($code.matches(/^[0-9]{6}$/) && (data.child('meta/host').val() === auth.uid || ((!data.child('meta/hb').exists() || data.child('meta/hb').val() < now - 21600000) && newData.child('meta/host').val() === auth.uid))))",
           meta: {
             ".read": "auth != null",
             // 接手房主：房主超過 15 秒沒有回應，房裡的人才能接
@@ -51,10 +51,10 @@ function MK_DB_RULES(uid) {
             "$pid": {
               ".read": "auth != null && auth.uid === $pid",
               ".write": "auth != null && auth.uid === $pid && !newData.exists()",
-              ".validate": "newData.isString() && newData.val().length < 1000000"
+              ".validate": "newData.isString() && newData.val().length < 200000"
             }
           },
-          engine: { ".validate": "newData.isString() && newData.val().length < 5000000" },
+          engine: { ".validate": "newData.isString() && newData.val().length < 600000" },
           actions: {
             "$id": {
               ".write": "auth != null && !data.exists() && newData.child('pid').val() === auth.uid && " + inRoom,

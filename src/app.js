@@ -415,14 +415,33 @@
     }).catch(function () {});
   }
 
+  // 自己開過的房間，超過一天沒人用就從資料庫刪掉，暱稱和牌局不會一直留著
+  function sweepRooms(now) {
+    var old = [];
+    try { old = JSON.parse(localStorage.getItem("mk_rooms") || "[]"); } catch (e) {}
+    if (!Array.isArray(old)) old = [];
+    function save() { try { localStorage.setItem("mk_rooms", JSON.stringify(old.slice(-30))); } catch (e) {} }
+    old = old.filter(function (c) { return c !== now; }).concat([now]); save();
+    old.slice(0, -1).forEach(function (c) {
+      function drop() { old = old.filter(function (x) { return x !== c; }); save(); }
+      fb.get("rooms/" + c + "/meta").then(function (m) {
+        if (!m) return drop();
+        if (fb.now() - (m.hb || 0) > 25 * 3600 * 1000) return fb.del("rooms/" + c).then(drop);
+      }).catch(function () {});
+    });
+  }
   function createRoom(name, mode, demo) {
     if (!CFG.firebaseUrl) return toast("還沒設定 Firebase（config.js）");
     busy = true; render();
-    var pid, code;
+    var pid, code, len = 6; // 房號六位數，外人很難猜中
     function tryCode(n) {
-      code = String(Math.floor(1000 + Math.random() * 9000));
+      code = String(Math.floor((1 + Math.random() * 9) * Math.pow(10, len - 1)));
       return fb.get("rooms/" + code + "/meta").then(function (m) {
         if (m && fb.now() - (m.hb || 0) < 6 * 3600 * 1000 && n < 10) return tryCode(n + 1);
+      }, function (e) {
+        // 資料庫還在用舊規則（只收四位數房號）：先開四位數的，發布新規則後就不會走到這裡
+        if (len === 6 && /沒有權限/.test(e.message)) { len = 4; return tryCode(n); }
+        throw e;
       });
     }
     fb.signInGuest(CFG).then(function (uid) { pid = uid || rid(10); return fb.syncClock(pid); }).then(function () { return tryCode(0); }).then(function () {
@@ -430,6 +449,7 @@
     }).then(function () {
       session = { room: code, pid: pid, name: name };
       saveSession();
+      sweepRooms(code);
       host = new MKHost(fb, code, pid);
       return host.init({ name: name, mode: mode, demo: demo, av: MK_AV.mine() });
     }).then(function () { attach(); }).catch(function (e) { toast("開房失敗：" + e.message); session = null; })
@@ -2925,7 +2945,7 @@
       try { localStorage.setItem("mk_name", name); } catch (x) {}
       if (a === "create") return createRoom(name, lastMode(), false);
       var room = (document.getElementById("room").value || "").trim();
-      if (!/^\d{4}$/.test(room)) return toast("房號是四位數字");
+      if (!/^(\d{6}|\d{4})$/.test(room)) return toast("房號是六位數字");
       return joinRoom(room, name);
     }
     if (a === "start") { try { localStorage.setItem("mk_lastMode", S.mode); } catch (x) {} return send({ t: "start" }); }

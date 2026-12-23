@@ -248,7 +248,11 @@ Bun.serve({
         setAt(p, body); notify(p, getAt(p)); return json({ name: id });
       }
       if (req.method === "PATCH") {
-        for (const k of Object.keys(body)) setAt(path + "/" + k, body[k]);
+        for (const k of Object.keys(body)) {
+          setAt(path + "/" + k, body[k]);
+          if (k === "engine") stats.maxEngine = Math.max(stats.maxEngine || 0, String(body[k]).length);
+          if (k.startsWith("view/")) stats.maxView = Math.max(stats.maxView || 0, String(body[k]).length);
+        }
         notify(path, body, true);
         return json(body);
       }

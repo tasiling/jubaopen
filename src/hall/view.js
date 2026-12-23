@@ -37,7 +37,7 @@ window.MK_HALL = (function () {
     h += '<div class="hl-who"><button class="hl-mine" data-a="hl.av" aria-label="換頭像">' + ring(av) + '</button><button class="hl-btn hl-chg" data-a="hl.av">' + I("swap") + "換頭像</button></div>";
     h += '<label class="hl-lab" for="name">暱稱</label><div class="hl-in"><input id="name" class="field" maxlength="12" placeholder="例如：全零" autocomplete="off" value="' + esc(o.name) + '"><label for="name" aria-hidden="true">' + I("pen") + "</label></div>";
     if (st.invite) h += '<button class="hl-red" data-a="join"' + dis + ">加入房間 " + esc(st.invite) + '</button><input id="room" type="hidden" value="' + esc(st.invite) + '"><div class="hl-or"><span>或是</span></div><div class="hl-row"><button class="hl-btn" data-a="create"' + dis + '>自己開新房間</button><button class="hl-btn" data-a="hl.noInvite">改填其他房號</button></div>';
-    else h += '<button class="hl-red" data-a="create"' + dis + '>開新房間</button><div class="hl-or"><span>加入房間</span></div><div class="hl-row"><div class="hl-in dk grow"><input id="room" class="field code-field" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="四位數房號" placeholder="四位數房號"></div><button class="hl-btn hl-join" data-a="join"' + dis + ">加入</button></div>";
+    else h += '<button class="hl-red" data-a="create"' + dis + '>開新房間</button><div class="hl-or"><span>加入房間</span></div><div class="hl-row"><div class="hl-in dk grow"><input id="room" class="field code-field" inputmode="numeric" autocomplete="off" maxlength="6" aria-label="六位數房號" placeholder="六位數房號"></div><button class="hl-btn hl-join" data-a="join"' + dis + ">加入</button></div>";
     h += '<a class="hl-link" href="admin.html">' + I("note") + "<span>曲庫管理</span></a></main>";
     return h + (st.sheet === "av" ? picker(o.name, null) : "") + "</div>";
   }
@@ -150,7 +150,7 @@ window.MK_HALL = (function () {
     if (top) window.scrollTo(0, 0);
   }
   function noInvite() { st.invite = ""; try { if (/[?&]room=/.test(location.search)) history.replaceState(null, "", location.pathname); } catch (e) {} }
-  var m = /[?&]room=(\d{4})(?:&|$)/.exec(location.search); if (m) st.invite = m[1];
+  var m = /[?&]room=(\d{6}|\d{4})(?:&|$)/.exec(location.search); if (m) st.invite = m[1];
   return {
     coverUrl: function (m) { return COVERS.indexOf(m) >= 0 ? "hall/covers/" + m + ".webp?v=@@HALL_V@@" : ""; }, // 開場面板上方的封面
     setup: function (c) { C = c; }, home: home, room: room, click: click, st: st, noInvite: noInvite,
