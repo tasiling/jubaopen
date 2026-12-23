@@ -66,9 +66,9 @@ with sync_playwright() as pw:
         check(wait_for(got) and rt[0] < 10, "德國心臟病：第二局的反應時間從這張牌出現開始算")
 
     # ── 房主中途結束這一局 ──
-    if a.locator("[data-a=abort]").count():
+    if a.locator(".nx-menu").count():
         a.click("[data-a=abort]"); check("結束本局？" in a.inner_text("#app"), "房主結束這一局：先確認")
-        a.click("[data-a=leaveNo]"); check(a.locator("[data-a=abort]").count() == 1, "按繼續玩就取消")
+        a.click(".nx-sheet [data-a=leaveNo]"); check(a.locator(".nx-sheet.ask").count() == 0 and a.locator(".stage").count() == 1, "按取消就繼續玩")
         a.click("[data-a=abort]"); a.click("[data-a=abortYes]")
         check(wait_for(lambda: all(p.locator(".lobby-code").count() for p in (a, b, c))), "房主結束這一局：大家一起回到等待室")
         check(b.locator("[data-a=abort]").count() == 0, "其他人沒有結束這一局的按鈕")

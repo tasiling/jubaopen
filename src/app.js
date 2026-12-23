@@ -1170,7 +1170,7 @@
       case "quiz": if (Q.step === "reveal") { var qr = (Q.results || []).filter(function (r) { return r.pid === id; })[0]; o.s = !qr || qr.i === null ? "未作答" : qr.ok ? "+" + qr.pts + "・" + qr.sec + " 秒" : "答錯"; } break;
       case "telephone": o.v = Q.step === "show" ? "看作品" : id === me && Q.task && Q.task.done ? "已提交" : "傳話中"; break;
       case "dice": o.v = Q.counts[id] > 0 ? Q.counts[id] + " 顆" : "出局"; o.out = !(Q.counts[id] > 0); o.turn = Q.turn === id && Q.step === "bid"; break;
-      case "bingo": if (Q.prog[id]) o.v = "圈 " + Q.prog[id].marked + " 格・" + Q.prog[id].lines + " 線"; break;
+      case "bingo": if (Q.prog[id]) { o.v = Q.prog[id].lines + " 線"; o.s = "圈 " + Q.prog[id].marked + " 格"; } break;
       case "halli": o.out = has(Q.out, id); o.v = o.out ? "出局" : Q.deck[id] + " 張"; o.turn = T && Q.step === "play"; break;
       case "uno": o.v = Q.counts[id] + " 張"; o.s = sc + " 分"; o.turn = T; o.hot = Q.counts[id] === 1; break;
       case "liarbar": o.out = Q.alive.indexOf(id) < 0; o.v = o.out ? "出局" : "手牌 " + (Q.counts[id] || 0); o.wheel = Q.pulls[id] || 0; o.turn = T && Q.step === "play"; break;
@@ -1216,8 +1216,10 @@
     if (MODES[S.mode].alt) return caseView();
     var kill = S.mode === "kill", party = !!S.party, G = MODES[S.mode].group, k = S.party ? S.party.kind : S.mode;
     var prog = party ? esc(S.party.progress || "") : kill ? "第 " + S.round + " 輪・" + esc(S.phaseName) : "第 " + S.qIdx + " / " + S.qTotal + " 題";
-    if (k === "halli") { var lf = Math.max(0, Math.ceil((S.party.endsAt - fb.now()) / 1000)); prog = "剩 " + Math.floor(lf / 60) + " 分 " + (lf % 60) + " 秒"; }
-    var targetMode = kill && !!sel && S.turnId === S.me && !S.pending, table = CARDS_MODE[S.mode], h = "", st, extra = "";
+    if (k === "halli") { prog = '<span data-clock="' + S.party.endsAt + '"></span>'; }
+    var cls = "nx g-" + G + " m-" + S.mode + " k-" + k, table = CARDS_MODE[S.mode];
+    if (S.status === "ended") return '<div class="' + cls + '">' + nxTop(prog) + '<main class="nx-main"></main>' + endView() + nxSheets() + "</div>"; // 結算蓋滿整頁，底下的牌桌不用畫
+    var targetMode = kill && !!sel && S.turnId === S.me && !S.pending, h = "", st, extra = "";
     if (blocked) h += '<button class="nx-note snd-fix" data-a="playBlocked">沒有聲音嗎？點這裡播放</button>';
     else if (clipBad && clipBad === clipKey) h += '<button class="nx-note snd-fix" data-a="clipRetry">你的手機無法載入這首歌，點這裡再試一次</button>';
     killActs = "";
@@ -1227,7 +1229,7 @@
     var ps = OWN_SEATS[S.mode] ? "" : strip(targetMode);
     var h2 = '<main class="nx-main">' + (table ? "" : ps) + '<section class="nx-mid">' + h + '<div class="stage">' + (table ? '<div class="tb">' + ps + '<div class="felt-bg"></div>' + st.t + "</div>" + st.b : st) + "</div>" + extra + "</section>" +
       '<aside class="nx-log"><h3>對局紀錄</h3>' + logHtml() + "</aside></main>";
-    return '<div class="nx g-' + G + " m-" + S.mode + " k-" + k + (table ? " tbl" : "") + '">' + nxTop(prog) + h2 + (S.status === "ended" ? endView() : "") + nxSheets() + "</div>";
+    return '<div class="' + cls + (table ? " tbl" : "") + '">' + nxTop(prog) + h2 + nxSheets() + "</div>";
   }
   var killActs = "";
   // 結算：前三名站上頒獎台，其他人列在下面
@@ -1253,6 +1255,7 @@
       h += '<div class="ranklist">' + (pod.length ? '<div class="pod p' + pod.length + '">' + pod.map(function (r, i) { return '<div class="pd-' + (i + 1) + " r" + r.no + '">' + (r.id ? face(r.id) : '<span class="fc"><i>' + esc(r.n.charAt(0)) + "</i></span>") + "<b>" + esc(r.n) + '</b><span class="pv">' + r.t + "</span>" + (r.note ? '<small class="rk-note">' + esc(r.note) + "</small>" : "") + '<em>' + r.no + "</em></div>"; }).join("") + "</div>" : "") +
         rest.map(function (r) { return '<div class="rr"><em>' + r.no + "</em>" + (r.id ? face(r.id) : "") + "<span>" + esc(r.n) + (r.note ? '<small class="rk-note">' + esc(r.note) + "</small>" : "") + "</span><b>" + r.t + "</b></div>"; }).join("") + "</div>";
     }
+    else h += '<div class="ov-team">' + S.players.map(function (p) { return "<span>" + face(p.id) + "<b>" + esc(p.name) + "</b></span>"; }).join("") + "</div>"; // 大家一起玩的（一字提示、傳情畫意）沒有名次，放所有人的頭像
     return h + endButtons() + "</div></div>";
   }
   function idByName(n) {
@@ -1723,10 +1726,10 @@
       P.hand.forEach(function (a) { cnt[a] = (cnt[a] || 0) + 1; });
       more = '<h4>選擇 1 張牌</h4><div class="ck-pick">' + Object.keys(cnt).map(function (a) { return '<button class="ck-btn' + (String(ckSel.card) === a ? " on" : "") + '" data-a="ckCard" data-v="' + a + '">' + A[a].e + "<small>" + A[a].n + " " + cnt[a] + "</small></button>"; }).join("") + "</div>";
     } else if (ch && ch.to === me) {
-      if (!ch.peeked) return px(ckBack(null) + '<div class="head">' + N(ch.from) + " 交給你一張牌，說：這是" + A[ch.claim].n + "</div>" + timerBar()) + fronts +
+      if (!ch.peeked) return px(ckBack(null) + '<div class="head">' + N(ch.from) + " 交給你一張牌，說：這是" + A[ch.claim].e + A[ch.claim].n + "</div>" + timerBar()) + fronts +
         acts('<button class="btn good" data-a="ckGuess" data-v="1">是' + A[ch.claim].n + '</button><button class="btn bad" data-a="ckGuess" data-v="0">不是' + A[ch.claim].n + "</button>" + (P.canPass ? '<button class="btn wide" data-a="ckPeek">查看後傳給其他玩家</button>' : ""), "wrap");
       h = ckBack(ch.card, P) + hd("這張其實是" + (ch.card != null ? A[ch.card].n : "？"), "請選擇要傳給誰，並宣稱它是什麼") + timerBar();
-    } else return px(ckBack(ch.card != null ? ch.card : null, P) + hd(N(ch.from) + " 將 1 張牌交給 " + N(ch.to), "說：這是" + A[ch.claim].n + (ch.card != null ? "（你已查看：其實是" + A[ch.card].n + "）" : "")) + timerBar()) + fronts;
+    } else return px(ckBack(ch.card != null ? ch.card : null, P) + hd(N(ch.from) + " 將 1 張牌交給 " + N(ch.to), "說：這是" + A[ch.claim].e + A[ch.claim].n + (ch.card != null ? "（你已查看：其實是" + A[ch.card].n + "）" : "")) + timerBar()) + fronts;
     var targets = P.step === "give" ? P.order.filter(function (id) { return id !== me; }) : P.passTo;
     more += '<h4>宣稱是</h4><div class="ck-pick">' + A.map(function (x, a) { return '<button class="ck-btn' + (ckSel.claim === a ? " on" : "") + '" data-a="ckClaim" data-v="' + a + '">' + x.e + "<small>" + x.n + "</small></button>"; }).join("") + "</div>";
     more += '<h4>交給</h4><div class="seg wrap who-seg">' + targets.map(function (id) { return '<button data-a="ckTo" data-id="' + id + '" class="' + (ckSel.to === id ? "on" : "") + '">' + face(id) + N(id) + "</button>"; }).join("") + "</div>";
@@ -1845,7 +1848,7 @@
     var tb = "";
     for (var k = 0; k < n; k++) {
       var id = P.seats[(start + k) % n], disc = P.discards[id] || [], lastI = P.lastDisc === id ? disc.length - 1 : -1, q = pos[k], M = P.melds[id] || [], F = P.flowers[id] || [];
-      tb += '<div class="mj-seat s' + q + (P.turn === id ? " turn" : "") + (id === me ? " me" : "") + '"><div class="mj-who"><span class="pf">' + face(id) + (id === me ? '<i class="you">你</i>' : "") + '</span><div><b>' + N(id) + '</b><small><span class="wind' + (P.dealer === id ? " dealer" : "") + '">' + P.winds[id] + (P.dealer === id ? "・莊家" : "") + "</span>" + P.score[id] + (TW ? " 分" : " 點") + "</small>" + (P.riichi.indexOf(id) >= 0 ? '<span class="rc">立直</span>' : "") + "</div></div>" +
+      tb += '<div class="mj-seat s' + q + (P.turn === id ? " turn" : "") + (id === me ? " me" : "") + '"><div class="mj-who"><span class="pf">' + face(id) + (id === me ? '<i class="you">你</i>' : "") + '</span><div><b>' + N(id) + '</b><small><span class="wind' + (P.dealer === id ? " dealer" : "") + '">' + P.winds[id] + (P.dealer === id ? "・莊家" : "") + "</span>" + P.score[id] + '<i class="un">' + (TW ? " 分" : " 點") + "</i></small>" + (P.riichi.indexOf(id) >= 0 ? '<span class="rc">立直</span>' : "") + "</div></div>" +
         ((M.length || F.length) && id !== me ? '<div class="mj-open">' + mjMelds(M) + (F.length ? '<span class="mj-meld fl">' + mtRow(F) + "</span>" : "") + "</div>" : "") + "</div>" +
         '<div class="mj-river r' + q + '"><div>' + disc.map(function (d, i) { return mt(d.t, null, "xs" + (d.riichi ? " rot" : "") + (d.taken ? " taken" : "") + (i === lastI ? " last" : "")); }).join("") + "</div></div>";
     }
@@ -2023,7 +2026,7 @@
     var seat = function (id, i) {
       var tag = P.folded[id] ? "棄牌" : P.allin[id] ? "全下" : P.inHand.indexOf(id) < 0 ? "出局" : P.bet[id] ? "下注 " + P.bet[id] : "", pos = (P.dealer === id ? "莊" : "") + (P.sb === id ? "小盲" : "") + (P.bb === id ? "大盲" : "");
       var shown = P.show && P.show.hands[id], won = P.show && P.show.won[id];
-      return '<div class="cg-seat hds' + (P.turn === id && P.step === "bet" ? " turn" : "") + (id === me ? " me" : "") + (P.folded[id] || P.inHand.indexOf(id) < 0 ? " dead" : "") + (won ? " won" : "") + '" style="' + seatAt(i, ids.length) + '"><span class="pf">' + face(id) + (id === me ? '<i class="you">你</i>' : "") + "</span><div><b>" + N(id) + (pos ? '<i class="ps">' + pos + "</i>" : "") + "</b><small>籌碼 " + P.score[id] + "</small>" + (won ? '<small class="up">贏 ' + won + "</small>" : tag ? '<small class="tg">' + tag + "</small>" : "") + "</div>" + (shown ? '<div class="sh">' + pcRow(shown.cards) + "<small>" + shown.cat + "</small></div>" : "") + "</div>";
+      return '<div class="cg-seat hds' + (P.turn === id && P.step === "bet" ? " turn" : "") + (id === me ? " me" : "") + (P.folded[id] || P.inHand.indexOf(id) < 0 ? " dead" : "") + (won ? " won" : "") + '" style="' + seatAt(i, ids.length) + '"><span class="pf">' + face(id) + (id === me ? '<i class="you">你</i>' : "") + "</span><div><b>" + N(id) + (pos ? '<i class="ps">' + pos + "</i>" : "") + "</b><small><i class=\"lb\">籌碼 </i>" + P.score[id] + "</small>" + (won ? '<small class="up">贏 ' + won + "</small>" : tag ? '<small class="tg">' + tag + "</small>" : "") + "</div>" + (shown ? '<div class="sh">' + pcRow(shown.cards) + "<small>" + shown.cat + "</small></div>" : "") + "</div>";
     };
     var bd = P.board.map(function (c) { return pc(c, null, "sm"); }).join("");
     for (var i = P.board.length; i < 5; i++) bd += pc("back", null, "sm");
@@ -2839,6 +2842,7 @@
     document.querySelectorAll("[data-wait]").forEach(function (el) { el.disabled = now < +el.getAttribute("data-wait"); }); // 歌開始播了才能按
     document.querySelectorAll("[data-low]").forEach(function (el) { el.classList.toggle("low", +el.getAttribute("data-low") - now <= 5000); });
     document.querySelectorAll("[data-left]").forEach(function (el) { setText(el, Math.max(0, Math.ceil((+el.getAttribute("data-left") - now) / 1000))); });
+    document.querySelectorAll("[data-clock]").forEach(function (el) { var n = Math.max(0, Math.ceil((+el.getAttribute("data-clock") - now) / 1000)); setText(el, "剩 " + Math.floor(n / 60) + " 分 " + (n % 60) + " 秒"); });
     document.querySelectorAll("[data-ends-t]").forEach(function (el) {
       var st = +el.getAttribute("data-start") || 0;
       setText(el, now < st ? gateWait() || "音樂播放後開始倒數" : "剩 " + Math.max(0, Math.ceil((+el.getAttribute("data-ends-t") - now) / 1000)) + " 秒");

@@ -69,7 +69,7 @@ with sync_playwright() as pw:
         for p in ps:
             p.wait_for_selector("[data-a=qzAns]", timeout=5000); p.locator("[data-a=qzAns]").first.click()
         check(wait_for(lambda: a.locator(".opt.right").count() == 1, 5000), f"快問快答：第 {k + 1} 題公布正確答案")
-        if k == 0: check(a.locator(".opt .who i").count() == 2 and "妹妹" in a.inner_text(".opts"), "快問快答：公布答案時看得到每個人選了哪個")
+        if k == 0: check(a.locator(".opt .who .fc").count() == 2 and a.locator(".opt .who .fc[title='妹妹']").count() == 1, "快問快答：公布答案時看得到每個人選了哪個")
         if k == 0: a.screenshot(path=SHOTS + "qz_reveal.png", full_page=True)
     for p in ps: p.close()
 

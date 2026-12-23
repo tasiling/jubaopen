@@ -76,7 +76,7 @@ with sync_playwright() as pw:
         before = t.inner_text(".uno-hand")
         if "累積" in t.inner_text(".head"):
             seen_stack = True
-            check("抽取 " in t.inner_text("[data-a=unoDraw]") and "亮起的牌可以疊加" in t.inner_text("#app"), "UNO：被 +2 時出現「抽 N 張」按鈕")
+            check("抽取 " in t.inner_text("[data-a=unoDraw]") and "請疊加或抽取" in t.inner_text(".head"), "UNO：被 +2 時出現「抽 N 張」按鈕")
             t.screenshot(path=SHOTS + "uno_stack.png", full_page=True)
         plays = t.locator("[data-a=unoPlay]")
         if plays.count():

@@ -64,7 +64,7 @@ with sync_playwright() as pw:
     ims = a.evaluate("() => [...document.querySelectorAll('.sxav img')].map(i => i.getAttribute('src'))"); check(any("av/qk-owl" in x for x in ims) and any("av/mq-6" in x for x in ims) and any("player-3" in x for x in ims), "璀璨寶石：三個人都是自己選的頭像（自己遊戲的用原圖）")
     bot = [x for x in ims if "splendor/img" in x and "player-3" not in x]; check(len(bot) >= 1, "電腦玩家用沒有人選的璀璨寶石頭像")
     a.evaluate("window.MK_TEST_END()"); until(lambda: a.locator("[data-a=restart]").count()); a.locator("[data-a=restart]").first.click(); a.wait_for_selector(".lobby-code"); check(av(a, "弟弟") == "mq-6" and a.locator(".hl-room.t-room").count() == 1, "返回房間：頭像還在，回到房間那一頁")
-    a.click("[data-a=lobbyTab][data-v=poker]"); a.click("[data-a=pickGame][data-v=big2]"); a.wait_for_timeout(400); a.click("[data-a=start]"); a.wait_for_selector(".cg-seat"); seats = a.evaluate("() => [...document.querySelectorAll('.cg-seat img.mk-av')].map(i => i.getAttribute('src').split('/').pop().split('.')[0]).sort()")
+    a.click("[data-a=lobbyTab][data-v=poker]"); a.click("[data-a=pickGame][data-v=big2]"); a.wait_for_timeout(400); a.click("[data-a=start]"); a.wait_for_selector(".players .pl"); seats = a.evaluate("() => [...document.querySelectorAll('.players .pl .fc img')].map(i => i.getAttribute('src').split('/').pop().split('.')[0]).sort()")
     check(set(["qk-owl", "mq-6", "sp-3"]) <= set(seats) and any(x.startswith("bot-") for x in seats), "大老二：名字前面是自己的頭像，電腦玩家是機器人 " + str(seats))
     a.evaluate("window.MK_TEST_END()"); until(lambda: a.locator("[data-a=restart]").count()); a.locator("[data-a=restart]").first.click(); a.wait_for_selector(".lobby-code")
     # 房主離開：新房主接手，頭像都還在

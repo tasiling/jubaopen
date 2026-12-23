@@ -1,10 +1,12 @@
 """主介面分成房間、遊戲櫃、規則三頁，遊戲設定收在對話框裡。匯入這個檔案後，測試按設定、分類、遊戲、開始時會先切到那一頁，寫法不用變。
+遊戲進行中的音量、結束本局、離開收在選單裡（規則按遊戲名稱也能打開），也會先打開選單。
 放在測試檔開頭：import hall（和 playwright 的匯入放在一起）"""
 import re
 from playwright.sync_api import Page, Locator
 
 OPEN = """n => {
   const hit = s => { const e = document.querySelector(s); if (e) e.click(); }, dlg = document.querySelector('.hl-set:not(.shut)');
+  if (document.querySelector('.nx-menu') && !document.querySelector('.nx-sheet')) { if (/^(abort|leave|soundTest|soundHelp|setPace|nxLog|volToggle)$/.test(n)) hit('.nx-menu'); return; } // 遊戲中：這些收在右上角的選單裡
   if (!document.querySelector('.hl-room')) return;
   const set = /^(set|ar)[A-Z]/.test(n), shelf = n === 'lobbyTab' || n === 'pickGame' || n === 'gq';
   if (set) { if (!dlg) hit('.hl-opt [data-a="hl.set"]'); return; }

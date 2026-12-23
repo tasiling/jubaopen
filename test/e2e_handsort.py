@@ -91,7 +91,7 @@ with sync_playwright() as pw:
     sel = sorted(a.evaluate("() => [...document.querySelectorAll('.pc.sel')].map(b => b.getAttribute('data-v'))"))
     check(len(sel) == 5 and sum(1 for c in sel if c[1:] == "1") == 3 and sum(1 for c in sel if c[1:] == "9") == 2, f"十三支：按「葫蘆」選出三條 A 加一對 9（{sel}）")
     a.click("[data-a=cpPut][data-v=tail]"); a.wait_for_timeout(200)
-    check(a.locator(".cp-lane.edit").first.locator(".pc").count() == 5, "十三支：放到尾道")
+    check(a.locator(".cp-lane.edit").last.locator(".pc").count() == 5, "十三支：放到尾道")
     a.click("[data-a=cpKind][data-v=flush]"); a.wait_for_timeout(200)
     sel = a.evaluate("() => [...document.querySelectorAll('.pc.sel')].map(b => b.getAttribute('data-v'))")
     check(len(sel) == 5 and len(set(c[0] for c in sel)) == 1, f"十三支：按「同花」選出 5 張同花色（{sel}）")

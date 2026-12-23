@@ -42,7 +42,7 @@ with sync_playwright() as pw:
     check(all(p.locator(".lb-hand .lb-card").count() == 5 for p in ps), "騙子酒吧：每人 5 張手牌")
     t = [p for p in ps if p.locator("[data-a=lbSel]").count()][0]
     t.locator("[data-a=lbSel]").nth(0).click(); t.locator("[data-a=lbSel]").nth(1).click()
-    check("蓋牌打出 2 張" in t.inner_text("[data-a=lbPlay]"), "騙子酒吧：選兩張牌")
+    check("蓋牌出 2 張" in t.inner_text("[data-a=lbPlay]"), "騙子酒吧：選兩張牌")
     t.click("[data-a=lbPlay]")
     check(wait_for(lambda: any(p.locator("[data-a=lbCall]").count() for p in ps if p is not t)), "騙子酒吧：下一位可以喊騙子")
     nx = [p for p in ps if p.locator("[data-a=lbCall]").count()][0]

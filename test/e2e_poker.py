@@ -50,7 +50,7 @@ with sync_playwright() as pw:
     a.click("[data-a=start]")
     for p in ps: p.wait_for_selector(".pc-hand", timeout=8000)
     check(all(p.locator(".pc-hand button.pc").count() == 13 for p in ps), "大老二：每人 13 張")
-    check(a.locator(".cg-seats use[href='#ic-e-robot']").count() > 0, "大老二：座位裡有電腦")
+    check(a.locator(".players .pl img[src*='bot-']").count() > 0, "大老二：座位裡有電腦")
     t = [p for p in ps if p.locator("[data-a=b2Play]").count()]
     if t:
         t = t[0]
@@ -91,6 +91,8 @@ with sync_playwright() as pw:
         before = t.locator("button[data-a=fsPlay]").count()
         t.locator("button[data-a=fsPlay]").first.click()
         if t.locator("[data-a=fsTake]").count(): t.locator("[data-a=fsTake]").first.click()
+        go = t.locator("[data-a=fsGo]:not([disabled])")
+        if go.count(): go.click()
         wait_for(lambda: t.locator("[data-a=fsFlip]").count() or t.locator("button[data-a=fsPlay]").count() < before, 3000)
         if t.locator("[data-a=fsFlip]").count(): t.locator("[data-a=fsFlip]").first.click()
         time.sleep(0.5)

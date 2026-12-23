@@ -131,7 +131,7 @@ with sync_playwright() as pw:
     m.locator("[data-a=phQ]").nth(0).click(); m.locator("[data-a=phQ]").nth(1).click(); m.click("[data-a=phAsk]")
     check(wait_for(lambda: who(ps, "[data-a=phAnswer]") is not None, 8000), "幽靈：幽靈收到 2 張題目卡")
     sp = who(ps, "[data-a=phAnswer]")
-    obj = sp.inner_text(".heard")
+    obj = sp.inner_text(".ph-ob")
     sp.locator("[data-a=phPickQ]").first.click()
     sp.fill("#phAns", "Xyzw" if True else "")
     sp.click("[data-a=phAnswer]")

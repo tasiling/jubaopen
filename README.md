@@ -28,6 +28,20 @@
 - `data/bank.txt`、`data/previews.json`：內建歌單（取自 songla 的歌單與 Apple 試聽連結），`data/make_bank.py` 轉成 `bank.json`
 - `build.py`：組成網站（含 `bank.json`）
 
+### 34 款遊戲的共用外框（`src/neon/`）
+
+沒有自己整頁畫面的遊戲（唱歌聽歌、畫畫推理、卡牌、撲克牌、麻將、禁制之島、瘟疫危機、我是大老闆）都走 `src/app.js` 的 `gameView()`，外框和樣式在 `src/neon/neon.css`，素材在 `src/neon/img/`（`tools/neon_art.py` 產生）和 `src/hall/img/`。
+
+- `neon.css` 由 `build.py` 的 `scope()` 在每個選擇器前面加上 `html.nx-on`，不會影響等待室和有自己整頁畫面的遊戲；寫的時候照平常寫。
+- 組畫面的小工具：`px()` 面板、`hd()` 標題加說明、`word()` 大字、`opt()` 選項列、`acts()` 固定在下緣的主要按鈕、`face()` 頭像、`timerBar()` 倒數。撲克牌桌的畫面回傳 `tableView(牌桌, 手牌, 按鈕)`。
+- 玩家列每一格要寫什麼在 `seatInfo()`；規則、紀錄、音量、結束本局、離開收在右上角選單（`nxSheets()`）。
+- 電腦版（寬 1000 以上）是同一份 HTML，版面寫在 `neon.css` 最後一段 `@media`：左邊玩家、中間遊戲、右邊對局紀錄；撲克牌和麻將是圓桌、方桌。
+- 出牌先選再打：歌卡比大小、誰是牛頭王、年代排排站、撿紅點點一下是選起來，再點一次或按紅色按鈕才送出。
+
+### 遊戲包（選到才下載）
+
+有自己整頁畫面的遊戲，畫面程式和樣式由 `build.py` 的 `PACK_OF`、`PACK_MODES` 打包成 `g/<名稱>.js`，等待室選到那款才下載（`src/app.js` 的 `packLoad()`），首頁和其他遊戲不用等。新增這類遊戲時，兩個表都要加；規則引擎照舊放在主程式。
+
 ### 有自己整頁版面的遊戲
 
 `src/abraca/` 是出包魔法師的剪紙版畫面，和遊戲廳其他畫面分開：
@@ -63,7 +77,7 @@ python3 test/e2e_hall.py                     # 主介面和玩家頭像
 python3 test/e2e_fs4.py                      # 風聲的膽量和絕招（從畫面上按）
 python3 test/e2e_fs6.py                      # 風聲的雙色牌、新功能牌、收下那一刻的絕招、跟著角色走的任務
 python3 test/e2e_handy.py                    # 手機操作（捲動、提示、固定按鈕列）
-python3 test/playthrough.py 8800 a uno,dice  # 三支手機亂玩，找卡住和按不到的地方
+python3 test/playthrough.py 8800 a uno,dice  # 三支手機亂玩，找卡住和按不到的地方（SHOT=1 每個階段各截一張圖）
 ```
 
 測試站（localhost）預設不顯示開場標題，測試才不用每局等 15 秒；要測開場標題時，`build.py` 加 `--intro`，再跑 `test/e2e_intro.py`。
@@ -86,8 +100,9 @@ AUDIT=size_audit.js python3 test/spacing.py 名稱 玩法   # 列出小於 13px 
 
 ## 手機操作
 
-- 桌面上已經列出每個人名字和分數的遊戲，要加進 `src/app.js` 的 `SEATS_BELOW`，上面就不重複列（有人離線時才顯示）。
-- 主要按鈕離內容太遠時，用 `.stick-bar` 把按鈕固定在畫面下緣。
+- 桌面上已經列出每個人名字和分數的遊戲（德州撲克、21 點、10 點半、麻將），要加進 `src/app.js` 的 `OWN_SEATS`，上面就不重複列。
+- 主要按鈕用 `acts()` 固定在畫面下緣。
+- 內容和上一次一樣就不重畫（`render()` 的 `lastHtml`）；倒數一律用 `timerBar()` 或 `data-clock`、`data-left` 交給 `tick()` 更新，不要把秒數直接寫進 HTML，不然每秒都會整頁重畫。
 - 輪到玩家、可是能按的東西都在畫面外時，會自動浮出「輪到你了」；靠 `.stage .head` 的文字判斷，所以標題要寫「輪到你…」或「選／挑…」。
 - 不能按的按鈕要變灰並寫原因，不要等按下去才跳錯誤。
 

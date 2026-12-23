@@ -69,10 +69,10 @@ with sync_playwright() as pw:
     check(wait_for(lambda: a.evaluate("() => MK_TEST_ROOM((r) => !r.pending)")), "音樂殺：點手上的閃就躲過了")
     close(ps)
 
-    # ── 能按的在畫面外時，浮出「輪到你了」（用吹牛骰子、壓低螢幕來測；出包魔法師已經改成一頁放得完）──
-    ps = setup("dice", 3)
+    # ── 能按的在畫面外時，浮出「輪到你了」（用蟑螂撲克、壓低螢幕來測；出包魔法師已經改成一頁放得完）──
+    ps = setup("roach", 3)
     for p in ps: p.set_viewport_size({"width": 390, "height": 300})
-    mine = lambda: [p for p in ps if p.locator("[data-a=dQty]").count()]
+    mine = lambda: [p for p in ps if p.locator("[data-a=ckCard]").count()]
     wait_for(lambda: len(mine()) == 1)
     p = mine()[0]
     p.evaluate("window.scrollTo(0, 0)")

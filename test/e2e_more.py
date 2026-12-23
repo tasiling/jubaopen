@@ -55,7 +55,7 @@ with sync_playwright() as pw:
     check("每人骰子數" in a.inner_text("#app"), "吹牛骰：等待室可以設定骰子數")
     a.click("[data-a=start]")
     for p in ps: p.wait_for_selector(".dice-mine", timeout=8000)
-    check(all(p.locator(".dice-mine div svg.ic").count() == 5 for p in ps), "吹牛骰：每人看到自己的五顆骰子")
+    check(all(p.locator(".dice-mine .die").count() == 5 for p in ps), "吹牛骰：每人看到自己的五顆骰子")
     t = [p for p in ps if p.locator("[data-a=dBid]").count()][0]
     check("至少須喊 3 個" in t.inner_text("#app"), "吹牛骰：提示第一個人至少喊幾個")
     t.screenshot(path=SHOTS + "m_dice_bid.png", full_page=True)
@@ -74,10 +74,10 @@ with sync_playwright() as pw:
     for p in ps: p.wait_for_selector("[data-a=cPlay]", timeout=10000)
     check(all(p.locator("[data-a=cPlay]").count() == 5 for p in ps), "歌卡比大小：每人五張手牌")
     a.screenshot(path=SHOTS + "m_cards_pick.png", full_page=True)
-    for p in ps: p.locator("[data-a=cPlay]").first.click()
+    for p in ps: p.locator("[data-a=cPlay]").first.click(); p.click("[data-a=cGo]")
     def advanced():
         txt = a.inner_text("#app")
-        return "投票給你認為" in txt or a.locator("use[href='#ic-trophy']").count() > 0 or "沒有資料" in txt or "查無歌詞" in txt or " 年" in a.inner_text(".stage")
+        return "投票給你認為" in txt or a.locator(".opt.right, [data-a=cVote]").count() > 0 or "沒有資料" in txt or "查無歌詞" in txt or " 年" in a.inner_text(".stage")
     check(wait_for(advanced), "歌卡比大小：大家出牌後進入投票或公布")
     if a.locator("[data-a=cVote]").count():
         for p in ps:

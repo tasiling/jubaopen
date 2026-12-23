@@ -168,7 +168,9 @@ with sync_playwright() as pw:
     a.screenshot(path=SHOTS + "t_show.png", full_page=True)
     for _ in range(3 * 7):
         if ps[0].locator("[data-a=tpNext]").count():
-            ps[0].click("[data-a=tpNext]"); ps[0].wait_for_timeout(250)
+            try: ps[0].click("[data-a=tpNext]", timeout=1500)
+            except Exception: break # 最後一頁翻完，正在等結算
+            ps[0].wait_for_timeout(250)
     check(wait_for(lambda: "遊戲結束" in a.inner_text("#app")), "傳情畫意：全部看完結束")
     for p in ps: p.close()
     br.close()

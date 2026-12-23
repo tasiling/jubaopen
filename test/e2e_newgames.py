@@ -43,7 +43,7 @@ with sync_playwright() as pw:
         a.click("[data-a=rulesToggle]"); a.wait_for_timeout(500)
         txt = a.inner_text(".rules-card")
         check(len(a.locator(".rules-card .steps li").all()) >= 8 and ("五種拍賣方式" in txt or "影響卡" in txt) and "勝利條件" in txt, mode + "：規則頁有完整步驟、對照表、怎麼贏")
-        a.click("[data-a=rulesToggle]"); a.wait_for_timeout(300)
+        a.click(".nx-sheet .nx-x"); a.wait_for_timeout(300)
         return a
     def status(a): return a.evaluate("() => MK_TEST_ROOM((r) => r.status)")
     def has(a, sel): return a.locator(sel).count() > 0
@@ -116,8 +116,9 @@ with sync_playwright() as pw:
     a = setup("boss", 3)
     check(a.locator(".bs-board .bs-sp").count() == 16, "我是大老闆：16 筆生意")
     check(a.locator(".bs-fams > span").count() == 6, "六大家族")
-    seen = set(); t0 = time.time(); ng_t = None
+    seen = set(); t0 = time.time(); ng_t = None; feed = False
     while time.time() - t0 < 300 and status(a) == "playing":
+        feed = feed or has(a, ".bs-feed p")
         if has(a, "[data-a='x.discGo']"):
             need = a.evaluate("() => MK_TEST_ROOM((r) => { const p = r.players[0].id; return r.ms.hand[p].length - 12; })")
             for i in range(max(0, need)):
@@ -139,7 +140,7 @@ with sync_playwright() as pw:
     done = a.evaluate("() => MK_TEST_ROOM((r) => r.ms.done)")
     check(st == "ended", "我是大老闆：整局玩完（談成 " + str(done) + " 筆，用了 " + str(int(time.time() - t0)) + " 秒）")
     check({"deal", "offer"} <= seen or "close" in seen, "開談、提出分配都做過（" + "、".join(sorted(seen)) + "）")
-    check(has(a, ".bs-feed p"), "有「最近發生的事」")
+    check(feed, "有「最近發生的事」")
     a.screenshot(path="/tmp/bigshots/bs_end.png")
     check(not errs, "沒有 JS 錯誤" + (": " + "; ".join(errs[:3]) if errs else ""))
     br.close()

@@ -46,6 +46,28 @@ def part(path):
     return "/*@@PK:%s:%s*/%s/*@@PKEND*/" % (pk, kind, text)
 
 
+def scope(css, root):
+    """樣式的每個選擇器前面加上 root（@media 裡面也加、@keyframes 不動），免得和其他遊戲同名的 class 互相影響；已經從 html 開始寫的不動"""
+    css, out, i = re.sub(r"/\*.*?\*/", "", css, flags=re.S), [], 0
+    def one(sel):
+        parts, dep, cur = [], 0, ""
+        for c in sel:
+            dep += (c in "([") - (c in ")]")
+            if c == "," and not dep: parts.append(cur); cur = ""
+            else: cur += c
+        return ", ".join(p.strip() if p.strip().startswith("html") else root + " " + p.strip() for p in parts + [cur])
+    while i < len(css):
+        b, e = css.find("{", i), css.find("}", i)
+        if e >= 0 and (b < 0 or e < b): out.append("}"); i = e + 1; continue  # @media 收尾
+        if b < 0: break
+        head = css[i:b].strip()
+        if head.startswith(("@media", "@supports")): out.append(head + " {"); i = b + 1; continue
+        d, j = 1, b + 1
+        while d: d += (css[j] == "{") - (css[j] == "}"); j += 1
+        out.append((head if head.startswith("@") else one(head)) + " " + css[b:j]); i = j
+    return "\n".join(out) + "\n"
+
+
 def bundle(page, scripts):
     html = (SRC / page).read_text(encoding="utf-8")
     js = "\n;\n".join(part(s) for s in scripts)
@@ -63,7 +85,7 @@ _index = bundle("index.html", common + ["endgame.js", "endgame-modes.js", "endga
 _hlv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "av", "covers", "fonts") if (SRC / "hall" / d).exists() for f in sorted((SRC / "hall" / d).iterdir()))).hexdigest()[:8]  # 主介面（首頁、房間、遊戲櫃、選頭像）：樣式限制在 html.hall-on 和 .hl 裡；covers/ 放遊戲封面（檔名＝遊戲代號），還沒有封面的遊戲先用圖示
 _index = _index.replace("</style>\n</head>", part("hall/hall.css") + "</style>\n</head>", 1).replace("@@HALL_V@@", _hlv).replace("@@HALL_COVERS@@", " ".join(sorted(f.stem for f in (SRC / "hall" / "covers").glob("*.webp") if not f.stem.endswith("-s"))) if (SRC / "hall" / "covers").exists() else "")
 _nxv = hashlib.sha1(b"".join(f.read_bytes() for f in sorted((SRC / "neon" / "img").iterdir()))).hexdigest()[:8]  # 遊戲中的共用外框與 34 款遊戲：樣式限制在 html.nx-on 和 .nx 裡；圖由 tools/neon_art.py 產生（按鈕和面板用主介面的 hall/img）
-_index = _index.replace("</style>\n</head>", part("neon/neon.css").replace("@@HALL_V@@", _hlv) + "</style>\n</head>", 1).replace("@@NEON_V@@", _nxv)
+_index = _index.replace("</style>\n</head>", scope(part("neon/neon.css"), "html.nx-on").replace("@@HALL_V@@", _hlv) + "</style>\n</head>", 1).replace("@@NEON_V@@", _nxv)
 _index = _index.replace("</style>\n</head>", (SRC / "endgame.css").read_text(encoding="utf-8") + "</style>\n</head>", 1)
 _index = _index.replace("</style>\n</head>", part("brew/brew.css") + "</style>\n</head>", 1)  # 魔女的佳釀：獨立樣式，限制在 .bw 裡
 _index = _index.replace("</style>\n</head>", part("table/table.css") + "</style>\n</head>", 1)  # 風聲的面板和倒數：限制在 .tbx 裡
