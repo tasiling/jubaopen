@@ -19,7 +19,7 @@
   function num(x) { return '<b class="n">' + x + "</b>"; }
   function seat(P, id) { // 每一局從六位醫生裡輪流分配，同一局大家看到的一樣（照座位順序，起點由這一局的編號決定）
     var g = String(S().gid || S().code || ""), h = 0; for (var i = 0; i < g.length; i++) h = (h * 31 + g.charCodeAt(i)) >>> 0;
-    return DOCS[(h + Math.max(0, P.order.indexOf(id))) % DOCS.length];
+    return MK_AV.cast(P.order, DOCS, function (x, k) { return h + k; }, { qk: DOCS })[id] || DOCS[h % DOCS.length];
   }
 
   // ── 小零件 ──
@@ -31,7 +31,7 @@
   function cname(P, c) { return P.col[c.charAt(0)] + " " + c.charAt(1); }
   function bn(kind, label, attrs, icon, cls) { return '<button type="button" class="bn ' + kind + " " + (cls || "") + '" ' + attrs + ">" + (icon ? img(icon, "ico") : "") + "<span>" + label + "</span></button>"; }
   function btn(label, attrs, cls) { return '<button type="button" class="sb ' + (cls || "") + '" ' + attrs + ">" + label + "</button>"; }
-  function face(P, id, cls) { return img("portraits/" + seat(P, id), "fc " + (cls || "")); }
+  function face(P, id, cls) { var f = seat(P, id); return f.charAt(0) === "@" ? '<img class="fc av0 ' + (cls || "") + '" src="' + MK_AV.url(f.slice(1)) + '" alt="" draggable="false">' : img("portraits/" + f, "fc " + (cls || "")); }
   function burnt(P, id) { var p = P.players[id], R = P.step !== "brew" && P.result && P.result[id]; return R ? R.boom : p.boom; }
   function rule(cls) { return '<i class="rl ' + (cls || "") + '" aria-hidden="true"></i>'; }
 

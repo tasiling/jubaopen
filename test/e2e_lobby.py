@@ -1,6 +1,7 @@
 """瀏覽器整合測試：娛樂聚寶盆的首頁、房間、遊戲櫃、許願、再玩一次、回房間換遊戲。先執行：bun test/fakefb.js 8800 /tmp/mk2dist"""
 import sys, time, urllib.request
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 
 BASE = "http://localhost:8800"
 SHOTS = "/home/claude/musickill2/shots/"
@@ -44,7 +45,7 @@ with sync_playwright() as pw:
     check(a.locator(".gcard").count() == 19 and "現代藝術" in a.inner_text(".games") and "我是大老闆" in a.inner_text(".games") and "眾說紛雲" in a.inner_text(".games") and "UNO" in a.inner_text(".games") and "古堡庸醫" in a.inner_text(".games") and "璀璨寶石" in a.inner_text(".games") and "花磚物語" in a.inner_text(".games"), "遊戲櫃：卡牌桌遊有十九款")
     a.click("[data-a=pickGame][data-v=uno]")
     check(wait_for(lambda: "UNO" in b.inner_text(".now-name")), "房主點 UNO，其他人看到現在要玩 UNO")
-    check("可以疊加" in a.inner_text(".now"), "房主看得到 UNO 的設定")
+    check("可以疊加" in a.inner_text(".hl-set"), "房主看得到 UNO 的設定")
     check("同顏色" in a.inner_text(".gi-intro"), "現在要玩：顯示遊戲簡介")
     check(a.locator(".rules-card .steps li").count() >= 3 and "勝利條件" in a.inner_text(".rules-card"), "遊戲規則：獨立一張卡，有步驟和怎麼贏")
     check(b.locator(".rules-card").count() == 1, "非房主也看得到遊戲規則")
@@ -64,11 +65,11 @@ with sync_playwright() as pw:
     a.wait_for_selector(".game-pill", timeout=8000); a.wait_for_timeout(300)
     a.click(".game-pill")
     check(wait_for(lambda: a.locator(".rules-card").count() == 1 and "騙子" in a.inner_text(".rules-card")), "遊戲中：點遊戲名稱打開規則")
-    a.click(".rules-card [data-a=rulesToggle]")
+    a.click(".nx-sheet .nx-x")
     check(wait_for(lambda: a.locator(".rules-card").count() == 0), "遊戲中：規則可以收起來")
-    for p in (a, b, c): p.wait_for_selector(".lb-table", timeout=8000)
+    for p in (a, b, c): p.wait_for_selector(".m-liarbar .stage", timeout=8000)
     check("想玩騙子酒吧" not in a.inner_text("#app"), "開始騙子酒吧後，弟弟的許願清掉")
-    check("聚寶盆" in a.inner_text(".topbar") and "騙子酒吧" in a.inner_text(".topbar"), "遊戲中上方有招牌和遊戲名")
+    check("騙子酒吧" in a.inner_text(".nx-top") and a.locator(".nx-top .nx-menu").count() == 1, "遊戲中上方有遊戲名和選單")
     a.wait_for_timeout(3500)
     a.screenshot(path=SHOTS + "jb_ingame.png", full_page=True)
     check(a.evaluate("window.MK_TEST_END()"), "（測試）直接結束這局")

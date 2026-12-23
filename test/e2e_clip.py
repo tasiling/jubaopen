@@ -1,6 +1,7 @@
 """瀏覽器整合測試：原曲放不出來的各種情況，大家還是聽得到、不會錯過答題。先執行：bun test/fakefb.js 8800 /tmp/mk2dist"""
 import time, urllib.request
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 
 BASE = "http://localhost:8800"
 errs, fails = [], []

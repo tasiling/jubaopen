@@ -1,6 +1,7 @@
 """瀏覽器整合測試：四款新遊戲的特殊步驟（丟牌、預報、空運、獵捕、識破）。先執行：bun test/fakefb.js 8800 /tmp/mk2dist"""
 import sys, time, urllib.request
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 import fshelp
 
 BASE = "http://localhost:8800"
@@ -131,6 +132,8 @@ with sync_playwright() as pw:
     lay("set(['engineer', 'moon', 'earth earth earth'], ['diver', 'cliff']);"); a.click("#isx-mode-capture", force=True); check(wait_for(lambda: "須持有 4 張「大地之石」卡" in a.inner_text("#toast")), "禁制之島：不能取得寶物時寫出原因")
     lay("set(['engineer', 'moon', 'earth earth earth earth'], ['diver', 'cliff']);"); a.click("[data-a=\"x.capture\"]")
     check(wait_for(lambda: a.locator(".isx-trs .got").count() == 1 and ms("ms.roles[0].hand.length + ':' + ms.left") == "0:2"), "禁制之島：在月之神殿交出 4 張，取得大地之石")
+    check(a.locator(".isx-gn").count() == 1 and "大地之石" in a.inner_text(".isx-gn") and a.locator(".isx-gc i").count() == 4 and "取得了「大地之石」" in head(a) and "已取得 1／4 件寶物" in head(a), "禁制之島：取得寶物時，畫面放大寶物和交出的 4 張卡"); a.click("[data-a=\"x.skip\"]")
+    check(wait_for(lambda: a.locator(".isx-gn").count() == 0 and "還有 2 個行動" in head(a)), "禁制之島：看完或跳過後繼續行動")
     check(a.locator(".isx-tb.got").count() == 2, "禁制之島：取得後，兩座神殿的寶物圖示變暗")
     # 直升機
     lay("set(['engineer', 'cliff', 'heli'], ['diver', 'cliff'], ['pilot', 'moon']);"); a.locator("[data-a=\"x.special\"][data-v$=\":heli\"]").first.click(); a.click("[data-a=\"x.heliWho\"][data-v=\"0\"]"); a.wait_for_timeout(80)

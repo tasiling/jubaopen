@@ -30,14 +30,12 @@
   // 頭像跟著人走：同一間房裡，從第一局到再玩一次都是同一張臉；真人先挑，撞到就換下一張，所以同一局不會重複
   var FACES = [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { return "player-" + i; }).concat([0, 1, 2, 3].map(function (i) { return "merchant-" + i; }));
   function faces(P) {
-    var used = {}, out = {}, bot = function (id) { return P.players[id].bot ? 1 : 0; };
-    P.order.slice().sort(function (a, b) { return bot(a) - bot(b) || (a < b ? -1 : 1); }).forEach(function (id) {
-      var t = (S().code || "") + id, h = 7, i; for (i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 9973;
-      for (i = h % FACES.length; used[i]; i = (i + 1) % FACES.length); used[i] = 1; out[id] = FACES[i];
-    });
-    return out;
+    return MK_AV.cast(P.order.slice().sort(), FACES, function (id) {
+      var t = (S().code || "") + id, h = 7, i; for (i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 9973; return h;
+    }, { sp: 0, sm: 8 });
   }
-  function ava(P, id) { return '<span class="sxav' + (S().endGameState?.threats.includes(id) ? " eg-glow" : "") + '">' + img(faces(P)[id], "") + "</span>"; }
+  function faceImg(f) { return f.charAt(0) === "@" ? '<img class="av0" src="' + MK_AV.url(f.slice(1)) + '" alt="" draggable="false">' : img(f, ""); }
+  function ava(P, id) { return '<span class="sxav' + (S().endGameState?.threats.includes(id) ? " eg-glow" : "") + '">' + faceImg(faces(P)[id]) + "</span>"; }
   function tick() { return '<span class="sx-tk">' + ic("ok") + "</span>"; }
   function btn(label, attrs, cls) { return '<button type="button" class="sx-bt ' + (cls || "") + '" ' + attrs + "><span>" + label + "</span></button>"; }
   function lnk(id, label, a, v, extra) { return '<button type="button" id="' + id + '" class="sx-row" data-a="' + a + '"' + (v == null ? "" : ' data-v="' + v + '"') + "><span>" + label + "</span>" + (extra || "") + ic("next") + "</button>"; }
@@ -419,7 +417,7 @@
   // 玩家頭像給其他遊戲共用（情書）：傳入同一局所有人的 id，拿到每個人的圖片網址；同一間房裡和璀璨寶石是同一張臉
   window.MK_FACES = function (ids) {
     U = window.MK_UI; var P = { order: ids, players: {} }, f, o = {}; ids.forEach(function (id) { P.players[id] = {}; }); f = faces(P);
-    ids.forEach(function (id) { if (has(f[id])) o[id] = A(f[id]); }); return o;
+    ids.forEach(function (id) { if (f[id].charAt(0) === "@") o[id] = MK_AV.url(f[id].slice(1)); else if (has(f[id])) o[id] = A(f[id]); }); return o;
   };
 
   V.splendor = {

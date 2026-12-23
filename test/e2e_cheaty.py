@@ -4,6 +4,7 @@
 import io, json, os, sys, time, pathlib, urllib.request
 from PIL import Image
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 BASE = os.environ.get("BASE", "http://localhost:8800"); OUT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/cheaty"); OUT.mkdir(parents=True, exist_ok=True); only = sys.argv[2:]
 fails, errs = [], []
 BASE_NOW = [BASE]
@@ -141,7 +142,7 @@ with sync_playwright() as pw:
             fix_show(a, judge=2, act=(None, None, None, None, "dispel"), round=1); ready(a); done_anim(a); a.screenshot(path=str(OUT / f"{nm}-12-show-dispel.png")); measure(a, nm + " 結算（驅散）")
             fix_show(a, end=True); ready(a); done_anim(a); a.screenshot(path=str(OUT / f"{nm}-13-final.png")); measure(a, nm + " 最後一輪")
             a.click("#cmxb-rank"); settle(a); a.wait_for_timeout(900); a.screenshot(path=str(OUT / f"{nm}-14-rank.png")); measure(a, nm + " 最後排名")
-            av = a.evaluate("() => [...document.querySelectorAll('.rks .pav img')].map(i => (i.getAttribute('src').match(/p-\\d/) || [''])[0])"); check(len(av) == 4 and len(set(av)) == 4, nm + " 每個人的頭像都不一樣 " + ",".join(av))
+            av = a.evaluate("() => [...document.querySelectorAll('.rks .pav img')].map(i => i.getAttribute('src').split('/').pop().split('.')[0])"); check(len(av) == 4 and len(set(av)) == 4, nm + " 每個人的頭像都不一樣 " + ",".join(av))
             [p.context.close() for p in ps[1:]]; ps = [a] + [None] * 0
             if nm == "desk": [p.context.close() for p in ps]; ps = game(4, dpr=2); a = ps[0]
         [p.context.close() for p in ps]

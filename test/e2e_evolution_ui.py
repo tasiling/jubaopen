@@ -4,6 +4,7 @@
 檢查：左右不能捲、字至少 13px、按鈕至少 44px 高、區塊間隔至少 12px、文字和按鈕沒有被切掉或互相蓋住、手機每個狀態的主要按鈕在第一個畫面裡；最後列出手機每個狀態的頁面長度"""
 import json, os, pathlib, sys, time, urllib.request
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 BASE = os.environ.get("BASE", "http://localhost:8800"); OUT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/evui"); OUT.mkdir(parents=True, exist_ok=True)
 SIZES = [tuple(map(int, s.split("x"))) for s in os.environ.get("SIZES", "375x812,390x844,412x915,1280x800,1440x900").split(",")]
 ONLY = [x for x in os.environ.get("STATES", "").split(",") if x]; SEATS = [int(x) for x in os.environ.get("SEATS", "4").split(",")]; SPN = [int(x) for x in os.environ.get("SP", "3").split(",")]; DPR = float(os.environ.get("DPR", "1"))

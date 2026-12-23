@@ -36,13 +36,13 @@
   function raw(a, label, cls, id, dis) { return '<button type="button" class="evx-b ' + (cls || "") + '" id="' + id + '" data-a="' + a + '"' + (dis ? " disabled" : "") + "><span>" + label + "</span></button>"; }
   // 玩家的臉：八位人物用「這一局的代號」打散，照座位順序分配，不重複；每個人的畫面算出來都一樣
   function faces(P) {
-    var g = "ev" + (S().gid || ""), h = 7, i, L = [0, 1, 2, 3, 4, 5, 6, 7], out = {};
+    var g = "ev" + (S().gid || ""), h = 7, i, L = [0, 1, 2, 3, 4, 5, 6, 7];
     for (i = 0; i < g.length; i++) h = (h * 33 + g.charCodeAt(i)) % 1000003;
     for (i = 7; i > 0; i--) { h = (h * 1103 + 12345) % 1000003; var j = h % (i + 1), t = L[i]; L[i] = L[j]; L[j] = t; }
-    P.order.forEach(function (p, k) { out[p] = L[k % 8]; });
-    return out;
+    return MK_AV.cast(P.order, ["0", "1", "2", "3", "4", "5", "6", "7"], function (p, k) { return L[k % 8]; }, { ev: 0 }); // 真人用自己選的頭像（主介面），電腦玩家用沒有人選的
   }
-  function face(P, p, cls) { return '<span class="evx-av ' + (cls || "") + '" data-face="' + faces(P)[p] + '" aria-hidden="true">' + img("f" + faces(P)[p]) + "</span>"; }
+  function faceImg(f, big) { return f.charAt(0) === "@" ? '<img class="av0" src="' + MK_AV.url(f.slice(1)) + '" alt="" draggable="false">' : img((big ? "h" : "f") + f); }
+  function face(P, p, cls) { return '<span class="evx-av ' + (cls || "") + '" data-face="' + faces(P)[p] + '" aria-hidden="true">' + faceImg(faces(P)[p]) + "</span>"; }
 
   // ── 特性：一張小卡（插圖＋名稱）。蓋著的顯示牌背；自己蓋的看得到是什麼，右邊露出牌背 ──
   // act："" 點了看說明、"rep" 點了就是替換它、"-" 不能點（整張物種卡是按鈕時）
@@ -300,7 +300,7 @@
     P.order.forEach(function (p) { Q[p] = parts(P, p); });
     var ids = P.order.slice().sort(function (a, b) { return sc(b) - sc(a) || Q[b].pop - Q[a].pop; }), win = ids.filter(function (p) { return sc(p) === sc(ids[0]) && Q[p].pop === Q[ids[0]].pop; });
     var place = function (p) { return 1 + ids.filter(function (x) { return sc(x) > sc(p) || (sc(x) === sc(p) && Q[x].pop > Q[p].pop); }).length; };
-    return '<div class="evx evx-app evx-end ' + (ph ? "ph" : "dk") + " n" + ids.length + (win.length > 1 ? " tie" : "") + '"><main class="evx-main"><section class="evx-win"><h1>遊戲結束</h1><div class="evx-wf n' + win.length + '">' + win.map(function (p) { return '<span class="evx-hf">' + img("h" + F[p]) + "</span>"; }).join("") + '</div><h2>' + win.map(function (p) { return N(P, p); }).join("、") + "獲勝</h2><p>共 " + P.round + " 回合</p></section>" +
+    return '<div class="evx evx-app evx-end ' + (ph ? "ph" : "dk") + " n" + ids.length + (win.length > 1 ? " tie" : "") + '"><main class="evx-main"><section class="evx-win"><h1>遊戲結束</h1><div class="evx-wf n' + win.length + '">' + win.map(function (p) { return '<span class="evx-hf">' + faceImg(F[p], true) + "</span>"; }).join("") + '</div><h2>' + win.map(function (p) { return N(P, p); }).join("、") + "獲勝</h2><p>共 " + P.round + " 回合</p></section>" +
       '<section class="evx-rank"><div class="evx-sh"><h3>最終排名</h3></div><ol>' + ids.map(function (p) {
         var q = Q[p], k = place(p), op = !!open[p];
         return '<li class="p' + Math.min(k, 4) + (p === me() ? " me" : "") + (op ? " op" : "") + '"><button type="button" class="evx-bh" id="' + ident("pl", p) + '" data-a="x.open" data-v="' + esc(p) + '" aria-expanded="' + op + '"><em class="evx-place">' + k + "</em>" + face(P, p) + '<span class="evx-nm"><span class="evx-nl"><b>' + N(P, p) + "</b><strong>" + sc(p) + '<small>分</small></strong></span><span class="evx-pt"><span>' + img("i-plant") + "食物 " + q.food + "</span><span>" + img("i-pop") + "族群 " + q.pop + "</span><span>" + img("back", "evx-bk") + "特性 " + q.trait + '</span></span></span><i class="evx-ar" aria-hidden="true"></i></button>' +

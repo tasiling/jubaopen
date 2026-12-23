@@ -134,3 +134,6 @@
   }
   @media (min-width: 900px) and (max-height: 690px) { .tbx.fz { grid-template-rows: 54px 140px minmax(0, 1fr) 52px 168px; } .tbx.fz.pick, .tbx.fz.end { grid-template-rows: 54px minmax(0, 1fr) auto; } .tbx.fz.pick.wait { grid-template-rows: minmax(0, 1fr); } .tbx .fs-card, .fz .fs-hand.many .fs-card { height: 154px; } .fz-hand .fz-art { height: 58px; } .fz-hand .fs-card.pe .fz-art { height: 38px; } .fz-pick .mds { grid-template-rows: 126px 146px; } }
   @media (prefers-reduced-motion: reduce) { .fz-net .fl, .fz-net .nx2, .fs-seat .fz-face, .fz-scan .im::after, .fz-nt { animation: none !important; } }
+/* 玩家頭像（主介面選的）：放在角色大頭照的右下角，和電腦玩家的機器人標記同一個位置 */
+  .fs-seat img.pav { position: absolute; z-index: 2; left: calc(var(--av) - 21px * var(--s)); top: calc(var(--av) - 23px * var(--s)); width: calc(24px * var(--s)); height: calc(24px * var(--s)); box-sizing: border-box; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--sv); box-shadow: 0 0 0 1.5px var(--ink); } .fs-seat.dead img.pav { filter: grayscale(1) brightness(.45); }
+  @media (min-width: 900px) { .fs-seat img.pav { left: calc(var(--av) - 32px * var(--s)); top: calc(var(--av) - 34px * var(--s)); width: calc(36px * var(--s)); height: calc(36px * var(--s)); } }

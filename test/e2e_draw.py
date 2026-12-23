@@ -3,6 +3,7 @@
 """
 import json, sys, time, urllib.request
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 
 BASE = "http://localhost:8800"
 SHOTS = "/home/claude/musickill2/shots/"
@@ -70,7 +71,7 @@ with sync_playwright() as pw:
     # ───── 你畫我猜 ─────
     ps, code = setup("draw", ("全零", "弟弟", "妹妹"))
     a = ps[0]
-    check("每人畫幾次" in a.inner_text("#app") and "一般詞語" in a.inner_text("#app"), "你畫我猜：等待室有次數和題目來源")
+    check("每人畫幾次" in a.inner_text(".hl-set") and "一般詞語" in a.inner_text(".hl-set"), "你畫我猜：等待室有次數和題目來源")
     a.click("[data-a=start]")
     for p in ps: p.wait_for_selector(".head", timeout=8000)
     a.wait_for_timeout(600)
@@ -167,7 +168,9 @@ with sync_playwright() as pw:
     a.screenshot(path=SHOTS + "t_show.png", full_page=True)
     for _ in range(3 * 7):
         if ps[0].locator("[data-a=tpNext]").count():
-            ps[0].click("[data-a=tpNext]"); ps[0].wait_for_timeout(250)
+            try: ps[0].click("[data-a=tpNext]", timeout=1500)
+            except Exception: break # 最後一頁翻完，正在等結算
+            ps[0].wait_for_timeout(250)
     check(wait_for(lambda: "遊戲結束" in a.inner_text("#app")), "傳情畫意：全部看完結束")
     for p in ps: p.close()
     br.close()

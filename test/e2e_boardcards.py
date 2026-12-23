@@ -1,6 +1,7 @@
 """瀏覽器整合測試：誰是牛頭王、蟑螂撲克、情書、吸爆鬆餅（三人連線）。先執行：bun test/fakefb.js 8800 /tmp/mk2dist"""
 import sys, time, urllib.request
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 
 BASE = "http://localhost:8800"
 SHOTS = "/home/claude/musickill2/shots/"
@@ -45,7 +46,7 @@ with sync_playwright() as pw:
     for p in ps: p.wait_for_selector(".nm-rows", timeout=8000)
     check(all(p.locator(".nm-row").count() == 4 for p in ps), "牛頭王：桌上四列")
     check(all(p.locator("[data-a=nmPick]").count() == 10 for p in ps), "牛頭王：每人 10 張")
-    for p in ps: p.locator("[data-a=nmPick]").first.click()
+    for p in ps: p.locator("[data-a=nmPick]").first.click(); p.click("[data-a=nmGo]")
     check(wait_for(lambda: ps[0].locator(".nm-shown").count() or ps[0].locator("[data-a=nmRow]").count() or any(p.locator("[data-a=nmRow]").count() for p in ps)), "牛頭王：三人出牌後翻開")
     ps[0].screenshot(path=SHOTS + "nm_reveal.png", full_page=True)
     chooser = [p for p in ps if p.locator("[data-a=nmRow]").count()]
@@ -56,7 +57,7 @@ with sync_playwright() as pw:
     # ── 蟑螂撲克 ──
     ps = setup("roach")
     ps[0].click("[data-a=start]")
-    for p in ps: p.wait_for_selector(".ck-fronts", timeout=8000)
+    for p in ps: p.wait_for_selector(".k-roach .stage .px", timeout=8000)
     g = [p for p in ps if p.locator("[data-a=ckCard]").count()][0]
     g.locator("[data-a=ckCard]").first.click(); g.locator("[data-a=ckClaim]").nth(2).click(); g.locator("[data-a=ckTo]").first.click()
     g.click("[data-a=ckSend]")
@@ -98,7 +99,7 @@ with sync_playwright() as pw:
     # ── 吸爆鬆餅 ──
     ps = setup("muffin")
     ps[0].click("[data-a=start]")
-    for p in ps: p.wait_for_selector(".mf-seats", timeout=8000)
+    for p in ps: p.wait_for_selector(".k-muffin .mf-hand", timeout=8000)
     check(all(p.locator(".mf-hand .mf-card").count() == 3 for p in ps), "吸爆鬆餅：每人 3 張")
     t = [p for p in ps if p.locator("[data-a=mfDraw]").count()][0]
     t.screenshot(path=SHOTS + "mf_turn.png", full_page=True)

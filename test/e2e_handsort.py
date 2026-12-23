@@ -1,6 +1,7 @@
 """瀏覽器整合測試：手牌排序（點數／花色／牌型）、大老二和十三支的牌型挑選、UNO 排序。先執行：bun test/fakefb.js 8800 /tmp/mk2dist"""
 import sys, time, urllib.request
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 
 BASE = "http://localhost:8800"
 SHOTS = "/home/claude/musickill2/shots/"
@@ -90,7 +91,7 @@ with sync_playwright() as pw:
     sel = sorted(a.evaluate("() => [...document.querySelectorAll('.pc.sel')].map(b => b.getAttribute('data-v'))"))
     check(len(sel) == 5 and sum(1 for c in sel if c[1:] == "1") == 3 and sum(1 for c in sel if c[1:] == "9") == 2, f"十三支：按「葫蘆」選出三條 A 加一對 9（{sel}）")
     a.click("[data-a=cpPut][data-v=tail]"); a.wait_for_timeout(200)
-    check(a.locator(".cp-lane.edit").first.locator(".pc").count() == 5, "十三支：放到尾道")
+    check(a.locator(".cp-lane.edit").last.locator(".pc").count() == 5, "十三支：放到尾道")
     a.click("[data-a=cpKind][data-v=flush]"); a.wait_for_timeout(200)
     sel = a.evaluate("() => [...document.querySelectorAll('.pc.sel')].map(b => b.getAttribute('data-v'))")
     check(len(sel) == 5 and len(set(c[0] for c in sel)) == 1, f"十三支：按「同花」選出 5 張同花色（{sel}）")

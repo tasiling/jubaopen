@@ -1,6 +1,7 @@
 """瀏覽器整合測試：開場標題。用 sh test/run_intro.sh 執行（測試站要用 --intro 建置）"""
 import os, sys, time, urllib.request
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8802"
 SHOTS = "/tmp/rshots/"; os.makedirs(SHOTS, exist_ok=True)
@@ -41,7 +42,7 @@ with sync_playwright() as pw:
     a.screenshot(path=SHOTS + "intro_guess.png", full_page=True)
     check(b.locator("[data-a=introGo]").count() == 0, "其他人沒有直接開始的按鈕")
     b.click("[data-a=introReady]")
-    check(wait_for(lambda: "✅" in a.inner_text(".intro-who") or a.locator(".intro-who .ok").count() == 1), "弟弟準備好了，房主看得到")
+    check(wait_for(lambda: a.locator(".nx-intro .players .okk").count() == 1), "弟弟準備好了，房主看得到")
     time.sleep(3.5); check(a.locator(".intro-card").count() == 1, "還有人沒按，繼續等")
     b.screenshot(path=SHOTS + "intro_ready.png", full_page=True)
     check(wait_for(lambda: a.locator("[data-a=guess]").count() == 4, 15000) and 13 < time.time() - t0 < 18, "時間到自動開始第一題（%.1f 秒）" % (time.time() - t0))

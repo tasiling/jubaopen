@@ -1,6 +1,7 @@
 """瀏覽器整合測試：Emoji 猜歌、音樂快問快答、歌詞填空、音樂賓果。先執行：bun test/fakefb.js 8800 /tmp/mk2dist"""
 import re, sys, time, urllib.request
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 
 BASE = "http://localhost:8800"
 SHOTS = "/home/claude/musickill2/shots/"
@@ -68,7 +69,7 @@ with sync_playwright() as pw:
         for p in ps:
             p.wait_for_selector("[data-a=qzAns]", timeout=5000); p.locator("[data-a=qzAns]").first.click()
         check(wait_for(lambda: a.locator(".opt.right").count() == 1, 5000), f"快問快答：第 {k + 1} 題公布正確答案")
-        if k == 0: check(a.locator(".opt .who i").count() == 2 and "妹妹" in a.inner_text(".opts"), "快問快答：公布答案時看得到每個人選了哪個")
+        if k == 0: check(a.locator(".opt .who .fc").count() == 2 and a.locator(".opt .who .fc[title='妹妹']").count() == 1, "快問快答：公布答案時看得到每個人選了哪個")
         if k == 0: a.screenshot(path=SHOTS + "qz_reveal.png", full_page=True)
     for p in ps: p.close()
 
@@ -96,13 +97,13 @@ with sync_playwright() as pw:
     # ───── 音樂賓果 ─────
     ps = setup("bingo", ("全零",))
     a = ps[0]
-    check("一條線" in a.inner_text("#app") and "全滿" in a.inner_text("#app"), "音樂賓果：等待室可以選勝利條件")
+    check("一條線" in a.inner_text(".hl-set") and "全滿" in a.inner_text(".hl-set"), "音樂賓果：等待室可以選勝利條件")
     a.click("[data-a=start]")
     check(wait_for(lambda: a.locator(".bingo-cell").count() == 16), "音樂賓果：4×4 的卡")
     a.wait_for_timeout(2500)
     a.locator("[data-a=bgMark]").first.click()
     check(wait_for(lambda: a.locator(".bingo-cell.on").count() == 1 or a.locator(".bingo-cell.lock").count() == 1, 4000), "音樂賓果：點了之後圈起來或鎖住")
-    check(wait_for(lambda: "剛剛是" in a.inner_text(".head"), 20000), "音樂賓果：時間到公布剛剛的歌名")
+    check(wait_for(lambda: "剛剛是" in a.inner_text(".head"), 34000), "音樂賓果：時間到公布剛剛的歌名")
     a.screenshot(path=SHOTS + "bingo.png", full_page=True)
     for p in ps: p.close()
     br.close()

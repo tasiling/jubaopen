@@ -1,6 +1,7 @@
 """瀏覽器整合測試：璀璨寶石、花磚物語。先執行：bun test/fakefb.js 8800 /tmp/mk2dist"""
 import sys, time, urllib.request
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 
 BASE = "http://localhost:8800"
 SHOTS = "/tmp/rshots/"; __import__("os").makedirs(SHOTS, exist_ok=True)

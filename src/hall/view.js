@@ -1,0 +1,162 @@
+// 主介面：首頁、房間（手機是房間／遊戲櫃／規則三頁，電腦是三欄同時看）、遊戲設定、選頭像、玩家小選單。
+// 資料和設定項目由 app.js 準備好傳進來，這裡只負責畫面。樣式在 hall.css，全部限制在 .hl 裡。
+window.MK_HALL = (function () {
+  "use strict";
+  var C = {}, st = { tab: "room", sheet: "", avTab: "all", sel: "", q: "", invite: "" }, COVERS = "@@HALL_COVERS@@".split(" ");
+  function A(n) { return "hall/img/" + n + ".webp?v=@@HALL_V@@"; }
+  function esc(s) { return C.esc(s); }
+  var P = {
+    swap: "M4 8h15l-4-4M20 16H5l4 4", pen: "M4 20l1.2-4.8L16 4.4l3.6 3.6L8.8 18.8zM13.5 7l3.5 3.5", note: "M9 18V5.5l11-2V16M9 18a3 2.6 0 1 1-6 0a3 2.6 0 1 1 6 0M20 16a3 2.6 0 1 1-6 0a3 2.6 0 1 1 6 0",
+    vol: "M4 9.5v5h3.6L12.5 19V5L7.6 9.5zM16 9a4.2 4.2 0 0 1 0 6M18.6 6.4a8 8 0 0 1 0 11.2", copy: "M8.5 8.5h11v11h-11zM5 15.5H4.5v-11h11V5", x: "M6 6l12 12M18 6L6 18", ok: "M4.5 12.5l5 5L19.5 7",
+    search: "M10.5 4.5a6 6 0 1 0 0 12a6 6 0 1 0 0-12M15 15l5 5", gear: "M12 8.6a3.4 3.4 0 1 0 0 6.8a3.4 3.4 0 1 0 0-6.8M10.4 3.5h3.2l.5 2.5 1.7.9 2.4-.8 1.6 2.8-1.9 1.7v2.8l1.9 1.7-1.6 2.8-2.4-.8-1.7.9-.5 2.5h-3.2l-.5-2.5-1.7-.9-2.4.8-1.6-2.8 1.9-1.7v-2.8L4.2 8.9l1.6-2.8 2.4.8 1.7-.9z",
+    book: "M12 6.5C9.5 4.6 6.5 4.4 3.5 5v13c3-.6 6-.4 8.5 1.5 2.500-1.900 5.500-2.100 8.500-1.500V5c-3-.6-6-.4-8.500 1.500zM12 6.500v13", home: "M4 11.500L12 4.500l8 7M6.500 9.800v9.700h4V14h3v5.500h4V9.800", box: "M4.500 9l2-4h11l2 4v10h-15zM4.500 9h15M9.500 12.500h5",
+    plus: "M12 5.500v13M5.500 12h13", lock: "M6.500 11h11v8.500h-11zM8.800 11V8a3.200 3.200 0 0 1 6.400 0v3", mix: "M3 7h3.500c5 0 6 10 11 10H21M18 14l3 3-3 3M3 17h3.500c1.700 0 2.900-1.200 3.900-2.800M13.500 9.500C14.500 8 15.700 7 17.500 7H21M18 4l3 3-3 3", glass: "M7 3.500h10M7 20.500h10M8 3.500c0 5 8 6 8 8.500s-8 3.500-8 8.500M16 3.500c0 5-8 6-8 8.500s8 3.500 8 8.500", people: "M12 5a3.300 3.300 0 1 0 0 6.600A3.300 3.300 0 1 0 12 5M5.500 19.500c.5-4 3-6 6.500-6s6 2 6.500 6z", chat: "M4 5h16v10.500h-9L7 19v-3.500H4z",
+    trophy: "M8 4.500h8v5a4 4 0 0 1-8 0zM8 6H4.500c0 3 1 4.500 3.600 4.800M16 6h3.500c0 3-1 4.500-3.600 4.800M12 13.500V17M8.500 19.500h7M9.500 17h5", door: "M13 4.500H5.500v15H13M10 12h10M16.500 8.500L20 12l-3.500 3.500",
+  };
+  function I(n, cls) { return '<svg class="hl-ic ' + (cls || "") + '" viewBox="0 0 24 24" aria-hidden="true"><path d="' + P[n] + '"/></svg>'; }
+  function face(a, cls) { return '<span class="hl-av ' + (cls || "") + '"><img src="' + MK_AV.url(a) + '" alt="" draggable="false"></span>'; }
+  function ring(a, cls) { return '<span class="hl-ring ' + (cls || "") + '"><img class="f" src="' + MK_AV.url(a) + '" alt="" draggable="false"><img class="r" src="' + A("ring") + '" alt="" draggable="false"></span>'; }
+  function sign(t, extra) { return '<div class="hl-sign"><b>' + t + "</b>" + (extra ? "<em>" + extra + "</em>" : "") + "</div>"; }
+  function logo(cls) { return '<img class="hl-logo ' + (cls || "") + '" src="' + A("logo") + '" width="1107" height="627" alt="" draggable="false">'; }
+  function signs() { // 電腦版首頁：掛在標誌上方的招牌，不會被面板蓋住（位置是 1440×900 的座標）
+    return '<div class="hl-signs" aria-hidden="true">' + [["mic", 34, 112, 108], ["spade", 170, 58, 106], ["palette", 300, 20, 112], ["music", 452, 28, 106], ["dice", 580, 62, 106], ["crown", 690, 150, 112]].map(function (s) {
+      return '<span class="s-' + s[0] + '" style="--x:' + s[1] + ";--y:" + s[2] + ";--w:" + s[3] + '"><img src="' + A("s-" + s[0]) + '" alt="" draggable="false"></span>'; }).join("") + "</div>";
+  }
+  function wins(q, shut) { return '<div class="hl-scrim' + (shut ? " shut" : "") + '" data-a="hl.close"></div>' + q; }
+  function dialog(cls, title, body, foot) {
+    return wins('<section class="hl-dlg ' + cls + '" role="dialog" aria-modal="true" aria-label="' + title.replace(/<[^>]*>/g, "") + '"><header class="hl-dh"><h2>' + title + '</h2><button class="hl-x" data-a="hl.close" aria-label="關閉">' + I("x") + '</button></header><div class="hl-db">' + body + "</div>" + (foot ? '<footer class="hl-df">' + foot + "</footer>" : "") + "</section>", / shut$/.test(cls));
+  }
+  function volDialog(vol) { return vol ? '<div class="hl-scrim" data-a="volToggle"></div><section class="hl-dlg hl-small hl-vol" role="dialog" aria-modal="true" aria-label="音量"><header class="hl-dh"><h2>音量</h2><button class="hl-x" data-a="volToggle" aria-label="關閉">' + I("x") + '</button></header><div class="hl-db">' + vol + "</div></section>" : ""; }
+
+  // ── 首頁 ──
+  function home(o) {
+    var av = MK_AV.mine(), dis = o.busy ? " disabled" : "", h = '<div class="hall hl-home">' + signs();
+    h += '<div class="hl-brand"><h1>' + logo() + '<span class="sr-only">娛樂聚寶盆</span></h1><p class="hl-lead">開一間房，把家人朋友找進來，<br>' + o.count + " 款遊戲隨時換著玩。</p></div>";
+    h += '<main class="hl-panel hl-door">';
+    if (o.back) h += '<div class="hl-back"><p>正在連回房間 ' + esc(o.back) + '…</p><button class="hl-btn" data-a="forget">不連了，回首頁</button></div>';
+    h += '<div class="hl-who"><button class="hl-mine" data-a="hl.av" aria-label="換頭像">' + ring(av) + '</button><button class="hl-btn hl-chg" data-a="hl.av">' + I("swap") + "換頭像</button></div>";
+    h += '<label class="hl-lab" for="name">暱稱</label><div class="hl-in"><input id="name" class="field" maxlength="12" placeholder="例如：全零" autocomplete="off" value="' + esc(o.name) + '"><label for="name" aria-hidden="true">' + I("pen") + "</label></div>";
+    if (st.invite) h += '<button class="hl-red" data-a="join"' + dis + ">加入房間 " + esc(st.invite) + '</button><input id="room" type="hidden" value="' + esc(st.invite) + '"><div class="hl-or"><span>或是</span></div><div class="hl-row"><button class="hl-btn" data-a="create"' + dis + '>自己開新房間</button><button class="hl-btn" data-a="hl.noInvite">改填其他房號</button></div>';
+    else h += '<button class="hl-red" data-a="create"' + dis + '>開新房間</button><div class="hl-or"><span>加入房間</span></div><div class="hl-row"><div class="hl-in dk grow"><input id="room" class="field code-field" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="四位數房號" placeholder="四位數房號"></div><button class="hl-btn hl-join" data-a="join"' + dis + ">加入</button></div>";
+    h += '<a class="hl-link" href="admin.html">' + I("note") + "<span>曲庫管理</span></a></main>";
+    return h + (st.sheet === "av" ? picker(o.name, null) : "") + "</div>";
+  }
+
+  // ── 選頭像 ──
+  function picker(name, S) {
+    var cur = S ? MK_AV.of(S.me) : MK_AV.mine(), sel = st.sel || cur, taken = {}, list = st.avTab === "all" ? MK_AV.all : MK_AV.groups.filter(function (g) { return g[0] === st.avTab; })[0][2];
+    if (S) S.players.forEach(function (p) { if (p.id !== S.me && p.av) taken[p.av] = p.name; });
+    return '<div class="hl-scrim" data-a="hl.close"></div><section class="hl-pick" role="dialog" aria-modal="true" aria-label="選頭像"><button class="hl-x" data-a="hl.close" aria-label="關閉">' + I("x") + "</button>" + sign("選頭像") +
+      '<div class="hl-big">' + ring(sel) + (name ? "<b>" + esc(name) + "</b>" : "") + '</div><div class="hl-panel"><div class="hl-chips" role="group" aria-label="頭像分類">' + [["all", "全部"]].concat(MK_AV.groups).map(function (g) {
+        return '<button class="hl-btn' + (st.avTab === g[0] ? " on" : "") + '" data-a="hl.avTab" data-v="' + g[0] + '" aria-pressed="' + (st.avTab === g[0]) + '">' + g[1] + "</button>"; }).join("") + '</div><div class="hl-avs" id="hlAvs">' + list.map(function (a) {
+        var t = taken[a];
+        return '<button data-a="hl.avSel" data-v="' + a + '" class="' + (a === sel ? "on" : "") + (t ? " no" : "") + '" aria-pressed="' + (a === sel) + '" aria-label="' + MK_AV.label(a) + (t ? "，" + esc(t) + "已經選了" : "") + '"' + (t ? " disabled" : "") + ">" + face(a) + (a === sel ? "<i>" + I("ok") + "</i>" : "") + (t ? "<small>" + I("lock") + "<span>" + esc(t) + "</span></small>" : "") + "</button>";
+      }).join("") + '</div><div class="hl-pf"><button class="hl-btn" data-a="hl.avRnd">' + I("mix") + '隨機</button><button class="hl-red" data-a="hl.avUse">使用這個頭像</button></div></div></section>';
+  }
+
+  // 設定的按鈕一排放幾個：看最長的那個字，放不下就換成少一點，最後一排盡量不要只剩一個
+  function cols(n, w, room) { for (var k = n; k > 1; k--) if (k * w + (k - 1) * 8 <= room && (n % k === 0 || n % k >= Math.min(2, k - 1))) return k; return n > 1 && 2 * w + 8 <= room ? 2 : 1; }
+  function layout(set) {
+    return set.replace(/<div class="muted small-t">([^<]*)<\/div>(?=<div class="(?:seg|scn))/g, '<h3 class="set-h">$1</h3>').replace(/<div class="seg[^"]*">([\s\S]*?)<\/div>/g, function (all, inner) {
+      var l = inner.split("</button>").slice(0, -1).map(function (b) { return Array.from(b.replace(/<[^>]*>/g, "")).reduce(function (a, c) { return a + (/[\x20-\x7e]/.test(c) ? 0.6 : 1); }, 0); }), w = Math.max.apply(null, l) * 16 + 54;
+      return '<div class="seg" style="--n:' + cols(l.length, w, 326) + ";--d:" + cols(l.length, w, 610) + '">' + inner + "</div>";
+    });
+  }
+  // ── 房間 ──
+  function cover(m, small) { // 遊戲封面：遊戲櫃用小圖，現在要玩用大圖；還沒有封面的新遊戲先用圖示
+    var g = C.MODES[m].group, has = COVERS.indexOf(m) >= 0;
+    return '<span class="hl-cov g-' + g + (has ? " pic" : "") + '">' + (has ? '<img src="hall/covers/' + m + (small ? "-s" : "") + ".webp?v=@@HALL_V@@" + '" alt="" loading="' + (small ? "lazy" : "eager") + '" draggable="false">' : '<span class="gicon">' + C.GI(m) + "</span>") + "</span>";
+  }
+  function people(S, o) {
+    var w = S.wishes || {}, n = S.players.length, bots = o.bots, all = Math.min(8, Math.max(4, Math.ceil((n + bots) / 4) * 4)), h = "", i; // all：手機上畫到第幾格；電腦版八格都畫
+    S.players.forEach(function (p) {
+      var me = p.id === S.me, own = p.id === S.hostId, wish = w[p.id] && C.MODES[w[p.id]] ? C.MODES[w[p.id]].name : "", tap = me || o.isHost || wish;
+      h += "<" + (tap ? 'button data-a="' + (me ? "hl.av" : "hl.pl") + '" data-id="' + p.id + '" aria-label="' + esc(p.name) + (me ? "，換頭像" : "，打開選單") + '"' : "div") + ' class="list-pl' + (me ? " me" : "") + (p.connected ? "" : " off") + '"><span class="hl-pf0' + (!me && o.isHost ? " mn" : "") + '">' + face(MK_AV.ok(p.av) ? p.av : MK_AV.all[0]) + (own ? '<img class="hl-crown" src="' + A("crown") + '" alt="">' : "") + (me ? '<i class="hl-sw">' + I("swap") + "</i>" : o.isHost ? '<i class="hl-mn"><img src="' + A("minus") + '" alt=""></i>' : "") + '</span><b class="nm">' + esc(p.name) + '</b>' + (own || me || !p.connected ? '<span class="hl-tags">' + (own ? '<i class="tag host">房主</i>' : "") + (me ? '<i class="tag me">你</i>' : "") + (p.connected ? "" : '<i class="tag">離線</i>') + "</span>" : "") + (wish ? '<span class="wish-t">想玩' + wish + "</span>" : "") + "</" + (tap ? "button" : "div") + ">";
+    });
+    for (i = 0; i < bots; i++) h += '<div class="hl-bot"><span class="hl-pf0">' + face("bot-" + i) + '</span><b class="nm">電腦玩家</b></div>';
+    for (i = n + bots; i < 8; i++) h += '<button class="hl-emp' + (i < all ? "" : " x") + '" data-a="hl.invite" aria-label="空位，複製邀請"><span class="hl-pf0">' + I("plus") + '</span><b class="nm">空位</b></button>';
+    return h;
+  }
+  function shelf(S, o) {
+    var q = st.q.trim().toLowerCase().replace(/\s+/g, ""), w = S.wishes || {}, nm = function (m) { return C.MODES[m].name.toLowerCase().replace(/\s+/g, ""); };
+    var list = Object.keys(C.MODES).filter(function (m) { return !C.MODES[m].hidden && (q ? nm(m).indexOf(q) >= 0 : C.MODES[m].group === o.cat); });
+    var h = sign("遊戲櫃", o.count + " 款") + '<div class="hl-panel hl-shelf"><div class="hl-in dk hl-q">' + I("search") + '<input id="gq" type="search" class="field" placeholder="搜尋遊戲" aria-label="搜尋遊戲" autocomplete="off" enterkeyhint="search"></div>';
+    h += '<div class="hl-cats" role="group" aria-label="遊戲分類">' + C.GROUPS.map(function (g) {
+      var on = !q && o.cat === g[0];
+      return '<button data-a="lobbyTab" data-v="' + g[0] + '" class="hl-btn tab g-' + g[0] + (on ? " on" : "") + '" aria-pressed="' + on + '">' + g[1] + "<small>" + Object.keys(C.MODES).filter(function (m) { return C.MODES[m].group === g[0] && !C.MODES[m].hidden; }).length + "</small></button>"; }).join("") + "</div>";
+    h += '<p class="hl-hint">' + (o.isHost ? "點一款遊戲就換成那一款。" : "點一款遊戲，房主會看到你想玩。") + "</p>";
+    h += '<div class="games" id="hlGames">' + (list.length ? list.map(function (m) {
+      var who = S.players.filter(function (p) { return w[p.id] === m; }), on = m === o.shown;
+      return '<button class="gcard g-' + C.MODES[m].group + (on ? " on" : "") + (w[S.me] === m ? " wished" : "") + (who.length ? " has-wish" : "") + '" data-a="pickGame" data-v="' + m + '">' + cover(m, true) + "<b>" + C.MODES[m].name + "</b><small>" + C.tags(m).map(function (x) { return x.replace(/^(?:🎤|🎵) /, ""); }).join("・") + "</small>" + (on ? '<i class="now-badge">現在</i>' : "") + (who.length ? '<i class="wish-badge">' + who.map(function (p) { return p.id === S.me ? "你" : esc(p.name); }).join("、") + "想玩</i>" : "") + "</button>";
+    }).join("") : '<p class="hl-none">沒有名稱包含「' + esc(st.q.trim()) + "」的遊戲。</p>") + "</div></div>";
+    return h;
+  }
+  function playerMenu(S, o) {
+    var p = S.players.filter(function (x) { return x.id === st.sheet.slice(2); })[0], w, k;
+    if (!p) { st.sheet = ""; return ""; }
+    k = (S.wishes || {})[p.id]; w = k && C.MODES[k] ? C.MODES[k].name : "";
+    return wins('<section class="hl-dlg hl-small hl-menu" role="dialog" aria-modal="true" aria-label="' + esc(p.name) + '">' + ring(MK_AV.ok(p.av) ? p.av : MK_AV.all[0]) + "<h2>" + esc(p.name) + "</h2>" + (w ? '<p class="hl-bub">想玩「' + w + "」</p>" : "") + (o.isHost && w && k !== o.shown ? '<button class="hl-red" data-a="hl.wish" data-v="' + k + '">換成這款</button>' : "") + (o.isHost ? '<button class="hl-btn warn" data-a="kick" data-id="' + p.id + '">移除玩家</button>' : "") + '<button class="hl-btn" data-a="hl.close">取消</button></section>');
+  }
+  function room(o) {
+    var S = o.S, M = C.MODES[S.mode], hasSet = o.isHost && o.set;
+    var h = '<div class="hall hl-room t-' + st.tab + '">';
+    h += '<div class="hl-top"><h1>' + logo() + '<span class="sr-only">娛樂聚寶盆</span></h1></div><button class="hl-rnd hl-volb" data-a="volToggle" aria-label="音量">' + I("vol") + '<span class="sr-only" data-vol-label>' + o.pct + "%</span></button>";
+    h += '<div class="hl-lm hl-panel"><section class="hl-l"><div class="hl-codes"><div class="hl-code">房號 <b class="lobby-code">' + esc(S.code) + '</b></div><button class="hl-btn hl-inv" data-a="hl.invite">' + I("copy") + '複製邀請</button></div>';
+    h += '<h2 class="hl-h">房裡的人 <span>' + S.players.length + " / 8</span></h2>" + '<div class="hl-slots">' + people(S, o) + "</div></section>";
+    h += '<section class="hl-m"><h2 class="hl-h hl-only">現在要玩</h2><div class="now g-' + M.group + '">' + cover(o.shown) + '<div class="hl-nt"><small class="hl-k">現在要玩</small><div class="now-name' + (Array.from(M.name).length > 5 ? " long" : "") + '">' + esc(M.name) + '</div><div class="gtags">' + C.tags(S.mode).map(function (x) { return "<span>" + x + "</span>"; }).join("") + '</div><p class="gi-intro">' + esc(o.intro) + "</p></div></div>";
+    if (o.sum || hasSet) h += '<div class="hl-opt"><p class="setting-sum">' + esc(o.sum || "") + "</p>" + (hasSet ? '<button class="hl-btn" data-a="hl.set">' + I("gear") + "遊戲設定</button>" : "") + "</div>";
+    h += '<div class="hl-info">' + o.info + "</div>" + o.mic + '<button class="hl-link hl-only" data-a="rulesJump">' + I("book") + '<span>遊戲規則</span></button></section><button class="hl-link hl-leave" data-a="leave">' + I("door") + "<span>離開房間</span></button></div>";
+    h += '<section class="hl-r">' + shelf(S, o) + "</section>";
+    h += '<div class="hl-scrim hl-rs" data-a="hl.tab" data-v="room"></div><section class="hl-rules" id="rules">' + sign("規則") + '<div class="hl-panel rules-card g-' + M.group + '"><button class="hl-x hl-only" data-a="hl.tab" data-v="room" aria-label="關閉">' + I("x") + '</button><div class="hl-rb"><div class="hl-rh now">' + cover(o.shown) + '<div class="hl-nt"><small class="hl-k">遊戲規則</small><div class="now-t' + (Array.from(M.name).length > 5 ? " long" : "") + '">' + esc(M.name) + '</div><div class="gtags">' + (o.alt ? "<span>" + o.alt + "</span>" : "") + C.tags(S.mode).map(function (x) { return "<span>" + x + "</span>"; }).join("") + "</div></div></div>" + o.rules + "</div></div></section>";
+    h += '<div class="hl-dock">' + (o.isHost ? '<button class="hl-red go" data-a="start"' + (o.start.off ? " disabled" : "") + ">" + esc(o.start.text) + "</button>" : '<div class="waiting">' + I("glass") + "等房主按開始</div>") + '<nav class="hl-nav" aria-label="房間頁面">' + [["room", "home", "房間"], ["shelf", "box", "遊戲櫃"], ["rules", "book", "規則"]].map(function (t) {
+      return '<button class="hl-btn' + (st.tab === t[0] ? " on" : "") + '" data-a="hl.tab" data-v="' + t[0] + '" aria-current="' + (st.tab === t[0] ? "page" : "false") + '">' + I(t[1]) + "<span>" + t[2] + "</span></button>"; }).join("") + "</nav></div>";
+    if (hasSet) h += dialog("hl-set" + (st.sheet === "set" ? "" : " shut"), esc(M.name) + "<small>遊戲設定</small>", layout(o.set), '<button class="hl-red" data-a="hl.close">完成</button>');
+    if (st.sheet === "av") h += picker(S.players.filter(function (p) { return p.id === S.me; }).map(function (p) { return p.name; })[0], S);
+    else if (st.sheet.indexOf("p:") === 0) h += playerMenu(S, o);
+    return h + volDialog(o.vol) + "</div>";
+  }
+
+  // ── 操作 ──
+  function invite(S) {
+    var u = location.origin + location.pathname + "?room=" + S.code, t = "來玩娛樂聚寶盆！房號 " + S.code + "\n" + u;
+    function done() { C.toast("邀請已複製，貼給家人朋友就能加入"); }
+    function old() {
+      var e = document.createElement("textarea"), ok = false; e.value = t; e.style.cssText = "position:fixed;top:0;left:-999px"; document.body.appendChild(e); e.select();
+      try { ok = document.execCommand("copy"); } catch (x) {}
+      e.remove(); if (ok) done(); else C.toast("無法複製，請直接告訴大家房號 " + S.code);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, old); else old();
+  }
+  function click(a, v, id) {
+    var S = C.S(), top = false;
+    if (a === "tab") { top = st.tab !== v; st.tab = v; }
+    else if (a === "set") st.sheet = "set";
+    else if (a === "close") { st.sheet = ""; st.sel = ""; }
+    else if (a === "av") { st.sheet = "av"; st.sel = ""; st.avTab = "all"; }
+    else if (a === "pl") st.sheet = "p:" + id;
+    else if (a === "avTab") { st.avTab = v; C.render(); var g = document.getElementById("hlAvs"); if (g) g.scrollTop = 0; return; }
+    else if (a === "avSel") st.sel = v;
+    else if (a === "avRnd") {
+      var used = S ? S.players.filter(function (p) { return p.id !== S.me; }).map(function (p) { return p.av; }) : [];
+      st.sel = MK_AV.free(used.concat(st.sel || MK_AV.mine()), st.avTab === "all" ? null : MK_AV.groups.filter(function (x) { return x[0] === st.avTab; })[0][2]); C.render();
+      var e = document.querySelector('.hl-avs [data-v="' + st.sel + '"]'); if (e) e.scrollIntoView({ block: "nearest" }); return;
+    }
+    else if (a === "avUse") { if (st.sel) { if (S) C.send({ t: "avatar", av: st.sel }); MK_AV.mine(st.sel); } st.sheet = ""; st.sel = ""; }
+    else if (a === "wish") { st.sheet = ""; C.send({ t: "settings", mode: v }); }
+    else if (a === "invite") return invite(S);
+    else if (a === "noInvite") noInvite();
+    C.render();
+    if (a === "av") { var on = document.querySelector(".hl-avs .on"); if (on) on.scrollIntoView({ block: "center" }); }
+    if (top) window.scrollTo(0, 0);
+  }
+  function noInvite() { st.invite = ""; try { if (/[?&]room=/.test(location.search)) history.replaceState(null, "", location.pathname); } catch (e) {} }
+  var m = /[?&]room=(\d{4})(?:&|$)/.exec(location.search); if (m) st.invite = m[1];
+  return {
+    coverUrl: function (m) { return COVERS.indexOf(m) >= 0 ? "hall/covers/" + m + ".webp?v=@@HALL_V@@" : ""; }, // 開場面板上方的封面
+    setup: function (c) { C = c; }, home: home, room: room, click: click, st: st, noInvite: noInvite,
+    picked: function () { st.tab = "room"; window.scrollTo(0, 0); },
+    close: function () { if (!st.sheet) return false; st.sheet = ""; st.sel = ""; return true; },
+    search: function (q) { st.q = q; }, reset: function () { st.tab = "room"; st.sheet = ""; st.sel = ""; st.q = ""; var e = document.getElementById("gq"); if (e) e.value = ""; },
+    locked: function () { return !!st.sheet; },
+  };
+})();

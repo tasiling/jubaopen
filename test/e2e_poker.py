@@ -1,6 +1,7 @@
 """瀏覽器整合測試：七款撲克牌遊戲（兩人＋電腦）。先執行：bun test/fakefb.js 8800 /tmp/mk2dist"""
 import sys, time, urllib.request
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 
 BASE = "http://localhost:8800"
 SHOTS = "/home/claude/musickill2/shots/"
@@ -42,14 +43,14 @@ with sync_playwright() as pw:
 
     # 大老二：2 人 + 2 電腦
     ps = setup("big2"); a = ps[0]
-    check("撲克牌" in a.inner_text(".tabs"), "遊戲櫃有撲克牌分類")
+    check("撲克牌" in a.inner_text(".hl-cats"), "遊戲櫃有撲克牌分類")
     check(a.locator("[data-a=start][disabled]").count() == 1 and "請加電腦玩家" in a.inner_text("[data-a=start]"), "大老二：2 人時要加電腦才能開始")
     bots(a, 2)
-    check(wait_for(lambda: "電腦 2 位" in ps[1].inner_text("#app")), "大老二：加 2 位電腦，其他人看得到")
+    check(wait_for(lambda: "電腦玩家 2 位" in ps[1].inner_text("#app")), "大老二：加 2 位電腦，其他人看得到")
     a.click("[data-a=start]")
     for p in ps: p.wait_for_selector(".pc-hand", timeout=8000)
     check(all(p.locator(".pc-hand button.pc").count() == 13 for p in ps), "大老二：每人 13 張")
-    check(a.locator(".cg-seats use[href='#ic-e-robot']").count() > 0, "大老二：座位裡有電腦")
+    check(a.locator(".players .pl img[src*='bot-']").count() > 0, "大老二：座位裡有電腦")
     t = [p for p in ps if p.locator("[data-a=b2Play]").count()]
     if t:
         t = t[0]
@@ -90,6 +91,9 @@ with sync_playwright() as pw:
         before = t.locator("button[data-a=fsPlay]").count()
         t.locator("button[data-a=fsPlay]").first.click()
         if t.locator("[data-a=fsTake]").count(): t.locator("[data-a=fsTake]").first.click()
+        go = t.locator("[data-a=fsGo]:not([disabled])")
+        try: go.click(timeout=800)
+        except Exception: pass # 只有一張可以吃時，點那張就直接打出了
         wait_for(lambda: t.locator("[data-a=fsFlip]").count() or t.locator("button[data-a=fsPlay]").count() < before, 3000)
         if t.locator("[data-a=fsFlip]").count(): t.locator("[data-a=fsFlip]").first.click()
         time.sleep(0.5)
@@ -128,8 +132,8 @@ with sync_playwright() as pw:
             else: x.click("[data-a=hdAct][data-v=call]")
             acted += 1; time.sleep(0.5)
         else: time.sleep(0.6)
-        if a.locator(".hd-table .pc").count() >= 3: break
-    check(acted >= 1 and wait_for(lambda: a.locator(".hd-table .pc").count() >= 3, 10000), "德州撲克：跟注、過牌後翻牌")
+        if a.locator(".hd-mid .pc:not(.back)").count() >= 3: break
+    check(acted >= 1 and wait_for(lambda: a.locator(".hd-mid .pc:not(.back)").count() >= 3, 10000), "德州撲克：跟注、過牌後翻牌")
     a.screenshot(path=SHOTS + "pk_holdem.png", full_page=True)
     for p in ps: p.close()
 

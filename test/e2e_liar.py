@@ -1,6 +1,7 @@
 """瀏覽器整合測試：騙子酒吧（三人連線）。先執行：bun test/fakefb.js 8800 /tmp/mk2dist"""
 import sys, time, urllib.request
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 
 BASE = "http://localhost:8800"
 SHOTS = "/home/claude/musickill2/shots/"
@@ -41,7 +42,7 @@ with sync_playwright() as pw:
     check(all(p.locator(".lb-hand .lb-card").count() == 5 for p in ps), "騙子酒吧：每人 5 張手牌")
     t = [p for p in ps if p.locator("[data-a=lbSel]").count()][0]
     t.locator("[data-a=lbSel]").nth(0).click(); t.locator("[data-a=lbSel]").nth(1).click()
-    check("蓋牌打出 2 張" in t.inner_text("[data-a=lbPlay]"), "騙子酒吧：選兩張牌")
+    check("蓋牌出 2 張" in t.inner_text("[data-a=lbPlay]"), "騙子酒吧：選兩張牌")
     t.click("[data-a=lbPlay]")
     check(wait_for(lambda: any(p.locator("[data-a=lbCall]").count() for p in ps if p is not t)), "騙子酒吧：下一位可以喊騙子")
     nx = [p for p in ps if p.locator("[data-a=lbCall]").count()][0]

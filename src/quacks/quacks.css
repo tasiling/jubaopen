@@ -207,3 +207,5 @@ body.qk-on { background: #0B1A31; padding: 0; } .qk-on #banner, .qk-on #turnTip 
 .qkx .qk-in .q .ib { display: inline-block; }
 .qkx.m-phone .smk .s1 { width: 15%; left: 6%; top: 12%; } .qkx.m-phone .smk .s2 { width: 15%; left: 79%; top: 13%; } .qkx.m-phone .pz > :not(.qk-pot) { z-index: 1; }
 .qkx.m-desk.kb .qk-wait.bm { gap: calc(8 * var(--u)); padding-top: calc(16 * var(--u)); padding-bottom: calc(18 * var(--u)); } .qkx.m-desk.kb .qk-wait.bm b { font-size: calc(44 * var(--u)); } .qkx.m-desk.kb .qk-tb { container-type: size; flex: 1 1 0; align-items: center; padding-top: calc(12 * var(--u)); } .qkx.m-desk.kb .qk-tb .fc.big { width: min(calc(130 * var(--u)), calc(100cqh - 100 * var(--u))); } .qkx.m-desk.kb .qk-tb .l1 { margin-top: calc(8 * var(--u)); }
+/* 玩家選了別款遊戲的頭像：圓形，加上和醫生徽章一樣的金邊 */
+.qkx img.fc.av0 { box-sizing: border-box; aspect-ratio: 1; object-fit: cover; border-radius: 50%; border: max(2px, .05em) solid #c79a45; box-shadow: 0 0 0 1px #6d4c17; }

@@ -39,15 +39,15 @@
     end: '<path d="m3.500 12.800 5.600 5.800L20.500 5.400" stroke-width="3.400"/>',
   };
   function ic(k) { return '<svg class="isx-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[k] + "</svg>"; }
-  // 玩家的臉：八位人物用「這一局的代號」打散，照玩家順序分配，不重複；每個人的畫面算出來都一樣
+  // 玩家的臉：和其他遊戲一樣用玩家自己在主介面選的頭像（MK_AV），同一間房不重複、每個人的畫面都一樣
+  // 沒有頭像資料的人：八位人物用「這一局的代號」打散，照玩家順序分配，避開已經有人用的
   function faces() {
-    var g = "is" + (S().gid || ""), h = 7, i, L = [0, 1, 2, 3, 4, 5, 6, 7], out = {};
+    var g = "is" + (S().gid || ""), h = 7, i, L = [0, 1, 2, 3, 4, 5, 6, 7];
     for (i = 0; i < g.length; i++) h = (h * 33 + g.charCodeAt(i)) % 1000003;
     for (i = 7; i > 0; i--) { h = (h * 1103 + 12345) % 1000003; var j = h % (i + 1), t = L[i]; L[i] = L[j]; L[j] = t; }
-    S().players.forEach(function (p, k) { out[p.id] = L[k % 8]; });
-    return out;
+    return MK_AV.cast(S().players.map(function (p) { return p.id; }), ["0", "1", "2", "3", "4", "5", "6", "7"], function (p, k) { return L[k % 8]; }, { is: 0 });
   }
-  function face(p) { var f = faces()[p]; return '<i class="isx-f" data-face="' + f + '" aria-hidden="true">' + img("f" + f) + "</i>"; }
+  function face(p) { var f = faces()[p] || "0"; return '<i class="isx-f" data-face="' + f + '" aria-hidden="true">' + (f.charAt(0) === "@" ? '<img src="' + MK_AV.url(f.slice(1)) + '" alt="" draggable="false">' : img("f" + f)) + "</i>"; }
   function role(P, X, cls) { return '<i class="isx-r ' + (cls || "") + '" style="--pc:' + P.roleInfo[X.r].c + '" aria-hidden="true">' + img("r-" + X.r) + "</i>"; }
   // 這位探險家是哪位玩家在操作
   function chip(X) { var p = S().players.filter(function (q) { return q.id === X.owner; })[0]; return '<span class="isx-ow' + (mineR(X) ? " me" : "") + '">' + face(X.owner) + "<b>" + owner(X) + "</b>" + (p && p.connected === false ? "<small>離線</small>" : "") + "</span>"; }
@@ -100,6 +100,7 @@
   // ── 最上面那句話 ──
   function say(P) {
     var R = turnR(P), o = { st: "wait", title: "", sub: "" }, N = needR(P);
+    if (play && play.steps[play.i].k === "gain") { o.st = "play"; o.title = rn(P, P.roles[play.steps[play.i].r]) + " 取得了「" + P.trName[play.steps[play.i].t2] + "」！"; o.sub = "已取得 " + count(P.captured) + "／4 件寶物"; return o; }
     if (play) { var q = play.steps[play.i]; o.st = "play"; o.title = q.k === "draw" ? rn(P, P.roles[play.d.role]) + "抽取寶物卡" : q.k === "rise" ? "水位上升" : "翻開淹水卡"; o.sub = q.k === "draw" ? "第 " + Math.max(1, q.n) + "／" + play.d.cards.length + " 張" : q.k === "rise" ? "淹水卡重新洗回，本次須翻開 " + (P.waters[q.to] >= 99 ? "—" : P.waters[q.to]) + " 張" : "第 " + (q.n + 1) + "／" + play.w.list.length + " 張"; return o; }
     if (P.step === "settling" || P.step === "over") { o.title = esc(P.last ? P.last.text : "探險結束"); return o; }
     if (m.mode === "heli") { o.st = "go"; o.title = "直升機"; o.sub = "選擇要載送的角色（同一塊地上），再點選要降落的地"; return o; }
@@ -175,7 +176,10 @@
   function stage(P) {
     if (!play) return "";
     var q = play.steps[play.i], h = "";
-    if (q.k === "draw") h = '<div class="isx-dr">' + play.d.cards.map(function (c, i) { var up = i < q.n; return '<span class="isx-bc' + (up ? " isx-up" : "") + (i === q.n - 1 ? " isx-nw" : "") + '">' + img(up ? "k-" + c.k : "back-t") + "<b>" + (up ? esc(P.cardName[c.k]) : "&nbsp;") + "</b></span>"; }).join("") + "</div>";
+    if (q.k === "gain") { // 取得寶物：寶物放大，下面是交出去的 4 張卡
+      for (var n = 0, C = ""; n < 4; n++) C += "<i>" + img("k-" + q.t2) + "</i>";
+      h = '<div class="isx-gn"><h3><small>取得寶物</small>' + P.trName[q.t2] + '</h3><span class="isx-gt">' + img("i-" + q.t2) + '</span><span class="isx-gc" aria-hidden="true">' + C + "</span></div>";
+    } else if (q.k === "draw") h = '<div class="isx-dr">' + play.d.cards.map(function (c, i) { var up = i < q.n; return '<span class="isx-bc' + (up ? " isx-up" : "") + (i === q.n - 1 ? " isx-nw" : "") + '">' + img(up ? "k-" + c.k : "back-t") + "<b>" + (up ? esc(P.cardName[c.k]) : "&nbsp;") + "</b></span>"; }).join("") + "</div>";
     else if (q.k === "rise") h = '<div class="isx-ri">' + img("k-rise") + "<div><h3>水位上升</h3><p><b>" + (q.to - 1) + '</b><i aria-hidden="true"></i><b class="to">' + q.to + "</b></p></div></div>";
     else { var e = play.w.list[q.n], t = P.tiles[e[0]]; h = '<div class="isx-fc" data-n="' + q.n + '"><span>' + img("t-" + t.k) + "</span><b>" + esc(t.n) + '</b><em class="' + e[1] + '">' + ST[e[1]] + "</em></div>"; }
     return '<div class="isx-fx k-' + q.k + '">' + h + "</div>";
@@ -309,13 +313,14 @@
     return '<div class="isx isx-ly ' + (phone() ? "ph" : "dk") + '"><button type="button" class="isx-ve" tabindex="-1" data-a="x.sheet" data-v="" aria-label="關閉"></button><div class="isx-dlg k-' + sheet.split(":")[0] + '" role="dialog" aria-modal="true" aria-labelledby="isxdt"><div class="isx-dh"><h3 id="isxdt" tabindex="-1">' + esc(x[0]) + '</h3><button type="button" id="isxdx" data-a="x.sheet" data-v="">關閉</button></div><div class="isx-db">' + x[1] + "</div></div></div>";
   }
 
-  // ── 一張一張翻開：比對前後兩份資料，有新的抽卡或淹水就照順序播放 ──
+  // ── 一張一張翻開：比對前後兩份資料，剛取得的寶物、新的抽卡和淹水照順序播放 ──
   function still() { return matchMedia("(prefers-reduced-motion: reduce)").matches; }
   function stop() { clearTimeout(playT); play = null; }
   function begin(a, P, end) {
-    var newer = function (x, y) { return x && (!y || x.seq > y.seq) ? x : null; }, d = newer(P.drew, a.drew), w = newer(P.wave, a.wave), L = [], up = P.drew ? P.drew.from : P.water;
-    if ((!d && !w) || document.hidden) return;
+    var newer = function (x, y) { return x && (!y || x.seq > y.seq) ? x : null; }, d = newer(P.drew, a.drew), w = newer(P.wave, a.wave), L = [], up = P.drew ? P.drew.from : P.water, got = TR.filter(function (t) { return P.captured[t] && !a.captured[t]; })[0];
+    if ((!d && !w && !got) || document.hidden) return;
     stop();
+    if (got) L.push({ k: "gain", t2: got, r: a.turn, t: 2600 });
     if (d) { L.push({ k: "draw", n: 0, t: 450 }); d.cards.forEach(function (c, i) { L.push({ k: "draw", n: i + 1, t: i === d.cards.length - 1 ? 1000 : 750 }); if (c.k === "rise") L.push({ k: "rise", to: ++up, t: 1700 }); }); }
     if (w) w.list.forEach(function (e, i) { L.push({ k: "flood", n: i, t: 950 }); });
     if (!L.length) return;

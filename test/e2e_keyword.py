@@ -2,6 +2,7 @@
 # 需要：關鍵字歌詞索引（tools/build_kw_index.js 用假的歌詞庫建）、/lrclibkw 假歌詞庫，見 test/run_keyword.sh
 import json, sys, time, urllib.request
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8801"
 DIST = sys.argv[2] if len(sys.argv) > 2 else "/tmp/mk2kw"
 fails, errs = [], []

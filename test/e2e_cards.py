@@ -1,6 +1,7 @@
 """瀏覽器整合測試：德國心臟病、UNO（三人連線）。先執行：bun test/fakefb.js 8800 /tmp/mk2dist"""
 import sys, time, urllib.request
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 
 BASE = "http://localhost:8800"
 SHOTS = "/home/claude/musickill2/shots/"
@@ -72,10 +73,10 @@ with sync_playwright() as pw:
     for i in range(10):
         if not wait_for(lambda: any(p.locator("[data-a=unoDraw], [data-a=unoPass]").count() for p in ps), 5000): break
         t = [p for p in ps if p.locator("[data-a=unoDraw], [data-a=unoPass]").count()][0]
-        before = t.inner_text(".uno-hand")
+        before = t.inner_html(".uno-hand") # 功能牌是圖案，比對文字看不出變化
         if "累積" in t.inner_text(".head"):
             seen_stack = True
-            check("抽取 " in t.inner_text("[data-a=unoDraw]") and "亮起的牌可以疊加" in t.inner_text("#app"), "UNO：被 +2 時出現「抽 N 張」按鈕")
+            check("抽取 " in t.inner_text("[data-a=unoDraw]") and "請疊加或抽取" in t.inner_text(".head"), "UNO：被 +2 時出現「抽 N 張」按鈕")
             t.screenshot(path=SHOTS + "uno_stack.png", full_page=True)
         plays = t.locator("[data-a=unoPlay]")
         if plays.count():
@@ -85,7 +86,7 @@ with sync_playwright() as pw:
         else:
             t.click("[data-a=unoDraw]")
             if t.locator("[data-a=unoPass]").count(): t.click("[data-a=unoPass]")
-        check(wait_for(lambda: not t.locator("[data-a=unoDraw], [data-a=unoPass]").count() or t.inner_text(".uno-hand") != before, 5000), f"UNO：第 {i + 1} 手出牌或抽牌後換人")
+        check(wait_for(lambda: not t.locator("[data-a=unoDraw], [data-a=unoPass]").count() or t.inner_html(".uno-hand") != before, 5000), f"UNO：第 {i + 1} 手出牌或抽牌後換人")
         time.sleep(0.4)
     print("（這次對局" + ("有" if seen_stack else "沒有") + "出現疊加）")
     a.screenshot(path=SHOTS + "uno_table.png", full_page=True)

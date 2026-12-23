@@ -3,6 +3,7 @@
 """
 import json, sys, time, urllib.request
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 
 BASE = "http://localhost:8800"
 SHOTS = "/home/claude/musickill2/shots/"
@@ -90,7 +91,7 @@ with sync_playwright() as pw:
     check(word not in g.inner_text("#app"), "一字提示：猜的人看不到答案")
     givers[0].fill("#jo0", "重複"); givers[0].fill("#jo1", "嗶啵甲"); givers[0].click("[data-a=joClue]")
     givers[1].fill("#jo0", "重複"); givers[1].fill("#jo1", "嗶啵乙"); givers[1].click("[data-a=joClue]")
-    check(wait_text(givers[0], "檢查提示"), "一字提示：提示寫完進入檢查")
+    check(wait_text(givers[0], "紅色的提示會被移除"), "一字提示：提示寫完進入檢查")
     check(givers[0].locator(".clue.off").count() == 2, "一字提示：重複的提示自動抵消")
     givers[0].screenshot(path=SHOTS + "p_jo_check.png", full_page=True)
     for p in givers: p.click("[data-a=joReady]")
@@ -112,7 +113,7 @@ with sync_playwright() as pw:
     check(act.locator("[data-a=tlPlace]").count() == 2 and act.locator("[data-a=tlOpt]").count() == 4, "年代排排站：可以選位置和猜歌名")
     act.screenshot(path=SHOTS + "p_tl_place.png", full_page=True)
     act.locator("[data-a=tlOpt]").first.click()
-    act.locator("[data-a=tlPlace]").first.click()
+    act.locator("[data-a=tlPlace]").first.click(); act.click("[data-a=tlGo]")
     check(wait_text(other, "支付 1 枚代幣"), "年代排排站：別人可以花代幣搶")
     other.locator("[data-a=tlSteal]").first.click()
     a.wait_for_selector(".reveal-title", timeout=8000)
@@ -135,8 +136,8 @@ with sync_playwright() as pw:
     gs.wait_for_selector("button.opt[data-a=humAns]", timeout=6000)
     gs.screenshot(path=SHOTS + "p_hum_guess.png", full_page=True)
     gs.locator("button.opt[data-a=humAns]").first.click()
-    check(wait_text(hm, "哼的人"), "哼唱猜歌：作答後公布答案和得分")
-    check(hm.locator(".opt.right").count() == 1 and ("弟弟" if gs is b else "全零") in hm.inner_text(".opts"), "哼唱猜歌：公布答案時看得到每個人選了哪個")
+    check(wait_text(hm, "+") and hm.locator(".reveal-title").count() == 1, "哼唱猜歌：作答後公布答案和得分")
+    check(hm.locator(".opt.right").count() == 1 and hm.locator(".opt .who .fc[title='%s']" % ("弟弟" if gs is b else "全零")).count() == 1, "哼唱猜歌：公布答案時看得到每個人選了哪個")
     for p in ps: p.close()
 
     # ───── 關鍵字接唱 ─────

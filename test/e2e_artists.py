@@ -1,6 +1,7 @@
 # 指定歌手：搜尋、熱門、隨機、移除，開始後只出這些歌手的歌
 import sys, time, urllib.request
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 BASE = "http://localhost:8800"
 fails, errs = [], []
 def check(c, label):
@@ -30,7 +31,7 @@ with sync_playwright() as pw:
     # 剛換遊戲、畫面還在捲動時按會按空：等一下再按
     time.sleep(0.8); a.click("[data-a=setPickBy][data-v=artist]")
     check(wait_for(lambda: a.locator(".ar-list .ar-chip").count() >= 10), "顯示熱門歌手")
-    check("還沒選歌手" in a.inner_text(".now"), "還沒選時有提示")
+    check("還沒選歌手" in a.inner_text(".hl-set"), "還沒選時有提示")
     a.locator(".ar-pick").screenshot(path="/tmp/rshots/ar_empty.png")
     a.click("#arQ"); a.keyboard.type("五月")
     check(wait_for(lambda: a.locator(".ar-results [data-v='五月天']").count() == 1), "搜尋「五月」找到五月天")
@@ -61,13 +62,13 @@ with sync_playwright() as pw:
     a.click(".ar-list [data-v=BTS]")
     a.click("[data-a=arLang][data-v=zh]"); a.click("[data-a=arRandom]")
     check(wait_for(lambda: a.locator(".ar-chosen .ar-chip").count() == 5), "隨機抽 3 位，加上原本 2 位共 5 位")
-    check(wait_for(lambda: "五月天" in b.inner_text(".now")), "其他玩家看得到選了哪些歌手")
+    check(wait_for(lambda: "五月天" in b.inner_text(".hl-info")), "其他玩家看得到選了哪些歌手")
     a.locator(".ar-pick").screenshot(path="/tmp/rshots/ar_chosen.png")
     chosen = a.evaluate("() => [...document.querySelectorAll('.ar-chosen .ar-chip')].map(x => x.getAttribute('data-v'))")
     a.click(".ar-chosen [data-v=BTS]")
     check(wait_for(lambda: a.locator(".ar-chosen [data-v=BTS]").count() == 0), "點已選的歌手可以移除")
     chosen = [x for x in chosen if x != "BTS"]
-    check(wait_for(lambda: "共" in a.inner_text(".now")), "顯示這些歌手共幾首")
+    check(wait_for(lambda: "共" in a.inner_text(".hl-info")), "顯示這些歌手共幾首")
     a.click("[data-a=setPickBy][data-v=theme]")
     check(wait_for(lambda: a.locator("[data-a=setTheme]").count() > 3 and a.locator(".ar-pick").count() == 0), "切回依主題：主題選項回來")
     a.click("[data-a=setPickBy][data-v=artist]")
@@ -90,7 +91,7 @@ with sync_playwright() as pw:
     c.click("[data-a=setDemo][data-v='0']"); time.sleep(0.4)
     c.click("[data-a=setPickBy][data-v=artist]")
     ok2 = wait_for(lambda: c.locator(".ar-chosen .ar-chip").count() == 2)
-    if not ok2: print(c.inner_text(".now")[:400]); c.screenshot(path="/tmp/rshots/ar_dbg.png")
+    if not ok2: print(c.inner_text(".hl-info")[:400]); c.screenshot(path="/tmp/rshots/ar_dbg.png")
     check(ok2, "切到指定歌手時，帶入上次選的歌手")
     for n in ["周杰倫", "S.H.E"]:
         c.click(".ar-chosen [data-v='%s']" % n); time.sleep(0.3)

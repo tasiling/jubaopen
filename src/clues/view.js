@@ -10,6 +10,7 @@
   function ply(id) { return S().players.filter(function (p) { return p.id === id; })[0] || {}; }
   function off(id) { var p = ply(id); return p.left ? "已離開" : p.connected === false ? "離線" : ""; }
   function nm(id) { return id === S().me ? "我" : U.N(id); }
+  function av(id) { return window.MK_AV ? MK_AV.img(id, "cl-av") : ""; }
   function full(id) { return U.N(id) + (id === S().me ? "（我）" : ""); }
   function layout() { var w = innerWidth, h = innerHeight; return w >= 1120 && h >= 680 ? "desk" : w >= 768 && h >= 600 ? "tab" : "phone"; }
   function next(P, id) { var i = P.order.indexOf(id); return P.order[(i + 1) % P.order.length]; }
@@ -77,7 +78,7 @@
   }
   function status(P, o) {
     o = o || {};
-    return '<div class="cl-status"><span class="whs' + (P.turn === S().me && P.step === "turn" ? " me" : "") + '"><i class="dia"></i>' + whose(P) + '</span><button type="button" class="ev" id="clb-ev" data-a="x.sheet" data-v="event" aria-label="看完整的最近事件"><span aria-live="polite">' + event(P) + "</span></button>" + (o.noTime ? "" : timer("big")) + "</div>";
+    return '<div class="cl-status"><span class="whs' + (P.turn === S().me && P.step === "turn" ? " me" : "") + '">' + (P.step === "turn" && av(P.turn) || '<i class="dia"></i>') + whose(P) + '</span><button type="button" class="ev" id="clb-ev" data-a="x.sheet" data-v="event" aria-label="看完整的最近事件"><span aria-live="polite">' + event(P) + "</span></button>" + (o.noTime ? "" : timer("big")) + "</div>";
   }
   function links(P) {
     var s = S(), host = s.hostId === s.me && s.status === "playing";
@@ -126,7 +127,7 @@
       (pop ? '<div class="pop">' + others.map(function (id) { return '<button type="button" data-a="x.filt" data-v="' + esc(id) + '">' + (filt === id ? ic("ok") : "") + "<span>" + U.N(id) + "</span></button>"; }).join("") + "</div>" : "") + "</div>";
     h += '<div class="lst" data-scr="qa" tabindex="0" aria-label="問答列表">' + (list.length ? list.map(function (r) {
       var x = r.x, mine = x.by === me || x.to === me;
-      return '<button type="button" class="q' + (mine ? " me" : "") + '" id="clq' + r.i + '" data-a="x.sheet" data-v="qa:' + r.i + '" aria-label="' + U.N(x.by) + "問" + U.N(x.to) + "，" + qs(x.q) + "，回答 " + x.ans + ' 張"><span class="p"><b>' + nm(x.by) + '</b><i class="ar">→</i><b>' + nm(x.to) + '</b></span><span class="t">' + qc(x.q) + qn(x.q) + (x.side ? "<small>含" + (x.side === "L" ? "左" : "右") + "手牌</small>" : "") + '</span><strong>' + x.ans + "</strong></button>";
+      return '<button type="button" class="q' + (mine ? " me" : "") + '" id="clq' + r.i + '" data-a="x.sheet" data-v="qa:' + r.i + '" aria-label="' + U.N(x.by) + "問" + U.N(x.to) + "，" + qs(x.q) + "，回答 " + x.ans + ' 張"><span class="p">' + av(x.by) + "<b>" + nm(x.by) + '</b><i class="ar">→</i>' + av(x.to) + "<b>" + nm(x.to) + '</b></span><span class="t">' + qc(x.q) + qn(x.q) + (x.side ? "<small>含" + (x.side === "L" ? "左" : "右") + "手牌</small>" : "") + '</span><strong>' + x.ans + "</strong></button>";
     }).join("") : '<p class="no">' + (filt === "ask" ? "你尚未提出問題" : P.log.length ? "沒有符合的問答" : "尚無人提問") + "</p>") + "</div>";
     return h + wrongBox(P) + "</section>";
   }
@@ -151,7 +152,7 @@
       var others = P.order.filter(function (id) { return id !== me; }); if (others.length === 1) to = others[0];
       // 兩人局對象只有一位，直接選要算進去的手牌（左或右，一定要選）
       var b = P.two ? '<h3 class="st"><i>1</i>' + U.N(to) + '的兩張手牌，計入哪一張？</h3><div class="og two" role="radiogroup" aria-label="計入哪一張手牌">' + radio("clh-L", hs === "L", "side", "L", "左邊那張手牌") + radio("clh-R", hs === "R", "side", "R", "右邊那張手牌") + "</div>" :
-        '<h3 class="st"><i>1</i>選擇對象</h3><div class="og whs" role="radiogroup" aria-label="問誰">' + others.map(function (id) { return radio("clw-" + others.indexOf(id), to === id, "to", id, "<span>" + U.N(id) + "</span>" + (off(id) ? "<small>" + off(id) + "</small>" : "")); }).join("") + "</div>";
+        '<h3 class="st"><i>1</i>選擇對象</h3><div class="og whs" role="radiogroup" aria-label="問誰">' + others.map(function (id) { return radio("clw-" + others.indexOf(id), to === id, "to", id, av(id) + "<span>" + U.N(id) + "</span>" + (off(id) ? "<small>" + off(id) + "</small>" : "")); }).join("") + "</div>";
       b += '<h3 class="st"><i>2</i>選擇問題</h3><p class="sb">顏色</p><div class="og col n' + P.colors.length + '" role="radiogroup" aria-label="顏色">' + P.colors.map(function (_, i) { return radio("clk-" + i, q === String(i), "q", i, C.dot(i) + "<span>" + K.colors[i].n + "</span>"); }).join("") + '</div><p class="sb">分類</p><div class="og cat" role="radiogroup" aria-label="分類">' + K.cats.map(function (c) { return radio("clk-" + c, q === c, "q", c, "<span>" + CN[c] + "</span>"); }).join("") + "</div>";
       var ok = to && q !== "" && (!P.two || hs);
       b += '<p class="say" aria-live="polite">' + (to || q !== "" ? "<b>" + (to ? U.N(to) : "……") + "</b>，你看到" + (q !== "" ? "<b>" + qs(q) + "</b>" : "……") + "？" + (P.two && hs ? "<small>（含你" + (hs === "L" ? "左" : "右") + "邊那張手牌）</small>" : "") : "選擇對象和問題後即可送出") + "</p>";
@@ -194,7 +195,7 @@
   function pane(id, on, html) { return '<div class="pane" data-scr="' + id + '"' + (on ? "" : " hidden") + ">" + html + "</div>"; }
   function screen(m, cls, html) { return '<div class="clx cl-app m-' + m + " " + (cls || "") + '">' + html + "</div>"; }
   function bottom(P, f) { // 手機、平板：倒數和行動固定在下面
-    return '<div class="cl-bot"><div class="tm"><span class="whs' + (canAct(P) ? " me" : "") + '"><i class="dia"></i>' + whose(P) + "</span>" + timer() + "</div>" + (f ? '<div class="cl-acts ff">' + f + "</div>" : acts(P) + '<div class="lk">' + links(P) + "</div>") + "</div>";
+    return '<div class="cl-bot"><div class="tm"><span class="whs' + (canAct(P) ? " me" : "") + '">' + (P.step === "turn" && av(P.turn) || '<i class="dia"></i>') + whose(P) + "</span>" + timer() + "</div>" + (f ? '<div class="cl-acts ff">' + f + "</div>" : acts(P) + '<div class="lk">' + links(P) + "</div>") + "</div>";
   }
   function mainView(P) {
     var m = layout(), F = form && canAct(P) ? formView(P) : null;

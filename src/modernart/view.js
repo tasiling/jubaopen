@@ -62,13 +62,12 @@
 
   // ── 玩家的臉：八位人物用「這一局的代號」打散，照座位順序分配，不重複；每個人的畫面算出來都一樣 ──
   function faces(P) {
-    var g = "ma" + (S().gid || ""), h = 7, i, L = [0, 1, 2, 3, 4, 5, 6, 7], out = {};
+    var g = "ma" + (S().gid || ""), h = 7, i, L = [0, 1, 2, 3, 4, 5, 6, 7];
     for (i = 0; i < g.length; i++) h = (h * 33 + g.charCodeAt(i)) % 1000003;
     for (i = 7; i > 0; i--) { h = (h * 1103 + 12345) % 1000003; var j = h % (i + 1), t = L[i]; L[i] = L[j]; L[j] = t; }
-    P.order.forEach(function (p, k) { out[p] = "p" + L[k % 8]; });
-    return out;
+    return MK_AV.cast(P.order, [0, 1, 2, 3, 4, 5, 6, 7].map(function (n) { return "p" + n; }), function (p, k) { return L[k % 8]; }, { ma: 0 });
   }
-  function face(P, p, cls) { return '<span class="mdx-av ' + (cls || "") + '" aria-hidden="true">' + img("c-" + faces(P)[p]) + "</span>"; }
+  function face(P, p, cls) { return '<span class="mdx-av ' + (cls || "") + '" aria-hidden="true">' + (function (f) { return f.charAt(0) === "@" ? '<img src="' + MK_AV.url(f.slice(1)) + '" alt="" draggable="false">' : img("c-" + f); })(faces(P)[p]) + "</span>"; }
 
   // ── 倒數 ──
   function secs(end) { return Math.max(0, Math.ceil((end - U.now()) / 1000)); }

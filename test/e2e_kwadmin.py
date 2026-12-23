@@ -2,6 +2,7 @@
 # 需要 /lrclibkw 假歌詞庫，見 test/run_kwadmin.sh
 import json, sys, time, urllib.request
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8801"
 fails, errs = [], []
 def check(c, label):

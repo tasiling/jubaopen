@@ -3,6 +3,7 @@
 環境變數：BASE 測試站網址、SIZES=375x812,1280x800、STATES=act,swim（只跑這些開頭的狀態）、ROLES=4、NAME2=隊友的名字、DPR=2
 檢查：左右不能捲、字至少 13px、按鈕至少 44px 高、區塊間隔至少 12px、文字和按鈕沒有被切掉或互相蓋住、手機每個狀態的主要按鈕在第一個畫面裡；最後列出手機每個狀態的頁面長度"""
 import json, os, pathlib, sys, time, urllib.request
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 from playwright.sync_api import sync_playwright
 BASE = os.environ.get("BASE", "http://localhost:8800"); OUT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/isui"); OUT.mkdir(parents=True, exist_ok=True)
 SIZES = [tuple(map(int, s.split("x"))) for s in os.environ.get("SIZES", "375x812,390x844,412x915,1280x800,1440x900").split(",")]
@@ -56,6 +57,7 @@ STATES = [
     ("discard-3等別人棄牌", "ms.step = 'discard'; ms.need = 1; ms.resume = 'act'; ms.roles[1].hand = H('earth earth fire wind ocean sand'); r.setTimer(83000, 'p_discard');", None, [".isx-gr"], 0),
     ("swim-1游泳", "ms.step = 'swim'; ms.need = 0; ms.queue = [0]; ms.roles[0].r = 'explorer'; st('sunk', 'sun'); ms.flooded = [T('sun'), T('gold')]; st('flood', 'gold'); r.setTimer(77000, 'p_swim');", None, [".isx-t.hot", ".isx-gr"], 0),
     ("swim-2等別人游泳", "ms.step = 'swim'; ms.need = 1; ms.queue = [1]; st('sunk', 'iron'); ms.flooded = [T('iron')]; r.setTimer(9000, 'p_swim');", None, [".isx-gr"], 0),
+    ("play-0取得寶物", "ms.roles[0].hand = H('earth earth earth earth heli');", lambda p: (p.click("#isx-capture"), seen(".isx-gn")(p)), [".isx-fx", "#isx-skip", ".isx-gc"], 0),
     ("play-1抽寶物卡", "deck('ocean', 'heli'); flood('ember', 'gold', 'landing');", lambda p: (p.click("#isx-end"), seen(".isx-bc.isx-up >> nth=1")(p)), [".isx-fx", "#isx-skip"], 0),
     ("play-2水位上升", "deck('rise', 'heli'); flood('ember', 'gold', 'landing');", lambda p: (p.click("#isx-end"), seen(".isx-ri")(p)), [".isx-fx", "#isx-skip"], 0),
     ("play-3淹水", "deck('fire', 'heli'); flood('gold', 'ember', 'landing');", lambda p: (p.click("#isx-end"), seen(".isx-co.flood")(p)), [".isx-fc", "#isx-skip"], 0),
@@ -107,7 +109,9 @@ with sync_playwright() as pw:
         p = br.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=DPR, reduced_motion="reduce").new_page()
         p.on("pageerror", lambda e: errs.append(str(e))); p.on("console", lambda m: errs.append("console: " + m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
         p.set_default_timeout(5000); p.goto(BASE); return p
-    a, b = page(), page(); a.evaluate("localStorage.setItem('mk_lastMode','island')"); a.fill("#name", "全零"); a.click("[data-a=create]"); a.wait_for_selector(".lobby-code", timeout=8000); code = a.inner_text(".lobby-code").strip()
+    a, b = page(), page(); a.evaluate("localStorage.setItem('mk_lastMode','island')")
+    for p, av in ((a, "is-0"), (b, "is-5")): p.evaluate("a => localStorage.setItem('mk_av', a)", av); p.reload()  # 兩個人都選禁制之島的人物當頭像
+    a.fill("#name", "全零"); a.click("[data-a=create]"); a.wait_for_selector(".lobby-code", timeout=8000); code = a.inner_text(".lobby-code").strip()
     b.fill("#name", NAME2); b.fill("#room", code); b.click("[data-a=join]"); b.wait_for_selector(".lobby-code", timeout=8000); a.wait_for_timeout(600)
     a.click('[data-a=setRoles][data-v="4"]'); a.wait_for_timeout(400); a.click("[data-a=start]"); a.wait_for_selector(".isx-gr", timeout=9000); b.wait_for_selector(".isx-gr", timeout=9000)
     room = lambda js, x: a.evaluate("(x) => MK_TEST_ROOM((r, M) => { const ms = r.ms; " + js + " ; return ms.last.seq; })", x)

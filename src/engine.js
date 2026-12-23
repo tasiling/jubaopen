@@ -442,17 +442,26 @@ class Room {
     if (this.log.length > 60) this.log.shift();
   }
 
-  addPlayer(name, id) {
+  addPlayer(name, id, av) {
     name = String(name || "").trim().slice(0, 12);
     if (!name) fail("請輸入暱稱");
     if (this.status !== "lobby") fail("遊戲已經開始，無法加入新玩家");
     if (this.players.some((p) => p.name === name)) fail("這個暱稱已經有人用了");
     if (this.players.length >= 8) fail("房間已滿（最多八人）");
-    const p = { id: id || rid(8), name, seat: this.players.length, hp: MAX_HP, hand: [], alive: true, connected: true };
+    const p = { id: id || rid(8), name, seat: this.players.length, hp: MAX_HP, hand: [], alive: true, connected: true, av: av || "" };
     this.players.push(p);
     if (!this.hostId) this.hostId = p.id;
     this.addLog(name + " 加入房間");
     return p;
+  }
+
+  // 玩家頭像（代號清單在 hall/avatars.js）：等待室裡可以換，同一間房不重複
+  setAvatar(pid, av) {
+    const p = this.player(pid), who = this.players.filter((x) => x.id !== pid && x.av === av)[0];
+    if (!p || typeof av !== "string" || !/^[a-z]{2}-[a-z0-9]{1,12}$/.test(av)) return;
+    if (this.status !== "lobby") fail("遊戲開始後不能換頭像");
+    if (who) fail("「" + who.name + "」已經選了這個頭像，請換一個");
+    p.av = av;
   }
 
   removePlayer(byId, pid) {
@@ -1707,7 +1716,7 @@ class Room {
       scores: this.mode !== "kill" ? this.players.map((p) => ({ id: p.id, score: this.scores[p.id] || 0, streak: this.streak[p.id] || 0 })) : null,
       stage: this.stage,
       deckCount: this.deck.length,
-      players: this.players.map((p) => ({ id: p.id, name: p.name, seat: p.seat, hp: p.hp, maxHp: MAX_HP, handCount: p.hand.length, alive: p.alive, connected: p.connected, left: !!p.left })),
+      players: this.players.map((p) => ({ id: p.id, name: p.name, av: p.av || "", seat: p.seat, hp: p.hp, maxHp: MAX_HP, handCount: p.hand.length, alive: p.alive, connected: p.connected, left: !!p.left })),
       hand: me ? me.hand : [],
       pending,
       timerEndsAt: this.timerEndsAt,

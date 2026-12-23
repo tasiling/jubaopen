@@ -13,7 +13,7 @@
   // 玩家頭像：依座位固定，用五位已有插畫的角色，只是代表玩家，和手上的角色牌無關
   var FACES = ["snake", "alch", "witch", "cutpurse", "warlock"];
   function faceKey(id) { var i = 0; S().players.forEach(function (p, j) { if (p.id === id) i = j; }); return FACES[i % 5]; }
-  function face(id, size) { return B.avatar(faceKey(id), size); }
+  function face(id, size) { var u = MK_AV.src(id); return u ? '<span class="bw-ava av0"' + (size ? ' style="--s:' + size + 'px"' : "") + '><i style="background-image:url(' + u + ')"></i></span>' : B.avatar(faceKey(id), size); }
 
   // 按鈕上的短說明（規則和 party.js 的 WB_ROLES 一致，只是寫得比較短）
   var SHORT = {
@@ -229,7 +229,7 @@
     var rank = P.result ? P.result.rank : P.order.slice().sort(function (a, b) { return P.players[b].pts - P.players[a].pts || left(b) - left(a); });
     var win = P.result ? P.result.winners : rank.filter(function (id) { return P.players[id].pts === P.players[rank[0]].pts && left(id) === left(rank[0]); });
     var top = P.players[win[0]].pts, broke = rank.some(function (id) { return win.indexOf(id) < 0 && P.players[id].pts === top; });
-    var h = '<div class="bw-win n' + Math.min(win.length, 3) + '">' + deco() + win.map(function (id) { return '<div class="w"><img class="cr" src="' + A.url("crown") + '" alt="">' + B.card(faceKey(id), { mode: "hero", state: "got", label: N(id) }) + "</div>"; }).join("") + '<p class="sc">' + (win.length > 1 ? "平手" : "獲勝者") + "<b>" + top + "<small>分</small></b></p></div>";
+    var h = '<div class="bw-win n' + Math.min(win.length, 3) + '">' + deco() + win.map(function (id) { return '<div class="w"><img class="cr" src="' + A.url("crown") + '" alt="">' + (MK_AV.of(id) ? '<div class="bw-wface">' + face(id) + "<b>" + N(id) + "</b></div>" : B.card(faceKey(id), { mode: "hero", state: "got", label: N(id) })) + "</div>"; }).join("") + '<p class="sc">' + (win.length > 1 ? "平手" : "獲勝者") + "<b>" + top + "<small>分</small></b></p></div>";
     h += '<div class="bw-paper"><ol>' + rank.map(function (id, i) {
       var p = P.players[id], c = {}, rvn = 0, no = rank.filter(function (x) { return P.players[x].pts > p.pts || (P.players[x].pts === p.pts && left(x) > left(id)); }).length + 1; p.cards.forEach(function (x) { c[x.t] = c[x.t] || [0, 0]; c[x.t][0]++; c[x.t][1] += x.pts; if (x.raven) rvn++; });
       return "<li" + (win.indexOf(id) >= 0 ? ' class="win"' : "") + '><i class="no">' + no + "</i>" + face(id, 40) + '<span class="nm">' + N(id) + (id === s.me ? "<small>你</small>" : "") + (rvn ? '<small class="r" aria-label="烏鴉 ' + rvn + ' 隻"><i class="rv"></i>×' + rvn + "</small>" : "") + '</span><b class="pt">' + p.pts + ' 分</b><span class="src">' + ["copper", "iron", "silver", "gold", "ing"].filter(function (x) { return c[x]; }).map(function (x) { return '<span><img src="' + A.url(PIC[x]) + '" alt="' + P.stackNames[x] + c[x][0] + ' 張">' + c[x][1] + "</span>"; }).join("") + (p.res.vial ? '<span><img src="' + A.url("res-vial") + '" alt="試管">' + p.res.vial + "</span>" : "") + (p.pts ? "" : "<span>未得分</span>") + "</span></li>";

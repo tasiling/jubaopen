@@ -3,6 +3,7 @@
 電腦的回合直接叫 M.azul.botTurn 代拿，不等思考時間，整局跑得比較快。"""
 import sys, time, re, urllib.request
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 
 BASE = "http://localhost:8800"
 SHOTS = "/tmp/rshots/"; __import__("os").makedirs(SHOTS, exist_ok=True)

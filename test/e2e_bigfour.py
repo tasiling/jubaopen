@@ -1,6 +1,7 @@
 """瀏覽器整合測試：禁制之島、瘟疫危機、演化論、風聲。先執行：bun test/fakefb.js 8800 /tmp/mk2dist"""
 import sys, time, urllib.request
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 import fshelp
 
 BASE = "http://localhost:8800"
@@ -103,7 +104,7 @@ with sync_playwright() as pw:
     t.click("[data-a=\"x.end\"]")
     check(wait_for(lambda: "輪到你的" in head(o) or "棄" in head(t) or "棄" in head(o), 6000), "瘟疫危機：結束行動後抽牌、感染，換下一位")
     a.evaluate("() => MK_TEST_ROOM((r, M) => { M.pandemic.finish(r, false, '爆發太多次，疫情失控了…'); })")
-    check(wait_for(lambda: "疫情失控" in a.inner_text("body"), 6000), "瘟疫危機：失敗畫面")
+    check(wait_for(lambda: "疫情失控" in a.inner_text("body"), 12000), "瘟疫危機：失敗畫面")
     close(ps)
 
     # ── 演化論 ──

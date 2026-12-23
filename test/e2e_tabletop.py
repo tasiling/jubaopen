@@ -1,6 +1,7 @@
 """瀏覽器整合測試：出包魔法師、13道線索、詐賭巫師、古堡庸醫、幽靈筆跡。先執行：bun test/fakefb.js 8800 /tmp/mk2dist"""
 import sys, time, urllib.request
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 
 BASE = "http://localhost:8800"
 SHOTS = "/home/claude/musickill2/shots/"
@@ -130,7 +131,7 @@ with sync_playwright() as pw:
     m.locator("[data-a=phQ]").nth(0).click(); m.locator("[data-a=phQ]").nth(1).click(); m.click("[data-a=phAsk]")
     check(wait_for(lambda: who(ps, "[data-a=phAnswer]") is not None, 8000), "幽靈：幽靈收到 2 張題目卡")
     sp = who(ps, "[data-a=phAnswer]")
-    obj = sp.inner_text(".heard")
+    obj = sp.inner_text(".ph-ob")
     sp.locator("[data-a=phPickQ]").first.click()
     sp.fill("#phAns", "Xyzw" if True else "")
     sp.click("[data-a=phAnswer]")

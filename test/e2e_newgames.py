@@ -1,6 +1,7 @@
 """瀏覽器整合測試：現代藝術、我是大老闆。真人用畫面上的按鈕把整局玩完（電腦加速）。先開測試伺服器（見 test/fakefb.js）"""
 import sys, time, random, urllib.request
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 
 BASE = "http://localhost:8800"
 errs, fails = [], []
@@ -32,17 +33,17 @@ with sync_playwright() as pw:
         a.click("[data-a=start]")
         check(wait_for(lambda: a.locator(".stage .head").count() > 0, 15000), mode + "：開始遊戲")
         a.evaluate("() => MK_TEST_ROOM((r) => { r.thinkScale = 0.06; })")
-        check(wait_for(lambda: a.locator(".bx-intro").count() == 1, 8000), mode + "：開局說明卡")
-        check(len(a.locator(".bx-intro li").all()) >= 5, mode + "：說明卡列出步驟")
+        check(wait_for(lambda: a.locator(".bx-ic").count() == 1, 8000), mode + "：開局說明卡")
+        check(len(a.locator(".bx-ic li").all()) >= 5, mode + "：說明卡列出步驟")
         a.click("[data-a='x.introOk']")
-        check(wait_for(lambda: a.locator(".bx-intro").count() == 0), mode + "：按「知道了」關掉說明卡")
+        check(wait_for(lambda: a.locator(".bx-ic").count() == 0), mode + "：按「知道了」關掉說明卡")
         a.click("[data-a='x.introOpen']")
-        check(wait_for(lambda: a.locator(".bx-intro").count() == 1), mode + "：可以重看開局說明")
+        check(wait_for(lambda: a.locator(".bx-ic").count() == 1), mode + "：可以重看開局說明")
         a.click("[data-a='x.introOk']"); a.wait_for_timeout(300)
         a.click("[data-a=rulesToggle]"); a.wait_for_timeout(500)
         txt = a.inner_text(".rules-card")
         check(len(a.locator(".rules-card .steps li").all()) >= 8 and ("五種拍賣方式" in txt or "影響卡" in txt) and "勝利條件" in txt, mode + "：規則頁有完整步驟、對照表、怎麼贏")
-        a.click("[data-a=rulesToggle]"); a.wait_for_timeout(300)
+        a.click(".nx-sheet .nx-x"); a.wait_for_timeout(300)
         return a
     def status(a): return a.evaluate("() => MK_TEST_ROOM((r) => r.status)")
     def has(a, sel): return a.locator(sel).count() > 0
@@ -115,8 +116,9 @@ with sync_playwright() as pw:
     a = setup("boss", 3)
     check(a.locator(".bs-board .bs-sp").count() == 16, "我是大老闆：16 筆生意")
     check(a.locator(".bs-fams > span").count() == 6, "六大家族")
-    seen = set(); t0 = time.time(); ng_t = None
+    seen = set(); t0 = time.time(); ng_t = None; feed = False
     while time.time() - t0 < 300 and status(a) == "playing":
+        feed = feed or has(a, ".bs-feed p")
         if has(a, "[data-a='x.discGo']"):
             need = a.evaluate("() => MK_TEST_ROOM((r) => { const p = r.players[0].id; return r.ms.hand[p].length - 12; })")
             for i in range(max(0, need)):
@@ -138,7 +140,7 @@ with sync_playwright() as pw:
     done = a.evaluate("() => MK_TEST_ROOM((r) => r.ms.done)")
     check(st == "ended", "我是大老闆：整局玩完（談成 " + str(done) + " 筆，用了 " + str(int(time.time() - t0)) + " 秒）")
     check({"deal", "offer"} <= seen or "close" in seen, "開談、提出分配都做過（" + "、".join(sorted(seen)) + "）")
-    check(has(a, ".bs-feed p"), "有「最近發生的事」")
+    check(feed, "有「最近發生的事」")
     a.screenshot(path="/tmp/bigshots/bs_end.png")
     check(not errs, "沒有 JS 錯誤" + (": " + "; ".join(errs[:3]) if errs else ""))
     br.close()

@@ -1,6 +1,7 @@
 # 麥克風測試：iPhone 回報 service-not-allowed 時，顯示技術細節，並能「只測語音辨識」找出卡在哪裡
 import time, urllib.request
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 BASE = "http://localhost:8800"
 fails, errs = [], []
 def check(c, label):

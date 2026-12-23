@@ -406,7 +406,7 @@ MKHost.prototype.resolvePreviews = function (list) {
       if (info) {
         info.look = st;
         if (s.search.sel && info.pending > 0) { info.pending--; if (found && (found.u || found.dz)) info.count++; }
-        self.flush();
+        if (self.room.status === "lobby") self.flush(); // 查歌的進度只有等待室看得到，遊戲進行中不用為了它重傳整個房間
       }
     }, function () { s.search.failed = true; }).then(function () {
       // Apple 停查時只問 Deezer，可以快一點；背景慢慢查的放慢，留次數給選到的歌
@@ -629,7 +629,7 @@ MKHost.prototype.init = function (fresh, snap) {
     });
   } else {
     this.room = this.makeRoom(fresh);
-    this.room.addPlayer(fresh.name, this.me);
+    this.room.addPlayer(fresh.name, this.me, typeof MK_AV !== "undefined" ? MK_AV.pick(fresh.av, []) : "");
     this.room.settings.cats = ["zh"];
     this.room.settings.themes = ["hot"];
     try { var bp = localStorage.getItem("mk_botPace"); if (bp) this.room.setPace(bp); } catch (e) {} // 上次選的電腦思考時間
@@ -758,6 +758,14 @@ MKHost.prototype.notice = function (pid, msg) {
   this.notices[pid] = { seq: Math.max(old ? old.seq + 1 : 0, Math.round(this.fb.now())), msg: msg };
 };
 
+// 加入房間時給頭像：想要的還在就給他；被選走了先換一個，並告訴他
+function mkGiveAv(self, pid, want) {
+  if (typeof MK_AV === "undefined") return;
+  var room = self.room, p = room.player(pid), others = room.players.filter(function (x) { return x.id !== pid && x.av; }), was = others.filter(function (x) { return x.av === want; })[0];
+  p.av = MK_AV.pick(want, others.map(function (x) { return x.av; }));
+  if (was) self.notice(pid, "「" + was.name + "」已經選了你原本的頭像，先幫你換了一個。點自己的頭像可以再換");
+}
+
 MKHost.prototype.handle = function (a) {
   var room = this.room, pid = a.pid, self = this;
   if (!pid || this.stopped) return Promise.resolve();
@@ -767,9 +775,11 @@ MKHost.prototype.handle = function (a) {
       if (me) {
         if (me.left) { delete me.left; room.addLog(me.name + " 回來了"); }
         me.connected = true;
+        if (!me.av) mkGiveAv(self, pid, a.av);
         return;
       }
       room.addPlayer(a.name, pid);
+      mkGiveAv(self, pid, a.av);
       delete self.rejected[pid];
       return;
     }
@@ -807,6 +817,7 @@ MKHost.prototype.handle = function (a) {
         self.rejected[a.target] = true;
         self.fb.del(self.base + "/players/" + a.target).catch(function () {});
         return;
+      case "avatar": if (typeof MK_AV === "undefined" || !MK_AV.ok(a.av)) return; return room.setAvatar(pid, a.av);
       case "wish": return room.wish(pid, typeof a.mode === "string" && (a.mode === "kill" || a.mode === "relay" || a.mode === "guess" || Room.modes[a.mode]) ? a.mode : "");
       case "leave":
         if (room.status === "lobby" || room.status === "intro") room.removePlayer(pid, pid); else room.leaveMid(pid);

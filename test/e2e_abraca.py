@@ -2,6 +2,8 @@
 先建測試站並啟動假的 Firebase（見 README），再執行：python3 test/e2e_abraca.py [截圖資料夾]"""
 import os, sys, time, urllib.request
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
+hall.CAST = ["ab-%d" % i for i in range(7)]  # 每位玩家選一個出包魔法師的角色，才看得到表情
 
 BASE = os.environ.get("BASE", "http://localhost:8800")
 SHOTS = sys.argv[1] if len(sys.argv) > 1 else "/tmp/abraca/"
@@ -157,7 +159,7 @@ with sync_playwright() as pw:
     setr(a, REF); setr(a, "ms.pts[ids[0]]=6;ms.pts[ids[3]]=4;ms.life[ids[1]]=1;return 1"); a.click(".wz-sp[data-v='6']"); check(wait(lambda: a.locator(".wz-end").count() == 1 and b.locator(".wz-end").count() == 1), "先到 8 分：遊戲結束")
     check(tx(a, ".wz-wn") == "玩家 A" and [x.strip() for x in a.locator(".wz-rank li span").all_inner_texts()] == ["玩家 A", "玩家 D", "玩家 C", "玩家 B"], "獲勝者與排名"); check(b.locator("[data-a=again]").count() == 0 and a.locator("[data-a=again]").count() == 1, "再玩一次只有房主能按"); a.wait_for_timeout(4200); a.screenshot(path=SHOTS + "game_over.png")
     a.click("[data-a=again]"); check(wait(lambda: a.locator(".wz-end").count() == 0 and a.locator(".wz-p").count() == 4), "再玩一次")
-    a.click("[data-a=abort]"); a.click("[data-a=abortYes]"); check(wait(lambda: a.locator(".lobby-code").count() == 1) and not a.evaluate("document.documentElement.classList.contains('wz-on')") and a.evaluate("getComputedStyle(document.body,'::before').display") != "none", "回到等待室：遊戲廳恢復原本樣式")
+    a.click("[data-a=abort]"); a.click("[data-a=abortYes]"); check(wait(lambda: a.locator(".lobby-code").count() == 1) and not a.evaluate("document.documentElement.classList.contains('wz-on')") and a.evaluate("document.documentElement.classList.contains('hall-on')"), "回到等待室：遊戲廳恢復原本樣式")
     close(ps)
 
     # ── 被打中、得分的演出，亮版／暗版 ──

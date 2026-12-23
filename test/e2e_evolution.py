@@ -2,6 +2,7 @@
 用法：python3 test/e2e_evolution.py [截圖資料夾]。每個狀態、每種尺寸的版面檢查在 test/e2e_evolution_ui.py"""
 import json, os, sys, time, pathlib, urllib.request
 from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 
 BASE = os.environ.get("BASE", "http://localhost:8800")
 SHOTS = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/evshots"); SHOTS.mkdir(parents=True, exist_ok=True)

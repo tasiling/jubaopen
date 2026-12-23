@@ -133,3 +133,5 @@ body.cl-on { background: #082D38; } .cl-on #banner, .cl-on #turnTip { display: n
 @media (max-height: 520px) { .cl-app.m-phone { height: auto; min-height: 100dvh; overflow: visible; } .cl-app.m-phone .pane, .cl-app.m-phone .fb { overflow: visible; height: auto; } .cl-app.m-phone .cl-bot { position: sticky; bottom: 0; z-index: 4; } }
 @media (max-width: 374px) { .m-phone .cl-top h1 .mag { display: none; } .m-phone .cl-top nav > * { padding: 0 4px; } .m-phone .cl-top h1 { font-size: 22px; } .clx .m-phone .cl-btn, .m-phone .cl-btn { font-size: 17px !important; } }
 @media (prefers-reduced-motion: reduce) { .clx *, .clx *::before, .clx *::after { animation: none !important; transition: none !important; } .clx button.cl-card.on, .clx .cl-pickinf button.on { transform: none; } }
+/* 玩家頭像（主介面選的） */
+.clx img.cl-av { flex: none; width: 24px; height: 24px; margin: 0 7px 0 1px; vertical-align: -6px; box-shadow: 0 0 0 1.5px #E0B354; } .clx .opn img.cl-av { width: 32px; height: 32px; margin: 0 8px 0 0; } .clx .q .p img.cl-av { width: 20px; height: 20px; margin: 0 4px 0 0; vertical-align: -4px; box-shadow: 0 0 0 1px rgba(224,179,84,.7); }
