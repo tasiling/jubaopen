@@ -42,7 +42,7 @@ with sync_playwright() as pw:
     a.screenshot(path=SHOTS + "intro_guess.png", full_page=True)
     check(b.locator("[data-a=introGo]").count() == 0, "其他人沒有直接開始的按鈕")
     b.click("[data-a=introReady]")
-    check(wait_for(lambda: "✅" in a.inner_text(".intro-who") or a.locator(".intro-who .ok").count() == 1), "弟弟準備好了，房主看得到")
+    check(wait_for(lambda: a.locator(".nx-intro .players .okk").count() == 1), "弟弟準備好了，房主看得到")
     time.sleep(3.5); check(a.locator(".intro-card").count() == 1, "還有人沒按，繼續等")
     b.screenshot(path=SHOTS + "intro_ready.png", full_page=True)
     check(wait_for(lambda: a.locator("[data-a=guess]").count() == 4, 15000) and 13 < time.time() - t0 < 18, "時間到自動開始第一題（%.1f 秒）" % (time.time() - t0))

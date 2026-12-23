@@ -1,7 +1,7 @@
 """三支手機像真人一樣從畫面上亂玩，找出：按了被擋住、按了沒反應、輪到你卻沒東西可按、重新整理回不來、左右超出、程式錯誤。
 先執行：bun test/fakefb.js 8800 /tmp/mk2dist
 用法：python3 test/playthrough.py <埠> <輸出名> 玩法,玩法…（截圖在 /tmp/play/<輸出名>/）
-環境變數：SEC 每款玩幾秒、SEED 亂數、LAT 模擬網路延遲毫秒、RELOAD 每輪重新整理的機率、FOLD=1 量按鈕大小和要捲多遠、SHOT=1 每個階段各截一張圖"""
+環境變數：SEC 每款玩幾秒、SEED 亂數、LAT 模擬網路延遲毫秒、RELOAD 每輪重新整理的機率、FOLD=1 量按鈕大小和要捲多遠、SHOT=1 每個階段各截一張圖、DESK=1 改用三種電腦尺寸"""
 import sys, time, json, os, random, re, urllib.request
 from playwright.sync_api import sync_playwright
 import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
@@ -32,8 +32,8 @@ TXT = ["星空", "我愛你", "蘋果", "下雨", "圓圓的", "晚安", "Love",
 with sync_playwright() as pw:
     br = pw.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--use-file-for-fake-audio-capture=/tmp/melody.wav", "--autoplay-policy=no-user-gesture-required"])
     ps = []; cur = {"m": "?"}
-    for n, W, H in [("全零", 390, 750), ("弟弟", 360, 620), ("妹妹", 412, 820)]:
-        p = br.new_context(viewport={"width": W, "height": H}, has_touch=True, reduced_motion="reduce").new_page(); p.set_default_timeout(6000)
+    for n, W, H in [("全零", 1366, 768), ("弟弟", 1280, 720), ("妹妹", 1440, 900)] if os.environ.get("DESK") else [("全零", 390, 750), ("弟弟", 360, 620), ("妹妹", 412, 820)]:
+        p = br.new_context(viewport={"width": W, "height": H}, has_touch=not os.environ.get("DESK"), reduced_motion="reduce").new_page(); p.set_default_timeout(6000)
         if LAT: p.add_init_script(SLOW)
         p.on("pageerror", lambda e: note(cur["m"], "程式錯誤", str(e)[:160])); p.on("console", lambda m: note(cur["m"], "console", m.text[:160]) if m.type == "error" and "Failed to load" not in m.text else None)
         p.goto(BASE); p.evaluate(INIT); p.fill("#name", n)

@@ -30,7 +30,7 @@ def play(p):  # 隨便按一個現在能按的
     return ok
 with sync_playwright() as pw:
     br = pw.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
-    for mode, bots, w, h, title in (("fengsheng", 3, 390, 664, "風聲 4 人"), ("fengsheng", 6, 360, 600, "風聲 7 人小手機"), ("fengsheng", 2, 1280, 720, "風聲 3 人筆電"), ("evolution", 2, 390, 664, "演化論 3 人"), ("evolution", 5, 360, 600, "演化論 6 人小手機")):
+    for mode, bots, w, h, title in (("fengsheng", 3, 390, 664, "風聲 4 人"), ("fengsheng", 6, 360, 600, "風聲 7 人小手機"), ("fengsheng", 2, 1280, 720, "風聲 3 人筆電")): # 演化論已經有自己的整頁畫面，測試在 e2e_evolution_ui.py
         urllib.request.urlopen(BASE + "/_reset")
         p = br.new_context(viewport={"width": w, "height": h}, has_touch=w < 700, is_mobile=w < 700).new_page(); p.on("pageerror", lambda e: errs.append(str(e))); p.goto(BASE)
         p.evaluate("m => localStorage.setItem('mk_lastMode', m)", mode); p.fill("#name", "全零"); p.click("[data-a=create]"); p.wait_for_selector(".lobby-code")

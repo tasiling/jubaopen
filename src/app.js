@@ -1175,7 +1175,7 @@
       case "uno": o.v = Q.counts[id] + " 張"; o.s = sc + " 分"; o.turn = T; o.hot = Q.counts[id] === 1; break;
       case "liarbar": o.out = Q.alive.indexOf(id) < 0; o.v = o.out ? "出局" : "手牌 " + (Q.counts[id] || 0); o.wheel = Q.pulls[id] || 0; o.turn = T && Q.step === "play"; break;
       case "nimmt": o.v = (Q.heads[id] || 0) + " 頭"; o.ok = Q.step === "pick" && has(Q.picked, id); o.turn = Q.step === "choose" && Q.chooser === id; break;
-      case "roach": o.v = "最多同種 " + Math.max.apply(null, Q.front[id] || [0]) + "/4"; o.s = "手牌 " + Q.counts[id]; o.turn = (Q.step === "give" && Q.active === id) || (!!Q.chain && Q.chain.to === id); break;
+      case "roach": o.v = "同種 " + Math.max.apply(null, Q.front[id] || [0]) + "/4"; o.s = "手牌 " + Q.counts[id]; o.turn = (Q.step === "give" && Q.active === id) || (!!Q.chain && Q.chain.to === id); break;
       case "muffin": o.v = Q.counts[id] + " 張"; o.s = [Q.muffin[id] ? "鬆餅時間" : "", Q.traps[id] ? "陷阱 " + Q.traps[id] : "", Q.sleep[id] ? "暫停" : ""].filter(Boolean).join("・"); o.turn = Q.turn === id; o.hot = !!Q.muffin[id]; break;
       case "phantom": Object.keys(Q.teams).forEach(function (t) { var X = Q.teams[t]; if (X.spirit === id || X.mediums.indexOf(id) >= 0) { o.v = X.spirit === id ? "幽靈" : "靈媒"; if (!Q.coop) o.s = t === "sun" ? "日隊" : "月隊"; o.turn = Q.active === t; } }); break;
       case "big2": o.v = "剩 " + Q.counts[id] + " 張"; o.s = Q.score[id] + " 分"; o.turn = T; break;
@@ -1216,6 +1216,7 @@
     if (MODES[S.mode].alt) return caseView();
     var kill = S.mode === "kill", party = !!S.party, G = MODES[S.mode].group, k = S.party ? S.party.kind : S.mode;
     var prog = party ? esc(S.party.progress || "") : kill ? "第 " + S.round + " 輪・" + esc(S.phaseName) : "第 " + S.qIdx + " / " + S.qTotal + " 題";
+    if (k === "roach") prog = prog.replace("第 0 手", "第 1 手"); // 第一張牌還沒交出去時引擎寫第 0 手
     if (k === "halli") { prog = '<span data-clock="' + S.party.endsAt + '"></span>'; }
     var cls = "nx g-" + G + " m-" + S.mode + " k-" + k, table = CARDS_MODE[S.mode];
     if (S.status === "ended") return '<div class="' + cls + '">' + nxTop(prog) + '<main class="nx-main"></main>' + endView() + nxSheets() + "</div>"; // 結算蓋滿整頁，底下的牌桌不用畫
