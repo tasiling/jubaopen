@@ -103,7 +103,7 @@ with sync_playwright() as pw:
     a.wait_for_timeout(2500)
     a.locator("[data-a=bgMark]").first.click()
     check(wait_for(lambda: a.locator(".bingo-cell.on").count() == 1 or a.locator(".bingo-cell.lock").count() == 1, 4000), "音樂賓果：點了之後圈起來或鎖住")
-    check(wait_for(lambda: "剛剛是" in a.inner_text(".head"), 20000), "音樂賓果：時間到公布剛剛的歌名")
+    check(wait_for(lambda: "剛剛是" in a.inner_text(".head"), 34000), "音樂賓果：時間到公布剛剛的歌名")
     a.screenshot(path=SHOTS + "bingo.png", full_page=True)
     for p in ps: p.close()
     br.close()

@@ -33,7 +33,7 @@ with sync_playwright() as pw:
     btn = a.locator("[data-a=setTheme][data-v=mermaid]")
     n = len([l for l in open("data/own.txt", encoding="utf-8").read().splitlines() if l.count("|") >= 5 and not l.startswith("#")])
     check(f"（{n}）" in btn.inner_text(), "按鈕上寫著歌數（" + btn.inner_text() + "）")
-    check("專屬歌單" in a.inner_text("#app"), "有「專屬歌單」標題")
+    check("專屬歌單" in a.inner_text(".hl-set"), "有「專屬歌單」標題")
     btn.click(); a.wait_for_timeout(800)
     a.click("[data-a=setTheme][data-v=hot]"); a.wait_for_timeout(1200)
     check(a.locator("[data-a=setTheme][data-v=hot].on").count() == 0 and a.locator("[data-a=setTheme][data-v=mermaid].on").count() == 1, "只選真珠美人魚")
