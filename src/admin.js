@@ -41,20 +41,7 @@
     var box = $("rulesBox");
     if (box.style.display === "block") { box.style.display = "none"; return; }
     var uid = auth ? auth.uid : "你的UID";
-    var rules = {
-      rules: {
-        songs: {
-          ".read": true,
-          ".write": "auth != null && auth.uid === '" + uid + "'",
-          "$id": { melody: { ".write": "(auth != null && auth.uid === '" + uid + "') || (!data.exists() && newData.isString() && newData.val().length < 20000)" } }
-        },
-        previews: { ".read": true, "$id": { ".write": "!data.exists() && newData.isString() && newData.val().length < 600" } },
-        melodies: { ".read": true, "$id": { ".write": "!data.exists() && newData.isString() && newData.val().length < 20000" } },
-        kwidx: { ".read": true, ".write": "auth != null && auth.uid === '" + uid + "'" },
-        rooms: { "$code": { ".read": "$code.matches(/^[0-9]{4}$/)", ".write": "$code.matches(/^[0-9]{4}$/)" } },
-        clock: { "$id": { ".read": true, ".write": true } }
-      }
-    };
+    var rules = MK_DB_RULES(uid); // src/dbrules.js
     var text = JSON.stringify(rules, null, 2);
     box.innerHTML = '<p class="muted">按「複製規則」，到 Firebase 主控台 → Realtime Database → 規則，把原本的內容全部刪掉、貼上，然後按「發布」。你的 UID 已經填好了。</p><div class="row"><button class="primary small" id="copyRules">複製規則</button><span class="muted" id="copyState"></span></div><pre>' + esc(text) + "</pre>";
     box.style.display = "block";

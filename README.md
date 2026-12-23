@@ -59,10 +59,22 @@
 
 ## 部署
 
-1. Firebase 主控台建立專案 → 建立 Realtime Database → Authentication 開啟「電子郵件／密碼」並新增一個管理員帳號。
+1. Firebase 主控台建立專案 → 建立 Realtime Database → Authentication 開啟「電子郵件／密碼」並新增一個管理員帳號，再開啟「匿名」（玩家用，不用帳號密碼）。
 2. 執行 `python3 build.py --url <資料庫網址> --key <網頁 API 金鑰>`。
 3. 執行 `python3 build.py --url ... --key ... --out docs`，推上 GitHub；Pages 從 main 分支的 /docs 發布。
 4. 打開 `admin.html` 登入，按「資料庫規則」，把產生的規則貼到 Firebase 主控台發布。
+
+## 安全
+
+- 玩家用匿名登入，玩家代號就是登入後的 uid。規則在 `src/dbrules.js`：房主可以讀寫整間房；玩家只能讀自己的畫面、用自己的名義送出動作；沒加入的人只查得到房間在不在。改了資料庫的路徑或欄位，要一起改規則、跑測試，再到 Firebase 重新發布。
+- `build.py` 的 `secure()` 會加上內容安全政策：HTML 裡不能寫 `onclick=`、`onerror=` 這類屬性；要連新的外部網站，先把網址加進清單。
+- 兩個頁面都加了 `noindex`，不會出現在搜尋結果。
+
+```
+npm i --prefix /tmp/rules targaryen@3        # 規則模擬器，不放進專案
+TARGARYEN=/tmp/rules/node_modules/targaryen bun test/dbrules.test.js
+RULES=/tmp/rules/node_modules/targaryen bun test/fakefb.js 8800 /tmp/mk2dist &   # 假的 Firebase 照正式規則檢查每次讀寫
+```
 
 ## 測試
 

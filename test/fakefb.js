@@ -79,6 +79,27 @@ function allowed(method, path, auth) {
   return false;
 }
 
+// 正式的資料庫規則（src/dbrules.js）：RULES=<targaryen 的資料夾> 時，每次讀寫都照規則檢查；沒設定就用上面的簡化版
+// 匿名登入：GUEST=off 模擬 Firebase 還沒開啟匿名登入
+const rulesLib = process.env.RULES ? require(process.env.RULES) : null;
+const RULESET = rulesLib && JSON.parse(JSON.stringify(require("../src/dbrules.js")("admin-uid")).replace("https://audio-ssl.itunes.apple.com/", "http://localhost")); // 測試的試聽網址在 localhost
+const guests = {}; // 憑證 → { uid, exp }
+let guestN = 0, TOKEN_SEC = Number(process.env.TOKEN_SEC || 3600);
+function guestToken(uid) { const tk = "tok-" + uid + "-" + ++guestN; guests[tk] = { uid, exp: Date.now() + TOKEN_SEC * 1000 }; return tk; }
+const denied = [];
+function ruleCheck(method, path, auth, body, now) {
+  const g = guests[auth], who = auth === "tok-admin" ? { uid: "admin-uid" } : g ? { uid: g.uid, provider: "anonymous" } : null;
+  if (auth && !who) return "Could not parse auth token.";
+  if (g && g.exp < now) return "Auth token is expired";
+  const db = rulesLib.database(RULESET, root, now).as(who).with({ debug: false });
+  let res;
+  if (method === "GET") res = db.read(path, { now });
+  else if (method === "PATCH") res = db.update(path, body, { now });
+  else res = db.write(path, method === "DELETE" ? null : body, { now });
+  if (!res.allowed) { denied.push({ method, path, uid: who && who.uid }); return "Permission denied"; }
+  return "";
+}
+
 const USERS = { "admin@test.dev": { pw: "secret123", uid: "admin-uid" } };
 const fakeSongs = [
   { trackName: "測試歌一", artistName: "測試歌手", trackId: 101 },
@@ -99,8 +120,17 @@ Bun.serve({
       if (!usr || usr.pw !== b.password) return json({ error: { message: "INVALID_LOGIN_CREDENTIALS" } }, 400);
       return json({ idToken: "tok-admin", localId: usr.uid, refreshToken: "ref-admin", expiresIn: "3600" });
     }
+    if (u.pathname === "/auth/accounts:signUp") {
+      stats.guests = (stats.guests || 0) + 1;
+      if (process.env.GUEST === "off") return json({ error: { code: 400, message: "ADMIN_ONLY_OPERATION" } }, 400);
+      const uid = "guest" + Math.random().toString(36).slice(2, 12).padEnd(10, "x") + "Zz" + stats.guests;
+      return json({ idToken: guestToken(uid), localId: uid, refreshToken: "ref-" + uid, expiresIn: String(TOKEN_SEC) });
+    }
+    if (u.pathname === "/_denied") return json(denied);
     if (u.pathname === "/token/token") {
       const b = new URLSearchParams(await req.text());
+      const gr = /^ref-(guest\w+)$/.exec(b.get("refresh_token") || "");
+      if (gr) { stats.renews = (stats.renews || 0) + 1; return json({ id_token: guestToken(gr[1]), user_id: gr[1], refresh_token: "ref-" + gr[1], expires_in: String(TOKEN_SEC) }); }
       if (b.get("refresh_token") !== "ref-admin") return json({ error: { message: "INVALID_REFRESH_TOKEN" } }, 400);
       return json({ id_token: "tok-admin", user_id: "admin-uid", refresh_token: "ref-admin", expires_in: "3600" });
     }
@@ -185,8 +215,14 @@ Bun.serve({
     if (u.pathname.endsWith(".json") && !(await Bun.file(DIST + u.pathname).exists())) {
       const path = norm(decodeURIComponent(u.pathname.slice(0, -5)));
       const auth = u.searchParams.get("auth");
-      if (!allowed(req.method, path, auth)) return json({ error: "Permission denied" }, 401);
       const now = Date.now();
+      let pid0 = "", raw;
+      if (/^(PUT|POST|PATCH)$/.test(req.method)) raw = await req.json();
+      if (rulesLib) {
+        if (req.method === "POST") pid0 = pushId();
+        const no = req.method === "GET" && /^Python/.test(req.headers.get("user-agent") || "") ? "" /* 測試程式直接看資料庫：不受規則限制 */ : ruleCheck(req.method, pid0 ? path + "/" + pid0 : path, auth, raw === undefined ? undefined : sv(raw, now), now);
+        if (no) return json({ error: no }, 401);
+      } else if (!allowed(req.method, path, auth)) return json({ error: "Permission denied" }, 401);
       if (req.method === "GET" && (req.headers.get("accept") || "").includes("text/event-stream")) {
         stats.streamsOpened++;
         let ctrl, s;
@@ -195,6 +231,7 @@ Bun.serve({
             ctrl = c;
             s = { path, send(ev, d) { try { ctrl.enqueue("event: " + ev + "\ndata: " + JSON.stringify(d) + "\n\n"); } catch (e) { streams.delete(s); } } };
             streams.add(s);
+            if (rulesLib && guests[auth]) setTimeout(() => { s.send("auth_revoked", "credential is no longer valid"); streams.delete(s); try { ctrl.close(); } catch (e) {} stats.revoked = (stats.revoked || 0) + 1; }, Math.max(0, guests[auth].exp - Date.now()));
             s.send("put", { path: "/", data: getAt(path) });
           },
           cancel() { streams.delete(s); },
@@ -204,10 +241,10 @@ Bun.serve({
       if (req.method === "GET") { stats.reads++; return json(getAt(path)); }
       stats.writes++;
       if (req.method === "DELETE") { setAt(path, null); notify(path, null); return json(null); }
-      const body = sv(await req.json(), now);
+      const body = sv(raw, now);
       if (req.method === "PUT") { setAt(path, body); notify(path, getAt(path)); return json(body); }
       if (req.method === "POST") {
-        const id = pushId(), p = path + "/" + id;
+        const id = pid0 || pushId(), p = path + "/" + id;
         setAt(p, body); notify(p, getAt(p)); return json({ name: id });
       }
       if (req.method === "PATCH") {

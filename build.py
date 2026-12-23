@@ -80,7 +80,32 @@ if out.exists():
     shutil.rmtree(out)
 out.mkdir(parents=True)
 common = ["net.js", "audio.js", "engine.js", "kwbuild.js"]
-import hashlib
+import base64, hashlib
+
+
+def secure(html):
+    """加上內容安全政策（CSP）：只有網站自己的程式能執行，別人塞進房間資料裡的 HTML 不會變成程式。
+    內嵌的 <script> 用內容雜湊放行，所以一定要在 HTML 完全組好之後才呼叫；HTML 裡不能寫 onclick= 這類屬性。
+    要連新的外部網站時，把網址加進下面的清單。"""
+    base = lambda *u: " ".join(sorted({"/".join(x.split("/")[:3]) for x in u if x}))
+    hashes = " ".join("'sha256-%s'" % base64.b64encode(hashlib.sha256(s.encode("utf-8")).digest()).decode() for s in re.findall(r"<script>(.*?)</script>", html, re.S))
+    csp = "; ".join([
+        "default-src 'none'",
+        "script-src 'self' %s https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/ https://itunes.apple.com https://api.deezer.com %s" % (hashes, base(args.itunes_base, args.deezer_base, args.lrclib_base)),
+        "style-src 'self' 'unsafe-inline'",
+        "img-src 'self' data: blob: https:",
+        "font-src 'self' data:",
+        "media-src 'self' data: blob: https: " + base(args.preview_base),
+        "connect-src 'self' data: blob: https://lrclib.net https://itunes.apple.com https://*.itunes.apple.com https://*.mzstatic.com https://*.dzcdn.net https://identitytoolkit.googleapis.com https://securetoken.googleapis.com " + base(args.url, args.auth_base, args.token_base, args.lrclib_base, args.preview_base),
+        "base-uri 'none'", "form-action 'none'", "object-src 'none'",
+    ])
+    if "localhost" in args.url:
+        csp = csp.replace("script-src 'self'", "script-src 'self' 'unsafe-eval'", 1)  # 只有測試站：Playwright 的 wait_for_function 要用 eval
+    csp = re.sub(r" +(;|$)", r"\1", csp)
+    assert html.count('<meta charset="utf-8">') == 1
+    return html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n<meta name="robots" content="noindex, nofollow">', 1)  # noindex：不要出現在搜尋結果
+
+
 _index = bundle("index.html", common + ["endgame.js", "endgame-modes.js", "endgame-ui.js", "party.js", "cardgames.js", "mahjong.js", "tabletop.js", "island.js", "pandemic.js", "evolution.js", "fengsheng.js", "splendor.js", "azul.js", "modernart.js", "boss.js", "mystery/engine.js", "mystery/mode.js", "host.js", "icons.js", "brew/assets.js", "brew/kit.js", "brew/view.js", "clues/data.js", "clues/kit.js", "clues/view.js", "quacks/data.js", "quacks/view.js", "letter/view.js", "masq/art.js", "masq/view.js", "cheaty/view.js", "mystery/view.js", "logo.js", "mjtiles.js", "rules.js", "hall/avatars.js", "hall/view.js", "abraca/assets.js", "abraca/parts.js", "abraca/show.js", "abraca/fx.js", "abraca/view.js", "app.js", "bigui.js", "bidui.js", "modernart/view.js", "table/kit.js", "fs/icons.js", "fs/art.js", "fs/board.js", "fs/view.js", "evolution/view.js", "island/view.js", "splendor/view.js", "azulx/view.js", "flow.js"])
 _hlv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "av", "covers", "fonts") if (SRC / "hall" / d).exists() for f in sorted((SRC / "hall" / d).iterdir()))).hexdigest()[:8]  # 主介面（首頁、房間、遊戲櫃、選頭像）：樣式限制在 html.hall-on 和 .hl 裡；covers/ 放遊戲封面（檔名＝遊戲代號），還沒有封面的遊戲先用圖示
 _index = _index.replace("</style>\n</head>", part("hall/hall.css") + "</style>\n</head>", 1).replace("@@HALL_V@@", _hlv).replace("@@HALL_COVERS@@", " ".join(sorted(f.stem for f in (SRC / "hall" / "covers").glob("*.webp") if not f.stem.endswith("-s"))) if (SRC / "hall" / "covers").exists() else "")
@@ -139,9 +164,9 @@ for _p, _d in _packs.items():
 _index = _index.replace("</head>", "<script>window.MK_PACKS=" + json.dumps({m: [_url[p] for p in ps] for m, ps in PACK_MODES.items()}) + ";</script>\n</head>", 1)
 # 版本號：網站更新後，開著的頁面會發現 version.txt 不一樣，提示重新整理
 _ver = hashlib.sha1(_index.encode("utf-8")).hexdigest()[:10]
-(out / "index.html").write_text(_index.replace("</head>", '<script>window.MK_VERSION="' + _ver + '";</script>\n</head>', 1), encoding="utf-8")
+(out / "index.html").write_text(secure(_index.replace("</head>", '<script>window.MK_VERSION="' + _ver + '";</script>\n</head>', 1)), encoding="utf-8")
 (out / "version.txt").write_text(_ver)
-(out / "admin.html").write_text(bundle("admin.html", common + ["logo.js", "admin.js"]), encoding="utf-8")
+(out / "admin.html").write_text(secure(bundle("admin.html", common + ["logo.js", "dbrules.js", "admin.js"])), encoding="utf-8")
 
 cfg = {"firebaseUrl": args.url.rstrip("/"), "apiKey": args.key}
 for k, v in (("authBase", args.auth_base), ("tokenBase", args.token_base), ("itunesBase", args.itunes_base), ("deezerBase", args.deezer_base), ("previewBase", args.preview_base)):

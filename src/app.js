@@ -2,6 +2,8 @@
 (function () {
   var CFG = window.MK_CONFIG || {};
   var fb = new FB(CFG.firebaseUrl, CFG.apiKey);
+  // 封面圖載不到就拿掉（網頁的安全設定不允許把程式寫在 HTML 標籤裡，所以統一在這裡處理）
+  document.addEventListener("error", function (e) { var t = e.target; if (t && t.tagName === "IMG" && t.hasAttribute("data-x")) t.remove(); }, true);
   var CARD = {
     music: ["音樂卡", "指定一位對手，五選一接唱"],
     dodge: ["閃", "被音樂卡指定時抵銷"],
@@ -348,7 +350,7 @@
 
   // ── 連線 ──
   // 換了一局：清掉上一局留在畫面上的選取和記錄（很多是用「第幾張、第幾輪」當記號，新的一局會重複）
-  var curGid = null, leaveAsk = "";
+  var curGid = null, leaveAsk = "", joinAt = 0; // joinAt：這次加入房間的時間
   function newGame(gid) {
     curGid = gid; leaveAsk = "";
     hgSeen = {}; hgRang = {}; lbHeardShot = 0; unoWild = null; bgSwapMode = false; diceSel = null; tlOpt = null;
@@ -364,7 +366,7 @@
       if (typeof d !== "string") return;
       var v = JSON.parse(d);
       if (v.notice && v.notice.seq > noticeSeq) { noticeSeq = v.notice.seq; toast(v.notice.msg); }
-      if (v.rejected) { leaveRoom(true); return; }
+      if (v.rejected) { if (!(v.notice && v.notice.seq < joinAt - 300)) leaveRoom(true); return; } // 重新加入之前的「被移出」不算
       viewTick++;
       if ((v.gid || "") !== curGid) newGame(v.gid || "");
       MK_END_UI.receive(S, v, applyView);
@@ -416,14 +418,14 @@
   function createRoom(name, mode, demo) {
     if (!CFG.firebaseUrl) return toast("還沒設定 Firebase（config.js）");
     busy = true; render();
-    var pid = rid(10), code;
+    var pid, code;
     function tryCode(n) {
       code = String(Math.floor(1000 + Math.random() * 9000));
       return fb.get("rooms/" + code + "/meta").then(function (m) {
         if (m && fb.now() - (m.hb || 0) < 6 * 3600 * 1000 && n < 10) return tryCode(n + 1);
       });
     }
-    fb.syncClock(pid).then(function () { return tryCode(0); }).then(function () {
+    fb.signInGuest(CFG).then(function (uid) { pid = uid || rid(10); return fb.syncClock(pid); }).then(function () { return tryCode(0); }).then(function () {
       return fb.put("rooms/" + code, { meta: { host: pid, hb: FB.SV, created: FB.SV }, players: (function () { var o = {}; o[pid] = { name: name, joined: FB.SV, seen: FB.SV }; return o; })() });
     }).then(function () {
       session = { room: code, pid: pid, name: name };
@@ -441,13 +443,17 @@
     var was = null;
     try { was = JSON.parse(localStorage.getItem("mk_left") || "null"); } catch (e) {}
     var reuse = session && session.room === code ? session.pid : was && was.room === code && Date.now() - was.at < 6 * 3600 * 1000 ? was.pid : null;
-    var pid = reuse || rid(10);
-    fb.syncClock(pid).then(function () { return fb.get("rooms/" + code + "/meta"); }).then(function (m) {
+    var pid;
+    fb.signInGuest(CFG).then(function (uid) { pid = uid || reuse || rid(10); return fb.syncClock(pid); }).then(function () { return fb.get("rooms/" + code + "/meta"); }).then(function (m) {
       if (!m) throw new Error("找不到這個房間，請確認房號");
       return fb.get("rooms/" + code + "/players/" + pid);
     }).then(function (old) {
+      joinAt = old ? 0 : fb.now();
       if (old) return fb.patch("rooms/" + code + "/players/" + pid, { seen: FB.SV, name: old.name || name });
-      return fb.put("rooms/" + code + "/players/" + pid, { name: name, joined: FB.SV, seen: FB.SV });
+      // 同一台裝置的代號是固定的：先清掉上次在這間房留下的畫面（例如被移出房間），再重新加入
+      return fb.del("rooms/" + code + "/view/" + pid).catch(function () {}).then(function () {
+        return fb.put("rooms/" + code + "/players/" + pid, { name: name, joined: FB.SV, seen: FB.SV });
+      });
     }).then(function () {
       session = { room: code, pid: pid, name: name };
       saveSession();
@@ -1318,7 +1324,7 @@
     if (!pids.length) return "";
     return '<span class="who">' + pids.map(function (id) { return face(id, id === S.me ? "me" : ""); }).join("") + "</span>";
   }
-  function vinyl(art, spin) { return '<div class="vinyl' + (spin ? " spin" : "") + '"><img src="' + NXI("vinyl") + '" alt="">' + (art ? '<img class="lab" src="' + esc(art) + '" alt="" onerror="this.remove()">' : "") + "</div>"; }
+  function vinyl(art, spin) { return '<div class="vinyl' + (spin ? " spin" : "") + '"><img src="' + NXI("vinyl") + '" alt="">' + (art ? '<img class="lab" src="' + esc(art) + '" alt="" data-x="1">' : "") + "</div>"; }
   function NXI(n) { return "neon/img/" + n + ".webp?v=@@NEON_V@@"; }
   function answerLine(title, artist, more) { return '<div class="reveal-title">〈' + esc(title) + "〉<small>" + esc(artist) + (more || "") + "</small></div>"; }
   function guessView() {
@@ -2767,7 +2773,7 @@
       clipTimers.push(setTimeout(function () { try { audio.pause(); } catch (e) {} }, (to - from) * 1000));
     }
   }
-  function coverImg(src) { return src ? '<img class="cover" src="' + esc(src) + '" alt="" onerror="this.remove()">' : ""; }
+  function coverImg(src) { return src ? '<img class="cover" src="' + esc(src) + '" alt="" data-x="1">' : ""; }
 
   // ── 年代排排站 ──
 

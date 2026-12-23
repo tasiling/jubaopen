@@ -5,6 +5,7 @@ var FB = (function () {
     this.apiKey = apiKey || "";
     this.idToken = null;
     this.offset = 0; // 伺服器時間 - 本機時間
+    this.guest = null; // 玩家的匿名身分（signInGuest）
   }
   var SV = { ".sv": "timestamp" };
   FB.SV = SV;
@@ -13,14 +14,16 @@ var FB = (function () {
     var u = this.base + "/" + String(path || "").replace(/^\/+/, "") + ".json";
     return this.idToken ? u + "?auth=" + encodeURIComponent(this.idToken) : u;
   };
-  FB.prototype.req = function (method, path, body) {
-    var opt = { method: method };
+  FB.prototype.req = function (method, path, body, again) {
+    var self = this, opt = { method: method };
     if (body !== undefined) { opt.body = JSON.stringify(body); opt.headers = { "content-type": "application/json" }; }
-    return fetch(this.url(path), opt).then(function (r) {
+    return this.ready().then(function () { return fetch(self.url(path), opt); }).then(function (r) {
       return r.text().then(function (t) {
         var d = t ? JSON.parse(t) : null;
         if (!r.ok) {
           var msg = d && d.error ? String(d.error) : "HTTP " + r.status;
+          // 登入憑證過期（手機睡了很久才醒來）：換一張新的再送一次
+          if (self.guest && r.status === 401 && !/permission/i.test(msg) && !again) { self.guest.expires = 0; return self.req(method, path, body, true); }
           if (/permission/i.test(msg)) msg = "沒有權限（請確認資料庫規則或重新登入）";
           throw new Error(msg);
         }
@@ -61,7 +64,7 @@ var FB = (function () {
 
   // 監聽一個路徑；cb(資料) 會在每次變動時呼叫。串流連不上就改成每秒查一次
   FB.prototype.listen = function (path, cb) {
-    var self = this, data = null, es = null, poll = null, closed = false, fails = 0, lastAt = Date.now(), retry = null;
+    var self = this, data = null, es = null, poll = null, closed = false, fails = 0, lastAt = Date.now(), retry = null, opening = false;
     function emit() { try { cb(data); } catch (e) { console.error(e); } }
     function startPolling() {
       if (poll || closed) return;
@@ -80,7 +83,14 @@ var FB = (function () {
     }
     // Firebase 每 30 秒會送一次 keep-alive；太久沒消息就當作斷線
     function wake() { if (!closed && !poll && typeof document !== "undefined" && !document.hidden && Date.now() - lastAt > 45000) { lastAt = Date.now(); reopen(0); } }
+    // 玩家的登入憑證一小時會過期：每次開串流前先確認還有效
     function open() {
+      if (closed || opening) return;
+      if (!self.guest) return connect();
+      opening = true;
+      self.ready().then(function () { opening = false; connect(); }, function () { opening = false; reopen(2000); });
+    }
+    function connect() {
       if (closed) return;
       if (typeof EventSource === "undefined") return startPolling();
       try { es = new EventSource(self.url(path)); } catch (e) { return startPolling(); }
@@ -99,7 +109,7 @@ var FB = (function () {
         emit();
       });
       es.addEventListener("cancel", function () { es.close(); startPolling(); });
-      es.addEventListener("auth_revoked", function () { es.close(); setTimeout(open, 1000); });
+      es.addEventListener("auth_revoked", function () { es.close(); if (self.guest) self.guest.expires = 0; setTimeout(open, 1000); });
       es.onerror = function () {
         if (mine !== es) return;
         fails++;
@@ -114,6 +124,61 @@ var FB = (function () {
       closed = true; if (es) es.close(); if (poll) clearInterval(poll); clearInterval(watch); clearTimeout(retry);
       if (typeof document !== "undefined") document.removeEventListener("visibilitychange", wake);
     } };
+  };
+
+  // ── 玩家身分：匿名登入，不用帳號密碼 ──
+  // 每台裝置拿到一個固定代號（uid），資料庫規則靠它分辨誰是誰（src/dbrules.js）。
+  // 回傳 uid；Firebase 還沒開啟「匿名」登入時回傳 null，照舊用隨機代號（規則更新後就一定要開）
+  var GUEST = "mk_guest";
+  function token(url, opt) {
+    return fetch(url, opt).then(function (r) { return r.json().then(function (d) {
+      if (r.ok) return d;
+      var e = new Error("登入服務沒有回應，請再試一次"); e.code = String(d && d.error && d.error.message || r.status); throw e;
+    }); });
+  }
+  FB.prototype.signInGuest = function (cfg) {
+    var self = this;
+    if (cfg) { this.authBase = cfg.authBase; this.tokenBase = cfg.tokenBase; }
+    if (this.guest) return this.ready().then(function () { return self.guest.uid; });
+    if (!this.apiKey) return Promise.resolve(null);
+    if (this.guestP) return this.guestP;
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(GUEST) || "null"); } catch (e) {}
+    this.guestP = (saved && saved.refresh ? this.guestRefresh(saved.refresh).catch(function (e) {
+      if (!e.code || /^5|TOO_MANY/.test(e.code)) throw e; // 只是連不上：不要換代號，不然會回不到原來的座位
+      return self.guestNew();
+    }) : this.guestNew()).then(function () { self.guestP = null; return self.guest.uid; }, function (e) {
+      self.guestP = null;
+      if (/ADMIN_ONLY_OPERATION|OPERATION_NOT_ALLOWED|CONFIGURATION_NOT_FOUND/.test(e.code || "")) return null;
+      throw e;
+    });
+    return this.guestP;
+  };
+  FB.prototype.guestKeep = function (uid, refresh, idToken, sec) {
+    this.guest = { uid: uid, refresh: refresh, expires: Date.now() + Number(sec || 3600) * 1000 };
+    this.idToken = idToken;
+    try { localStorage.setItem(GUEST, JSON.stringify({ uid: uid, refresh: refresh })); } catch (e) {}
+  };
+  FB.prototype.guestNew = function () {
+    var self = this;
+    return token((this.authBase || "https://identitytoolkit.googleapis.com/v1") + "/accounts:signUp?key=" + encodeURIComponent(this.apiKey), {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ returnSecureToken: true })
+    }).then(function (d) { self.guestKeep(d.localId, d.refreshToken, d.idToken, d.expiresIn); });
+  };
+  FB.prototype.guestRefresh = function (refresh) {
+    var self = this;
+    return token((this.tokenBase || "https://securetoken.googleapis.com/v1") + "/token?key=" + encodeURIComponent(this.apiKey), {
+      method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: "grant_type=refresh_token&refresh_token=" + encodeURIComponent(refresh)
+    }).then(function (d) { self.guestKeep(d.user_id, d.refresh_token, d.id_token, d.expires_in); });
+  };
+  // 送出前確認憑證還有五分鐘以上；快過期就先換新的（同時很多個請求只換一次）
+  FB.prototype.ready = function () {
+    var self = this;
+    if (!this.guest || Date.now() < this.guest.expires - 5 * 60000) return Promise.resolve();
+    if (!this.renewing) {
+      this.renewing = this.guestRefresh(this.guest.refresh).then(function () { self.renewing = null; }, function (e) { self.renewing = null; throw e; });
+    }
+    return this.renewing;
   };
 
   // Firebase 帳號登入（曲庫管理員用）
