@@ -25,7 +25,7 @@ MK_CSS("fs","  /* ═════ 單頁桌面（src/table/）：風聲的面板
   };
   // ── 標題列 ──
   T.top = function (name, prog) {
-    return '<header class="tb-top"><h1>' + U.GI(mode, "e") + esc(name) + "</h1><span>" + esc(prog || "") + '</span><nav><button type="button" data-a="x.sheet" data-v="rules">規則</button><button type="button" data-a="x.sheet" data-v="log">紀錄</button><button type="button" class="mn" data-a="x.sheet" data-v="menu" aria-label="選單">選單</button></nav></header>';
+    return '<header class="tb-top"><h1>' + esc(name) + "</h1><span>" + esc(prog || "") + '</span><nav><button type="button" data-a="x.sheet" data-v="rules">規則</button><button type="button" data-a="x.sheet" data-v="log">紀錄</button><button type="button" class="mn" data-a="x.sheet" data-v="menu" aria-label="選單">選單</button></nav></header>';
   };
   T.page = function (cls, parts) {
     return '<div class="tbx ' + cls + '">' + parts.top + parts.now + '<main class="tb-main">' + parts.main + '</main><footer class="tb-dock' + (T.busy() ? " busy" : "") + '">' + parts.dock + "</footer></div>" + sheetHtml(parts.sheet) + (parts.over || "");
