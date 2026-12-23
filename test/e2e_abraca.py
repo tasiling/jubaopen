@@ -3,6 +3,7 @@
 import os, sys, time, urllib.request
 from playwright.sync_api import sync_playwright
 import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
+hall.CAST = ["ab-%d" % i for i in range(7)]  # 每位玩家選一個出包魔法師的角色，才看得到表情
 
 BASE = os.environ.get("BASE", "http://localhost:8800")
 SHOTS = sys.argv[1] if len(sys.argv) > 1 else "/tmp/abraca/"

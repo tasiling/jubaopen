@@ -43,10 +43,10 @@ with sync_playwright() as pw:
 
     # 大老二：2 人 + 2 電腦
     ps = setup("big2"); a = ps[0]
-    check("撲克牌" in a.inner_text(".tabs"), "遊戲櫃有撲克牌分類")
+    check("撲克牌" in a.inner_text(".hl-cats"), "遊戲櫃有撲克牌分類")
     check(a.locator("[data-a=start][disabled]").count() == 1 and "請加電腦玩家" in a.inner_text("[data-a=start]"), "大老二：2 人時要加電腦才能開始")
     bots(a, 2)
-    check(wait_for(lambda: "電腦 2 位" in ps[1].inner_text("#app")), "大老二：加 2 位電腦，其他人看得到")
+    check(wait_for(lambda: "電腦玩家 2 位" in ps[1].inner_text("#app")), "大老二：加 2 位電腦，其他人看得到")
     a.click("[data-a=start]")
     for p in ps: p.wait_for_selector(".pc-hand", timeout=8000)
     check(all(p.locator(".pc-hand button.pc").count() == 13 for p in ps), "大老二：每人 13 張")

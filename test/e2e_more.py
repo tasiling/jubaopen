@@ -92,7 +92,7 @@ with sync_playwright() as pw:
     ps = setup("keyword", ("全零", "弟弟"))
     a, b = ps
     a.click("[data-a=setMode][data-v=kwchain]"); a.wait_for_timeout(700)
-    check("接力版" in b.inner_text("#app") and "輪數" in a.inner_text("#app"), "接力版：等待室可以切換成輪流接力")
+    check("接力版" in b.inner_text("#app") and "輪數" in a.inner_text(".hl-set"), "接力版：等待室可以切換成輪流接力")
     a.click("[data-a=start]")
     for p in ps: p.wait_for_selector(".word-card", timeout=8000)
     a.wait_for_timeout(500)

@@ -9,6 +9,8 @@
 - `src/net.js`：Firebase REST 與即時串流
 - `src/audio.js`：錄音、音高偵測、語音辨識
 - `src/app.js`、`src/index.html`：遊戲畫面
+- `src/hall/`：主介面（首頁、選頭像、房間、遊戲櫃、遊戲設定、規則）。`view.js` 畫面和操作，資料由 `app.js` 的 `homeView`、`lobbyView` 準備好傳進來；`hall.css` 全部限制在 `html.hall-on` 和 `.hall` 裡；`img/` 由 `tools/hall_art.py` 從美術包切出來；`fonts/` 是遊戲名稱用的字體，新增遊戲或改名後要重跑 `python3 tools/hall_fonts.py`；`covers/<遊戲代號>.webp` 放遊戲封面，還沒有封面的遊戲先用圖示
+- `src/hall/avatars.js`：57 個玩家頭像和分配規則（`MK_AV`）。頭像存在房主的房間狀態 `player.av`，同一間房不重複；每款遊戲都從這裡拿頭像：`MK_AV.img(玩家)`、`MK_AV.src(玩家)`，有自己頭像的遊戲用 `MK_AV.cast(...)`（選到這款遊戲的頭像就用原圖，電腦玩家避開已經有人用的）。圖片由 `tools/hall_av.py` 裁切。測試：`python3 test/e2e_hall.py`
 - `src/brew/`：魔女的佳釀的全部畫面（復古版畫風格）。`view.js` 從開場到榮譽榜的每個階段；`kit.js` 共用元件；`brew.css` 色彩與樣式，全部限制在 `.bwx` 裡；`assets.js` 圖片登記表，換插畫只改這裡；`img/`、`fonts/`。`app.js` 的 `fullView()`、`ownIntro()` 會把畫面整個交給它。`python3 tools/brew_kit.py` 產生元件展示頁；改了畫面文字後要跑 `tools/brew_fonts.py` 重新打包字體；插畫的生圖指令和換圖方法在 `dev/brew-art-prompts.md`
 - `src/clues/`：13道線索的全部畫面（1930 年代裝飾藝術偵探風格）。`data.js` 線索牌對照表（牌號順序＝引擎，不能調換）；`kit.js` 牌框、牌背、記號；`view.js` 從開場到破案的每個階段，電腦三欄、平板兩欄、手機三分頁；`clues.css` 色彩與樣式，全部限制在 `.clx` 裡；`art/` 30 張插畫（換圖只要同檔名覆蓋）；`fonts/`。改了畫面文字後要跑 `python3 tools/clues_fonts.py`。地點和兇器的圖由 `tools/clues_art/` 的程式產生，人物圖直接改 SVG。測試：`bun test/clues.test.js`、`python3 test/e2e_clues.py`
 - `src/quacks/`：古堡庸醫的全部畫面（深靛藍羊皮紙、琥珀藥水、彩繪花窗，照 2026-12-18 定案美術包）。`data.js` 鍋面資料：所有裝置共用花瓣迴旋格位，第 0 格是鍋心的水滴、1～53 格沿連線排，格框（四瓣、八瓣、十瓣、尖角＝紅寶石格、星形＝最後一格、方框＝結算格）是向量，只放進頁面一次；格數、金幣、紅寶石格都以遊戲引擎為準；`view.js` 從開場到最終排名的每個階段，電腦鍋在左、操作在右，手機直放鍋在上、操作在下；爆鍋時鍋子上面蓋一整團爆炸火焰、旁邊換成燒焦的兔子、櫻桃引信換成噴火的龍、爆鍋的人頭像冒煙；最終排名第一名放在王冠藥瓶徽章裡；`quacks.css` 色彩與樣式，全部限制在 `.qkx` 裡；`img/`（換圖只要同檔名覆蓋；玩家肖像在 `img/portraits/`，六位動物醫生：野兔、狐狸、貓頭鷹、獾、黑貓、刺蝟，每局依房號打散後照座位分配）、`fonts/`。圖都從定案美術包切出來：`python3 tools/quacks_art/run.py 美術包資料夾` 會重切圖片和 `data.js`。改了畫面文字後要跑 `python3 tools/quacks_fonts.py`。哪張圖從美術包哪裡來、要補圖怎麼生，寫在 `dev/quacks-art-prompts.md`。測試：`python3 test/e2e_quacks.py`
@@ -56,6 +58,7 @@ python3 build.py --url http://localhost:8800 --key test-key \
   --itunes-base http://localhost:8800/itunes --out /tmp/mk2dist
 bun test/fakefb.js 8800 /tmp/mk2dist &       # 假的 Firebase
 python3 test/e2e.py                          # 瀏覽器整合測試
+python3 test/e2e_hall.py                     # 主介面和玩家頭像
 python3 test/e2e_fs4.py                      # 風聲的膽量和絕招（從畫面上按）
 python3 test/e2e_fs6.py                      # 風聲的雙色牌、新功能牌、收下那一刻的絕招、跟著角色走的任務
 python3 test/e2e_handy.py                    # 手機操作（捲動、提示、固定按鈕列）

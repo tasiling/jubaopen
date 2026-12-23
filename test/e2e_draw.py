@@ -71,7 +71,7 @@ with sync_playwright() as pw:
     # ───── 你畫我猜 ─────
     ps, code = setup("draw", ("全零", "弟弟", "妹妹"))
     a = ps[0]
-    check("每人畫幾次" in a.inner_text("#app") and "一般詞語" in a.inner_text("#app"), "你畫我猜：等待室有次數和題目來源")
+    check("每人畫幾次" in a.inner_text(".hl-set") and "一般詞語" in a.inner_text(".hl-set"), "你畫我猜：等待室有次數和題目來源")
     a.click("[data-a=start]")
     for p in ps: p.wait_for_selector(".head", timeout=8000)
     a.wait_for_timeout(600)

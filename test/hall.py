@@ -15,8 +15,14 @@ OPEN = """n => {
 def _name(sel):
     m = re.search(r"data-a\*?\^?=\\?[\"']?([\w.]+)", str(sel)); return m.group(1) if m else "gq" if "#gq" in str(sel) else ""
 _pc, _lc = Page.click, Locator.click
+CAST = []  # 要固定玩家頭像的測試（例如出包魔法師要看角色表情）：hall.CAST = ["ab-0", "ab-1", …]，照進房間的順序輪流用
+_seat = [0]
+def _before(page, n):
+    if CAST and n in ("create", "join"): page.evaluate("a => { MK_AV.mine(a); }", CAST[_seat[0] % len(CAST)]); _seat[0] += 1
 def _page_click(self, selector, **kw):
-    n = _name(selector)
+    n = _name(selector); _before(self, n)
+    if n == "kick" and ".list-pl" in selector: # 移除玩家：先點他，再按小選單裡的移除
+        _pc(self, selector[:selector.rindex("[data-a")].strip()); return _pc(self, ".hl-menu [data-a=kick]")
     if n: self.evaluate(OPEN, n)
     return _pc(self, selector, **kw)
 def _loc_click(self, **kw):

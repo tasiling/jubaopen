@@ -97,7 +97,7 @@ with sync_playwright() as pw:
     # ───── 音樂賓果 ─────
     ps = setup("bingo", ("全零",))
     a = ps[0]
-    check("一條線" in a.inner_text("#app") and "全滿" in a.inner_text("#app"), "音樂賓果：等待室可以選勝利條件")
+    check("一條線" in a.inner_text(".hl-set") and "全滿" in a.inner_text(".hl-set"), "音樂賓果：等待室可以選勝利條件")
     a.click("[data-a=start]")
     check(wait_for(lambda: a.locator(".bingo-cell").count() == 16), "音樂賓果：4×4 的卡")
     a.wait_for_timeout(2500)
