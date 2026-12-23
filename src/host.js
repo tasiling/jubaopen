@@ -309,12 +309,12 @@ function mkResolveAudio(url) {
 var MK_ALSO = { "薛之謙": ["Joker Xue", "Jacky Xue"] };
 var MK_STORES = { zh: ["TW", "CN"], tw: ["TW"], yue: ["HK", "TW"], jp: ["TW", "JP"], kr: ["TW", "KR"], en: ["TW", "US"], ot: ["TW", "US"] };
 // 不是原唱原版的不採用：卡拉OK、純伴奏、鋼琴版、音樂盒、水晶音樂、混音、加速版、好幾首連唱的組曲。歌名本來就有這些字的歌不算
-var MK_COVER = /カラオケ|karaoke|原曲歌手|オリジナル(歌手|アーティスト)|originally performed|オルゴール|orgel|music box|八音盒|歌っちゃ王|純音樂|纯音乐|伴奏|伴唱|off vocal|instrumental|medley|メドレー|串燒|(\s\/\s[^\/]+){3,}|[(（[【][^)）\]】]*(piano|ピアノ|鋼琴|钢琴|remix|sped up|slowed)/i;
+var MK_COVER = /カラオケ|karaoke|原曲歌手|オリジナル(歌手|アーティスト)|originally performed|オルゴール|orgel|music box|八音盒|歌っちゃ王|純音樂|纯音乐|伴奏|伴唱|off vocal|instrumental|medley|メドレー|串燒|(\s\/\s[^\/]+){3,}|(?:[(（[【][^)）\]】]*|\s[-–—]\s.*)(piano|ピアノ|鋼琴|钢琴|remix|sped up|slowed)/i;
 var MK_COVER_WHO = /クリスタルメロディー|crystal mel|α波|アルファ波|リラクシング|relaxing|ピアノ|piano|鋼琴|钢琴|オルゴール|orgel|music box|八音盒|karaoke|カラオケ/i;
 function mkIsCover(r, s) {
   if (MK_COVER.test(r.trackName || "") && !MK_COVER.test([s.title].concat(s.alts || []).join(" "))) return true;
   if (MK_COVER_WHO.test(s.artist || "")) return false;
-  return MK_COVER_WHO.test(r.artistName || "") || MK_COVER.test(r.artistName || "") || /カラオケ|karaoke|オルゴール|music box|八音盒|ピアノ|piano collection|鋼琴純音樂|鋼琴搖籃曲/i.test(r.collectionName || "");
+  return MK_COVER_WHO.test(r.artistName || "") || MK_COVER.test(r.artistName || "") || /カラオケ|karaoke|オルゴール|music box|八音盒|ピアノ|piano collection|鋼琴純音樂|鋼琴搖籃曲|lullaby/i.test(r.collectionName || "");
 }
 MKHost.prototype.findPreview = function (s) {
   return Promise.all([mkLoadS2T(), mkLoadT2S()]).then(function (cv) {

@@ -107,8 +107,8 @@ AUDIT=size_audit.js python3 test/spacing.py 名稱 玩法   # 列出小於 13px 
 - 查 Apple 一律用 `src/host.js` 的 `mkAppleSearch`，不要自己組網址。Apple 會把 **iPhone** 的 `/search` 轉去「音樂」App（`musics://…`），網頁拿不到資料；改用 `//search` 就有。電腦、iPad、Android 兩種都可以，所以只用電腦測不出來。兩種都不通就停查 10 分鐘，歌直接問 Deezer。
 - Apple 一分鐘大約只能查 20 次：這局選到的歌優先（`search.sel`），其他主題在背景慢慢查；指定歌手時先整批查那位歌手，查到的歌直接補給歌單裡還沒有試聽的。連線失敗的歌記成 `failed = "net"`，房主按「重新查詢」（`retryLook`）再查。
 - 同名的歌：歌手寫的是別人的中文名就不採用；Apple、Deezer 上只寫英文名的歌手，把英文名加進 `MK_ALSO`。
-- 只用原唱原版：卡拉OK、純伴奏、鋼琴版、音樂盒、混音、加速版、組曲不採用（`src/host.js` 的 `mkIsCover`，Apple 和 Deezer 都套用）。改了這條規則，就把資料庫 `previews/` 的代號往上加（目前 `v4_`、`r2_`），舊結果才會重查。歌名太常見、會對到同名別首歌時，在 `data/extra.txt` 最後一欄寫上歌手名，就一定要對上才採用。
-- **新增歌單的歌**（`data/bank.txt`、`data/extra.txt`）：不使用 GitHub Actions 跑程式，由幫忙加歌的人（Claude）順手查好。重建 docs 後執行 `node tools/find_previews.js --out found.json`，核對對到的是原唱原版，再用 `--apply found.json` 存進 `data/previews.json`，然後再重建一次 docs。環境要能連 `itunes.apple.com`。沒查的歌遊戲也會自己查：房主的裝置開房時查，查到就存進資料庫的 `previews/`，之後大家共用；`data/previews.json` 有連結的歌以它為準。
+- 只用原唱原版：卡拉OK、純伴奏、鋼琴版、音樂盒、混音、加速版、組曲、搖籃曲改編不採用（`src/host.js` 的 `mkIsCover`，Apple 和 Deezer 都套用）。改了這條規則，就把資料庫 `previews/` 的代號往上加（目前 `v4_`、`r2_`），舊結果才會重查。歌名太常見、會對到同名別首歌時，在 `data/extra.txt` 最後一欄寫上歌手名，就一定要對上才採用。
+- **新增歌單的歌**（`data/bank.txt`、`data/extra.txt`）：不使用 GitHub Actions 跑程式，由幫忙加歌的人（Claude）順手查好。重建 docs 後執行 `node tools/find_previews.js --out found.json`，核對對到的是原唱原版（最後會印出每首對到的歌名、歌手、專輯；工具先查歌手自己的作品目錄，一般搜尋常漏掉原唱），再用 `--apply found.json` 存進 `data/previews.json`，然後再重建一次 docs。環境要能連 `itunes.apple.com`。沒查的歌遊戲也會自己查：房主的裝置開房時查，查到就存進資料庫的 `previews/`，之後大家共用；`data/previews.json` 有連結的歌以它為準。
 - 測試：`python3 test/lookup_test.py`、`python3 test/e2e_applephone.py`、`python3 test/e2e_artists.py`（測試站會模擬 iPhone 被轉走；`/_apple?mode=down` 模擬完全不通）。
 
 ## 電腦玩家的思考時間

@@ -27,6 +27,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const DESK = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15";
 const PHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1";
 let last = 0, blocked = 0, asked = 0;
+const seen = {}; // 試聽網址 → 歌名 / 歌手 / 專輯，最後印出來核對
 async function slow() { const w = last + GAP - Date.now(); if (w > 0) await sleep(w); last = Date.now(); asked++; }
 
 // 遊戲的 host.js 在瀏覽器裡跑：給它一個最小的假視窗，JSONP 換成 fetch
@@ -45,7 +46,12 @@ function loadHost() {
     for (let t = 0; ; t++) {
       await slow();
       const r = await fetch(url, { headers: { "User-Agent": DESK } }).catch((e) => ({ ok: false, status: String(e.message) }));
-      if (r.ok) { blocked = 0; return JSON.parse((await r.text()).replace(/^\s*[\w$]*\(/, "").replace(/\);?\s*$/, "")); } // 有沒有包成 JSONP 都可以
+      if (r.ok) { // 有沒有包成 JSONP 都可以
+        blocked = 0;
+        const d = JSON.parse((await r.text()).replace(/^\s*[\w$]*\(/, "").replace(/\);?\s*$/, ""));
+        (d.results || []).forEach((x) => { if (x.previewUrl && !seen[x.previewUrl]) seen[x.previewUrl] = [x.trackName, x.artistName, x.collectionName].join(" / "); });
+        return d;
+      }
       if (t >= 2) { blocked++; throw new Error("Apple 回應 " + r.status); }
       await sleep(GAP * 15 * (t + 1)); // 查太快：等久一點再試
     }
@@ -73,17 +79,40 @@ async function probe() {
   const key = (x) => x.t + "|" + x.a;
   let todo = bank.filter((x) => !x.p && !(nf[key(x)] > old));
   if (MAX) todo = todo.slice(0, MAX);
-  const got = { p: {}, nf: {}, log: { ts: Date.now(), todo: todo.length, probe: await probe() } };
+  const got = { p: {}, nf: {}, who: {}, log: { ts: Date.now(), todo: todo.length, probe: await probe() } };
   console.log("要查", todo.length, "首；Apple 的反應：", got.log.probe);
   const cut = (u, head) => (u && u.indexOf(head) === 0 ? u.slice(head.length) : "");
   function keep(x, f) {
     const p = cut(f.u, arg("prefix", pre.pre.u)), r = (/^https:\/\/is\d+-ssl\.mzstatic\.com\/image\/thumb\/(.+)\/200x200[a-z]*\.jpg$/.exec(f.a || "") || [])[1] || "";
     if (!p) return false;
-    got.p[key(x)] = [p, r]; return true;
+    got.p[key(x)] = [p, r]; got.who[key(x)] = seen[f.u] || ""; return true;
   }
   const save = () => { got.log.found = Object.keys(got.p).length; got.log.nf = Object.keys(got.nf).length; got.log.asked = asked; fs.writeFileSync(OUT, JSON.stringify(got)); };
   const song = (x) => ({ title: x.t, alts: x.x || [], artist: x.a, cat: x.c, store: x.st || "", search: { kw: x.q || "" } });
 
+  // 先看歌手自己的作品目錄：一般搜尋常漏掉本人的原版（例如熱狗、頑童MJ116、Green Day），目錄裡才有
+  const s2t = await H.mkS2T, L = (t) => H.mkLoose(s2t(String(t || "")));
+  async function catalog(a, st) {
+    const q = await H.mkJsonp(BASE + "/search?term=" + encodeURIComponent(a) + "&country=" + st + "&media=music&entity=musicArtist&limit=5"), w = L(a), out = [];
+    const same = (n) => { const x = L(n); return x === w || (/[\u4e00-\u9fff\uac00-\ud7af\u3040-\u30ff]/.test(w) && x.indexOf(w) >= 0 && /^[a-z0-9]*$/.test(x.replace(w, ""))); };
+    for (const r of (q.results || []).filter((r) => r.artistId && same(r.artistName)).slice(0, 2)) out.push(...((await H.mkJsonp(BASE + "/lookup?id=" + r.artistId + "&country=" + st + "&entity=song&limit=200")).results || []).filter((s) => s.previewUrl));
+    return out;
+  }
+  const mine = {};
+  todo.forEach((x) => { if (!x.q) { const a = x.a.split("、")[0].trim(); (mine[a] = mine[a] || []).push(x); } });
+  for (const a of Object.keys(mine)) for (const st of (H.MK_STORES[mine[a][0].c] || ["TW"]).slice(0, 2)) {
+    const list = mine[a].filter((x) => !got.p[key(x)]);
+    if (!list.length || blocked >= 3) continue;
+    try {
+      const songs = await catalog(a, st);
+      list.forEach((x) => {
+        const want = [x.t].concat(x.x || []).map(L);
+        const s = songs.find((s) => { const t = H.mkAmClean(s.trackName); return t && want.indexOf(L(t)) >= 0 && !H.mkIsCover(s, song(x)); });
+        if (s) keep(x, { u: s.previewUrl, a: (s.artworkUrl100 || "").replace("100x100", "200x200") });
+      });
+      save();
+    } catch (e) { console.log(a, "目錄查不到：", e.message); }
+  }
   // 同一位歌手缺兩首以上：整批查
   const by = {};
   todo.forEach((x) => { if (!x.q) x.a.split("、").forEach((a) => { (by[a.trim()] = by[a.trim()] || []).push(x); }); });
@@ -110,5 +139,7 @@ async function probe() {
     if (asked % 20 === 0) save();
   }
   save();
+  console.log("核對是不是原唱原版：");
+  Object.keys(got.who).forEach((k) => console.log("  " + k + " → " + got.who[k]));
   console.log("查到", got.log.found, "首，Apple 沒有的", got.log.nf, "首，共問了", asked, "次");
 })();
