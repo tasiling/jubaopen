@@ -68,7 +68,7 @@
   var MODE_NAME = {}, MODE_DESC = {};
   Object.keys(MODES).forEach(function (k) { MODE_NAME[k] = MODES[k].name; MODE_DESC[k] = MODES[k].desc; });
   var GROUPS = [["sing", "開口唱", "🎤"], ["listen", "聽歌猜歌", "🎧"], ["draw", "畫畫", "🎨"], ["talk", "推理嘴砲", "🕵️"], ["cards", "卡牌桌遊", "🃏"], ["poker", "撲克牌", "🂡"], ["mahjong", "麻將", "🀄"]];
-  function GI(m, cls) { return window.MK_ICON ? window.MK_ICON(m, cls) : ""; } // 自製立體圖示（icons.js）
+  function GI(m, cls) { return window.MK_ICON ? window.MK_ICON(m, cls) : ""; } // 小圖示（icons.js）
   var GAME_COUNT = Object.keys(MODES).filter(function (m) { return !MODES[m].hidden; }).length;
   function modeUsesSongs(m, st) { var s = MODES[m].songs; return s === "maybe" ? !!(st && st.drawSource === "songs") : !!s; }
   function modeSeg(action, cur) {
@@ -649,18 +649,9 @@
   // ── 把畫面上的 emoji 換成自製圖示 ──
   // 表情符號猜歌的提示（emoji-clue）和標了 ke 的地方保留原本的 emoji；撲克牌花色 ♠♥♦♣ 不換
   var EMO_MAP = {
-    "🐦‍⬛": "raven", "🧙‍♀": "witch", "🔊": "speaker", "🎤": "mic", "🎙": "mic", "🎧": "headphones", "🎵": "note", "🎟": "ticket", "🔑": "key",
-    "👑": "crown", "🙋": "raise", "✋": "palm", "✊": "fist", "✌": "victory", "☝": "fingerup", "👉": "point", "🫵": "point", "🤖": "robot", "▶": "play",
-    "💰": "coin", "🪙": "coin", "🐮": "cow", "💌": "letter", "🧁": "cupcake", "💀": "skull", "🔫": "gun", "🃏": "joker", "🎲": "dice",
-    "⚀": "d1", "⚁": "d2", "⚂": "d3", "⚃": "d4", "⚄": "d5", "⚅": "d6", "📞": "phone", "✅": "check", "❌": "cross", "❓": "question", "🔔": "bell",
-    "🂠": "cardback", "🌈": "rainbow", "⚠": "warn", "🔒": "lock", "🛡": "shield", "🤫": "shush", "😈": "devil", "😀": "smile", "⏱": "timer",
-    "👀": "eyes", "👁": "eye", "💤": "zzz", "⚡": "bolt", "🪤": "trap", "⚖": "scales", "📣": "megaphone", "🔴": "dotr", "⚪": "dotw", "🟢": "dotg",
-    "📖": "book", "💡": "bulb", "📒": "notebook", "🦉": "owl", "📍": "pin", "🧑": "person", "🗡": "dagger", "🔍": "magnifier", "🕵": "detective", "💪": "muscle",
-    "🍒": "cherry", "🎃": "pumpkin", "🕷": "spider", "🍄": "mushroom", "🌱": "sprout", "🌿": "herb", "👻": "ghost", "🔮": "crystal", "💥": "boom",
-    "⭐": "star", "💎": "gem", "💧": "drop", "🐀": "rat", "🧪": "flask", "🫕": "pot", "☀": "sun", "🌙": "moon", "✨": "sparkles", "🔘": "dealer",
-    "🎩": "tophat", "🖤": "blackheart", "🍓": "strawberry", "🍌": "banana", "🍇": "grape", "🍊": "orange", "🪳": "cockroach", "🪰": "fly", "🐸": "frog",
-    "🦂": "scorpion", "🐞": "ladybug", "🦇": "bat", "👸": "princess", "⛪": "church", "🦝": "raccoon", "🧙": "witch", "🎭": "theater", "🌾": "wheat",
-    "🔄": "=again", "🔁": "=again", "🏆": "=trophy", "🎪": "=tent",
+    "🔊": "speaker", "🎤": "mic", "🎧": "headphones", "🎵": "note", "👑": "crown", "🤖": "robot", "▶": "play", "🪙": "coin", "💌": "letter", "🧁": "pancake", "🔫": "boom", "🃏": "cards", "🎲": "dice",
+    "⚀": "d1", "⚁": "d2", "⚂": "d3", "⚃": "d4", "⚄": "d5", "⚅": "d6", "✅": "check", "⚠": "warn", "📖": "book", "💡": "bulb", "🏆": "=trophy", "🔍": "magnifier", "⭐": "star", "☀": "sun", "🌙": "moon", "✨": "sparkles", "🔮": "wand",
+    "🍓": "strawberry", "🍌": "banana", "🍇": "grape", "🍊": "orange", "🪳": "cockroach", "🐀": "rat", "🪰": "fly", "🐸": "frog", "🦂": "scorpion", "🐞": "ladybug", "🦇": "bat", "🕷": "spider",
   };
   var EMO_RE = new RegExp("(?:" + Object.keys(EMO_MAP).sort(function (a, b) { return b.length - a.length; }).map(function (k) { return k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join("|") + ")️?", "g");
   function emoIcon(m) {
@@ -801,7 +792,7 @@
   function sceneOf(k) { return CASE_SCENES.filter(function (o) { return o[0] === k; })[0] || CASE_SCENES[0]; }
   function rulesCard(m, closable) {
     var MD = MODES[m] || {};
-    return '<div class="card rules-card g-' + (MD.group || "sing") + '"><div class="rules-head"><span class="gicon">' + GI(m) + '</span><div class="grow"><div class="rules-kicker">遊戲規則</div><div class="rules-title">' + esc(MD.name || "") +
+    return '<div class="card rules-card g-' + (MD.group || "sing") + '"><div class="rules-head"><div class="grow"><div class="rules-kicker">遊戲規則</div><div class="rules-title">' + esc(MD.name || "") +
       (MD.variant ? '<small>' + (m === "kwchain" ? "接力版" : "搶答版") + "</small>" : MD.alt ? "<small>" + MD.alt + "</small>" : "") + "</div></div>" +
       (closable ? '<button class="btn small ghost" data-a="rulesToggle">關閉</button>' : "") + "</div>" + rulesHtml(m) + "</div>";
   }
@@ -1040,7 +1031,7 @@
     var sub = I.text && I.text !== MD.name ? I.text + (I.sub ? "：" + I.sub : "") : ""; // 一般遊戲的副標和介紹是同一件事，只留介紹
     var h = '<div class="topbar">' + logoMini() + '<button class="pill pill-btn" data-a="volToggle">🔊 <span data-vol-label>' + Math.round(vol * 100) + '%</span></button><span class="pill">房號 ' + esc(S.code) + "</span></div>";
     if (volOpen) h += '<div class="card">' + volControl() + (soundHelp ? soundHelpBox() : "") + "</div>";
-    h += '<div class="card intro-card g-' + (MD.group || "sing") + '"><span class="gicon">' + GI(S.mode) + '</span><div class="intro-title">' + esc(MD.name || "") + '</div><div class="intro-var">' + MD.alt + "</div>";
+    h += '<div class="card intro-card g-' + (MD.group || "sing") + '"><img class="case-cov" src="' + MK_HALL.coverUrl("mystery") + '" alt=""><div class="intro-title">' + esc(MD.name || "") + '</div><div class="intro-var">' + MD.alt + "</div>";
     h += '<div class="intro-text">' + esc(introOf(S.mode)) + "</div>";
     if (sub) h += '<div class="intro-sub">' + esc(sub) + "</div>";
     if (R.win && R.win.length) h += '<div class="intro-win"><b>🏆 勝利條件</b>' + esc(R.win[0]) + "</div>";
@@ -1082,7 +1073,7 @@
       return seatHtml(p.id, { v: !p.connected ? "離線" : ok ? "已準備" : ld ? "載入 " + LDp[p.id] + "%" : "未準備", ok: ok, dk: !ok });
     }).join("") + "</div>";
     var cov = MK_HALL.coverUrl(S.mode === "kwchain" ? "keyword" : S.mode);
-    h += '<div class="px gr intro-card">' + (cov ? '<span class="nx-cov"><img src="' + cov + '" alt=""></span>' : '<span class="gicon">' + GI(S.mode) + "</span>") + '<div class="intro-title' + (Array.from(MD.name || "").length > 5 ? " long" : "") + '">' + esc(MD.name || "") + "</div>";
+    h += '<div class="px gr intro-card">' + (cov ? '<span class="nx-cov"><img src="' + cov + '" alt=""></span>' : "") + '<div class="intro-title' + (Array.from(MD.name || "").length > 5 ? " long" : "") + '">' + esc(MD.name || "") + "</div>";
     if (MD.alt) h += '<div class="intro-var">' + MD.alt + "</div>";
     if (MD.variant) h += '<div class="intro-var">' + (S.mode === "kwchain" ? "接力版" : "搶答版") + "</div>";
     h += '<div class="intro-text">' + esc(introOf(S.mode)) + "</div>";
@@ -1642,7 +1633,7 @@
   function lbCard(c, attrs, cls) {
     var T = attrs ? "button" : "div";
     if (c === "back") return '<div class="lb-card back' + (cls ? " " + cls : "") + '"><img src="' + NXI("back") + '" alt="蓋著的牌"></div>';
-    return "<" + T + (attrs ? " " + attrs : "") + ' class="lb-card' + (c.t === "J" ? " joker" : "") + (c.devil ? " devil" : "") + (cls ? " " + cls : "") + '">' + (c.t === "J" ? GI("e-joker", "e") + "<small>鬼牌</small>" : "<b>" + c.t + "</b>") + (c.devil ? "<i>惡魔</i>" : "") + "</" + T + ">";
+    return "<" + T + (attrs ? " " + attrs : "") + ' class="lb-card' + (c.t === "J" ? " joker" : "") + (c.devil ? " devil" : "") + (cls ? " " + cls : "") + '">' + (c.t === "J" ? GI("e-jester", "e") + "<small>鬼牌</small>" : "<b>" + c.t + "</b>") + (c.devil ? "<i>惡魔</i>" : "") + "</" + T + ">";
   }
   function liarbarView(P) {
     var me = S.me, mine = P.turn === me && P.step === "play", h = "";

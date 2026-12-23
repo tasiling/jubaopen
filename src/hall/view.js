@@ -65,7 +65,7 @@ window.MK_HALL = (function () {
   // ── 房間 ──
   function cover(m, small) { // 遊戲封面：遊戲櫃用小圖，現在要玩用大圖；還沒有封面的新遊戲先用圖示
     var g = C.MODES[m].group, has = COVERS.indexOf(m) >= 0;
-    return '<span class="hl-cov g-' + g + (has ? " pic" : "") + '">' + (has ? '<img src="hall/covers/' + m + (small ? "-s" : "") + ".webp?v=@@HALL_V@@" + '" alt="" loading="' + (small ? "lazy" : "eager") + '" draggable="false">' : '<span class="gicon">' + C.GI(m) + "</span>") + "</span>";
+    return '<span class="hl-cov g-' + g + (has ? " pic" : "") + '">' + (has ? '<img src="hall/covers/' + m + (small ? "-s" : "") + ".webp?v=@@HALL_V@@" + '" alt="" loading="' + (small ? "lazy" : "eager") + '" draggable="false">' : '<span class="gicon">' + C.GI("e-cards") + "</span>") + "</span>";
   }
   function people(S, o) {
     var w = S.wishes || {}, n = S.players.length, bots = o.bots, all = Math.min(8, Math.max(4, Math.ceil((n + bots) / 4) * 4)), h = "", i; // all：手機上畫到第幾格；電腦版八格都畫
