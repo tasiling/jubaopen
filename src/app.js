@@ -1,7 +1,8 @@
 // 娛樂聚寶盆：遊戲畫面
 (function () {
   var CFG = window.MK_CONFIG || {};
-  var fb = new FB(CFG.firebaseUrl, CFG.apiKey);
+  // CFG.server：裁判在伺服器上（server/），這裡只收自己的畫面；沒有的話照舊用 Firebase，由房主的瀏覽器當裁判
+  var ONLINE = !!CFG.server, fb = ONLINE ? new MKNet(CFG) : new FB(CFG.firebaseUrl, CFG.apiKey);
   // 封面圖載不到就拿掉（網頁的安全設定不允許把程式寫在 HTML 標籤裡，所以統一在這裡處理）
   document.addEventListener("error", function (e) { var t = e.target; if (t && t.tagName === "IMG" && t.hasAttribute("data-x")) t.remove(); }, true);
   var CARD = {
@@ -380,6 +381,8 @@
       checkBanner(); checkResult(); syncRecording(); syncClip(); syncGate(); render();
       if (window.MK_FLOW) MK_FLOW.state(prevS); // src/flow.js：開場載入、輪到你、遊戲結束的過場
     }
+    clearInterval(beat);
+    if (ONLINE) return; // 誰在線上、誰是房主都由伺服器管
     listeners.push(fb.listen(roomPath("meta"), function (m) {
       meta = m;
       if (!m) return;
@@ -430,7 +433,31 @@
       }).catch(function () {});
     });
   }
+  function enterRoom(code, name) {
+    return fb.enter(code, { name: name, av: MK_AV.mine() }).then(function (r) {
+      session = { room: code, pid: r.pid, name: name };
+      saveSession(); joinAt = 0; attach(); MK_HALL.noInvite();
+    });
+  }
+  // 查歌手名字、整理歌手名單：只有選歌的房主用得到，在自己的瀏覽器做
+  var libTool = null;
+  function songTool() { return host || (ONLINE && S && S.hostId === S.me ? libTool || (libTool = new MKHost(fb, "", "")) : null); }
+  if (ONLINE) {
+    fb.onGone = function (e) { toast(e.message); leaveRoom(true); };
+    fb.onLink = function (on, text) {
+      var el = document.getElementById("mkLink");
+      if (on || !text) { if (el) el.remove(); return; }
+      if (!el) { el = document.createElement("div"); el.id = "mkLink"; el.setAttribute("role", "status"); document.body.appendChild(el); }
+      el.textContent = text;
+    };
+  }
   function createRoom(name, mode, demo) {
+    if (ONLINE) {
+      busy = true; render();
+      var pace = ""; try { pace = localStorage.getItem("mk_botPace") || ""; } catch (e) {}
+      return fb.create({ name: name, mode: mode, demo: demo, av: MK_AV.mine(), pace: pace }).then(function (r) { return enterRoom(r.code, name); })
+        .catch(function (e) { toast("開房失敗：" + e.message); session = null; }).then(function () { busy = false; render(); });
+    }
     if (!CFG.firebaseUrl) return toast("還沒設定 Firebase（config.js）");
     busy = true; render();
     var pid, code, len = 6; // 房號六位數，外人很難猜中
@@ -457,6 +484,10 @@
   }
 
   function joinRoom(code, name, quiet) {
+    if (ONLINE) {
+      busy = true; render();
+      return enterRoom(code, name).catch(function (e) { if (!quiet || !e.gone) toast(e.message); clearSession(); MK_HALL.noInvite(); }).then(function () { busy = false; render(); });
+    }
     if (!CFG.firebaseUrl) return toast("還沒設定 Firebase（config.js）");
     busy = true; render();
     // 中途離開過這間房：用原來的身分回到自己的座位
@@ -496,6 +527,7 @@
     listeners = [];
     clearInterval(beat);
     if (host) { if (rejected) host.stop(); else host.handOver(); host = null; }
+    if (ONLINE) fb.leave();
     stopClip();
     clearSession();
     leaveAsk = ""; curGid = null;
@@ -829,9 +861,10 @@
   var ARTIST_SKIP = { "童謠": 1 };
   function splitArtists(name) { return String(name || "").split("、").map(function (x) { return x.trim(); }).filter(Boolean); }
   function loadArtistIdx() {
-    if (artistIdx || artistIdxLoading || !host || !host.loadBank) return;
+    var tool = songTool();
+    if (artistIdx || artistIdxLoading || !tool || !tool.loadBank) return;
     artistIdxLoading = true;
-    Promise.all([host.loadBank().catch(function () { return []; }), host.fb && host.fb.loadSongs ? host.fb.loadSongs().catch(function () { return []; }) : []]).then(function (r) {
+    Promise.all([tool.loadBank().catch(function () { return []; }), tool.fb && tool.fb.loadSongs ? tool.fb.loadSongs().catch(function () { return []; }) : []]).then(function (r) {
       var map = {};
       function add(s, mine) {
         if (!mine && !(s.preview || (s.search && !s.search.failed))) return;
@@ -2935,12 +2968,13 @@
     }
     if (a === "arLang") { artistLang = v; artistMore = false; return render(); }
     if (a === "arMore") { artistMore = !artistMore; return render(); }
-    if (a === "arRetry") { b.disabled = true; if (host && host.retryLook) host.retryLook(); return toast("重新查詢中"); }
+    if (a === "arRetry") { b.disabled = true; if (ONLINE) send({ t: "retryLook" }); else if (host && host.retryLook) host.retryLook(); return toast("重新查詢中"); }
     if (a === "arAMQ") {
       var qq = artistQ.trim();
-      if (!qq || !host || !host.searchArtistsAM) return;
+      var tool = songTool();
+      if (!qq || !tool || !tool.searchArtistsAM) return;
       amFind = { q: qq, st: "loading", list: [] }; render();
-      host.searchArtistsAM(qq).then(function (list) { if (amFind && amFind.q === qq) { amFind = { q: qq, st: "ok", list: list }; render(); } },
+      tool.searchArtistsAM(qq).then(function (list) { if (amFind && amFind.q === qq) { amFind = { q: qq, st: "ok", list: list }; render(); } },
         function () { if (amFind && amFind.q === qq) { amFind = { q: qq, st: "fail", list: [] }; render(); } });
       return;
     }
@@ -3251,7 +3285,16 @@
   }
 
   // 只在本機測試環境：直接結束目前這局（測「再玩一次」「回房間換遊戲」用）
+  // 伺服器版的測試站：把函式送到伺服器上執行（正式站沒有這個入口，server/test.js）
+  function testCall(what, src) {
+    var x = new XMLHttpRequest();
+    x.open("POST", "_test/" + what + "?room=" + (session ? session.room : ""), false); x.send(src || "");
+    if (x.status !== 200) throw new Error(x.responseText);
+    var r = JSON.parse(x.responseText || "null");
+    return r;
+  }
   window.MK_TEST_END = function () {
+    if (ONLINE && /localhost/.test(CFG.firebaseUrl || "")) return testCall("end");
     if (!host || !/localhost/.test(CFG.firebaseUrl || "")) return false;
     var r = host.room;
     if (r.mode === "telephone" && r.ms && r.ms.step !== "show") Room.modes.telephone.toShow(r); // 沒畫完就結束會沒有本子可以看
@@ -3270,12 +3313,13 @@
   };
   // 只在本機測試環境：直接改主機上的房間狀態（e2e 用來快轉計時）
   window.MK_TEST_ROOM = function (fn) {
+    if (ONLINE && /localhost/.test(CFG.firebaseUrl || "")) { var tr = testCall("room", fn.toString()); return tr === null ? true : tr; }
     if (!host || !/localhost/.test(CFG.firebaseUrl || "")) return null;
     var res = fn(host.room, Room.modes);
     host.flush();
     return res === undefined ? true : res;
   };
-  window.MK_DEBUG = function () { return { host: host ? { stopped: host.stopped, timers: host.timers.length, kind: host.room && host.room.timerKind, songArtists: host.room && host.room.songs ? host.room.songs.map(function (x) { return x.artist; }) : null, songList: host.room && host.room.songs ? host.room.songs.map(function (x) { return x.artist + "|" + x.title + "|" + (x.year || 0); }) : null } : null, hostStarting: hostStarting, meta: meta, pid: session && session.pid }; };
+  window.MK_DEBUG = function () { if (ONLINE) return Object.assign(testCall("debug") || { host: null }, { hostStarting: false, meta: null, pid: session && session.pid }); return { host: host ? { stopped: host.stopped, timers: host.timers.length, kind: host.room && host.room.timerKind, songArtists: host.room && host.room.songs ? host.room.songs.map(function (x) { return x.artist; }) : null, songList: host.room && host.room.songs ? host.room.songs.map(function (x) { return x.artist + "|" + x.title + "|" + (x.year || 0); }) : null } : null, hostStarting: hostStarting, meta: meta, pid: session && session.pid }; };
   MK_HALL.setup({ esc: esc, GI: GI, MODES: MODES, GROUPS: GROUPS, tags: gameTags, S: function () { return S; }, send: send, toast: function (t) { toast(t); }, render: function () { render(); } });
   render();
   if (session) joinRoom(session.room, session.name, true);

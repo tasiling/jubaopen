@@ -221,6 +221,7 @@ MKHost.prototype.updateLibInfo = function () {
     if (songs.pending && songs.pending.length) self.resolvePreviews(songs.pending);
     // 其他主題、語言還沒查過的新歌，也在背景慢慢查好存起來，之後選到就不用等
     var rest = res[1].filter(function (s) { return !s.preview && s.search && !s.search.failed; });
+    if (self.server) rest = rest.slice(0, 25); // 伺服器的額度有限：每次只多查一些，查到的大家共用，幾次之後就都有了
     if (rest.length) self.resolvePreviews(rest);
   }).catch(function () {});
 };
@@ -556,6 +557,9 @@ MKHost.prototype.artistExtras = function (names, bankSongs) {
     var k = n.toLowerCase();
     chain = chain.then(function () {
       if (self.amMem[k]) return self.amMem[k];
+      return self.loadArtist ? self.loadArtist(n).catch(function () {}) : null;
+    }).then(function (d) {
+      if (d) return d;
       var cached = mkAmLoadCache(n);
       if (cached) { self.amMem[k] = cached; info[n] = { st: "ok", n: cached.s.length }; return cached; }
       if (!self.amBusy[k]) {
@@ -624,6 +628,7 @@ MKHost.prototype.init = function (fresh, snap) {
     var noSongs = SM && !(typeof SM.needsSongs === "function" ? SM.needsSongs({ settings: snap.settings || {} }) : SM.needsSongs);
     ready = (snap.status === "lobby" || noSongs ? Promise.resolve([]) : this.library(probe).catch(function () { return []; })).then(function (songs) {
       self.room.restore(snap, songs);
+      if (self.server) return; // 伺服器裁判醒來：房主還是原來那位
       self.room.hostId = self.me;
       self.room.addLog("房主換成 " + ((self.room.player(self.me) || {}).name || "新房主"));
     });
@@ -632,14 +637,14 @@ MKHost.prototype.init = function (fresh, snap) {
     this.room.addPlayer(fresh.name, this.me, typeof MK_AV !== "undefined" ? MK_AV.pick(fresh.av, []) : "");
     this.room.settings.cats = ["zh"];
     this.room.settings.themes = ["hot"];
-    try { var bp = localStorage.getItem("mk_botPace"); if (bp) this.room.setPace(bp); } catch (e) {} // 上次選的電腦思考時間
+    try { var bp = fresh.pace || localStorage.getItem("mk_botPace"); if (bp) this.room.setPace(bp); } catch (e) {} // 上次選的電腦思考時間
     if (MK_COUNT_DEFAULT[this.room.mode]) this.room.settings.questions = MK_COUNT_DEFAULT[this.room.mode];
     ready = Promise.resolve();
   }
   return ready.then(function () {
     self.listeners.push(self.fb.listen(self.base + "/actions", function (d) { self.onActions(d || {}); }));
     self.listeners.push(self.fb.listen(self.base + "/players", function (d) { self.seen = d || {}; }));
-    self.timers.push(setInterval(function () { self.heartbeat(); }, 5000));
+    if (!self.server) self.timers.push(setInterval(function () { self.heartbeat(); }, 5000)); // 伺服器自己計時（server/room.js）
     self.updateLibInfo();
     return self.flush();
   });
@@ -657,6 +662,7 @@ MKHost.prototype.stop = function () {
 var MK_NAP_MS = 15000;
 MKHost.prototype.confirmHost = function () {
   var self = this;
+  if (this.server) return Promise.resolve(true); // 伺服器上只有一個裁判，不會換人
   if (Date.now() - this.aliveAt < MK_NAP_MS) { this.aliveAt = Date.now(); return Promise.resolve(true); }
   if (this.confirming) return this.confirming;
   var slow = new Promise(function (ok, no) { setTimeout(function () { no(new Error("逾時")); }, 5000); });
@@ -719,7 +725,7 @@ MKHost.prototype.onActions = function (all) {
     });
     return chain.then(function () {
       var del = {};
-      keys.forEach(function (k) { del[k] = null; });
+      keys.forEach(function (k) { del[k] = null; if (self.server) delete self.done[k]; });
       self.fb.patch(self.base + "/actions", del).catch(function () {});
       self.checkDead();
       // 不要等寫完才處理下一個：大家同時按的時候會排成長隊，晚處理到的就變成「來不及」。
@@ -817,6 +823,7 @@ MKHost.prototype.handle = function (a) {
         self.rejected[a.target] = true;
         self.fb.del(self.base + "/players/" + a.target).catch(function () {});
         return;
+      case "retryLook": if (room.hostId === pid && room.status === "lobby") self.retryLook(); return;
       case "avatar": if (typeof MK_AV === "undefined" || !MK_AV.ok(a.av)) return; return room.setAvatar(pid, a.av);
       case "wish": return room.wish(pid, typeof a.mode === "string" && (a.mode === "kill" || a.mode === "relay" || a.mode === "guess" || Room.modes[a.mode]) ? a.mode : "");
       case "leave":

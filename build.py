@@ -23,6 +23,7 @@ ap.add_argument("--think", type=float, default=None, help="測試用：電腦玩
 ap.add_argument("--intro", action="store_true", help="測試用：測試站也顯示開場標題（預設不顯示，測試才不用等）")
 ap.add_argument("--lrclib-base", default="", help="測試用：替換歌詞庫網址")
 ap.add_argument("--kwidx", default="", help="測試用：關鍵字歌詞索引的資料夾")
+ap.add_argument("--server", action="store_true", help="裁判在 Cloudflare 伺服器上執行的版本（server/）：玩家頁改連伺服器，並產生 server/gen/rules.js")
 ap.add_argument("--out", default=str(DIST))
 args = ap.parse_args()
 out = pathlib.Path(args.out)
@@ -99,6 +100,8 @@ def secure(html):
         "connect-src 'self' data: blob: https://lrclib.net https://itunes.apple.com https://*.itunes.apple.com https://*.mzstatic.com https://*.dzcdn.net https://identitytoolkit.googleapis.com https://securetoken.googleapis.com " + base(args.url, args.auth_base, args.token_base, args.lrclib_base, args.preview_base),
         "base-uri 'none'", "form-action 'none'", "object-src 'none'",
     ])
+    if args.server:
+        csp = csp.replace("connect-src 'self'", "connect-src 'self' " + ("ws: wss:" if "localhost" in args.url else "wss:"), 1)  # 和伺服器的即時連線（舊版 Safari 的 'self' 不含 wss）
     if "localhost" in args.url:
         csp = csp.replace("script-src 'self'", "script-src 'self' 'unsafe-eval'", 1)  # 只有測試站：Playwright 的 wait_for_function 要用 eval
     csp = re.sub(r" +(;|$)", r"\1", csp)
@@ -106,7 +109,24 @@ def secure(html):
     return html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n<meta name="robots" content="noindex, nofollow">', 1)  # noindex：不要出現在搜尋結果
 
 
-_index = bundle("index.html", common + ["endgame.js", "endgame-modes.js", "endgame-ui.js", "party.js", "cardgames.js", "mahjong.js", "tabletop.js", "island.js", "pandemic.js", "evolution.js", "fengsheng.js", "splendor.js", "azul.js", "modernart.js", "boss.js", "mystery/engine.js", "mystery/mode.js", "host.js", "icons.js", "brew/assets.js", "brew/kit.js", "brew/view.js", "clues/data.js", "clues/kit.js", "clues/view.js", "quacks/data.js", "quacks/view.js", "letter/view.js", "masq/art.js", "masq/view.js", "cheaty/view.js", "mystery/view.js", "logo.js", "mjtiles.js", "rules.js", "hall/avatars.js", "hall/view.js", "abraca/assets.js", "abraca/parts.js", "abraca/show.js", "abraca/fx.js", "abraca/view.js", "app.js", "bigui.js", "bidui.js", "modernart/view.js", "table/kit.js", "fs/icons.js", "fs/art.js", "fs/board.js", "fs/view.js", "evolution/view.js", "island/view.js", "splendor/view.js", "azulx/view.js", "flow.js"])
+# 遊戲規則（不碰畫面的部分）＋房主程式：玩家頁和伺服器用同一份
+RULES = ["net.js", "engine.js", "kwbuild.js", "endgame.js", "endgame-modes.js", "party.js", "cardgames.js", "mahjong.js", "tabletop.js", "island.js", "pandemic.js", "evolution.js", "fengsheng.js", "splendor.js", "azul.js", "modernart.js", "boss.js", "mystery/engine.js", "mystery/mode.js", "hall/avatars.js", "host.js"]
+
+
+def server_rules():
+    """伺服器用的規則：每間房各建立一份，變數不會互相影響。window、document 這些瀏覽器才有的東西由 server/room.js 給替代品"""
+    js = "\n;\n".join(re.sub(r"/\*@@PK(END)?[^*]*\*/", "", part(s)) + {"hall/avatars.js": "\n;var MK_AV = window.MK_AV;", "kwbuild.js": "\n;var MKKwBuild = window.MKKwBuild;"}.get(s, "") for s in RULES)
+    return ("// 由 build.py --server 產生，不要直接改；原始碼在 src/\n"
+            "export default function makeRules(window, shim) {\n"
+            "var require = undefined, fetch = shim.fetch, localStorage = shim.localStorage, document = undefined, navigator = undefined, module = undefined;\n"
+            + js + "\n;\nmkJsonp = shim.jsonp;\nreturn { FB: FB, MKHost: MKHost, Room: Room, GameError: GameError, MK_AV: MK_AV, mkSplitArtists: mkSplitArtists };\n}\n")
+
+
+if args.server:
+    (ROOT / "server" / "gen").mkdir(parents=True, exist_ok=True)
+    (ROOT / "server" / "gen" / "rules.js").write_text(server_rules(), encoding="utf-8")
+
+_index = bundle("index.html", common + (["wsnet.js"] if args.server else []) + ["endgame.js", "endgame-modes.js", "endgame-ui.js", "party.js", "cardgames.js", "mahjong.js", "tabletop.js", "island.js", "pandemic.js", "evolution.js", "fengsheng.js", "splendor.js", "azul.js", "modernart.js", "boss.js", "mystery/engine.js", "mystery/mode.js", "host.js", "icons.js", "brew/assets.js", "brew/kit.js", "brew/view.js", "clues/data.js", "clues/kit.js", "clues/view.js", "quacks/data.js", "quacks/view.js", "letter/view.js", "masq/art.js", "masq/view.js", "cheaty/view.js", "mystery/view.js", "logo.js", "mjtiles.js", "rules.js", "hall/avatars.js", "hall/view.js", "abraca/assets.js", "abraca/parts.js", "abraca/show.js", "abraca/fx.js", "abraca/view.js", "app.js", "bigui.js", "bidui.js", "modernart/view.js", "table/kit.js", "fs/icons.js", "fs/art.js", "fs/board.js", "fs/view.js", "evolution/view.js", "island/view.js", "splendor/view.js", "azulx/view.js", "flow.js"])
 _hlv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "av", "covers", "fonts") if (SRC / "hall" / d).exists() for f in sorted((SRC / "hall" / d).iterdir()))).hexdigest()[:8]  # 主介面（首頁、房間、遊戲櫃、選頭像）：樣式限制在 html.hall-on 和 .hl 裡；covers/ 放遊戲封面（檔名＝遊戲代號），還沒有封面的遊戲先用圖示
 _index = _index.replace("</style>\n</head>", part("hall/hall.css") + "</style>\n</head>", 1).replace("@@HALL_V@@", _hlv).replace("@@HALL_COVERS@@", " ".join(sorted(f.stem for f in (SRC / "hall" / "covers").glob("*.webp") if not f.stem.endswith("-s"))) if (SRC / "hall" / "covers").exists() else "")
 _nxv = hashlib.sha1(b"".join(f.read_bytes() for f in sorted((SRC / "neon" / "img").iterdir()))).hexdigest()[:8]  # 遊戲中的共用外框與 34 款遊戲：樣式限制在 html.nx-on 和 .nx 裡；圖由 tools/neon_art.py 產生（按鈕和面板用主介面的 hall/img）
@@ -169,6 +189,8 @@ _ver = hashlib.sha1(_index.encode("utf-8")).hexdigest()[:10]
 (out / "admin.html").write_text(secure(bundle("admin.html", common + ["logo.js", "dbrules.js", "admin.js"])), encoding="utf-8")
 
 cfg = {"firebaseUrl": args.url.rstrip("/"), "apiKey": args.key}
+if args.server:
+    cfg["server"] = True
 for k, v in (("authBase", args.auth_base), ("tokenBase", args.token_base), ("itunesBase", args.itunes_base), ("deezerBase", args.deezer_base), ("previewBase", args.preview_base)):
     if v:
         cfg[k] = v if k == "previewBase" else v.rstrip("/")
