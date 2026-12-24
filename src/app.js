@@ -1268,13 +1268,27 @@
       else if (relay && !FIN) rows = S.players.slice().sort(function (a, b) { return scoreOf(b.id) - scoreOf(a.id); }).map(function (p) { return { n: p.name, id: p.id, s: scoreOf(p.id), t: scoreOf(p.id) + (S.mode === "dice" ? " 顆骰子" : " 分") }; });
     }
     var no = 0; rows.forEach(function (r, i) { if (!i || r.s !== rows[i - 1].s) no = i + 1; r.no = no; });
-    h += '<div class="overlay' + (bad ? " bad" : "") + '"><div class="ov-in"><div class="ov-t">' + title + '</div><div class="big' + (win.length > 5 ? " long" : "") + '">' + esc(noBot(win)) + "</div>" + (small ? '<div class="small">' + esc(small) + "</div>" : "");
+    // 頒獎台：前三名；有陣營或身分的遊戲（roles）和只有一個人時只列名次。贏家的名字已經在頒獎台上，就只用一行小字帶過
+    if (nobody && rows.every(function (r) { return !r.s; })) rows = []; // 沒有人贏、也沒有人得分，就只放大家的頭像
+    var pod = rows.length > 1 && !nobody && !(Q && Q.roles) ? rows.slice(0, 3) : [], rest = rows.slice(pod.length);
+    var byName = !nobody && (FIN ? !FIN.big : S.mode !== "telephone" && S.mode !== "justone"), names = !byName ? [] : FIN ? FIN.winners.map(noBot) : win.split("、");
+    var wins = byName ? (FIN ? FIN.winners.map(idByName) : names.map(idByName)).filter(Boolean) : FIN ? (FIN.winners || []).map(idByName).filter(Boolean) : [], mine = !bad && !(tie && byName) && wins.indexOf(S.me) >= 0, cheer = mine ? '<div class="ov-me">恭喜你獲勝</div>' : "";
+    var fc = function (id, n) { return '<span class="pf">' + (id ? face(id) : '<span class="fc"><i>' + esc(n.charAt(0)) + "</i></span>") + (id && id === S.me ? '<i class="you">你</i>' : "") + "</span>"; };
+    var note = function (r) { return r.note ? '<small class="rk-note">' + esc(r.note) + "</small>" : ""; };
+    h += '<div class="overlay' + (bad ? " bad" : "") + '"><div class="ov-in"><div class="ov-t"><i></i><b>' + title + "</b><i></i></div>";
+    if (cheer && small === "獲勝") small = ""; // 牌子上已經寫了
+    if (pod.length && byName) h += cheer && !small ? "" : '<div class="ov-w"><b>' + (wins.length > 3 ? wins.length + " 人" : esc(noBot(win))) + "</b> " + esc(small) + "</div>";
+    else h += '<div class="big' + (win.length > 5 ? " long" : "") + '">' + esc(noBot(win)) + "</div>" + (small ? '<div class="small">' + esc(small) + "</div>" : "");
+    h += cheer;
     if (rows.length) {
-      var pod = rows.length > 1 && !(Q && Q.roles) ? rows.slice(0, 3) : [], rest = rows.slice(pod.length);
-      h += '<div class="ranklist">' + (pod.length ? '<div class="pod p' + pod.length + '">' + pod.map(function (r, i) { return '<div class="pd-' + (i + 1) + " r" + r.no + '">' + (r.id ? face(r.id) : '<span class="fc"><i>' + esc(r.n.charAt(0)) + "</i></span>") + "<b>" + esc(r.n) + '</b><span class="pv">' + r.t + "</span>" + (r.note ? '<small class="rk-note">' + esc(r.note) + "</small>" : "") + '<em>' + r.no + "</em></div>"; }).join("") + "</div>" : "") +
-        rest.map(function (r) { return '<div class="rr"><em>' + r.no + "</em>" + (r.id ? face(r.id) : "") + "<span>" + esc(r.n) + (r.note ? '<small class="rk-note">' + esc(r.note) + "</small>" : "") + "</span><b>" + r.t + "</b></div>"; }).join("") + "</div>";
+      if (!pod.length && wins.length) h += '<div class="ov-team hero">' + wins.slice(0, 6).map(function (id) { return '<span class="win">' + fc(id, "") + (rows.length === 1 ? '<b class="pv">' + rows[0].t + "</b>" : "") + "</span>"; }).join("") + "</div>";
+      if (rows.length > 1 || !wins.length) h += '<div class="ranklist">' + (pod.length ? '<div class="pod p' + pod.length + '">' + pod.map(function (r, i) { return '<div class="pd-' + (i + 1) + " r" + Math.min(3, r.no) + '">' + fc(r.id, r.n) + "<b>" + esc(r.n) + '</b><span class="pv' + (String(r.t).length > 7 ? " lg" : "") + '">' + r.t + "</span>" + note(r) + "<em><u>" + r.no + "</u></em></div>"; }).join("") + "</div>" : "") +
+        (rest.length ? '<div class="rrs' + (rest.length > 3 ? " two" : "") + '">' + rest.map(function (r) { return '<div class="rr' + (r.id === S.me ? " me" : "") + '"><em>' + r.no + "</em>" + (r.id ? face(r.id) : "") + "<span>" + esc(r.n) + note(r) + '</span><b class="pv">' + r.t + "</b></div>"; }).join("") + "</div>" : "") + "</div>";
+    } else {
+      // 沒有分數的：贏家放大在上面；大家一起玩的（一字提示、傳情畫意）放所有人的頭像
+      var lose = wins.length ? S.players.filter(function (p) { return wins.indexOf(p.id) < 0; }) : S.players, one = function (id, n, c) { return "<span" + (c ? ' class="' + c + '"' : "") + ">" + fc(id, n) + "<b>" + esc(n) + "</b></span>"; };
+      h += '<div class="ov-mid">' + (wins.length ? '<div class="ov-team hero">' + wins.map(function (id) { return '<span class="win">' + fc(id, "") + "</span>"; }).join("") + "</div>" : "") + '<div class="ov-team n' + lose.length + (wins.length ? " sub" : "") + '">' + lose.map(function (p) { return one(p.id, p.name); }).join("") + "</div></div>";
     }
-    else h += '<div class="ov-team">' + S.players.map(function (p) { return "<span>" + face(p.id) + "<b>" + esc(p.name) + "</b></span>"; }).join("") + "</div>"; // 大家一起玩的（一字提示、傳情畫意）沒有名次，放所有人的頭像
     return h + endButtons() + "</div></div>";
   }
   function idByName(n) {

@@ -14,8 +14,8 @@ function fixture(mode, kind, view) {
   const nodes = {}, timers = [];
   const document = {
     title: "娛樂聚寶盆", hidden: false, styleSheets: [],
-    documentElement: { classList:{toggle(){}} }, addEventListener(){},
-    createElement: () => ({className:"",innerHTML:""}),
+    documentElement: { classList:{toggle(){},add(){},remove(){}} }, addEventListener(){},
+    createElement: () => ({className:"",innerHTML:"",querySelectorAll:()=>[]}),
     getElementById: id => nodes[id] || null, querySelector: () => null,
     head: {appendChild(){}}, body:{appendChild(e){nodes[e.id]=e;}},
   };
@@ -51,6 +51,10 @@ for (const {mode,view} of [{mode:"uno"},{mode:"evolution",view:{full:()=>false}}
   assert.equal(f.flow.info().fin,true,mode);
   assert.match(f.nodes.mkFin.innerHTML,/遊戲結束/);
   assert.match(f.nodes.mkFin.innerHTML,/小琪/);
-  assert.ok(f.timers.some(t=>t.ms===11000));
+  // 「遊戲結束」→ 頭像輪流亮燈 → 露出結算頁（這時已經可以操作）→ 彩帶撒完後清掉
+  const run=ms=>{const t=f.timers.find(x=>x.ms===ms);assert.ok(t,mode+" 少了 "+ms+" 毫秒的下一步");t.f();};
+  run(2300);assert.match(f.nodes.mkFin.className,/p2/);
+  run(900);assert.match(f.nodes.mkFin.className,/p3 win/);assert.equal(f.flow.info().fin,false,mode);
+  run(4400);assert.equal(f.nodes.mkFin.className,"");assert.equal(f.nodes.mkFin.innerHTML,"");
 }
 console.log("8 款全頁遊戲、2 款內嵌專屬結果頁及一般遊戲的備援過場：通過");

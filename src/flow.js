@@ -199,35 +199,22 @@
   }
 
   // ───────── 三、遊戲結束的過場 ─────────
-  var finOn = false, finT = [], finSeen = {};
+  var finOn = false, finT = [], finSeen = {}, finWin = [], finKind = "";
   // 測試站預設不播過場、不跳「輪到你了」，免得擋住其他測試的按鈕和截圖；localStorage mk_fin=1 打開
   function fxOn() { if (!TEST || CFG.finale) return true; try { return localStorage.getItem("mk_fin") === "1"; } catch (e) { return false; } }
   function nameOf(s, id) { var p = (s.players || []).filter(function (x) { return x.id === id; })[0]; return p ? p.name : (s.party && s.party.names && s.party.names[id]) || ""; }
+  // 誰贏、要不要慶祝（名次由結算頁顯示）
   function finInfo(s) {
-    var P = s.party || {}, F = P.final, me = nameOf(s, s.me), o = { big: "", sub: "", rank: [], unit: "", trophy: true, lose: false, mine: false };
-    if (s.mode === "telephone") return { big: "遊戲結束", sub: "所有作品已傳遞一輪", rank: [], trophy: false };
-    if (s.mode === "justone" && P.total) return { big: P.score + " / " + P.total, sub: "本局共同猜中的卡片", rank: [], trophy: false };
+    var P = s.party || {}, F = P.final, o = { win: [], sub: "", trophy: false, lose: false };
+    if (s.mode === "telephone" || (s.mode === "justone" && P.total)) return o;
     if (F) {
-      var W = F.winners || [], none = !F.big && !W.length;
-      o.big = none ? "無人獲勝" : F.big || W.join("、");
-      o.sub = none ? F.none || "本局結束" : F.small || (W.length > 1 ? "平手" : "獲勝");
-      o.rank = (F.rank || []).map(function (r) { return { name: r.name, score: r.score }; });
-      o.unit = F.unit || ""; o.lose = P.win === false; o.trophy = !none && !o.lose;
-      o.mine = !!me && W.indexOf(me) >= 0;
+      o.win = F.winners || []; o.sub = F.big ? F.small || "" : ""; o.lose = P.win === false; o.trophy = (!!F.big || o.win.length > 0) && !o.lose;
     } else if (s.scores && s.mode !== "kill") {
       var sc = {}; s.scores.forEach(function (x) { sc[x.id] = x.score; });
-      var ps = (s.players || []).slice().sort(function (a, b) { return (sc[b.id] || 0) - (sc[a.id] || 0); }), top = ps.length ? sc[ps[0].id] || 0 : 0;
-      var tops = ps.filter(function (p) { return (sc[p.id] || 0) === top; });
-      if (tops.length === 1 && s.winnerId && nameOf(s, s.winnerId)) tops = [{ id: s.winnerId, name: nameOf(s, s.winnerId) }]; // 和遊戲自己的結算一樣：沒有平手就看 winnerId
-      o.big = tops.map(function (p) { return p.name; }).join("、"); o.sub = tops.length > 1 ? "平手" : "獲勝";
-      o.unit = s.mode === "dice" ? "顆骰子" : "分";
-      o.rank = ps.map(function (p) { return { name: p.name, score: sc[p.id] || 0 }; });
-      o.mine = tops.some(function (p) { return p.id === s.me; });
-    } else {
-      var w = nameOf(s, s.winnerId);
-      o.big = w || "遊戲結束"; o.sub = w ? "獲勝" : ""; o.trophy = !!w; o.mine = !!w && s.winnerId === s.me;
-    }
-    if (!o.big) { o.big = "遊戲結束"; o.trophy = false; }
+      var ps = s.players || [], top = Math.max.apply(null, ps.map(function (p) { return sc[p.id] || 0; })), tops = ps.filter(function (p) { return (sc[p.id] || 0) === top; });
+      if (tops.length === 1 && s.winnerId && nameOf(s, s.winnerId)) tops = [{ name: nameOf(s, s.winnerId) }]; // 和遊戲自己的結算一樣：沒有平手就看 winnerId
+      o.win = tops.map(function (p) { return p.name; }); o.trophy = !!o.win.length;
+    } else { var w = nameOf(s, s.winnerId); if (w) { o.win = [w]; o.trophy = true; } }
     return o;
   }
   // 最後發生的事：對局紀錄最後兩句，寫贏家的那句留到揭曉
@@ -242,54 +229,69 @@
     if (v.ownFinale === true) return true;
     try { return typeof v.full === "function" && !!v.full(P); } catch (e) { return false; }
   }
+  function idOf(s, n) {
+    var hit = (s.players || []).filter(function (p) { return p.name === n; })[0], nm = s.party && s.party.names;
+    return hit ? hit.id : (nm && Object.keys(nm).filter(function (id) { return nm[id] === n; })[0]) || "";
+  }
+  // 過場：招牌「遊戲結束」和最後的紀錄 → 大家的頭像輪流亮燈，停在贏家 → 打開結算頁（頒獎台升起、撒彩帶）。名次只在結算頁顯示，這裡不重複
   function finStart(s) {
     if (hasOwnFinale(s) || !fxOn() || finSeen[s.gid]) return;
     finSeen[s.gid] = true;
-    var o = finInfo(s), last = lastLines(s, o), GI = U().GI, me = nameOf(s, s.me);
-    // 分數是數字：同分同名次；不是數字（風聲寫「獲勝」「死亡」）：贏的排前面，不寫名次
-    var num = o.rank.every(function (r) { return typeof r.score === "number"; }), no = 0;
-    var list = num ? o.rank : o.rank.filter(function (r) { return r.score === "獲勝"; }).concat(o.rank.filter(function (r) { return r.score !== "獲勝"; }));
-    var rank = list.slice(0, 8).map(function (r, i) {
-      var mine = me && String(r.name).indexOf(me) === 0;
-      if (!num) no = ""; else if (!i || r.score !== list[i - 1].score) no = i + 1;
-      return '<li class="' + (mine ? "me" : "") + '" style="--d:' + i + '"><em>' + no + "</em><span>" + esc(r.name) + "</span><b>" + esc(r.score === "" || r.score == null ? "" : r.score + (o.unit && typeof r.score === "number" ? " " + o.unit : "")) + "</b></li>";
-    }).join("");
+    var o = finInfo(s), last = lastLines(s, o), nm = (s.party && s.party.names) || {}, AV = window.MK_AV;
+    var ids = (s.players || []).map(function (p) { return p.id; }); Object.keys(nm).forEach(function (id) { if (ids.indexOf(id) < 0) ids.push(id); });
+    ids = ids.slice(0, 10);
+    var pic = function (id) { var u = AV && AV.src(id); return u ? '<img src="' + u + '" alt="" draggable="false">' : "<i>" + esc(nameOf(s, id).replace(/🤖\s*/g, "").charAt(0)) + "</i>"; };
+    finWin = o.win.map(function (n) { return idOf(s, n); }).filter(function (id) { return ids.indexOf(id) >= 0; });
     var conf = "";
-    if (o.trophy) for (var i = 0; i < 28; i++) conf += '<i style="left:' + Math.round(Math.random() * 100) + "%;--c:" + ["#ffd54a", "#ff7a9c", "#6fd6ff", "#9dff8a", "#c79bff", "#ffffff"][i % 6] + ";--d:" + (Math.random() * 0.9).toFixed(2) + "s;--x:" + Math.round(Math.random() * 120 - 60) + "px;--r:" + Math.round(Math.random() * 720 - 360) + 'deg"></i>';
-    var el = box("mkFin");
-    el.innerHTML = '<div class="f-conf">' + conf + '</div><div class="f-in">' +
-      '<div class="f-p1"><div class="f-stamp">遊戲結束</div>' + (last.length ? '<div class="f-last"><small>最後的紀錄</small>' + last.map(function (t) { return "<p>" + esc(t) + "</p>"; }).join("") + "</div>" : "") + "</div>" +
-      '<div class="f-p2"><div class="f-drum">' + (o.trophy ? "獲勝的是" : o.lose ? "結果是" : "本局") + '<span class="f-dots"><b>・</b><b>・</b><b>・</b></span></div>' +
-      '<div class="f-win' + (o.lose ? " lose" : "") + '">' + (o.trophy ? '<div class="f-cup">' + GI("trophy") + "</div>" : "") + '<div class="f-big' + (Array.from(o.big).length > 6 ? " long" : "") + '">' + esc(o.big) + "</div>" + (o.sub ? '<div class="f-sub">' + esc(o.sub) + "</div>" : "") + (o.mine ? '<div class="f-me">恭喜你獲勝</div>' : "") + "</div>" +
-      (rank ? '<ol class="f-rank">' + rank + "</ol>" : "") + "</div>" +
-      "</div>" + '<div class="f-tap">點選畫面以跳過</div>';
-    finOn = true;
+    if (o.trophy) for (var i = 0; i < 40; i++) conf += '<i class="k' + (i % 3) + '" style="left:' + Math.round(Math.random() * 100) + "%;--c:" + ["#ffd76a", "#e5342b", "#fff3cf", "#2fc4bb", "#d99a42"][i % 5] + ";--d:" + (Math.random() * 1.1).toFixed(2) + "s;--x:" + Math.round(Math.random() * 140 - 70) + "px;--r:" + Math.round(Math.random() * 900 - 450) + 'deg"></i>';
+    var el = box("mkFin"), sign = function (t, c) { return '<div class="f-sign ' + c + '"><b>' + t + "</b></div>"; };
+    el.innerHTML = '<div class="f-bg"></div><div class="f-in">' +
+      '<div class="f-p1">' + sign("遊戲結束", "") + (last.length ? '<div class="f-last"><small>最後的紀錄</small>' + last.map(function (t) { return "<p>" + esc(t.replace(/🤖\s*/g, "")) + "</p>"; }).join("") + "</div>" : "") + "</div>" +
+      '<div class="f-p2">' + sign(o.trophy ? "獲勝的是" : o.lose ? "結果是" : "看看結果", "go") + '<div class="f-fs' + (ids.length > 6 ? " many" : ids.length > 4 ? " six" : ids.length === 4 ? " four" : "") + '">' + ids.map(function (id) { return '<span data-id="' + esc(id) + '">' + pic(id) + "<small>" + esc(nameOf(s, id).replace(/🤖\s*/g, "")) + "</small></span>"; }).join("") + "</div></div>" +
+      '</div><div class="f-tap">點選畫面以跳過</div><div class="f-burst"></div><div class="f-conf">' + conf + "</div>";
+    ["gold", "silver", "bronze"].forEach(function (k) { if (window.Image) new Image().src = "neon/img/pod-" + k + ".webp?v=@@NEON_V@@"; }); // 頒獎台先載好，揭曉時才不會慢一拍出現
+    finOn = true; finKind = o.lose ? "lose" : o.trophy ? "win" : "";
     el.className = "on p1" + (calm ? " calm" : "");
     turnCheck();
     tones([196, 147], 0.16, 0.25, "triangle");
-    finT.push(setTimeout(function () { el.className = el.className.replace("p1", "p2"); }, 2300));
-    finT.push(setTimeout(finReveal, 3500));
-    finT.push(setTimeout(finClose, 11000));
+    finT.push(setTimeout(finRun, 2300));
+  }
+  // 頭像輪流亮燈：越來越慢，最後停在贏家（平手就一起亮）
+  function finRun() {
+    var el = document.getElementById("mkFin");
+    if (!el || !finOn) return;
+    el.className = el.className.replace("p1", "p2");
+    var L = [].slice.call(el.querySelectorAll(".f-fs span")), at = -1, t = 420, gap = 80, end = finWin.length ? L.map(function (x) { return x.dataset.id; }).indexOf(finWin[0]) : -1;
+    if (calm || L.length < 2) return finT.push(setTimeout(finReveal, 900));
+    var steps = 10 + ((end < 0 ? 0 : end - 9) % L.length + L.length) % L.length, k = 0;
+    var light = function (f) { L.forEach(function (x, i) { x.className = f(x, i) ? "lit" : ""; }); };
+    for (; k < steps; k++) { finT.push(setTimeout(function () { at = (at + 1) % L.length; light(function (x, i) { return i === at; }); }, t)); gap = Math.min(230, gap * 1.1); t += gap; }
+    if (finKind === "win" && finWin.length) finT.push(setTimeout(function () { el.className += finWin.length > 1 ? " hit tie" : " hit"; light(function (x) { return finWin.indexOf(x.dataset.id) >= 0; }); }, t));
+    else finT.push(setTimeout(function () { light(function () { return true; }); }, t));
+    finT.push(setTimeout(finReveal, t + 620));
   }
   function finReveal() {
-    var el = document.getElementById("mkFin");
-    if (!el || !finOn || / p3/.test(el.className)) return;
-    el.className = el.className.replace(/ p[12]/, "") + " p3";
-    var lose = !!el.querySelector(".f-win.lose"), cup = !!el.querySelector(".f-cup");
-    if (lose) tones([523, 440, 349], 0.2, 0.3, "triangle"); else if (cup) tones([523, 659, 784, 1047], 0.11, 0.22, "triangle"); else tones([659, 784], 0.14, 0.25);
-    var tap = el.querySelector(".f-tap"); if (tap) tap.textContent = "點選畫面查看完整結果";
+    var el = document.getElementById("mkFin"), root = document.documentElement;
+    if (!el || !finOn) return;
+    finT.forEach(clearTimeout); finT = [];
+    finOn = false;
+    el.className = "on p3 " + finKind + (calm ? " calm" : "");
+    if (!calm) { root.classList.add("fin-go"); setTimeout(function () { root.classList.remove("fin-go"); }, 2600); }
+    if (finKind === "lose") tones([523, 440, 349], 0.2, 0.3, "triangle"); else if (finKind) tones([523, 659, 784, 1047], 0.11, 0.22, "triangle"); else tones([659, 784], 0.14, 0.25);
+    finT.push(setTimeout(finClose, calm ? 400 : 4400));
+    turnSoon();
   }
   function finClose() {
     finT.forEach(clearTimeout); finT = [];
     var el = document.getElementById("mkFin");
-    if (el && finOn) { el.className = el.className.replace(/\bon\b/, "off"); setTimeout(function () { if (!finOn) { el.className = ""; el.innerHTML = ""; } }, 400); }
-    finOn = false;
-    turnSoon();
+    if (el) { el.className = ""; el.innerHTML = ""; }
+    document.documentElement.classList.remove("fin-go");
+    if (finOn) { finOn = false; turnSoon(); }
   }
   document.addEventListener("click", function (e) {
     if (!finOn || !e.target.closest || !e.target.closest("#mkFin")) return;
     e.preventDefault(); e.stopPropagation();
-    if (/ p3/.test(document.getElementById("mkFin").className)) finClose(); else { finT.forEach(clearTimeout); finT = [setTimeout(finClose, 9000)]; finReveal(); }
+    finReveal();
   }, true);
 
   // ── 遊戲中圖片沒載到：等一下再載一次（同一張最多 3 次） ──
@@ -317,36 +319,31 @@
     "#mkLoad.on{transform:translate(-50%,0)}" +
     "#mkLoad b{display:block;font-size:14px;font-weight:700;line-height:1.6}#mkLoad small{display:block;margin-top:4px;font-size:12px;line-height:1.6;color:#d8cfee}" +
     "#mkLoad i{position:absolute;left:0;bottom:0;height:3px;background:#ffc94a;transition:width .3s}" +
-    "#mkFin{position:fixed;inset:0;z-index:9998;display:none;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 24px) 22px calc(env(safe-area-inset-bottom,0px) + 24px);background:#0b0716 radial-gradient(circle at 50% 38%,#3a1e5c,#0b0716 70%);color:#fff;text-align:center;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}" +
-    "#mkFin.on,#mkFin.off{display:flex}#mkFin.on{animation:mkFade .35s ease-out}#mkFin.off{opacity:0;transition:opacity .35s}" +
-    "@keyframes mkFade{from{opacity:0}}" +
-    "#mkFin .f-in{position:relative;width:100%;max-width:440px;max-height:calc(100% - 30px);margin-bottom:30px;display:grid;align-items:center}" +
-    "#mkFin .f-p1,#mkFin .f-p2{grid-area:1/1;transition:opacity .45s,transform .45s}" +
-    "#mkFin .f-p2{opacity:0;pointer-events:none}#mkFin.p2 .f-p1,#mkFin.p3 .f-p1{opacity:0;transform:scale(.94)}#mkFin.p2 .f-p2,#mkFin.p3 .f-p2{opacity:1}" +
-    "#mkFin .f-stamp{display:inline-block;padding:10px 26px;border:4px solid #ffcf52;border-radius:14px;color:#ffd96b;font-size:44px;font-weight:900;letter-spacing:.12em;line-height:1.3;text-shadow:0 0 18px rgba(255,190,60,.55);animation:mkStamp .55s cubic-bezier(.2,1.5,.4,1) both;transform:rotate(-4deg)}" +
-    "@keyframes mkStamp{from{opacity:0;transform:scale(1.8) rotate(-4deg)}to{opacity:1;transform:scale(1) rotate(-4deg)}}" +
-    "#mkFin .f-last{margin-top:26px;animation:mkUp .5s .5s ease-out both}#mkFin .f-last small{display:block;font-size:13px;color:#bfb2dc;letter-spacing:.1em;line-height:1.6;margin-bottom:6px}" +
-    "#mkFin .f-last p{margin:0 0 8px;font-size:17px;line-height:1.7;color:#f2ecff}" +
-    "@keyframes mkUp{from{opacity:0;transform:translateY(12px)}}" +
-    "#mkFin .f-drum{font-size:24px;font-weight:700;color:#e6dcff;line-height:1.6}#mkFin.p3 .f-drum{display:none}" +
-    "#mkFin .f-dots b{display:inline-block;animation:mkDot 1s infinite}#mkFin .f-dots b:nth-child(2){animation-delay:.2s}#mkFin .f-dots b:nth-child(3){animation-delay:.4s}" +
-    "@keyframes mkDot{50%{opacity:.2;transform:translateY(-4px)}}" +
-    "#mkFin .f-win{display:none}#mkFin.p3 .f-win{display:block;animation:mkPop .6s cubic-bezier(.2,1.5,.4,1) both}" +
-    "@keyframes mkPop{from{opacity:0;transform:scale(.6)}}" +
-    "#mkFin .f-cup{width:84px;height:84px;margin:0 auto 10px;filter:drop-shadow(0 0 18px rgba(255,200,70,.6))}#mkFin .f-cup svg,#mkFin .f-cup img{width:100%;height:100%}" +
-    "#mkFin .f-big{font-size:40px;font-weight:900;line-height:1.35;color:#ffd96b;text-shadow:0 0 22px rgba(255,190,60,.45);word-break:break-word}#mkFin .f-big.long{font-size:30px}" +
-    "#mkFin .lose .f-big{color:#c9c2db;text-shadow:none}" +
-    "#mkFin .f-sub{margin-top:8px;font-size:18px;line-height:1.7;color:#f2ecff}#mkFin .f-me{display:inline-block;margin-top:12px;padding:4px 16px;border-radius:999px;background:#ffcf52;color:#3b2200;font-weight:900;font-size:16px;line-height:1.6}" +
-    "#mkFin .f-rank{list-style:none;margin:22px auto 0;padding:0;max-width:340px;display:none;text-align:left}#mkFin.p3 .f-rank{display:block}" +
-    "#mkFin .f-rank li{display:flex;align-items:center;gap:10px;padding:8px 12px;margin-bottom:8px;border-radius:10px;background:rgba(255,255,255,.08);font-size:16px;line-height:1.5;animation:mkUp .4s both;animation-delay:calc(.5s + var(--d) * .18s)}" +
-    "#mkFin .f-rank li.me{background:rgba(255,207,82,.2);box-shadow:inset 0 0 0 1px rgba(255,207,82,.6)}" +
-    "#mkFin .f-rank em{font-style:normal;width:22px;color:#ffd96b;font-weight:900;text-align:center}#mkFin .f-rank span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mkFin .f-rank b{color:#ffd96b;white-space:nowrap}" +
-    "#mkFin .f-tap{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);font-size:13px;line-height:1.6;color:#a99cc8;animation:mkUp .4s 1.2s both}" +
-    "#mkFin .f-conf{position:absolute;inset:0;pointer-events:none;display:none}#mkFin.p3 .f-conf{display:block}" +
-    "#mkFin .f-conf i{position:absolute;top:-16px;width:9px;height:14px;border-radius:2px;background:var(--c);animation:mkConf 2.8s var(--d) cubic-bezier(.3,.6,.6,1) both}" +
-    "@keyframes mkConf{to{transform:translate(var(--x),105vh) rotate(var(--r));opacity:.85}}" +
-    "#mkFin.calm *{animation:none!important;transition:none!important}#mkFin.calm .f-conf{display:none!important}" +
-    "@media (max-height:600px){#mkFin .f-stamp{font-size:36px}#mkFin .f-big{font-size:32px}#mkFin .f-cup{width:64px;height:64px}#mkFin .f-rank li{padding:6px 12px}}";
+    // 結束過場：招牌、街景和頭像框沿用大廳的圖
+    "#mkFin{position:fixed;inset:0;z-index:9998;display:none;align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + max(28px,23vh)) 20px calc(env(safe-area-inset-bottom,0px) + 56px);color:#f6ead2;text-align:center;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}" +
+    "#mkFin.on{display:flex;background:#03070e}#mkFin.p3{pointer-events:none;background:none}" + // 底色一開始就蓋滿，結算頁才不會先露出來
+    "#mkFin .f-bg{position:absolute;inset:0;background:radial-gradient(90% 60% at 50% 42%,rgba(4,26,30,.35),rgba(2,10,14,.9)),#03070e url(hall/img/bg-m.webp?v=@@HALL_V@@) center/cover no-repeat;animation:mkFade .35s ease-out;transition:opacity .45s}#mkFin.p3 .f-bg,#mkFin.p3 .f-in,#mkFin.p3 .f-tap{opacity:0;animation:none}" +
+    "@media (min-width:1000px){#mkFin .f-bg{background-image:radial-gradient(60% 60% at 50% 42%,rgba(4,26,30,.35),rgba(2,10,14,.9)),url(hall/img/bg-d.webp?v=@@HALL_V@@)}}" +
+    "@keyframes mkFade{from{opacity:0}}@keyframes mkUp{from{opacity:0;transform:translateY(14px)}}" +
+    "#mkFin .f-in{position:relative;width:100%;max-width:560px;display:grid;align-items:start;transition:opacity .3s}" +
+    "#mkFin .f-p1,#mkFin .f-p2{grid-area:1/1;min-width:0;transition:opacity .35s}#mkFin .f-p2{opacity:0}#mkFin.p2 .f-p1{opacity:0}#mkFin.p2 .f-p2{opacity:1}" +
+    "#mkFin .f-sign{display:grid;place-items:center;width:min(100%,400px);aspect-ratio:268/64;margin:0 auto;background:url(hall/img/sign.webp?v=@@HALL_V@@) center/100% 100% no-repeat;filter:drop-shadow(0 0 22px rgba(255,50,50,.45));animation:mkSign .5s cubic-bezier(.2,1.4,.4,1) both}#mkFin .f-p2 .f-sign{animation:none}" +
+    "#mkFin .f-sign b{font-size:clamp(30px,9.6vw,42px);font-weight:700;line-height:1;letter-spacing:.14em;margin-right:-.14em;color:#ffe9e2;text-shadow:0 0 2px #ff9a8c,0 0 9px #ff3b30,0 0 22px #ff1f1f;animation:mkNeon 1.1s .25s steps(1) both}#mkFin .f-p2 .f-sign b{animation:none}#mkFin .f-sign.go b{color:#fff4cf;text-shadow:0 0 2px #ffdf9a,0 0 9px #ffb62e,0 0 22px #ff9a1f}" +
+    "@keyframes mkSign{from{opacity:0;transform:scale(1.5)}}@keyframes mkNeon{0%{opacity:.15}14%{opacity:1}20%{opacity:.25}34%{opacity:1}42%{opacity:.4}50%{opacity:1}}" +
+    "#mkFin .f-last{width:min(100%,400px);margin:26px auto 0;padding:14px 20px 16px;border-radius:16px;background:rgba(3,24,26,.82);box-shadow:inset 0 0 0 1.5px rgba(214,190,146,.42),0 10px 26px rgba(0,0,0,.45);animation:mkUp .5s .55s ease-out both}#mkFin .f-last small{display:block;margin-bottom:6px;font-size:15px;font-weight:700;letter-spacing:.1em;line-height:1.6;color:#ffd98a}#mkFin .f-last p{margin:0;padding:6px 0;font-size:17px;line-height:1.6;overflow-wrap:anywhere}#mkFin .f-last p+p{border-top:1px solid rgba(214,190,146,.24)}" +
+    "#mkFin .f-fs{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 20px;margin-top:38px}#mkFin .f-fs span{display:grid;justify-items:center;gap:8px;width:86px;transition:transform .16s}#mkFin .f-fs :is(img,i){filter:brightness(.42) saturate(.6);transition:filter .12s}#mkFin .f-fs small{opacity:.62}#mkFin .f-fs i{display:grid;place-items:center;font-size:32px;font-weight:800;font-style:normal;line-height:1;color:#2a1a08}#mkFin .f-fs :is(img,i){display:block;width:78px;height:78px;padding:3px;border-radius:50%;object-fit:cover;background:linear-gradient(155deg,#fffaf0,#9a948a 32%,#55514b 52%,#e8dfcf 74%,#8a8378)}#mkFin .f-fs small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:700;line-height:1.4}" +
+    "#mkFin .f-fs .lit{transform:scale(1.12)}#mkFin .f-fs .lit small{opacity:1}#mkFin .f-fs .lit :is(img,i){filter:none;background:linear-gradient(155deg,#fff4c4,#ffbe3a 45%,#a86d12 62%,#ffe59a);box-shadow:0 0 0 2px rgba(255,214,120,.55),0 0 26px 6px rgba(255,180,50,.8)}#mkFin.hit .f-fs :is(img,i){filter:brightness(.3) saturate(.4)}#mkFin.hit .f-fs .lit :is(img,i){filter:none}#mkFin.hit .f-fs .lit{transform:scale(1.28);transition:transform .35s cubic-bezier(.2,1.6,.4,1)}#mkFin.hit.tie .f-fs .lit{transform:scale(1.1)}#mkFin.hit .f-fs .lit small{color:#ffdc8f}" +
+    "#mkFin .f-fs.four{gap:26px 40px;max-width:290px;margin-inline:auto}#mkFin .f-fs.four span{width:100px}#mkFin .f-fs.four :is(img,i){width:94px;height:94px}" +
+    "#mkFin .f-fs.six{gap:22px 18px;max-width:310px;margin-inline:auto}#mkFin .f-fs.six :is(img,i){width:82px;height:82px}" +
+    "#mkFin .f-fs.many{gap:14px 10px}#mkFin .f-fs.many span{width:72px}#mkFin .f-fs.many :is(img,i){width:64px;height:64px}#mkFin .f-fs.many small{font-size:15px}" +
+    "#mkFin .f-tap{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translateX(-50%);padding:6px 18px;border-radius:999px;background:rgba(3,20,24,.7);box-shadow:inset 0 0 0 1px rgba(214,190,146,.35);font-size:15px;line-height:1.6;color:#e9dfc8;white-space:nowrap;animation:mkFade .4s 1s both}" +
+    "#mkFin .f-conf,#mkFin .f-burst{position:absolute;inset:0;pointer-events:none;display:none}#mkFin.p3.win .f-conf,#mkFin.p3.win .f-burst{display:block}" +
+    "#mkFin .f-burst{background:radial-gradient(circle at 50% 36%,rgba(255,240,190,.9),rgba(255,190,70,.35) 22%,transparent 52%);animation:mkBurst .8s ease-out both}@keyframes mkBurst{from{opacity:1;transform:scale(.5)}to{opacity:0;transform:scale(1.7)}}" +
+    "#mkFin .f-conf i{position:absolute;top:-24px;width:9px;height:15px;border-radius:2px;background:linear-gradient(160deg,rgba(255,255,255,.55),transparent 45%),var(--c);animation:mkConf 2.9s var(--d) cubic-bezier(.3,.5,.6,1) both}#mkFin .f-conf .k1{width:6px;height:20px;border-radius:6px}#mkFin .f-conf .k2{width:10px;height:10px;border-radius:50%}" +
+    "@keyframes mkConf{to{transform:translate(var(--x),calc(100vh + 40px)) rotate(var(--r));opacity:.9}}" +
+    "#mkFin.calm *{animation:none!important;transition:none!important}#mkFin.calm .f-conf,#mkFin.calm .f-burst{display:none!important}" +
+    "@media (min-width:1000px){#mkFin .f-in{max-width:820px}#mkFin .f-fs.four,#mkFin .f-fs.six{max-width:none}#mkFin .f-fs.six :is(img,i){width:104px;height:104px}#mkFin .f-fs.many{max-width:660px;margin-inline:auto}#mkFin .f-fs.four span{width:118px}#mkFin .f-fs.four :is(img,i){width:112px;height:112px}#mkFin .f-sign{width:480px}#mkFin .f-sign b{font-size:52px}#mkFin .f-last{width:480px}#mkFin .f-fs{gap:26px 30px;margin-top:52px}#mkFin .f-fs span{width:118px}#mkFin .f-fs :is(img,i){width:108px;height:108px}#mkFin .f-fs small{font-size:19px}#mkFin .f-fs.many span{width:104px}#mkFin .f-fs.many :is(img,i){width:92px;height:92px}}" +
+    "@media (max-height:600px){#mkFin .f-sign{width:300px}#mkFin .f-sign b{font-size:32px}#mkFin .f-last,#mkFin .f-fs{margin-top:16px}}";
   document.head.appendChild(css);
 
   window.MK_FLOW = {
