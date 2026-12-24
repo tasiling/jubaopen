@@ -101,6 +101,8 @@ with sync_playwright() as pw:
             if k in s["known"]: bad += [k + " 看到 " + i for i, t in texts.items() if t and t in (v if "的證詞" in t else re.sub("「[^」]*」", "", v)) and i not in s["known"][k] and i not in s["open"]]
         check(not bad and any(texts.values()) and len(raw) >= 3, label + ("" if not bad else " " + str(bad[:4])))
     good = lambda p: (lambda x: len(x) == 3 and len({y[1] for y in x}) == 3 and all(y[2] and y[1].startswith("my-") for y in x))(hall.faces(p, ".my-who.tr img.mk-av"))
+    BAR = "() => { const n = document.querySelector('.mys .tb-now'), r = e => e.getBoundingClientRect(), st = r(n.querySelector('.tb-st')), sp = [...n.querySelectorAll('.tb-rail span')].map(r), h = r(n.querySelector('h2')), p = n.querySelector('.tb-say p'), c = n.querySelector('.tb-clock'), b = n.querySelector('.tb-bar'), N = r(n); return getComputedStyle(n.querySelector('.tb-rail')).display === 'flex' && sp.every((x, i) => x.left - (i ? sp[i - 1] : st).right >= 6) && st.left - N.left >= 8 && h.top - st.bottom >= 6 && (!p || r(p).top - h.bottom >= 3) && (!c || r(c).left >= h.right) && !!b && r(b).height >= 4 && N.right <= innerWidth; }"
+    for p in ps: check(until(lambda: p.evaluate(BAR)), "提示框 %d 寬：樣式有載入，狀態、步驟、標題、倒數之間都有間隔" % p.viewport_size["width"])
     for p in ps: check(until(lambda: good(p)), "玩家列 %d 寬：名字旁邊是各自選的頭像 %s" % (p.viewport_size["width"], hall.faces(p, ".my-who.tr img.mk-av")))
     leak("開局：每個人只收到自己的線索"); traded = 0
     for k in range(14):

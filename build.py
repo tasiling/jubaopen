@@ -118,7 +118,7 @@ _fsv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "fonts") for f in s
 _index = _index.replace("</style>\n</head>", part("fs/fs.css") + "</style>\n</head>", 1).replace("@@FS_V@@", _fsv)
 _index = _index.replace("</style>\n</head>", part("clues/clues.css") + "</style>\n</head>", 1)  # 13道線索：獨立樣式，限制在 .clx 裡
 _myv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "fonts") for f in sorted((SRC / "mystery" / d).iterdir()))).hexdigest()[:8]  # 霧港宅邸：新畫面限制在 .myx 裡（舊畫面 .mys）；圖片和字體帶內容雜湊
-_index = _index.replace("</style>\n</head>", part("mystery/mystery.css") + "</style>\n</head>", 1).replace("@@MYSTERY_V@@", _myv)
+_index = _index.replace("</style>\n</head>", "/*@@PK:mystery:css*/" + scope((SRC / "table" / "table.css").read_text(encoding="utf-8"), ".mys") + "/*@@PKEND*/" + part("mystery/mystery.css") + "</style>\n</head>", 1).replace("@@MYSTERY_V@@", _myv)  # 交換線索的提示列沿用 table.css 的 .tb-now：那份樣式在風聲的遊戲包裡，這裡另外包一份，限制在 .mys 裡，不影響風聲
 # 出包魔法師：獨立樣式，限制在 html.wz-on 裡；圖片和字體的網址帶內容雜湊，換圖後不會讀到舊的
 _abv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "fonts") for f in sorted((SRC / "abraca" / d).iterdir()))).hexdigest()[:8]
 _index = _index.replace("</style>\n</head>", part("abraca/abraca.css") + "</style>\n</head>", 1).replace("@@ABRACA_V@@", _abv)
