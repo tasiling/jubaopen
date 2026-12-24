@@ -94,9 +94,10 @@ python3 build.py --server --url http://localhost:8820 --key test --auth-base htt
 bun test/fakefb.js 8821 /tmp/sv &   # 假的 Apple、歌詞、登入
 cp test/serve.mjs /tmp/mf/ && SERVER=$PWD/server node /tmp/mf/serve.mjs 8820 /tmp/sv 8821 &
 WS_FROM=/tmp/mf/x.js node test/server.test.mjs http://localhost:8820 http://localhost:8821   # 安全與連線
+```
+
 - 搶快的遊戲（德國心臟病）：鈴和「翻開」標了 `data-fast`，手指一碰到（pointerdown）就處理，不等放開（`src/app.js`）。第一聲鈴馬上放進每個人的畫面資料（`party.bell`），結果等一下才公布；等多久看 `Room.modes.halli.wait`：伺服器版用每台裝置回報的連線來回時間（`src/wsnet.js` 的 `gotLag` → `server/room.js` 的 `lag()` → `room.lag`），最慢那位＋0.2 秒，最少 0.3、最多 0.7 秒；Firebase 版不知道延遲，固定 0.7 秒。選單會顯示自己的連線延遲。測試：`python3 test/e2e_halli_fast.py`、`node test/server.test.mjs`、`bun test/party.test.js`
 - `test/serve.mjs` 送出的快取設定和 Cloudflare 一樣（沒有另外設定就是每次回來問）；`ASSET_LAG=毫秒` 模擬慢網路、`ASSET_LOG=檔案` 記下每一次要求
-```
 
 瀏覽器測試（`test/e2e_*.py`）兩種版本共用，把網址換成伺服器版的就能跑。
 
