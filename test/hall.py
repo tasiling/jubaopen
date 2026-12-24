@@ -32,3 +32,9 @@ def _loc_click(self, **kw):
     if n: self.page.evaluate(OPEN, n)
     return _lc(self, **kw)
 Page.click, Locator.click = _page_click, _loc_click
+FACES = """s => [...document.querySelectorAll(s)].filter(i => i.getClientRects().length).map(i => { // 頭像後面接的字就是那個人的名字（自己寫「你」或「我」）
+  let n = i.closest('.mav') || i, t = ''; while ((n = n.nextSibling) && !(n.matches && n.matches('img, .mav'))) t += n.textContent;
+  const S = MK_UI.S(), p = S.players.find(x => t.includes(x.name)) || (/[你我]/.test(t) ? S.players.find(x => x.id === S.me) : null), a = i.getAttribute('src').split('/').pop().split('.')[0];
+  return [p ? p.name : t.trim(), a, !!p && p.av === a && i.complete && i.naturalWidth === 240]; })"""
+def faces(page, sel):  # 遊戲裡玩家名字旁邊的頭像：[[名字, 頭像代號, 是不是他選的而且載好了], …]
+    return page.evaluate(FACES, sel)

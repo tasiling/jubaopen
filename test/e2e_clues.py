@@ -12,6 +12,7 @@ def check(c, label):
 NAMES = ["小琪", "安琪", "小林", "阿哲", "小雨", "阿凱"]
 LONG = ["超級無敵長名字的小琪姐", "安琪拉・瓦倫丁女士本人", "小林", "阿哲", "小雨", "阿凱"]
 DESK, PHONE = (1280, 720), (390, 664)
+hall.CAST = ["cl-%d" % k for k in range(8)]  # 每個人都選13道線索的玩家人物：遊戲裡名字旁邊要是自己選的那一位
 
 with sync_playwright() as pw:
     br = pw.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
@@ -100,11 +101,14 @@ with sync_playwright() as pw:
         # 問問題
         t = wait_turn(ps); me = ids[ps.index(t)]
         t.click("#cla-ask"); check(t.locator("#cls[disabled]").count() == 1, T + "還沒選完不能送出")
+        until(lambda: all(x[2] for x in hall.faces(t, ".cl-app .og.whs img.cl-av"))); fs = hall.faces(t, ".cl-app .og.whs img.cl-av")
+        if n > 2: check(len(fs) == n - 1 and all(x[2] and x[1].startswith("cl-") for x in fs), T + "選擇對象：名字旁邊是各自選的頭像 " + str([x[:2] for x in fs]))
         if n > 2: t.locator("#clw-0").click()
         t.click("#clk-0")
         if n == 2: check(t.locator("#cls[disabled]").count() == 1, T + "沒選左邊或右邊手牌不能送出"); t.click("#clh-R")
         t.evaluate("() => { const b = document.querySelector('#cls'); b.click(); b.click(); b.click(); }")  # 連點三下
         check(until(lambda: all(p.locator(".cl-qa .q").count() == 1 for p in ps)), T + "所有人都看到同一題問答"); time.sleep(.5)
+        fs = [hall.faces(p, ".cl-qa .q img.cl-av") for p in ps]; check(all(len(x) == 2 and x[0][1] != x[1][1] and all(y[2] and y[1].startswith("cl-") for y in x) for x in fs), T + "問答：問的人和被問的人，名字旁邊是各自選的頭像 " + str([x[:2] for x in fs[0]]))
         lg = room(a, "return ms.log"); check(len(lg) == 1, T + "連點只送出一題")
         exp = room(a, "const l = ms.log[0]; return M.clues13.seen(ms, l.to, l.side).filter(c => c.slice(1) === '0').length"); check(lg[0]["ans"] == exp, T + "答案正確（%d 張）" % exp)
         if n == 2: check(lg[0]["side"] == "R", T + "送出的是右邊那張手牌")
