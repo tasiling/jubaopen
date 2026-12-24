@@ -136,4 +136,34 @@ ok(Object.keys(PD.PD_CITY).length === 48 && ["B", "Y", "K", "R"].every((c) => Ob
   act(r, p, "cure", { cards: R.hand.map((c) => c.id).join(",") });
   ok(r.status === "ended" && ms.win === true, "四種解藥：勝利");
 }
+{
+  // 保密：每個人收到的視角裡都沒有兩副牌堆的內容和順序；預報的 6 張只給正在排列的那個人
+  const walk = (o, f, k) => { if (o && typeof o === "object") { f(o, k); Object.keys(o).forEach((x) => walk(o[x], f, x)); } };
+  const leaks = (r, id) => {
+    const ms = r.ms, v = r.view(id), bad = [], left = {}; ms.pdeck.forEach((c) => { left[c.id] = 1; });
+    walk(v, (o, k) => {
+      if (/^(pdeck|ideck|seed|rng)$/.test(k)) bad.push(k);
+      if (!Array.isArray(o) && o.id && o.t && left[o.id]) bad.push("還沒抽的牌 " + o.id);
+      if (Array.isArray(o) && o.length > 1 && o.every((x) => typeof x === "string" && ms.ideck.indexOf(x) >= 0) && k !== "stations" && k !== "lastInfect") bad.push(k); // 一串還在感染牌堆裡的城市（最近被感染的城市是大家都看過的）
+    });
+    return bad;
+  };
+  let steps = 0, fcs = 0;
+  for (let g = 0; g < 12; g++) {
+    const r = room(3, { coopRoles: 4 }), ms = r.ms;
+    for (let n = 0; n < 60 && r.status === "playing"; n++) {
+      const N = ms.need != null ? ms.roles[ms.need] : ms.roles[ms.turn];
+      r.players.forEach((p) => {
+        const bad = leaks(r, p.id), mine = ms.step === "forecast" && N.owner === p.id;
+        if (bad.join() !== (mine ? "forecast" : "")) throw new Error("失敗：" + p.name + " 收到不該有的資料：" + bad.join("、")); steps++;
+      });
+      if (ms.step === "forecast") { fcs++; act(r, N.owner, "forecast", { order: r.view(N.owner).party.forecast.slice().reverse().join(",") }); continue; }
+      const fc = ms.roles.map((X) => ({ X, c: X.hand.filter((c) => c.c === "forecast")[0] })).filter((x) => x.c)[0];
+      if (fc) { act(r, fc.X.owner, "event", { by: fc.X.i, card: fc.c.id }); continue; }
+      if (ms.step === "discard") { act(r, N.owner, "discard", { card: N.hand[0].id }); continue; }
+      act(r, N.owner, "end");
+    }
+  }
+  ok(steps > 300 && fcs > 0, "保密：檢查了 " + steps + " 份視角（預報 " + fcs + " 次），沒有牌堆內容");
+}
 console.log("全部通過：" + passed + " 項檢查");

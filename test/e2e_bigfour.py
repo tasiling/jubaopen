@@ -45,7 +45,7 @@ with sync_playwright() as pw:
     def close(ps):
         for p in ps: p.close()
     def head(p):
-        for q in (".tb-say", ".evx-now", ".isx-now", ".stage .head"):
+        for q in (".tb-say", ".evx-now", ".isx-now", ".pdx-now", ".stage .head"):
             if p.locator(q).count(): return p.inner_text(q)
         return ""
 
@@ -79,32 +79,61 @@ with sync_playwright() as pw:
     a.wait_for_timeout(300); a.screenshot(path=SHOTS + "big_island_end.png")
     close(ps)
 
-    # ── 瘟疫危機 ──
+    # ── 瘟疫危機 ──（特殊步驟在 e2e_bigfour2.py，每個狀態的版面在 e2e_pandemic_ui.py）
     ps = setup("pandemic", 2, roles=2); a, b = ps
-    a.wait_for_selector(".pd-svg", timeout=8000)
-    check(a.locator(".pd-c").count() == 48, "瘟疫危機：地圖上有 48 座城市")
-    check(a.locator(".pd-role").count() == 2, "瘟疫危機：兩個角色")
+    for p in ps: p.wait_for_selector(".pdx-map", timeout=8000)
+    check(a.locator(".pdx-c").count() == 48, "瘟疫危機：地圖上有 48 座城市")
+    check(a.locator(".pdx-role").count() == 2, "瘟疫危機：兩個角色")
+    face = lambda p: p.evaluate("() => { const o = {}; document.querySelectorAll('.pdx-role').forEach(e => { o[e.dataset.r] = e.querySelector('.pdx-own [data-face]').dataset.face; }); return JSON.stringify(Object.entries(o).sort()); }")
+    check(face(a) == face(b) and len(set(x[1] for x in __import__("json").loads(face(a)))) == 2, "瘟疫危機：兩支手機上同一位玩家是同一張臉，兩個人不重複")
     t = a if "輪到你的" in head(a) else b
     o = b if t is a else a
     check("輪到你的" in head(t), "瘟疫危機：有一個人輪到行動")
+    check(t.evaluate("() => Number(document.querySelector('.pdx-ck b').textContent)") > 280, "瘟疫危機：看得到行動的倒數（300 秒）")
     t.wait_for_timeout(300)
-    t.locator(".pd-c.hot").first.click()
+    dot = lambda p, q: p.mouse.click(*p.evaluate("q => { const m = document.getElementById('pdx-map').getBoundingClientRect(), z = document.querySelector('.pdx-zm').getBoundingClientRect(); const L = [...document.querySelectorAll(q)].map(e => e.querySelector('.pdx-d').getBoundingClientRect()).map(r => [r.left + r.width / 2, r.top + r.height / 2]).filter(c => c[0] > m.left + 6 && c[0] < m.right - 6 && c[1] > m.top + 6 && c[1] < m.bottom - 6 && !(c[0] > z.left && c[1] > z.top)); return L[0]; }", q))
+    dot(t, ".pdx-c.hot")
     check(wait_for(lambda: t.locator("[data-a=\"x.go\"]").count() > 0), "瘟疫危機：點亮起來的城市會出現移動方式")
     btns = t.locator("[data-a=\"x.go\"][data-v^=drive]")
     (btns.first if btns.count() else t.locator("[data-a=\"x.go\"]").first).click()
     check(wait_for(lambda: "還有 3 個行動" in head(t)), "瘟疫危機：移動後剩 3 個行動")
     check(wait_for(lambda: "剩 3 個行動" in head(o)), "瘟疫危機：隊友看到剩幾個行動")
-    if t.locator("[data-a=\"x.treat\"]").count():
-        t.locator("[data-a=\"x.treat\"]").first.click()
+    check(t.evaluate("() => document.querySelector('.pdx-pw.on').dataset.pos") == o.evaluate("() => MK_UI.S().party.roles[MK_UI.S().party.turn].pos"), "瘟疫危機：棋子移到新的城市")
+    if t.locator("#pdx-treat:not([disabled])").count():
+        t.click("#pdx-treat")
+        if wait_for(lambda: t.locator(".pdx-tr [data-a=\"x.treat\"]").count() > 0, 600): t.locator(".pdx-tr [data-a=\"x.treat\"]").first.click()
         check(wait_for(lambda: "還有 2 個行動" in head(t)), "瘟疫危機：治療方塊")
-    o.locator(".pd-c").nth(5).click()
-    check(wait_for(lambda: o.locator(".pd-city").count() == 1), "瘟疫危機：隊友點城市可以看詳情")
+    o.wait_for_timeout(500); dot(o, ".pdx-c.me")
+    check(wait_for(lambda: o.locator(".pdx-pa.city").count() == 1 and "研究站" in o.inner_text(".pdx-pa.city")), "瘟疫危機：隊友點城市可以看詳情")
+    check(o.locator(".pdx-pa [data-a=\"x.go\"]").count() == 0, "瘟疫危機：不是自己的回合時沒有移動按鈕")
+    o.click("#pdx-unsel")
     t.wait_for_timeout(300); t.screenshot(path=SHOTS + "big_pandemic.png", full_page=True)
+    k0 = t.evaluate("() => parseFloat(document.getElementById('pdx-world').style.getPropertyValue('--k'))")
     t.click("[data-a=\"x.zoom\"]"); t.wait_for_timeout(300); t.screenshot(path=SHOTS + "big_pandemic_all.png")
+    check(t.evaluate("() => { const m = document.getElementById('pdx-map').getBoundingClientRect(); return [...document.querySelectorAll('.pdx-d')].every(e => { const r = e.getBoundingClientRect(); return r.left >= m.left && r.right <= m.right && r.top >= m.top && r.bottom <= m.bottom; }); }") and t.evaluate("() => parseFloat(document.getElementById('pdx-world').style.getPropertyValue('--k'))") < k0, "瘟疫危機：查看全圖時 48 座城市都在畫面裡")
+    # 斷線重連：重新整理後回到同一個狀態（非房主、房主各一次）
+    h0 = head(o); o.reload()
+    check(wait_for(lambda: o.locator(".pdx-map").count() == 1 and head(o) == h0, 12000), "瘟疫危機：隊友重新整理後回到同一個畫面")
+    h1 = head(a); a.reload()
+    check(wait_for(lambda: a.locator(".pdx-map").count() == 1 and head(a) == h1, 15000), "瘟疫危機：房主重新整理後回到同一個畫面")
+    # 結束行動：兩支手機都播放抽牌、感染，播完或按「繼續」後換下一位
+    a.evaluate("() => MK_TEST_ROOM((r) => { const m = r.ms, e = m.pdeck.slice(-2).map((c, i) => c.t === 'epi' ? m.pdeck.length - 2 + i : -1).filter(i => i >= 0); e.forEach(i => { const j = m.pdeck.findIndex(c => c.t !== 'epi'); [m.pdeck[i], m.pdeck[j]] = [m.pdeck[j], m.pdeck[i]]; }); })")
     t.click("[data-a=\"x.end\"]")
-    check(wait_for(lambda: "輪到你的" in head(o) or "棄" in head(t) or "棄" in head(o), 6000), "瘟疫危機：結束行動後抽牌、感染，換下一位")
+    check(wait_for(lambda: t.locator(".pdx-pa[data-step=draw]").count() == 1 and t.locator(".pdx-dr .pdx-card").count() == 2, 6000), "瘟疫危機：結束行動後播放抽到的 2 張牌")
+    check(wait_for(lambda: o.locator(".pdx-pa[data-step=inf] .pdx-ic1").count() >= 2, 9000), "瘟疫危機：接著一座一座感染城市，隊友也看得到")
+    for p in ps:
+        if p.locator("#pdx-skip").count(): p.click("#pdx-skip")
+    check(wait_for(lambda: "輪到你的" in head(o) or "手牌超過" in head(t) or "棄" in head(o), 6000), "瘟疫危機：結束行動後抽牌、感染，換下一位")
     a.evaluate("() => MK_TEST_ROOM((r, M) => { M.pandemic.finish(r, false, '爆發太多次，疫情失控了…'); })")
-    check(wait_for(lambda: "疫情失控" in a.inner_text("body"), 12000), "瘟疫危機：失敗畫面")
+    check(wait_for(lambda: all("疫情失控" in p.inner_text(".pdx-end h1") and "爆發太多次" in p.inner_text(".pdx-why") for p in ps), 9000), "瘟疫危機：失敗畫面，寫出原因")
+    b.reload()
+    check(wait_for(lambda: "疫情失控" in b.inner_text(".pdx-end h1"), 12000), "瘟疫危機：結束後重新整理還是失敗畫面")
+    check(b.locator("[data-a=again]").count() == 0 and "等待房主" in b.inner_text(".pdx-dock"), "瘟疫危機：只有房主能再玩一局")
+    f0 = face(a) if a.locator(".pdx-role").count() else ""
+    a.click("[data-a=again]")
+    check(wait_for(lambda: all(p.locator(".pdx-map").count() == 1 for p in ps) and a.locator(".pdx-end").count() == 0, 12000), "瘟疫危機：再玩一局")
+    a.evaluate("() => MK_TEST_ROOM((r, M) => { r.ms.cured = { B: 1, Y: 1, K: 2, R: 1 }; M.pandemic.finish(r, true, '四種解藥已全部研發完成，人類得救'); })")
+    check(wait_for(lambda: all("拯救世界" in p.inner_text(".pdx-end h1") for p in ps), 9000), "瘟疫危機：勝利畫面")
     close(ps)
 
     # ── 演化論 ──
