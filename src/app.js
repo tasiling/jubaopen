@@ -1114,7 +1114,7 @@
     var iHost = S.hostId === S.me && S.status === "playing";
     if (iHost && S.botPace && S.botPace.on) h += '<div class="pace-in"><span class="muted small-t">🤖 電腦思考時間</span>' + paceSeg() + "</div>";
     if (leaveAsk && S.status === "playing") {
-      h += '<div class="card"><b>' + (leaveAsk === "abort" ? "結束本局？" : "離開房間？") + '</b><div class="muted small-t">' +
+      h += '<div class="card" id="leaveAsk"><b>' + (leaveAsk === "abort" ? "結束本局？" : "離開房間？") + '</b><div class="muted small-t">' +
         (leaveAsk === "abort" ? "所有玩家將返回房間，本局不計分。" : "使用同一台裝置輸入房號 " + esc(S.code) + "，即可返回本局。") + "</div>" +
         '<div class="row" style="margin-top:8px"><button class="btn" data-a="leaveNo">取消</button><button class="btn primary" data-a="' + (leaveAsk === "abort" ? "abortYes" : "leaveYes") + '">' + (leaveAsk === "abort" ? "結束" : "離開") + "</button></div></div>";
     } else h += '<p>' + (iHost ? '<button class="btn ghost small" data-a="abort">結束本局</button> ' : "") + '<button class="btn ghost small" data-a="leave">離開房間</button></p>';
@@ -1191,6 +1191,8 @@
     h += '<div class="nx-two end">' + (iHost ? '<button class="btn warn" data-a="abort">結束本局</button>' : "") + '<button class="btn warn" data-a="leave">離開房間</button></div>';
     return sheet("選單", h, "menu");
   }
+  // 確認框在頁面最下面的玩法（交換線索）：自動捲到看得見的地方
+  function showAsk() { var e = document.getElementById("leaveAsk"); if (e) e.scrollIntoView({ block: "center" }); }
   function logHtml() { return '<div class="log">' + (S.log || []).slice().reverse().map(function (l) { return "<div>" + esc(nxNow ? noBot(l.text) : l.text) + "</div>"; }).join("") + "</div>"; }
 
   // 玩家列：頭像、名字、膠囊（分數或張數）。v 主要數字、s 第二行、tag 正在做的事、turn 輪到他、ok 已作答、out 出局
@@ -3004,8 +3006,8 @@
     if (a === "micTest") return runMicTest();
     if (a === "sttTest") return runSttTest();
     if (a === "kick") { MK_HALL.close(); send({ t: "kick", target: id }); return render(); }
-    if (a === "leave" && S && S.status === "playing") { leaveAsk = "leave"; nxSheet = ""; volOpen = false; return render(); }
-    if (a === "abort") { leaveAsk = "abort"; nxSheet = ""; volOpen = false; return render(); }
+    if (a === "leave" && S && S.status === "playing") { leaveAsk = "leave"; nxSheet = ""; volOpen = false; render(); return showAsk(); }
+    if (a === "abort") { leaveAsk = "abort"; nxSheet = ""; volOpen = false; render(); return showAsk(); }
     if (a === "leaveNo") { leaveAsk = ""; return render(); }
     if (a === "abortYes") { leaveAsk = ""; render(); return send({ t: "abort" }); }
     if (a === "leave" || a === "leaveYes") return leaveRoom();
