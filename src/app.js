@@ -2935,7 +2935,7 @@
     var b = e.target.closest("[data-a]");
     if (!b || b.disabled) return;
     var a = b.getAttribute("data-a"), id = b.getAttribute("data-id"), v = b.getAttribute("data-v");
-    // 外掛的遊戲畫面（src/bigui.js）：data-a 以 "x." 開頭
+    // 外掛的遊戲畫面（各遊戲資料夾的 view.js、src/bidui.js）：data-a 以 "x." 開頭
     if (a.indexOf("x.") === 0) { var xm = S && S.party && window.MK_VIEWS && MK_VIEWS[S.party.kind]; if (xm && xm.click) xm.click(a.slice(2), v, b, e); return; }
     if (a.indexOf("hl.") === 0) { MK_HALL.click(a.slice(3), v, id); return; } // 主介面自己的按鈕
     if (a === "setDemo") return send({ t: "settings", demo: v === "1" });
@@ -3304,12 +3304,12 @@
     host.flush();
     return true;
   };
-  // 給外掛的遊戲畫面用的小工具（src/bigui.js）
+  // 給外掛的遊戲畫面用的小工具（各遊戲資料夾的 view.js、src/bidui.js）
   window.MK_UI = {
     N: N, esc: esc, GI: GI, timerBar: timerBar, vol: function () { return volControl() + (soundHelp ? soundHelpBox() : ""); }, toast: function (t) { toast(t); }, render: function () { render(); },
     S: function () { return S; }, post: function (o) { send(o); }, inRoom: function () { return !!(session && S); }, send: function (a, d) { var o = { t: "act", a: a }; for (var k in d || {}) o[k] = d[k]; send(o); },
     // 整頁版面共用的零件：遊戲廳標誌、音量面板、目前打開了哪些面板
-    NX: { px: px, acts: acts, face: face, img: NXI }, // 共用外框的零件（bigui.js 用）
+    NX: { px: px, acts: acts, face: face, img: NXI }, // 共用外框的零件（bidui.js 用）
     packOk: packOk, paceSeg: paceSeg, now: function () { return fb.now(); }, volPct: function () { return Math.round(vol * 100); }, logoMini: logoMini, volControl: volControl, soundHelpBox: soundHelpBox,
     state: function () { return { vol: vol, volOpen: volOpen, soundHelp: soundHelp, rulesOpen: rulesOpen, leaveAsk: leaveAsk }; },
   };

@@ -344,12 +344,10 @@
 /* 音樂賓果 */
 @keyframes bgFresh { 0% { transform: scale(.82) rotateY(90deg); } 60% { transform: scale(1.06) rotateY(0); } 100% { transform: scale(1); } }
 @keyframes bgPulse { 50% { box-shadow: 0 0 2px rgba(62,242,255,.4), 0 0 22px rgba(62,242,255,.55); } }
-/* ── 瘟疫危機（禁制之島的樣式在 src/island/island.css，演化論在 src/evolution/evolution.css，風聲在 src/fs/fs.css） ── */
+/* ── 板塊類遊戲共用（瘟疫危機的樣式在 src/pandemic/pandemic.css，禁制之島在 src/island/island.css，演化論在 src/evolution/evolution.css，風聲在 src/fs/fs.css） ── */
   .xg svg.ic.e { display: inline-block; width: 1.25em; height: 1.25em; vertical-align: -.25em; }
   .xg .glass { background: linear-gradient(180deg, rgba(40,28,82,.72), rgba(15,9,32,.8)); border: 1px solid var(--line); box-shadow: inset 0 1px 0 rgba(255,255,255,.09); border-radius: 14px; }
 @keyframes fiHot { from { box-shadow: 0 0 4px rgba(62,242,255,.5); } to { box-shadow: 0 0 16px rgba(62,242,255,.95); } }
-/* 瘟疫危機 */
-@keyframes pdSpin { to { stroke-dashoffset: -90; } } @keyframes pdHalo { 50% { opacity: .75; } }
 /* ══ 行距與上下間距（全站統一標準）══
      內文行距 1.7、小字至少 1.6；上下兩行文字之間、文字和按鈕／卡片／倒數條之間、卡片和卡片之間，都至少留 8px。
      牌面（撲克牌、UNO、麻將、線索牌…）大小固定，用 1.35。新增畫面時照這個標準；寫好後用 test/spacing.py 量一次。 */
@@ -386,7 +384,6 @@
 /* 聽歌、畫畫、推理 */
 /* 卡牌桌遊 */
 /* 撲克牌、麻將 */
-/* 瘟疫危機 */
 .xg > .small-t { margin: 10px 0; } .xg .row { margin: 10px 0; }
 /* ── 花磚物語 ── */
   .az-t { display: inline-block; width: 26px; height: 26px; line-height: 0; flex: none; } .az-t svg.ic.e { width: 100% !important; height: 100% !important; vertical-align: 0; }

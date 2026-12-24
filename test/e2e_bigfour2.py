@@ -43,7 +43,7 @@ with sync_playwright() as pw:
         a.click("[data-a=start]")
         return ps
     def head(p):
-        for q in (".tb-say", ".evx-now", ".isx-now", ".stage .head"):
+        for q in (".tb-say", ".evx-now", ".isx-now", ".pdx-now", ".stage .head"):
             if p.locator(q).count(): return p.inner_text(q)
         return ""
     def close(ps):
@@ -206,29 +206,144 @@ with sync_playwright() as pw:
     b.reload(); check(wait_for(lambda: "輪到 全零 的工程師" in head(b), 15000), "禁制之島：等別人時重新整理，回到同一個畫面")
     close(ps)
 
-    # ── 瘟疫危機：預報、空運 ──
-    ps = setup("pandemic", 1, roles=2); a = ps[0]
-    a.wait_for_selector(".pd-svg", timeout=8000)
-    a.evaluate("""() => MK_TEST_ROOM((r, M) => { const ms = r.ms, R = ms.roles[ms.turn];
-      R.hand.push({ id: 'fc1', t: 'event', c: 'forecast' }, { id: 'al1', t: 'event', c: 'airlift' }); })""")
-    a.wait_for_timeout(300)
-    a.locator("[data-a=\"x.ev\"][data-v$=\":forecast\"]").first.click()
+    # ── 瘟疫危機：每一種移動方式、建造、治療、分享、解藥、五張事件卡、棄牌、流行病、爆發、勝利和失敗 ──
+    ps = setup("pandemic", 2, roles=3); a, b = ps
+    for p in ps: p.wait_for_selector(".pdx-map", timeout=8000)
+    PRE = """const ms = r.ms, me = r.players[0].id, he = r.players[1].id, all = Object.keys(ms.cubes), EV = ['airlift', 'forecast', 'grant', 'quiet', 'resilient'], K = k => ({ id: (EV.includes(k) ? 'v' : 'c') + k, t: EV.includes(k) ? 'event' : 'city', c: k });
+      const roles = L => { ms.roles = L.map((x, i) => ({ i, r: x[0], owner: x[1], pos: x[2], hand: x[3].split(' ').filter(Boolean).map(K), stored: null })); }, cubes = s => { all.forEach(k => { ms.cubes[k] = { B: 0, Y: 0, K: 0, R: 0 }; }); ms.supply = { B: 24, Y: 24, K: 24, R: 24 }; s.split(' ').filter(Boolean).forEach(t => { const [k, v] = t.split(':'); v.split('').forEach(c => { ms.cubes[k][c]++; ms.supply[c]--; }); }); };
+      const top = (cards, inf) => { cards.forEach(c => ms.pdeck.push(c)); inf.forEach(k => { ms.ideck = ms.ideck.filter(x => x !== k); ms.idis = ms.idis.filter(x => x !== k); }); inf.slice().reverse().forEach(k => ms.ideck.push(k)); };
+      const base = () => { ms.step = 'act'; ms.need = null; ms.turn = 0; ms.left = 4; ms.opsUsed = false; ms.quiet = false; ms.cured = { B: 0, Y: 0, K: 0, R: 0 }; ms.outbreaks = 0; ms.rate = 0; ms.stations = ['atlanta']; ms.pdis = []; ms.idis = []; ms.ideck = all.slice(); ms.lastInfect = []; cubes(''); r.setTimer(300000, 'p_turn'); };
+    """
+    def room(js):
+        n = a.evaluate("js => MK_TEST_ROOM((r, M) => new Function('r', 'M', js)(r, M) || (r.ms.last = { text: r.ms.last.text, seq: r.ms.last.seq + 1 }).seq)", PRE + js)
+        for p in ps:
+            p.wait_for_function("n => MK_UI.S().party.last.seq >= n", arg=n, timeout=8000); p.wait_for_timeout(120)
+            for x in ("#pdx-skip", "#pdx-cancel", "#pdx-unsel"): # 上一段選到一半的先收掉
+                if p.locator(x).count(): p.click(x); p.wait_for_timeout(500)
+        a.wait_for_timeout(450) # 「結束行動」在剛換畫面的 0.45 秒內不接受，避免連點誤觸
+    ask = lambda js: a.evaluate("js => MK_TEST_ROOM((r) => new Function('ms', 'r', 'return ' + js)(r.ms, r))", js)
+    def city(p, k): # 不在畫面裡就先看全圖，再點那座城市
+        if p.locator("#pdx-map.all").count() == 0: p.click("#pdx-zoom"); p.wait_for_timeout(150)
+        r = p.evaluate("k => { const q = document.querySelector('.pdx-c[data-v=' + k + '] .pdx-d').getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; }", k)
+        p.mouse.click(r[0], r[1]); p.wait_for_timeout(150) # 用座標點：城市靠得很近時，要挑到最近的那一座
+    def skip():
+        for p in ps:
+            if p.locator("#pdx-skip").count(): p.click("#pdx-skip")
+    left = lambda n: wait_for(lambda: ask("ms.left") == n and ("還有 %d 個行動" % n) in head(a))
+    # 移動
+    room("base(); roles([['ops', me, 'atlanta', 'tokyo atlanta lima osaka'], ['medic', he, 'paris', '']]); ms.stations = ['atlanta', 'cairo'];")
+    lit = lambda how: a.evaluate("h => [...document.querySelectorAll('.pdx-c.h-' + h)].map(e => e.dataset.v).sort().join()", how)
+    check(lit("drive") == "chicago,miami,washington" and lit("direct") == "lima,osaka,tokyo" and lit("shuttle") == "cairo", "瘟疫危機：可以到的城市亮起來，標出開車、直飛、接駁機")
+    a.click("#pdx-move"); a.click("#pdx-how-charter")
+    check(wait_for(lambda: a.locator(".pdx-c.h-charter").count() == 47), "瘟疫危機：選包機時，其他 47 座城市都亮起來")
+    a.click("#pdx-cancel")
+    city(a, "chicago"); a.click("[data-a=\"x.go\"][data-v^=drive]"); check(left(3) and ask("ms.roles[0].pos") == "chicago", "瘟疫危機：開車或渡輪到相鄰城市")
+    city(a, "tokyo"); a.click("[data-a=\"x.go\"][data-v^=direct]"); check(left(2) and ask("ms.roles[0].pos") == "tokyo" and ask("ms.pdis.map(c => c.c).join()") == "tokyo", "瘟疫危機：棄置目的地的卡直飛")
+    room("ms.left = 4; ms.roles[0].pos = 'atlanta';")
+    city(a, "sydney"); a.click("[data-a=\"x.go\"][data-v^=charter]"); check(left(3) and ask("ms.roles[0].pos") == "sydney" and ask("ms.pdis.map(c => c.c).join()") == "tokyo,atlanta", "瘟疫危機：棄置所在城市的卡包機")
+    room("ms.roles[0].pos = 'atlanta';")
+    city(a, "cairo"); a.click("[data-a=\"x.go\"][data-v^=shuttle]"); check(left(2) and ask("ms.roles[0].pos") == "cairo", "瘟疫危機：研究站之間搭接駁機")
+    city(a, "sydney"); a.click("[data-a=\"x.go\"][data-v^=ops]")
+    check(a.locator("#pdx-opsGo[disabled]").count() == 1, "瘟疫危機：營運專家飛行要先選一張城市卡")
+    a.locator(".pdx-pa [data-card=clima]").click(); a.click("#pdx-opsGo"); check(left(1) and ask("ms.roles[0].pos") == "sydney" and ask("ms.opsUsed") is True, "瘟疫危機：營運專家從研究站飛到任何城市")
+    room("ms.left = 4; ms.roles[0].pos = 'cairo';"); city(a, "tokyo")
+    check(a.locator("[data-a=\"x.go\"][data-v^=ops]").count() == 0, "瘟疫危機：營運專家的飛行每回合只能一次")
+    # 調度員：移動隊友、把隊友調到另一位隊友身邊
+    room("base(); roles([['dispatcher', me, 'atlanta', 'lima'], ['medic', he, 'paris', ''], ['scientist', me, 'tokyo', '']]);")
+    a.click("#pdx-move"); a.click("#pdx-mover-1"); a.wait_for_timeout(150); city(a, "madrid"); a.click("[data-a=\"x.go\"][data-v^=drive]"); check(left(3) and ask("ms.roles[1].pos") == "madrid" and ask("ms.roles[0].pos") == "atlanta", "瘟疫危機：調度員移動隊友")
+    a.click("#pdx-move"); a.wait_for_timeout(150)
+    if ask("1") and a.locator("#pdx-mover-1.on").count() == 0: a.click("#pdx-mover-1")
+    a.wait_for_timeout(150); city(a, "tokyo"); a.click("[data-a=\"x.go\"][data-v^=pawn]"); check(left(2) and ask("ms.roles[1].pos") == "tokyo", "瘟疫危機：調度員把隊友調到另一位隊友所在的城市")
+    # 建造研究站：棄置所在城市的卡；已有 6 座時先選一座拆除
+    room("base(); roles([['scientist', me, 'chicago', 'chicago lima'], ['medic', he, 'paris', '']]);")
+    a.click("#pdx-build"); check(left(3) and ask("ms.stations.join()") == "atlanta,chicago" and a.locator(".pdx-c[data-v=chicago] .pdx-si, .pdx-c[data-v=chicago] .pdx-ts").count() == 1, "瘟疫危機：棄置所在城市的卡建造研究站，地圖上出現研究站")
+    room("base(); roles([['ops', me, 'chicago', 'lima'], ['medic', he, 'paris', '']]); ms.stations = ['atlanta', 'london', 'cairo', 'tokyo', 'lima', 'delhi'];")
+    a.click("#pdx-build"); check(wait_for(lambda: a.locator(".pdx-pa [data-a=\"x.rm\"]").count() == 6) and a.locator("#pdx-rmGo[disabled]").count() == 1, "瘟疫危機：已有 6 座研究站時，要選一座拆除")
+    a.click("#pdx-rm-cairo"); a.click("#pdx-rmGo"); check(left(3) and ask("ms.stations.join()") == "atlanta,london,tokyo,lima,delhi,chicago", "瘟疫危機：拆除開羅，在芝加哥建造")
+    # 治療：選顏色、醫生一次清除、已研發解藥一次清除
+    room("base(); roles([['scientist', me, 'paris', ''], ['medic', me, 'lima', ''], ['ops', he, 'tokyo', '']]); cubes('paris:BBBKK lima:YYY'); ms.cured.K = 1;")
+    a.click("#pdx-treat"); a.click("#pdx-treat-B"); check(left(3) and ask("ms.cubes.paris.B") == 2, "瘟疫危機：治療選顏色，一次清除 1 個")
+    a.click("#pdx-treat"); a.click("#pdx-treat-K"); check(left(2) and ask("ms.cubes.paris.K") == 0 and ask("ms.cured.K") == 2, "瘟疫危機：已研發解藥的疾病一次清除全部，全部清掉就根除")
+    check(wait_for(lambda: a.locator(".pdx-vs [data-cure=\"2\"]").count() == 1 and "已根除" in a.inner_text(".pdx-vs")), "瘟疫危機：上方顯示已根除")
+    room("ms.turn = 1; ms.left = 4;"); a.click("#pdx-treat"); check(left(3) and ask("ms.cubes.lima.Y") == 0, "瘟疫危機：醫生治療一次清除全部")
+    # 分享知識：交給隊友、向隊友拿、研究員可以交任何城市卡
+    room("base(); roles([['scientist', me, 'paris', 'paris lima'], ['researcher', he, 'paris', 'tokyo osaka']]);")
+    a.click("#pdx-share"); check(a.locator(".pdx-pa [data-a=\"x.share\"]").count() == 3, "瘟疫危機：可以交所在城市的卡，或向研究員拿任何城市卡")
+    a.click(".pdx-pa [data-v=\"1:cparis:give\"]"); check(left(3) and ask("ms.roles[1].hand.map(c => c.c).join()") == "tokyo,osaka,paris", "瘟疫危機：把卡交給隊友")
+    a.click("#pdx-share"); a.click(".pdx-pa [data-v=\"1:ctokyo:take\"]"); check(left(2) and ask("ms.roles[0].hand.map(c => c.c).join()") == "lima,tokyo", "瘟疫危機：向隊友拿卡")
+    room("base(); roles([['researcher', me, 'paris', 'lima tokyo'], ['medic', he, 'paris', '']]);")
+    a.click("#pdx-share"); a.click(".pdx-pa [data-v=\"1:clima:give\"]"); check(left(3) and ask("ms.roles[1].hand[0].c") == "lima", "瘟疫危機：研究員可以交任何城市卡")
+    # 研發解藥：5 張，科學家 4 張
+    room("base(); cubes('lima:Y essen:B'); roles([['medic', me, 'atlanta', 'paris london madrid essen milan chicago tokyo'], ['ops', he, 'tokyo', '']]);")
+    a.click("#pdx-cureMode-B"); check(a.locator(".pdx-pa .pdx-card.on").count() == 5 and a.locator(".pdx-pa .pdx-card").count() == 6, "瘟疫危機：研發解藥只列出同色的卡，先選好 5 張")
+    a.locator(".pdx-pa [data-card=cparis]").click(); check(a.locator("#pdx-cureGo[disabled]").count() == 1, "瘟疫危機：不是剛好 5 張不能研發")
+    a.locator(".pdx-pa [data-card=cchicago]").click(); a.click("#pdx-cureGo"); check(left(3) and ask("ms.cured.B") == 1 and ask("ms.roles[0].hand.map(c => c.c).join()") == "paris,tokyo", "瘟疫危機：研發藍色解藥，棄置的是自己選的那幾張")
+    check(wait_for(lambda: all("藍色解藥完成" in p.inner_text(".pdx-fx") for p in ps), 2500), "瘟疫危機：大家都看到解藥完成")
+    room("base(); cubes('lima:Y essen:B'); roles([['scientist', me, 'atlanta', 'lima bogota miami mexico'], ['ops', he, 'tokyo', '']]);")
+    a.click("#pdx-cureMode-Y"); a.click("#pdx-cureGo"); check(left(3) and ask("ms.cured.Y") == 1, "瘟疫危機：科學家只要 4 張")
+    # 應變規劃師取回事件卡，用過就移出遊戲
+    room("base(); roles([['planner', me, 'atlanta', 'lima'], ['ops', he, 'tokyo', '']]); ms.pdis = [K('quiet'), K('paris')];")
+    a.click("#pdx-planMode"); a.click("#pdx-plan-vquiet"); a.click("#pdx-planGo"); check(left(3) and ask("ms.roles[0].stored.c") == "quiet" and wait_for(lambda: a.locator(".pdx-role.main [data-card=vquiet]").count() == 1), "瘟疫危機：應變規劃師取回事件卡，放在角色卡上")
+    a.locator(".pdx-role.main [data-card=vquiet]").click(); a.click("#pdx-evGo"); check(wait_for(lambda: ask("ms.quiet") is True and ask("ms.roles[0].stored") is None and ask("ms.pdis.length") == 1) and "還有 3 個行動" in head(a), "瘟疫危機：打出存放的事件卡（寧靜之夜），不算行動，用過移出遊戲")
+    check(wait_for(lambda: all("寧靜之夜" in p.inner_text(".pdx-map .pdx-ov") for p in ps)), "瘟疫危機：地圖上標出寧靜之夜")
+    # 五張事件卡：預報、空運、政府撥款、堅韌人口
+    room("base(); roles([['medic', me, 'atlanta', 'forecast airlift grant'], ['ops', he, 'paris', 'resilient']]); ms.idis = ['tokyo', 'cairo']; ms.ideck = all.filter(k => !ms.idis.includes(k));")
+    top6 = ask("ms.ideck.slice(-6).reverse().join()")
+    a.locator(".pdx-role.main [data-card=vforecast]").click(); a.click("#pdx-evGo")
     check(wait_for(lambda: "預報" in head(a) and a.locator("[data-a=\"x.fc\"]").count() == 6), "瘟疫危機：預報顯示 6 張感染牌")
-    for i in range(6): a.locator("[data-a=\"x.fc\"]").first.click(); a.wait_for_timeout(80)
-    a.click("[data-a=\"x.fcGo\"]")
-    check(wait_for(lambda: "還有 4 個行動" in head(a)), "瘟疫危機：排好預報後回到行動")
+    check(a.evaluate("() => MK_UI.S().party.forecast.join()") == top6 and b.evaluate("() => MK_UI.S().party.forecast === undefined") and b.locator("[data-a=\"x.fc\"]").count() == 0 and "排列預報中" in head(b), "瘟疫危機：只有排列的人拿得到那 6 張牌，隊友的資料裡沒有")
+    check(b.locator("[data-card=vresilient][data-a]").count() == 0, "瘟疫危機：預報進行中不能打事件卡")
+    a.reload(); check(wait_for(lambda: a.locator("[data-a=\"x.fc\"]").count() == 6, 15000), "瘟疫危機：預報時重新整理，回到排列畫面")
+    for i in range(5, -1, -1): a.locator("[data-a=\"x.fc\"]").nth(i).click(); a.wait_for_timeout(60)
+    a.click("#pdx-fcGo")
+    check(wait_for(lambda: "還有 4 個行動" in head(a)) and ask("ms.ideck.slice(-6).join()") == top6, "瘟疫危機：排好預報後回到行動，順序照自己排的")
     a.locator("[data-a=\"x.ev\"][data-v$=\":airlift\"]").first.click()
     a.locator("[data-a=\"x.evRole\"]").nth(1).click()
-    a.locator(".pd-c[data-v=tokyo]").click()
+    city(a, "tokyo")
     a.click("[data-a=\"x.evGo\"]")
-    check(wait_for(lambda: a.evaluate("() => MK_TEST_ROOM((r) => r.ms.roles[1].pos)") == "tokyo"), "瘟疫危機：空運把隊友送到東京")
-    a.evaluate("""() => MK_TEST_ROOM((r, M) => { const ms = r.ms, R = ms.roles[ms.turn];
-      for (let i = 0; i < 6; i++) R.hand.push({ id: 'x' + i, t: 'city', c: 'paris' });
-      ms.step = 'discard'; ms.need = R.i; ms.resume = 'act'; })""")
+    check(wait_for(lambda: ask("ms.roles[1].pos") == "tokyo"), "瘟疫危機：空運把隊友送到東京")
+    a.locator("[data-a=\"x.ev\"][data-v$=\":grant\"]").first.click(); city(a, "sydney"); a.click("#pdx-evGo"); check(wait_for(lambda: ask("ms.stations.join()") == "atlanta,sydney"), "瘟疫危機：政府撥款在雪梨建造研究站")
+    b.locator("[data-a=\"x.ev\"][data-v$=\":resilient\"]").first.click(); b.click("#pdx-res-cairo"); b.click("#pdx-evGo"); check(wait_for(lambda: ask("ms.idis.join()") == "tokyo" and ask("ms.ideck.includes('cairo')") is False), "瘟疫危機：隊友的回合也能打出堅韌人口，移除開羅")
+    # 棄牌：棄置一張，或改打事件卡
+    a.evaluate("""() => MK_TEST_ROOM((r, M) => { const ms = r.ms, R = ms.roles[ms.turn]; R.hand = [{ id: 'dq', t: 'event', c: 'quiet' }];
+      for (let i = 0; i < 9; i++) R.hand.push({ id: 'x' + i, t: 'city', c: ['paris', 'lima', 'cairo', 'tokyo', 'sydney', 'delhi', 'osaka', 'milan', 'essen'][i] });
+      ms.step = 'discard'; ms.need = R.i; ms.resume = 'act'; r.setTimer(90000, 'p_discard'); })""")
     check(wait_for(lambda: "手牌超過 7 張" in head(a)), "瘟疫危機：手牌太多時提示丟牌")
+    check(a.evaluate("() => { const n = Number(document.querySelector('.pdx-ck b').textContent); return n > 80 && n <= 90; }") and "棄牌中" in head(b), "瘟疫危機：看得到棄牌的倒數（90 秒），隊友看到等誰")
+    a.locator(".pdx-pa [data-card=x1]").click(); a.click("#pdx-discGo"); check(wait_for(lambda: ask("ms.roles[0].hand.length") == 9 and ask("ms.pdis.some(c => c.id === 'x1')")), "瘟疫危機：棄置選好的那張")
+    a.locator(".pdx-pa [data-card=dq]").click(); a.locator(".pdx-dock [data-a=\"x.ev\"]").click(); a.click("#pdx-evGo"); check(wait_for(lambda: ask("ms.quiet") is True and ask("ms.roles[0].hand.length") == 8), "瘟疫危機：棄牌時改打事件卡")
     while "手牌超過" in head(a):
-        a.locator("[data-a=\"x.disc\"]").first.click(); a.wait_for_timeout(300)
-    check("行動" in head(a), "瘟疫危機：丟完牌繼續行動")
+        a.locator(".pdx-pa .pdx-card").first.click(); a.click("#pdx-discGo"); a.wait_for_timeout(300)
+    check("行動" in head(a) and ask("ms.roles[0].hand.length") == 7, "瘟疫危機：丟完牌繼續行動")
+    # 流行病：三個步驟一步一步出現；最後的盤面和引擎一樣
+    room("base(); roles([['scientist', me, 'sydney', ''], ['ops', he, 'sydney', '']]); cubes('lima:Y'); ms.idis = ['tokyo']; ms.ideck = all.filter(k => k !== 'tokyo' && k !== 'essen'); ms.ideck.unshift('essen'); ms.pdeck.push(K('lima'), { id: 'epx', t: 'epi' });")
+    seen = []
+    a.evaluate("() => { window.__st = []; window.__cu = {}; new MutationObserver(() => { const e = document.querySelector('.pdx-pa[data-step]'); if (!e) return; const s = e.dataset.step; if (__st[__st.length - 1] !== s) __st.push(s); __cu[s] = Number(document.querySelector('.pdx-c[data-v=essen]').dataset.n); }).observe(document.getElementById('app'), { subtree: true, childList: true, attributes: true }); }")
+    a.click("#pdx-end")
+    check(wait_for(lambda: a.locator(".pdx-dr .k-epi").count() == 1, 5000), "瘟疫危機：抽到流行病")
+    check(wait_for(lambda: a.evaluate("() => __st.join()").startswith("draw,rate,epi,back,inf"), 14000), "瘟疫危機：抽牌 → 感染率上升 → 放上 3 個方塊 → 洗回牌堆頂 → 感染城市，一步一步出現")
+    cu = a.evaluate("() => __cu"); check(cu["draw"] == 0 and cu["rate"] == 0 and cu["epi"] == 3 and ask("ms.rate") == 1, "瘟疫危機：方塊在「放上 3 個方塊」那一步才出現")
+    a.wait_for_timeout(400); skip()
+    check(wait_for(lambda: a.evaluate("() => [...document.querySelectorAll('.pdx-c')].filter(e => e.dataset.n > 0).map(e => e.dataset.v + e.dataset.n).sort().join()") == ask("Object.keys(ms.cubes).map(k => k + Object.values(ms.cubes[k]).reduce((x, y) => x + y)).filter(x => !/[a-z]0$/.test(x)).sort().join()")), "瘟疫危機：播完後的盤面和引擎一樣")
+    # 爆發連鎖
+    room("base(); roles([['scientist', me, 'sydney', ''], ['ops', he, 'sydney', '']]); cubes('paris:BBB london:BBB'); top([K('lima'), K('osaka')], ['paris', 'tokyo']);")
+    a.evaluate("() => { window.__st = []; }"); a.click("#pdx-end")
+    check(wait_for(lambda: a.locator(".pdx-pa[data-step=boom]").count() == 1 and "爆發" in a.inner_text(".pdx-bo"), 9000) and a.locator(".pdx-c[data-v=paris].boom").count() == 1, "瘟疫危機：巴黎爆發")
+    check(wait_for(lambda: "倫敦" in a.inner_text(".pdx-bo") and "第 2 次" in a.inner_text(".pdx-bo"), 6000), "瘟疫危機：連鎖到倫敦，第 2 次爆發")
+    a.wait_for_timeout(2600); skip()
+    check(wait_for(lambda: a.locator(".pdx-c.boom").count() == 2 and a.locator(".pdx-c.hit").count() == 2 and ask("ms.outbreaks") == 2), "瘟疫危機：播完後，剛爆發和剛感染的城市還標著")
+    a.reload(); check(wait_for(lambda: a.locator(".pdx-c.boom").count() == 2 and a.locator(".pdx-c.hit").count() == 2, 15000), "瘟疫危機：重新整理後標示還在")
+    # 失敗：爆發 8 次、方塊用完、牌堆抽完；勝利：第四種解藥。結束前先播完最後的過程
+    def over(js, act, big, why, label):
+        room("base(); " + js); act()
+        ok = wait_for(lambda: all(big in p.inner_text(".pdx-end h1") and why in p.inner_text(".pdx-why") for p in ps), 14000); check(ok, label)
+        a.click("[data-a=again]"); wait_for(lambda: all(p.locator(".pdx-map").count() == 1 and p.locator(".pdx-end").count() == 0 for p in ps), 14000); a.wait_for_timeout(300)
+    end = lambda: a.click("#pdx-end")
+    R2 = "roles([['scientist', me, 'sydney', ''], ['ops', he, 'sydney', '']]);"
+    over(R2 + "cubes('paris:BBB'); ms.outbreaks = 7; top([K('lima'), K('osaka')], ['paris', 'tokyo']);", end, "疫情失控", "爆發 8 次", "瘟疫危機：第 8 次爆發就失敗")
+    over(R2 + "ms.supply.B = 0; top([K('lima'), K('osaka')], ['paris', 'tokyo']);", end, "疫情失控", "藍色病毒的方塊已用完", "瘟疫危機：方塊用完就失敗")
+    over(R2 + "ms.pdeck = [];", end, "疫情失控", "玩家牌堆已抽完", "瘟疫危機：牌堆不夠抽就失敗")
+    over("roles([['scientist', me, 'atlanta', 'lima bogota miami mexico'], ['ops', he, 'tokyo', '']]); ms.cured = { B: 1, Y: 0, K: 1, R: 2 };", lambda: (a.click("#pdx-cureMode-Y"), a.click("#pdx-cureGo")), "拯救世界", "四種解藥已全部研發完成", "瘟疫危機：研發出第四種解藥立刻勝利")
     close(ps)
 
     # ── 演化論：肉食動物獵捕 ──
