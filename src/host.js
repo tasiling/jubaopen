@@ -217,6 +217,9 @@ MKHost.prototype.updateLibInfo = function () {
     }
     self.flush();
     res[1].forEach(function (s) { if (s.search) s.search.sel = false; });
+    // 伺服器只在玩音樂遊戲時才查歌；玩別的遊戲時可以休息，不佔額度
+    var UM = Room.modes[room.mode];
+    if (self.server && UM && !(typeof UM.needsSongs === "function" ? UM.needsSongs(room) : UM.needsSongs)) return;
     (songs.pending || []).forEach(function (s) { s.search.sel = true; });
     if (songs.pending && songs.pending.length) self.resolvePreviews(songs.pending);
     // 其他主題、語言還沒查過的新歌，也在背景慢慢查好存起來，之後選到就不用等
@@ -838,6 +841,7 @@ MKHost.prototype.handle = function (a) {
         if (a.mode && (a.mode === "kill" || a.mode === "relay" || a.mode === "guess" || Room.modes[a.mode]) && a.mode !== room.mode) {
           room.mode = a.mode;
           if (MK_COUNT_DEFAULT[a.mode]) room.settings.questions = MK_COUNT_DEFAULT[a.mode];
+          if (self.server) self.updateLibInfo();
         }
         if (typeof a.demo === "boolean") { room.useDemo = a.demo; self.updateLibInfo(); }
         if (a.humStyle === "hum" || a.humStyle === "zhuyin") room.settings.humStyle = a.humStyle;

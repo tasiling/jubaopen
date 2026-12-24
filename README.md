@@ -76,6 +76,26 @@ TARGARYEN=/tmp/rules/node_modules/targaryen bun test/dbrules.test.js
 RULES=/tmp/rules/node_modules/targaryen bun test/fakefb.js 8800 /tmp/mk2dist &   # 假的 Firebase 照正式規則檢查每次讀寫
 ```
 
+## 伺服器版（Cloudflare）
+
+裁判從房主的瀏覽器搬到伺服器：每支手機只收到自己的畫面，房主也一樣。規則和畫面用同一份原始碼，`build.py --server` 會讓玩家頁改連伺服器，並產生 `server/gen/`。
+
+- `server/index.js`：入口、次數限制；`server/room.js`：一間房一個裁判（Durable Object）；`server/library.js`：歌曲資料；`server/auth.js`：曲庫管理員；`src/wsnet.js`：玩家頁的連線。
+- 玩家代號由裝置鑰匙的雜湊算出來，不用登入。身分和時間都由伺服器填。
+- 沒有人動作的房間會休息，不佔額度；六小時沒人回來就整間刪掉。
+- 曲庫管理員：把 Firebase 的使用者 UID 填進 `server/wrangler.jsonc` 的 `ADMIN_UID`。
+- 部署：Cloudflare 連接 GitHub，根目錄 `server`，部署指令 `npx wrangler deploy`（會自己執行 build.py）。
+
+```
+npm i --prefix /tmp/mf miniflare@4.20260730.0 esbuild ws opencc-js@1.0.5   # 本機的 Cloudflare 執行環境，不放進專案
+python3 build.py --server --url http://localhost:8820 --key test --auth-base http://localhost:8820/auth --token-base http://localhost:8820/token --itunes-base http://localhost:8820/itunes --out /tmp/sv
+bun test/fakefb.js 8821 /tmp/sv &   # 假的 Apple、歌詞、登入
+cp test/serve.mjs /tmp/mf/ && SERVER=$PWD/server node /tmp/mf/serve.mjs 8820 /tmp/sv 8821 &
+WS_FROM=/tmp/mf/x.js node test/server.test.mjs http://localhost:8820 http://localhost:8821   # 安全與連線
+```
+
+瀏覽器測試（`test/e2e_*.py`）兩種版本共用，把網址換成伺服器版的就能跑。
+
 ## 測試
 
 ```

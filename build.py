@@ -246,6 +246,8 @@ spec = importlib.util.spec_from_file_location("make_bank", ROOT / "data" / "make
 mb = importlib.util.module_from_spec(spec); spec.loader.exec_module(mb)
 bank, _ = mb.build()
 (out / "bank.json").write_text(json.dumps(bank, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+if args.server:  # 伺服器直接帶著內建歌單，不用另外去讀網站的檔案（讀大檔案會讓空房間不能休息）
+    (ROOT / "server" / "gen" / "bank.js").write_text("export default " + json.dumps(json.dumps(bank, ensure_ascii=False, separators=(",", ":")), ensure_ascii=False) + ";\n", encoding="utf-8")
 for f in sorted(out.iterdir()):
     if f.is_file():
         print(f"{f.name:12} {f.stat().st_size:>8,} bytes")

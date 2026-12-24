@@ -2,6 +2,7 @@
 // 每位玩家只會收到自己的畫面。沒有人在線上就存檔休息，不佔額度；六小時沒人回來就整間刪掉
 import { DurableObject } from "cloudflare:workers";
 import makeRules from "./gen/rules.js";
+import BANK from "./gen/bank.js";
 import * as OpenCC from "opencc-js";
 import { lib } from "./library.js";
 import { pidOf, goodKey } from "./util.js";
@@ -13,6 +14,7 @@ export class GameRoom extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.host = null; this.views = {}; this.pads = {}; this.finds = {}; this.findN = 0; this.seen = {}; this.actN = 0; this.appleBad = 0; this.appleSkip = 0;
+    this.born = Date.now(); this.napMs = (env.TEST && JSON.parse(env.TEST).nap) || 180000;
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("p", "q"));
     ctx.blockConcurrencyWhile(async () => { this.info = (await ctx.storage.get("info")) || null; });
   }
@@ -80,7 +82,8 @@ export class GameRoom extends DurableObject {
 
   // ── 對外查資料 ──
   async net(u, o) {
-    if (u.startsWith("https://lib.internal/")) { const d = await lib(this.env).read(u.slice(21).replace(/\.json.*$/, "")); return Response.json(d); }
+    if (u.startsWith("https://lib.internal/")) { const d = await lib(this.env).read(u.slice(21).replace("?localhost/", "").replace(/\.json.*$/, "")); return Response.json(d); }
+    if (u === "bank.json") return new Response(BANK);
     if (!/^https?:/.test(u)) return this.env.ASSETS.fetch("https://assets.local/" + u.replace(/^\/+/, ""));
     const c = new AbortController(), t = setTimeout(() => c.abort(), 9000);
     try { return await fetch(u, { method: (o && o.method) || "GET", signal: c.signal, headers: { accept: "application/json, */*" } }); } finally { clearTimeout(t); }
@@ -279,7 +282,7 @@ export class GameRoom extends DurableObject {
     if (!this.sockets().length) return this.sleepSoon();
     const st = h.room.status;
     if (Date.now() - (this.lastAct || 0) > IDLE) { for (const w of this.sockets()) w.close(4010, "太久沒有動作"); return; }
-    if ((st === "lobby" || st === "ended") && !h.resolving && Date.now() - (this.touched || 0) > 180000) this.nap();
+    if ((st === "lobby" || st === "ended") && !h.resolving && Date.now() - (this.touched || 0) > this.napMs) this.nap();
   }
   nap() { clearInterval(this.pulse); this.pulse = null; }
   sleepSoon() {
@@ -309,6 +312,7 @@ export class GameRoom extends DurableObject {
   // 測試站專用（env.TEST）
   async test(what, src) {
     if (!this.env.TEST) throw new Error("沒有這個功能");
+    if (what === "born") return [this.born, !!this.pulse, !!(this.host && this.host.resolving), !!this.saveT, !!this.sleepT];
     const h = await this.load();
     if (what === "peek") {
       const all = { meta: this.info && { host: h && h.room.hostId, hb: Date.now() }, engine: this.engine || null, view: this.views, players: {}, canvas: this.pads, actions: null };

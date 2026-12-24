@@ -1,7 +1,7 @@
 // node serve.mjs <port> <static dir> <fake port> [think]
 import { Miniflare, Log, LogLevel } from "miniflare"; import { build } from "esbuild"; import fs from "node:fs"; import path from "node:path";
-const [port, dir, fake, extra] = process.argv.slice(2), R = path.resolve(import.meta.dirname, "../server");
-const o = await build({ entryPoints: [R + "/index.js"], bundle: true, format: "esm", write: false, external: ["cloudflare:workers"], target: "es2022", nodePaths: [path.resolve(import.meta.dirname, "../server/node_modules")], logLevel: "error" });
+const [port, dir, fake, extra] = process.argv.slice(2), R = process.env.SERVER || path.resolve(import.meta.dirname, "../server");
+const o = await build({ entryPoints: [R + "/index.js"], bundle: true, format: "esm", write: false, external: ["cloudflare:workers"], target: "es2022", nodePaths: [path.resolve(import.meta.dirname, "node_modules"), R + "/node_modules"], logLevel: "error" });
 const T = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".webp": "image/webp", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".txt": "text/plain", ".m4a": "audio/mp4", ".mp3": "audio/mpeg" };
 const F = "http://localhost:" + fake, B = "http://localhost:" + port;
 const cfg = Object.assign({ firebaseUrl: "https://lib.internal/?localhost", itunesBase: B + "/itunes", deezerBase: B + "/deezer", lrclibBase: "", think: 0.5, resolveGapMs: 200 }, JSON.parse(extra || "{}"));
