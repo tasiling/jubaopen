@@ -19,7 +19,7 @@
     clues13: { lists: ["clues"], css: "clues/" }, quacks: { lists: ["quacks"], css: "quacks/" }, splendor: { lists: ["splendor"], css: "splendor/" },
     letter: { lists: ["letter", "faces"], css: "letter/" }, fengsheng: { lists: ["fs"], css: "fs/" }, abraca: { css: "abraca/" }, brew: { css: "brew/" }, mystery: { lists: ["mystery"], css: "mystery/" }, cheaty: { lists: ["cheaty"], css: "cheaty/" },
     modernart: { lists: ["modernart"], css: "modernart/" }, // 現代藝術：肖像、頭像、圖示、框和背景；70 幅畫不在清單裡，出現在畫面上才載
-    masq: { lists: ["masq"], css: "masq/" }, azul: { lists: ["azulx"], css: "azulx/" }, evolution: { lists: ["evolution"], css: "evolution/" }, island: { lists: ["island"], css: "island/" }, // 化妝舞會：十二張面具人物照雜湊後的檔名一起載；字體和情書共用（畫面模組的 assets()）
+    masq: { lists: ["masq"], css: "masq/" }, azul: { lists: ["azulx"], css: "azulx/" }, evolution: { lists: ["evolution"], css: "evolution/" }, island: { lists: ["island"], css: "island/" }, pandemic: { lists: ["pandemic"], css: "pandemic/" }, // 化妝舞會：十二張面具人物照雜湊後的檔名一起載；字體和情書共用（畫面模組的 assets()）
     mjtw: { pics: MJPIC }, mjjp: { pics: MJPIC }, // 牌面和大字
     big2: {}, sevens: {}, fishing: {}, chinese: {}, holdem: {}, blackjack: {}, tenhalf: {}, // 撲克牌：清單由 src/pk/view.js 的 assets() 列
     halli: { pics: ["strawberry", "banana", "grape", "orange"] }, roach: { pics: ["cockroach", "snail", "fly", "frog", "scorpion", "bug", "bat", "spider"] }, // 水果和動物：翻牌前先載好
@@ -129,7 +129,8 @@
     clues13: function (P, me) { return P.step === "turn" && P.turn === me; },
     brew: function (P, me) { return !!(P.mustFollow || P.myAsk || (P.step === "lead" && P.round && P.round.leader === me)); },
     island: function (P, me) { return !(window.MK_VIEWS && MK_VIEWS.island && MK_VIEWS.island.playing()) && coop(P, me); }, // 還在一張一張翻淹水卡時先不提醒
-    pandemic: coop, mjtw: mj, mjjp: mj, blackjack: bank, tenhalf: bank,
+    pandemic: function (P, me) { return !(window.MK_VIEWS && MK_VIEWS.pandemic && MK_VIEWS.pandemic.playing()) && coop(P, me); }, // 抽牌、感染的過程播完才提醒
+    mjtw: mj, mjjp: mj, blackjack: bank, tenhalf: bank,
     dice: function (P, me) { return P.step === "bid" && P.turn === me; },
     muffin: function (P, me) { return P.step === "turn" && P.turn === me; },
     masq: function (P, me) { return P.step === "turn" && P.turn === me; },

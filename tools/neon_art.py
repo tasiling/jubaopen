@@ -1,8 +1,8 @@
-"""遊戲內畫面的圖：從設計圖切出麥克風、唱片、鈴、牌背、寶物、島上的地、按鈕，另外畫瘟疫危機的世界地圖。
-用法：python3 tools/neon_art.py <Game_UI 資料夾> <Scene_Studies 資料夾> <land-50m.json>（world-atlas 套件，公有領域的海岸線）"""
-import sys, json, re, pathlib
+"""遊戲內畫面的圖：從設計圖切出麥克風、唱片、鈴、牌背、寶物、島上的地、按鈕。
+用法：python3 tools/neon_art.py <Game_UI 資料夾> <Scene_Studies 資料夾>"""
+import sys, pathlib
 import numpy as np, cv2
-UI, SC, LAND = map(pathlib.Path, sys.argv[1:4])
+UI, SC = map(pathlib.Path, sys.argv[1:3])
 ROOT = pathlib.Path(__file__).resolve().parent.parent; OUT = ROOT / "src/neon/img"; OUT.mkdir(parents=True, exist_ok=True)
 rd = lambda f: cv2.imread(str(f), cv2.IMREAD_COLOR)
 def save(n, im, q=84): cv2.imwrite(str(OUT / (n + ".webp")), im, [cv2.IMWRITE_WEBP_QUALITY, q]); print(n, im.shape, (OUT / (n + ".webp")).stat().st_size)
@@ -45,42 +45,3 @@ cv2.imwrite(str(OUT / "panel.webp"), pn, [cv2.IMWRITE_WEBP_QUALITY, 86])
 # 電腦版的背景：酒吧，模糊壓暗
 s = cv2.resize(rd(SC / "Study_15.png")[45:300, 200:1390], (960, 600), interpolation=cv2.INTER_AREA); s = cv2.GaussianBlur(s, (0, 0), 16).astype(np.float32); yy, xx = np.mgrid[0:600, 0:960]; vg = np.clip(1.12 - (((xx - 480) / 620) ** 2 + ((yy - 270) / 430) ** 2) * .62, .3, 1)[..., None]
 save("room", np.clip(s * .62 * vg, 0, 255).astype(np.uint8), 72)
-
-# ── 瘟疫危機的世界地圖：海岸線照經緯度，再彎到遊戲城市的座標 ──
-src = (ROOT / "src/pandemic.js").read_text(encoding="utf-8"); city = {k: (int(x), int(y)) for k, x, y in re.findall(r'(\w+): \["[^"]+", "[BYKR]", (\d+), (\d+)', src)}
-geo = dict(sf=(-122, 38), chicago=(-88, 42), montreal=(-73, 45), newyork=(-74, 40), washington=(-77, 39), atlanta=(-84, 34), london=(0, 51), madrid=(-4, 40), paris=(2, 49), essen=(7, 51), milan=(9, 45), stpetersburg=(30, 60), la=(-118, 34), mexico=(-99, 19), miami=(-80, 26), bogota=(-74, 5), lima=(-77, -12), santiago=(-71, -33), buenosaires=(-58, -35), saopaulo=(-47, -23), lagos=(3, 6), kinshasa=(15, -4), johannesburg=(28, -26), khartoum=(32, 15), algiers=(3, 37), cairo=(31, 30), istanbul=(29, 41), moscow=(38, 56), baghdad=(44, 33), riyadh=(47, 25), tehran=(51, 36), karachi=(67, 25), delhi=(77, 29), mumbai=(73, 19), chennai=(80, 13), kolkata=(88, 23), beijing=(116, 40), seoul=(127, 37), tokyo=(140, 36), shanghai=(121, 31), hongkong=(114, 22), taipei=(121, 25), osaka=(135, 35), bangkok=(100, 14), manila=(121, 15), hcmc=(107, 11), jakarta=(107, -6), sydney=(151, -34))
-ks = list(city); A = np.array([geo[k] for k in ks], float); B = np.array([city[k] for k in ks], float)
-# 邊界的錨點，避免外圍被拉歪
-ext = [((-168, 66), (-40, 40)), ((-168, 72), (-40, 10)), ((-100, 75), (150, 0)), ((-40, 78), (400, -30)), ((-52, 60), (395, 62)), ((20, 72), (640, 18)), ((60, 72), (800, 20)), ((100, 76), (960, 10)), ((140, 73), (1110, 20)), ((180, 68), (1235, 45)), ((160, 60), (1190, 85)), ((-70, -54), (255, 625)), ((20, -36), (600, 545)), ((178, -40), (1255, 545)), ((115, -34), (1000, 520)), ((130, -12), (1075, 445)), ((49, -19), (725, 470)), ((-35, -8), (445, 410)), ((51, 12), (745, 350)), ((-17, 15), (440, 320)), ((-22, 65), (430, 60)), ((-135, 58), (20, 85))]
-A = np.vstack([A] + [np.array([e[0]], float) for e in ext]); B = np.vstack([B] + [np.array([e[1]], float) for e in ext])
-def U(r2): return np.where(r2 > 0, r2 * np.log(r2 + 1e-9), 0)
-SCL = 100.; X = A / SCL; n = len(X); K = U(((X[:, None] - X[None]) ** 2).sum(2)) + np.eye(n) * 6e-3; P = np.hstack([np.ones((n, 1)), X]); M = np.block([[K, P], [P.T, np.zeros((3, 3))]]); W = np.linalg.solve(M, np.vstack([B, np.zeros((3, 2))]))
-def warp(ll): x = ll / SCL; return U(((x[:, None] - X[None]) ** 2).sum(2)) @ W[:n] + np.hstack([np.ones((len(x), 1)), x]) @ W[n:]
-T = json.load(open(LAND)); sc, tr = T["transform"]["scale"], T["transform"]["translate"]; arcs = []
-for a in T["arcs"]: c = np.cumsum(np.array(a, float), 0); arcs.append(c * sc + tr)
-def ring(ids): return np.vstack([arcs[i][: -1] if i >= 0 else arcs[~i][::-1][:-1] for i in ids])
-polys = [g for G in T["objects"]["land"]["geometries"] for g in (G["arcs"] if G["type"] == "MultiPolygon" else [G["arcs"]])]
-Z = 2; W0, H0 = 1210 * Z, 560 * Z; mask = np.zeros((H0, W0), np.uint8)
-for pg in polys:
-    rr = ring(pg[0])
-    if rr[:, 1].max() < -60: continue
-    rs_ = [ring(q) for q in pg]
-    for q in rs_: q[:, 0] = np.degrees(np.unwrap(np.radians(q[:, 0])))  # 跨過 180 度的（西伯利亞東端）接成連續的
-    for sh in (0, 360, -360):
-        if all(q[:, 0].max() + sh < -185 or q[:, 0].min() + sh > 200 for q in rs_): continue
-        if sh and not (-215 < rs_[0][:, 0].mean() + sh < 215): continue
-        cv2.fillPoly(mask, [(warp(q + [sh, 0]) * Z * 16).astype(np.int32) for q in rs_], 255, cv2.LINE_AA, 4)
-def noise(seed, *oct):
-    r = np.random.RandomState(seed); o = np.zeros((H0, W0), np.float32)
-    for f, am in oct: o += cv2.resize(r.rand(int(H0 / f) + 2, int(W0 / f) + 2).astype(np.float32) - .5, (W0, H0), interpolation=cv2.INTER_CUBIC) * am
-    return o
-n1, n2 = noise(1, (220, 1), (90, .6), (34, .35), (12, .22)), noise(7, (160, .8), (50, .6), (18, .4), (7, .3)); y = np.linspace(0, 1, H0)[:, None]
-dry = np.clip(np.exp(-((y - .5) / .12) ** 2) * .9 + n1 * .9, 0, 1); cold = np.clip((.16 - y) / .16, 0, 1)
-col = lambda *c: np.array(c[::-1], np.float32)
-land = col(38, 74, 46) * (1 - dry[..., None]) + col(122, 100, 58) * dry[..., None]; land = land * (1 - cold[..., None] * .55) + col(120, 134, 130) * cold[..., None] * .55
-gx = cv2.Sobel(cv2.GaussianBlur(n2, (0, 0), 2), cv2.CV_32F, 1, 1, ksize=5); land = land * (1 + np.clip(gx * .05, -.35, .35))[..., None] + n2[..., None] * 12
-ms = mask.astype(np.float32) / 255; near = cv2.GaussianBlur(ms, (0, 0), 16)
-sea = col(6, 26, 48)[None, None] + near[..., None] * col(10, 40, 58) + n1[..., None] * 7 + (noise(3, (26, .5), (9, .4)))[..., None] * 5
-edge = np.clip(cv2.GaussianBlur(ms, (0, 0), 1.6) - cv2.erode(ms, np.ones((3, 3))) * .98, 0, 1)
-im = sea * (1 - ms[..., None]) + land * ms[..., None] * .86; im = im + edge[..., None] * col(110, 140, 110) * .55
-save("map", np.clip(im, 0, 255).astype(np.uint8), 58)
