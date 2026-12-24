@@ -201,3 +201,8 @@ body.bw-on { background: #171210 url(brew/img/wood.webp) 0 0 / 304px; } body.bw-
 @media (prefers-reduced-motion: reduce) { .bwx *, .bwx *::before, .bwx *::after { animation: none !important; transition: none !important; } }
 /* 玩家頭像（主介面選的）：填滿原本的頭像框；結算時得勝者用大頭像 */
 .bw-ava.av0 i { background-size: cover; background-position: center; } .bw-wface { display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 10px; } .bw-wface .bw-ava { --s: min(150px, 100%); width: 100%; height: auto; aspect-ratio: 1; } .bw-wface b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 900 20px/1.4 var(--font-title); color: var(--color-ivory); }
+/* 榮譽榜的獲勝者：八位玩家人物的半身像放進大張牌框，圖是 3:4 整張（臉和手上的東西都在）；和大圓形頭像並排時底部對齊，名字在同一條線上 */
+.bw-card.pl .art { aspect-ratio: 3 / 4; } .bw-card.pl .art img { object-position: 50% 0; } .bw-win { align-items: flex-end; }
+/* 半身像比角色牌高：人多、畫面矮時把牌縮小（--rows 是名次的列數，每列約 67px；牌框和名牌另外約 27px），榮譽榜才能一頁看完；最小 96px */
+.bw-win { --ww: 168px; } .bw-win.n2 { --ww: 136px; } .bw-win.n3 { --ww: 104px; } .tight .bw-win { --ww: 124px; } .tight .bw-win.n2 { --ww: 112px; } .tight .bw-win.n3 { --ww: 98px; }
+.bw-win .w.pc { width: min(var(--ww), max(96px, calc((var(--bwh, 100vh) - 296px - var(--rows, 3) * 67px) * .75))); }

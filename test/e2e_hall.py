@@ -27,8 +27,16 @@ with sync_playwright() as pw:
     # 首頁和選頭像
     a = page()
     check(a.evaluate("MK_AV.ok(localStorage.mk_av)"), "第一次來就有一個隨機頭像，而且記住了")
-    a.click(".hl-chg"); check(a.locator(".hl-avs button").count() == 73, "選頭像：73 個玩家頭像")
-    check(a.locator(".hl-chips button").count() == 10, "選頭像：全部加上九款遊戲的分類")
+    a.click(".hl-chg"); check(a.locator(".hl-avs button").count() == 81, "選頭像：81 個玩家頭像")
+    check(a.locator(".hl-chips button").count() == 11, "選頭像：全部加上十款遊戲的分類")
+    # 魔女的佳釀：分類列最後一個，手機上左右滑得到；點下去只有八位人物
+    chip = a.locator('.hl-chips [data-v=brew]'); check(chip.inner_text().strip() == "魔女的佳釀" and a.evaluate("() => { const c = document.querySelector('.hl-chips'); return c.lastElementChild.dataset.v === 'brew' && c.scrollWidth > c.clientWidth; }"), "分類：魔女的佳釀在分類列最後面，分類列可以左右滑")
+    a.evaluate("() => { const c = document.querySelector('.hl-chips'); c.scrollLeft = c.scrollWidth; }"); a.wait_for_timeout(150)
+    check(a.evaluate("() => { const c = document.querySelector('.hl-chips').getBoundingClientRect(), b = document.querySelector('.hl-chips [data-v=brew]').getBoundingClientRect(); return b.left >= c.left - 1 && b.right <= c.right + 1; }"), "分類：滑到最右邊，魔女的佳釀整顆按鈕都看得到")
+    chip.click(); brs = [x.get_attribute("data-v") for x in a.locator(".hl-avs button").all()]
+    check(brs == ["br-%d" % k for k in range(8)] and all("hall/av/br-" in x.get_attribute("src") for x in a.locator(".hl-avs img").all()), "分類：魔女的佳釀只顯示八位人物 " + str(brs))
+    check(a.evaluate("() => [...document.querySelectorAll('.hl-avs img')].every(i => i.complete && i.naturalWidth === 240)"), "分類：八位人物的頭像都載得到（240×240）")
+    a.click('.hl-chips [data-v=all]')
     a.click('.hl-chips [data-v=quacks]'); check(a.locator(".hl-avs button").count() == 6, "分類：古堡庸醫六個")
     a.click('.hl-avs [data-v=qk-owl]'); check("qk-owl" in a.locator(".hl-big .f").get_attribute("src"), "點一下先放大看"); a.click(".hl-pf .hl-red")
     check(a.locator(".hl-pick").count() == 0 and "qk-owl" in a.locator(".hl-mine .f").get_attribute("src") and a.evaluate("localStorage.mk_av") == "qk-owl", "使用這個頭像：首頁換掉，下次打開還在")
@@ -73,8 +81,19 @@ with sync_playwright() as pw:
     # 移除玩家
     h, g = (b, c) if b.locator("[data-a=start]").count() else (c, b); h.click(".list-pl:not(.me)"); h.click(".hl-menu [data-a=kick]"); check(until(lambda: g.locator(".hl-home").count() == 1) and h.locator(".list-pl").count() == 1, "移除玩家：他回到首頁")
     d = page(url="/?room=0001"); d.fill("#name", "路人"); d.click(".hl-door .hl-red"); check(until(lambda: "找不到這個房間" in d.inner_text("#toast")) and until(lambda: d.locator("#room").is_visible()), "邀請的房間不在了：說明原因，並可以改填房號")
-    # 八個人：手機放得下，全部頭像都不同
+    # 魔女的佳釀的八位人物：選好進房間，大家看得到、重新整理不變；兩個人選同一位，後來的人換成另一位
     for p in (a, b, c, d): p.close()
+    x = page(); x.click(".hl-chg"); x.click('.hl-chips [data-v=brew]'); x.click('.hl-avs [data-v=br-5]'); x.click(".hl-pf .hl-red")
+    check(x.evaluate("localStorage.mk_av") == "br-5" and "br-5" in x.locator(".hl-mine .f").get_attribute("src"), "選了魔女的佳釀的頭像（br-5），首頁換掉")
+    x.fill("#name", "鴉"); x.click("[data-a=create]"); x.wait_for_selector(".lobby-code"); code = x.inner_text(".lobby-code").strip()
+    y = page("br-5"); y.fill("#name", "蜂"); y.fill("#room", code); y.click("[data-a=join]"); y.wait_for_selector(".lobby-code")
+    check(until(lambda: x.locator(".list-pl").count() == 2), "第二個人加入")
+    yv = av(y, "蜂"); check(av(x, "鴉") == "br-5" and av(y, "鴉") == "br-5", "選了 br 頭像進房間，大家都看得到")
+    check(yv != "br-5" and yv.startswith("br-") and av(x, "蜂") == yv, "兩個人選同一個 br 頭像：後來的人換成魔女的佳釀的另一位（%s），大家看到的一樣" % yv)
+    x.reload(); x.wait_for_selector(".lobby-code"); check(until(lambda: av(x, "鴉") == "br-5" and av(x, "蜂") == yv), "重新整理後，兩個人的 br 頭像都不變")
+    y.reload(); y.wait_for_selector(".lobby-code"); check(until(lambda: av(y, "蜂") == yv and av(y, "鴉") == "br-5"), "後來的人重新整理，頭像也不變")
+    for p in (x, y): p.close()
+    # 八個人：手機放得下，全部頭像都不同
     ps = [page("ab-0") for _ in range(8)]; ps[0].fill("#name", "玩家1"); ps[0].click("[data-a=create]"); ps[0].wait_for_selector(".lobby-code"); code = ps[0].inner_text(".lobby-code").strip()
     for i, p in enumerate(ps[1:]): p.fill("#name", ["WWWWWWWWWWWW", "十二個字的暱稱看看會不會", "玩家4", "玩家5", "玩家6", "玩家7", "玩家8"][i]); p.fill("#room", code); p.click("[data-a=join]"); p.wait_for_selector(".lobby-code")
     until(lambda: ps[0].locator(".list-pl").count() == 8); av8 = ps[0].evaluate("() => MK_UI.S().players.map(p => p.av)"); check(len(set(av8)) == 8, "八個人都想要同一個頭像：分到八個不同的 " + str(av8))

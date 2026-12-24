@@ -2,7 +2,7 @@
 // 開場 intro、挑角色 pick、帶頭出牌 lead、搶角色 grab（follow／別人選擇時）、選擇 choose（ask）、一輪結束 pause、榮譽榜 end
 (function () {
   var U = null, B = window.MK_BREW, A = window.MK_BREW_ASSETS, V = (window.MK_VIEWS = window.MK_VIEWS || {});
-  var sheet = "", sent = "", sentV = "", key = "", loaded = false;
+  var sheet = "", sent = "", sentV = "", key = "", loaded = false, preP = "";
   var sel = [], selSet = 0, look = "", lead = "", cnt = { r: 0, w: 0, g: 0 }, pickOne = ""; // 還沒送出的選擇，只留在自己的手機上
   var ING = ["r", "w", "g"], POTS = [["copper", "pot-copper"], ["iron", "pot-iron"], ["silver", "pot-silver"]], PIC = { copper: "pot-copper", iron: "pot-iron", silver: "pot-silver", gold: "chest", ing: "cabinet" };
   var cols = 4; try { cols = localStorage.getItem("mk_brew_cols") === "3" ? 3 : 4; } catch (e) {}
@@ -10,10 +10,19 @@
   function S() { return U.S(); }
   function N(id) { return U.N(id); }
   function ply(id) { return S().players.filter(function (p) { return p.id === id; })[0] || {}; }
-  // 玩家頭像：依座位固定，用五位已有插畫的角色，只是代表玩家，和手上的角色牌無關
-  var FACES = ["snake", "alch", "witch", "cutpurse", "warlock"];
-  function faceKey(id) { var i = 0; S().players.forEach(function (p, j) { if (p.id === id) i = j; }); return FACES[i % 5]; }
-  function face(id, size) { var u = MK_AV.src(id); return u ? '<span class="bw-ava av0"' + (size ? ' style="--s:' + size + 'px"' : "") + '><i style="background-image:url(' + u + ')"></i></span>' : B.avatar(faceKey(id), size); }
+  // 玩家頭像：和其他遊戲一樣用玩家自己在主介面選的頭像（MK_AV），同一間房不重複、每個人的畫面都一樣
+  // 選了這款遊戲的八位人物（br-0～br-7）用 brew/img 裡比較大的圖；選了別款遊戲的頭像照樣顯示（"@代號"）；
+  // 沒有頭像資料的人，從八位裡挑沒有人用的：用這一局的代號打散，照玩家順序分配，同一局不重複。八位只代表玩家，和手上的角色牌無關
+  var FACES = ["0", "1", "2", "3", "4", "5", "6", "7"];
+  function faces() {
+    var s = S(), g = "br" + (s.gid || ""), h = 7, i, L = [0, 1, 2, 3, 4, 5, 6, 7];
+    for (i = 0; i < g.length; i++) h = (h * 33 + g.charCodeAt(i)) % 1000003;
+    for (i = 7; i > 0; i--) { h = (h * 1103 + 12345) % 1000003; var j = h % (i + 1), t = L[i]; L[i] = L[j]; L[j] = t; }
+    return MK_AV.cast(s.players.map(function (p) { return p.id; }), FACES, function (p, k) { return L[k % 8]; }, { br: 0 });
+  }
+  function faceKey(id) { var f = faces()[id]; if (f) return f; var n = 0; String(id).split("").forEach(function (c) { n = (n * 31 + c.charCodeAt(0)) % 9973; }); return FACES[n % 8]; } // 已經不在房間裡的人也有一張
+  function faceUrl(f) { return f.charAt(0) === "@" ? MK_AV.url(f.slice(1)) : A.player(f, "f"); }
+  function face(id, size) { return '<span class="bw-ava av0"' + (size ? ' style="--s:' + size + 'px"' : "") + '><i style="background-image:url(' + faceUrl(faceKey(id)) + ')"></i></span>'; }
 
   // 按鈕上的短說明（規則和 party.js 的 WB_ROLES 一致，只是寫得比較短）
   var SHORT = {
@@ -229,7 +238,8 @@
     var rank = P.result ? P.result.rank : P.order.slice().sort(function (a, b) { return P.players[b].pts - P.players[a].pts || left(b) - left(a); });
     var win = P.result ? P.result.winners : rank.filter(function (id) { return P.players[id].pts === P.players[rank[0]].pts && left(id) === left(rank[0]); });
     var top = P.players[win[0]].pts, broke = rank.some(function (id) { return win.indexOf(id) < 0 && P.players[id].pts === top; });
-    var h = '<div class="bw-win n' + Math.min(win.length, 3) + '">' + deco() + win.map(function (id) { return '<div class="w"><img class="cr" src="' + A.url("crown") + '" alt="">' + (MK_AV.of(id) ? '<div class="bw-wface">' + face(id) + "<b>" + N(id) + "</b></div>" : B.card(faceKey(id), { mode: "hero", state: "got", label: N(id) })) + "</div>"; }).join("") + '<p class="sc">' + (win.length > 1 ? "平手" : "獲勝者") + "<b>" + top + "<small>分</small></b></p></div>";
+    // 獲勝者：八位人物之一，半身像放進大張牌框、名牌寫名字；選了別款遊戲頭像的人，維持大圓形頭像
+    var h = '<div class="bw-win n' + Math.min(win.length, 3) + '" style="--rows:' + rank.length + '">' + deco() + win.map(function (id) { var f = faceKey(id); return '<div class="w' + (f.charAt(0) === "@" ? " rd" : " pc") + '"><img class="cr" src="' + A.url("crown") + '" alt="">' + (f.charAt(0) === "@" ? '<div class="bw-wface">' + face(id) + "<b>" + N(id) + "</b></div>" : B.player(f, N(id))) + "</div>"; }).join("") + '<p class="sc">' + (win.length > 1 ? "平手" : "獲勝者") + "<b>" + top + "<small>分</small></b></p></div>";
     h += '<div class="bw-paper"><ol>' + rank.map(function (id, i) {
       var p = P.players[id], c = {}, rvn = 0, no = rank.filter(function (x) { return P.players[x].pts > p.pts || (P.players[x].pts === p.pts && left(x) > left(id)); }).length + 1; p.cards.forEach(function (x) { c[x.t] = c[x.t] || [0, 0]; c[x.t][0]++; c[x.t][1] += x.pts; if (x.raven) rvn++; });
       return "<li" + (win.indexOf(id) >= 0 ? ' class="win"' : "") + '><i class="no">' + no + "</i>" + face(id, 40) + '<span class="nm">' + N(id) + (id === s.me ? "<small>你</small>" : "") + (rvn ? '<small class="r" aria-label="烏鴉 ' + rvn + ' 隻"><i class="rv"></i>×' + rvn + "</small>" : "") + '</span><b class="pt">' + p.pts + ' 分</b><span class="src">' + ["copper", "iron", "silver", "gold", "ing"].filter(function (x) { return c[x]; }).map(function (x) { return '<span><img src="' + A.url(PIC[x]) + '" alt="' + P.stackNames[x] + c[x][0] + ' 張">' + c[x][1] + "</span>"; }).join("") + (p.res.vial ? '<span><img src="' + A.url("res-vial") + '" alt="試管">' + p.res.vial + "</span>" : "") + (p.pts ? "" : "<span>未得分</span>") + "</span></li>";
@@ -314,10 +324,14 @@
     assets: function () {
       var l = FIRST.concat(Object.keys(A.res).map(function (k) { return A.res[k][0]; })).map(A.url);
       Object.keys(A.roles).forEach(function (k) { var s = A.role(k, "s"), b = A.role(k, "l"); if (s) l.push(s); if (b && b !== s) l.push(b); });
+      try { U = window.MK_UI; var F = faces(); Object.keys(F).forEach(function (id) { l.push(faceUrl(F[id])); }); } catch (e) {} // 這一局每個人的頭像
       return l;
     },
     view: function (P) {
       U = window.MK_UI; load();
+      if (P.ravens >= 4 && preP !== S().gid) { // 最後一回合：先載好榮譽榜要用的半身像
+        preP = S().gid; var F = faces(); Object.keys(F).forEach(function (id) { if (F[id].charAt(0) !== "@") new Image().src = A.player(F[id], "p"); });
+      }
       var R0 = P.round, M = P.myAsk, mine = P.mustFollow || M || (P.step === "lead" && R0.leader === S().me), nk = [S().gid, S().status, P.set, P.step, P.hand.length, R0 ? R0.role + R0.table.length + R0.leader : "", M ? M.kind + M.mode : "", mine ? 1 : 0, P.picked ? 1 : 0].join("|");
       if (nk !== key) {
         // 輪到自己、或換到新階段時收起抽屜，按鈕和結果才不會被蓋住

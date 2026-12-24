@@ -60,6 +60,11 @@
         '<span class="plate">' + (m === "hero" ? orn(r.fam, "l") + orn(r.fam, "r") : "") + (m === "hand" || o.label ? "" : glyph(r.fam)) + "<b>" + nm + '</b></span></span><i class="fr"></i>' +
         (st === "sel" ? '<i class="seal" aria-label="已選">' + (o.order || "✓") + "</i>" : "") + (STAMP[st] ? '<i class="stamp">' + STAMP[st] + "</i>" : "") + (BAND[st] ? '<i class="band' + (st === "gave" ? " y" : "") + '">' + BAND[st] + "</i>" : "") + (st === "hold" ? '<img class="crown" src="' + A.url("crown") + '" alt="目前持有">' : "") + "</" + T + ">";
     },
+    // 玩家人物（八位之一）的半身像放進大張牌框，名牌寫玩家名字（name 已跳脫）。榮譽榜的獲勝者用；樣式和角色大牌一樣，只是圖是 3:4 整張
+    player: function (i, name) {
+      var P = A.players[i], n = String(name).replace(/&[a-z#0-9]+;/g, "x");
+      return '<div class="bw-card m-hero pl s-got f-' + P.fam + (n.length > 5 ? " long xl" : n.length > 3 ? " long" : n.length > 2 ? " mid" : "") + '"><span class="in"><span class="art"><img src="' + A.player(i, "p") + '" alt="' + esc(P.alt) + '"></span><span class="plate"><b>' + name + '</b></span></span><i class="fr"></i></div>';
+    },
     ability: function (full, fav) { return '<span class="bw-ab"><i>搶</i><span>' + esc(full) + '</span></span><span class="bw-ab y"><i>讓</i><span>' + esc(fav) + "</span></span>"; },
     full: function (k, ab, o) { o = o || {}; var r = A.roles[k], T = o.attrs ? "button" : "div"; return "<" + T + " " + (o.attrs || "") + ' class="bw-full f-' + r.fam + '">' + B.card(k, { mode: "pic", state: o.state }) + "<span><h3>" + r.n + "<small>" + A.fam[r.fam].n + (o.note ? "・" + o.note : "") + "</small></h3>" + B.ability(ab[0], ab[1]) + "</span></" + T + ">"; },
     preview: function (k, ab) { var r = A.roles[k]; return '<div class="bw-sheet f-' + r.fam + '"><div class="pv">' + B.card(k, { mode: "view", state: "can" }) + '<div><div class="kin">' + A.fam[r.fam].n + "</div><h3>" + r.n + "</h3>" + B.ability(ab[0], ab[1]) + "</div></div></div>"; },

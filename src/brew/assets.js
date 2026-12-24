@@ -24,6 +24,18 @@
     green:  { n: "取得材料", c: "#64866A" }, gold: { n: "交換資源", c: "#C28B45" }, blue: { n: "購買鍋子", c: "#386B80" },
     red:    { n: "收取資源", c: "#984B48" }, purple: { n: "施放魔咒", c: "#795784" },
   };
+  // 八位玩家人物（主介面的頭像 br-0～br-7，tools/brew_faces.py 從人物圖切出來）：f0～f7 圓形頭像、p0～p7 榮譽榜的半身像
+  // 只代表玩家，不是角色牌，不要放進 ROLES。fam：半身像放進大張牌框時，名牌用哪一種顏色
+  var PV = "b41d0cfe", PLAYERS = [
+    { n: "女鍋匠",     fam: "blue",   alt: "短捲髮、戴金耳環的女鍋匠，一手拿小鐵鎚，一手提著銅鍋" },
+    { n: "男吟遊詩人", fam: "green",  alt: "戴羽毛貝雷帽、綁黑色低馬尾的吟遊詩人，抱著魯特琴" },
+    { n: "女抄寫員",   fam: "purple", alt: "黑色齊瀏海鮑伯頭的抄寫員，抱著一本厚書" },
+    { n: "男廚師",     fam: "red",    alt: "包白色頭巾、大笑的廚師，拿著大湯勺" },
+    { n: "女養蜂人",   fam: "gold",   alt: "戴網紗草帽的金髮養蜂人，捧著蜂蜜罐" },
+    { n: "男馴鴉人",   fam: "gold",   alt: "深棕亂捲髮的馴鴉人，肩上停著一隻烏鴉" },
+    { n: "女劍士",     fam: "blue",   alt: "綁髮髻、穿鎖子甲和藍綠色披風的劍士，手按劍柄" },
+    { n: "男雜耍藝人", fam: "purple", alt: "淺金捲髮、穿格紋上衣的雜耍藝人，拋著三顆彩球" },
+  ];
   // 五種資源：形狀都不同（水滴、三角瓶、圓瓶、金條、試管），不靠顏色也分得出來
   var RES = { r: ["res-r", "狼血"], w: ["res-w", "蛇毒"], g: ["res-g", "藥草汁"], gold: ["res-gold", "金塊"], vial: ["res-vial", "試管"] };
   function url(f) { return BASE + f + ".webp?v=" + V; }
@@ -31,6 +43,9 @@
     base: function (b, v) { BASE = b; if (v) V = v; }, url: url, roles: ROLES, fam: FAM, res: RES,
     // size："s" 小卡與頭像、"l" 大牌。只有一種尺寸的圖，兩邊都用同一張
     role: function (k, size) { var r = ROLES[k]; return !r || r.status === "missing" ? "" : url("role-" + r.art + (r.hi && size !== "l" ? "-s" : "")); },
+    players: PLAYERS,
+    // 玩家人物的圖：size "f" 頭像、"p" 半身像。網址帶內容雜湊 PV（切圖時自動更新）
+    player: function (i, size) { return BASE + (size === "p" ? "p" : "f") + i + ".webp?v=" + PV; },
     missing: function () { return Object.keys(ROLES).filter(function (k) { return ROLES[k].status !== "final"; }); },
     // 進遊戲時先載小圖；大圖等角色被打出來才載
     preload: function (list) { list.forEach(function (f) { var i = new Image(); i.src = url(f); }); },
