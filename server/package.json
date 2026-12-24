@@ -1,0 +1,8 @@
+{
+  "name": "jubaopen-server",
+  "private": true,
+  "type": "module",
+  "scripts": { "deploy": "wrangler deploy" },
+  "dependencies": { "opencc-js": "1.0.5" },
+  "devDependencies": { "wrangler": "4.177.0" }
+}

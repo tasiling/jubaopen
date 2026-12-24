@@ -46,6 +46,7 @@ var MKNet = (function () {
   MKNet.prototype.enter = function (code, me) {
     var self = this;
     this.leave();
+    if (!/^\d{6}$/.test(code)) { var e = new Error("找不到這個房間，請確認房號"); e.gone = true; return Promise.reject(e); }
     this.room = code; this.me = me; this.dead = false; this.tries = 0; this.paused = false; this.lastView = null;
     return new Promise(function (ok, no) { self.first = { ok: ok, no: no }; self.open(); });
   };
@@ -130,8 +131,8 @@ var MKNet = (function () {
     setTimeout(function () { if (ws === self.ws && self.heard < t) self.open(); }, 2500);
   };
   MKNet.prototype.tick = function () {
-    if (this.dead || !this.ws || this.ws.readyState !== 1 || (typeof document !== "undefined" && document.hidden)) return;
-    if (Date.now() - this.heard > 15000) this.check();
+    // 每十秒報到一次：伺服器靠這個知道手機還醒著（鎖屏時連線不一定會斷）
+    if (!this.dead && this.ws && this.ws.readyState === 1) this.check();
   };
   MKNet.prototype.raw = function (m) {
     if (this.ws && this.ready1 && this.ws.readyState === 1) { this.ws.send(JSON.stringify(m)); return true; }

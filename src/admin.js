@@ -6,7 +6,9 @@
     if (t && window.MK_LOGO) { t.className = "adm-brand"; t.innerHTML = MK_LOGO.mini() + '<span class="adm-sub">曲庫管理</span>'; }
   })();
   var CFG = window.MK_CONFIG || {};
-  var fb = new FB(CFG.firebaseUrl, CFG.apiKey);
+  // 伺服器版：歌曲資料在自己的伺服器（server/library.js），登入還是用 Firebase
+  var fb = new FB(CFG.server ? location.href.replace(/[?#].*$/, "").replace(/[^\/]*$/, "") + "db" : CFG.firebaseUrl, CFG.apiKey);
+  if (CFG.server) $("rulesBtn").textContent = "管理員代號";
   var auth = null, songs = [], editing = null, picked = null, refreshTimer = null;
   var DIFF = { 1: "簡單", 2: "中等", 3: "困難" };
   var audio = new Audio();
@@ -41,6 +43,11 @@
     var box = $("rulesBox");
     if (box.style.display === "block") { box.style.display = "none"; return; }
     var uid = auth ? auth.uid : "你的UID";
+    if (CFG.server) {
+      box.innerHTML = '<p class="muted">這是你的管理員代號，要設定在 Cloudflare 的 ADMIN_UID，只有這個帳號能改曲庫。代號不是密碼，給別人看到也不能登入。</p><p><code id="uidText"></code></p>';
+      $("uidText").textContent = uid; box.style.display = "block";
+      return;
+    }
     var rules = MK_DB_RULES(uid); // src/dbrules.js
     var text = JSON.stringify(rules, null, 2);
     box.innerHTML = '<p class="muted">按「複製規則」，到 Firebase 主控台 → Realtime Database → 規則，把原本的內容全部刪掉、貼上，然後按「發布」。你的 UID 已經填好了。</p><div class="row"><button class="primary small" id="copyRules">複製規則</button><span class="muted" id="copyState"></span></div><pre>' + esc(text) + "</pre>";

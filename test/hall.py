@@ -32,3 +32,13 @@ def _loc_click(self, **kw):
     if n: self.page.evaluate(OPEN, n)
     return _lc(self, **kw)
 Page.click, Locator.click = _page_click, _loc_click
+
+# 伺服器版：MK_TEST_ROOM 的函式是送到伺服器上執行的，外層傳進來的參數要一起送過去
+_ev = Page.evaluate
+def _page_ev(self, expr, arg=None):
+    m = re.match(r"\s*(?:\((.*?)\)|(\w+))\s*=>", expr, re.S) if arg is not None and "MK_TEST_ROOM" in expr else None
+    if not m: return _ev(self, expr, arg)
+    _ev(self, "a => { window.MK_TEST_ARG = a; }", {"p": m.group(1) or m.group(2), "v": arg})
+    try: return _ev(self, expr, arg)
+    finally: _ev(self, "() => { window.MK_TEST_ARG = null; }")
+Page.evaluate = _page_ev

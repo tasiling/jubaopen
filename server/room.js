@@ -119,6 +119,8 @@ export class GameRoom extends DurableObject {
     ws.serializeAttachment({ pid: "", at: Date.now() });
     return new Response(null, { status: 101, webSocket: pair[0] });
   }
+  // 這條連線最後一次有動靜的時間
+  sign(ws) { const t = this.ctx.getWebSocketAutoResponseTimestamp(ws); return Math.max(t ? t.getTime() : 0, ws.mkAt || 0, tag(ws).at || 0); }
   // 每條連線的速度限制：一秒補 25 次，最多累積 80 次；塞太多就斷線
   slow(ws, a, size) {
     const now = Date.now(), b = (ws.mkB = ws.mkB || { n: 80, at: now, over: 0 });
@@ -132,6 +134,7 @@ export class GameRoom extends DurableObject {
   async webSocketMessage(ws, msg) {
     const a = tag(ws);
     if (typeof msg !== "string") return ws.close(1003);
+    ws.mkAt = Date.now();
     let m;
     const finding = a.pid && msg.startsWith('{"t":"found"');
     if (msg.length > (finding ? 300000 : MAX_MSG)) return ws.close(1009, "資料太大");
@@ -245,7 +248,11 @@ export class GameRoom extends DurableObject {
     const h = this.host;
     if (!h || h.stopped) return;
     const now = Date.now(), room = h.room;
-    for (const w of this.sockets()) this.seen[tag(w).pid] = now;
+    for (const w of this.sockets()) {
+      const id = tag(w).pid, s = this.sign(w);
+      if (now - s < 25000) this.seen[id] = now; // 每十秒會報到一次；鎖屏的手機連線還掛著，但不會報到
+      else if (now - s > 90000) w.close(4011, "很久沒有回應");
+    }
     h.seen = {};
     for (const id in this.seen) h.seen[id] = { seen: this.seen[id], joined: this.info.joined[id] || 0 };
     const on = (p) => p && !p.left && now - (this.seen[p.id] || 0) < 25000;
@@ -272,7 +279,7 @@ export class GameRoom extends DurableObject {
     if (!this.sockets().length) return this.sleepSoon();
     const st = h.room.status;
     if (Date.now() - (this.lastAct || 0) > IDLE) { for (const w of this.sockets()) w.close(4010, "太久沒有動作"); return; }
-    if ((st === "lobby" || st === "ended") && !h.resolving && Date.now() - (this.touched || 0) > 20000) this.nap();
+    if ((st === "lobby" || st === "ended") && !h.resolving && Date.now() - (this.touched || 0) > 180000) this.nap();
   }
   nap() { clearInterval(this.pulse); this.pulse = null; }
   sleepSoon() {

@@ -66,6 +66,8 @@ function notify(path, value, isPatch) {
 }
 
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET,PUT,PATCH,POST,DELETE,OPTIONS", "access-control-allow-headers": "content-type" };
+// 有 callback 是網頁用的 JSONP，沒有就是伺服器來查的一般 JSON
+const jp = (cb, d) => (cb ? new Response(cb + "(" + JSON.stringify(d) + ");", { headers: { "content-type": "text/javascript" } }) : json(d));
 const json = (d, status = 200) => new Response(JSON.stringify(d), { status, headers: { ...CORS, "content-type": "application/json" } });
 
 // 簡化版規則：曲庫只有管理員能寫，但空的 melody 誰都能補
@@ -127,6 +129,11 @@ Bun.serve({
       return json({ idToken: guestToken(uid), localId: uid, refreshToken: "ref-" + uid, expiresIn: String(TOKEN_SEC) });
     }
     if (u.pathname === "/_denied") return json(denied);
+    // 伺服器版測試用的簽章金鑰（?priv=1 給測試程式簽憑證用）
+    if (u.pathname === "/jwks") {
+      if (!globalThis.JW) { const k = await crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]); globalThis.JW = { pub: { ...(await crypto.subtle.exportKey("jwk", k.publicKey)), kid: "t1" }, priv: await crypto.subtle.exportKey("jwk", k.privateKey) }; }
+      return json(u.searchParams.get("priv") ? { priv: JW.priv } : { keys: [JW.pub] });
+    }
     if (u.pathname === "/token/token") {
       const b = new URLSearchParams(await req.text());
       const gr = /^ref-(guest\w+)$/.exec(b.get("refresh_token") || "");
@@ -147,18 +154,18 @@ Bun.serve({
       }
       const cb = u.searchParams.get("callback");
       const term = u.searchParams.get("term") || "";
-      const jsonp = (results) => new Response(cb + "(" + JSON.stringify({ resultCount: results.length, results }) + ");", { headers: { "content-type": "text/javascript" } });
+      const jsonp = (results) => jp(cb, { resultCount: results.length, results });
       // 找歌手名字
       if (u.searchParams.get("entity") === "musicArtist") {
         stats.amArtist = (stats.amArtist || 0) + 1;
-        if (/連不上/.test(term)) return new Response("down", { status: 500 });
+        if (/[連连]不上/.test(term)) return new Response("down", { status: 500 });
         return jsonp([{ wrapperType: "artist", artistName: term + "樂團", primaryGenreName: "華語流行" }, { wrapperType: "artist", artistName: term, primaryGenreName: "華語流行" }]);
       }
       // 某位歌手的歌（Apple Music 補抓）
       if (u.searchParams.get("attribute") === "artistTerm") {
         stats.amSongs = (stats.amSongs || 0) + 1;
         stats.amTerms = (stats.amTerms || []).concat([term]);
-        if (/連不上/.test(term)) return new Response("down", { status: 500 });
+        if (/[連连]不上/.test(term)) return new Response("down", { status: 500 });
         const mk = (i, name, extra) => ({ kind: "song", trackId: 7000 + i + term.length * 100, trackName: name, artistName: term, collectionName: term + " 專輯", releaseDate: (2001 + (i % 20)) + "-05-01T07:00:00Z", previewUrl: u.origin + "/preview/am" + i + ".m4a", artworkUrl100: u.origin + "/art/100x100bb.jpg", trackTimeMillis: 210000, primaryGenreName: "華語流行", ...(extra || {}) });
         const list = [];
         for (let i = 1; i <= 25; i++) list.push(mk(i, term + "的歌" + i));
@@ -176,7 +183,7 @@ Bun.serve({
         .filter((s) => term.split(/\s+/).some((w) => w && (s.trackName + s.artistName).includes(w)));
       // 補充歌單的歌：回一筆同名的結果（歌名和歌手都是搜尋字），讓測試能查到
       if (!results.length && !/測試/.test(term)) results.push({ trackName: term, artistName: term, collectionName: term, trackId: 900, previewUrl: u.origin + "/preview/x.m4a", artworkUrl100: "" });
-      return new Response(cb + "(" + JSON.stringify({ resultCount: results.length, results }) + ");", { headers: { "content-type": "text/javascript" } });
+      return jp(cb, { resultCount: results.length, results });
     }
     // ── 歌詞庫（LRCLIB 的搜尋）──
     // 給關鍵字接唱測試用：每首歌的歌詞都有一句含所有關鍵字
@@ -201,12 +208,12 @@ Bun.serve({
       const cb = u.searchParams.get("callback"), id = u.pathname.split("/").pop();
       stats.dzTrack = (stats.dzTrack || 0) + 1;
       const exp = Math.floor(Date.now() / 1000) + 600;
-      return new Response(cb + "(" + JSON.stringify({ id: Number(id), preview: u.origin + "/preview/dz" + id + ".m4a?hdnea=exp=" + exp }) + ");", { headers: { "content-type": "text/javascript" } });
+      return jp(cb, { id: Number(id), preview: u.origin + "/preview/dz" + id + ".m4a?hdnea=exp=" + exp });
     }
     if (u.pathname === "/deezer/search") {
       const cb = u.searchParams.get("callback"), q = u.searchParams.get("q") || "";
       const data = /DZ/.test(q) ? [{ id: 555, title: q.split(" ")[0], artist: { name: q.split(" ")[1] || "" }, album: { title: "", cover_medium: "" }, preview: u.origin + "/preview/x.m4a" }] : [];
-      return new Response(cb + "(" + JSON.stringify({ data, total: data.length }) + ");", { headers: { "content-type": "text/javascript" } });
+      return jp(cb, { data, total: data.length });
     }
     if (u.pathname === "/_stats") return json({ ...stats, streams: streams.size, size: JSON.stringify(root || {}).length });
     if (u.pathname === "/_reset") { root = null; return json(true); }

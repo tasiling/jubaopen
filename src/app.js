@@ -3313,13 +3313,13 @@
   };
   // 只在本機測試環境：直接改主機上的房間狀態（e2e 用來快轉計時）
   window.MK_TEST_ROOM = function (fn) {
-    if (ONLINE && /localhost/.test(CFG.firebaseUrl || "")) { var tr = testCall("room", fn.toString()); return tr === null ? true : tr; }
+    if (ONLINE && /localhost/.test(CFG.firebaseUrl || "")) { var ta = window.MK_TEST_ARG, tr = testCall("room", ta ? "(r, M) => ((" + ta.p + ") => (" + fn.toString() + "))(" + JSON.stringify(ta.v) + ")(r, M)" : fn.toString()); return tr === null ? true : tr; }
     if (!host || !/localhost/.test(CFG.firebaseUrl || "")) return null;
     var res = fn(host.room, Room.modes);
     host.flush();
     return res === undefined ? true : res;
   };
-  window.MK_DEBUG = function () { if (ONLINE) return Object.assign(testCall("debug") || { host: null }, { hostStarting: false, meta: null, pid: session && session.pid }); return { host: host ? { stopped: host.stopped, timers: host.timers.length, kind: host.room && host.room.timerKind, songArtists: host.room && host.room.songs ? host.room.songs.map(function (x) { return x.artist; }) : null, songList: host.room && host.room.songs ? host.room.songs.map(function (x) { return x.artist + "|" + x.title + "|" + (x.year || 0); }) : null } : null, hostStarting: hostStarting, meta: meta, pid: session && session.pid }; };
+  window.MK_DEBUG = function () { if (ONLINE) return Object.assign((S && S.hostId === S.me && testCall("debug")) || { host: null }, { hostStarting: false, meta: null, pid: session && session.pid }); return { host: host ? { stopped: host.stopped, timers: host.timers.length, kind: host.room && host.room.timerKind, songArtists: host.room && host.room.songs ? host.room.songs.map(function (x) { return x.artist; }) : null, songList: host.room && host.room.songs ? host.room.songs.map(function (x) { return x.artist + "|" + x.title + "|" + (x.year || 0); }) : null } : null, hostStarting: hostStarting, meta: meta, pid: session && session.pid }; };
   MK_HALL.setup({ esc: esc, GI: GI, MODES: MODES, GROUPS: GROUPS, tags: gameTags, S: function () { return S; }, send: send, toast: function (t) { toast(t); }, render: function () { render(); } });
   render();
   if (session) joinRoom(session.room, session.name, true);
