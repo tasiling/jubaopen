@@ -77,7 +77,7 @@ var MKNet = (function () {
       var m; try { m = JSON.parse(s); } catch (x) { return; }
       self.got(m, ws, slow);
     };
-    ws.onclose = function (e) { clearTimeout(slow); if (ws !== self.ws) return; if (e.code === 4010) { self.ws = null; self.paused = true; self.link(false, "太久沒有動作，已暫停連線。點一下畫面繼續"); return; } self.lost(ws); };
+    ws.onclose = function (e) { clearTimeout(slow); if (ws !== self.ws) return; if (e.code === 4010) { self.ws = null; self.paused = true; self.link(false, "太久沒有動作，點一下畫面繼續"); return; } self.lost(ws); };
     ws.onerror = function () {};
   };
   MKNet.prototype.got = function (m, ws, slow) {
