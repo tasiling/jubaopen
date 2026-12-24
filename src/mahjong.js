@@ -261,6 +261,7 @@
     var all = c.slice(); melds.forEach(function (m) { m.tiles.forEach(function (t) { all[tix(t)]++; }); });
     var allIdx = []; for (var i = 0; i < 34; i++) if (all[i]) allIdx.push(i);
     var common = [], cTai = 0, addC = function (n, t) { common.push([n, t]); cTai += t; };
+    if (ctx.riichi) addC("聽牌", 1); // 有宣告聽牌才算
     if (closed && ctx.tsumo) addC("門清自摸", 3); else { if (closed) addC("門清", 1); if (ctx.tsumo) addC("自摸", 1); }
     var fl = ctx.flowers || [], seatN = ctx.seat - 26;
     fl.forEach(function (f) { var n = Number(f.charAt(0)); if (n === seatN || n === seatN + 4) addC("正花 " + FLOWER_N[n - 1], 1); });
@@ -295,7 +296,7 @@
   }
 
   // ═════════ 對局流程（台麻、日麻共用）═════════
-  var MG = { turn: 30, claim: 10, result: 12, tw: { base: 50, tai: 20 }, jp: { start: 25000, sanmaStart: 35000 } };
+  var MG = { turn: 30, claim: 10, result: 15, tw: { base: 50, tai: 20 }, jp: { start: 25000, sanmaStart: 35000 } };
   var BOT_NAMES = ["🤖阿財", "🤖小福", "🤖旺旺", "🤖招財", "🤖進寶"];
   var WIND_N = ["東", "南", "西", "北"];
   function isBot(id) { return String(id).indexOf("bot") === 0; }
@@ -414,6 +415,12 @@
           h.forEach(function (t) { if (list.indexOf(t) >= 0) return; var r = h.slice(); r.splice(r.indexOf(t), 1); if (shanten(counts(r), need, "jp", true) === 0) list.push(t); });
           if (list.length) o.riichi = list;
         }
+        // 台麻的「聽」：打出這張就聽牌的話可以宣告（吃碰過也可以）。宣告後不能換牌、不能再吃碰槓，胡牌多 1 台。和立直共用 ms.riichi，但不用支付點數
+        if (TW && !ms.riichi[id]) {
+          var need2 = 5 - ms.melds[id].length, cl2 = ms.melds[id].every(function (m) { return m.type === "ankan"; }), l2 = [];
+          h.forEach(function (t) { if (l2.indexOf(t) >= 0) return; var r = h.slice(); r.splice(r.indexOf(t), 1); if (shanten(counts(r), need2, "tw", cl2) === 0) l2.push(t); });
+          if (l2.length) o.riichi = l2;
+        }
         return o;
       },
       act: function (room, pid, a, d) {
@@ -449,9 +456,9 @@
         if (a === "discard") {
           var t = d.tile;
           if (h.indexOf(t) < 0) fail("你的手牌中沒有這張牌");
-          if (ms.riichi[pid] && t !== ms.drawn) fail("立直後只能打出摸到的牌");
+          if (ms.riichi[pid] && t !== ms.drawn) fail((TW ? "聽牌" : "立直") + "後只能打出摸到的牌");
           var riichi = !!d.riichi;
-          if (riichi && (!ms.opts.riichi || ms.opts.riichi.indexOf(t) < 0)) fail("打出這張牌無法聽牌，不能立直");
+          if (riichi && (!ms.opts.riichi || ms.opts.riichi.indexOf(t) < 0)) fail(TW ? "打出這張牌無法聽牌" : "打出這張牌無法聽牌，不能立直");
           h.splice(h.indexOf(t), 1);
           ms.hands[pid] = sortTiles(h);
           if (ms.riichi[pid]) ms.riichi[pid].ippatsu = false;
@@ -460,7 +467,7 @@
           ms.lastDisc = pid;
           if (riichi) ms.pendingRiichi = { pid: pid, double: !ms.calls && ms.disc[pid] === 0 };
           ms.disc[pid]++;
-          say(room, nm(room, pid) + (riichi ? "：「立直！」打出 " : " 打 ") + tname(t));
+          say(room, nm(room, pid) + (riichi ? (TW ? "：「聽牌！」打出 " : "：「立直！」打出 ") : " 打 ") + tname(t));
           return this.offer(room, pid, t, false);
         }
         fail("無效的操作");
@@ -520,7 +527,7 @@
         if (!P) return;
         ms.pendingRiichi = null;
         ms.riichi[P.pid] = { on: true, double: P.double, ippatsu: true };
-        ms.score[P.pid] -= 1000; ms.sticks++;
+        if (!TW) { ms.score[P.pid] -= 1000; ms.sticks++; }
       },
       claimChoice: function (room, pid, choice) {
         var ms = room.ms, C = ms.claim;
@@ -705,7 +712,7 @@
         if (ms.step === "turn" && ms.turn === pid && ms.drawn !== null) { drawn = ms.drawn; mine.splice(mine.lastIndexOf(ms.drawn), 1); }
         var C = ms.claim;
         var v = {
-          kind: "mahjong", rule: rule, sanma: ms.sanma, step: ms.step, seats: ms.seats, names: names, counts: counts2, winds: winds, bots: ms.botNames,
+          kind: "mahjong", rule: rule, handNo: ms.handNo, sanma: ms.sanma, step: ms.step, seats: ms.seats, names: names, counts: counts2, winds: winds, bots: ms.botNames,
           score: ms.score, dealer: ms.seats[ms.dealer], label: this.roundLabel(ms), honba: ms.honba, sticks: ms.sticks, lian: ms.lian,
           wall: ms.wall ? Math.max(0, this.wallLeft(ms)) : 0, dora: TW ? [] : ms.indicators.slice(0, ms.doraCount),
           doraNext: TW ? [] : ms.indicators.slice(0, ms.doraCount).map(function (d) { return tid(doraOf(d, ms.sanma)); }),
@@ -736,5 +743,5 @@
 
   var MJ = { tix: tix, tid: tid, tname: tname, counts: counts, decomp: decomp, winShape: winShape, shanten: shanten, waits: waits, jpEval: jpEval, twEval: twEval, doraOf: doraOf, makeWall: makeWall, sortTiles: sortTiles, isFlower: isFlower, up100: up100, isAka: isAka, same: same };
   if (typeof module !== "undefined") module.exports = MJ;
-  if (typeof window !== "undefined") window.MK_MJ = MJ;
+  if (typeof window !== "undefined") window.MK_MJE = MJ; // 牌面的圖是 window.MK_MJ（mjtiles.js）
 })(typeof Room !== "undefined" ? { Room: Room, shuffle: shuffle, pick: pick, fail: fail } : require("./engine.js"));

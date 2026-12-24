@@ -767,6 +767,7 @@
     turnTipSoon();
     if (own && own.after) own.after();
     if (window.MK_FLOW) MK_FLOW.rendered();
+    if (window.MK_MJX) MK_MJX.after(S);
   }
   var lastPh = "home", fvOn = "", lastHtml = "";
   // 輪到我、可是能按的東西都在畫面外：浮出「輪到你了」，點一下捲過去
@@ -1154,6 +1155,7 @@
     var h = '<div class="nx-room">房號 <b>' + esc(S.code) + "</b></div>";
     h += '<div class="nx-two"><button class="btn" data-a="rulesToggle">遊戲規則</button><button class="btn" data-a="nxLog">對局紀錄</button></div>';
     h += "<h3>音量</h3>" + volControl() + (soundHelp ? soundHelpBox() : "");
+    if (S.party && S.party.kind === "mahjong") { var vo = MK_MJX.voice(); h += '<h3>報牌聲</h3><div class="seg">' + [["1", "開"], ["0", "關"]].map(function (o) { return '<button data-a="mjVoice" data-v="' + o[0] + '" class="' + (vo === (o[0] === "1") ? "on" : "") + '">' + o[1] + "</button>"; }).join("") + "</div>"; }
     if (iHost && S.botPace && S.botPace.on) h += '<h3>電腦思考時間</h3><div class="pace-in">' + paceSeg() + "</div>";
     h += '<div class="nx-two end">' + (iHost ? '<button class="btn warn" data-a="abort">結束本局</button>' : "") + '<button class="btn warn" data-a="leave">離開房間</button></div>';
     return sheet("選單", h, "menu");
@@ -1862,7 +1864,7 @@
   function mjView(P) {
     var me = S.me, TW = P.rule === "tw", h = "", b = "", seated = P.seats.indexOf(me) >= 0;
     var key = P.turn + "|" + P.step + "|" + (P.hand || []).length + "|" + P.label;
-    if (key !== mjKey) { mjSel = null; mjKey = key; mjRiichi = false; }
+    if (key !== mjKey) { mjSel = null; mjKey = key; mjRiichi = false; mjChi = false; }
     var mine = P.step === "turn" && P.turn === me, O = mine ? P.opts : null;
     mjDora = {};
     (P.doraNext || []).forEach(function (t) { mjDora[t] = true; });
@@ -1870,8 +1872,8 @@
     if (P.step === "result" && P.result) {
       var R = P.result;
       if (R.kind === "win") {
-        h += '<div class="mj-res">' + face(R.winner, "xl") + '<div class="head">' + (R.tile ? N(R.winner) + (R.tsumo ? " 自摸" : " 胡牌") : N(R.winner) + " 八仙過海") + (R.tile && !R.tsumo ? "<small>" + N(R.from) + " 放槍</small>" : "") + "</div></div>";
-        h += '<div class="mj-win"><div class="mj-hand">' + mtRow(R.hand, "sm") + (R.tile ? '<span class="gap"></span>' + mt(R.tile, null, "sm win") : "") + "</div>" + (R.melds.length || (R.flowers && R.flowers.length) ? '<div class="mj-hand">' + mjMelds(R.melds, "sm") + (R.flowers && R.flowers.length ? '<span class="mj-meld">' + mtRow(R.flowers, "sm") + "</span>" : "") + "</div>" : "") + "</div>";
+        h += '<div class="mj-res">' + face(R.winner, "xl") + '<div class="head">' + N(R.winner) + "<small>" + (!R.tile ? "八仙過海" : R.tsumo ? "自摸胡牌" : N(R.from) + " 放槍") + '</small></div><img class="wi" src="neon/img/mjw-' + (R.tsumo ? "tsumo" : "hu") + '.webp?v=@@NEON_V@@" alt="' + (R.tsumo ? "自摸" : "胡") + '"></div>';
+        h += '<div class="mj-win"><div class="mj-hand">' + mtRow(R.hand, "f") + (R.tile ? mt(R.tile, null, "win") : "") + (R.melds.length ? '<span class="gap"></span>' + mjMelds(R.melds, "f") : "") + (R.flowers && R.flowers.length ? '<span class="mj-meld fl">' + mtRow(R.flowers, "f") + "</span>" : "") + "</div></div>";
         var unit = TW ? " 台" : " 翻";
         h += '<div class="mj-yaku">' + (TW && !R.yaku.length ? "<div><span>屁胡（無台）</span><b>0 台</b></div>" : "") + R.yaku.map(function (y) { return "<div><span>" + esc(y[0]) + "</span><b>" + (R.yakuman ? "役滿" : y[1] + unit) + "</b></div>"; }).join("") +
           (R.dealerTai ? "<div><span>莊家" + (P.lian ? "（連 " + P.lian + "）" : "") + "</span><b>" + R.dealerTai + " 台</b></div>" : "") +
@@ -1883,55 +1885,64 @@
       if (seated) { var ready = (P.ready || []).indexOf(me) >= 0; h += acts('<button class="btn primary" data-a="mjNext"' + (ready ? " disabled" : "") + ">" + (ready ? "等待其他玩家…" : "下一局") + "</button>"); }
       return h;
     }
-    // 牌桌：四邊是每個人的牌河；自己在下面，下家在右邊。手機的頭像和吃碰槓在四個角（正方形的桌子放不下），電腦的頭像在四個邊（neon.css 最後的電腦版）
-    var start = seated ? P.seats.indexOf(me) : 0, n = P.seats.length, pos = n === 3 ? [0, 1, 3] : [0, 1, 2, 3], most = 0;
-    var tb = "", rows = function (id, per) { var d = P.discards[id] || []; return Math.ceil((d.length + (d.some(function (x) { return x.riichi; }) ? 1 : 0)) / per); }; // 立直那張橫放，多算一張的位置
-    P.seats.forEach(function (id) { most = Math.max(most, rows(id, 6)); });
-    // 電腦版：上下兩家一排 11 張（--r 是排數）、左右兩家一排 6 張（--c 是排數）
-    var longest = function (qs, per, min) { return qs.reduce(function (a, q) { var j = pos.indexOf(q); return j < 0 ? a : Math.max(a, rows(P.seats[(start + j) % n], per)); }, min); };
+    // 牌桌：四位玩家坐在四個邊（自己在下面、下家在右邊、對家在上面、上家在左邊），中間是四家的牌河。手機和電腦同一套畫面，尺寸在 neon/mj.css
+    var start = seated ? P.seats.indexOf(me) : 0, n = P.seats.length, pos = n === 3 ? [0, 1, 3] : [0, 1, 2, 3], HT = window.MK_MJX.hint(P, me), same = mjSel ? mjBase(mjSel) : "";
+    // 牌河：上下兩家一排 11 張（--r 是排數）；左右兩家，電腦一排 6 張（--c 是排數），手機固定兩排（--p 是一排幾張）。台麻被吃碰槓走的牌不留在牌河裡；日麻留著，看得出振聽
+    var river = function (id) { var d = (P.discards[id] || []).map(function (x, i, a) { return { t: x.t, riichi: x.riichi, taken: x.taken, last: P.lastDisc === id && i === a.length - 1 && !x.taken }; }); return TW ? d.filter(function (x) { return !x.taken; }) : d; };
+    var longest = function (qs, per, min) { return qs.reduce(function (a, q) { var j = pos.indexOf(q); if (j < 0) return a; var d = river(P.seats[(start + j) % n]); return Math.max(a, Math.ceil((d.length + (!TW && d.some(function (x) { return x.riichi; }) ? 0.4 : 0)) / per)); }, min); };
+    var tb = "", lit = function (t) { return same && mjBase(t) === same ? " same" : ""; }, melds = function (M) { return M.map(function (m) { var ts = m.type === "ankan" ? ["back", m.tiles[1], m.tiles[2], "back"] : m.tiles; return '<span class="mj-meld' + (ts.length > 3 ? " k" : "") + '">' + ts.map(function (t) { return mt(t, null, t === "back" ? "" : lit(t).trim()); }).join("") + "</span>"; }).join(""); };
     for (var k = 0; k < n; k++) {
-      var id = P.seats[(start + k) % n], disc = P.discards[id] || [], lastI = P.lastDisc === id ? disc.length - 1 : -1, q = pos[k], M = P.melds[id] || [], F = P.flowers[id] || [];
-      tb += '<div class="mj-seat s' + q + (P.turn === id ? " turn" : "") + (id === me ? " me" : "") + '"><div class="mj-who"><span class="pf">' + face(id) + (id === me ? '<i class="you">你</i>' : "") + '</span><div><b>' + N(id) + '</b><small><span class="wind' + (P.dealer === id ? " dealer" : "") + '">' + P.winds[id] + (P.dealer === id ? "・莊家" : "") + "</span>" + P.score[id] + '<i class="un">' + (TW ? " 分" : " 點") + "</i></small>" + (P.riichi.indexOf(id) >= 0 ? '<span class="rc">立直</span>' : "") + "</div></div>" +
-        ((M.length || F.length) && id !== me ? '<div class="mj-open' + (M.length + (F.length ? 1 : 0) > 2 ? " many" : "") + '">' + mjMelds(M) + (F.length ? '<span class="mj-meld fl">' + mtRow(F) + "</span>" : "") + "</div>" : "") + "</div>" +
-        '<div class="mj-river r' + q + '"><div>' + disc.map(function (d, i) { return mt(d.t, null, "xs" + (d.riichi ? " rot" : "") + (d.taken ? " taken" : "") + (i === lastI ? " last" : "")); }).join("") + "</div></div>";
+      var id = P.seats[(start + k) % n], disc = river(id), q = pos[k], M = P.melds[id] || [], F = P.flowers[id] || [], own0 = id === me, rii = P.riichi.indexOf(id) >= 0;
+      tb += '<div class="mj-seat s' + q + (P.turn === id ? " turn" : "") + (own0 ? " me" : "") + (rii ? " rii" : "") + '">' + (own0 ? "" : '<div class="mj-wall" style="--w:' + (P.counts[id] || 0) + '"></div>') +
+        '<div class="mj-who"><span class="pf">' + face(id) + (own0 ? '<i class="you">你</i>' : "") + (P.dealer === id ? '<i class="zj" title="莊家">莊</i>' : "") + (rii ? '<i class="tg">' + (TW ? "聽" : "立直") + "</i>" : "") + "</span><div><b>" + N(id) + '</b><small><span class="wind">' + P.winds[id] + "</span>" + P.score[id] + "</small></div></div>" +
+        ((M.length && !own0) || F.length ? '<div class="mj-open">' + (own0 ? "" : melds(M)) + (F.length ? '<span class="mj-meld fl">' + mtRow(F, "f") + "</span>" : "") + "</div>" : "") + "</div>" +
+        '<div class="mj-river r' + q + '"><div>' + disc.map(function (d, i) { return mt(d.t, null, (d.riichi ? (TW ? "rt" : "rot") : "") + (d.taken ? " taken" : "") + (d.last ? " last" : "") + lit(d.t), "--i:" + (40 - i)); }).join("") + "</div></div>";
     }
-    var lab = String(P.label), mid = '<div class="mj-info"><b>' + esc(lab) + "</b><span>剩 " + P.wall + " 張</span>" + (n === 3 || !TW ? "" : "") + "<small>莊家 " + N(P.dealer) + "</small>" + (P.sticks ? "<small>立直棒 " + P.sticks + "</small>" : "") + "</div>";
-    h += '<div class="mj-table w' + Math.max(3, most) + '" style="--r:' + longest([0, 2], 11, 2) + ";--c:" + longest([1, 3], 6, 3) + '">' + tb + '<div class="mj-mid">' + mid + "</div>" + ((P.myWaits || []).length ? '<div class="mj-wait' + (P.myWaits.length > 6 ? " many" : "") + '"><b>聽牌</b>' + mtRow(P.myWaits, "xs") + "</div>" : "") + "</div>"; // 聽牌：電腦版放在桌子右下角，手機版放在手牌下面
-    if (!TW) h += '<div class="mj-dora"><small>寶牌指示牌</small>' + P.dora.map(function (t) { return mt(t, null, "sm ind"); }).join("") + '<i class="ar"></i><small>本局的寶牌</small>' + (P.doraNext || []).map(function (t) { return mt(t, null, "sm"); }).join("") + "</div>";
-    // 提示
-    var C = P.claim, head;
-    if (C && C.mine && !C.chosen) head = N(C.from) + (C.kakan ? " 加槓 " : " 打出 ") + mjName(C.tile) + "，是否要這張牌？";
-    else if (C) head = (C.mine ? "等待其他玩家決定…" : N(C.from) + " 打出 " + mjName(C.tile) + "…");
-    else if (mine) head = O.locked ? "已立直：只能打出摸到的牌" : mjRiichi ? "立直：選擇 1 張牌打出（亮起的牌才會聽牌）" : O.tsumo ? "可以自摸" : "輪到你：同一張牌點選兩次即打出";
-    else head = P.turn ? "輪到 " + N(P.turn) : "";
-    h += '<div class="mj-say"><div class="head">' + head + "</div>" + (P.last && !(C && C.mine) ? '<div class="desc last">' + esc(noBot(P.last.text)) + "</div>" : "") + timerBar() + "</div>";
+    // 桌子中央：四邊的風位（輪到誰就亮哪一邊）、局數、倒數、剩幾張
+    var C = P.claim, sec = S.timerEndsAt && !S.botTime, claiming = seated && C && C.mine && !C.chosen;
+    var cen = '<div class="mj-mid' + (sec && (mine || claiming) ? " my" : "") + '">' + pos.map(function (q, k) { var id = P.seats[(start + k) % n]; return '<i class="w w' + q + (P.turn === id && !C ? " on" : "") + '">' + P.winds[id] + "</i>"; }).join("") +
+      '<div class="mj-info"><b>' + esc(P.label) + "</b>" + (sec ? '<strong class="mj-sec" data-low="' + S.timerEndsAt + '" data-left="' + S.timerEndsAt + '"></strong>' : '<strong class="mj-sec think">⋯</strong>') + "<span>剩 " + P.wall + " 張</span>" + (P.sticks ? "<small>立直棒 " + P.sticks + "</small>" : "") + "</div></div>";
+    h += '<div class="mj-table"><div class="mj-in' + (TW ? "" : " jp") + '" style="--r:' + longest([0, 2], 11, 2) + ";--c:" + longest([1, 3], 6, 2) + ";--p:" + longest([1, 3], 2, 7) + '">' + tb + cen + (TW ? "" : '<div class="mj-dora"><small>寶牌</small>' + (P.doraNext || []).map(function (t) { return mt(t, null, ""); }).join("") + '<span class="ind"><small>指示牌</small>' + P.dora.map(function (t) { return mt(t, null, "ind"); }).join("") + "</span></div>") + "</div></div>";
+    // 桌子和手牌之間的一列：左邊是提示或聽牌，右邊是圓形按鈕（吃碰槓聽胡過）
+    var L = "", R2 = "", head = "", mb = function (k, a, v, lab, x) { return '<button class="mjb b-' + k + '" data-a="' + a + '"' + (v ? ' data-v="' + v + '"' : "") + ' aria-label="' + lab + '" title="' + lab + '"><span>' + lab + "</span>" + (x || "") + "</button>"; };
+    if (claiming) {
+      L = '<div class="mj-get">' + mt(C.tile, null, "") + "<small>" + N(C.from) + (C.kakan ? " 加槓" : " 打出") + "</small></div>";
+      if (mjChi) R2 = C.mine.chi.map(function (p) { return '<button class="mj-cs" data-a="mjClaim" data-v="chi:' + p.join(",") + '" aria-label="吃 ' + p.map(mjName).join("、") + '">' + mtRow(p.concat([C.tile]).sort(function (a, b) { return mjBase(a) < mjBase(b) ? -1 : 1; }), "f") + "</button>"; }).join("") + '<button class="btn small" data-a="mjChi">返回</button>';
+      else R2 = (C.mine.chi.length ? (C.mine.chi.length > 1 ? mb("chi", "mjChi", "", "吃") : mb("chi", "mjClaim", "chi:" + C.mine.chi[0].join(","), "吃")) : "") + (C.mine.pon ? mb("pon", "mjClaim", "pon", "碰") : "") + (C.mine.kan ? mb("kan", "mjClaim", "kan", "槓") : "") + (C.mine.ron ? mb("hu", "mjClaim", "ron", "胡") : "") + mb("pass", "mjClaim", "pass", "過");
+    } else {
+      var picks = mine && !O.locked && mjSel && HT.can[mjSel], locked = seated && P.riichi.indexOf(me) >= 0, canT = mine && !O.locked && O.riichi && O.riichi.length;
+      if (C) head = C.mine ? "等待其他玩家決定" : N(C.from) + " 打出 " + mjName(C.tile);
+      else if (mine) head = O.tsumo ? "可以自摸" : mjRiichi ? (TW ? "聽牌" : "立直") + "：選 1 張發亮的牌打出" : canT ? "可以聽牌了" : "輪到你出牌";
+      else head = P.turn ? "輪到 " + N(P.turn) : "";
+      var W = picks || HT.waits;
+      if (seated && W.length) L = '<div class="mj-ting' + (picks ? " pre" : " on") + (locked ? " lock" : "") + (W.length > 4 ? " many" : "") + '"><span class="tb"><b>聽</b><small>' + (picks ? "打出後" : locked ? "已宣告" : "") + '</small></span><div class="ws">' +
+        W.map(function (w) { return '<span class="w' + (w.left ? "" : " no") + '">' + mt(w.t, null, "") + "<small><b>" + w.left + "</b> 張" + (w.pts ? "<em>" + w.pts + "</em>" : "") + "</small></span>"; }).join("") + "</div></div>";
+      else L = '<div class="mj-say"><div class="head">' + head + "</div>" + (seated && HT.steps ? '<div class="desc st">再進 ' + HT.steps + " 張聽牌</div>" : P.last ? '<div class="desc last">' + esc(noBot(P.last.text)) + "</div>" : "") + "</div>";
+      if (mine) {
+        if (O.tsumo) R2 += mb("tsumo", "mjTsumo", "", "自摸");
+        (O.ankan || []).forEach(function (t) { R2 += mb("kan", "mjKan", "ankan:" + t, "暗槓 " + mjName(t), mt(t, null, "f")); });
+        (O.kakan || []).forEach(function (t) { R2 += mb("kan", "mjKan", "kakan:" + t, "加槓 " + mjName(t), mt(t, null, "f")); });
+        if (canT) R2 += mb((TW ? "ting" : "riichi") + (mjRiichi ? " on" : ""), "mjRiichi", "", TW ? "聽牌" : "立直");
+        if (mjSel && !O.locked) R2 += '<button class="btn primary mj-go" data-a="mjGo">打出</button>';
+      }
+    }
+    h += '<div class="mj-bar' + (claiming ? " claim" : "") + '">' + L + (R2 ? '<div class="mj-bt">' + R2 + "</div>" : "") + "</div>";
     if (!seated) return h;
-    if (C && C.mine && !C.chosen) {
-      b = '<div class="mj-claim">' + mt(C.tile, null, "") +
-        (C.mine.ron ? '<button class="btn primary" data-a="mjClaim" data-v="ron">胡！</button>' : "") +
-        (C.mine.kan ? '<button class="btn" data-a="mjClaim" data-v="kan">槓</button>' : "") +
-        (C.mine.pon ? '<button class="btn" data-a="mjClaim" data-v="pon">碰</button>' : "") +
-        C.mine.chi.map(function (p) { return '<button class="btn chi" data-a="mjClaim" data-v="chi:' + p.join(",") + '">吃 ' + mtRow(p.concat([C.tile]).sort(function (a, b) { return Number(a.charAt(0)) - Number(b.charAt(0)); })) + "</button>"; }).join("") +
-        '<button class="btn" data-a="mjClaim" data-v="pass">過</button></div>';
-    }
-    // 自己
+    // 自己的牌：吃碰槓排在手牌左邊，全部連在一起；手機排成兩排，電腦一排
     var allowed = mine ? (mjRiichi ? O.riichi || [] : O.locked ? [P.drawn] : null) : null;
     var tileBtn = function (t, extra) {
+      if (mine && HT.can[t] && !O.locked && !HT.waits.length) extra += " tn"; // 打出這張就聽牌（已經聽了就不用再標）
       if (!mine || (allowed && allowed.indexOf(t) < 0)) return mt(t, null, extra + (mine ? " dim" : ""));
       return mt(t, 'data-a="mjTap" data-v="' + t + '"', extra + (mjSel === t ? " sel" : "") + (mjRiichi ? " legal" : ""));
     };
-    var mM = P.melds[me] || [], mF = P.flowers[me] || [], cnt = P.hand.length + (P.drawn ? 1 : 0), own = "";
-    if (mM.length || mF.length) own += '<div class="mj-hand mj-mine">' + mjMelds(mM, "sm") + (mF.length ? '<span class="mj-meld fl">' + mtRow(mF, "sm") + "</span>" : "") + "</div>";
-    own += '<div class="mj-hand mine" style="--k:' + (cnt > 9 ? Math.ceil((cnt + 0.4) / 2) : Math.max(7, cnt)) + ";--n:" + (cnt + 0.4) + '">' + P.hand.map(function (t) { return tileBtn(t, ""); }).join("") + (P.drawn ? tileBtn(P.drawn, "drawn") : "") + "</div>";
-    if (P.myWaits && P.myWaits.length) own += '<div class="nx-tip">聽牌：' + P.myWaits.map(mjName).join("、") + "</div>";
-    if (mine) {
-      if (O.tsumo) b += '<button class="btn primary" data-a="mjTsumo">自摸！</button>';
-      if (mjSel) b += '<button class="btn' + (O.tsumo ? "" : " primary") + '" data-a="mjGo">' + (mjRiichi ? "立直打出 " : "打出 ") + mjName(mjSel) + "</button>";
-      (O.ankan || []).forEach(function (t) { b += '<button class="btn" data-a="mjKan" data-v="ankan:' + t + '">暗槓 ' + mjName(t) + "</button>"; });
-      (O.kakan || []).forEach(function (t) { b += '<button class="btn" data-a="mjKan" data-v="kakan:' + t + '">加槓 ' + mjName(t) + "</button>"; });
-      if (O.riichi && !O.locked) b += '<button class="btn' + (mjRiichi ? " on" : "") + '" data-a="mjRiichi">' + (mjRiichi ? "取消立直" : "立直") + "</button>";
-    }
-    return h + px(own, "sm wood") + acts(b, "wrap");
+    var cells = (P.melds[me] || []).map(function (m) { return { u: 2.7, h: m }; }).concat(P.hand.map(function (t) { return { u: 1, t: t }; })), total = 0, rows = [[]], run = 0, most = 0;
+    if (P.drawn) cells.push({ u: 1.25, t: P.drawn, d: true });
+    cells.forEach(function (c) { total += c.u; });
+    var two = total > 9.4, half = total / 2 + 0.3;
+    cells.forEach(function (c) { if (two && rows.length < 2 && run + c.u > half) { most = run; run = 0; rows.push([]); } run += c.u; rows[rows.length - 1].push(c); });
+    most = Math.max(most, run);
+    var own = '<div class="mj-hand mine' + (mine ? " my" : "") + (HT.waits.length ? " rdy" : "") + '" style="--k:' + Math.max(7.2, most).toFixed(2) + ";--n:" + total.toFixed(2) + '">' + rows.map(function (R) { return '<div class="mj-hr">' + R.map(function (c) { return c.h ? melds([c.h]) : tileBtn(c.t, c.d ? "drawn" : ""); }).join("") + "</div>"; }).join("") + "</div>";
+    return h + px(own, "sm wood");
   }
 
   // ═════════ 撲克牌遊戲 ═════════
@@ -2681,8 +2692,9 @@
   var MJ_NUM = ["一", "二", "三", "四", "五", "六", "七", "八", "九"], MJ_HON = ["東", "南", "西", "北", "白", "發", "中"], MJ_FL = ["春", "夏", "秋", "冬", "梅", "蘭", "竹", "菊"];
   function mjName(t) { var n = Number(t.charAt(0)), s = t.charAt(1); return s === "z" ? MJ_HON[n - 1] : s === "f" ? MJ_FL[n - 1] : n === 0 ? "赤五" + { m: "萬", p: "筒", s: "條" }[s] : MJ_NUM[n - 1] + { m: "萬", p: "筒", s: "條" }[s]; }
   var mjDora = {}; // 這一局的寶牌（牌的寫法，赤五另外算）
-  function mt(t, attrs, cls) {
+  function mt(t, attrs, cls, css) {
     var tag = attrs ? "button" : "span", a = attrs && attrs !== "disabled" ? " " + attrs : attrs === "disabled" ? " disabled" : "";
+    if (css) a += ' style="' + css + '"';
     if (t === "back") return "<" + tag + ' class="mj back ' + (cls || "") + '"' + a + "></" + tag + ">";
     var red = t.charAt(0) === "0", code = red ? "5" + t.charAt(1) : t;
     var dora = red || mjDora[code] ? " dora" : "";
@@ -2696,7 +2708,8 @@
       return '<span class="mj-meld">' + ts.map(function (t) { return mt(t, null, cls || "xs"); }).join("") + "</span>";
     }).join("");
   }
-  var mjSel = null, mjKey = null, mjRiichi = false;
+  var mjSel = null, mjKey = null, mjRiichi = false, mjChi = false;
+  function mjBase(t) { return t.charAt(0) === "0" ? "5" + t.charAt(1) : t; }
 
   // ═════════ 撲克牌遊戲 ═════════
 
@@ -3138,11 +3151,14 @@
     if (a === "phStop") return send({ t: "act", a: "stop" });
     if (a === "phPickQ") { phSel = [Number(v)]; return render(); }
     if (a === "phAnswer") { var pt = (document.getElementById("phAns").value || "").trim(); if (!pt) return toast("請寫下答案"); return send({ t: "act", a: "answer", q: phSel[0], text: pt }); }
-    if (a === "mjTap") { if (mjSel === v) { mjSel = null; return send({ t: "act", a: "discard", tile: v, riichi: mjRiichi }); } mjSel = v; return render(); }
-    if (a === "mjGo") { var mjt = mjSel; mjSel = null; if (mjt) return send({ t: "act", a: "discard", tile: mjt, riichi: mjRiichi }); return; }
+    if (a === "mjTap") { if (mjSel === v) return MK_MJPLAY(v); mjSel = v; MK_MJX.snd("pick"); return render(); }
+    if (a === "mjGo") { if (mjSel) MK_MJPLAY(mjSel); return; }
+    if (a === "mjChi") { mjChi = !mjChi; return render(); }
+    if (a === "mjVoice") { MK_MJX.voice(v === "1"); return render(); }
     if (a === "mjTsumo") return send({ t: "act", a: "tsumo" });
     if (a === "mjKan") return send({ t: "act", a: v.split(":")[0], tile: v.split(":")[1] });
-    if (a === "mjRiichi") { mjRiichi = !mjRiichi; mjSel = null; return render(); }
+    // 聽、立直：已經選了可以聽的牌就直接宣告打出，還沒選就先把可以打的牌標出來
+    if (a === "mjRiichi") { var mo = S.party.opts; if (!mjRiichi && mjSel && mo && mo.riichi && mo.riichi.indexOf(mjSel) >= 0) { mjRiichi = true; return MK_MJPLAY(mjSel); } mjRiichi = !mjRiichi; mjSel = null; return render(); }
     if (a === "mjClaim") { document.querySelectorAll('[data-a="mjClaim"]').forEach(function (x) { x.disabled = true; }); return send({ t: "act", a: "claim", choice: v }); }
     if (a === "mjNext") return send({ t: "act", a: "next" });
     if (a === "b2Sel") { var bi2 = b2Sel.indexOf(v); if (bi2 >= 0) b2Sel.splice(bi2, 1); else b2Sel.push(v); b2Pick = { kind: null, i: 0 }; return render(); }
@@ -3260,6 +3276,12 @@
     return true;
   };
   // 給外掛的遊戲畫面用的小工具（src/bigui.js）
+  // 打出一張牌（點兩下、按「打出」、往上滑都走這裡）；立直或聽牌模式只能打發亮的牌
+  window.MK_MJPLAY = function (t) {
+    var Q = S && S.party, O = Q && Q.kind === "mahjong" && Q.step === "turn" && Q.turn === S.me && Q.opts;
+    if (!O || (mjRiichi && (O.riichi || []).indexOf(t) < 0) || (O.locked && t !== Q.drawn)) return;
+    MK_MJX.from(t); mjSel = null; send({ t: "act", a: "discard", tile: t, riichi: mjRiichi });
+  };
   window.MK_UI = {
     N: N, esc: esc, GI: GI, timerBar: timerBar, vol: function () { return volControl() + (soundHelp ? soundHelpBox() : ""); }, toast: function (t) { toast(t); }, render: function () { render(); },
     S: function () { return S; }, post: function (o) { send(o); }, inRoom: function () { return !!(session && S); }, send: function (a, d) { var o = { t: "act", a: a }; for (var k in d || {}) o[k] = d[k]; send(o); },

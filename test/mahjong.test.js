@@ -219,6 +219,27 @@ function go(r, id, tile, extra) {
   ok(ms.step === "turn" && ms.turn === b, "1 筒沒人要");
 }
 {
+  // 台麻的「聽」：打出後聽牌才能宣告；不付點數、之後不能換牌也不能吃碰槓、胡牌多 1 台
+  const r = table("mjtw", 4, 0);
+  const seats = () => ["123m 555p 678p 234s 67s 99m 1z".replace("99m 1z", "99m"), "19m 19p 19s 1234567z 147m", "28m 28p 28s 1234567z 369m", "37m 37p 37s 1234567z 258m"];
+  let [a, b, c, d] = rig(r, seats(), "1z 2z 3z 4z 6z 6z");
+  let ms = r.ms; const M = Room.modes.mjtw;
+  ok(ms.opts.riichi && ms.opts.riichi.includes("1z"), "台麻：打東風可以宣告聽牌");
+  expectErr(() => M.act(r, a, "discard", { tile: "1m", riichi: true }), "台麻：打 1 萬不會聽牌，不能宣告");
+  go(r, a, "1z", { riichi: true });
+  ok(ms.riichi[a] && ms.riichi[a].on && ms.score[a] === 0 && ms.sticks === 0, "台麻：宣告聽牌不用付點數");
+  ok(M.view(r, b).riichi.includes(a), "台麻：其他玩家看得到誰宣告了聽牌");
+  go(r, b, "2z"); go(r, c, "3z");
+  ms.hands[d].push("9m"); ms.hands[d] = MJ.sortTiles(ms.hands[d]);
+  M.act(r, d, "discard", { tile: "9m" });
+  ok(!(ms.claim && ms.claim.opts[a]), "台麻：宣告聽牌後不能碰");
+  while (ms.step === "claim") Object.keys(ms.claim.opts).forEach((x) => M.act(r, x, "claim", { choice: "pass" }));
+  ok(ms.turn === a, "輪回 a");
+  expectErr(() => M.act(r, a, "discard", { tile: "2m" }), "台麻：宣告聽牌後不能換牌");
+  const lit = (riichi) => MJ.twEval(H("123m 555p 678p 234s 678s 99m"), [], "8s", { tsumo: false, seat: 28, round: 27, flowers: [], riichi });
+  ok(lit(true).tai === lit(false).tai + 1 && lit(true).yaku.some((y) => y[0] === "聽牌") && !lit(false).yaku.some((y) => y[0] === "聽牌"), "台麻：有宣告才多 1 台");
+}
+{
   // 振聽：自己打過聽的牌，就不能榮和
   const r = table("mjjp", 4, 0);
   const [a, b, c, d] = rig(r, ["234m 567m 234p 345s 7z", "234m 567m 23p 345s 88s", "111m 999m 111s 999p 5z", "123s 456s 789s 1p 9p 3z 4z"], "4p 1z 6z 6z 1p");
