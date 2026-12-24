@@ -31,8 +31,8 @@ out = pathlib.Path(args.out)
 # 有自己整頁畫面的遊戲：畫面程式和樣式各打包成 g/<名稱>.js，等待室選到那款才下載（app.js 的 packLoad）；首頁和其他遊戲不用等這些
 # 鍵是 src 底下的檔案或資料夾；規則引擎（mystery/engine.js 等）留在主程式，房主和測試都要用
 PACK_OF = {"brew": "brew", "clues": "clues", "quacks": "quacks", "letter": "letter", "masq": "masq", "cheaty": "cheaty", "abraca": "abraca", "table": "fs", "fs": "fs",
-           "mystery/view.js": "mystery", "mystery/mystery.css": "mystery", "modernart": "modernart", "evolution": "evolution", "island": "island", "splendor": "splendor", "azulx": "azulx"}
-PACK_MODES = {"brew": ["brew"], "clues13": ["clues"], "quacks": ["quacks"], "letter": ["splendor", "letter"], "masq": ["masq"], "cheaty": ["cheaty"], "abraca": ["abraca"], "fengsheng": ["fs"],
+           "pk": "pk", "mystery/view.js": "mystery", "mystery/mystery.css": "mystery", "modernart": "modernart", "evolution": "evolution", "island": "island", "splendor": "splendor", "azulx": "azulx"}
+PACK_MODES = {**{m: ["pk"] for m in ("big2", "sevens", "fishing", "chinese", "holdem", "blackjack", "tenhalf")}, "brew": ["brew"], "clues13": ["clues"], "quacks": ["quacks"], "letter": ["splendor", "letter"], "masq": ["masq"], "cheaty": ["cheaty"], "abraca": ["abraca"], "fengsheng": ["fs"],
               "mystery": ["mystery"], "mytrade": ["mystery"], "modernart": ["modernart"], "evolution": ["evolution"], "island": ["island"], "splendor": ["splendor"], "azul": ["azulx"]}  # 情書的玩家頭像用璀璨寶石的 MK_FACES
 
 
@@ -106,11 +106,13 @@ def secure(html):
     return html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n<meta name="robots" content="noindex, nofollow">', 1)  # noindex：不要出現在搜尋結果
 
 
-_index = bundle("index.html", common + ["endgame.js", "endgame-modes.js", "endgame-ui.js", "party.js", "cardgames.js", "mahjong.js", "tabletop.js", "island.js", "pandemic.js", "evolution.js", "fengsheng.js", "splendor.js", "azul.js", "modernart.js", "boss.js", "mystery/engine.js", "mystery/mode.js", "host.js", "icons.js", "brew/assets.js", "brew/kit.js", "brew/view.js", "clues/data.js", "clues/kit.js", "clues/view.js", "quacks/data.js", "quacks/view.js", "letter/view.js", "masq/art.js", "masq/view.js", "cheaty/view.js", "mystery/view.js", "logo.js", "mjtiles.js", "mjx.js", "rules.js", "hall/avatars.js", "hall/view.js", "abraca/assets.js", "abraca/parts.js", "abraca/show.js", "abraca/fx.js", "abraca/view.js", "app.js", "bigui.js", "bidui.js", "modernart/view.js", "table/kit.js", "fs/icons.js", "fs/art.js", "fs/board.js", "fs/view.js", "evolution/view.js", "island/view.js", "splendor/view.js", "azulx/view.js", "flow.js"])
+_index = bundle("index.html", common + ["endgame.js", "endgame-modes.js", "endgame-ui.js", "party.js", "cardgames.js", "mahjong.js", "tabletop.js", "island.js", "pandemic.js", "evolution.js", "fengsheng.js", "splendor.js", "azul.js", "modernart.js", "boss.js", "mystery/engine.js", "mystery/mode.js", "host.js", "icons.js", "brew/assets.js", "brew/kit.js", "brew/view.js", "clues/data.js", "clues/kit.js", "clues/view.js", "quacks/data.js", "quacks/view.js", "letter/view.js", "masq/art.js", "masq/view.js", "cheaty/view.js", "mystery/view.js", "logo.js", "mjtiles.js", "mjx.js", "rules.js", "hall/avatars.js", "hall/view.js", "abraca/assets.js", "abraca/parts.js", "abraca/show.js", "abraca/fx.js", "abraca/view.js", "app.js", "pk/view.js", "pk/fx.js", "bigui.js", "bidui.js", "modernart/view.js", "table/kit.js", "fs/icons.js", "fs/art.js", "fs/board.js", "fs/view.js", "evolution/view.js", "island/view.js", "splendor/view.js", "azulx/view.js", "flow.js"])
 _hlv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "av", "covers", "fonts") if (SRC / "hall" / d).exists() for f in sorted((SRC / "hall" / d).iterdir()))).hexdigest()[:8]  # 主介面（首頁、房間、遊戲櫃、選頭像）：樣式限制在 html.hall-on 和 .hl 裡；covers/ 放遊戲封面（檔名＝遊戲代號），還沒有封面的遊戲先用圖示
 _index = _index.replace("</style>\n</head>", part("hall/hall.css") + "</style>\n</head>", 1).replace("@@HALL_V@@", _hlv).replace("@@HALL_COVERS@@", " ".join(sorted(f.stem for f in (SRC / "hall" / "covers").glob("*.webp") if not f.stem.endswith("-s"))) if (SRC / "hall" / "covers").exists() else "")
 _nxv = hashlib.sha1(b"".join(f.read_bytes() for f in sorted((SRC / "neon" / "img").iterdir()))).hexdigest()[:8]  # 遊戲中的共用外框與 34 款遊戲：樣式限制在 html.nx-on 和 .nx 裡；圖由 tools/neon_art.py 產生（按鈕和面板用主介面的 hall/img）
 _index = _index.replace("</style>\n</head>", scope(part("neon/neon.css") + part("neon/mj.css"), "html.nx-on").replace("@@HALL_V@@", _hlv) + "</style>\n</head>", 1).replace("@@NEON_V@@", _nxv)
+_pkv = hashlib.sha1(b"".join(f.read_bytes() for f in sorted((SRC / "pk" / "img").iterdir()))).hexdigest()[:8]  # 撲克牌系列：七款共用一張牌桌，選到時才下載；樣式同樣限制在 html.nx-on
+_index = _index.replace("</style>\n</head>", "/*@@PK:pk:css*/" + scope((SRC / "pk" / "pk.css").read_text(encoding="utf-8"), "html.nx-on") + "/*@@PKEND*/</style>\n</head>", 1).replace("@@PK_V@@", _pkv).replace("@@NEON_V@@", _nxv).replace("@@HALL_V@@", _hlv)
 _index = _index.replace("</style>\n</head>", (SRC / "endgame.css").read_text(encoding="utf-8") + "</style>\n</head>", 1)
 _index = _index.replace("</style>\n</head>", part("brew/brew.css") + "</style>\n</head>", 1)  # 魔女的佳釀：獨立樣式，限制在 .bw 裡
 _index = _index.replace("</style>\n</head>", part("table/table.css") + "</style>\n</head>", 1)  # 風聲的面板和倒數：限制在 .tbx 裡
@@ -205,6 +207,7 @@ for d in ("img", "fonts"):  # 魔女的佳釀的圖片與字體
 for d in ("img", "av", "covers", "fonts"):  # 主介面、玩家頭像、遊戲封面
     if (SRC / "hall" / d).exists():
         shutil.copytree(SRC / "hall" / d, out / "hall" / d)
+shutil.copytree(SRC / "pk" / "img", out / "pk" / "img")  # 撲克牌
 shutil.copytree(SRC / "neon" / "img", out / "neon" / "img")  # 遊戲中的共用外框
 shutil.copytree(SRC / "masq" / "img", out / "masq" / "img")  # 化妝舞會（字體用情書的）
 for d in ("art", "fonts"):  # 13道線索的插畫與字體

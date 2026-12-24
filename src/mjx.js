@@ -102,7 +102,7 @@
   // iPhone 要在手指點下去的當下先念過一次（空的），之後才能自動出聲
   var primed = false;
   document.addEventListener("pointerdown", function () {
-    var S = U() && U().inRoom() && U().S(); if (primed || !voiceOn || !S || !/^mj/.test(S.mode) || !window.SpeechSynthesisUtterance || !window.speechSynthesis) return;
+    var S = U() && U().inRoom() && U().S(); if (primed || !voiceOn || !S || !/^(mj|big2|sevens|fishing|chinese|holdem|blackjack|tenhalf)/.test(S.mode) || !window.SpeechSynthesisUtterance || !window.speechSynthesis) return;
     primed = true; try { var u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
   }, true);
 
@@ -112,7 +112,7 @@
   function mid(el) { var r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; }
   function anim(el, kf, o) { if (!el || !el.animate || calm) return null; try { return el.animate(kf, typeof o === "number" ? { duration: o } : o); } catch (e) { return null; } }
   function $(q) { return document.querySelector(q); }
-  function shake(px) { anim($(".mj-table"), [{ transform: "none" }, { transform: "translate(" + -px + "px," + px + "px)" }, { transform: "translate(" + px + "px," + -px * 0.6 + "px)" }, { transform: "translate(" + -px * 0.4 + "px,0)" }, { transform: "none" }], 260); }
+  function shake(px, q) { anim($(q || ".mj-table"), [{ transform: "none" }, { transform: "translate(" + -px + "px," + px + "px)" }, { transform: "translate(" + px + "px," + -px * 0.6 + "px)" }, { transform: "translate(" + -px * 0.4 + "px,0)" }, { transform: "none" }], 260); }
   function ring(p, size, c) { if (calm) return; var e = add("mjx-ring", "", 480); e.style.cssText = "left:" + p.x + "px;top:" + p.y + "px;width:" + size + "px;height:" + size + "px;--c:" + (c || "#ffe9b0"); }
   function spark(p, n, far, c) {
     if (calm) return;
@@ -253,6 +253,7 @@
   }
   document.addEventListener("pointerup", endDrag, true); document.addEventListener("pointercancel", endDrag, true);
 
+  window.MK_FX = { calm: calm, layer: layer, add: add, mid: mid, anim: anim, shake: shake, ring: ring, spark: spark, au: au, noise: noise, ping: ping, snd: snd, say: say }; // 撲克牌（src/pk/fx.js）也用這一套
   window.MK_MJX = {
     hint: hint, after: after, snd: snd,
     from: function (v) { var el = picked(v); if (el) tapFrom = rectOf(el); }, // 記住牌在手上的位置，打出去的時候從那裡飛

@@ -73,14 +73,15 @@ def disc(txt, color, gold=False):
 
 WORDS = {"chi": ("吃", "#0e6b3b", "#35d07f"), "pon": ("碰", "#164a9c", "#4aa0ff"), "kan": ("槓", "#8a4207", "#ffae3d"), "ting": ("聽", "#8a0f3c", "#ff5c8f"), "hu": ("胡", "#a30d0d", "#ff4a2a"), "tsumo": ("自摸", "#a30d0d", "#ff4a2a"), "riichi": ("立直", "#8a0f3c", "#ff5c8f"), "draw": ("流局", "#2f3d4a", "#7fa0b8"), "hua": ("補花", "#8c1c5b", "#ff84c4")}
 BT = [("吃", "#0b7a3c"), ("碰", "#173d9e"), ("槓", "#a85207"), ("聽", "#a5123f"), ("胡", "#c4161f"), ("自摸", "#c4161f"), ("立直", "#a5123f"), ("過", "#4a4338")]
-prev = []
-for k, (t, c1, c2) in WORDS.items(): d, (w, h) = word(t, c1, c2); z = 400 / h; prev.append(save("mjw-%s.webp" % k, d, round(w * z), 400))
-row = [save("", disc(t, c, t in ("胡", "自摸")), 180, 180) for t, c in BT]; cv2.imwrite(str(OUT / "mj-bt.webp"), np.hstack(row), [cv2.IMWRITE_WEBP_QUALITY, 90])
-print({f.name: f.stat().st_size for f in sorted(OUT.glob("mjw-*.webp"))}, (OUT / "mj-bt.webp").stat().st_size)
-if len(sys.argv) > 2:
-    bg = np.zeros((1260, 1700, 3), np.float32) + hx("#0f4d3b"); x, y = 10, 10
-    for im in prev + row:
-        h, w = im.shape[:2]; k = 300 / h if h == 400 else 1; im = cv2.resize(im, (int(w * k), int(h * k)), interpolation=cv2.INTER_AREA); h, w = im.shape[:2]
-        if x + w > 1690: x, y = 10, y + 310
-        a = im[..., 3:].astype(np.float32) / 255; bg[y:y + h, x:x + w] = bg[y:y + h, x:x + w] * (1 - a) + im[..., :3] * a; x += w + 10
-    cv2.imwrite(sys.argv[2], bg)
+if __name__ == "__main__":
+    prev = []
+    for k, (t, c1, c2) in WORDS.items(): d, (w, h) = word(t, c1, c2); z = 400 / h; prev.append(save("mjw-%s.webp" % k, d, round(w * z), 400))
+    row = [save("", disc(t, c, t in ("胡", "自摸")), 180, 180) for t, c in BT]; cv2.imwrite(str(OUT / "mj-bt.webp"), np.hstack(row), [cv2.IMWRITE_WEBP_QUALITY, 90])
+    print({f.name: f.stat().st_size for f in sorted(OUT.glob("mjw-*.webp"))}, (OUT / "mj-bt.webp").stat().st_size)
+    if len(sys.argv) > 2:
+        bg = np.zeros((1260, 1700, 3), np.float32) + hx("#0f4d3b"); x, y = 10, 10
+        for im in prev + row:
+            h, w = im.shape[:2]; k = 300 / h if h == 400 else 1; im = cv2.resize(im, (int(w * k), int(h * k)), interpolation=cv2.INTER_AREA); h, w = im.shape[:2]
+            if x + w > 1690: x, y = 10, y + 310
+            a = im[..., 3:].astype(np.float32) / 255; bg[y:y + h, x:x + w] = bg[y:y + h, x:x + w] * (1 - a) + im[..., :3] * a; x += w + 10
+        cv2.imwrite(sys.argv[2], bg)

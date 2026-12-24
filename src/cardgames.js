@@ -38,6 +38,7 @@
     return seats;
   }
   function say(room, text) { var ms = room.ms; ms.last = { text: text, seq: ((ms.last && ms.last.seq) || 0) + 1 }; room.addLog(text); }
+  function mark(room, o) { var ms = room.ms; o.n = ((ms.mv && ms.mv.n) || 0) + 1; ms.mv = o; return o; } // 剛剛發生的一個動作：誰（by）做了什麼（a），畫面依編號 n 播動畫
   function syncScores(room) { var ms = room.ms; ms.seats.forEach(function (id) { if (!isBot(id)) room.scores[id] = ms.score[id]; }); }
   function bannerOf(room, text, sub) { room.banner = { seq: (room.banner ? room.banner.seq : 0) + 1, text: text, sub: sub || "" }; }
   // 結束：higher=true 表示分數高的贏（牌七是分數低的贏）
@@ -57,7 +58,7 @@
   function baseView(room, ms) {
     var names = {}, counts = {};
     ms.seats.forEach(function (id) { names[id] = seatName(room, id); if (ms.hands && ms.hands[id]) counts[id] = ms.hands[id].length; });
-    return { seats: ms.seats, names: names, bots: ms.botNames || {}, counts: counts, score: ms.score, last: ms.last, final: ms.final || null, round: ms.round || 0, rounds: ms.rounds || 0 };
+    return { seats: ms.seats, names: names, bots: ms.botNames || {}, counts: counts, score: ms.score, last: ms.last, mv: ms.mv || null, final: ms.final || null, round: ms.round || 0, rounds: ms.rounds || 0 };
   }
   function nextSeat(ms, id, step) { var n = ms.seats.length; return ms.seats[(((ms.seats.indexOf(id) + (step || 1)) % n) + n) % n]; }
   function removeCards(hand, cards) { cards.forEach(function (c) { var i = hand.indexOf(c); if (i >= 0) hand.splice(i, 1); }); }
@@ -79,7 +80,7 @@
   // ═════════ 大老二（台灣規則）═════════
   // 點數 3 最小、2 最大；花色 ♠ > ♥ > ♦ > ♣。牌型：單張、一對、順子、葫蘆、鐵支（四條＋1）、同花順。
   // 鐵支和同花順是炸彈，可以壓單張和一對。拿到梅花 3 的人先出，而且第一手要包含梅花 3。
-  var B2 = { turn: 40, pause: 4 };
+  var B2 = { turn: 40, pause: 7 };
   var B2_SUIT = { C: 0, D: 1, H: 2, S: 3 };
   function b2rank(r) { return r === 1 ? 11 : r === 2 ? 12 : r - 3; }
   function b2val(c) { return b2rank(cr(c)) * 4 + B2_SUIT[cs(c)]; }
@@ -138,7 +139,7 @@
       ms.hands[c3] = ms.hands[c3].concat(extra);
       ms.seats.forEach(function (id) { ms.hands[id] = b2sort(ms.hands[id]); });
       ms.turn = c3; ms.lead = c3; ms.first = true;
-      ms.table = null; ms.passes = 0; ms.played = [];
+      ms.table = null; ms.passes = 0; ms.trick = []; ms.acts = {}; // trick：這一輪出過的牌；acts：這一輪每個人出了什麼或過
       ms.step = "play"; ms.roundEnd = null;
       say(room, "第 " + ms.round + " 局：" + seatName(room, c3) + " 持有梅花 3，先出牌");
       turnTimer(room, ms.turn, B2.turn);
@@ -148,7 +149,7 @@
       if (ms.step !== "play" || pid !== ms.turn) fail("尚未輪到你");
       if (a === "pass") {
         if (!ms.table) fail("你是本輪第一位出牌的玩家，不能過");
-        ms.passes++;
+        ms.passes++; ms.acts[pid] = "pass"; mark(room, { by: pid, a: "pass" });
         say(room, seatName(room, pid) + "：過");
         return this.advance(room);
       }
@@ -161,7 +162,9 @@
       if (ms.table && !b2beats(t, ms.table.type)) fail(ms.table.type.n !== t.n && !t.bomb ? "須打出與桌面相同張數的牌型" : "須大於桌面上的牌");
       removeCards(ms.hands[pid], cards);
       ms.first = false;
+      if (!ms.table) { ms.trick = []; ms.acts = {}; }
       ms.table = { by: pid, cards: b2sort(cards), type: t };
+      ms.trick.push({ by: pid, cards: ms.table.cards }); ms.acts[pid] = B2_KIND[t.kind]; mark(room, { by: pid, a: "play", kind: t.kind, cards: ms.table.cards, left: ms.hands[pid].length });
       ms.lead = pid; ms.passes = 0;
       say(room, seatName(room, pid) + " 出" + B2_KIND[t.kind] + "：" + b2sort(cards).map(ctxt).join(" "));
       if (!ms.hands[pid].length) return this.roundOver(room, pid);
@@ -170,7 +173,7 @@
     advance: function (room) {
       var ms = room.ms;
       ms.turn = nextSeat(ms, ms.turn);
-      if (ms.table && ms.turn === ms.lead) { ms.table = null; ms.passes = 0; say(room, "其他玩家都過，由 " + seatName(room, ms.turn) + " 重新出牌"); }
+      if (ms.table && ms.turn === ms.lead) { ms.table = null; ms.passes = 0; ms.trick = []; say(room, "其他玩家都過，由 " + seatName(room, ms.turn) + " 重新出牌"); }
       turnTimer(room, ms.turn, B2.turn);
     },
     roundOver: function (room, win) {
@@ -184,8 +187,7 @@
       ms.roundEnd = { win: win, gain: gain, detail: detail, hands: JSON.parse(JSON.stringify(ms.hands)) };
       say(room, seatName(room, win) + " 出完手牌，取得 " + gain + " 分");
       syncScores(room);
-      if (ms.round >= ms.rounds) return endGame(room, "分");
-      ms.step = "roundEnd";
+      ms.step = "roundEnd"; ms.turn = null; // 最後一局也先讓大家看完結果，再進結算
       room.setTimer(B2.pause * 1000, "p_next");
     },
     // 電腦：第一手出含梅花 3 的最小牌型；帶頭時先丟五張牌型或小對子；跟牌時出最小能壓的，對手快出完才用炸彈
@@ -212,7 +214,7 @@
     },
     timer: function (room, kind) {
       var ms = room.ms;
-      if (kind === "p_next" && ms.step === "roundEnd") return this.deal(room);
+      if (kind === "p_next" && ms.step === "roundEnd") return ms.round >= ms.rounds ? endGame(room, "分") : this.deal(room);
       if (ms.step !== "play") return;
       if (kind === "p_bot" && isBot(ms.turn)) return this.botMove(room);
       if (kind === "p_turn") {
@@ -226,7 +228,7 @@
       var ms = room.ms, v = baseView(room, ms);
       v.kind = "big2"; v.step = ms.step; v.turn = ms.turn; v.hand = ms.hands[pid] || [];
       v.table = ms.table ? { by: ms.table.by, cards: ms.table.cards, kind: B2_KIND[ms.table.type.kind] } : null;
-      v.first = ms.first; v.roundEnd = ms.roundEnd;
+      v.first = ms.first; v.roundEnd = ms.roundEnd; v.trick = (ms.trick || []).slice(-3); v.acts = ms.acts || {};
       v.progress = "第 " + ms.round + " / " + ms.rounds + " 局";
       return v;
     },
@@ -235,7 +237,7 @@
   // ═════════ 牌七（接龍）═════════
   // 拿到黑桃 7 的人先出。輪到你時有能接的牌就一定要出（7 開新的一排，或接在已出牌的上下一張），
   // 沒有能接的牌就蓋一張牌。全部出完後，蓋牌的點數加總就是扣分（A=1…K=13），扣最少的人贏。
-  var SV = { turn: 35, pause: 5 };
+  var SV = { turn: 35, pause: 9 };
   Room.modes.sevens = {
     name: "牌七", minPlayers: 1, needsSongs: false,
     start: function (room) {
@@ -281,12 +283,12 @@
         hand.splice(hand.indexOf(c), 1);
         var row = ms.rows[cs(c)], r = cr(c);
         ms.rows[cs(c)] = !row ? [7, 7] : [Math.min(row[0], r), Math.max(row[1], r)];
-        ms.first = false;
+        ms.first = false; mark(room, { by: pid, a: "play", card: c, left: hand.length });
         say(room, seatName(room, pid) + " 出 " + ctxt(c));
       } else if (a === "cover") {
         if (legal.length) fail("你有可接的牌，必須打出");
         hand.splice(hand.indexOf(c), 1);
-        ms.covered[pid].push(c);
+        ms.covered[pid].push(c); mark(room, { by: pid, a: "cover", left: hand.length });
         say(room, seatName(room, pid) + " 無牌可接，蓋 1 張牌");
       } else fail("無效的操作");
       if (ms.seats.every(function (id) { return !ms.hands[id].length; })) return this.roundOver(room);
@@ -299,8 +301,7 @@
       ms.roundEnd = { pen: pen, covered: JSON.parse(JSON.stringify(ms.covered)) };
       say(room, "第 " + ms.round + " 局結束：" + ms.seats.map(function (id) { return seatName(room, id) + " 蓋 " + pen[id] + " 點"; }).join("、"));
       syncScores(room);
-      if (ms.round >= ms.rounds) return endGame(room, "點", false);
-      ms.step = "roundEnd";
+      ms.step = "roundEnd"; ms.turn = null;
       room.setTimer(SV.pause * 1000, "p_next");
     },
     // 電腦：能出就出（先出後面還有自己牌的那一張），不能出就蓋點數最小的
@@ -318,7 +319,7 @@
     },
     timer: function (room, kind) {
       var ms = room.ms;
-      if (kind === "p_next" && ms.step === "roundEnd") return this.deal(room);
+      if (kind === "p_next" && ms.step === "roundEnd") return ms.round >= ms.rounds ? endGame(room, "點", false) : this.deal(room);
       if (ms.step !== "play") return;
       if (kind === "p_bot" && isBot(ms.turn)) return this.botMove(room);
       if (kind === "p_turn") return this.botMove(room);
@@ -338,7 +339,7 @@
   // ═════════ 撿紅點 ═════════
   // 出一張手牌去配海底：A～9 湊成 10（5 配 5），10、J、Q、K 要同點數。配得到就一定要吃。
   // 出完再翻牌堆最上面一張，一樣能配就吃。紅色牌有分：A 20、9～K 各 10、2～8 照點數；黑桃 A 30、梅花 A 40。
-  var FS = { turn: 30, pause: 5 };
+  var FS = { turn: 30, pause: 9 };
   function fsPts(c) {
     if (c === "S1") return 30;
     if (c === "C1") return 40;
@@ -383,7 +384,7 @@
       var ms = room.ms;
       ms.table.splice(ms.table.indexOf(theirs), 1);
       ms.won[pid].push(mine, theirs);
-      var p = fsPts(mine) + fsPts(theirs);
+      var p = fsPts(mine) + fsPts(theirs); ms.mv.ev.push({ k: how === " 出 " ? "play" : "flip", card: mine, take: theirs, pts: p });
       say(room, seatName(room, pid) + how + ctxt(mine) + " 吃 " + ctxt(theirs) + (p ? "（+" + p + "）" : ""));
     },
     act: function (room, pid, a, d) {
@@ -398,15 +399,15 @@
           if (matches.length === 1) d.target = matches[0];
           else fail("這張牌可以吃下多張牌，請選擇要吃哪一張");
         }
-        hand.splice(hand.indexOf(c), 1);
+        hand.splice(hand.indexOf(c), 1); mark(room, { by: pid, a: "turn", ev: [] }); // ev：這一手依序發生的事（出牌、翻牌，各自吃了什麼）
         if (matches.length) { this.take(room, pid, c, d.target, " 出 "); ms.justPlayed = null; }
-        else { ms.table.push(c); ms.justPlayed = c; say(room, seatName(room, pid) + " 出 " + ctxt(c) + "，未吃到牌，放入海底"); }
+        else { ms.table.push(c); ms.justPlayed = c; ms.mv.ev.push({ k: "play", card: c }); say(room, seatName(room, pid) + " 出 " + ctxt(c) + "，未吃到牌，放入海底"); }
         return this.flip(room, pid);
       }
       if (a === "flipTake") {
         if (ms.step !== "flip" || !ms.flip) fail("目前無法選擇");
         if (ms.flip.options.indexOf(d.target) < 0) fail("請選擇要吃哪一張");
-        this.take(room, pid, ms.flip.card, d.target, " 翻開 ");
+        mark(room, { by: pid, a: "turn", ev: [] }); this.take(room, pid, ms.flip.card, d.target, " 翻開 ");
         ms.flip = null;
         return this.endTurn(room);
       }
@@ -418,9 +419,9 @@
       var c = ms.pile.shift();
       var matches = ms.table.filter(function (t) { return fsMatch(c, t); });
       if (ms.justPlayed && matches.indexOf(ms.justPlayed) >= 0) matches = [ms.justPlayed]; // 翻到能配剛出的那張，只能吃它
-      if (!matches.length) { ms.table.push(c); say(room, seatName(room, pid) + " 翻開 " + ctxt(c) + "，未吃到牌"); return this.endTurn(room); }
+      if (!matches.length) { ms.table.push(c); ms.mv.ev.push({ k: "flip", card: c }); say(room, seatName(room, pid) + " 翻開 " + ctxt(c) + "，未吃到牌"); return this.endTurn(room); }
       if (matches.length === 1) { this.take(room, pid, c, matches[0], " 翻開 "); return this.endTurn(room); }
-      ms.step = "flip"; ms.flip = { card: c, options: matches };
+      ms.step = "flip"; ms.flip = { card: c, options: matches }; ms.mv.ev.push({ k: "open", card: c });
       turnTimer(room, pid, FS.turn);
     },
     endTurn: function (room) {
@@ -440,8 +441,7 @@
       ms.roundEnd = { pts: pts, standard: ms.standard };
       say(room, "第 " + ms.round + " 局結束（標準分 " + ms.standard + "）：" + ms.seats.map(function (id) { return seatName(room, id) + " " + pts[id] + " 分"; }).join("、"));
       syncScores(room);
-      if (ms.round >= ms.rounds) return endGame(room, "分");
-      ms.step = "roundEnd";
+      ms.step = "roundEnd"; ms.turn = null;
       room.setTimer(FS.pause * 1000, "p_next");
     },
     // 電腦：吃得到就挑分數最高的組合；吃不到就丟分數最低、不容易被吃的牌
@@ -462,7 +462,7 @@
     },
     timer: function (room, kind) {
       var ms = room.ms;
-      if (kind === "p_next" && ms.step === "roundEnd") return this.deal(room);
+      if (kind === "p_next" && ms.step === "roundEnd") return ms.round >= ms.rounds ? endGame(room, "分") : this.deal(room);
       if (ms.step !== "play" && ms.step !== "flip") return;
       if ((kind === "p_bot" && isBot(ms.turn)) || kind === "p_turn") return this.botMove(room);
     },
@@ -472,6 +472,8 @@
       v.flip = ms.flip; v.standard = ms.standard;
       v.pts = {}; v.wonCount = {};
       ms.seats.forEach(function (id) { v.pts[id] = ms.won[id].reduce(function (t, c) { return t + fsPts(c); }, 0); v.wonCount[id] = ms.won[id].length; });
+      v.wonTop = {}; ms.seats.forEach(function (id) { v.wonTop[id] = ms.won[id].filter(function (c) { return fsPts(c) > 0; }).slice(-3); }); // 每個人面前吃到的分數牌（最後 3 張）
+      v.pval = {}; v.hand.concat(ms.table).forEach(function (c) { v.pval[c] = fsPts(c); });
       v.myWon = (ms.won[pid] || []).filter(function (c) { return fsPts(c) > 0; });
       v.matches = {};
       if (pid === ms.turn && ms.step === "play") v.hand.forEach(function (c) { v.matches[c] = ms.table.filter(function (t) { return fsMatch(c, t); }); });
@@ -520,7 +522,7 @@
   // 13 張排成頭道 3 張、中道 5 張、尾道 5 張，要「尾道 ≥ 中道 ≥ 頭道」，否則倒水。
   // 每一道和每位對手比：贏一道 +1（頭道三條 3、中道葫蘆 2、中道鐵支 8、中道同花順 10、尾道鐵支 4、尾道同花順 5）。
   // 三道全贏是打槍（加倍），打槍所有人是全壘打（再加倍）。特殊牌型：一條龍、三同花、三順子、六對半。
-  var CP = { arrange: 90, reveal: 9 };
+  var CP = { arrange: 90, reveal: 15 };
   var CP_SPECIAL = { dragon: { n: "一條龍", pts: 13, rank: 4 }, flush3: { n: "三同花", pts: 3, rank: 3 }, straight3: { n: "三順子", pts: 3, rank: 2 }, pairs6: { n: "六對半", pts: 3, rank: 1 } };
   function cpBonus(lane, e) {
     if (lane === 0) return e[0] === 3 ? 3 : 1;
@@ -681,8 +683,13 @@
   // ═════════ 德州撲克 ═════════
   // 每人 1000 籌碼，盲注 10／20。兩張底牌＋五張公牌組最好的五張。
   // 下注圈：翻牌前、翻牌、轉牌、河牌；可以棄牌、過牌、跟注、加注、全下。設定的手數打完或只剩一人有籌碼就結束。
-  var HD = { turn: 30, show: 6, chips: 1000, sb: 10, bb: 20 };
+  var HD = { turn: 30, show: 9, chips: 1000, sb: 10, bb: 20 };
   var HD_STAGE = ["翻牌前", "翻牌", "轉牌", "河牌"];
+  // 組成牌型的關鍵牌（一對就是那兩張，不含湊數的單張）
+  function hdKey(m) {
+    if (m.e[0] >= 4 && m.e[0] !== 7) return m.cards;
+    var n = m.e[0] === 2 ? 2 : 1, rs = m.e.slice(1, 1 + n); return m.cards.filter(function (c) { return rs.indexOf(pkr(c)) >= 0; });
+  }
   function hdPre(h) { // 翻牌前的牌力 0～1
     var a = pkr(h[0]), b = pkr(h[1]), hi = Math.max(a, b), lo = Math.min(a, b);
     var s = (hi + lo) / 28 * 0.55 + (a === b ? 0.35 + hi / 60 : 0) + (cs(h[0]) === cs(h[1]) ? 0.06 : 0) + (hi - lo === 1 ? 0.04 : 0);
@@ -708,7 +715,7 @@
       var d = shuffle(deck52());
       do { ms.dealer = nextSeat(ms, ms.dealer); } while (ms.score[ms.dealer] <= 0);
       ms.inHand = live.slice();
-      ms.hands = {}; ms.bet = {}; ms.total = {}; ms.folded = {}; ms.allin = {}; ms.acted = {};
+      ms.hands = {}; ms.bet = {}; ms.total = {}; ms.folded = {}; ms.allin = {}; ms.acted = {}; ms.acts = {}; ms.stay = {};
       ms.inHand.forEach(function (id) { ms.hands[id] = [d.pop(), d.pop()]; ms.bet[id] = 0; ms.total[id] = 0; });
       ms.deck = d; ms.board = []; ms.stage = 0; ms.show = null;
       var order = this.order(ms, ms.dealer);
@@ -745,6 +752,7 @@
         ms.curBet = to;
         say(room, seatName(room, pid) + (ms.allin[pid] ? " 全下，加注到 " : " 加注到 ") + to);
       } else fail("無效的操作");
+      ms.acts[pid] = ms.allin[pid] ? "allin" : a; mark(room, { by: pid, a: ms.acts[pid], to: ms.bet[pid] });
       ms.acted[pid] = true;
       this.afterAction(room, pid);
     },
@@ -760,7 +768,7 @@
     nextStage: function (room) {
       var ms = room.ms, self = this;
       ms.inHand.forEach(function (id) { ms.bet[id] = 0; });
-      ms.curBet = 0; ms.minRaise = HD.bb; ms.acted = {};
+      ms.curBet = 0; ms.minRaise = HD.bb; ms.acted = {}; ms.acts = {};
       var canBet = this.active(ms).filter(function (id) { return self.canAct(ms, id); });
       if (ms.stage === 3) return this.showdown(room);
       ms.stage++;
@@ -795,8 +803,8 @@
         win.forEach(function (id, i) { var g = share + (i < rest ? 1 : 0); ms.score[id] += g; won[id] = (won[id] || 0) + g; });
       });
       var hands = {};
-      if (show) Object.keys(best).forEach(function (id) { hands[id] = { cards: ms.hands[id], best: best[id].cards, cat: PK_CAT[best[id].e[0]] }; });
-      ms.show = { won: won, hands: hands, board: ms.board.slice() };
+      if (show) Object.keys(best).forEach(function (id) { hands[id] = { cards: ms.hands[id], best: best[id].e[0] ? hdKey(best[id]) : best[id].cards.filter(function (c) { return pkr(c) === best[id].e[1]; }), cat: PK_CAT[best[id].e[0]], k: best[id].e[0] }; });
+      ms.show = { won: won, hands: hands, board: ms.board.slice() }; ms.turn = null;
       say(room, Object.keys(won).map(function (id) { return seatName(room, id) + " 贏得 " + won[id] + (show && hands[id] ? "（" + hands[id].cat + "）" : ""); }).join("、"));
       syncScores(room);
       ms.step = "show";
@@ -833,7 +841,8 @@
       v.need = ms.bet && ms.bet[pid] !== undefined ? ms.curBet - ms.bet[pid] : 0;
       v.myBet = ms.bet && ms.bet[pid] || 0; v.chips = ms.score[pid] || 0;
       v.show = ms.show;
-      if (v.hand.length && ms.board && ms.board.length >= 3) v.myBest = PK_CAT[best7(v.hand.concat(ms.board)).e[0]];
+      if (v.hand.length && ms.board && ms.board.length >= 3) { var mb = best7(v.hand.concat(ms.board)); v.myBest = PK_CAT[mb.e[0]]; v.myUse = mb.e[0] ? hdKey(mb) : []; } // myUse：組成牌型的那幾張
+      v.acts = ms.acts || {};
       v.progress = "第 " + ms.round + " / " + ms.rounds + " 手";
       return v;
     },
@@ -841,7 +850,7 @@
 
   // ═════════ 莊家遊戲（21 點、10 點半）共用 ═════════
   // 莊家可以是電腦，或玩家輪流當。每人 1000 籌碼；電腦莊家的錢無限。
-  var BK = { bet: 25, turn: 25, bank: 25, show: 6, chips: 1000, bets: [10, 20, 50, 100, 200] };
+  var BK = { bet: 25, turn: 25, bank: 25, show: 8, chips: 1000, bets: [10, 20, 50, 100, 200] };
   function bankGame(spec) {
     return {
       name: spec.name, minPlayers: 1, needsSongs: false,
@@ -919,7 +928,7 @@
         var ms = room.ms, h = ms.hands[pid];
         if (a === "hit") {
           h.push(ms.deck.pop());
-          var v = spec.value(h);
+          var v = spec.value(h); mark(room, { by: pid, a: v.bust ? "bust" : "hit" });
           say(room, seatName(room, pid) + " 要牌" + (spec.hideFirst ? "" : "：" + ctxt(h[h.length - 1])) + (v.bust ? "，爆牌" : ""));
           if (v.bust || v.stop) { ms.done[pid] = true; return this.nextPlayer(room); }
           return room.setTimer(BK.turn * 1000, "p_turn");
@@ -928,11 +937,11 @@
           if (h.length !== 2) fail("只有持有 2 張牌時可以加倍");
           if (ms.score[pid] < ms.bets[pid] * 2) fail("籌碼不足，無法加倍");
           ms.bets[pid] *= 2; ms.doubled[pid] = true;
-          h.push(ms.deck.pop());
+          h.push(ms.deck.pop()); mark(room, { by: pid, a: spec.value(h).bust ? "bust" : "double" });
           say(room, seatName(room, pid) + " 加倍，再抽取 1 張：" + ctxt(h[2]));
           ms.done[pid] = true; return this.nextPlayer(room);
         }
-        if (a === "stand") { ms.done[pid] = true; say(room, seatName(room, pid) + " 停牌"); return this.nextPlayer(room); }
+        if (a === "stand") { ms.done[pid] = true; mark(room, { by: pid, a: "stand" }); say(room, seatName(room, pid) + " 停牌"); return this.nextPlayer(room); }
         fail("無效的操作");
       },
       bankTurn: function (room) {
@@ -953,7 +962,7 @@
         ms.players.forEach(function (id) {
           var p = spec.value(ms.hands[id]), out = spec.compare(p, b, ms.hands[id], ms.bankHand), delta = Math.floor(out.mult * ms.bets[id]);
           ms.score[id] += delta; bankDelta -= delta;
-          res[id] = { delta: delta, label: out.label, me: p.label, bet: ms.bets[id] };
+          res[id] = { delta: delta, label: out.label, me: p.label, bet: ms.bets[id], bj: !!p.bj, rank: p.rank || 0, bust: p.bust };
         });
         if (ms.banker !== "cpu") ms.score[ms.banker] += bankDelta;
         ms.result = { res: res, bank: b.label, bankDelta: bankDelta };
@@ -989,7 +998,8 @@
         v.bankHand = bankVisible ? bh : bh.map(function (c, i) { return (spec.hideFirst ? i === 0 : i === 1) ? "back" : c; });
         v.betOptions = BK.bets; v.chips = ms.score[pid] || 0;
         v.my = ms.hands && ms.hands[pid] ? spec.value(ms.hands[pid]) : null;
-        v.bankValue = bankVisible && bh.length ? spec.value(bh) : null;
+        v.bankValue = bankVisible && bh.length ? spec.value(bh) : null; v.vals = {}; // 每個人面前牌的點數（有暗牌的不顯示）
+        v.players.forEach(function (id) { var h = hands[id]; if (h.length && h.indexOf("back") < 0) v.vals[id] = spec.value(h); });
         v.canDouble = !!spec.canDouble && ms.step === "play" && ms.turn === pid && ms.hands[pid].length === 2 && ms.score[pid] >= ms.bets[pid] * 2;
         v.result = ms.result;
         v.progress = "第 " + ms.round + " / " + ms.rounds + " 局";

@@ -21,6 +21,7 @@
     modernart: { lists: ["modernart"], css: "modernart/" }, // 現代藝術：肖像、頭像、圖示、框和背景；70 幅畫不在清單裡，出現在畫面上才載
     masq: { lists: ["masq"], css: "masq/" }, azul: { lists: ["azulx"], css: "azulx/" }, evolution: { lists: ["evolution"], css: "evolution/" }, island: { lists: ["island"], css: "island/" }, // 化妝舞會：十二張面具人物照雜湊後的檔名一起載；字體和情書共用（畫面模組的 assets()）
     mjtw: { pics: MJPIC }, mjjp: { pics: MJPIC }, // 牌面和大字
+    big2: {}, sevens: {}, fishing: {}, chinese: {}, holdem: {}, blackjack: {}, tenhalf: {}, // 撲克牌：清單由 src/pk/view.js 的 assets() 列
     halli: { pics: ["strawberry", "banana", "grape", "orange"] }, roach: { pics: ["cockroach", "snail", "fly", "frog", "scorpion", "bug", "bat", "spider"] }, // 水果和動物：翻牌前先載好
   };
   var FONT = /\.(woff2?|ttf|otf)(\?|$)/i, LD = {}, keep = [], cssList = null, faceOf = {};
@@ -172,7 +173,7 @@
   function turnAlert() {
     var now = Date.now();
     if (now - lastAlert < 2500 || !fxOn()) return;
-    if (S().party && S().party.kind === "mahjong") return; // 麻將每幾秒就輪到一次，有自己的摸牌動畫和聲音，不跳大字
+    if (S().party && (S().party.kind === "mahjong" || /^(big2|sevens|fishing|chinese|holdem|blackjack|tenhalf)$/.test(S().party.kind))) return; // 麻將每幾秒就輪到一次，有自己的摸牌動畫和聲音，不跳大字
     lastAlert = now;
     var el = box("mkTurn");
     el.innerHTML = "<b>輪到你了！</b>";
