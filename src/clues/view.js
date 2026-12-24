@@ -64,7 +64,7 @@
     o = o || {}; var s = S();
     return '<header class="cl-top"><span class="lgo" title="娛樂聚寶盆">' + (window.MK_LOGO ? '<svg viewBox="0 0 200 200" aria-hidden="true"><use href="#lg-mark"/></svg>' : "") + '<span class="sr-only">娛樂聚寶盆</span></span><h1>' + ic("mag", "mag") + '<span><b>13</b>道線索</span></h1><svg class="fan" viewBox="0 0 120 24" aria-hidden="true"><use href="#cl-fan"/></svg><nav>' +
       '<button type="button" id="clb-rules" data-a="x.sheet" data-v="rules">規則</button>' + (P && !o.noTurn ? '<span class="rd">' + esc(turnNo(P)) + "</span>" : "") +
-      '<button type="button" id="clb-vol" data-a="x.sheet" data-v="vol" aria-label="音量 ' + U.volPct() + '%">' + ic("vol") + '<span class="w">音量 </span>' + U.volPct() + '%</button><span class="rm">房號 ' + esc(s.code) + "</span></nav></header>";
+      '<button type="button" id="clb-vol" data-a="x.sheet" data-v="vol" aria-label="音量 ' + U.volPct() + '%">' + ic("vol") + '<span class="w">音量 </span><span class="w">' + U.volPct() + '%</span></button><span class="rm">房號 ' + esc(s.code) + "</span></nav></header>";
   }
   function lastQ(P) { return P.last && /你看到幾張/.test(P.last.text) && P.log.length ? P.log[P.log.length - 1] : null; }
   function event(P) {

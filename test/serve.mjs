@@ -8,7 +8,7 @@ const cfg = Object.assign({ firebaseUrl: "https://lib.internal/?localhost", itun
 const mf = new Miniflare({
   port: Number(port), host: "0.0.0.0", log: new Log(LogLevel.WARN), modules: [{ type: "ESModule", path: "index.js", contents: o.outputFiles[0].text }], compatibilityDate: "2026-07-01",
   durableObjects: { ROOM: { className: "GameRoom", useSQLite: true }, LIB: { className: "Library", useSQLite: true } },
-  bindings: { TEST: process.env.PROD ? "" : JSON.stringify(cfg), TEST_FAKE: F, FIREBASE_PROJECT: "music-kill", ADMIN_UID: "admin-uid", JWKS_URL: F + "/jwks", IMPORT_FROM: "" },
+  bindings: { TEST: process.env.PROD ? "" : JSON.stringify(cfg), TEST_FAKE: F, FIREBASE_PROJECT: "music-kill", ADMIN_UID: "admin-uid", JWKS_URL: F + "/jwks", IMPORT_FROM: process.env.IMPORT_FROM || "" },
   unsafeEvalBinding: "EVAL",
   serviceBindings: { ASSETS: async (req) => { let p = decodeURIComponent(new URL(req.url).pathname); if (p.endsWith("/")) p += "index.html"; const f = path.join(dir, p); if (!f.startsWith(dir) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) return new Response("not found", { status: 404 }); return new Response(fs.readFileSync(f), { headers: { "content-type": T[path.extname(f)] || "application/octet-stream" } }); } },
 });

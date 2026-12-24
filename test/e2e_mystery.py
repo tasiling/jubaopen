@@ -11,6 +11,7 @@ def check(c, label):
     print(("✔ " if c else "✘ ") + label, flush=True)
     if not c: fails.append(label)
 PHONE, DESK = (390, 664), (1280, 720)
+hall.CAST = ["my-%d" % k for k in range(8)]  # 每個人都選眾說紛雲的玩家人物：遊戲裡名字旁邊要是自己選的那一位
 
 with sync_playwright() as pw:
     br = pw.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
@@ -118,6 +119,8 @@ with sync_playwright() as pw:
 
     # ── 三個人，普通：房主用電腦，其他人用手機 ──
     ps, code = setup(3, "normal", {0: DESK}); a, b, c = ps
+    good = lambda p, sel: (lambda x: len(x) == 3 and len({y[1] for y in x}) == 3 and all(y[2] and y[1].startswith("my-") for y in x))(hall.faces(p, sel))
+    check(until(lambda: good(a, ".myx .pg .mav img")), "玩家進度：名字旁邊是各自選的頭像 " + str(hall.faces(a, ".myx .pg .mav img")))
     buy(b); buy(b); check(until(lambda: "2 張" in a.inner_text(".myx .pg tr:has-text('弟弟')")), "看得到別人取得幾條"); check(count(a) == 0, "別人的線索不會出現在我這裡")
     mine = b.locator(".myx .cc p").first.inner_text(); raw = urllib.request.urlopen(BASE + "/rooms/%s/view.json" % code).read().decode(); views = json.loads(raw)
     has = [k for k, v in views.items() if mine in (v if isinstance(v, str) else json.dumps(v, ensure_ascii=False))]

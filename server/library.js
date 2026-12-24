@@ -43,13 +43,17 @@ export class Library extends DurableObject {
     if (!base) return;
     return (this.importing = (async () => {
       try {
-        const got = await Promise.all(["songs", "previews", "melodies"].map(async (n) => {
+        const got = await Promise.all(["songs", "previews", "melodies", "kwidx"].map(async (n) => {
           const r = await fetch(base.replace(/\/+$/, "") + "/" + n + ".json");
           if (!r.ok) throw new Error(n + " " + r.status);
           return [n, await r.json()];
         }));
         let c = 0;
-        for (const [n, d] of got) for (const id in d || {}) { if (split(n + "/" + id)) { this.sql.exec("INSERT OR IGNORE INTO kv VALUES (?, ?)", n + "/" + id, JSON.stringify(d[id])); c++; } }
+        const add = (k, v) => { if (!split(k)) return; this.sql.exec("INSERT OR IGNORE INTO kv VALUES (?, ?)", k, JSON.stringify(v)); c++; };
+        for (const [n, d] of got) for (const id in d || {}) {
+          if (n === "kwidx" && (id === "w" || id === "work")) for (const f in d[id]) add(n + "/" + id + "/" + f, d[id][f]); // 歌詞索引一個檔案一列
+          else add(n + "/" + id, d[id]);
+        }
         this.sql.exec("INSERT OR REPLACE INTO kv VALUES ('_imported', ?)", JSON.stringify({ at: Date.now(), n: c }));
       } catch (e) { console.error("匯入失敗，下次再試", e.message); }
       this.importing = null;

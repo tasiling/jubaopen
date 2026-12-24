@@ -12,6 +12,7 @@ def check(c, label):
 NAMES = ["小琪", "安琪", "小林", "阿哲", "小雨", "阿凱"]
 LONG = ["超級無敵長名字的小琪姐", "安琪拉・瓦倫丁女士本人", "小林", "阿哲", "小雨", "阿凱"]
 DESK, PHONE = (1280, 720), (390, 664)
+hall.CAST = ["cl-%d" % k for k in range(8)]  # 每個人都選13道線索的玩家人物：遊戲裡名字旁邊要是自己選的那一位
 
 with sync_playwright() as pw:
     br = pw.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
@@ -60,6 +61,8 @@ with sync_playwright() as pw:
       const root = document.querySelector('.cl-app'); const bt = [...root.querySelectorAll('button')].filter(vis), small = bt.filter(b => { const r = b.getBoundingClientRect(); return (r.height < 43.5 || r.width < 43.5) && !b.closest('.infs'); }).map(b => (b.id || b.className || b.textContent) + ' ' + b.getBoundingClientRect().width.toFixed(0) + 'x' + b.getBoundingClientRect().height.toFixed(0));
       const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const tiny = new Set(), clip = new Set(); let n; while ((n = tw.nextNode())) { if (!n.textContent.trim()) continue; const e = n.parentElement; if (!vis(e) || e.closest('svg')) continue; const f = parseFloat(getComputedStyle(e).fontSize); if (f < 13) tiny.add(e.className + '|' + n.textContent.trim().slice(0, 12) + ' ' + f); const rg = document.createRange(); rg.selectNodeContents(n); const r = rg.getBoundingClientRect(); let ell = false; for (let q = e; q && q !== root; q = q.parentElement) { const c = getComputedStyle(q); if (c.textOverflow === 'ellipsis' && c.overflowX === 'hidden') { ell = q.getBoundingClientRect().right <= W + 1; break; } } if (!ell && (r.right > W + 1 || r.left < -1)) clip.add(n.textContent.trim().slice(0, 14)); }
       return { sx: Math.max(de.scrollWidth, document.body.scrollWidth) - W, sy: Math.max(de.scrollHeight, document.body.scrollHeight) - H, small, tiny: [...tiny], clip: [...clip] }; }"""
+    CUT = "() => [...document.querySelectorAll('.cl-form .og.whs .opn > span, .cl-form .og:not(.whs) .opn > span:not(.mk), .cl-form .nn > span')].filter(e => e.scrollWidth > e.clientWidth + .5 || e.scrollHeight > e.clientHeight + 2).map(e => e.textContent)"
+    TOP = "() => { const W = innerWidth, h = document.querySelector('.cl-top h1').getBoundingClientRect(), n = [...document.querySelectorAll('.cl-top nav > *')].map(e => e.getBoundingClientRect()); return n.length && n[0].left >= h.right && n.every(r => r.right <= W - 9 && r.width >= 43.5); }"
     def measure(p, label, scrolly=0):
         m = p.evaluate(MEASURE)
         check(m["sx"] <= 0 and m["sy"] <= scrolly and not m["clip"], label + "：頁面不捲動、沒有橫向溢出" + ("" if m["sx"] <= 0 and m["sy"] <= 0 and not m["clip"] else " " + json.dumps({k: m[k] for k in ("sx", "sy", "clip")}, ensure_ascii=False)))
@@ -68,6 +71,27 @@ with sync_playwright() as pw:
 
     only = sys.argv[1:]
     def sec(k): return not only or k in only
+
+    # ── 選起來之後字不能被切掉、標題列的六位數房號要完整 ──
+    if sec("cut"):
+        ps, code = game(6, ["全零", "小安", "小琪姐", "安琪拉", "阿哲", "四個字名"]); a = ps[0]; check(len(code) == 6, "房號是六位數")
+        sizes = ((320, 568), (360, 640), (375, 667), (375, 812), (390, 844), (412, 915), (768, 1024), (1120, 680), (1280, 800), (1440, 900))
+        for s in sizes: size(a, s); check(a.evaluate(TOP), "挑案件 %d×%d：標題列沒有被切掉，房號完整" % s)
+        size(a, DESK); pick(ps); room(a, "ms.turn = ids[0]; r.clearTimer(); r.setTimer(600000, 'p_turn'); r.changed && r.changed(); return 1"); until(lambda: a.locator("#cla-ask:not([disabled])").count())
+        for s in sizes:
+            size(a, s); check(a.evaluate(TOP), "主畫面 %d×%d：標題列沒有被切掉，房號完整" % s); bad = []
+            for f in ("ask", "accuse"):
+                a.click("#cla-" + f); a.wait_for_timeout(100); check(a.evaluate(TOP), "%s %d×%d：標題列沒有被切掉，房號完整" % (f, *s))
+                for step in (("",) if f == "ask" else "PLW"):
+                    if step: a.click("#clt-" + step)
+                    for i in range(a.locator(".cl-form .opn").count()):
+                        b = a.locator(".cl-form .opn").nth(i)
+                        if b.is_disabled(): continue
+                        w0 = b.evaluate("e => e.getBoundingClientRect().width"); b.click(); on = a.locator(".cl-form .opn").nth(i); bad += a.evaluate(CUT)
+                        if on.get_attribute("aria-checked") == "true" and abs(on.evaluate("e => e.getBoundingClientRect().width") - w0) > .6: bad.append("寬度變了")
+                a.locator("#clx").click(); a.wait_for_timeout(80)
+            check(not bad, "%d×%d：對象、顏色、分類、指控的每個選項選起來，字都完整 %s" % (*s, sorted(set(bad)) or ""))
+        close(ps)
 
     # ── 2～6 人：從挑案件、問問題、看線人牌、猜錯到破案 ──
     for n in (2, 3, 4, 5, 6):
@@ -100,11 +124,14 @@ with sync_playwright() as pw:
         # 問問題
         t = wait_turn(ps); me = ids[ps.index(t)]
         t.click("#cla-ask"); check(t.locator("#cls[disabled]").count() == 1, T + "還沒選完不能送出")
+        until(lambda: all(x[2] for x in hall.faces(t, ".cl-app .og.whs img.cl-av"))); fs = hall.faces(t, ".cl-app .og.whs img.cl-av")
+        if n > 2: check(len(fs) == n - 1 and all(x[2] and x[1].startswith("cl-") for x in fs), T + "選擇對象：名字旁邊是各自選的頭像 " + str([x[:2] for x in fs]))
         if n > 2: t.locator("#clw-0").click()
         t.click("#clk-0")
         if n == 2: check(t.locator("#cls[disabled]").count() == 1, T + "沒選左邊或右邊手牌不能送出"); t.click("#clh-R")
         t.evaluate("() => { const b = document.querySelector('#cls'); b.click(); b.click(); b.click(); }")  # 連點三下
         check(until(lambda: all(p.locator(".cl-qa .q").count() == 1 for p in ps)), T + "所有人都看到同一題問答"); time.sleep(.5)
+        fs = [hall.faces(p, ".cl-qa .q img.cl-av") for p in ps]; check(all(len(x) == 2 and x[0][1] != x[1][1] and all(y[2] and y[1].startswith("cl-") for y in x) for x in fs), T + "問答：問的人和被問的人，名字旁邊是各自選的頭像 " + str([x[:2] for x in fs[0]]))
         lg = room(a, "return ms.log"); check(len(lg) == 1, T + "連點只送出一題")
         exp = room(a, "const l = ms.log[0]; return M.clues13.seen(ms, l.to, l.side).filter(c => c.slice(1) === '0').length"); check(lg[0]["ans"] == exp, T + "答案正確（%d 張）" % exp)
         if n == 2: check(lg[0]["side"] == "R", T + "送出的是右邊那張手牌")

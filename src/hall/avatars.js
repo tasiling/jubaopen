@@ -1,4 +1,5 @@
-// 玩家頭像：81 個，全部來自遊戲裡代表玩家的頭像（圖片由 tools/hall_av.py 裁成同一種大小）。
+// 玩家頭像：97 個（十二款遊戲），圖片都是 240×240。多數來自遊戲裡代表玩家的頭像，由 tools/hall_av.py 裁成同一種大小；
+// 13道線索（cl-）、眾說紛雲（my-）這兩組由 tools/hall_faces.py 產生，直接從人物圖裁切，遊戲裡沒有另外的原圖。
 // 頭像存在房主的房間狀態裡（player.av），主介面和每一款遊戲都用 MK_AV 查同一份，所以進了遊戲還是同一個人。
 (function () {
   "use strict";
@@ -14,6 +15,8 @@
     ["evolution", "演化論", seq("ev", 8)],
     ["island", "禁制之島", seq("is", 8)],
     ["brew", "魔女的佳釀", seq("br", 8)],
+    ["clues13", "13道線索", seq("cl", 8)],
+    ["mystery", "眾說紛雲", seq("my", 8)],
   ];
   var ALL = GROUPS.reduce(function (a, g) { return a.concat(g[2]); }, []), KEY = "mk_av";
   function ok(a) { return ALL.indexOf(a) >= 0; }
