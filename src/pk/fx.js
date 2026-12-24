@@ -77,7 +77,7 @@
   function size(k) { var t = tableMid(); return Math.min(170, Math.max(74, Math.min(t.w, t.h) * k)); }
   // 全畫面的贏牌：光芒、大字、頭像
   function celebrate(k, id, txt) {
-    $$(".mjx-w.pkw").forEach(function (e) { e.remove(); }); snd("win"); var w = WIDE[LEN[k] || 2], e = add("mjx-hu pkhu" + (calm ? " calm" : ""), '<div class="ry"></div><div class="fl"></div><img class="wd" style="--w:' + w + '" src="' + IMG + "pw-" + k + ".webp" + VER + '" alt=""><div class="wn">' + K.face(id) + "<b>" + K.N(id) + (txt ? "<small>" + txt + "</small>" : "") + "</b></div>", 2300);
+    $$(".mjx-w.pkw, .pkx-hole").forEach(function (e) { e.remove(); }); snd("win"); var w = WIDE[LEN[k] || 2], e = add("mjx-hu pkhu" + (calm ? " calm" : ""), '<div class="ry"></div><div class="fl"></div><img class="wd" style="--w:' + w + '" src="' + IMG + "pw-" + k + ".webp" + VER + '" alt=""><div class="wn">' + K.face(id) + "<b>" + K.N(id) + (txt ? "<small>" + txt + "</small>" : "") + "</b></div>", 2300);
     e.addEventListener("pointerdown", function () { e.remove(); }); if (!calm) setTimeout(function () { X.spark({ x: innerWidth / 2, y: innerHeight * 0.38 }, 44, Math.min(innerWidth, 620) * 0.6); }, 260);
   }
   function float(txt, p, cls) { var e = add("pkx-n " + (cls || ""), txt, 1500); e.style.cssText = "left:" + p.x + "px;top:" + p.y + "px"; anim(e, [{ transform: "translate(-50%,-20%) scale(.5)", opacity: 0 }, { offset: 0.18, transform: "translate(-50%,-60%) scale(1.2)", opacity: 1 }, { offset: 0.7, transform: "translate(-50%,-110%) scale(1)", opacity: 1 }, { transform: "translate(-50%,-170%) scale(1)", opacity: 0 }], { duration: 1450, fill: "both" }); }
@@ -171,7 +171,7 @@
         var m = P.mv, id = m && m.by, w = P.seats.indexOf(id), me = U().S().me, d = 0;
         if (m && m.n !== a.mv) {
           var e = seatEl(id), bt = e && e.querySelector(".bt"), f = seatAt(id), to = bt ? mid(bt) : null; pop(e && e.querySelector(".tg"));
-          if (m.a === "allin") { snd("allin"); coins(f, to || potAt(), 9, 4); later(120, function () { word("allin", toward(f, 0.45), size(0.42), 1450); shake(6); }); say("全下", w, true); d = 900; }
+          if (m.a === "allin") { snd("allin"); coins(f, to || potAt(), 9, 4); later(120, function () { word("allin", toward(f, 0.45), size(0.42), 1200); shake(6); }); say("全下", w, true); d = 1150; }
           else if (m.a === "raise") { snd("chips"); coins(f, to || potAt(), 5); say("加注", w, true); d = 250; }
           else if (m.a === "call") { snd("chip"); coins(f, to || potAt(), 3); say("跟注", w); d = 200; }
           else if (m.a === "check") { snd("pass"); say("過牌", w); }

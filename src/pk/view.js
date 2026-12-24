@@ -57,7 +57,7 @@
   // ═════════ 牌桌：座位、中間、提示列 ═════════
   // 座位從自己的下一位開始順時針排：左邊由下往上、上面由左往右、右邊由上往下。字母是哪一邊，數字是沿著那一邊的位置（%）；p 手機、d 電腦
   var EDGE = {
-    p: { 1: ["t50"], 2: ["l47", "r47"], 3: ["l47", "t50", "r47"], 4: ["l50", "t27", "t73", "r50"], 5: ["l66", "l32", "t50", "r32", "r66"], 6: ["l70", "l40", "t27", "t73", "r40", "r70"], 7: ["l76", "l50", "l24", "t50", "r24", "r50", "r76"] },
+    p: { 1: ["t50"], 2: ["l47", "r47"], 3: ["l47", "t50", "r47"], 4: ["l50", "t27", "t73", "r50"], 5: ["l73", "l33", "t50", "r33", "r73"], 6: ["l70", "l40", "t27", "t73", "r40", "r70"], 7: ["l76", "l50", "l24", "t50", "r24", "r50", "r76"] },
     d: { 1: ["t50"], 2: ["l47", "r47"], 3: ["l47", "t50", "r47"], 4: ["l47", "t32", "t68", "r47"], 5: ["l47", "t24", "t50", "t76", "r47"], 6: ["l66", "l28", "t34", "t66", "r28", "r66"], 7: ["l66", "l28", "t26", "t50", "t74", "r28", "r66"] },
   };
   var BANK_EDGE = { 0: [], 1: ["l62"], 2: ["l62", "r62"], 3: ["l83", "l53", "r62"], 4: ["l83", "l53", "r53", "r83"], 5: ["l87", "l61", "l35", "r53", "r83"], 6: ["l87", "l61", "l35", "r35", "r61", "r87"] };
@@ -428,7 +428,7 @@
   // 每款要先載好的圖：牌面、牌背共用，大字只載這款會用到的
   var WORDS = { big2: ["straight", "house", "quads", "sflush", "win", "last"], sevens: ["cover", "win"], fishing: ["win"], chinese: ["gun", "homer", "dragon", "flush3", "straight3", "pairs6", "win"], holdem: ["allin", "win", "pair", "twopair", "trips", "straight", "flush", "house", "quads", "sflush"], blackjack: ["bj", "bust", "win"], tenhalf: ["half", "five", "face5", "bust", "win"] };
   Object.keys(WORDS).forEach(function (m) {
-    V[m].assets = function () { return ["pc-f", "pc-m", "pc-b"].concat(m === "holdem" || m === "blackjack" || m === "tenhalf" ? ["pk-chip"] : [], WORDS[m].map(function (w) { return "pw-" + w; })).map(function (f) { return K.IMG + f + ".webp" + K.VER; }).concat(m === "big2" ? ["neon/img/mj-bt.webp?v=@@NEON_V@@"] : []); };
+    V[m].assets = function () { return ["pc-f", "pc-m", "pc-b"].concat(m === "holdem" || m === "blackjack" || m === "tenhalf" ? ["pk-chip"] : [], WORDS[m].map(function (w) { return "pw-" + w; })).map(function (f) { return K.IMG + f + ".webp" + K.VER; }).concat(["neon/img/b-rect.webp?v=@@NEON_V@@"], m === "big2" ? ["neon/img/mj-bt.webp?v=@@NEON_V@@"] : []); };
     V[m].painted = function (st) { if (K.painted) K.painted(st); };
   });
   K.pc = pc; K.row = row; K.rk = rk; K.rt = rt; K.cname = cname; K.hold = hold; K.clean = clean; K.val = val; K.face = face; K.N = N;
