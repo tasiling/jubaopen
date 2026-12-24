@@ -152,6 +152,7 @@ for _k, _subs, _v in (("clues", ("art", "fonts"), _clv), ("quacks", ("img", "fon
     _assets[_k] = [_k + "/" + _d + "/" + f.relative_to(SRC / _k / _d).as_posix() + "?v=" + _v for _d in _subs for f in sorted((SRC / _k / _d).rglob("*")) if f.is_file()]  # 含子資料夾（古堡庸醫有）
 _assets["modernart"] = [x for x in _assets["modernart"] if not re.search(r"/w\d-", x)]  # 現代藝術的 70 幅畫（w 開頭）不在開場載，出現在畫面上才載
 _assets["island"] = [x for x in _assets["island"] if not re.search(r"/([lu]-|h\d)", x)]  # 禁制之島的大圖（地塊詳情 l-、結果畫面的半身像 u-、h）不在開場載，用到才載
+_assets["pandemic"] = [x for x in _assets["pandemic"] if not re.search(r"/h\d", x)]  # 瘟疫危機八位人物的大圖（h）只有沒選頭像的人在結果畫面才用到
 _assets["faces"] = [x for x in _assets["splendor"] if re.search(r"/(player|merchant)-\d+\.webp", x)]  # 玩家頭像：情書和璀璨寶石共用
 _index = _index.replace("</head>", "<script>window.MK_ASSETS=" + json.dumps(_assets) + ";</script>\n</head>", 1)
 # 把遊戲包切出去

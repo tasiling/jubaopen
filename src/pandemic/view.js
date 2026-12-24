@@ -61,15 +61,16 @@
   // label 第一行、sub 第二行小字
   function btn(a, label, v, cls, dis, icon, sub) { return '<button type="button" class="pdx-b ' + (cls || "") + '" id="' + ident(a, v) + '" data-a="x.' + a + '"' + (v != null ? ' data-v="' + esc(v) + '"' : "") + (dis ? " disabled" : "") + ">" + (icon && !/act/.test(cls) ? ic(icon) : "") + "<span><b" + (label.length > 6 && !/</.test(label) ? ' class="l7"' : "") + ">" + (/act/.test(cls) ? ic(icon) : "") + label + "</b>" + (sub ? "<small>" + sub + "</small>" : "") + "</span></button>"; }
   function raw(a, label, cls, id, dis) { return '<button type="button" class="pdx-b ' + (cls || "") + '" id="' + id + '" data-a="' + a + '"' + (dis ? " disabled" : "") + "><span><b>" + label + "</b></span></button>"; }
-  // 玩家的臉：八位人物用「這一局的代號」打散，照玩家順序分配，不重複；每個人的畫面算出來都一樣
+  // 玩家的臉：和其他遊戲一樣用玩家自己在主介面選的頭像（MK_AV），同一間房不重複、每個人的畫面都一樣
+  // 沒有頭像資料的人：八位人物用「這一局的代號」打散，照玩家順序分配，避開已經有人用的
   function faces() {
-    var g = "pd" + (S().gid || ""), h = 7, i, L = [0, 1, 2, 3, 4, 5, 6, 7], out = {};
+    var g = "pd" + (S().gid || ""), h = 7, i, L = [0, 1, 2, 3, 4, 5, 6, 7];
     for (i = 0; i < g.length; i++) h = (h * 33 + g.charCodeAt(i)) % 1000003;
     for (i = 7; i > 0; i--) { h = (h * 1103 + 12345) % 1000003; var j = h % (i + 1), t = L[i]; L[i] = L[j]; L[j] = t; }
-    S().players.forEach(function (p, k) { out[p.id] = L[k % 8]; });
-    return out;
+    return MK_AV.cast(S().players.map(function (p) { return p.id; }), ["0", "1", "2", "3", "4", "5", "6", "7"], function (p, k) { return L[k % 8]; }, {});
   }
-  function face(id, cls) { var f = faces()[id]; return f == null ? "" : '<span class="pdx-av ' + (cls || "") + '" data-face="' + f + '" aria-hidden="true">' + img("f" + f) + "</span>"; }
+  function faceImg(f, big) { return f.charAt(0) === "@" ? '<img src="' + MK_AV.url(f.slice(1)) + '" alt="" draggable="false">' : img((big ? "h" : "f") + f); }
+  function face(id, cls) { var f = faces()[id]; return f == null ? "" : '<span class="pdx-av ' + (cls || "") + '" data-face="' + f + '" aria-hidden="true">' + faceImg(f) + "</span>"; }
   function roleAv(P, X, cls) { return '<span class="pdx-av r ' + (cls || "") + '" style="--pc:' + P.roleInfo[X.r].c + '" aria-hidden="true">' + img("c-" + X.r) + "</span>"; }
   function owner(X) { return '<span class="pdx-own' + (X.owner === me() ? " me" : "") + '">' + face(X.owner) + "<b>" + who(X) + "</b>" + (off(X.owner) ? "<small>" + off(X.owner) + "</small>" : "") + "</span>"; }
   function cube(c, cls) { return '<i class="pdx-q ' + (cls || "") + '" style="background-image:url(' + A("q-" + c) + ')"></i>'; }
@@ -533,7 +534,7 @@
   // ── 遊戲結束：勝利或失敗的原因、最後的狀況、每個角色是誰操作 ──
   function endView(P) {
     var s = S(), ph = phone(), F = P.final || {}, win = !!P.win, F8 = faces(), seen = {}, pl = P.roles.map(function (X) { return X.owner; }).filter(function (id) { return seen[id] ? false : (seen[id] = 1); }), n = COL.filter(function (c) { return P.cured[c]; }).length;
-    return '<div class="pdx pdx-app pdx-end ' + (ph ? "ph" : "dk") + (win ? " win" : " lose") + '"><main class="pdx-main"><section class="pdx-pn pdx-res"><p class="pdx-kk">' + (win ? "勝利" : "失敗") + "</p><h1>" + esc(F.big || (win ? "拯救世界" : "疫情失控")) + '</h1><p class="pdx-why">' + esc(F.small || (P.last && P.last.text) || "") + '</p><div class="pdx-hf n' + pl.length + '">' + pl.map(function (id) { var p = ply(id); return "<span>" + (F8[id] != null ? img("h" + F8[id]) : "") + "<b>" + (id === me() ? "你" : esc(cut(p ? p.name : "?"))) + "</b></span>"; }).join("") + "</div></section>" +
+    return '<div class="pdx pdx-app pdx-end ' + (ph ? "ph" : "dk") + (win ? " win" : " lose") + '"><main class="pdx-main"><section class="pdx-pn pdx-res"><p class="pdx-kk">' + (win ? "勝利" : "失敗") + "</p><h1>" + esc(F.big || (win ? "拯救世界" : "疫情失控")) + '</h1><p class="pdx-why">' + esc(F.small || (P.last && P.last.text) || "") + '</p><div class="pdx-hf n' + pl.length + '">' + pl.map(function (id) { var p = ply(id); return "<span>" + (F8[id] != null ? faceImg(F8[id], true) : "") + "<b>" + (id === me() ? "你" : esc(cut(p ? p.name : "?"))) + "</b></span>"; }).join("") + "</div></section>" +
       '<section class="pdx-pn pdx-sum"><div class="pdx-r1"><span><small>解藥</small><b>' + n + "/4</b></span><span" + (P.outbreaks >= P.maxOut ? ' class="bad"' : "") + "><small>爆發</small><b>" + P.outbreaks + "/" + P.maxOut + "</b></span><span><small>牌堆</small><b>" + P.pdeckN + "</b></span><span><small>輪</small><b>" + round() + "</b></span><span><small>難度</small><b>" + esc(P.levelName) + "</b></span></div>" + vials(P) + '<ul class="pdx-er2">' + P.roles.map(function (X) { return "<li>" + roleAv(P, X) + "<b>" + rn(P, X) + "</b>" + owner(X) + "</li>"; }).join("") + '</ul><div class="pdx-ac">' + btn("sheet", "對局紀錄", "log", "alt") + btn("sheet", "選單", "menu", "alt") + "</div></section></main>" +
       '<footer class="pdx-dock end">' + (s.hostId === s.me ? raw("restart", "返回房間", "alt", "pdxf-room") + raw("again", "再玩一局", "", "pdxf-again") : '<p class="pdx-no">等待房主選擇</p>') + "</footer></div>";
   }
