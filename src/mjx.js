@@ -162,7 +162,7 @@
   function win(P, R) {
     var ts = !!R.tsumo, UI = U(), face = UI.NX.face(R.winner), me = R.winner === UI.S().me;
     snd("hu"); if (!me && R.from === UI.S().me) setTimeout(function () { snd("lose"); }, 1300);
-    var e = add("mjx-hu" + (calm ? " calm" : ""), '<div class="ry"></div><div class="fl"></div><img class="wd" src="' + IMG + "mjw-" + (ts ? "tsumo" : "hu") + ".webp" + V + '" alt=""><div class="who">' + face + "<b>" + UI.N(R.winner) + "</b>" + (R.tile ? '<span class="mj" style="--mw:46px">' + window.MK_MJ(base(R.tile), R.tile.charAt(0) === "0") + "</span>" : "") + "</div>", 2500);
+    var e = add("mjx-hu" + (calm ? " calm" : ""), '<div class="ry"></div><div class="fl"></div><img class="wd" src="' + IMG + "mjw-" + (ts ? "tsumo" : "hu") + ".webp" + V + '" alt=""><div class="wn">' + face + "<b>" + UI.N(R.winner) + "</b>" + (R.tile ? '<span class="mj" style="--mw:46px">' + window.MK_MJ(base(R.tile), R.tile.charAt(0) === "0") + "</span>" : "") + "</div>", 2500);
     e.addEventListener("pointerdown", function () { e.remove(); });
     if (calm) return;
     setTimeout(function () { spark({ x: innerWidth / 2, y: innerHeight * 0.38 }, 46, Math.min(innerWidth, 620) * 0.62); }, 260);
