@@ -89,6 +89,27 @@ const room = (code, f) => J(B + "/_test/room?room=" + code, { method: "POST", bo
   const good = sign(claim); ok((await db("songs/x.json?auth=" + good, { method: "PUT", body: JSON.stringify({ title: "自訂歌", artist: "我", answer: "歌詞答案" }) })).s === 200, "管理員：可以新增歌曲");
   const pub = (await db("songs.json")).d; ok(pub.x && pub.x.title === "自訂歌" && !JSON.stringify(pub).includes("歌詞答案"), "玩家只看得到歌名和歌手，看不到答案"); await db("songs/x.json?auth=" + good, { method: "DELETE" }); ok(!((await db("songs.json")).d || {}).x, "管理員：可以刪除歌曲");
 }
+// ── 德國心臟病：按鈴馬上讓大家知道；等多久照每個人回報的連線延遲 ──
+{
+  const go = async (lags) => {
+    const r = await make(B, "全零", "halli"), code = r.d.code, P = [join(code, "全零", { k: r.k }), join(code, "弟弟"), join(code, "妹妹")];
+    await until(() => P.every((p) => p.v && p.v.players.length === 3));
+    if (lags) { P.forEach((p, i) => p.send({ t: "lag", ms: lags[i] })); await nap(150); }
+    P[0].act({ t: "start" }); await until(() => P.every((p) => p.v.status === "intro")); P.forEach((p) => p.act({ t: "introReady" }));
+    await until(() => P.every((p) => p.v.status === "playing" && p.v.party && p.v.party.seq >= 0)); await nap(300);
+    const t0 = Date.now(); let cue = 0, done = 0;
+    P[1].act({ t: "act", a: "ring", seq: P[0].v.party.seq, rt: 300 });
+    await until(() => { const q = P[2].v.party; if (!cue && q.bell && q.bell.pid === P[1].hi.pid) cue = Date.now() - t0; if (q.step === "pause") done = Date.now() - t0; return done; }, 3000);
+    P.forEach((p) => p.ws.close());
+    return { cue, done };
+  };
+  const slow = await go(null), fast = await go([40, 60, 30]), far = await go([40, 320, 30]), bad = await go([40, -5, "x"]);
+  ok(slow.cue > 0 && slow.cue < 250, "德國心臟病：有人按鈴，其他人馬上收到（" + slow.cue + " 毫秒）");
+  ok(slow.done >= 650 && slow.done < 1100, "德國心臟病：沒有人回報連線延遲時，等 0.7 秒才公布（" + slow.done + " 毫秒）");
+  ok(fast.done >= 250 && fast.done < 600, "德國心臟病：大家連線都快，0.3 秒就公布（" + fast.done + " 毫秒）");
+  ok(far.done >= 480 && far.done < 850, "德國心臟病：有人連線慢（來回 0.32 秒），等他的訊號到（" + far.done + " 毫秒）");
+  ok(bad.done >= 650, "德國心臟病：回報的延遲不是正常數字就不採用，照舊等 0.7 秒（" + bad.done + " 毫秒）");
+}
 // ── 房間過期 ──
 {
   const r = await make(B, "全零", "uno"); const d = await J(B + "/_test/alarm?room=" + r.d.code, { method: "POST", body: "" }); ok(d.d === true, "很久沒人用的房間：整間刪掉"); const a = join(r.d.code, "全零", { k: r.k }); await until(() => a.no); ok(!!a.no, "刪掉後就進不去");

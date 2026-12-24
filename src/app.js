@@ -354,7 +354,7 @@
   var curGid = null, leaveAsk = "", joinAt = 0; // joinAt：這次加入房間的時間
   function newGame(gid) {
     curGid = gid; leaveAsk = "";
-    hgSeen = {}; hgRang = {}; lbHeardShot = 0; unoWild = null; bgSwapMode = false; diceSel = null; tlOpt = null;
+    hgSeen = {}; hgRang = {}; hgGo = null; hgBellHeard = 0; lbHeardShot = 0; unoWild = null; bgSwapMode = false; diceSel = null; tlOpt = null;
     lbSelKey = ckKey = mfKey = mqKey = cmKey = phKey = mjKey = b2Key = fsKey = cpKey = null;
     cmBet = [];
     if (window.MK_VIEWS) for (var xk in MK_VIEWS) if (MK_VIEWS[xk].reset) MK_VIEWS[xk].reset();
@@ -1184,7 +1184,7 @@
     if (rulesOpen) return sheet("遊戲規則", rulesCard(S.mode, false), "tall");
     if (nxSheet === "log") return sheet("對局紀錄", logHtml(), "tall");
     if (nxSheet !== "menu" && !volOpen) return "";
-    var h = '<div class="nx-room">房號 <b>' + esc(S.code) + "</b></div>";
+    var h = '<div class="nx-room">房號 <b>' + esc(S.code) + "</b>" + (fb.lag >= 0 ? "<small>連線延遲約 " + (Math.round(fb.lag / 10) / 100).toFixed(2) + " 秒</small>" : "") + "</div>";
     h += '<div class="nx-two"><button class="btn" data-a="rulesToggle">遊戲規則</button><button class="btn" data-a="nxLog">對局紀錄</button></div>';
     h += "<h3>音量</h3>" + volControl() + (soundHelp ? soundHelpBox() : "");
     if (iHost && S.botPace && S.botPace.on) h += '<h3>電腦思考時間</h3><div class="pace-in">' + paceSeg() + "</div>";
@@ -1549,6 +1549,9 @@
   function halliView(P) {
     var me = S.me, h = "", t = "";
     if (hgSeen[P.seq] == null) hgSeen[P.seq] = fb.now();
+    if (hgGo && (hgGo.seq !== P.seq || P.turn !== me || Date.now() - hgGo.at >= 2500)) hgGo = null; // 新的牌到了，或太久沒有回應：可以再按
+    if (P.bell && P.bell.n !== hgBellHeard) { hgBellHeard = P.bell.n; if (P.bell.pid !== me) bellSound(); } // 別人按鈴：馬上聽到
+    if (P.bell && P.step === "play") t += '<div class="gain">' + N(P.bell.pid) + " 按鈴</div>";
     if (P.last && P.step === "pause") {
       var L = P.last;
       if (L.win) t += '<div class="gain">' + N(L.win) + " 最快按鈴（" + L.rt + " 秒），收取 " + L.n + " 張</div>";
@@ -1557,13 +1560,13 @@
     var n = P.order.length, many = n > 3, i0 = Math.max(0, P.order.indexOf(me)), ord = P.order.slice(i0).concat(P.order.slice(0, i0)); // 四個人以上縮成一排四張，所有的牌和鈴才能同時看到
     h += '<div class="hg-table' + (many ? " many" : "") + " n" + n + '">' + ord.map(function (id) {
       var out = P.out.indexOf(id) >= 0;
-      return '<div class="hg-seat' + (id === P.turn && P.step === "play" ? " turn" : "") + (out ? " out" : "") + '">' + hgCard(P.tops[id], P) + '<div class="hg-name">' + N(id) + "<small>桌上 " + P.up[id] + "</small></div></div>";
+      return '<div class="hg-seat' + (id === P.turn && P.step === "play" ? " turn" : "") + (out ? " out" : "") + (id === me && hgGo ? " going" : "") + '">' + hgCard(P.tops[id], P) + '<div class="hg-name">' + N(id) + "<small>桌上 " + P.up[id] + "</small></div></div>";
     }).join("") + "</div>";
     h = px(h + (t || '<div class="nx-pill">同一種水果剛好 5 個就按鈴</div>') + '<div class="head sr">' + (P.step === "pause" ? "結算中…" : P.turn === me ? "輪到你翻開牌" : "輪到 " + N(P.turn) + " 翻開牌") + "</div>" + timerBar(), "gr");
     if (S.status !== "playing") return h;
     var rang = hgRang[P.seq], flipMe = P.turn === me && P.step === "play";
-    return h + '<div class="acts hg-bar"><button class="hg-bell' + (rang ? " rang" : "") + '" data-a="hgRing"' + (P.step !== "play" || rang ? " disabled" : "") + '><img src="' + NXI("bell") + '" alt=""><span>' + (rang ? "已按鈴" : "叮！") + "</span></button>" +
-      '<button class="btn' + (flipMe ? ' primary" data-a="hgFlip"' : '" disabled') + ">" + (flipMe ? "翻開" : P.step === "play" ? "等待<br>" + N(P.turn) : "結算中") + "</button></div>";
+    return h + '<div class="acts hg-bar"><button class="hg-bell' + (rang ? " rang" : "") + (P.bell ? " hit" : "") + '" data-a="hgRing" data-fast' + (P.step !== "play" || rang ? " disabled" : "") + '><img src="' + NXI("bell") + '" alt=""><span>' + (rang ? "已按鈴" : "叮！") + "</span></button>" +
+      '<button class="btn' + (flipMe ? ' primary" data-a="hgFlip" data-fast' + (hgGo ? " disabled" : "") : '" disabled') + ">" + (flipMe ? "翻開" : P.step === "play" ? "等待<br>" + N(P.turn) : "結算中") + "</button></div>";
   }
 
   // ── UNO ──
@@ -2630,27 +2633,47 @@
   }
 
   // ── 德國心臟病 ──
-  var hgSeen = {}, hgRang = {}, bellUrl = null, bellAudio = null;
+  var hgSeen = {}, hgRang = {}, hgGo = null, hgBellHeard = 0, bellUrl = null, bellAudio = null, bellOk = false, bellWant = 0, bellTok = 0;
+  // 鈴聲先做好、先載好：第一次按的時候才不會慢半拍
+  function bellPrep() {
+    if (bellUrl) return;
+    var rate = 22050, n = Math.floor(rate * 0.9), buf = new ArrayBuffer(44 + n * 2), dv = new DataView(buf);
+    function w(o, str) { for (var i = 0; i < str.length; i++) dv.setUint8(o + i, str.charCodeAt(i)); }
+    w(0, "RIFF"); dv.setUint32(4, 36 + n * 2, true); w(8, "WAVE"); w(12, "fmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+    dv.setUint32(24, rate, true); dv.setUint32(28, rate * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); w(36, "data"); dv.setUint32(40, n * 2, true);
+    for (var i = 0; i < n; i++) {
+      var t = i / rate, env = Math.exp(-t * 5) * Math.min(1, t * 400);
+      var v = Math.sin(2 * Math.PI * 1568 * t) * 0.6 + Math.sin(2 * Math.PI * 2350 * t) * 0.3 + Math.sin(2 * Math.PI * 3136 * t) * 0.15;
+      dv.setInt16(44 + i * 2, Math.round(v * 0.45 * env * 32767), true);
+    }
+    bellUrl = URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+    bellAudio = new Audio(bellUrl);
+    bellAudio.preload = "auto";
+    try { bellAudio.load(); } catch (e) {}
+  }
   function bellSound() {
     try {
-      if (!bellUrl) {
-        var rate = 22050, n = Math.floor(rate * 0.9), buf = new ArrayBuffer(44 + n * 2), dv = new DataView(buf);
-        function w(o, str) { for (var i = 0; i < str.length; i++) dv.setUint8(o + i, str.charCodeAt(i)); }
-        w(0, "RIFF"); dv.setUint32(4, 36 + n * 2, true); w(8, "WAVE"); w(12, "fmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
-        dv.setUint32(24, rate, true); dv.setUint32(28, rate * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); w(36, "data"); dv.setUint32(40, n * 2, true);
-        for (var i = 0; i < n; i++) {
-          var t = i / rate, env = Math.exp(-t * 5) * Math.min(1, t * 400);
-          var v = Math.sin(2 * Math.PI * 1568 * t) * 0.6 + Math.sin(2 * Math.PI * 2350 * t) * 0.3 + Math.sin(2 * Math.PI * 3136 * t) * 0.15;
-          dv.setInt16(44 + i * 2, Math.round(v * 0.45 * env * 32767), true);
-        }
-        bellUrl = URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
-        bellAudio = new Audio(bellUrl);
-      }
+      bellPrep(); bellTok++;
+      bellAudio.muted = false;
       bellAudio.volume = vol;
       bellAudio.currentTime = 0;
       var pr = bellAudio.play();
-      if (pr && pr.catch) pr.catch(function () {});
+      if (pr && pr.catch) pr.catch(function () { bellWant = Date.now(); }); // 手機還不讓它出聲：等緊接著的點擊再播一次
     } catch (e) {}
+  }
+  // 手機要在真正的點擊裡播過一次，之後才能隨時出聲（別人按鈴時、手指一碰到鈴時）
+  function bellUnlock() {
+    if (!S || S.mode !== "halli" || S.status === "lobby") return;
+    if (bellWant && Date.now() - bellWant < 600) { bellWant = 0; bellOk = true; return bellSound(); }
+    if (bellOk) return;
+    bellOk = true;
+    try {
+      bellPrep();
+      var k = ++bellTok, p;
+      bellAudio.muted = true;
+      p = bellAudio.play();
+      if (p && p.then) p.then(function () { if (k !== bellTok) return; bellAudio.pause(); bellAudio.currentTime = 0; bellAudio.muted = false; }, function () { if (k === bellTok) bellAudio.muted = false; bellOk = false; });
+    } catch (e) { bellOk = false; }
   }
 
   // ── UNO ──
@@ -2929,12 +2952,23 @@
   setInterval(tick, 250);
 
   // ── 操作 ──
+  // 搶快的按鈕（data-fast：德國心臟病的鈴和「翻開」）：手指一碰到就算，不等手指放開
+  var fastNow = false, fastHit = null;
+  document.addEventListener("pointerdown", function (e) {
+    var b = e.target.closest && e.target.closest("[data-fast]");
+    if (!b || b.disabled || e.button > 0 || e.isPrimary === false) return;
+    var a = b.getAttribute("data-a");
+    fastNow = true;
+    try { b.click(); } finally { fastNow = false; }
+    fastHit = { a: a, at: Date.now() };
+  });
   document.addEventListener("click", function (e) {
     lastHtml = ""; // 按下去的按鈕可能被直接改成不能按，下一次要重畫
-    unlockAudio();
+    if (!fastNow) { unlockAudio(); bellUnlock(); } // 手機只在真正的點擊裡才讓聲音解鎖
     var b = e.target.closest("[data-a]");
     if (!b || b.disabled) return;
     var a = b.getAttribute("data-a"), id = b.getAttribute("data-id"), v = b.getAttribute("data-v");
+    if (!fastNow && fastHit && fastHit.a === a && Date.now() - fastHit.at < 900) { fastHit = null; return; } // 手指碰到時已經處理過了
     // 外掛的遊戲畫面（各遊戲資料夾的 view.js、src/bidui.js）：data-a 以 "x." 開頭
     if (a.indexOf("x.") === 0) { var xm = S && S.party && window.MK_VIEWS && MK_VIEWS[S.party.kind]; if (xm && xm.click) xm.click(a.slice(2), v, b, e); return; }
     if (a.indexOf("hl.") === 0) { MK_HALL.click(a.slice(3), v, id); return; } // 主介面自己的按鈕
@@ -3048,7 +3082,13 @@
     if (a === "kwGiveup") { if (kwRec && kwRec.ctrl && !kwRec.sending) kwRec.ctrl.stop(); kwRec = null; return send({ t: "act", a: "giveup" }); }
     if (a === "kwVote") return send({ t: "act", a: "vote", ok: v === "1" });
     if (a === "noop") return;
-    if (a === "hgFlip") return send({ t: "act", a: "flip" });
+    if (a === "hgFlip") {
+      // 先讓自己的牌抬起來，表示按到了；新的牌到了再換上去
+      if (S.party) hgGo = { seq: S.party.seq, at: Date.now() };
+      send({ t: "act", a: "flip" });
+      setTimeout(function () { if (hgGo && Date.now() - hgGo.at >= 2500) { hgGo = null; lastHtml = ""; render(); } }, 2600);
+      return render();
+    }
     if (a === "nmPick" || a === "nmGo") { if (a === "nmPick" && nmSel !== Number(v)) { nmSel = Number(v); return render(); } if (nmSel == null) return; return send({ t: "act", a: "pick", card: nmSel }); }
     if (a === "nmRow") return send({ t: "act", a: "row", row: Number(v) });
     if (a === "ckCard") { ckSel.card = Number(v); return render(); }

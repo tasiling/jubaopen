@@ -147,6 +147,8 @@ export class GameRoom extends DurableObject {
     if (m.t === "hello") return this.hello(ws, a, m);
     if (!a.pid) return ws.close(1008);
     if (m.t === "clock") return send(ws, { t: "r", i: m.i, d: Date.now() });
+    // 這台裝置量到的連線來回時間（毫秒）：搶快的遊戲用它決定要等多久（少報只會讓自己的訊號來不及，多報最多等到原本的上限）
+    if (m.t === "lag") { const n = Number(m.ms); if (n >= 0 && n < 60000) { a.lag = Math.round(n); ws.serializeAttachment(a); } return; }
     if (m.t === "found") { const f = this.finds[m.i]; if (!f || f.ws !== ws) return; delete this.finds[m.i]; clearTimeout(f.t); return m.error || !m.d ? f.no(new Error("連線被拒")) : f.ok(m.d); }
     const h = await this.load();
     if (!h) return this.gone(ws);
@@ -157,6 +159,7 @@ export class GameRoom extends DurableObject {
       o.pid = a.pid; o.ts = Date.now(); // 身分和時間由伺服器填，玩家送來的不算
       if (o.t === "join") return;
       this.lastAct = Date.now();
+      h.room.lag = this.lag();
       h.onActions({ [String(1e9 + ++this.actN)]: o });
       if (o.t === "leave") { delete this.seen[a.pid]; ws.serializeAttachment({ pid: "", at: 0 }); ws.close(1000); }
       this.wake();
@@ -186,6 +189,8 @@ export class GameRoom extends DurableObject {
     this.beat(true);
     this.wake();
   }
+  // 線上每個人的連線延遲：all 表示每條連線都回報過了
+  lag() { const L = this.sockets().map((w) => tag(w).lag); return { all: L.length > 0 && L.every((x) => x >= 0), max: Math.max(-1, ...L.filter((x) => x >= 0)) }; }
   gone(ws) { send(ws, { t: "no", error: "找不到這個房間，請確認房號", gone: true }); ws.close(4001); }
   webSocketClose(ws, code) { return this.bye(ws, code); }
   webSocketError(ws) { return this.bye(ws, 1011); }

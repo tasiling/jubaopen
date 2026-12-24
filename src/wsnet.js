@@ -72,7 +72,7 @@ var MKNet = (function () {
       if (ws !== self.ws) return;
       self.heard = Date.now();
       var s = e.data;
-      if (s === "q") return;
+      if (s === "q") { if (self.pingAt) { var d = Date.now() - self.pingAt; self.pingAt = 0; self.gotLag(d); } return; }
       if (s.charAt(0) === "V") { self.lastView = s.slice(1); if (self.viewCb) self.viewCb(self.lastView); return; }
       var m; try { m = JSON.parse(s); } catch (x) { return; }
       self.got(m, ws, slow);
@@ -85,6 +85,7 @@ var MKNet = (function () {
     if (m.t === "hi") {
       clearTimeout(slow);
       this.ready1 = true; this.tries = 0; this.pid = m.pid; this.offset = m.now - Date.now(); this.link(true);
+      this.lagSent = null; this.lags = [];
       this.sync();
       Object.keys(this.pads).forEach(function (k) { self.raw({ t: "sub", key: k }); });
       var q = this.queue; this.queue = [];
@@ -127,7 +128,7 @@ var MKNet = (function () {
     if (this.dead || this.paused) return;
     if (!ws || ws.readyState > 1) { clearTimeout(this.retry); this.retry = null; return this.open(); }
     if (ws.readyState === 0) return;
-    try { ws.send("p"); } catch (e) {}
+    try { ws.send("p"); this.pingAt = t; } catch (e) {}
     setTimeout(function () { if (ws === self.ws && self.heard < t) self.open(); }, 2500);
   };
   MKNet.prototype.tick = function () {
@@ -161,9 +162,20 @@ var MKNet = (function () {
       self.call({ t: "clock" }).then(function (ts) {
         var rt = Date.now() - t0;
         if (rt < best) { best = rt; self.offset = ts - (t0 + rt / 2); }
+        self.gotLag(rt);
         if (n > 1) setTimeout(function () { one(n - 1); }, 250);
       }, function () {});
     })(3);
+  };
+  // 連線延遲（一來一回的毫秒數）：取最近五次的中間值，偶爾卡一下不會被當成常態。
+  // 變動比較大才告訴伺服器（搶快的遊戲用來決定按鈴後要等多久），等待室裡不會一直吵醒伺服器
+  MKNet.prototype.gotLag = function (ms) {
+    if (!(ms >= 0)) return;
+    this.lags = (this.lags || []).concat(ms).slice(-5);
+    var L = this.lags.slice().sort(function (x, y) { return x - y; }), v = L[Math.floor((L.length - 1) / 2)];
+    this.lag = v;
+    if (this.lags.length < 3 && this.lagSent != null) return;
+    if (this.lagSent == null ? this.lags.length >= 3 : Math.abs(v - this.lagSent) > Math.max(30, this.lagSent * 0.3)) { if (this.raw({ t: "lag", ms: v })) this.lagSent = v; }
   };
   // 有些歌伺服器查不到試聽（Apple 不讓雲端主機查）：伺服器請這台裝置幫忙查一次
   MKNet.prototype.find = function (m) {
