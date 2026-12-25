@@ -121,7 +121,7 @@
       if (shot) {
         h += '<div class="pt-mid sh k' + Math.min(4, P.shots.length) + '">' + P.shots.map(function (s, i) {
           var f = ph >= i + 2, n = s.n - (f && !s.dead ? 0 : 1), turn = -(s.n - 1) * 60;
-          return '<div class="sg' + (f ? (s.dead ? " bang" : " safe") : "") + '" data-id="' + U().esc(s.pid) + '"><span class="wh">' + cyl(f ? s.n : n, "big", "--t:" + turn + "deg") + "<u></u></span><p>" + (f ? (s.dead ? "<b>" + N(s.pid) + "</b> 出局" : "<b>" + N(s.pid) + "</b> 空包彈") : "<b>" + N(s.pid) + "</b> " + (P.shots.length > 1 ? "" : "中彈機率 ") + (s.n === 6 ? "百分之百" : "1／" + (7 - s.n))) + "</p></div>";
+          return '<div class="sg' + (f ? (s.dead ? " bang" : " safe") : "") + '" data-id="' + U().esc(s.pid) + '"><span class="wh">' + cyl(f ? s.n : n, "big", "--t:" + turn + "deg") + "<u></u></span><p>" + (f ? (s.dead ? "<b>" + N(s.pid) + "</b> 出局" : "<b>" + N(s.pid) + "</b> 空包彈") : "<b>" + N(s.pid) + "</b> " + (s.n === 6 ? "這格必中" : (P.shots.length > 1 ? "" : "中彈機率 ") + "1／" + (7 - s.n))) + "</p></div>";
         }).join("") + "</div>";
       } else if (R) {
         h += '<div class="pt-mid rc"><small>' + N(R.acc) + " 說都是 " + CN[P.table] + '</small><div class="rcs" style="--k:' + nC + '">' + R.cards.map(function (c, i) { return ph > i ? card(c, c.truth ? "ok" : "bad") : card("back"); }).join("") + "</div><p>" + (told ? (R.devil ? "<b>惡魔牌！</b>其他玩家都要扣扳機" : R.lie ? "<b>" + N(R.acc) + "</b> 說謊，要扣扳機" : "都是真話，<b>" + N(R.by) + "</b> 要扣扳機") : "翻開來看…") + "</p></div>";

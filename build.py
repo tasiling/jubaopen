@@ -47,7 +47,7 @@ def part(path):
 
 
 def scope(css, root):
-    """樣式的每個選擇器前面加上 root（@media 裡面也加、@keyframes 不動），免得和其他遊戲同名的 class 互相影響；已經從 html 開始寫的不動"""
+    """樣式的每個選擇器前面加上 root（@media、@container 裡面也加、@keyframes 不動），免得和其他遊戲同名的 class 互相影響；已經從 html 開始寫的不動"""
     css, out, i = re.sub(r"/\*.*?\*/", "", css, flags=re.S), [], 0
     def one(sel):
         parts, dep, cur = [], 0, ""
@@ -61,7 +61,7 @@ def scope(css, root):
         if e >= 0 and (b < 0 or e < b): out.append("}"); i = e + 1; continue  # @media 收尾
         if b < 0: break
         head = css[i:b].strip()
-        if head.startswith(("@media", "@supports")): out.append(head + " {"); i = b + 1; continue
+        if head.startswith(("@media", "@supports", "@container")): out.append(head + " {"); i = b + 1; continue
         d, j = 1, b + 1
         while d: d += (css[j] == "{") - (css[j] == "}"); j += 1
         out.append((head if head.startswith("@") else one(head)) + " " + css[b:j]); i = j
