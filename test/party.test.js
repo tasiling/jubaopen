@@ -363,6 +363,40 @@ const yearSongs = () => {
   ok(r.view(ps[1].id).party.prog[p].m === 15 && r.view(ps[1].id).party.prog[ps[1].id].m === 0 && !("card" in r.view(ps[1].id).party.prog[p]), "音樂賓果：別人只看得到圈了哪幾格，看不到歌名");
 }
 {
+  // 有人賓果：那首歌照常播完、公布歌名，才公布贏家
+  const L4 = [0, 1, 2, 3], M = Room.modes.bingo;
+  const setup = (need, n) => { timers = []; const r = new Room("1234", opts("bingo")); r.settings.questions = need; for (let i = 0; i < n; i++) r.addPlayer("玩家" + "甲乙丙丁"[i]); r.start(r.players[0].id, yearSongs()); return { r, ms: r.ms, id: r.players.map((p) => p.id) }; };
+  // 讓每個人的卡都一樣，指定誰已經圈了哪些格，現在播的是第 at 格的歌
+  const stage = (g, marks, at) => { const card = g.ms.cards[g.id[0]].slice(); g.id.forEach((x, i) => { g.ms.cards[x] = card.slice(); g.ms.marks[x] = {}; marks[i].forEach((k) => (g.ms.marks[x][k] = true)); }); g.ms.calls = [card[at]].concat(g.ms.calls.filter((x) => x !== card[at])); g.ms.ci = -1; M.next(g.r); };
+  let g = setup(2, 3);
+  stage(g, [[0, 1, 2, 4, 5, 6, 7], [0, 1, 2, 4, 5, 6, 7], [0, 1]], 3);
+  g.r.act(g.id[0], "mark", { i: 3 });
+  let v = g.r.view(g.id[1]).party;
+  ok(g.r.status === "playing" && g.ms.step === "listen" && v.bingo.join() === g.id[0] && !v.final && !v.last, "音樂賓果：有人連成兩條線，歌繼續播，不會馬上結束，也不會提早公布歌名");
+  g.r.act(g.id[1], "mark", { i: 3 }); g.r.act(g.id[2], "mark", { i: 3 });
+  ok(g.r.view(g.id[2]).party.bingo.length === 2, "音樂賓果：其他人還可以繼續圈選，同一首歌也賓果的一起算");
+  fire(); ok(g.r.status === "playing" && g.ms.step === "reveal" && g.r.view(g.id[2]).party.last.title, "音樂賓果：歌播完先公布歌名");
+  fire(); v = g.r.view(g.id[2]).party;
+  ok(g.r.status === "ended" && v.final.winners.join() === "玩家甲,玩家乙" && v.final.rank[2].name === "玩家丙" && v.final.rank[0].score === v.final.rank[1].score, "音樂賓果：公布歌名之後才公布贏家；連線數相同就一起獲勝");
+  // 同一首歌：連線比較多的獲勝，就算比較晚點
+  g = setup(1, 2); stage(g, [[0, 1, 2], [0, 1, 2, 7, 11, 15]], 3);
+  g.r.act(g.id[0], "mark", { i: 3 }); g.r.act(g.id[1], "mark", { i: 3 }); fire(); fire();
+  ok(g.r.status === "ended" && g.r.winnerId === g.id[1] && g.r.view(g.id[0]).party.final.winners.join() === "玩家乙", "音樂賓果：同一首歌賓果，連線較多的玩家獲勝");
+  // 全滿
+  g = setup(10, 2); stage(g, [Array.from({ length: 15 }, (_, i) => i), [0, 1]], 15);
+  g.r.act(g.id[0], "mark", { i: 15 }); ok(g.r.status === "playing", "音樂賓果：圈滿也等這首歌播完"); fire(); fire();
+  ok(g.r.status === "ended" && g.r.view(g.id[1]).party.bingo.join() === g.id[0], "音樂賓果：全滿的贏家");
+  // 已經有人賓果，大家又按「沒有聲音」：直接公布，不再換一首
+  g = setup(1, 2); stage(g, [[0, 1, 2], []], 3); g.r.act(g.id[0], "mark", { i: 3 }); const ci = g.ms.ci; g.ms.again = true; if (g.ms.cur.clip) g.ms.cur.clip.at = 0;
+  g.r.act(g.id[1], "nosound"); ok(g.ms.step === "reveal" && g.ms.ci === ci, "音樂賓果：已有人賓果時，換歌的投票通過就直接公布"); fire(); ok(g.r.status === "ended" && g.r.winnerId === g.id[0], "音樂賓果：接著公布贏家");
+  g = setup(1, 2); stage(g, [[0, 1, 2], []], 3); g.r.act(g.id[0], "mark", { i: 3 }); if (g.ms.cur.clip) { M.clipStep(g.r).swap(); ok(g.r.status === "playing" && g.ms.step === "reveal", "音樂賓果：已有人賓果時，歌放不出來也先公布歌名，不會突然結束"); }
+  // 歌放完都沒有人賓果
+  g = setup(2, 2); stage(g, [[0, 1, 2, 3], [0, 1, 2, 3, 8]], 12); g.ms.calls = g.ms.calls.slice(0, 1); fire(); fire();
+  ok(g.r.status === "ended" && g.r.view(g.id[0]).party.final.winners.join() === "玩家乙", "音樂賓果：歌放完還沒有人賓果，比連線數，再比圈選的格數");
+  // 聽牌提示只在公布歌名時更新，播歌的時候不動
+  g = setup(1, 2); stage(g, [[0, 1], []], 5); g.r.act(g.id[0], "mark", { i: 5 }); ok(!g.r.view(g.id[1]).party.tense, "音樂賓果：播歌的時候，聽牌提示不會突然跳出來"); fire(); ok(/3 格/.test(g.r.view(g.id[1]).party.tense), "音樂賓果：公布歌名時才更新聽牌提示");
+}
+{
   // 道具牌：換歌卡
   const { r, ps } = room("bingo", 2, yearSongs());
   const ms = r.ms, p = ps[0].id, q = ps[1].id, B = Room.modes.bingo;

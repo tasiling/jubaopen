@@ -1,5 +1,5 @@
 """音樂賓果的換歌卡（道具牌）。先執行：bun test/fakefb.js 8800 /tmp/mk2dist"""
-import sys, time, urllib.request
+import re, sys, time, urllib.request
 from playwright.sync_api import sync_playwright
 import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 BASE = "http://localhost:8800"
@@ -38,6 +38,27 @@ with sync_playwright() as pw:
     a.click("[data-a=rulesToggle]") if a.locator("[data-a=rulesToggle]").count() else None
     a.wait_for_timeout(300)
     check(a.locator("#rules, .rules-card").count() == 0 or "換歌卡" in a.inner_text("body"), "規則裡有寫換歌卡")
+    # 有人賓果：這首歌照常播完、公布歌名，才公布贏家；播歌的時候格子的位置不能動
+    urllib.request.urlopen(BASE + "/_reset").read(); ps = []
+    for n in ("全零", "弟弟", "妹妹"):
+        p = br.new_context(viewport={"width": 375, "height": 667}).new_page(); p.route(re.compile(r"^https://[^/]*(itunes\.apple|mzstatic|dzcdn)"), lambda r: r.fulfill(path="/tmp/mk_preview.m4a", content_type="audio/mp4", headers={"access-control-allow-origin": "*"})); p.on("pageerror", lambda e: errs.append(str(e))); p.goto(BASE); p.evaluate("localStorage.setItem('mk_lastMode', 'bingo')"); p.fill("#name", n)
+        if not ps: p.click("[data-a=create]"); p.wait_for_selector(".lobby-code"); code = p.inner_text(".lobby-code").strip()
+        else: p.fill("#room", code); p.click("[data-a=join]"); p.wait_for_selector(".lobby-code")
+        ps.append(p)
+    a, b, c = ps; a.wait_for_timeout(1500); a.click("[data-a=start]"); a.wait_for_selector(".bingo-card", timeout=30000)
+    a.evaluate("""() => MK_TEST_ROOM((r, M) => { const ms = r.ms, P = r.players.map(p => p.id), card = ms.cards[P[0]].slice(); ms.need = 2;
+        [[0, 1, 2, 4, 5, 6, 7], [0, 1, 2, 4, 5, 6, 7], [0, 1]].forEach((l, i) => { ms.cards[P[i]] = card.slice(); ms.marks[P[i]] = {}; ms.locks[P[i]] = {}; l.forEach(k => ms.marks[P[i]][k] = true); });
+        ms.tense = M.bingo.tension(r); ms.calls = [card[3]].concat(ms.calls.filter(x => x !== card[3])); ms.ci = -1; M.bingo.next(r); })""")
+    [p.wait_for_selector("#egBar", timeout=9000) for p in ps]; a.wait_for_timeout(1500); top = lambda: [p.evaluate("Math.round(document.querySelector('.bingo-card').getBoundingClientRect().top)") for p in ps]; t0 = top()
+    b.click(".bingo-cell >> nth=3"); a.wait_for_timeout(1200)
+    check(all("弟弟 賓果！" in p.inner_text(".px .head") for p in ps) and c.evaluate("MK_UI.S().status") == "playing", "有人連成兩條線：大家看到「弟弟 賓果！」，歌繼續播")
+    check("還可以繼續圈選" in c.inner_text(".px") and "還可以繼續圈選" not in b.inner_text(".px") and top() == t0, "還沒賓果的人可以繼續圈選，格子的位置沒有跳動（%s → %s）" % (t0, top()))
+    a.click(".bingo-cell >> nth=3"); a.wait_for_timeout(1200); check(c.locator(".bgx-chip").count() >= 1 and "賓果！連成 2 條線" in c.inner_text("#bgFx"), "其他人收到「賓果！連成 2 條線」的通知"); check("全零、弟弟 賓果！" in c.inner_text(".px .head") and top() == t0, "同一首歌第二個人也賓果")
+    check(c.locator(".nx-mid [data-a=bgSwapMode][disabled]").count() == 1, "已經有人賓果：換歌卡不能再用")
+    a.evaluate("() => MK_TEST_ROOM(r => r.setTimer(50, 'p_call'))"); a.wait_for_timeout(1500); check("剛剛是" in c.inner_text(".px .head") and "賓果！" in c.inner_text(".bg-sound") and c.evaluate("MK_UI.S().status") == "playing", "歌播完先公布歌名")
+    c.wait_for_selector(".bgx-fin", timeout=9000); c.wait_for_timeout(1700); t = c.inner_text(".bgx-fin"); check("全零、弟弟" in t and "連成 2 條線，一起獲勝" in t and c.locator(".bgx-fin .wn .fc").count() == 2, "接著大家看到「賓果」收尾，兩位贏家都在上面"); c.screenshot(path="/tmp/rshots/bingo_fin.png")
+    c.wait_for_selector(".overlay:has(.ov-in)", timeout=15000); c.wait_for_timeout(500); t = c.inner_text(".overlay:has(.ov-in)"); check("一起獲勝" in t and "2 條線" in t and "圈 8 格" in t, "再公布贏家，列出連線數和圈選的格數")
+    c.screenshot(path="/tmp/rshots/bingo_end.png")
     br.close()
 errs = [e for e in errs if "favicon" not in e]
 check(not errs, "沒有頁面錯誤" + ("：" + " | ".join(errs[:3]) if errs else ""))
