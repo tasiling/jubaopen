@@ -103,7 +103,7 @@ window.MK_PHOTO = (function () {
       box.innerHTML = '<section role="dialog" aria-modal="true" aria-label="調整照片"><button class="hl-x" data-p="x" aria-label="取消">' + I("x") + '</button><div class="hl-sign"><b>調整照片</b></div><div class="hl-panel"><div class="hl-mid"><p class="hl-tip"><span>拖曳照片調整位置</span><span>' + (window.matchMedia && matchMedia("(pointer: coarse)").matches ? "兩指縮放，或拉滑桿調整大小" : "滾輪縮放，或拉滑桿調整大小") + "</span></p>" +
         '<div class="hl-stage" tabindex="0" role="application" aria-label="照片位置，用方向鍵移動、加減鍵縮放"><canvas></canvas><i></i></div></div>' +
         '<div class="hl-side"><div class="hl-zoom"><button class="hl-rnd" data-p="out" aria-label="縮小">' + I("minus") + '</button><input type="range" min="0" max="1000" step="1" value="0" aria-label="照片大小"><button class="hl-rnd" data-p="in" aria-label="放大">' + I("plus") + '</button><button class="hl-rnd" data-p="turn" aria-label="向右旋轉">' + I("turn") + '</button></div>' +
-        '<div class="hl-pv"><span>遊戲裡的樣子</span><canvas style="--s:60px"></canvas><canvas class="sq" style="--s:48px"></canvas><canvas style="--s:36px"></canvas><canvas style="--s:26px"></canvas></div></div>' +
+        '<div class="hl-pv"><span>遊戲裡的樣子</span><canvas style="--s:56px"></canvas><canvas class="sq" style="--s:44px"></canvas><canvas style="--s:34px"></canvas><canvas style="--s:26px"></canvas></div></div>' +
         '<div class="hl-pf"><button class="hl-btn" data-p="again">換一張</button><button class="hl-red" data-p="ok">使用這張照片</button></div></div></section>';
       document.body.appendChild(box); bind(); document.documentElement.classList.add("hl-photo-on");
     }
