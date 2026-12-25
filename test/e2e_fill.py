@@ -44,7 +44,7 @@ with sync_playwright() as pw:
         return s, worst, q
 
     s, w, q = play("都查得到", slow=300, lanes=6)
-    check(s["done"] == 10 and w < 2, "每首都有歌詞：十題玩完"); check(max(q["peak"].values()) <= 4, "同時最多查四首")
+    check(s["done"] == 10 and w < 2, "每首都有歌詞：十題玩完"); check(max(q["peak"].values()) <= 2, "每台裝置一次只查一個")
     s, w, q = play("一半的歌沒有歌詞", slow=600, lanes=6, miss=5)
     check(s["done"] == 10 and w < 4, "一半的歌沒有歌詞：換別首補上，十題玩完")
     s, w, q = play("七成的歌沒有歌詞", slow=400, lanes=6, miss=7)
@@ -53,6 +53,8 @@ with sync_playwright() as pw:
     check(s["done"] == 10, "前十次查詢都失敗：等一下重查，十題玩完")
     s, w, q = play("歌詞庫很慢", slow=3000, lanes=6, miss=3, n=3, sec=8)
     check(s["done"] == 10 and w < 8, "每次查詢要三秒：十題玩完")
+    s, w, q = play("和真的歌詞庫一樣的流量限制", slow=400, lanes=6, miss=3, rate=60, burst=8, n=3, sec=6)
+    check(s["done"] == 10 and w < 6, "有流量限制（一分鐘 60 次）：十題玩完，中間不用久等"); check(q["early"] <= 4 and q["r429"] <= 10, "被擋下來時照它說的時間等，不會一直重查（被擋 %d 次，提早重查 %d 次）" % (q["r429"], q["early"]))
     s, w, q = play("全部連不上", shot="fill_down.png", down="all")
     check(s["done"] == 0 and "連不上" in s["log"], "歌詞庫整個連不上：說明原因並結束，不會一直停著")
     if SERVER:
