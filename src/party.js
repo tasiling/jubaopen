@@ -1492,7 +1492,7 @@
   // 輪流把自己最上面一張翻到面前；桌上「最上面那幾張」裡，某一種水果加起來剛好 5 個就搶著按鈴。
   // 最快按對的人收走桌上所有翻開的牌；按錯要給其他人每人一張。沒牌的人出局，時間到時牌最多的人贏。
   // 網路有延遲，所以比的是「看到這張牌之後多快按鈴」（各自手機量的反應時間），不是誰的訊息先到。
-  var HG = { flip: 4, window: 700, pause: 2.5 };
+  var HG = { flip: 4, window: 700, windowMin: 300, pause: 2.5 };
   var HG_FRUITS = [{ e: "🍓", n: "草莓" }, { e: "🍌", n: "香蕉" }, { e: "🍇", n: "葡萄" }, { e: "🍊", n: "橘子" }];
   Room.modes.halli = {
     name: "德國心臟病", minPlayers: 2, needsSongs: false,
@@ -1524,6 +1524,12 @@
       var sum = [0, 0, 0, 0];
       for (var k in board) if (board[k]) sum[board[k].f] += board[k].n;
       return sum.indexOf(5);
+    },
+    // 第一個人按鈴後要等一下才結算：連線比較慢的人按得快，訊號卻比較晚到，不等的話會輸給按得慢的人。
+    // 伺服器知道每個人的連線延遲時（room.lag，server/room.js 填），等「最慢那位的來回時間＋0.2 秒」就夠了；不知道就等滿 0.7 秒
+    wait: function (room) {
+      var L = room.lag;
+      return L && L.all && L.max >= 0 ? Math.min(HG.window, Math.max(HG.windowMin, Math.round(L.max) + 200)) : HG.window;
     },
     nextTurn: function (ms, from) {
       var i = ms.order.indexOf(from);
@@ -1559,7 +1565,15 @@
         var rt = Number(d.rt);
         if (!(rt >= 0 && rt < 60000)) rt = 60000;
         ms.rings.push({ pid: pid, seq: seq, rt: rt, n: ms.rings.length });
-        if (ms.rings.length === 1) room.later(HG.window, "ring");
+        if (ms.rings.length === 1) {
+          // 第一聲鈴馬上讓大家知道（聽到鈴聲、看到是誰按的），結果等一下才公布
+          ms.bellN = (ms.bellN || 0) + 1;
+          ms.bell = { pid: pid, n: ms.bellN };
+          room.later(this.wait(room), "ring");
+        }
+        // 還有牌、還在線上的人都按了：不用再等
+        var can = this.alive(ms).filter(function (id) { var q = room.player(id); return q && q.connected !== false && !q.left; });
+        if (can.length > 1 && can.every(function (id) { return ms.rings.some(function (r) { return r.pid === id; }); })) this.resolve(room);
         return;
       }
       fail("無效的操作");
@@ -1568,7 +1582,7 @@
     resolve: function (room) {
       var ms = room.ms, self = this;
       var rings = ms.rings.slice().sort(function (x, y) { return x.rt - y.rt || x.n - y.n; });
-      ms.rings = [];
+      ms.rings = []; ms.bell = null;
       var winner = null, wrong = [], fruit = -1;
       rings.forEach(function (r) {
         var f = r.seq > ms.collected ? self.fiveOf(ms.boards[r.seq]) : -1;
@@ -1626,7 +1640,7 @@
       ms.order.forEach(function (id) { deck[id] = ms.deck[id].length; up[id] = ms.up[id].length; });
       return {
         kind: "halli", step: ms.step, order: ms.order, turn: ms.turn, seq: ms.seq, tops: tops, deck: deck, up: up,
-        fruits: HG_FRUITS, last: ms.last, endsAt: ms.endsAt, out: ms.order.filter(function (id) { return !self.total(ms, id); }),
+        fruits: HG_FRUITS, last: ms.last, bell: ms.step === "play" && ms.bell || null, endsAt: ms.endsAt, out: ms.order.filter(function (id) { return !self.total(ms, id); }),
         progress: "剩 " + Math.max(0, Math.ceil((ms.endsAt - room.now()) / 60000)) + " 分鐘",
       };
     },

@@ -114,6 +114,28 @@ const yearSongs = () => {
   timers.filter((t) => !t.done && t.ms === 700).forEach((t) => { t.done = true; t.fn(); });
   ok(ms.last.wrong.length === 1 && ms.deck[loser].length === d0 - 2, "德國心臟病：按錯要給另外兩個人各一張");
 }
+// 德國心臟病：第一聲鈴馬上讓大家知道；等多久照連線延遲調整；每個人都按了就不用等
+{
+  const { r: r2, ps: p2 } = room("halli", 3), m2 = r2.ms, H = Room.modes.halli, ids = m2.order;
+  ok(r2.view(ids[0]).party.bell === null, "德國心臟病：還沒有人按鈴時，畫面資料沒有鈴聲");
+  r2.act(ids[0], "flip");
+  ok(H.wait(r2) === 700, "德國心臟病：不知道連線延遲時，按鈴後等 0.7 秒");
+  r2.lag = { all: true, max: 40 }; ok(H.wait(r2) === 300, "德國心臟病：大家連線都很快時，只等 0.3 秒");
+  r2.lag = { all: true, max: 260 }; ok(H.wait(r2) === 460, "德國心臟病：有人連線比較慢時，等久一點（最慢的來回時間＋0.2 秒）");
+  r2.lag = { all: true, max: 3000 }; ok(H.wait(r2) === 700, "德國心臟病：最多還是等 0.7 秒");
+  r2.lag = { all: false, max: 40 }; ok(H.wait(r2) === 700, "德國心臟病：有人還沒回報延遲時，照舊等 0.7 秒");
+  r2.lag = { all: true, max: 40 };
+  r2.act(ids[1], "ring", { seq: m2.seq, rt: 500 });
+  ok(ids.every((id) => { const b = r2.view(id).party.bell; return b && b.pid === ids[1]; }) && m2.step === "play", "德國心臟病：第一個人按鈴，每個人的畫面馬上知道是誰按的，結果還沒公布");
+  ok(timers.some((t) => !t.done && t.ms === 300), "德國心臟病：照連線延遲設定等待時間");
+  r2.act(ids[2], "ring", { seq: m2.seq, rt: 300 });
+  ok(m2.step === "play", "德國心臟病：還有人沒按，繼續等");
+  r2.act(ids[0], "ring", { seq: m2.seq, rt: 800 });
+  ok(m2.step === "pause" && m2.last && r2.view(ids[0]).party.bell === null, "德國心臟病：每個人都按了，馬上公布結果");
+  const last = JSON.stringify(m2.last);
+  timers.filter((t) => !t.done && t.ms === 300).forEach((t) => { t.done = true; t.fn(); });
+  ok(JSON.stringify(m2.last) === last && m2.step === "pause", "德國心臟病：原本的等待時間到了也不會再結算一次");
+}
 // ── UNO ──
 {
   const { r, ps } = room("uno", 3);
