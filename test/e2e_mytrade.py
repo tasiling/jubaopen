@@ -13,9 +13,9 @@ def check(c, label):
 PHONE, SMALL, DESK = (390, 664), (360, 600), (1280, 720)
 hall.CAST = ["my-%d" % k for k in range(8)]  # 每個人都選眾說紛雲的玩家人物：遊戲裡名字旁邊要是自己選的那一位
 MEASURE = """() => { const W = innerWidth, de = document.documentElement, vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
-  const bt = [...document.querySelectorAll('.mys button')].filter(vis).filter(b => !b.classList.contains('small')), small = bt.filter(b => b.getBoundingClientRect().height < 43.5 || b.getBoundingClientRect().width < 43.5).map(b => b.textContent.trim() + b.getBoundingClientRect().width.toFixed(0) + 'x' + b.getBoundingClientRect().height.toFixed(0));
+  const bt = [...document.querySelectorAll('.mys button, .myx button')].filter(vis).filter(b => !b.classList.contains('small')), small = bt.filter(b => b.getBoundingClientRect().height < 43.5 || b.getBoundingClientRect().width < 43.5).map(b => b.textContent.trim() + b.getBoundingClientRect().width.toFixed(0) + 'x' + b.getBoundingClientRect().height.toFixed(0));
   const cut = bt.filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent.trim().slice(0, 12));
-  const out = [...document.querySelectorAll('.mys *')].filter(vis).filter(e => e.getBoundingClientRect().right > W + 1).length; const tiny = [...document.querySelectorAll('.mys *')].filter(e => vis(e) && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 13).map(e => e.textContent.slice(0, 12));
+  const out = [...document.querySelectorAll('.mys *, .myx *')].filter(vis).filter(e => e.getBoundingClientRect().right > W + 1).length; const tiny = [...document.querySelectorAll('.mys *, .myx *')].filter(e => vis(e) && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 13).map(e => e.textContent.slice(0, 12));
   return { sx: Math.max(de.scrollWidth, document.body.scrollWidth) - W, out, small, tiny, cut }; }"""
 
 with sync_playwright() as pw:
@@ -51,7 +51,7 @@ with sync_playwright() as pw:
             a.click("[data-a=setBots][data-v='%d']" % bots); check(until(lambda: a.locator("[data-a=setCaseBot]").count() == 2), "加了電腦，可以選電腦的程度")
             if lv: a.click("[data-a=setCaseBot][data-v=%s]" % lv); until(lambda: a.locator("[data-a=setCaseBot][data-v=%s].on" % lv).count() == 1)
         shot(a, "t_lobby_%d" % len(ps)); a.click("[data-a=start]")
-        for p in ps: p.wait_for_selector(".mys .my-got", timeout=12000)
+        for p in ps: p.wait_for_selector(".trd .seats", timeout=15000)
         if SHOTS: a.wait_for_timeout(4500)
         return ps, code
     def R(p, js): return p.evaluate("() => window.MK_TEST_ROOM((r) => (%s))" % js)
@@ -60,16 +60,20 @@ with sync_playwright() as pw:
     def accuse(p, t):
         p.locator('[data-a="x.ask"][data-v=accuse]').first.click()
         for k, v in (("who", t["culpritId"]), ("why", t["motiveId"]), ("what", t["weaponId"]), ("where", t["crimeRoomId"])): p.click('[data-a="x.sel"][data-v="%s:%s"]' % (k, v))
+    def clues(p):  # 看過的線索張數：手機先切到「線索」分頁，數完切回「交換」
+        ph = p.locator(".trd .tbr").count(); p.click('[data-a="x.tab"][data-v=clue]') if ph else None
+        n = p.locator(".myx .cl .cc").count(); p.click('[data-a="x.tab"][data-v=act]') if ph else None
+        return n
     toast_off = "() => { const e = document.getElementById('toast'); if (e) e.style.display = 'none'; }"
 
     # ── 一個人和三位電腦 ──
     ps, code = setup([PHONE], "normal", 3); a = ps[0]
-    check(a.locator(".my-who.tr > span").count() == 4 and a.inner_text(".my-who").count("張") == 4, "看得到三位電腦和手牌張數")
+    check(a.locator(".seats li").count() == 4 and a.inner_text(".seats").count("張") == 4, "看得到三位電腦和手牌張數")
     def wait_turn():
         if a.locator('[data-a="x.offpick"]').count(): a.locator('[data-a="x.offpick"]').first.click(); a.click('[data-a="x.offgo"]'); time.sleep(.5)
         return a.locator('[data-a="x.askgo"]').count() == 1
     ok_turn = until(wait_turn, 150000); check(ok_turn, "輪得到我詢問"); measure(a, "詢問 390×664"); a.evaluate(toast_off)
-    check(a.locator('[data-a="x.askgo"][disabled]').count() == 1, "沒選對象不能詢問"); n0 = a.locator(".my-got li").count()
+    check(a.locator('[data-a="x.askgo"][disabled]').count() == 1, "沒選對象不能詢問"); n0 = clues(a)
     a.locator('[data-a="x.about"]').nth(1).click(); check("詢問「" in a.inner_text('[data-a="x.askgo"]'), "按鈕寫出要詢問誰"); shot(a, "t_ask"); no = st(a)["no"]; a.click('[data-a="x.askgo"]')
     check(until(lambda: st(a)["step"] == "offer" or st(a)["no"] > no), "送出詢問")
     got = until(lambda: a.locator('[data-a="x.from"]').count() > 0 or st(a)["no"] > no, 20000); check(got, "電腦會回應")
@@ -79,17 +83,17 @@ with sync_playwright() as pw:
             if a.locator('[data-a="x.swapgo"]:not([disabled])').count(): break
             a.locator('[data-a="x.pay"]').nth(i).click()
         a.click('[data-a="x.swapgo"]') if a.locator('[data-a="x.swapgo"]:not([disabled])').count() else a.click('[data-a="x.swapno"]')
-        check(until(lambda: a.locator(".my-got li").count() == n0 + 1), "換到一張新線索"); check(a.locator(".my-new").count() >= 1, "新線索有標示"); shot(a, "t_got")
-    a.click('[data-a="x.tab"][data-v=note]'); a.locator(".my-c").nth(0).click(); a.locator(".my-c").nth(21).click(); measure(a, "筆記頁（含物件位置）"); shot(a, "t_notes")
-    a.click('[data-a="x.tab"][data-v=rule]'); check("物件" in a.inner_text(".my-rules"), "推理規則含物件規則"); measure(a, "規則頁")
-    a.reload(); a.wait_for_selector(".mys .my-tabs", timeout=12000); a.click('[data-a="x.tab"][data-v=note]'); check(until(lambda: a.locator(".my-c.m-x").count() == 2), "重新整理後，線索和筆記都還在")
+        check(until(lambda: clues(a) == n0 + 1), "換到一張新線索"); check(until(lambda: a.locator(".myx .nwt").count() >= 1), "新線索有標示"); shot(a, "t_got")
+    a.click('[data-a="x.tab"][data-v=note]'); a.locator(".myx .nc").nth(0).click(); a.locator(".myx .nc").nth(21).click(); measure(a, "筆記頁（含物件位置）"); shot(a, "t_notes")
+    a.click('[data-a="x.tab"][data-v=rule]'); check("物件" in a.inner_text(".myx .ru"), "推理規則含物件規則"); measure(a, "規則頁")
+    a.reload(); a.wait_for_selector(".trd .tbr", timeout=12000); a.click('[data-a="x.tab"][data-v=note]'); check(until(lambda: a.locator(".myx .nc.m-x").count() == 2), "重新整理後，線索和筆記都還在")
     if not st(a)["over"]:
         t = st(a)["truth"]; w = dict(t, weaponId="O1" if t["weaponId"] != "O1" else "O2"); op = len(st(a)["open"])
-        accuse(a, w); measure(a, "指控"); shot(a, "t_accuse"); a.click('[data-a="x.accuse"]'); check(until(lambda: "失敗 1" in a.inner_text(".my-who")) and a.locator(".my-sol").count() == 0 and len(st(a)["open"]) == op + 1, "指控錯誤：公開一張線索，不給解答")
+        accuse(a, w); measure(a, "指控"); shot(a, "t_accuse"); a.click('[data-a="x.accuse"]'); check(until(lambda: a.locator(".seats .me .bad").count() == 1) and a.locator(".my-sol").count() == 0 and len(st(a)["open"]) == op + 1, "指控錯誤：公開一張線索，不給解答")
         a.evaluate(toast_off); accuse(a, t); a.click('[data-a="x.accuse"]')
-    check(until(lambda: a.locator(".my-sol").count() == 1), "破案後看到解答"); check("你" in a.inner_text(".mys .head") or "獲勝" in a.inner_text(".mys .head"), "結算寫出誰獲勝：" + a.inner_text(".mys .head")); a.wait_for_timeout(600)
+    check(until(lambda: a.locator(".my-sol").count() == 1), "破案後看到解答"); check("獲勝" in a.inner_text(".myx .vt"), "結算寫出誰獲勝：" + a.inner_text(".myx .vt")); a.wait_for_timeout(600)
     check(a.evaluate("() => { const e = document.querySelector('.my-sol'), r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + 20, Math.min(innerHeight - 90, r.top + 20)); return !document.querySelector('.overlay.on') && !!t; }"), "結算不會蓋住解答"); measure(a, "結算"); shot(a, "t_end", False)
-    a.locator(".mys details summary").first.click(); shot(a, "t_solution"); a.context.close()
+    a.locator(".myx .fd button, .myx .stp .sw button").first.click(); shot(a, "t_solution"); a.context.close()
 
     # ── 三個人：房主電腦、一支一般手機、一支小手機 ──
     ps, code = setup([DESK, PHONE, SMALL], "hard", train=True); a, b, c = ps; ids = [p[0] for p in R(a, "r.players.map(p => [p.id, p.name])")]; P = dict(zip(ids, ps))
@@ -100,10 +104,11 @@ with sync_playwright() as pw:
             if "culpritId" in v or "predicate" in v or "crimeRoomId" in v: bad.append(k + " 含答案欄位")
             if k in s["known"]: bad += [k + " 看到 " + i for i, t in texts.items() if t and t in (v if "的證詞" in t else re.sub("「[^」]*」", "", v)) and i not in s["known"][k] and i not in s["open"]]
         check(not bad and any(texts.values()) and len(raw) >= 3, label + ("" if not bad else " " + str(bad[:4])))
-    good = lambda p: (lambda x: len(x) == 3 and len({y[1] for y in x}) == 3 and all(y[2] and y[1].startswith("my-") for y in x))(hall.faces(p, ".my-who.tr img.mk-av"))
-    BAR = "() => { const n = document.querySelector('.mys .tb-now'), r = e => e.getBoundingClientRect(), st = r(n.querySelector('.tb-st')), sp = [...n.querySelectorAll('.tb-rail span')].map(r), h = r(n.querySelector('h2')), p = n.querySelector('.tb-say p'), c = n.querySelector('.tb-clock'), b = n.querySelector('.tb-bar'), N = r(n); return getComputedStyle(n.querySelector('.tb-rail')).display === 'flex' && sp.every((x, i) => x.left - (i ? sp[i - 1] : st).right >= 6) && st.left - N.left >= 8 && h.top - st.bottom >= 6 && (!p || r(p).top - h.bottom >= 3) && (!c || r(c).left >= h.right) && !!b && r(b).height >= 4 && N.right <= innerWidth; }"
-    for p in ps: check(until(lambda: p.evaluate(BAR)), "提示框 %d 寬：樣式有載入，狀態、步驟、標題、倒數之間都有間隔" % p.viewport_size["width"])
-    for p in ps: check(until(lambda: good(p)), "玩家列 %d 寬：名字旁邊是各自選的頭像 %s" % (p.viewport_size["width"], hall.faces(p, ".my-who.tr img.mk-av")))
+    good = lambda p: (lambda x: len(x) == 3 and len({y[1] for y in x}) == 3 and all(y[2] and y[1].startswith("my-") for y in x))(hall.faces(p, ".seats .mav img"))
+    BAR = """() => { const n = document.querySelector('.trd .nw'), r = e => e.getBoundingClientRect(), N = r(n), t = r(n.querySelector('.tg')), h = r(n.querySelector('h2')), p = r(n.querySelector('.sy p')), c = n.querySelector('.ck2'), b = r(n.querySelector('.br')), li = [...n.querySelectorAll('.rs li, .rl li')].map(r), side = !!n.querySelector('.rl');
+      return li.length === 3 && li.every((x, i) => !i || x.left >= li[i - 1].right - 1) && (side ? t.left - li[2].right >= 6 && h.left - t.right >= 6 : li[0].left - t.right >= 6 && h.top >= t.bottom) && t.top - N.top >= 6 && p.top >= h.bottom - 1 && b.top - p.bottom >= (side ? 1 : 3) && Math.abs(b.bottom - N.bottom) <= 2 && (!c || r(c).left - h.right >= 0 || r(c).left - Math.max(h.left, 0) > 60); }"""
+    for p in ps: check(until(lambda: p.evaluate(BAR)), "提示紙卡 %d 寬：狀態、步驟、標題、倒數之間都有間隔" % p.viewport_size["width"])
+    for p in ps: check(until(lambda: good(p)), "玩家列 %d 寬：名字旁邊是各自選的頭像 %s" % (p.viewport_size["width"], hall.faces(p, ".seats .mav img")))
     leak("開局：每個人只收到自己的線索"); traded = 0
     for k in range(14):
         s = st(a)
@@ -130,7 +135,7 @@ with sync_playwright() as pw:
     check(traded >= 2, "三個人之間完成交換 %d 次" % traded); leak("交換後：每個人只多了換到的線索"); shot(c, "t_small"); measure(c, "小手機 360×600"); measure(a, "電腦版 1280×720"); shot(a, "t_desk")
     t = st(a)["truth"]; a.context.close(); check(until(lambda: any(p.evaluate("() => !!window.MK_DEBUG().host") for p in (b, c)), 60000), "房主離線後，換人接手")
     h = b if b.evaluate("() => !!window.MK_DEBUG().host") else c; b.evaluate(toast_off); accuse(b, t); b.click('[data-a="x.accuse"]')
-    check(until(lambda: all(p.locator(".mys .my-sol").count() == 1 for p in (b, c))), "有人破案，所有人同時看到解答"); check("弟弟" in c.inner_text(".mys .head") and c.locator(".mys .ranklist > div").count() == 3, "其他人看到誰獲勝：" + c.inner_text(".mys .head")); shot(c, "t_rank", False); measure(c, "結算 360 寬")
+    check(until(lambda: all(p.locator(".myx .my-sol").count() == 1 for p in (b, c))), "有人破案，所有人同時看到解答"); check("弟弟" in c.inner_text(".myx .vt") and c.locator(".myx .rks li").count() == 3, "其他人看到誰獲勝：" + c.inner_text(".myx .vt")); shot(c, "t_rank", False); measure(c, "結算 360 寬")
     for x in (b, c): x.context.close()
     br.close()
 check(not errs, "沒有程式錯誤" + (" " + str(errs[:3]) if errs else ""))

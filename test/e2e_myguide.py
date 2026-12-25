@@ -1,4 +1,4 @@
-"""霧港宅邸・步驟提示瀏覽器測試：第一次玩的操作教學，以及「現在要做什麼」跟著進度改變。各自調查是新的整頁畫面（.myx），交換線索還是舊畫面（.mys）。
+"""霧港宅邸・步驟提示瀏覽器測試：第一次玩的操作教學，以及「現在要做什麼」跟著進度改變。各自調查是新的整頁畫面（.myx），交換線索進行中也是整頁畫面（.myx.trd）。
 先執行 bun test/fakefb.js 8800 /tmp/mk2dist（同其他 e2e），再 python3 test/e2e_myguide.py [截圖資料夾]"""
 import json, os, re, sys, time, urllib.request
 from playwright.sync_api import sync_playwright
@@ -80,18 +80,18 @@ with sync_playwright() as pw:
 
     # ── 交換線索：兩個人，簡單與進階 ──
     for adv in (False, True):
-        L = "交換" + ("進階" if adv else "簡單"); ps, code = lobby([PHONE, SMALL], "mytrade", [("setCaseTrade", "advanced" if adv else "simple"), ("setCaseLv", "normal")]); start(ps, ".mys .tb-now"); a, b = ps
+        L = "交換" + ("進階" if adv else "簡單"); ps, code = lobby([PHONE, SMALL], "mytrade", [("setCaseTrade", "advanced" if adv else "simple"), ("setCaseLv", "normal")]); start(ps, ".trd .tr"); a, b = ps
         ids = [p[0] for p in R(a, "r.players.map(p => [p.id, p.name])")]; W = dict(zip(ids, ps)); st = lambda: R(a, "{ turn: r.ms.ex.turn, step: r.ms.ex.step, no: r.ms.ex.turnNo }")
-        walk(a, L, ["tb-now", "my-who", "my-tbl", "my-acc-go"]); b.click('.my-tour [data-v=end]'); check(b.locator(".my-tour").count() == 0, L + "：另一個人可以直接跳過")
+        walk(a, L, ["seats", "actb", "tbs", "ac"]); b.click('.myx .tr [data-v=end]'); check(b.locator(".myx .tr").count() == 0, L + "：另一個人可以直接跳過")
         seen = set()
         for k in range(12):
             s = st(); T = W[s["turn"]]; O = [W[i] for i in ids if i != s["turn"]][0]
-            if k == 0: check(until(lambda: T.locator(".tb-now.st-go").count() == 1 and O.locator(".tb-now.st-wait").count() == 1), L + "：輪到的人黃色，另一個人是先等一下"); say(T, "選擇 2 個詢問對象" if adv else "選擇 1 個詢問對象", L + " 輪到我"); say(O, "正在思考要詢問的內容", L + " 等別人"); check("可以利用時間" in O.inner_text(".tb-now p"), L + "：等待時提醒可以先做的事：" + O.inner_text(".tb-now p")); measure(T, L + " 詢問"); measure(O, L + " 等待"); shot(T, "g_%s_ask" % L, False); shot(O, "g_%s_wait" % L, False)
+            if k == 0: check(until(lambda: T.locator(".trd .nw.st-go").count() == 1 and O.locator(".trd .nw.st-wait").count() == 1), L + "：輪到的人是米色紙卡，另一個人是暗色的「請稍候」"); say(T, "選擇 2 個詢問對象" if adv else "選擇 1 個詢問對象", L + " 輪到我"); say(O, "正在思考要詢問的內容", L + " 等別人"); check("可以利用時間" in O.inner_text(".trd .nw .sy p"), L + "：等待時提醒可以先做的事：" + O.inner_text(".trd .nw .sy p")); measure(T, L + " 詢問"); measure(O, L + " 等待"); shot(T, "g_%s_ask" % L, False); shot(O, "g_%s_wait" % L, False)
             until(lambda: T.locator('[data-a="x.about"]').count() >= 12); T.locator('[data-a="x.about"]').nth(k % 4).click()
             if adv: say(T, "再選擇 1 個對象", L + " 選了一個") if k == 0 else None; T.locator('[data-a="x.about"]').nth(4 + k % 8).click()
             say(T, "可以送出詢問", L + " 選好了") if k == 0 else None; T.click('[data-a="x.askgo"]'); until(lambda: st()["step"] == "offer")
             if until(lambda: O.locator('[data-a="x.offpick"]').count() > 0, 1200):
-                if "offer" not in seen: seen.add("offer"); say(O, "是否提供線索與", L + " 回應"); measure(O, L + " 回應"); shot(O, "g_%s_offer" % L, False); say(T, "等待其他玩家決定", L + " 等回應"); O.locator('[data-a="x.offpick"]').first.click(); say(O, "點選最下方的按鈕提供", L + " 選好線索")
+                if "offer" not in seen: seen.add("offer"); say(O, "是否提供線索與", L + " 回應"); measure(O, L + " 回應"); shot(O, "g_%s_offer" % L, False); say(T, "等待其他玩家決定", L + " 等回應"); O.locator('[data-a="x.offpick"]').first.click(); say(O, "可以提供", L + " 選好線索")
                 else: O.locator('[data-a="x.offpick"]').first.click()
                 O.click('[data-a="x.offgo"]'); until(lambda: st()["step"] == "choose")
                 if "choose" not in seen:
@@ -99,7 +99,7 @@ with sync_playwright() as pw:
                     for i in range(T.locator('[data-a="x.pay"]').count()):
                         if T.locator('[data-a="x.swapgo"]:not([disabled])').count(): break
                         T.locator('[data-a="x.pay"]').nth(i).click()
-                    if T.locator('[data-a="x.swapgo"]:not([disabled])').count(): say(T, "可以交換", L + " 點數夠了"); T.click('[data-a="x.swapgo"]'); check(until(lambda: "你有新線索" in O.inner_text(".tb-now p") or "你有新線索" in T.inner_text(".tb-now p")), L + "：換到新線索會提醒記筆記")
+                    if T.locator('[data-a="x.swapgo"]:not([disabled])').count(): say(T, "可以交換", L + " 點數夠了"); T.click('[data-a="x.swapgo"]'); check(until(lambda: "你有新線索" in O.inner_text(".trd .nw .sy p") or "你有新線索" in T.inner_text(".trd .nw .sy p")), L + "：換到新線索會提醒記筆記")
                     else: T.click('[data-a="x.swapno"]')
                 else: T.click('[data-a="x.swapno"]')
             elif "none" not in seen: seen.add("none"); say(O, "你手上沒有他需要的線索", L + " 沒有相關線索", 1500)

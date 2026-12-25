@@ -1,4 +1,4 @@
-"""霧港宅邸瀏覽器測試：一人與三人完整流程、手機版面、重新整理、換房主、權限隔離。各自調查進行中是新的整頁畫面（.myx），結算還是舊畫面（.mys）。
+"""霧港宅邸瀏覽器測試：一人與三人完整流程、手機版面、重新整理、換房主、權限隔離。各自調查進行中是新的整頁畫面（.myx），結算也是整頁畫面（.myx.res）。
 先執行：python3 build.py …（同其他 e2e）→ bun test/fakefb.js 8800 /tmp/mk2dist，再 python3 test/e2e_mystery.py [截圖資料夾]"""
 import json, os, re, sys, time, urllib.request
 from playwright.sync_api import sync_playwright
@@ -83,9 +83,9 @@ with sync_playwright() as pw:
     check(until(lambda: "最後一次機會" in a.inner_text("#toast")), "提示還剩幾次機會：" + a.inner_text("#toast")); a.evaluate("document.getElementById('toast').style.display = 'none'")
     check("最後一次機會" in a.inner_text("#myb-acc") and "最後一次機會" in a.inner_text(".myx .nw"), "指控按鈕和提示寫出最後一次機會：" + a.inner_text("#myb-acc").replace("\n", " ") + "｜" + a.inner_text(".myx .nw").replace("\n", " ")); measure(a, "剩一次機會時"); shot(a, "last_chance")
     a.click('#myb-acc'); check("最後一次" in a.inner_text(".acd .dn"), "指控視窗提醒是最後一次：" + a.inner_text(".acd .dn")); a.click('.acd .b2')
-    accuse(a, t); a.click('[data-a="x.accuse"]'); check(until(lambda: re.search("評級 [SABCD]", a.inner_text(".mys .head"))) and a.locator("[data-a=again]").count() == 1, "破案，看到評級：" + a.inner_text(".mys .head")); print(a.evaluate("[...document.querySelectorAll('.overlay')].map(e=>e.id+'|'+e.className+'|'+getComputedStyle(e).display)")); check(until(lambda: a.evaluate("scrollY") == 0), "破案後捲回最上面"); check(a.evaluate("() => { const e = document.querySelector('.my-sol'), r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + 20, r.top + 20); return e.contains(t); }"), "結算不會蓋住解答"); measure(a, "結算"); shot(a, "end", False)
-    check(until(lambda: a.locator(".my-sol").count() == 1 and a.locator(".my-steps li").count() > 2), "結案後有真相和推理過程：%d/%d" % (a.locator(".my-sol").count(), a.locator(".my-steps li").count()))
-    a.locator(".mys details summary").first.click(); shot(a, "solution")
+    accuse(a, t); a.click('[data-a="x.accuse"]'); check(until(lambda: re.search("評級 [SABCD]", a.inner_text(".myx .vd"))) and a.locator("[data-a=again]").count() == 1, "破案，看到評級：" + a.inner_text(".myx .vd").replace("\n", " ")); print(a.evaluate("[...document.querySelectorAll('.overlay')].map(e=>e.id+'|'+e.className+'|'+getComputedStyle(e).display)")); check(until(lambda: a.evaluate("scrollY") == 0), "破案後捲回最上面"); check(a.evaluate("() => { const e = document.querySelector('.my-sol'), r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + 20, r.top + 20); return e.contains(t); }"), "結算不會蓋住解答"); measure(a, "結算"); shot(a, "end", False)
+    a.locator(".myx .fd button").first.click(); check(until(lambda: a.locator(".my-sol").count() == 1 and a.locator(".my-steps li").count() > 2), "結案後有真相和推理過程：%d/%d" % (a.locator(".my-sol").count(), a.locator(".my-steps li").count()))
+    a.locator(".myx .fd button").nth(1).click(); check(a.locator(".my-all li").count() >= 8, "可以展開全部線索"); shot(a, "solution")
     for x in ps: x.context.close()
 
     # ── 夜行列車・證詞，小手機 ──
@@ -96,7 +96,7 @@ with sync_playwright() as pw:
     a.click('[data-a="x.tab"][data-v=note]'); check(a.locator(".myx .tb-r .nc").count() == 5 * 10, "筆記有五節車廂、四個人、四件物件、空車廂、案發地點"); a.locator(".myx .nc").nth(2).click(); a.locator(".myx .nc").nth(44).click(); a.locator(".myx .nc").nth(44).click()
     measure(a, "列車筆記頁 360 寬"); shot(a, "train_notes"); a.click('[data-a="x.tab"][data-v=rule]'); check("兇手說的一定是假話" in a.inner_text(".myx .ru") and "剛好有一節車廂是空的" in a.inner_text(".myx .ru"), "規則寫明證詞和空車廂"); measure(a, "列車規則頁")
     t = truth(a); accuse(a, dict(t, weaponId="Q1" if t["weaponId"] != "Q1" else "Q2")); check("只有 1 次" in a.inner_text(".acd .dn") or "最後一次" in a.inner_text(".acd .dn"), "困難：指控前提醒只有一次機會：" + a.inner_text(".acd .dn")); measure(a, "列車指控"); shot(a, "train_accuse"); a.click('[data-a="x.accuse"]')
-    check(until(lambda: a.locator(".my-sol").count() == 1) and "機會已用完" in a.inner_text(".mys .head") and "空的車廂是" in a.inner_text(".my-sol"), "困難猜錯一次就用完機會，直接看解答，寫出哪一節是空的：" + a.inner_text(".mys .head")); a.locator(".mys details summary").first.click(); measure(a, "列車結算"); shot(a, "train_solution")
+    check(until(lambda: a.locator(".my-sol").count() == 1) and "機會已用完" in a.inner_text(".myx .vt") and "空的" in a.inner_text(".myx .em2"), "困難猜錯一次就用完機會，直接看解答，寫出哪一節是空的：" + a.inner_text(".myx .vt")); a.locator(".myx .fd button, .myx .stp .sw button").first.click(); measure(a, "列車結算"); shot(a, "train_solution")
     for x in ps: x.context.close()
 
     # ── 五人測試場景（不在等待室列出）：五個人、五個房間，還沒有插圖 ──
@@ -132,9 +132,9 @@ with sync_playwright() as pw:
     accuse(c, t); c.click('[data-a="x.accuse"]'); until(lambda: c.locator(".my-sol").count() == 1)
     h = b if b.evaluate("() => !!window.MK_DEBUG().host") else c
     check(until(lambda: h.locator('[data-a="x.wrap"]').count() == 1), "新房主可以不等離線的人，直接結算"); h.click('[data-a="x.wrap"]')
-    check(until(lambda: all(p.locator(".mys .ranklist").count() for p in (b, c))), "結算畫面出現"); shot(c, "rank", False)
+    check(until(lambda: all(p.locator(".myx .rks").count() for p in (b, c))), "結算畫面出現"); shot(c, "rank", False)
     r = h.evaluate("() => window.MK_TEST_ROOM((r) => ({ d: r.ms.done, n: r.players.map(p => [p.id, p.name]) }))"); best = min(r["d"], key=lambda k: r["d"][k]["spent"]); win = dict(r["n"])[best]
-    check((win + " 獲勝") in c.inner_text(".mys .head") and c.locator(".mys .ranklist > div").count() == 3, "排名：評級相同時，花費少的人贏")
+    check((win + " 獲勝") in c.inner_text(".myx .vt") and c.locator(".myx .rks li").count() == 3, "排名：評級相同時，花費少的人贏")
     for x in (b, c): x.context.close()
     br.close()
 check(not errs, "沒有程式錯誤" + (" " + str(errs[:3]) if errs else ""))
