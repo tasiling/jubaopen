@@ -98,7 +98,7 @@ with sync_playwright() as pw:
     # ── 三個人：房主電腦、一支一般手機、一支小手機 ──
     ps, code = setup([DESK, PHONE, SMALL], "hard", train=True); a, b, c = ps; ids = [p[0] for p in R(a, "r.players.map(p => [p.id, p.name])")]; P = dict(zip(ids, ps))
     def leak(label):
-        raw = json.loads(urllib.request.urlopen(BASE + "/rooms/%s/view.json" % code).read().decode()); s = st(a); texts = R(a, "Object.fromEntries(r.ms.clues.map(c => [c.id, window.MK_PME ? MK_PME.renderClue(c, MK_PME.findPack(r.ms.file.packId, r.ms.file.packVersion)) : '']))"); bad = []
+        raw = json.loads(urllib.request.urlopen(BASE + "/rooms/%s/view.json" % code).read().decode()); s = st(a); cl = R(a, "({ c: r.ms.clues, p: r.ms.file.packId, v: r.ms.file.packVersion })"); texts = a.evaluate("(d) => Object.fromEntries(d.c.map(c => [c.id, window.MK_PME ? MK_PME.renderClue(c, MK_PME.findPack(d.p, d.v)) : '']))", cl); bad = []
         for k, v in raw.items():
             v = v if isinstance(v, str) else json.dumps(v, ensure_ascii=False)
             if "culpritId" in v or "predicate" in v or "crimeRoomId" in v: bad.append(k + " 含答案欄位")

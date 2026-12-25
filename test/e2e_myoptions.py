@@ -95,7 +95,7 @@ with sync_playwright() as pw:
     ids = [p[0] for p in R(a, "r.players.map(p => [p.id, p.name])")]; P = dict(zip(ids, ps)); st = lambda: R(a, "{ turn: r.ms.ex.turn, step: r.ms.ex.step, no: r.ms.ex.turnNo, left: r.timerEndsAt - r.now(), truth: r.ms.file.truth, known: r.ms.ex.known, open: r.ms.ex.open, over: r.ms.step === 'over' }")
     check(30000 < st()["left"] <= 45000, "快節奏：詢問 45 秒"); multi = many = deals = 0
     def leak(label):
-        raw = json.loads(urllib.request.urlopen(BASE + "/rooms/%s/view.json" % code).read().decode()); s = st(); texts = R(a, "Object.fromEntries(r.ms.clues.map(c => [c.id, MK_PME.renderClue(c, MK_PME.findPack(r.ms.file.packId, r.ms.file.packVersion))]))"); bad = []
+        raw = json.loads(urllib.request.urlopen(BASE + "/rooms/%s/view.json" % code).read().decode()); s = st(); cl = R(a, "({ c: r.ms.clues, p: r.ms.file.packId, v: r.ms.file.packVersion })"); texts = a.evaluate("(d) => Object.fromEntries(d.c.map(c => [c.id, MK_PME.renderClue(c, MK_PME.findPack(d.p, d.v))]))", cl); bad = []
         for k, v in raw.items():
             v = v if isinstance(v, str) else json.dumps(v, ensure_ascii=False)
             if any(x in v for x in ("culpritId", "predicate", "crimeRoomId", "accompliceId")): bad.append(k + " 含答案欄位")
