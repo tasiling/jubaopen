@@ -3,7 +3,11 @@
   var CFG = window.MK_CONFIG || {};
   var fb = new FB(CFG.firebaseUrl, CFG.apiKey);
   // 封面圖載不到就拿掉（網頁的安全設定不允許把程式寫在 HTML 標籤裡，所以統一在這裡處理）
-  document.addEventListener("error", function (e) { var t = e.target; if (t && t.tagName === "IMG" && t.hasAttribute("data-x")) t.remove(); }, true);
+  document.addEventListener("error", function (e) { var t = e.target; if (!t || t.tagName !== "IMG") return;
+    if (t.hasAttribute("data-x")) return t.remove();
+    var up = /hall\/av\/u\/\d+\/(up-[a-z0-9]+)(\?r)?$/.exec(t.getAttribute("src") || ""); // 玩家上傳的照片：載不到先再試一次，還是不行就用替代頭像
+    if (up && !up[2]) setTimeout(function () { t.src = t.getAttribute("src") + "?r"; }, 1200); else if (up) t.src = MK_AV.spare(up[1]);
+  }, true);
   var CARD = {
     music: ["音樂卡", "指定一位對手，五選一接唱"],
     dodge: ["閃", "被音樂卡指定時抵銷"],
@@ -1252,7 +1256,7 @@
     if (kill) extra += handView() + killActs;
     var ps = OWN_SEATS[S.mode] ? "" : strip(targetMode);
     var h2 = '<main class="nx-main">' + ps + '<section class="nx-mid">' + h + '<div class="stage">' + st + "</div>" + extra + "</section>" +
-      '<aside class="nx-log"><h3>對局紀錄</h3>' + logHtml() + "</aside></main>";
+      '<aside class="nx-log">' + (k === "timeline" ? '<h3>所有玩家的時間軸</h3><div class="tl-all">' + timelineRows(S.party) + "</div>" : "") + "<h3>對局紀錄</h3>" + logHtml() + "</aside></main>";
     return '<div class="' + cls + '">' + nxTop(prog) + h2 + nxSheets() + "</div>";
   }
   var killActs = "";
@@ -1912,9 +1916,9 @@
     var key = P.step + "|" + P.active + "|" + line.length; if (key !== tlKey) { tlKey = key; tlSel = null; }
     if (rv) return px(vinyl(rv.art) + answerLine(rv.title, rv.artist, "・" + rv.year + " 年") + '<div class="gain' + (rv.winner ? "" : " no") + '">' + (rv.winner ? N(rv.winner) + (rv.by === "steal" ? " 搶奪正確，這首歌歸他所有" : " 排對位置") : "無人排對位置，這首歌棄置") + "</div>" + (rv.titleOk ? '<div class="desc">' + N(P.active) + " 也猜中歌名，代幣 +1</div>" : "") + timerBar()) + lineChips(line);
     if (P.step === "place") {
-      h = px('<div class="head">' + (mine ? "輪到你排歌：聽這首歌，放進時間軸" : N(P.active) + " 的回合") + '</div><button class="btn small" data-a="replay">再聽一次</button>' + timerBar());
+      h = px('<div class="head">' + (mine ? '輪到你排歌：<span class="tl-w">聽這首歌，放進時間軸</span>' : N(P.active) + " 的回合") + '</div><button class="btn small" data-a="replay">再聽一次</button>' + timerBar());
       if (!mine) return h + '<div class="nx-tip">' + N(P.active) + " 正在排歌…</div>" + lineChips(line);
-      return h + lineChips(line, "tlPlace", null, tlSel) + px("<h4>加碼：猜中歌名可以多取得 1 枚代幣（可不選）</h4>" + '<div class="opts two">' + P.options.map(function (o) { return opt(esc(o.title), esc(o.artist), tlOpt === o.id ? "picked" : "", 'data-a="tlOpt" data-id="' + esc(o.id) + '"'); }).join("") + "</div>", "sm") +
+      return h + lineChips(line, "tlPlace", null, tlSel) + px('<h4><span>加碼：猜中歌名可以多取得 1 枚代幣<span class="tl-w">（可不選）</span></span></h4>' + '<div class="opts two">' + P.options.map(function (o) { return opt(esc(o.title), esc(o.artist), tlOpt === o.id ? "picked" : "", 'data-a="tlOpt" data-id="' + esc(o.id) + '"'); }).join("") + "</div>", "sm") +
         acts('<button class="btn primary" data-a="tlGo"' + (tlSel != null ? "" : " disabled") + ">確定位置</button>");
     }
     if (P.step === "steal") {
@@ -1927,13 +1931,15 @@
     }
     return h;
   }
-  function timelineBoard(P) {
-    var h = '<details class="card"' + (window.innerWidth >= 1000 ? " open" : "") + "><summary>所有玩家的時間軸</summary>";
+  // 所有玩家的時間軸：手機放在遊戲下面、點開才看；電腦版放在右邊那一欄，一直看得到（neon.css 決定顯示哪一份）
+  function timelineBoard(P) { return '<details class="card tl-more"><summary>所有玩家的時間軸</summary>' + timelineRows(P) + "</details>"; }
+  function timelineRows(P) {
+    var h = "";
     S.players.forEach(function (p) {
       var line = P.lines[p.id] || [];
       h += '<div class="tl-row">' + face(p.id) + "<div><b>" + esc(p.name) + "</b><small>" + line.length + " / " + P.goal + " 首・代幣 " + (P.tokens[p.id] || 0) + '</small><div class="tl-mini">' + line.map(function (x) { return "<span>" + x.year + " " + esc(x.title) + "</span>"; }).join("") + "</div></div></div>";
     });
-    return h + "</details>";
+    return h;
   }
 
   // ── 誰是臥底 ──
@@ -2926,7 +2932,7 @@
     return res === undefined ? true : res;
   };
   window.MK_DEBUG = function () { return { host: host ? { stopped: host.stopped, timers: host.timers.length, kind: host.room && host.room.timerKind, songArtists: host.room && host.room.songs ? host.room.songs.map(function (x) { return x.artist; }) : null, songList: host.room && host.room.songs ? host.room.songs.map(function (x) { return x.artist + "|" + x.title + "|" + (x.year || 0); }) : null } : null, hostStarting: hostStarting, meta: meta, pid: session && session.pid }; };
-  MK_HALL.setup({ esc: esc, GI: GI, MODES: MODES, GROUPS: GROUPS, tags: gameTags, S: function () { return S; }, send: send, toast: function (t) { toast(t); }, render: function () { render(); } });
+  MK_HALL.setup({ esc: esc, GI: GI, MODES: MODES, GROUPS: GROUPS, tags: gameTags, S: function () { return S; }, send: send, toast: function (t) { toast(t); }, render: function () { render(); }, photo: !!fb.sendPic, sendPic: function (a, d) { return fb.sendPic(a, d); } }); // 上傳照片只有伺服器版有
   render();
   if (session) joinRoom(session.room, session.name, true);
 })();

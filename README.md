@@ -13,6 +13,7 @@
 - `src/icons.js`：小圖示（規則標題、標籤、按鈕、血量、骰子）。線條圖示顏色跟著文字，標題和標籤是奶油金漸層；大部分取自 Phosphor Icons（MIT License, Copyright (c) 2023 Phosphor Icons），其餘自己畫。文字裡的 emoji 由 `app.js` 的 `EMO_MAP` 換成這些圖示。
 - `src/bar/`：吹牛骰、騙子酒吧的畫面，用撲克牌（`src/pk/`）同一張牌桌和共用零件（`MK_PK.ui`、`MK_PK.fx`）。`view.js` 畫面和時間軸（開骰一家一家掀、翻牌、轉彈巢，依伺服器計時算演到第幾步）、`fx.js` 動畫和音效、`bar.css`、`img/`（`tools/bar_art.py` 產生）。遊戲中的外框照哪一類，看 `app.js` 的 `MODES[…].look`
 - `src/hall/avatars.js`：97 個玩家頭像（十二款遊戲）和分配規則（`MK_AV`）。頭像存在房主的房間狀態 `player.av`，同一間房不重複；每款遊戲都從這裡拿頭像：`MK_AV.img(玩家)`、`MK_AV.src(玩家)`，有自己頭像的遊戲用 `MK_AV.cast(...)`（選到這款遊戲的頭像就用原圖，電腦玩家避開已經有人用的）。圖片由 `tools/hall_av.py` 裁切；13道線索（`cl-0`～`cl-7`）和眾說紛雲（`my-0`～`my-7`）這兩組由 `tools/hall_faces.py` 產生，直接從人物圖裁成 240×240，換圖改檔案最上面的裁切表再重跑。測試：`python3 test/e2e_hall.py`
+- `src/hall/photo.js`：玩家自己上傳的頭像（`MK_PHOTO`），只有伺服器版會開啟（`app.js` 看連線有沒有 `sendPic`）。選照片 → 拖曳、縮放、旋轉 → 重新存成 240×240 的 WebP（Safari 存 JPEG，24 KB 以內），原本的拍攝資料不會留下。照片存在玩家的裝置（`localStorage` 的 `mk_pics`，最多 12 張），代號是 `up-` 加圖片內容的雜湊。調整照片的畫面放在 `#app` 外面，房間重畫時不會被洗掉
 - `src/brew/`：魔女的佳釀的全部畫面（復古版畫風格）。`view.js` 從開場到榮譽榜的每個階段；`kit.js` 共用元件；`brew.css` 色彩與樣式，全部限制在 `.bwx` 裡；`assets.js` 圖片登記表，換插畫只改這裡；`img/`、`fonts/`。`app.js` 的 `fullView()`、`ownIntro()` 會把畫面整個交給它。`python3 tools/brew_kit.py` 產生元件展示頁；改了畫面文字後要跑 `tools/brew_fonts.py` 重新打包字體；插畫的生圖指令和換圖方法在 `dev/brew-art-prompts.md`。玩家頭像用玩家自己選的（`MK_AV.cast`，代號對應 `{ br: 0 }`）：八位玩家人物也是主介面的頭像 `br-0`～`br-7`，選了的人用 `img/f0`～`f7`，選了別款遊戲頭像的人照樣顯示，沒有頭像資料的人從八位裡分配沒有人用的（照這一局的代號打散，同一局不重複）；榮譽榜的獲勝者是八位之一時，`img/p0`～`p7` 半身像放進大張牌框、名牌寫名字，人多、畫面矮時牌會縮小，一頁看得完。八位只代表玩家，不是角色牌，不在 `assets.js` 的 `ROLES` 裡（在 `players`）。換圖：`python3 tools/brew_faces.py 第一張 第二張 [--sheet 總覽.jpg]`（裁切表在檔案最上面，圖片網址的版本 `PV` 會自動更新），再跑 `python3 tools/hall_av.py`。測試：`python3 test/e2e_masqbrew.py`
 - `src/clues/`：13道線索的全部畫面（1930 年代裝飾藝術偵探風格）。`data.js` 線索牌對照表（牌號順序＝引擎，不能調換）；`kit.js` 牌框、牌背、記號；`view.js` 從開場到破案的每個階段，電腦三欄、平板兩欄、手機三分頁；`clues.css` 色彩與樣式，全部限制在 `.clx` 裡；`art/` 30 張插畫（換圖只要同檔名覆蓋）；`fonts/`。改了畫面文字後要跑 `python3 tools/clues_fonts.py`。地點和兇器的圖由 `tools/clues_art/` 的程式產生，人物圖直接改 SVG。測試：`bun test/clues.test.js`、`python3 test/e2e_clues.py`
 - `src/quacks/`：古堡庸醫的全部畫面（深靛藍羊皮紙、琥珀藥水、彩繪花窗，照 2026-12-18 定案美術包）。`data.js` 鍋面資料：所有裝置共用花瓣迴旋格位，第 0 格是鍋心的水滴、1～53 格沿連線排，格框（四瓣、八瓣、十瓣、尖角＝紅寶石格、星形＝最後一格、方框＝結算格）是向量，只放進頁面一次；格數、金幣、紅寶石格都以遊戲引擎為準；`view.js` 從開場到最終排名的每個階段，電腦鍋在左、操作在右，手機直放鍋在上、操作在下；爆鍋時鍋子上面蓋一整團爆炸火焰、旁邊換成燒焦的兔子、櫻桃引信換成噴火的龍、爆鍋的人頭像冒煙；最終排名第一名放在王冠藥瓶徽章裡；`quacks.css` 色彩與樣式，全部限制在 `.qkx` 裡；`img/`（換圖只要同檔名覆蓋；玩家肖像在 `img/portraits/`，六位動物醫生：野兔、狐狸、貓頭鷹、獾、黑貓、刺蝟，每局依房號打散後照座位分配）、`fonts/`。圖都從定案美術包切出來：`python3 tools/quacks_art/run.py 美術包資料夾` 會重切圖片和 `data.js`。改了畫面文字後要跑 `python3 tools/quacks_fonts.py`。哪張圖從美術包哪裡來、要補圖怎麼生，寫在 `dev/quacks-art-prompts.md`。測試：`python3 test/e2e_quacks.py`
@@ -95,6 +96,7 @@ python3 build.py --url http://localhost:8800 --key test-key \
 bun test/fakefb.js 8800 /tmp/mk2dist &       # 假的 Firebase
 python3 test/e2e.py                          # 瀏覽器整合測試
 python3 test/e2e_hall.py                     # 主介面和玩家頭像
+python3 test/e2e_timeline_ui.py          # 年代排排站的版面（電腦、手機都不能有東西互相蓋住）
 python3 test/e2e_fs4.py                      # 風聲的膽量和絕招（從畫面上按）
 python3 test/e2e_fs6.py                      # 風聲的雙色牌、新功能牌、收下那一刻的絕招、跟著角色走的任務
 python3 test/e2e_handy.py                    # 手機操作（捲動、提示、固定按鈕列）
@@ -153,11 +155,13 @@ AUDIT=size_audit.js python3 test/spacing.py 名稱 玩法   # 列出小於 13px 
 ## 查歌詞（LRCLIB）
 
 - 歌詞填空、快問快答、歌卡比大小、唱歌和接唱的比對都要查歌詞（`src/host.js` 的 `fetchLyrics`）。歌詞只留在記憶體，不存檔。
-- 一次要查很多首的時候用 `queueLyrics` 排隊，同時最多四首。全部一起送出去，後面的會等到逾時。
+- **歌詞庫有流量限制**（https://lrclib.net/docs.txt）：報上名字（`Lrclib-Client`）的程式每個 IP 一分鐘大約 90 次，沒報名字只有 45 次；超過會回 429，要等 `Retry-After` 的秒數才能再查，不照做可能被暫時封鎖。所以查歌詞一律用 `mkLrcGet`：一台裝置一次只查一個，中間隔 0.3 秒，被擋過之後一分鐘內隔 1 秒。不要直接 `fetch`，也不要一次送很多首。
+- 華語歌有的用繁體收錄、有的只有簡體（例如〈演員〉〈不說〉）：先查繁體，沒有再查簡體。
+- 一次要查很多首的時候用 `queueLyrics` 排隊。
 - 結果記在歌上，三種情況要分開：`lyricsAll` 有歌詞；`lyricsNo` 歌詞庫沒有這首，不再查；`lyricsBad` 連不上幾次了，最多查三次，新的一局重新算。連續四首都連不上時，改成每兩秒試一首。
 - 歌詞填空的備題在 `Room.modes.fill.stock`：手上隨時留著「剩下的題數＋8」首還能出的歌，沒有歌詞的、連不上的都不算，馬上換別首補上。每查完一首就重算一次。
 - 真的出不了題才提早結束，原因放在 `ms.why`，結算頁會顯示。
-- 測試：`python3 test/e2e_fill.py`（測試站的 `/_lrc` 可以調慢、讓一部分的歌沒有歌詞、讓連線失敗）。
+- 測試：`python3 test/e2e_fill.py`（測試站的 `/_lrc` 可以調慢、讓一部分的歌沒有歌詞、讓連線失敗、模擬流量限制）。
 
 ## 電腦玩家的思考時間
 

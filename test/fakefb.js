@@ -188,9 +188,9 @@ Bun.serve({
       const KW = require("../src/kwbuild.js").WORDS;
       return json([{ id: 1, trackName: t, artistName: a, instrumental: false, plainLyrics: "作詞：某人\n" + t + "的第一句歌詞\n我們一起唱著" + KW.join("，") + "\n" + t + "的最後一句" }]);
     }
-    // 調整假歌詞庫的狀況：slow 每次查詢的毫秒數、lanes 伺服器同時能查幾個（其他的排隊，和 Cloudflare 一樣）、cap 伺服器總共能查幾次（超過就失敗）、miss 沒有歌詞的歌佔幾成、down 誰連不上（server、device、all）、fail 前幾次查詢失敗
-    if (u.pathname === "/_lrc") { Object.assign(LRC, { slow: 0, lanes: 0, cap: 0, miss: 0, down: "", fail: 0, busy: 0, line: [], n: { server: 0, device: 0 }, peak: { server: 0, device: 0 }, now: { server: 0, device: 0 }, urls: {} }, JSON.parse((await req.text()) || "{}")); return json({ ok: 1 }); }
-    if (u.pathname === "/_lrcstat") return json({ n: LRC.n, peak: LRC.peak, twice: Object.keys(LRC.urls).filter((k) => LRC.urls[k] > 1).length });
+    // 調整假歌詞庫的狀況：slow 每次查詢的毫秒數、lanes 伺服器同時能查幾個（其他的排隊，和 Cloudflare 一樣）、cap 伺服器總共能查幾次（超過就失敗）、miss 沒有歌詞的歌佔幾成、down 誰連不上（server、device、all）、fail 前幾次查詢失敗、rate 一分鐘能查幾次、burst 一開始可以連續查幾次（超過就回 429 和 Retry-After，和真的歌詞庫一樣；所有裝置算同一個 IP）、cn 有幾成的歌只有簡體歌名查得到
+    if (u.pathname === "/_lrc") { Object.assign(LRC, { slow: 0, lanes: 0, cap: 0, miss: 0, down: "", fail: 0, rate: 0, burst: 10, cn: 0, buck: {}, r429: 0, early: 0, busy: 0, line: [], n: { server: 0, device: 0 }, peak: { server: 0, device: 0 }, now: { server: 0, device: 0 }, urls: {} }, JSON.parse((await req.text()) || "{}")); return json({ ok: 1 }); }
+    if (u.pathname === "/_lrcstat") return json({ n: LRC.n, peak: LRC.peak, r429: LRC.r429, early: LRC.early, twice: Object.keys(LRC.urls).filter((k) => LRC.urls[k] > 1).length });
     if (u.pathname === "/lrclib/api/search") {
       const t = u.searchParams.get("track_name") || u.searchParams.get("q") || "";
       const a = u.searchParams.get("artist_name") || t;
@@ -198,12 +198,20 @@ Bun.serve({
       LRC.n[from]++; LRC.now[from]++; LRC.peak[from] = Math.max(LRC.peak[from], LRC.now[from]); LRC.urls[u.search] = (LRC.urls[u.search] || 0) + 1;
       try {
         if (LRC.down === from || LRC.down === "all" || (LRC.cap && from === "server" && LRC.n.server > LRC.cap) || LRC.n.server + LRC.n.device <= LRC.fail) return new Response("no", { status: 500, headers: CORS });
+        if (LRC.rate) {
+          const now = Date.now(), b = (LRC.buck[from] = LRC.buck[from] || { n: LRC.burst, at: now, until: 0 });
+          b.n = Math.min(LRC.burst, b.n + ((now - b.at) * LRC.rate) / 60000); b.at = now;
+          if (now < b.until) LRC.early++; // 沒等到它說的時間就又來查
+          if (b.n < 1) { b.until = now + 1000; LRC.r429++; return new Response('{"message":"Too many requests"}', { status: 429, headers: { ...CORS, "content-type": "application/json", "retry-after": "1" } }); }
+          b.n--;
+        }
         if (LRC.lanes && from === "server") { if (LRC.busy >= LRC.lanes) await new Promise((ok) => LRC.line.push(ok)); LRC.busy++; }
         if (LRC.slow) await Bun.sleep(LRC.slow);
         if (LRC.lanes && from === "server") { LRC.busy--; const nx = LRC.line.shift(); if (nx) nx(); }
       } finally { LRC.now[from]--; }
       let h = 7; for (const c of (u.searchParams.get("track_name") ? t : t.split(" ")[0]).slice(0, 3)) h = (h * 31 + c.codePointAt(0)) % 1009;
       if (LRC.miss && h % 10 < LRC.miss) return json([]);
+      if (LRC.cn && h % 10 >= 10 - LRC.cn && !/[们时说爱会这样为来过还没让谁对边张谦刘陈孙邓乐风飞]/.test(t + a)) return json([]);
       return json([{ id: 1, trackName: t, artistName: a, instrumental: false, plainLyrics: "作詞：某人\n" + t + "的第一句歌詞\n" + t + "的第二句歌詞" }]);
     }
     if (u.pathname.startsWith("/preview/")) {
