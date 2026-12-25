@@ -90,7 +90,7 @@ RULES=/tmp/rules/node_modules/targaryen bun test/fakefb.js 8800 /tmp/mk2dist &  
 - 玩家代號由裝置鑰匙的雜湊算出來，不用登入。身分和時間都由伺服器填。
 - 玩家上傳的頭像（`server/photo.js`、`server/room.js` 的 `takePic`）：進房間或換頭像時才傳來，只收 240×240 的 WebP／JPEG、24 KB 以內，代號要和內容的雜湊對得上。照片跟著房間存，換掉、離開、房間刪除時一起刪。網址是 `/hall/av/u/<房號>/<代號>`，要同時知道房號和代號才拿得到。房主可以把別人的照片換成內建頭像（`avReset`）。測試：`node test/server.test.mjs`、`python3 test/e2e_photo.py`
 - 沒有人動作的房間會休息，不佔額度；六小時沒人回來就整間刪掉。
-- 查歌詞由房裡的裝置輪流幫忙（`server/room.js` 的 `lyrics`、`src/wsnet.js` 的 `find`）：Cloudflare 免費方案每次執行最多對外查 50 次，歌詞填空一局就可能用完。裝置連不上才由伺服器自己查，伺服器也查不到就再找一台裝置。只請連線時報上 `ly: 1` 的網頁（舊版網頁不會查歌詞）。
+- 查歌詞由房裡的裝置輪流幫忙（`server/room.js` 的 `lyrics`、`src/wsnet.js` 的 `find`）：歌詞庫照 IP 限制次數，雲端主機的 IP 是很多網站共用的，很容易被擋；Cloudflare 免費方案每次執行也最多對外查 50 次。裝置連不上才由伺服器自己查，伺服器也查不到就再找一台裝置。只請連線時報上 `ly: 2` 的網頁。
 - 曲庫管理員：把 Firebase 的使用者 UID 填進 `server/wrangler.jsonc` 的 `ADMIN_UID`。
 - 部署：Cloudflare 連接 GitHub，根目錄 `server`，部署指令 `npx wrangler deploy`（會自己執行 build.py）。
 
@@ -179,11 +179,13 @@ AUDIT=size_audit.js python3 test/spacing.py 名稱 玩法   # 列出小於 13px 
 ## 查歌詞（LRCLIB）
 
 - 歌詞填空、快問快答、歌卡比大小、唱歌和接唱的比對都要查歌詞（`src/host.js` 的 `fetchLyrics`）。歌詞只留在記憶體，不存檔。
-- 一次要查很多首的時候用 `queueLyrics` 排隊，同時最多四首。全部一起送出去，後面的會等到逾時。
+- **歌詞庫有流量限制**（https://lrclib.net/docs.txt）：報上名字（`Lrclib-Client`）的程式每個 IP 一分鐘大約 90 次，沒報名字只有 45 次；超過會回 429，要等 `Retry-After` 的秒數才能再查，不照做可能被暫時封鎖。所以查歌詞一律用 `mkLrcGet`：一台裝置一次只查一個，中間隔 0.3 秒，被擋過之後一分鐘內隔 1 秒。不要直接 `fetch`，也不要一次送很多首。
+- 華語歌有的用繁體收錄、有的只有簡體（例如〈演員〉〈不說〉）：先查繁體，沒有再查簡體。
+- 一次要查很多首的時候用 `queueLyrics` 排隊。
 - 結果記在歌上，三種情況要分開：`lyricsAll` 有歌詞；`lyricsNo` 歌詞庫沒有這首，不再查；`lyricsBad` 連不上幾次了，最多查三次，新的一局重新算。連續四首都連不上時，改成每兩秒試一首。
 - 歌詞填空的備題在 `Room.modes.fill.stock`：手上隨時留著「剩下的題數＋8」首還能出的歌，沒有歌詞的、連不上的都不算，馬上換別首補上。每查完一首就重算一次。
 - 真的出不了題才提早結束，原因放在 `ms.why`，結算頁會顯示。
-- 測試：`python3 test/e2e_fill.py`（測試站的 `/_lrc` 可以調慢、讓一部分的歌沒有歌詞、讓連線失敗）。
+- 測試：`python3 test/e2e_fill.py`（測試站的 `/_lrc` 可以調慢、讓一部分的歌沒有歌詞、讓連線失敗、模擬流量限制）。
 
 ## 電腦玩家的思考時間
 

@@ -9,6 +9,7 @@ import { pidOf, goodKey } from "./util.js";
 import { isUp, check } from "./photo.js";
 
 const HOUR = 3600000, KEEP = 6 * HOUR, IDLE = 45 * 60000, MAX_MSG = 40000;
+const APP = "jubaopen/1.0 (https://jubaopen.joytrove.workers.dev)"; // 歌詞庫要求程式報上名字
 const OK_AUDIO = /^https:\/\/([\w-]+\.)*(itunes\.apple\.com|dzcdn\.net|mzstatic\.com)\//;
 
 export class GameRoom extends DurableObject {
@@ -79,6 +80,7 @@ export class GameRoom extends DurableObject {
     h.server = true;
     const own = h.askLyrics;
     h.askLyrics = (u, want, who) => this.lyrics(u, want, who, own);
+    h.lyMany = () => Date.now() < (this.lySlow || 0) ? 1 : Math.min(3, Math.max(1, this.sockets().filter((w) => tag(w).ly === 2).length)); // 一台裝置一次查一個，最多三台同時查。有裝置說被歌詞庫擋過，接下來一分鐘整間房一次只查一個（大家可能共用同一個 IP）
     h.loadArtist = async (n) => { const k = "mk_am_" + String(n).toLowerCase(); if (!store[k]) { const v = await lib(env).read("am/" + enc(k.slice(6))); if (typeof v === "string") store[k] = v; } };
     return h;
   }
@@ -88,21 +90,35 @@ export class GameRoom extends DurableObject {
     if (u.startsWith("https://lib.internal/")) { const d = await lib(this.env).read(u.slice(21).replace("?localhost/", "").replace(/\.json.*$/, "")); return Response.json(d); }
     if (u === "bank.json") return new Response(BANK);
     if (!/^https?:/.test(u)) return this.env.ASSETS.fetch("https://assets.local/" + u.replace(/^\/+/, ""));
-    const c = new AbortController(), t = setTimeout(() => c.abort(), 9000), words = u.includes("/api/search?"); // words：歌詞庫
-    try {
-      const r = await fetch(u, { method: (o && o.method) || "GET", signal: c.signal, headers: { accept: "application/json, */*" } });
-      if (words && !r.ok) throw new Error("HTTP " + r.status);
-      return r;
-    } catch (e) {
-      const ws = words && this.helper(true);
-      if (!ws) throw e;
-      const d = await this.ask(ws, { u }, 5000, true), s = (x) => (typeof x === "string" ? x.slice(0, 20000) : "");
-      return Response.json((Array.isArray(d.l) ? d.l : []).slice(0, 20).map((r) => ({ id: s(String(r && r.id)), trackName: s(r && r.trackName), artistName: s(r && r.artistName), plainLyrics: s(r && r.plainLyrics) })));
-    } finally { clearTimeout(t); }
+    if (u.includes("/api/search?")) return this.words(u);
+    return this.get(u, o);
+  }
+  async get(u, o, ms = 9000) {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+    try { return await fetch(u, { method: (o && o.method) || "GET", signal: c.signal, headers: { accept: "application/json, */*", ...(o && o.name) } }); } finally { clearTimeout(t); }
+  }
+  // 歌詞庫的整份清單：先請裝置查（歌詞庫限制每個 IP 的次數，雲端主機的 IP 是很多網站共用的，常常一查就被擋），沒有再由伺服器查
+  async words(u) {
+    const dev = async (any) => {
+      const ws = this.helper(any), s = (x) => (typeof x === "string" ? x.slice(0, 20000) : "");
+      if (!ws) return null;
+      try { const d = await this.ask(ws, { u }, 5000, true); return Response.json((Array.isArray(d.l) ? d.l : []).slice(0, 20).map((r) => ({ id: s(String(r && r.id)), trackName: s(r && r.trackName), artistName: s(r && r.artistName), plainLyrics: s(r && r.plainLyrics) }))); } catch (e) { return null; }
+    };
+    const a = await dev(); if (a) return a;
+    let r = null;
+    if (Date.now() >= (this.lrcUntil || 0)) {
+      try { r = await this.get(u, { name: { "lrclib-client": APP, "user-agent": APP } }, 5000); } catch (e) {}
+      if (r && r.ok) return r;
+      if (r && r.status === 429) this.lrcUntil = Date.now() + Math.max(1, Number(r.headers.get("retry-after")) || 2) * 1000;
+    }
+    const b = await dev(true); if (b) return b;
+    if (r) return r;
+    throw new Error("連線被拒");
   }
   // 挑一台能幫忙查歌詞的裝置，大家輪流。剛才沒回應的先不找；any：都沒得挑時還是找它
   helper(any) {
-    const now = Date.now(), all = this.sockets().filter((w) => tag(w).ly && now - this.sign(w) < 25000), good = all.filter((w) => !(w.mkNo > now)), list = good.length || !any ? good : all;
+    const now = Date.now(), all = this.sockets().filter((w) => tag(w).ly === 2 && now - this.sign(w) < 25000), good = all.filter((w) => !(w.mkNo > now)), list = good.length || !any ? good : all;
+    if (list.length && now < (this.lySlow || 0)) return list[0]; // 要放慢的時候固定找同一台，由它自己控制間隔
     return list.length ? list[(this.lyN = (this.lyN || 0) + 1) % list.length] : null;
   }
   // 請一台裝置幫忙查。mark：它沒回應或連不上時，先停三十秒不找它
@@ -114,8 +130,7 @@ export class GameRoom extends DurableObject {
       send(ws, { t: "find", i, ...m });
     });
   }
-  // 歌詞：歌詞填空一局要查幾十次，伺服器每次能對外查的次數有上限（免費方案 50 次），用完之後每一首都會查不到。
-  // 所以先請房裡的裝置輪流查，裝置連不上才由伺服器自己查；伺服器也查不到，net() 會再找一台裝置
+  // 歌詞：歌詞填空一局要查幾十次。請房裡的裝置輪流查，挑出那一首的歌詞送回來；裝置連不上才走 words()
   async lyrics(u, want, who, own) {
     const ws = this.helper();
     if (ws) try { const d = await this.ask(ws, { u, w: want, a: who }, 11000, true); return typeof d.p === "string" && d.p ? { plainLyrics: d.p.slice(0, 20000) } : null; } catch (e) {}
@@ -179,7 +194,7 @@ export class GameRoom extends DurableObject {
     if (m.t === "clock") return send(ws, { t: "r", i: m.i, d: Date.now() });
     // 這台裝置量到的連線來回時間（毫秒）：搶快的遊戲用它決定要等多久（少報只會讓自己的訊號來不及，多報最多等到原本的上限）
     if (m.t === "lag") { const n = Number(m.ms); if (n >= 0 && n < 60000) { a.lag = Math.round(n); ws.serializeAttachment(a); } return; }
-    if (m.t === "found") { const f = this.finds[m.i]; if (!f || f.ws !== ws) return; delete this.finds[m.i]; clearTimeout(f.t); return m.error || !m.d ? f.no(new Error("連線被拒")) : f.ok(m.d); }
+    if (m.t === "found") { const f = this.finds[m.i]; if (!f || f.ws !== ws) return; delete this.finds[m.i]; clearTimeout(f.t); if (m.busy) this.lySlow = Date.now() + 60000; return m.error || !m.d ? f.no(new Error("連線被拒")) : f.ok(m.d); }
     const h = await this.load();
     if (!h) return this.gone(ws);
     this.touched = Date.now();
@@ -218,7 +233,7 @@ export class GameRoom extends DurableObject {
     }
     const me = room.player(pid);
     if (me && isUp(me.av) && !this.picOf(me.av)) h.resetAv(pid); // 開房間的人照片沒有傳成功
-    ws.serializeAttachment({ pid, at: Date.now(), ly: m.ly ? 1 : 0 }); // ly：這台裝置的網頁會幫忙查歌詞（舊版網頁不會）
+    ws.serializeAttachment({ pid, at: Date.now(), ly: m.ly === 2 ? 2 : 0 }); // ly 是 2：這台裝置的網頁會照規定的速度幫忙查歌詞（舊版網頁不會，不要請它查）
     this.seen[pid] = Date.now(); this.touched = this.lastAct = Date.now();
     send(ws, { t: "hi", pid, now: Date.now() });
     if (this.views[pid] && was && !was.left) ws.send("V" + this.views[pid]);
