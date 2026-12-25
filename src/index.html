@@ -10,6 +10,8 @@
 <script>
   // 搬家：從舊網址（/music-kill/）打開時，新網址（/jubaopen/）已經上線就自動轉過去；還沒上線就照常使用
   (function () {
+    // 正式網站在 Cloudflare：從舊的 GitHub 網址打開遊戲時直接轉過去（舊網址的房間不相通，所以不帶房號）
+    if (/\.github\.io$/.test(location.hostname)) return location.replace("https://jubaopen.joytrove.workers.dev/");
     var p = location.pathname, old = "/music-kill";
     if (p.indexOf(old) !== 0 || !window.fetch) return;
     fetch("/jubaopen/moved.txt", { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) {
