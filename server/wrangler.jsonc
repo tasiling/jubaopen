@@ -11,7 +11,7 @@
   "vars": {
     "FIREBASE_PROJECT": "music-kill",
     "IMPORT_FROM": "https://music-kill-default-rtdb.asia-southeast1.firebasedatabase.app",
-    "ADMIN_UID": ""
+    "ADMIN_UID": "0nhK2h7tX8NtQKDnjapSB5hZcyH3"
   },
   "observability": { "enabled": true }
 }
