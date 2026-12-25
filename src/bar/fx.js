@@ -63,9 +63,9 @@
       F.pop(inSeat(id, ".ct"), 120); if (n) F.later(130, function () { snd("hit" + Math.min(6, n)); base += n; var bn = $(".kd .bn b"); F.pulse(bn, 1.3); if (bn && box) for (var i = 0; i < Math.min(5, n); i++) X.spark(mid(bn), 3, 46); });
     },
     verdict: function (P, rv) {
-      var ok = rv.count >= rv.bid.qty, c = center(0.16), id = rv.loser, out = !P.counts[id], who = P.order.indexOf(id);
+      var ok = rv.count >= rv.bid.qty, c = center(0.2), id = rv.loser, out = !P.counts[id], who = P.order.indexOf(id);
       word(ok ? "real" : "bluff", c, F.size(0.34), 1500, 2); snd(ok ? "full" : "bust"); X.say(ok ? "真的有" : "吹牛", P.order.indexOf(rv.bid.by), true); F.shake(4);
-      F.later(620, function () { var s = F.seatAt(id); F.float("−1 顆", { x: Math.max(62, Math.min(innerWidth - 62, s.x)), y: Math.max(34, s.y - 26) }, "big"); F.pop(inSeat(id, ".tg")); if (id === me()) { snd("lose"); var L = $$(".dm .dz"); anim(L[L.length - 1], [{ translate: "0 0" }, { translate: "0 -8px" }, { translate: "0 0" }], 300); } else if (rv.opener === me() || rv.bid.by === me()) snd("up"); });
+      F.later(1080, function () { var s = F.seatAt(id); F.float("−1 顆", { x: Math.max(62, Math.min(innerWidth - 62, s.x)), y: Math.max(34, s.y - 26) }, "big"); F.pop(inSeat(id, ".tg")); if (id === me()) { snd("lose"); var L = $$(".dm .dz"); anim(L[L.length - 1], [{ translate: "0 0" }, { translate: "0 -8px" }, { translate: "0 0" }], 300); } else if (rv.opener === me() || rv.bid.by === me()) snd("up"); });
       if (out) F.later(1500, function () { word("out", F.toward(F.seatAt(id), 0.6), F.size(0.24), 1200, 2); snd("cover"); X.say("出局", who); });
       var left = P.order.filter(function (x) { return P.counts[x] > 0; }); if (left.length === 1) F.later(2300, function () { F.celebrate("win", left[0], "骰子留到最後"); });
     },
