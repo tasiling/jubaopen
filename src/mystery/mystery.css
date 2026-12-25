@@ -290,36 +290,37 @@
 .mys .my-map .hubs .door { display: block; background: var(--warn); opacity: .75; } .mys .my-map .hubs .door.v { width: 6px; height: 10px; justify-self: center; } .mys .my-map .hubs .door.h { width: 8px; height: 26px; align-self: center; }
 
 
-/* 霧港宅邸：沿用試玩版的兩階銅框。保留原有邊框佔位、底色與命中區內的文字。 */
+/* 霧港宅邸：銅框（原本是試玩版的兩階轉角，改成一階）。保留原有邊框佔位、底色與命中區內的文字。 */
 @supports (clip-path: polygon(evenodd, 0 0, 100% 0, 0 100%)) {
-  .myx button:is(.of,.pp,.rmt,.ch,.ac-go,.b1,.b2,.jp):not(:disabled):not(:focus-visible),
+  .myx button:is(.of,.pp,.rmt,.ch,.ac-go,.b1,.b2,.jp,.ofc):not(:disabled):not(:focus-visible),
   body[data-case-scene] :is(.now,.stage,.end-btns) button:is(.btn,.my-row,.my-offer,.my-jump,.seg button):not(:focus-visible) {
     --frame-edge: #d39964;
     --frame-offset: -1px;
-    --frame-outer: 0 8px, 5px 8px, 5px 4px, 10px 4px, 10px 0,
-      calc(100% - 10px) 0, calc(100% - 10px) 4px, calc(100% - 5px) 4px, calc(100% - 5px) 8px, 100% 8px,
-      100% calc(100% - 8px), calc(100% - 5px) calc(100% - 8px), calc(100% - 5px) calc(100% - 4px), calc(100% - 10px) calc(100% - 4px), calc(100% - 10px) 100%,
-      10px 100%, 10px calc(100% - 4px), 5px calc(100% - 4px), 5px calc(100% - 8px), 0 calc(100% - 8px);
+    /* 每個角只轉一次（原本是兩階） */
+    --frame-outer: 0 6px, 6px 6px, 6px 0,
+      calc(100% - 6px) 0, calc(100% - 6px) 6px, 100% 6px,
+      100% calc(100% - 6px), calc(100% - 6px) calc(100% - 6px), calc(100% - 6px) 100%,
+      6px 100%, 6px calc(100% - 6px), 0 calc(100% - 6px);
     position: relative;
     clip-path: polygon(var(--frame-outer));
   }
   .myx button.rmt:not(:disabled):not(:focus-visible) { --frame-offset: 0px; }
   .myx button:is(.on,.ac-go,.b1,.jp):not(:disabled):not(:focus-visible) { --frame-edge: #f6c391; }
-  .myx button:is(.of,.pp,.rmt,.ch,.ac-go,.b1,.b2,.jp):not(:disabled):not(:focus-visible)::after,
+  .myx button:is(.of,.pp,.rmt,.ch,.ac-go,.b1,.b2,.jp,.ofc):not(:disabled):not(:focus-visible)::after,
   body[data-case-scene] :is(.now,.stage,.end-btns) button:is(.btn,.my-row,.my-offer,.my-jump,.seg button):not(:focus-visible)::after {
     content: "";
     position: absolute;
     inset: var(--frame-offset);
     pointer-events: none;
     background: var(--frame-edge);
-    clip-path: polygon(evenodd, var(--frame-outer), 0 8px,
-      1px 9px, 6px 9px, 6px 5px, 11px 5px, 11px 1px,
-      calc(100% - 11px) 1px, calc(100% - 11px) 5px, calc(100% - 6px) 5px, calc(100% - 6px) 9px, calc(100% - 1px) 9px,
-      calc(100% - 1px) calc(100% - 9px), calc(100% - 6px) calc(100% - 9px), calc(100% - 6px) calc(100% - 5px), calc(100% - 11px) calc(100% - 5px), calc(100% - 11px) calc(100% - 1px),
-      11px calc(100% - 1px), 11px calc(100% - 5px), 6px calc(100% - 5px), 6px calc(100% - 9px), 1px calc(100% - 9px), 1px 9px);
+    clip-path: polygon(evenodd, var(--frame-outer), 0 6px,
+      1px 7px, 7px 7px, 7px 1px,
+      calc(100% - 7px) 1px, calc(100% - 7px) 7px, calc(100% - 1px) 7px,
+      calc(100% - 1px) calc(100% - 7px), calc(100% - 7px) calc(100% - 7px), calc(100% - 7px) calc(100% - 1px),
+      7px calc(100% - 1px), 7px calc(100% - 7px), 1px calc(100% - 7px), 1px 7px);
   }
-  .myx.tour-s4 button.ac-go:not(:disabled):not(:focus-visible) { clip-path: none; }
-  .myx.tour-s4 button.ac-go:not(:disabled):not(:focus-visible)::after { display: none; }
+  .myx.tour-s4 button.ac-go:not(:disabled):not(:focus-visible), .myx.tour-t4 button#myb-acc:not(:focus-visible) { clip-path: none; }
+  .myx.tour-s4 button.ac-go:not(:disabled):not(:focus-visible)::after, .myx.tour-t4 button#myb-acc:not(:focus-visible)::after { display: none; }
 }
 
 /* 只在案件使用共用版面時啟用，離開或進入 .myx 後由 render 清除。 */
@@ -439,12 +440,12 @@ body:not([data-case-scene]) #app .mys .my-c.my-linked { outline: 2px solid var(-
 .myx.dk .rms.ring { grid-template-rows: auto calc(var(--u) * 12) auto; } .myx.dk .rms.ring .dr { margin-top: 0; } .myx.dk .rms.hub { row-gap: calc(var(--u) * 8); }
 .myx.dk:is(.sc-cruise, .sc-island) .mpn { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--cud) transparent; }
 /* 等待室：選場景用附圖的卡片（手機兩欄、寬螢幕四欄） */
-#app .scn { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 6px 0 8px; }
-@media (min-width: 720px) { #app .scn { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-#app .scn button { display: flex; flex-direction: column; min-width: 0; margin: 0; padding: 0; overflow: hidden; border-radius: 12px; background: var(--panel2); border: 2px solid var(--line); color: var(--ink); font: inherit; cursor: pointer; }
-#app .scn img { display: block; width: 100%; aspect-ratio: 2 / 1; object-fit: cover; background: #14161a; }
-#app .scn b { padding: 7px 4px 8px; font-size: 15px; line-height: 1.3; text-align: center; }
-#app .scn button.on { border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan), 0 0 12px rgba(62, 242, 255, .35); } #app .scn button.on b { color: var(--cyan); }
+.scn { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 6px 0 8px; }
+@media (min-width: 720px) { .scn { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.scn button { display: flex; flex-direction: column; min-width: 0; margin: 0; padding: 0; overflow: hidden; border-radius: 12px; background: var(--panel2); border: 2px solid var(--line); color: var(--ink); font: inherit; cursor: pointer; }
+.scn img { display: block; width: 100%; aspect-ratio: 2 / 1; object-fit: cover; background: #14161a; }
+.scn b { padding: 7px 4px 8px; font-size: 15px; line-height: 1.3; text-align: center; }
+.scn button.on { border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan), 0 0 12px rgba(62, 242, 255, .35); } .scn button.on b { color: var(--cyan); }
 /* 交換線索的地圖格子：黑銅主題也換成黑銅底（原本是紫色畫面的深藍底） */
 body[data-case-scene] #app .mys .my-room:not(.on) { background: #232326; border-color: #8d6443; color: var(--ink); }
 body[data-case-scene] #app .mys .my-room span { background: rgba(255, 188, 125, .16); }
@@ -456,3 +457,161 @@ body[data-case-scene] #app .mys .my-room span { background: rgba(255, 188, 125, 
 @media (max-aspect-ratio: 8 / 5) { .myx.dk .rms:is(.ring, .hub) .rmt .ri { aspect-ratio: 3 / 2; } } /* 16:10 以上比較高的螢幕，右欄有空間，圖可以高一點 */
 /* 玩家頭像（主介面選的） */
 .myx .mav img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+
+/* ═════════ 交換線索：整頁（.trd）。頁首、提示紙卡、分頁、筆記、指控視窗都和各自調查共用，這裡只放交換才有的零件 ═════════ */
+/* 提示：輪到自己是米色紙卡，等別人時是暗色，一眼分得出來；最下緣是倒數的進度條 */
+.myx .nw.tq { overflow: hidden; }
+.myx .nw.tq .sy { display: block; } .myx .nw.tq .tl { display: flex; align-items: center; gap: calc(var(--u) * 10); } .myx .nw.tq .tl .tg { flex: none; margin: 0; }
+.myx .nw.tq h2 { word-break: keep-all; overflow-wrap: anywhere; } .myx .nw.tq h2 .ic, .myx .nw.tq h2 svg, .myx .nw.tq h2 img { display: inline-block; vertical-align: -.15em; width: 1em; height: 1em; }
+.myx .nw.tq.st-wait { color: var(--cream); background: var(--pn); box-shadow: inset 0 0 0 3px var(--pn), inset 0 0 0 4px var(--cud); } .myx .nw.tq.st-wait p { color: var(--mute); } .myx .nw.tq.st-wait .tg { color: var(--cul); background: transparent; } .myx .nw.tq.st-wait .rl li { color: var(--mute); }
+.myx .nw.tq.st-wait .rl li.on { color: #1d130c; }
+.myx .nw.tq.st-may .tg { color: #1d130c; background: var(--hi); border-color: var(--cud); }
+.myx .ck2 { flex: none; display: flex; align-items: baseline; gap: 2px; font-weight: 900; } .myx .ck2 b { min-width: 1.1em; text-align: right; font-size: calc(var(--u) * 32); line-height: 1; } .myx .ck2 small { font-weight: 700; }
+.myx .ck2.think { align-items: center; gap: 4px; color: var(--cul); font-size: var(--f13); } .myx .ck2.think i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; animation: my-dot 1.2s infinite; } .myx .ck2.think i:nth-of-type(2) { animation-delay: .2s; } .myx .ck2.think i:nth-of-type(3) { animation-delay: .4s; }
+@keyframes my-dot { 0%, 60%, 100% { opacity: .25; } 30% { opacity: 1; } }
+.myx .nw.tq .br { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: rgba(143, 90, 53, .35); } .myx .nw.tq .br i { display: block; height: 100%; background: linear-gradient(90deg, var(--cud), var(--cu)); transition: width .25s linear; }
+.myx .nw.tq .br.think { overflow: hidden; } .myx .nw.tq .br.think i { width: 30%; transition: none; animation: my-run 1.7s ease-in-out infinite alternate; } @keyframes my-run { to { transform: translateX(234%); } }
+.myx .nw.tq.low .ck2 b { color: var(--red); } .myx .nw.tq.low .br i { background: var(--red); } .myx .nw.tq.st-wait.low .ck2 b { color: #ff9b7a; }
+.myx .dh .hy { margin-left: auto; padding: 2px 10px; border: 1px solid var(--cu); color: var(--cul); font-size: var(--f15); white-space: nowrap; } .myx .dh .hy b { color: var(--cream); } .myx .dh .hy.low b { color: #ff9b7a; }
+.myx .dh .hy + .x { margin-left: 0; }
+
+/* 玩家席位 */
+.myx .seats { list-style: none; } .myx .seats li { position: relative; min-width: 0; border: 1px solid transparent; } .myx .seats .mav { border-radius: 50%; overflow: hidden; }
+.myx .seats .sn { min-width: 0; } .myx .seats .sn b, .myx .seats .sn small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; } .myx .seats .sn small { color: var(--mute); }
+.myx .seats .bad { padding: 0 5px; color: #ffd9cc; background: #7a2b1f; font-size: var(--f13); font-weight: 900; line-height: 1.4; white-space: nowrap; }
+.myx .seats li.on { border-color: var(--cuh); background: linear-gradient(180deg, rgba(235, 163, 106, .42), rgba(143, 90, 53, .5)); } .myx .seats li.on .mav { border-color: var(--hi); box-shadow: 0 0 0 2px rgba(255, 213, 138, .45); } .myx .seats li.on .sn b { color: #fff3e0; } .myx .seats li.on .sn small { color: #ffe2bd; }
+.myx .seats li.off .mav { opacity: .5; } .myx .seats li.off .sn small { color: #ffb08f; }
+
+/* 線索卡右邊的點數銅幣、可以選的線索 */
+.myx .cc.tc { grid-template-columns: auto 1fr auto; } .myx .coin { position: relative; display: grid; place-items: center; align-self: center; width: calc(var(--u) * 36); height: calc(var(--u) * 36); min-width: 32px; min-height: 32px; border-radius: 50%; color: #1d130c; background: radial-gradient(circle at 36% 28%, #ffdcae, var(--cu) 58%, #9c5b30); box-shadow: inset 0 0 0 1.5px #7d4826, inset 0 0 0 4px rgba(255, 226, 184, .42); font-size: var(--f17); line-height: 1; }
+.myx .stt { padding: 0 6px; color: var(--inkm); border: 1px solid var(--pline); font-size: var(--f13); }
+.myx .cc.dim { background: #d9c8ab; border-color: #a48a68; box-shadow: inset 0 0 0 2px #d9c8ab, inset 0 0 0 3px #bfa884; } .myx .cc.dim .coin { filter: grayscale(.85); opacity: .65; } .myx .cc.dim .ci { background: #87705a; }
+.myx .cc.pk { position: relative; width: 100%; transition: transform .12s ease-out; } .myx .cc.pk:not(:disabled):hover { border-color: var(--cu); }
+.myx .cc.pk.on { background: #ffe5bf; border-color: var(--cuh); box-shadow: inset 0 0 0 2px #ffe5bf, inset 0 0 0 4px var(--cu), 0 0 0 2px var(--hi); } .myx .cc.pk.on .ci { color: #1d130c; background: var(--hi); box-shadow: 0 0 0 2px #7d4826; } .myx .cc.pk.on .ci .li { width: 1.4em; height: 1.4em; }
+.myx .cc.pk:disabled { opacity: .55; }
+
+/* 詢問對象：左邊是直排的類別，右邊是插圖 */
+.myx .actb { --gap: calc(var(--u) * 6); }
+.myx .ak { display: grid; grid-template-columns: calc(var(--u) * 24) minmax(0, 1fr); gap: calc(var(--u) * 7); } .myx .ak + .ak { margin-top: calc(var(--u) * 8); }
+.myx .ak h3 { display: grid; place-items: center; writing-mode: vertical-rl; color: var(--cul); background: linear-gradient(180deg, rgba(212, 136, 79, .26), rgba(212, 136, 79, .08)); border: 1px solid var(--cud); font-size: var(--f15); line-height: 1; letter-spacing: .16em; text-indent: .16em; }
+.myx .ak .cs { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: var(--gap); }
+.myx .ak .ch { justify-content: flex-start; gap: calc(var(--u) * 3); padding: calc(var(--u) * 5) calc(var(--u) * 5) calc(var(--u) * 4); transition: background .15s ease-out; } .myx .ak .ch:hover:not(.on) { background: #30343c; }
+.myx .ak .ch b { display: grid; place-items: center; flex: 1 0 auto; line-height: 1.2; }
+.myx .ak .pi, .myx .aq .pi { max-width: none; background: #2c2f36; }
+.myx .ak .t-who .pi, .myx .aq .t-who .pi { background: linear-gradient(180deg, #3b3a3c, #6b4a33); } .myx .ak .t-ob .pi, .myx .aq .t-ob .pi { padding: 4%; background: radial-gradient(circle at 50% 42%, #5a4330, #1d1f24 80%); } .myx .ak .t-crs .pi { aspect-ratio: 3 / 2; } .myx .ak .t-ac .pi, .myx .aq .t-ac .pi { display: grid; place-items: center; color: var(--cuh); }
+.myx .ak .t-ob .pi img { object-fit: contain; } .myx .ak .t-ac .my-ic { width: 54%; height: 54%; }
+.myx .ak .t-who .pi, .myx .ak .t-ob .pi, .myx .ak .t-ac .pi { aspect-ratio: var(--ar, 1); }
+
+/* 誰在問什麼：問的人 → 問的對象 */
+.myx .aq { display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 14); padding: calc(var(--u) * 9) calc(var(--u) * 10) calc(var(--u) * 7); border: 1px solid var(--cud); background: radial-gradient(70% 130% at 50% 0%, rgba(212, 136, 79, .3), rgba(212, 136, 79, .06)); }
+.myx .aq .as { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; } .myx .aq .as > b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: var(--f15); line-height: 1.25; white-space: nowrap; }
+.myx .aq .mav { width: calc(var(--u) * 52); height: calc(var(--u) * 52); border-radius: 50%; overflow: hidden; } .myx .aq .pi { display: block; height: calc(var(--u) * 52); aspect-ratio: 1; overflow: hidden; border: 1px solid var(--cu); } .myx .aq .pi img { width: 100%; height: 100%; object-fit: cover; } .myx .aq .t-crs .pi { aspect-ratio: 3 / 2; } .myx .aq .t-ob .pi img { object-fit: contain; }
+.myx .aq .to { flex: none; display: flex; flex-direction: column; align-items: center; gap: 5px; color: var(--cul); font-size: var(--f15); line-height: 1; } .myx .aq .to i { position: relative; width: calc(var(--u) * 46); height: 1.5px; background: var(--cu); } .myx .aq .to i::after { content: ""; position: absolute; right: 0; top: 50%; width: 8px; height: 8px; border-top: 1.5px solid var(--cu); border-right: 1.5px solid var(--cu); transform: translateY(-50%) rotate(45deg); }
+
+/* 選擇交換對象 */
+.myx .ofr { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: calc(var(--u) * 7); }
+.myx .ofc { min-width: 0; display: flex; align-items: center; gap: calc(var(--u) * 8); min-height: 52px; padding: calc(var(--u) * 6) calc(var(--u) * 10); color: var(--cream); background: var(--pn2); border: 1px solid var(--cud); } .myx .ofc .mav { border-radius: 50%; overflow: hidden; } .myx .ofc > span:nth-child(2) { flex: 1 1 0; min-width: 0; line-height: 1.3; } .myx .ofc > span:nth-child(2) b, .myx .ofc > span:nth-child(2) small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .myx .ofc { position: relative; } .myx .ofc .cp { flex: none; display: inline-flex; align-items: center; gap: 5px; color: var(--cul); }
+.myx .ofc.on { background: #4a3323; border-color: var(--hi); box-shadow: 0 0 0 2px var(--hi); } .myx .ofc .ck { position: absolute; right: 8px; top: 8px; display: grid; place-items: center; width: 22px; height: 22px; color: #1d130c; background: var(--hi); border-radius: 50%; } .myx .ofc .ck .li { width: 15px; height: 15px; }
+.myx .ofr:not([style*="--n:1"]) .ofc { flex-direction: column; gap: 3px; text-align: center; padding-block: calc(var(--u) * 8); } .myx .ofr:not([style*="--n:1"]) .ofc > span:nth-child(2) { flex: none; max-width: 100%; }
+.myx .st.pay { align-items: center; } .myx .pips { display: inline-flex; align-items: center; gap: 6px; letter-spacing: 0; color: var(--mute); font-size: var(--f15); } .myx .pips > span { display: inline-flex; gap: 3px; } .myx .pips i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px dashed var(--cud); } .myx .pips i.on { border: 0; background: radial-gradient(circle at 36% 28%, #ffdcae, var(--cu) 60%, #9c5b30); } .myx .pips.ok { color: var(--hi); }
+
+/* 最新動態 */
+.myx .ev { list-style: none; border-top: 1px solid var(--cud); } .myx .ev li { padding: calc(var(--u) * 6) 0; border-bottom: 1px solid rgba(143, 90, 53, .45); color: var(--mute); font-size: var(--f15); line-height: 1.45; } .myx .ev li:first-child { color: var(--cream); } .myx .ev svg, .myx .ev img { display: inline-block; vertical-align: -.15em; width: 1em; height: 1em; }
+
+/* 下方的按鈕：提出指控、放棄這次機會、主要動作 */
+.myx .fr3 { display: flex; align-items: stretch; gap: calc(var(--u) * 8); } .myx .fr3 > button { min-height: max(52px, calc(var(--u) * 56)); }
+.myx .fr3 .acs { flex: none; width: calc(var(--u) * 66); min-width: 60px; padding: 0 4px; color: var(--cul); line-height: 1.25; letter-spacing: .06em; } .myx .fr3 .alt { flex: 0 1 auto; flex-direction: column; gap: 0; padding: 0 calc(var(--u) * 12); white-space: nowrap; } .myx .fr3 .alt small { color: var(--mute); font-weight: 700; }
+.myx .fr3 .go { flex: 1 1 0; min-width: 0; padding: 4px calc(var(--u) * 8); font-size: var(--f17); letter-spacing: .04em; word-break: keep-all; text-wrap: balance; } .myx .fr3 .go:disabled { font-size: var(--f15); }
+
+/* 手機 */
+.myx.ph .tw2 { position: relative; z-index: 2; flex: none; display: flex; flex-direction: column; gap: calc(var(--u) * 7); padding: calc(var(--u) * 2) calc(var(--u) * 10) calc(var(--u) * 8); }
+.myx.ph .nw.tq { flex: none; padding: calc(var(--u) * 9) calc(var(--u) * 12) calc(var(--u) * 13); } .myx.ph .nw.tq h2 { margin-top: 3px; } .myx.ph .nw.tq p { margin-top: 1px; }
+.myx.ph .rs { list-style: none; display: flex; align-items: center; margin-left: auto; font-size: var(--f13); } .myx.ph .rs li { display: flex; align-items: center; color: var(--inkm); opacity: .75; } .myx.ph .rs li + li::before { content: ""; width: calc(var(--u) * 12); height: 1px; margin: 0 5px; background: currentColor; opacity: .7; } .myx.ph .rs li.on { opacity: 1; font-weight: 900; color: #8c3f12; } .myx.ph .st-wait .rs li { color: var(--mute); } .myx.ph .st-wait .rs li.on { color: var(--cuh); }
+.myx.ph .stg { position: relative; overflow: hidden; border: 1px solid var(--cud); background: #14161a; } .myx.ph .stg .bn { position: absolute; inset: 0; } .myx.ph .stg .bn img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 42%; opacity: .55; } .myx.ph .stg .bn::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20, 22, 26, .25), rgba(20, 22, 26, .78) 72%); }
+.myx.ph .seats { position: relative; display: flex; justify-content: center; } .myx.ph .seats li { flex: 1 1 0; max-width: calc(var(--u) * 116); display: flex; flex-direction: column; align-items: center; gap: 1px; padding: calc(var(--u) * 5) 2px calc(var(--u) * 4); text-align: center; border-width: 0 1px; } .myx.ph .seats .mav { width: calc(var(--u) * 36); height: calc(var(--u) * 36); } .myx.ph .seats .sn { width: 100%; text-shadow: 0 1px 3px #000; } .myx.ph .seats .sn b { font-size: var(--f13); } .myx.ph .seats .bad { display: inline-block; margin-left: 4px; padding: 0 4px; line-height: 1.25; text-shadow: none; }
+.myx.ph .seats li.on::before { content: ""; position: absolute; left: 50%; top: 0; width: 0; height: 0; border: 6px solid transparent; border-top-color: var(--hi); border-bottom: 0; transform: translateX(-50%); }
+.myx.ph.trd .tbr { grid-template-columns: repeat(5, 1fr); } .myx.ph.trd .tbr button { letter-spacing: .06em; }
+.myx.ph .mn > .pn.actb { min-height: 100%; padding-top: calc(var(--u) * 10); }
+
+/* 電腦：玩家、交換、筆記、線索四欄 */
+.myx.trd .bd { grid-template-columns: calc(var(--u) * 178) calc(var(--u) * 382) minmax(0, 1fr) calc(var(--u) * 306); }
+@media (max-width: 1180px) { .myx.trd .bd { grid-template-columns: calc(var(--u) * 170) calc(var(--u) * 350) minmax(0, 1fr) calc(var(--u) * 270); margin-left: 0; } .myx.trd.dk .hr { visibility: visible; } }
+.myx.dk .nw.tq { padding-right: calc(var(--u) * 34); } .myx.dk .nw.tq .sy { display: grid; } .myx.dk .nw.tq .tl { grid-row: span 2; align-self: center; } .myx.dk .nw.tq .br { left: 7px; right: 7px; height: 4px; }
+.myx .lc { display: flex; flex-direction: column; gap: calc(var(--u) * 16); min-height: 0; } .myx.dk .lc .hr { flex: 1 1 0; min-height: 0; }
+.myx.dk .sts2 { flex: none; padding-bottom: calc(var(--u) * 8); } .myx.dk .seats { display: flex; flex-direction: column; gap: 2px; padding: 0 calc(var(--u) * 8); } .myx.dk .seats li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: calc(var(--u) * 8); padding: calc(var(--u) * 4) calc(var(--u) * 7); } .myx.dk .seats .bad { grid-column: 2; justify-self: start; }
+.myx.dk .mid .sc { padding: calc(var(--u) * 10) calc(var(--u) * 14) calc(var(--u) * 12); } .myx.dk .mid .mp { padding: 0; }
+.myx.dk .mid .sw { flex: none; display: grid; grid-template-columns: 1fr 1fr; margin: 0 calc(var(--u) * 14); border: 1px solid var(--cu); } .myx.dk .sw button { position: relative; min-height: 44px; text-align: center; font-weight: 900; letter-spacing: .08em; } .myx.dk .sw button + button { border-left: 1px solid var(--cud); } .myx.dk .sw button.on { color: #1d130c; background: linear-gradient(180deg, var(--cuh), var(--cu)); } .myx .sw .dt { position: absolute; right: 8px; top: 8px; width: 9px; height: 9px; border-radius: 50%; background: #ff7a55; box-shadow: 0 0 0 2px var(--pn); }
+.myx.dk .mid > .fr3 { flex: none; padding: calc(var(--u) * 10) calc(var(--u) * 14) calc(var(--u) * 14); border-top: 1px solid var(--cud); background: var(--bg2); margin: 0 4px 4px; }
+.myx.dk .rc .cl { flex: 1 1 0; } .myx.dk.trd .rc .ac-go { font-size: max(20px, calc(var(--u) * 26)); }
+/* 點數、頭像在電腦上不用那麼大 */
+.myx.dk .cc.tc .ci { width: calc(var(--u) * 30); height: calc(var(--u) * 30); } .myx.dk .coin { width: calc(var(--u) * 32); height: calc(var(--u) * 32); }
+
+/* 教學框出的位置 */
+.myx.tour-t1 .seats, .myx.tour-t2 .actb, .myx.tour-t3 .tbs, .myx.tour-t4 #myb-acc { outline: 3px solid var(--hi); outline-offset: -2px; }
+.myx .ph4 { margin: calc(var(--u) * 16) 0 calc(var(--u) * 6); color: var(--cul); } .myx .seg.pace { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--cu); } .myx .seg.pace button { min-height: 44px; text-align: center; } .myx .seg.pace button + button { border-left: 1px solid var(--cud); } .myx .seg.pace button.on { color: #1d130c; background: linear-gradient(180deg, var(--cuh), var(--cu)); font-weight: 900; box-shadow: none; text-shadow: none; }
+/* 左欄比各自調查寬、比較矮：剪影重新取景 */
+.myx.trd.dk .hr .s0 { left: -26%; bottom: 36%; height: 45%; } .myx.trd.dk .hr .s1 { right: -27%; bottom: 38%; height: 43%; } .myx.trd.dk .hr .s2 { left: -34%; bottom: -6%; height: 63%; } .myx.trd.dk .hr .s3 { right: -36%; bottom: -8%; height: 66%; } .myx.trd.dk .hr .s4 { left: 50%; bottom: 20%; height: 44%; }
+/* 輪到自己做事時，最亮的按鈕只留當下的主要動作，提出指控改成暗色 */
+.myx.trd.dk.du .ac-go { color: var(--cul); background: var(--pn2); border-color: var(--cu); box-shadow: 0 6px 18px rgba(0, 0, 0, .45); } .myx.trd.dk.du button.ac-go:not(:focus-visible) { --frame-edge: #d39964; } .myx.trd.dk.du .ac-go small { color: var(--mute); }
+.myx.trd.dk .lg { gap: 2px calc(var(--u) * 10); padding-inline: calc(var(--u) * 6); } .myx.trd.dk .nt .sc { padding-top: calc(var(--u) * 9); }
+/* 終局提示列：改成黑銅配色；打開視窗時不要蓋住標題和關閉鈕 */
+body.myx-on #egBar { font-family: "MY Serif", "Noto Serif TC", "Songti TC", serif; font-weight: 700; color: #f3e7d2; background: #3a2515; border: 0; border-bottom: 1px solid #d4884f; } body.myx-on #egBar span { background: rgba(212, 136, 79, .22); border-radius: 2px; }
+body.myx-on.eg-active .myx.my-ly { top: 38px; }
+.myx.trd.dk .nw.tq.st-wait { background: linear-gradient(180deg, #2f323a, #24272d); border-left: 0; border-right: 0; box-shadow: inset 0 4px 0 -3px var(--cud), inset 0 -8px 0 -7px var(--cud); }
+.myx .aq .to { margin-bottom: calc(var(--u) * 20); }
+.myx .seg.pace { gap: 0; } .myx .seg.pace button { width: 100%; margin: 0; }
+/* 矮的手機記筆記時，先收起玩家席位，表格才夠高 */
+@media (max-height: 740px) { .myx.ph.trd.t-note .stg { display: none; } }
+/* 一列五、六格時名稱小一點，不碰到銅框的轉角 */
+.myx .ak .cs[style*="--n:5"] .ch { padding-bottom: calc(var(--u) * 7); } .myx .ak .cs[style*="--n:5"] .ch b { font-size: max(14px, calc(var(--u) * 14)); } .myx .ak .cs[style*="--n:6"] { gap: calc(var(--u) * 4); } .myx .ak .cs[style*="--n:6"] .ch { padding: calc(var(--u) * 5) calc(var(--u) * 3) calc(var(--u) * 8); } .myx .ak .cs[style*="--n:6"] .ch b { font-size: var(--f13); } .myx .ak .cs[style*="--n:6"] .pi { width: 88%; }
+.myx .pp b { text-align: center; }
+/* 五處地點的場景：筆記多一欄，把中間讓寬 */
+@media (min-width: 1000px) and (min-height: 560px) { .myx.trd.five .bd { grid-template-columns: calc(var(--u) * 168) calc(var(--u) * 366) minmax(0, 1fr) calc(var(--u) * 284); } .myx.trd.five .tb-r thead th:first-child, .myx.trd.five .tb-r .sh th:first-child { width: calc(var(--u) * 70); } .myx.trd.five .nt .sc { padding-inline: calc(var(--u) * 11); } }
+.myx.dk .mid .rms:is(.ring, .hub) .rmt > small { font-size: var(--f13); }
+/* 主要按鈕外面已經有銅框，拿掉裡面重複的內框；手機的面板角落菱形會被捲動區切掉一半，不畫 */
+.myx .ac-go { box-shadow: 0 6px 18px rgba(0, 0, 0, .45); } .myx .b1 { box-shadow: none; }
+.myx.ph .mn > .pn::before, .myx.ph .mn > .pn::after { display: none; }
+.myx .fr3 .go { padding-inline: calc(var(--u) * 14); }
+/* 圖格：外面有銅框，圖片就不再加細框；四周多留一點，圖角不碰到缺角 */
+.myx .ch .pi { border: 0; } .myx .ak .ch, .myx .cs.crs .ch { padding: calc(var(--u) * 8) calc(var(--u) * 8) calc(var(--u) * 5); }
+.myx .ak .cs[style*="--n:5"] .ch, .myx .cs.crs[style*="--n:5"] .ch { padding: calc(var(--u) * 7) calc(var(--u) * 7) calc(var(--u) * 6); } .myx .ak .cs[style*="--n:6"] .ch { padding: calc(var(--u) * 7) calc(var(--u) * 5) calc(var(--u) * 7); } .myx .ak .cs[style*="--n:5"] .ch b, .myx .ak .cs[style*="--n:6"] .ch b, .myx .cs.crs[style*="--n:5"] .ch b { margin-inline: calc(var(--u) * -5); }
+
+/* ═════════ 結算：整頁（.res） ═════════ */
+.myx.res .bn { position: absolute; inset: 0; overflow: hidden; } .myx.res .bn img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 42%; }
+/* 誰贏：背景是場景，銅色放射線，中間是評級或獲勝者的頭像 */
+.myx .vd { position: relative; flex: none; display: flex; flex-direction: column; align-items: center; overflow: hidden; padding: calc(var(--u) * 16) calc(var(--u) * 14) calc(var(--u) * 14); text-align: center; border: 1px solid var(--cu); isolation: isolate; animation: my-in .4s ease-out both; }
+.myx .vd .bn { z-index: -2; } .myx .vd .bn::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20, 22, 26, .35), rgba(20, 22, 26, .86) 70%); }
+.myx .vd .ry { position: absolute; z-index: -1; inset: 0; background: repeating-conic-gradient(from -3.75deg at 50% calc(var(--u) * 58), rgba(235, 163, 106, .2) 0 7.5deg, transparent 0 15deg); -webkit-mask-image: radial-gradient(circle at 50% calc(var(--u) * 58), #000 12%, transparent 72%); mask-image: radial-gradient(circle at 50% calc(var(--u) * 58), #000 12%, transparent 72%); } .myx .vd.no .ry { display: none; }
+.myx .vd .sl { display: flex; align-items: center; justify-content: center; width: calc(var(--u) * 84); height: calc(var(--u) * 84); border-radius: 50%; color: #1d130c; background: radial-gradient(circle at 36% 28%, #ffdcae, var(--cu) 58%, #9c5b30); box-shadow: inset 0 0 0 2px #7d4826, inset 0 0 0 6px rgba(255, 226, 184, .42), 0 6px 22px rgba(0, 0, 0, .6); } .myx .vd .sl > b { font-size: calc(var(--u) * 46); line-height: 1; }
+.myx .vd.no .sl { color: var(--cul); background: var(--pn2); box-shadow: inset 0 0 0 1.5px var(--cu); } .myx .vd .sl svg { width: 52%; height: 52%; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
+.myx .vd.face .sl { width: auto; background: none; box-shadow: none; border-radius: 0; } .myx .vd.face .mav { width: calc(var(--u) * 84); height: calc(var(--u) * 84); border: 3px solid var(--hi); border-radius: 50%; box-shadow: 0 0 0 4px rgba(20, 22, 26, .7), 0 0 26px rgba(255, 213, 138, .45); font-size: var(--f24); } .myx .vd.face:not(.n1) .mav { width: calc(var(--u) * 66); height: calc(var(--u) * 66); } .myx .vd.face .mav + .mav { margin-left: calc(var(--u) * -10); }
+.myx .vd .vt { margin-top: calc(var(--u) * 10); font-size: calc(var(--u) * 28); line-height: 1.25; letter-spacing: .08em; text-indent: .08em; color: #fff3e0; text-shadow: 0 2px 10px #000; text-wrap: balance; overflow-wrap: anywhere; } .myx .vd p { margin-top: calc(var(--u) * 3); font-size: var(--f15); color: var(--cul); text-shadow: 0 1px 6px #000; }
+/* 真相的海報 */
+.myx .my-sol { flex: none; border: 1px solid var(--cu); background: var(--paper); color: var(--ink); }
+.myx .ps { position: relative; height: calc(var(--u) * 196); overflow: hidden; background: #14161a; } .myx .ps span { position: absolute; display: block; } .myx .ps .pr { inset: 0; } .myx .ps .pr img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 38%; filter: brightness(.62) saturate(.9); } .myx .ps::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 62%, rgba(20, 22, 26, .72)); pointer-events: none; }
+.myx .ps .pw { left: 8%; bottom: calc(var(--u) * -34); height: calc(var(--u) * 216); z-index: 1; } .myx .ps .pw img { width: auto; height: 100%; filter: drop-shadow(0 0 14px rgba(0, 0, 0, .75)); } .myx .ps .p2 { left: 36%; bottom: calc(var(--u) * -40); height: calc(var(--u) * 188); z-index: 0; } .myx .ps .p2 img { filter: brightness(.72) drop-shadow(0 0 12px rgba(0, 0, 0, .75)); }
+.myx .ps .po { z-index: 2; right: calc(var(--u) * 20); bottom: calc(var(--u) * 22); display: grid; place-items: center; width: calc(var(--u) * 96); height: calc(var(--u) * 96); padding: calc(var(--u) * 11); border: 1.5px solid var(--cuh); border-radius: 50%; background: radial-gradient(circle at 50% 42%, #5a4330, #1d1f24 80%); box-shadow: 0 6px 18px rgba(0, 0, 0, .6); } .myx .ps .po img { width: 100%; height: 100%; object-fit: contain; }
+.myx .pc { padding: calc(var(--u) * 12) calc(var(--u) * 14) calc(var(--u) * 13); } .myx .my-say { font-size: var(--f20); font-weight: 900; line-height: 1.5; color: #7a3410; text-wrap: balance; text-align: center; }
+.myx .pc dl { display: flex; margin: calc(var(--u) * 10) 0 0; border-top: 1px solid var(--pline); padding-top: calc(var(--u) * 9); } .myx .pc dl > div { flex: 1 1 0; min-width: 0; padding: 0 3px; text-align: center; } .myx .pc dl > div + div { border-left: 1px solid var(--pline); } .myx .pc dt { font-size: var(--f13); color: var(--inkm); } .myx .pc dd { margin: 0; font-weight: 900; font-size: var(--f15); line-height: 1.3; word-break: keep-all; }
+/* 排名 */
+.myx .rks { list-style: none; display: flex; flex-direction: column; gap: calc(var(--u) * 6); } .myx .rks li { display: flex; align-items: center; gap: calc(var(--u) * 10); min-height: 48px; padding: calc(var(--u) * 7) calc(var(--u) * 12); background: var(--pn2); border: 1px solid transparent; } .myx .rks li.win { color: var(--ink); background: var(--paper); border-color: var(--cu); } .myx .rks li > i { flex: none; width: 1.3em; text-align: center; font-size: var(--f20); font-weight: 900; color: var(--cuh); } .myx .rks li.win > i { color: #a3541f; } .myx .rks .mav { border-radius: 50%; overflow: hidden; width: calc(var(--u) * 38); height: calc(var(--u) * 38); }
+.myx .rks li > span:not(.mav) { flex: 1 1 0; min-width: 0; line-height: 1.35; } .myx .rks li > span b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .myx .rks li small { display: block; color: var(--mute); } .myx .rks li.win small { color: var(--inkm); } .myx .rks em { flex: none; font-weight: 900; color: var(--cul); } .myx .rks li.win em { color: #7a3410; font-size: var(--f17); }
+/* 每個人當時在哪裡 */
+.myx.res .em2 { padding: 0; } .myx .em2 .rmt > b { display: grid; place-items: center; min-height: 2.6em; white-space: normal; line-height: 1.2; text-align: center; } .myx.res:not(.five) .em2 .rmt > b { min-height: 0; } .myx .em2 .rmt > small { flex: 1 1 auto; padding: 2px 2px 6px; color: var(--inkm); font-weight: 700; } .myx .em2 .rmt > small::before { content: none; } .myx .em2 .rmt > small span { display: block; line-height: 1.35; } .myx .em2 .rmt.hot > b, .myx .em2 .rmt.hot > small { color: #1d130c; background: #f0bf8e; }
+.myx .em2 .rmt .mks img { width: calc(var(--u) * 28); height: calc(var(--u) * 28); } .myx.res .em2 .rms { align-items: stretch; } .myx.res .em2 .rms:is(.ring, .hub) { align-items: stretch; } .myx.res .em2 .rms:is(.ring, .hub) .rmc { display: flex; } .myx.res .em2 .rms:is(.ring, .hub) .rmc.rmh { align-items: center; } .myx.res .em2 .rms:is(.ring, .hub) .rmh .rmt { align-self: center; } .myx.res .em2 .rms:not(.ring, .hub) .dr { align-self: flex-start; margin-top: calc(var(--u) * 18); }
+/* 推理過程、全部線索 */
+.myx .my-steps, .myx .my-all { padding: 0 0 0 1.7em; line-height: 1.55; } .myx .my-steps li { margin-bottom: calc(var(--u) * 12); } .myx .my-steps li::marker, .myx .my-all li::marker { color: var(--cuh); font-weight: 900; } .myx .my-steps b { display: block; color: var(--cream); } .myx .my-steps small { display: block; margin-top: 2px; color: var(--mute); line-height: 1.6; } .myx .my-all li { margin-bottom: calc(var(--u) * 8); }
+.myx .fd { margin-top: calc(var(--u) * 10); border: 1px solid var(--cud); background: var(--pn); } .myx .fd > button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 48px; padding: 0 calc(var(--u) * 14); font-size: var(--f17); font-weight: 900; color: var(--cul); } .myx .fd > button i { width: 10px; height: 10px; margin-right: 4px; border-right: 2px solid var(--cu); border-bottom: 2px solid var(--cu); transform: translateY(-3px) rotate(45deg); transition: transform .18s; } .myx .fd.on > button i { transform: translateY(2px) rotate(-135deg); } .myx .fd ol { margin: 0 calc(var(--u) * 14); padding-bottom: calc(var(--u) * 10); }
+.myx .wt { flex: 1 1 0; align-self: center; text-align: center; color: var(--mute); }
+/* 手機 */
+.myx.res.ph .mn { padding-top: calc(var(--u) * 2); } .myx.res.ph .my-sol { margin-top: calc(var(--u) * 10); } .myx.res.ph .mn > .st { margin-top: calc(var(--u) * 18); } .myx.res.ph .pg { margin-bottom: calc(var(--u) * 4); }
+.myx.res .fr3 .alt { min-width: calc(var(--u) * 116); }
+/* 電腦：左邊誰贏和真相，中間排名和位置，右邊推理過程 */
+.myx.res.dk .bd { grid-template-columns: calc(var(--u) * 408) minmax(0, 1fr) calc(var(--u) * 356); padding-top: calc(var(--u) * 4); } .myx.res.dk.bare .bd { grid-template-columns: calc(var(--u) * 408) minmax(0, 1fr); }
+.myx.res.dk .e1, .myx.res.dk .e2 { min-height: 0; display: flex; flex-direction: column; gap: calc(var(--u) * 14); } .myx.res.dk .vd { padding-block: calc(var(--u) * 20) calc(var(--u) * 16); } .myx.res.dk .my-sol { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; } .myx.res.dk .ps { flex: 1 1 0; height: auto; min-height: calc(var(--u) * 150); } .myx.res.dk .ps .pw { height: 116%; bottom: -20%; } .myx.res.dk .ps .p2 { height: 102%; bottom: -22%; } .myx.res.dk .pc { flex: none; }
+.myx.res.dk .rkp { flex: 1 1 auto; min-height: calc(var(--u) * 150); } .myx.res.dk .rkp .sc { flex: 0 1 auto; } .myx.res.dk .whp { flex: none; } .myx.res.dk .whp .sc { flex: none; } .myx.res.dk .rkp .sc { padding-top: calc(var(--u) * 6); padding-bottom: calc(var(--u) * 14); } .myx.res.dk .whp .sc { padding: calc(var(--u) * 10) calc(var(--u) * 14) calc(var(--u) * 14); overflow: visible; }
+.myx.res.dk .em2 .rms:is(.ring, .hub) .rmt > b, .myx.res.dk .em2 .rms:is(.ring, .hub) .rmt > small { position: static; border: 1px solid var(--cu); border-top: 0; font-size: var(--f15); line-height: 1.3; background: var(--paper); } .myx.res.dk .em2 .rms:is(.ring, .hub) .rmt > small { font-size: var(--f13); } .myx.res.dk .em2 .rms:is(.ring, .hub) .rmt .mks { bottom: 2px; } .myx.res.dk .em2 .rms:is(.ring, .hub) .rmt.hot > b, .myx.res.dk .em2 .rms:is(.ring, .hub) .rmt.hot > small { background: #f0bf8e; } .myx.res.dk .em2 .rms:is(.ring, .hub) .rmt .ri { aspect-ratio: 16 / 7; } .myx.res.dk .em2 .rms:is(.ring, .hub) { max-width: none; } .myx.res.dk .em2 .rmt > b { min-height: 0; }
+.myx.res.dk .stp { flex: 1 1 0; } .myx.res.dk .stp .sw { flex: none; display: grid; grid-template-columns: 1fr 1fr; margin: 0 calc(var(--u) * 14); border: 1px solid var(--cu); } .myx.res.dk .stp .sc { padding: calc(var(--u) * 14) calc(var(--u) * 16); } .myx.res.dk .rc > .fr3 { flex: none; }
+.myx .my-say span { display: inline-block; } .myx .em2 .rmt .mks .mo { background: radial-gradient(circle at 50% 42%, #a98058, #4a3627 82%); }
+.myx.res.dk .rks { gap: calc(var(--u) * 5); } .myx.res.dk .rks li { min-height: calc(var(--u) * 44); padding-block: calc(var(--u) * 4); } .myx.res.dk .rks .mav { width: calc(var(--u) * 34); height: calc(var(--u) * 34); }
+.myx.res.dk .ps.two .pw { left: 1%; height: 98%; bottom: -9%; } .myx.res.dk .ps.two .p2 { left: 47%; height: 90%; bottom: -8%; } .myx.res.dk .ps.two .po { width: calc(var(--u) * 82); height: calc(var(--u) * 82); right: calc(var(--u) * 12); bottom: calc(var(--u) * 14); }

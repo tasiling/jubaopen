@@ -1,4 +1,4 @@
-"""霧港宅邸・開房間選項瀏覽器測試：共犯、進階交換、節奏、時間限制，以及檔案頁（地圖、人物）。各自調查是新的整頁畫面（.myx），交換線索還是舊畫面（.mys）。
+"""霧港宅邸・開房間選項瀏覽器測試：共犯、進階交換、節奏、時間限制，以及檔案頁（地圖、人物）。各自調查是新的整頁畫面（.myx），交換線索進行中也是整頁畫面（.myx.trd）。
 先執行 bun test/fakefb.js 8800 /tmp/mk2dist（同其他 e2e），再 python3 test/e2e_myoptions.py [截圖資料夾]"""
 import json, os, re, sys, time, urllib.request
 from playwright.sync_api import sync_playwright
@@ -84,14 +84,14 @@ with sync_playwright() as pw:
         check(until(lambda: ("機會%d" % left) in a.inner_text(".myx .hd .sts").replace("\n", "").replace(" ", "")), "只有共犯錯，也算指控失敗，機會少一次：" + a.inner_text(".myx .hd .sts").replace("\n", " ")); a.evaluate(toast_off)
         check(a.locator("#myb-acc:not([disabled])").count() == 1 and ("最後一次機會" if left == 1 else "剩餘 %d 次機會" % left) in a.inner_text("#myb-acc"), "還有機會就可以直接再指控，按鈕寫出剩幾次：" + a.inner_text("#myb-acc").replace("\n", " "))
         if scene == "manor":
-            accuse(a, t); a.click('[data-a="x.sel"][data-v="helper:%s"]' % t["accompliceId"]); a.click('[data-a="x.accuse"]'); check(until(lambda: a.locator(".my-sol").count() == 1) and "共犯" in a.inner_text(".my-sol .my-say"), "解答寫出共犯：" + a.inner_text(".my-sol .my-say")); a.locator(".mys details summary").first.click(); measure(a, "結算"); shot(a, "o_solution")
+            accuse(a, t); a.click('[data-a="x.sel"][data-v="helper:%s"]' % t["accompliceId"]); a.click('[data-a="x.accuse"]'); check(until(lambda: a.locator(".my-sol").count() == 1) and "共犯" in a.inner_text(".my-sol .my-say"), "解答寫出共犯：" + a.inner_text(".my-sol .my-say")); a.locator(".myx .fd button, .myx .stp .sw button").first.click(); measure(a, "結算"); shot(a, "o_solution")
         else:
-            a.evaluate("() => window.MK_TEST_ROOM((r) => { r.setTimer(1500, 'my_limit'); })"); check(until(lambda: a.locator(".my-sol").count() == 1) and "本案解答" in a.inner_text(".mys .head"), "時間到：直接結算，公布解答"); shot(a, "o_timeup", False)
+            a.evaluate("() => window.MK_TEST_ROOM((r) => { r.setTimer(1500, 'my_limit'); })"); check(until(lambda: a.locator(".my-sol").count() == 1) and "本案解答" in a.inner_text(".myx .vt"), "時間到：直接結算，公布解答"); shot(a, "o_timeup", False)
         a.context.close()
 
     # ── 交換線索：進階、共犯、快節奏，三個人 ──
-    ps, code = lobby([PHONE, SMALL, DESK], "mytrade", [("setCaseHelper", "1"), ("setCaseTrade", "advanced"), ("setCasePace", "fast"), ("setCaseLv", "normal")]); a = ps[0]; shot(a, "o_lobby_trade"); check("進階交換" in ps[1].inner_text(".setting-sum") and "節奏快" in ps[1].inner_text(".setting-sum") and "可能有共犯" in ps[1].inner_text(".setting-sum"), "其他人看得到房主的設定：" + ps[1].inner_text(".setting-sum")); start(ps, ".mys .my-got")
-    check(a.evaluate("() => document.body.dataset.caseScene || ''") == "manor", "霧港宅邸的交換線索套用黑銅配色")
+    ps, code = lobby([PHONE, SMALL, DESK], "mytrade", [("setCaseHelper", "1"), ("setCaseTrade", "advanced"), ("setCasePace", "fast"), ("setCaseLv", "normal")]); a = ps[0]; shot(a, "o_lobby_trade"); check("進階交換" in ps[1].inner_text(".setting-sum") and "節奏快" in ps[1].inner_text(".setting-sum") and "可能有共犯" in ps[1].inner_text(".setting-sum"), "其他人看得到房主的設定：" + ps[1].inner_text(".setting-sum")); start(ps, ".trd .seats")
+    check(all(x.locator(".trd.sc-manor").count() == 1 for x in ps), "霧港宅邸的交換線索是黑銅整頁畫面")
     ids = [p[0] for p in R(a, "r.players.map(p => [p.id, p.name])")]; P = dict(zip(ids, ps)); st = lambda: R(a, "{ turn: r.ms.ex.turn, step: r.ms.ex.step, no: r.ms.ex.turnNo, left: r.timerEndsAt - r.now(), truth: r.ms.file.truth, known: r.ms.ex.known, open: r.ms.ex.open, over: r.ms.step === 'over' }")
     check(30000 < st()["left"] <= 45000, "快節奏：詢問 45 秒"); multi = many = deals = 0
     def leak(label):
@@ -118,20 +118,20 @@ with sync_playwright() as pw:
         if st()["step"] == "choose" and st()["no"] == s["no"]:
             until(lambda: T.locator('[data-a="x.from"]').count() > 0); leak("選擇時：內容還沒有發出去") if not deals else None; m = T.locator('[data-a="x.from"]').count(); done = 0
             for j in range(m):
-                T.locator('[data-a="x.from"]').nth(j).click(); need = int(re.search(r"至少 (\d+) 點", T.inner_text(".my-do")).group(1)); rows = T.locator('[data-a="x.pay"]'); total, use = 0, []
+                T.locator('[data-a="x.from"]').nth(j).click(); need = int(re.search(r"／(\d+) 點", T.inner_text(".myx .pips")).group(1)); rows = T.locator('[data-a="x.pay"]'); total, use = 0, []
                 for i in range(rows.count()):
                     if total >= need: break
                     if rows.nth(i).is_disabled(): continue
-                    rows.nth(i).click(); use.append(i); total += int(re.search(r"(\d+) 點", rows.nth(i).inner_text()).group(1))
+                    rows.nth(i).click(); use.append(i); total += int(rows.nth(i).locator(".coin").inner_text())
                 if total >= need: done += 1
                 else: [rows.nth(i).click() for i in use]
             if m > 1: measure(T, "進階選擇 %d 寬" % T.viewport_size["width"]); shot(T, "o_choose_%d" % k)
-            if done: lab = T.inner_text('[data-a="x.swapgo"]'); T.click('[data-a="x.swapgo"]'); deals += done; multi += done > 1; check("和 2 人交換" in lab, "同時和兩個人換：" + lab) if done > 1 and multi == 1 else None
+            if done: lab = T.inner_text('[data-a="x.swapgo"]'); T.click('[data-a="x.swapgo"]'); deals += done; multi += done > 1; check("與 2 位玩家交換" in lab, "同時和兩個人換：" + lab) if done > 1 and multi == 1 else None
             else: T.click('[data-a="x.swapno"]')
         if not until(lambda: st()["no"] > s["no"]): check(False, "沒有換下一位"); break
     check(multi >= 1 and many >= 1, "成交 %d 筆，其中同時和兩個人換 %d 次、拿出多張 %d 次" % (deals, multi, many)); leak("交換後：每個人只多了換到的線索")
-    b = ps[1]; tab(b, "file"); b.click('[data-a="x.look"][data-v="accomplice:any"]'); check("可能有一名" in b.inner_text(".my-file"), "檔案頁可以看共犯的線索"); measure(b, "交換線索的檔案頁 360 寬"); shot(b, "o_trade_file")
-    t = st()["truth"]; accuse(b, t); b.click('[data-a="x.sel"][data-v="helper:%s"]' % t["accompliceId"]); b.click('[data-a="x.accuse"]'); check(until(lambda: all(p.locator(".mys .my-sol").count() == 1 for p in ps)), "說對五項破案，所有人看到解答"); shot(ps[2], "o_end_desk")
+    b = ps[1]; tab(b, "file"); b.click('[data-a="x.look"][data-v="accomplice:any"]'); check("可能有一名" in b.inner_text(".myx .lh"), "檔案頁可以看共犯的線索"); measure(b, "交換線索的檔案頁 360 寬"); shot(b, "o_trade_file")
+    t = st()["truth"]; accuse(b, t); b.click('[data-a="x.sel"][data-v="helper:%s"]' % t["accompliceId"]); b.click('[data-a="x.accuse"]'); check(until(lambda: all(p.locator(".myx .my-sol").count() == 1 for p in ps)), "說對五項破案，所有人看到解答"); shot(ps[2], "o_end_desk")
     for x in ps: x.context.close()
 
     # ── 郵輪謎案（四人五處，圍成一圈）、靜僻孤島（五人五處，山莊在中間）：黑銅畫面 ──
@@ -163,9 +163,9 @@ with sync_playwright() as pw:
         t = R(a, "r.ms.file.truth"); accuse(a, t); a.click('[data-a="x.sel"][data-v="helper:%s"]' % t["accompliceId"]); measure(a, name + " 指控"); a.click('[data-a="x.accuse"]')
         check(until(lambda: a.locator(".my-sol").count() == 1), name + "：可以破案、看到解答"); a.context.close()
     # 交換線索：靜僻孤島，兩人加一位電腦
-    ps, code = lobby([DESK, PHONE], "mytrade", [("setCaseScene", "island")]); start(ps, ".mys .my-who")
-    check(all(x.evaluate("() => document.body.dataset.caseScene || ''") == "island" for x in ps), "交換線索：孤島用黑銅配色和孤島的背景圖")
-    b = ps[1]; tab(b, "file"); check(b.locator(".mys .my-map.sh-hub").count() == 1 and b.locator(".mys .my-map .my-room").count() == 5, "交換線索：孤島地圖")
+    ps, code = lobby([DESK, PHONE], "mytrade", [("setCaseScene", "island")]); start(ps, ".trd .seats")
+    check(all(x.locator(".trd.sc-island").count() == 1 for x in ps) and "island" in (ps[0].locator(".trd .hr .hb").get_attribute("src") or ""), "交換線索：孤島用黑銅整頁畫面和孤島的背景圖")
+    b = ps[1]; tab(b, "file"); check(b.locator(".myx .rms.hub").count() == 1 and b.locator(".myx .rmt").count() == 5, "交換線索：孤島地圖")
     check(len(ps[0].evaluate("() => window.MK_UI.S().party.people")) == 5, "交換線索：五個人"); measure(b, "交換線索 孤島 檔案頁")
     for x in ps: x.context.close()
     br.close()

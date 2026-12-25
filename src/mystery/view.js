@@ -1,12 +1,13 @@
 // 霧港宅邸：遊戲畫面（黑銅電影風：深炭黑底、銅色細框、米色紙卡、裝飾藝術的扇形花飾）。主程式 app.js 透過 MK_VIEWS.mystery、MK_VIEWS.mytrade 呼叫
 // 各自調查進行中是自己的整頁畫面（full）：電腦三欄（線索、筆記、地圖）同時看得到，手機用分頁，上方固定「現在要做什麼」、下方固定「提出指控」
+// 交換線索進行中也是整頁：電腦四欄（玩家、交換、筆記、線索），手機用分頁，下方固定「提出指控」和當下要按的按鈕；結算兩種玩法共用一頁
 // 樣式全部限制在 .myx 裡（mystery.css），插圖在 img/（tools/mystery_art.py 產生，檔名只用人物、房間、物件的代號，和答案無關）
 // 規則、倒數、權限都以房主的遊戲引擎為準，這裡只顯示自己拿得到的資料、送出動作，不另外推測或補資料
 // 筆記只存在自己的裝置（localStorage「mk_my_房號_案件」，教學看過的紀錄在「mk_my_tour」）；系統不會自動幫忙排除答案
 (function () {
   var V = (window.MK_VIEWS = window.MK_VIEWS || {});
   var tab = "clue", pick = "", sel = {}, ask = "", key = "", stage = "", notes = {}, noteKey = null, look = "";
-  var picks = [], pay = {}, stepKey = "", bar = ""; // 交換線索：還沒送出的選擇。picks＝要問的對象或要拿出的線索；pay＝要付給每個人的線索
+  var picks = [], pay = {}, stepKey = "", pane = "act"; // 交換線索：還沒送出的選擇。picks＝要問的對象或要拿出的線索；pay＝要付給每個人的線索；pane＝電腦版中間那一欄（act 交換、file 地圖）
   var sheet = "", back = "", wipe = false, seen0 = null, fresh = [], lastSeq = -1, gid = "", loaded = ""; // sheet＝打開的浮層；wipe＝清除筆記要再按一次；seen0／fresh＝各自調查新取得的線索（記到筆記後就不再標「新」）
   function U() { return window.MK_UI; }
   function S() { return U().S(); }
@@ -85,7 +86,7 @@
   function load(P) {
     var k = "mk_my_" + S().code + "_" + P.caseId;
     if (k === noteKey) return;
-    reading = ""; relatedKeys.clear(); noteKey = k; notes = {}; tab = "clue"; pick = ""; sel = {}; ask = ""; look = ""; picks = []; pay = {}; stepKey = ""; redo = false; freshNoted = ""; sheet = ""; wipe = false; seen0 = null; fresh = [];
+    reading = ""; relatedKeys.clear(); noteKey = k; notes = {}; folds = {}; side = "step"; tab = P.kind === "mytrade" ? "act" : "clue"; pane = "act"; pick = ""; sel = {}; ask = ""; look = ""; picks = []; pay = {}; stepKey = ""; redo = false; freshNoted = ""; sheet = ""; wipe = false; seen0 = null; fresh = [];
     tour = (P.kind === "mytrade" ? P.inGame : P.mine) && P.step !== "over" && !seenTour(P.kind) ? 1 : 0;
     if (tour) reveal(P);
     try { notes = JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch (e) {}
@@ -295,7 +296,10 @@
     var s = S(), m = P.mine, ph = phone(), lim = P.limit && s.timerEndsAt, sp = spentOf(P), over = sp > P.target;
     var stats = ph ? '<span class="sv' + (over ? " ov" : "") + '"><small>花費</small><b>' + sp + "／" + P.target + '</b></span><span class="sv' + (leftOf(P) === 1 ? " ov" : "") + '"><small>機會</small><b>' + leftOf(P) + "</b></span>" + (lim ? '<span class="sv tm"><b data-my-clock="' + s.timerEndsAt + '">' + clock(s.timerEndsAt) + "</b></span>" : "")
       : '<span class="sv' + (over ? " ov" : "") + '"><small>已花費</small><b>' + sp + '</b></span><span class="sv"><small>目標花費</small><b>' + P.target + '</b></span><span class="sv"><small>指控失敗</small><b>' + m.wrong + ' 次</b></span><span class="sv' + (leftOf(P) === 1 ? " ov" : "") + '"><small>剩餘機會</small><b>' + leftOf(P) + "／" + (P.chances || 3) + "</b></span>" + (lim ? '<span class="sv tm"><small>倒數</small><b data-my-clock="' + s.timerEndsAt + '">' + clock(s.timerEndsAt) + "</b></span>" : "");
-    var tags = ph ? "" : (P.rules.join("").indexOf("兇手說的一定是假話") >= 0 ? '<span class="tg">證詞</span>' : "") + (P.helper ? '<span class="tg">共犯</span>' : "");
+    return headBar(P, mode, stats);
+  }
+  function headBar(P, mode, stats) {
+    var ph = phone(), tags = ph ? "" : (P.asks > 1 ? '<span class="tg">進階</span>' : "") + (P.rules.join("").indexOf("兇手說的一定是假話") >= 0 ? '<span class="tg">證詞</span>' : "") + (P.helper ? '<span class="tg">共犯</span>' : "");
     return '<header class="hd"><h1><span>' + sceneName(P) + "</span>" + (ph ? "" : '<i aria-hidden="true"></i><span class="md">' + mode + "</span>" + tags) + '</h1><span class="hl" aria-hidden="true"></span><div class="sts">' + stats + '</div><button type="button" class="gr" id="myb-menu" data-a="x.sheet" data-v="menu" aria-label="選單：規則、音量、房號、對局紀錄、離開">' + icon("gear") + "</button></header>";
   }
   function nowBar(g) { // g：st 狀態、tag、title、sub、i 第幾步、go 捷徑按鈕（手機才有）
@@ -324,8 +328,9 @@
     var where = sec("where", "案發地點", '<div class="cs crs" style="--n:' + P.rooms.length + '">' + P.rooms.map(function (r) { return chip("where", r.id, '<span class="pi">' + img("room-" + r.id) + "</span><b>" + nb(r.n) + "</b>", "chp"); }).join("") + "</div>");
     var hlp = P.helper ? sec("helper", "共犯", sel.who && sel.why ? '<div class="cs tx">' + partners(P).map(function (x) { return chip("helper", x.id, "<b>" + esc(x.n) + "</b>"); }).join("") + "</div>" : '<p class="nb">請先選擇兇手和動機。共犯與兇手的動機相同。</p>') : "";
     var say = full ? '<p class="sy" aria-live="polite">' + claim(P, sel.who, sel.why, sel.where, sel.what, sel.helper) + "</p>" : '<p class="sy pd" aria-live="polite">尚需選擇：' + next.map(function (x) { return x[1]; }).join("、") + "</p>";
-    return '<div class="myx my-ly"><button type="button" class="ve" tabindex="-1" data-a="x.ask" data-v="" aria-label="關閉"></button><div class="dg acd" role="dialog" aria-modal="true" aria-labelledby="myat"><div class="dh"><h3 id="myat" tabindex="-1">提出指控</h3><button type="button" class="x" data-a="x.ask" data-v="" aria-label="關閉">' + icon("close") + "</button></div>" +
-      '<p class="dn' + (leftOf(P) === 1 ? " last" : "") + '">' + items(P) + "項全部正確才算破案，錯誤時不會告知是哪一項。" + (leftOf(P) === 1 ? "這是最後一次機會，指控錯誤即未能破案。" : "剩餘 " + leftOf(P) + " 次機會，每次指控錯誤降一級評級，用完即未能破案。") + "</p>" + '<div class="db"><div class="c1">' + who + why + hlp + '</div><div class="c2">' + what + where + "</div></div>" +
+    var tr = P.kind === "mytrade", last = !tr && leftOf(P) === 1, risk = tr ? "指控錯誤須公開自己的 1 張線索，並失去下一次詢問。" : last ? "這是最後一次機會，指控錯誤即未能破案。" : "剩餘 " + leftOf(P) + " 次機會，每次指控錯誤降一級評級，用完即未能破案。";
+    return '<div class="myx my-ly"><button type="button" class="ve" tabindex="-1" data-a="x.ask" data-v="" aria-label="關閉"></button><div class="dg acd" role="dialog" aria-modal="true" aria-labelledby="myat"><div class="dh"><h3 id="myat" tabindex="-1">提出指控</h3>' + (tr && duty(P) ? hurry() : "") + '<button type="button" class="x" data-a="x.ask" data-v="" aria-label="關閉">' + icon("close") + "</button></div>" +
+      '<p class="dn' + (last ? " last" : "") + '">' + items(P) + "項全部正確才算破案，錯誤時不會告知是哪一項。" + risk + "</p>" + '<div class="db"><div class="c1">' + who + why + hlp + '</div><div class="c2">' + what + where + "</div></div>" +
       '<div class="df">' + say + '<div class="bs"><button type="button" class="b2" data-a="x.ask" data-v="">取消</button><button type="button" class="b1" data-a="x.accuse"' + (full ? "" : " disabled") + ">確認指控</button></div></div></div></div>";
   }
 
@@ -336,13 +341,14 @@
   }
   function sheetHtml(P) {
     if (!sheet) return "";
-    var s = S(), host = s.hostId === s.me, b = "", t = { menu: "選單", rules: "遊戲規則", vol: "音量", log: "對局紀錄", giveup: "直接查看解答？", abort: "結束本局？", leave: "離開房間？" }[sheet];
+    var s = S(), host = s.hostId === s.me, b = "", t = { menu: "選單", rules: "遊戲規則", vol: "音量", log: "對局紀錄", giveup: "直接查看解答？", reveal: "結束本局並公布解答？", abort: "結束本局？", leave: "離開房間？" }[sheet];
     var go = function (v, x) { return '<button type="button" class="b2" data-a="x.sheet" data-v="' + v + '">' + x + "</button>"; };
-    if (sheet === "menu") b = '<p class="rno">房號 <b>' + esc(s.code) + '</b></p><div class="mu">' + go("rules", "遊戲規則") + go("vol", "音量 " + U().volPct() + "%") + go("log", "對局紀錄") + (P.mine && !P.mine.done ? go("giveup", "放棄並查看解答") : "") + (host && s.status === "playing" ? go("abort", "結束本局") : "") + go("leave", "離開房間") + "</div>";
+    if (sheet === "menu") b = '<p class="rno">房號 <b>' + esc(s.code) + '</b></p><div class="mu">' + go("rules", "遊戲規則") + go("vol", "音量 " + U().volPct() + "%") + go("log", "對局紀錄") + (P.mine && !P.mine.done ? go("giveup", "放棄並查看解答") : "") + (trading(P) && host ? go("reveal", "無人破案，公布解答") : "") + (host && s.status === "playing" ? go("abort", "結束本局") : "") + go("leave", "離開房間") + "</div>" + (trading(P) && host && s.botPace && s.botPace.on ? '<h4 class="ph4">電腦思考時間</h4>' + U().paceSeg() : "");
     else if (sheet === "rules") b = rulesBody(P);
     else if (sheet === "vol") b = '<div class="vl">' + U().vol() + "</div>";
     else if (sheet === "log") b = '<ol class="lo">' + s.log.slice().reverse().map(function (l) { return "<li>" + esc(l.text) + "</li>"; }).join("") + "</ol>";
     else if (sheet === "giveup") b = '<p>查看解答後，本案即視為未破案。其他玩家仍在調查時，請勿透露答案。</p><div class="mu">' + go("", "繼續調查") + '<button type="button" class="b1" data-a="x.giveup">查看解答</button></div>';
+    else if (sheet === "reveal") b = '<p>所有玩家都會看到答案，本局無人獲勝。</p><div class="mu">' + go("", "取消") + '<button type="button" class="b1" data-a="x.wrap">公布解答</button></div>';
     else if (sheet === "abort") b = '<p>所有玩家將返回房間，本局不計分。</p><div class="mu">' + go("", "取消") + '<button type="button" class="b1" data-a="abortYes">結束</button></div>';
     else if (sheet === "leave") b = "<p>" + (s.status === "ended" ? "本局已結束。" : "使用同一台裝置輸入房號 " + esc(s.code) + "，即可返回本局。") + '</p><div class="mu">' + go("", "取消") + '<button type="button" class="b1" data-a="' + (s.status === "ended" ? "leave" : "leaveYes") + '">離開房間</button></div>';
     return '<div class="myx my-ly"><button type="button" class="ve" tabindex="-1" data-a="x.sheet" data-v="" aria-label="關閉"></button><div class="dg" role="dialog" aria-modal="true" aria-labelledby="mydt"><div class="dh"><h3 id="mydt" tabindex="-1">' + t + '</h3><button type="button" class="x" id="mydx" data-a="x.sheet" data-v="" aria-label="關閉">' + icon("close") + '</button></div><div class="db">' + b + "</div></div></div>";
@@ -412,7 +418,7 @@
     g.rail = ["取得線索", "記在筆記", "對照地圖", "提出指控"];
     return nowBar(g);
   }
-  // 交換線索（舊畫面）用的提示列：樣式沿用 src/table/table.css 的 .tb-now
+  // 紫色畫面用的提示列：樣式沿用 src/table/table.css 的 .tb-now
   function nowBarOld(o) {
     var s = S(), end = o.clock ? s.timerEndsAt : 0, left = end ? Math.max(0, Math.ceil((end - U().now()) / 1000)) : 0, all = end ? Math.max(1, end - (s.timerStartsAt || s.now)) : 1, think = s.botTime && o.st === "wait" && !!end;
     return '<section class="tb-now st-' + o.st + '" role="status" aria-live="polite"' + (end && !think ? ' data-low="' + end + '"' : "") + '><div class="tb-rail"><b class="tb-st">' + (o.tag || LABEL[o.st]) + "</b>" + o.rail.map(function (r, i) { return '<span class="' + (i === o.i ? "on" : i < o.i ? "ok" : "") + '">' + r + "</span>"; }).join("<i></i>") + '</div><div class="tb-say"><div><h2>' + o.title + "</h2>" + (o.sub ? "<p>" + o.sub + "</p>" : "") + "</div>" +
@@ -424,27 +430,8 @@
     var x = P.ex, f = P.fresh.join();
     if (x.skip[S().me]) return "你上次指控錯誤，下次輪到你時將跳過。請先重新整理筆記。";
     if (f && f !== freshNoted) return "你有新線索，請把握時間記到筆記。";
-    return noted() ? "可以利用時間到「檔案」對照線索。推理完成後，隨時可以提出指控。" : "可以利用時間把手上的線索記到筆記。";
+    return noted() ? "可以利用時間對照" + (phone() ? "「檔案」" : "地圖") + "和線索。推理完成後，隨時可以提出指控。" : "可以利用時間把手上的線索記到筆記。";
   }
-  function tradeGuide(P) {
-    var x = P.ex, me = S().me, mine = x.turn === me, who = mine ? "" : U().N(x.turn), g, n = picks.length, many = P.asks > 1, wait = function (t, sub) { return { st: "wait", title: t, sub: sub || meanwhile(P) }; };
-    if (!P.inGame) g = wait("你本局為觀戰", "下一局即可加入遊戲。");
-    else if (ask === "accuse") g = accuseGuide(P);
-    else if (x.step === "ask") g = !mine ? wait(who + " 正在思考要詢問的內容") : n >= P.asks ? { st: "go", title: "可以送出詢問", sub: "請點選最下方的按鈕。若要更換對象，請點選其他項目。" } :
-      { st: "go", title: !many ? "選擇 1 個詢問對象" : n ? "再選擇 1 個對象" : "選擇 2 個詢問對象", sub: many ? "其他玩家可以提供提到其中一個對象的線索，張數不限；無人提供時，抽取 " + P.drawNone + " 張。" : "其他玩家可以提供提到它的線索與你交換。" };
-    else if (x.step === "offer") g = mine ? wait("等待其他玩家決定是否提供線索") : x.answered.indexOf(me) >= 0 ? wait(x.myOffer && x.myOffer.length ? "已提供線索 " + x.myOffer.map(num).join("、") + "，等待 " + who + " 決定" : "本次不提供，等待其他玩家回應") :
-      !x.canOffer.length ? wait("你手上沒有他需要的線索", "數秒後將自動回應，其他玩家不會得知。") :
-      n ? { st: "may", title: "點選最下方的按鈕提供", sub: "對方只看得到" + (many ? "總" : "") + "點數。" + (many ? "可以再選擇其他線索。" : "若要更換，請點選其他線索。") } :
-      { st: "may", title: "是否提供線索與 " + who + " 交換？", sub: "須與" + asked(P, "或") + "有關。成交後，你會換到" + (many ? "總" : "") + "點數相同以上的新線索。" };
-    else {
-      var cur = x.offers.filter(function (o) { return o.from === pick; })[0], gap = cur ? cur.cost - cost(P, paid(cur.from)) : 0;
-      g = !mine ? wait(who + " 正在選擇交換對象") : !cur ? { st: "go", title: "選擇交換對象", sub: "目前只看得到點數。" + (many ? "可以同時與多位玩家交換。" : "") } :
-        gap > 0 ? { st: "go", title: "選擇要支付給 " + U().N(cur.from) + " 的線索", sub: "尚差 " + gap + " 點。支付出去的線索內容，你仍看得到。" } : { st: "go", title: "可以交換", sub: many && x.offers.length > 1 ? "請點選最下方的按鈕，或再選擇 1 位玩家一起交換。" : "請點選最下方的按鈕。" };
-    }
-    g.rail = ["詢問", "回應", "交換"]; g.i = { ask: 0, offer: 1, choose: 2 }[x.step]; g.clock = true;
-    return nowBarOld(g);
-  }
-
   // ── 操作教學：四個步驟，畫面跟著切換、框出位置；看過或跳過就不再自動出現 ──
   var SEEN = "mk_my_tour", seen = null;
   function seenTour(k, set) {
@@ -462,10 +449,10 @@
       ["提出指控", "推理完成後點選「提出指控」，" + items(P) + "項全部正確才算破案。本局有 " + (P.chances || 3) + " 次機會，每次指控錯誤降一級評級，且不會告知錯誤的項目；機會用完即未能破案。" + again, "clue", ".my-acc-go"],
     ];
     return P.kind === "mytrade" ? [
-      ["請看最上方這一格", "這裡會顯示目前輪到誰、你要做什麼，黃色表示輪到你。操作按鈕都在最下方。教學期間倒數照常進行，必要時可以先跳過。", "clue", ".tb-now"],
-      ["輪流詢問、交換線索", "輪到你時，詢問" + (P.asks > 1 ? "兩" : "一") + "個對象。其他玩家提供線索後，你以點數相同以上的線索交換；交換前只看得到點數。", "clue", ".my-who"],
-      ["取得後記到筆記", NOTE_TIP + "「檔案」會照人物和房間整理你的線索。", "note", ".my-tbl"],
-      ["推理完成即可指控", "任何時候都可以點選「提出指控」，最先" + items(P) + "項全部正確的玩家獲勝。指控錯誤須公開自己的 1 張線索，並暫停一次詢問。" + again, "clue", ".my-acc-go"],
+      ["先看上方的提示", "這個位置會顯示目前輪到誰、你要做什麼和剩餘時間，操作按鈕固定在" + (phone() ? "最下方" : "「交換」這一欄的下方") + "。教學期間倒數照常進行，必要時可以先跳過。", "act", ".seats"],
+      ["輪流詢問、交換線索", "輪到你時，詢問" + (P.asks > 1 ? "兩" : "一") + "個對象。其他玩家提供線索後，你以點數相同以上的線索交換；交換前只看得到點數。", "act", ".actb"],
+      ["取得後記到筆記", NOTE_TIP + "「" + (phone() ? "檔案" : "地圖") + "」會照人物和" + P.place.n + "整理你的線索。", "note", ".tbs"],
+      ["推理完成即可指控", "任何時候都可以點選「提出指控」，最先" + items(P) + "項全部正確的玩家獲勝。指控錯誤須公開自己的 1 張線索，並暫停一次詢問。" + again, "act", "#myb-acc"],
     ] : [
       ["取得線索", "點選線索查看種類和花費，再點選一次即可取得。花費越少，評級越高。", "clue", ".of-g"],
       ["記在筆記", NOTE_TIP, "note", ".tbs"],
@@ -480,8 +467,8 @@
   }
   function root(P) { return '<div class="mys' + (tour ? " tour-" + (P.kind === "mytrade" ? "t" : "s") + tour : "") + '">'; }
   function goTour(P, v) {
-    ask = ""; look = ""; pick = P.kind === "mytrade" ? pick : ""; sheet = "";
-    if (v === "end") { tour = 0; tab = "clue"; seenTour(P.kind, true); setTimeout(function () { window.scrollTo(0, 0); }, 0); toMain(); return; }
+    ask = ""; look = ""; pick = P.kind === "mytrade" ? pick : ""; sheet = ""; pane = "act";
+    if (v === "end") { tour = 0; tab = P.kind === "mytrade" ? "act" : "clue"; seenTour(P.kind, true); setTimeout(function () { window.scrollTo(0, 0); }, 0); toMain(); return; }
     tour = Number(v) || 1; tab = tourSteps(P)[tour - 1][2];
     reveal(P);
   }
@@ -490,14 +477,14 @@
     setTimeout(function () {
       if (!tour) return;
       var t = tourSteps(P)[tour - 1][3];
-      if (P.kind === "mystery" && NEW_LOOK[P.theme]) { var mn = document.getElementById("my-main"), el2 = document.querySelector(".myx " + t); if (mn && el2 && mn.contains(el2)) mn.scrollTop = Math.max(0, el2.offsetTop - mn.offsetTop - 8); return; }
+      if (P.kind === "mytrade" || NEW_LOOK[P.theme]) { var mn = document.getElementById("my-main"), el2 = document.querySelector(".myx " + t); if (mn && el2 && mn.contains(el2)) mn.scrollTop = Math.max(0, el2.offsetTop - mn.offsetTop - 8); return; }
       var el = document.querySelector(".mys " + t), c = document.querySelector(".mys .my-tour"); if (!el || !c) return;
       var y = el.getBoundingClientRect().top + window.pageYOffset;
       window.scrollTo(0, tour === 1 && y < window.innerHeight - 170 ? 0 : Math.max(0, y - c.offsetHeight - 28));
     }, 30);
   }
 
-  // ═════════ 舊畫面：交換線索、各自調查的結算（下一階段換成新畫面）═════════
+  // ═════════ 舊畫面：兩種玩法的結算（下一階段換成新畫面）═════════
   function cell0(k, label) {
     var m = notes[k] || "", t = MW[m];
     return '<button class="my-c ' + (relatedKeys.has(k) ? "my-linked " : "") + (m ? "m-" + m : "") + '" data-a="x.note" data-v="' + esc(k) + '" aria-label="' + esc(label) + "，" + t + '">' + (m === "x" ? "✗" : m === "o" ? "○" : m === "q" ? "？" : "") + "</button>";
@@ -603,89 +590,250 @@
     return h + '<details class="card"><summary>全部線索</summary><ol class="my-rules">' + a.all.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol></details>";
   }
 
-  // ═════════ 交換線索（舊畫面）═════════
+  // ═════════ 結算：整頁（兩種玩法共用）。先看到誰贏，再看真相的海報、排名、每個人當時在哪裡；推理過程和全部線索收在後面 ═════════
+  // 自己先破案、其他人還在查時也用這一頁（排名換成大家的進度）；中途加入、還不能玩的人只看得到進度
+  var folds = {}, side = "step"; // folds＝手機展開的段落；side＝電腦右欄看推理過程（step）還是全部線索（all）
+  function idOf(P, name) { return P.order.filter(function (id) { return (P.names && P.names[id]) === name || ply(id).name === name; })[0] || ""; }
+  function verdict(P) {
+    var f = P.final, solo = P.order.length === 1, m = P.mine, g, sub = "", seal = "";
+    if (P.step !== "over") {
+      if (!m) return { t: "所有玩家正在調查", s: "下一局即可加入遊戲。", seal: icon2("lens"), cls: "no" };
+      var ok = !m.out && m.done !== "-";
+      return { t: m.out ? "指控機會已用完" : ok ? "破案" : "本案解答", s: "其他玩家仍在調查，請勿透露答案。", seal: ok ? "<b>" + esc(m.done) + "</b>" : icon2("lens"), cls: ok ? "" : "no" };
+    }
+    g = f.rank[0] || {};
+    if (!P.win) return { t: solo ? (m && m.out ? "指控機會已用完" : "本案解答") : esc(f.none), s: solo && g.note ? esc(g.note) : "", seal: icon2("lens"), cls: "no" };
+    if (solo) return { t: "破案", s: esc(g.score) + (g.note ? "・" + esc(g.note) : ""), seal: "<b>" + esc(String(f.big || "").replace("評級", "").trim()) + "</b>", cls: "" };
+    var ids = f.winners.map(function (n) { return idOf(P, n); });
+    ids.slice(0, 3).forEach(function (id, i) { seal += face(id, f.winners[i]); });
+    return { t: esc(f.winners.join("、")) + " 獲勝", s: P.kind === "mystery" ? esc(g.score) + (g.note ? "・" + esc(g.note) : "") : "最先完成正確的指控", seal: seal, cls: "face n" + Math.min(3, ids.length) };
+  }
+  function icon2(n) { return '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="21" cy="21" r="12"/><path d="M30 30l11 11"/></svg>'; }
+  function verdictBox(P) {
+    var v = verdict(P);
+    return '<section class="vd ' + v.cls + '" role="status"><span class="bn" aria-hidden="true">' + img("bg-" + P.theme) + '</span><span class="ry" aria-hidden="true"></span><span class="sl">' + v.seal + '</span><h2 class="vt">' + v.t + "</h2>" + (v.s ? "<p>" + v.s + "</p>" : "") + "</section>";
+  }
+  function clauses(t) { return t.split("，").map(function (x, i, a) { return "<span>" + x + (i < a.length - 1 ? "，" : "") + "</span>"; }).join("<wbr>"); } // 只在逗號後面換行，不會把「使用」拆成兩行
+  // 真相：案發地點當背景，兇手（和共犯）的立繪、使用的物件
+  function poster(P) {
+    var t = P.answer.truth, h = t.accompliceId && t.accompliceId !== NONE ? t.accompliceId : "", cell = function (k, v) { return "<div><dt>" + k + "</dt><dd>" + v + "</dd></div>"; };
+    return '<section class="my-sol"><div class="ps' + (h ? " two" : "") + '" aria-hidden="true"><span class="pr">' + img("room-" + t.crimeRoomId) + "</span>" + (h ? '<span class="pw p2">' + img("who-" + h) + "</span>" : "") + '<span class="pw">' + img("who-" + t.culpritId) + '</span><span class="po">' + img("obj-" + t.weaponId) + '</span></div><div class="pc"><p class="my-say">' + clauses(say(P, t.culpritId, t.motiveId, t.crimeRoomId, t.weaponId, t.accompliceId)) + "</p><dl>" +
+      cell("兇手", nb(by(P.people, t.culpritId))) + cell("動機", esc(by(P.motives, t.motiveId))) + cell("物件", nb(by(P.weapons, t.weaponId))) + cell("案發地點", nb(by(P.rooms, t.crimeRoomId))) + (P.helper ? cell("共犯", h ? nb(by(P.people, h)) : "沒有") : "") + "</dl></div></section>";
+  }
+  function ranks(P) {
+    return '<ol class="rks">' + P.final.rank.map(function (r, i) { var id = idOf(P, r.name); return '<li class="' + (id === S().me ? "me" : "") + (P.final.winners.indexOf(r.name) >= 0 ? " win" : "") + '"><i>' + (i + 1) + "</i>" + face(id, r.name) + "<span><b>" + esc(r.name) + "</b><small>" + esc(r.note) + "</small></span><em>" + esc(r.score) + "</em></li>"; }).join("") + "</ol>";
+  }
+  function whereMap(P) {
+    var a = P.answer;
+    return '<div class="mp em2">' + mapRms(P, function (r) {
+      var who = P.people.filter(function (p) { return a.at[p.id] === r.id; }), what = a.put ? P.weapons.filter(function (w) { return a.put[w.id] === r.id; }) : [], hot = a.truth.crimeRoomId === r.id;
+      return '<div class="rmt' + (hot ? " hot" : "") + '"><span class="ri">' + img("room-" + r.id) + (hot ? "<em>案發</em>" : "") + '<span class="mks" aria-hidden="true">' + who.map(function (p) { return thumb("who-" + p.id + "-s", p.n, "mw"); }).join("") + what.map(function (w) { return thumb("obj-" + w.id, w.n, "mo"); }).join("") + "</span></span><b>" + nb(r.n) + '</b><small>' + (who.concat(what).map(function (x) { return "<span>" + nb(x.n) + "</span>"; }).join("") || "<span>空的</span>") + "</small></div>";
+    }) + "</div>";
+  }
+  function stepsList(P) { return '<ol class="my-steps">' + P.answer.steps.map(function (s) { return "<li><b>" + esc(s.c) + "</b><small>" + s.b.map(esc).join("<br>") + "</small></li>"; }).join("") + "</ol>"; }
+  function allClues(P) { return '<ol class="my-all">' + P.answer.all.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol>"; }
+  function endFoot(P) { // 房主決定下一局；其他人先破案時，房主可以立即結算
+    var s = S(), host = s.hostId === s.me;
+    if (P.step !== "over") return host && P.mine && P.mine.done ? '<button type="button" class="b1 go" data-a="x.wrap">立即結算</button>' : "";
+    return host ? '<button type="button" class="b2 alt" data-a="restart"><span>返回房間</span></button><button type="button" class="b1 go" data-a="again">再玩一局</button>' : '<p class="wt">等待房主選擇</p>';
+  }
+  function resultPage(P) {
+    var ph = phone(), over = P.step === "over", ans = !!P.answer, foot = endFoot(P), many = P.order.length > 1, cls = "myx my-app res sc-" + P.theme + (ph ? " ph" : " dk") + (P.rooms.length > 4 ? " five" : "") + (ans ? "" : " bare");
+    var h = headBar(P, P.kind === "mytrade" ? "交換線索" : "各自調查", '<span class="sv"><small>難度</small><b>' + esc(P.levelName) + "</b></span>");
+    var list = over ? (many ? ranks(P) : "") : progress(P), lt = over ? "排名" : "玩家進度";
+    if (ph) {
+      var fold = function (k, t, body) { var on = !!folds[k]; return '<section class="fd' + (on ? " on" : "") + '"><button type="button" data-a="x.fold" data-v="' + k + '" aria-expanded="' + on + '"><span>' + t + "</span><i></i></button>" + (on ? body() : "") + "</section>"; };
+      return '<div class="' + cls + '">' + h + '<main class="mn" id="my-main">' + verdictBox(P) + (ans ? poster(P) : "") + (list ? '<h3 class="st">' + lt + "</h3>" + list : "") + (ans ? '<h3 class="st">調查時點的位置</h3>' + whereMap(P) + fold("step", "推理過程", function () { return stepsList(P); }) + fold("all", "全部線索", function () { return allClues(P); }) : "") + "</main>" + (foot ? '<footer class="ft"><div class="fr3">' + foot + "</div></footer>" : "") + "</div>";
+    }
+    // 一個人玩沒有排名：中間放位置和全部線索，右邊只放推理過程
+    var two = ans && !list, sw = function () { return '<div class="sw" role="tablist">' + [["step", "推理過程"], ["all", "全部線索"]].map(function (t) { return '<button type="button" role="tab" aria-selected="' + (side === t[0]) + '" class="' + (side === t[0] ? "on" : "") + '" data-a="x.fold" data-v="' + t[0] + '">' + t[1] + "</button>"; }).join("") + "</div>"; }, all = !two && side === "all";
+    return '<div class="' + cls + (two ? " one" : "") + '">' + h + '<div class="bd"><div class="e1">' + verdictBox(P) + (ans ? poster(P) : "") + "</div>" +
+      '<div class="e2">' + (list ? '<section class="pn rkp">' + title(lt) + '<div class="sc">' + list + "</div></section>" : "") + (ans ? '<section class="pn whp">' + title("調查時點的位置") + '<div class="sc">' + whereMap(P) + "</div></section>" : "") + (two ? '<section class="pn stp">' + title("全部線索") + '<div class="sc">' + allClues(P) + "</div></section>" : "") + "</div>" +
+      (ans ? '<div class="rc"><section class="pn stp">' + title(all ? "全部線索" : "推理過程") + (two ? "" : sw()) + '<div class="sc" id="my-stp">' + (all ? allClues(P) : stepsList(P)) + "</div></section>" + (foot ? '<div class="fr3">' + foot + "</div>" : "") + "</div>" : "") + "</div></div>";
+  }
+
+  // ═════════ 交換線索：整頁 ═════════
   function keyOf(s) { return s.kind + ":" + s.id; }
   function asked(P, w) { return P.ex.subjects.map(function (s) { return "「" + esc(subj(P, keyOf(s))) + "」"; }).join(w); }
+  function card(P, id) { return P.ex.clues.filter(function (c) { return c.id === id; })[0]; }
   function cost(P, ids) { return ids.reduce(function (n, id) { return n + card(P, id).cost; }, 0); }
   function paid(id) { return Object.keys(pay[id] || {}); }
   function subj(P, k) { var i = k.split(":"); if (i[0] === "accomplice") return "共犯"; return by(i[0] === "person" ? P.people : i[0] === "room" ? P.rooms : P.weapons, i[1]); }
-  function seats(P) {
-    var x = P.ex;
-    return '<div class="my-who tr">' + x.order.map(function (id) {
-      var p = S().players.filter(function (q) { return q.id === id; })[0], off = p && p.left ? "已離開，由電腦代為行動" : p && p.connected === false ? "離線" : "";
-      return '<span class="' + (x.turn === id && x.step !== "over" ? "on" : "") + '">' + MK_AV.img(id, "in") + (id === S().me ? "<b>你</b>" : U().N(id)) + "<small>" + (off || "線索 " + x.counts[id] + " 張") + (x.wrong[id] ? "・失敗 " + x.wrong[id] : "") + (x.skip[id] ? "・暫停一次" : "") + "</small></span>";
-    }).join("") + "</div>";
-  }
   function points(n) { return '<em class="my-pt">' + n + " 點</em>"; }
-  function row(P, c, o) { // 一張線索；o.act 有值時是可以選的按鈕
-    o = o || {};
-    var fr = (P.fresh || []).indexOf(c.id) >= 0, inner = ic(c.topic) + '<span class="tx"><small>線索 ' + num(c.id) + "・" + TOPIC[c.topic][0] + (fr ? ' <b class="my-new">新</b>' : "") + (c.open ? "・已公開" : !c.held && !o.act ? "・已換出" : "") + (o.note ? "・" + o.note : "") + "</small>" + esc(c.text) + "</span>" + (P.kind === "mytrade" ? points(c.cost) : '<em class="my-pt">費用 ' + c.cost + "</em>");
-    return o.act ? '<button class="my-row' + (o.on ? " on" : "") + '" data-a="x.' + o.act + '" data-v="' + c.id + '" aria-pressed="' + !!o.on + '"' + (o.dis ? " disabled" : "") + ">" + inner + "</button>" : '<li><button type="button" data-a="x.locate" data-v="' + esc(c.id) + '" class="my-row' + (c.held && !c.open ? "" : " dim") + '">' + inner + "</button></li>";
+  function row(P, c) { // 紫色畫面的檔案頁用
+    var inner = ic(c.topic) + '<span class="tx"><small>線索 ' + num(c.id) + "・" + TOPIC[c.topic][0] + "</small>" + esc(c.text) + "</span>" + points(c.cost);
+    return '<li><button type="button" data-a="x.locate" data-v="' + esc(c.id) + '" class="my-row">' + inner + "</button></li>";
   }
-  function card(P, id) { return P.ex.clues.filter(function (c) { return c.id === id; })[0]; }
-  function action(P) {
-    var x = P.ex, me = S().me, mine = x.turn === me, h = "";
-    bar = ""; // 輪到自己時，當下要按的按鈕固定在畫面底部
+  function trading(P) { return !!(P && P.kind === "mytrade" && S().status === "playing" && P.step !== "over"); }
+  // 現在等我做的事：ask 詢問、offer 決定提不提供、choose 選擇交換對象；不用做事就是空的
+  function duty(P) {
+    var x = P.ex, me = S().me, mine = x.turn === me;
     if (!P.inGame) return "";
-    if (x.step === "ask") {
-      if (!mine) return "";
-      h += '<div class="card my-do">';
-      [["person", P.people], ["room", P.rooms], ["object", P.weapons]].concat(P.helper ? [["accomplice", [{ id: "any", n: "共犯" }]]] : []).forEach(function (g) {
-        h += '<div class="seg my-subj">' + g[1].map(function (o) { var k = g[0] + ":" + o.id; return '<button data-a="x.about" data-v="' + k + '" class="' + (picks.indexOf(k) >= 0 ? "on" : "") + '">' + esc(o.n) + "</button>"; }).join("") + "</div>";
-      });
-      var left = P.asks - picks.length;
-      bar = btn("askgo", left ? (P.asks === 1 ? "請先選擇 1 個對象" : left === 2 ? "請先選擇 2 個對象" : "再選擇 1 個對象") : "詢問" + picks.map(function (k) { return "「" + esc(subj(P, k)) + "」"; }).join("和"), null, "primary", left > 0);
-      return h + "<p>" + btn("draw", x.archive ? "不詢問，抽取 1 張（檔案櫃剩餘 " + x.archive + " 張）" : "檔案櫃已空，本次跳過", null, "ghost small") + "</p></div>";
-    }
-    if (x.step === "offer") {
-      if (mine || x.answered.indexOf(me) >= 0 || !x.canOffer.length) return "";
-      var many = P.asks > 1;
-      h += '<div class="card my-do"><b>你有這些線索提到' + asked(P, "或") + '</b><div class="my-pick">' + x.canOffer.map(function (id) { return row(P, card(P, id), { act: "offpick", on: picks.indexOf(id) >= 0 }); }).join("") + "</div>";
-      bar = btn("offno", "本次不提供", null, "") + btn("offgo", !picks.length ? "選擇要提供的線索" : many ? "提供 " + picks.length + " 張（" + cost(P, picks) + " 點）" : "提供這張", null, "primary", !picks.length);
-      return h + "</div>";
-    }
-    if (x.step === "choose") {
-      if (!mine) return "";
-      var cur = x.offers.filter(function (o) { return o.from === pick; })[0];
-      var on = x.offers.filter(function (o) { return paid(o.from).length; }), short = on.filter(function (o) { return cost(P, paid(o.from)) < o.cost; })[0];
-      h += '<div class="card my-do"><b>他們提供與' + asked(P, "或") + "有關的線索" + '</b><div class="seg my-subj">' + x.offers.map(function (o) { var full = paid(o.from).length && cost(P, paid(o.from)) >= o.cost; return '<button data-a="x.from" data-v="' + esc(o.from) + '" class="' + (pick === o.from ? "on" : "") + '">' + (full ? "✓ " : "") + U().N(o.from) + " " + points(o.cost) + "</button>"; }).join("") + "</div>";
-      if (cur) {
-        var used = {}, sum = cost(P, paid(cur.from));
-        x.offers.forEach(function (o) { if (o.from !== cur.from) paid(o.from).forEach(function (id) { used[id] = o.from; }); });
-        var can = cost(P, cur.payable.filter(function (id) { return !used[id]; }));
-        h += '<p class="small-t">選擇要交給 ' + U().N(cur.from) + " 的線索，合計至少 " + cur.cost + " 點" + (sum ? "（已選 " + sum + " 點）" : "") + "</p>" + (can < cur.cost ? '<p class="muted">你手上他未看過的線索，點數不足以交換這一份。</p>' : "") + '<div class="my-pick">' + cur.payable.map(function (id) { return row(P, card(P, id), { act: "pay", on: pay[cur.from] && pay[cur.from][id], dis: used[id], note: used[id] ? "要支付給 " + U().N(used[id]) : "" }); }).join("") + "</div>";
-      }
-      bar = btn("swapno", x.archive ? "不交換，抽取 1 張" : "不交換", null, "") + btn("swapgo", !on.length ? (cur ? "選擇要支付的線索" : "請先選擇 1 位玩家") : short ? (on.length > 1 ? U().N(short.from) + " " : "") + "尚差 " + (short.cost - cost(P, paid(short.from))) + " 點" : on.length > 1 ? "和 " + on.length + " 人交換" : "用 " + cost(P, paid(on[0].from)) + " 點交換", null, "primary", !on.length || !!short);
-      return h + "</div>";
-    }
-    return "";
+    if (x.step === "offer") return !mine && x.answered.indexOf(me) < 0 && x.canOffer.length ? "offer" : "";
+    return mine && (x.step === "ask" || x.step === "choose") ? x.step : "";
   }
-  function tabs(list) { return '<div class="seg my-tabs" role="tablist">' + list.map(function (t) { return '<button role="tab" aria-selected="' + (tab === t[0]) + '" class="' + (tab === t[0] ? "on" : "") + '" data-a="x.tab" data-v="' + t[0] + '">' + t[1] + "</button>"; }).join("") + "</div>"; }
+  function isNew(P, id) { return P.fresh.indexOf(id) >= 0 && P.fresh.join() !== freshNoted; }
+  function news(P) { return P.ex.clues.filter(function (c) { return isNew(P, c.id); }); }
+
+  function tradeHead(P) {
+    var x = P.ex;
+    return headBar(P, "交換線索", phone() ? '<span class="sv"><small>回合</small><b>' + x.turnNo + '</b></span><span class="sv"><small>檔案櫃</small><b>' + x.archive + "</b></span>" :
+      '<span class="sv"><small>回合</small><b>' + x.turnNo + '</b></span><span class="sv"><small>檔案櫃剩餘</small><b>' + x.archive + ' 張</b></span><span class="sv"><small>手上的線索</small><b>' + (x.counts[S().me] || 0) + " 張</b></span>");
+  }
+  // 倒數：數字和進度條由主程式的計時器更新；電腦在想的時候不顯示秒數
+  function left(end) { return Math.max(0, Math.ceil((end - U().now()) / 1000)); }
+  function hurry() { var end = S().timerEndsAt; return end ? '<span class="hy" data-low="' + end + '">剩餘 <b data-left="' + end + '">' + left(end) + "</b> 秒</span>" : ""; }
+  function tradeBar(P, g) {
+    var s = S(), end = s.timerEndsAt || 0, think = s.botTime && g.st === "wait" && !!end, all = end ? Math.max(1, end - (s.timerStartsAt || s.now)) : 1, ph = phone();
+    var rail = ["詢問", "回應", "交換"].map(function (r, i) { return '<li class="' + (i === g.i ? "on" : i < g.i ? "ok" : "") + '">' + r + "</li>"; }).join("");
+    var tm = think ? '<div class="ck2 think"><span>思考中</span><i></i><i></i><i></i></div>' : end ? '<div class="ck2" role="timer" aria-label="剩餘秒數"><b data-left="' + end + '">' + left(end) + "</b><small>秒</small></div>" : "";
+    var line = think ? '<div class="br think"><i></i></div>' : end ? '<div class="br"><i data-ends="' + end + '" data-total="' + all + '" style="width:' + Math.max(0, Math.min(100, (end - U().now()) / all * 100)) + '%"></i></div>' : "";
+    return '<section class="nw tq st-' + g.st + '" role="status" aria-live="polite"' + (end && !think ? ' data-low="' + end + '"' : "") + ">" + (ph ? "" : '<ol class="rl">' + rail + "</ol>") +
+      '<div class="sy"><div class="tl"><b class="tg">' + (g.tag || LABEL[g.st]) + "</b>" + (ph ? '<ol class="rs">' + rail + "</ol>" : "") + "</div><h2>" + g.title + "</h2>" + (g.sub ? "<p>" + g.sub + "</p>" : "") + "</div>" + tm + line + "</section>";
+  }
+  function tradeGuide(P) {
+    var x = P.ex, me = S().me, mine = x.turn === me, who = mine ? "" : U().N(x.turn), g, n = picks.length, many = P.asks > 1, d = duty(P), away = phone() && tab !== "act" && d, wait = function (t, sub) { return { st: "wait", title: t, sub: sub || meanwhile(P) }; };
+    if (!P.inGame) g = wait("你本局為觀戰", "下一局即可加入遊戲。");
+    else if (d === "ask") g = away ? { st: "go", title: "請選擇詢問對象", sub: "點選最下方的「前往詢問」即可選擇。" } : n >= P.asks ? { st: "go", title: "可以送出詢問", sub: "若要更換對象，請點選其他項目。" } :
+      { st: "go", title: !many ? "選擇 1 個詢問對象" : n ? "再選擇 1 個對象" : "選擇 2 個詢問對象", sub: many ? "其他玩家可以提供提到其中一個對象的線索，張數不限；無人提供時，抽取 " + P.drawNone + " 張。" : "其他玩家可以提供提到它的線索與你交換。" };
+    else if (d === "offer") g = away ? { st: "may", title: who + " 詢問" + asked(P, "和"), sub: "你有相關的線索，請決定是否提供。" } : n ? { st: "may", title: "可以提供", sub: many ? "對方只看得到總點數，可以再選其他線索。" : "對方只看得到點數，不會看到內容。" } :
+      { st: "may", title: "是否提供線索與 " + who + " 交換？", sub: "成交後，你會換到" + (many ? "總" : "") + "點數相同以上的新線索。" };
+    else if (d === "choose") {
+      var cur = x.offers.filter(function (o) { return o.from === pick; })[0], gap = cur ? cur.cost - cost(P, paid(cur.from)) : 0;
+      g = away ? { st: "go", title: "已有玩家提供線索", sub: "點選最下方的「前往交換」即可選擇。" } : !cur ? { st: "go", title: "選擇交換對象", sub: "目前只看得到點數。" + (many ? "可以同時與多位玩家交換。" : "") } :
+        gap > 0 ? { st: "go", title: "選擇要支付給 " + U().N(cur.from) + " 的線索", sub: "尚差 " + gap + " 點。支付出去的線索內容，你仍看得到。" } : { st: "go", title: "可以交換", sub: many && x.offers.length > 1 ? "也可以再選擇 1 位玩家一起交換。" : "支付出去的線索內容，你仍看得到。" };
+    }
+    else if (x.step === "ask") g = wait(who + " 正在思考要詢問的內容");
+    else if (x.step === "offer") g = mine ? wait("等待其他玩家決定是否提供線索") : x.answered.indexOf(me) >= 0 ? wait(x.myOffer && x.myOffer.length ? "已提供線索 " + x.myOffer.map(num).join("、") + "，等待 " + who + " 決定" : "本次不提供，等待其他玩家回應") : wait("你手上沒有他需要的線索", "數秒後將自動回應，其他玩家不會得知。");
+    else g = wait(who + " 正在選擇交換對象");
+    g.i = { ask: 0, offer: 1, choose: 2 }[x.step];
+    return tradeBar(P, g);
+  }
+
+  // 玩家席位：輪到的人框起來；失敗次數、暫停詢問都標在自己的位子上
+  function seats(P) {
+    var x = P.ex, ph = phone();
+    return '<ul class="seats n' + x.order.length + '" aria-label="玩家">' + x.order.map(function (id) {
+      var p = ply(id), on = x.turn === id, off = p.left ? (ph ? "已離開" : "已離開，電腦代打") : p.connected === false ? "離線" : "", me = id === S().me, w = x.wrong[id], sk = x.skip[id];
+      return '<li class="' + (on ? "on" : "") + (me ? " me" : "") + (off ? " off" : "") + '"' + (on ? ' aria-current="true"' : "") + ">" + face(id, (P.names || {})[id]) + '<span class="sn"><b>' + (me ? "你" : U().N(id)) + "</b><small>" + (off || (ph && sk ? "暫停" : (ph ? "" : "線索 ") + x.counts[id] + " 張")) + (ph && w && !(sk && x.order.length > 4) ? '<em class="bad" aria-label="指控失敗 ' + w + ' 次">✗' + w + "</em>" : "") + "</small></span>" +
+        (!ph && (w || sk) ? '<em class="bad">' + (w ? "失敗 " + w : "") + (sk ? (w ? "・" : "") + "暫停一次" : "") + "</em>" : "") + "</li>";
+    }).join("") + "</ul>";
+  }
+
+  // 一張線索：右邊的銅幣是點數（交換時的籌碼）。o.act 有值時是可以選的
+  function coin(n) { return '<span class="coin" aria-label="' + n + ' 點"><b>' + n + "</b></span>"; }
+  function tcard(P, c, o) {
+    o = o || {};
+    var nw = !o.act && isNew(P, c.id), st = o.act ? o.note || "" : c.open ? "已公開" : !c.held ? "已換出" : "";
+    var inner = '<span class="ci">' + (o.on ? icon("ok") : ic(c.topic)) + "</span><div><small>線索 " + num(c.id) + "・" + TOPIC[c.topic][0] + (nw ? '<b class="nwt">新・記到筆記</b>' : "") + (st ? '<b class="stt">' + st + "</b>" : "") + "</small><p>" + esc(c.text) + "</p></div>" + coin(c.cost);
+    return o.act ? '<button type="button" class="cc tc pk' + (o.on ? " on" : "") + '" data-a="x.' + o.act + '" data-v="' + esc(c.id) + '" aria-pressed="' + !!o.on + '"' + (o.dis ? " disabled" : "") + ">" + inner + "</button>" :
+      '<li><button type="button" data-a="x.locate" data-v="' + esc(c.id) + '" class="cc tc' + (nw ? " fr" : "") + (st ? " dim" : "") + '" id="myc-' + esc(c.id) + '">' + inner + "</button></li>";
+  }
+  function tradeClues(P, ph) {
+    var all = P.ex.clues.slice().reverse().sort(function (a, b) { return isNew(P, b.id) - isNew(P, a.id); }), lk = look && !ph, li = function (l) { return '<ul class="cg">' + l.map(function (c) { return tcard(P, c); }).join("") + "</ul>"; };
+    if (lk) { all = all.filter(function (c) { return c.subjects.indexOf(look) >= 0; }); return lookHead(P) + (all.length ? li(all) : '<p class="em">你手上尚無提到它的線索。</p>'); }
+    var mine = all.filter(function (c) { return c.held && !c.open; }), rest = all.filter(function (c) { return !c.held || c.open; });
+    return '<h3 class="st">可以交換<small>' + mine.length + " 張</small></h3>" + (mine.length ? li(mine) : '<p class="em">手上沒有可以交換的線索。</p>') + (rest.length ? '<h3 class="st">只能參考<small>' + rest.length + " 張</small></h3>" + li(rest) : "");
+  }
+
+  // 詢問對象：人物、地點、物件各一列，全部用插圖
+  function pic(k) {
+    var i = k.split(":"), id = i[1];
+    return i[0] === "person" ? ["who", function (P) { return thumb("who-" + id + "-s", by(P.people, id)); }] : i[0] === "room" ? ["crs", function () { return img("room-" + id); }] : i[0] === "object" ? ["ob", function (P) { return thumb("obj-" + id, by(P.weapons, id)); }] : ["ac", function () { return ic("accomplice"); }];
+  }
+  function askTile(P, k) {
+    var on = picks.indexOf(k) >= 0, p = pic(k);
+    return '<button type="button" class="ch chp t-' + p[0] + (on ? " on" : "") + '" data-a="x.about" data-v="' + k + '" aria-pressed="' + on + '"><span class="pi">' + p[1](P) + "</span><b>" + nb(subj(P, k)) + "</b>" + (on ? '<i class="ck">' + icon("ok") + "</i>" : "") + "</button>";
+  }
+  function askPane(P) {
+    var line = function (t, kind, list) { return '<section class="ak"><h3>' + t + '</h3><div class="cs" style="--n:' + list.length + '">' + list.map(function (o) { return askTile(P, o.k || kind + ":" + o.id); }).join("") + "</div></section>"; };
+    return line("人物", "person", P.people) + line(esc(P.place.n), "room", P.rooms) + line("物件", "object", P.weapons.concat(P.helper ? [{ k: ANY }] : []));
+  }
+  // 誰在問什麼：頭像、問的對象的插圖
+  function askRow(P) {
+    var x = P.ex, me = x.turn === S().me;
+    if (x.step === "ask" || !x.subjects.length) return "";
+    return '<div class="aq"><span class="as">' + face(x.turn, (P.names || {})[x.turn]) + "<b>" + (me ? "你" : U().N(x.turn)) + '</b></span><span class="to">詢問<i aria-hidden="true"></i></span>' + x.subjects.map(function (s) { var k = keyOf(s), p = pic(k); return '<span class="as t-' + p[0] + '"><span class="pi">' + p[1](P) + "</span><b>" + esc(subj(P, k)) + "</b></span>"; }).join("") + "</div>";
+  }
+  function offerPane(P) {
+    var x = P.ex;
+    return askRow(P) + '<h3 class="st">你有這些線索提到' + asked(P, "或") + "</h3>" + '<div class="cg">' + x.canOffer.map(function (id) { return tcard(P, card(P, id), { act: "offpick", on: picks.indexOf(id) >= 0 }); }).join("") + "</div>";
+  }
+  // 點數：需要幾點、已選幾點，一枚銅幣一點
+  function pips(need, sum) {
+    var h = "", i, n = Math.max(need, sum);
+    if (n <= 9) for (i = 0; i < n; i++) h += '<i class="' + (i < sum ? "on" : "") + '"></i>';
+    return '<span class="pips' + (sum >= need ? " ok" : "") + '"><span aria-hidden="true">' + h + "</span><b>" + sum + "／" + need + " 點</b></span>";
+  }
+  function choosePane(P) {
+    var x = P.ex, cur = x.offers.filter(function (o) { return o.from === pick; })[0];
+    var h = askRow(P) + '<h3 class="st">' + (x.offers.length > 1 ? x.offers.length + " 位玩家提供線索" : "提供線索的玩家") + '</h3><div class="ofr" style="--n:' + Math.min(3, x.offers.length) + '">' + x.offers.map(function (o) {
+      var on = pick === o.from, full = paid(o.from).length && cost(P, paid(o.from)) >= o.cost;
+      return '<button type="button" class="ofc' + (on ? " on" : "") + '" data-a="x.from" data-v="' + esc(o.from) + '" aria-pressed="' + on + '">' + face(o.from, (P.names || {})[o.from]) + "<span><b>" + U().N(o.from) + "</b></span>" + '<span class="cp" aria-label="提供 ' + o.cost + ' 點">' + coin(o.cost) + "點</span>" + (full ? '<i class="ck">' + icon("ok") + "</i>" : "") + "</button>";
+    }).join("") + "</div>";
+    if (!cur) return h;
+    var used = {}, sum = cost(P, paid(cur.from));
+    x.offers.forEach(function (o) { if (o.from !== cur.from) paid(o.from).forEach(function (id) { used[id] = o.from; }); });
+    var can = cost(P, cur.payable.filter(function (id) { return !used[id]; }));
+    return h + '<h3 class="st pay"><span>支付給 ' + U().N(cur.from) + " 的線索</span>" + pips(cur.cost, sum) + "</h3>" + (can < cur.cost ? '<p class="em">你手上他未看過的線索，點數不足以交換這一份。</p>' : "") +
+      '<div class="cg">' + cur.payable.map(function (id) { return tcard(P, card(P, id), { act: "pay", on: !!(pay[cur.from] && pay[cur.from][id]), dis: used[id], note: used[id] ? "支付給 " + U().N(used[id]) : "" }); }).join("") + "</div>";
+  }
+  function events(P, n) {
+    var l = S().log.slice(-n).reverse();
+    return l.length ? '<h3 class="st">最新動態</h3><ol class="ev">' + l.map(function (e) { return "<li>" + esc(e.text) + "</li>"; }).join("") + "</ol>" : "";
+  }
+  function waitPane(P) {
+    var x = P.ex, nw = news(P), my = (x.myOffer || []).map(function (id) { return card(P, id); }).filter(Boolean), ul = function (l) { return '<ul class="cg">' + l.map(function (c) { return tcard(P, c); }).join("") + "</ul>"; };
+    return askRow(P) + (my.length ? '<h3 class="st">你提供的線索</h3>' + ul(my) : "") + (nw.length ? '<h3 class="st">剛取得的線索</h3>' + ul(nw) : "") + events(P, 8);
+  }
+  function actPane(P, d) { return d === "ask" ? askPane(P) + events(P, 4) : d === "offer" ? offerPane(P) : d === "choose" ? choosePane(P) : waitPane(P); }
+
+  // 當下要按的按鈕：左邊是放棄這次機會，右邊是主要動作
+  function goBtns(P, d) {
+    var x = P.ex, two = function (a, t, sub) { return '<button type="button" class="b2 alt" data-a="x.' + a + '"><span>' + t + "</span>" + (sub ? "<small>" + sub + "</small>" : "") + "</button>"; }, go = function (a, t, dis) { return '<button type="button" class="b1 go" data-a="x.' + a + '"' + (dis ? " disabled" : "") + ">" + t + "</button>"; };
+    if (d === "ask") { var l = P.asks - picks.length; return two("draw", "不詢問", x.archive ? "抽取 1 張" : "檔案櫃已空") + go("askgo", l ? (P.asks > 1 && l === 1 ? "再選擇 1 個對象" : "請先選擇對象") : "<span>詢問" + picks.map(function (k) { return "「" + esc(subj(P, k)) + "」"; }).join("<wbr>") + "</span>", l > 0); }
+    if (d === "offer") return two("offno", "本次不提供") + go("offgo", !picks.length ? "請先選擇線索" : P.asks > 1 ? "提供 " + picks.length + " 張（" + cost(P, picks) + " 點）" : "提供這張線索", !picks.length);
+    var on = x.offers.filter(function (o) { return paid(o.from).length; }), short = on.filter(function (o) { return cost(P, paid(o.from)) < o.cost; })[0], cur = x.offers.some(function (o) { return o.from === pick; });
+    return two("swapno", "不交換", x.archive ? "抽取 1 張" : "") + go("swapgo", "<span>" + (!on.length ? (cur ? "請選擇要支付的線索" : "請先選擇玩家") : short ? (on.length > 1 ? U().N(short.from) + " " : "") + "尚差 " + (short.cost - cost(P, paid(short.from))) + " 點" : on.length > 1 ? "與 " + on.length + " 位玩家交換" : "以 " + cost(P, paid(on[0].from)) + " 點交換") + "</span>", !on.length || !!short);
+  }
+  function tradePage(P) {
+    syncReading(P);
+    var ph = phone(), d = duty(P), nw = news(P).length, top = tour ? tourBox(P) : tradeGuide(P), cls = "myx my-app trd sc-" + P.theme + (ph ? " ph" : " dk") + (tour ? " tour-t" + tour : "") + (P.rooms.length > 4 ? " five" : "") + (d ? " du" : "") + " t-" + tab;
+    var big = '<button type="button" class="ac-go" id="myb-acc" data-a="x.ask" data-v="accuse"><span>提出指控</span><small>最先' + items(P) + "項全部正確的玩家獲勝</small></button>";
+    if (ph) {
+      var goTab = { ask: "前往詢問", offer: "前往回應", choose: "前往交換" }[d];
+      var tabs = '<div class="tbr" role="tablist">' + [["act", "交換"], ["clue", "線索"], ["note", "筆記"], ["file", "檔案"], ["rule", "規則"]].map(function (t) { var dot = t[0] === "clue" ? nw && tab !== "clue" : t[0] === "act" && d && tab !== "act"; return '<button type="button" role="tab" id="myt-' + t[0] + '" aria-selected="' + (tab === t[0]) + '" class="' + (tab === t[0] ? "on" : "") + '" data-a="x.tab" data-v="' + t[0] + '">' + t[1] + (dot ? '<i class="dt" aria-label="' + (t[0] === "clue" ? "有新線索" : "等待你操作") + '"></i>' : "") + "</button>"; }).join("") + "</div>";
+      var body = tab === "note" ? '<section class="pn nt">' + notesBody(P) + "</section>" : tab === "file" ? '<section class="pn fl"><h3 class="st">' + mapName(P) + "</h3>" + mapBody(P) + (look ? lookHead(P) + tradeFile(P) : '<p class="nb">點選' + esc(P.place.n) + "、人物或物件，即可列出你看過的線索中提到它的內容。在筆記標記 ○ 的人物和物件會顯示在圖上。</p>") + "</section>" : tab === "rule" ? '<section class="pn rl2">' + rulesBody(P) + "</section>" : tab === "clue" ? '<section class="pn cl">' + tradeClues(P, true) + "</section>" : '<section class="pn actb">' + actPane(P, d) + "</section>";
+      var foot = !P.inGame ? "" : !d ? big : '<div class="fr3"><button type="button" class="b2 acs" id="myb-acc" data-a="x.ask" data-v="accuse">提出<br>指控</button>' + (tab === "act" ? goBtns(P, d) : '<button type="button" class="b1 go" data-a="x.tab" data-v="act">' + goTab + "</button>") + "</div>";
+      return '<div class="' + cls + '">' + tradeHead(P) + '<div class="tw2">' + top + '<div class="stg"><span class="bn" aria-hidden="true">' + img("bg-" + P.theme) + "</span>" + seats(P) + "</div>" + tabs + "</div>" + (tab === "note" ? reader(P) : "") + '<main class="mn" id="my-main" data-tab="' + tab + '">' + body + "</main>" + (foot ? '<footer class="ft">' + foot + "</footer>" : "") + "</div>";
+    }
+    var mid = pane === "file" ? '<div class="sc" id="my-act">' + mapBody(P) + '<p class="nb">點選' + esc(P.place.n) + "、人物或物件，右欄只列出提到它的線索。</p></div>" : '<div class="sc actb" id="my-act">' + actPane(P, d) + "</div>";
+    var pt = pane === "file" ? mapName(P) : { ask: "詢問", offer: "回應", choose: "交換" }[d] || "交換進行中";
+    return '<div class="' + cls + '">' + tradeHead(P) + top + '<div class="bd"><div class="lc">' + heroArt(P) + '<section class="pn sts2">' + title("玩家") + seats(P) + "</section></div>" +
+      '<section class="pn mid">' + title(pt) + '<div class="sw" role="tablist">' + [["act", "交換"], ["file", mapName(P)]].map(function (t) { return '<button type="button" role="tab" aria-selected="' + (pane === t[0]) + '" class="' + (pane === t[0] ? "on" : "") + '" data-a="x.pane" data-v="' + t[0] + '">' + t[1] + (t[0] === "act" && d && pane !== "act" ? '<i class="dt" aria-label="等待你操作"></i>' : "") + "</button>"; }).join("") + "</div>" + mid + (d ? '<div class="fr3">' + (pane === "act" ? goBtns(P, d) : '<button type="button" class="b1 go" data-a="x.pane" data-v="act">' + { ask: "前往詢問", offer: "前往回應", choose: "前往交換" }[d] + "</button>") + "</div>" : "") + "</section>" +
+      '<section class="pn nt">' + title("推理筆記") + reader(P) + '<div class="sc" id="my-nt">' + notesBody(P) + "</div></section>" +
+      '<div class="rc"><section class="pn cl">' + title("線索") + '<div class="sc" id="my-cl">' + tradeClues(P, false) + "</div></section>" + (P.inGame ? big : "") + "</div></div></div>";
+  }
+  function tradeFile(P) { var l = P.ex.clues.filter(function (c) { return c.subjects.indexOf(look) >= 0; }); return l.length ? '<ul class="cg">' + l.map(function (c) { return tcard(P, c); }).join("") + "</ul>" : '<p class="em">你看過的線索中，尚無提到它的內容。</p>'; }
+
   V.mytrade = {
     ownFinale: true, // 排名、案件解答由本遊戲自己的結果頁顯示
+    cls: "myx-on",
+    full: function () { return true; },
     reset: function () { V.mystery.reset(); },
     view: function (P) {
-      load(P);
+      load(P); preload(P);
       var x = P.ex, s = S(), now = P.caseId + P.step, k = x.turnNo + x.step;
-      if (now !== stage) { if (stage.indexOf(P.caseId) === 0) setTimeout(function () { window.scrollTo(0, 0); }, 0); stage = now; }
-      if (k !== stepKey) { stepKey = k; pick = x.step === "choose" && x.offers.length === 1 ? x.offers[0].from : ""; picks = []; pay = {}; }
+      if (now !== stage) { if (stage.indexOf(P.caseId) === 0) { sheet = ""; toMain(); setTimeout(function () { window.scrollTo(0, 0); }, 0); } stage = now; }
+      if (k !== stepKey) {
+        stepKey = k; pick = x.step === "choose" && x.offers.length === 1 ? x.offers[0].from : ""; picks = []; pay = {};
+        // 輪到自己做事時切到「交換」；手機上正在記筆記就不打斷，改在最下方放「前往詢問」
+        if (duty(P)) { pane = "act"; if (tab !== "note" && !tour) { tab = "act"; toMain(); } }
+      }
       var w = x.wrong[s.me] || 0;
       if (String(w) !== key) { if (key !== "" && w > Number(key)) { U().toast("指控不正確"); ask = ""; } key = String(w); }
-      if (P.step === "over") tour = 0;
-      var h = root(P);
-      if (P.step === "over") return h + ending(P) + solution(P) + "</div>";
-      h += tradeGuide(P) + tourCard(P) + seats(P);
-      if (P.last) h += '<p class="my-last" aria-live="polite">' + esc(P.last.text) + "</p>";
-      if (ask === "accuse") return h + accuseForm(P) + "</div>";
-      if (ask === "giveup") return h + '<div class="card"><b>結束本局並公布解答？</b><div class="muted small-t">所有玩家都會看到答案，本局無人獲勝。</div><div class="row" style="margin-top:8px">' + btn("ask", "取消", "", "") + btn("wrap", "公布解答", null, "bad") + "</div></div></div>";
-      h += action(P);
-      h += tabs([["clue", "線索 " + x.clues.length], ["note", "筆記"], ["file", "檔案"], ["rule", "規則"]]);
-      if (tab === "note") { syncReading(P); h += '<div class="my-reading">' + reader(P) + notesTab(P) + '</div>'; }
-      else if (tab === "file") h += fileTab(P);
-      else if (tab === "rule") h += rulesTab(P);
-      else h += '<ul class="my-got">' + x.clues.slice().reverse().sort(function (a, b) { return (P.fresh.indexOf(b.id) >= 0) - (P.fresh.indexOf(a.id) >= 0); }).map(function (c) { return row(P, c); }).join("") + "</ul>";
-      if (P.inGame) h += bar ? '<div class="row my-acc-go">' + btn("ask", "提出指控", "accuse", "") + '</div><div class="stick-bar my-bar">' + bar + "</div>" : '<div class="stick-bar my-acc-go">' + btn("ask", "提出指控", "accuse", "primary") + "</div>";
-      return h + (s.hostId === s.me ? "<p>" + btn("ask", "無人破案，公布解答", "giveup", "ghost small") + "</p>" : "") + "</div>";
+      if (P.step === "over") { tour = 0; ask = ""; return resultPage(P) + sheetHtml(P); }
+      return tradePage(P) + accuseHtml(P) + sheetHtml(P);
     },
     click: function (a, v) {
       var send = U().send;
@@ -700,6 +848,7 @@
       else if (a === "pay") { var mine = (pay[pick] = pay[pick] || {}); if (mine[v]) delete mine[v]; else mine[v] = 1; }
       else if (a === "swapgo") return send("swap", { deals: JSON.stringify(Object.keys(pay).filter(function (id) { return paid(id).length; }).map(function (id) { return { from: id, pay: paid(id) }; })) });
       else if (a === "swapno") return send("swap", { deals: "" });
+      else if (a === "pane") { pane = v; if (v === "act") look = ""; }
       else return V.mystery.click(a, v);
       U().render();
     },
@@ -766,12 +915,12 @@
   V.mystery = {
     ownFinale: true, // 排名、案件解答由本遊戲自己的結果頁顯示
     cls: "myx-on",
-    full: function (P) { return soloFull(P); },
-    reset: function () { noteKey = null; notes = {}; tab = "clue"; pick = ""; sel = {}; ask = ""; key = ""; stage = ""; look = ""; picks = []; pay = {}; stepKey = ""; sheet = ""; wipe = false; seen0 = null; fresh = []; gid = ""; },
+    full: function () { return true; },
+    reset: function () { noteKey = null; notes = {}; tab = "clue"; pick = ""; sel = {}; ask = ""; key = ""; stage = ""; look = ""; picks = []; pay = {}; stepKey = ""; sheet = ""; wipe = false; seen0 = null; fresh = []; gid = ""; folds = {}; side = "step"; },
     view: function (P) {
       load(P); preload(P);
       var now = P.caseId + P.step + (P.mine ? P.mine.done : ""); // 破案、結算時捲回最上面，先看到評級
-      if (now !== stage) { if (stage.indexOf(P.caseId) === 0) setTimeout(function () { window.scrollTo(0, 0); }, 0); stage = now; }
+      if (now !== stage) { if (stage.indexOf(P.caseId) === 0) { sheet = ""; toMain(); setTimeout(function () { window.scrollTo(0, 0); }, 0); } stage = now; }
       if (P.step === "over" || (P.mine && P.mine.done)) tour = 0;
       var m = P.mine;
       if (m) {
@@ -779,7 +928,7 @@
         var k = m.wrong + "|" + m.done;
         if (k !== key) { if (key && m.wrong > Number(key.split("|")[0]) && !m.done) U().toast("指控不正確（第 " + m.wrong + " 次）" + (leftOf(P) === 1 ? "，只剩最後一次機會" : "，剩餘 " + leftOf(P) + " 次機會")), redo = true; key = k; ask = ""; }
       }
-      if (!soloFull(P)) { sheet = ""; return playing(P) ? purpleSolo(P) : oldSolo(P); }
+      if (!playing(P)) { ask = ""; return resultPage(P) + sheetHtml(P); }
       return soloPage(P) + accuseHtml(P) + sheetHtml(P);
     },
     click: function (a, v) {
@@ -795,6 +944,7 @@
         if (v) { if (!sheet) back = document.activeElement && document.activeElement.id; sheet = v; U().render(); return focus("mydt"); }
         sheet = ""; U().render(); return back && focus(back);
       }
+      else if (a === "fold") { folds[v] = !folds[v]; side = v; if (!ph) setTimeout(function () { var e = document.getElementById("my-stp"); if (e) e.scrollTop = 0; }, 0); }
       else if (a === "tour") goTour(P, v);
       else if (a === "look") { look = look === v ? "" : v; if (!ph) { tab = "file"; var c = document.getElementById("my-cl"); if (c) c.scrollTop = 0; } }
       else if (a === "note") { notes[v] = NEXT[notes[v] || ""]; if (!notes[v]) delete notes[v]; redo = false; wipe = false; fresh = []; if (!ph) tab = "note"; if (P.fresh) freshNoted = P.fresh.join(); save(); }
