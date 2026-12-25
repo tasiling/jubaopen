@@ -2,7 +2,7 @@
 // 資料和設定項目由 app.js 準備好傳進來，這裡只負責畫面。樣式在 hall.css，全部限制在 .hl 裡。
 window.MK_HALL = (function () {
   "use strict";
-  var C = {}, st = { tab: "room", sheet: "", avTab: "all", sel: "", q: "", invite: "" }, COVERS = "@@HALL_COVERS@@".split(" ");
+  var C = {}, st = { tab: "room", sheet: "", avTab: "all", sel: "", del: false, q: "", invite: "" }, COVERS = "@@HALL_COVERS@@".split(" ");
   function A(n) { return "hall/img/" + n + ".webp?v=@@HALL_V@@"; }
   function esc(s) { return C.esc(s); }
   var P = {
@@ -11,6 +11,7 @@ window.MK_HALL = (function () {
     search: "M10.5 4.5a6 6 0 1 0 0 12a6 6 0 1 0 0-12M15 15l5 5", gear: "M12 8.6a3.4 3.4 0 1 0 0 6.8a3.4 3.4 0 1 0 0-6.8M10.4 3.5h3.2l.5 2.5 1.7.9 2.4-.8 1.6 2.8-1.9 1.7v2.8l1.9 1.7-1.6 2.8-2.4-.8-1.7.9-.5 2.5h-3.2l-.5-2.5-1.7-.9-2.4.8-1.6-2.8 1.9-1.7v-2.8L4.2 8.9l1.6-2.8 2.4.8 1.7-.9z",
     book: "M12 6.5C9.5 4.6 6.5 4.4 3.5 5v13c3-.6 6-.4 8.5 1.5 2.500-1.900 5.500-2.100 8.500-1.500V5c-3-.6-6-.4-8.500 1.500zM12 6.500v13", home: "M4 11.500L12 4.500l8 7M6.500 9.800v9.700h4V14h3v5.500h4V9.800", box: "M4.500 9l2-4h11l2 4v10h-15zM4.500 9h15M9.500 12.500h5",
     plus: "M12 5.500v13M5.500 12h13", lock: "M6.500 11h11v8.500h-11zM8.800 11V8a3.200 3.200 0 0 1 6.400 0v3", mix: "M3 7h3.500c5 0 6 10 11 10H21M18 14l3 3-3 3M3 17h3.500c1.700 0 2.900-1.200 3.900-2.800M13.500 9.500C14.500 8 15.700 7 17.500 7H21M18 4l3 3-3 3", glass: "M7 3.500h10M7 20.500h10M8 3.500c0 5 8 6 8 8.500s-8 3.500-8 8.500M16 3.500c0 5-8 6-8 8.500s8 3.500 8 8.500", people: "M12 5a3.300 3.300 0 1 0 0 6.600A3.300 3.300 0 1 0 12 5M5.500 19.500c.5-4 3-6 6.500-6s6 2 6.500 6z", chat: "M4 5h16v10.500h-9L7 19v-3.500H4z",
+    cam: "M4 8.500h3.500L9 6h6l1.500 2.500H20v10.500H4zM12 10.200a3.300 3.300 0 1 0 0 6.600a3.300 3.300 0 1 0 0-6.600", bin: "M5 7h14M9.500 7V4.500h5V7M7 7l.8 12.500h8.400L17 7M10.300 10.500v5.500M13.700 10.500v5.500",
     trophy: "M8 4.500h8v5a4 4 0 0 1-8 0zM8 6H4.500c0 3 1 4.500 3.600 4.800M16 6h3.500c0 3-1 4.500-3.600 4.800M12 13.500V17M8.500 19.500h7M9.500 17h5", door: "M13 4.500H5.500v15H13M10 12h10M16.500 8.500L20 12l-3.500 3.500",
   };
   function I(n, cls) { return '<svg class="hl-ic ' + (cls || "") + '" viewBox="0 0 24 24" aria-hidden="true"><path d="' + P[n] + '"/></svg>'; }
@@ -44,14 +45,14 @@ window.MK_HALL = (function () {
 
   // ── 選頭像 ──
   function picker(name, S) {
-    var cur = S ? MK_AV.of(S.me) : MK_AV.mine(), sel = st.sel || cur, taken = {}, list = st.avTab === "all" ? MK_AV.all : MK_AV.groups.filter(function (g) { return g[0] === st.avTab; })[0][2];
+    var cur = S ? MK_AV.of(S.me) : MK_AV.mine(), sel = st.sel || cur, taken = {}, pics = C.photo ? MK_PHOTO.list() : [], tab = st.avTab === "mine" && !C.photo ? "all" : st.avTab, list = tab === "mine" ? pics : tab === "all" ? pics.concat(MK_AV.all) : MK_AV.groups.filter(function (g) { return g[0] === tab; })[0][2], own = MK_AV.up(sel) && pics.indexOf(sel) >= 0;
     if (S) S.players.forEach(function (p) { if (p.id !== S.me && p.av) taken[p.av] = p.name; });
     return '<div class="hl-scrim" data-a="hl.close"></div><section class="hl-pick" role="dialog" aria-modal="true" aria-label="選頭像"><button class="hl-x" data-a="hl.close" aria-label="關閉">' + I("x") + "</button>" + sign("選頭像") +
-      '<div class="hl-big">' + ring(sel) + (name ? "<b>" + esc(name) + "</b>" : "") + '</div><div class="hl-panel"><div class="hl-chips" role="group" aria-label="頭像分類">' + [["all", "全部"]].concat(MK_AV.groups).map(function (g) {
-        return '<button class="hl-btn' + (st.avTab === g[0] ? " on" : "") + '" data-a="hl.avTab" data-v="' + g[0] + '" aria-pressed="' + (st.avTab === g[0]) + '">' + g[1] + "</button>"; }).join("") + '</div><div class="hl-avs" id="hlAvs">' + list.map(function (a) {
+      '<div class="hl-big">' + ring(sel) + (name ? "<b>" + esc(name) + "</b>" : "") + '</div><div class="hl-panel"><div class="hl-chips" role="group" aria-label="頭像分類">' + [["all", "全部"]].concat(C.photo ? [["mine", I("cam") + "我的照片"]] : [], MK_AV.groups).map(function (g) {
+        return '<button class="hl-btn' + (tab === g[0] ? " on" : "") + '" data-a="hl.avTab" data-v="' + g[0] + '" aria-pressed="' + (tab === g[0]) + '">' + g[1] + "</button>"; }).join("") + '</div><div class="hl-avs' + (tab === "mine" ? " mine" : "") + '" id="hlAvs">' + (C.photo && (tab === "mine" || tab === "all") ? '<button class="hl-up" data-a="hl.avUp"><span class="hl-pf0">' + I("cam") + "</span><b>上傳照片</b></button>" : "") + list.map(function (a) {
         var t = taken[a];
         return '<button data-a="hl.avSel" data-v="' + a + '" class="' + (a === sel ? "on" : "") + (t ? " no" : "") + '" aria-pressed="' + (a === sel) + '" aria-label="' + MK_AV.label(a) + (t ? "，" + esc(t) + "已經選了" : "") + '"' + (t ? " disabled" : "") + ">" + face(a) + (a === sel ? "<i>" + I("ok") + "</i>" : "") + (t ? "<small>" + I("lock") + "<span>" + esc(t) + "</span></small>" : "") + "</button>";
-      }).join("") + '</div><div class="hl-pf"><button class="hl-btn" data-a="hl.avRnd">' + I("mix") + '隨機</button><button class="hl-red" data-a="hl.avUse">使用這個頭像</button></div></div></section>';
+      }).join("") + (tab === "mine" ? '<p class="hl-note">照片存在你的手機或電腦裡，可以存 ' + MK_PHOTO.max + " 張。用照片當頭像時，只有同一間房的人看得到；房間刪除時，照片也會一起刪除。</p>" : "") + '</div><div class="hl-pf">' + (own ? '<button class="hl-btn' + (st.del ? " warn" : "") + '" data-a="hl.avDel">' + (st.del ? "確定刪除" : I("bin") + "刪除") + "</button>" : '<button class="hl-btn" data-a="hl.avRnd">' + I("mix") + "隨機</button>") + '<button class="hl-red" data-a="hl.avUse">使用這個頭像</button></div></div></section>';
   }
 
   // 設定的按鈕一排放幾個：看最長的那個字，放不下就換成少一點，最後一排盡量不要只剩一個
@@ -95,7 +96,7 @@ window.MK_HALL = (function () {
     var p = S.players.filter(function (x) { return x.id === st.sheet.slice(2); })[0], w, k;
     if (!p) { st.sheet = ""; return ""; }
     k = (S.wishes || {})[p.id]; w = k && C.MODES[k] ? C.MODES[k].name : "";
-    return wins('<section class="hl-dlg hl-small hl-menu" role="dialog" aria-modal="true" aria-label="' + esc(p.name) + '">' + ring(MK_AV.ok(p.av) ? p.av : MK_AV.all[0]) + "<h2>" + esc(p.name) + "</h2>" + (w ? '<p class="hl-bub">想玩「' + w + "」</p>" : "") + (o.isHost && w && k !== o.shown ? '<button class="hl-red" data-a="hl.wish" data-v="' + k + '">換成這款</button>' : "") + (o.isHost ? '<button class="hl-btn warn" data-a="kick" data-id="' + p.id + '">移除玩家</button>' : "") + '<button class="hl-btn" data-a="hl.close">取消</button></section>');
+    return wins('<section class="hl-dlg hl-small hl-menu" role="dialog" aria-modal="true" aria-label="' + esc(p.name) + '">' + ring(MK_AV.ok(p.av) ? p.av : MK_AV.all[0]) + "<h2>" + esc(p.name) + "</h2>" + (w ? '<p class="hl-bub">想玩「' + w + "」</p>" : "") + (o.isHost && w && k !== o.shown ? '<button class="hl-red" data-a="hl.wish" data-v="' + k + '">換成這款</button>' : "") + (o.isHost && MK_AV.up(p.av) ? '<button class="hl-btn" data-a="hl.avReset" data-id="' + p.id + '">照片換成內建頭像</button>' : "") + (o.isHost ? '<button class="hl-btn warn" data-a="kick" data-id="' + p.id + '">移除玩家</button>' : "") + '<button class="hl-btn" data-a="hl.close">取消</button></section>');
   }
   function room(o) {
     var S = o.S, M = C.MODES[S.mode], hasSet = o.isHost && o.set;
@@ -128,7 +129,7 @@ window.MK_HALL = (function () {
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, old); else old();
   }
   function click(a, v, id) {
-    var S = C.S(), top = false;
+    var S = C.S(), top = false, wasDel = st.del; st.del = false;
     if (a === "tab") { top = st.tab !== v; st.tab = v; }
     else if (a === "set") st.sheet = "set";
     else if (a === "close") { st.sheet = ""; st.sel = ""; }
@@ -136,12 +137,27 @@ window.MK_HALL = (function () {
     else if (a === "pl") st.sheet = "p:" + id;
     else if (a === "avTab") { st.avTab = v; C.render(); var g = document.getElementById("hlAvs"); if (g) g.scrollTop = 0; return; }
     else if (a === "avSel") st.sel = v;
+    else if (a === "avUp") return MK_PHOTO.choose(function (x) { st.sel = x; st.sheet = "av"; click("avUse"); });
+    else if (a === "avDel") {
+      var gone = st.sel || (S ? MK_AV.of(S.me) : MK_AV.mine());
+      if (!wasDel) st.del = true; else { MK_PHOTO.remove(gone); st.sel = ""; if (st.avTab !== "mine") st.avTab = "all"; C.toast("照片已刪除"); }
+    }
+    else if (a === "avReset") { st.sheet = ""; C.send({ t: "avReset", target: id }); }
     else if (a === "avRnd") {
       var used = S ? S.players.filter(function (p) { return p.id !== S.me; }).map(function (p) { return p.av; }) : [];
+      if (st.avTab === "mine") st.avTab = "all";
       st.sel = MK_AV.free(used.concat(st.sel || MK_AV.mine()), st.avTab === "all" ? null : MK_AV.groups.filter(function (x) { return x[0] === st.avTab; })[0][2]); C.render();
       var e = document.querySelector('.hl-avs [data-v="' + st.sel + '"]'); if (e) e.scrollIntoView({ block: "nearest" }); return;
     }
-    else if (a === "avUse") { if (st.sel) { if (S) C.send({ t: "avatar", av: st.sel }); MK_AV.mine(st.sel); } st.sheet = ""; st.sel = ""; }
+    else if (a === "avUse") {
+      var use = st.sel;
+      if (use) {
+        MK_AV.mine(use);
+        if (S && MK_AV.up(use)) C.sendPic(use, MK_PHOTO.data(use)).then(function () { C.send({ t: "avatar", av: use }); }, function (e) { C.toast(/逾時/.test(e.message) ? "網路太慢，照片沒有傳成功，請再試一次" : e.message); }); // 先把照片傳到房間，再換頭像
+        else if (S) C.send({ t: "avatar", av: use });
+      }
+      st.sheet = ""; st.sel = "";
+    }
     else if (a === "wish") { st.sheet = ""; C.send({ t: "settings", mode: v }); }
     else if (a === "invite") return invite(S);
     else if (a === "noInvite") noInvite();
