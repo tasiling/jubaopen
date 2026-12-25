@@ -2499,7 +2499,7 @@
     view: function (room, pid) {
       var ms = room.ms, self = this, card = ms.cards[pid] || [], cur = ms.cur ? songById(room, ms.cur.id) : null, rev = ms.step === "reveal" || room.status === "ended";
       var prog = {};
-      room.players.forEach(function (p) { var m = ms.marks[p.id] || {}; prog[p.id] = { marked: Object.keys(m).length, lines: self.lines(m), swaps: (ms.swaps || {})[p.id] || 0 }; });
+      room.players.forEach(function (p) { var m = ms.marks[p.id] || {}; prog[p.id] = { marked: Object.keys(m).length, lines: self.lines(m), swaps: (ms.swaps || {})[p.id] || 0, m: Object.keys(m).reduce(function (x, i) { return x | (1 << i); }, 0) }; }); // m：圈了哪幾格（畫小賓果卡用，不含歌名）
       var fr = (ms.fresh || {})[pid];
       return {
         kind: "bingo", step: ms.step, need: ms.need, ci: ms.ci, calls: ms.calls.length,
