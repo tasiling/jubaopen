@@ -935,21 +935,40 @@ function mkLrcText(rec) {
     return l && !/^(作詞|作曲|編曲|製作|監製|词|曲|编曲|制作|lyrics|composer|written)\s*[:：]/i.test(l);
   }).join("\n");
 }
+// 歌詞庫的規定（https://lrclib.net/docs.txt）：報上名字的程式一分鐘大約 90 次，沒報名字只有 45 次；一次查一個，中間隔 0.2～0.5 秒；
+// 回 429 就要等它說的秒數（Retry-After），不照做可能被暫時封鎖。所以這台裝置要查歌詞的，全部從 mkLrcGet 排成一列
+var mkLrcQ = { tail: Promise.resolve(), gap: 300, until: 0, hits: 0, slow: 0 }; // hits：被擋過幾次；slow：被擋之後一分鐘內，間隔拉長到一秒
+function mkLrcGet(url) {
+  function one(n) {
+    var left = mkLrcQ.until - Date.now();
+    if (left > 5000) return Promise.reject(new Error("HTTP 429")); // 要等很久：先算連不上，之後再查
+    return (left > 0 ? mkWait(left) : Promise.resolve()).then(function () {
+      return Promise.race([fetch(url, { headers: { "Lrclib-Client": "jubaopen/1.0 (https://jubaopen.joytrove.workers.dev)" } }), mkWait(LY.ms).then(function () { throw new Error("逾時"); })]);
+    }).then(function (r) {
+      if (r.status === 429) {
+        mkLrcQ.hits++; mkLrcQ.slow = Date.now() + 60000;
+        mkLrcQ.until = Date.now() + Math.max(1, Number(r.headers.get("retry-after")) || 2) * 1000 * (1.05 + Math.random() * 0.25);
+        if (n < 3) return one(n + 1);
+      }
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    });
+  }
+  var p = mkLrcQ.tail.then(function () { return one(0); });
+  mkLrcQ.tail = p.catch(function () {}).then(function () { return mkWait(Date.now() < mkLrcQ.slow ? Math.max(1000, mkLrcQ.gap) : mkLrcQ.gap); });
+  return p;
+}
 // 問歌詞庫一次：傳回對得上歌名和歌手的那一筆，沒有這首歌就是 null。連不上、被拒絕時丟出錯誤，和「沒有這首歌」分開
 function mkLrcAsk(url, want, who) {
-  return Promise.race([
-    fetch(url).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }),
-    mkWait(LY.ms).then(function () { throw new Error("逾時"); }),
-  ]).then(function (list) {
+  function near(s, list) { return list.some(function (w) { return w && (s.indexOf(w) >= 0 || w.indexOf(s) >= 0); }); }
+  return mkLrcGet(url).then(function (list) {
     return (Array.isArray(list) ? list : []).filter(function (r) {
-      if (!r || r.instrumental || !(r.plainLyrics || r.syncedLyrics)) return false;
-      var tn = mkLoose(r.trackName), an = mkLoose(r.artistName);
-      return want.some(function (w) { return w && (tn.indexOf(w) >= 0 || w.indexOf(tn) >= 0); }) && (!who || an.indexOf(who) >= 0 || who.indexOf(an) >= 0);
+      return r && !r.instrumental && (r.plainLyrics || r.syncedLyrics) && near(mkLoose(r.trackName), want) && (!who.some(Boolean) || near(mkLoose(r.artistName), who));
     })[0] || null;
   });
 }
-// 查歌詞的規矩：同時最多查 many 首，其他的排隊（一次全部送出去，後面的會等到逾時）；連不上的歌等一下再查，最多 tries 次
-var LY = { many: 4, tries: 3, rest: 2500, ms: 10000 };
+// 查歌詞的規矩：同時最多查 many 首，其他的排隊；連不上的歌等一下再查，最多 tries 次
+var LY = { many: 2, tries: 3, rest: 2500, ms: 10000 };
 MKHost.prototype.askLyrics = mkLrcAsk; // 伺服器版會換成請玩家的裝置幫忙查（server/room.js）
 // 查一首歌的歌詞。結果記在歌上：lyricsAll 歌詞；lyricsNo 歌詞庫沒有這首；lyricsBad 連不上幾次了
 MKHost.prototype.fetchLyrics = function (s) {
@@ -959,20 +978,25 @@ MKHost.prototype.fetchLyrics = function (s) {
   if (s.lyricsNo) return Promise.resolve(null);
   if (s.lyricsP && s.lyricsP.then) return s.lyricsP;
   if (s.lyricsAt > Date.now()) return Promise.resolve(null);
-  var self = this, cfg = window.MK_CONFIG || {}, base = cfg.lrclibBase || "https://lrclib.net";
-  var titles = [s.title].concat(s.alts || []), artist = s.artist.split(/[、&,]/)[0];
-  var want = titles.map(mkLoose), who = mkLoose(artist);
-  var urls = titles.map(function (t) { return base + "/api/search?track_name=" + encodeURIComponent(t) + "&artist_name=" + encodeURIComponent(artist); });
-  urls.push(base + "/api/search?q=" + encodeURIComponent(titles[0] + " " + artist));
-  var i = 0, err = 0;
+  var self = this, cfg = window.MK_CONFIG || {}, base = cfg.lrclibBase || "https://lrclib.net", zh = !s.cat || ["zh", "tw", "yue"].indexOf(s.cat) >= 0;
+  var titles = [s.title].concat(s.alts || []), artist = s.artist.split(/[、&,]/)[0], urls = [], want = [], who = [], i = 0, err = 0;
+  function add(t, a) {
+    var u = base + "/api/search?track_name=" + encodeURIComponent(t) + "&artist_name=" + encodeURIComponent(a);
+    if (urls.indexOf(u) < 0) { urls.push(u); want.push(mkLoose(t)); who.push(mkLoose(a)); }
+  }
   function next() {
     if (i >= urls.length) return Promise.resolve(null);
     return self.askLyrics(urls[i++], want, who).then(function (rec) { return rec || next(); }, function () { err++; return next(); });
   }
-  s.lyricsP = next().then(function (rec) {
+  // 華語歌有的用繁體收錄、有的用簡體：先查繁體，沒有再查簡體
+  s.lyricsP = (zh ? mkLoadCC() : Promise.resolve(null)).then(function (cc) {
+    titles.forEach(function (t) { add(t, artist); if (cc) add(cc.t2s(t), cc.t2s(artist)); });
+    if (urls.length === 1) urls.push(base + "/api/search?q=" + encodeURIComponent(titles[0] + " " + artist));
+    return next();
+  }).then(function (rec) {
     var txt = rec ? mkLrcText(rec) : "";
     if (!txt) return;
-    if (["zh", "tw", "yue"].indexOf(s.cat) < 0 && s.cat) { s.lyricsAll = txt; return; }
+    if (!zh) { s.lyricsAll = txt; return; }
     return mkLoadS2T().then(function (conv) { s.lyricsAll = conv ? conv(txt) : txt; });
   }).catch(function () { err++; }).then(function () {
     s.lyricsP = null;
@@ -992,7 +1016,7 @@ MKHost.prototype.pumpLyrics = function () {
   var self = this, q = this.lyWait || [], now = Date.now();
   this.lyBusy = this.lyBusy || 0; this.lyDown = this.lyDown || 0;
   // 連續好幾首都連不上：多半是整個歌詞庫不通，改成每兩秒試一首，通了再恢復
-  var down = this.lyDown >= LY.many, lanes = down ? (now >= this.lyNext ? 1 : 0) : LY.many;
+  var down = this.lyDown >= 4, lanes = down ? (now >= this.lyNext ? 1 : 0) : this.lyMany ? this.lyMany() : LY.many; // lyMany：伺服器版看有幾台裝置能幫忙
   function one(s) {
     var bad = s.lyricsBad || 0;
     self.lyBusy++;
@@ -1015,7 +1039,7 @@ function mkCheckSong(title, transcript, word) {
     var urls = [base + "/api/search?track_name=" + encodeURIComponent(title)], st = t2s(title);
     if (st !== title) urls.push(base + "/api/search?track_name=" + encodeURIComponent(st));
     urls.push(base + "/api/search?q=" + encodeURIComponent(title));
-    return Promise.all(urls.map(function (u) { return fetch(u).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }); })).then(function (lists) {
+    return Promise.all(urls.map(function (u) { return mkLrcGet(u).catch(function () { return []; }); })).then(function (lists) {
       var seen = {}, best = null, found = false, n = 0, want = mkLoose(s2t(title));
       var W = lyricTokens(word).join("|");
       lists.forEach(function (list) {
