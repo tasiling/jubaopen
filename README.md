@@ -150,6 +150,15 @@ AUDIT=size_audit.js python3 test/spacing.py 名稱 玩法   # 列出小於 13px 
 - **新增歌單的歌**（`data/bank.txt`、`data/extra.txt`）：不使用 GitHub Actions 跑程式，由幫忙加歌的人（Claude）順手查好。重建 docs 後執行 `node tools/find_previews.js --out found.json`，核對對到的是原唱原版（最後會印出每首對到的歌名、歌手、專輯；工具先查歌手自己的作品目錄，一般搜尋常漏掉原唱），再用 `--apply found.json` 存進 `data/previews.json`，然後再重建一次 docs。環境要能連 `itunes.apple.com`。沒查的歌遊戲也會自己查：房主的裝置開房時查，查到就存進資料庫的 `previews/`，之後大家共用；`data/previews.json` 有連結的歌以它為準。
 - 測試：`python3 test/lookup_test.py`、`python3 test/e2e_applephone.py`、`python3 test/e2e_artists.py`（測試站會模擬 iPhone 被轉走；`/_apple?mode=down` 模擬完全不通）。
 
+## 查歌詞（LRCLIB）
+
+- 歌詞填空、快問快答、歌卡比大小、唱歌和接唱的比對都要查歌詞（`src/host.js` 的 `fetchLyrics`）。歌詞只留在記憶體，不存檔。
+- 一次要查很多首的時候用 `queueLyrics` 排隊，同時最多四首。全部一起送出去，後面的會等到逾時。
+- 結果記在歌上，三種情況要分開：`lyricsAll` 有歌詞；`lyricsNo` 歌詞庫沒有這首，不再查；`lyricsBad` 連不上幾次了，最多查三次，新的一局重新算。連續四首都連不上時，改成每兩秒試一首。
+- 歌詞填空的備題在 `Room.modes.fill.stock`：手上隨時留著「剩下的題數＋8」首還能出的歌，沒有歌詞的、連不上的都不算，馬上換別首補上。每查完一首就重算一次。
+- 真的出不了題才提早結束，原因放在 `ms.why`，結算頁會顯示。
+- 測試：`python3 test/e2e_fill.py`（測試站的 `/_lrc` 可以調慢、讓一部分的歌沒有歌詞、讓連線失敗）。
+
 ## 電腦玩家的思考時間
 
 - 全部集中在 `src/engine.js` 的 `THINK` 表，要調快調慢只改這裡；各遊戲用 `room.think("board")` 這種方式取時間，計時器名稱要含 `bot`（例如 `p_bot`），畫面就會自動顯示「○○ 思考中」而不是倒數。

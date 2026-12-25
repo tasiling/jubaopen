@@ -1284,7 +1284,7 @@
     if (cheer && small === "獲勝") small = ""; // 牌子上已經寫了
     if (pod.length && byName) h += cheer && !small ? "" : '<div class="ov-w"><b>' + (wins.length > 3 ? wins.length + " 人" : esc(noBot(win))) + "</b> " + esc(small) + "</div>";
     else h += '<div class="big' + (win.length > 5 ? " long" : "") + '">' + esc(noBot(win)) + "</div>" + (small ? '<div class="small">' + esc(small) + "</div>" : "");
-    h += cheer;
+    h += cheer + (Q && Q.why ? '<div class="desc ov-why">' + esc(Q.why) + "</div>" : ""); // why：提早結束的原因
     if (rows.length) {
       if (!pod.length && wins.length) h += '<div class="ov-team hero">' + wins.slice(0, 6).map(function (id) { return '<span class="win">' + fc(id, "") + (rows.length === 1 ? '<b class="pv">' + rows[0].t + "</b>" : "") + "</span>"; }).join("") + "</div>";
       if (rows.length > 1 || !wins.length) h += '<div class="ranklist">' + (pod.length ? '<div class="pod p' + pod.length + '">' + pod.map(function (r, i) { return '<div class="pd-' + (i + 1) + " r" + Math.min(3, r.no) + '">' + fc(r.id, r.n) + "<b>" + esc(r.n) + '</b><span class="pv' + (String(r.t).length > 7 ? " lg" : "") + '">' + r.t + "</span>" + note(r) + "<em><u>" + r.no + "</u></em></div>"; }).join("") + "</div>" : "") +
@@ -1601,7 +1601,7 @@
   // ── 歌詞填空 ──
   function fillView(P) {
     var rev = P.step === "reveal" || S.status === "ended", h = "";
-    if (P.step === "loading") return px(vinyl("", true) + hd("正在準備歌詞…", "首次查詢歌詞需要幾秒鐘"), "gr");
+    if (P.step === "loading") return px(vinyl("", true) + hd(P.done ? "正在找第 " + (P.done + 1) + " 題的歌詞…" : "正在準備歌詞…", P.slow ? "歌詞資料庫回應比較慢，請再等一下" : "找到後會自動開始"), "gr");
     h += '<div class="head sg">〈' + esc(P.title) + "〉<small>" + esc(P.artist) + "</small></div>";
     if (P.prev) h += '<div class="lyric prev"><span class="lb">上一句</span>' + esc(P.prev) + "</div>";
     if (rev && P.line) {

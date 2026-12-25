@@ -7,6 +7,7 @@ const AUDIO = process.argv[4] || "/tmp/mk_preview.m4a";
 let root = null;
 const streams = new Set();
 let pushLast = 0, pushSeq = 0;
+const LRC = { slow: 0, lanes: 0, cap: 0, miss: 0, down: "", fail: 0, busy: 0, line: [], n: { server: 0, device: 0 }, peak: { server: 0, device: 0 }, now: { server: 0, device: 0 }, urls: {} };
 const stats = { writes: 0, reads: 0, streamsOpened: 0 };
 
 const parts = (p) => p.split("/").filter(Boolean);
@@ -187,9 +188,22 @@ Bun.serve({
       const KW = require("../src/kwbuild.js").WORDS;
       return json([{ id: 1, trackName: t, artistName: a, instrumental: false, plainLyrics: "作詞：某人\n" + t + "的第一句歌詞\n我們一起唱著" + KW.join("，") + "\n" + t + "的最後一句" }]);
     }
+    // 調整假歌詞庫的狀況：slow 每次查詢的毫秒數、lanes 伺服器同時能查幾個（其他的排隊，和 Cloudflare 一樣）、cap 伺服器總共能查幾次（超過就失敗）、miss 沒有歌詞的歌佔幾成、down 誰連不上（server、device、all）、fail 前幾次查詢失敗
+    if (u.pathname === "/_lrc") { Object.assign(LRC, { slow: 0, lanes: 0, cap: 0, miss: 0, down: "", fail: 0, busy: 0, line: [], n: { server: 0, device: 0 }, peak: { server: 0, device: 0 }, now: { server: 0, device: 0 }, urls: {} }, JSON.parse((await req.text()) || "{}")); return json({ ok: 1 }); }
+    if (u.pathname === "/_lrcstat") return json({ n: LRC.n, peak: LRC.peak, twice: Object.keys(LRC.urls).filter((k) => LRC.urls[k] > 1).length });
     if (u.pathname === "/lrclib/api/search") {
       const t = u.searchParams.get("track_name") || u.searchParams.get("q") || "";
       const a = u.searchParams.get("artist_name") || t;
+      const from = /Mozilla/.test(req.headers.get("user-agent") || "") ? "device" : "server"; // 伺服器送出的查詢沒有瀏覽器的名稱
+      LRC.n[from]++; LRC.now[from]++; LRC.peak[from] = Math.max(LRC.peak[from], LRC.now[from]); LRC.urls[u.search] = (LRC.urls[u.search] || 0) + 1;
+      try {
+        if (LRC.down === from || LRC.down === "all" || (LRC.cap && from === "server" && LRC.n.server > LRC.cap) || LRC.n.server + LRC.n.device <= LRC.fail) return new Response("no", { status: 500, headers: CORS });
+        if (LRC.lanes && from === "server") { if (LRC.busy >= LRC.lanes) await new Promise((ok) => LRC.line.push(ok)); LRC.busy++; }
+        if (LRC.slow) await Bun.sleep(LRC.slow);
+        if (LRC.lanes && from === "server") { LRC.busy--; const nx = LRC.line.shift(); if (nx) nx(); }
+      } finally { LRC.now[from]--; }
+      let h = 7; for (const c of (u.searchParams.get("track_name") ? t : t.split(" ")[0]).slice(0, 3)) h = (h * 31 + c.codePointAt(0)) % 1009;
+      if (LRC.miss && h % 10 < LRC.miss) return json([]);
       return json([{ id: 1, trackName: t, artistName: a, instrumental: false, plainLyrics: "作詞：某人\n" + t + "的第一句歌詞\n" + t + "的第二句歌詞" }]);
     }
     if (u.pathname.startsWith("/preview/")) {

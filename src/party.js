@@ -2155,7 +2155,8 @@
 
   // ═════════ 歌詞填空 ═════════
   // 從真正的歌詞挑一句挖掉幾個字，大家打出缺的字。只出華語和英文歌。10 秒後提示第一個字，最後 5 秒出現四個選項（分數減半，每人只能選一次，選錯仍可輸入）。
-  var FL = { answer: 25, hint: 10, opt: 20, wait: 1.5, maxWait: 30 };
+  // 歌詞邊玩邊查：手上隨時留著「剩下的題數＋spare」首還能出的歌，有的沒有歌詞就換別首補上
+  var FL = { answer: 25, hint: 10, opt: 20, wait: 1.5, maxWait: 30, spare: 8 };
   Room.modes.fill = {
     name: "歌詞填空", minPlayers: 1, needsSongs: true, songLists: ["cands"],
     start: function (room) {
@@ -2163,10 +2164,10 @@
       var cands = shuffle(room.songs.filter(function (s) { return s.cat === "zh" || s.cat === "en"; }));
       if (cands.length < 5) fail("歌詞填空只出華語和英文歌，請在房間設定中將語言選為華語或英文");
       ms.cands = cands.map(function (s) { return s.id; });
-      ms.want = 0;
-      this.wantMore(ms, 25);
+      cands.forEach(function (s) { s.lyricsBad = 0; s.lyricsAt = 0; }); // 上一局連不上的，這一局重新查
       ms.total = Math.max(5, Math.min(20, Number(room.settings.questions) || 10));
-      ms.done = 0; ms.used = {}; ms.waited = 0;
+      ms.want = 0; ms.done = 0; ms.used = {}; ms.waited = 0;
+      this.stock(room);
       room.players.forEach(function (p) { room.scores[p.id] = 0; });
       ms.step = "loading";
       room.addLog("歌詞填空開始。共 " + ms.total + " 題，正在準備歌詞…");
@@ -2174,7 +2175,18 @@
       room.setTimer(FL.wait * 1000, "p_wait");
     },
     later: function (room, kind, n) { var ms = room.ms; if (ms.done !== n || ms.step !== "answer") return; if (kind === "hint") ms.hint = true; if (kind === "opts" && ms.opts) ms.optOpen = true; },
-    wantMore: function (ms, n) { ms.want = Math.min(ms.cands.length, ms.want + n); ms.lyricWant = ms.cands.slice(0, ms.want); },
+    // 還能出題的歌：有歌詞，或正在查。查過沒有歌詞、連不上三次的不算。每查完一首歌，host.js 會再叫一次
+    stock: function (room) {
+      var ms = room.ms, need = ms.total - ms.done + FL.spare, live = [], byId = {};
+      room.songs.forEach(function (s) { byId[s.id] = s; });
+      for (var k = 0; k < ms.cands.length && (k < ms.want || live.length < need); k++) {
+        var s = byId[ms.cands[k]];
+        if (s && !ms.used[s.id] && (s.lyricsAll || !(s.lyricsNo || s.lyricsBad >= 3))) live.push(s.id);
+      }
+      ms.want = Math.max(ms.want, k);
+      ms.lyricWant = live;
+      return live.length;
+    },
     level: function (ms) { var r = ms.done / ms.total; return r < 0.3 ? 2 : r < 0.7 ? 3 : 4; },
     makeQ: function (s, level) {
       var lines = lyricLines(s), en = s.cat === "en", tn = norm(s.title), idxs = [];
@@ -2246,13 +2258,15 @@
         var s = songById(room, id);
         if (!s || !s.lyricsAll) continue;
         ms.used[id] = 1;
-        q = this.makeQ(s, level);
+        q = this.makeQ(s, level); // 沒有適合挖空的句子就換下一首
       }
       if (!q) {
-        var ready = ms.cands.slice(0, ms.want).filter(function (id) { return !ms.used[id]; }).length;
-        if (ready < 8) this.wantMore(ms, 20);
+        var left = this.stock(room), bad = room.songs.some(function (s) { return s.lyricsBad; });
         ms.waited += FL.wait;
-        if (ms.waited > FL.maxWait) return finish(room, ms.done ? "找不到更多歌詞，提早結束" : "找不到這些歌的歌詞，請更換主題後再試");
+        if (!left || ms.waited > FL.maxWait) {
+          ms.why = bad ? (ms.done ? "歌詞資料庫連不上，提早結束" : "歌詞資料庫連不上，請稍後再試") : ms.done ? "這些歌的歌詞都出完了，提早結束" : "找不到這些歌的歌詞，請更換主題後再試";
+          return finish(room, ms.why);
+        }
         ms.step = "loading";
         return room.setTimer(FL.wait * 1000, "p_wait");
       }
@@ -2262,6 +2276,7 @@
       room.qIdx = ms.done;
       ms.solved = {}; ms.tries = {}; ms.hint = false; ms.ansClip = null; ms.first = null;
       ms.opts = this.makeOpts(room, q); ms.optOpen = false; ms.optWrong = {};
+      this.stock(room);
       ms.openAt = room.now();
       ms.step = "answer";
       room.later(FL.hint * 1000, "hint", ms.done);
@@ -2316,7 +2331,7 @@
     view: function (room, pid) {
       var ms = room.ms, q = ms.q, rev = ms.step === "reveal" || room.status === "ended", s = q ? songById(room, q.sid) : null;
       return {
-        kind: "fill", step: ms.step, done: ms.done, total: ms.total,
+        kind: "fill", step: ms.step, done: ms.done, total: ms.total, slow: ms.step === "loading" && ms.waited > 9, why: room.status === "ended" ? ms.why || "" : "",
         title: s ? s.title : "", artist: s ? s.artist : "", prev: q ? q.prev : "", shown: q && ms.step !== "loading" ? q.shown : "", n: q ? q.n : 0, en: q ? q.en : false,
         hint: q && (ms.hint || rev) ? Array.from(q.answer)[0] : null,
         answer: rev && q ? q.answer : null, line: rev && q ? q.line : null,
