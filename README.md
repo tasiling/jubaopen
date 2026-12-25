@@ -88,6 +88,7 @@ RULES=/tmp/rules/node_modules/targaryen bun test/fakefb.js 8800 /tmp/mk2dist &  
 
 - `server/index.js`：入口、次數限制；`server/room.js`：一間房一個裁判（Durable Object）；`server/library.js`：歌曲資料；`server/auth.js`：曲庫管理員；`src/wsnet.js`：玩家頁的連線。
 - 玩家代號由裝置鑰匙的雜湊算出來，不用登入。身分和時間都由伺服器填。
+- 玩家上傳的頭像（`server/photo.js`、`server/room.js` 的 `takePic`）：進房間或換頭像時才傳來，只收 240×240 的 WebP／JPEG、24 KB 以內，代號要和內容的雜湊對得上。照片跟著房間存，換掉、離開、房間刪除時一起刪。網址是 `/hall/av/u/<房號>/<代號>`，要同時知道房號和代號才拿得到。房主可以把別人的照片換成內建頭像（`avReset`）。測試：`node test/server.test.mjs`、`python3 test/e2e_photo.py`
 - 沒有人動作的房間會休息，不佔額度；六小時沒人回來就整間刪掉。
 - 查歌詞由房裡的裝置輪流幫忙（`server/room.js` 的 `lyrics`、`src/wsnet.js` 的 `find`）：Cloudflare 免費方案每次執行最多對外查 50 次，歌詞填空一局就可能用完。裝置連不上才由伺服器自己查，伺服器也查不到就再找一台裝置。只請連線時報上 `ly: 1` 的網頁（舊版網頁不會查歌詞）。
 - 曲庫管理員：把 Firebase 的使用者 UID 填進 `server/wrangler.jsonc` 的 `ADMIN_UID`。
