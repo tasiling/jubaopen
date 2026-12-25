@@ -1,7 +1,7 @@
 // One presentation queue per room/game. No client acknowledgement gates the host.
 var MK_END_UI = (function () {
   let key, seen = 0, timer, busy = false, latest, finish, current;
-  const TABLE = /^(mj|big2|sevens|fishing|chinese|holdem|blackjack|tenhalf)/;
+  const TABLE = /^(mj|big2|sevens|fishing|chinese|holdem|blackjack|tenhalf|dice|liarbar)/;
   const byId = id => document.getElementById(id);
   function node(tag, text, cls) {
     const el = document.createElement(tag);

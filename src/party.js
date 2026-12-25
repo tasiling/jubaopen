@@ -1082,7 +1082,7 @@
   // ═════════ 吹牛骰 ═════════
   // 台灣常見玩法：每人五顆骰子只看得到自己的；輪流喊「幾個幾」，一點可以當任何點數（有人喊過一點就不算萬用）
   // 下一位要喊得更大，或是「開」。開了之後數全場的骰子，不足就是喊的人輸，夠了就是開的人輸；輸的人少一顆骰子
-  var DICE = { turn: 40, reveal: 7 };
+  var DICE = { turn: 40, reveal: function (n) { return 4.8 + 0.5 * n; } }; // reveal：一家一家掀開骰盅數，人多就久一點（畫面的時間軸在 src/bar/view.js）
   Room.modes.dice = {
     name: "吹牛骰", minPlayers: 2, needsSongs: false,
     start: function (room) {
@@ -1156,12 +1156,11 @@
       room.scores[loser] = ms.count[loser];
       ms.result = { opener: pid, bid: b, count: cnt, wild: wild, loser: loser };
       ms.step = "reveal";
-      room.addLog(name(room, pid) + " 開了「" + b.qty + " 個 " + b.face + "」：場上有 " + cnt + " 個" + (wild ? "（含萬用的一點）" : "") + "，" + name(room, loser) + " 失去 1 顆骰子");
-      if (ms.count[loser] === 0) { ms.out.push(loser); room.addLog(name(room, loser) + " 的骰子已用完，出局"); }
+      room.addLog(name(room, pid) + " 開了「" + b.qty + " 個 " + b.face + "」");
+      ms.logs = ["場上有 " + cnt + " 個 " + b.face + (wild ? "（含萬用的一點）" : "") + "，" + name(room, loser) + " 失去 1 顆骰子"]; // 數完才寫進對局紀錄，不要先講出答案
+      if (ms.count[loser] === 0) { ms.out.push(loser); ms.logs.push(name(room, loser) + " 的骰子已用完，出局"); }
       ms.starter = ms.count[loser] > 0 ? loser : this.next(ms, loser);
-      var alive = this.alive(ms);
-      if (alive.length <= 1) { room.clearTimer(); return finish(room, name(room, alive[0]) + " 留到最後，獲勝"); }
-      room.setTimer(DICE.reveal * 1000, "p_next");
+      room.setTimer(DICE.reveal(Object.keys(ms.dice).length) * 1000, "p_next");
     },
     timer: function (room, kind) {
       var ms = room.ms;
@@ -1174,7 +1173,13 @@
         ms.turn = this.next(ms, ms.turn);
         return room.setTimer(DICE.turn * 1000, "p_turn");
       }
-      if (kind === "p_next" && ms.step === "reveal") return this.newRound(room);
+      if (kind === "p_next" && ms.step === "reveal") {
+        (ms.logs || []).forEach(function (t) { room.addLog(t); });
+        ms.logs = [];
+        var alive = this.alive(ms);
+        if (alive.length <= 1) return finish(room, name(room, alive[0]) + " 留到最後，獲勝");
+        return this.newRound(room);
+      }
     },
     view: function (room, pid) {
       var ms = room.ms, rev = ms.step === "reveal" || room.status === "ended";
@@ -1184,7 +1189,7 @@
         kind: "dice", step: ms.step, round: ms.round, turn: ms.turn, bid: ms.bid, history: ms.history,
         myDice: ms.dice[pid] || [], counts: counts, total: this.total(ms), minQty: this.minQty(room),
         wild: !ms.onesCalled, allDice: rev ? ms.dice : null, result: rev ? ms.result : null, order: ms.order,
-        progress: "第 " + ms.round + " 輪・場上 " + this.total(ms) + " 顆",
+        progress: "第 " + ms.round + " 輪",
       };
     },
   };
@@ -2519,7 +2524,7 @@
   // 輪到你：蓋牌出 1～3 張（宣稱都是桌牌），或對上一個人喊「騙子」。翻開後有假話→說謊的人開槍；全是真話→喊的人開槍。
   // 每人一把六發的槍、只有一發子彈（位置隨機），扣過的次數會累積。中彈出局，最後活下來的人贏。
   // 惡魔牌（選項）：每種牌有一張惡魔牌，當它是桌牌那種時只能單獨出；被翻出來時，除了出牌的人，喊騙子的人和其他還有牌的人都要開槍。
-  var LB = { turn: 30, reveal: 4, shot: 4.5, hand: 5 };
+  var LB = { turn: 30, reveal: 4.6, shot: function (n) { return 4.4 + 0.6 * (n - 1); }, hand: 5 }; // 畫面的時間軸在 src/bar/view.js
   var LB_NAME = { K: "K", Q: "Q", A: "A", J: "鬼牌" };
   Room.modes.liarbar = {
     name: "騙子酒吧", minPlayers: 2, needsSongs: false,
@@ -2532,7 +2537,7 @@
       ms.devilOn = room.settings.liarDevil === "on";
       ms.round = 0; ms.deaths = 0; ms.shotSeq = 0;
       room.addLog("騙子酒吧開始。每位玩家持有一把六發的槍，其中只有一發子彈" + (ms.devilOn ? "（有惡魔牌）" : ""));
-      bannerOf(room, "騙子酒吧", "蓋牌宣稱或揭穿謊言；說謊被抓到或抓錯人的玩家須對自己開槍。");
+      bannerOf(room, "騙子酒吧", "蓋牌宣稱或揭穿謊言；說謊被抓到或抓錯人的玩家須扣一次扳機。");
       this.newRound(room, ms.order[0]);
     },
     newRound: function (room, starter) {
@@ -2599,11 +2604,14 @@
       else shooters = [lie ? acc : pid];
       ms.rev = { by: pid, acc: acc, cards: ms.last.cards, lie: lie, devil: devil, shooters: shooters };
       ms.step = "reveal";
-      room.addLog(name(room, pid) + "：「騙子！」翻開 " + name(room, acc) + " 的牌：" + ms.last.cards.map(function (c) { return self.isDevil(ms, c) ? "惡魔牌" : LB_NAME[c.t]; }).join("、") + "，" + (devil ? "是惡魔牌！" : lie ? name(room, acc) + " 說謊" : name(room, acc) + " 說的是真話"));
+      room.addLog(name(room, pid) + " 對 " + name(room, acc) + " 喊：「騙子！」");
+      ms.logs = [name(room, acc) + " 的牌是 " + ms.last.cards.map(function (c) { return self.isDevil(ms, c) ? "惡魔牌" : LB_NAME[c.t]; }).join("、") + "，" + (devil ? "是惡魔牌！" : lie ? name(room, acc) + " 說謊" : name(room, acc) + " 說的是真話")];
       room.setTimer(LB.reveal * 1000, "p_shoot");
     },
     shoot: function (room) {
-      var ms = room.ms, self = this;
+      var ms = room.ms;
+      (ms.logs || []).forEach(function (t) { room.addLog(t); });
+      ms.logs = [];
       ms.shotSeq++;
       ms.shots = ms.rev.shooters.map(function (id) {
         var g = ms.gun[id], dead = g.pulls === g.bullet;
@@ -2613,17 +2621,12 @@
           ms.deaths++;
           room.scores[id] = ms.deaths;
         }
-        room.addLog("🔫 " + name(room, id) + " 扣下扳機（第 " + g.pulls + " 發）…" + (dead ? "砰！出局" : "喀，空包彈"));
+        ms.logs.push("🔫 " + name(room, id) + " 扣下扳機（第 " + g.pulls + " 發）…" + (dead ? "砰！出局" : "喀，空包彈"));
         return { pid: id, n: g.pulls, dead: dead };
       });
       ms.step = "shot";
-      if (ms.alive.length <= 1) {
-        var w = ms.alive[0];
-        if (w) room.scores[w] = ms.order.length;
-        room.clearTimer();
-        return finish(room, w ? name(room, w) + " 是最後存活的玩家，獲勝" : "所有玩家皆已倒下，無人獲勝");
-      }
-      room.setTimer(LB.shot * 1000, "p_next");
+      if (ms.alive.length === 1) room.scores[ms.alive[0]] = ms.order.length;
+      room.setTimer(LB.shot(ms.shots.length) * 1000, "p_next");
     },
     timer: function (room, kind) {
       var ms = room.ms;
@@ -2636,6 +2639,9 @@
       }
       if (kind === "p_shoot" && ms.step === "reveal") return this.shoot(room);
       if (kind === "p_next" && ms.step === "shot") {
+        (ms.logs || []).forEach(function (t) { room.addLog(t); });
+        ms.logs = [];
+        if (ms.alive.length <= 1) return finish(room, ms.alive.length ? name(room, ms.alive[0]) + " 是最後存活的玩家，獲勝" : "所有玩家皆已倒下，無人獲勝");
         // 下一輪從被抓到說謊的人開始；不然就從他的下一位（還活著的）開始
         var rv = ms.rev, start = rv.acc;
         if (!(rv.lie && ms.alive.indexOf(start) >= 0)) {
