@@ -61,6 +61,8 @@ with sync_playwright() as pw:
     def put(a, nm, marks, cell, js=""):
         a.evaluate("""([nm, marks, cell, js]) => MK_TEST_ROOM((r, M) => { const ms = r.ms, me = r.players.find((p) => p.name === nm).id; ms.marks[me] = {}; marks.forEach((i) => { ms.marks[me][i] = true; }); r.scores[me] = M.bingo.lines(ms.marks[me]) * 100 + marks.length; ms.locks[me] = {};
           const c = ms.cards[me][cell]; ms.calls = ms.calls.filter((x) => x !== c); ms.calls.splice(ms.ci, 0, c); ms.cur = { id: c, clip: null }; ms.step = 'listen'; ms.swapped = null; new Function('r', 'ms', 'me', js)(r, ms, me); r.clearTimer(); r.setTimer(9e5, 'x'); })""", [nm, marks, cell, js]); time.sleep(.5)
+    def play_out(a):  # 歌播完 → 公布歌名 → 結束
+        a.evaluate("() => MK_TEST_ROOM(r => r.setTimer(30, 'p_call'))"); ok = wait_for(lambda: "剛剛是" in a.inner_text(".stage .head") and a.evaluate("MK_UI.S().status") == "playing"); a.wait_for_timeout(300); a.evaluate("() => MK_TEST_ROOM(r => r.setTimer(30, 'p_next'))"); return ok
     hideToast = "() => { const t = document.getElementById('toast'); if (t) t.style.display = 'none'; }"
     def look(p, nm, n, sizes=PHONE + DESK):
         for w, h in sizes:
@@ -99,6 +101,10 @@ with sync_playwright() as pw:
     a.locator(".bingo-cell").nth(15).click()
     check(wait_for(lambda: a.locator(".bingo-cell.win").count() == 7 and a.locator("svg.bl").count() == 1 and a.locator(".overlay:has(.ov-in)").count() == 0), "贏的那一格圈起來、斜線連起來，還沒跳到結算")
     if SHOTS: a.wait_for_timeout(250); a.screenshot(path=SHOTS + "/賓果_光束.png")
+    check(wait_for(lambda: a.locator(".bgx-sign").count() == 1 and "播完就公布結果" in a.inner_text(".bgx-sign") and "bgw-bingo" in a.locator(".bgx-sign img").get_attribute("src")) and a.evaluate("MK_UI.S().status") == "playing", "歌還在播：自己看到大字「賓果」，遊戲還沒結束")
+    if SHOTS: a.wait_for_timeout(350); a.screenshot(path=SHOTS + "/賓果_歌還在播.png")
+    check("賓果！" in b.inner_text(".stage .head") and "還可以繼續圈選" in b.inner_text(".stage .desc"), "其他人看到誰賓果，還可以繼續圈選")
+    look(a, "賓果歌還在播", 4, [(375, 667), (390, 844), (1280, 800)]); check(play_out(a), "歌播完先公布歌名")
     check(wait_for(lambda: all(p.locator(".bgx-fin").count() == 1 and p.evaluate("document.querySelector('.bgx-fin .sg').naturalWidth") > 0 and "全零" in p.inner_text(".bgx-fin") and "連成 2 條線" in p.inner_text(".bgx-fin") for p in ps)), "每個人都看到「賓果」、誰贏、連成幾條線")
     check(a.locator("#egBanner").count() == 0, "不會再疊一張「本局結束」")
     if SHOTS: a.wait_for_timeout(1900); a.screenshot(path=SHOTS + "/賓果_電腦.png"); b.screenshot(path=SHOTS + "/賓果_別人.png")
@@ -117,14 +123,14 @@ with sync_playwright() as pw:
     for p in ps: p.evaluate("window.MK_BGLOG = []")
     a.locator(".bingo-cell").nth(0).click(); check(wait_for(lambda: a.locator(".bgx-beam").count() == 2), "一格同時完成兩條線：兩道光束")
     check(wait_for(lambda: a.locator(".bgx-sign").count() == 1 and "已圈 7 / 16 格" in a.inner_text(".bgx-sign")), "大字下面寫已圈 7 / 16 格"); wait_for(lambda: a.locator("#bgFx > *").count() == 0, 5000)
-    put(a, "全零", list(range(15)), 15); wait_for(lambda: a.locator("#bgFx > *").count() == 0, 9000); look(a, "快圈滿", 8, [(375, 812), (1280, 800)]); a.locator(".bingo-cell").nth(15).click()
+    put(a, "全零", list(range(15)), 15); wait_for(lambda: a.locator("#bgFx > *").count() == 0, 9000); look(a, "快圈滿", 8, [(375, 812), (1280, 800)]); a.locator(".bingo-cell").nth(15).click(); a.wait_for_timeout(700); play_out(a)
     check(wait_for(lambda: b.locator(".bgx-fin").count() == 1 and "整張卡圈滿" in b.inner_text(".bgx-fin")), "整張圈滿：收尾寫「整張卡圈滿」")
     check(wait_for(lambda: a.locator(".overlay:has(.ov-in)").count() == 1) and "10 條線" in a.inner_text(".overlay:has(.ov-in)"), "結算寫 10 條線")
     for p in ps: p.context.close()
 
     # ── 手機、減少動態效果 ──
     ps = start(("全零", "弟弟"), 1); a, b = ps; a.set_viewport_size({"width": 390, "height": 844}); b.context.close()
-    put(a, "全零", [3, 6, 9], 12); a.locator(".bingo-cell").nth(12).click(); check(wait_for(lambda: a.locator(".bgx-fin").count() == 1), "手機：連成一條就賓果")
+    put(a, "全零", [3, 6, 9], 12); a.locator(".bingo-cell").nth(12).click(); a.wait_for_timeout(700); play_out(a); check(wait_for(lambda: a.locator(".bgx-fin").count() == 1), "手機：連成一條就賓果")
     a.wait_for_timeout(2600); r = a.evaluate("() => { const k = document.querySelector('.bgx-fin .in').getBoundingClientRect(); return [k.left >= 0, k.right <= innerWidth, k.top >= 0, k.bottom <= innerHeight]; }"); check(all(r), "手機：「賓果」整塊都在畫面裡", r)
     if SHOTS: a.screenshot(path=SHOTS + "/賓果_手機.png")
     a.context.close()

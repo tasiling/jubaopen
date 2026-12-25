@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-SVCv4USVmca5WQLluxjBMVNO83pQlqUcfPgF2jMYZsE=' 'sha256-dGfQdRNCZJ17VuoxUFOVjN/t75IdT7loz+dnQ1Sdc1w=' 'sha256-kj6zldmKJlPZ1AW+kFDPFDChKnuT2+0T7WdUlHw1c14=' 'sha256-hNipRQWt5mMM3JA0Moh9dVgxY76d0afOBRmBFo45FFY=' 'sha256-CnChHxA1LdPQ71Xk9VUPcO40cSridzEBvkq48roOEQo=' https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/ https://itunes.apple.com https://api.deezer.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: https://lrclib.net https://itunes.apple.com https://*.itunes.apple.com https://*.mzstatic.com https://*.dzcdn.net https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://music-kill-default-rtdb.asia-southeast1.firebasedatabase.app; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-SVCv4USVmca5WQLluxjBMVNO83pQlqUcfPgF2jMYZsE=' 'sha256-dGfQdRNCZJ17VuoxUFOVjN/t75IdT7loz+dnQ1Sdc1w=' 'sha256-kj6zldmKJlPZ1AW+kFDPFDChKnuT2+0T7WdUlHw1c14=' 'sha256-lFCjL8Ab11OnCZGC4UUVifSnu3040U1MU/9F0GNEp5g=' 'sha256-N/8NPkKMzC2OynEMQUVp1NfJYv6ZgC7yxST67KwnxFw=' https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/ https://itunes.apple.com https://api.deezer.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: https://lrclib.net https://itunes.apple.com https://*.itunes.apple.com https://*.mzstatic.com https://*.dzcdn.net https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://music-kill-default-rtdb.asia-southeast1.firebasedatabase.app; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>娛樂聚寶盆</title>
@@ -969,7 +969,7 @@ html.nx-on .nx .uno-seats s { display: none; }
 html.nx-on .bg-gap { height: 24px; }
 html.nx-on .bg-under { display: contents; }
 html.nx-on .nx-log > .px { display: none; }
-html.nx-on .k-bingo .head { font-size: 19px; }
+html.nx-on .k-bingo .head { font-size: clamp(15px, 4.6vw, 19px); }
 html.nx-on .bg-sound { min-height: 42px; display: flex; justify-content: center; }
 html.nx-on .bg-item { display: flex; align-items: center; gap: 12px; text-align: left; }
 html.nx-on .bg-it { flex: 1; }
@@ -1366,7 +1366,7 @@ html.nx-on .nx .rtable dd { font-size: 16px; color: #f1e6cd; }
 html.nx-on .nx .overlay { position: fixed; z-index: 29; inset: calc(40px + env(safe-area-inset-top)) 0 0; display: block; padding: 0; overflow-y: auto; background: radial-gradient(46% 20% at 12% 0, rgba(255,214,130,.2), transparent), radial-gradient(46% 20% at 88% 0, rgba(255,214,130,.2), transparent), radial-gradient(120% 60% at 50% 34%, #0f4a4c, #062b2e 52%, #03181a); text-align: center; }
 html.nx-on .ov-in { --pw: min((100vw - 32px) / 3, 18.5dvh, 176px); min-height: 100%; display: flex; flex-direction: column; align-items: stretch; max-width: 560px; margin: 0 auto; padding: 34px 16px calc(20px + env(safe-area-inset-bottom)); }
 html.nx-on .ov-t { display: flex; align-items: center; justify-content: center; gap: 14px; }
-html.nx-on .ov-t b { font: 900 clamp(38px, 11.6vw, 52px) / 1.25 var(--serif); letter-spacing: .06em; margin-right: -.06em; }
+html.nx-on .ov-t b { white-space: nowrap; font: 900 clamp(34px, 11.6vw, 52px) / 1.25 var(--serif); letter-spacing: .06em; margin-right: -.06em; }
 html.nx-on .ov-t i { flex: 0 1 62px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, transparent, #ffd98a); }
 html.nx-on .ov-t i:last-child { transform: scaleX(-1); }
 html.nx-on .ov-w { margin-top: 2px; font-size: 20px; font-weight: 700; line-height: 1.5; color: #f1e6cd; overflow-wrap: anywhere; }
@@ -1547,6 +1547,9 @@ html.nx-on .bg-mini.big line { stroke-width: 1.9; stroke-dasharray: 1; animation
 html.nx-on .bgx-fin .wn { display: flex; align-items: center; gap: 15px; max-width: 88vw; padding: 9px 26px 9px 11px; border-radius: 99px; background: linear-gradient(180deg, #a62319, #5e0d0e); box-shadow: inset 0 0 0 2px #ffd884, 0 10px 26px rgba(0,0,0,.5); animation: mkUpBg .36s calc(var(--w) + 1.25s) ease-out both; --fs: 62px; }
 html.nx-on #bgFx .wn p b { font-size: 24px; }
 html.nx-on #bgFx .wn p span { font-size: 19px; }
+html.nx-on .bgx-fin .wn.two { --fs: 54px; }
+html.nx-on .bgx-fin .wn.two .fc + .fc { margin-left: -29px; }
+html.nx-on #bgFx .wn.two p span { font-size: 17px; }
 html.nx-on .bgx-fin .cf { place-self: stretch; position: relative; overflow: hidden; }
 html.nx-on .bgx-fin .cf i { position: absolute; top: -24px; width: 9px; height: 15px; border-radius: 2px; background: var(--c); animation: bgCf 2.2s calc(var(--w) + var(--d)) cubic-bezier(.3,.5,.6,1) both; }
 @keyframes bgCf { from { opacity: 0; } 6% { opacity: 1; } to { opacity: .9; transform: translate(var(--x), calc(100vh + 40px)) rotate(var(--r)); } }
@@ -2336,7 +2339,7 @@ body.eg-active #mkTurn { --mk-turn-offset: 38px; }
 </style>
 <script>window.MK_ASSETS={"clues": ["clues/art/axe.svg?v=ed647017", "clues/art/back-case.svg?v=ed647017", "clues/art/back-informant.svg?v=ed647017", "clues/art/bow.svg?v=ed647017", "clues/art/butcher.svg?v=ed647017", "clues/art/candelabrum.svg?v=ed647017", "clues/art/captain.svg?v=ed647017", "clues/art/cellar.svg?v=ed647017", "clues/art/cemetery.svg?v=ed647017", "clues/art/countess.svg?v=ed647017", "clues/art/crossbow.svg?v=ed647017", "clues/art/dagger.svg?v=ed647017", "clues/art/dart.svg?v=ed647017", "clues/art/doctor.svg?v=ed647017", "clues/art/gardener.svg?v=ed647017", "clues/art/harbor.svg?v=ed647017", "clues/art/housekeeper.svg?v=ed647017", "clues/art/library.svg?v=ed647017", "clues/art/maid.svg?v=ed647017", "clues/art/market.svg?v=ed647017", "clues/art/museum.svg?v=ed647017", "clues/art/nurse.svg?v=ed647017", "clues/art/officer.svg?v=ed647017", "clues/art/park.svg?v=ed647017", "clues/art/revolver.svg?v=ed647017", "clues/art/rifle.svg?v=ed647017", "clues/art/rope.svg?v=ed647017", "clues/art/singer.svg?v=ed647017", "clues/art/station.svg?v=ed647017", "clues/art/sword.svg?v=ed647017", "clues/art/tavern.svg?v=ed647017", "clues/art/theater.svg?v=ed647017", "clues/fonts/sans-400.woff?v=ed647017", "clues/fonts/sans-700.woff?v=ed647017", "clues/fonts/serif-700.woff?v=ed647017", "clues/fonts/serif-900.woff?v=ed647017"], "quacks": ["quacks/img/bag.webp?v=195c25de", "quacks/img/banner-blue.webp?v=195c25de", "quacks/img/banner-red.webp?v=195c25de", "quacks/img/book.webp?v=195c25de", "quacks/img/boom.webp?v=195c25de", "quacks/img/candle.webp?v=195c25de", "quacks/img/cap.svg?v=195c25de", "quacks/img/cherry.webp?v=195c25de", "quacks/img/chip-b.webp?v=195c25de", "quacks/img/chip-g.webp?v=195c25de", "quacks/img/chip-k.webp?v=195c25de", "quacks/img/chip-o.webp?v=195c25de", "quacks/img/chip-p.webp?v=195c25de", "quacks/img/chip-r.webp?v=195c25de", "quacks/img/chip-w.webp?v=195c25de", "quacks/img/chip-y.webp?v=195c25de", "quacks/img/clover.webp?v=195c25de", "quacks/img/coins.webp?v=195c25de", "quacks/img/corner.webp?v=195c25de", "quacks/img/dragon-fire.webp?v=195c25de", "quacks/img/dragon.webp?v=195c25de", "quacks/img/eye.webp?v=195c25de", "quacks/img/flame.webp?v=195c25de", "quacks/img/flask-empty.webp?v=195c25de", "quacks/img/flask.webp?v=195c25de", "quacks/img/fleur.webp?v=195c25de", "quacks/img/flourish.webp?v=195c25de", "quacks/img/flourish2.webp?v=195c25de", "quacks/img/grass.webp?v=195c25de", "quacks/img/hand.webp?v=195c25de", "quacks/img/intro.webp?v=195c25de", "quacks/img/margin-r.webp?v=195c25de", "quacks/img/margin-rb.webp?v=195c25de", "quacks/img/margin.webp?v=195c25de", "quacks/img/orn-l.webp?v=195c25de", "quacks/img/orn-r.webp?v=195c25de", "quacks/img/paper.webp?v=195c25de", "quacks/img/portraits/badger.webp?v=195c25de", "quacks/img/portraits/cat.webp?v=195c25de", "quacks/img/portraits/fox.webp?v=195c25de", "quacks/img/portraits/hare.webp?v=195c25de", "quacks/img/portraits/hedgehog.webp?v=195c25de", "quacks/img/portraits/owl.webp?v=195c25de", "quacks/img/pot.webp?v=195c25de", "quacks/img/ring.webp?v=195c25de", "quacks/img/rope.webp?v=195c25de", "quacks/img/ruby.webp?v=195c25de", "quacks/img/rule.webp?v=195c25de", "quacks/img/smoke.webp?v=195c25de", "quacks/img/spark.webp?v=195c25de", "quacks/img/sprig.webp?v=195c25de", "quacks/img/sprig2.webp?v=195c25de", "quacks/img/star.webp?v=195c25de", "quacks/img/stem.webp?v=195c25de", "quacks/img/vbar.webp?v=195c25de", "quacks/img/vine.webp?v=195c25de", "quacks/img/win.webp?v=195c25de", "quacks/fonts/num-700.woff?v=195c25de", "quacks/fonts/num-700i.woff?v=195c25de", "quacks/fonts/serif-600.woff?v=195c25de", "quacks/fonts/serif-700.woff?v=195c25de"], "splendor": ["splendor/img/card-back.webp?v=1348cd47", "splendor/img/crown.webp?v=1348cd47", "splendor/img/gem-g.webp?v=1348cd47", "splendor/img/gem-k.webp?v=1348cd47", "splendor/img/gem-r.webp?v=1348cd47", "splendor/img/gem-u.webp?v=1348cd47", "splendor/img/gem-w.webp?v=1348cd47", "splendor/img/gem-y.webp?v=1348cd47", "splendor/img/leaf-corner.webp?v=1348cd47", "splendor/img/merchant-0.webp?v=1348cd47", "splendor/img/merchant-1.webp?v=1348cd47", "splendor/img/merchant-2.webp?v=1348cd47", "splendor/img/merchant-3.webp?v=1348cd47", "splendor/img/noble-0.webp?v=1348cd47", "splendor/img/noble-1.webp?v=1348cd47", "splendor/img/noble-2.webp?v=1348cd47", "splendor/img/noble-3.webp?v=1348cd47", "splendor/img/noble-4.webp?v=1348cd47", "splendor/img/noble-5.webp?v=1348cd47", "splendor/img/noble-6.webp?v=1348cd47", "splendor/img/noble-7.webp?v=1348cd47", "splendor/img/noble-8.webp?v=1348cd47", "splendor/img/noble-9.webp?v=1348cd47", "splendor/img/player-0.webp?v=1348cd47", "splendor/img/player-1.webp?v=1348cd47", "splendor/img/player-2.webp?v=1348cd47", "splendor/img/player-3.webp?v=1348cd47", "splendor/img/player-4.webp?v=1348cd47", "splendor/img/player-5.webp?v=1348cd47", "splendor/img/player-6.webp?v=1348cd47", "splendor/img/player-7.webp?v=1348cd47", "splendor/img/scene-1-1.webp?v=1348cd47", "splendor/img/scene-1-2.webp?v=1348cd47", "splendor/img/scene-1-3.webp?v=1348cd47", "splendor/img/scene-1-4.webp?v=1348cd47", "splendor/img/scene-2-1.webp?v=1348cd47", "splendor/img/scene-2-2.webp?v=1348cd47", "splendor/img/scene-2-3.webp?v=1348cd47", "splendor/img/scene-2-4.webp?v=1348cd47", "splendor/img/scene-3-1.webp?v=1348cd47", "splendor/img/scene-3-2.webp?v=1348cd47", "splendor/img/scene-3-3.webp?v=1348cd47", "splendor/img/scene-3-4.webp?v=1348cd47", "splendor/fonts/serif-600.woff2?v=1348cd47", "splendor/fonts/serif-700.woff2?v=1348cd47"], "letter": ["letter/img/assassin-s.webp?v=ab2b48c2", "letter/img/assassin.webp?v=ab2b48c2", "letter/img/baron-s.webp?v=ab2b48c2", "letter/img/baron.webp?v=ab2b48c2", "letter/img/baroness-s.webp?v=ab2b48c2", "letter/img/baroness.webp?v=ab2b48c2", "letter/img/bishop-s.webp?v=ab2b48c2", "letter/img/bishop.webp?v=ab2b48c2", "letter/img/cardinal-s.webp?v=ab2b48c2", "letter/img/cardinal.webp?v=ab2b48c2", "letter/img/constable-s.webp?v=ab2b48c2", "letter/img/constable.webp?v=ab2b48c2", "letter/img/count-s.webp?v=ab2b48c2", "letter/img/count.webp?v=ab2b48c2", "letter/img/countess-s.webp?v=ab2b48c2", "letter/img/countess.webp?v=ab2b48c2", "letter/img/dowager-s.webp?v=ab2b48c2", "letter/img/dowager.webp?v=ab2b48c2", "letter/img/envelope.webp?v=ab2b48c2", "letter/img/envpink-back.webp?v=ab2b48c2", "letter/img/envpink-front.webp?v=ab2b48c2", "letter/img/garden.webp?v=ab2b48c2", "letter/img/guard-s.webp?v=ab2b48c2", "letter/img/guard.webp?v=ab2b48c2", "letter/img/guard2-s.webp?v=ab2b48c2", "letter/img/guard2.webp?v=ab2b48c2", "letter/img/jester-s.webp?v=ab2b48c2", "letter/img/jester.webp?v=ab2b48c2", "letter/img/king-s.webp?v=ab2b48c2", "letter/img/king.webp?v=ab2b48c2", "letter/img/maid-s.webp?v=ab2b48c2", "letter/img/maid.webp?v=ab2b48c2", "letter/img/priest-s.webp?v=ab2b48c2", "letter/img/priest.webp?v=ab2b48c2", "letter/img/prince-s.webp?v=ab2b48c2", "letter/img/prince.webp?v=ab2b48c2", "letter/img/princess-s.webp?v=ab2b48c2", "letter/img/princess.webp?v=ab2b48c2", "letter/img/rose-big.webp?v=ab2b48c2", "letter/img/rose-bud.webp?v=ab2b48c2", "letter/img/rose-corner.webp?v=ab2b48c2", "letter/img/rose-row.webp?v=ab2b48c2", "letter/img/rose.webp?v=ab2b48c2", "letter/img/seal-jester.webp?v=ab2b48c2", "letter/img/seal.webp?v=ab2b48c2", "letter/img/sheet.webp?v=ab2b48c2", "letter/img/shield.webp?v=ab2b48c2", "letter/img/sycophant-s.webp?v=ab2b48c2", "letter/img/sycophant.webp?v=ab2b48c2", "letter/fonts/serif-700.woff2?v=ab2b48c2", "letter/fonts/serif-900.woff2?v=ab2b48c2"], "fs": ["fs/img/bg-m.webp?v=ab7ed1fa", "fs/img/bg-pc.webp?v=ab7ed1fa", "fs/img/c-actress.webp?v=ab7ed1fa", "fs/img/c-blackcat.webp?v=ab7ed1fa", "fs/img/c-butler.webp?v=ab7ed1fa", "fs/img/c-captain.webp?v=ab7ed1fa", "fs/img/c-chief.webp?v=ab7ed1fa", "fs/img/c-dancer.webp?v=ab7ed1fa", "fs/img/c-decoder.webp?v=ab7ed1fa", "fs/img/c-doctor.webp?v=ab7ed1fa", "fs/img/c-driver.webp?v=ab7ed1fa", "fs/img/c-gardener.webp?v=ab7ed1fa", "fs/img/c-nightingale.webp?v=ab7ed1fa", "fs/img/c-pianist.webp?v=ab7ed1fa", "fs/img/c-postman.webp?v=ab7ed1fa", "fs/img/c-priest.webp?v=ab7ed1fa", "fs/img/c-reporter.webp?v=ab7ed1fa", "fs/img/c-shopkeeper.webp?v=ab7ed1fa", "fs/img/c-student.webp?v=ab7ed1fa", "fs/img/c-tailor.webp?v=ab7ed1fa", "fs/img/f-aid.webp?v=ab7ed1fa", "fs/img/f-back.webp?v=ab7ed1fa", "fs/img/f-burn.webp?v=ab7ed1fa", "fs/img/f-deny.webp?v=ab7ed1fa", "fs/img/f-file.webp?v=ab7ed1fa", "fs/img/f-grab.webp?v=ab7ed1fa", "fs/img/f-lock.webp?v=ab7ed1fa", "fs/img/f-peek.webp?v=ab7ed1fa", "fs/img/f-probe.webp?v=ab7ed1fa", "fs/img/f-rumor.webp?v=ab7ed1fa", "fs/img/f-skip.webp?v=ab7ed1fa", "fs/img/f-swap.webp?v=ab7ed1fa", "fs/img/p-actress.webp?v=ab7ed1fa", "fs/img/p-blackcat.webp?v=ab7ed1fa", "fs/img/p-butler.webp?v=ab7ed1fa", "fs/img/p-captain.webp?v=ab7ed1fa", "fs/img/p-chief.webp?v=ab7ed1fa", "fs/img/p-dancer.webp?v=ab7ed1fa", "fs/img/p-decoder.webp?v=ab7ed1fa", "fs/img/p-doctor.webp?v=ab7ed1fa", "fs/img/p-driver.webp?v=ab7ed1fa", "fs/img/p-gardener.webp?v=ab7ed1fa", "fs/img/p-nightingale.webp?v=ab7ed1fa", "fs/img/p-pianist.webp?v=ab7ed1fa", "fs/img/p-postman.webp?v=ab7ed1fa", "fs/img/p-priest.webp?v=ab7ed1fa", "fs/img/p-reporter.webp?v=ab7ed1fa", "fs/img/p-shopkeeper.webp?v=ab7ed1fa", "fs/img/p-student.webp?v=ab7ed1fa", "fs/img/p-tailor.webp?v=ab7ed1fa", "fs/img/title-m.webp?v=ab7ed1fa", "fs/img/title-pc.webp?v=ab7ed1fa", "fs/fonts/num.woff2?v=ab7ed1fa"], "mystery": ["mystery/img/bg-cruise.webp?v=145bce06", "mystery/img/bg-island.webp?v=145bce06", "mystery/img/bg-manor.webp?v=145bce06", "mystery/img/bg-train.webp?v=145bce06", "mystery/img/obj-O1.webp?v=145bce06", "mystery/img/obj-O2.webp?v=145bce06", "mystery/img/obj-O3.webp?v=145bce06", "mystery/img/obj-O4.webp?v=145bce06", "mystery/img/obj-Q1.webp?v=145bce06", "mystery/img/obj-Q2.webp?v=145bce06", "mystery/img/obj-Q3.webp?v=145bce06", "mystery/img/obj-Q4.webp?v=145bce06", "mystery/img/obj-V1.webp?v=145bce06", "mystery/img/obj-V2.webp?v=145bce06", "mystery/img/obj-V3.webp?v=145bce06", "mystery/img/obj-V4.webp?v=145bce06", "mystery/img/obj-Y1.webp?v=145bce06", "mystery/img/obj-Y2.webp?v=145bce06", "mystery/img/obj-Y3.webp?v=145bce06", "mystery/img/obj-Y4.webp?v=145bce06", "mystery/img/obj-Y5.webp?v=145bce06", "mystery/img/room-C1.webp?v=145bce06", "mystery/img/room-C2.webp?v=145bce06", "mystery/img/room-C3.webp?v=145bce06", "mystery/img/room-C4.webp?v=145bce06", "mystery/img/room-C5.webp?v=145bce06", "mystery/img/room-G.webp?v=145bce06", "mystery/img/room-H.webp?v=145bce06", "mystery/img/room-I1.webp?v=145bce06", "mystery/img/room-I2.webp?v=145bce06", "mystery/img/room-I3.webp?v=145bce06", "mystery/img/room-I4.webp?v=145bce06", "mystery/img/room-I5.webp?v=145bce06", "mystery/img/room-L.webp?v=145bce06", "mystery/img/room-S.webp?v=145bce06", "mystery/img/room-T1.webp?v=145bce06", "mystery/img/room-T2.webp?v=145bce06", "mystery/img/room-T3.webp?v=145bce06", "mystery/img/room-T4.webp?v=145bce06", "mystery/img/room-T5.webp?v=145bce06", "mystery/img/scene-cruise.webp?v=145bce06", "mystery/img/scene-island.webp?v=145bce06", "mystery/img/who-A-s.webp?v=145bce06", "mystery/img/who-A.webp?v=145bce06", "mystery/img/who-B-s.webp?v=145bce06", "mystery/img/who-B.webp?v=145bce06", "mystery/img/who-C-s.webp?v=145bce06", "mystery/img/who-C.webp?v=145bce06", "mystery/img/who-D-s.webp?v=145bce06", "mystery/img/who-D.webp?v=145bce06", "mystery/img/who-K1-s.webp?v=145bce06", "mystery/img/who-K1.webp?v=145bce06", "mystery/img/who-K2-s.webp?v=145bce06", "mystery/img/who-K2.webp?v=145bce06", "mystery/img/who-K3-s.webp?v=145bce06", "mystery/img/who-K3.webp?v=145bce06", "mystery/img/who-K4-s.webp?v=145bce06", "mystery/img/who-K4.webp?v=145bce06", "mystery/img/who-N1-s.webp?v=145bce06", "mystery/img/who-N1.webp?v=145bce06", "mystery/img/who-N2-s.webp?v=145bce06", "mystery/img/who-N2.webp?v=145bce06", "mystery/img/who-N3-s.webp?v=145bce06", "mystery/img/who-N3.webp?v=145bce06", "mystery/img/who-N4-s.webp?v=145bce06", "mystery/img/who-N4.webp?v=145bce06", "mystery/img/who-N5-s.webp?v=145bce06", "mystery/img/who-N5.webp?v=145bce06", "mystery/img/who-P1-s.webp?v=145bce06", "mystery/img/who-P1.webp?v=145bce06", "mystery/img/who-P2-s.webp?v=145bce06", "mystery/img/who-P2.webp?v=145bce06", "mystery/img/who-P3-s.webp?v=145bce06", "mystery/img/who-P3.webp?v=145bce06", "mystery/img/who-P4-s.webp?v=145bce06", "mystery/img/who-P4.webp?v=145bce06", "mystery/fonts/serif-700.woff2?v=145bce06", "mystery/fonts/serif-900.woff2?v=145bce06"], "cheaty": ["cheaty/img/arena.webp?v=9689e1a2", "cheaty/img/f-0.webp?v=9689e1a2", "cheaty/img/f-1.webp?v=9689e1a2", "cheaty/img/f-2.webp?v=9689e1a2", "cheaty/img/f-3.webp?v=9689e1a2", "cheaty/img/f-4.webp?v=9689e1a2", "cheaty/img/f-5.webp?v=9689e1a2", "cheaty/img/f-6.webp?v=9689e1a2", "cheaty/img/f-7.webp?v=9689e1a2", "cheaty/img/f-8.webp?v=9689e1a2", "cheaty/img/f-9.webp?v=9689e1a2", "cheaty/img/j-0.webp?v=9689e1a2", "cheaty/img/j-1.webp?v=9689e1a2", "cheaty/img/j-2.webp?v=9689e1a2", "cheaty/img/j-3.webp?v=9689e1a2", "cheaty/img/j-4.webp?v=9689e1a2", "cheaty/img/j-5.webp?v=9689e1a2", "cheaty/img/j-6.webp?v=9689e1a2", "cheaty/img/j-7.webp?v=9689e1a2", "cheaty/img/o-back.webp?v=9689e1a2", "cheaty/img/o-chip.webp?v=9689e1a2", "cheaty/img/o-coin.webp?v=9689e1a2", "cheaty/img/o-coins.webp?v=9689e1a2", "cheaty/img/p-0.webp?v=9689e1a2", "cheaty/img/p-1.webp?v=9689e1a2", "cheaty/img/p-2.webp?v=9689e1a2", "cheaty/img/p-3.webp?v=9689e1a2", "cheaty/img/p-4.webp?v=9689e1a2", "cheaty/img/p-5.webp?v=9689e1a2", "cheaty/img/p-6.webp?v=9689e1a2", "cheaty/img/p-7.webp?v=9689e1a2", "cheaty/img/s-b0.webp?v=9689e1a2", "cheaty/img/s-b2.webp?v=9689e1a2", "cheaty/img/s-b3.webp?v=9689e1a2", "cheaty/img/s-b4.webp?v=9689e1a2", "cheaty/img/s-b5.webp?v=9689e1a2", "cheaty/img/s-c2.webp?v=9689e1a2", "cheaty/img/s-c3.webp?v=9689e1a2", "cheaty/img/s-c4.webp?v=9689e1a2", "cheaty/img/s-c5.webp?v=9689e1a2", "cheaty/img/s-d1.webp?v=9689e1a2", "cheaty/img/s-d2.webp?v=9689e1a2", "cheaty/img/s-fb.webp?v=9689e1a2", "cheaty/img/s-fc.webp?v=9689e1a2", "cheaty/img/s-sd.webp?v=9689e1a2", "cheaty/img/s-sg.webp?v=9689e1a2", "cheaty/img/s-sw.webp?v=9689e1a2", "cheaty/img/t-trophy.webp?v=9689e1a2", "cheaty/fonts/serif-700.woff2?v=9689e1a2", "cheaty/fonts/serif-900.woff2?v=9689e1a2"], "masq": ["masq/img/back.webp?v=512a8bcd", "masq/img/bg-desk.webp?v=512a8bcd", "masq/img/bg-phone.webp?v=512a8bcd", "masq/img/btn-off.webp?v=512a8bcd", "masq/img/btn-on.webp?v=512a8bcd", "masq/img/btn.webp?v=512a8bcd", "masq/img/candle.webp?v=512a8bcd", "masq/img/coin.webp?v=512a8bcd", "masq/img/coins.webp?v=512a8bcd", "masq/img/corner.webp?v=512a8bcd", "masq/img/court.webp?v=512a8bcd", "masq/img/court0.webp?v=512a8bcd", "masq/img/crown.webp?v=512a8bcd", "masq/img/divider.webp?v=512a8bcd", "masq/img/frame-crest.webp?v=512a8bcd", "masq/img/frame-on.webp?v=512a8bcd", "masq/img/front.webp?v=512a8bcd", "masq/img/g-0.webp?v=512a8bcd", "masq/img/g-1.webp?v=512a8bcd", "masq/img/g-2.webp?v=512a8bcd", "masq/img/g-3.webp?v=512a8bcd", "masq/img/g-4.webp?v=512a8bcd", "masq/img/g-5.webp?v=512a8bcd", "masq/img/g-6.webp?v=512a8bcd", "masq/img/g-7.webp?v=512a8bcd", "masq/img/h-05af5f2e39.webp?v=512a8bcd", "masq/img/h-10f9aefb94.webp?v=512a8bcd", "masq/img/h-1343e7b520.webp?v=512a8bcd", "masq/img/h-2e0c453409.webp?v=512a8bcd", "masq/img/h-375b9b7b02.webp?v=512a8bcd", "masq/img/h-4914ea0b0f.webp?v=512a8bcd", "masq/img/h-5f74349901.webp?v=512a8bcd", "masq/img/h-854a5261b3.webp?v=512a8bcd", "masq/img/h-ae4282fc2c.webp?v=512a8bcd", "masq/img/h-b1c9c9fda3.webp?v=512a8bcd", "masq/img/h-c5f32b7c56.webp?v=512a8bcd", "masq/img/h-fc96264e1b.webp?v=512a8bcd", "masq/img/i-alert.webp?v=512a8bcd", "masq/img/i-claim.webp?v=512a8bcd", "masq/img/i-menu.webp?v=512a8bcd", "masq/img/i-peek.webp?v=512a8bcd", "masq/img/i-swap.webp?v=512a8bcd", "masq/img/label.webp?v=512a8bcd", "masq/img/logo.webp?v=512a8bcd", "masq/img/m-19dcae5352.webp?v=512a8bcd", "masq/img/m-1af1600c0e.webp?v=512a8bcd", "masq/img/m-26c9518f9d.webp?v=512a8bcd", "masq/img/m-3048969518.webp?v=512a8bcd", "masq/img/m-31cd9a45d6.webp?v=512a8bcd", "masq/img/m-351b2c6093.webp?v=512a8bcd", "masq/img/m-36e45c2fdf.webp?v=512a8bcd", "masq/img/m-3f8a063d63.webp?v=512a8bcd", "masq/img/m-6415cf87ce.webp?v=512a8bcd", "masq/img/m-c584117dac.webp?v=512a8bcd", "masq/img/m-c5a2d99a35.webp?v=512a8bcd", "masq/img/m-ffbcc896f2.webp?v=512a8bcd", "masq/img/panel.webp?v=512a8bcd", "masq/img/plate.webp?v=512a8bcd", "masq/img/ribbon-crest.webp?v=512a8bcd", "masq/img/ribbon.webp?v=512a8bcd", "masq/img/seal-no.webp?v=512a8bcd", "masq/img/seal-ok.webp?v=512a8bcd", "masq/img/side.webp?v=512a8bcd", "masq/img/title-crest.webp?v=512a8bcd"], "azulx": ["azulx/img/bg-desk-dark.webp?v=53eaab07", "azulx/img/bg-desk.webp?v=53eaab07", "azulx/img/bg-phone-dark.webp?v=53eaab07", "azulx/img/bg-phone.webp?v=53eaab07", "azulx/img/btn-dis.webp?v=53eaab07", "azulx/img/btn-pri.webp?v=53eaab07", "azulx/img/btn-prs.webp?v=53eaab07", "azulx/img/btn-sec.webp?v=53eaab07", "azulx/img/corner.webp?v=53eaab07", "azulx/img/d-bar.webp?v=53eaab07", "azulx/img/d-chip.webp?v=53eaab07", "azulx/img/d-chipg.webp?v=53eaab07", "azulx/img/d-ctr.webp?v=53eaab07", "azulx/img/d-dis.webp?v=53eaab07", "azulx/img/d-disc.webp?v=53eaab07", "azulx/img/d-floor.webp?v=53eaab07", "azulx/img/d-pill.webp?v=53eaab07", "azulx/img/d-pri.webp?v=53eaab07", "azulx/img/d-prs.webp?v=53eaab07", "azulx/img/d-rowno.webp?v=53eaab07", "azulx/img/d-sec.webp?v=53eaab07", "azulx/img/d-slot.webp?v=53eaab07", "azulx/img/d-tag.webp?v=53eaab07", "azulx/img/d-title.webp?v=53eaab07", "azulx/img/d-wall.webp?v=53eaab07", "azulx/img/disc.webp?v=53eaab07", "azulx/img/divider.webp?v=53eaab07", "azulx/img/em-0.webp?v=53eaab07", "azulx/img/em-1.webp?v=53eaab07", "azulx/img/em-2.webp?v=53eaab07", "azulx/img/em-3.webp?v=53eaab07", "azulx/img/em-4.webp?v=53eaab07", "azulx/img/em-5.webp?v=53eaab07", "azulx/img/em-6.webp?v=53eaab07", "azulx/img/em-7.webp?v=53eaab07", "azulx/img/flare-1.webp?v=53eaab07", "azulx/img/flare-2.webp?v=53eaab07", "azulx/img/flare-3.webp?v=53eaab07", "azulx/img/floor.webp?v=53eaab07", "azulx/img/fr-board.webp?v=53eaab07", "azulx/img/fr-cur.webp?v=53eaab07", "azulx/img/fr-panel.webp?v=53eaab07", "azulx/img/i-bag.webp?v=53eaab07", "azulx/img/i-glass.webp?v=53eaab07", "azulx/img/i-leave.webp?v=53eaab07", "azulx/img/i-lid.webp?v=53eaab07", "azulx/img/i-menu.webp?v=53eaab07", "azulx/img/i-rules.webp?v=53eaab07", "azulx/img/i-score.webp?v=53eaab07", "azulx/img/i-vol.webp?v=53eaab07", "azulx/img/mark.webp?v=53eaab07", "azulx/img/medal.webp?v=53eaab07", "azulx/img/pip.webp?v=53eaab07", "azulx/img/slot.webp?v=53eaab07", "azulx/img/t0.webp?v=53eaab07", "azulx/img/t1.webp?v=53eaab07", "azulx/img/t2.webp?v=53eaab07", "azulx/img/t3.webp?v=53eaab07", "azulx/img/t4.webp?v=53eaab07", "azulx/img/wall.webp?v=53eaab07", "azulx/img/wreath.webp?v=53eaab07", "azulx/fonts/serif-700.woff2?v=53eaab07", "azulx/fonts/serif-900.woff2?v=53eaab07"], "modernart": ["modernart/img/b-a0.webp?v=fec1185c", "modernart/img/b-a1.webp?v=fec1185c", "modernart/img/b-a2.webp?v=fec1185c", "modernart/img/b-a3.webp?v=fec1185c", "modernart/img/b-a4.webp?v=fec1185c", "modernart/img/b-host.webp?v=fec1185c", "modernart/img/b-p0.webp?v=fec1185c", "modernart/img/b-p1.webp?v=fec1185c", "modernart/img/b-p2.webp?v=fec1185c", "modernart/img/b-p3.webp?v=fec1185c", "modernart/img/b-p4.webp?v=fec1185c", "modernart/img/b-p5.webp?v=fec1185c", "modernart/img/b-p6.webp?v=fec1185c", "modernart/img/b-p7.webp?v=fec1185c", "modernart/img/bag.webp?v=fec1185c", "modernart/img/bg-desk.webp?v=fec1185c", "modernart/img/bg-intro.webp?v=fec1185c", "modernart/img/bg-phone.webp?v=fec1185c", "modernart/img/bg-wall.webp?v=fec1185c", "modernart/img/bg-window.webp?v=fec1185c", "modernart/img/board.webp?v=fec1185c", "modernart/img/btn-off.webp?v=fec1185c", "modernart/img/btn-on.webp?v=fec1185c", "modernart/img/btn-red.webp?v=fec1185c", "modernart/img/btn.webp?v=fec1185c", "modernart/img/btn2-on.webp?v=fec1185c", "modernart/img/btn2.webp?v=fec1185c", "modernart/img/c-a0.webp?v=fec1185c", "modernart/img/c-a1.webp?v=fec1185c", "modernart/img/c-a2.webp?v=fec1185c", "modernart/img/c-a3.webp?v=fec1185c", "modernart/img/c-a4.webp?v=fec1185c", "modernart/img/c-host.webp?v=fec1185c", "modernart/img/c-p0.webp?v=fec1185c", "modernart/img/c-p1.webp?v=fec1185c", "modernart/img/c-p2.webp?v=fec1185c", "modernart/img/c-p3.webp?v=fec1185c", "modernart/img/c-p4.webp?v=fec1185c", "modernart/img/c-p5.webp?v=fec1185c", "modernart/img/c-p6.webp?v=fec1185c", "modernart/img/c-p7.webp?v=fec1185c", "modernart/img/cash.webp?v=fec1185c", "modernart/img/cup.webp?v=fec1185c", "modernart/img/easel-base.webp?v=fec1185c", "modernart/img/easel-top.webp?v=fec1185c", "modernart/img/easel-wide.webp?v=fec1185c", "modernart/img/edge-in.webp?v=fec1185c", "modernart/img/edge.webp?v=fec1185c", "modernart/img/field.webp?v=fec1185c", "modernart/img/frame.webp?v=fec1185c", "modernart/img/gavel.webp?v=fec1185c", "modernart/img/lamp.webp?v=fec1185c", "modernart/img/m-1.webp?v=fec1185c", "modernart/img/m-2.webp?v=fec1185c", "modernart/img/m-3.webp?v=fec1185c", "modernart/img/panel.webp?v=fec1185c", "modernart/img/plate-on.webp?v=fec1185c", "modernart/img/plate.webp?v=fec1185c", "modernart/img/post.webp?v=fec1185c", "modernart/img/still.webp?v=fec1185c", "modernart/img/t-double.webp?v=fec1185c", "modernart/img/t-fixed.webp?v=fec1185c", "modernart/img/t-once.webp?v=fec1185c", "modernart/img/t-open.webp?v=fec1185c", "modernart/img/t-sealed.webp?v=fec1185c", "modernart/img/table.webp?v=fec1185c", "modernart/img/title.webp?v=fec1185c", "modernart/fonts/serif-700.woff2?v=fec1185c", "modernart/fonts/serif-900.woff2?v=fec1185c"], "evolution": ["evolution/img/b-go.webp?v=62f51af7", "evolution/img/b-hunt.webp?v=62f51af7", "evolution/img/b-off.webp?v=62f51af7", "evolution/img/b-on.webp?v=62f51af7", "evolution/img/b-sub.webp?v=62f51af7", "evolution/img/back.webp?v=62f51af7", "evolution/img/bg-desk.webp?v=62f51af7", "evolution/img/bg-phone.webp?v=62f51af7", "evolution/img/c-atk.webp?v=62f51af7", "evolution/img/c-def.webp?v=62f51af7", "evolution/img/c-eat.webp?v=62f51af7", "evolution/img/c-grow.webp?v=62f51af7", "evolution/img/clock.webp?v=62f51af7", "evolution/img/f0.webp?v=62f51af7", "evolution/img/f1.webp?v=62f51af7", "evolution/img/f2.webp?v=62f51af7", "evolution/img/f3.webp?v=62f51af7", "evolution/img/f4.webp?v=62f51af7", "evolution/img/f5.webp?v=62f51af7", "evolution/img/f6.webp?v=62f51af7", "evolution/img/f7.webp?v=62f51af7", "evolution/img/h0.webp?v=62f51af7", "evolution/img/h1.webp?v=62f51af7", "evolution/img/h2.webp?v=62f51af7", "evolution/img/h3.webp?v=62f51af7", "evolution/img/h4.webp?v=62f51af7", "evolution/img/h5.webp?v=62f51af7", "evolution/img/h6.webp?v=62f51af7", "evolution/img/h7.webp?v=62f51af7", "evolution/img/i-atk.webp?v=62f51af7", "evolution/img/i-bs.webp?v=62f51af7", "evolution/img/i-def.webp?v=62f51af7", "evolution/img/i-eat.webp?v=62f51af7", "evolution/img/i-egg.webp?v=62f51af7", "evolution/img/i-fat.webp?v=62f51af7", "evolution/img/i-first.webp?v=62f51af7", "evolution/img/i-grow.webp?v=62f51af7", "evolution/img/i-meat.webp?v=62f51af7", "evolution/img/i-plant.webp?v=62f51af7", "evolution/img/i-pool.webp?v=62f51af7", "evolution/img/i-pop.webp?v=62f51af7", "evolution/img/l-ambush.webp?v=62f51af7", "evolution/img/l-burrowing.webp?v=62f51af7", "evolution/img/l-camo.webp?v=62f51af7", "evolution/img/l-carnivore.webp?v=62f51af7", "evolution/img/l-climbing.webp?v=62f51af7", "evolution/img/l-cooperation.webp?v=62f51af7", "evolution/img/l-fat.webp?v=62f51af7", "evolution/img/l-fertile.webp?v=62f51af7", "evolution/img/l-foraging.webp?v=62f51af7", "evolution/img/l-hardy.webp?v=62f51af7", "evolution/img/l-herding.webp?v=62f51af7", "evolution/img/l-intelligence.webp?v=62f51af7", "evolution/img/l-longneck.webp?v=62f51af7", "evolution/img/l-mimic.webp?v=62f51af7", "evolution/img/l-omnivore.webp?v=62f51af7", "evolution/img/l-pack.webp?v=62f51af7", "evolution/img/l-sentinel.webp?v=62f51af7", "evolution/img/l-shell.webp?v=62f51af7", "evolution/img/l-tail.webp?v=62f51af7", "evolution/img/l-venom.webp?v=62f51af7", "evolution/img/panel.webp?v=62f51af7", "evolution/img/pond.webp?v=62f51af7", "evolution/img/rail.webp?v=62f51af7", "evolution/img/sp.webp?v=62f51af7", "evolution/img/t-ambush.webp?v=62f51af7", "evolution/img/t-burrowing.webp?v=62f51af7", "evolution/img/t-camo.webp?v=62f51af7", "evolution/img/t-carnivore.webp?v=62f51af7", "evolution/img/t-climbing.webp?v=62f51af7", "evolution/img/t-cooperation.webp?v=62f51af7", "evolution/img/t-fat.webp?v=62f51af7", "evolution/img/t-fertile.webp?v=62f51af7", "evolution/img/t-foraging.webp?v=62f51af7", "evolution/img/t-hardy.webp?v=62f51af7", "evolution/img/t-herding.webp?v=62f51af7", "evolution/img/t-intelligence.webp?v=62f51af7", "evolution/img/t-longneck.webp?v=62f51af7", "evolution/img/t-mimic.webp?v=62f51af7", "evolution/img/t-omnivore.webp?v=62f51af7", "evolution/img/t-pack.webp?v=62f51af7", "evolution/img/t-sentinel.webp?v=62f51af7", "evolution/img/t-shell.webp?v=62f51af7", "evolution/img/t-tail.webp?v=62f51af7", "evolution/img/t-venom.webp?v=62f51af7", "evolution/img/tag.webp?v=62f51af7", "evolution/fonts/sans-500.woff2?v=62f51af7", "evolution/fonts/sans-900.woff2?v=62f51af7"], "island": ["island/img/a-go.webp?v=6f88fa60", "island/img/a-off.webp?v=6f88fa60", "island/img/a-on.webp?v=6f88fa60", "island/img/a-sub.webp?v=6f88fa60", "island/img/a-warn.webp?v=6f88fa60", "island/img/act.webp?v=6f88fa60", "island/img/b-go.webp?v=6f88fa60", "island/img/b-off.webp?v=6f88fa60", "island/img/b-on.webp?v=6f88fa60", "island/img/b-sub.webp?v=6f88fa60", "island/img/b-warn.webp?v=6f88fa60", "island/img/back-f.webp?v=6f88fa60", "island/img/back-t.webp?v=6f88fa60", "island/img/bg-desk.webp?v=6f88fa60", "island/img/bg-phone.webp?v=6f88fa60", "island/img/clock.webp?v=6f88fa60", "island/img/f0.webp?v=6f88fa60", "island/img/f1.webp?v=6f88fa60", "island/img/f2.webp?v=6f88fa60", "island/img/f3.webp?v=6f88fa60", "island/img/f4.webp?v=6f88fa60", "island/img/f5.webp?v=6f88fa60", "island/img/f6.webp?v=6f88fa60", "island/img/f7.webp?v=6f88fa60", "island/img/frame.webp?v=6f88fa60", "island/img/gauge.webp?v=6f88fa60", "island/img/gem.webp?v=6f88fa60", "island/img/i-earth.webp?v=6f88fa60", "island/img/i-fire.webp?v=6f88fa60", "island/img/i-ocean.webp?v=6f88fa60", "island/img/i-wind.webp?v=6f88fa60", "island/img/k-earth.webp?v=6f88fa60", "island/img/k-fire.webp?v=6f88fa60", "island/img/k-heli.webp?v=6f88fa60", "island/img/k-ocean.webp?v=6f88fa60", "island/img/k-rise.webp?v=6f88fa60", "island/img/k-sand.webp?v=6f88fa60", "island/img/k-wind.webp?v=6f88fa60", "island/img/p-diver.webp?v=6f88fa60", "island/img/p-engineer.webp?v=6f88fa60", "island/img/p-explorer.webp?v=6f88fa60", "island/img/p-messenger.webp?v=6f88fa60", "island/img/p-navigator.webp?v=6f88fa60", "island/img/p-pilot.webp?v=6f88fa60", "island/img/panel.webp?v=6f88fa60", "island/img/paper.webp?v=6f88fa60", "island/img/r-diver.webp?v=6f88fa60", "island/img/r-engineer.webp?v=6f88fa60", "island/img/r-explorer.webp?v=6f88fa60", "island/img/r-messenger.webp?v=6f88fa60", "island/img/r-navigator.webp?v=6f88fa60", "island/img/r-pilot.webp?v=6f88fa60", "island/img/ring.webp?v=6f88fa60", "island/img/stone.webp?v=6f88fa60", "island/img/t-bridge.webp?v=6f88fa60", "island/img/t-bronze.webp?v=6f88fa60", "island/img/t-cliff.webp?v=6f88fa60", "island/img/t-copper.webp?v=6f88fa60", "island/img/t-coral.webp?v=6f88fa60", "island/img/t-dunes.webp?v=6f88fa60", "island/img/t-ember.webp?v=6f88fa60", "island/img/t-forest.webp?v=6f88fa60", "island/img/t-gold.webp?v=6f88fa60", "island/img/t-hollow.webp?v=6f88fa60", "island/img/t-howl.webp?v=6f88fa60", "island/img/t-iron.webp?v=6f88fa60", "island/img/t-lagoon.webp?v=6f88fa60", "island/img/t-landing.webp?v=6f88fa60", "island/img/t-marsh.webp?v=6f88fa60", "island/img/t-moon.webp?v=6f88fa60", "island/img/t-observ.webp?v=6f88fa60", "island/img/t-phantom.webp?v=6f88fa60", "island/img/t-shadow.webp?v=6f88fa60", "island/img/t-silver.webp?v=6f88fa60", "island/img/t-sun.webp?v=6f88fa60", "island/img/t-tidal.webp?v=6f88fa60", "island/img/t-tower.webp?v=6f88fa60", "island/img/t-whisper.webp?v=6f88fa60", "island/img/tag.webp?v=6f88fa60", "island/img/water.webp?v=6f88fa60", "island/fonts/kai-700.woff2?v=6f88fa60"], "pandemic": ["pandemic/img/b-dispatcher.webp?v=92a92a55", "pandemic/img/b-go.webp?v=92a92a55", "pandemic/img/b-medic.webp?v=92a92a55", "pandemic/img/b-off.webp?v=92a92a55", "pandemic/img/b-on.webp?v=92a92a55", "pandemic/img/b-ops.webp?v=92a92a55", "pandemic/img/b-planner.webp?v=92a92a55", "pandemic/img/b-quarantine.webp?v=92a92a55", "pandemic/img/b-researcher.webp?v=92a92a55", "pandemic/img/b-scientist.webp?v=92a92a55", "pandemic/img/b-sub.webp?v=92a92a55", "pandemic/img/b-warn.webp?v=92a92a55", "pandemic/img/back-i.webp?v=92a92a55", "pandemic/img/back-p.webp?v=92a92a55", "pandemic/img/bg-desk.webp?v=92a92a55", "pandemic/img/bg-phone.webp?v=92a92a55", "pandemic/img/boom.webp?v=92a92a55", "pandemic/img/c-dispatcher.webp?v=92a92a55", "pandemic/img/c-medic.webp?v=92a92a55", "pandemic/img/c-ops.webp?v=92a92a55", "pandemic/img/c-planner.webp?v=92a92a55", "pandemic/img/c-quarantine.webp?v=92a92a55", "pandemic/img/c-researcher.webp?v=92a92a55", "pandemic/img/c-scientist.webp?v=92a92a55", "pandemic/img/clock.webp?v=92a92a55", "pandemic/img/coast.svg?v=92a92a55", "pandemic/img/e-airlift.webp?v=92a92a55", "pandemic/img/e-epi.webp?v=92a92a55", "pandemic/img/e-forecast.webp?v=92a92a55", "pandemic/img/e-grant.webp?v=92a92a55", "pandemic/img/e-quiet.webp?v=92a92a55", "pandemic/img/e-resilient.webp?v=92a92a55", "pandemic/img/f0.webp?v=92a92a55", "pandemic/img/f1.webp?v=92a92a55", "pandemic/img/f2.webp?v=92a92a55", "pandemic/img/f3.webp?v=92a92a55", "pandemic/img/f4.webp?v=92a92a55", "pandemic/img/f5.webp?v=92a92a55", "pandemic/img/f6.webp?v=92a92a55", "pandemic/img/f7.webp?v=92a92a55", "pandemic/img/k-B.webp?v=92a92a55", "pandemic/img/k-K.webp?v=92a92a55", "pandemic/img/k-R.webp?v=92a92a55", "pandemic/img/k-Y.webp?v=92a92a55", "pandemic/img/k-epi.webp?v=92a92a55", "pandemic/img/k-ev.webp?v=92a92a55", "pandemic/img/map.webp?v=92a92a55", "pandemic/img/panel.webp?v=92a92a55", "pandemic/img/pawn-dispatcher.webp?v=92a92a55", "pandemic/img/pawn-medic.webp?v=92a92a55", "pandemic/img/pawn-ops.webp?v=92a92a55", "pandemic/img/pawn-planner.webp?v=92a92a55", "pandemic/img/pawn-quarantine.webp?v=92a92a55", "pandemic/img/pawn-researcher.webp?v=92a92a55", "pandemic/img/pawn-scientist.webp?v=92a92a55", "pandemic/img/pips.webp?v=92a92a55", "pandemic/img/q-B.webp?v=92a92a55", "pandemic/img/q-K.webp?v=92a92a55", "pandemic/img/q-R.webp?v=92a92a55", "pandemic/img/q-Y.webp?v=92a92a55", "pandemic/img/rate.webp?v=92a92a55", "pandemic/img/station.webp?v=92a92a55", "pandemic/img/tag.webp?v=92a92a55", "pandemic/img/v-B.webp?v=92a92a55", "pandemic/img/v-K.webp?v=92a92a55", "pandemic/img/v-R.webp?v=92a92a55", "pandemic/img/v-Y.webp?v=92a92a55", "pandemic/fonts/sans-500.woff2?v=92a92a55", "pandemic/fonts/sans-700.woff2?v=92a92a55", "pandemic/fonts/serif-900.woff2?v=92a92a55"], "faces": ["splendor/img/merchant-0.webp?v=1348cd47", "splendor/img/merchant-1.webp?v=1348cd47", "splendor/img/merchant-2.webp?v=1348cd47", "splendor/img/merchant-3.webp?v=1348cd47", "splendor/img/player-0.webp?v=1348cd47", "splendor/img/player-1.webp?v=1348cd47", "splendor/img/player-2.webp?v=1348cd47", "splendor/img/player-3.webp?v=1348cd47", "splendor/img/player-4.webp?v=1348cd47", "splendor/img/player-5.webp?v=1348cd47", "splendor/img/player-6.webp?v=1348cd47", "splendor/img/player-7.webp?v=1348cd47"]};</script>
 <script>window.MK_PACKS={"big2": ["g/pk.js?v=c7bc05e7"], "sevens": ["g/pk.js?v=c7bc05e7"], "fishing": ["g/pk.js?v=c7bc05e7"], "chinese": ["g/pk.js?v=c7bc05e7"], "holdem": ["g/pk.js?v=c7bc05e7"], "blackjack": ["g/pk.js?v=c7bc05e7"], "tenhalf": ["g/pk.js?v=c7bc05e7"], "dice": ["g/pk.js?v=c7bc05e7", "g/bar.js?v=6fa0ad88"], "liarbar": ["g/pk.js?v=c7bc05e7", "g/bar.js?v=6fa0ad88"], "brew": ["g/brew.js?v=fc1a8e75"], "clues13": ["g/clues.js?v=0bf4394c"], "quacks": ["g/quacks.js?v=abaffd25"], "letter": ["g/splendor.js?v=523608c3", "g/letter.js?v=58d53e6b"], "masq": ["g/masq.js?v=9cf74964"], "cheaty": ["g/cheaty.js?v=f9c177e3"], "abraca": ["g/abraca.js?v=7c5b2589"], "fengsheng": ["g/fs.js?v=c1312350"], "mystery": ["g/mystery.js?v=26ecff2c"], "mytrade": ["g/mystery.js?v=26ecff2c"], "modernart": ["g/modernart.js?v=3938bed0"], "evolution": ["g/evolution.js?v=0c7e9a42"], "island": ["g/island.js?v=3acf055e"], "pandemic": ["g/pandemic.js?v=5ab2b6b3"], "splendor": ["g/splendor.js?v=523608c3"], "azul": ["g/azulx.js?v=8a44d698"]};</script>
-<script>window.MK_VERSION="71f485005c";</script>
+<script>window.MK_VERSION="1ee18dd74c";</script>
 </head>
 <body>
 <div id="app" class="wrap"></div>
@@ -4656,9 +4659,9 @@ var MK_PACE = (function (settle) {
     Math.max(...p.players[id].wall.map(row => row.filter(Boolean).length))), "格", "有玩家快排滿一橫列"));
   register("modernart", p => rounds(p.round, 4, "回合"));
   register("boss", p => signal(p.done >= 9, p.done >= 9 ? "之後每談成一筆，都可能擲骰結束遊戲" : "已談成 " + p.done + " 筆生意"));
+  // 有人賓果後，那首歌照常播完才結束，播歌時不跳最後一輪的大字，也不變動上方那一條（party.js 的 tension）
   register("bingo", (p, ids) => ({ ...race(p.need, values(ids, id => p.prog[id]?.lines || 0), "條線"),
-    warning: Object.values(p.prog).some(x => x.lines >= Math.max(1, p.need - 1) || (p.need === 1 && x.marked >= 3)),
-    text: p.need === 1 ? "已有玩家標記至少 3 格" : "" }));
+    warning: !!p.tense, text: p.tense, final: false, trigger: null }));
   register("nimmt", p => p.goal ? race(p.goal, p.heads, "點", "有玩家接近扣分上限") : rounds(p.round, p.rounds, "局"));
   register("roach", (p, ids) => race(4, values(ids, id => Math.max(...p.front[id])), "張", "有玩家已收到 3 張同類牌"));
   register("muffin", (p, ids) => ({ ...race(10, values(ids, id => p.counts[id] === 10 ? 10 : 0)),
@@ -7220,7 +7223,8 @@ var MK_END_UI = (function () {
   // ═════════ 音樂賓果 ═════════
   // 這局挑 30 首歌，每人一張 4×4 的卡（16 首，各人不同）。一首一首放片段但不顯示歌名，卡上有就點那格。
   // 點錯的格子鎖住一首歌的時間。先連成指定條數的線（或全滿）的人贏。
-  var BG = { listen: 15, reveal: 3, size: 4, pool: 30 };
+  // 有人賓果時不會馬上結束：這首歌照常播完、公布歌名（多停兩秒），再公布贏家。同一首歌賓果的人一起比
+  var BG = { listen: 15, reveal: 3, last: 5, size: 4, pool: 30 };
   Room.modes.bingo = {
     name: "音樂賓果", minPlayers: 1, needsSongs: true,
     start: function (room) {
@@ -7253,10 +7257,35 @@ var MK_END_UI = (function () {
       ok = true; for (i = 0; i < n; i++) if (!marks[i * n + (n - 1 - i)]) ok = false; if (ok) c++;
       return c;
     },
+    // 已經賓果的人
+    done: function (room) { var ms = room.ms, self = this; return room.players.filter(function (p) { return ms.marks[p.id] && self.lines(ms.marks[p.id]) >= ms.need; }).map(function (p) { return p.id; }); },
+    // 「聽牌中」那一條只在公布歌名時更新：播歌的時候突然出現或消失，整張卡會跳動，容易點錯格
+    tension: function (room) {
+      var ms = room.ms, self = this, P = room.players.map(function (p) { var m = ms.marks[p.id] || {}; return { n: Object.keys(m).length, l: self.lines(m) }; });
+      var most = Math.max.apply(null, P.map(function (x) { return x.n; }));
+      if (ms.need === 10) return most >= 14 ? "已有玩家只差 " + (16 - most) + " 格" : "";
+      if (ms.need === 1) return most >= 3 ? "已有玩家標記至少 3 格" : "";
+      return P.some(function (x) { return x.l >= ms.need - 1; }) ? "有玩家只差 1 條線" : ""; // 是誰會列在旁邊
+    },
+    // 結算：賓果的人裡連線最多的獲勝，一樣多就一起獲勝；歌放完了還沒有人賓果，比連線數，再比圈選的格數
+    settle: function (room, text) {
+      var ms = room.ms, self = this, won = this.done(room), full = ms.need === 10;
+      var L = room.players.filter(function (p) { return ms.cards[p.id]; }).map(function (p) { var m = ms.marks[p.id], l = self.lines(m), n = Object.keys(m).length; return { id: p.id, name: p.name, l: l, n: n, s: l * 100 + (won.indexOf(p.id) >= 0 ? 0 : n) }; });
+      L.sort(function (a, b) { return b.s - a.s || b.n - a.n; });
+      var tops = L.filter(function (x) { return x.s === L[0].s; });
+      ms.final = {
+        winners: tops.map(function (x) { return x.name; }), small: tops.length < 2 ? "" : won.length ? "一起獲勝" : "平手",
+        rank: L.map(function (x) { return { name: x.name, score: x.s }; }), // 幾條線、圈幾格由結算頁照 prog 寫
+      };
+      finish(room, text || tops.map(function (x) { return x.name; }).join("、") + (full ? " 整張卡圈滿" : " 連成 " + tops[0].l + " 條線") + "，獲勝");
+      room.winnerId = tops[0].id;
+      ms.wins = won.length ? tops.map(function (x) { return x.id; }) : [];
+    },
     next: function (room) {
       var ms = room.ms;
+      if (this.done(room).length) return this.settle(room);
       ms.ci++;
-      if (ms.ci >= ms.calls.length) return finish(room, "歌曲已播放完畢，連線最多的玩家獲勝");
+      if (ms.ci >= ms.calls.length) return this.settle(room, "歌曲已播放完畢，連線最多的玩家獲勝");
       room.qIdx = ms.ci + 1;
       var s = songById(room, ms.calls[ms.ci]);
       ms.cur = { id: s.id, clip: clipOf(room, s, 10, 2, 2000) };
@@ -7270,9 +7299,9 @@ var MK_END_UI = (function () {
     clipStep: function (room) {
       var ms = room.ms, self = this;
       if (ms.step !== "listen" || !ms.cur || !ms.cur.clip) return null;
-      return { sid: ms.cur.id, clip: ms.cur.clip, move: function () {}, swap: function () { self.dropSong(room, ms.cur.id); self.next(room); } };
+      return { sid: ms.cur.id, clip: ms.cur.clip, move: function () {}, swap: function () { if (self.done(room).length) return self.reveal(room); self.dropSong(room, ms.cur.id); self.next(room); } }; // 已經有人賓果：不換歌，直接公布歌名
     },
-    nextSid: function (room) { return room.ms.calls[room.ms.ci + 1] || null; },
+    nextSid: function (room) { return this.done(room).length ? null : room.ms.calls[room.ms.ci + 1] || null; },
     // 放不出來的歌：從待播清單拿掉，卡上有這首、還沒圈到的人換成後面才會放的歌
     dropSong: function (room, sid) {
       var ms = room.ms, at = ms.calls.indexOf(sid), now = at === ms.ci, show = ms.ci, used = {};
@@ -7327,6 +7356,7 @@ var MK_END_UI = (function () {
         ms.mute[pid] = 1;
         var on = room.players.filter(function (p) { return p.connected !== false && !p.left; });
         if (on.filter(function (p) { return ms.mute[p.id]; }).length < Math.ceil(on.length / 2)) return;
+        if (this.done(room).length) return this.reveal(room); // 已經有人賓果：不用再換一首，直接公布
         room.markDead(ms.cur.id, "vote");
         this.dropSong(room, ms.cur.id);
         return this.next(room);
@@ -7336,6 +7366,7 @@ var MK_END_UI = (function () {
       if (a === "swap") {
         if (!ms.swapMax) fail("本局沒有道具牌");
         if (!(ms.swaps[pid] > 0)) fail("你的換歌卡已用完");
+        if (this.done(room).length) fail("已有玩家賓果，本局即將結束");
         if (!this.missed(room, pid, i)) fail("只能更換已播放過、而你未圈選的歌");
         var later = ms.calls.slice(ms.ci + 1).filter(function (id) { return card.indexOf(id) < 0; });
         if (!later.length) fail("後續已沒有未播放的新歌可以更換");
@@ -7360,19 +7391,18 @@ var MK_END_UI = (function () {
       ms.hits.push(pid);
       var lines = this.lines(ms.marks[pid]), marked = Object.keys(ms.marks[pid]).length;
       room.scores[pid] = lines * 100 + marked;
-      if (lines >= ms.need) {
-        room.addLog(name(room, pid) + "：「賓果！」");
-        return finish(room, name(room, pid) + (ms.need === 10 ? " 整張卡已圈滿，賓果" : " 連成 " + lines + " 條線，賓果"));
-      }
+      if (lines >= ms.need) room.addLog(name(room, pid) + " 賓果！" + (ms.need === 10 ? "整張卡圈滿" : "連成 " + lines + " 條線") + "，這首歌播完就公布結果");
+    },
+    reveal: function (room) {
+      var ms = room.ms, won = this.done(room).length > 0;
+      ms.step = "reveal";
+      ms.tense = won ? "" : this.tension(room);
+      room.addLog("第 " + (ms.ci + 1) + " 首是〈" + songById(room, ms.cur.id).title + "〉");
+      room.setTimer((won ? BG.last : BG.reveal) * 1000, "p_next");
     },
     timer: function (room, kind) {
       var ms = room.ms;
-      if (kind === "p_call" && ms.step === "listen") {
-        ms.step = "reveal";
-        var s = songById(room, ms.cur.id);
-        room.addLog("第 " + (ms.ci + 1) + " 首是〈" + s.title + "〉");
-        return room.setTimer(BG.reveal * 1000, "p_next");
-      }
+      if (kind === "p_call" && ms.step === "listen") return this.reveal(room);
       if (kind === "p_next" && ms.step === "reveal") return this.next(room);
     },
     view: function (room, pid) {
@@ -7387,6 +7417,8 @@ var MK_END_UI = (function () {
         playClip: ms.step === "listen" && ms.cur ? ms.cur.clip : null,
         last: rev && cur ? { title: cur.title, artist: cur.artist, onCard: card.indexOf(cur.id) >= 0, hits: ms.hits } : null,
         wrongNow: ms.wrong[pid] === ms.ci, prog: prog,
+        bingo: room.status === "playing" ? this.done(room) : ms.wins || [], // 已經賓果的人；結束後是贏家（可能不只一位）
+        tense: ms.tense || "", final: room.status === "ended" ? ms.final || null : null,
         again: !!ms.again, mute: Object.keys(ms.mute || {}), swapped: ms.swapped != null && ms.swapped === ms.ci && ms.step === "listen",
         progress: "第 " + (ms.ci + 1) + " / " + ms.calls.length + " 首",
       };
@@ -18896,10 +18928,10 @@ MKHost.prototype.flush = function () {
     });
   }
   // 大字「連線」＋還差幾條
-  function sign(small, wait) {
+  function sign(small, wait, bingo) {
     var card = document.querySelector(".nx-mid .bingo-card");
     if (!card) return;
-    var r = card.getBoundingClientRect(), y = Math.max(120, Math.min(innerHeight - 90, r.top + r.height / 2)), e = add("bgx-sign", '<i></i><img src="' + IMG.line + '" alt=""><span>' + small + "</span>", wait + 1500);
+    var r = card.getBoundingClientRect(), y = Math.max(120, Math.min(innerHeight - 90, r.top + r.height / 2)), e = add("bgx-sign", '<i></i><img src="' + IMG[bingo ? "bingo" : "line"] + '" alt=""><span>' + small + "</span>", wait + 1500);
     e.style.left = r.left + r.width / 2 + "px"; e.style.top = y + "px"; e.style.animationDelay = wait + "ms";
   }
   function lineFx(all, fresh, P) {
@@ -18907,9 +18939,10 @@ MKHost.prototype.flush = function () {
     fresh.forEach(function (l, k) { beam(l, k * STEP); });
     var t = 0.02; fresh.forEach(function (l, k) { snd([523, 659, 784, 1047].map(function (f, i) { return [t + k * STEP / 1000 + i * 0.13, f * (1 + k * 0.122), 0.34, 0.2]; })); });
     var after = (fresh.length - 1) * STEP + RUN + 60;
-    if (P.step === "settling") return after + 260; // 這一條就贏了：不跳「連線」，直接接「賓果」
+    if (P.step === "settling") return after + 260;
     var left = P.need - all.length;
-    sign(P.need === 10 ? "已圈 " + count(maskOf(P.card)) + " / 16 格" : (fresh.length > 1 ? "一次連成 " + fresh.length + " 條，" : "") + "還差 " + left + " 條線", after);
+    if (left <= 0) sign("這首歌播完就公布結果", after, true); // 達成條件：歌還在播，先跳「賓果」，歌播完才收尾
+    else sign(P.need === 10 ? "已圈 " + count(maskOf(P.card)) + " / 16 格" : (fresh.length > 1 ? "一次連成 " + fresh.length + " 條，" : "") + "還差 " + left + " 條線", after);
     try { if (navigator.vibrate) navigator.vibrate([30, 40, 60]); } catch (e) {}
     return after + 1400;
   }
@@ -18921,21 +18954,21 @@ MKHost.prototype.flush = function () {
     snd([[0, 784, 0.16, 0.16], [0.07, 1175, 0.3, 0.16]]);
   }
   // 別人連線：上方跳出一條通知，左邊（手機是上面）那個人的頭像閃一下
-  function otherFx(id, name, m, n, wait) {
+  function otherFx(id, name, m, n, wait, won) {
     var mc = document.querySelector(".nx-mid"), F = U() && U().NX;
     if (!mc || !F) return;
-    var r = mc.getBoundingClientRect(), e = add("bgx-chip", F.face(id) + "<p><b></b><span>連成 " + n + " 條線</span></p>" + mini(m), wait + 2700);
+    var r = mc.getBoundingClientRect(), e = add("bgx-chip", F.face(id) + "<p><b></b><span>" + (won ? "賓果！" : "") + (n === 10 ? "整張卡圈滿" : "連成 " + n + " 條線") + "</span></p>" + mini(m), wait + 2700);
     e.querySelector("b").textContent = name; e.style.left = r.left + r.width / 2 + "px"; e.style.top = Math.max(76, r.top + 18) + "px"; e.style.animationDelay = wait + "ms";
     [].forEach.call(document.querySelectorAll(".nx-main > .players .fc"), function (f) { if (f.title === name) anim(f, [{ transform: "none" }, { transform: "scale(1.16)" }, { transform: "none" }], { duration: 420, delay: wait, iterations: 2 }); });
     snd([[wait / 1000, 587, 0.2, 0.1], [wait / 1000 + 0.12, 880, 0.35, 0.1]]);
   }
-  // 收尾：贏的人的賓果卡放到中間，線一條一條亮，上面是「賓果」大字
+  // 收尾：贏的人的賓果卡放到中間，線一條一條亮，上面是「賓果」大字。ids：一起獲勝的人（卡片放自己的，不然放第一位的）
   var fin = null;
-  function finale(id, name, m, need, wait) {
+  function finale(ids, name, m, need, wait) {
     var F = U() && U().NX, ls = lines(m), conf = "";
     if (fin || calm || !F) return;
     for (var i = 0; i < 26; i++) conf += '<i style="left:' + Math.round(Math.random() * 100) + "%;--c:" + ["#ffd76a", "#e5342b", "#fff3cf", "#2fc4bb"][i % 4] + ";--d:" + (0.5 + Math.random() * 0.9).toFixed(2) + "s;--x:" + Math.round(Math.random() * 120 - 60) + "px;--r:" + Math.round(300 + Math.random() * 500) + 'deg"></i>';
-    fin = add("bgx-fin", '<div class="ry"></div><div class="in"><img class="sg" src="' + IMG.bingo + '" alt="賓果"><div class="bd">' + mini(m, true) + '</div><div class="wn">' + F.face(id) + "<p><b></b><span>" + (need === 10 ? "整張卡圈滿" : "連成 " + ls.length + " 條線") + "</span></p></div></div>" + '<div class="cf">' + conf + "</div>", 9000);
+    fin = add("bgx-fin", '<div class="ry"></div><div class="in"><img class="sg" src="' + IMG.bingo + '" alt="賓果"><div class="bd">' + mini(m, true) + '</div><div class="wn' + (ids.length > 1 ? " two" : "") + '">' + ids.slice(0, 3).map(function (x) { return F.face(x); }).join("") + "<p><b></b><span>" + (need === 10 ? "整張卡圈滿" : "連成 " + ls.length + " 條線") + (ids.length > 1 ? "，一起獲勝" : "") + "</span></p></div></div>" + '<div class="cf">' + conf + "</div>", 9000);
     fin.style.setProperty("--w", wait + "ms"); fin.querySelector(".wn b").textContent = name;
     snd([[0, 392, 0.3, 0.2], [0.14, 523, 0.3, 0.2], [0.28, 659, 0.3, 0.2], [0.42, 784, 0.9, 0.24], [0.42, 1047, 1.1, 0.2], [0.42, 1319, 1.1, 0.12]].map(function (n) { return [n[0] + wait / 1000].concat(n.slice(1)); }));
     if (window.MK_BGLOG) MK_BGLOG.push(["fin", name, ls.length]);
@@ -18960,11 +18993,15 @@ MKHost.prototype.flush = function () {
       for (var i = 0; i < 16; i++) if (add0 & (1 << i)) markFx(i);
       if (fresh.length) { hold = lineFx(all, fresh, P) || 0; if (window.MK_BGLOG) MK_BGLOG.push(["line", fresh.join()]); }
     }
-    if (now.end) { if (!old.end && reached(S)) finale(S.winnerId, nameOf(S.winnerId), now.m[S.winnerId] || 0, P.need, S.winnerId === S.me ? hold : 200); return; }
+    if (now.end) {
+      var wins = (P.bingo || []).length ? P.bingo : [S.winnerId], one = wins.indexOf(S.me) >= 0 ? S.me : wins[0];
+      if (!old.end && reached(S)) finale(wins, wins.map(nameOf).join("、"), now.m[one] || 0, P.need, hold || 200);
+      return;
+    }
     var q = 0;
     for (id in now.m) if (id !== S.me && now.m[id] !== old.m[id]) {
       var n0 = lines(old.m[id] || 0).length, n1 = lines(now.m[id]).length;
-      if (n1 > n0) { if (!calm) otherFx(id, nameOf(id), now.m[id], n1, hold + q * 2300); q++; if (window.MK_BGLOG) MK_BGLOG.push(["other", nameOf(id), n1]); }
+      if (n1 > n0) { if (!calm) otherFx(id, nameOf(id), now.m[id], n1, hold + q * 2300, n1 >= P.need); q++; if (window.MK_BGLOG) MK_BGLOG.push(["other", nameOf(id), n1]); }
     }
   }
 
@@ -19035,7 +19072,7 @@ MKHost.prototype.flush = function () {
     bingo: {
       intro: "一邊聽歌一邊圈選賓果卡，最先連成線的玩家獲勝。",
       how: ["每人一張 4×4 的歌名賓果卡，每位玩家的卡都不同。", "播歌時不顯示歌名，聽出是哪首歌且卡上有這首歌時，點選那一格。", "點錯的格子會被鎖住一首歌的時間。"],
-      win: ["最先達成房主設定條件（一條線、兩條線或全滿）的玩家獲勝。"],
+      win: ["最先達成房主設定條件（一條線、兩條線或全滿）的玩家獲勝。", "有玩家賓果時，會等那首歌播完再公布結果，其他玩家仍可繼續圈選。同一首歌有多位玩家賓果時，連線較多的玩家獲勝；連線數相同就一起獲勝。"],
       extra: ["道具牌", [["換歌卡", "卡上的歌已播放過而你未圈選（標示「錯過」）時，可以使用換歌卡將該格換成一首稍後才會播放的新歌。被換掉的格子若已被鎖住，也會解鎖。"]], "e-swapcard"],
       tips: ["每人有幾張換歌卡由房主在房間設定中決定（不使用、1～3 張），預設 2 張。", "所有玩家都看得到每位玩家剩餘的換歌卡張數，使用時也會記錄在對局紀錄中。", "每首歌都會等所有玩家的手機載入完成才開始播放。沒聽到時可以按「沒聽到，所有玩家再聽一次」，每首歌限一次；仍然沒有聲音時，有一半的玩家按下就會換一首，不算錯過。"],
     },
@@ -21426,15 +21463,20 @@ window.MK_HALL = (function () {
     Array.from(bgSeg.segment(t)).forEach(function (x) { if (out.length && (/^[\s\p{P}的了嗎吧呢啊著過們]+$/u.test(x.segment) || /[（(《「『\s]$/.test(out[out.length - 1]))) out[out.length - 1] += x.segment; else out.push(x.segment); });
     return (bgWords[t] = out.map(esc).join("<wbr>"));
   }
+  // 已經賓果的人（結算時是贏家）。名字太長就寫人數，標題保持一行，格子才不會跳動
+  function bingoWho(P) {
+    var ids = P.bingo || [], len = ids.map(function (id) { return (S.players.filter(function (p) { return p.id === id; })[0] || { name: "" }).name; }).join("、").length;
+    return ids.length > 1 && len > 11 ? ids.length + " 位玩家" : ids.map(N).join("、");
+  }
   function bingoView(P) {
-    var over = P.step === "settling", rev = P.step === "reveal", h = "", playing = S.status === "playing", won = over && MK_BGX.reached(S);
+    var who = bingoWho(P), over = P.step === "settling", rev = P.step === "reveal", h = "", playing = S.status === "playing", won = over && MK_BGX.reached(S);
     var goal = P.need === 10 ? "整張圈滿" : "連成 " + P.need + " 條線", mask = MK_BGX.maskOf(P.card), ls = MK_BGX.lines(mask), inLine = MK_BGX.cellsOf(ls), near = P.need < 10 && playing && !over ? MK_BGX.reach(mask) : {};
-    var swapping = bgSwapMode && playing && !over && P.swaps > 0 && bingoMissed(P) > 0 && P.canSwap;
+    var swapping = bgSwapMode && playing && !over && !who && P.swaps > 0 && bingoMissed(P) > 0 && P.canSwap;
     if (!swapping) bgSwapMode = false;
     var lamps = P.need === 2 ? '<span class="bg-lamps" title="已連成 ' + ls.length + ' 條線">' + [1, 2].map(function (n) { return "<i" + (ls.length >= n ? ' class="on"' : "") + "></i>"; }).join("") + "</span>" : P.need === 10 ? "（已圈 " + MK_BGX.count(mask) + " / 16 格）" : "";
     if (swapping) h += hd("換歌卡：點選一格錯過的歌", "該格會換成一首稍後才會播放的新歌");
-    else if (over) h += hd(won ? N(S.winnerId) + "：「賓果！」" : "歌曲已全部播放完畢", won ? "先" + goal + "，獲得勝利" : "連線最多的玩家獲勝");
-    else h += hd(rev ? "剛剛是〈" + esc(P.last.title) + "〉" : "聽出是哪首歌，卡上有就點選它", rev ? esc(P.last.artist) + (P.last.onCard ? "・你的卡上有這首" : "・你的卡上沒有這首") : P.wrongNow ? "點選錯誤，該格將鎖住至下一首歌結束" : P.swapped ? "剛才那首無法播放，已換了一首，不算錯過" : "先" + goal + "的玩家獲勝" + lamps);
+    else if (over) h += hd(won ? who + " 賓果！" : "歌曲已全部播放完畢", won ? "先" + goal + "，獲得勝利" : "連線最多的玩家獲勝");
+    else h += hd(rev ? "剛剛是〈" + esc(P.last.title) + "〉" : who ? who + " 賓果！" : "聽出是哪首歌，卡上有就點選它", rev ? esc(P.last.artist) + (P.last.onCard ? "・你的卡上有這首" : "・你的卡上沒有這首") : P.wrongNow ? "點選錯誤，該格將鎖住至下一首歌結束" : P.swapped ? "剛才那首無法播放，已換一首，不算錯過" : who ? (P.bingo.indexOf(S.me) >= 0 ? "這首歌" : "還可以繼續圈選，") + "播完就公布結果" : "先" + goal + "的玩家獲勝" + lamps);
     h += timerBar() || '<div class="tmr bg-gap"><div class="timer-t"></div></div>';
     // 這一列一直留著位置：不然公布答案時整張卡會往上跳，容易點錯格
     if (playing) h += '<div class="bg-sound">';
@@ -21443,6 +21485,7 @@ window.MK_HALL = (function () {
       h += (!P.again ? '<button class="btn small" data-a="bgAgain" data-wait="' + P.playClip.at + '"' + (fb.now() < P.playClip.at ? " disabled" : "") + '>沒聽到，所有玩家再聽一次</button>' :
         '<button class="btn small" data-a="bgNoSound"' + (mutedMe ? " disabled" : "") + ">仍然沒有聲音，換一首（" + P.mute.length + "/" + Math.ceil(onN / 2) + "）</button>");
     }
+    if (rev && playing && who) h += '<div class="nx-pill">' + who + " 賓果！</div>";
     if (playing) h += "</div>";
     h = px(h);
     h += '<div class="bingo-card' + (swapping ? " swapping" : "") + '">' + P.card.map(function (c, i) {
@@ -21458,7 +21501,7 @@ window.MK_HALL = (function () {
   // 換歌卡：手機放在賓果卡下面，電腦版放在右邊那一欄（neon.css 決定顯示哪一份）
   function bingoSwap(P) {
     if (!P.swapMax || S.status !== "playing") return "";
-    var missedN = bingoMissed(P), over = P.step === "settling", why = over ? "本局已結束" : !P.swaps ? "用完了" : !missedN ? "尚無錯過的歌" : !P.canSwap ? "後續沒有新歌" : "", on = bgSwapMode && !why;
+    var missedN = bingoMissed(P), over = P.step === "settling", why = over ? "本局已結束" : (P.bingo || []).length ? "已有玩家賓果，本局即將結束" : !P.swaps ? "用完了" : !missedN ? "尚無錯過的歌" : !P.canSwap ? "後續沒有新歌" : "", on = bgSwapMode && !why;
     return px('<div class="bg-item' + (on ? " on" : "") + '"><div class="bg-it"><b>換歌卡 <em>× ' + P.swaps + "</em></b><small>" + (why || "將一格錯過的歌換成尚未播放的新歌") + "</small></div>" +
       (on ? '<button class="btn" data-a="bgSwapMode" data-v="0">取消</button>' : '<button class="btn" data-a="bgSwapMode" data-v="1"' + (why ? " disabled" : "") + ">使用</button>") + "</div>" +
       '<div class="uno-seats">' + Object.keys(P.prog).filter(function (id) { return id !== S.me || Object.keys(P.prog).length === 1; }).map(function (id) { return "<span>" + N(id) + " <u>換歌卡 </u>" + P.prog[id].swaps + "<s> 張</s>" + "</span>"; }).join("") + "</div>", "sm");

@@ -82,10 +82,10 @@
     });
   }
   // 大字「連線」＋還差幾條
-  function sign(small, wait) {
+  function sign(small, wait, bingo) {
     var card = document.querySelector(".nx-mid .bingo-card");
     if (!card) return;
-    var r = card.getBoundingClientRect(), y = Math.max(120, Math.min(innerHeight - 90, r.top + r.height / 2)), e = add("bgx-sign", '<i></i><img src="' + IMG.line + '" alt=""><span>' + small + "</span>", wait + 1500);
+    var r = card.getBoundingClientRect(), y = Math.max(120, Math.min(innerHeight - 90, r.top + r.height / 2)), e = add("bgx-sign", '<i></i><img src="' + IMG[bingo ? "bingo" : "line"] + '" alt=""><span>' + small + "</span>", wait + 1500);
     e.style.left = r.left + r.width / 2 + "px"; e.style.top = y + "px"; e.style.animationDelay = wait + "ms";
   }
   function lineFx(all, fresh, P) {
@@ -93,9 +93,10 @@
     fresh.forEach(function (l, k) { beam(l, k * STEP); });
     var t = 0.02; fresh.forEach(function (l, k) { snd([523, 659, 784, 1047].map(function (f, i) { return [t + k * STEP / 1000 + i * 0.13, f * (1 + k * 0.122), 0.34, 0.2]; })); });
     var after = (fresh.length - 1) * STEP + RUN + 60;
-    if (P.step === "settling") return after + 260; // 這一條就贏了：不跳「連線」，直接接「賓果」
+    if (P.step === "settling") return after + 260;
     var left = P.need - all.length;
-    sign(P.need === 10 ? "已圈 " + count(maskOf(P.card)) + " / 16 格" : (fresh.length > 1 ? "一次連成 " + fresh.length + " 條，" : "") + "還差 " + left + " 條線", after);
+    if (left <= 0) sign("這首歌播完就公布結果", after, true); // 達成條件：歌還在播，先跳「賓果」，歌播完才收尾
+    else sign(P.need === 10 ? "已圈 " + count(maskOf(P.card)) + " / 16 格" : (fresh.length > 1 ? "一次連成 " + fresh.length + " 條，" : "") + "還差 " + left + " 條線", after);
     try { if (navigator.vibrate) navigator.vibrate([30, 40, 60]); } catch (e) {}
     return after + 1400;
   }
@@ -107,21 +108,21 @@
     snd([[0, 784, 0.16, 0.16], [0.07, 1175, 0.3, 0.16]]);
   }
   // 別人連線：上方跳出一條通知，左邊（手機是上面）那個人的頭像閃一下
-  function otherFx(id, name, m, n, wait) {
+  function otherFx(id, name, m, n, wait, won) {
     var mc = document.querySelector(".nx-mid"), F = U() && U().NX;
     if (!mc || !F) return;
-    var r = mc.getBoundingClientRect(), e = add("bgx-chip", F.face(id) + "<p><b></b><span>連成 " + n + " 條線</span></p>" + mini(m), wait + 2700);
+    var r = mc.getBoundingClientRect(), e = add("bgx-chip", F.face(id) + "<p><b></b><span>" + (won ? "賓果！" : "") + (n === 10 ? "整張卡圈滿" : "連成 " + n + " 條線") + "</span></p>" + mini(m), wait + 2700);
     e.querySelector("b").textContent = name; e.style.left = r.left + r.width / 2 + "px"; e.style.top = Math.max(76, r.top + 18) + "px"; e.style.animationDelay = wait + "ms";
     [].forEach.call(document.querySelectorAll(".nx-main > .players .fc"), function (f) { if (f.title === name) anim(f, [{ transform: "none" }, { transform: "scale(1.16)" }, { transform: "none" }], { duration: 420, delay: wait, iterations: 2 }); });
     snd([[wait / 1000, 587, 0.2, 0.1], [wait / 1000 + 0.12, 880, 0.35, 0.1]]);
   }
-  // 收尾：贏的人的賓果卡放到中間，線一條一條亮，上面是「賓果」大字
+  // 收尾：贏的人的賓果卡放到中間，線一條一條亮，上面是「賓果」大字。ids：一起獲勝的人（卡片放自己的，不然放第一位的）
   var fin = null;
-  function finale(id, name, m, need, wait) {
+  function finale(ids, name, m, need, wait) {
     var F = U() && U().NX, ls = lines(m), conf = "";
     if (fin || calm || !F) return;
     for (var i = 0; i < 26; i++) conf += '<i style="left:' + Math.round(Math.random() * 100) + "%;--c:" + ["#ffd76a", "#e5342b", "#fff3cf", "#2fc4bb"][i % 4] + ";--d:" + (0.5 + Math.random() * 0.9).toFixed(2) + "s;--x:" + Math.round(Math.random() * 120 - 60) + "px;--r:" + Math.round(300 + Math.random() * 500) + 'deg"></i>';
-    fin = add("bgx-fin", '<div class="ry"></div><div class="in"><img class="sg" src="' + IMG.bingo + '" alt="賓果"><div class="bd">' + mini(m, true) + '</div><div class="wn">' + F.face(id) + "<p><b></b><span>" + (need === 10 ? "整張卡圈滿" : "連成 " + ls.length + " 條線") + "</span></p></div></div>" + '<div class="cf">' + conf + "</div>", 9000);
+    fin = add("bgx-fin", '<div class="ry"></div><div class="in"><img class="sg" src="' + IMG.bingo + '" alt="賓果"><div class="bd">' + mini(m, true) + '</div><div class="wn' + (ids.length > 1 ? " two" : "") + '">' + ids.slice(0, 3).map(function (x) { return F.face(x); }).join("") + "<p><b></b><span>" + (need === 10 ? "整張卡圈滿" : "連成 " + ls.length + " 條線") + (ids.length > 1 ? "，一起獲勝" : "") + "</span></p></div></div>" + '<div class="cf">' + conf + "</div>", 9000);
     fin.style.setProperty("--w", wait + "ms"); fin.querySelector(".wn b").textContent = name;
     snd([[0, 392, 0.3, 0.2], [0.14, 523, 0.3, 0.2], [0.28, 659, 0.3, 0.2], [0.42, 784, 0.9, 0.24], [0.42, 1047, 1.1, 0.2], [0.42, 1319, 1.1, 0.12]].map(function (n) { return [n[0] + wait / 1000].concat(n.slice(1)); }));
     if (window.MK_BGLOG) MK_BGLOG.push(["fin", name, ls.length]);
@@ -146,11 +147,15 @@
       for (var i = 0; i < 16; i++) if (add0 & (1 << i)) markFx(i);
       if (fresh.length) { hold = lineFx(all, fresh, P) || 0; if (window.MK_BGLOG) MK_BGLOG.push(["line", fresh.join()]); }
     }
-    if (now.end) { if (!old.end && reached(S)) finale(S.winnerId, nameOf(S.winnerId), now.m[S.winnerId] || 0, P.need, S.winnerId === S.me ? hold : 200); return; }
+    if (now.end) {
+      var wins = (P.bingo || []).length ? P.bingo : [S.winnerId], one = wins.indexOf(S.me) >= 0 ? S.me : wins[0];
+      if (!old.end && reached(S)) finale(wins, wins.map(nameOf).join("、"), now.m[one] || 0, P.need, hold || 200);
+      return;
+    }
     var q = 0;
     for (id in now.m) if (id !== S.me && now.m[id] !== old.m[id]) {
       var n0 = lines(old.m[id] || 0).length, n1 = lines(now.m[id]).length;
-      if (n1 > n0) { if (!calm) otherFx(id, nameOf(id), now.m[id], n1, hold + q * 2300); q++; if (window.MK_BGLOG) MK_BGLOG.push(["other", nameOf(id), n1]); }
+      if (n1 > n0) { if (!calm) otherFx(id, nameOf(id), now.m[id], n1, hold + q * 2300, n1 >= P.need); q++; if (window.MK_BGLOG) MK_BGLOG.push(["other", nameOf(id), n1]); }
     }
   }
 

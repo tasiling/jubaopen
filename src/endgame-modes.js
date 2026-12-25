@@ -28,9 +28,9 @@ var MK_PACE = (function (settle) {
     Math.max(...p.players[id].wall.map(row => row.filter(Boolean).length))), "格", "有玩家快排滿一橫列"));
   register("modernart", p => rounds(p.round, 4, "回合"));
   register("boss", p => signal(p.done >= 9, p.done >= 9 ? "之後每談成一筆，都可能擲骰結束遊戲" : "已談成 " + p.done + " 筆生意"));
+  // 有人賓果後，那首歌照常播完才結束，播歌時不跳最後一輪的大字，也不變動上方那一條（party.js 的 tension）
   register("bingo", (p, ids) => ({ ...race(p.need, values(ids, id => p.prog[id]?.lines || 0), "條線"),
-    warning: Object.values(p.prog).some(x => x.lines >= Math.max(1, p.need - 1) || (p.need === 1 && x.marked >= 3)),
-    text: p.need === 1 ? "已有玩家標記至少 3 格" : "" }));
+    warning: !!p.tense, text: p.tense, final: false, trigger: null }));
   register("nimmt", p => p.goal ? race(p.goal, p.heads, "點", "有玩家接近扣分上限") : rounds(p.round, p.rounds, "局"));
   register("roach", (p, ids) => race(4, values(ids, id => Math.max(...p.front[id])), "張", "有玩家已收到 3 張同類牌"));
   register("muffin", (p, ids) => ({ ...race(10, values(ids, id => p.counts[id] === 10 ? 10 : 0)),

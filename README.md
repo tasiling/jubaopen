@@ -169,7 +169,7 @@ AUDIT=size_audit.js python3 test/spacing.py 名稱 玩法   # 列出小於 13px 
 - 聽歌作答的玩法（賓果、猜歌、接歌、快問快答的聽歌題、年代排排站）要提供 `clipStep(room)`，並在設好倒數後呼叫 `room.openGate()`：大家的手機都載好才開始播，最多等 9 秒；載不到就換一首。能先知道下一首的，再加 `nextSid`、`dropSong`。
 - 房主也抓不到的內建片段會記在資料庫 `previews/bad1_<歌 id>`，之後自動改用重新查到的片段（`r2_<歌 id>`）。
 - 測試：`bun test/clip.test.js`、`python3 test/e2e_clip.py`。
-- 音樂賓果的連線：算法和特效在 `src/bingofx.js`（連成的線、差一格、小賓果卡、光束、大字、「賓果」收尾），樣式在 `src/neon/neon.css` 的 `.bl`、`.win`、`.near`、`#bgFx`。伺服器給每個人圈了哪幾格（`prog[id].m`），不給歌名。贏的那一步先照遊戲中的樣子畫（`MK_VIEWS.bingo.settlement`），播完「賓果」才換成結算；大字由 `tools/neon_words.py` 產生，只重做這一組加 `--only=bgw-`
+- 音樂賓果的連線：算法和特效在 `src/bingofx.js`（連成的線、差一格、小賓果卡、光束、大字、「賓果」收尾），樣式在 `src/neon/neon.css` 的 `.bl`、`.win`、`.near`、`#bgFx`。伺服器給每個人圈了哪幾格（`prog[id].m`），不給歌名。有人賓果時不會馬上結束：自己跳「賓果」大字、其他人收到通知，那首歌照常播完、公布歌名，才進收尾和結算（`Room.modes.bingo` 的 `reveal`、`settle`；同一首歌賓果的人連線多的贏，一樣多就一起贏）。收尾時先照遊戲中的樣子畫（`MK_VIEWS.bingo.settlement`），播完「賓果」才換成結算；大字由 `tools/neon_words.py` 產生，只重做這一組加 `--only=bgw-`
 
 ## 查歌（Apple、Deezer）
 

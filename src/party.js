@@ -2346,7 +2346,8 @@
   // ═════════ 音樂賓果 ═════════
   // 這局挑 30 首歌，每人一張 4×4 的卡（16 首，各人不同）。一首一首放片段但不顯示歌名，卡上有就點那格。
   // 點錯的格子鎖住一首歌的時間。先連成指定條數的線（或全滿）的人贏。
-  var BG = { listen: 15, reveal: 3, size: 4, pool: 30 };
+  // 有人賓果時不會馬上結束：這首歌照常播完、公布歌名（多停兩秒），再公布贏家。同一首歌賓果的人一起比
+  var BG = { listen: 15, reveal: 3, last: 5, size: 4, pool: 30 };
   Room.modes.bingo = {
     name: "音樂賓果", minPlayers: 1, needsSongs: true,
     start: function (room) {
@@ -2379,10 +2380,35 @@
       ok = true; for (i = 0; i < n; i++) if (!marks[i * n + (n - 1 - i)]) ok = false; if (ok) c++;
       return c;
     },
+    // 已經賓果的人
+    done: function (room) { var ms = room.ms, self = this; return room.players.filter(function (p) { return ms.marks[p.id] && self.lines(ms.marks[p.id]) >= ms.need; }).map(function (p) { return p.id; }); },
+    // 「聽牌中」那一條只在公布歌名時更新：播歌的時候突然出現或消失，整張卡會跳動，容易點錯格
+    tension: function (room) {
+      var ms = room.ms, self = this, P = room.players.map(function (p) { var m = ms.marks[p.id] || {}; return { n: Object.keys(m).length, l: self.lines(m) }; });
+      var most = Math.max.apply(null, P.map(function (x) { return x.n; }));
+      if (ms.need === 10) return most >= 14 ? "已有玩家只差 " + (16 - most) + " 格" : "";
+      if (ms.need === 1) return most >= 3 ? "已有玩家標記至少 3 格" : "";
+      return P.some(function (x) { return x.l >= ms.need - 1; }) ? "有玩家只差 1 條線" : ""; // 是誰會列在旁邊
+    },
+    // 結算：賓果的人裡連線最多的獲勝，一樣多就一起獲勝；歌放完了還沒有人賓果，比連線數，再比圈選的格數
+    settle: function (room, text) {
+      var ms = room.ms, self = this, won = this.done(room), full = ms.need === 10;
+      var L = room.players.filter(function (p) { return ms.cards[p.id]; }).map(function (p) { var m = ms.marks[p.id], l = self.lines(m), n = Object.keys(m).length; return { id: p.id, name: p.name, l: l, n: n, s: l * 100 + (won.indexOf(p.id) >= 0 ? 0 : n) }; });
+      L.sort(function (a, b) { return b.s - a.s || b.n - a.n; });
+      var tops = L.filter(function (x) { return x.s === L[0].s; });
+      ms.final = {
+        winners: tops.map(function (x) { return x.name; }), small: tops.length < 2 ? "" : won.length ? "一起獲勝" : "平手",
+        rank: L.map(function (x) { return { name: x.name, score: x.s }; }), // 幾條線、圈幾格由結算頁照 prog 寫
+      };
+      finish(room, text || tops.map(function (x) { return x.name; }).join("、") + (full ? " 整張卡圈滿" : " 連成 " + tops[0].l + " 條線") + "，獲勝");
+      room.winnerId = tops[0].id;
+      ms.wins = won.length ? tops.map(function (x) { return x.id; }) : [];
+    },
     next: function (room) {
       var ms = room.ms;
+      if (this.done(room).length) return this.settle(room);
       ms.ci++;
-      if (ms.ci >= ms.calls.length) return finish(room, "歌曲已播放完畢，連線最多的玩家獲勝");
+      if (ms.ci >= ms.calls.length) return this.settle(room, "歌曲已播放完畢，連線最多的玩家獲勝");
       room.qIdx = ms.ci + 1;
       var s = songById(room, ms.calls[ms.ci]);
       ms.cur = { id: s.id, clip: clipOf(room, s, 10, 2, 2000) };
@@ -2396,9 +2422,9 @@
     clipStep: function (room) {
       var ms = room.ms, self = this;
       if (ms.step !== "listen" || !ms.cur || !ms.cur.clip) return null;
-      return { sid: ms.cur.id, clip: ms.cur.clip, move: function () {}, swap: function () { self.dropSong(room, ms.cur.id); self.next(room); } };
+      return { sid: ms.cur.id, clip: ms.cur.clip, move: function () {}, swap: function () { if (self.done(room).length) return self.reveal(room); self.dropSong(room, ms.cur.id); self.next(room); } }; // 已經有人賓果：不換歌，直接公布歌名
     },
-    nextSid: function (room) { return room.ms.calls[room.ms.ci + 1] || null; },
+    nextSid: function (room) { return this.done(room).length ? null : room.ms.calls[room.ms.ci + 1] || null; },
     // 放不出來的歌：從待播清單拿掉，卡上有這首、還沒圈到的人換成後面才會放的歌
     dropSong: function (room, sid) {
       var ms = room.ms, at = ms.calls.indexOf(sid), now = at === ms.ci, show = ms.ci, used = {};
@@ -2453,6 +2479,7 @@
         ms.mute[pid] = 1;
         var on = room.players.filter(function (p) { return p.connected !== false && !p.left; });
         if (on.filter(function (p) { return ms.mute[p.id]; }).length < Math.ceil(on.length / 2)) return;
+        if (this.done(room).length) return this.reveal(room); // 已經有人賓果：不用再換一首，直接公布
         room.markDead(ms.cur.id, "vote");
         this.dropSong(room, ms.cur.id);
         return this.next(room);
@@ -2462,6 +2489,7 @@
       if (a === "swap") {
         if (!ms.swapMax) fail("本局沒有道具牌");
         if (!(ms.swaps[pid] > 0)) fail("你的換歌卡已用完");
+        if (this.done(room).length) fail("已有玩家賓果，本局即將結束");
         if (!this.missed(room, pid, i)) fail("只能更換已播放過、而你未圈選的歌");
         var later = ms.calls.slice(ms.ci + 1).filter(function (id) { return card.indexOf(id) < 0; });
         if (!later.length) fail("後續已沒有未播放的新歌可以更換");
@@ -2486,19 +2514,18 @@
       ms.hits.push(pid);
       var lines = this.lines(ms.marks[pid]), marked = Object.keys(ms.marks[pid]).length;
       room.scores[pid] = lines * 100 + marked;
-      if (lines >= ms.need) {
-        room.addLog(name(room, pid) + "：「賓果！」");
-        return finish(room, name(room, pid) + (ms.need === 10 ? " 整張卡已圈滿，賓果" : " 連成 " + lines + " 條線，賓果"));
-      }
+      if (lines >= ms.need) room.addLog(name(room, pid) + " 賓果！" + (ms.need === 10 ? "整張卡圈滿" : "連成 " + lines + " 條線") + "，這首歌播完就公布結果");
+    },
+    reveal: function (room) {
+      var ms = room.ms, won = this.done(room).length > 0;
+      ms.step = "reveal";
+      ms.tense = won ? "" : this.tension(room);
+      room.addLog("第 " + (ms.ci + 1) + " 首是〈" + songById(room, ms.cur.id).title + "〉");
+      room.setTimer((won ? BG.last : BG.reveal) * 1000, "p_next");
     },
     timer: function (room, kind) {
       var ms = room.ms;
-      if (kind === "p_call" && ms.step === "listen") {
-        ms.step = "reveal";
-        var s = songById(room, ms.cur.id);
-        room.addLog("第 " + (ms.ci + 1) + " 首是〈" + s.title + "〉");
-        return room.setTimer(BG.reveal * 1000, "p_next");
-      }
+      if (kind === "p_call" && ms.step === "listen") return this.reveal(room);
       if (kind === "p_next" && ms.step === "reveal") return this.next(room);
     },
     view: function (room, pid) {
@@ -2513,6 +2540,8 @@
         playClip: ms.step === "listen" && ms.cur ? ms.cur.clip : null,
         last: rev && cur ? { title: cur.title, artist: cur.artist, onCard: card.indexOf(cur.id) >= 0, hits: ms.hits } : null,
         wrongNow: ms.wrong[pid] === ms.ci, prog: prog,
+        bingo: room.status === "playing" ? this.done(room) : ms.wins || [], // 已經賓果的人；結束後是贏家（可能不只一位）
+        tense: ms.tense || "", final: room.status === "ended" ? ms.final || null : null,
         again: !!ms.again, mute: Object.keys(ms.mute || {}), swapped: ms.swapped != null && ms.swapped === ms.ci && ms.step === "listen",
         progress: "第 " + (ms.ci + 1) + " / " + ms.calls.length + " 首",
       };

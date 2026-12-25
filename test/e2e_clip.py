@@ -68,7 +68,7 @@ with sync_playwright() as pw:
         u = r.request.url.split("/preview/")[-1]; gone.setdefault("u", u)
         r.fulfill(status=404, body="", headers=CORS) if u == gone["u"] else r.continue_()
     ps = setup("bingo", one); a, b = ps
-    check(wait_for(lambda: "換了一首，不算錯過" in b.inner_text(".stage"), 6000), "歌檔不見：換一首並說明不算錯過")
+    check(wait_for(lambda: "換一首，不算錯過" in b.inner_text(".stage"), 6000), "歌檔不見：換一首並說明不算錯過")
     check(wait_for(lambda: room(a, "r.ms.step") == "reveal", 30000) and all(p.evaluate("__heard") > 11 for p in ps), "換的那首兩個人都聽到整段")
     check(room(a, "Object.values(r.ms.cards).every(c => c.every(id => !r.deadSongs[id]))"), "放不出來的歌不會留在賓果卡上")
     close(ps)

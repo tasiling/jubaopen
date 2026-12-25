@@ -1679,15 +1679,20 @@
     Array.from(bgSeg.segment(t)).forEach(function (x) { if (out.length && (/^[\s\p{P}的了嗎吧呢啊著過們]+$/u.test(x.segment) || /[（(《「『\s]$/.test(out[out.length - 1]))) out[out.length - 1] += x.segment; else out.push(x.segment); });
     return (bgWords[t] = out.map(esc).join("<wbr>"));
   }
+  // 已經賓果的人（結算時是贏家）。名字太長就寫人數，標題保持一行，格子才不會跳動
+  function bingoWho(P) {
+    var ids = P.bingo || [], len = ids.map(function (id) { return (S.players.filter(function (p) { return p.id === id; })[0] || { name: "" }).name; }).join("、").length;
+    return ids.length > 1 && len > 11 ? ids.length + " 位玩家" : ids.map(N).join("、");
+  }
   function bingoView(P) {
-    var over = P.step === "settling", rev = P.step === "reveal", h = "", playing = S.status === "playing", won = over && MK_BGX.reached(S);
+    var who = bingoWho(P), over = P.step === "settling", rev = P.step === "reveal", h = "", playing = S.status === "playing", won = over && MK_BGX.reached(S);
     var goal = P.need === 10 ? "整張圈滿" : "連成 " + P.need + " 條線", mask = MK_BGX.maskOf(P.card), ls = MK_BGX.lines(mask), inLine = MK_BGX.cellsOf(ls), near = P.need < 10 && playing && !over ? MK_BGX.reach(mask) : {};
-    var swapping = bgSwapMode && playing && !over && P.swaps > 0 && bingoMissed(P) > 0 && P.canSwap;
+    var swapping = bgSwapMode && playing && !over && !who && P.swaps > 0 && bingoMissed(P) > 0 && P.canSwap;
     if (!swapping) bgSwapMode = false;
     var lamps = P.need === 2 ? '<span class="bg-lamps" title="已連成 ' + ls.length + ' 條線">' + [1, 2].map(function (n) { return "<i" + (ls.length >= n ? ' class="on"' : "") + "></i>"; }).join("") + "</span>" : P.need === 10 ? "（已圈 " + MK_BGX.count(mask) + " / 16 格）" : "";
     if (swapping) h += hd("換歌卡：點選一格錯過的歌", "該格會換成一首稍後才會播放的新歌");
-    else if (over) h += hd(won ? N(S.winnerId) + "：「賓果！」" : "歌曲已全部播放完畢", won ? "先" + goal + "，獲得勝利" : "連線最多的玩家獲勝");
-    else h += hd(rev ? "剛剛是〈" + esc(P.last.title) + "〉" : "聽出是哪首歌，卡上有就點選它", rev ? esc(P.last.artist) + (P.last.onCard ? "・你的卡上有這首" : "・你的卡上沒有這首") : P.wrongNow ? "點選錯誤，該格將鎖住至下一首歌結束" : P.swapped ? "剛才那首無法播放，已換了一首，不算錯過" : "先" + goal + "的玩家獲勝" + lamps);
+    else if (over) h += hd(won ? who + " 賓果！" : "歌曲已全部播放完畢", won ? "先" + goal + "，獲得勝利" : "連線最多的玩家獲勝");
+    else h += hd(rev ? "剛剛是〈" + esc(P.last.title) + "〉" : who ? who + " 賓果！" : "聽出是哪首歌，卡上有就點選它", rev ? esc(P.last.artist) + (P.last.onCard ? "・你的卡上有這首" : "・你的卡上沒有這首") : P.wrongNow ? "點選錯誤，該格將鎖住至下一首歌結束" : P.swapped ? "剛才那首無法播放，已換一首，不算錯過" : who ? (P.bingo.indexOf(S.me) >= 0 ? "這首歌" : "還可以繼續圈選，") + "播完就公布結果" : "先" + goal + "的玩家獲勝" + lamps);
     h += timerBar() || '<div class="tmr bg-gap"><div class="timer-t"></div></div>';
     // 這一列一直留著位置：不然公布答案時整張卡會往上跳，容易點錯格
     if (playing) h += '<div class="bg-sound">';
@@ -1696,6 +1701,7 @@
       h += (!P.again ? '<button class="btn small" data-a="bgAgain" data-wait="' + P.playClip.at + '"' + (fb.now() < P.playClip.at ? " disabled" : "") + '>沒聽到，所有玩家再聽一次</button>' :
         '<button class="btn small" data-a="bgNoSound"' + (mutedMe ? " disabled" : "") + ">仍然沒有聲音，換一首（" + P.mute.length + "/" + Math.ceil(onN / 2) + "）</button>");
     }
+    if (rev && playing && who) h += '<div class="nx-pill">' + who + " 賓果！</div>";
     if (playing) h += "</div>";
     h = px(h);
     h += '<div class="bingo-card' + (swapping ? " swapping" : "") + '">' + P.card.map(function (c, i) {
@@ -1711,7 +1717,7 @@
   // 換歌卡：手機放在賓果卡下面，電腦版放在右邊那一欄（neon.css 決定顯示哪一份）
   function bingoSwap(P) {
     if (!P.swapMax || S.status !== "playing") return "";
-    var missedN = bingoMissed(P), over = P.step === "settling", why = over ? "本局已結束" : !P.swaps ? "用完了" : !missedN ? "尚無錯過的歌" : !P.canSwap ? "後續沒有新歌" : "", on = bgSwapMode && !why;
+    var missedN = bingoMissed(P), over = P.step === "settling", why = over ? "本局已結束" : (P.bingo || []).length ? "已有玩家賓果，本局即將結束" : !P.swaps ? "用完了" : !missedN ? "尚無錯過的歌" : !P.canSwap ? "後續沒有新歌" : "", on = bgSwapMode && !why;
     return px('<div class="bg-item' + (on ? " on" : "") + '"><div class="bg-it"><b>換歌卡 <em>× ' + P.swaps + "</em></b><small>" + (why || "將一格錯過的歌換成尚未播放的新歌") + "</small></div>" +
       (on ? '<button class="btn" data-a="bgSwapMode" data-v="0">取消</button>' : '<button class="btn" data-a="bgSwapMode" data-v="1"' + (why ? " disabled" : "") + ">使用</button>") + "</div>" +
       '<div class="uno-seats">' + Object.keys(P.prog).filter(function (id) { return id !== S.me || Object.keys(P.prog).length === 1; }).map(function (id) { return "<span>" + N(id) + " <u>換歌卡 </u>" + P.prog[id].swaps + "<s> 張</s>" + "</span>"; }).join("") + "</div>", "sm");
