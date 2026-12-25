@@ -20,20 +20,20 @@ with sync_playwright() as pw:
     a.click("[data-a=setBgSwaps][data-v='1']"); a.wait_for_timeout(400)
     check("on" in (a.get_attribute("[data-a=setBgSwaps][data-v='1']", "class") or ""), "等待室：可以改成每人 1 張")
     a.click("[data-a=start]"); a.wait_for_selector(".bingo-card", timeout=15000); a.wait_for_timeout(500)
-    check(a.locator(".bg-item").count() == 1 and "× 1" in a.inner_text(".bg-item") and a.locator(".bg-item [data-a=bgSwapMode]").is_disabled(), "遊戲中：道具欄顯示換歌卡 ×1，還沒有錯過的歌時不能用")
+    check(a.locator(".bg-item:visible").count() == 1 and "× 1" in a.inner_text(".nx-mid .bg-item") and a.locator(".nx-mid .bg-item [data-a=bgSwapMode]").is_disabled(), "遊戲中：道具欄顯示換歌卡 ×1，還沒有錯過的歌時不能用")
     # 讓第一首就是我卡上第 0 格的歌，然後快轉到公布
     a.evaluate("""() => MK_TEST_ROOM((r, M) => { const ms = r.ms, me = r.players[0].id, c0 = ms.cards[me][0];
         ms.calls = [c0].concat(ms.calls.filter(x => x !== c0)); ms.ci = -1; M.bingo.next(r); M.bingo.timer(r, 'p_call'); })""")
     a.wait_for_timeout(900)
     check(a.locator(".bingo-cell.missed").count() == 1 and "錯過" in a.inner_text(".bingo-cell >> nth=0"), "公布後，沒圈到的那格標成「錯過」")
     title0 = a.inner_text(".bingo-cell >> nth=0 >> .t")
-    a.click(".bg-item [data-a=bgSwapMode]"); a.wait_for_timeout(300)
+    a.click(".nx-mid .bg-item [data-a=bgSwapMode]"); a.wait_for_timeout(300)
     check(a.locator(".bingo-card.swapping").count() == 1 and a.locator("[data-a=bgSwap]").count() == 1, "按「使用」後只有錯過的格子可以點")
     a.screenshot(path="/tmp/rshots/bingo_swap.png")
     a.click("[data-a=bgSwap]"); a.wait_for_timeout(900)
     title1 = a.inner_text(".bingo-cell >> nth=0 >> .t")
     check(title1 != title0 and a.locator(".bingo-cell.fresh").count() == 1 and "新歌" in a.inner_text(".bingo-cell >> nth=0"), "換成新歌：〈%s〉→〈%s〉" % (title0, title1))
-    check("× 0" in a.inner_text(".bg-item") and "用完了" in a.inner_text(".bg-item") and "換歌卡 0" in a.inner_text(".uno-seats"), "換歌卡剩 0 張，大家看得到")
+    check("× 0" in a.inner_text(".nx-mid .bg-item") and "用完了" in a.inner_text(".nx-mid .bg-item") and "換歌卡 0" in a.inner_text(".nx-mid .uno-seats"), "換歌卡剩 0 張，大家看得到")
     a.screenshot(path="/tmp/rshots/bingo_after.png")
     a.click("[data-a=rulesToggle]") if a.locator("[data-a=rulesToggle]").count() else None
     a.wait_for_timeout(300)

@@ -1,4 +1,4 @@
-"""桌上的特效大字（麻將 mjw-*、撲克牌 pw-*、吹牛骰和騙子酒吧 w-*）和圓形按鈕（mj-bt、bar/img/bt）：奶油金的亮面字＋沿著字形走的彩色燈管，沒有底板，縫隙和字洞是透空的。
+"""桌上的特效大字（麻將 mjw-*、撲克牌 pw-*、吹牛骰和騙子酒吧 w-*、音樂賓果 bgw-*）和圓形按鈕（mj-bt、bar/img/bt）：奶油金的亮面字＋沿著字形走的彩色燈管，沒有底板，縫隙和字洞是透空的。
 字型：Kaisei Decol 700（SIL OFL 1.1，npm 的 @fontsource/kaisei-decol）；缺的「碰」「砰」用同一套字型的「研」左邊加「並」「平」拼。
 用法：python3 tools/neon_words.py <@fontsource/kaisei-decol 解開的資料夾> [預覽圖.png]"""
 import glob, subprocess, sys
@@ -13,7 +13,8 @@ TONE = {"red": "#ff2458", "blue": "#2a9bff", "violet": "#b84dff", "green": "#4fc
 MJ = {"chi": ("吃", "green"), "pon": ("碰", "blue"), "kan": ("槓", "amber"), "ting": ("聽", "violet"), "hu": ("胡", "red"), "tsumo": ("自摸", "red"), "riichi": ("立直", "violet"), "draw": ("流局", "gray"), "hua": ("補花", "pink")}
 PK = {"pair": ("一對", "green"), "twopair": ("兩對", "green"), "trips": ("三條", "green"), "straight": ("順子", "green"), "flush": ("同花", "blue"), "house": ("葫蘆", "blue"), "quads": ("鐵支", "amber"), "sflush": ("同花順", "violet"), "win": ("贏", "amber"), "last": ("剩一張", "pink"), "cover": ("蓋牌", "gray"), "gun": ("打槍", "red"), "homer": ("全壘打", "amber"), "dragon": ("一條龍", "violet"), "flush3": ("三同花", "blue"), "straight3": ("三順子", "green"), "pairs6": ("六對半", "amber"), "allin": ("全下", "red"), "bj": ("黑傑克", "violet"), "bust": ("爆牌", "blue"), "half": ("十點半", "amber"), "five": ("五小", "blue"), "face5": ("人五小", "violet")}
 BAR = {"open": ("開", "red"), "bluff": ("吹牛", "red"), "real": ("真的", "green"), "liar": ("騙子", "red"), "lie": ("假話", "red"), "true": ("真話", "green"), "devil": ("惡魔", "violet"), "bang": ("砰", "red"), "blank": ("空包", "gray"), "out": ("出局", "gray")}
-BIG = {"hu", "tsumo", "win", "homer"}  # 佔滿畫面的字，圖做大一點
+BINGO = {"line": ("連線", "amber"), "bingo": ("賓果", "red")}
+BIG = {"hu", "tsumo", "win", "homer", "bingo"}  # 佔滿畫面的字，圖做大一點
 DISC = [("吃", "#2f7d12"), ("碰", "#173d9e"), ("槓", "#a85207"), ("聽", "#6d1fb0"), ("胡", "#c4161f"), ("自摸", "#c4161f"), ("立直", "#6d1fb0"), ("過", "#4a4338")]
 FONTS, MADE = [], {}
 
@@ -144,10 +145,12 @@ def small(d, h):
 
 if __name__ == "__main__":
     for f in sorted(glob.glob(sys.argv[1] + "/files/*700-normal.woff2")): t = TTFont(f); FONTS.append((t.getGlyphSet(), t.getBestCmap()))
-    prev, total = [], 0
-    for folder, pre, words in () if "--disc" in sys.argv else (("neon/img", "mjw-", MJ), ("pk/img", "pw-", PK), ("bar/img", "w-", BAR)):
+    prev, total, only = [], 0, next((a[7:] for a in sys.argv if a.startswith("--only=")), "")  # --only=bgw- 只重做這一組
+    for folder, pre, words in () if "--disc" in sys.argv else (("neon/img", "mjw-", MJ), ("pk/img", "pw-", PK), ("bar/img", "w-", BAR), ("neon/img", "bgw-", BINGO)):
+        if only and pre != only: continue
         for k, (t, tone) in words.items():
             im = small(word(t, tone), 600 if k in BIG else 400 if len(t) < 3 else 360); f = SRC / folder / (pre + k + ".webp"); z = webp(f, im); total += z; prev.append(im); print(f.name, im.shape[1], im.shape[0], z)
+    if only: sys.exit()
     row = [small(disc(t, c, t in ("胡", "自摸")), 180) for t, c in DISC]; cv2.imwrite(str(SRC / "neon/img/mj-bt.webp"), np.hstack(row), [cv2.IMWRITE_WEBP_QUALITY, 90])
     two = [small(disc(t, "#c4161f", True), 176) for t in ("開", "騙子")]; cv2.imwrite(str(SRC / "bar/img/bt.webp"), np.hstack(two), [cv2.IMWRITE_WEBP_QUALITY, 90]); print("大字合計", total)
     if len(sys.argv) > 2 and prev:

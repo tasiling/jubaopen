@@ -22,6 +22,7 @@
     masq: { lists: ["masq"], css: "masq/" }, azul: { lists: ["azulx"], css: "azulx/" }, evolution: { lists: ["evolution"], css: "evolution/" }, island: { lists: ["island"], css: "island/" }, pandemic: { lists: ["pandemic"], css: "pandemic/" }, // 化妝舞會：十二張面具人物照雜湊後的檔名一起載；字體和情書共用（畫面模組的 assets()）
     mjtw: { pics: MJPIC }, mjjp: { pics: MJPIC }, // 牌面和大字
     big2: {}, sevens: {}, fishing: {}, chinese: {}, holdem: {}, blackjack: {}, tenhalf: {}, dice: {}, liarbar: {}, // 撲克牌、吹牛骰、騙子酒吧：清單由 src/pk/view.js、src/bar/view.js 的 assets() 列
+    bingo: {}, // 音樂賓果的大字：清單在 src/bingofx.js 的 assets()
     halli: { pics: ["strawberry", "banana", "grape", "orange"] }, roach: { pics: ["cockroach", "snail", "fly", "frog", "scorpion", "bug", "bat", "spider"] }, // 水果和動物：翻牌前先載好
   };
   var FONT = /\.(woff2?|ttf|otf)(\?|$)/i, LD = {}, keep = [], cssList = null, faceOf = {};

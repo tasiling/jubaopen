@@ -360,6 +360,7 @@ const yearSongs = () => {
     if (r.status === "playing") { fire(); fire(); }
   }
   ok(r.status === "ended" && r.winnerId === p, "音樂賓果：連成一條線就贏");
+  ok(r.view(ps[1].id).party.prog[p].m === 15 && r.view(ps[1].id).party.prog[ps[1].id].m === 0 && !("card" in r.view(ps[1].id).party.prog[p]), "音樂賓果：別人只看得到圈了哪幾格，看不到歌名");
 }
 {
   // 道具牌：換歌卡

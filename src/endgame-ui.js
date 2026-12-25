@@ -58,6 +58,7 @@ var MK_END_UI = (function () {
   }
   function show() {
     const e = latest.endGameState;
+    if (latest.status === "ended" && window.MK_VIEWS?.[latest.party?.kind]?.ownBanner?.(latest)) return release(); // 遊戲自己播過收尾了
     if (e.phase === "FINISHED" && !e.pending.length && !current.track) {
       // Sudden death: no fictitious extra turn.
       const id = e.triggeredByPlayerId;
