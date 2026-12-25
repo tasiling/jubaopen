@@ -4,7 +4,7 @@ import re, os, pathlib
 from fontTools import subset
 from fontTools.ttLib import TTCollection
 R = pathlib.Path(__file__).resolve().parent.parent / "src"; app = (R / "app.js").read_text("utf-8"); i = app.index("var MODES = {"); j = app.index("var MODE_NAME", i)
-T = "".join(re.findall(r'name: "([^"]+)"', app[i:j])) + "遊戲櫃規則選頭像款" + "你的回合遊戲結束" + "連線！賓果！"
+T = "".join(re.findall(r'name: "([^"]+)"', app[i:j])) + "遊戲櫃規則選頭像款" + "你的回合遊戲結束"
 ch = set(T) | set(map(chr, range(0x20, 0x7F)))
 (R / "hall" / "fonts").mkdir(parents=True, exist_ok=True)
 tc = TTCollection("/usr/share/fonts/opentype/noto/NotoSerifCJK-Black.ttc"); f = [x for x in tc.fonts if "TC" in x["name"].getDebugName(1) + str(x["name"].getDebugName(16))][0]

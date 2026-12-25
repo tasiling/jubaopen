@@ -38,21 +38,22 @@ with sync_playwright() as pw:
     def close(ps):
         for p in ps: p.context.close()
 
-    # ── 吹牛骰：喊得不夠大時按鈕先變灰，並寫出要怎麼喊 ──
+    # ── 吹牛骰：選到的點數和數量一定是可以喊的 ──
     ps = setup("dice", 3)
     check(wait_for(lambda: ps[0].evaluate("scrollY") == 0), "開始遊戲後回到畫面最上面")
-    who = lambda: [p for p in ps if p.locator("[data-a=dBid]").count()]
+    who = lambda: [p for p in ps if p.locator("[data-a='x.bid']").count()]
     wait_for(lambda: len(who()) == 1)
     p = who()[0]
-    check(p.locator("[data-a=dQty][data-v='-1'][disabled]").count() == 1, "吹牛骰：第一個人不能低於最少數量")
-    p.click("[data-a=dFace][data-v='4']"); p.click("[data-a=dBid]")
+    check(p.locator("[data-a='x.q'][data-v='-1'][disabled]").count() == 1, "吹牛骰：第一個人不能低於最少數量")
+    p.click("[data-a='x.f'][data-v='4']"); p.click("[data-a='x.bid']")
     check(wait_for(lambda: len(who()) == 1 and who()[0] is not p), "吹牛骰：喊完換下一位")
     q = who()[0]
-    check(q.locator("[data-a=dBid]:not([disabled])").count() == 1, "吹牛骰：預設就是可以喊的")
-    q.click("[data-a=dFace][data-v='2']")
-    check(wait_for(lambda: q.locator("[data-a=dBid][disabled]").count() == 1) and "須喊得比" in q.inner_text(".dice-bid"), "吹牛骰：不夠大時按鈕變灰並說明")
-    q.click("[data-a=dQty][data-v='1']")
-    check(wait_for(lambda: q.locator("[data-a=dBid]:not([disabled])").count() == 1), "吹牛骰：加一個就可以喊了")
+    check(q.locator("[data-a='x.bid']:not([disabled])").count() == 1 and "3 個 5 點" in q.inner_text("[data-a='x.bid']"), "吹牛骰：預設就是可以喊的")
+    q.click("[data-a='x.f'][data-v='2']")
+    check(wait_for(lambda: "4 個 2 點" in q.inner_text("[data-a='x.bid']")), "吹牛骰：改選比較小的點數，數量自動加到夠大")
+    check(q.locator("[data-a='x.q'][data-v='-1'][disabled]").count() == 1, "吹牛骰：不能再減少")
+    q.click("[data-a='x.q'][data-v='1']")
+    check(wait_for(lambda: "5 個 2 點" in q.inner_text("[data-a='x.bid']")), "吹牛骰：可以自己再加")
     close(ps)
 
     # ── 音樂殺：被指定時，直接點手上的「閃」就能出 ──

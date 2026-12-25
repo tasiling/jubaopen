@@ -431,5 +431,7 @@
     V[m].assets = function () { return ["pc-f", "pc-m", "pc-b"].concat(m === "holdem" || m === "blackjack" || m === "tenhalf" ? ["pk-chip"] : [], WORDS[m].map(function (w) { return "pw-" + w; })).map(function (f) { return K.IMG + f + ".webp" + K.VER; }).concat(["neon/img/b-rect.webp?v=@@NEON_V@@"], m === "big2" ? ["neon/img/mj-bt.webp?v=@@NEON_V@@"] : []); };
     V[m].painted = function (st) { if (K.painted) K.painted(st); };
   });
+  // 其他用同一張牌桌的遊戲（吹牛骰、騙子酒吧 src/bar/）從這裡拿零件
+  K.ui = { set: set, seats: seats, table: table, bar: bar, tray: tray, say: say, go: go, btn: btn, wait: wait, clock: clock };
   K.pc = pc; K.row = row; K.rk = rk; K.rt = rt; K.cname = cname; K.hold = hold; K.clean = clean; K.val = val; K.face = face; K.N = N;
 })();
