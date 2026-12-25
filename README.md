@@ -95,6 +95,7 @@ python3 build.py --url http://localhost:8800 --key test-key \
 bun test/fakefb.js 8800 /tmp/mk2dist &       # 假的 Firebase
 python3 test/e2e.py                          # 瀏覽器整合測試
 python3 test/e2e_hall.py                     # 主介面和玩家頭像
+python3 test/e2e_timeline_ui.py          # 年代排排站的版面（電腦、手機都不能有東西互相蓋住）
 python3 test/e2e_fs4.py                      # 風聲的膽量和絕招（從畫面上按）
 python3 test/e2e_fs6.py                      # 風聲的雙色牌、新功能牌、收下那一刻的絕招、跟著角色走的任務
 python3 test/e2e_handy.py                    # 手機操作（捲動、提示、固定按鈕列）
