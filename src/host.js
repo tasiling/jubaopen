@@ -926,40 +926,77 @@ function mkLrcText(rec) {
     return l && !/^(作詞|作曲|編曲|製作|監製|词|曲|编曲|制作|lyrics|composer|written)\s*[:：]/i.test(l);
   }).join("\n");
 }
-MKHost.prototype.fetchLyrics = function (s) {
-  if (!s || s.answer || /^demo/.test(String(s.id))) return Promise.resolve(s ? s.lyricsAll || null : null);
-  if (s.lyricsAll) return Promise.resolve(s.lyricsAll);
-  if (s.lyricsP) return s.lyricsP;
-  s.lyricsTried = true;
-  var cfg = window.MK_CONFIG || {}, base = cfg.lrclibBase || "https://lrclib.net";
-  var titles = [s.title].concat(s.alts || []), artist = s.artist.split(/[、&,]/)[0];
-  var want = titles.map(mkLoose), who = mkLoose(artist);
-  var urls = [];
-  titles.forEach(function (t) { urls.push(base + "/api/search?track_name=" + encodeURIComponent(t) + "&artist_name=" + encodeURIComponent(artist)); });
-  urls.push(base + "/api/search?q=" + encodeURIComponent(titles[0] + " " + artist));
-  function pickRec(list) {
-    return (list || []).filter(function (r) {
-      if (r.instrumental || !(r.plainLyrics || r.syncedLyrics)) return false;
+// 問歌詞庫一次：傳回對得上歌名和歌手的那一筆，沒有這首歌就是 null。連不上、被拒絕時丟出錯誤，和「沒有這首歌」分開
+function mkLrcAsk(url, want, who) {
+  return Promise.race([
+    fetch(url).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }),
+    mkWait(LY.ms).then(function () { throw new Error("逾時"); }),
+  ]).then(function (list) {
+    return (Array.isArray(list) ? list : []).filter(function (r) {
+      if (!r || r.instrumental || !(r.plainLyrics || r.syncedLyrics)) return false;
       var tn = mkLoose(r.trackName), an = mkLoose(r.artistName);
       return want.some(function (w) { return w && (tn.indexOf(w) >= 0 || w.indexOf(tn) >= 0); }) && (!who || an.indexOf(who) >= 0 || who.indexOf(an) >= 0);
-    })[0];
-  }
-  var i = 0;
+    })[0] || null;
+  });
+}
+// 查歌詞的規矩：同時最多查 many 首，其他的排隊（一次全部送出去，後面的會等到逾時）；連不上的歌等一下再查，最多 tries 次
+var LY = { many: 4, tries: 3, rest: 2500, ms: 10000 };
+MKHost.prototype.askLyrics = mkLrcAsk; // 伺服器版會換成請玩家的裝置幫忙查（server/room.js）
+// 查一首歌的歌詞。結果記在歌上：lyricsAll 歌詞；lyricsNo 歌詞庫沒有這首；lyricsBad 連不上幾次了
+MKHost.prototype.fetchLyrics = function (s) {
+  if (!s) return Promise.resolve(null);
+  if (s.lyricsAll) return Promise.resolve(s.lyricsAll);
+  if (s.answer || /^demo/.test(String(s.id))) s.lyricsNo = true;
+  if (s.lyricsNo) return Promise.resolve(null);
+  if (s.lyricsP && s.lyricsP.then) return s.lyricsP;
+  if (s.lyricsAt > Date.now()) return Promise.resolve(null);
+  var self = this, cfg = window.MK_CONFIG || {}, base = cfg.lrclibBase || "https://lrclib.net";
+  var titles = [s.title].concat(s.alts || []), artist = s.artist.split(/[、&,]/)[0];
+  var want = titles.map(mkLoose), who = mkLoose(artist);
+  var urls = titles.map(function (t) { return base + "/api/search?track_name=" + encodeURIComponent(t) + "&artist_name=" + encodeURIComponent(artist); });
+  urls.push(base + "/api/search?q=" + encodeURIComponent(titles[0] + " " + artist));
+  var i = 0, err = 0;
   function next() {
     if (i >= urls.length) return Promise.resolve(null);
-    return fetch(urls[i++]).then(function (r) { return r.ok ? r.json() : []; }).then(function (list) {
-      var rec = pickRec(list);
-      return rec ? rec : next();
-    }, next);
+    return self.askLyrics(urls[i++], want, who).then(function (rec) { return rec || next(); }, function () { err++; return next(); });
   }
   s.lyricsP = next().then(function (rec) {
-    if (!rec) return;
-    var txt = mkLrcText(rec);
+    var txt = rec ? mkLrcText(rec) : "";
     if (!txt) return;
     if (["zh", "tw", "yue"].indexOf(s.cat) < 0 && s.cat) { s.lyricsAll = txt; return; }
     return mkLoadS2T().then(function (conv) { s.lyricsAll = conv ? conv(txt) : txt; });
-  }).catch(function () {}).then(function () { return s.lyricsAll || null; });
+  }).catch(function () { err++; }).then(function () {
+    s.lyricsP = null;
+    if (s.lyricsAll) return s.lyricsAll;
+    if (!err) s.lyricsNo = true;
+    else { s.lyricsBad = (s.lyricsBad || 0) + 1; s.lyricsAt = Date.now() + (s.lyricsBad < LY.tries ? LY.rest * s.lyricsBad : 60000); }
+    return null;
+  });
   return s.lyricsP;
+};
+// 一次要查很多首歌的時候用：照順序排隊。每次傳進來的就是現在還需要的歌，不需要了的不再查
+MKHost.prototype.queueLyrics = function (songs) {
+  this.lyWait = songs.filter(function (s) { return !s.lyricsAll && !s.lyricsNo && !(s.lyricsP && s.lyricsP.then) && !(s.lyricsBad >= LY.tries); });
+  this.pumpLyrics();
+};
+MKHost.prototype.pumpLyrics = function () {
+  var self = this, q = this.lyWait || [], now = Date.now();
+  this.lyBusy = this.lyBusy || 0; this.lyDown = this.lyDown || 0;
+  // 連續好幾首都連不上：多半是整個歌詞庫不通，改成每兩秒試一首，通了再恢復
+  var down = this.lyDown >= LY.many, lanes = down ? (now >= this.lyNext ? 1 : 0) : LY.many;
+  function one(s) {
+    var bad = s.lyricsBad || 0;
+    self.lyBusy++;
+    self.fetchLyrics(s).then(function () {
+      self.lyBusy--;
+      if (s.lyricsBad > bad) { self.lyDown++; self.lyNext = Date.now() + 2000; } else self.lyDown = 0;
+      if (!self.stopped) self.prefetchLyrics(); // 沒有歌詞的歌會換別首補上，所以每查完一首就重排一次
+    });
+  }
+  for (var i = 0; i < q.length && this.lyBusy < lanes;) {
+    if (q[i].lyricsAt > now) i++; else one(q.splice(i, 1)[0]);
+  }
+  if (q.length && !this.lyT && !this.stopped) this.lyT = setTimeout(function () { self.lyT = null; if (!self.stopped) self.pumpLyrics(); }, 1000);
 };
 // 關鍵字接唱：唱的人報了歌名，查這首歌的歌詞，看唱的內容對不對得上、歌詞裡有沒有關鍵字
 function mkCheckSong(title, transcript, word) {
@@ -1080,14 +1117,20 @@ MKHost.prototype.runSongCheck = function () {
 // 有人要唱之前（選項出現、題目出現）先把可能會唱的歌的歌詞查好
 MKHost.prototype.prefetchLyrics = function () {
   var pd = this.room && this.room.pending, self = this, ms = this.room && this.room.ms;
-  // 歌卡比大小：手牌上的歌先查歌詞，比「歌詞最多」時才有資料
-  if (ms && (ms.hands || ms.lyricWant) && this.room.songs) {
-    var byId = {};
-    this.room.songs.forEach(function (s) { byId[s.id] = s; });
-    if (ms.hands) Object.keys(ms.hands).forEach(function (k) { ms.hands[k].forEach(function (id) { if (typeof id === "string" && byId[id]) self.fetchLyrics(byId[id]); }); });
-    // 歌詞填空、快問快答：先把可能出題的歌的歌詞查好
-    if (ms.lyricWant) { mkLoadCC(); ms.lyricWant.forEach(function (id) { if (byId[id]) self.fetchLyrics(byId[id]); }); }
+  // 歌卡比大小：手牌上的歌先查歌詞，比「歌詞最多」時才有資料。歌詞填空、快問快答：先把可能出題的歌的歌詞查好
+  var bulk = [];
+  if (ms && this.room.status === "playing" && this.room.songs) {
+    var M = Room.modes[this.room.mode];
+    if (this.lyGid !== this.room.gid) { this.lyGid = this.room.gid; this.room.songs.forEach(function (s) { s.lyricsBad = 0; s.lyricsAt = 0; }); } // 新的一局：之前連不上的重新查
+    if (M && M.stock) M.stock(this.room);
+    if (ms.hands || ms.lyricWant) {
+      var byId = {}, add = function (id) { if (typeof id === "string" && byId[id]) bulk.push(byId[id]); };
+      this.room.songs.forEach(function (s) { byId[s.id] = s; });
+      if (ms.hands) Object.keys(ms.hands).forEach(function (k) { if (Array.isArray(ms.hands[k])) ms.hands[k].forEach(add); });
+      if (ms.lyricWant) { mkLoadCC(); ms.lyricWant.forEach(add); }
+    }
   }
+  this.queueLyrics(bulk);
   if (!pd || this.room.useDemo) return;
   var list = [];
   if (pd.song) list.push(pd.song);
@@ -1110,7 +1153,7 @@ MKHost.prototype.flush = function () {
         room.endGameState = MK_PACE.update(room.endGameState, room.view(room.players[0].id), room.ms, room.now());
       } catch (e) { room.endGameState = null; console.error(e); }
     }
-    var patch = { engine: JSON.stringify(room.snapshot(), function (k, v) { return k === "lyricsAll" ? undefined : v; }), "meta/hb": FB.SV };
+    var patch = { engine: JSON.stringify(room.snapshot(), function (k, v) { return k === "lyricsAll" || k === "lyricsP" ? undefined : v; }), "meta/hb": FB.SV };
     self.prefetchLyrics();
     self.runSongCheck();
     var gc = room.ms && room.ms.gc;

@@ -282,6 +282,25 @@ const yearSongs = () => {
   for (let k = 0; k < 40 && r.status === "playing"; k++) fire();
   ok(r.status === "ended", "歌詞填空：題目做完就結束");
 }
+// 歌詞一邊玩一邊查：有的歌沒有歌詞、有的連不上，都要換別首補上，不能停在「正在準備歌詞」
+{
+  const L = "前奏的那一句歌詞\n我們的愛過了就不再回來\n直到現在我還默默的等待", M = Room.modes.fill;
+  const many = () => Array.from({ length: 200 }, (_, i) => ({ id: "f" + i, title: "歌名" + i, alts: [], artist: "歌手" + i, cat: "zh", difficulty: 1, tags: [] }));
+  // host：模擬房主程式，把 lyricWant 裡的歌查好；every：每幾首才有一首有歌詞
+  const play = (every, mark, players = 3) => {
+    const { r, ps } = room("fill", players, many()), ms = r.ms; let waits = 0, most = 0;
+    const host = () => { for (let again = true; again; ) { again = false; M.stock(r); for (const id of ms.lyricWant) { const s = r.songs.find((x) => x.id === id); if (s.lyricsAll || s.lyricsNo || s.lyricsBad >= 3) continue; again = true; if (Number(id.slice(1)) % every === 0) s.lyricsAll = L; else mark(s); } } most = Math.max(most, ms.want); };
+    for (let k = 0; k < 200 && r.status === "playing"; k++) { host(); if (ms.step === "loading") waits++; fire(); }
+    return { r, ms, waits, most };
+  };
+  let g = play(1, () => {}); ok(g.r.status === "ended" && g.ms.done === 10 && g.most <= 20, "歌詞填空：每首都有歌詞時，只查需要的數量（" + g.most + " 首）");
+  g = play(5, (s) => { s.lyricsNo = true; }); ok(g.ms.done === 10 && g.waits === 1, "歌詞填空：五首只有一首有歌詞，十題照樣玩完，中間不用等（查了 " + g.most + " 首）");
+  g = play(5, (s) => { s.lyricsBad = 3; }); ok(g.ms.done === 10 && g.waits === 1, "歌詞填空：很多歌連不上，換別首補上，十題照樣玩完");
+  g = play(30, (s) => { s.lyricsNo = true; }); ok(g.r.status === "ended" && g.ms.done === 7 && g.waits === 1 && /都出完了/.test(g.r.log.at(-1).text), "歌詞填空：有歌詞的只有七首，出完就結束，不用乾等三十秒（" + g.r.log.at(-1).text + "）");
+  g = play(999, (s) => { s.lyricsBad = 3; }); ok(g.r.status === "ended" && g.r.log.some((x) => /連不上/.test(x.text)) === true, "歌詞填空：歌詞資料庫連不上時說明原因");
+  // 上一局連不上的歌，新的一局重新查
+  const again = many().map((s) => ({ ...s, lyricsBad: 3, lyricsAt: 1e15 })), g2 = room("fill", 2, again); ok(g2.r.ms.lyricWant.length >= 15 && g2.r.songs.every((s) => !s.lyricsBad), "歌詞填空：上一局連不上的歌，這一局重新查");
+}
 // 最後 5 秒的四個選項
 {
   const zh = ["我們的愛過了就不再回來\n直到現在我還默默的等待\n我們都忘了那一天的約定", "我想起你的溫柔\n的確我也不想再說\n我不懂為什麼", "過去的日子像風一樣\n過了今天就忘記吧\n的士開過那條長長的街", "等待著你回來的那一天\n等到花都開了又謝\n默默看著你離開"];
