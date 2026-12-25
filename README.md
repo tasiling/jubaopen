@@ -61,6 +61,9 @@
 
 ## 部署
 
+**正式網站在 Cloudflare**，由 `server-referee` 分支自動發布。更新遊戲時：先改 `main`，再把 `main` 合併進 `server-referee` 並推上去，確認正式網站的 `version.txt` 換成新版本才算上線。
+舊的 GitHub Pages 網址打開遊戲會自動轉到正式網站（`src/index.html` 最前面的程式）；`admin.html` 不轉（保留「資料庫規則」），但在那裡加的歌不會出現在正式網站，加歌要用正式網站的曲庫管理頁。以下是 GitHub Pages 版的部署方式。
+
 1. Firebase 主控台建立專案 → 建立 Realtime Database → Authentication 開啟「電子郵件／密碼」並新增一個管理員帳號，再開啟「匿名」（玩家用，不用帳號密碼）。
 2. 執行 `python3 build.py --url <資料庫網址> --key <網頁 API 金鑰>`。
 3. 執行 `python3 build.py --url ... --key ... --out docs`，推上 GitHub；Pages 從 main 分支的 /docs 發布。
