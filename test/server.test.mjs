@@ -114,8 +114,8 @@ const room = (code, f) => J(B + "/_test/room?room=" + code, { method: "POST", bo
 if (GATE) {
   const lrc = (o) => J(B + "/_lrc", { method: "POST", body: JSON.stringify(o) }), q = (m) => new URL(m.u).searchParams;
   const helper = (c, f) => { c.asked = 0; c.ws.on("message", (d) => { const s = String(d); if (s[0] !== "{") return; const m = JSON.parse(s); if (m.t !== "find" || !m.u.includes("/api/search?")) return; c.asked++; const r = f(m); if (r !== undefined) c.send({ t: "found", i: m.i, ...r }); }); return c; };
-  const open = async (mode, reply) => {
-    const r = await make(B, "全零", mode), code = r.d.code, P = reply.map((f, i) => { const c = join(code, ["全零", "弟弟", "妹妹"][i], { k: i ? key() : r.k, quiet: true }); helper(c, f || (() => undefined)); c.ws.on("open", () => c.send({ t: "hello", k: c.k, name: "玩" + i, fresh: true, ...(f ? { ly: 1 } : {}) })); return c; });
+  const open = async (mode, reply, old) => {
+    const r = await make(B, "全零", mode), code = r.d.code, P = reply.map((f, i) => { const c = join(code, ["全零", "弟弟", "妹妹"][i], { k: i ? key() : r.k, quiet: true }); helper(c, f || (() => undefined)); c.ws.on("open", () => c.send({ t: "hello", k: c.k, name: "玩" + i, fresh: true, ...(f ? { ly: old ? 1 : 2 } : {}) })); return c; });
     await until(() => P.every((p) => p.v && p.v.players.length === reply.length)); return { code, P };
   };
   const begin = async (P) => { P[0].act({ t: "start" }); await until(() => P[0].v.status === "intro", 15000); P.forEach((p) => p.act({ t: "introReady" })); return until(() => P[0].v.status === "playing"); };
@@ -125,6 +125,7 @@ if (GATE) {
   let g = await open("fill", [good, good, null]); await begin(g.P); ok(await until(() => g.P[2].v.party && g.P[2].v.party.step === "answer", 12000), "歌詞填空：伺服器不能查時，由玩家的裝置查，照樣出題");
   await nap(800); ok(g.P[0].asked > 3 && g.P[1].asked > 3 && Math.abs(g.P[0].asked - g.P[1].asked) <= 2, "查歌詞的工作由大家輪流分擔（" + g.P[0].asked + "、" + g.P[1].asked + " 次）"); ok(g.P[2].asked === 0, "舊版網頁不會被要求查歌詞"); g.P.forEach((p) => p.ws.close());
   await lrc({});
+  g = await open("fill", [good], true); await begin(g.P); ok(await until(() => g.P[0].v.party && g.P[0].v.party.step === "answer", 12000) && g.P[0].asked === 0, "還開著上一版網頁的裝置：不請它查，伺服器自己查"); g.P.forEach((p) => p.ws.close());
   g = await open("fill", [() => undefined]); await begin(g.P); ok(await until(() => g.P[0].v.party && g.P[0].v.party.step === "answer", 25000), "裝置沒有回應：伺服器自己查，照樣出題"); g.P.forEach((p) => p.ws.close());
   g = await open("fill", [(m) => ({ d: [{ p: { x: 1 } }, { p: 5 }, { p: "<img src=x onerror=alert(1)>" }, "x", { p: "長".repeat(60000) }][Math.floor(Math.random() * 5)] })]); await begin(g.P); await nap(2500); const z = await info(g.code); ok(z && !z.bad, "裝置回報奇怪的內容：不會當掉，也不會存進不是文字的東西"); g.P.forEach((p) => p.ws.close());
   // 關鍵字接唱：唱完要比對歌詞，伺服器查不到就請裝置查整份清單

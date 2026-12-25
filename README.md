@@ -88,7 +88,7 @@ RULES=/tmp/rules/node_modules/targaryen bun test/fakefb.js 8800 /tmp/mk2dist &  
 - `server/index.js`：入口、次數限制；`server/room.js`：一間房一個裁判（Durable Object）；`server/library.js`：歌曲資料；`server/auth.js`：曲庫管理員；`src/wsnet.js`：玩家頁的連線。
 - 玩家代號由裝置鑰匙的雜湊算出來，不用登入。身分和時間都由伺服器填。
 - 沒有人動作的房間會休息，不佔額度；六小時沒人回來就整間刪掉。
-- 查歌詞由房裡的裝置輪流幫忙（`server/room.js` 的 `lyrics`、`src/wsnet.js` 的 `find`）：Cloudflare 免費方案每次執行最多對外查 50 次，歌詞填空一局就可能用完。裝置連不上才由伺服器自己查，伺服器也查不到就再找一台裝置。只請連線時報上 `ly: 1` 的網頁（舊版網頁不會查歌詞）。
+- 查歌詞由房裡的裝置輪流幫忙（`server/room.js` 的 `lyrics`、`src/wsnet.js` 的 `find`）：歌詞庫照 IP 限制次數，雲端主機的 IP 是很多網站共用的，很容易被擋；Cloudflare 免費方案每次執行也最多對外查 50 次。裝置連不上才由伺服器自己查，伺服器也查不到就再找一台裝置。只請連線時報上 `ly: 2` 的網頁。
 - 曲庫管理員：把 Firebase 的使用者 UID 填進 `server/wrangler.jsonc` 的 `ADMIN_UID`。
 - 部署：Cloudflare 連接 GitHub，根目錄 `server`，部署指令 `npx wrangler deploy`（會自己執行 build.py）。
 

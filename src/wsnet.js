@@ -67,7 +67,7 @@ var MKNet = (function () {
     try { ws = new WebSocket(base + "ws?room=" + this.room); } catch (e) { return this.again(); }
     this.ws = ws; this.heard = Date.now();
     var slow = setTimeout(function () { if (ws === self.ws && !self.ready1) { try { ws.close(); } catch (e) {} self.lost(ws); } }, 10000);
-    ws.onopen = function () { ws.send(JSON.stringify({ t: "hello", k: key(), name: self.me.name, av: self.me.av, fresh: !!self.first, ly: 1 })); };
+    ws.onopen = function () { ws.send(JSON.stringify({ t: "hello", k: key(), name: self.me.name, av: self.me.av, fresh: !!self.first, ly: 2 })); };
     ws.onmessage = function (e) {
       if (ws !== self.ws) return;
       self.heard = Date.now();
@@ -181,11 +181,13 @@ var MKNet = (function () {
   MKNet.prototype.find = function (m) {
     var self = this, keep = ["kind", "trackName", "artistName", "collectionName", "previewUrl", "artworkUrl100", "trackTimeMillis", "trackId", "releaseDate", "primaryGenreName"];
     var u = String(m.u || ""), ours = this.cfg.itunesBase || "https://itunes.apple.com", dz = this.cfg.deezerBase || "https://api.deezer.com";
-    if (u.indexOf((this.cfg.lrclibBase || "https://lrclib.net") + "/api/search?") === 0) {
+    if (u.indexOf((this.cfg.lrclibBase || "https://lrclib.net") + "/api/search?") === 0 && (!m.w || Array.isArray(m.w))) {
+      // busy：查的時候被歌詞庫擋過（請求太多）。大家可能共用同一個家用網路，伺服器會讓整間房放慢
+      var hits = mkLrcQ.hits, tell = function (o) { o.t = "found"; o.i = m.i; if (mkLrcQ.hits > hits) o.busy = 1; self.raw(o); };
       // 有 w（歌名）：挑出對得上的那一首，只送歌詞回去；沒有：整份清單送回去，由伺服器比對（關鍵字接唱）
-      (m.w ? mkLrcAsk(u, m.w, String(m.a || "")).then(function (rec) { return { p: rec ? mkLrcText(rec) : "" }; }) :
-        fetch(u).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(function (list) { return { l: list.filter(function (r) { return !r.instrumental; }).slice(0, 20).map(function (r) { return { id: r.id, trackName: r.trackName, artistName: r.artistName, plainLyrics: mkLrcText(r).slice(0, 5000) }; }) }; }))
-        .then(function (d) { self.raw({ t: "found", i: m.i, d: d }); }, function (e) { self.raw({ t: "found", i: m.i, error: e.message }); });
+      (m.w ? mkLrcAsk(u, m.w, m.a || []).then(function (rec) { return { p: rec ? mkLrcText(rec) : "" }; }) :
+        mkLrcGet(u).then(function (list) { return { l: list.filter(function (r) { return !r.instrumental; }).slice(0, 20).map(function (r) { return { id: r.id, trackName: r.trackName, artistName: r.artistName, plainLyrics: mkLrcText(r).slice(0, 5000) }; }) }; }))
+        .then(function (d) { tell({ d: d }); }, function (e) { tell({ error: e.message }); });
       return;
     }
     if (u.indexOf(ours + "/") !== 0 && u.indexOf(dz + "/") !== 0) return;
