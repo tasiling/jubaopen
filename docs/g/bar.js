@@ -159,7 +159,7 @@ MK_CSS("bar","html.nx-on .kd.ptb { background: radial-gradient(90% 70% at 50% 46
 
   var PICS = { dice: ["dice", "cup", "bt", "w-open", "w-bluff", "w-real", "w-out"], liarbar: ["card", "cyl", "wood", "bt", "w-liar", "w-lie", "w-true", "w-devil", "w-bang", "w-blank"] };
   Object.keys(PICS).forEach(function (m) {
-    V[m].assets = function () { return PICS[m].map(function (f) { return IMG + f + ".webp" + VER; }).concat(["neon/img/b-rect.webp?v=8d471f60", K.IMG + "pw-win.webp" + K.VER]); };
+    V[m].assets = function () { return PICS[m].map(function (f) { return IMG + f + ".webp" + VER; }).concat(["neon/img/b-rect.webp?v=8219d5a8", K.IMG + "pw-win.webp" + K.VER]); };
     V[m].painted = function (st) { if (K.painted) K.painted(st); var P = st && st.party; S = st; again(st && st.status === "playing" && P && P.kind === m ? V[m].times(P) : null); };
   });
   K.bar = { IMG: IMG, VER: VER, card: card, die: die };

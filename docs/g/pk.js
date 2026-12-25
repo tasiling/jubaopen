@@ -430,7 +430,7 @@ MK_CSS("pk","html.nx-on .pk-c { position: relative; flex: none; display: inline-
   // 每款要先載好的圖：牌面、牌背共用，大字只載這款會用到的
   var WORDS = { big2: ["straight", "house", "quads", "sflush", "win", "last"], sevens: ["cover", "win"], fishing: ["win"], chinese: ["gun", "homer", "dragon", "flush3", "straight3", "pairs6", "win"], holdem: ["allin", "win", "pair", "twopair", "trips", "straight", "flush", "house", "quads", "sflush"], blackjack: ["bj", "bust", "win"], tenhalf: ["half", "five", "face5", "bust", "win"] };
   Object.keys(WORDS).forEach(function (m) {
-    V[m].assets = function () { return ["pc-f", "pc-m", "pc-b"].concat(m === "holdem" || m === "blackjack" || m === "tenhalf" ? ["pk-chip"] : [], WORDS[m].map(function (w) { return "pw-" + w; })).map(function (f) { return K.IMG + f + ".webp" + K.VER; }).concat(["neon/img/b-rect.webp?v=8d471f60"], m === "big2" ? ["neon/img/mj-bt.webp?v=8d471f60"] : []); };
+    V[m].assets = function () { return ["pc-f", "pc-m", "pc-b"].concat(m === "holdem" || m === "blackjack" || m === "tenhalf" ? ["pk-chip"] : [], WORDS[m].map(function (w) { return "pw-" + w; })).map(function (f) { return K.IMG + f + ".webp" + K.VER; }).concat(["neon/img/b-rect.webp?v=8219d5a8"], m === "big2" ? ["neon/img/mj-bt.webp?v=8219d5a8"] : []); };
     V[m].painted = function (st) { if (K.painted) K.painted(st); };
   });
   // 其他用同一張牌桌的遊戲（吹牛骰、騙子酒吧 src/bar/）從這裡拿零件
