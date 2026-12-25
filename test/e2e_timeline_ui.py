@@ -37,15 +37,17 @@ LOOK = """() => {
   const acts = parts.find((e) => e.classList.contains("acts")), last = parts.filter((e) => !e.classList.contains("acts")).pop();
   const hide = acts && last ? Math.round(R(last).bottom - R(acts).top) : 0;
   const inFrame = !desk || !last || R(last).bottom <= R(mid).bottom - 20 + 1;
+  // 按鈕那一排的底色要和內容一樣寬，後面的選項才不會從兩側露出來
+  const peek = acts ? Math.round(Math.max(0, ...parts.filter((e) => !e.classList.contains("snd-fix") && !e.classList.contains("tl-more")).map((e) => Math.max(R(acts).left - 4 - R(e).left, R(e).right - R(acts).right - 4)))) : 0;
   box.scrollTop = 0;
   const all = document.querySelector(".tl-all"), lg = log.querySelector(".log"), inside = (e) => e.scrollWidth <= e.clientWidth + 1;
-  return { bad, blocked, hide: acts && last && last !== acts && last.compareDocumentPosition(acts) & 4 ? Math.max(0, hide) : 0, inFrame, wide: document.documentElement.scrollWidth - innerWidth,
+  return { bad, blocked, peek, hide: acts && last && last !== acts && last.compareDocumentPosition(acts) & 4 ? Math.max(0, hide) : 0, inFrame, wide: Math.max(document.documentElement.scrollWidth - innerWidth, desk ? mid.scrollWidth - mid.clientWidth : 0), // 中間那一欄也不能左右捲
     board: seen(all) ? { rows: all.querySelectorAll(".tl-row").length, h: Math.round(R(all).height), log: Math.round(R(lg).height), bottom: Math.round(R(log).bottom - 20 - R(lg).bottom), fit: inside(all) } : null,
     more: [...document.querySelectorAll(".tl-more")].filter(seen).length, need: mid.scrollHeight - mid.clientHeight };
 }"""
 
 with sync_playwright() as pw:
-    br = pw.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox", "--autoplay-policy=no-user-gesture-required"])
+    br = pw.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox", "--autoplay-policy=no-user-gesture-required"], ignore_default_args=["--hide-scrollbars"])  # 捲軸要照一般電腦那樣顯示出來
     def page():
         p = br.new_context(viewport={"width": 1280, "height": 800}).new_page()
         p.on("pageerror", lambda e: errs.append(str(e)))
@@ -68,7 +70,7 @@ with sync_playwright() as pw:
         def look(p, nm):
             for w, h in PHONE + DESK:
                 p.set_viewport_size({"width": w, "height": h}); p.wait_for_timeout(200); r = p.evaluate(LOOK); b = r["board"]; desk = (w, h) in DESK
-                ok = not r["bad"] and not r["blocked"] and r["hide"] <= 1 and r["inFrame"] and r["wide"] <= 0
+                ok = not r["bad"] and not r["blocked"] and r["hide"] <= 1 and r["inFrame"] and r["wide"] <= 0 and r["peek"] <= 1
                 ok = ok and (r["more"] == 0 and b and b["rows"] == n and b["fit"] and b["h"] >= 150 and b["log"] >= 90 and b["bottom"] >= -1 if desk else r["more"] == 1 and not b)
                 check(ok, "%d 人・%s %d×%d：沒有東西互相蓋住，時間軸和紀錄都看得到" % (n, nm, w, h), r)
                 if SHOTS: p.evaluate("() => { const t = document.getElementById('toast'); if (t) t.style.display = 'none'; }"); p.screenshot(path="%s/%d_%s_%dx%d.png" % (SHOTS, n, nm, w, h))
