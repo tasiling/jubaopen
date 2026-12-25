@@ -4,7 +4,11 @@
   // CFG.server：裁判在伺服器上（server/），這裡只收自己的畫面；沒有的話照舊用 Firebase，由房主的瀏覽器當裁判
   var ONLINE = !!CFG.server, fb = ONLINE ? new MKNet(CFG) : new FB(CFG.firebaseUrl, CFG.apiKey);
   // 封面圖載不到就拿掉（網頁的安全設定不允許把程式寫在 HTML 標籤裡，所以統一在這裡處理）
-  document.addEventListener("error", function (e) { var t = e.target; if (t && t.tagName === "IMG" && t.hasAttribute("data-x")) t.remove(); }, true);
+  document.addEventListener("error", function (e) { var t = e.target; if (!t || t.tagName !== "IMG") return;
+    if (t.hasAttribute("data-x")) return t.remove();
+    var up = /hall\/av\/u\/\d+\/(up-[a-z0-9]+)(\?r)?$/.exec(t.getAttribute("src") || ""); // 玩家上傳的照片：載不到先再試一次，還是不行就用替代頭像
+    if (up && !up[2]) setTimeout(function () { t.src = t.getAttribute("src") + "?r"; }, 1200); else if (up) t.src = MK_AV.spare(up[1]);
+  }, true);
   var CARD = {
     music: ["音樂卡", "指定一位對手，五選一接唱"],
     dodge: ["閃", "被音樂卡指定時抵銷"],
@@ -3089,7 +3093,7 @@
     return res === undefined ? true : res;
   };
   window.MK_DEBUG = function () { if (ONLINE) return Object.assign((S && S.hostId === S.me && testCall("debug")) || { host: null }, { hostStarting: false, meta: null, pid: session && session.pid }); return { host: host ? { stopped: host.stopped, timers: host.timers.length, kind: host.room && host.room.timerKind, songArtists: host.room && host.room.songs ? host.room.songs.map(function (x) { return x.artist; }) : null, songList: host.room && host.room.songs ? host.room.songs.map(function (x) { return x.artist + "|" + x.title + "|" + (x.year || 0); }) : null } : null, hostStarting: hostStarting, meta: meta, pid: session && session.pid }; };
-  MK_HALL.setup({ esc: esc, GI: GI, MODES: MODES, GROUPS: GROUPS, tags: gameTags, S: function () { return S; }, send: send, toast: function (t) { toast(t); }, render: function () { render(); } });
+  MK_HALL.setup({ esc: esc, GI: GI, MODES: MODES, GROUPS: GROUPS, tags: gameTags, S: function () { return S; }, send: send, toast: function (t) { toast(t); }, render: function () { render(); }, photo: !!fb.sendPic, sendPic: function (a, d) { return fb.sendPic(a, d); } }); // 上傳照片只有伺服器版有
   render();
   if (session) joinRoom(session.room, session.name, true);
 })();

@@ -775,6 +775,9 @@ function mkGiveAv(self, pid, want) {
   if (was) self.notice(pid, "「" + was.name + "」已經選了你原本的頭像，先幫你換了一個。點自己的頭像可以再換");
 }
 
+// 換掉上傳的照片，給一個內建頭像
+MKHost.prototype.resetAv = function (pid) { var p = this.room.player(pid); if (p) { p.av = ""; mkGiveAv(this, pid, ""); } };
+
 MKHost.prototype.handle = function (a) {
   var room = this.room, pid = a.pid, self = this;
   if (!pid || this.stopped) return Promise.resolve();
@@ -828,6 +831,12 @@ MKHost.prototype.handle = function (a) {
         return;
       case "retryLook": if (room.hostId === pid && room.status === "lobby") self.retryLook(); return;
       case "avatar": if (typeof MK_AV === "undefined" || !MK_AV.ok(a.av)) return; return room.setAvatar(pid, a.av);
+      case "avReset": // 房主把別人上傳的照片換成內建頭像
+        var ph = room.player(a.target);
+        if (pid !== room.hostId || room.status !== "lobby" || !ph || typeof MK_AV === "undefined" || !MK_AV.up(ph.av)) return;
+        self.resetAv(ph.id);
+        if (ph.id !== pid) self.notice(ph.id, "房主把你的照片換成內建頭像了");
+        return;
       case "wish": return room.wish(pid, typeof a.mode === "string" && (a.mode === "kill" || a.mode === "relay" || a.mode === "guess" || Room.modes[a.mode]) ? a.mode : "");
       case "leave":
         if (room.status === "lobby" || room.status === "intro") room.removePlayer(pid, pid); else room.leaveMid(pid);
