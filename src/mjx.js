@@ -102,7 +102,7 @@
   // iPhone 要在手指點下去的當下先念過一次（空的），之後才能自動出聲
   var primed = false;
   document.addEventListener("pointerdown", function () {
-    var S = U() && U().inRoom() && U().S(); if (primed || !voiceOn || !S || !/^(mj|big2|sevens|fishing|chinese|holdem|blackjack|tenhalf)/.test(S.mode) || !window.SpeechSynthesisUtterance || !window.speechSynthesis) return;
+    var S = U() && U().inRoom() && U().S(); if (primed || !voiceOn || !S || !/^(mj|big2|sevens|fishing|chinese|holdem|blackjack|tenhalf|dice|liarbar)/.test(S.mode) || !window.SpeechSynthesisUtterance || !window.speechSynthesis) return;
     primed = true; try { var u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
   }, true);
 

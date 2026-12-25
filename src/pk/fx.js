@@ -65,9 +65,9 @@
   function pulse(el, k) { anim(el, [{ scale: "1" }, { scale: String(k || 1.25) }, { scale: "1" }], 380); }
   var WIDE = { 1: 1, 2: 1.69, 3: 2.39 }, LEN = { win: 1, sflush: 3, last: 3, homer: 3, dragon: 3, flush3: 3, straight3: 3, pairs6: 3, bj: 3, half: 3, face5: 3 };
   // 大字：at 是出現的位置，size 是字高
-  function word(k, at, size, ms) {
-    var w = WIDE[LEN[k] || 2]; size = Math.min(size, (innerWidth * 0.86) / w); ms = ms || 1050;
-    var hw = (size * w) / 2 + 6, x = Math.max(hw, Math.min(innerWidth - hw, at.x)), y = at.y, e = add("mjx-w pkw " + k, '<i></i><img src="' + IMG + "pw-" + k + ".webp" + VER + '" alt="">', ms + 60);
+  function word(k, at, size, ms, src, len) { // src、len：別的遊戲包自己的大字圖和字數
+    var w = WIDE[len || LEN[k] || 2]; size = Math.min(size, (innerWidth * 0.86) / w); ms = ms || 1050;
+    var hw = (size * w) / 2 + 6, x = Math.max(hw, Math.min(innerWidth - hw, at.x)), y = at.y, e = add("mjx-w pkw " + k, '<i></i><img src="' + (src || IMG + "pw-" + k + ".webp" + VER) + '" alt="">', ms + 60);
     e.style.cssText = "left:" + x + "px;top:" + y + "px;--s:" + size + "px;--w:" + w;
     if (calm) return;
     anim(e.lastChild, [{ transform: "translate(-50%,-50%) scale(2.5) rotate(-7deg)", opacity: 0, easing: "cubic-bezier(.5,0,.9,.4)" }, { offset: 0.14, transform: "translate(-50%,-50%) scale(.88) rotate(2deg)", opacity: 1 }, { offset: 0.21, transform: "translate(-50%,-50%) scale(1.06)" }, { offset: 0.27, transform: "translate(-50%,-50%) scale(1)", opacity: 1 }, { offset: 0.78, transform: "translate(-50%,-50%) scale(1.02)", opacity: 1 }, { transform: "translate(-50%,-80%) scale(.92)", opacity: 0 }], { duration: ms, fill: "both" });
@@ -248,7 +248,8 @@
   }
 
   // 開場的遊戲名稱蓋著整個畫面，等它收起來再發牌，才看得到
-  function opening() { var b = document.getElementById("banner"); if (b && b.style.display === "flex") return later(30, opening); deal(); }
+  function opening() { var b = document.getElementById("banner"); if (b && b.style.display === "flex") return later(30, opening); fresh0(); }
+  function fresh0() { var S = U() && U().S(), P = S && S.party, g = P && G[P.kind]; if (g && g.deal) g.deal(P); else deal(); }
 
   // ═════════ 和上一次的牌局比較 ═════════
   var last = null, warn = "";
@@ -257,10 +258,11 @@
     if (!g || S.status !== "playing") { if (last) stopAll(); last = null; return; }
     var a = last, b = last = Object.assign({ gid: S.gid, kind: P.kind, round: P.round, step: P.step, turn: P.turn, table: !!P.table, mv: P.mv ? P.mv.n : 0 }, g.snap(P));
     if (!a || a.gid !== b.gid || a.kind !== b.kind) { stopAll(); if (!P.mv && P.round <= 1 && P.step !== "reveal") later(20, opening); return; }
-    if (a.round !== b.round) { stopAll(); deal(); return; }
+    if (a.round !== b.round) { stopAll(); fresh0(); return; }
     g.fx(a, b, P);
     if (b.turn === S.me && a.turn !== S.me && b.step !== "roundEnd") { warn = ""; pulse($(".pt-seat.me .pf"), 1.3); }
   };
+  K.G = G; K.fx = { word: word, fly: fly, ghost: ghost, move: move, seatEl: seatEl, seatAt: seatAt, tableMid: tableMid, toward: toward, size: size, celebrate: celebrate, later: later, stopAll: stopAll, float: float, pop: pop, pulse: pulse, shake: shake, fresh: fresh, deal: deal };
   K.demo = { word: word, celebrate: celebrate, float: float, coins: coins, deal: deal, at: tableMid };
   // 倒數最後 5 秒
   setInterval(function () {
