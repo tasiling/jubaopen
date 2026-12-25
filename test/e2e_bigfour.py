@@ -73,6 +73,9 @@ with sync_playwright() as pw:
     a.click("[data-a=\"x.end\"]")
     check(wait_for(lambda: a.locator("[data-a=\"x.skip\"]").count() == 1), "禁制之島：結束行動後一張一張翻開，可以跳過")
     if a.locator("[data-a=\"x.skip\"]").count(): a.click("[data-a=\"x.skip\"]")
+    a.wait_for_timeout(500)
+    for _ in range(3): # 剛好有人腳下的地沉沒：先游走，才會輪到下一個角色
+        if "游過去" in head(a) and a.locator("button.isx-t.hot").count(): print("（這次有人要游泳）"); a.locator("button.isx-t.hot").first.click(); a.wait_for_timeout(600)
     check(wait_for(lambda: a.locator(".isx-ex.turn .isx-e1 strong").count() and a.inner_text(".isx-ex.turn .isx-e1 strong") != first, 6000), "禁制之島：結束行動後輪到下一個角色")
     a.evaluate("() => MK_TEST_ROOM((r, M) => { M.island.finish(r, true, '全員搭直升機離開了禁制之島！'); })")
     check(wait_for(lambda: "成功逃離" in a.inner_text("body") and a.locator(".isx-end.win").count() == 1, 12000), "禁制之島：勝利畫面")  # 終局提示要播大約 7 秒
@@ -86,6 +89,11 @@ with sync_playwright() as pw:
     check(a.locator(".pdx-role").count() == 2, "瘟疫危機：兩個角色")
     face = lambda p: p.evaluate("() => { const o = {}; document.querySelectorAll('.pdx-role').forEach(e => { o[e.dataset.r] = e.querySelector('.pdx-own [data-face]').dataset.face; }); return JSON.stringify(Object.entries(o).sort()); }")
     check(face(a) == face(b) and len(set(x[1] for x in __import__("json").loads(face(a)))) == 2, "瘟疫危機：兩支手機上同一位玩家是同一張臉，兩個人不重複")
+    own = "() => { const P = MK_UI.S().party, av = {}; MK_UI.S().players.forEach(q => { av[q.id] = '@' + q.av; }); return [...document.querySelectorAll('.pdx-role')].every(e => { const f = e.querySelector('.pdx-own [data-face]'), i = f.querySelector('img'); return f.dataset.face === av[P.roles[e.dataset.role].owner] && MK_AV.ok(f.dataset.face.slice(1)) && i.complete && i.naturalWidth === 240; }); }"
+    check(wait_for(lambda: a.evaluate(own) and b.evaluate(own)), "瘟疫危機：玩家的臉是自己在主介面選的頭像，圖片有載到")
+    a.evaluate("() => MK_TEST_ROOM(r => { window.__av = r.players[1].av; r.players[1].av = ''; })")
+    check(wait_for(lambda: sorted(x[1][0] == "@" for x in __import__("json").loads(face(b))) == [False, True] and face(a) == face(b)), "瘟疫危機：沒有頭像資料的人，從八位人物裡分配，兩支手機一樣")
+    a.evaluate("() => MK_TEST_ROOM(r => { r.players[1].av = window.__av; })"); check(wait_for(lambda: a.evaluate(own) and b.evaluate(own)), "瘟疫危機：頭像資料回來後，恢復自選頭像")
     t = a if "輪到你的" in head(a) else b
     o = b if t is a else a
     check("輪到你的" in head(t), "瘟疫危機：有一個人輪到行動")

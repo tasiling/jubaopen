@@ -1,6 +1,7 @@
 // One presentation queue per room/game. No client acknowledgement gates the host.
 var MK_END_UI = (function () {
   let key, seen = 0, timer, busy = false, latest, finish, current;
+  const TABLE = /^(mj|big2|sevens|fishing|chinese|holdem|blackjack|tenhalf)/;
   const byId = id => document.getElementById(id);
   function node(tag, text, cls) {
     const el = document.createElement(tag);
@@ -22,7 +23,8 @@ var MK_END_UI = (function () {
     const e = state?.endGameState;
     const warn = e?.phase === "THREAT_WARNING";
     const last = e?.phase === "FINAL_ROUND";
-    if (!warn && !last) {
+    // 麻將和撲克牌不放這條：標題列已經寫第幾局，牌桌要用整個畫面，「聽牌中」也會和真的聽牌搞混
+    if (TABLE.test(state?.mode || "") || (!warn && !last)) {
       byId("egBar")?.remove();
       document.body.classList.remove("eg-active");
       return;
@@ -63,7 +65,7 @@ var MK_END_UI = (function () {
     } else {
       announce(current.title, e.pending.length && e.track ?
         "待行動 · " + e.pending.map(id => e.names[id]).join("、") :
-        e.phase === "FINISHED" ? "全員已完賽" : "請完成本輪剩餘行動");
+        e.phase === "FINISHED" ? "全員已完賽" : TABLE.test(latest.mode || "") ? "打完就公布結果" : "請完成本輪剩餘行動");
     }
   }
   function announce(title, text) {

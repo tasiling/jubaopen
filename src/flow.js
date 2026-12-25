@@ -14,11 +14,14 @@
 
   // ───────── 一、開場先載好圖片和字體 ─────────
   // lists：打包時列好的整個資料夾（build.py 的 MK_ASSETS）；pics：共用畫面 neon/img 裡的幾張；css：樣式表裡用到、網址開頭是這個的；畫面模組的 assets() 再補程式組出來的圖
+  var MJPIC = ["mj-f", "mj-b0", "mj-b1", "mj-b2", "mj-b3", "mj-h", "mj-k", "mj-kh", "mj-bt", "mjw-chi", "mjw-pon", "mjw-kan", "mjw-ting", "mjw-hu", "mjw-tsumo", "mjw-hua", "mjw-riichi", "mjw-draw"];
   var SETS = {
     clues13: { lists: ["clues"], css: "clues/" }, quacks: { lists: ["quacks"], css: "quacks/" }, splendor: { lists: ["splendor"], css: "splendor/" },
     letter: { lists: ["letter", "faces"], css: "letter/" }, fengsheng: { lists: ["fs"], css: "fs/" }, abraca: { css: "abraca/" }, brew: { css: "brew/" }, mystery: { lists: ["mystery"], css: "mystery/" }, cheaty: { lists: ["cheaty"], css: "cheaty/" },
     modernart: { lists: ["modernart"], css: "modernart/" }, // 現代藝術：肖像、頭像、圖示、框和背景；70 幅畫不在清單裡，出現在畫面上才載
     masq: { lists: ["masq"], css: "masq/" }, azul: { lists: ["azulx"], css: "azulx/" }, evolution: { lists: ["evolution"], css: "evolution/" }, island: { lists: ["island"], css: "island/" }, pandemic: { lists: ["pandemic"], css: "pandemic/" }, // 化妝舞會：十二張面具人物照雜湊後的檔名一起載；字體和情書共用（畫面模組的 assets()）
+    mjtw: { pics: MJPIC }, mjjp: { pics: MJPIC }, // 牌面和大字
+    big2: {}, sevens: {}, fishing: {}, chinese: {}, holdem: {}, blackjack: {}, tenhalf: {}, // 撲克牌：清單由 src/pk/view.js 的 assets() 列
     halli: { pics: ["strawberry", "banana", "grape", "orange"] }, roach: { pics: ["cockroach", "snail", "fly", "frog", "scorpion", "bug", "bat", "spider"] }, // 水果和動物：翻牌前先載好
   };
   var FONT = /\.(woff2?|ttf|otf)(\?|$)/i, LD = {}, keep = [], cssList = null, faceOf = {};
@@ -45,7 +48,7 @@
     (c.lists || []).forEach(function (k) { ((window.MK_ASSETS || {})[k] || []).forEach(add); });
     var mv = window.MK_VIEWS && MK_VIEWS[mode];
     if (mv && mv.assets) try { mv.assets().forEach(add); } catch (e) {}
-    (c.pics || []).forEach(function (k) { add("neon/img/c-" + k + ".webp?v=@@NEON_V@@"); });
+    (c.pics || []).forEach(function (k) { add("neon/img/" + (k.indexOf("mj") ? "c-" : "") + k + ".webp?v=@@NEON_V@@"); });
     if (c.css) cssUrls(c.css).forEach(add);
     return out;
   }
@@ -171,6 +174,7 @@
   function turnAlert() {
     var now = Date.now();
     if (now - lastAlert < 2500 || !fxOn()) return;
+    if (S().party && (S().party.kind === "mahjong" || /^(big2|sevens|fishing|chinese|holdem|blackjack|tenhalf)$/.test(S().party.kind))) return; // 麻將每幾秒就輪到一次，有自己的摸牌動畫和聲音，不跳大字
     lastAlert = now;
     var el = box("mkTurn");
     el.innerHTML = "<b>輪到你了！</b>";
@@ -187,6 +191,7 @@
   var AC = null;
   function ctx() { try { if (!AC) { var C = window.AudioContext || window.webkitAudioContext; if (C) AC = new C(); } } catch (e) {} return AC; }
   document.addEventListener("pointerdown", function () { var c = ctx(); if (c && c.state === "suspended") c.resume(); }, true);
+  window.MK_SOUND = { ctx: ctx };
   function tones(freqs, gap, len, kind) {
     var c = ctx(), v = (U() && U().state().vol) || 0;
     if (!c || c.state !== "running" || !v) return;

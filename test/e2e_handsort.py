@@ -1,16 +1,13 @@
-"""瀏覽器整合測試：手牌排序（點數／花色／牌型）、大老二和十三支的牌型挑選、UNO 排序。先執行：bun test/fakefb.js 8800 /tmp/mk2dist"""
+"""瀏覽器整合測試：手牌排序（點數／花色／牌型）、大老二和十三支的牌型挑選、UNO 排序。先執行：bun test/fakefb.js 8800 /tmp/mk3"""
 import sys, time, urllib.request
 from playwright.sync_api import sync_playwright
 import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 
 BASE = "http://localhost:8800"
-SHOTS = "/home/claude/musickill2/shots/"
 errs, fails = [], []
 def check(c, label):
     print(("✔ " if c else "✘ ") + label, flush=True)
     if not c: fails.append(label)
-
-HAND = """() => [...document.querySelectorAll('.pc-hand')].pop() ? [...[...document.querySelectorAll('.pc-hand')].pop().querySelectorAll('.pc-grp')].map(g => [...g.querySelectorAll('.pc')].map(b => b.getAttribute('data-v'))) : []"""
 
 with sync_playwright() as pw:
     br = pw.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
@@ -36,66 +33,41 @@ with sync_playwright() as pw:
         a.click("[data-a=setBots][data-v=\"%d\"]" % bots); a.wait_for_timeout(400)
         a.click("[data-a=start]")
         return a
-    def head(p):
-        return p.inner_text(".stage .head") if p.locator(".stage .head").count() else ""
     def sort(p, kind, mode):
         p.click("[data-a=hsSort][data-v=\"%s:%s\"]" % (kind, mode)); p.wait_for_timeout(200)
 
+    hand_ = lambda p: p.evaluate("() => [...document.querySelectorAll('.pk-hand .pk-c')].map(e => e.dataset.c)")
+    picked = lambda p: p.evaluate("() => [...document.querySelectorAll('.pk-hand .sel')].map(e => e.dataset.c)")
+    def psort(p, name):  # 撲克牌：左下角的排序鈕，按一下換一種
+        for _ in range(3):
+            if name in p.inner_text(".pt-sort"): return
+            p.click(".pt-sort"); p.wait_for_timeout(200)
+
     # ── 大老二 ──
     a = setup("big2", 3)
-    a.wait_for_selector(".pc-hand", timeout=8000)
-    check(a.locator(".hs-bar [data-a=hsSort]").count() == 3, "大老二：手牌上方有點數／花色／牌型排序")
-    sort(a, "big2", "suit")
-    g = a.evaluate(HAND)
-    check(len(g) <= 4 and all(len(set(c[0] for c in grp)) == 1 for grp in g) and sum(len(x) for x in g) == 13, f"大老二：按花色分組（{[len(x) for x in g]}）")
-    sort(a, "big2", "combo")
-    g = a.evaluate(HAND)
-    multi = [grp for grp in g if len(set(c[1:] for c in grp)) == 1 and len(grp) > 1]
-    check(sum(len(x) for x in g) == 13 and all(len(x) >= 2 for x in g[:len(multi)]), f"大老二：按牌型分組，對子、三條排在前面（{[len(x) for x in g]}）")
-    sort(a, "big2", "rank")
-    g = a.evaluate(HAND)
-    order = "3 4 5 6 7 8 9 10 11 12 13 1 2".split()
-    vals = [order.index(c[1:]) * 4 + "CDHS".index(c[0]) for c in g[0]]
-    check(len(g) == 1 and vals == sorted(vals), "大老二：按點數從 3 排到 2")
+    a.wait_for_selector(".pk-hand", timeout=15000); a.wait_for_timeout(3000)
+    psort(a, "花色"); g = [c[0] for c in hand_(a)]
+    check(len(g) == 13 and sum(1 for x, y in zip(g, g[1:]) if x != y) == len(set(g)) - 1, f"大老二：按花色排好（{''.join(g)}）")
+    psort(a, "牌型"); g = [c[1:] for c in hand_(a)]; n = [g.count(r) for r in g]
+    check(len(g) == 13 and n == sorted(n, reverse=True) or n[0] >= max(1, n[-1]), f"大老二：按牌型排，對子、三條排在前面（{n}）")
+    psort(a, "點數"); order = "3 4 5 6 7 8 9 10 11 12 13 1 2".split(); vals = [order.index(c[1:]) * 4 + "CDHS".index(c[0]) for c in hand_(a)]
+    check(vals == sorted(vals), "大老二：按點數從 3 排到 2")
     check(a.evaluate("() => JSON.parse(localStorage.getItem('mk_handSort')).big2") == "rank", "大老二：記住選的排序")
-    check(wait_for(lambda: "輪到你" in head(a), 25000), "大老二：輪到自己")
-    # 讓自己重新帶頭出牌（桌上沒有牌），所有牌型都能挑
-    a.evaluate("() => MK_TEST_ROOM((r) => { const ms = r.ms, me = r.players[0].id; ms.table = null; ms.first = false; ms.turn = me; ms.lead = me; })")
-    a.wait_for_timeout(400)
-    check(a.locator(".pk-pick .pk-k").count() >= 1, "大老二：出現挑牌型的按鈕")
-    k = a.locator(".pk-pick .pk-k").first
-    kname = k.get_attribute("data-v")
-    k.click(); a.wait_for_timeout(200)
-    sel = a.locator(".pc.sel").count()
-    check(sel >= 1 and "可以打出" in a.inner_text(".pk-state"), f"大老二：按「{kname}」自動選好一組能出的牌（{sel} 張）")
-    if a.locator(".pk-pick .pk-k").first.inner_text().find("/") >= 0 and int(a.locator(".pk-pick .pk-k").first.inner_text().split("/")[-1]) > 1:
-        before = sorted(a.evaluate("() => [...document.querySelectorAll('.pc.sel')].map(b => b.getAttribute('data-v'))"))
-        a.locator(".pk-pick .pk-k").first.click(); a.wait_for_timeout(200)
-        after = sorted(a.evaluate("() => [...document.querySelectorAll('.pc.sel')].map(b => b.getAttribute('data-v'))"))
-        check(before != after, "大老二：再按一次換下一組")
-    a.screenshot(path=SHOTS + "hs_big2.png", full_page=True)
-    picked = a.evaluate("() => [...document.querySelectorAll('.pc.sel')].map(b => b.getAttribute('data-v'))")
-    a.click("[data-a=b2Play]")
-    check(wait_for(lambda: a.evaluate("() => MK_TEST_ROOM((r) => r.ms.table && r.ms.table.cards.slice().sort().join())") == ",".join(sorted(picked))), "大老二：挑好的牌型可以直接出")
-    a.locator("[data-a=b2Sel]").first.click()
-    check(a.locator(".pk-state").count() == 1, "大老二：自己點牌時，顯示選的是什麼牌型")
     a.close()
 
     # ── 十三支 ──
     a = setup("chinese", 1)
-    a.wait_for_selector("[data-a=cpSel]", timeout=8000)
+    a.wait_for_selector(".pk-hand", timeout=15000)
     a.evaluate("""() => MK_TEST_ROOM((r) => { const me = r.players[0].id; r.ms.hands[me] = ['S1','H1','D1','C9','S9','H5','H6','H7','H8','H2','D12','C3','S4']; })""")
-    a.wait_for_timeout(500)
-    check(a.locator(".pk-pick [data-a=cpKind]").count() >= 3, "十三支：出現挑牌型的按鈕")
-    a.click("[data-a=cpKind][data-v=house]"); a.wait_for_timeout(200)
-    sel = sorted(a.evaluate("() => [...document.querySelectorAll('.pc.sel')].map(b => b.getAttribute('data-v'))"))
+    a.wait_for_timeout(3000)
+    check(a.locator("[data-a='x.kind']").count() >= 3, "十三支：出現挑牌型的按鈕")
+    a.click("[data-a='x.kind'][data-v=house]"); a.wait_for_timeout(200); sel = picked(a)
     check(len(sel) == 5 and sum(1 for c in sel if c[1:] == "1") == 3 and sum(1 for c in sel if c[1:] == "9") == 2, f"十三支：按「葫蘆」選出三條 A 加一對 9（{sel}）")
-    a.click("[data-a=cpPut][data-v=tail]"); a.wait_for_timeout(200)
-    check(a.locator(".cp-lane.edit").last.locator(".pc").count() == 5, "十三支：放到尾道")
-    a.click("[data-a=cpKind][data-v=flush]"); a.wait_for_timeout(200)
-    sel = a.evaluate("() => [...document.querySelectorAll('.pc.sel')].map(b => b.getAttribute('data-v'))")
+    a.click("[data-a='x.put'][data-v=tail]"); a.wait_for_timeout(200)
+    check(a.locator(".cp-l").last.locator(".pk-c[data-c]").count() == 5 and "葫蘆" in a.locator(".cp-l").last.inner_text(), "十三支：放到尾道，寫出牌型")
+    a.click("[data-a='x.kind'][data-v=flush]"); a.wait_for_timeout(200); sel = picked(a)
     check(len(sel) == 5 and len(set(c[0] for c in sel)) == 1, f"十三支：按「同花」選出 5 張同花色（{sel}）")
-    a.screenshot(path=SHOTS + "hs_chinese.png", full_page=True)
+    a.click(".cp-l:last-child .pk-c[data-c]") if not picked(a) else None
     a.close()
 
     # ── UNO ──

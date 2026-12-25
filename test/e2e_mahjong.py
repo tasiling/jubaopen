@@ -64,7 +64,13 @@ with sync_playwright() as pw:
     for p in ps: p.wait_for_selector(".mj-hand.mine", timeout=8000)
     def handN(p): return p.locator(".mj-hand.mine .mj").count()
     check(all(handN(p) in (16, 17) for p in ps), "台麻：手牌 16 張（莊家 17）：" + str([handN(p) for p in ps]))
-    check("莊家" in a.inner_text(".mj-info") and "剩" in a.inner_text(".mj-info"), "台麻：牌桌資訊")
+    check("東一局" in a.inner_text(".mj-info") and "剩" in a.inner_text(".mj-info") and a.locator(".mj-seat .zj").count() == 1, "台麻：桌子中央有局數和剩餘張數，莊家的頭像有標記")
+    # 四位玩家坐在四個邊（不是四個角），整頁不用捲動
+    SEAT = "() => { const t = document.querySelector('.mj-table').getBoundingClientRect(), c = q => { const r = document.querySelector('.mj-seat.s' + q + ' .pf').getBoundingClientRect(); return [(r.left + r.width / 2 - t.left) / t.width, (r.top + r.height / 2 - t.top) / t.height]; }; return { p: [0, 1, 2, 3].map(c), scroll: document.documentElement.scrollHeight - innerHeight, hand: innerHeight - document.querySelector('.px.wood').getBoundingClientRect().bottom }; }"
+    for w, h in ((390, 663), (390, 844), (375, 667), (1280, 720)):
+        a.set_viewport_size({"width": w, "height": h}); a.wait_for_timeout(200); g = a.evaluate(SEAT); s0, s1, s2, s3 = g["p"]
+        check(s0[1] > 0.8 and 0.25 < s0[0] < 0.75 and s1[0] > 0.8 and 0.2 < s1[1] < 0.7 and s2[1] < 0.2 and 0.2 < s2[0] < 0.75 and s3[0] < 0.2 and 0.2 < s3[1] < 0.7 and g["scroll"] <= 0 and g["hand"] >= 0, "台麻 %dx%d：四個人坐在四個邊，牌桌和手牌一個畫面放得下" % (w, h))
+    a.set_viewport_size({"width": 390, "height": 844})
     check(a.locator(".mj-seat").count() == 4, "台麻：4 個座位")
     a.screenshot(path=SHOTS + "mj_tw_start.png", full_page=True)
     acts, t0, seen_result = [], time.time(), False
@@ -96,8 +102,8 @@ with sync_playwright() as pw:
     check("東風戰" in a.inner_text("#app"), "日麻：可以選東風戰／半莊戰")
     a.click("[data-a=start]")
     a.wait_for_selector(".mj-hand.mine", timeout=8000)
-    check("寶牌指示牌" in a.inner_text(".mj-dora") and a.locator(".mj-dora .mj.ind").count() == 1 and a.locator(".mj-dora .mj.dora").count() == 1, "日麻：顯示寶牌指示牌和這局的寶牌")
-    check(a.locator(".mj svg.mjf").count() > 10, "麻將牌是畫出來的牌面")
+    check("寶牌" in a.inner_text(".mj-dora") and a.locator(".mj-dora .mj.ind").count() == 1 and a.locator(".mj-dora .mj.dora").count() == 1, "日麻：顯示寶牌指示牌和這局的寶牌")
+    check(a.locator(".mj .mjf").count() > 10 and a.evaluate("async () => { const u = getComputedStyle(document.querySelector('.mj .mjf')).backgroundImage.slice(5, -2), i = new Image(); i.src = u; await i.decode(); return i.naturalWidth; }") == 1260, "麻將牌的牌面圖載得到")
     check(handN(a) in (13, 14), "日麻：手牌 13 張（莊家 14）")
     acts, t0 = [], time.time()
     while time.time() - t0 < 25 and len([x for x in acts if x == "discard"]) < 4:
@@ -119,8 +125,8 @@ with sync_playwright() as pw:
     a.click("[data-a=start]")
     for p in ps: p.wait_for_selector(".mj-hand.mine", timeout=8000)
     check(a.locator(".mj-seat").count() == 3, "三麻：3 個座位")
-    allt = " ".join(p.inner_text(".mj-hand.mine") for p in ps)
-    check(not any(ch + "\n萬" in allt for ch in "二三四五六七八"), "三麻：手上沒有二到八萬")
+    allt = " ".join(p.evaluate("() => [...document.querySelectorAll('.mj-hand.mine .mj')].map(x => x.title).join(' ')") for p in ps)
+    check("筒" in allt and not any(ch + "萬" in allt for ch in "二三四五六七八"), "三麻：手上沒有二到八萬")
     check("35000" in a.inner_text("#app"), "三麻：每人 35000 點")
     a.screenshot(path=SHOTS + "mj_sanma.png", full_page=True)
 
