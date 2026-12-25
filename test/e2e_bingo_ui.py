@@ -1,4 +1,4 @@
-"""瀏覽器整合測試：音樂賓果的版面和連線畫面（連成線的格子、差一格、光束和招牌、別人連線的通知、「賓果！」收尾、結算寫幾條線）。
+"""瀏覽器整合測試：音樂賓果的版面和連線畫面（連成線的格子、差一格、光束和大字、別人連線的通知、「賓果」收尾、結算寫幾條線）。
 先執行：bun test/fakefb.js 8800 /tmp/mk2dist；要留截圖就加一個資料夾：python3 test/e2e_bingo_ui.py 資料夾"""
 import os, sys, time, urllib.request
 from playwright.sync_api import sync_playwright
@@ -83,23 +83,23 @@ with sync_playwright() as pw:
     a.locator(".bingo-cell").nth(3).click()
     check(wait_for(lambda: a.locator(".bgx-beam").count() == 1), "連成一條線：光束掃過去")
     if SHOTS: a.wait_for_timeout(200); a.screenshot(path=SHOTS + "/連線_光束.png")
-    check(wait_for(lambda: a.locator(".bgx-sign").count() == 1 and "還差 1 條線" in a.inner_text(".bgx-sign")), "招牌：連線！還差 1 條線")
-    if SHOTS: a.wait_for_timeout(650); a.screenshot(path=SHOTS + "/連線_招牌.png")
+    check(wait_for(lambda: a.locator(".bgx-sign").count() == 1 and "還差 1 條線" in a.inner_text(".bgx-sign") and a.evaluate("document.querySelector('.bgx-sign img').naturalWidth") > 0), "大字「連線」：還差 1 條線")
+    if SHOTS: a.wait_for_timeout(650); a.screenshot(path=SHOTS + "/連線_大字.png")
     check(a.locator(".bingo-cell.win").count() == 4 and a.locator(".bl.h").count() == 1 and a.locator(".bg-lamps .on").count() == 1, "連成的四格變紅、有金線串起來、亮一盞燈")
     check(wait_for(lambda: b.locator(".bgx-chip").count() == 1 and "全零" in b.inner_text(".bgx-chip") and "連成 1 條線" in b.inner_text(".bgx-chip")), "其他玩家看到「全零 連成 1 條線」")
     if SHOTS: b.wait_for_timeout(350); b.screenshot(path=SHOTS + "/別人連線.png")
-    check(b.locator(".bgx-sign").count() == 0 and "1 線" in b.locator(".players .pl").nth(0 if b.locator(".players .pl .fc").nth(0).get_attribute("title") == "全零" else 1).inner_text(), "別人的畫面不跳招牌，左邊寫 1 線")
+    check(b.locator(".bgx-sign").count() == 0 and "1 線" in b.locator(".players .pl").nth(0 if b.locator(".players .pl .fc").nth(0).get_attribute("title") == "全零" else 1).inner_text(), "別人的畫面不跳大字，左邊寫 1 線")
     check(wait_for(lambda: a.locator("#bgFx > *").count() == 0, 5000), "特效播完會收掉"); look(a, "連成一條", 4)
     a.reload(); wait_for(lambda: a.locator(".bingo-card").count() == 1); a.wait_for_timeout(500)
     check(a.locator("#bgFx > *").count() == 0 and a.locator(".bingo-cell.win").count() == 4, "重新整理：線還在，不會再播一次特效")
     wait_for(lambda: a.evaluate("!!MK_TEST_ROOM(() => true)"), 15000)
     put(a, "全零", [0, 1, 2, 3, 5, 10, 12, 9], 15, "ms.locks[me][8] = ms.ci + 3;"); look(a, "一條線加鎖住", 4, [(390, 844), (1280, 800)])
-    # 最後一格：先看到連線，再跳「賓果！」，最後才是結算
+    # 最後一格：先看到連線，再跳「賓果」，最後才是結算
     for p in ps: p.evaluate("window.MK_BGLOG = []")
     a.locator(".bingo-cell").nth(15).click()
     check(wait_for(lambda: a.locator(".bingo-cell.win").count() == 7 and a.locator("svg.bl").count() == 1 and a.locator(".overlay:has(.ov-in)").count() == 0), "贏的那一格圈起來、斜線連起來，還沒跳到結算")
     if SHOTS: a.wait_for_timeout(250); a.screenshot(path=SHOTS + "/賓果_光束.png")
-    check(wait_for(lambda: all(p.locator(".bgx-fin").count() == 1 and "賓果！" in p.inner_text(".bgx-fin") and "全零" in p.inner_text(".bgx-fin") and "連成 2 條線" in p.inner_text(".bgx-fin") for p in ps)), "每個人都看到「賓果！」、誰贏、連成幾條線")
+    check(wait_for(lambda: all(p.locator(".bgx-fin").count() == 1 and p.evaluate("document.querySelector('.bgx-fin .sg').naturalWidth") > 0 and "全零" in p.inner_text(".bgx-fin") and "連成 2 條線" in p.inner_text(".bgx-fin") for p in ps)), "每個人都看到「賓果」、誰贏、連成幾條線")
     check(a.locator("#egBanner").count() == 0, "不會再疊一張「本局結束」")
     if SHOTS: a.wait_for_timeout(1900); a.screenshot(path=SHOTS + "/賓果_電腦.png"); b.screenshot(path=SHOTS + "/賓果_別人.png")
     check(wait_for(lambda: a.locator(".overlay:has(.ov-in)").count() == 1 and a.locator(".bgx-fin").count() == 0), "收尾播完換成結算")
@@ -116,7 +116,7 @@ with sync_playwright() as pw:
     check(a.locator(".bingo-cell.near").count() == 0, "整張圈滿才贏：不標差一格"); check("已圈 6 / 16 格" in a.inner_text(".stage .desc"), "標題寫已經圈了幾格")
     for p in ps: p.evaluate("window.MK_BGLOG = []")
     a.locator(".bingo-cell").nth(0).click(); check(wait_for(lambda: a.locator(".bgx-beam").count() == 2), "一格同時完成兩條線：兩道光束")
-    check(wait_for(lambda: a.locator(".bgx-sign").count() == 1 and "已圈 7 / 16 格" in a.inner_text(".bgx-sign")), "招牌寫已圈 7 / 16 格"); wait_for(lambda: a.locator("#bgFx > *").count() == 0, 5000)
+    check(wait_for(lambda: a.locator(".bgx-sign").count() == 1 and "已圈 7 / 16 格" in a.inner_text(".bgx-sign")), "大字下面寫已圈 7 / 16 格"); wait_for(lambda: a.locator("#bgFx > *").count() == 0, 5000)
     put(a, "全零", list(range(15)), 15); wait_for(lambda: a.locator("#bgFx > *").count() == 0, 9000); look(a, "快圈滿", 8, [(375, 812), (1280, 800)]); a.locator(".bingo-cell").nth(15).click()
     check(wait_for(lambda: b.locator(".bgx-fin").count() == 1 and "整張卡圈滿" in b.inner_text(".bgx-fin")), "整張圈滿：收尾寫「整張卡圈滿」")
     check(wait_for(lambda: a.locator(".overlay:has(.ov-in)").count() == 1) and "10 條線" in a.inner_text(".overlay:has(.ov-in)"), "結算寫 10 條線")
@@ -125,7 +125,7 @@ with sync_playwright() as pw:
     # ── 手機、減少動態效果 ──
     ps = start(("全零", "弟弟"), 1); a, b = ps; a.set_viewport_size({"width": 390, "height": 844}); b.context.close()
     put(a, "全零", [3, 6, 9], 12); a.locator(".bingo-cell").nth(12).click(); check(wait_for(lambda: a.locator(".bgx-fin").count() == 1), "手機：連成一條就賓果")
-    a.wait_for_timeout(2600); r = a.evaluate("() => { const k = document.querySelector('.bgx-fin .in').getBoundingClientRect(); return [k.left >= 0, k.right <= innerWidth, k.top >= 0, k.bottom <= innerHeight]; }"); check(all(r), "手機：「賓果！」整塊都在畫面裡", r)
+    a.wait_for_timeout(2600); r = a.evaluate("() => { const k = document.querySelector('.bgx-fin .in').getBoundingClientRect(); return [k.left >= 0, k.right <= innerWidth, k.top >= 0, k.bottom <= innerHeight]; }"); check(all(r), "手機：「賓果」整塊都在畫面裡", r)
     if SHOTS: a.screenshot(path=SHOTS + "/賓果_手機.png")
     a.context.close()
     br.close()
