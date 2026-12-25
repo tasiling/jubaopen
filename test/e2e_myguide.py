@@ -47,6 +47,7 @@ with sync_playwright() as pw:
     def start(ps, sel):
         ps[0].click("[data-a=start]")
         for p in ps: p.wait_for_selector(sel, timeout=15000)
+        if ".trd" in sel: hall.skip_prep(*ps)
         if SHOTS: ps[0].wait_for_timeout(4500)
     def R(p, js): return p.evaluate("() => window.MK_TEST_ROOM((r) => (%s))" % js)
     def accuse(p, t):

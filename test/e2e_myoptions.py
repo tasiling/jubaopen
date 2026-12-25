@@ -47,6 +47,7 @@ with sync_playwright() as pw:
     def start(ps, sel):
         ps[0].click("[data-a=start]")
         for p in ps: p.wait_for_selector(sel, timeout=15000)
+        if ".trd" in sel: hall.skip_prep(*ps)
         if SHOTS: ps[0].wait_for_timeout(4500)
     def R(p, js): return p.evaluate("() => window.MK_TEST_ROOM((r) => (%s))" % js)
     def accuse(p, t):
@@ -90,7 +91,7 @@ with sync_playwright() as pw:
         a.context.close()
 
     # ── 交換線索：進階、共犯、快節奏，三個人 ──
-    ps, code = lobby([PHONE, SMALL, DESK], "mytrade", [("setCaseHelper", "1"), ("setCaseTrade", "advanced"), ("setCasePace", "fast"), ("setCaseLv", "normal")]); a = ps[0]; shot(a, "o_lobby_trade"); check("進階交換" in ps[1].inner_text(".setting-sum") and "節奏快" in ps[1].inner_text(".setting-sum") and "可能有共犯" in ps[1].inner_text(".setting-sum"), "其他人看得到房主的設定：" + ps[1].inner_text(".setting-sum")); start(ps, ".trd .seats")
+    ps, code = lobby([PHONE, SMALL, DESK], "mytrade", [("setCaseHelper", "1"), ("setCaseTrade", "advanced"), ("setCasePace", "fast"), ("setCaseLv", "normal")]); a = ps[0]; shot(a, "o_lobby_trade"); check("進階交換" in ps[1].inner_text(".setting-sum") and "節奏快" in ps[1].inner_text(".setting-sum") and "可能有共犯" in ps[1].inner_text(".setting-sum"), "其他人看得到房主的設定：" + ps[1].inner_text(".setting-sum")); start(ps, ".trd .nw")
     check(all(x.locator(".trd.sc-manor").count() == 1 for x in ps), "霧港宅邸的交換線索是黑銅整頁畫面")
     ids = [p[0] for p in R(a, "r.players.map(p => [p.id, p.name])")]; P = dict(zip(ids, ps)); st = lambda: R(a, "{ turn: r.ms.ex.turn, step: r.ms.ex.step, no: r.ms.ex.turnNo, left: r.timerEndsAt - r.now(), truth: r.ms.file.truth, known: r.ms.ex.known, open: r.ms.ex.open, over: r.ms.step === 'over' }")
     check(30000 < st()["left"] <= 45000, "快節奏：詢問 45 秒"); multi = many = deals = 0
@@ -163,7 +164,7 @@ with sync_playwright() as pw:
         t = R(a, "r.ms.file.truth"); accuse(a, t); a.click('[data-a="x.sel"][data-v="helper:%s"]' % t["accompliceId"]); measure(a, name + " 指控"); a.click('[data-a="x.accuse"]')
         check(until(lambda: a.locator(".my-sol").count() == 1), name + "：可以破案、看到解答"); a.context.close()
     # 交換線索：靜僻孤島，兩人加一位電腦
-    ps, code = lobby([DESK, PHONE], "mytrade", [("setCaseScene", "island")]); start(ps, ".trd .seats")
+    ps, code = lobby([DESK, PHONE], "mytrade", [("setCaseScene", "island")]); start(ps, ".trd .nw")
     check(all(x.locator(".trd.sc-island").count() == 1 for x in ps) and "island" in (ps[0].locator(".trd .hr .hb").get_attribute("src") or ""), "交換線索：孤島用黑銅整頁畫面和孤島的背景圖")
     b = ps[1]; tab(b, "file"); check(b.locator(".myx .rms.hub").count() == 1 and b.locator(".myx .rmt").count() == 5, "交換線索：孤島地圖")
     check(len(ps[0].evaluate("() => window.MK_UI.S().party.people")) == 5, "交換線索：五個人"); measure(b, "交換線索 孤島 檔案頁")

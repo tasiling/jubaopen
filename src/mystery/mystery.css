@@ -615,3 +615,71 @@ body.myx-on.eg-active .myx.my-ly { top: 38px; }
 .myx .my-say span { display: inline-block; } .myx .em2 .rmt .mks .mo { background: radial-gradient(circle at 50% 42%, #a98058, #4a3627 82%); }
 .myx.res.dk .rks { gap: calc(var(--u) * 5); } .myx.res.dk .rks li { min-height: calc(var(--u) * 44); padding-block: calc(var(--u) * 4); } .myx.res.dk .rks .mav { width: calc(var(--u) * 34); height: calc(var(--u) * 34); }
 .myx.res.dk .ps.two .pw { left: 1%; height: 98%; bottom: -9%; } .myx.res.dk .ps.two .p2 { left: 47%; height: 90%; bottom: -8%; } .myx.res.dk .ps.two .po { width: calc(var(--u) * 82); height: calc(var(--u) * 82); right: calc(var(--u) * 12); bottom: calc(var(--u) * 14); }
+
+/* ═════════ 推理筆記：不用表格線，每一格是分開的方塊，人物、房間、物件都附插圖；記號是做出來的標記，不是填字 ═════════ */
+.myx.dk .nt, .myx.ph .nt { background: #1a1614; color: var(--cream); border-color: var(--cu); box-shadow: inset 0 0 0 3px #1a1614, inset 0 0 0 4px var(--cud), 0 6px 18px rgba(0, 0, 0, .35); }
+.myx.dk .nt .pt { color: var(--cream); } .myx.dk .nt .pt .fan { fill: #1a1614; } .myx.dk .nt .pt i { border-color: var(--cu); } .myx.dk .nt .sc { position: relative; scrollbar-color: var(--cud) transparent; }
+.myx .nbg { position: absolute; z-index: 0; left: 4px; right: 4px; top: 4px; height: calc(var(--u) * 320); overflow: hidden; pointer-events: none; } .myx .nbg img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 40%; opacity: .34; filter: sepia(.35) saturate(1.2); } .myx .nbg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(26, 22, 20, .2), #1a1614 96%); }
+.myx .nt .tbs, .myx .nt .lg, .myx .nt .nb, .myx .nt .wp { position: relative; z-index: 1; } .myx .nt .nb { color: var(--mute); } .myx .nt .ln { color: var(--cul); } .myx .nt .ln.on { color: #ff9b7a; }
+.myx .lg, .myx.trd.dk .lg { gap: calc(var(--u) * 6) calc(var(--u) * 12); margin: 0 0 calc(var(--u) * 6); padding: calc(var(--u) * 2) 0; color: var(--cream); background: none; border: 0; }
+.myx .lg .mk { padding: 2px; width: 1.55em; height: 1.55em; border-radius: 5px; background: #372e29; } .myx .lg span:last-child { color: var(--mute); }
+.myx .lg span:nth-child(2) .mk { background: linear-gradient(180deg, #ffd58a, #d98f45); } .myx .lg span:nth-child(3) .mk { background: #24506b; }
+.myx .tbs { gap: calc(var(--u) * 14); }
+.myx .tb { width: calc(100% + var(--sp) * 2); margin: 0 calc(var(--sp) * -1); border: 0; background: none; color: var(--cream); border-collapse: separate; border-spacing: var(--sp); --sp: calc(var(--u) * 4); }
+.myx .tb caption { padding: 0 var(--sp) calc(var(--u) * 2); font-size: var(--f15); font-weight: 900; letter-spacing: .06em; color: var(--cul); }
+.myx .tb th, .myx .tb td { border: 0; padding: 0; background: none; }
+.myx .tb thead th, .myx .tb .sh th, .myx .tb tbody th, .myx .tb .hot th, .myx .tb .emr th { padding: 0; background: none; color: var(--cream); font-size: var(--f15); }
+.myx .tb thead th.nc0, .myx .tb .sh th.nc0 { width: calc(var(--u) * 92); color: var(--mute); background: none; font-size: var(--f13); vertical-align: bottom; padding-bottom: 4px; } .myx.ph .nt .tb thead th.nc0, .myx.ph .nt .tb .sh th.nc0 { width: max(84px, calc(var(--u) * 92)); }
+.myx .tb .sh th { padding-top: calc(var(--u) * 12); } .myx .tb .sh th.nc0 { padding-top: 0; }
+/* 欄名：房間插圖鋪滿，名字壓在下緣 */
+.myx .nh .hx { position: relative; display: flex; align-items: center; overflow: hidden; border-radius: calc(var(--u) * 6); background: #2a2320; box-shadow: inset 0 0 0 1px rgba(232, 191, 149, .28); }
+.myx .nh .ha { flex: none; display: block; overflow: hidden; } .myx .nh .ha img { width: 100%; height: 100%; object-fit: cover; }
+.myx .nh.h-rm .hx { height: max(48px, calc(var(--u) * 50)); align-items: flex-end; justify-content: center; } .myx .nh.h-rm .ha { position: absolute; inset: 0; } .myx .nh.h-rm .ha::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 20%, rgba(16, 12, 10, .9) 78%); }
+.myx .nh.h-rm b { position: relative; padding: 0 1px 3px; line-height: 1.15; text-shadow: 0 1px 3px #000; }
+/* 列名：人物、物件插圖在左，名字在右 */
+.myx tbody th[scope="row"].nh .hx { height: max(44px, calc(var(--u) * 44)); gap: calc(var(--u) * 2); } .myx tbody th[scope="row"].nh .ha { width: calc(var(--u) * 35); height: 100%; } .myx tbody th[scope="row"].nh b { flex: 1 1 0; min-width: 0; padding-right: 2px; text-align: center; line-height: 1.15; }
+.myx .nh.h-who .ha { background: linear-gradient(180deg, #8a5836, #3b2a20); } .myx .nh.h-who .ha img { object-position: 50% 18%; } .myx .nh.h-ob .ha { background: radial-gradient(circle at 50% 45%, #a8794c, #3a2a1f 85%); } .myx .nh.h-ob .ha img { padding: 3px; object-fit: contain; }
+.myx .nh .noimg { display: grid; place-items: center; width: 100%; height: 100%; }
+.myx :is(thead, .sh) :is(.h-who, .h-ob) .hx { flex-direction: column; justify-content: flex-end; height: max(58px, calc(var(--u) * 60)); gap: 0; } .myx :is(thead, .sh) :is(.h-who, .h-ob) .ha { width: 100%; height: auto; flex: 1 1 0; min-height: 0; } .myx .tb .sh .h-ob b, .myx .tb thead .h-who b { flex: none; padding: 2px 1px 3px; line-height: 1.15; }
+.myx thead .h-who .ha .li { width: 60%; height: 60%; margin: auto; } .myx thead .h-who .ha:has(> .li) { display: grid; place-items: center; background: #372e29; }
+.myx .h-tx b { display: grid; place-items: center; min-height: calc(var(--u) * 30); border-bottom: 2px solid var(--cu); color: var(--cul); }
+.myx .tb :is(.hot, .emr) th > b { display: grid; place-items: center; min-height: max(44px, calc(var(--u) * 44)); border-radius: calc(var(--u) * 6); line-height: 1.2; } .myx .tb .hot th > b { color: #1d130c; background: linear-gradient(180deg, var(--cuh), var(--cu)); } .myx .tb .emr th > b { color: var(--mute); background: #2a2320; }
+/* 格子 */
+.myx .tb .hot td { background: none; }
+.myx .nc { height: max(44px, calc(var(--u) * 44)); border-radius: calc(var(--u) * 6); background: linear-gradient(180deg, #4b3e36, #3b302a); box-shadow: inset 0 1px 0 rgba(255, 226, 190, .2), 0 2px 0 #0e0b0a; transition: background .15s, box-shadow .15s; } .myx .nc:hover { background: linear-gradient(180deg, #54453c, #40342d); } .myx .nc:active { transform: translateY(1px); }
+.myx .hot .nc { background: linear-gradient(180deg, #5f442f, #4a3424); }
+.myx .nc .mk { width: calc(var(--u) * 30); height: calc(var(--u) * 30); min-width: 26px; min-height: 26px; }
+.myx .mk.x { stroke: #ff6a52; stroke-width: 3.2; } .myx .mk.o { stroke: #3a1f0c; stroke-width: 3; } .myx .mk.q { stroke: #bfe6ff; stroke-width: 2.6; } .myx .mk.q circle { fill: #bfe6ff; }
+.myx .nc.m-x { background: #211b18; box-shadow: inset 0 2px 5px rgba(0, 0, 0, .6); } .myx .nc.m-x .mk { opacity: .85; }
+.myx .nc.m-o { background: radial-gradient(circle at 50% 30%, #ffe4a8, #f0ae5c 58%, #c97b38); box-shadow: inset 0 1px 0 #fff2cf, 0 2px 0 #5d3517, 0 0 14px rgba(255, 190, 100, .45); } .myx .nc.m-q { background: linear-gradient(180deg, #2f6586, #234c66); box-shadow: inset 0 1px 0 rgba(200, 235, 255, .3), 0 2px 0 #0c1a24; }
+.myx .tb .nc.my-linked { outline: 0; box-shadow: 0 0 0 2px var(--hi), 0 0 14px rgba(255, 213, 138, .5); } .myx .tb .nc.my-linked:not(.m-x, .m-o, .m-q) { background: linear-gradient(180deg, #7d5c3c, #604429); }
+.myx .tb td.na { background: none; } .myx .tb td.na span { display: block; width: 6px; height: 6px; margin: auto; border-radius: 50%; background: #3a302a; }
+/* 五處地點：欄位窄，列名改成插圖鋪滿、名字壓在下緣 */
+.myx.ph.five .nt .tb { --sp: 3px; } .myx.ph.five .nt .tb thead th.nc0, .myx.ph.five .nt .tb .sh th.nc0 { width: max(56px, calc(var(--u) * 58)); }
+.myx:is(.ph, .trd).five .tb tbody th[scope="row"].nh .hx { align-items: flex-end; justify-content: center; height: max(46px, calc(var(--u) * 48)); } .myx:is(.ph, .trd).five .tb tbody th[scope="row"].nh .ha { position: absolute; inset: 0; width: 100%; } .myx:is(.ph, .trd).five .tb tbody th[scope="row"].nh .ha::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 25%, rgba(16, 12, 10, .9) 80%); } .myx:is(.ph, .trd).five .tb tbody th[scope="row"].nh b { position: relative; flex: none; width: 100%; padding: 0 0 3px; text-shadow: 0 1px 3px #000; } .myx:is(.ph, .trd).five .tb tbody .h-who .ha img { object-position: 50% 32%; } .myx.five .tb-r .h-rm b, .myx:is(.ph, .trd).five .tb tbody th.nh b { font-size: max(13px, calc(var(--u) * 13.5)); } .myx.five .nc { height: max(46px, calc(var(--u) * 48)); }
+
+/* ═════════ 線索依種類分色：圖示和左側色條同一個顏色 ═════════ */
+.myx { --k: #8f5a35; } .myx .k-whereabouts { --k: #1f6f78; } .myx .k-object { --k: #a8641c; } .myx .k-motive { --k: #9c2f3f; } .myx .k-suspect { --k: #6a4391; } .myx .k-scene { --k: #3f7042; } .myx .k-accomplice { --k: #46566f; } .myx .k-testimony { --k: #2f5a94; }
+.myx .cc { border-left: calc(var(--u) * 5) solid var(--k); } .myx .cc .ci { background: var(--k); } .myx .cc.fr { border-left-color: var(--k); }
+.myx .of { border-left: calc(var(--u) * 4) solid var(--k); } .myx .of:not(.on):not(:disabled) .my-ic { padding: 3px; border-radius: 6px; color: #fff3e4; background: var(--k); width: calc(var(--u) * 28); height: calc(var(--u) * 28); }
+/* 還不能按的提出指控（整理線索階段） */
+.myx .ac-go:disabled { color: var(--mute); background: #2a2622; border-color: var(--cud); box-shadow: none; --frame-edge: var(--cud); }
+
+/* ═════════ 整頁：少一點「一格一格相連」的線 ═════════ */
+/* 分頁：分開的按鈕，不再是連在一起的五格 */
+.myx.ph .tbr { gap: calc(var(--u) * 5); border: 0; background: none; } .myx.ph .tbr button, .myx.ph .tbr button + button { border: 0; border-radius: calc(var(--u) * 6); background: linear-gradient(180deg, #373c45, #272b32); box-shadow: inset 0 1px 0 rgba(255, 226, 190, .16), 0 2px 0 #0b0c0e; }
+.myx.ph .tbr button.on { background: linear-gradient(180deg, #ffcf94, var(--cu)); box-shadow: inset 0 1px 0 #ffe9c9, 0 2px 0 #5d3517, 0 0 12px rgba(235, 163, 106, .35); }
+.myx.dk .mid .sw { gap: calc(var(--u) * 6); border: 0; } .myx.dk .sw button, .myx.dk .sw button + button { border: 0; border-radius: calc(var(--u) * 6); background: linear-gradient(180deg, #373c45, #272b32); box-shadow: inset 0 1px 0 rgba(255, 226, 190, .16), 0 2px 0 #0b0c0e; } .myx.dk .sw button.on { background: linear-gradient(180deg, #ffcf94, var(--cu)); box-shadow: inset 0 1px 0 #ffe9c9, 0 2px 0 #5d3517; }
+/* 詢問、指控、檔案的選項：插圖鋪滿整張卡，名字壓在下緣 */
+.myx .ak .cs .ch[class], .myx .cs.crs .ch[class], .myx .cs.cwho .ch[class], .myx .cs.ob .ch[class] { display: block; padding: 0; overflow: hidden; }
+.myx :is(.ak, .cwho, .crs, .ob) .ch .pi, .myx .ak .cs[style*="--n:6"] .pi { display: block; width: 100%; max-width: none; aspect-ratio: .94; } .myx :is(.ak .t-crs, .crs .ch) .pi { aspect-ratio: 1.12; } .myx .ak .t-ac .pi { display: grid; }
+.myx :is(.ak, .cwho, .crs, .ob) .ch .pi::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 48%, rgba(16, 12, 10, .92) 84%); }
+.myx .cwho .pi { background: linear-gradient(180deg, #4a3a30, #7a5236); } .myx .ak .t-who .pi { background: linear-gradient(180deg, #4a3a30, #7a5236); } .myx .ak .t-ob .pi, .myx .cs.ob .pi { padding: 4% 4% 20%; background: radial-gradient(circle at 50% 38%, #8a623f, #2a211b 82%); } .myx .cs.ob .pi img, .myx .ak .t-ob .pi img { object-fit: contain; }
+.myx :is(.ak, .cwho, .crs, .ob) .cs .ch > b, .myx .cs:is(.cwho, .crs, .ob) .ch > b { position: absolute; z-index: 1; left: 0; right: 0; bottom: calc(var(--u) * 5); display: block; margin: 0 !important; padding: 0 2px; color: var(--cream); text-align: center; line-height: 1.15; text-shadow: 0 1px 3px #000; }
+.myx :is(.ak, .cwho, .crs, .ob) .ch.on { background: var(--cu); box-shadow: none; } .myx :is(.ak, .cwho, .crs, .ob) .ch.on .pi::after { background: linear-gradient(180deg, transparent 52%, #e59a5a 80%); } .myx :is(.ak, .cwho, .crs, .ob) .cs .ch.on > b, .myx .cs:is(.cwho, .crs, .ob) .ch.on > b { color: #1d130c; text-shadow: none; }
+/* 玩家進度：分開的深色列，自己那列亮一點 */
+.myx .pg { border-collapse: separate; border-spacing: 0 calc(var(--u) * 5); } .myx .pg thead th { border: 0; } .myx .pg tbody tr, .myx .pg tbody tr.me { color: var(--cream); background: none; border: 0; } .myx .pg tbody :is(th, td) { background: #2b2f37; } .myx .pg tbody .me :is(th, td) { background: #57402e; }
+.myx .pg tbody th { border-radius: calc(var(--u) * 6) 0 0 calc(var(--u) * 6); } .myx .pg tbody td:last-child { border-radius: 0 calc(var(--u) * 6) calc(var(--u) * 6) 0; } .myx .sg { color: var(--cream); background: #1d2026; border: 0; border-radius: 99px; padding: 2px 8px; } .myx .sg.ok { background: linear-gradient(180deg, #ffcf94, var(--cu)); } .myx .sg.dn { color: var(--mute); }
+@media (min-height: 800px) { .myx.ph .ak .cs:not([style*="--n:6"]) .pi { aspect-ratio: .82; } .myx.ph .ak .t-crs .pi { aspect-ratio: 1; } }
+.myx.dk .tb.tb-h thead th.nc0 { width: calc(var(--u) * 62); }
+.myx .tb.tb-h thead .h-who .hx { height: max(66px, calc(var(--u) * 70)); }
