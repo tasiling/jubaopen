@@ -209,6 +209,7 @@
   // 每一步的秒數：開房間時選節奏
   var PACE = { slow: { ask: 180, offer: 90, choose: 180 }, normal: { ask: 90, offer: 45, choose: 90 }, fast: { ask: 45, offer: 25, choose: 45 } };
   var TR = PACE.normal;
+  var PREP = 30; // 開局先有一段整理線索階段（秒）：看手上的線索、記筆記，還不能詢問或指控
   var BOTS = ["🤖阿財", "🤖小福", "🤖旺旺", "🤖招財", "🤖來福"];
   function isBot(id) { return String(id).indexOf("bot") === 0; }
   // 離開房間的人由電腦代打，回來就接著玩
@@ -246,9 +247,10 @@
       ms.ex = copy(take(PME.startExchange(c, made.value.deal, ms.order, ms.mode)).game.state);
       ms.level = level; ms.lv = room.settings.caseBot === "hard" ? "hard" : "easy";
       ms.fresh = {}; ms.step = "play";
-      room.addLog(sceneName(pack) + "・" + (ms.mode === "advanced" ? "進階" : "") + "交換線索（" + LEVELS[level] + "）開始。每位玩家 " + ms.ex.hands[ms.order[0]].length + " 張線索，檔案櫃還有 " + ms.ex.archive.length + " 張。");
+      room.addLog(sceneName(pack) + "・" + (ms.mode === "advanced" ? "進階" : "") + "交換線索（" + LEVELS[level] + "）開始。每位玩家 " + ms.ex.hands[ms.order[0]].length + " 張線索，檔案櫃還有 " + ms.ex.archive.length + " 張。整理線索階段 " + PREP + " 秒。");
       room.banner = { seq: (room.banner ? room.banner.seq : 0) + 1, text: pack.name["zh-Hant"], sub: "線索分散在每位玩家手上，交換到關鍵線索的玩家即可搶先破案。" };
-      this.wait(room);
+      ms.prep = true; room.qIdx = 0;
+      room.setTimer(PREP * 1000, "my_prep");
     },
     game: function (ms) { return { visibility: "SERVER_ONLY", case: ms.file, clues: ms.clues, state: ms.ex }; },
     // 套用一個動作：寫回狀態、記錄大家看得到的事件、安排下一步
@@ -295,13 +297,20 @@
     },
     later: function (room, kind, d) {
       var ms = room.ms, x = ms.ex;
-      if (!x || x.step === "over" || x.turnNo !== d.n) return;
+      if (!x || ms.prep || x.step === "over" || x.turnNo !== d.n) return;
       if (kind === "my_acc") { this.botAccuse(room, d.p); return; }
       if (d.off && !auto(room, d.p) && !off(room, d.p)) return; // 連回來了，讓他自己決定
       if (kind === "my_ans" && x.step === "offer" && !(d.p in x.offers)) this.put(room, PME.answerAsk(this.game(ms), packOf(ms.file), d.p, auto(room, d.p) ? PME.botAnswer(this.game(ms), packOf(ms.file), d.p, dice()) : []));
     },
     timer: function (room, kind) {
       var ms = room.ms, x = ms.ex, pack = packOf(ms.file), self = this;
+      if (kind === "my_prep") {
+        if (!ms.prep) return;
+        ms.prep = false;
+        say(room, "整理線索階段結束，由 " + who(ms, x.turn) + " 開始詢問");
+        return this.wait(room);
+      }
+      if (ms.prep) return;
       if (kind === "my_offer" && x.step === "offer") {
         var n = x.turnNo;
         ms.order.forEach(function (p) { if (ms.ex.step === "offer" && ms.ex.turnNo === n && p !== ms.ex.turn && !(p in ms.ex.offers)) self.put(room, PME.answerAsk(self.game(ms), pack, p, [])); });
@@ -323,6 +332,7 @@
       var ms = room.ms, pack = packOf(ms.file), g = this.game(ms), list = function (v) { return v == null || v === "" ? [] : Array.isArray(v) ? v.map(String) : typeof v === "object" ? Object.keys(v).sort().map(function (k) { return String(v[k]); }) : String(v).split(","); };
       if (ms.order.indexOf(pid) < 0) fail("你未參加本局");
       if (a === "wrap") { if (pid !== room.hostId) fail("只有房主可以公布解答"); say(room, "房主決定公布解答"); ms.ex.step = "over"; return this.finish(room); }
+      if (ms.prep) fail("整理線索階段尚未結束");
       if (a === "ask") return this.put(room, PME.askAbout(g, pack, pid, list(d.about).map(function (k) { var s = k.split(":"); return { kind: s[0], id: s[1] }; })));
       if (a === "draw") return this.put(room, PME.drawInstead(g, pid));
       if (a === "offer") return this.put(room, PME.answerAsk(g, pack, pid, list(d.clues)));
@@ -339,7 +349,7 @@
         rank: rows.map(function (r) { return { name: who(ms, r.p), score: r.p === w ? "破案" : r.left === 1 ? "差一步" : "剩餘 " + r.left + " 種可能", note: "查看過 " + ms.ex.known[r.p].length + " 張線索" + (ms.ex.wrong[r.p] ? "，指控失敗 " + ms.ex.wrong[r.p] + " 次" : "") }; }),
       };
       ms.sol = copy(solved(ms.file, ms.clues, PME.solveLikeHuman(pack, ms.clues).steps, pack));
-      ms.step = "over"; room.laters = [];
+      ms.step = "over"; ms.prep = false; room.laters = [];
       room.clearTimer();
       room.status = "ended";
       room.winnerId = w && !isBot(w) ? w : null;
@@ -348,9 +358,9 @@
     view: function (room, pid) {
       var ms = room.ms, pack = packOf(ms.file), g = this.game(ms), v = PME.exchangeView(g, pack, pid), over = ms.step === "over", bd = board(pack);
       var out = {
-        kind: "mytrade", step: ms.step, ex: v, turn: ms.ex.turn, order: ms.order, names: ms.names, bots: ms.botNames, level: ms.level, levelName: LEVELS[ms.level], caseId: ms.file.id, botLv: ms.lv, pace: ms.pace, asks: PME.EXCHANGE_RULES[ms.mode].asks, drawNone: PME.EXCHANGE_RULES[ms.mode].drawWhenNone,
+        kind: "mytrade", step: ms.step, prep: !!ms.prep, ex: v, turn: ms.ex.turn, order: ms.order, names: ms.names, bots: ms.botNames, level: ms.level, levelName: LEVELS[ms.level], caseId: ms.file.id, botLv: ms.lv, pace: ms.pace, asks: PME.EXCHANGE_RULES[ms.mode].asks, drawNone: PME.EXCHANGE_RULES[ms.mode].drawWhenNone,
         rules: PME.publicRules(pack), fresh: ms.fresh[pid] || [], inGame: ms.order.indexOf(pid) >= 0, last: ms.last || null,
-        final: ms.final || null, win: ms.final ? ms.final.winners.length > 0 : undefined, progress: "第 " + ms.ex.turnNo + " 回合",
+        final: ms.final || null, win: ms.final ? ms.final.winners.length > 0 : undefined, progress: ms.prep ? "整理線索" : "第 " + ms.ex.turnNo + " 回合",
       };
       for (var k in bd) out[k] = bd[k];
       // 誰已經回應、誰還在想，會洩漏手上有沒有相關線索，所以只告訴本人自己回應了沒有
@@ -359,5 +369,5 @@
       return out;
     },
   };
-  if (typeof module !== "undefined") module.exports = { LEVELS: LEVELS, POINT: POINT, TR: TR, PACE: PACE };
+  if (typeof module !== "undefined") module.exports = { LEVELS: LEVELS, POINT: POINT, TR: TR, PACE: PACE, PREP: PREP };
 })(typeof Room !== "undefined" ? { Room: Room, fail: fail, shuffle: shuffle } : require("../engine.js"), typeof MK_PME !== "undefined" ? MK_PME : require("./engine.js"));

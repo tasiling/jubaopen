@@ -1,6 +1,6 @@
 // 用法：bun test/mytrade.test.js
 // 眾說紛雲・交換線索：開局人數、完整對局、逾時、離開與斷線、權限隔離、房主交接、結算
-const { Room, GameError } = require("../src/engine.js"); const { TR, PACE } = require("../src/mystery/mode.js");
+const { Room, GameError } = require("../src/engine.js"); const { TR, PACE, PREP } = require("../src/mystery/mode.js");
 const PME = require("../src/mystery/engine.js");
 let passed = 0;
 function ok(c, m) { if (!c) throw new Error("失敗：" + m); passed++; }
@@ -16,7 +16,7 @@ function room(n, o = {}) {
   const c = clock(), r = new Room("1234", { mode: "mytrade", now: c.now, schedule: c.schedule, cancel: c.cancel }); r.ck = c;
   r.settings.caseLevel = o.level || "easy"; r.settings.bots = o.bots || 0; r.settings.caseBot = o.bot || "easy"; r.settings.caseScene = o.scene || "manor"; r.settings.caseTalk = !!o.talk; r.settings.caseHelper = !!o.helper; r.settings.caseTrade = o.trade || "simple"; r.settings.casePace = o.pace || "normal";
   for (let i = 0; i < n; i++) r.addPlayer("玩家" + i);
-  r.start(r.players[0].id, []); return r;
+  r.start(r.players[0].id, []); if (!o.prep) c.run(PREP * 1000); return r; // 先跑完整理線索階段；要測那一段就給 prep: true
 }
 const pack = PME.DEFAULT_PACK, act = (r, id, a, d) => r.act(id, a, d || {}), view = (r, id) => r.view(id).party, ex = (r) => r.ms.ex;
 const truth = (r) => { const t = r.ms.file.truth; return { who: t.culpritId, why: t.motiveId, what: t.weaponId, where: t.crimeRoomId, helper: t.accompliceId }; };
@@ -32,6 +32,22 @@ for (const [n, b, want] of [[2, 0, 2], [1, 1, 2], [1, 5, 6], [3, 7, 6], [6, 0, 6
   const all = [].concat(...Object.values(ex(r).hands), ex(r).archive);
   ok(new Set(all).size === all.length && all.length === r.ms.clues.length, "線索沒有重複、沒有遺漏");
   ok(P.weapons.length === 4 && P.placed && P.rules.length >= 10 && P.ex.clues.length === ex(r).hands[r.players[0].id].length, "畫面資料齊全");
+}
+
+// 整理線索階段：30 秒，看得到自己的線索，不能詢問、抽取、指控；時間到才輪到起始玩家，電腦也不會先動
+for (const o of [{}, { bots: 3, bot: "hard" }, { bots: 2, pace: "fast", trade: "advanced" }]) {
+  const r = room(o.bots ? 1 : 3, { ...o, prep: true }), me = r.players[0].id, P = view(r, me), first = ex(r).turn, before = JSON.stringify(r.ms.ex);
+  ok(PREP === 30 && P.prep === true && P.progress === "整理線索" && r.timerKind === "my_prep", "開局先進入整理線索階段");
+  ok(Math.round((r.view(me).timerEndsAt - r.now()) / 1000) === 30, "倒數 30 秒，不受節奏影響");
+  ok(P.ex.clues.length === ex(r).hands[me].length && P.ex.clues.every((c) => c.text), "這段時間看得到自己的線索");
+  for (const [a, d] of [["ask", { about: "person:" + pack.people[0].id }], ["draw", {}], ["offer", { clues: "" }], ["swap", { deals: "" }], ["accuse", truth(r)]]) for (const p of r.players) expectErr(() => act(r, p.id, a, d), "整理線索階段不能「" + a + "」");
+  r.ck.run(29900); ok(r.ms.prep && JSON.stringify(r.ms.ex) === before, "30 秒內局面不變，電腦也不會先行動");
+  r.ck.run(200); ok(!r.ms.prep && !view(r, me).prep && ex(r).turn === first && ex(r).step === "ask", "時間到，由起始玩家開始詢問");
+  ok(r.timerKind === (/^bot/.test(first) ? "my_bot" : "my_turn"), "接著是詢問的倒數");
+}
+{ // 房主在這段時間公布解答、有人離開
+  const r = room(3, { prep: true }); r.act(r.hostId, "wrap", {}); ok(r.status === "ended" && !view(r, r.players[0].id).prep, "整理線索階段房主可以公布解答"); r.ck.run(60000); ok(r.status === "ended", "結束後倒數不再作用");
+  const q = room(3, { prep: true }), gone = ex(q).turn; q.player(gone).left = true; q.ck.run(30000); ok(q.timerKind === "my_bot", "起始玩家離開時，由電腦代打");
 }
 
 // 每個人的畫面只有自己看過的線索；答案、別人的手牌都不會出現

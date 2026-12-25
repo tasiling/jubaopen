@@ -150,7 +150,7 @@
     if (!s || s.status !== "playing") return false;
     var P = s.party, me = s.me;
     if (P && TURN[s.mode]) { try { return !!TURN[s.mode](P, me); } catch (e) { return false; } }
-    if (BY_NOW[s.mode]) return !!document.querySelector(".tb-now.st-go");
+    if (BY_NOW[s.mode]) return !!document.querySelector(".tb-now.st-go, .nw.st-go");
     var head = document.querySelector(".stage .head"), t = head ? head.textContent.trim() : "";
     return /^(輪到你|換你|你的回合)/.test(t);
   }

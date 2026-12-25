@@ -48,3 +48,10 @@ FACES = """s => [...document.querySelectorAll(s)].filter(i => i.getClientRects()
   return [p ? p.name : t.trim(), a, !!p && p.av === a && i.complete && i.naturalWidth === 240]; })"""
 def faces(page, sel):  # 遊戲裡玩家名字旁邊的頭像：[[名字, 頭像代號, 是不是他選的而且載好了], …]
     return page.evaluate(FACES, sel)
+
+def skip_prep(*pages):  # 眾說紛雲・交換線索：直接結束開局 30 秒的整理線索階段，回到「交換」那一頁（要測那一段就不要呼叫）
+    pages[0].evaluate("() => window.MK_TEST_ROOM((r, M) => { if (r.ms && r.ms.prep) M.mytrade.timer(r, 'my_prep'); return true; })")
+    for p in pages:
+        p.wait_for_function("() => !(MK_UI.S().party || {}).prep", timeout=9000)
+        t = p.locator('.myx.ph [data-a="x.tab"][data-v=act]')
+        if t.count() and not p.locator('.myx.ph [data-a="x.tour"]').count(): _lc(t.first)

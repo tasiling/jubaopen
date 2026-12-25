@@ -37,7 +37,7 @@ with sync_playwright() as pw:
         if SHOTS: p.wait_for_timeout(350); p.screenshot(path=os.path.join(SHOTS, n + ".png"), full_page=full)
     def measure(p, label):
         m = p.evaluate(MEASURE); good = m["sx"] <= 0 and not (m["out"] or m["small"] or m["tiny"] or m["cut"]); check(good, label + "：沒有橫向溢出、按鈕夠大、文字夠大也沒被切掉" + ("" if good else " " + json.dumps(m, ensure_ascii=False)))
-    def setup(sizes, level, bots=0, lv=None, train=False):
+    def setup(sizes, level, bots=0, lv=None, train=False, prep=False):
         urllib.request.urlopen(BASE + "/_reset"); names = ("全零", "弟弟", "妹妹"); ps = [page(s) for s in sizes]; a = ps[0]
         a.evaluate("localStorage.setItem('mk_lastMode','mystery')"); a.fill("#name", names[0]); a.click("[data-a=create]"); a.wait_for_selector(".lobby-code", timeout=9000); code = a.inner_text(".lobby-code").strip()
         for p, nm in zip(ps[1:], names[1:]): p.fill("#name", nm); p.fill("#room", code); p.click("[data-a=join]"); p.wait_for_selector(".lobby-code", timeout=9000)
@@ -51,7 +51,8 @@ with sync_playwright() as pw:
             a.click("[data-a=setBots][data-v='%d']" % bots); check(until(lambda: a.locator("[data-a=setCaseBot]").count() == 2), "加了電腦，可以選電腦的程度")
             if lv: a.click("[data-a=setCaseBot][data-v=%s]" % lv); until(lambda: a.locator("[data-a=setCaseBot][data-v=%s].on" % lv).count() == 1)
         shot(a, "t_lobby_%d" % len(ps)); a.click("[data-a=start]")
-        for p in ps: p.wait_for_selector(".trd .seats", timeout=15000)
+        for p in ps: p.wait_for_selector(".trd .nw", timeout=15000)
+        if not prep: hall.skip_prep(*ps)
         if SHOTS: a.wait_for_timeout(4500)
         return ps, code
     def R(p, js): return p.evaluate("() => window.MK_TEST_ROOM((r) => (%s))" % js)
@@ -67,7 +68,15 @@ with sync_playwright() as pw:
     toast_off = "() => { const e = document.getElementById('toast'); if (e) e.style.display = 'none'; }"
 
     # ── 一個人和三位電腦 ──
-    ps, code = setup([PHONE], "normal", 3); a = ps[0]
+    ps, code = setup([PHONE], "normal", 3, prep=True); a = ps[0]; t0 = time.time()
+    # 開局 30 秒的整理線索階段：手機先開筆記，看得到線索、可以做記號，還不能指控；時間到自己開始
+    left = int(re.sub(r"\D", "", a.inner_text(".trd .ck2 b"))); check(20 <= left <= 30, "整理線索階段倒數 %d 秒" % left)
+    check("整理線索" in a.inner_text(".trd .nw .tg") and "開始詢問" in a.inner_text(".trd .nw .sy p"), "上方寫出現在是整理線索階段、時間到後由誰開始")
+    check(a.locator('.tbr [data-v=note].on').count() == 1 and a.locator(".my-reader").count() == 1 and a.locator(".myx .nh img").count() >= 16, "手機直接打開筆記，線索在上方，欄名和列名有插圖")
+    a.locator(".myx .nc").nth(5).click(); check(a.locator(".myx .nc.m-x").count() == 1, "這段時間可以做記號"); a.click('[data-a="x.cycle"][data-v="1"]')
+    for _ in range(3): a.locator(".myx .nc").nth(5).click()
+    check(a.locator("#myb-acc[disabled]").count() == 1 and a.locator(".seats li.on").count() == 0, "還不能指控，也還沒有輪到誰"); measure(a, "整理線索階段"); shot(a, "t_prep")
+    check(st(a)["step"] == "ask" and st(a)["no"] == 1 and until(lambda: a.locator(".trd .nw .tg", has_text="整理線索").count() == 0, 40000), "時間到，自動開始第一次詢問（開局後 %d 秒）" % (time.time() - t0)); check(a.locator("#myb-acc:not([disabled])").count() == 1, "之後就可以指控"); a.click('[data-a="x.tab"][data-v=act]')
     check(a.locator(".seats li").count() == 4 and a.inner_text(".seats").count("張") == 4, "看得到三位電腦和手牌張數")
     def wait_turn():
         if a.locator('[data-a="x.offpick"]').count(): a.locator('[data-a="x.offpick"]').first.click(); a.click('[data-a="x.offgo"]'); time.sleep(.5)
