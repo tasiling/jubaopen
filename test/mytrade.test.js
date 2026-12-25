@@ -110,7 +110,7 @@ function isolate(r, label) {
 {
   const r = room(3), [a, b, c] = ex(r).order; r.player(b).connected = false; act(r, a, "draw"); r.ck.run(30010); ok(ex(r).turn === c, "斷線的人 30 秒後跳過");
   r.leaveMid(b); for (let k = 0; k < 6; k++) { if (ex(r).turn === b) r.ck.run(20000); else act(r, ex(r).turn, "draw"); } ok(ex(r).turnNo >= 6 && r.status === "playing", "離開的人由電腦代打，牌局不會停住");
-  const p = r.player(b); p.left = false; p.connected = true; for (let k = 0; k < 4 && ex(r).turn !== b; k++) { act(r, ex(r).turn, "draw"); } act(r, b, "draw"); ok(true, "回來之後可以接著玩");
+  const p = r.player(b); p.left = false; p.connected = true; for (let k = 0; k < 30 && !(ex(r).turn === b && ex(r).step === "ask"); k++) { if (ex(r).step === "ask") act(r, ex(r).turn, "draw"); else r.ck.run(5000); } act(r, b, "draw"); ok(true, "回來之後可以接著玩"); // 回來時電腦可能已經替他詢問了，等到他下一次可以詢問再抽
 }
 // 房主公布解答
 { const r = room(2, { bots: 1 }); const g = r.players.find((p) => p.id !== r.hostId).id; expectErr(() => act(r, g, "wrap"), "只有房主能公布解答"); act(r, r.hostId, "wrap"); ok(r.status === "ended" && !r.winnerId && view(r, g).final.winners.length === 0 && view(r, g).answer, "公布解答：沒有人獲勝"); }
