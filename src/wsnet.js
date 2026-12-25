@@ -67,7 +67,7 @@ var MKNet = (function () {
     try { ws = new WebSocket(base + "ws?room=" + this.room); } catch (e) { return this.again(); }
     this.ws = ws; this.heard = Date.now();
     var slow = setTimeout(function () { if (ws === self.ws && !self.ready1) { try { ws.close(); } catch (e) {} self.lost(ws); } }, 10000);
-    ws.onopen = function () { ws.send(JSON.stringify({ t: "hello", k: key(), name: self.me.name, av: self.me.av, fresh: !!self.first })); };
+    ws.onopen = function () { ws.send(JSON.stringify({ t: "hello", k: key(), name: self.me.name, av: self.me.av, fresh: !!self.first, ly: 1 })); };
     ws.onmessage = function (e) {
       if (ws !== self.ws) return;
       self.heard = Date.now();
@@ -177,10 +177,17 @@ var MKNet = (function () {
     if (this.lags.length < 3 && this.lagSent != null) return;
     if (this.lagSent == null ? this.lags.length >= 3 : Math.abs(v - this.lagSent) > Math.max(30, this.lagSent * 0.3)) { if (this.raw({ t: "lag", ms: v })) this.lagSent = v; }
   };
-  // 有些歌伺服器查不到試聽（Apple 不讓雲端主機查）：伺服器請這台裝置幫忙查一次
+  // 伺服器請這台裝置幫忙查一次：Apple 不讓雲端主機查試聽；歌詞要查的次數多，伺服器有次數上限，由大家的裝置輪流查
   MKNet.prototype.find = function (m) {
     var self = this, keep = ["kind", "trackName", "artistName", "collectionName", "previewUrl", "artworkUrl100", "trackTimeMillis", "trackId", "releaseDate", "primaryGenreName"];
     var u = String(m.u || ""), ours = this.cfg.itunesBase || "https://itunes.apple.com", dz = this.cfg.deezerBase || "https://api.deezer.com";
+    if (u.indexOf((this.cfg.lrclibBase || "https://lrclib.net") + "/api/search?") === 0) {
+      // 有 w（歌名）：挑出對得上的那一首，只送歌詞回去；沒有：整份清單送回去，由伺服器比對（關鍵字接唱）
+      (m.w ? mkLrcAsk(u, m.w, String(m.a || "")).then(function (rec) { return { p: rec ? mkLrcText(rec) : "" }; }) :
+        fetch(u).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(function (list) { return { l: list.filter(function (r) { return !r.instrumental; }).slice(0, 20).map(function (r) { return { id: r.id, trackName: r.trackName, artistName: r.artistName, plainLyrics: mkLrcText(r).slice(0, 5000) }; }) }; }))
+        .then(function (d) { self.raw({ t: "found", i: m.i, d: d }); }, function (e) { self.raw({ t: "found", i: m.i, error: e.message }); });
+      return;
+    }
     if (u.indexOf(ours + "/") !== 0 && u.indexOf(dz + "/") !== 0) return;
     if (u.indexOf(ours + "/search?") === 0 && mkAm.way === 1) u = u.replace("/search?", "//search?");
     mkJsonp(u, 9000).then(function (d) {

@@ -110,6 +110,31 @@ const room = (code, f) => J(B + "/_test/room?room=" + code, { method: "POST", bo
   ok(far.done >= 480 && far.done < 850, "德國心臟病：有人連線慢（來回 0.32 秒），等他的訊號到（" + far.done + " 毫秒）");
   ok(bad.done >= 650, "德國心臟病：回報的延遲不是正常數字就不採用，照舊等 0.7 秒（" + bad.done + " 毫秒）");
 }
+// ── 查歌詞：請玩家的裝置輪流查；伺服器自己的次數用完也不會停住 ──
+if (GATE) {
+  const lrc = (o) => J(B + "/_lrc", { method: "POST", body: JSON.stringify(o) }), q = (m) => new URL(m.u).searchParams;
+  const helper = (c, f) => { c.asked = 0; c.ws.on("message", (d) => { const s = String(d); if (s[0] !== "{") return; const m = JSON.parse(s); if (m.t !== "find" || !m.u.includes("/api/search?")) return; c.asked++; const r = f(m); if (r !== undefined) c.send({ t: "found", i: m.i, ...r }); }); return c; };
+  const open = async (mode, reply) => {
+    const r = await make(B, "全零", mode), code = r.d.code, P = reply.map((f, i) => { const c = join(code, ["全零", "弟弟", "妹妹"][i], { k: i ? key() : r.k, quiet: true }); helper(c, f || (() => undefined)); c.ws.on("open", () => c.send({ t: "hello", k: c.k, name: "玩" + i, fresh: true, ...(f ? { ly: 1 } : {}) })); return c; });
+    await until(() => P.every((p) => p.v && p.v.players.length === reply.length)); return { code, P };
+  };
+  const begin = async (P) => { P[0].act({ t: "start" }); await until(() => P[0].v.status === "intro", 15000); P.forEach((p) => p.act({ t: "introReady" })); return until(() => P[0].v.status === "playing"); };
+  const info = (code) => room(code, (r) => ({ ok: r.songs.filter((s) => s.lyricsAll).length, no: r.songs.filter((s) => s.lyricsNo).length, step: r.ms.step, bad: r.songs.some((s) => s.lyricsAll && typeof s.lyricsAll !== "string") }));
+  const good = (m) => ({ d: { p: "前奏的那一句歌詞\n" + m.w[0] + "愛過了就不再回來\n直到現在我還默默的等待" } });
+  await lrc({ down: "server" });
+  let g = await open("fill", [good, good, null]); await begin(g.P); ok(await until(() => g.P[2].v.party && g.P[2].v.party.step === "answer", 12000), "歌詞填空：伺服器不能查時，由玩家的裝置查，照樣出題");
+  await nap(800); ok(g.P[0].asked > 3 && g.P[1].asked > 3 && Math.abs(g.P[0].asked - g.P[1].asked) <= 2, "查歌詞的工作由大家輪流分擔（" + g.P[0].asked + "、" + g.P[1].asked + " 次）"); ok(g.P[2].asked === 0, "舊版網頁不會被要求查歌詞"); g.P.forEach((p) => p.ws.close());
+  await lrc({});
+  g = await open("fill", [() => undefined]); await begin(g.P); ok(await until(() => g.P[0].v.party && g.P[0].v.party.step === "answer", 25000), "裝置沒有回應：伺服器自己查，照樣出題"); g.P.forEach((p) => p.ws.close());
+  g = await open("fill", [(m) => ({ d: [{ p: { x: 1 } }, { p: 5 }, { p: "<img src=x onerror=alert(1)>" }, "x", { p: "長".repeat(60000) }][Math.floor(Math.random() * 5)] })]); await begin(g.P); await nap(2500); const z = await info(g.code); ok(z && !z.bad, "裝置回報奇怪的內容：不會當掉，也不會存進不是文字的東西"); g.P.forEach((p) => p.ws.close());
+  // 關鍵字接唱：唱完要比對歌詞，伺服器查不到就請裝置查整份清單
+  await lrc({ down: "server" });
+  g = await open("kwchain", [(m) => ({ d: { l: [{ id: 1, trackName: q(m).get("track_name") || q(m).get("q"), artistName: "某人", plainLyrics: "我們一起唱著" + g.word + "的那一首歌直到天亮\n第二句" }] } }), () => undefined]); await begin(g.P); await until(() => g.P[0].v.party && g.P[0].v.party.step === "turn");
+  const at = await room(g.code, (r) => { r.ms.turn = r.hostId; return r.ms.word; }); g.word = at; await nap(200); g.P[1].send({ t: "ink", key: "none", s: "" });
+  g.P[0].act({ t: "act", a: "sing", title: "測試歌", stt: true, transcript: "我們一起唱著" + at + "的那一首歌直到天亮" }); await until(() => !["turn", "check"].includes(g.P[0].v.party.step), 15000);
+  const end = await room(g.code, (r) => ({ step: r.ms.step, used: r.ms.used, log: r.log.slice(-3).map((x) => x.text) })); ok(JSON.stringify(end.used).includes("測試歌"), "關鍵字接唱：伺服器查不到歌詞時，由裝置查，照樣認得出唱的歌（" + JSON.stringify(end) + "）"); g.P.forEach((p) => p.ws.close());
+  await lrc({});
+}
 // ── 房間過期 ──
 {
   const r = await make(B, "全零", "uno"); const d = await J(B + "/_test/alarm?room=" + r.d.code, { method: "POST", body: "" }); ok(d.d === true, "很久沒人用的房間：整間刪掉"); const a = join(r.d.code, "全零", { k: r.k }); await until(() => a.no); ok(!!a.no, "刪掉後就進不去");

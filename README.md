@@ -88,14 +88,15 @@ RULES=/tmp/rules/node_modules/targaryen bun test/fakefb.js 8800 /tmp/mk2dist &  
 - `server/index.js`：入口、次數限制；`server/room.js`：一間房一個裁判（Durable Object）；`server/library.js`：歌曲資料；`server/auth.js`：曲庫管理員；`src/wsnet.js`：玩家頁的連線。
 - 玩家代號由裝置鑰匙的雜湊算出來，不用登入。身分和時間都由伺服器填。
 - 沒有人動作的房間會休息，不佔額度；六小時沒人回來就整間刪掉。
+- 查歌詞由房裡的裝置輪流幫忙（`server/room.js` 的 `lyrics`、`src/wsnet.js` 的 `find`）：Cloudflare 免費方案每次執行最多對外查 50 次，歌詞填空一局就可能用完。裝置連不上才由伺服器自己查，伺服器也查不到就再找一台裝置。只請連線時報上 `ly: 1` 的網頁（舊版網頁不會查歌詞）。
 - 曲庫管理員：把 Firebase 的使用者 UID 填進 `server/wrangler.jsonc` 的 `ADMIN_UID`。
 - 部署：Cloudflare 連接 GitHub，根目錄 `server`，部署指令 `npx wrangler deploy`（會自己執行 build.py）。
 
 ```
 npm i --prefix /tmp/mf miniflare@4.20260730.0 esbuild ws opencc-js@1.0.5   # 本機的 Cloudflare 執行環境，不放進專案
-python3 build.py --server --url http://localhost:8820 --key test --auth-base http://localhost:8820/auth --token-base http://localhost:8820/token --itunes-base http://localhost:8820/itunes --out /tmp/sv
+python3 build.py --server --url http://localhost:8820 --key test --auth-base http://localhost:8820/auth --token-base http://localhost:8820/token --itunes-base http://localhost:8820/itunes --lrclib-base http://localhost:8820/lrclib --out /tmp/sv
 bun test/fakefb.js 8821 /tmp/sv &   # 假的 Apple、歌詞、登入
-cp test/serve.mjs /tmp/mf/ && SERVER=$PWD/server node /tmp/mf/serve.mjs 8820 /tmp/sv 8821 &
+cp test/serve.mjs /tmp/mf/ && SERVER=$PWD/server node /tmp/mf/serve.mjs 8820 /tmp/sv 8821 '{"lrclibBase":"http://localhost:8820/lrclib"}' &
 WS_FROM=/tmp/mf/x.js node test/server.test.mjs http://localhost:8820 http://localhost:8821   # 安全與連線
 ```
 
