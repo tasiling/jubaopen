@@ -1,6 +1,6 @@
-"""吹牛骰、騙子酒吧的圖（src/bar/img/）：骰子、骰盅、彈巢（bar_art/ray.c 立體算圖）、騙子酒吧的牌（自己畫的向量圖）、木桌、大字。
-字型：角標 Roboto Slab（OFL，npm 的 @fontsource/roboto-slab）、大字 Yuji Boku（OFL，@fontsource/yuji-boku）。
-用法：python3 tools/bar_art.py <@fontsource/yuji-boku 解開的資料夾> <@fontsource/roboto-slab 解開的資料夾> [只做哪些：dice,cup,cyl,cards,wood,words]"""
+"""吹牛骰、騙子酒吧的圖（src/bar/img/）：骰子、骰盅、彈巢（bar_art/ray.c 立體算圖）、騙子酒吧的牌（自己畫的向量圖）、木桌。
+字型：角標 Roboto Slab（OFL，npm 的 @fontsource/roboto-slab）。大字和圓形按鈕由 neon_words.py 產生。
+用法：python3 tools/bar_art.py <@fontsource/roboto-slab 解開的資料夾> [只做哪些：dice,cup,cyl,cards,wood]"""
 import math, subprocess, sys, tempfile
 from pathlib import Path
 import cv2, numpy as np
@@ -8,10 +8,9 @@ from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
-import mj_words as W
-HERE = Path(__file__).resolve().parent; OUT = HERE.parent / "src/bar/img"; OUT.mkdir(parents=True, exist_ok=True); W.OUT = OUT
-SLAB = TTFont(sys.argv[2] + "/files/roboto-slab-latin-800-normal.woff2"); GS, CM = SLAB.getGlyphSet(), SLAB.getBestCmap()
-ONLY = sys.argv[3].split(",") if len(sys.argv) > 3 else ["dice", "cup", "cyl", "cards", "wood", "words"]
+HERE = Path(__file__).resolve().parent; OUT = HERE.parent / "src/bar/img"; OUT.mkdir(parents=True, exist_ok=True)
+SLAB = TTFont(sys.argv[1] + "/files/roboto-slab-latin-800-normal.woff2"); GS, CM = SLAB.getGlyphSet(), SLAB.getBestCmap()
+ONLY = sys.argv[2].split(",") if len(sys.argv) > 2 else ["dice", "cup", "cyl", "cards", "wood"]
 TMP = Path(tempfile.mkdtemp())
 
 
@@ -107,13 +106,3 @@ if "wood" in ONLY:  # 酒吧的木桌：五片木板、木紋、舊刮痕、杯�
     for cx, cy, r in ((212, 176, 58), (806, 566, 64), (842, 592, 52)):
         d = np.hypot(xx - cx, yy - cy); a = np.exp(-((d - r) / 2.6) ** 2) * (.5 + .5 * np.clip(nz(9, 9, int(cx)), -1, 1)); im *= (1 - .38 * a)[..., None]
     webp("wood.webp", np.clip(im * 1.02, 0, 255).astype(np.uint8), 62)
-
-if "words" in ONLY:
-    cv2.imwrite(str(OUT / "bt.webp"), np.hstack([W.save("", W.disc(t, "#c4161f", True), 176, 176) for t in ("開", "騙子")]), [cv2.IMWRITE_WEBP_QUALITY, 90])  # 圓形按鈕，和麻將的吃碰胡同一種
-    RED, GRN, BLU, PUR, AMB, GRY = ("#a30d0d", "#ff4a2a"), ("#0e6b3b", "#35d07f"), ("#164a9c", "#4aa0ff"), ("#5b1a9e", "#b06bff"), ("#8a4207", "#ffae3d"), ("#2f3d4a", "#7fa0b8")
-    _p = W.path
-    def path(ch, x, y, w, h, keep=True): return _p("石", x, y + h * .06, w * .42, h * .88, False) + _p("平", x + w * .40, y + h * .02, w * .60, h * .96, False) if ch == "砰" else _p(ch, x, y, w, h, keep)  # 字型裡沒有「砰」
-    W.path = path
-    for k, (t, c) in {"open": ("開", RED), "bluff": ("吹牛", RED), "real": ("真的", GRN), "liar": ("騙子", RED), "lie": ("假話", RED), "true": ("真話", GRN), "devil": ("惡魔", PUR), "bang": ("砰", AMB), "blank": ("空包", GRY), "out": ("出局", GRY)}.items():
-        d, (w, h) = W.word(t, *c); z = 340 / h; W.save("w-%s.webp" % k, d, round(w * z), round(h * z), 84); print(k, (OUT / ("w-%s.webp" % k)).stat().st_size, end=" ")
-    print()

@@ -31,8 +31,8 @@ out = pathlib.Path(args.out)
 # 有自己整頁畫面的遊戲：畫面程式和樣式各打包成 g/<名稱>.js，等待室選到那款才下載（app.js 的 packLoad）；首頁和其他遊戲不用等這些
 # 鍵是 src 底下的檔案或資料夾；規則引擎（mystery/engine.js 等）留在主程式，房主和測試都要用
 PACK_OF = {"brew": "brew", "clues": "clues", "quacks": "quacks", "letter": "letter", "masq": "masq", "cheaty": "cheaty", "abraca": "abraca", "table": "fs", "fs": "fs",
-           "pk": "pk", "mystery/view.js": "mystery", "mystery/mystery.css": "mystery", "modernart": "modernart", "evolution": "evolution", "island": "island", "pandemic": "pandemic", "splendor": "splendor", "azulx": "azulx"}
-PACK_MODES = {**{m: ["pk"] for m in ("big2", "sevens", "fishing", "chinese", "holdem", "blackjack", "tenhalf")}, "brew": ["brew"], "clues13": ["clues"], "quacks": ["quacks"], "letter": ["splendor", "letter"], "masq": ["masq"], "cheaty": ["cheaty"], "abraca": ["abraca"], "fengsheng": ["fs"],
+           "pk": "pk", "bar": "bar", "mystery/view.js": "mystery", "mystery/mystery.css": "mystery", "modernart": "modernart", "evolution": "evolution", "island": "island", "pandemic": "pandemic", "splendor": "splendor", "azulx": "azulx"}
+PACK_MODES = {**{m: ["pk"] for m in ("big2", "sevens", "fishing", "chinese", "holdem", "blackjack", "tenhalf")}, "dice": ["pk", "bar"], "liarbar": ["pk", "bar"], "brew": ["brew"], "clues13": ["clues"], "quacks": ["quacks"], "letter": ["splendor", "letter"], "masq": ["masq"], "cheaty": ["cheaty"], "abraca": ["abraca"], "fengsheng": ["fs"],
               "mystery": ["mystery"], "mytrade": ["mystery"], "modernart": ["modernart"], "evolution": ["evolution"], "island": ["island"], "pandemic": ["pandemic"], "splendor": ["splendor"], "azul": ["azulx"]}  # 情書的玩家頭像用璀璨寶石的 MK_FACES
 
 
@@ -47,7 +47,7 @@ def part(path):
 
 
 def scope(css, root):
-    """樣式的每個選擇器前面加上 root（@media 裡面也加、@keyframes 不動），免得和其他遊戲同名的 class 互相影響；已經從 html 開始寫的不動"""
+    """樣式的每個選擇器前面加上 root（@media、@container 裡面也加、@keyframes 不動），免得和其他遊戲同名的 class 互相影響；已經從 html 開始寫的不動"""
     css, out, i = re.sub(r"/\*.*?\*/", "", css, flags=re.S), [], 0
     def one(sel):
         parts, dep, cur = [], 0, ""
@@ -61,7 +61,7 @@ def scope(css, root):
         if e >= 0 and (b < 0 or e < b): out.append("}"); i = e + 1; continue  # @media 收尾
         if b < 0: break
         head = css[i:b].strip()
-        if head.startswith(("@media", "@supports")): out.append(head + " {"); i = b + 1; continue
+        if head.startswith(("@media", "@supports", "@container")): out.append(head + " {"); i = b + 1; continue
         d, j = 1, b + 1
         while d: d += (css[j] == "{") - (css[j] == "}"); j += 1
         out.append((head if head.startswith("@") else one(head)) + " " + css[b:j]); i = j
@@ -113,6 +113,8 @@ _nxv = hashlib.sha1(b"".join(f.read_bytes() for f in sorted((SRC / "neon" / "img
 _index = _index.replace("</style>\n</head>", scope(part("neon/neon.css") + part("neon/mj.css"), "html.nx-on").replace("@@HALL_V@@", _hlv) + "</style>\n</head>", 1).replace("@@NEON_V@@", _nxv)
 _pkv = hashlib.sha1(b"".join(f.read_bytes() for f in sorted((SRC / "pk" / "img").iterdir()))).hexdigest()[:8]  # 撲克牌系列：七款共用一張牌桌，選到時才下載；樣式同樣限制在 html.nx-on
 _index = _index.replace("</style>\n</head>", "/*@@PK:pk:css*/" + scope((SRC / "pk" / "pk.css").read_text(encoding="utf-8"), "html.nx-on") + "/*@@PKEND*/</style>\n</head>", 1).replace("@@PK_V@@", _pkv).replace("@@NEON_V@@", _nxv).replace("@@HALL_V@@", _hlv)
+_brv = hashlib.sha1(b"".join(f.read_bytes() for f in sorted((SRC / "bar" / "img").iterdir()))).hexdigest()[:8]  # 吹牛骰、騙子酒吧：用撲克牌的牌桌，加上自己的骰子、骰盅、彈巢、牌；圖由 tools/bar_art.py 產生
+_index = _index.replace("</style>\n</head>", "/*@@PK:bar:css*/" + scope((SRC / "bar" / "bar.css").read_text(encoding="utf-8"), "html.nx-on") + "/*@@PKEND*/</style>\n</head>", 1).replace("@@BAR_V@@", _brv).replace("@@HALL_V@@", _hlv)
 _index = _index.replace("</style>\n</head>", (SRC / "endgame.css").read_text(encoding="utf-8") + "</style>\n</head>", 1)
 _index = _index.replace("</style>\n</head>", part("brew/brew.css") + "</style>\n</head>", 1)  # 魔女的佳釀：獨立樣式，限制在 .bw 裡
 _index = _index.replace("</style>\n</head>", part("table/table.css") + "</style>\n</head>", 1)  # 風聲的面板和倒數：限制在 .tbx 裡
@@ -212,6 +214,7 @@ for d in ("img", "av", "covers", "fonts"):  # 主介面、玩家頭像、遊戲�
     if (SRC / "hall" / d).exists():
         shutil.copytree(SRC / "hall" / d, out / "hall" / d)
 shutil.copytree(SRC / "pk" / "img", out / "pk" / "img")  # 撲克牌
+shutil.copytree(SRC / "bar" / "img", out / "bar" / "img")  # 吹牛骰、騙子酒吧
 shutil.copytree(SRC / "neon" / "img", out / "neon" / "img")  # 遊戲中的共用外框
 shutil.copytree(SRC / "masq" / "img", out / "masq" / "img")  # 化妝舞會（字體用情書的）
 for d in ("art", "fonts"):  # 13道線索的插畫與字體

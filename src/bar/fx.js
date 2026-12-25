@@ -86,7 +86,7 @@
       }
       var rv = P.rev, k; if (!rv) return;
       if (b.step === "reveal") {
-        if (a.step !== "reveal") { snd("slam"); word("liar", rv.by === me() ? center(0.05) : F.toward(F.seatAt(rv.by), 0.5), F.size(0.42), 1250, 2); X.say("騙子", P.order.indexOf(rv.by), true); F.later(140, function () { F.shake(7); }); }
+        if (a.step !== "reveal") { snd("slam"); word("liar", rv.by === me() ? center(0.05) : F.toward(F.seatAt(rv.by), 0.5), F.size(0.37), 1250, 2); X.say("騙子", P.order.indexOf(rv.by), true); F.later(140, function () { F.shake(7); }); }
         for (k = (a.step === "reveal" ? a.ph : 0) + 1; k <= b.ph; k++) { if (k <= rv.cards.length) this.flip(rv, k - 1); else this.told(P, rv); }
       }
       if (b.step === "shot" && P.shots) {
