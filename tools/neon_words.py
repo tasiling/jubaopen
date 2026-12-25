@@ -1,4 +1,4 @@
-"""桌上的特效大字（麻將 mjw-*、撲克牌 pw-*、吹牛骰和騙子酒吧 w-*）和圓形按鈕（mj-bt、bar/img/bt）：發光燈管＋貼著字形的立體邊，縫隙和字洞是透空的。
+"""桌上的特效大字（麻將 mjw-*、撲克牌 pw-*、吹牛骰和騙子酒吧 w-*）和圓形按鈕（mj-bt、bar/img/bt）：奶油金的亮面字＋沿著字形走的彩色燈管，沒有底板，縫隙和字洞是透空的。
 字型：Kaisei Decol 700（SIL OFL 1.1，npm 的 @fontsource/kaisei-decol）；缺的「碰」「砰」用同一套字型的「研」左邊加「並」「平」拼。
 用法：python3 tools/neon_words.py <@fontsource/kaisei-decol 解開的資料夾> [預覽圖.png]"""
 import glob, subprocess, sys
@@ -8,9 +8,8 @@ from PIL import Image
 from fontTools.pens.recordingPen import DecomposingRecordingPen
 from fontTools.ttLib import TTFont
 SRC = Path(__file__).resolve().parent.parent / "src"; H, WIDE = 960, {1: 1, 2: 1.69, 3: 2.39}  # 圖的寬高比例，和 pk/fx.js 的 WIDE 一致
-EDGE, DEEP = 13, 17  # 立體邊的粗細、往下的厚度（960 高的圖）
+GAP, TUBE, EDGE, DEEP = 25, 7.8, 11, 17  # 燈管離字多遠、燈管半徑、筆畫旁的深色邊、往下的厚度（960 高的圖）
 TONE = {"red": "#ff2458", "blue": "#2a9bff", "violet": "#b84dff", "green": "#4fc81e", "amber": "#ff9d1e", "pink": "#ff4fae", "gray": "#8fb4d8"}
-GOLD = [(0, "#5a2200"), (.18, "#8f430a"), (.36, "#d98612"), (.47, "#ffc02e"), (.56, "#fff3bf"), (.64, "#ffffff"), (.74, "#ffd862"), (.88, "#ffb21e"), (1, "#fff0b4")]
 MJ = {"chi": ("吃", "green"), "pon": ("碰", "blue"), "kan": ("槓", "amber"), "ting": ("聽", "violet"), "hu": ("胡", "red"), "tsumo": ("自摸", "red"), "riichi": ("立直", "violet"), "draw": ("流局", "gray"), "hua": ("補花", "pink")}
 PK = {"pair": ("一對", "green"), "twopair": ("兩對", "green"), "trips": ("三條", "green"), "straight": ("順子", "green"), "flush": ("同花", "blue"), "house": ("葫蘆", "blue"), "quads": ("鐵支", "amber"), "sflush": ("同花順", "violet"), "win": ("贏", "amber"), "last": ("剩一張", "pink"), "cover": ("蓋牌", "gray"), "gun": ("打槍", "red"), "homer": ("全壘打", "amber"), "dragon": ("一條龍", "violet"), "flush3": ("三同花", "blue"), "straight3": ("三順子", "green"), "pairs6": ("六對半", "amber"), "allin": ("全下", "red"), "bj": ("黑傑克", "violet"), "bust": ("爆牌", "blue"), "half": ("十點半", "amber"), "five": ("五小", "blue"), "face5": ("人五小", "violet")}
 BAR = {"open": ("開", "red"), "bluff": ("吹牛", "red"), "real": ("真的", "green"), "liar": ("騙子", "red"), "lie": ("假話", "red"), "true": ("真話", "green"), "devil": ("惡魔", "violet"), "bang": ("砰", "red"), "blank": ("空包", "gray"), "out": ("出局", "gray")}
@@ -95,19 +94,29 @@ def shape(txt, W):
     m = (cv2.warpPerspective(raster(p, W * 2, H * 2), M, (W * 2, H * 2), flags=cv2.INTER_LINEAR) > 127).astype(np.uint8); a = cv2.GaussianBlur(dist(m) - dist(1 - m), (0, 0), 2.4); return cv2.resize(a, (W, H), interpolation=cv2.INTER_AREA) / 2
 
 
+def outside(m): n, l = cv2.connectedComponents(m.astype(np.uint8), connectivity=4); return np.isin(l, list(set(np.r_[l[0], l[-1], l[:, 0], l[:, -1]].tolist()) - {0}))
+
+
+def tube(d):
+    """燈管的距離圖：0 是管子的中線，正的在字這邊；凹進去的尖角填圓"""
+    close = 24; p = GAP + close + 40; e = -dist(cv2.copyMakeBorder((d <= 0).astype(np.uint8), p, p, p, p, cv2.BORDER_CONSTANT, value=1)); o = outside(e < -(GAP + close)); o = outside(cv2.GaussianBlur(dist(~o) - dist(o), (0, 0), 3) - close < 0)
+    return cv2.GaussianBlur(dist(~o) - dist(o), (0, 0), 2.4)[p:-p, p:-p]
+
+
 def word(txt, tone):
-    W = int(H * WIDE[len(txt)]); D = np.zeros((H, W, 4), np.float32); c = hx(TONE[tone]); d = shape(txt, W); b = at(d, 0); g = EDGE
-    n, l, st, _ = cv2.connectedComponentsWithStats((d < -g).astype(np.uint8), connectivity=4); outside = set(np.r_[l[0], l[-1], l[:, 0], l[:, -1]].tolist()) - {0}
-    hole = np.isin(l, list(outside) + [q for q in range(1, n) if q not in outside and st[q, 4] >= 1500 and dist(l == q).max() >= 8.5])  # 透空的地方：字外面，加上夠大的字洞和縫隙；太小的補起來，免得變成碎點
-    f = blur(dist(~hole) - dist(hole), 1.2); e = np.where(np.abs(d + g - f) < 3, d, f - g).astype(np.float32); o = at(e, -g); inside = blur((~np.isin(l, list(outside))).astype(np.float32), 5)
-    over(D, c, np.clip(blur(at(d, -g - 12), 40), 0, 1) * .75 * (1 - .62 * inside)); side = o.copy()  # 外面的光；字洞裡淡一點，牌桌才透得出來
+    W = int(H * WIDE[len(txt)]); D = np.zeros((H, W, 4), np.float32); c = hx(TONE[tone]); d = shape(txt, W); b = at(d, 0); t = tube(d); base = t + 15
+    n, l, st, _ = cv2.connectedComponentsWithStats(((d < -EDGE) & (t > GAP + 3)).astype(np.uint8), connectivity=4); hole = np.isin(l, [q for q in range(1, n) if st[q, 4] >= 1300 and dist(l == q).max() >= 8])  # 透空的縫隙和字洞；太小的不開，免得變成碎點
+    o = at(base, 0) * (1 - np.clip(cv2.GaussianBlur(dist(hole) - dist(~hole), (0, 0), 1.2) / .9 + .5, 0, 1)); inside = blur((base > 0).astype(np.float32), 5); side = o.copy()
+    over(D, c, np.clip(blur(at(base, -10), 40), 0, 1) * .78 * (1 - .93 * inside))  # 外面的光；字裡面幾乎不加，縫隙才不會像還有底色
     for q in range(1, DEEP + 1): side = np.maximum(side, shift(o, q * .2, q))
-    over(D, hx("#000000"), np.clip(blur(shift(side, 4, 11), 8), 0, 1) * .5 * (1 - .55 * inside)); over(D, hx("#07020c"), side); over(D, hx("#1c0b2a"), o)
-    gx, gy = grad(e, 2); r = np.cos(np.clip((e + g) / 5.6, 0, 1) * np.pi); over(D, ramp(.5 + .5 * np.clip((gy * .86 + gx * .4) * r, -1, 1), GOLD) * np.float32([.82, .95, 1]), o * (1 - at(e, -g + 5.6)))  # 細金邊
-    add(D, c, np.clip(blur(b, 13), 0, 1) * o * .55); add(D, c, np.clip(blur(b, 5), 0, 1) * o * .35)
-    q = np.clip(d / np.clip(blur(cv2.dilate(d, np.ones((61, 61), np.uint8)), 16), 13, 34), 0, 1)  # 燈管：管邊的顏色 → 淡色 → 白亮的芯
-    over(D, c * .60, b); over(D, c, at(d, 2.4)); over(D, c * .66 + 255 * .34, ss(.24, .48, q)); over(D, c * .22 + 255 * .78, ss(.44, .70, q) * .96); over(D, hx("#fffaf6"), ss(.64, .90, q) * .98)
-    gx, gy = grad(d, 1.8); over(D, hx("#ffffff"), np.exp(-((d - 5) / 1.8) ** 2) * ss(.3, .95, gy * .85 + gx * .45) * .8)
+    over(D, hx("#000000"), np.clip(blur(shift(side, 4, 11), 8), 0, 1) * .5 * (1 - .85 * inside)); over(D, hx("#07020c"), side); over(D, hx("#170824"), o)
+    a = np.abs(t); body = np.clip((TUBE - a) / .9 + .5, 0, 1); add(D, c, np.clip(blur(body, 14), 0, 1) * o * .55); add(D, c, np.clip(blur(body, 5), 0, 1) * o * .45); q = np.clip(1 - a / TUBE, 0, 1)
+    over(D, c * .86, body); over(D, c * .5 + 255 * .5, ss(.16, .5, q)); over(D, hx("#fff7f0"), ss(.42, .80, q) * .97)  # 管身 → 白亮的芯
+    f = b.copy()
+    for k in range(1, 11): f = np.maximum(f, shift(b, k * .3, k))
+    over(D, hx("#12040a"), at(d, -6)); over(D, hx("#4a2508"), f); r = np.where((d > 0).any(1))[0]; v = np.clip((np.arange(H, dtype=np.float32)[:, None] - r[0]) / (r[-1] - r[0]), 0, 1) * np.ones((1, W), np.float32)
+    over(D, ramp(v, [(0, "#fffef6"), (.45, "#fff0b8"), (.78, "#ffcf5a"), (1, "#ffab2e")]), b)  # 字面：奶油到琥珀金，上緣亮、下緣暗
+    gx, gy = grad(np.minimum(d, 14), 2); li = np.clip(gy * .9 + gx * .35, -1, 1); e = np.clip(1 - d / 8, 0, 1); over(D, hx("#ffffff"), b * ss(.1, .9, li) * e * .95); over(D, hx("#d06a10"), b * ss(.1, .9, -li) * e * .55)
     y, x = [np.minimum(np.arange(k), np.arange(k)[::-1]).astype(np.float32) for k in (H, W)]; return D * (ss(0, 52, y)[:, None] * ss(0, 52, x)[None])[..., None]  # 光暈到圖邊淡到全透明
 
 
