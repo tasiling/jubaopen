@@ -89,6 +89,25 @@ async () => {
   reply = (u) => { n++; return { preview: "https://x/p.mp3?hdnea=exp=" + (Math.floor(Date.now() / 1000) + 600) }; };
   const u1 = await mkResolveAudio("dz:42"), u2 = await mkResolveAudio("dz:42");
   out.resolve = { u1, same: u1 === u2, n, plain: await mkResolveAudio("https://a/b.m4a") };
+  // ── 歌詞：排隊、分清楚「沒有這首」和「連不上」、連不上的會重查 ──
+  const realFetch = window.fetch, keep = Object.assign({}, LY); LY.rest = 20;
+  const lrc = { now: 0, peak: 0, n: {}, fail: {} };
+  window.fetch = async (u) => {
+    const q = new URL(u).searchParams, name = (q.get("track_name") || q.get("q")).split(" ")[0]; lrc.n[name] = (lrc.n[name] || 0) + 1;
+    lrc.peak = Math.max(lrc.peak, ++lrc.now); await new Promise((r) => setTimeout(r, 15)); lrc.now--;
+    if (lrc.fail[name] > 0) { lrc.fail[name]--; throw new TypeError("Failed to fetch"); }
+    if (/壞/.test(name)) return { ok: false, status: 429, json: async () => ({}) };
+    return { ok: true, json: async () => (/無/.test(name) ? [] : [{ trackName: "別首歌", artistName: "甲", plainLyrics: "錯的" }, { trackName: name, artistName: "甲", plainLyrics: "作詞：某人\n" + name + "的歌詞" }]) };
+  };
+  const hl = Object.create(MKHost.prototype), S = (t) => ({ id: "x" + t, title: t, alts: [], artist: "甲", cat: "zh" });
+  const list = Array.from({ length: 20 }, (_, i) => S("歌" + i)).concat([S("無一"), S("無二"), S("斷線"), S("壞掉")]); lrc.fail["斷線"] = 2; // 第一次兩個網址都連不上
+  hl.room = { gid: "g1", mode: "quiz", status: "playing", songs: list, ms: { lyricWant: list.map((s) => s.id) }, pending: null };
+  hl.prefetchLyrics();
+  const t0 = Date.now(), byT = (t) => list.find((s) => s.title === t); while (Date.now() - t0 < 12000 && !(byT("斷線").lyricsAll && byT("壞掉").lyricsBad >= 3)) await new Promise((r) => setTimeout(r, 30));
+  out.lrc = { peak: lrc.peak, got: list.filter((s) => s.lyricsAll).length, once: list.slice(0, 20).every((s) => lrc.n[s.title] === 1), right: byT("歌3").lyricsAll, none: byT("無一").lyricsNo === true && lrc.n["無一"] === 2, back: byT("斷線").lyricsAll || "", bad: [byT("壞掉").lyricsBad, !!byT("壞掉").lyricsNo] };
+  const before = lrc.n["壞掉"]; hl.prefetchLyrics(); await new Promise((r) => setTimeout(r, 200)); out.lrc.stop = lrc.n["壞掉"] === before;
+  hl.room.gid = "g2"; hl.prefetchLyrics(); await new Promise((r) => setTimeout(r, 200)); out.lrc.newgame = lrc.n["壞掉"] > before;
+  hl.stopped = true; Object.assign(LY, keep); window.fetch = realFetch;
   return out;
 }
 """
@@ -130,5 +149,11 @@ check(o["resolve"]["plain"] == "https://a/b.m4a", "一般的試聽連結照原�
 check(len(o["cover"]) == 11 and all(x is None for x in o["cover"]), "卡拉OK、鋼琴版、音樂盒、伴奏、混音、組曲都不採用（Apple 和 Deezer）")
 check(o["coverskip"] and o["coverskip"]["u"] == "u-real", "伴奏版排在前面也會略過，用原唱")
 check(o["owntitle"] and o["owntitle"]["u"] == "u-own" and o["ownartist"] and o["ownartist"]["u"] == "u-pb", "歌名或歌手本來就有這些字：照常採用")
+L = o["lrc"]
+check(L["peak"] <= 4 and L["got"] == 21 and L["once"], "歌詞：同時最多查四首，每首查到就不再查（最多同時 %d 首，查到 %d 首）" % (L["peak"], L["got"]))
+check(L["right"] == "歌3的歌詞", "歌詞：挑歌名對得上的那一筆，去掉作詞作曲")
+check(L["none"], "歌詞：資料庫沒有這首歌就記下來，不再查")
+check(L["back"] == "斷線的歌詞", "歌詞：第一次連不上，等一下再查就查到了")
+check(L["bad"] == [3, False] and L["stop"] and L["newgame"], "歌詞：連不上三次先放棄，新的一局再試；不會當成「沒有這首歌」")
 print("頁面錯誤：", errs or "沒有")
 sys.exit(1 if fails or errs else 0)
