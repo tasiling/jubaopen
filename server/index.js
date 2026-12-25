@@ -2,10 +2,12 @@
 //   /            網頁和圖片：直接由 Cloudflare 送出，不經過這支程式
 //   /api/room    開新房間
 //   /ws?room=    進房間（WebSocket），裁判在 room.js
+//   /hall/av/u/<房號>/<代號>  玩家自己上傳的頭像（photo.js、room.js 的 takePic）
 //   /db/…        歌曲資料（library.js）：玩家只能讀歌名歌手；曲庫管理頁登入後才能改
 import { GameRoom } from "./room.js";
 import { Library, dbRequest } from "./library.js";
 import { pidOf, goodKey, say } from "./util.js";
+import { CODE } from "./photo.js";
 export { GameRoom, Library };
 
 // 同一個網址來源的次數限制：Durable Object 只有一個，全世界共用同一份計數
@@ -47,6 +49,15 @@ export default {
           if (r.error) return say({ error: r.error }, 400);
         }
         return say({ error: "目前房間太多，請稍後再試" }, 503);
+      }
+      const ph = CODE.exec(u.pathname);
+      if (ph) {
+        if (req.method !== "GET") return say({ error: "不支援" }, 405);
+        if (!(await gate(env, req, "pic", 300, 60))) return say({ error: "查詢太頻繁，請稍後再試" }, 429);
+        const p = await env.ROOM.get(env.ROOM.idFromName(ph[1])).pic(ph[2]);
+        if (!p) return new Response("沒有這張照片", { status: 404, headers: { "cache-control": "no-store" } });
+        // 同一個代號永遠是同一張圖，瀏覽器可以留著；private：只留在看過的那台裝置，不留在 Cloudflare
+        return new Response(p.b, { headers: { "content-type": p.type, "cache-control": "private, max-age=86400, immutable", "x-content-type-options": "nosniff", "content-security-policy": "default-src 'none'; sandbox", "cross-origin-resource-policy": "same-origin", "x-robots-tag": "noindex" } });
       }
       if (u.pathname.startsWith("/db/")) {
         if (!(await gate(env, req, "db", 600, 60))) return say({ error: "查詢太頻繁，請稍後再試" }, 429);

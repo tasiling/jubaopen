@@ -67,7 +67,7 @@ var MKNet = (function () {
     try { ws = new WebSocket(base + "ws?room=" + this.room); } catch (e) { return this.again(); }
     this.ws = ws; this.heard = Date.now();
     var slow = setTimeout(function () { if (ws === self.ws && !self.ready1) { try { ws.close(); } catch (e) {} self.lost(ws); } }, 10000);
-    ws.onopen = function () { ws.send(JSON.stringify({ t: "hello", k: key(), name: self.me.name, av: self.me.av, fresh: !!self.first, ly: 1 })); };
+    ws.onopen = function () { ws.send(JSON.stringify({ t: "hello", k: key(), name: self.me.name, av: self.me.av, pic: (self.first && window.MK_PHOTO && MK_PHOTO.data(self.me.av)) || undefined, fresh: !!self.first, ly: 1 })); };
     ws.onmessage = function (e) {
       if (ws !== self.ws) return;
       self.heard = Date.now();
@@ -154,6 +154,8 @@ var MKNet = (function () {
       try { self.push(m); } catch (e) { clearTimeout(self.calls[m.i].t); delete self.calls[m.i]; no(e); }
     });
   };
+  // 自己上傳的頭像：先把圖傳到房間，成功後才能換上去
+  MKNet.prototype.sendPic = function (a, d) { return this.call({ t: "pic", a: a, d: d }); };
   // 校正時間：量三次來回，用最快的那次
   MKNet.prototype.sync = function () {
     var self = this, best = 1e9;

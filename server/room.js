@@ -6,6 +6,7 @@ import BANK from "./gen/bank.js";
 import * as OpenCC from "opencc-js";
 import { lib } from "./library.js";
 import { pidOf, goodKey } from "./util.js";
+import { isUp, check } from "./photo.js";
 
 const HOUR = 3600000, KEEP = 6 * HOUR, IDLE = 45 * 60000, MAX_MSG = 40000;
 const OK_AUDIO = /^https:\/\/([\w-]+\.)*(itunes\.apple\.com|dzcdn\.net|mzstatic\.com)\//;
@@ -182,14 +183,17 @@ export class GameRoom extends DurableObject {
     const h = await this.load();
     if (!h) return this.gone(ws);
     this.touched = Date.now();
+    if (m.t === "pic") { const e = await this.takePic(a.pid, m.a, m.d); return send(ws, e ? { t: "r", i: m.i, error: e } : { t: "r", i: m.i, d: 1 }); }
     if (m.t === "act") {
       const o = m.o;
       if (!o || typeof o !== "object" || Array.isArray(o) || typeof o.t !== "string") return;
       o.pid = a.pid; o.ts = Date.now(); // 身分和時間由伺服器填，玩家送來的不算
       if (o.t === "join") return;
+      if (o.t === "avatar" && isUp(o.av) && this.picOf(o.av) !== a.pid) return send(ws, { t: "err", error: "照片沒有傳成功，請再試一次" });
       this.lastAct = Date.now();
       h.room.lag = this.lag();
       h.onActions({ [String(1e9 + ++this.actN)]: o });
+      if (/^(avatar|avReset|kick|leave)$/.test(o.t)) h.queue.then(() => this.sweepPics()).catch((e) => console.error(e));
       if (o.t === "leave") { delete this.seen[a.pid]; ws.serializeAttachment({ pid: "", at: 0 }); ws.close(1000); }
       this.wake();
       return;
@@ -201,15 +205,19 @@ export class GameRoom extends DurableObject {
     const h = await this.load(), pid = await pidOf(m.k);
     if (!h) return this.gone(ws);
     const room = h.room, was = room.player(pid);
+    let av = typeof m.av === "string" ? m.av.slice(0, 20) : "";
+    if (isUp(av) && (await this.takePic(pid, av, m.pic))) av = ""; // 照片沒有跟著來：先給內建頭像
     if (!was || was.left) {
       // 斷線重連時已經不在名單上（例如被移出）：不要自動再加入
       if (!was && !m.fresh) { send(ws, { t: "no", error: h.rejected[pid] ? "房主把你移出房間了" : "你已經不在這個房間", gone: true }); return ws.close(4001); }
       await h.queue;
-      await h.handle({ t: "join", pid, name: String(m.name || "").slice(0, 40), av: typeof m.av === "string" ? m.av.slice(0, 20) : "" });
+      await h.handle({ t: "join", pid, name: String(m.name || "").slice(0, 40), av });
       if (!room.player(pid)) { const n = h.notices[pid]; delete h.rejected[pid]; send(ws, { t: "no", error: (n && n.msg) || "無法加入房間" }); return ws.close(4001); }
       this.info.joined[pid] = this.info.joined[pid] || Date.now();
       this.ctx.storage.put("info", this.info);
     }
+    const me = room.player(pid);
+    if (me && isUp(me.av) && !this.picOf(me.av)) h.resetAv(pid); // 開房間的人照片沒有傳成功
     ws.serializeAttachment({ pid, at: Date.now(), ly: m.ly ? 1 : 0 }); // ly：這台裝置的網頁會幫忙查歌詞（舊版網頁不會）
     this.seen[pid] = Date.now(); this.touched = this.lastAct = Date.now();
     send(ws, { t: "hi", pid, now: Date.now() });
@@ -233,6 +241,36 @@ export class GameRoom extends DurableObject {
     clearTimeout(this.offT); this.offT = setTimeout(() => this.beat(), 26000); // 切換 App 很快會回來，二十五秒後才算離線
     this.sleepSoon();
   }
+
+  // ── 玩家自己上傳的頭像：跟著房間存、跟著房間刪 ──
+  picOf(code) { const p = this.info && this.info.pics && this.info.pics[code]; return p ? p.pid : ""; }
+  async takePic(pid, code, d) { // 收下回傳空字串，不收就回傳原因
+    if (!isUp(code)) return "照片的資料不完整，請再試一次";
+    const own = this.picOf(code), room = this.host.room;
+    if (own === pid) return "";
+    if (own && room.players.some((p) => p.id === own && p.av === code)) return "房間裡已經有人用這張照片了，請換一張";
+    if (room.status !== "lobby") return "遊戲開始後不能換頭像";
+    const n = (this.picN = this.picN || {}), c = n[pid] && n[pid].end > Date.now() ? n[pid] : (n[pid] = { n: 0, end: Date.now() + 600000 });
+    if (++c.n > 30) return "換照片太頻繁，請過幾分鐘再試";
+    const p = await check(code, d);
+    if (typeof p === "string") return p;
+    await this.ctx.storage.put("pic/" + code, p);
+    this.info.pics = this.info.pics || {}; this.info.pics[code] = { pid, at: Date.now() };
+    await this.ctx.storage.put("info", this.info);
+    await this.sweepPics(code);
+    return "";
+  }
+  // 沒有人在用的照片就刪掉，離開的人的也刪掉。keep：剛收到、馬上要換上去的那一張；房裡的人剛傳的先等十五秒
+  async sweepPics(keep) {
+    const all = this.info && this.info.pics; if (!all || !this.host) return;
+    const room = this.host.room, used = new Set(room.players.map((p) => p.av)), idle = Object.keys(all).filter((c) => !used.has(c) && c !== keep), gone = idle.filter((c) => !room.player(all[c].pid) || Date.now() - all[c].at > 15000);
+    if (idle.length > gone.length) { clearTimeout(this.picT); this.picT = setTimeout(() => this.sweepPics().catch((e) => console.error(e)), 16000); }
+    if (!gone.length) return;
+    for (const c of gone) delete all[c];
+    await this.ctx.storage.delete(gone.map((c) => "pic/" + c));
+    await this.ctx.storage.put("info", this.info);
+  }
+  async pic(code) { return this.picOf(code) ? (await this.ctx.storage.get("pic/" + code)) || null : null; }
 
   // ── 畫板：只有輪到畫的人能畫，只有看得到這張圖的人能看 ──
   sees(pid, key) { const v = this.views[pid]; return typeof key === "string" && /^[\w-]{4,40}$/.test(key) && !!v && v.includes('"' + key + '"'); }
