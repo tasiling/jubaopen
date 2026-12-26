@@ -1,4 +1,4 @@
-"""分享網址時的縮圖（og.jpg）和網站圖示（icon-64.png、icon-180.png、icon-512.png），用主介面的街景、招牌和標誌組成。
+"""分享網址時的縮圖（og.jpg）和網站圖示（icon-64.png、icon-180.png、icon-512.png、favicon.ico），用主介面的街景、招牌和標誌組成。
 用法：python3 tools/share_art.py <NeonArcade_All.zip 解開的資料夾>（需要 Lobby/Assets 裡的 01_Logo_Large.png、02_Logo_Small.png）"""
 import sys
 from pathlib import Path
@@ -44,8 +44,11 @@ def icons():
         d[:] += c * (np.exp(-a / 26) * .55)[..., None]; b = np.clip(r - a + .5, 0, 1)[..., None]; d[:] = d * (1 - b) + c * b; b = np.clip(r * .45 - a + .5, 0, 1)[..., None] * .92; d[:] = d * (1 - b) + np.float32([236, 240, 255]) * b
     ring(62, 170, (58, 40, 255), 13); ring(102, 134, (66, 154, 217), 7); np.clip(d, 0, 255, d); g = mark(); put(d, fit(g, 740), S / 2, S * .495, .22, .8); d = d.astype(np.uint8)
     for n in (180, 512): Image.fromarray(cv2.resize(d, (n, n), interpolation=cv2.INTER_AREA)[..., ::-1]).save(SRC / f"icon-{n}.png")
-    h, w = g.shape[:2]; s = max(h, w); q = np.zeros((s, s, 4), np.float32); q[(s - h) // 2:(s - h) // 2 + h, (s - w) // 2:(s - w) // 2 + w] = g; q = cv2.resize(q, (64, 64), interpolation=cv2.INTER_AREA); q[..., :3] /= np.maximum(q[..., 3:] / 255, 1e-3); q = np.clip(q, 0, 255).astype(np.uint8); Image.fromarray(q[..., [2, 1, 0, 3]]).save(SRC / "icon-64.png")  # 分頁上的小圖示：透明底
+    h, w = g.shape[:2]; s = max(h, w); q = np.zeros((s, s, 4), np.float32); q[(s - h) // 2:(s - h) // 2 + h, (s - w) // 2:(s - w) // 2 + w] = g; sq = q
+    def small(n): q = cv2.resize(sq, (n, n), interpolation=cv2.INTER_AREA); q[..., :3] /= np.maximum(q[..., 3:] / 255, 1e-3); return Image.fromarray(np.clip(q, 0, 255).astype(np.uint8)[..., [2, 1, 0, 3]])
+    small(64).save(SRC / "icon-64.png")  # 分頁上的小圖示：透明底
+    small(48).save(SRC / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)], append_images=[small(16), small(32)])  # 不看網頁設定、固定抓 /favicon.ico 的瀏覽器和 App 用
 
 
 share(); icons()
-for f in ("og.jpg", "icon-64.png", "icon-180.png", "icon-512.png"): print(f, (SRC / f).stat().st_size)
+for f in ("og.jpg", "icon-64.png", "icon-180.png", "icon-512.png", "favicon.ico"): print(f, (SRC / f).stat().st_size)
