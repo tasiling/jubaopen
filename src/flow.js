@@ -191,7 +191,9 @@
   // ── 提示音：WebAudio，音量跟著網站的音量；手機要先點過畫面才能出聲 ──
   var AC = null;
   function ctx() { try { if (!AC) { var C = window.AudioContext || window.webkitAudioContext; if (C) AC = new C(); } } catch (e) {} return AC; }
-  document.addEventListener("pointerdown", function () { var c = ctx(); if (c && c.state === "suspended") c.resume(); }, true);
+  // 聲音要在「使用者操作的當下」解鎖：滑鼠按下去就算；手機按下去不算，要等手指放開（pointerup、touchend、click），只聽 pointerdown 會一直解不開
+  function wake() { var c = ctx(); if (c && c.state !== "running" && c.state !== "closed") try { var r = c.resume(); if (r && r.catch) r.catch(function () {}); } catch (e) {} } // iPhone 接完電話、切回來時是 interrupted，也要再叫醒
+  ["pointerdown", "pointerup", "touchend", "click", "keydown"].forEach(function (k) { document.addEventListener(k, wake, { capture: true, passive: true }); });
   window.MK_SOUND = { ctx: ctx };
   function tones(freqs, gap, len, kind) {
     var c = ctx(), v = (U() && U().state().vol) || 0;

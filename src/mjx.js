@@ -85,26 +85,41 @@
   var voiceOn = true, talkT = 0; try { voiceOn = localStorage.getItem("mk_mjvoice") !== "0"; } catch (e) {}
   var CN = ["一", "二", "三", "四", "五", "六", "七", "八", "九"], HON = ["東風", "南風", "西風", "北風", "白板", "發財", "紅中"];
   function tileWord(t) { var b = base(t), n = Number(b.charAt(0)), s = b.charAt(1); return s === "z" ? HON[n - 1] : CN[n - 1] + { m: "萬", p: "筒", s: "條" }[s]; }
-  function say(text, who, strong) {
-    var sp = window.speechSynthesis, v = (U() && U().state().vol) || 0;
-    if (!voiceOn || !sp || !v || !window.SpeechSynthesisUtterance) return;
+  var SP = window.SpeechSynthesisUtterance && window.speechSynthesis || null; // 有些 App 內建的瀏覽器（例如 Android 的 LINE）沒有語音
+  var opened = false, failed = false, keep = null, sayT = 0, phone = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
+  function voices() {
+    var all = SP.getVoices() || [], vs = all.filter(function (x) { return /^(zh|cmn)[-_](TW|Hant)/i.test(x.lang); }); if (!vs.length) vs = all.filter(function (x) { return /^(zh|cmn)/i.test(x.lang); });
+    if (phone) { var ok = vs.filter(function (x) { return !/Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley/i.test(x.name); }); vs = (ok.length ? ok : vs).slice(0, 1); } // 手機列出來的特殊語音不一定真的裝了，固定用最普通的那個
+    return vs;
+  }
+  function speak(text, who, strong, v, done) {
     try {
-      if (!strong && Date.now() < talkT) return; // 「碰」「胡」還沒念完，不要被報牌蓋掉
-      if (sp.speaking || sp.pending) sp.cancel();
-      var u = new SpeechSynthesisUtterance(text), vs = sp.getVoices().filter(function (x) { return /zh[-_](TW|Hant)/i.test(x.lang); });
-      if (vs.length) u.voice = vs[who % vs.length];
-      u.lang = "zh-TW"; u.rate = strong ? 1.05 : 1.3; u.pitch = [1, 0.72, 1.35, 0.88][who % 4]; u.volume = Math.min(1, v * (strong ? 1 : 0.8));
-      if (strong) talkT = Date.now() + 900;
-      sp.speak(u);
+      var u = new SpeechSynthesisUtterance(text), vs = voices(); if (vs.length) u.voice = vs[who % vs.length];
+      u.lang = vs.length ? vs[who % vs.length].lang.replace("_", "-") : "zh-TW"; u.rate = strong ? 1.05 : 1.3; u.pitch = [1, 0.72, 1.35, 0.88][who % 4]; u.volume = v;
+      u.onstart = function () { opened = true; if (done) done(true); }; u.onerror = function (e) { if (e && e.error === "not-allowed") opened = false; };
+      if (SP.paused) SP.resume(); keep = u; SP.speak(u); // 留著 keep：有些瀏覽器會把念到一半的句子回收掉
     } catch (e) {}
   }
+  function say(text, who, strong, done) {
+    var v = (U() && U().state().vol) || 0; if (!voiceOn || !SP || !v) return;
+    if (!strong && Date.now() < talkT) return; // 「碰」「胡」還沒念完，不要被報牌蓋掉
+    if (strong) talkT = Date.now() + 900;
+    v = Math.min(1, v * (strong ? 1 : 0.8)); clearTimeout(sayT);
+    if (!SP.speaking && !SP.pending) return speak(text, who, strong, v, done);
+    try { SP.cancel(); } catch (e) {} sayT = setTimeout(function () { speak(text, who, strong, v, done); }, 70); // 取消之後馬上念，手機會整句吃掉，隔一下再念
+  }
 
-  // iPhone 要在手指點下去的當下先念過一次（空的），之後才能自動出聲
-  var primed = false;
-  document.addEventListener("pointerdown", function () {
-    var S = U() && U().inRoom() && U().S(); if (primed || !voiceOn || !S || !/^(mj|big2|sevens|fishing|chinese|holdem|blackjack|tenhalf|dice|liarbar)/.test(S.mode) || !window.SpeechSynthesisUtterance || !window.speechSynthesis) return;
-    primed = true; try { var u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
-  }, true);
+  // 手機第一次要在手指放開的當下念一次（沒有聲音），之後才能自動報牌。沒有成功就下一次點畫面再試
+  function prime() {
+    if (opened || !voiceOn || !SP) return; var S = U() && U().inRoom() && U().S(); if (!S || !/^(mj|big2|sevens|fishing|chinese|holdem|blackjack|tenhalf|dice|liarbar)/.test(S.mode)) return;
+    speak("一", 0, false, 0); if (SP.speaking || SP.pending) opened = true;
+  }
+  if (SP) {
+    ["pointerdown", "pointerup", "touchend", "click", "keydown"].forEach(function (k) { document.addEventListener(k, prime, { capture: true, passive: true }); });
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) try { SP.cancel(); opened = false; } catch (e) {} }); // 切到別的 App 再回來，語音常常卡住：清掉，下一次點畫面重新解鎖
+  }
+
+  function testVoice() { var ok = false; say("東風", 0, true, function () { ok = true; if (failed) { failed = false; U().render(); } }); setTimeout(function () { if (!ok && voiceOn && SP && U().state().vol) { failed = true; opened = false; U().render(); } }, 2500); }
 
   // ═════════ 動畫 ═════════
   function layer() { var e = document.getElementById("mjFx"); if (!e) { e = document.createElement("div"); e.id = "mjFx"; document.body.appendChild(e); } return e; }
@@ -257,7 +272,8 @@
   window.MK_MJX = {
     hint: hint, after: after, snd: snd,
     from: function (v) { var el = picked(v); if (el) tapFrom = rectOf(el); }, // 記住牌在手上的位置，打出去的時候從那裡飛
-    voice: function (on) { if (on != null) { voiceOn = on; try { localStorage.setItem("mk_mjvoice", on ? "1" : "0"); } catch (e) {} if (on) say("東風", 0, true); else if (window.speechSynthesis) speechSynthesis.cancel(); } return voiceOn; },
+    voice: function (on) { if (on != null) { voiceOn = on; try { localStorage.setItem("mk_mjvoice", on ? "1" : "0"); } catch (e) {} failed = false; if (on) testVoice(); else if (SP) SP.cancel(); } return voiceOn; },
+    voiceNote: function () { return !SP ? "這個瀏覽器不支援報牌聲，請改用 Safari 或 Chrome 開啟。" : !voiceOn ? "" : failed ? "語音沒有播放，請改用 Safari 或 Chrome 開啟，或確認手機已安裝中文語音。" : "點「開」會試播一次「東風」。"; },
     demo: function (k, q) { k === "hu" ? win(U().S().party, { winner: U().S().party.seats[0], tsumo: q, tile: "5m" }) : word(k, q || 0, k === "ting"); },
   };
 })();

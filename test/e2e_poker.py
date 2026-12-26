@@ -59,7 +59,7 @@ with sync_playwright() as pw:
 
     # ── 大老二 ──
     def first(ps):
-        a = ps[0]; check("撲克牌" in a.inner_text(".hl-cats"), "遊戲櫃有撲克牌分類")
+        a = ps[0]; check("麻將撲克" in a.inner_text(".hl-cats"), "遊戲櫃有撲克牌分類")
         check(a.locator("[data-a=start][disabled]").count() == 1 and "請加電腦玩家" in a.inner_text("[data-a=start]"), "大老二：2 人時要加電腦才能開始")
     ps = setup("big2", 2, 2, first); a, b = ps
     check(a.evaluate(SIDES) in ("下右上左", "下左上右"), "大老二：四個人坐在桌子的四邊 " + a.evaluate(SIDES)); check(all(p.evaluate(FIT) for p in ps), "大老二：手機不用捲動")
