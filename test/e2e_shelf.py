@@ -41,6 +41,6 @@ with sync_playwright() as pw:
     check(round(k[0]) == 9 and k[1] == 9 and k[2] == 9, "九個分類各有自己的圖示 %s" % k)
     h = urllib.request.urlopen(BASE + "/").read().decode(); import re; og = re.search(r'property="og:image" content="([^"]+)"', h).group(1); head = h[:h.index("<style")] if "<style" in h else h[:9000]
     check(og.startswith("https://jubaopen.joytrove.workers.dev/og.jpg?v=") and "@@" not in og and 'og:title' in head and 'property="og:url"' not in h, "分享縮圖：網址完整、寫在網頁最前面 " + og)
-    for f in ("og.jpg", "icon-64.png", "icon-180.png", "icon-512.png"): r = urllib.request.urlopen(BASE + "/" + f); b = r.read(); check(r.status == 200 and len(b) > 3000, "%s 載得到（%d KB）" % (f, len(b) // 1024))
+    for f in ("og.jpg", "icon-64.png", "icon-180.png", "icon-512.png", "favicon.ico", "apple-touch-icon.png", "apple-touch-icon-precomposed.png"): r = urllib.request.urlopen(BASE + "/" + f); b = r.read(); check(r.status == 200 and len(b) > 3000, "%s 載得到（%d KB）" % (f, len(b) // 1024))
     check(not errs, "沒有頁面錯誤 " + json.dumps(errs, ensure_ascii=False)); br.close()
 print("\n全部通過 ✅" if not bad else "\n%d 項沒過 ❌" % len(bad)); sys.exit(1 if bad else 0)

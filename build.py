@@ -195,8 +195,10 @@ if args.resolve_gap:
     encoding="utf-8",
 )
 (out / ".nojekyll").write_text("")
-for f in ("og.jpg", "icon-64.png", "icon-180.png", "icon-512.png"):  # 分享網址的縮圖、網站小圖示與手機主畫面圖示（tools/share_art.py 產生）
+for f in ("og.jpg", "icon-64.png", "icon-180.png", "icon-512.png", "favicon.ico"):  # 分享網址的縮圖、網站小圖示與手機主畫面圖示（tools/share_art.py 產生）
     shutil.copy(SRC / f, out / f)
+for f in ("apple-touch-icon.png", "apple-touch-icon-precomposed.png"):  # 有些瀏覽器和 App 不看網頁設定，固定抓這兩個檔名；抓不到就會一直用以前存的舊圖示
+    shutil.copy(SRC / "icon-180.png", out / f)
 for d in ("img", "fonts"):  # 魔女的佳釀的圖片與字體
     shutil.copytree(SRC / "brew" / d, out / "brew" / d)
     shutil.copytree(SRC / "abraca" / d, out / "abraca" / d)  # 出包魔法師
