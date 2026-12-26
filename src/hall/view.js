@@ -78,6 +78,8 @@ window.MK_HALL = (function () {
     for (i = n + bots; i < 8; i++) h += '<button class="hl-emp' + (i < all ? "" : " x") + '" data-a="hl.invite" aria-label="空位，複製邀請"><span class="hl-pf0">' + I("plus") + '</span><b class="nm">空位</b></button>';
     return h;
   }
+  var CAT_ICONS = ["all", "sing", "listen", "draw", "talk", "solve", "quick", "board", "poker"]; // 分類圖示在 cats.webp 的順序（tools/shelf_icons.py 產生）；沒有圖示的新分類先用「全部」的元寶
+  if (window.Image) new Image().src = A("cats"); // 先載好，手機打開遊戲櫃時圖示才不會慢一拍
   // 遊戲櫃：分類（可以看全部）＋兩個篩選。搜尋時直接找全部的遊戲，不受分類和篩選影響
   function shelf(S, o) {
     var q = st.q.trim().toLowerCase().replace(/\s+/g, ""), w = S.wishes || {}, n = S.players.length, nm = function (m) { return C.MODES[m].name.toLowerCase().replace(/\s+/g, ""); };
@@ -88,7 +90,7 @@ window.MK_HALL = (function () {
     var h = sign("遊戲櫃", o.count + " 款") + '<div class="hl-panel hl-shelf"><div class="hl-in dk hl-q">' + I("search") + '<input id="gq" type="search" class="field" placeholder="搜尋遊戲" aria-label="搜尋遊戲" autocomplete="off" enterkeyhint="search"></div>';
     h += '<div class="hl-cats" role="group" aria-label="遊戲分類">' + tabs.map(function (g) {
       var on = !q && cur[0] === g[0], c = pass(g[2]).length;
-      return '<button data-a="lobbyTab" data-v="' + g[0] + '" class="hl-btn tab g-' + g[0] + (on ? " on" : "") + (c ? "" : " no") + '" aria-pressed="' + on + '">' + g[1] + "<small>" + c + "</small></button>"; }).join("") + "</div>";
+      return '<button data-a="lobbyTab" data-v="' + g[0] + '" class="hl-btn tab g-' + g[0] + (on ? " on" : "") + (c ? "" : " no") + '" aria-pressed="' + on + '"><i style="--k:' + Math.max(0, CAT_ICONS.indexOf(g[0])) + '"></i><span>' + g[1] + "<small>" + c + "</small></span></button>"; }).join("") + "</div>";
     h += '<div class="hl-flt" role="group" aria-label="篩選">' + [["fit", "現在的人數能玩", n + " 人"], ["coop", "合作遊戲", ""]].map(function (f) {
       return '<button data-a="hl.flt" data-v="' + f[0] + '" class="' + (st[f[0]] ? "on" : "") + '" aria-pressed="' + st[f[0]] + '"><i>' + I("ok") + "</i>" + f[1] + (f[2] ? "<small>" + f[2] + "</small>" : "") + "</button>"; }).join("") + "</div>";
     h += '<p class="hl-hint">' + (o.isHost ? "點一款遊戲就換成那一款。" : "點一款遊戲，房主會看到你想玩。") + "</p>";
