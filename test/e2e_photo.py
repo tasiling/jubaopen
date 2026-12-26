@@ -87,7 +87,7 @@ with sync_playwright() as pw:
     mine(d); d.click(".hl-avs [data-v=%s]" % d2); d.click("[data-a='hl.avUse']"); check(until(lambda: av(a, "表弟") == d2 and seen(a, d2)), "選以前上傳過的照片：可以再用")
     b.click('.list-pl.me'); b.wait_for_selector(".hl-pick"); b.click(".hl-pick > .hl-x")
     # 遊戲開始時，正在調整照片的人不會被擋住
-    mine(c); pick(c, UP); c.wait_for_selector(".hl-photo"); a.click("[data-a=lobbyTab][data-v=cards]"); a.click("[data-a=pickGame][data-v=uno]"); until(lambda: a.evaluate("MK_UI.S().mode") == "uno"); a.click("[data-a=start]"); check(until(lambda: c.evaluate("MK_UI.S().status") != "lobby" and c.locator(".hl-photo").count() == 0), "調整到一半遊戲開始：調整畫面自動關掉")
+    mine(c); pick(c, UP); c.wait_for_selector(".hl-photo"); a.click("[data-a=lobbyTab][data-v=quick]"); a.click("[data-a=pickGame][data-v=uno]"); until(lambda: a.evaluate("MK_UI.S().mode") == "uno"); a.click("[data-a=start]"); check(until(lambda: c.evaluate("MK_UI.S().status") != "lobby" and c.locator(".hl-photo").count() == 0), "調整到一半遊戲開始：調整畫面自動關掉")
     # ── 每一款遊戲：每個人的照片都要載得到；畫面上有頭像的，四個人都是自己的照片 ──
     ps, want = (a, b, c, d), {}
     def over():
