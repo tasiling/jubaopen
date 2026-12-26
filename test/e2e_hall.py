@@ -60,7 +60,7 @@ with sync_playwright() as pw:
     # 遊戲櫃：搜尋、許願
     b.click('.hl-nav [data-v=shelf]'); b.fill("#gq", "情"); check(until(lambda: b.locator(".gcard").count() == 2) and "情書" in b.inner_text(".games") and "傳情畫意" in b.inner_text(".games"), "搜尋「情」：跨分類找到情書、傳情畫意")
     b.fill("#gq", "沒有這款"); check(until(lambda: "沒有名稱包含" in b.inner_text(".games")), "搜尋不到時有說明")
-    b.click("[data-a=lobbyTab][data-v=cards]"); check(b.input_value("#gq") == "" and b.locator(".gcard").count() == 19, "按分類就清掉搜尋"); b.click("[data-a=pickGame][data-v=splendor]")
+    b.click("[data-a=lobbyTab][data-v=board]"); check(b.input_value("#gq") == "" and b.locator(".gcard").count() == 10, "按分類就清掉搜尋"); b.click("[data-a=pickGame][data-v=splendor]")
     check(until(lambda: "想玩璀璨寶石" in a.inner_text(".hl-slots")), "弟弟許願，房主在他的頭像下面看得到")
     a.click('.list-pl:has(.nm:text-is("弟弟"))'); a.wait_for_selector(".hl-menu"); check("想玩「璀璨寶石」" in a.inner_text(".hl-menu") and a.locator(".hl-menu [data-a=kick]").count() == 1, "點玩家：小選單有他想玩的遊戲和移除")
     a.click(".hl-menu .hl-red"); check(until(lambda: "璀璨寶石" in c.inner_text(".now-name")) and a.locator(".hl-menu").count() == 0, "換成這款：大家一起換成璀璨寶石")

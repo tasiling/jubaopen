@@ -56,7 +56,7 @@ with sync_playwright() as pw:
 
     # ── 台灣麻將：2 人 + 2 電腦 ──
     ps = setup("mjtw"); a, b = ps
-    check("麻將" in a.inner_text(".hl-cats"), "遊戲櫃有麻將分類")
+    check("麻將" in a.inner_text(".hl-cats"), "遊戲櫃有麻將撲克分類")
     check(a.locator("[data-a=start][disabled]").count() == 1 and "4 個位子" in a.inner_text("[data-a=start]"), "台麻：不到 4 個位子不能開始")
     bots(a, 2)
     check("一圈" in a.inner_text("#app"), "台麻：可以選圈數")

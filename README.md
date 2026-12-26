@@ -10,6 +10,8 @@
 - `src/audio.js`：錄音、音高偵測、語音辨識
 - `src/app.js`、`src/index.html`：遊戲畫面
 - `src/hall/`：主介面（首頁、選頭像、房間、遊戲櫃、遊戲設定、規則）。`view.js` 畫面和操作，資料由 `app.js` 的 `homeView`、`lobbyView` 準備好傳進來；`hall.css` 全部限制在 `html.hall-on` 和 `.hall` 裡；`img/` 由 `tools/hall_art.py` 從美術包切出來；`fonts/` 是遊戲名稱用的字體，新增遊戲或改名後要重跑 `python3 tools/hall_fonts.py`；`covers/<遊戲代號>.webp` 放遊戲封面，還沒有封面的遊戲先用圖示
+- 遊戲櫃的分類：`src/app.js` 的 `SHELVES`（八類，順序就是畫面順序）。新增遊戲時把代號加進其中一類；沒加的話會依 `MODES` 的 `group` 放到最接近的一類。`group` 只管遊戲中的外觀和設定，不影響遊戲櫃。合作遊戲在 `MODES` 加 `coop: true`，篩選就找得到。測試：`test/e2e_shelf.py`。
+- 分享網址的縮圖和網站圖示：`src/og.jpg`、`src/icon-64.png`、`src/icon-180.png`、`src/icon-512.png`，由 `tools/share_art.py` 用主介面的街景、招牌和標誌組成；標題和說明在 `src/index.html` 開頭的 `og:` 標籤。圖一換，網址後面的版本碼會自動跟著變，聊天室才會重新抓。
 - `src/icons.js`：小圖示（規則標題、標籤、按鈕、血量、骰子）。線條圖示顏色跟著文字，標題和標籤是奶油金漸層；大部分取自 Phosphor Icons（MIT License, Copyright (c) 2023 Phosphor Icons），其餘自己畫。文字裡的 emoji 由 `app.js` 的 `EMO_MAP` 換成這些圖示。
 - `src/bar/`：吹牛骰、騙子酒吧的畫面，用撲克牌（`src/pk/`）同一張牌桌和共用零件（`MK_PK.ui`、`MK_PK.fx`）。`view.js` 畫面和時間軸（開骰一家一家掀、翻牌、轉彈巢，依伺服器計時算演到第幾步）、`fx.js` 動畫和音效、`bar.css`、`img/`（`tools/bar_art.py` 產生）。遊戲中的外框照哪一類，看 `app.js` 的 `MODES[…].look`
 - 桌上的特效大字（胡、自摸、贏、騙子…）和圓形按鈕：`python3 tools/neon_words.py <@fontsource/kaisei-decol 解開的資料夾> [預覽圖.png]`，一次做出麻將、撲克牌、吹牛骰和騙子酒吧的全部字圖；要加字就加在檔案開頭的 MJ、PK、BAR，顏色用 TONE 的名稱。

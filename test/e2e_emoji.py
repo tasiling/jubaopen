@@ -47,7 +47,7 @@ with sync_playwright() as pw:
     for p, nm in zip(ps[1:], ["弟弟", "妹妹"]):
         p.fill("#name", nm); p.fill("#room", code); p.click("[data-a=join]"); p.wait_for_selector(".lobby-code", timeout=8000)
     wait_for(lambda: a.locator(".list-pl").count() == 3)
-    modes = a.evaluate("() => [...document.querySelectorAll('[data-a=lobbyTab]')].map(b => b.getAttribute('data-v'))")
+    modes = a.evaluate("() => [...document.querySelectorAll('[data-a=lobbyTab]:not([data-v=all])')].map(b => b.getAttribute('data-v'))")
     left = {}
     for tab in modes:
         a.click("[data-a=lobbyTab][data-v=%s]" % tab); a.wait_for_timeout(150)

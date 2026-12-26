@@ -52,7 +52,7 @@ with sync_playwright() as pw:
     t0 = time.time(); a.click("[data-a=introReady]"); b.click("[data-a=introReady]")
     check(wait_for(lambda: a.locator("[data-a=guess]").count() == 4, 8000) and time.time() - t0 < 6.5, "再玩一次：大家都準備好，3 秒後開始（%.1f 秒）" % (time.time() - t0))
     a.evaluate("window.MK_TEST_END()"); a.wait_for_selector("[data-a=restart]", timeout=8000); a.click("[data-a=restart]"); a.wait_for_selector(".lobby-code", timeout=8000)
-    start("cards", "uno"); n = int(a.inner_text(".intro-count b"))
+    start("quick", "uno"); n = int(a.inner_text(".intro-count b"))
     check(6 <= n <= 8, "UNO：標題停 8 秒（剛打開顯示 %d）" % n)
     a.screenshot(path=SHOTS + "intro_uno.png", full_page=True)
     a.click("[data-a=introGo]"); t0 = time.time()

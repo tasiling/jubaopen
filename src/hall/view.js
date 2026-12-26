@@ -2,7 +2,7 @@
 // 資料和設定項目由 app.js 準備好傳進來，這裡只負責畫面。樣式在 hall.css，全部限制在 .hl 裡。
 window.MK_HALL = (function () {
   "use strict";
-  var C = {}, st = { tab: "room", sheet: "", avTab: "all", sel: "", del: false, q: "", invite: "" }, COVERS = "@@HALL_COVERS@@".split(" ");
+  var C = {}, st = { tab: "room", sheet: "", avTab: "all", sel: "", del: false, q: "", fit: false, coop: false, invite: "" }, COVERS = "@@HALL_COVERS@@".split(" ");
   function A(n) { return "hall/img/" + n + ".webp?v=@@HALL_V@@"; }
   function esc(s) { return C.esc(s); }
   var P = {
@@ -78,18 +78,24 @@ window.MK_HALL = (function () {
     for (i = n + bots; i < 8; i++) h += '<button class="hl-emp' + (i < all ? "" : " x") + '" data-a="hl.invite" aria-label="空位，複製邀請"><span class="hl-pf0">' + I("plus") + '</span><b class="nm">空位</b></button>';
     return h;
   }
+  // 遊戲櫃：分類（可以看全部）＋兩個篩選。搜尋時直接找全部的遊戲，不受分類和篩選影響
   function shelf(S, o) {
-    var q = st.q.trim().toLowerCase().replace(/\s+/g, ""), w = S.wishes || {}, nm = function (m) { return C.MODES[m].name.toLowerCase().replace(/\s+/g, ""); };
-    var list = Object.keys(C.MODES).filter(function (m) { return !C.MODES[m].hidden && (q ? nm(m).indexOf(q) >= 0 : C.MODES[m].group === o.cat); });
+    var q = st.q.trim().toLowerCase().replace(/\s+/g, ""), w = S.wishes || {}, n = S.players.length, nm = function (m) { return C.MODES[m].name.toLowerCase().replace(/\s+/g, ""); };
+    var all = C.SHELVES.reduce(function (a, g) { return a.concat(g[2]); }, []);
+    function fits(m) { return n >= C.MODES[m].min && n <= (C.MODES[m].max || 99); }
+    function pass(l) { return l.filter(function (m) { return (!st.fit || fits(m)) && (!st.coop || C.MODES[m].coop); }); }
+    var tabs = [["all", "全部", all]].concat(C.SHELVES), cur = tabs.filter(function (g) { return g[0] === o.cat; })[0] || tabs[0], list = q ? all.filter(function (m) { return nm(m).indexOf(q) >= 0; }) : pass(cur[2]);
     var h = sign("遊戲櫃", o.count + " 款") + '<div class="hl-panel hl-shelf"><div class="hl-in dk hl-q">' + I("search") + '<input id="gq" type="search" class="field" placeholder="搜尋遊戲" aria-label="搜尋遊戲" autocomplete="off" enterkeyhint="search"></div>';
-    h += '<div class="hl-cats" role="group" aria-label="遊戲分類">' + C.GROUPS.map(function (g) {
-      var on = !q && o.cat === g[0];
-      return '<button data-a="lobbyTab" data-v="' + g[0] + '" class="hl-btn tab g-' + g[0] + (on ? " on" : "") + '" aria-pressed="' + on + '">' + g[1] + "<small>" + Object.keys(C.MODES).filter(function (m) { return C.MODES[m].group === g[0] && !C.MODES[m].hidden; }).length + "</small></button>"; }).join("") + "</div>";
+    h += '<div class="hl-cats" role="group" aria-label="遊戲分類">' + tabs.map(function (g) {
+      var on = !q && cur[0] === g[0], c = pass(g[2]).length;
+      return '<button data-a="lobbyTab" data-v="' + g[0] + '" class="hl-btn tab g-' + g[0] + (on ? " on" : "") + (c ? "" : " no") + '" aria-pressed="' + on + '">' + g[1] + "<small>" + c + "</small></button>"; }).join("") + "</div>";
+    h += '<div class="hl-flt" role="group" aria-label="篩選">' + [["fit", "現在的人數能玩", n + " 人"], ["coop", "合作遊戲", ""]].map(function (f) {
+      return '<button data-a="hl.flt" data-v="' + f[0] + '" class="' + (st[f[0]] ? "on" : "") + '" aria-pressed="' + st[f[0]] + '"><i>' + I("ok") + "</i>" + f[1] + (f[2] ? "<small>" + f[2] + "</small>" : "") + "</button>"; }).join("") + "</div>";
     h += '<p class="hl-hint">' + (o.isHost ? "點一款遊戲就換成那一款。" : "點一款遊戲，房主會看到你想玩。") + "</p>";
     h += '<div class="games" id="hlGames">' + (list.length ? list.map(function (m) {
       var who = S.players.filter(function (p) { return w[p.id] === m; }), on = m === o.shown;
       return '<button class="gcard g-' + C.MODES[m].group + (on ? " on" : "") + (w[S.me] === m ? " wished" : "") + (who.length ? " has-wish" : "") + '" data-a="pickGame" data-v="' + m + '">' + cover(m, true) + "<b>" + C.MODES[m].name + "</b><small>" + C.tags(m).map(function (x) { return x.replace(/^(?:🎤|🎵) /, ""); }).join("・") + "</small>" + (on ? '<i class="now-badge">現在</i>' : "") + (who.length ? '<i class="wish-badge">' + who.map(function (p) { return p.id === S.me ? "你" : esc(p.name); }).join("、") + "想玩</i>" : "") + "</button>";
-    }).join("") : '<p class="hl-none">沒有名稱包含「' + esc(st.q.trim()) + "」的遊戲。</p>") + "</div></div>";
+    }).join("") : '<p class="hl-none">' + (q ? "沒有名稱包含「" + esc(st.q.trim()) + "」的遊戲。" : (cur[0] === "all" ? "" : "「" + cur[1] + "」裡") + "沒有" + (st.fit ? " " + n + " 個人能玩的" : "") + (st.coop ? "合作" : "") + "遊戲。") + "</p>") + "</div></div>";
     return h;
   }
   function playerMenu(S, o) {
@@ -131,6 +137,7 @@ window.MK_HALL = (function () {
   function click(a, v, id) {
     var S = C.S(), top = false, wasDel = st.del; st.del = false;
     if (a === "tab") { top = st.tab !== v; st.tab = v; }
+    else if (a === "flt") { st[v] = !st[v]; C.render(); if (st[v] && document.querySelector(".hl-none")) { C.goCat("all"); C.render(); } var gl = document.getElementById("hlGames"); if (gl) gl.scrollTop = 0; return; } // 這一類沒有符合的，就直接看全部
     else if (a === "set") st.sheet = "set";
     else if (a === "close") { st.sheet = ""; st.sel = ""; }
     else if (a === "av") { st.sheet = "av"; st.sel = ""; st.avTab = "all"; }
