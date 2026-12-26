@@ -70,22 +70,21 @@
     boss: { name: "我是大老闆", group: "cards", min: 1, max: 6, seats: [3, 6], songs: false, desc: "談判遊戲：錢幣停在哪一筆生意，你就能擔任老闆湊齊需要的投資家族，與提供家族的玩家談妥股份分配。所有玩家可用影響卡攪局：派家族去旅行、打出家族卡頂替、搶奪投資人，或大喊「我是大老闆」搶走生意。金錢最多的玩家獲勝。人數不足時可以加入電腦玩家。" },
     island: { name: "禁制之島", group: "cards", min: 1, max: 4, songs: false, coop: true, desc: "合作遊戲：島嶼正在下沉。所有玩家扮演不同專長的探險家，補強淹水的地、交換寶物卡，取得四件寶物後全員回到降落場搭直升機離開。一位玩家也可以操作多個角色。" },
     pandemic: { name: "瘟疫危機", group: "cards", min: 1, max: 4, songs: false, coop: true, desc: "合作遊戲：四種疾病在世界各地擴散。所有玩家扮演醫生、科學家、調度員等專家，搭飛機前往各地治療、建造研究站、收集同色城市卡研發解藥；爆發次數過多或方塊用完即失敗。一位玩家也可以操作多個角色。" },
-    justone: { name: "一字提示", group: "talk", min: 3, songs: false, counts: [7, 10, 13], label: "卡片張數", unit: " 張", desc: "所有玩家同一隊，各寫一個詞作為提示讓猜題者猜詞；與他人重複的提示會被抵消。" }
+    justone: { name: "一字提示", group: "talk", min: 3, songs: false, coop: true, counts: [7, 10, 13], label: "卡片張數", unit: " 張", desc: "所有玩家同一隊，各寫一個詞作為提示讓猜題者猜詞；與他人重複的提示會被抵消。" }
   };
   var MODE_NAME = {}, MODE_DESC = {};
   Object.keys(MODES).forEach(function (k) { MODE_NAME[k] = MODES[k].name; MODE_DESC[k] = MODES[k].desc; });
-  var GROUPS = [["sing", "開口唱", "🎤"], ["listen", "聽歌猜歌", "🎧"], ["draw", "畫畫", "🎨"], ["talk", "推理嘴砲", "🕵️"], ["cards", "卡牌桌遊", "🃏"], ["poker", "撲克牌", "🂡"], ["mahjong", "麻將", "🀄"]];
+  // 遊戲櫃的分類（只管遊戲櫃怎麼排，和 MODES 的 group 無關；group 決定遊戲中的外觀與設定）。順序就是畫面上的順序。新遊戲沒寫進來時，會依 group 放到最接近的一類
+  var SHELVES = [["sing", "開口唱", "kill relay keyword hum"], ["listen", "聽歌猜歌", "guess timeline cards emoji quiz fill bingo"], ["draw", "畫圖猜詞", "draw telephone justone phantom"], ["talk", "吹牛臥底", "dice liarbar roach masq undercover fengsheng"],
+    ["solve", "推理解謎", "clues13 mystery abraca"], ["quick", "輕鬆快玩", "uno halli nimmt muffin letter"], ["board", "策略桌遊", "splendor azul evolution modernart boss quacks brew cheaty island pandemic"], ["poker", "麻將撲克", "mjtw mjjp big2 sevens fishing chinese holdem blackjack tenhalf"]].map(function (x) { return [x[0], x[1], x[2].split(" ")]; });
+  Object.keys(MODES).forEach(function (m) {
+    if (MODES[m].hidden || SHELVES.some(function (x) { return x[2].indexOf(m) >= 0; })) return;
+    var k = { cards: "board", mahjong: "poker" }[MODES[m].group] || MODES[m].group; (SHELVES.filter(function (x) { return x[0] === k; })[0] || SHELVES[6])[2].push(m);
+  });
+  function shelfOf(m) { return SHELVES.filter(function (x) { return x[2].indexOf(m) >= 0; })[0][0]; }
   function GI(m, cls) { return window.MK_ICON ? window.MK_ICON(m, cls) : ""; } // 小圖示（icons.js）
   var GAME_COUNT = Object.keys(MODES).filter(function (m) { return !MODES[m].hidden; }).length;
   function modeUsesSongs(m, st) { var s = MODES[m].songs; return s === "maybe" ? !!(st && st.drawSource === "songs") : !!s; }
-  function modeSeg(action, cur) {
-    return GROUPS.map(function (g) {
-      return '<div class="muted small-t">' + g[1] + '</div><div class="seg wrap">' + Object.keys(MODES).filter(function (m) { return MODES[m].group === g[0] && !MODES[m].hidden; }).map(function (m) {
-        var on = cur === m || (m === "keyword" && cur === "kwchain") || (m === "mystery" && cur === "mytrade");
-        return '<button data-a="' + action + '" data-v="' + m + '" class="' + (on ? "on" : "") + '">' + MODES[m].name + "</button>";
-      }).join("") + "</div>";
-    }).join("");
-  }
   var OWN_LISTS = { mermaid: 1 }; // 自家音檔做的專屬歌單（不分語言）
   var THEMES = [["hot", "熱門金曲"], ["ktv", "KTV 熱門點歌"], ["new", "新歌排行"], ["douyin", "抖音熱歌"], ["drama", "偶像劇・台劇"], ["cdrama", "陸劇・古裝・港劇"], ["movie", "電影主題曲"], ["kdrama", "韓劇 OST"], ["jdrama", "日劇"], ["anime", "動漫"], ["disney", "迪士尼・動畫電影"], ["kids", "兒歌"], ["folk", "校園民歌"], ["mermaid", "真珠美人魚"]];
   var CATS = [["zh", "華語"], ["tw", "台語"], ["yue", "粵語"], ["en", "西洋"], ["kr", "韓語"], ["jp", "日語"], ["ot", "其他"]];
@@ -978,7 +977,7 @@
   function lobbyView() {
     var isHost = S.hostId === S.me, MD = MODES[S.mode], wishes = S.wishes || {};
     var shown = S.mode === "kwchain" ? "keyword" : S.mode === "mytrade" ? "mystery" : S.mode;
-    if (!lobbyTab) lobbyTab = MD.group;
+    if (!lobbyTab) lobbyTab = shelfOf(shown);
     // set：房主的設定項目；sum：目前的設定；info：歌單狀態；mic：麥克風測試
     var h = "", set, sum, info, mic, bnowAll = MD.seats ? Math.min(Number(S.bots) || 0, Math.max(0, MD.seats[1] - S.players.length)) : 0;
     if (isHost) {
@@ -3002,7 +3001,7 @@
     return res === undefined ? true : res;
   };
   window.MK_DEBUG = function () { if (ONLINE) return Object.assign((S && S.hostId === S.me && testCall("debug")) || { host: null }, { hostStarting: false, meta: null, pid: session && session.pid }); return { host: host ? { stopped: host.stopped, timers: host.timers.length, kind: host.room && host.room.timerKind, songArtists: host.room && host.room.songs ? host.room.songs.map(function (x) { return x.artist; }) : null, songList: host.room && host.room.songs ? host.room.songs.map(function (x) { return x.artist + "|" + x.title + "|" + (x.year || 0); }) : null } : null, hostStarting: hostStarting, meta: meta, pid: session && session.pid }; };
-  MK_HALL.setup({ esc: esc, GI: GI, MODES: MODES, GROUPS: GROUPS, tags: gameTags, S: function () { return S; }, send: send, toast: function (t) { toast(t); }, render: function () { render(); }, photo: !!fb.sendPic, sendPic: function (a, d) { return fb.sendPic(a, d); } }); // 上傳照片只有伺服器版有
+  MK_HALL.setup({ esc: esc, GI: GI, MODES: MODES, SHELVES: SHELVES, goCat: function (v) { lobbyTab = v; }, tags: gameTags, S: function () { return S; }, send: send, toast: function (t) { toast(t); }, render: function () { render(); }, photo: !!fb.sendPic, sendPic: function (a, d) { return fb.sendPic(a, d); } }); // 上傳照片只有伺服器版有
   render();
   if (session) joinRoom(session.room, session.name, true);
 })();

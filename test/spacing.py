@@ -27,7 +27,7 @@ with sync_playwright() as pw:
     a.fill("#name", "全零"); a.click("[data-a=create]"); a.wait_for_selector(".lobby-code", timeout=8000); code = a.inner_text(".lobby-code").strip()
     for p, n in zip(ps[1:], ["弟弟", "妹妹"]): p.fill("#name", n); p.fill("#room", code); p.click("[data-a=join]"); p.wait_for_selector(".lobby-code", timeout=8000)
     time.sleep(.8)
-    tabs = a.evaluate("() => [...document.querySelectorAll('[data-a=lobbyTab]')].map(b => b.getAttribute('data-v'))"); games = []
+    tabs = a.evaluate("() => [...document.querySelectorAll('[data-a=lobbyTab]:not([data-v=all])')].map(b => b.getAttribute('data-v'))"); games = []
     for t in tabs:
         a.click("[data-a=lobbyTab][data-v=%s]" % t); time.sleep(.15)
         games += [(g, t) for g in a.evaluate("() => [...document.querySelectorAll('[data-a=pickGame]')].map(b => b.getAttribute('data-v'))")]

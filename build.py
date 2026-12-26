@@ -74,7 +74,8 @@ def bundle(page, scripts):
     js = "\n;\n".join(part(s) for s in scripts)
     js = re.sub(r"</(script)", r"<\\/\1", js, flags=re.I)
     assert html.count("/*@@SCRIPTS*/") == 1, page
-    return html.replace("/*@@SCRIPTS*/", "\n" + js + "\n")
+    icons = hashlib.sha1(b"".join((SRC / f).read_bytes() for f in ("og.jpg", "icon-64.png", "icon-180.png"))).hexdigest()[:8]  # 圖換了網址就跟著變，聊天室才會重新抓縮圖
+    return html.replace("/*@@SCRIPTS*/", "\n" + js + "\n").replace("@@ICON_V@@", icons)
 
 
 if out.exists():
@@ -216,7 +217,7 @@ if args.resolve_gap:
     encoding="utf-8",
 )
 (out / ".nojekyll").write_text("")
-for f in ("favicon.svg", "icon-180.png", "icon-512.png"):  # 網站小圖示與手機主畫面圖示（tools/make_icons.py 產生）
+for f in ("og.jpg", "icon-64.png", "icon-180.png", "icon-512.png"):  # 分享網址的縮圖、網站小圖示與手機主畫面圖示（tools/share_art.py 產生）
     shutil.copy(SRC / f, out / f)
 for d in ("img", "fonts"):  # 魔女的佳釀的圖片與字體
     shutil.copytree(SRC / "brew" / d, out / "brew" / d)

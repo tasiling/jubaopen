@@ -43,7 +43,7 @@ with sync_playwright() as pw:
     wait_for(lambda: a.locator(".list-pl").count() == 3)
 
     # ── 德國心臟病：第二局的鈴要按得下去 ──
-    game(a, "cards", "halli")
+    game(a, "quick", "halli")
     b.wait_for_selector(".hg-bell", timeout=8000)
     def flip():
         for p in (a, b, c):
@@ -84,7 +84,7 @@ with sync_playwright() as pw:
     join(c, "妹妹", code); check(wait_for(lambda: a.locator(".list-pl").count() == 3), "被移除的人可以重新加入")
 
     # ── 中途離開，再輸入房號回來 ──
-    game(a, "cards", "uno"); c.wait_for_selector(".game-pill", timeout=8000); time.sleep(.5)
+    game(a, "quick", "uno"); c.wait_for_selector(".game-pill", timeout=8000); time.sleep(.5)
     old = pid(c)
     c.click("[data-a=leave]")
     if c.locator("[data-a=leaveYes]").count(): c.click("[data-a=leaveYes]")
