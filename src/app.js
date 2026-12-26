@@ -1193,7 +1193,7 @@
     var h = '<div class="nx-room">房號 <b>' + esc(S.code) + "</b>" + (fb.lag >= 0 ? "<small>連線延遲約 " + (Math.round(fb.lag / 10) / 100).toFixed(2) + " 秒</small>" : "") + "</div>";
     h += '<div class="nx-two"><button class="btn" data-a="rulesToggle">遊戲規則</button><button class="btn" data-a="nxLog">對局紀錄</button></div>';
     h += "<h3>音量</h3>" + volControl() + (soundHelp ? soundHelpBox() : "");
-    if (S.party && (S.party.kind === "mahjong" || (MODES[S.mode].look || MODES[S.mode].group) === "poker")) { var vo = MK_MJX.voice(); h += '<h3>報牌聲</h3><div class="seg">' + [["1", "開"], ["0", "關"]].map(function (o) { return '<button data-a="mjVoice" data-v="' + o[0] + '" class="' + (vo === (o[0] === "1") ? "on" : "") + '">' + o[1] + "</button>"; }).join("") + "</div>"; }
+    if (S.party && (S.party.kind === "mahjong" || (MODES[S.mode].look || MODES[S.mode].group) === "poker")) { var vo = MK_MJX.voice(); h += '<h3>報牌聲</h3><div class="seg">' + [["1", "開"], ["0", "關"]].map(function (o) { return '<button data-a="mjVoice" data-v="' + o[0] + '" class="' + (vo === (o[0] === "1") ? "on" : "") + '">' + o[1] + "</button>"; }).join("") + "</div>" + (MK_MJX.voiceNote() ? '<p class="vo-note">' + MK_MJX.voiceNote() + "</p>" : ""); }
     if (iHost && S.botPace && S.botPace.on) h += '<h3>電腦思考時間</h3><div class="pace-in">' + paceSeg() + "</div>";
     h += '<div class="nx-two end">' + (iHost ? '<button class="btn warn" data-a="abort">結束本局</button>' : "") + '<button class="btn warn" data-a="leave">離開房間</button></div>';
     return sheet("選單", h, "menu");
