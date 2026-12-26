@@ -3,6 +3,11 @@
 const PORT = Number(process.argv[2] || 8800);
 const DIST = process.argv[3] || new URL("../dist", import.meta.url).pathname;
 const AUDIO = process.argv[4] || "/tmp/mk_preview.m4a";
+// 試聽音檔不見了就重新產生（30 秒的測試音）。少了它，遊戲會以為歌載不到而一直換歌，開場倒數和音樂賓果的測試就會誤報
+if (!(await Bun.file(AUDIO).exists())) {
+  const r = Bun.spawnSync(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "sine=frequency=330:duration=30", "-c:a", "aac", "-movflags", "+faststart", AUDIO]);
+  if (r.exitCode) { console.error("沒有試聽音檔 " + AUDIO + "，也沒辦法用 ffmpeg 產生"); process.exit(1); }
+}
 
 let root = null;
 const streams = new Set();
