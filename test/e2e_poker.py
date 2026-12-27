@@ -105,7 +105,14 @@ with sync_playwright() as pw:
     check(a.locator(".pk-hand .pk-c").count() == 13 and a.locator(".cp-l").count() == 3, "十三支：13 張手牌和三道")
     a.click("[data-a='x.auto']"); check(wait_for(lambda: a.locator(".cp .pk-c[data-c]").count() == 13), "十三支：自動排牌，13 張都排好"); a.click("[data-a='x.ok']"); check(wait_for(lambda: "等待其他玩家" in a.inner_text(".pt-say")), "十三支：送出後等其他人")
     b.click("[data-a='x.auto']"); wait_for(lambda: b.locator("[data-a='x.ok']").count()); b.click("[data-a='x.ok']"); check(wait_for(lambda: a.locator(".rv .cp-b").count() == 3), "十三支：大家排好就亮牌")
-    check(a.evaluate(FIT) and wait_for(lambda: a.evaluate("() => MK_MJLOG.filter(x => x[1] === 'flip').length") >= 3, 9000), "十三支：三道依序翻開"); close(ps)
+    check(a.evaluate(FIT) and wait_for(lambda: a.evaluate("() => MK_MJLOG.filter(x => x[1] === 'flip').length") >= 3, 9000), "十三支：三道依序翻開")
+    PH = "() => (document.querySelector('.rv') || {getAttribute(){}}).getAttribute('data-ph')"; big = "(i) => { const q = document.querySelector('.me .ln.l' + i), c = q.querySelector('.fl'); return q.getBoundingClientRect().width / (c.offsetWidth * 3.32); }"
+    seen = []
+    for v, i, n in (("1", 1, "中道"), ("2", 2, "尾道")):
+        ok = wait_for(lambda: a.evaluate(PH) == v, 9000); time.sleep(0.6); seen.append(ok and a.evaluate(big, i) > 1.6 and a.evaluate(FIT))
+    check(all(seen), "十三支：中道、尾道輪到的時候牌放大到 1.6 倍以上，不超出畫面")
+    check(wait_for(lambda: a.evaluate("() => { const P = MK_UI.S().party, R = P.result, e = document.querySelector('.rv[data-ph=\"2\"]'); if (!e) return false; const n = [...e.querySelectorAll('.dt.k2 img')].filter((x) => x.offsetWidth).length, c = [...e.querySelectorAll('.cr.k2')].filter((x) => x.offsetWidth).length; return n + e.querySelectorAll('.sp').length === P.seats.length && c >= 1; }"), 4000), "十三支：每家牌下方寫出牌型，最大的戴皇冠")
+    check(wait_for(lambda: a.evaluate(PH) == "e", 9000) and wait_for(lambda: a.evaluate("() => { const P = MK_UI.S().party; return P.step === 'reveal' && P.seats.every((id) => document.querySelector('.pt-seat[data-id=\"' + id + '\"] .pt-who small').textContent.trim() === P.score[id] + ' 分'); }"), 12000) and a.evaluate(FIT), "十三支：三道收回總覽，總分更新"); close(ps)
 
     # ── 德州撲克 ──
     ps = setup("holdem", 2, 2); a, b = ps

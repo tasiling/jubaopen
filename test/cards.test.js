@@ -188,6 +188,9 @@ function runBots(r, max) { for (let i = 0; i < (max || 3000) && r.status === "pl
   ok(R.homerun === a, "十三支：打槍所有人是全壘打");
   // 頭道三條 3、中道鐵支 8、尾道同花順 5 = 16，打槍 ×2，全壘打再 ×2
   ok(Math.abs(pab.pts) === 64 && R.delta[a] === 128, "十三支：特殊道數加打槍、全壘打（每家 64）");
+  const T = R.times, seen = r.constructor.modes.chinese.view(r, a).result.times;
+  ok(T.lane[0] < T.lane[1] && T.lane[1] < T.lane[2] && T.lane[2] < T.back && T.back < T.gun && T.homer === T.gun + 2 * 950 && T.end > T.homer && T.all > T.end + 4000, "十三支：亮牌依序比三道、打兩槍、全壘打、結算，最後再停 4 秒以上");
+  ok(JSON.stringify(seen) === JSON.stringify(T), "十三支：玩家的畫面拿到同一份亮牌時間");
 }
 
 // ── 德州撲克 ──
