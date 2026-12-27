@@ -144,6 +144,7 @@
     switch (a.op) {
       case "pick": return "拿取" + n; case "give": return "交付" + n; case "try": return "進行" + n; case "search": return "搜查這裡"; case "leave": return "從這裡離開";
       case "sab": return "暗中破壞"; case "accuse": return "指認 " + whoCh(P, a.t); case "refill": return "補充" + n; case "vent": return "放掉" + n; case "reset": return "降低" + n; case "trip": return "推高" + n;
+      case "trade": return "交出「" + esc(card(P, a.card).n) + "」抵 1 次"; // 抵的是同一個地點那件要做的事，按鈕就排在它上面，不再重複寫名稱（手機上會太長） case "snatch": return "拿走 " + whoCh(P, a.t) + " 的 1 件物品";
       case "dig": return "清開" + n; case "bury": return "用" + n + "封住這裡";
       case "light": return "補滿" + n; case "snuff": return "弄熄 " + whoCh(P, a.t) + " 的" + n;
       case "stunt": return "作效果（自己受 1 點傷）"; case "block": return "壓低" + n; case "read": return "查出順序"; case "turn": return "啟動" + n;
@@ -172,7 +173,7 @@
       if (a.a === "loot") return main.push(btn("do", "撿起地上的卡", key(a)));
       if (a.a === "use") return more.push(btn("do", "使用「" + esc(card(P, a.card).n) + "」", key(a)));
       if (a.a === "ghost") return main.push(btn("do", (a.mode === "aid" ? "幫助 " : "干擾 ") + whoCh(P, a.t), key(a), a.mode === "aid" ? "" : "warn"));
-      if (a.a === "part") return main.push(btn("do", actLabel(P, a), key(a), a.op === "order" || a.op === "vent" || a.op === "trip" || a.op === "block" || a.op === "sab" || a.op === "snuff" || a.op === "bury" ? "warn" : "primary"));
+      if (a.a === "part") return main.push(btn("do", actLabel(P, a), key(a), a.op === "order" || a.op === "vent" || a.op === "trip" || a.op === "block" || a.op === "sab" || a.op === "snuff" || a.op === "bury" || a.op === "snatch" ? "warn" : "primary"));
     });
     if (gives.length) more.push(btn("give", st.give ? "收起" : "把物品交給同一塊板塊上的人", null, ""));
     if (acc.length) more.push(btn("sheet", "指認背叛者", "accuse"));
@@ -247,7 +248,7 @@
     Object.keys(s.goals).forEach(function (side) {
       h += '<div class="omx-goal' + (p && p.side === side ? " my" : "") + '"><small>' + esc(sideN(P, side)) + "的目標" + (p && p.side === side ? "（你這一方）" : "") + "</small><p>" + esc(s.goals[side]) + "</p>" + (s.buffs[side] ? "<p><i>加成：" + esc(s.buffs[side]) + "</i></p>" : "") + "</div>";
     });
-    var rules = s.parts.filter(function (x) { return ["hazard", "infect", "hidden", "monster", "supply", "curfew", "tide", "candle", "spot", "drift"].indexOf(x.part) >= 0 && x.rule; });
+    var rules = s.parts.filter(function (x) { return ["hazard", "infect", "hidden", "monster", "supply", "curfew", "tide", "candle", "spot", "drift", "barter"].indexOf(x.part) >= 0 && x.rule; });
     if (rules.length) h += '<div class="omx-goal"><small>特殊規則</small>' + rules.map(function (x) { return "<p>" + esc(x.rule) + "</p>"; }).join("") + "</div>";
     return full ? h : px('<div class="head">這一局的劇本</div><div class="omx-scn">' + h + "</div>", "omx-sc");
   }

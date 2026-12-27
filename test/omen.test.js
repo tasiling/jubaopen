@@ -211,7 +211,8 @@ function withScn(s, n, fn) { const saved = OM.scn.tomb.slice(); OM.scenarios("to
     else fire(); // 電腦的思考時間到；真人逾時也走這裡
     if (!snapped && r.ms.g.phase === "haunt") { snapped = true; r.ms = JSON.parse(JSON.stringify(r.ms)); } // 換房主時整局存成 JSON 再還原
   }
-  ok(r.status === "ended" && r.ms.final && r.ms.final.big, "房間裡整局跑完，有結算資料");
+  // 各自爭勝的劇本沒有「某一方獲勝」的大字（big 是空的），結算畫面改列獲勝的人
+  ok(r.status === "ended" && r.ms.final && (r.ms.final.big || Array.isArray(r.ms.final.winners)), "房間裡整局跑完，有結算資料");
   expectErr(() => { const r2 = new Room("1", opts); r2.addPlayer("甲"); r2.start(r2.players[0].id, []); r2.act(r2.players[0].id, "move", { dir: "S" }); }, "不合法的動作會回報錯誤，不會弄壞房間");
 }
 // 畫面檔在 node 裡不能執行，至少確認語法沒有錯（遊戲包裡一個語法錯誤，整包主題資料都載不進來）

@@ -630,6 +630,43 @@
     view: function (g, p) { return { sites: Object.keys(p.bur), every: p.every || 2, left: ((p.every || 2) - (g.hr % (p.every || 2))) % (p.every || 2) }; },
   };
 
+  // ── 以物易物：在另一個零件（of，要是 task）還沒做完的地點，守方可以交出 1 件物品，不用檢定，直接算完成 1 次（每人每回合限 1 次）。
+  //    加上 open 之後，公開的背叛者通過檢定（stat、tn），可以拿走同一塊板塊上一個人的 1 件物品
+  PARTS.barter = {
+    n: "以物易物",
+    site: function (g, p, u) { var q = _.part(g, p.of), X = OM.PARTS[q.part]; if (X.fill) X.fill(g, q); return X.site(q, u); },
+    acts: function (g, p, pid, off) {
+      var P = g.P[pid], out = []; if (off || !P.alive || P.did[p.id]) return out;
+      if (isSide(g, pid, p.guard || "H")) { if (this.site(g, p, P.pos)) P.items.filter(function (c, i, a) { return a.indexOf(c) === i; }).forEach(function (c) { out.push({ op: "trade", card: c }); }); }
+      else if (p.open && g.scn.open && P.side === "T") _.here(g, P.pos, pid).forEach(function (o) { if (g.P[o].alive && isSide(g, o, p.guard || "H") && g.P[o].items.length) out.push({ op: "snatch", t: o }); });
+      return out;
+    },
+    act: function (g, p, pid, d) {
+      var P = g.P[pid], n = skin(g, p).n || this.n, K = _.PK(g); P.did[p.id] = 1;
+      if (d.op === "trade") {
+        var s = this.site(g, p, P.pos), q = _.part(g, p.of), qn = skin(g, q).n || OM.PARTS[q.part].n;
+        P.items.splice(P.items.indexOf(d.card), 1); s.n++;
+        _.emit(g, { t: "part", id: p.id, pid: pid, op: "trade" }); _.say(g, _.nm(g, pid) + " 交出「" + K.items[d.card].n + "」，在「" + _.tname(g, s.u) + "」換到一次" + qn + "（" + s.n + "／" + q.k + "）"); return;
+      }
+      var T = g.P[d.t];
+      if (_.check(g, pid, p.stat, 0, p.id) < p.tn) { _.say(g, _.nm(g, pid) + " 沒能拿走 " + _.nm(g, d.t) + " 的物品"); return; }
+      var c = T.items[_.ri(g, T.items.length)]; T.items.splice(T.items.indexOf(c), 1); P.items.push(c);
+      _.emit(g, { t: "part", id: p.id, pid: pid, op: "snatch", to: d.t }); _.say(g, _.nm(g, pid) + " 拿走了 " + _.nm(g, d.t) + " 的「" + K.items[c].n + "」");
+    },
+    done: function () { return false; },
+    rule: function (g, p) {
+      var n = skin(g, p).n || this.n, q = _.part(g, p.of), qn = skin(g, q).n || OM.PARTS[q.part].n;
+      return "「" + n + "」：" + _.sideN(g, p.guard || "H") + "在可以進行「" + qn + "」的地點，可以交出 1 件物品，不用檢定，直接算完成 1 次（每人每回合限 1 次，和檢定分開算）。" + (p.open ? "公開的背叛者通過" + ck(g, p.stat, p.tn) + "，可以拿走同一塊板塊上一個人的 1 件物品。" : "");
+    },
+    hint: function (g, p, pid) {
+      var P = g.P[pid], q = _.part(g, p.of);
+      if (isSide(g, pid, p.guard || "H")) return P.items.length >= 2 ? (q.sites || []).filter(function (s) { return s.n < q.k; }).map(function (s) { return { u: s.u, w: 8, op: "trade" }; }) : [];
+      if (!(p.open && g.scn.open && P.side === "T")) return [];
+      return _.living(g).filter(function (o) { return o !== pid && g.P[o].alive && isSide(g, o, p.guard || "H") && g.P[o].items.length; }).map(function (o) { return { u: g.P[o].pos, w: 5, op: "snatch" }; });
+    },
+    view: function (g, p) { return { of: p.of }; },
+  };
+
   // ── 收視率：每一輪都會掉，掉到 0 這個零件所屬的那一方條件達成；做事失敗會讓它上升，也可以到指定地點自願受傷換收視率；公開的背叛者可以去把它壓低 ──
   PARTS.ratings = {
     n: "收視率",
