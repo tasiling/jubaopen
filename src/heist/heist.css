@@ -79,20 +79,19 @@
 
 /* ── 劫案現場 ── */
 .hx-pn { position: relative; border: 3px solid var(--ink); background: var(--ink); }
-.hx-pn.big { container-type: inline-size; padding: 13cqw 0 14px; background: none; border: 0; }
-.hx-art { position: relative; aspect-ratio: 960 / 590; background-size: cover; background-position: 50% 50%; overflow: hidden; }
+.hx-pn.big { container-type: inline-size; padding: 15cqw 0 14px; background: none; border: 0; }
+.hx-art { position: relative; aspect-ratio: 960 / 590; background-size: cover; background-position: 50% 100%; overflow: hidden; --foot: 8.5%; } /* 場景底圖是正側面的舞台：地面線在圖高 86%，--foot 是人物腳底離畫格下緣的距離 */
 .hx-pn.big .hx-art { border-top: 3px solid var(--ink); border-bottom: 3px solid var(--ink); box-shadow: 0 0 0 2px var(--cream); }
-.hx-art.at-roof { background-size: 122%; background-position: 0 62%; } /* 車頂的圖放大，讓車頂鋪滿畫格下半，人物才站得住 */
-.hx-art.at-engroof { background-size: 118%; background-position: 30% 70%; }
-.hx-sp { position: absolute; bottom: 9%; height: 76%; width: auto; max-width: 54%; object-fit: contain; object-position: 50% 100%; }
+.hx-art.at-roof, .hx-art.at-engroof { --foot: 11.5%; } /* 車頂和鍋爐頂：下面那條是車身的側面，人物站在它的上緣 */
+.hx-sp { position: absolute; bottom: var(--foot); height: 74%; width: auto; max-width: 54%; object-fit: contain; object-position: 50% 100%; }
 .hx-sp.a { left: 5%; }
 .hx-sp.a.solo { left: 50%; transform: translateX(-50%); max-width: 72%; }
-.hx-sp.b { right: 5%; height: 72%; }
+.hx-sp.b { right: 5%; height: 70%; }
 .hx-sp.flip { transform: scaleX(-1); }
-.hx-shd { position: absolute; bottom: 5.5%; height: 9%; width: 34%; border-radius: 50%; background: radial-gradient(closest-side, rgba(28, 20, 16, .6), rgba(28, 20, 16, 0)); }
+.hx-shd { position: absolute; bottom: calc(var(--foot) - 3.5%); height: 8%; width: 34%; border-radius: 50%; background: radial-gradient(closest-side, rgba(28, 20, 16, .6), rgba(28, 20, 16, 0)); }
 .hx-shd.a { left: 6%; } .hx-shd.a.solo { left: 33%; } .hx-shd.b { right: 6%; }
 .hx-fx { position: absolute; }
-.hx-fx.back { left: 8%; bottom: 9%; width: 46%; height: auto; }
+.hx-fx.back { left: 8%; bottom: var(--foot); width: 46%; height: auto; }
 .hx-fx.burst { left: 52%; top: 33%; width: 30%; transform: translate(-50%, -50%) rotate(-8deg); filter: drop-shadow(3px 3px 0 rgba(28, 20, 16, .9)); }
 .hx-fx.burst img { width: 100%; height: auto; }
 .hx-word { position: absolute; left: 52%; top: 33%; transform: translate(-50%, -50%) rotate(-8deg) skewX(-8deg); font-weight: 900; font-size: 9.4cqw; line-height: 1; color: var(--red); -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; text-shadow: 3px 3px 0 var(--ink); white-space: nowrap; }
@@ -107,7 +106,7 @@
 .hx-tag em { font-weight: 900; font-size: min(4.8cqw, 28px); line-height: 1; -webkit-text-stroke: .5px var(--ink); }
 .hx-tag.long { width: 38cqw; max-width: 220px; }
 .hx-tag.long em { font-size: min(4cqw, 22px); }
-.hx-cap { position: relative; z-index: 1; margin: -22px 10px 0; min-height: 54px; padding: 0 6px; border: solid transparent; border-width: 10px 12px; border-image: url("heist/img/u-yellow.webp?v=@@HEIST_V@@") 24 26 fill / 10px 12px stretch; font-weight: 700; font-size: 15px; line-height: 1.7; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .45)); }
+.hx-cap { position: relative; z-index: 1; margin: -12px 10px 0; min-height: 54px; padding: 0 6px; border: solid transparent; border-width: 10px 12px; border-image: url("heist/img/u-yellow.webp?v=@@HEIST_V@@") 24 26 fill / 10px 12px stretch; font-weight: 700; font-size: 15px; line-height: 1.7; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .45)); }
 .hx-thumbs { display: flex; gap: 6px; padding: 0 12px 2px; margin-top: 4px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
 .hx-thumbs::-webkit-scrollbar { display: none; }
 .hx-thumbs:empty { display: none; }
@@ -305,11 +304,11 @@
 .hx-app.dk .hx-scenebox:not(.asking) .hx-sec::before, .hx-app.dk .hx-scenebox:not(.asking) .hx-plq { display: none; }
 .hx-app.dk .hx-scenebox:not(.asking) .hx-sub { margin: 0; padding: 0; }
 .hx-app.dk .hx-stage { flex: 1 1 0; min-height: 0; container-type: size; display: flex; justify-content: center; align-items: flex-start; gap: 12px; --tw: calc((100cqh - 40px - 32px) / 5 * 1.6); }
-.hx-app.dk .hx-pn.big { flex: none; width: min(calc(100cqw - var(--tw) - 12px), calc((100cqh - 96px) * 1.627)); padding: 40px 0 0; }
+.hx-app.dk .hx-pn.big { flex: none; width: min(calc(100cqw - var(--tw) - 12px), calc((100cqh - 106px) * 1.627)); padding: 40px 0 0; }
 .hx-app.dk .hx-pn.big .hx-art { border: 3px solid var(--ink); }
 .hx-app.dk .hx-pn.big .hx-word { font-size: 8cqw; }
 .hx-app.dk .hx-tag { max-width: 150px; } .hx-app.dk .hx-tag.long { max-width: 184px; }
-.hx-app.dk .hx-cap { margin: -26px 16px 0; min-height: 56px; font-size: 16px; border-width: 10px 14px; border-image-width: 10px 12px; }
+.hx-app.dk .hx-cap { margin: -16px 16px 0; min-height: 56px; font-size: 16px; border-width: 10px 14px; border-image-width: 10px 12px; }
 .hx-app.dk .hx-thumbs { flex: none; width: var(--tw); flex-direction: column; overflow: hidden; padding: 0; margin: 40px 0 0; gap: 8px; }
 .hx-app.dk .hx-thumbs .hx-pn { flex: none; margin: 0; }
 .hx-app.dk .hx-thumbs .hx-pn:nth-child(n + 6) { display: none; }

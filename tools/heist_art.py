@@ -2,7 +2,7 @@
 用法：python3 tools/heist_art.py 美術包資料夾 [--only 02,03] [--sheet 總覽.jpg]
   美術包的檔名開頭是兩位數編號（01～28），順序見下面的表；--only 只重做指定編號的圖。
 輸出：full-<盜匪> 全身站姿（選盜匪、結果畫面用）；<盜匪>-<姿勢> 去背的動作圖（盜匪 owl、dandy、swallow、iron、mane、prof；姿勢 run、climb、rob、shoot、punch、call、hit、punched、miss）；
-      law-walk、law-kick、law-shoot 警長；p-<盜匪>、p-law、p-anon 半身肖像；bg-coach、bg-roof、bg-cab、bg-engroof 場景；
+      law-walk、law-kick、law-shoot 警長；p-<盜匪>、p-law、p-anon 半身肖像；bg-coach、bg-roof、bg-cab、bg-engroof 場景（要另外給 --scenes 場景底圖資料夾）；
       i- 物件；a- 行動卡插圖；fx- 漫畫效果框；back 卡背；封面另外存到 src/hall/covers/heist(.webp|-s.webp)；玩家頭像另外存到 src/heist/av/（不會放上網站）。
 去背：白底的圖把接近純白（三色都 ≥ 244）、面積 120 以上的區塊全部變透明（含梯子、手臂圍起來的空隙）；人物身上的白是米色，不受影響。
       一張圖上有幾個人物是照外形自動分開的：大塊是人物，旁邊飛起來的帽子、動作線歸給最近的人物。
@@ -19,7 +19,7 @@ REACT = ["hit", "punched", "miss"]                            # 反應圖：3 �
 SPRITE_H = 340   # 動作圖最高幾像素（原圖一格約 500）
 
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-ap.add_argument("src"); ap.add_argument("--only", default=""); ap.add_argument("--sheet")
+ap.add_argument("src"); ap.add_argument("--only", default=""); ap.add_argument("--sheet"); ap.add_argument("--scenes", help="場景底圖的資料夾（01_Coach、02_Roof、03_Cab、04_Boiler）")
 args = ap.parse_args()
 SRC = pathlib.Path(args.src); ONLY = [x for x in args.only.split(",") if x]
 FILES = {f.name[:2]: f for f in sorted(SRC.glob("*.png"))}
@@ -149,8 +149,13 @@ if want("14"):
     for pose, fig in zip(["walk", "kick", "shoot"], figures(alpha(load("14")), 3)): save("law-" + pose, fig, h=SPRITE_H, q=60)
 if want("15"):
     for name, cell in zip(["p-" + w for w in WHO] + ["p-law", "p-anon"], grid(load("15"), 4, 2)): save(name, cell, w=200)
-for n, name in (("16", "bg-coach"), ("17", "bg-roof"), ("18", "bg-cab"), ("19", "bg-engroof")):
-    if want(n): save(name, picture(load(n)), w=840, q=56)
+# 場景底圖：正側面的舞台式底圖（地面線在圖高 86% 左右，人物站在線上）。美術包裡 16～19 那四張有透視的風景圖和側面人物搭不起來，已經不用
+if args.scenes:
+    for f, name in (("01_Coach", "bg-coach"), ("02_Roof", "bg-roof"), ("03_Cab", "bg-cab"), ("04_Boiler", "bg-engroof")):
+        hit = sorted(pathlib.Path(args.scenes).glob(f + "*"))
+        if not hit: print("  找不到", f); continue
+        im = cv2.imread(str(hit[0]), cv2.IMREAD_COLOR); h, w = im.shape[:2]; m = round(w * .012)  # 四邊各裁掉 1.2%：紙邊和圓角
+        save(name, im[m:h - m, m:w - m], w=840, q=56)
 # 編號 20～22 的火車側視圖沒有用到：火車現場改用介面美術包裡看得到內部的車廂（tools/heist_ui.py 的 u-car-*）
 if want("23"):
     for name, fig in zip(["i-purse", "i-gem", "i-case", "i-bullet", "i-star", "i-medal"], figures(alpha(load("23")), 6, rows=2)): save(name, fig, w=128)
