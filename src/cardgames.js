@@ -522,7 +522,9 @@
   // 13 張排成頭道 3 張、中道 5 張、尾道 5 張，要「尾道 ≥ 中道 ≥ 頭道」，否則倒水。
   // 每一道和每位對手比：贏一道 +1（頭道三條 3、中道葫蘆 2、中道鐵支 8、中道同花順 10、尾道鐵支 4、尾道同花順 5）。
   // 三道全贏是打槍（加倍），打槍所有人是全壘打（再加倍）。特殊牌型：一條龍、三同花、三順子、六對半。
-  var CP = { arrange: 90, reveal: 15 };
+  var CP = { arrange: 90 };
+  // 亮牌的時間軸（毫秒）：頭道、中道、尾道各比一場，再一槍一槍打、全壘打，最後結算。畫面照這個播，計時器也照這個等
+  function cpTimes(guns, homer) { var gun = 9600, h = gun + guns * 950, end = h + (homer ? 1700 : 0) + 200; return { lane: [600, 2800, 5800], back: 9000, gun: gun, homer: h, end: end, all: end + 5200 }; }
   var CP_SPECIAL = { dragon: { n: "一條龍", pts: 13, rank: 4 }, flush3: { n: "三同花", pts: 3, rank: 3 }, straight3: { n: "三順子", pts: 3, rank: 2 }, pairs6: { n: "六對半", pts: 3, rank: 1 } };
   function cpBonus(lane, e) {
     if (lane === 0) return e[0] === 3 ? 3 : 1;
@@ -649,11 +651,11 @@
         delta[p.a] += p.pts; delta[p.b] -= p.pts;
       });
       ms.seats.forEach(function (id) { ms.score[id] += delta[id]; });
-      ms.result = { info: info, pair: pair, delta: delta, homerun: homerun };
+      ms.result = { info: info, pair: pair, delta: delta, homerun: homerun, times: cpTimes(Object.keys(pair).filter(function (k) { return pair[k].gun; }).length, homerun) };
       say(room, "亮牌" + ms.seats.map(function (id) { return seatName(room, id) + (delta[id] >= 0 ? " +" : " ") + delta[id]; }).join("、") + (homerun ? "。" + seatName(room, homerun) + " 全壘打" : ""));
       syncScores(room);
       ms.step = "reveal";
-      room.setTimer(CP.reveal * 1000, "p_next");
+      room.setTimer(ms.result.times.all, "p_next");
     },
     timer: function (room, kind) {
       var ms = room.ms;
@@ -673,7 +675,7 @@
       if (ms.result) {
         var R = ms.result, out = {};
         Object.keys(R.info).forEach(function (id) { var I = R.info[id]; out[id] = { arr: I.arr, cats: [I.e[0][0], I.e[1][0], I.e[2][0]], special: I.special }; });
-        v.result = { info: out, pair: R.pair, delta: R.delta, homerun: R.homerun };
+        v.result = { info: out, pair: R.pair, delta: R.delta, homerun: R.homerun, times: R.times };
       }
       v.progress = "第 " + ms.round + " / " + ms.rounds + " 局";
       return v;
