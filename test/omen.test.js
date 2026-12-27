@@ -206,11 +206,18 @@ function withScn(s, n, fn) { const saved = OM.scn.tomb.slice(); OM.scenarios("to
   let n = 0, snapped = false;
   while (r.status === "playing" && n++ < 20000) {
     const g = r.ms.g, who = g.pending ? g.pending.pid : g.order[g.turn];
-    if (who === me && n % 3) { const a = OM.bot(g, me) || { a: "end" }, d = Object.assign({}, a); delete d.a; r.act(me, a.a, d); }
+    // 照畫面實際送出的樣子：整包訊息（t 是訊息種類、還有傳送用的欄位），動作的對象改叫 tg
+    if (who === me && n % 3) { const a = OM.bot(g, me) || { a: "end" }, d = { t: "act", a: a.a, cid: "c1", n: n }; for (const k in a) if (k !== "a") d[k === "t" ? "tg" : k] = a[k]; r.act(me, a.a, d); }
     else fire(); // 電腦的思考時間到；真人逾時也走這裡
     if (!snapped && r.ms.g.phase === "haunt") { snapped = true; r.ms = JSON.parse(JSON.stringify(r.ms)); } // 換房主時整局存成 JSON 再還原
   }
   ok(r.status === "ended" && r.ms.final && r.ms.final.big, "房間裡整局跑完，有結算資料");
   expectErr(() => { const r2 = new Room("1", opts); r2.addPlayer("甲"); r2.start(r2.players[0].id, []); r2.act(r2.players[0].id, "move", { dir: "S" }); }, "不合法的動作會回報錯誤，不會弄壞房間");
+}
+// 畫面檔在 node 裡不能執行，至少確認語法沒有錯（遊戲包裡一個語法錯誤，整包主題資料都載不進來）
+{
+  const fs = require("fs"), path = require("path");
+  let err = null; try { new Function("window", fs.readFileSync(path.join(__dirname, "../src/omen/view.js"), "utf8")); } catch (e) { err = e; }
+  ok(!err, "src/omen/view.js 語法正確" + (err ? "：" + err.message : ""));
 }
 console.log("omen 測試通過：" + passed + " 項");

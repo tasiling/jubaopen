@@ -21,6 +21,10 @@
   function fail(msg) { var e = new Error(msg); e.name = "GameError"; throw e; }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
 
+  // 有哪些主題：等待室要在主題包下載完之前就列得出來，所以另外寫一份（加主題時這裡也要加）
+  OM.THEMES = [["tomb", "古墓"], ["school", "深夜校園"], ["onsen", "山區溫泉旅館"], ["park", "歇業的遊樂園"], ["deep", "深海研究站"], ["inn", "風雪夜的山中客棧"],
+    ["temple", "深山古寺"], ["realm", "仙俠秘境"], ["museum", "閉館後的博物館"], ["studio", "實境節目的攝影棚"]];
+
   // ── 主題包、劇本、文字的登記 ──
   OM.pack = function (id, pack) { pack.id = id; pack.text = pack.text || {}; OM.packs[id] = pack; OM.scn[id] = OM.scn[id] || []; return pack; };
   OM.scenarios = function (id, list) { OM.scn[id] = list; };
@@ -222,7 +226,7 @@
       if (g.phase === "explore") {
         var d = dice(g, g.omens), total = sum(d), go = total >= P.trigger.tn || g.omens >= P.trigger.max;
         emit(g, { t: "omenRoll", pid: pid, dice: d, sum: total, tn: P.trigger.tn, go: go });
-        say(g, "異象檢定：擲 " + g.omens + " 顆骰子，結果 " + total + (go ? "，達到 " + P.trigger.tn + "，轉折發生" : "，未達 " + P.trigger.tn));
+        say(g, "轉折判定：擲 " + g.omens + " 顆骰子，結果 " + total + (go ? "，達到 " + P.trigger.tn + "，轉折發生" : "，未達 " + P.trigger.tn));
         if (go) g.due.haunt = pid;
       }
     }
@@ -631,14 +635,15 @@
     E.Room.modes.omen = {
       name: "異變探險", minPlayers: 1, needsSongs: false,
       start: function (room) {
-        var ms = room.ms, theme = OM.packs[room.settings.omenTheme] ? room.settings.omenTheme : Object.keys(OM.packs)[0];
-        var P = OM.packs[theme], humans = room.players.map(function (p) { return { id: p.id, name: p.name }; });
+        var ms = room.ms, want = room.settings.omenTheme || OM.THEMES[0][0];
+        if (!OM.packs[want] || !(OM.scn[want] || []).length) E.fail("這個主題的資料還在下載，請稍後再開始");
+        var theme = want, P = OM.packs[theme], humans = room.players.map(function (p) { return { id: p.id, name: p.name }; });
         var bots = Math.min(Math.max(0, Number(room.settings.bots) || 0, P.seats[0] - humans.length), P.seats[1] - humans.length);
         ms.botNames = {};
         for (var i = 1; i <= bots; i++) { ms.botNames["bot" + i] = BOT_NAMES[i - 1]; humans.push({ id: "bot" + i, name: BOT_NAMES[i - 1] }); }
-        ms.g = guard(function () { return OM.create(theme, humans, { force: room.settings.omenScn || null, recent: room.settings.omenRecent || [] }); });
+        var force = room.settings.omenScn && String(room.settings.omenScn).indexOf(theme + "-") === 0 ? room.settings.omenScn : null; // 指定的劇本要是這個主題的
+        ms.g = guard(function () { return OM.create(theme, humans, { force: force, recent: room.settings.omenRecent || [] }); });
         ms.turnSec = Number(room.settings.omenTurn) || 120;
-        room.banner = { seq: (room.banner ? room.banner.seq : 0) + 1, text: P.name, sub: P.tagline || "" };
         this.arm(room);
       },
       actor: function (g) { return g.pending ? g.pending.pid : g.order[g.turn]; },
@@ -650,7 +655,12 @@
         else room.setTimer((g.pending ? 45 : ms.turnSec) * 1000, "p_turn");
       },
       act: function (room, pid, a, d) {
-        var g = room.ms.g, act = { a: a }; for (var k in d) if (k !== "a") act[k] = d[k];
+        // 收到的 d 是整包訊息（t 是訊息種類 "act"），所以畫面把動作的對象 t 改叫 tg 送來，這裡換回去
+        // 而且訊息裡還有傳送用的其他欄位，所以只挑動作會用到的欄位
+        var g = room.ms.g, act = { a: a };
+        ["dir", "via", "card", "to", "i", "x", "mode", "id", "op", "mon"].forEach(function (k) { if (d[k] != null) act[k] = d[k]; });
+        if (d.tg != null) act.t = d.tg;
+        else if (d.t != null && d.t !== "act") act.t = d.t;
         var before = g.log.length;
         guard(function () { OM.apply(g, pid, act); });
         this.flush(room, before);
@@ -669,11 +679,19 @@
       finish: function (room) {
         var g = room.ms.g, r = g.result, P = OM.packs[g.pack];
         room.players.forEach(function (p) { room.scores[p.id] = r.winners.indexOf(p.id) >= 0 ? 1 : 0; });
-        room.ms.final = { winners: r.side === "S" || !r.side ? r.winners.map(function (id) { return g.P[id].name; }) : [P.sides[r.side]], unit: "", rank: [], big: r.side ? P.sides[r.side] + "獲勝" : "沒有人獲勝", small: r.why || "" };
+        room.ms.final = { winners: r.winners.map(function (id) { return (isBot(id) ? "🤖 " : "") + g.P[id].name; }), unit: "", rank: [], big: r.side === "S" ? "" : r.side ? P.sides[r.side] + "獲勝" : "沒有人獲勝", small: r.why || "" };
+        // 這間房最近玩過的劇本：下一局隨機時先避開
+        if (g.scn) { var rec = (room.settings.omenRecent || []).filter(function (x) { return x !== g.scn.id; }); rec.push(g.scn.id); room.settings.omenRecent = rec.slice(-20); }
         room.clearTimer(); room.status = "ended";
         room.winnerId = r.winners.filter(function (id) { return !isBot(id); })[0] || null;
       },
-      view: function (room, pid) { var v = OM.view(room.ms.g, pid); v.bots = room.ms.botNames; v.turnSec = room.ms.turnSec; return v; },
+      view: function (room, pid) {
+        var g = room.ms.g, v = OM.view(g, pid);
+        v.kind = "omen"; v.step = g.phase; v.final = room.ms.final || null; v.bots = room.ms.botNames; v.turnSec = room.ms.turnSec;
+        v.names = {}; g.order.forEach(function (id) { v.names[id] = (isBot(id) ? "🤖 " : "") + g.P[id].name; }); // 主程式的玩家列用
+        v.actor = this.actor(g); // 現在等誰（輪到的人，或要做決定、分配傷害的人）
+        return v;
+      },
     };
   }
 

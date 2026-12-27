@@ -1,0 +1,159 @@
+"""異變探險（暫名）的瀏覽器測試：等待室設定、用畫面上的按鈕打完一整局、各種劇本零件在轉折後的畫面、手機版面量測、保密、截圖。
+先執行：python3 build.py …（同其他 e2e）→ bun test/fakefb.js 8800 /tmp/mk2dist，再 python3 test/e2e_omen.py 截圖資料夾 [分組名稱]
+分組：lobby 等待室設定、full 用按鈕打完一局（電腦玩家的等待時間縮短）、parts 每種劇本零件轉折後的畫面和版面量測、secret 保密。都不寫就全部跑
+版面量測（手機 390×844）：左右不能捲、字至少 13px、按鈕至少 44px 高"""
+import os, sys, pathlib
+from playwright.sync_api import sync_playwright
+import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
+BASE = os.environ.get("BASE", "http://localhost:8800"); OUT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/omen-e2e"); OUT.mkdir(parents=True, exist_ok=True); only = sys.argv[2:]
+fails, errs = [], []
+def check(c, label):
+    print(("✔ " if c else "✘ ") + label, flush=True)
+    if not c: fails.append(label)
+def sec(k): return not only or k in only
+
+# 版面量測：回傳有問題的地方
+MEASURE = """() => { const bad = [], vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
+  if (document.documentElement.scrollWidth > innerWidth + 1) bad.push('左右可以捲：' + document.documentElement.scrollWidth + ' > ' + innerWidth);
+  document.querySelectorAll('.omx *').forEach(e => { if (!vis(e)) return;
+    const own = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()); if (own && parseFloat(getComputedStyle(e).fontSize) < 13 && !e.closest('.omx-zones button.me') ) bad.push('字太小 ' + getComputedStyle(e).fontSize + '：' + e.textContent.trim().slice(0, 12));
+    if (e.matches('button') && e.getBoundingClientRect().height < 44) bad.push('按鈕太矮 ' + Math.round(e.getBoundingClientRect().height) + '：' + e.textContent.trim().slice(0, 12));
+    if (e.matches('button, .omx-goal, .omx-feed > div') && e.scrollWidth > e.clientWidth + 2) bad.push('文字超出：' + e.textContent.trim().slice(0, 12)); });
+  return bad; }"""
+# 電腦玩家的等待時間縮短
+FAST = "window.MK_TEST_ROOM(r => { if (r.timerKind === 'p_bot') { r.clearTimer(); r.setTimer(20, 'p_bot'); } return true; })"
+# 讓電腦替所有人走到轉折發生、而且輪到房主（沒有等著決定的事）
+TO_HAUNT = """() => window.MK_TEST_ROOM((r, M) => { const g = r.ms.g, OM = window.MK_OMEN, me = r.players[0].id; let n = 0;
+  const who = () => g.pending ? g.pending.pid : g.order[g.turn], one = () => { const w = who(); OM.apply(g, w, OM.bot(g, w) || { a: 'end' }); };
+  while (g.phase === 'explore' && n++ < 4000) one();
+  n = 0; while (g.phase === 'haunt' && n++ < 400 && !(who() === me && !g.pending && g.P[me].alive && g.hr >= 2)) one();
+  r.clearTimer(); if (g.phase !== 'over') r.setTimer(600000, 'p_turn'); return { phase: g.phase, scn: g.scn && g.scn.id, hr: g.hr, mine: who() === me }; })"""
+
+with sync_playwright() as pw:
+    br = pw.chromium.launch()
+    def page(size=(390, 844), dpr=2):
+        p = br.new_context(viewport={"width": size[0], "height": size[1]}, device_scale_factor=dpr).new_page()
+        p.on("pageerror", lambda e: errs.append(str(e))); return p
+    def room(theme="tomb", bots=2, scn=None, size=(390, 844), dpr=2):
+        a = page(size, dpr); a.goto(BASE + "/"); a.wait_for_selector("#name", timeout=10000)
+        a.evaluate("localStorage.setItem('mk_lastMode','omen')"); a.fill("#name", "全零"); a.click("[data-a=create]"); a.wait_for_selector(".lobby-code", timeout=8000)
+        wait(a, "!!(window.MK_OMEN && MK_OMEN.packs.tomb && window.MK_VIEWS && MK_VIEWS.omen)")
+        if theme != "tomb": a.click(f"[data-a=setOmenTheme][data-v={theme}]"); wait(a, f"MK_UI.S().omenTheme === '{theme}'")
+        if scn: a.click("[data-a=setOmenPick]"); a.click(f"[data-a=setOmenScn][data-v={scn}]"); wait(a, f"MK_UI.S().omenScn === '{scn}'")
+        a.click(f"[data-a=setBots][data-v='{bots}']"); wait(a, f"MK_UI.S().bots === {bots}")
+        return a
+    def wait(a, expr, ms=20000):
+        t = 0
+        while t < ms:
+            if a.evaluate("() => { try { return !!(" + expr + "); } catch (e) { return false; } }"): return
+            a.wait_for_timeout(100); t += 100
+        print("狀態：", a.evaluate("() => ({ mode: MK_UI.S() && MK_UI.S().mode, st: MK_UI.S() && MK_UI.S().status, packs: Object.keys((window.MK_OMEN || {}).packs || {}), views: Object.keys(window.MK_VIEWS || {}).join(' '), scripts: [...document.querySelectorAll('script[src]')].map(e => e.src.split('/').pop()) })"), errs[-3:])
+        raise Exception("等不到：" + expr)
+    def start(a):
+        a.click("[data-a=start]"); wait(a, "MK_UI.S().party && MK_UI.S().party.kind === 'omen'"); a.wait_for_selector(".omx", timeout=8000)
+    def P(a): return a.evaluate("MK_UI.S().party")
+    def shot(a, name, full=True): a.wait_for_timeout(250); a.screenshot(path=str(OUT / (name + ".png")), full_page=full)
+    def measure(a, label):
+        bad = a.evaluate(MEASURE); check(not bad, label + "：版面量測" + ("" if not bad else " → " + "；".join(bad[:6])))
+
+    if sec("lobby"):
+        a = room("tomb", 2)
+        check(a.locator("[data-a=setOmenTheme]").count() == 10, "等待室列出十個主題")
+        shot(a, "lobby-1設定")
+        a.click("[data-a=setOmenPick]"); a.wait_for_timeout(300)
+        check(a.locator("[data-a=setOmenScn]").count() == 51, "指定劇本：列出 50 個劇本和「隨機」")
+        shot(a, "lobby-2指定劇本")
+        a.click("[data-a=setOmenTheme][data-v=studio]"); wait(a, "MK_UI.S().omenTheme === 'studio'"); a.wait_for_timeout(300)
+        check(a.evaluate("MK_UI.S().omenScn") == "", "換主題後劇本回到隨機")
+        a.click("[data-a=setOmenPick]"); a.wait_for_timeout(200)
+        check(a.locator("[data-a=setOmenScn][data-v=studio-01]").count() == 1, "換主題後列出新主題的劇本")
+        a.click("[data-a=setBots][data-v='0']"); a.wait_for_timeout(300)
+        check(a.locator("[data-a=start]").is_disabled(), "只有 1 個位子時不能開始")
+        a.context.close()
+
+    br_ctx = []
+    if sec("full"):
+        for theme, n in (("school", 2), ("museum", 4)):
+            a = room(theme, n); start(a)
+            check(a.locator(".omx-sheet").count() == 1 and "私人目標" in a.inner_text(".omx-sheet"), theme + "：開局顯示角色和私人目標")
+            shot(a, f"full-{theme}-1開場", full=False); measure(a, theme + " 開場")
+            a.click("[data-a='x.seen']"); a.wait_for_timeout(200)
+            shot(a, f"full-{theme}-2探索"); measure(a, theme + " 探索")
+            me = a.evaluate("MK_UI.S().me"); steps = 0; turn_clicks = 0; seen_haunt = False; got = set(); last_actor = None
+            while steps < 2500:
+                steps += 1
+                S = a.evaluate("({ st: MK_UI.S().status, P: MK_UI.S().party })"); p = S["P"]
+                if S["st"] != "playing" or not p or p["step"] == "over": break
+                if a.locator(".omx-sheet [data-a='x.seen']").count():
+                    if p.get("scn") and not seen_haunt:
+                        seen_haunt = True; check("目標" in a.inner_text(".omx-sheet"), theme + "：轉折後顯示劇本和目標（" + p["scn"]["id"] + "）")
+                        shot(a, f"full-{theme}-4轉折", full=False); measure(a, theme + " 轉折")
+                    a.click(".omx-sheet [data-a='x.seen']"); a.wait_for_timeout(80); continue
+                if p["actor"] != me: a.evaluate(FAST); a.wait_for_timeout(60); last_actor = p["actor"]; continue
+                if last_actor != me: turn_clicks = 0; last_actor = me
+                if p.get("pending"):
+                    if "pending" not in got: got.add("pending"); shot(a, f"full-{theme}-3要做決定"); measure(a, theme + " 要做決定")
+                    try: a.locator(".omx-acts [data-a='x.do']").first.click(timeout=6000)
+                    except Exception as e:
+                        a.screenshot(path=str(OUT / "卡住.png")); print("卡住時在最上面的元素：", a.evaluate("() => { const b = document.querySelector(\".omx-acts [data-a='x.do']\"), r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height), e && e.tagName + '.' + e.className, scrollY, innerHeight]; }")); raise
+                    a.wait_for_timeout(120); continue
+                turn_clicks += 1
+                new = a.locator(".omx-t.new"); go = a.locator(".omx-t.go"); do = a.locator(".omx-acts .omx-opts > [data-a='x.do']")
+                if turn_clicks > 10: a.locator(".acts [data-a='x.do']").last.click()
+                elif do.count() and turn_clicks <= 3:
+                    if p.get("scn") and "haunt-act" not in got: got.add("haunt-act"); shot(a, f"full-{theme}-5對抗"); measure(a, theme + " 對抗")
+                    do.first.click()
+                elif new.count(): new.first.click()
+                elif go.count(): go.nth(steps % go.count()).click()
+                elif a.locator("[data-a='x.via']").count() and turn_clicks < 3: a.locator("[data-a='x.via']").first.click()
+                else: a.locator(".acts [data-a='x.do']").last.click()
+                a.wait_for_timeout(120)
+            a.wait_for_timeout(600)
+            fin = a.evaluate("({ st: MK_UI.S().status, P: MK_UI.S().party })")
+            check(fin["P"] and fin["P"]["step"] == "over" and fin["P"].get("result"), f"{theme}：用按鈕打完一局（{steps} 步）")
+            check(seen_haunt, theme + "：這一局發生了轉折")
+            shot(a, f"full-{theme}-6結局")
+            check(a.locator(".omx-ends > div").count() == n + 1, theme + "：結局列出每個人的個人結局")
+            measure(a, theme + " 結局")
+            a.context.close()
+
+    if sec("parts"):
+        # 每種劇本零件挑一個劇本：指定劇本開局，電腦替所有人走到轉折後輪到房主，檢查畫面
+        WANT = [("tomb", "task"), ("tomb", "hidden"), ("school", "search"), ("onsen", "monster"), ("park", "hold"), ("park", "seal"), ("deep", "supply"), ("inn", "vigil"), ("temple", "curfew"), ("realm", "tide"), ("museum", "alarm"), ("studio", "ratings"), ("tomb", "escape"), ("school", "infect")]
+        for theme, part in WANT:
+            a = room(theme, 3)
+            wait(a, f"MK_OMEN.packs['{theme}'] && (MK_OMEN.scn['{theme}'] || []).length === 50")
+            sid = a.evaluate("""([t, p]) => { const L = MK_OMEN.scn[t].filter(x => x.seats[0] <= 4 && x.seats[1] >= 4 && x.parts.some(q => q.part === p)); return L.length ? L[0].id : null; }""", [theme, part])
+            if not sid: check(False, f"{theme}：找不到用到 {part} 的四人劇本"); a.context.close(); continue
+            a.click("[data-a=setOmenPick]"); a.click(f"[data-a=setOmenScn][data-v={sid}]"); wait(a, f"MK_UI.S().omenScn === '{sid}'")
+            start(a); a.click("[data-a='x.seen']")
+            r = a.evaluate(TO_HAUNT); a.wait_for_timeout(500)
+            check(r["scn"] == sid, f"{theme} {part}：指定的劇本 {sid} 有用上（實際 {r['scn']}，{r['phase']} 第 {r['hr']} 輪）")
+            if a.locator(".omx-sheet [data-a='x.seen']").count():
+                shot(a, f"parts-{theme}-{part}-1轉折", full=False); a.click(".omx-sheet [data-a='x.seen']")
+            p = P(a)
+            if p["step"] == "over": shot(a, f"parts-{theme}-{part}-結局"); measure(a, f"{theme} {part} 結局"); a.context.close(); continue
+            names = [x["part"] for x in p["scn"]["parts"]]
+            check(part in names or part in ("hidden",), f"{theme} {part}：畫面資料裡有這個零件（{'、'.join(names)}）")
+            check(a.locator(".omx-sc").count() == 1 and len(a.inner_text(".omx-sc")) > 30, f"{theme} {part}：顯示劇本的目標")
+            shot(a, f"parts-{theme}-{part}-2對抗"); measure(a, f"{theme} {part} 對抗")
+            a.context.close()
+
+    if sec("secret"):
+        a = room("tomb", 3)
+        sid = a.evaluate("MK_OMEN.scn.tomb.filter(x => x.kind === 'hidden' && x.seats[0] <= 4 && x.seats[1] >= 4)[0].id")
+        a.click("[data-a=setOmenPick]"); a.click(f"[data-a=setOmenScn][data-v={sid}]"); wait(a, f"MK_UI.S().omenScn === '{sid}'")
+        start(a); a.click("[data-a='x.seen']"); a.evaluate(TO_HAUNT); a.wait_for_timeout(400)
+        p = P(a); me = a.evaluate("MK_UI.S().me"); real = a.evaluate("window.MK_TEST_ROOM(r => r.ms.g.scn ? r.ms.g.scn.traitor : null)")
+        if p["step"] != "over" and real and real != me and not a.evaluate("window.MK_TEST_ROOM(r => !!r.ms.g.scn.open)"):
+            check(p["scn"]["traitor"] is None, "暗藏的背叛者：不是背叛者的人收不到他是誰")
+            check(all(x["side"] is None for k, x in p["P"].items() if k != me), "暗藏的背叛者：收不到別人的陣營")
+            check("T" not in p["scn"]["goals"], "暗藏的背叛者：收不到背叛者的目標")
+        else: print("（這一局房主是背叛者、身分已公開或已經結束，保密檢查略過）")
+        check(all(x.get("sec") is None for k, x in p["P"].items()) or p["step"] == "over", "遊戲結束前收不到任何人的私人目標（自己的另外放在 me 裡）")
+        a.context.close()
+    br.close()
+
+if errs: print("頁面錯誤：", errs[:8])
+print("\n" + ("全部通過" if not fails and not errs else "有 %d 項沒過、%d 個頁面錯誤" % (len(fails), len(errs))))
+sys.exit(1 if fails or errs else 0)

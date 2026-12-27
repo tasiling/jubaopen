@@ -1,0 +1,142 @@
+/* 異變探險（暫名）：先沿用共用外框（深綠底、米色字、琥珀色強調），還沒有自己的美術圖
+   所有樣式都限制在 .omx 裡，不影響其他遊戲；class 一律用 omx- 開頭
+   手機：區塊之間 14px、區塊裡每一行之間至少 8px、按鈕至少 46px、字至少 14px；地圖太寬時左右捲動，不縮小字 */
+.omx { display: flex; flex-direction: column; gap: 14px; text-align: left; --o-line: rgba(214,190,146,.34); --o-am: #ffb84a; --o-bad: #ff8a76; --o-good: #8fe0b0; --o-dim: #b9c6bd; }
+.omx p { line-height: 1.75; }
+html.nx-on .nx .omx .px { text-align: left; gap: 12px; padding: 24px 24px 26px; }
+html.nx-on .nx .omx .px > .head { padding: 0; font-size: 17px; font-weight: 800; color: #ffd98a; letter-spacing: .04em; text-align: center; }
+.omx .px > .desc { font-size: 15px; line-height: 1.7; color: var(--o-dim); }
+
+/* 最上面：主題、階段、關鍵物數量 */
+.omx-strip { display: flex; flex-wrap: wrap; gap: 8px 10px; padding: 0 4px; font-size: 14px; line-height: 1.6; color: var(--o-dim); }
+.omx-strip span { padding: 5px 12px; border: 1px solid var(--o-line); border-radius: 999px; background: rgba(6,38,42,.7); }
+.omx-strip b { color: #ffd98a; font-size: 15px; }
+.omx-now { display: flex; flex-direction: column; gap: 6px; padding: 14px 18px; border: 1px solid var(--o-line); border-radius: 14px; background: rgba(6,38,42,.82); font-size: 16px; line-height: 1.6; }
+.omx-now b { font-size: 18px; }
+.omx-now span { font-size: 15px; color: var(--o-dim); }
+.omx-now.my { border-color: var(--o-am); box-shadow: 0 0 14px rgba(255,180,70,.35); }
+.omx-now.my b { color: #ffd98a; }
+
+/* 劇本的數字：倒數、存量、警報 */
+.omx-meters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.omx-meters span { display: flex; flex-direction: column; gap: 4px; padding: 11px 14px; border: 1px solid var(--o-line); border-radius: 12px; background: rgba(6,38,42,.7); line-height: 1.5; }
+.omx-meters small { font-size: 14px; color: var(--o-dim); }
+.omx-meters b { font-size: 16px; }
+.omx-meters .bad { border-color: var(--o-bad); } .omx-meters .bad b { color: var(--o-bad); }
+
+/* 地圖 */
+.omx-zones { display: flex; gap: 8px; }
+.omx-zones button { flex: 1 1 0; min-width: 0; min-height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 4px; border: 1px solid var(--o-line); border-radius: 12px; background: rgba(6,38,42,.7); color: var(--o-dim); font: inherit; font-size: 15px; line-height: 1.3; cursor: pointer; }
+.omx-zones button small { font-size: 13px; opacity: .85; }
+.omx-zones button.on { border-color: var(--o-am); background: rgba(217,154,66,.2); color: #fff3dc; font-weight: 800; }
+.omx-zones button.me::after { content: "你在這裡"; font-size: 12px; color: #ffd98a; }
+.omx-zones button.tide { border-style: dashed; border-color: var(--o-bad); }
+.omx-mapw { overflow-x: auto; overscroll-behavior-x: contain; padding: 6px 2px 10px; scrollbar-width: thin; }
+.omx-map { --cell: clamp(92px, 27vw, 128px); display: grid; grid-template-columns: repeat(var(--w), var(--cell)); grid-auto-rows: minmax(var(--cell), auto); gap: 10px; width: max-content; margin: 0 auto; }
+.omx-map.empty { display: block; width: auto; padding: 26px 16px; border: 1px dashed var(--o-line); border-radius: 12px; color: var(--o-dim); text-align: center; font-size: 15px; }
+.omx-t { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 7px; padding: 12px 6px 10px; border: 2px solid rgba(214,190,146,.3); border-radius: 12px; background: #0b3438; color: #f6ead2; font: inherit; text-align: center; cursor: pointer; }
+.omx-t > b { font-size: 15px; line-height: 1.35; }
+/* 門：有出口的那一邊畫一小段亮線 */
+.omx-t::before { content: ""; position: absolute; inset: -2px; border-radius: 12px; pointer-events: none;
+  background:
+    linear-gradient(#d99a42, #d99a42) 50% 0 / 30% 3px no-repeat,
+    linear-gradient(#d99a42, #d99a42) 100% 50% / 3px 30% no-repeat,
+    linear-gradient(#d99a42, #d99a42) 50% 100% / 30% 3px no-repeat,
+    linear-gradient(#d99a42, #d99a42) 0 50% / 3px 30% no-repeat; }
+.omx-t:not(.oN)::before { background-size: 0 0, 3px 30%, 30% 3px, 3px 30%; }
+.omx-t:not(.oE)::before { background-size: 30% 3px, 0 0, 30% 3px, 3px 30%; }
+.omx-t:not(.oS)::before { background-size: 30% 3px, 3px 30%, 0 0, 3px 30%; }
+.omx-t:not(.oW)::before { background-size: 30% 3px, 3px 30%, 30% 3px, 0 0; }
+.omx-t.new::before { display: none; }
+.omx-t.here { border-color: #ffd98a; background: #124b4e; box-shadow: 0 0 12px rgba(255,217,138,.4); }
+.omx-t.go { border-color: #8fe0b0; box-shadow: 0 0 10px rgba(143,224,176,.45); }
+.omx-t.new { justify-content: center; border: 2px dashed #8fe0b0; background: rgba(143,224,176,.08); color: #8fe0b0; }
+.omx-t.new b { font-size: 26px; } .omx-t.new small { font-size: 13px; }
+.omx-pp { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; min-height: 26px; }
+.omx-pp i { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--c, #888); color: #10161a; font-style: normal; font-size: 14px; font-weight: 800; }
+.omx-pp i.me { outline: 2px solid #fff; outline-offset: 1px; }
+.omx-pp i.gh { opacity: .5; border: 1px dashed #fff; }
+.omx-pp i.mo { border-radius: 6px; background: #b3261e; color: #fff; }
+.omx-pp i.mo.st { opacity: .5; }
+.omx-mk { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+.omx-mk em { padding: 3px 4px; border-radius: 6px; background: rgba(255,184,74,.18); color: #ffd98a; font-style: normal; font-size: 13px; line-height: 1.4; }
+.omx-mk em.exit, .omx-mk em.safe { background: rgba(143,224,176,.16); color: #8fe0b0; }
+.omx-mk em.via, .omx-mk em.loot { background: rgba(185,198,189,.14); color: var(--o-dim); }
+.omx-tip { padding: 0 4px; font-size: 14px; color: var(--o-dim); }
+.omx .acts.omx-via { position: static; flex-wrap: wrap; } .omx .acts.omx-via::before { display: none; }
+.omx .acts.omx-via .btn { min-height: 48px; font-size: 15px; }
+
+/* 可以做的事 */
+.omx-opts { display: flex; flex-direction: column; gap: 10px; }
+.omx-opts .btn { width: 100%; min-height: 50px; padding: 8px 14px; font-size: 16px; line-height: 1.45; white-space: normal; }
+.omx-give { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px dashed var(--o-line); border-radius: 12px; }
+.omx-give .btn { min-height: 46px; font-size: 15px; }
+
+/* 剛剛發生的事 */
+.omx-feed { display: flex; flex-direction: column; gap: 10px; }
+.omx-feed > div { display: flex; flex-direction: column; gap: 6px; padding: 11px 14px; border-left: 3px solid var(--o-line); border-radius: 0 10px 10px 0; background: rgba(11,52,56,.7); font-size: 15px; line-height: 1.6; }
+.omx-feed > div.ev { border-left-color: #b98cff; } .omx-feed > div.tile { border-left-color: #8fe0b0; } .omx-feed > div.bad { border-left-color: var(--o-bad); } .omx-feed > div.roll { border-left-color: var(--o-am); } .omx-feed > div.story { border-left-color: #b98cff; }
+.omx-feed p { font-size: 15px; color: #e9dfc8; }
+.omx-log { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; font-size: 14px; line-height: 1.6; color: var(--o-dim); }
+.omx-log li { padding-left: 12px; border-left: 2px solid var(--o-line); }
+.omx-dice { display: inline-flex; gap: 4px; margin: 0 4px; vertical-align: middle; }
+.omx-dice i { width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; background: #f6ead2; color: #1c120a; font-style: normal; font-size: 14px; font-weight: 800; }
+.omx-dice i.d0 { background: #7d8a84; } .omx-dice i.d2 { background: #ffd35a; }
+
+/* 自己和其他人 */
+.omx-meh { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.omx-meh > .omx-meh-x { flex: 1 0 100%; flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; }
+.omx-meh > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.omx-meh b { font-size: 18px; line-height: 1.35; } .omx-meh small { font-size: 14px; color: var(--o-dim); line-height: 1.5; }
+.omx-meh .btn { flex: none; min-height: 44px; padding: 4px 12px; font-size: 14px; }
+.omx-av { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--c, #888); color: #10161a; font-style: normal; font-size: 20px; font-weight: 800; }
+.omx-side { flex: none; padding: 4px 10px; border: 1px solid var(--o-line); border-radius: 999px; font-size: 14px; }
+.omx-side.sT { border-color: var(--o-bad); color: var(--o-bad); }
+.omx-st { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.omx-st span { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 9px 4px 12px; border: 1px solid var(--o-line); border-radius: 10px; background: rgba(11,52,56,.7); overflow: hidden; }
+.omx-st small { font-size: 14px; color: var(--o-dim); } .omx-st b { font-size: 22px; line-height: 1.2; }
+.omx-st i { position: absolute; left: 0; bottom: 0; height: 4px; width: var(--v); background: var(--o-am); }
+.omx-st .low b { color: var(--o-bad); } .omx-st .low i { background: var(--o-bad); }
+.omx-cards { display: flex; flex-wrap: wrap; gap: 8px; }
+.omx-c { min-height: 44px; display: inline-flex; align-items: center; padding: 6px 13px; border: 1px solid var(--o-line); border-radius: 10px; background: rgba(11,52,56,.8); color: #f6ead2; font: inherit; font-size: 15px; line-height: 1.4; cursor: pointer; }
+.omx-c.om { border-color: #b98cff; color: #e2d0ff; } .omx-c.tk { border-style: dashed; color: #ffd98a; cursor: default; }
+.omx-none { font-size: 14px; color: var(--o-dim); line-height: 1.6; }
+.omx-oth { display: flex; flex-direction: column; gap: 10px; }
+.omx-o { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 12px; border: 1px solid var(--o-line); border-radius: 12px; background: rgba(11,52,56,.7); color: #f6ead2; font: inherit; text-align: left; cursor: pointer; }
+.omx-o span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.omx-o b { font-size: 16px; line-height: 1.4; } .omx-o small { font-size: 14px; color: var(--o-dim); line-height: 1.55; }
+.omx-o.dead { opacity: .6; }
+
+/* 劇本 */
+.omx-scn { display: flex; flex-direction: column; gap: 12px; font-size: 15px; }
+.omx-scn-t { display: flex; flex-direction: column; gap: 4px; }
+.omx-scn-t small { font-size: 14px; color: var(--o-dim); } .omx-scn-t b { font-size: 21px; line-height: 1.4; color: #ffd98a; }
+.omx-tr { padding: 10px 14px; border: 1px solid var(--o-bad); border-radius: 10px; color: #ffd0c6; }
+.omx-goal { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border: 1px solid var(--o-line); border-radius: 12px; background: rgba(11,52,56,.7); }
+.omx-goal small { font-size: 14px; color: var(--o-dim); } .omx-goal i { font-style: normal; color: #ffd98a; }
+.omx-goal.my { border-color: var(--o-am); }
+.omx-lead { font-size: 16px; color: #ffd98a; }
+
+/* 結局 */
+.omx-end-t { display: flex; flex-direction: column; gap: 6px; text-align: center; }
+.omx-end-t b { font-size: 24px; color: #ffd98a; line-height: 1.4; } .omx-end-t small { font-size: 15px; color: var(--o-dim); }
+.omx-ends { display: flex; flex-direction: column; gap: 12px; }
+.omx-ends > div { display: flex; gap: 12px; padding: 12px 14px; border: 1px solid var(--o-line); border-radius: 12px; background: rgba(11,52,56,.7); }
+.omx-ends > div.win { border-color: var(--o-am); }
+.omx-ends > div > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.omx-ends b { font-size: 16px; line-height: 1.4; } .omx-ends small { font-size: 14px; color: var(--o-dim); line-height: 1.6; } .omx-ends p { font-size: 15px; }
+
+/* 說明視窗 */
+.omx-sheet .nx-sb { display: flex; flex-direction: column; gap: 14px; padding: 4px 10px 10px; font-size: 16px; text-align: left; }
+.omx-sheet .nx-sb small { color: var(--o-dim); }
+.omx-sheet .nx-tip { font-size: 14px; line-height: 1.7; color: var(--o-dim); }
+
+@media (min-width: 760px) {
+  .omx-map { --cell: 124px; }
+  .omx-opts { flex-direction: row; flex-wrap: wrap; } .omx-opts .btn { width: auto; flex: 1 1 220px; }
+}
+
+/* 結算畫面（共用的結算蓋板）裡的劇本和個人結局 */
+.omx-over { margin: 22px 0 26px; }
+.omx-over .omx-box { display: flex; flex-direction: column; gap: 12px; padding: 20px 18px; border: 1px solid var(--o-line); border-radius: 14px; background: rgba(6,38,42,.78); }
+.omx-over .omx-box > .head { font-size: 17px; font-weight: 800; color: #ffd98a; text-align: center; }

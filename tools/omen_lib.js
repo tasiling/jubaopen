@@ -6,7 +6,7 @@ require(path.join(SRC, "omen/parts.js"));
 require(path.join(SRC, "omen/bot.js"));
 // 主題包：src/omen/<主題>.js，另外有 .scn.js（劇本）和 .text.js（文字）就一起載入
 for (const f of fs.readdirSync(path.join(SRC, "omen")).sort()) {
-  if (!/^[a-z0-9]+\.js$/.test(f) || f === "parts.js" || f === "bot.js") continue;
+  if (!/^[a-z0-9]+\.js$/.test(f) || f === "parts.js" || f === "bot.js" || f === "view.js") continue; // view.js 是畫面，只在瀏覽器裡用
   require(path.join(SRC, "omen", f));
   for (const ext of [".scn.js", ".text.js"]) { const p = path.join(SRC, "omen", f.replace(/\.js$/, ext)); if (fs.existsSync(p)) require(p); }
 }

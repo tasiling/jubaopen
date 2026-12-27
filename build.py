@@ -31,16 +31,16 @@ out = pathlib.Path(args.out)
 # 有自己整頁畫面的遊戲：畫面程式和樣式各打包成 g/<名稱>.js，等待室選到那款才下載（app.js 的 packLoad）；首頁和其他遊戲不用等這些
 # 鍵是 src 底下的檔案或資料夾；規則引擎（mystery/engine.js 等）留在主程式，房主和測試都要用
 PACK_OF = {"brew": "brew", "clues": "clues", "quacks": "quacks", "letter": "letter", "masq": "masq", "cheaty": "cheaty", "abraca": "abraca", "table": "fs", "fs": "fs",
-           "pk": "pk", "bar": "bar", "mystery/view.js": "mystery", "mystery/mystery.css": "mystery", "modernart": "modernart", "evolution": "evolution", "island": "island", "pandemic": "pandemic", "splendor": "splendor", "azulx": "azulx"}
+           "pk": "pk", "bar": "bar", "mystery/view.js": "mystery", "mystery/mystery.css": "mystery", "modernart": "modernart", "evolution": "evolution", "island": "island", "pandemic": "pandemic", "splendor": "splendor", "azulx": "azulx", "omen": "omen"}
 PACK_MODES = {**{m: ["pk"] for m in ("big2", "sevens", "fishing", "chinese", "holdem", "blackjack", "tenhalf")}, "dice": ["pk", "bar"], "liarbar": ["pk", "bar"], "brew": ["brew"], "clues13": ["clues"], "quacks": ["quacks"], "letter": ["splendor", "letter"], "masq": ["masq"], "cheaty": ["cheaty"], "abraca": ["abraca"], "fengsheng": ["fs"],
-              "mystery": ["mystery"], "mytrade": ["mystery"], "modernart": ["modernart"], "evolution": ["evolution"], "island": ["island"], "pandemic": ["pandemic"], "splendor": ["splendor"], "azul": ["azulx"]}  # 情書的玩家頭像用璀璨寶石的 MK_FACES
+              "mystery": ["mystery"], "mytrade": ["mystery"], "modernart": ["modernart"], "evolution": ["evolution"], "island": ["island"], "pandemic": ["pandemic"], "splendor": ["splendor"], "azul": ["azulx"], "omen": ["omen"]}  # 情書的玩家頭像用璀璨寶石的 MK_FACES
 
 
 def part(path):
     """讀一個原始檔；屬於某個遊戲包的話前後加記號，最後再切出去（中間的 @@…_V@@ 照常替換）"""
     text = (SRC / path).read_text(encoding="utf-8")
     pk = PACK_OF.get(path) or PACK_OF.get(path.split("/")[0]) if "/" in path else None
-    if not pk or path.endswith(("mystery/engine.js", "mystery/mode.js")):
+    if not pk or path.endswith(("mystery/engine.js", "mystery/mode.js", "omen/parts.js", "omen/bot.js")):  # 異變探險：規則零件和電腦玩家留在主程式，主題資料和畫面才放進遊戲包
         return text
     kind = "css" if path.endswith(".css") else "js"
     return "/*@@PK:%s:%s*/%s/*@@PKEND*/" % (pk, kind, text)
@@ -77,6 +77,9 @@ def bundle(page, scripts):
     return html.replace("/*@@SCRIPTS*/", "\n" + js + "\n").replace("@@ICON_V@@", icons)
 
 
+# 異變探險：每個主題三個檔（資料、劇本、文字）和畫面一起放在遊戲包 g/omen.js，選到這款才下載。加主題時 src/omen.js 的 OM.THEMES 也要加
+OMEN_PACK = [f"omen/{t}{x}.js" for t in re.findall(r'\["(\w+)", "', re.search(r"OM\.THEMES = (.*?);", (SRC / "omen.js").read_text(encoding="utf-8"), re.S).group(1)) for x in ("", ".scn", ".text")] + ["omen/view.js"]
+
 if out.exists():
     shutil.rmtree(out)
 out.mkdir(parents=True)
@@ -107,7 +110,7 @@ def secure(html):
     return html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n<meta name="robots" content="noindex, nofollow">', 1)  # noindex：不要出現在搜尋結果
 
 
-_index = bundle("index.html", common + ["endgame.js", "endgame-modes.js", "endgame-ui.js", "party.js", "cardgames.js", "mahjong.js", "tabletop.js", "island.js", "pandemic.js", "evolution.js", "fengsheng.js", "splendor.js", "azul.js", "modernart.js", "boss.js", "mystery/engine.js", "mystery/mode.js", "host.js", "icons.js", "brew/assets.js", "brew/kit.js", "brew/view.js", "clues/data.js", "clues/kit.js", "clues/view.js", "quacks/data.js", "quacks/view.js", "letter/view.js", "masq/art.js", "masq/view.js", "cheaty/view.js", "mystery/view.js", "logo.js", "mjtiles.js", "mjx.js", "bingofx.js", "rules.js", "hall/avatars.js", "hall/photo.js", "hall/view.js", "abraca/assets.js", "abraca/parts.js", "abraca/show.js", "abraca/fx.js", "abraca/view.js", "app.js", "pk/view.js", "pk/fx.js", "bar/view.js", "bar/fx.js", "bidui.js", "modernart/view.js", "table/kit.js", "fs/icons.js", "fs/art.js", "fs/board.js", "fs/view.js", "evolution/view.js", "island/view.js", "pandemic/view.js", "splendor/view.js", "azulx/view.js", "flow.js"])
+_index = bundle("index.html", common + ["endgame.js", "endgame-modes.js", "endgame-ui.js", "party.js", "cardgames.js", "mahjong.js", "tabletop.js", "island.js", "pandemic.js", "evolution.js", "fengsheng.js", "splendor.js", "azul.js", "modernart.js", "boss.js", "omen.js", "omen/parts.js", "omen/bot.js", "mystery/engine.js", "mystery/mode.js", "host.js", "icons.js", "brew/assets.js", "brew/kit.js", "brew/view.js", "clues/data.js", "clues/kit.js", "clues/view.js", "quacks/data.js", "quacks/view.js", "letter/view.js", "masq/art.js", "masq/view.js", "cheaty/view.js", "mystery/view.js", "logo.js", "mjtiles.js", "mjx.js", "bingofx.js", "rules.js", "hall/avatars.js", "hall/photo.js", "hall/view.js", "abraca/assets.js", "abraca/parts.js", "abraca/show.js", "abraca/fx.js", "abraca/view.js", "app.js", "pk/view.js", "pk/fx.js", "bar/view.js", "bar/fx.js", "bidui.js", "modernart/view.js", "table/kit.js", "fs/icons.js", "fs/art.js", "fs/board.js", "fs/view.js", "evolution/view.js", "island/view.js", "pandemic/view.js", "splendor/view.js", "azulx/view.js"] + OMEN_PACK + ["flow.js"])
 _hlv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "av", "covers", "fonts") if (SRC / "hall" / d).exists() for f in sorted((SRC / "hall" / d).iterdir()))).hexdigest()[:8]  # 主介面（首頁、房間、遊戲櫃、選頭像）：樣式限制在 html.hall-on 和 .hl 裡；covers/ 放遊戲封面（檔名＝遊戲代號），還沒有封面的遊戲先用圖示
 _index = _index.replace("</style>\n</head>", part("hall/hall.css") + "</style>\n</head>", 1).replace("@@HALL_V@@", _hlv).replace("@@HALL_COVERS@@", " ".join(sorted(f.stem for f in (SRC / "hall" / "covers").glob("*.webp") if not f.stem.endswith("-s"))) if (SRC / "hall" / "covers").exists() else "")
 _nxv = hashlib.sha1(b"".join(f.read_bytes() for f in sorted((SRC / "neon" / "img").iterdir()))).hexdigest()[:8]  # 遊戲中的共用外框與 32 款遊戲：樣式限制在 html.nx-on 和 .nx 裡；圖由 tools/neon_art.py 產生（按鈕和面板用主介面的 hall/img）
@@ -149,6 +152,7 @@ _isv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "fonts") for f in s
 _index = _index.replace("</style>\n</head>", part("island/island.css") + "</style>\n</head>", 1).replace("@@ISLAND_V@@", _isv)
 _pdv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "fonts") for f in sorted((SRC / "pandemic" / d).iterdir()))).hexdigest()[:8]  # 瘟疫危機：獨立樣式，限制在 .pdx 裡；圖片和字體同樣帶內容雜湊
 _index = _index.replace("</style>\n</head>", part("pandemic/pandemic.css") + "</style>\n</head>", 1).replace("@@PANDEMIC_V@@", _pdv)
+_index = _index.replace("</style>\n</head>", part("omen/omen.css") + "</style>\n</head>", 1)  # 異變探險：先沿用共用外框，自己的樣式限制在 .omx 裡（還沒有圖片）
 # 開場先載好的圖片和字體（src/flow.js）：網址要和畫面用的一字不差（含 ?v=），瀏覽器才會直接用載好的
 _assets = {}
 for _k, _subs, _v in (("clues", ("art", "fonts"), _clv), ("quacks", ("img", "fonts"), _qkv), ("splendor", ("img", "fonts"), _spv), ("letter", ("img", "fonts"), _ltv), ("fs", ("img", "fonts"), _fsv), ("mystery", ("img", "fonts"), _myv), ("cheaty", ("img", "fonts"), _cxv), ("masq", ("img",), _mqv), ("azulx", ("img", "fonts"), _azv), ("modernart", ("img", "fonts"), _mdv), ("evolution", ("img", "fonts"), _evv), ("island", ("img", "fonts"), _isv), ("pandemic", ("img", "fonts"), _pdv)):
