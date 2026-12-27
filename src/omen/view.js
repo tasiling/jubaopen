@@ -245,7 +245,7 @@
     Object.keys(s.goals).forEach(function (side) {
       h += '<div class="omx-goal' + (p && p.side === side ? " my" : "") + '"><small>' + esc(sideN(P, side)) + "的目標" + (p && p.side === side ? "（你這一方）" : "") + "</small><p>" + esc(s.goals[side]) + "</p>" + (s.buffs[side] ? "<p><i>加成：" + esc(s.buffs[side]) + "</i></p>" : "") + "</div>";
     });
-    var rules = s.parts.filter(function (x) { return ["hazard", "infect", "hidden", "monster", "supply", "curfew", "tide", "candle"].indexOf(x.part) >= 0 && x.rule; });
+    var rules = s.parts.filter(function (x) { return ["hazard", "infect", "hidden", "monster", "supply", "curfew", "tide", "candle", "spot"].indexOf(x.part) >= 0 && x.rule; });
     if (rules.length) h += '<div class="omx-goal"><small>特殊規則</small>' + rules.map(function (x) { return "<p>" + esc(x.rule) + "</p>"; }).join("") + "</div>";
     return full ? h : px('<div class="head">這一局的劇本</div><div class="omx-scn">' + h + "</div>", "omx-sc");
   }
@@ -263,6 +263,7 @@
       if (x.part === "hold") out.push({ n: n, v: x.n + "／" + x.rounds + " 輪", c: "" });
       if (x.part === "curfew") out.push({ n: n, v: x.left === 0 ? "這一輪結束就響" : "再 " + x.left + " 輪後響", c: x.left === 0 ? "bad" : "" });
       if (x.part === "candle" && x.lit[me()] !== undefined && mine(P) && mine(P).alive) out.push({ n: n, v: x.lit[me()] > 0 ? "你的還能撐 " + x.lit[me()] + " 輪" : "你的已經用完，每輪受 " + x.dmg + " 點傷", c: x.lit[me()] <= 1 ? "bad" : "" });
+      if (x.part === "spot" && x.at && P.P[x.at]) out.push({ n: n, v: "這一輪結束時照在 " + (x.at === me() ? "你" : whoCh(P, x.at)) + " 身上", c: x.at === me() ? "bad" : "" });
       if (x.part === "tide") out.push({ n: n, v: "現在在" + esc(PKG(P).zones[x.z]), c: "" });
       if (x.part === "collect" && x.dst) out.push({ n: n + (many && x.side ? "（" + esc(sideN(P, x.side)) + "）" : ""), v: "已交付 " + x.got + "／" + x.need, c: "" });
       if (x.part === "monster") out.push({ n: n, v: "還有 " + x.left + " 個", c: "" });

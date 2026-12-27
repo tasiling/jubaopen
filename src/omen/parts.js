@@ -556,6 +556,38 @@
     view: function (g, p) { return { sites: p.sites, start: p.start, dmg: p.dmg || 1, lit: _.clone(p.lit) }; },
   };
 
+  // ── 聚光燈：每一輪結束時照在守方的一個人身上，他要進行檢定；同一塊板塊上每有一位同伴多擲 1 顆骰子（最多 2 顆），公開的背叛者也在那裡就少擲 1 顆。
+  //    失敗受傷，通過的話下一次檢定多擲 1 顆。之後照到下一個人。stat、tn 檢定；kind、dmg 失敗的傷害；guard 守方（預設探險隊）；open 背叛者公開後會干擾
+  PARTS.spot = {
+    n: "聚光燈",
+    live: function (g, p) { return g.order.filter(function (id) { return _.inPlay(g, id) && g.P[id].alive && isSide(g, id, p.guard || "H"); }); },
+    setup: function (g, p) { var L = this.live(g, p); p.at = L.length ? L[_.ri(g, L.length)] : null; },
+    next: function (g, p) {
+      var L = this.live(g, p); if (!L.length) { p.at = null; return; }
+      var i = g.order.indexOf(p.at);
+      for (var k = 1; k <= g.order.length; k++) { var id = g.order[(i + k) % g.order.length]; if (L.indexOf(id) >= 0) { p.at = id; return; } }
+    },
+    round: function (g, p) {
+      var L = this.live(g, p), n = skin(g, p).n || this.n;
+      if (L.indexOf(p.at) < 0) this.next(g, p);
+      if (!p.at) return;
+      var id = p.at, P = g.P[id], mates = _.here(g, P.pos, id).filter(function (o) { return L.indexOf(o) >= 0; }).length;
+      var foe = p.open && g.scn.open && _.here(g, P.pos, id).some(function (o) { return g.P[o].alive && g.P[o].side === "T"; });
+      _.emit(g, { t: "part", id: p.id, pid: id, op: "spot" });
+      _.say(g, "「" + n + "」照在 " + _.nm(g, id) + " 身上" + (mates ? "，身邊有 " + mates + " 位同伴" : "") + (foe ? "，背叛者也在旁邊" : ""));
+      if (_.check(g, id, p.stat, Math.min(2, mates) - (foe ? 1 : 0), p.id) < p.tn) {
+        _.say(g, _.nm(g, id) + " 沒有撐住，受到 " + (p.dmg || 1) + " 點" + _.KIND_N[p.kind || "ment"] + "傷害"); _.autoDmg(g, id, p.kind || "ment", p.dmg || 1);
+      } else if (P.alive) { P.mods.push({ stat: "any", dice: 1, uses: 1 }); _.say(g, _.nm(g, id) + " 撐住了，下一次檢定多擲 1 顆骰子"); }
+      this.next(g, p);
+    },
+    done: function () { return false; },
+    rule: function (g, p) {
+      var n = skin(g, p).n || this.n;
+      return "「" + n + "」：每一輪結束時照在" + _.sideN(g, p.guard || "H") + "的一個人身上" + (p.at ? "（下一個是 " + _.nm(g, p.at) + "）" : "") + "，他要進行" + ck(g, p.stat, p.tn) + "，同一塊板塊上每有一位同伴多擲 1 顆骰子（最多 2 顆）。失敗受到 " + (p.dmg || 1) + " 點" + _.KIND_N[p.kind || "ment"] + "傷害；通過的話，下一次檢定多擲 1 顆骰子。之後照到下一個人。" + (p.open ? "公開的背叛者和他在同一塊板塊時，少擲 1 顆骰子。" : "");
+    },
+    view: function (g, p) { return { at: p.at, stat: p.stat, tn: p.tn, dmg: p.dmg || 1 }; },
+  };
+
   // ── 收視率：每一輪都會掉，掉到 0 這個零件所屬的那一方條件達成；做事失敗會讓它上升，也可以到指定地點自願受傷換收視率；公開的背叛者可以去把它壓低 ──
   PARTS.ratings = {
     n: "收視率",
