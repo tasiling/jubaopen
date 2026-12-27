@@ -33,9 +33,9 @@ out = pathlib.Path(args.out)
 # 有自己整頁畫面的遊戲：畫面程式和樣式各打包成 g/<名稱>.js，等待室選到那款才下載（app.js 的 packLoad）；首頁和其他遊戲不用等這些
 # 鍵是 src 底下的檔案或資料夾；規則引擎（mystery/engine.js 等）留在主程式，房主和測試都要用
 PACK_OF = {"brew": "brew", "clues": "clues", "quacks": "quacks", "letter": "letter", "masq": "masq", "cheaty": "cheaty", "abraca": "abraca", "table": "fs", "fs": "fs",
-           "pk": "pk", "bar": "bar", "mystery/view.js": "mystery", "mystery/mystery.css": "mystery", "modernart": "modernart", "evolution": "evolution", "island": "island", "pandemic": "pandemic", "splendor": "splendor", "azulx": "azulx"}
+           "pk": "pk", "bar": "bar", "mystery/view.js": "mystery", "mystery/mystery.css": "mystery", "modernart": "modernart", "evolution": "evolution", "island": "island", "heist/view.js": "heist", "heist/heist.css": "heist", "pandemic": "pandemic", "splendor": "splendor", "azulx": "azulx"}
 PACK_MODES = {**{m: ["pk"] for m in ("big2", "sevens", "fishing", "chinese", "holdem", "blackjack", "tenhalf")}, "dice": ["pk", "bar"], "liarbar": ["pk", "bar"], "brew": ["brew"], "clues13": ["clues"], "quacks": ["quacks"], "letter": ["splendor", "letter"], "masq": ["masq"], "cheaty": ["cheaty"], "abraca": ["abraca"], "fengsheng": ["fs"],
-              "mystery": ["mystery"], "mytrade": ["mystery"], "modernart": ["modernart"], "evolution": ["evolution"], "island": ["island"], "pandemic": ["pandemic"], "splendor": ["splendor"], "azul": ["azulx"]}  # 情書的玩家頭像用璀璨寶石的 MK_FACES
+              "mystery": ["mystery"], "mytrade": ["mystery"], "modernart": ["modernart"], "evolution": ["evolution"], "island": ["island"], "heist": ["heist"], "pandemic": ["pandemic"], "splendor": ["splendor"], "azul": ["azulx"]}  # 情書的玩家頭像用璀璨寶石的 MK_FACES
 
 
 def part(path):
@@ -115,7 +115,7 @@ def secure(html):
 
 
 # 遊戲規則（不碰畫面的部分）＋房主程式：玩家頁和伺服器用同一份
-RULES = ["net.js", "engine.js", "kwbuild.js", "endgame.js", "endgame-modes.js", "party.js", "cardgames.js", "mahjong.js", "tabletop.js", "island.js", "pandemic.js", "evolution.js", "fengsheng.js", "splendor.js", "azul.js", "modernart.js", "boss.js", "mystery/engine.js", "mystery/mode.js", "hall/avatars.js", "host.js"]
+RULES = ["net.js", "engine.js", "kwbuild.js", "endgame.js", "endgame-modes.js", "party.js", "cardgames.js", "mahjong.js", "tabletop.js", "island.js", "heist.js", "pandemic.js", "evolution.js", "fengsheng.js", "splendor.js", "azul.js", "modernart.js", "boss.js", "mystery/engine.js", "mystery/mode.js", "hall/avatars.js", "host.js"]
 
 
 def server_rules():
@@ -131,7 +131,7 @@ if args.server:
     (ROOT / "server" / "gen").mkdir(parents=True, exist_ok=True)
     (ROOT / "server" / "gen" / "rules.js").write_text(server_rules(), encoding="utf-8")
 
-_scripts = common + (["wsnet.js"] if args.server else []) + ["endgame.js", "endgame-modes.js", "endgame-ui.js", "party.js", "cardgames.js", "mahjong.js", "tabletop.js", "island.js", "pandemic.js", "evolution.js", "fengsheng.js", "splendor.js", "azul.js", "modernart.js", "boss.js", "mystery/engine.js", "mystery/mode.js", "host.js", "icons.js", "brew/assets.js", "brew/kit.js", "brew/view.js", "clues/data.js", "clues/kit.js", "clues/view.js", "quacks/data.js", "quacks/view.js", "letter/view.js", "masq/art.js", "masq/view.js", "cheaty/view.js", "mystery/view.js", "logo.js", "mjtiles.js", "mjx.js", "bingofx.js", "rules.js", "hall/avatars.js", "hall/photo.js", "hall/view.js", "abraca/assets.js", "abraca/parts.js", "abraca/show.js", "abraca/fx.js", "abraca/view.js", "app.js", "pk/view.js", "pk/fx.js", "bar/view.js", "bar/fx.js", "bidui.js", "modernart/view.js", "table/kit.js", "fs/icons.js", "fs/art.js", "fs/board.js", "fs/view.js", "evolution/view.js", "island/view.js", "pandemic/view.js", "splendor/view.js", "azulx/view.js", "flow.js"]
+_scripts = common + (["wsnet.js"] if args.server else []) + ["endgame.js", "endgame-modes.js", "endgame-ui.js", "party.js", "cardgames.js", "mahjong.js", "tabletop.js", "island.js", "heist.js", "pandemic.js", "evolution.js", "fengsheng.js", "splendor.js", "azul.js", "modernart.js", "boss.js", "mystery/engine.js", "mystery/mode.js", "host.js", "icons.js", "brew/assets.js", "brew/kit.js", "brew/view.js", "clues/data.js", "clues/kit.js", "clues/view.js", "quacks/data.js", "quacks/view.js", "letter/view.js", "masq/art.js", "masq/view.js", "cheaty/view.js", "mystery/view.js", "logo.js", "mjtiles.js", "mjx.js", "bingofx.js", "rules.js", "hall/avatars.js", "hall/photo.js", "hall/view.js", "abraca/assets.js", "abraca/parts.js", "abraca/show.js", "abraca/fx.js", "abraca/view.js", "app.js", "pk/view.js", "pk/fx.js", "bar/view.js", "bar/fx.js", "bidui.js", "modernart/view.js", "heist/view.js", "table/kit.js", "fs/icons.js", "fs/art.js", "fs/board.js", "fs/view.js", "evolution/view.js", "island/view.js", "pandemic/view.js", "splendor/view.js", "azulx/view.js", "flow.js"]
 _admin = common + ["logo.js", "dbrules.js", "admin.js"]
 
 
@@ -206,11 +206,13 @@ _evv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "fonts") for f in s
 _index = _index.replace("</style>\n</head>", part("evolution/evolution.css") + "</style>\n</head>", 1).replace("@@EVOLUTION_V@@", _evv)
 _isv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "fonts") for f in sorted((SRC / "island" / d).iterdir()))).hexdigest()[:8]  # 禁制之島：獨立樣式，限制在 .isx 裡；圖片和字體同樣帶內容雜湊
 _index = _index.replace("</style>\n</head>", part("island/island.css") + "</style>\n</head>", 1).replace("@@ISLAND_V@@", _isv)
+_hxv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "fonts") for f in sorted((SRC / "heist" / d).iterdir()))).hexdigest()[:8]  # 柯爾特快車：獨立樣式，限制在 .hsx 裡；圖片和字體同樣帶內容雜湊
+_index = _index.replace("</style>\n</head>", part("heist/heist.css") + "</style>\n</head>", 1).replace("@@HEIST_V@@", _hxv)
 _pdv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "fonts") for f in sorted((SRC / "pandemic" / d).iterdir()))).hexdigest()[:8]  # 瘟疫危機：獨立樣式，限制在 .pdx 裡；圖片和字體同樣帶內容雜湊
 _index = _index.replace("</style>\n</head>", part("pandemic/pandemic.css") + "</style>\n</head>", 1).replace("@@PANDEMIC_V@@", _pdv)
 # 開場先載好的圖片和字體（src/flow.js）：網址要和畫面用的一字不差（含 ?v=），瀏覽器才會直接用載好的
 _assets = {}
-for _k, _subs, _v in (("clues", ("art", "fonts"), _clv), ("quacks", ("img", "fonts"), _qkv), ("splendor", ("img", "fonts"), _spv), ("letter", ("img", "fonts"), _ltv), ("fs", ("img", "fonts"), _fsv), ("mystery", ("img", "fonts"), _myv), ("cheaty", ("img", "fonts"), _cxv), ("masq", ("img",), _mqv), ("azulx", ("img", "fonts"), _azv), ("modernart", ("img", "fonts"), _mdv), ("evolution", ("img", "fonts"), _evv), ("island", ("img", "fonts"), _isv), ("pandemic", ("img", "fonts"), _pdv)):
+for _k, _subs, _v in (("clues", ("art", "fonts"), _clv), ("quacks", ("img", "fonts"), _qkv), ("splendor", ("img", "fonts"), _spv), ("letter", ("img", "fonts"), _ltv), ("fs", ("img", "fonts"), _fsv), ("mystery", ("img", "fonts"), _myv), ("cheaty", ("img", "fonts"), _cxv), ("masq", ("img",), _mqv), ("azulx", ("img", "fonts"), _azv), ("modernart", ("img", "fonts"), _mdv), ("evolution", ("img", "fonts"), _evv), ("island", ("img", "fonts"), _isv), ("heist", ("img", "fonts"), _hxv), ("pandemic", ("img", "fonts"), _pdv)):
     _assets[_k] = [_k + "/" + _d + "/" + f.relative_to(SRC / _k / _d).as_posix() + "?v=" + _v for _d in _subs for f in sorted((SRC / _k / _d).rglob("*")) if f.is_file()]  # 含子資料夾（古堡庸醫有）
 _assets["modernart"] = [x for x in _assets["modernart"] if not re.search(r"/w\d-", x)]  # 現代藝術的 70 幅畫（w 開頭）不在開場載，出現在畫面上才載
 _assets["island"] = [x for x in _assets["island"] if not re.search(r"/([lu]-|h\d)", x)]  # 禁制之島的大圖（地塊詳情 l-、結果畫面的半身像 u-、h）不在開場載，用到才載
@@ -275,6 +277,7 @@ for d in ("img", "fonts"):  # 魔女的佳釀的圖片與字體
     shutil.copytree(SRC / "azulx" / d, out / "azulx" / d)  # 花磚物語
     shutil.copytree(SRC / "evolution" / d, out / "evolution" / d)  # 演化論
     shutil.copytree(SRC / "island" / d, out / "island" / d)  # 禁制之島
+    shutil.copytree(SRC / "heist" / d, out / "heist" / d)  # 柯爾特快車
     shutil.copytree(SRC / "pandemic" / d, out / "pandemic" / d)  # 瘟疫危機
 for d in ("img", "av", "covers", "fonts"):  # 主介面、玩家頭像、遊戲封面
     if (SRC / "hall" / d).exists():
