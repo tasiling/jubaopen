@@ -24,6 +24,7 @@ ap.add_argument("--intro", action="store_true", help="測試用：測試站也�
 ap.add_argument("--lrclib-base", default="", help="測試用：替換歌詞庫網址")
 ap.add_argument("--kwidx", default="", help="測試用：關鍵字歌詞索引的資料夾")
 ap.add_argument("--server", action="store_true", help="裁判在 Cloudflare 伺服器上執行的版本（server/）：玩家頁改連伺服器，並產生 server/gen/rules.js")
+ap.add_argument("--keep-rules", action="store_true", help="測試用：伺服器版的玩家頁照舊帶著遊戲規則和裁判程式（和瘦身後的版本比對用，不能拿來發布）")
 ap.add_argument("--out", default=str(DIST))
 args = ap.parse_args()
 out = pathlib.Path(args.out)
@@ -69,9 +70,12 @@ def scope(css, root):
     return "\n".join(out) + "\n"
 
 
+SLIM = {}  # 伺服器版：瘦身後的規則檔（檔名 → 內容），由下面的 slim() 填
+
+
 def bundle(page, scripts):
     html = (SRC / page).read_text(encoding="utf-8")
-    js = "\n;\n".join(part(s) for s in scripts)
+    js = "\n;\n".join(SLIM[s] if s in SLIM else part(s) for s in scripts)
     js = re.sub(r"</(script)", r"<\\/\1", js, flags=re.I)
     assert html.count("/*@@SCRIPTS*/") == 1, page
     icons = hashlib.sha1(b"".join((SRC / f).read_bytes() for f in ("og.jpg", "icon-64.png", "icon-180.png"))).hexdigest()[:8]  # 圖換了網址就跟著變，聊天室才會重新抓縮圖
@@ -127,7 +131,42 @@ if args.server:
     (ROOT / "server" / "gen").mkdir(parents=True, exist_ok=True)
     (ROOT / "server" / "gen" / "rules.js").write_text(server_rules(), encoding="utf-8")
 
-_index = bundle("index.html", common + (["wsnet.js"] if args.server else []) + ["endgame.js", "endgame-modes.js", "endgame-ui.js", "party.js", "cardgames.js", "mahjong.js", "tabletop.js", "island.js", "pandemic.js", "evolution.js", "fengsheng.js", "splendor.js", "azul.js", "modernart.js", "boss.js", "mystery/engine.js", "mystery/mode.js", "host.js", "icons.js", "brew/assets.js", "brew/kit.js", "brew/view.js", "clues/data.js", "clues/kit.js", "clues/view.js", "quacks/data.js", "quacks/view.js", "letter/view.js", "masq/art.js", "masq/view.js", "cheaty/view.js", "mystery/view.js", "logo.js", "mjtiles.js", "mjx.js", "bingofx.js", "rules.js", "hall/avatars.js", "hall/photo.js", "hall/view.js", "abraca/assets.js", "abraca/parts.js", "abraca/show.js", "abraca/fx.js", "abraca/view.js", "app.js", "pk/view.js", "pk/fx.js", "bar/view.js", "bar/fx.js", "bidui.js", "modernart/view.js", "table/kit.js", "fs/icons.js", "fs/art.js", "fs/board.js", "fs/view.js", "evolution/view.js", "island/view.js", "pandemic/view.js", "splendor/view.js", "azulx/view.js", "flow.js"])
+_scripts = common + (["wsnet.js"] if args.server else []) + ["endgame.js", "endgame-modes.js", "endgame-ui.js", "party.js", "cardgames.js", "mahjong.js", "tabletop.js", "island.js", "pandemic.js", "evolution.js", "fengsheng.js", "splendor.js", "azul.js", "modernart.js", "boss.js", "mystery/engine.js", "mystery/mode.js", "host.js", "icons.js", "brew/assets.js", "brew/kit.js", "brew/view.js", "clues/data.js", "clues/kit.js", "clues/view.js", "quacks/data.js", "quacks/view.js", "letter/view.js", "masq/art.js", "masq/view.js", "cheaty/view.js", "mystery/view.js", "logo.js", "mjtiles.js", "mjx.js", "bingofx.js", "rules.js", "hall/avatars.js", "hall/photo.js", "hall/view.js", "abraca/assets.js", "abraca/parts.js", "abraca/show.js", "abraca/fx.js", "abraca/view.js", "app.js", "pk/view.js", "pk/fx.js", "bar/view.js", "bar/fx.js", "bidui.js", "modernart/view.js", "table/kit.js", "fs/icons.js", "fs/art.js", "fs/board.js", "fs/view.js", "evolution/view.js", "island/view.js", "pandemic/view.js", "splendor/view.js", "azulx/view.js", "flow.js"]
+_admin = common + ["logo.js", "dbrules.js", "admin.js"]
+
+
+def slim():
+    """伺服器版的玩家頁不帶遊戲規則和裁判程式：裁判在伺服器上（server/gen/rules.js 是完整的一份），網頁只留畫面真的用到的小工具
+    （牌型判斷、麻將聽牌提示、卡片名稱表、在手機上比對歌聲和幫忙查歌的部分）。別人把網頁存下來，拿不到能運作的遊戲。
+    做法在 tools/shake.mjs：自動看畫面程式用到什麼，新增遊戲不用另外設定。網頁需要的東西如果被拿掉，瀏覽器測試會出錯。"""
+    import subprocess, tempfile
+    whole = {"net.js", "kwbuild.js", "endgame.js", "endgame-modes.js", "hall/avatars.js"}  # 這幾個不是規則，整份留著
+    targets = [f for f in RULES if f not in whole]
+    users = [f for f in dict.fromkeys(_scripts + _admin + ["index.html", "admin.html"]) if f not in targets]
+    tmp = tempfile.mkdtemp(prefix="mkslim")
+    try:
+        r = subprocess.run(["node", str(ROOT / "tools" / "shake.mjs"), str(SRC), tmp, ",".join(targets), ",".join(users), "--drop=Room={ modes: {} }", "--only=MKHost:loadBank+searchArtistsAM"], capture_output=True, text=True)
+    except FileNotFoundError:
+        raise SystemExit("build.py --server 需要 node（用來把規則從玩家頁拿掉）")
+    if r.returncode:
+        raise SystemExit("把規則從玩家頁拿掉時出錯（tools/shake.mjs）。少了套件的話先執行：npm ci --prefix server\n" + r.stderr[-2000:])
+    print(r.stdout.strip())
+    for f in targets:
+        SLIM[f] = (pathlib.Path(tmp) / f).read_text(encoding="utf-8")
+    shutil.rmtree(tmp)
+
+
+def slim_check(texts):
+    """發布前再檢查一次：玩家頁裡不能出現任何一款遊戲的規則或裁判的主程式。出現就停止建置，正式網站會留在上一版"""
+    bad = [k for k, pat in (("遊戲規則（Room.modes.xxx 裡有函式）", r"Room\.modes\.\w+ = [^;]{0,400}?function"), ("遊戲引擎（class Room）", r"\bclass Room\b"), ("裁判程式（MKHost 的主要部分）", r"MKHost\.prototype\.(handle|onActions|flush|makeRoom|init)\b"), ("案件引擎（MK_PME）", r"MK_PME\s*="))
+           if any(re.search(pat, t) for t in texts)]
+    if bad:
+        raise SystemExit("玩家頁裡還有不該出現的程式：" + "、".join(bad) + "（看 tools/shake.mjs 和 build.py 的 slim()）")
+
+
+if args.server and not args.keep_rules:
+    slim()
+_index = bundle("index.html", _scripts)
 _hlv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "av", "covers", "fonts") if (SRC / "hall" / d).exists() for f in sorted((SRC / "hall" / d).iterdir()))).hexdigest()[:8]  # 主介面（首頁、房間、遊戲櫃、選頭像）：樣式限制在 html.hall-on 和 .hl 裡；covers/ 放遊戲封面（檔名＝遊戲代號），還沒有封面的遊戲先用圖示
 _index = _index.replace("</style>\n</head>", part("hall/hall.css") + "</style>\n</head>", 1).replace("@@HALL_V@@", _hlv).replace("@@HALL_COVERS@@", " ".join(sorted(f.stem for f in (SRC / "hall" / "covers").glob("*.webp") if not f.stem.endswith("-s"))) if (SRC / "hall" / "covers").exists() else "")
 _nxv = hashlib.sha1(b"".join(f.read_bytes() for f in sorted((SRC / "neon" / "img").iterdir()))).hexdigest()[:8]  # 遊戲中的共用外框與 32 款遊戲：樣式限制在 html.nx-on 和 .nx 裡；圖由 tools/neon_art.py 產生（按鈕和面板用主介面的 hall/img）
@@ -194,7 +233,9 @@ _index = _index.replace("</head>", "<script>window.MK_PACKS=" + json.dumps({m: [
 _ver = hashlib.sha1(_index.encode("utf-8")).hexdigest()[:10]
 (out / "index.html").write_text(secure(_index.replace("</head>", '<script>window.MK_VERSION="' + _ver + '";</script>\n</head>', 1)), encoding="utf-8")
 (out / "version.txt").write_text(_ver)
-(out / "admin.html").write_text(secure(bundle("admin.html", common + ["logo.js", "dbrules.js", "admin.js"])), encoding="utf-8")
+(out / "admin.html").write_text(secure(bundle("admin.html", _admin)), encoding="utf-8")
+if SLIM:
+    slim_check([(out / "index.html").read_text(encoding="utf-8"), (out / "admin.html").read_text(encoding="utf-8")] + [f.read_text(encoding="utf-8") for f in (out / "g").glob("*.js")])
 
 cfg = {"firebaseUrl": args.url.rstrip("/"), "apiKey": args.key}
 if args.server:
