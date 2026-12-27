@@ -26,8 +26,12 @@ def load(n):
     return cv2.imread(str(FILES[n]), cv2.IMREAD_COLOR)
 
 
-def save(name, im, w=None, h=None, q=84):
+SKIP = {"u-black", "u-wood", "u-btn-arrow", "u-btn-arrow-on", "u-sign", "u-round", "u-stamp", "u-knot", "u-roundcard", "u-deck", "u-wait", "u-miss"}  # 畫面沒用到的不輸出
+
+
+def save(name, im, w=None, h=None, q=78):
     ih, iw = im.shape[:2]; s = min(1.0, (w / iw) if w else 1.0, (h / ih) if h else 1.0)
+    if name in SKIP: return max(1, round(iw * s)), max(1, round(ih * s))
     if s < 1: im = cv2.resize(im, (max(1, round(iw * s)), max(1, round(ih * s))), interpolation=cv2.INTER_AREA)
     mode = cv2.COLOR_BGRA2RGBA if im.shape[2] == 4 else cv2.COLOR_BGR2RGB
     Image.fromarray(cv2.cvtColor(im, mode)).save(OUT / (name + ".webp"), quality=q, method=4)
@@ -68,7 +72,7 @@ def pieces(rgba, n, rows=1):
 
 
 size = {}
-size["logo"] = save("u-logo", trim(key(load("07"))), w=900)
+size["logo"] = save("u-logo", trim(key(load("07"))), w=680)
 for name, p in zip(["u-wood", "u-paper", "u-yellow", "u-black"], pieces(key(load("08")), 4, rows=2)): size[name] = save(name, p, w=520)
 for name, p in zip(["u-poster", "u-ticket"], pieces(key(load("09")), 2)): size[name] = save(name, p, w=640, h=620)
 for name, p in zip(["u-btn-red", "u-btn-red-on", "u-btn-wood", "u-btn-wood-on", "u-btn-arrow", "u-btn-arrow-on"], pieces(key(load("10")), 6, rows=3)): size[name] = save(name, p, w=420)
@@ -76,9 +80,9 @@ badges = pieces(key(load("11")), 6, rows=2)
 for name, p in zip(["u-ribbon", "u-sign", "u-round", "u-burst", "u-stamp", "u-knot"], badges): size[name] = save(name, p, w=360)
 knot = badges[5]; kh, kw = knot.shape[:2]            # 繩結左邊那一段沒有結，裁下來當可以左右重複的麻繩
 size["u-rope"] = save("u-rope", knot[:, int(kw * 0.08):int(kw * 0.34)], h=40)
-size["u-desert"] = save("u-desert", load("12"), w=1200, q=70)
+size["u-desert"] = save("u-desert", load("12"), w=1120, q=56)
 cars = pieces(key(load("13")), 3)
-for name, p in zip(["u-car-bag", "u-car-coach", "u-car-loco"], cars): size[name] = save(name, p, h=300)
+for name, p in zip(["u-car-bag", "u-car-coach", "u-car-loco"], cars): size[name] = save(name, p, h=260)
 # 手機用的短車廂：把中間重複的那一段（行李車廂兩根欄杆柱的寬度、客車兩扇窗的寬度）拿掉再接起來，車廂才不會太長
 # 車身和車輪分開裁：車身照欄杆柱、窗柱的位置裁，車輪那一層改在兩組輪子中間的空檔裁，輪子才不會被切到
 def shorten(p, a0, a1, split):
@@ -90,11 +94,11 @@ def shorten(p, a0, a1, split):
 
 
 for name, p, a0, a1, split in (("u-car-bag-s", cars[0], 0.40, 0.64, 0.79), ("u-car-coach-s", cars[1], 0.31, 0.585, 0.80)):
-    size[name] = save(name, shorten(p, a0, a1, split), h=300)
-for name, p in zip(["u-card", "u-bullet", "u-roundcard"], pieces(key(load("14")), 3)): size[name] = save(name, p, w=420, h=560)
+    size[name] = save(name, shorten(p, a0, a1, split), h=260)
+for name, p in zip(["u-card", "u-bullet", "u-roundcard"], pieces(key(load("14")), 3)): size[name] = save(name, p, w=420, h=460)
 for name, p in zip(["u-t-std", "u-t-tunnel", "u-t-speed", "u-t-back", "u-deck", "u-hat", "u-wait", "u-miss"], pieces(key(load("15")), 8, rows=2)): size[name] = save(name, p, w=180)
 tex = load("16"); th, tw = tex.shape[:2]
-save("u-tex-paper", tex[:, :tw // 2], w=512, q=72); save("u-tex-wood", tex[:, tw // 2:], w=512, q=72)
+save("u-tex-paper", tex[:, :tw // 2], w=512, q=62); save("u-tex-wood", tex[:, tw // 2:], w=512, q=62)
 
 for k, v in size.items(): print("%-16s %4d x %d" % (k, v[0], v[1]))
 total = sum(f.stat().st_size for f in OUT.glob("*.webp"))

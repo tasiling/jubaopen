@@ -3,7 +3,7 @@
   美術包的檔名開頭是兩位數編號（01～28），順序見下面的表；--only 只重做指定編號的圖。
 輸出：full-<盜匪> 全身站姿（選盜匪、結果畫面用）；<盜匪>-<姿勢> 去背的動作圖（盜匪 owl、dandy、swallow、iron、mane、prof；姿勢 run、climb、rob、shoot、punch、call、hit、punched、miss）；
       law-walk、law-kick、law-shoot 警長；p-<盜匪>、p-law、p-anon 半身肖像；bg-coach、bg-roof、bg-cab、bg-engroof 場景；
-      i- 物件；a- 行動卡插圖；fx- 漫畫效果框；back 卡背；封面另外存到 src/hall/covers/heist(.webp|-s.webp)；av-0～av-7 玩家頭像。
+      i- 物件；a- 行動卡插圖；fx- 漫畫效果框；back 卡背；封面另外存到 src/hall/covers/heist(.webp|-s.webp)；玩家頭像另外存到 src/heist/av/（不會放上網站）。
 去背：白底的圖把接近純白（三色都 ≥ 244）、面積 120 以上的區塊全部變透明（含梯子、手臂圍起來的空隙）；人物身上的白是米色，不受影響。
       一張圖上有幾個人物是照外形自動分開的：大塊是人物，旁邊飛起來的帽子、動作線歸給最近的人物。
 需要 opencv-python、numpy、Pillow。"""
@@ -16,7 +16,7 @@ OUT = ROOT / "src" / "heist" / "img"
 WHO = ["owl", "dandy", "swallow", "iron", "mane", "prof"]
 ACT = ["run", "climb", "rob", "shoot", "punch", "call"]      # 行動圖：3 欄 2 列
 REACT = ["hit", "punched", "miss"]                            # 反應圖：3 欄 1 列
-SPRITE_H = 380   # 動作圖最高幾像素（原圖一格約 500）
+SPRITE_H = 340   # 動作圖最高幾像素（原圖一格約 500）
 
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 ap.add_argument("src"); ap.add_argument("--only", default=""); ap.add_argument("--sheet")
@@ -31,8 +31,12 @@ def want(n): return n in FILES and (not ONLY or n in ONLY)
 def load(n): return cv2.imread(str(FILES[n]), cv2.IMREAD_COLOR)
 
 
-def save(name, im, w=None, h=None, q=82):
+SKIP = {"fx-puff", "fx-stars", "p-law", "p-anon"}  # 畫面沒用到的不輸出（玩家進遊戲時整個資料夾都會先載入，多一張就多等一下）
+
+
+def save(name, im, w=None, h=None, q=76):
     """im 是 BGR 或 BGRA；w、h 是輸出的最大寬、高（只縮不放）"""
+    if name in SKIP: return
     ih, iw = im.shape[:2]; s = min(1.0, (w / iw) if w else 1.0, (h / ih) if h else 1.0)
     if s < 1: im = cv2.resize(im, (max(1, round(iw * s)), max(1, round(ih * s))), interpolation=cv2.INTER_AREA)
     mode = cv2.COLOR_BGRA2RGBA if im.shape[2] == 4 else cv2.COLOR_BGR2RGB
@@ -129,9 +133,9 @@ def picture(im, inset=7):
 for i, who in enumerate(WHO):
     a, r = "%02d" % (2 + i * 2), "%02d" % (3 + i * 2)
     if want(a):
-        for pose, fig in zip(ACT, figures(alpha(load(a)), 6, rows=2)): save(who + "-" + pose, fig, h=SPRITE_H, q=76)
+        for pose, fig in zip(ACT, figures(alpha(load(a)), 6, rows=2)): save(who + "-" + pose, fig, h=SPRITE_H, q=60)
     if want(r):
-        for pose, fig in zip(REACT, figures(alpha(load(r)), 3)): save(who + "-" + pose, fig, h=SPRITE_H, q=76)
+        for pose, fig in zip(REACT, figures(alpha(load(r)), 3)): save(who + "-" + pose, fig, h=SPRITE_H, q=60)
 if want("01"):  # 定裝圖：六位站姿互相碰在一起，從每兩位之間人物最少的那一直行切開
     L = alpha(load("01")); lw = L.shape[1]; col = (L[:, :, 3] > 16).sum(axis=0); cuts = [0]
     for k in range(1, 6): c = round(lw * k / 6); cuts.append(c - 45 + int(np.argmin(col[c - 45:c + 45])))
@@ -140,27 +144,27 @@ if want("01"):  # 定裝圖：六位站姿互相碰在一起，從每兩位之�
         one = L[:, x0:x1].copy(); k, lab, st, _ = cv2.connectedComponentsWithStats((one[:, :, 3] > 16).astype(np.uint8), connectivity=8); big = max(range(1, k), key=lambda i: st[i, 4])
         for i in range(1, k):  # 切線上被切進來的隔壁人物的一小塊（衣角、槍管）拿掉
             if i != big and (st[i, 0] <= 8 or st[i, 0] + st[i, 2] >= one.shape[1] - 8) and st[i, 4] < st[big, 4] * 0.25: one[:, :, 3][lab == i] = 0
-        save("full-" + who, trim(one), h=520, q=80)
+        save("full-" + who, trim(one), h=460, q=74)
 if want("14"):
-    for pose, fig in zip(["walk", "kick", "shoot"], figures(alpha(load("14")), 3)): save("law-" + pose, fig, h=SPRITE_H, q=76)
+    for pose, fig in zip(["walk", "kick", "shoot"], figures(alpha(load("14")), 3)): save("law-" + pose, fig, h=SPRITE_H, q=60)
 if want("15"):
-    for name, cell in zip(["p-" + w for w in WHO] + ["p-law", "p-anon"], grid(load("15"), 4, 2)): save(name, cell, w=280)
+    for name, cell in zip(["p-" + w for w in WHO] + ["p-law", "p-anon"], grid(load("15"), 4, 2)): save(name, cell, w=200)
 for n, name in (("16", "bg-coach"), ("17", "bg-roof"), ("18", "bg-cab"), ("19", "bg-engroof")):
-    if want(n): save(name, picture(load(n)), w=960, q=72)
+    if want(n): save(name, picture(load(n)), w=840, q=56)
 # 編號 20～22 的火車側視圖沒有用到：火車現場改用介面美術包裡看得到內部的車廂（tools/heist_ui.py 的 u-car-*）
 if want("23"):
-    for name, fig in zip(["i-purse", "i-gem", "i-case", "i-bullet", "i-star", "i-medal"], figures(alpha(load("23")), 6, rows=2)): save(name, fig, w=200)
+    for name, fig in zip(["i-purse", "i-gem", "i-case", "i-bullet", "i-star", "i-medal"], figures(alpha(load("23")), 6, rows=2)): save(name, fig, w=128)
 if want("24"):
-    for name, cell in zip(["a-move", "a-floor", "a-rob", "a-shoot", "a-punch", "a-law"], grid(load("24"), 3, 2, inset=10)): save(name, cell, w=300)
-if want("25"): save("back", load("25"), w=360)
+    for name, cell in zip(["a-move", "a-floor", "a-rob", "a-shoot", "a-punch", "a-law"], grid(load("24"), 3, 2, inset=10)): save(name, cell, w=240)
+if want("25"): save("back", load("25"), w=280, q=72)
 if want("26"):
-    for name, fig in zip(["fx-burst", "fx-puff", "fx-talk", "fx-speed", "fx-dust", "fx-stars"], cells(alpha(load("26")), 3, 2)): save(name, fig, w=420)
+    for name, fig in zip(["fx-burst", "fx-puff", "fx-talk", "fx-speed", "fx-dust", "fx-stars"], cells(alpha(load("26")), 3, 2)): save(name, fig, w=360, q=72)
 if want("27"):  # 主介面的封面（和其他遊戲一樣不放字）：大圖給「現在要玩」，小圖給遊戲櫃的卡片
     from PIL import Image
     cv = load("27"); H, W = cv.shape[:2]; cw = int(W * .953); ch = cw * 2 // 3; x0 = (W - cw) // 2; pic = Image.fromarray(cv2.cvtColor(cv[H - ch:H, x0:x0 + cw], cv2.COLOR_BGR2RGB))
     for name, size in (("heist", (750, 500)), ("heist-s", (456, 304))): pic.resize(size, Image.LANCZOS).save(ROOT / "src" / "hall" / "covers" / (name + ".webp"), quality=80, method=4); print("  封面", name, size)
 if want("28"):
-    for j, cell in enumerate(grid(load("28"), 4, 2, inset=7)): save("av-%d" % j, cell, w=240)
+    for j, cell in enumerate(grid(load("28"), 4, 2, inset=7)): (ROOT / "src" / "heist" / "av").mkdir(exist_ok=True); Image.fromarray(cv2.cvtColor(cv2.resize(cell, (240, 240), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2RGB)).save(ROOT / "src" / "heist" / "av" / ("av-%d.webp" % j), quality=86, method=4)  # 頭像的原圖不放進 img/（遊戲裡用不到），tools/hall_av.py 從這裡做成主介面的頭像
 
 size = sum(f.stat().st_size for f in OUT.glob("*.webp"))
 print("做好 %d 張，資料夾共 %d 張、%.2f MB" % (len(made), len(list(OUT.glob("*.webp"))), size / 1e6))
