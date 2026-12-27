@@ -99,6 +99,11 @@ RULES=/tmp/rules/node_modules/targaryen bun test/fakefb.js 8800 /tmp/mk2dist &  
 - 查歌詞由房裡的裝置輪流幫忙（`server/room.js` 的 `lyrics`、`src/wsnet.js` 的 `find`）：歌詞庫照 IP 限制次數，雲端主機的 IP 是很多網站共用的，很容易被擋；Cloudflare 免費方案每次執行也最多對外查 50 次。裝置連不上才由伺服器自己查，伺服器也查不到就再找一台裝置。只請連線時報上 `ly: 2` 的網頁。
 - 曲庫管理員：把 Firebase 的使用者 UID 填進 `server/wrangler.jsonc` 的 `ADMIN_UID`。
 - 部署：Cloudflare 連接 GitHub，根目錄 `server`，部署指令 `npx wrangler deploy`（會自己執行 build.py）。
+- **玩家頁不帶遊戲規則和裁判程式**（`build.py` 的 `slim()`、`tools/shake.mjs`）：規則檔（`build.py` 的 `RULES`）在伺服器上有完整的一份（`server/gen/rules.js`）；網頁那一份在建置時自動瘦身，只留畫面程式真的用到的小工具（牌型判斷 `MK_CARDS`、麻將聽牌 `MK_MJE`、卡片名稱表 `MK_TT`、在手機上比對歌聲、幫忙查歌的部分）。別人把網頁存下來，拿不到能運作的遊戲。
+  - 怎麼判斷：工具讀所有會放進網頁的畫面程式，看它們提到哪些名字，再從那些名字一路往下找；沒人用到的整塊拿掉，`Room.modes.xxx = {…}` 一律拿掉，註解也拿掉。新增遊戲或改畫面不用另外設定。
+  - 寫畫面時的規矩：**畫面程式不要直接呼叫 `Room.modes.xxx` 裡的函式**（伺服器版的網頁上沒有）。要顯示的資料放進 `view()` 傳回的畫面資料，或從 `window.MK_xxx` 這種小工具拿；只是讀一筆資料（例如 `Room.modes.mystery.chances`）可以，工具會只留那筆資料。
+  - 保險：建置完會再檢查一次（`slim_check`），網頁裡出現任何規則或裁判主程式就停止建置，正式網站留在上一版。需要 `server/node_modules`（`npm ci --prefix server`）。
+  - 改了規則檔、打包方式或這支工具之後要跑 `BASE=http://localhost:8820 python3 test/server_allmodes.py`（50 款各開一局，檢查頁面錯誤）和各遊戲的 `test/e2e_*.py`。`--keep-rules` 可以建出沒瘦身的網頁來比對，不能拿來發布。
 
 ```
 npm i --prefix /tmp/mf miniflare@4.20260730.0 esbuild ws opencc-js@1.0.5   # 本機的 Cloudflare 執行環境，不放進專案

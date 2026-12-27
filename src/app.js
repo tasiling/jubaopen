@@ -2986,7 +2986,7 @@
   };
   window.MK_UI = {
     N: N, esc: esc, GI: GI, timerBar: timerBar, vol: function () { return volControl() + (soundHelp ? soundHelpBox() : ""); }, toast: function (t) { toast(t); }, render: function () { render(); },
-    S: function () { return S; }, post: function (o) { send(o); }, inRoom: function () { return !!(session && S); }, send: function (a, d) { var o = { t: "act", a: a }; for (var k in d || {}) o[k] = d[k]; send(o); },
+    S: function () { return S; }, modes: function () { return Object.keys(MODES); }, post: function (o) { send(o); }, inRoom: function () { return !!(session && S); }, send: function (a, d) { var o = { t: "act", a: a }; for (var k in d || {}) o[k] = d[k]; send(o); },
     // 整頁版面共用的零件：遊戲廳標誌、音量面板、目前打開了哪些面板
     NX: { px: px, acts: acts, face: face, img: NXI }, // 共用外框的零件（bidui.js 用）
     packOk: packOk, paceSeg: paceSeg, now: function () { return fb.now(); }, volPct: function () { return Math.round(vol * 100); }, logoMini: logoMini, volControl: volControl, soundHelpBox: soundHelpBox,

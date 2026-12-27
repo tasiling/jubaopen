@@ -27,7 +27,7 @@ def tap(d,cond,wait=4):
     return False
 with sync_playwright() as pw:
     br=pw.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"]); ps=[br.new_context(viewport={"width":390,"height":844}).new_page() for _ in range(2)]
-    d=drv(); d.get(B); time.sleep(1); modes=ONLY or js(d,"return Object.keys(Room.modes).concat(['kill','relay','guess'])"); good=[]; bad=[]
+    d=drv(); d.get(B); time.sleep(1); modes=ONLY or js(d,"return MK_UI.modes()"); good=[]; bad=[]
     for m in modes:
         try:
             for p in ps: p.goto(B); p.evaluate("localStorage.removeItem('mk2_session');localStorage.removeItem('mk_left')")
