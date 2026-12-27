@@ -509,6 +509,53 @@
     view: function (g, p) { return { n: p.n, max: p.max, sites: p.sites }; },
   };
 
+  // ── 燭火：守方每個人各有一支，每一輪結束短一截；燒完之後每一輪結束都會受傷。到指定地點可以重新點亮；公開的背叛者通過檢定，可以吹熄同一塊板塊上一個人的燭火
+  //    start 可以燒幾輪、where／count 可以點亮的地點、kind／dmg 燒完之後每輪的傷害、guard 守方（預設探險隊）、open 背叛者公開後可以吹熄（stat、tn）
+  PARTS.candle = {
+    n: "燭火",
+    setup: function (g, p) { p.sites = pickTiles(g, p.where, p.count || 2); p.lit = {}; _.members(g, p.guard || "H").forEach(function (id) { p.lit[id] = p.start; }); },
+    left: function (p, id) { return p.lit[id] === undefined ? p.start : p.lit[id]; },
+    acts: function (g, p, pid, off) {
+      var P = g.P[pid], out = [], self = this; if (off || !P.alive || P.did[p.id]) return out;
+      if (isSide(g, pid, p.guard || "H")) { if (p.sites.indexOf(P.pos) >= 0 && this.left(p, pid) < p.start) out.push({ op: "light" }); }
+      else if (p.open && g.scn.open && P.side === "T") _.here(g, P.pos, pid).forEach(function (o) { if (g.P[o].alive && isSide(g, o, p.guard || "H") && self.left(p, o) > 0) out.push({ op: "snuff", t: o }); });
+      return out;
+    },
+    act: function (g, p, pid, d) {
+      var P = g.P[pid], n = skin(g, p).n || this.n; P.did[p.id] = 1;
+      if (d.op === "light") { p.lit[pid] = p.start; _.emit(g, { t: "part", id: p.id, pid: pid, op: "light" }); _.say(g, _.nm(g, pid) + " 重新點亮「" + n + "」（可以燒 " + p.start + " 輪）"); return; }
+      if (_.check(g, pid, p.stat, 0, p.id) < p.tn) { _.say(g, _.nm(g, pid) + " 沒能吹熄 " + _.nm(g, d.t) + " 的「" + n + "」"); return; }
+      p.lit[d.t] = 0; _.emit(g, { t: "part", id: p.id, pid: pid, op: "snuff", to: d.t }); _.say(g, _.nm(g, pid) + " 吹熄了 " + _.nm(g, d.t) + " 的「" + n + "」");
+    },
+    round: function (g, p) {
+      var self = this, n = skin(g, p).n || this.n;
+      _.living(g).forEach(function (id) {
+        if (!g.P[id].alive || !isSide(g, id, p.guard || "H")) return;
+        var k = self.left(p, id);
+        if (k > 0) { p.lit[id] = k - 1; if (k === 1) _.say(g, _.nm(g, id) + " 的「" + n + "」燒完了"); return; }
+        _.say(g, _.nm(g, id) + " 沒有「" + n + "」，受到 " + (p.dmg || 1) + " 點" + _.KIND_N[p.kind || "ment"] + "傷害");
+        _.autoDmg(g, id, p.kind || "ment", p.dmg || 1);
+      });
+    },
+    done: function () { return false; },
+    rule: function (g, p) {
+      var n = skin(g, p).n || this.n;
+      return "「" + n + "」：" + _.sideN(g, p.guard || "H") + "每個人各有一份，可以撐 " + p.start + " 輪，每一輪結束減 1。用完之後，每一輪結束受到 " + (p.dmg || 1) + " 點" + _.KIND_N[p.kind || "ment"] + "傷害。在" + names(g, p.sites) + "可以重新補滿（每人每回合限 1 次）。" + (p.open ? "公開的背叛者通過" + ck(g, p.stat, p.tn) + "，可以讓同一塊板塊上一個人的「" + n + "」直接用完。" : "");
+    },
+    hint: function (g, p, pid) {
+      var P = g.P[pid], self = this;
+      if (isSide(g, pid, p.guard || "H")) {
+        var k = this.left(p, pid); if (k > 2) return [];
+        var pa = _.paths(g, P.pos), best = null;
+        p.sites.forEach(function (u) { if (pa.dist[u] !== undefined && (best === null || pa.dist[u] < pa.dist[best])) best = u; });
+        return best === null ? [] : [{ u: best, w: k === 0 ? 13 : k === 1 ? 10 : 6, op: "light" }];
+      }
+      if (!(p.open && g.scn.open && P.side === "T")) return [];
+      return _.living(g).filter(function (o) { return o !== pid && g.P[o].alive && isSide(g, o, p.guard || "H") && self.left(p, o) > 0; }).map(function (o) { return { u: g.P[o].pos, w: 5, op: "snuff" }; });
+    },
+    view: function (g, p) { return { sites: p.sites, start: p.start, dmg: p.dmg || 1, lit: _.clone(p.lit) }; },
+  };
+
   // ── 收視率：每一輪都會掉，掉到 0 這個零件所屬的那一方條件達成；做事失敗會讓它上升，也可以到指定地點自願受傷換收視率；公開的背叛者可以去把它壓低 ──
   PARTS.ratings = {
     n: "收視率",

@@ -23,7 +23,7 @@
 
   // 有哪些主題：等待室要在主題包下載完之前就列得出來，所以另外寫一份（加主題時這裡也要加）
   OM.THEMES = [["tomb", "古墓"], ["school", "深夜校園"], ["onsen", "山區溫泉旅館"], ["park", "歇業的遊樂園"], ["deep", "深海研究站"], ["inn", "風雪夜的山中客棧"],
-    ["temple", "深山古寺"], ["realm", "仙俠秘境"], ["museum", "閉館後的博物館"], ["studio", "實境節目的攝影棚"]];
+    ["temple", "深山古寺"], ["realm", "仙俠秘境"], ["museum", "閉館後的博物館"], ["studio", "實境節目的攝影棚"], ["abbey", "中世紀修道院"]];
 
   // ── 主題包、劇本、文字的登記 ──
   OM.pack = function (id, pack) { pack.id = id; pack.text = pack.text || {}; OM.packs[id] = pack; OM.scn[id] = OM.scn[id] || []; return pack; };

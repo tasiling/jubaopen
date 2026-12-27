@@ -20,6 +20,8 @@ MEASURE = """() => { const bad = [], vis = e => { const r = e.getBoundingClientR
     if (e.matches('button') && e.getBoundingClientRect().height < 44) bad.push('按鈕太矮 ' + Math.round(e.getBoundingClientRect().height) + '：' + e.textContent.trim().slice(0, 12));
     if (e.matches('button, .omx-goal, .omx-feed > div') && e.scrollWidth > e.clientWidth + 2) bad.push('文字超出：' + e.textContent.trim().slice(0, 12)); });
   return bad; }"""
+# 這一局是不是結束了：結算前會先跳「本局結束」的過場（#mkFin），那幾秒畫面上還是舊的局面，但已經不能按
+ENDING = "!!document.querySelector('#mkFin.on') || MK_UI.S().status !== 'playing' || (MK_UI.S().party || {}).step === 'over'"
 # 電腦玩家的等待時間縮短
 FAST = "window.MK_TEST_ROOM(r => { if (r.timerKind === 'p_bot') { r.clearTimer(); r.setTimer(20, 'p_bot'); } return true; })"
 # 讓電腦替所有人走到轉折發生、而且輪到房主（沒有等著決定的事）
@@ -52,7 +54,7 @@ with sync_playwright() as pw:
     def tap(a, loc):  # 按一下。按的那一刻別人剛好讓這一局結束（跳出「本局結束」的過場）就算了；其他按不到的情況印出那個位置最上面是什麼、存一張截圖
         try: loc.click(timeout=6000)
         except Exception:
-            if a.evaluate("MK_UI.S().status !== 'playing' || (MK_UI.S().party || {}).step === 'over'"): return
+            if a.evaluate(ENDING): return
             a.screenshot(path=str(OUT / "卡住.png"))
             print("卡住：", a.evaluate("() => { const e = document.elementFromPoint(innerWidth / 2, innerHeight / 2); return { hit: e && e.tagName + '.' + e.className, scroll: [scrollX, scrollY, innerWidth, innerHeight], html: document.documentElement.className }; }"), flush=True)
             raise
@@ -65,7 +67,7 @@ with sync_playwright() as pw:
 
     if sec("lobby"):
         a = room("tomb", 2)
-        check(a.locator("[data-a=setOmenTheme]").count() == 10, "等待室列出十個主題")
+        check(a.locator("[data-a=setOmenTheme]").count() == 11, "等待室列出十一個主題")
         shot(a, "lobby-1設定")
         a.click("[data-a=setOmenPick]"); a.wait_for_timeout(300)
         check(a.locator("[data-a=setOmenScn]").count() == 51, "指定劇本：列出 50 個劇本和「隨機」")
@@ -91,6 +93,7 @@ with sync_playwright() as pw:
                 steps += 1
                 S = a.evaluate("({ st: MK_UI.S().status, P: MK_UI.S().party })"); p = S["P"]
                 if S["st"] != "playing" or not p or p["step"] == "over": break
+                if a.evaluate(ENDING): wait(a, "MK_UI.S().status === 'ended'", 20000); break
                 if a.locator(".omx-sheet [data-a='x.seen']").count():
                     if p.get("scn") and not seen_haunt:
                         seen_haunt = True; check("目標" in a.inner_text(".omx-sheet"), theme + "：轉折後顯示劇本和目標（" + p["scn"]["id"] + "）")
@@ -124,7 +127,7 @@ with sync_playwright() as pw:
 
     if sec("parts"):
         # 每種劇本零件挑一個劇本：指定劇本開局，電腦替所有人走到轉折後輪到房主，檢查畫面
-        WANT = [("tomb", "task"), ("tomb", "hidden"), ("onsen", "search"), ("onsen", "monster"), ("park", "hold"), ("park", "seal"), ("deep", "supply"), ("inn", "vigil"), ("temple", "curfew"), ("realm", "tide"), ("museum", "alarm"), ("studio", "ratings"), ("tomb", "escape"), ("school", "infect")]
+        WANT = [("tomb", "task"), ("tomb", "hidden"), ("onsen", "search"), ("onsen", "monster"), ("park", "hold"), ("park", "seal"), ("deep", "supply"), ("inn", "vigil"), ("temple", "curfew"), ("realm", "tide"), ("museum", "alarm"), ("studio", "ratings"), ("abbey", "candle"), ("tomb", "escape"), ("school", "infect")]
         for theme, part in WANT:
             a = room(theme, 3)
             wait(a, f"MK_OMEN.packs['{theme}'] && (MK_OMEN.scn['{theme}'] || []).length === 50")
