@@ -96,6 +96,7 @@
 .hx-fx.burst img { width: 100%; height: auto; }
 .hx-word { position: absolute; left: 52%; top: 33%; transform: translate(-50%, -50%) rotate(-8deg) skewX(-8deg); font-weight: 900; font-size: 9.4cqw; line-height: 1; color: var(--red); -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; text-shadow: 3px 3px 0 var(--ink); white-space: nowrap; }
 .hx-word.w-move, .hx-word.w-law { top: 22%; left: 70%; color: var(--yel); }
+.hx-word.w-law { top: 15%; left: 47%; } /* 口哨聲放在吹口哨的盜匪嘴邊 */
 .hx-got { position: absolute; right: 6%; top: 7%; width: 27%; filter: drop-shadow(2px 2px 0 rgba(28, 20, 16, .9)); }
 .hx-got img { width: 100%; height: auto; }
 .hx-got .it { position: absolute; left: 22%; top: 12%; width: 56%; }

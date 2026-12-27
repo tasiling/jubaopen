@@ -68,7 +68,7 @@
     if (s.fx === "fx-speed" || s.fx === "fx-dust") h += img(s.fx, "hx-fx back");
     if (ev) h += '<i class="hx-shd a solo"></i>' + img("law-walk", "hx-sp a solo");
     else h += '<i class="hx-shd a' + (duo ? "" : " solo") + '"></i>' + img(a.who + "-" + s.a, "hx-sp a" + (duo ? "" : " solo"));
-    if (s.b === "law") h += '<i class="hx-shd b"></i>' + img(e.shot ? "law-shoot" : "law-kick", "hx-sp b flip");
+    if (s.b === "law") h += '<i class="hx-shd b"></i>' + img(e.shot ? "law-shoot" : "law-walk", "hx-sp b flip"); // 沒有人中槍時，警長只是走進這一節（踹門那張圖的門會立在車廂中間，看不懂，不用）
     else if (s.b && t) h += '<i class="hx-shd b"></i>' + img(t.who + "-" + s.b, "hx-sp b flip");
     else if (lawShot) h += '<i class="hx-shd b"></i>' + img("law-shoot", "hx-sp b flip") + '<span class="hx-fx burst law">' + img("fx-burst") + '</span><span class="hx-word w-shoot law">砰！</span>'; // 走進警長那一節：警長開槍
     if (s.fx === "fx-burst") h += '<span class="hx-fx burst">' + img("fx-burst") + "</span>";

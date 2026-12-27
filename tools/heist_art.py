@@ -31,7 +31,7 @@ def want(n): return n in FILES and (not ONLY or n in ONLY)
 def load(n): return cv2.imread(str(FILES[n]), cv2.IMREAD_COLOR)
 
 
-SKIP = {"fx-puff", "fx-stars", "p-law", "p-anon"}  # 畫面沒用到的不輸出（玩家進遊戲時整個資料夾都會先載入，多一張就多等一下）
+SKIP = {"fx-puff", "fx-stars", "p-law", "p-anon", "law-kick"}  # 畫面沒用到的不輸出（玩家進遊戲時整個資料夾都會先載入，多一張就多等一下）
 
 
 def save(name, im, w=None, h=None, q=76):
