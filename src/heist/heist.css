@@ -1,0 +1,207 @@
+/* 柯爾特快車：照介面設計稿做的西部漫畫介面。全部限制在 .hsx 裡，class 用 hx- 開頭
+   電腦和手機的分界（寬 1100、高 600）要和 view.js 的 phone() 一致
+   材質都用美術包的圖（img/u-*.webp）：整頁是木板底紋，分隔用麻繩，按鈕和選項是木牌，說明用舊紙和黃色旁白框；不要用純色塊代替
+   木牌、舊紙、旁白框用 border-image 拉長拉寬（四個角的鉚釘和破邊不會變形）
+   間隔：區塊之間 --g3、同一區裡 --g2；手機不能擠，空間不夠時先收掉次要資訊，不縮小文字（最小 13px） */
+.hsx { --ink: #1c1410; --cream: #f6e4b6; --red: #d5281f; --yel: #f8c81e; --g2: 10px; --g3: 18px; --img: url("img/u-tex-wood.webp");
+  font-family: "HX Sans", "Noto Sans CJK TC", "PingFang TC", "Microsoft JhengHei", sans-serif; color: var(--ink); font-size: 15px; line-height: 1.7; }
+.hsx *, .hsx *::before, .hsx *::after { box-sizing: border-box; }
+.hsx img { display: block; user-select: none; -webkit-user-drag: none; }
+.hsx button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hsx i, .hsx em { font-style: normal; }
+.hx-app { min-height: 100vh; min-height: 100dvh; padding: 0 0 32px; display: flex; flex-direction: column; gap: var(--g3); background: #3a2114 url("img/u-tex-wood.webp") 0 0 / 420px 420px; }
+
+/* ── 標題列 ── */
+.hx-top { display: flex; align-items: center; gap: 8px; padding: 10px 12px 0; }
+.hx-logo { height: auto; width: 46%; max-width: 200px; flex: 0 1 auto; min-width: 0; margin-right: auto; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .5)); }
+.hx-phase { display: none; }
+.hx-rnd { flex: none; display: grid; grid-template-columns: auto auto; align-items: baseline; justify-content: center; column-gap: 4px; padding: 3px 10px 4px; border: 3px solid var(--ink); border-radius: 12px; background: var(--cream); box-shadow: inset 0 0 0 2px #c9953f, 0 2px 0 rgba(0, 0, 0, .5); font-weight: 900; font-size: 15px; line-height: 1.2; white-space: nowrap; }
+.hx-rnd small { grid-column: 1 / -1; font-size: 13px; font-weight: 900; line-height: 1.3; letter-spacing: .08em; text-align: center; }
+.hx-rnd b { font-size: 24px; color: var(--red); -webkit-text-stroke: 1px var(--ink); paint-order: stroke fill; line-height: 1; }
+.hx-menu { flex: none; width: 96px; height: 46px; padding: 0 0 2px; border: 0; background: url("img/u-btn-wood.webp") 50% 50% / 100% 100% no-repeat; font-weight: 900; font-size: 18px; letter-spacing: .12em; line-height: 1; color: var(--ink); text-shadow: 0 0 2px var(--cream), 0 0 3px var(--cream), 1.5px 1.5px 0 var(--cream), -1.5px -1.5px 0 var(--cream), 1.5px -1.5px 0 var(--cream), -1.5px 1.5px 0 var(--cream), 0 2px 0 var(--cream), 0 -2px 0 var(--cream), 2px 0 0 var(--cream), -2px 0 0 var(--cream); filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .5)); }
+.hx-menu:active { background-image: url("img/u-btn-wood-on.webp"); }
+
+/* ── 分隔的麻繩和中間的標題牌 ── */
+.hx-sec { position: relative; display: flex; flex-direction: column; align-items: center; margin-bottom: 12px; }
+.hx-sec::before { content: ""; position: absolute; left: 0; right: 0; top: 11px; height: 16px; background: url("img/u-rope.webp") 0 50% / auto 16px repeat-x; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .45)); }
+.hx-plq { position: relative; display: inline-flex; align-items: center; gap: 8px; padding: 2px 8px 3px; border: 3px solid var(--ink); border-radius: 10px; background: var(--cream); box-shadow: inset 0 0 0 2px #c9953f, 0 3px 0 rgba(0, 0, 0, .5); }
+.hx-plq b { font-weight: 900; font-size: 20px; letter-spacing: .14em; margin-right: -.14em; line-height: 1.5; }
+.hx-star { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--yel); font-size: 15px; line-height: 1; box-shadow: 0 0 0 1.5px #c9953f; }
+.hx-sub { position: relative; margin-top: 8px; padding: 0 10px; color: var(--cream); font-size: 13px; font-weight: 700; line-height: 1.5; text-shadow: 0 1px 0 #000, 0 0 4px #000; }
+
+/* ── 火車現場：荒野全景當背景，鐵軌在圖上固定的位置，車輪要剛好壓在鐵軌上 ── */
+.hx-train { position: relative; padding: 9px 0; }
+.hx-train::before, .hx-train::after { content: ""; position: absolute; left: 0; right: 0; height: 16px; background: url("img/u-rope.webp") 0 50% / auto 16px repeat-x; z-index: 2; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .45)); }
+.hx-train::before { top: 0; } .hx-train::after { bottom: 0; }
+.hx-scene { container-type: inline-size; position: relative; background: #e9c46a url("img/u-desert.webp") 50% 100% / 100% auto no-repeat; border-top: 3px solid var(--ink); border-bottom: 3px solid var(--ink); --ch: clamp(50px, calc((100cqw - 16px) / var(--u)), 70px); }
+.hx-scroll { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.hx-scroll::-webkit-scrollbar { display: none; }
+.hx-line { display: flex; align-items: flex-end; width: max-content; min-width: 100%; justify-content: center; padding: 22px 8px 0; padding-bottom: 8.6cqw; } /* 全景圖的鐵軌上緣離圖的底邊是圖寬的 8.6% */
+.hx-car { position: relative; flex: none; width: calc(var(--ch) * var(--ar)); display: flex; flex-direction: column; margin-left: -1px; }
+.hx-body { position: relative; height: var(--ch); }
+.hx-cimg { width: 100%; height: 100%; }
+.hx-spot { display: flex; align-items: center; justify-content: center; gap: 2px; border: 0; background: none; padding: 0; min-width: 0; }
+.hx-spot.roof { min-height: 36px; align-items: flex-end; margin-bottom: calc(var(--ch) * -.09); position: relative; z-index: 1; padding: 0 4px 0; border-radius: 8px; }
+.hx-spot.in { position: absolute; left: 8%; right: 8%; top: 18%; bottom: 26%; border-radius: 6px; }
+.hx-car.k-loco .hx-spot.roof { width: 52%; }
+.hx-car.k-loco .hx-spot.in { left: 8%; right: 50%; top: 30%; }
+.hx-tks { display: flex; justify-content: center; }
+.hx-tks:empty, .hx-lts:empty { display: none; }
+.hx-tk { --s: 26px; position: relative; width: var(--s); height: var(--s); flex: none; border-radius: 50%; border: 2px solid var(--ink); background: var(--c, #fff); overflow: hidden; box-shadow: 0 0 0 2px var(--c, #fff), 0 0 0 3.5px var(--ink), 0 3px 0 3px rgba(0, 0, 0, .35); margin: 4px; }
+.hx-tk img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; }
+.hx-tk.me { box-shadow: 0 0 0 2.5px var(--yel), 0 0 0 4.5px var(--ink), 0 3px 0 4px rgba(0, 0, 0, .35); }
+.hx-tk.law { background: var(--cream); box-shadow: 0 0 0 2px var(--cream), 0 0 0 3.5px var(--ink); }
+.hx-tk.law img { object-fit: contain; padding: 2px; }
+.hx-tks.many .hx-tk { --s: 20px; margin: 4px -1px; }
+.hx-lts { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 3px; }
+.hx-lt { display: inline-flex; align-items: center; gap: 1px; padding: 1px 5px 1px 2px; border-radius: 10px; background: var(--cream); border: 1.5px solid var(--ink); line-height: 1; box-shadow: 0 1.5px 0 rgba(0, 0, 0, .4); }
+.hx-lt img { width: 15px; height: 15px; object-fit: contain; }
+.hx-lt b { font-size: 13px; font-weight: 900; }
+.hx-spot.roof .hx-lts { margin-bottom: 6px; }
+.hx-under { position: absolute; left: 0; right: 0; top: 100%; display: flex; flex-direction: column; align-items: center; gap: 2px; padding-top: 1.1cqw; }
+.hx-under .hx-lts { flex-wrap: nowrap; }
+/* 手機上車廂太多、一個畫面放不下時可以左右滑，右邊用箭頭提示 */
+.hx-scene.scroll::after { content: "›"; position: absolute; right: 0; top: 0; bottom: 0; width: 26px; display: grid; place-items: center; background: linear-gradient(90deg, rgba(28, 20, 16, 0), rgba(28, 20, 16, .55)); color: var(--yel); font-weight: 900; font-size: 26px; pointer-events: none; }
+.hx-cn { display: none; }
+.hx-spot.go { outline: 3px dashed var(--red); outline-offset: -2px; background-color: rgba(255, 226, 110, .92); animation: hxPulse 1.1s ease-in-out infinite; }
+.hx-spot.roof.go { min-height: 44px; }
+@keyframes hxPulse { 50% { background-color: rgba(255, 226, 110, .5); } }
+@media (prefers-reduced-motion: reduce) { .hx-spot.go { animation: none; } }
+
+/* ── 版面 ── */
+.hx-cols { display: flex; flex-direction: column; gap: var(--g3); }
+.hx-main, .hx-side { display: flex; flex-direction: column; gap: var(--g3); min-width: 0; }
+.hx-block { padding: 0 12px; }
+.hx-scenebox { padding: 0; }
+.hx-scenebox .hx-sec { margin: 0 12px 0; }
+
+/* ── 劫案現場 ── */
+.hx-pn { position: relative; border: 3px solid var(--ink); background: var(--ink); }
+.hx-pn.big { container-type: inline-size; padding: 13cqw 0 14px; background: none; border: 0; }
+.hx-art { position: relative; aspect-ratio: 960 / 590; background-size: cover; background-position: 50% 50%; overflow: hidden; }
+.hx-pn.big .hx-art { border-top: 3px solid var(--ink); border-bottom: 3px solid var(--ink); box-shadow: 0 0 0 2px var(--cream); }
+.hx-art.at-roof { background-size: 122%; background-position: 0 62%; } /* 車頂的圖放大，讓車頂鋪滿畫格下半，人物才站得住 */
+.hx-art.at-engroof { background-size: 118%; background-position: 30% 70%; }
+.hx-sp { position: absolute; bottom: 9%; height: 76%; width: auto; max-width: 54%; object-fit: contain; object-position: 50% 100%; }
+.hx-sp.a { left: 5%; }
+.hx-sp.a.solo { left: 50%; transform: translateX(-50%); max-width: 72%; }
+.hx-sp.b { right: 5%; height: 72%; }
+.hx-sp.flip { transform: scaleX(-1); }
+.hx-shd { position: absolute; bottom: 5.5%; height: 9%; width: 34%; border-radius: 50%; background: radial-gradient(closest-side, rgba(28, 20, 16, .6), rgba(28, 20, 16, 0)); }
+.hx-shd.a { left: 6%; } .hx-shd.a.solo { left: 33%; } .hx-shd.b { right: 6%; }
+.hx-fx { position: absolute; }
+.hx-fx.back { left: 8%; bottom: 9%; width: 46%; height: auto; }
+.hx-fx.burst { left: 52%; top: 33%; width: 30%; transform: translate(-50%, -50%) rotate(-8deg); filter: drop-shadow(3px 3px 0 rgba(28, 20, 16, .9)); }
+.hx-fx.burst img { width: 100%; height: auto; }
+.hx-word { position: absolute; left: 52%; top: 33%; transform: translate(-50%, -50%) rotate(-8deg) skewX(-8deg); font-weight: 900; font-size: 9.4cqw; line-height: 1; color: var(--red); -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; text-shadow: 3px 3px 0 var(--ink); white-space: nowrap; }
+.hx-word.w-move, .hx-word.w-law { top: 22%; left: 70%; color: var(--yel); }
+.hx-got { position: absolute; right: 6%; top: 7%; width: 27%; filter: drop-shadow(2px 2px 0 rgba(28, 20, 16, .9)); }
+.hx-got img { width: 100%; height: auto; }
+.hx-got .it { position: absolute; left: 22%; top: 12%; width: 56%; }
+.hx-tag { position: absolute; left: 6px; top: 0; width: 30cqw; max-width: 180px; z-index: 2; transform: rotate(-7deg); filter: drop-shadow(3px 3px 0 rgba(28, 20, 16, .85)); }
+.hx-tag img { width: 100%; height: auto; }
+.hx-tag > span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 3px; padding-top: 3%; white-space: nowrap; }
+.hx-tag b { font-weight: 900; font-size: min(7.6cqw, 44px); line-height: 1; color: var(--red); -webkit-text-stroke: 1.5px var(--ink); paint-order: stroke fill; }
+.hx-tag em { font-weight: 900; font-size: min(4.8cqw, 28px); line-height: 1; -webkit-text-stroke: .5px var(--ink); }
+.hx-tag.long { width: 38cqw; max-width: 220px; }
+.hx-tag.long em { font-size: min(4cqw, 22px); }
+.hx-cap { position: relative; z-index: 1; margin: -22px 10px 0; min-height: 54px; padding: 0 6px; border: solid transparent; border-width: 10px 12px; border-image: url("img/u-yellow.webp") 24 26 fill / 10px 12px stretch; font-weight: 700; font-size: 15px; line-height: 1.7; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .45)); }
+.hx-thumbs { display: flex; gap: 6px; padding: 0 12px 2px; margin-top: 4px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
+.hx-thumbs::-webkit-scrollbar { display: none; }
+.hx-thumbs:empty { display: none; }
+.hx-thumbs .hx-pn { flex: 0 0 calc((100% - 24px) / 5); border-width: 2.5px; box-shadow: 0 0 0 1.5px var(--cream), 0 3px 0 2px rgba(0, 0, 0, .4); scroll-snap-align: start; margin: 2px 0 4px; }
+.hx-thumbs .hx-pn:first-child { margin-left: 2px; }
+.hx-no { position: absolute; left: 0; top: 0; min-width: 20px; padding: 0 4px; background: var(--ink); color: var(--yel); font-weight: 900; font-size: 13px; line-height: 19px; text-align: center; }
+.hx-thumbs .hx-word { font-size: 15px; -webkit-text-stroke: 1px var(--ink); text-shadow: 1.5px 1.5px 0 var(--ink); }
+.hx-thumbs .hx-shd { display: none; }
+.hx-scenebox.asking .hx-thumbs { margin-top: 0; }
+
+/* ── 需要選擇：一張舊紙，選項是木牌 ── */
+.hx-ask { margin: 0 8px; padding: 0; border: solid transparent; border-width: 26px 28px 30px; border-image: url("img/u-paper.webp") 70 84 fill / 34px 40px stretch; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .45)); }
+.hx-askh { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-weight: 900; font-size: 20px; line-height: 1.4; letter-spacing: .04em; }
+.hx-askh img { width: 38px; height: auto; }
+.hx-hint { margin: 0 0 12px; font-weight: 700; }
+.hx-opts { display: flex; flex-direction: column; gap: 8px; }
+.hx-opt { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 2px; text-align: left; border: solid transparent; border-width: 12px 26px; border-image: url("img/u-btn-wood.webp") 46 62 fill / 14px 22px stretch; background: none; }
+.hx-opt:active { border-image-source: url("img/u-btn-wood-on.webp"); }
+.hx-opt .hx-tk { --s: 32px; }
+.hx-opt span { text-shadow: 0 0 2px var(--cream), 0 0 3px var(--cream), 1.5px 1.5px 0 var(--cream), -1.5px -1.5px 0 var(--cream), 1.5px -1.5px 0 var(--cream), -1.5px 1.5px 0 var(--cream), 0 2px 0 var(--cream), 0 -2px 0 var(--cream), 2px 0 0 var(--cream), -2px 0 0 var(--cream); }
+.hx-opt span b { display: block; font-weight: 900; font-size: 16px; line-height: 1.35; }
+.hx-opt small { display: block; font-size: 13px; font-weight: 900; line-height: 1.4; }
+.hx-oi { width: 34px; height: 34px; object-fit: contain; }
+
+/* ── 通緝榜：懸賞單的圖當底，相片框裡放頭像，下面是名牌和數量 ── */
+.hx-wanted { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.hx-wanted.many { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.hx-wp { position: relative; aspect-ratio: 388 / 620; container-type: inline-size; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .45)); }
+.hx-wbg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hx-wi { position: absolute; left: 17.5%; top: 27.6%; width: 65%; height: 40.6%; overflow: hidden; background: var(--c); }
+.hx-wi img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; }
+.hx-wi em { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 2px; background: rgba(28, 20, 16, .82); color: var(--cream); font-size: 13px; font-weight: 700; line-height: 1.35; text-align: center; }
+.hx-wn { position: absolute; left: 8%; right: 8%; top: 71.6%; height: 13%; display: grid; place-items: center; background: #fbeecb; border: 1.5px solid var(--ink); border-radius: 3px; font-weight: 900; font-size: clamp(13px, 16cqw, 18px); line-height: 1; white-space: nowrap; overflow: hidden; }
+.hx-st { position: absolute; left: 6%; right: 6%; top: 85.6%; height: 11.4%; display: flex; align-items: center; justify-content: center; gap: 1px; background: #f6cf86; }
+.hx-st img { width: clamp(13px, 16cqw, 20px); height: clamp(13px, 16cqw, 20px); object-fit: contain; }
+.hx-st i { font-size: clamp(13px, 16cqw, 18px); font-weight: 900; line-height: 1; margin-right: 4px; }
+.hx-st i:last-child { margin-right: 0; }
+.hx-wp.me::after { content: ""; position: absolute; inset: -4px; border: 3px solid var(--yel); border-radius: 4px; box-shadow: 0 0 0 2px var(--ink), inset 0 0 0 1.5px var(--ink); pointer-events: none; }
+.hx-note { margin: 10px 0 0; color: var(--cream); font-size: 13px; line-height: 1.6; text-align: center; text-shadow: 0 1px 0 #000; }
+
+/* ── 接下來出手：疊開的牌背，下面是出牌的人 ── */
+.hx-qr { display: flex; justify-content: center; padding: 6px 0 0 16px; }
+.hx-qc { position: relative; flex: 0 1 21%; max-width: 110px; margin-left: -16px; padding-bottom: 22px; }
+.hx-qc:nth-child(1) { transform: rotate(-9deg) translateY(6px); } .hx-qc:nth-child(2) { transform: rotate(-4deg); } .hx-qc:nth-child(4) { transform: rotate(4deg); } .hx-qc:nth-child(5) { transform: rotate(9deg) translateY(6px); }
+.hx-qc > img { width: 100%; height: auto; border-radius: 7px; box-shadow: 0 0 0 2px var(--ink), 0 4px 0 2px rgba(0, 0, 0, .45); }
+.hx-qc .hx-tk { --s: 40px; position: absolute; left: 50%; bottom: 0; margin: 0 0 0 -20px; }
+
+/* ── 本回合路線：車票 ── */
+.hx-ticket { position: relative; display: flex; min-height: 132px; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .45)); }
+.hx-tbg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hx-stub { position: relative; flex: none; width: 21.4%; padding: 14px 0 14px 9%; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
+.hx-stub small { font-size: 13px; font-weight: 900; }
+.hx-stub b { font-weight: 900; font-size: 34px; color: var(--red); -webkit-text-stroke: 1px var(--ink); paint-order: stroke fill; line-height: 1.1; }
+.hx-tbody { position: relative; flex: 1; min-width: 0; padding: 20px 26px 22px 14px; }
+.hx-th { margin: 0 0 6px; font-weight: 900; font-size: 17px; letter-spacing: .1em; line-height: 1.3; }
+.hx-turns { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.hx-turn { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 2px; border: 2.5px solid transparent; border-radius: 8px; }
+.hx-turn img { width: 34px; height: 34px; object-fit: contain; }
+.hx-turn em { font-size: 13px; font-weight: 900; line-height: 1.2; }
+.hx-turn.sp { border-color: var(--red); background: rgba(255, 255, 255, .45); }
+.hx-turn + .hx-turn::before { content: "→"; position: absolute; left: -17px; top: 9px; font-weight: 900; font-size: 15px; line-height: 1; }
+.hx-ev { margin: 8px 0 0; font-size: 14px; font-weight: 700; line-height: 1.6; }
+.hx-ev b { display: inline-block; margin-right: 6px; padding: 0 6px; background: var(--red); color: #fff; font-size: 13px; }
+
+/* ── 電腦版：火車在上，下面左邊是劫案現場（大格在左、前面的畫格排在右邊一直排），右邊是通緝榜、接下來出手、車票 ── */
+.hx-app.dk { --g3: 20px; padding-bottom: 36px; }
+.hx-app.dk .hx-top { padding: 14px 32px 0; gap: 14px; }
+.hx-app.dk .hx-logo { width: auto; max-width: none; height: 68px; margin-right: 0; }
+.hx-app.dk .hx-phase { display: block; margin-right: auto; padding: 2px 16px 3px; background: var(--ink); color: var(--yel); font-weight: 900; font-size: 17px; letter-spacing: .2em; transform: skewX(-10deg); box-shadow: 0 0 0 2px #c9953f; }
+.hx-app.dk .hx-rnd { font-size: 18px; padding: 5px 18px 6px; } .hx-app.dk .hx-rnd b { font-size: 34px; } .hx-app.dk .hx-rnd small { display: none; }
+.hx-app.dk .hx-menu { width: 132px; height: 56px; font-size: 20px; }
+.hx-app.dk .hx-scene { --ch: clamp(70px, calc((100cqw - 80px) / var(--u)), 112px); background-size: 100% auto; background-position: 50% calc(100% + 3cqw); }
+.hx-app.dk .hx-line { padding-top: 26px; padding-bottom: 5.6cqw; } /* 全景圖往下推了圖寬的 3%，鐵軌離底邊剩 5.6% */
+.hx-app.dk .hx-train .hx-tk { --s: 40px; margin: 5px; }
+.hx-app.dk .hx-spot.roof { min-height: 56px; }
+.hx-app.dk .hx-tks.many .hx-tk { --s: 30px; margin: 5px -2px; }
+.hx-app.dk .hx-lt img { width: 20px; height: 20px; } .hx-app.dk .hx-lt b { font-size: 16px; }
+.hx-app.dk .hx-under { padding-top: 1cqw; flex-direction: row; justify-content: center; }
+.hx-app.dk .hx-cols { flex-direction: row; align-items: flex-start; gap: 28px; padding: 0 32px; max-width: 1500px; width: 100%; margin: 0 auto; }
+.hx-app.dk .hx-main { flex: 1 1 0; }
+.hx-app.dk .hx-side { flex: 0 0 430px; }
+.hx-app.dk .hx-block { padding: 0; }
+.hx-app.dk .hx-scenebox .hx-sec { margin: 0 0 14px; }
+.hx-app.dk .hx-stage { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 12px; align-items: start; }
+.hx-app.dk .hx-thumbs { padding-top: 64px !important; }
+.hx-app.dk .hx-pn.big .hx-art { border: 3px solid var(--ink); }
+.hx-app.dk .hx-pn.big { padding-top: 64px; }
+.hx-app.dk .hx-pn.big .hx-word { font-size: 8cqw; }
+.hx-app.dk .hx-cap { margin: -26px 18px 0; min-height: 64px; font-size: 18px; border-width: 12px 16px; border-image-width: 12px 14px; }
+.hx-app.dk .hx-thumbs { flex-direction: column; overflow: hidden; padding: 0; margin: 0; gap: 8px; }
+.hx-app.dk .hx-thumbs .hx-pn { flex: none; margin: 0; }
+.hx-app.dk .hx-thumbs .hx-pn:nth-child(n + 6) { display: none; }
+.hx-app.dk .hx-scenebox.asking .hx-stage { display: block; }
+.hx-app.dk .hx-scenebox.asking .hx-thumbs { flex-direction: row; padding-top: 0 !important; }
+.hx-app.dk .hx-scenebox.asking .hx-thumbs .hx-pn { flex: 0 0 calc((100% - 32px) / 5); }
+.hx-app.dk .hx-ask { margin: 0; padding: 4px 10px 10px; }
+.hx-app.dk .hx-opts { flex-direction: row; flex-wrap: wrap; }
+.hx-app.dk .hx-opt { flex: 1 1 140px; }
+.hx-app.dk .hx-qc .hx-tk { --s: 46px; margin-left: -23px; }

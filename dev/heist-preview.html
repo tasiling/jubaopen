@@ -1,0 +1,42 @@
+<!doctype html>
+<!-- 柯爾特快車行動階段的版面預覽：畫面用 src/heist/view.js 和 heist.css，局面是手寫的示範資料（規則引擎接上之前用）。網址加 ?s=ask 看需要選擇時的畫面，加 n=6 看六位玩家 -->
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>柯爾特快車：行動階段預覽</title><style>html,body{margin:0}</style><link rel="stylesheet" href="../src/heist/heist.css"></head>
+<body><div id="app"></div>
+<script>window.HX_BASE = "../src/";</script><script src="../src/heist/view.js"></script>
+<script>
+var ASK = /s=ask/.test(location.search);
+var PAGE = [
+  { n: 1, by: "p3", act: "floor", car: 2, roof: false, text: "小燕（妹妹）從車頂爬進第 3 節車廂。" },
+  { n: 2, by: "p2", act: "move", car: 2, roof: true, text: "鐵山（弟弟）在車頂往前跑了 2 節，到第 3 節車廂的車頂。" },
+  { n: 3, by: "p4", act: "rob", car: 0, roof: false, got: "purse", text: "紅鬃（電腦）在車尾搶到一個錢袋。" },
+  { n: 4, by: "p1", act: "floor", car: 1, roof: true, text: "夜鴞（你）爬上第 2 節車廂的車頂。" },
+  { n: 5, by: "p3", act: "punch", miss: true, car: 2, roof: false, text: "小燕（妹妹）想出拳，但第 3 節車廂內沒有其他盜匪，行動落空。" },
+  { n: 6, by: "p1", act: "shoot", target: "p2", car: 1, roof: true, text: "夜鴞（你）在車頂朝前方開槍，鐵山（弟弟）中彈，收到一張子彈卡。" },
+];
+var P = {
+  kind: "heist", step: "steal", round: 2, rounds: 5, me: "p1", marshal: 4,
+  roundCard: { turns: ["std", "tunnel", "std", "std"], event: "乘客反抗，車廂內的盜匪各收到一張子彈卡。" },
+  train: [
+    { k: "bag", inside: { purse: 1 }, roof: {} }, { k: "coach", inside: { purse: 2, gem: 1 }, roof: {} }, { k: "coach", inside: { purse: 3 }, roof: { purse: 1 } },
+    { k: "coach", inside: { purse: 1, gem: 1 }, roof: {} }, { k: "loco", inside: { "case": 1 }, roof: {} },
+  ],
+  bandits: [
+    { id: "p1", who: "owl", name: "全零", car: 1, roof: true, loot: 2, bullets: ASK ? 6 : 5 }, { id: "p2", who: "iron", name: "弟弟", car: 2, roof: true, loot: 3, bullets: 6 },
+    { id: "p3", who: "swallow", name: "妹妹", car: 2, roof: false, loot: 1, bullets: 6 }, { id: "p4", who: "mane", name: "電腦", car: 0, roof: false, loot: 2, bullets: 4 },
+  ],
+  stack: { total: 16, done: ASK ? 5 : 6, next: [{ by: "p2" }, { by: "p4" }, { by: "p3" }, { by: "p1" }, { by: "p2" }] },
+  page: ASK ? PAGE.slice(0, 5) : PAGE,
+  ask: !ASK ? null : {
+    act: "move", hint: "你在第 2 節車廂的車頂，可以往前或往後跑 1 到 3 節。點上面的火車，或按下面的按鈕，選擇要停在哪裡。",
+    spots: [{ car: 0, roof: true }, { car: 2, roof: true }, { car: 3, roof: true }, { car: 4, roof: true }],
+    opts: [{ v: "0r", t: "車尾的車頂", sub: "往後 1 節" }, { v: "2r", t: "第 3 節的車頂", sub: "往前 1 節，鐵山在這裡" }, { v: "3r", t: "第 4 節的車頂", sub: "往前 2 節" }, { v: "4r", t: "火車頭的車頂", sub: "往前 3 節" }],
+  },
+};
+if (/n=6/.test(location.search)) { // 六位玩家：六節車廂加火車頭
+  P.train.splice(3, 0, { k: "coach", inside: { purse: 2 }, roof: {} }, { k: "bag", inside: { gem: 1, purse: 1 }, roof: {} }); P.marshal = 6;
+  P.bandits.push({ id: "p5", who: "dandy", name: "阿哲", car: 4, roof: false, loot: 0, bullets: 6 }, { id: "p6", who: "prof", name: "小安", car: 2, roof: true, loot: 4, bullets: 3 });
+}
+function draw() { document.getElementById("app").innerHTML = MK_VIEWS.heist.view(P); }
+draw(); addEventListener("resize", draw);
+</script></body></html>
