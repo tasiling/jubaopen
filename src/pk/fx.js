@@ -43,6 +43,7 @@
     pot: function (A) { for (var i = 0; i < 16; i++) clink(A, i * 0.04 + R() * 0.025, 1); run(A, 0.1, [523, 659, 784, 1047], 0.08, 0.5, 0.15); },
     allin: function (A) { for (var i = 0; i < 12; i++) clink(A, i * 0.035, 1.1); boom(A, 0.12, 0.7); run(A, 0.2, [330, 415, 494, 659], 0.09, 0.6, 0.17); },
     gun: function (A) { noise(A, 0, 0.15, 1500, 0.4, 1.5); ping(A, 0, 0.13, 190, 0.6, "square", 48); noise(A, 0.03, 0.42, 520, 0.5, 0.42); },
+    roll: function (A) { for (var i = 0; i < 9; i++) { noise(A, i * 0.045, 0.05, 240, 0.8, 0.16 + i * 0.035); ping(A, i * 0.045, 0.05, 150 + i * 9, 0.09 + i * 0.012, "sine"); } },
     up: function (A) { run(A, 0, [659, 880], 0.08, 0.3, 0.15); },
     down: function (A) { run(A, 0, [330, 262], 0.1, 0.3, 0.16); },
     win: function (A) { run(A, 0, [523, 659, 784, 1047, 1319, 1568], 0.09, 0.55, 0.2); ping(A, 0, 0.7, 131, 0.35, "sine", 98); for (var i = 0; i < 14; i++) clink(A, 0.55 + i * 0.06, 0.8); },
@@ -224,28 +225,53 @@
   function handAt() { var e = $(".pk-tray"); return e ? { x: mid(e).x, y: e.getBoundingClientRect().top - 30 } : tableMid(); }
 
   // ═════════ 十三支亮牌 ═════════
-  // 時間軸：頭道、中道、尾道各 1.5 秒，再一槍一槍打、全壘打，最後總分
-  K.cpTime = function (P) { var g = Object.keys(P.result.pair).filter(function (k) { return P.result.pair[k].gun; }).length, l = function (i) { return 700 + i * 1500; }, gun = l(3); return { lane: l, gun: gun, homer: gun + g * 950, end: gun + g * 950 + (P.result.homerun ? 1700 : 0) + 200 }; };
+  // 時間軸是裁判給的（result.times）：頭道、中道、尾道各比一場，再一槍一槍打、全壘打，最後結算
   function cpShow(P) {
-    var Z = K.cpTime(P), Rz = P.result, me = U().S().me;
-    snd("sweep");
-    P.seats.forEach(function (id) { var sp = Rz.info[id].special; if (sp) later(Z.lane(0) + 300, function () { var e = seatEl(id); word({ dragon: "dragon", flush3: "flush3", straight3: "straight3", pairs6: "pairs6" }[sp], e ? mid(e) : tableMid(), size(0.2), 2200); snd("full"); }); });
-    ["頭道", "中道", "尾道"].forEach(function (t, i) { later(Z.lane(i), function () { snd("flip"); say(t, 0, true); }); later(Z.lane(i) + 620, function () { snd(i === 2 ? "eat" : "up"); }); });
+    var Z = K.cpT(P), Rz = P.result, me = U().S().me, best = [], sum = {}, w = function (id) { return P.seats.indexOf(id); };
+    K.cpBest(P, best, sum); snd("sweep");
+    function phase(v) { var e = $(".rv"); if (e) e.setAttribute("data-ph", v); }
+    [["head", "頭道", 3], ["mid", "中道", 5], ["tail", "尾道", 5]].forEach(function (L, i) {
+      var t = Z.lane[i], open = t + K.cpOpen(L[2]);
+      later(t, function () { phase(i); snd("sweep"); say(L[1], 0, true); var c = tableMid(); word(L[0], { x: c.x, y: c.y - c.h * 0.02 }, size(0.24), 760); });
+      for (var j = 0; j < L[2]; j++) (function (j) { later(t + K.cpCard(L[2], j) + 60, function () { snd("flip"); }); })(j);
+      if (L[2] === 5) later(t + K.cpCard(5, 3) + 150, function () { snd("roll"); }); // 最後一張開之前的鼓聲
+      if (!best[i].length) return;
+      var id = best[i][0], cat = Rz.info[id].cats[i], big = cat >= 6 || (i === 0 && cat === 3);
+      later(open + 130, function () {
+        snd(big ? "bomb" : cat >= 4 ? "full" : "up"); say(P.cats[cat], w(id), true); if (big) shake(6);
+        best[i].forEach(function (b) { var e = seatEl(b), q = e && e.querySelector(".l" + i); if (!q) return; var p = mid(q); X.ring(p, Math.max(130, p.w * 1.15)); X.spark(p, big ? 34 : 14, p.w * (big ? 0.9 : 0.6)); });
+      });
+      // 籌碼：輸的先推到中間，再由贏的收走
+      later(open + 430, function () { var c = tableMid(); P.seats.forEach(function (x) { if (sum[x][i] < 0) coins(seatAt(x), c, Math.min(5, 1 - sum[x][i])); }); snd("chips"); });
+      later(open + 800, function () { var c = tableMid(); P.seats.forEach(function (x) { if (sum[x][i] > 0) { coins(c, seatAt(x), Math.min(9, 2 + sum[x][i])); pulse(seatEl(x) && seatEl(x).querySelector(".pf"), 1.22); } }); snd(sum[me] && sum[me][i] > 0 ? "coin" : "chips"); });
+    });
+    P.seats.forEach(function (id) { var sp = Rz.info[id].special; if (sp) later(Z.lane[0] + 500, function () { var e = seatEl(id); word(sp, e ? mid(e) : tableMid(), size(0.22), 1800); snd("full"); say(P.specials[sp].n, w(id), true); }); });
+    later(Z.back, function () { phase("e"); snd("sweep"); });
     Object.keys(Rz.pair).filter(function (k) { return Rz.pair[k].gun; }).forEach(function (k, i) {
       var p = Rz.pair[k], who = p.gun, hit = p.gun === p.a ? p.b : p.a;
       later(Z.gun + i * 950, function () {
-        var a = seatEl(who), e = seatEl(hit); if (!a || !e) return; var A = mid(a), B0 = e.querySelector(".cp-b") || e, r = B0.getBoundingClientRect();
-        word("gun", toward(A, 0.8), size(0.24), 900); say("打槍", P.seats.indexOf(who), true);
+        var a = seatEl(who), e = seatEl(hit); if (!a || !e) return; var A = seatAt(who), B0 = e.querySelector(".cp-b") || e, r = B0.getBoundingClientRect();
+        word("gun", toward(mid(a), 0.8), size(0.26), 900); say("打槍", w(who), true);
         for (var s = 0; s < 3; s++) (function (s) { later(120 + s * 150, function () {
-          var x = r.left + r.width * (0.2 + 0.3 * s + R() * 0.1), y = r.top + r.height * (0.25 + 0.25 * ((s * 2) % 3) + R() * 0.1); snd("gun"); shake(4);
-          var h = add("pkx-hole", "", 2600); h.style.cssText = "left:" + x + "px;top:" + y + "px"; anim(h, [{ transform: "translate(-50%,-50%) scale(2.4)", opacity: 0 }, { offset: 0.06, transform: "translate(-50%,-50%) scale(1)", opacity: 1 }, { offset: 0.85, opacity: 1, transform: "translate(-50%,-50%) scale(1)" }, { transform: "translate(-50%,-50%) scale(1)", opacity: 0 }], { duration: 2500, fill: "both" });
+          var x = r.left + r.width * (0.2 + 0.3 * s + R() * 0.1), y = r.top + r.height * (0.25 + 0.25 * ((s * 2) % 3) + R() * 0.1); snd("gun"); shake(4); tracer(A, { x: x, y: y });
+          var h = add("pkx-hole", "", 1700); h.style.cssText = "left:" + x + "px;top:" + y + "px"; anim(h, [{ transform: "translate(-50%,-50%) scale(2.4)", opacity: 0 }, { offset: 0.08, transform: "translate(-50%,-50%) scale(1)", opacity: 1 }, { offset: 0.8, opacity: 1, transform: "translate(-50%,-50%) scale(1)" }, { transform: "translate(-50%,-50%) scale(1)", opacity: 0 }], { duration: 1600, fill: "both" });
           X.spark({ x: x, y: y }, 7, 60); anim(B0, [{ translate: "0 0" }, { translate: "6px -3px" }, { translate: "-5px 3px" }, { translate: "0 0" }], 160);
         }); })(s);
       });
     });
-    if (Rz.homerun) later(Z.homer, function () { celebrate("homer", Rz.homerun); say("全壘打", P.seats.indexOf(Rz.homerun), true); });
-    later(Z.end, function () { var d = Rz.delta[me] || 0; snd(d > 0 ? "win" : d < 0 ? "lose" : "up"); });
+    if (Rz.homerun) later(Z.homer, function () { celebrate("homer", Rz.homerun); say("全壘打", w(Rz.homerun), true); });
+    // 結算：籌碼從輸家飛到贏家，總分跳上去；這局贏最多的是自己就放大字
+    later(Z.end, function () {
+      var d = Rz.delta[me] || 0, c = tableMid(), top = Math.max.apply(null, P.seats.map(function (x) { return Rz.delta[x]; }));
+      P.seats.forEach(function (x) { var v = Rz.delta[x]; if (v < 0) coins(seatAt(x), c, Math.min(6, 2 - v)); else if (v > 0) coins(c, seatAt(x), Math.min(10, 3 + v), null, 260); count(x, P.score[x] - v, P.score[x]); });
+      snd(d > 0 ? "pot" : d < 0 ? "lose" : "chips");
+      if (d > 0 && d === top && Rz.homerun !== me) later(750, function () { celebrate("win", me, "+" + d + " 分"); });
+    });
+    later(Z.end + 760, function () { U().render(); });
   }
+  function count(id, a, b) { var e = seatEl(id), q = e && e.querySelector(".pt-who small"); if (!q || a === b || calm) return; for (var i = 1; i <= 12; i++) (function (i) { later(150 + i * 42, function () { q.textContent = Math.round(a + ((b - a) * i) / 12) + " 分"; }); })(i); later(150, function () { anim(q, [{ scale: "1" }, { offset: 0.5, scale: "1.35" }, { scale: "1" }], 620); }); }
+  // 子彈的光線：從開槍的人飛到彈孔
+  function tracer(a, b) { var dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy), e = add("pkx-tr", "", 240), rot = "rotate(" + Math.atan2(dy, dx) + "rad)"; e.style.cssText = "left:" + a.x + "px;top:" + a.y + "px;width:" + L * 0.45 + "px"; anim(e, [{ transform: rot + " translateX(0) scaleX(.2)", opacity: 1 }, { transform: rot + " translateX(" + L * 0.55 + "px) scaleX(1)", opacity: 1 }, { transform: rot + " translateX(" + L * 0.9 + "px) scaleX(.1)", opacity: 0 }], { duration: 150, fill: "both" }); X.ring(a, 90, "#ffcf6a"); }
 
   // 開場的遊戲名稱蓋著整個畫面，等它收起來再發牌，才看得到
   function opening() { var b = document.getElementById("banner"); if (b && b.style.display === "flex") return later(30, opening); fresh0(); }
