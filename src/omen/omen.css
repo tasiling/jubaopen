@@ -68,6 +68,7 @@ html.nx-on .nx .omx .px > .head { padding: 0; font-size: 17px; font-weight: 800;
 .omx .acts.omx-via .btn { min-height: 48px; font-size: 15px; }
 
 /* 可以做的事 */
+.omx-br { display: block; height: .6em; }
 .omx-evd { font-size: 15px; color: #e9dfc8; }
 /* 選角色 */
 .omx-pickw { padding: 10px 14px; border: 1px dashed var(--o-line); border-radius: 12px; font-size: 15px; line-height: 1.7; color: #e9dfc8; }

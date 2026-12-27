@@ -90,8 +90,8 @@
     },
     rule: function (g, p) {
       var n = skin(g, p).n || "標記";
-      return "取得 " + p.need + " 個「" + n + "」（場上共 " + p.count + " 個，位置標示在地圖上）。" + (p.stat ? "取得時要通過" + ck(g, p.stat, p.tn) + "，每回合限 1 次。" : "") +
-        (p.dst ? "取得後繳交到" + names(g, [p.dst]) + "。" : "") + (p.burden ? "持有者的移動力減 " + p.burden + "。" : "") + (p.open ? "對手也可以取得；戰鬥落敗 2 點以上會被搶奪 1 個。" : "");
+      return "取得 " + p.need + " 個「" + n + "」（場上共 " + p.count + " 個，位置已標在地圖上）。" + (p.stat ? "取得時要通過" + ck(g, p.stat, p.tn) + "，每回合限 1 次。" : "") +
+        (p.dst ? "取得後交到" + names(g, [p.dst]) + "。" : "") + (p.burden ? "持有者的移動力減 " + p.burden + "。" : "") + (p.open ? "對手也能取得。戰鬥時若輸了 2 點以上，對手會搶走 1 個。" : "");
     },
     hint: function (g, p, pid) {
       var out = [], id = tokId(p), mine = isSide(g, pid, p.side), have = held(g, p, pid);
@@ -134,8 +134,8 @@
     rule: function (g, p) {
       this.fill(g, p);
       var n = skin(g, p).n || this.n, us = p.sites.map(function (s) { return s.u; });
-      return "在" + (us.length ? names(g, us) : "搜查找到的地點") + "進行" + n + "：通過" + ck(g, p.stat, p.tn) + (p.sites.length > 1 ? "，每處累計 " : "，累計 ") + p.k + " 次。每人每回合限 1 次。" +
-        (p.tok ? "每次成功要繳交 1 個「" + ((_.PK(g).skins[g.scn.skin[p.tok]] || {}).n || "標記") + "」。" : "") + (p.miss ? "失敗時受到 1 點" + _.KIND_N[p.miss] + "傷害。" : "") + (p.alarm ? "每失敗一次，「" + (skin(g, _.part(g, p.alarm)).n || PARTS.alarm.n) + "」上升 1。" : "") + (p.rate ? "每失敗一次，「" + (skin(g, _.part(g, p.rate)).n || PARTS.ratings.n) + "」上升 1。" : "");
+      return "在" + (us.length ? names(g, us) : "搜查確認的地點") + "進行" + n + "：通過" + ck(g, p.stat, p.tn) + (p.sites.length > 1 ? "，每處累計 " : "，累計 ") + p.k + " 次。每人每回合限 1 次。" +
+        (p.tok ? "每成功一次就要交出 1 個「" + ((_.PK(g).skins[g.scn.skin[p.tok]] || {}).n || "標記") + "」。" : "") + (p.miss ? "失敗時受到 1 點" + _.KIND_N[p.miss] + "傷害。" : "") + (p.alarm ? "每失敗一次，「" + (skin(g, _.part(g, p.alarm)).n || PARTS.alarm.n) + "」上升 1。" : "") + (p.rate ? "每失敗一次，「" + (skin(g, _.part(g, p.rate)).n || PARTS.ratings.n) + "」上升 1。" : "");
     },
     hint: function (g, p, pid) {
       this.fill(g, p);
@@ -176,7 +176,7 @@
     done: function (g, p) { return !!p.found; },
     rule: function (g, p) {
       var n = skin(g, p).n || "目標";
-      return "「" + n + "」在" + names(g, p.sites) + "的其中一處。在候選地點通過" + ck(g, p.stat, p.tn) + "就能確認它在不在那裡（每人每回合限 1 次）。" + (p.priv ? "搜查的結果只有搜查的人自己知道，要靠他告訴其他人。" : "") + (p.open ? "對手先搜到的話，會把它移到別的候選地點，先前的搜查結果全部作廢。" : "");
+      return "「" + n + "」在" + names(g, p.sites) + "的其中一處。在候選地點通過" + ck(g, p.stat, p.tn) + "就能確認它是否在這裡（每人每回合限 1 次）。" + (p.priv ? "只有搜查者本人看得到結果，得由他轉告其他人。" : "") + (p.open ? "對手先搜到的話，會把它移到別的候選地點，先前的搜查結果全部作廢。" : "");
     },
     goal: function (g, p) { return "找到「" + (skin(g, p).n || "目標") + "」。" + this.rule(g, p); },
     hint: function (g, p, pid) {
@@ -218,8 +218,8 @@
     rule: function (g, p) {
       var who = p.side === "S" ? "" : p.need === "all" ? "所有還能行動的成員都" : p.need + " 名成員";
       this.fill(g, p);
-      return who + "到達" + (p.exit ? names(g, [p.exit]) : "搜查找到的地點") + "後使用「離開」" + (p.stat ? "，並通過" + ck(g, p.stat, p.tn) : "") + "。離開的人不再參與行動。" +
-        (p.need === "all" && p.min > 1 ? "至少要有 " + p.min + " 人離開。" : "") + (p.req ? "完成其他條件後才能離開。" : "");
+      return who + "到達" + (p.exit ? names(g, [p.exit]) : "搜查確認的地點") + "後使用「離開」" + (p.stat ? "，並通過" + ck(g, p.stat, p.tn) : "") + "。離開後就不能再行動。" +
+        (p.need === "all" && p.min > 1 ? "至少要有 " + p.min + " 人離開。" : "") + (p.req ? "須先達成其餘條件才能離開。" : "");
     },
     hint: function (g, p, pid) { this.fill(g, p); return p.exit && isSide(g, pid, p.side) && this.ok(g, p, pid) ? [{ u: p.exit, w: 12, op: "leave" }] : []; },
     view: function (g, p) { this.fill(g, p); return { exit: p.exit, outs: p.outs, need: p.need }; },
@@ -260,9 +260,9 @@
     rule: function (g, p) {
       var n = skin(g, p).n || this.n;
       return p.count + " 個「" + n + "」（力量 " + p.m + "、移動 " + p.s + "）會自動追擊最近的" + (p.side === "E" ? "人" : _.sideN(g, "H")) + "並攻擊。" +
-        (p.hp ? "戰鬥中擊敗它 " + p.hp + " 次就會倒下。" : "戰鬥中擊敗它只能讓它暫停 1 次行動，無法消滅。");
+        (p.hp ? "每個都要打贏 " + p.hp + " 次才能擊倒。" : "在戰鬥中打贏它，只能讓它暫停 1 次行動，無法消滅。");
     },
-    goal: function (g, p) { return "擊倒全部 " + p.count + " 個「" + (skin(g, p).n || this.n) + "」（各要擊敗 " + p.hp + " 次）。"; },
+    goal: function (g, p) { return "擊倒全部 " + p.count + " 個「" + (skin(g, p).n || this.n) + "」。每個都要打贏 " + p.hp + " 次才能擊倒。"; },
     hint: function (g, p, pid) {
       if (!p.hp || isSide(g, pid, p.side)) return [];
       return this.mine(g, p).map(function (m) { return { u: m.pos, w: 7, hit: m.id }; });
@@ -274,7 +274,7 @@
   PARTS.timer = {
     n: "倒數",
     done: function (g, p) { return g.hr > p.rounds; },
-    rule: function (g, p) { var n = skin(g, p).n; return (n ? "「" + n + "」：" : "") + "轉折後第 " + p.rounds + " 輪結束時，" + _.sideN(g, p.side) + "的這個條件達成。"; },
+    rule: function (g, p) { var n = skin(g, p).n; return (n ? "「" + n + "」：" : "") + "轉折後第 " + p.rounds + " 輪結束時，" + _.sideN(g, p.side) + "即達成此條件。"; },
     hint: function () { return []; },
     view: function (g, p) { return { rounds: p.rounds, left: Math.max(0, p.rounds - g.hr + 1) }; },
   };
@@ -321,9 +321,9 @@
     },
     done: function (g, p) { return p.n >= p.k; },
     rule: function (g, p) {
-      return "隊伍裡有 1 人是" + _.sideN(g, "T") + "，身分不公開。每個人可以指認 1 人（隨時可以改）；一輪結束時，過半數的人指認同一人，就翻開他的身分：指認正確，他的力量和膽識各減 1；指認錯誤，指認他的人各失去 1 點膽識。";
+      return "隊伍裡有 1 人是" + _.sideN(g, "T") + "，身分保密。每人可以指認 1 人，隨時能改。每輪結束時，若過半數玩家指認同一人，就公開他的身分。猜對了，被指認者的" + _.statN(g, "m") + "和" + _.statN(g, "w") + "各減 1。猜錯了，指認他的人各失去 1 點" + _.statN(g, "w") + "。";
     },
-    goal: function (g, p) { return "身分公開前，獨自一人待在板塊上時可以暗中破壞（" + ck(g, p.stat, p.tn) + "，每回合限 1 次），累計成功 " + p.k + " 次。每次成功，所有人都會知道異響來自哪一層。身分公開後不必獨處也能破壞。"; },
+    goal: function (g, p) { return "身分公開前，只有獨自在板塊上時才能暗中破壞。通過" + ck(g, p.stat, p.tn) + "即成功，每回合限 1 次，需累計成功 " + p.k + " 次。每次成功，所有人都會知道異響來自哪一層。身分公開後，即使有別人在場也能破壞。"; },
     hint: function (g, p, pid) {
       if (pid !== g.scn.traitor) return [];
       var out = [];
@@ -346,7 +346,7 @@
       },
     },
     done: function (g, p) { return !_.members(g, "H").some(function (id) { return _.inPlay(g, id); }); },
-    rule: function (g, p) { return _.sideN(g, "T") + "一方在戰鬥中獲勝時，落敗的人不受傷害，改為進行" + ck(g, "w", p.tn) + "，失敗就加入" + _.sideN(g, "T") + "。"; },
+    rule: function (g, p) { return _.sideN(g, "T") + "贏得戰鬥時，落敗者不受傷害，改做" + ck(g, "w", p.tn) + "。檢定失敗就加入" + _.sideN(g, "T") + "。"; },
     goal: function (g, p) { return "讓所有還在場上的人都加入" + _.sideN(g, "T") + "。"; },
     hint: function () { return []; },
     view: function () { return {}; },
@@ -368,7 +368,7 @@
     },
     done: function () { return false; },
     rule: function (g, p) {
-      return "「" + (skin(g, p).n || this.n) + "」：每 " + (p.every || 1) + " 輪結束時，" + (p.z ? "待在" + _.PK(g).zones[p.z] + "的" : "") + (p.hits === "all" ? "每個人" : _.sideN(g, p.hits || "H") + "的每個人") + "進行" + ck(g, p.stat, p.tn) + "，失敗者受到 " + (p.dmg || 1) + " 點" + _.KIND_N[p.kind || "phys"] + "傷害（自動扣在較高的屬性）。";
+      return "「" + (skin(g, p).n || this.n) + "」：每 " + (p.every || 1) + " 輪結束時，" + (p.z ? "待在" + _.PK(g).zones[p.z] + "的" : "") + (p.hits === "all" ? "每個人" : _.sideN(g, p.hits || "H") + "的每個人") + "進行" + ck(g, p.stat, p.tn) + "，失敗者受到 " + (p.dmg || 1) + " 點" + _.KIND_N[p.kind || "phys"] + "傷害（自動從數值較高的屬性扣除）。";
     },
     hint: function () { return []; },
     view: function (g, p) { return { every: p.every || 1 }; },
@@ -390,12 +390,12 @@
         if (p.n >= p.max) return;
         if (!self.kept(g, p, u)) {
           p.n++; _.emit(g, { t: "part", id: p.id, op: "miss", u: u, n: p.n });
-          _.say(g, "「" + n + "」這一輪沒有人顧著（" + p.n + "／" + p.max + "）"); return;
+          _.say(g, "「" + n + "」這一輪無人看守（" + p.n + "／" + p.max + "）"); return;
         }
         if (!p.stat) return;
         _.here(g, u).forEach(function (id) {
           if (!isSide(g, id, p.guard) || _.check(g, id, p.stat, 0, p.id) >= p.tn) return;
-          _.say(g, _.nm(g, id) + " 顧著「" + n + "」，受到 " + (p.dmg || 1) + " 點" + _.KIND_N[p.kind || "ment"] + "傷害");
+          _.say(g, _.nm(g, id) + " 看守「" + n + "」，受到 " + (p.dmg || 1) + " 點" + _.KIND_N[p.kind || "ment"] + "傷害");
           _.autoDmg(g, id, p.kind || "ment", p.dmg || 1);
         });
       });
@@ -403,8 +403,8 @@
     done: function (g, p) { return p.n >= p.max; },
     rule: function (g, p) {
       var n = skin(g, p).n || this.n;
-      return "「" + n + "」：每一輪結束時，" + names(g, p.sites) + (p.sites.length > 1 ? "每一處都" : "") + "要有" + _.sideN(g, p.guard) + "顧著（公開的背叛者也在那裡時，顧的人數要比他多）。沒有人顧就記 1 次，累計 " + p.max + " 次，" + _.sideN(g, p.side) + "的這個條件達成（現在 " + p.n + " 次）。" +
-        (p.stat ? "顧著的人每一輪結束時進行" + ck(g, p.stat, p.tn) + "，失敗者受到 " + (p.dmg || 1) + " 點" + _.KIND_N[p.kind || "ment"] + "傷害。" : "");
+      return "「" + n + "」：每輪結束時，" + names(g, p.sites) + (p.sites.length > 1 ? "每一處都" : "") + "要有" + _.sideN(g, p.guard) + "看守（公開的背叛者也在那裡時，看守人數必須多於對方）。無人看守就記 1 次，累計 " + p.max + " 次，" + _.sideN(g, p.side) + "即達成此條件（現在 " + p.n + " 次）。" +
+        (p.stat ? "負責看守的人每輪結束時進行" + ck(g, p.stat, p.tn) + "，失敗者受到 " + (p.dmg || 1) + " 點" + _.KIND_N[p.kind || "ment"] + "傷害。" : "");
     },
     hint: function (g, p, pid) {
       if (!isSide(g, pid, p.guard)) return g.scn.open && g.P[pid].side === "T" ? p.sites.map(function (u) { return { u: u, w: 5, stay: true }; }) : [];
@@ -473,7 +473,7 @@
     done: function () { return false; },
     rule: function (g, p) {
       var Z = _.PK(g).zones;
-      return "「" + (skin(g, p).n || this.n) + "」：現在在" + Z[p.zs[p.at]] + "，每一輪結束後移到下一個區域（順序：" + p.zs.map(function (z) { return Z[z]; }).join("→") + "）。一輪結束時，待在那個區域的" + (p.hits === "all" ? "每個人" : _.sideN(g, p.hits || "H")) + "進行" + ck(g, p.stat, p.tn) + "，失敗者受到 " + (p.dmg || 1) + " 點" + _.KIND_N[p.kind || "phys"] + "傷害。" + (p.boon ? "當時待在那個區域的每個人，下一次檢定多擲 " + p.boon + " 顆骰子。" : "");
+      return "「" + (skin(g, p).n || this.n) + "」：目前位於" + Z[p.zs[p.at]] + "，每輪結束後移到下一個區域（順序：" + p.zs.map(function (z) { return Z[z]; }).join("→") + "）。一輪結束時，待在那個區域的" + (p.hits === "all" ? "每個人" : _.sideN(g, p.hits || "H")) + "進行" + ck(g, p.stat, p.tn) + "，失敗者受到 " + (p.dmg || 1) + " 點" + _.KIND_N[p.kind || "phys"] + "傷害。" + (p.boon ? "當時在該區域的所有人，下次檢定多擲 " + p.boon + " 顆骰子。" : "");
     },
     hint: function () { return []; },
     view: function (g, p) { return { z: p.zs[p.at], order: p.zs }; },
@@ -500,7 +500,7 @@
     done: function (g, p) { return p.n >= p.max; },
     rule: function (g, p) {
       var n = skin(g, p).n || this.n;
-      return "「" + n + "」：現在 " + p.n + "／" + p.max + "，升到 " + p.max + " 時，" + _.sideN(g, p.side) + "的這個條件達成。" + _.sideN(g, p.guard) + "在" + names(g, p.sites) + "通過" + ck(g, p.stat, p.tn) + "可以讓它下降 " + (p.amt || 1) + "（每人每回合限 1 次）。" + (p.open ? "公開的背叛者在同樣的地點通過檢定，可以讓它上升 1。" : "");
+      return "「" + n + "」：目前 " + p.n + "／" + p.max + "，升到 " + p.max + " 時，" + _.sideN(g, p.side) + "即達成此條件。" + _.sideN(g, p.guard) + "在" + names(g, p.sites) + "通過" + ck(g, p.stat, p.tn) + "可以讓它下降 " + (p.amt || 1) + "（每人每回合限 1 次）。" + (p.open ? "公開的背叛者在同一地點通過檢定，可以讓它上升 1。" : "");
     },
     hint: function (g, p, pid) {
       if (isSide(g, pid, p.guard)) return p.n >= p.max - 2 && p.n > 0 ? p.sites.map(function (u) { return { u: u, w: 11, op: "reset" }; }) : [];
@@ -540,7 +540,7 @@
     done: function () { return false; },
     rule: function (g, p) {
       var n = skin(g, p).n || this.n;
-      return "「" + n + "」：" + _.sideN(g, p.guard || "H") + "每個人各有一份，可以撐 " + p.start + " 輪，每一輪結束減 1。用完之後，每一輪結束受到 " + (p.dmg || 1) + " 點" + _.KIND_N[p.kind || "ment"] + "傷害。在" + names(g, p.sites) + "可以重新補滿（每人每回合限 1 次）。" + (p.open ? "公開的背叛者通過" + ck(g, p.stat, p.tn) + "，可以讓同一塊板塊上一個人的「" + n + "」直接用完。" : "");
+      return "「" + n + "」：" + _.sideN(g, p.guard || "H") + "每人各有一份，可以撐 " + p.start + " 輪，每輪結束時減少 1。耗盡後，每輪結束時受到 " + (p.dmg || 1) + " 點" + _.KIND_N[p.kind || "ment"] + "傷害。在" + names(g, p.sites) + "可以補滿（每人每回合限 1 次）。" + (p.open ? "公開的背叛者通過" + ck(g, p.stat, p.tn) + "，可以讓同一塊板塊上一名玩家的「" + n + "」立即耗盡。" : "");
     },
     hint: function (g, p, pid) {
       var P = g.P[pid], self = this;
@@ -583,7 +583,7 @@
     done: function () { return false; },
     rule: function (g, p) {
       var n = skin(g, p).n || this.n;
-      return "「" + n + "」：每一輪結束時照在" + _.sideN(g, p.guard || "H") + "的一個人身上" + (p.at ? "（下一個是 " + _.nm(g, p.at) + "）" : "") + "，他要進行" + ck(g, p.stat, p.tn) + "，同一塊板塊上每有一位同伴多擲 1 顆骰子（最多 2 顆）。失敗受到 " + (p.dmg || 1) + " 點" + _.KIND_N[p.kind || "ment"] + "傷害；通過的話，下一次檢定多擲 1 顆骰子。之後照到下一個人。" + (p.open ? "公開的背叛者和他在同一塊板塊時，少擲 1 顆骰子。" : "");
+      return "「" + n + "」：每輪結束時，會照向" + _.sideN(g, p.guard || "H") + "的其中一人" + (p.at ? "（下一位是 " + _.nm(g, p.at) + "）" : "") + "。被照到的人要進行" + ck(g, p.stat, p.tn) + "，同一塊板塊上每多一位同伴，就多擲 1 顆骰子（最多 2 顆）。檢定失敗會受到 " + (p.dmg || 1) + " 點" + _.KIND_N[p.kind || "ment"] + "傷害。若通過，下次檢定多擲 1 顆骰子。接著輪到下一位。" + (p.open ? "公開的背叛者和他在同一塊板塊時，少擲 1 顆骰子。" : "");
     },
     view: function (g, p) { return { at: p.at, stat: p.stat, tn: p.tn, dmg: p.dmg || 1 }; },
   };
@@ -619,7 +619,7 @@
     done: function () { return false; },
     rule: function (g, p) {
       var n = skin(g, p).n || this.n, q = _.part(g, p.of), qn = _.PK(g).skins[(g.scn.skin || {})[q.id]];
-      return "「" + n + "」：每 " + (p.every || 2) + " 輪結束時，" + (qn ? "「" + qn.n + "」" : "目標") + "還沒完成的地點之中有一處會被封住。被封住的地方不能進行那裡的行動，" + _.sideN(g, p.guard || "H") + "要先在那裡通過" + ck(g, p.stat, p.tn) + "把它清開（每人每回合限 1 次）。" + (p.open ? "公開的背叛者站在那些地點、通過同樣的檢定，可以直接把它封住。" : "");
+      return "「" + n + "」：每 " + (p.every || 2) + " 輪結束時，尚未完成" + (qn ? "「" + qn.n + "」" : "目標") + "的地點中，會有一處遭到封鎖。地點一旦封鎖，就不能執行當地的行動，" + _.sideN(g, p.guard || "H") + "要先在那裡通過" + ck(g, p.stat, p.tn) + "解除封鎖（每人每回合限 1 次）。" + (p.open ? "公開的背叛者站在那些地點、通過同樣的檢定，可以直接把它封住。" : "");
     },
     hint: function (g, p, pid) {
       var P = g.P[pid];
@@ -656,7 +656,7 @@
     done: function () { return false; },
     rule: function (g, p) {
       var n = skin(g, p).n || this.n, q = _.part(g, p.of), qn = skin(g, q).n || OM.PARTS[q.part].n;
-      return "「" + n + "」：" + _.sideN(g, p.guard || "H") + "在可以進行「" + qn + "」的地點，可以交出 1 件物品，不用檢定，直接算完成 1 次（每人每回合限 1 次，和檢定分開算）。" + (p.open ? "公開的背叛者通過" + ck(g, p.stat, p.tn) + "，可以拿走同一塊板塊上一個人的 1 件物品。" : "");
+      return "「" + n + "」：" + _.sideN(g, p.guard || "H") + "可在能執行「" + qn + "」的地點交出 1 件物品，不用檢定，直接算完成 1 次（每人每回合限 1 次，和檢定分開算）。" + (p.open ? "公開的背叛者通過" + ck(g, p.stat, p.tn) + "，可以拿走同一塊板塊上一個人的 1 件物品。" : "");
     },
     hint: function (g, p, pid) {
       var P = g.P[pid], q = _.part(g, p.of);
@@ -691,7 +691,7 @@
     done: function () { return false; },
     rule: function (g, p) {
       var n = skin(g, p).n || this.n;
-      return "「" + n + "」：每 " + (p.every || 2) + " 輪結束時，所有還在場上、還能行動的人交換位置：每個人換到座位順序下一位所在的板塊。每個人每回合可以進行一次" + ck(g, p.stat, p.tn) + "站穩；站穩的人下一次留在原地，不參加交換。";
+      return "「" + n + "」：每 " + (p.every || 2) + " 輪結束時，場上所有還能行動的人都要換位。依座位順序，每人移到下一位玩家所在的板塊。每人每回合可以做一次" + ck(g, p.stat, p.tn) + "。通過就能站穩，下次換位時留在原地。";
     },
     // 電腦玩家：這一輪結束就要換場、自己又站在要做事的地點時，先站穩
     hint: function (g, p, pid) {
@@ -715,7 +715,7 @@
     done: function () { return false; },
     rule: function (g, p) {
       var n = skin(g, p).n || this.n, q = _.part(g, p.of), qn = skin(g, q).n || OM.PARTS[q.part].n, k = p.need || 2;
-      return "「" + n + "」：進行「" + qn + "」的時候，同一塊板塊上至少要有 " + k + " 位" + _.sideN(g, p.guard || "H") + "（包含自己）。" + _.sideN(g, p.guard || "H") + "還能行動的人不到 " + k + " 位時，有幾位算幾位。";
+      return "「" + n + "」：執行「" + qn + "」時，同一塊板塊上至少要有 " + k + " 位" + _.sideN(g, p.guard || "H") + "，包括你自己。若" + _.sideN(g, p.guard || "H") + "還能行動的人不足 " + k + " 位，剩下的人全到齊即可。";
     },
     // 電腦玩家：大家往同一個地點集合（還沒做完的第一個地點），人到齊了才做得了
     hint: function (g, p, pid) {
@@ -756,7 +756,7 @@
     done: function (g, p) { return p.n <= 0; },
     rule: function (g, p) {
       var n = skin(g, p).n || this.n;
-      return "「" + n + "」：現在是 " + p.n + "（上限 " + p.max + "），每一輪結束減 " + (p.use || 1) + "，降到 0 時，" + _.sideN(g, p.side) + "的這個條件達成。" + _.sideN(g, p.guard) + "在" + names(g, p.sites) + "可以作效果：自己受到 1 點" + _.KIND_N[p.kind || "phys"] + "傷害，讓它上升 " + p.amt + "（每人每回合限 1 次）。" + (p.open ? "公開的背叛者在同樣的地點通過" + ck(g, p.stat, p.tn) + "，可以讓它下降 " + p.amt + "。" : "");
+      return "「" + n + "」：目前為 " + p.n + "（上限 " + p.max + "），每輪結束時減少 " + (p.use || 1) + "，降到 0 時，" + _.sideN(g, p.side) + "即達成此條件。" + _.sideN(g, p.guard) + "在" + names(g, p.sites) + "可以作效果：自己受到 1 點" + _.KIND_N[p.kind || "phys"] + "傷害，讓它上升 " + p.amt + "（每人每回合限 1 次）。" + (p.open ? "公開的背叛者在同一地點通過" + ck(g, p.stat, p.tn) + "，可以讓它下降 " + p.amt + "。" : "");
     },
     hint: function (g, p, pid) {
       var P = g.P[pid];
@@ -795,7 +795,7 @@
     done: function () { return false; },
     rule: function (g, p) {
       var n = skin(g, p).n || this.n;
-      return "「" + n + "」：全隊共用，現在是 " + p.pool + "（上限 " + p.max + "），每一輪結束減 " + (p.use || 1) + "。歸零之後，每一輪結束時" + _.sideN(g, p.side) + "每個人受到 " + (p.dmg || 1) + " 點" + _.KIND_N[p.kind || "phys"] + "傷害。在" + names(g, p.sites) + "通過" + ck(g, p.stat, p.tn) + "可以補充 " + p.amt + "（每人每回合限 1 次）。" + (p.open ? "對手在同樣的地點通過檢定，可以放掉 " + p.amt + "。" : "");
+      return "「" + n + "」：全隊共用，目前為 " + p.pool + "（上限 " + p.max + "），每輪結束時減少 " + (p.use || 1) + "。歸零之後，每輪結束時" + _.sideN(g, p.side) + "每個人受到 " + (p.dmg || 1) + " 點" + _.KIND_N[p.kind || "phys"] + "傷害。在" + names(g, p.sites) + "通過" + ck(g, p.stat, p.tn) + "可以補充 " + p.amt + "（每人每回合限 1 次）。" + (p.open ? "對手在同一地點通過檢定，可以放掉 " + p.amt + "。" : "");
     },
     hint: function (g, p, pid) {
       if (isSide(g, pid, p.side)) return p.pool <= (p.low || 2) ? p.sites.map(function (u) { return { u: u, w: 11, op: "refill" }; }) : [];
@@ -830,9 +830,9 @@
     },
     done: function (g, p) { return p.n >= p.rounds; },
     rule: function (g, p) {
-      if (p.list) return "「" + (skin(g, p).n || this.n) + "」：一輪結束時，" + names(g, p.list) + "每一處都至少有 " + p.k + " 名成員，累計 " + p.rounds + " 輪（不必連續）。";
-      if (p.roam) return "「" + (skin(g, p).n || this.n) + "」：一輪結束時，至少有 " + p.k + " 名成員停留在指定的板塊（現在是" + names(g, [p.site]) + "），累計 " + p.rounds + " 輪。每一輪結束後，指定的板塊會換到至少 " + (p.far || 2) + " 步以外的地方，並立刻公布。";
-      return "一輪結束時，至少有 " + p.k + " 名成員停留在" + names(g, [p.site]) + "，累計 " + p.rounds + " 輪（不必連續）。";
+      if (p.list) return "「" + (skin(g, p).n || this.n) + "」：每輪結束時，" + names(g, p.list) + "各處都至少有 " + p.k + " 名成員在場才算一輪。累計 " + p.rounds + " 輪即可，不必連續。";
+      if (p.roam) return "「" + (skin(g, p).n || this.n) + "」：每輪結束時，至少有 " + p.k + " 名成員留在指定板塊（目前是" + names(g, [p.site]) + "）才算一輪，需累計 " + p.rounds + " 輪。每輪結束後，系統會立即公布下一塊指定板塊，距離原處至少 " + (p.far || 2) + " 步。";
+      return "每輪結束時，至少有 " + p.k + " 名成員留在" + names(g, [p.site]) + "才算一輪。累計 " + p.rounds + " 輪即可，不必連續。";
     },
     hint: function (g, p, pid) {
       if (!isSide(g, pid, p.side)) return g.scn.open && g.P[pid].side === "T" ? [{ u: p.site, w: 4 }] : [];
@@ -885,7 +885,7 @@
     },
     done: function (g, p) { return p.next >= p.sites.length; },
     rule: function (g, p) {
-      return "依正確順序啟動" + names(g, p.sites.map(function (s) { return s.u; })) + "的" + (skin(g, p).n || this.n) + "（" + ck(g, p.stat, p.tn) + "，每人每回合限 1 次）。順序記在" + names(g, [p.rune]) + "：在那裡通過" + ck(g, "k", p.dtn) + "的人才看得到，要靠他告訴其他人。順序錯誤時，啟動的人受到 " + (p.pen || 1) + " 點" + _.KIND_N[p.kind || "ment"] + "傷害，全部復位。";
+      return "依正確順序啟動" + names(g, p.sites.map(function (s) { return s.u; })) + "的" + (skin(g, p).n || this.n) + "（" + ck(g, p.stat, p.tn) + "，每人每回合限 1 次）。順序記在" + names(g, [p.rune]) + "：在那裡通過" + ck(g, "k", p.dtn) + "的人才看得到，得由他轉告其他人。順序錯誤時，啟動的人受到 " + (p.pen || 1) + " 點" + _.KIND_N[p.kind || "ment"] + "傷害，所有機關都會重置。";
     },
     hint: function (g, p, pid) {
       if (!isSide(g, pid, p.side)) return g.scn.open && g.P[pid].side === "T" && p.next < p.sites.length ? [{ u: p.sites[p.order[p.next]].u, w: 3 }] : [];

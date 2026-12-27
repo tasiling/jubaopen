@@ -177,6 +177,8 @@ node tools/omen_text.js check tomb                   # 檢查有沒有缺文字
 - `node tools/omen_text.js exportall 輸出檔`：16 個主題的名稱和敘述匯出成一個檔（主題之間用「======== 主題：名稱（代號） ========」隔開）；`importall 改好的檔案` 一次匯回去，檔案裡只留幾個主題也可以。單一主題用 `export`／`import`。
 - 匯出的內容分兩種代號：`n.` 開頭是名稱（`n.tile.`、`n.ch.`、`n.job.`、`n.item.`、`n.omen.`、`n.ev.`、`n.skin.`、`n.zone.`、`n.side.`、`n.thread.`、`n.card.`、`n.stat.`、`n.pack.tagline`），其餘是敘述。名稱原本寫在主題包裡；匯入時改過的名稱寫進 `*.text.js` 最後面的「名稱」那一段，載入時 `OM.text` 用它蓋掉主題包裡原本的名稱（`OM.rename`）。主題顯示名稱（`OM.THEMES`）不在匯出範圍。
 - 匯入之後要做：`node tools/omen_text.js check 主題`、每個主題 `node tools/omen_gen.js 主題 --table` 重做總表、跑測試，並抽看畫面上規則句子接上新名稱之後通不通順。
+- 2026-12-28 全零交回 GPT 修過的版本並已匯入：16 個主題共 2,630 段敘述有改（事件、板塊、角色、私人目標、劇本前提、主題介紹），名稱和劇本標題沒有動；規則頁、81 種句型裡的 79 種、畫面文字 40 段也照她的版本改回程式。
+- 敘述裡的換行是分段：畫面上用 `ln()`（`view.js`）把換行變成段落之間的空隙；總表（`--table`）會把換行拿掉。規則頁的文字則接成一段。
 - 規則頁、劇本目標和特殊規則的句型、畫面上的文字是所有主題共用的，整理在 `dev/omen-ui-text.txt`（`python3 tools/omen_uitext.py` 產生）。這份不能直接匯入，她交回來之後要對照代號手動改回 `src/rules.js`、`src/omen/parts.js`、`src/omen/view.js`。
 
 ## 選角色

@@ -504,7 +504,7 @@ function writeTable(list, report) {
       const d = describe(s, Math.min(s.seats[1], Math.max(s.seats[0], 4))), rp = (report[s.id] || {}).out || {};
       const title = (P.text["scn." + s.id + ".title"] || "").trim();
       L.push("### " + s.id + (title ? "　" + title : ""), "");
-      if (P.text["scn." + s.id + ".premise"]) L.push(P.text["scn." + s.id + ".premise"], "");
+      if (P.text["scn." + s.id + ".premise"]) L.push(P.text["scn." + s.id + ".premise"].replace(/\n+/g, ""), "");
       L.push("- 類型：" + KIND_N[s.kind] + (s.pick ? "（" + P.sides.T + "是" + PICK_N[s.pick] + "）" : "") + "，" + s.seats[0] + "～" + s.seats[1] + " 人");
       Object.keys(d.goals).forEach((side) => L.push("- " + P.sides[side] + "的目標：" + d.goals[side]));
       Object.keys(d.buffs || {}).forEach((side) => { if (d.buffs[side]) L.push("- " + P.sides[side] + "的加成：" + d.buffs[side]); });

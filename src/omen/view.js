@@ -17,6 +17,8 @@
   function btn(a, label, v, cls, dis) { return '<button type="button" class="btn ' + (cls || "") + '" data-a="x.' + a + '"' + (v != null ? ' data-v="' + esc(v) + '"' : "") + (dis ? " disabled" : "") + ">" + label + "</button>"; }
   function PKG(P) { return OM.packs[P.pack]; }
   function tx(P, id) { var t = PKG(P).text[id]; return t == null ? "" : t; }
+  // 劇情文字裡的換行是分段：畫面上每段之間留一點空隙
+  function ln(t) { return esc(t).replace(/\n+/g, '<span class="omx-br"></span>'); }
   function me() { return S().me; }
   function mine(P) { return P.P[me()] || null; }
   function tdef(P, u) { return PKG(P).tiles[P.tiles[u].k]; }
@@ -51,8 +53,8 @@
       if (c.pas.arm) out.push("戰鬥落敗時少受 " + c.pas.arm + " 點傷害");
       if (c.pas.spd) out.push("每回合多移動 " + c.pas.spd + " 格");
     }
-    if (c.use) out.push((c.once ? "使用後棄置：" : "每回合可以使用 1 次：") + c.use.map(function (e) { return fxLine(P, e); }).filter(Boolean).join("、"));
-    return out.join("；") || "沒有特別的效果";
+    if (c.use) out.push((c.once ? "使用後棄置：" : "每回合限用 1 次：") + c.use.map(function (e) { return fxLine(P, e); }).filter(Boolean).join("、"));
+    return out.join("；") || "無特殊效果";
   }
   function dice(d) { return '<span class="omx-dice">' + d.map(function (n) { return '<i class="d' + n + '">' + n + "</i>"; }).join("") + "</span>"; }
 
@@ -62,11 +64,11 @@
     if (P.step === "over") return "";
     var t = "", sub = "";
     if (P.pending) {
-      if (my) t = P.pending.t === "choice" ? "請做出選擇" : "請分配受到的傷害";
-      else t = "等 " + whoCh(P, a) + (P.pending.t === "choice" ? " 做選擇" : " 分配傷害");
+      if (my) t = P.pending.t === "choice" ? "請選擇" : "請分配傷害";
+      else t = "等 " + whoCh(P, a) + (P.pending.t === "choice" ? " 選擇" : " 分配傷害");
     } else if (my) {
       t = p.alive ? "輪到你行動" : "輪到你（亡靈）";
-      sub = p.alive ? "還可以移動 " + P.P[a].left + " 格" + (P.step === "haunt" && P.me.attacks > 1 ? "，這回合可以攻擊 " + P.me.attacks + " 次" : "") : "亡靈每回合移動最多 2 格，並可以幫助或干擾同一塊板塊上的一個人";
+      sub = p.alive ? "還可以移動 " + P.P[a].left + " 格" + (P.step === "haunt" && P.me.attacks > 1 ? "，這回合可以攻擊 " + P.me.attacks + " 次" : "") : "亡靈每回合最多移動 2 格，還能幫助或干擾同一塊板塊上的一個人";
     } else t = "等 " + whoCh(P, a) + " 行動" + (A && !A.alive ? "（亡靈）" : "");
     return '<div class="omx-now' + (my ? " my" : "") + '" role="status"><b>' + t + "</b>" + (sub ? "<span>" + sub + "</span>" : "") + U.timerBar() + "</div>";
   }
@@ -136,7 +138,7 @@
     }
     var viaBtns = vias.map(function (v) { return btn("via", "走到「" + esc(tname(P, v)) + "」（" + esc(K.zones[P.tiles[v].z]) + "）", v, "sm"); }).join("");
     return tabs + '<div class="omx-mapw"><div class="omx-map" style="--w:' + w + ";--h:" + hgt + '">' + g + "</div></div>" +
-      (my && p && here.z === z ? '<p class="omx-tip">' + (Object.keys(moves).length ? "亮著的板塊可以走過去，「？」是還沒翻開的出口。" : P.P[me()].left > 0 ? "這塊板塊沒有可以走的出口。" : "這回合不能再移動了。") + "</p>" : "") + (viaBtns ? '<div class="acts omx-via">' + viaBtns + "</div>" : "");
+      (my && p && here.z === z ? '<p class="omx-tip">' + (Object.keys(moves).length ? "亮起的板塊都能走。「？」表示尚未探索的出口。" : P.P[me()].left > 0 ? "這裡沒有可通行的出口。" : "這回合不能再移動了。") + "</p>" : "") + (viaBtns ? '<div class="acts omx-via">' + viaBtns + "</div>" : "");
   }
 
   // ── 現在可以做的事（引擎列出來的合法動作） ──
@@ -160,9 +162,9 @@
     if (P.pending && P.pending.pid === me()) {
       // 選項是哪個事件問的：這個回合裡自己最後遇到的事件，名稱和敘述放在選項上面
       var ev = null; (P.feed || []).forEach(function (f) { if (f.t === "turn") ev = null; else if (f.t === "event" && f.pid === me()) ev = f; });
-      if (P.pending.t === "choice") return px('<div class="head">' + (ev ? "事件：" + esc(PKG(P).events[ev.id].n) : "請選擇") + "</div>" + (ev && tx(P, "ev." + ev.id) ? '<p class="omx-evd">' + esc(tx(P, "ev." + ev.id)) + "</p>" : "") + '<div class="omx-opts">' + P.pending.opts.map(function (id, i) { return btn("do", esc(tx(P, id) || id), key({ a: "pick", i: i }), "primary"); }).join("") + "</div>", "omx-acts");
+      if (P.pending.t === "choice") return px('<div class="head">' + (ev ? "事件：" + esc(PKG(P).events[ev.id].n) : "請選擇") + "</div>" + (ev && tx(P, "ev." + ev.id) ? '<p class="omx-evd">' + ln(tx(P, "ev." + ev.id)) + "</p>" : "") + '<div class="omx-opts">' + P.pending.opts.map(function (id, i) { return btn("do", ln(tx(P, id) || id), key({ a: "pick", i: i }), "primary"); }).join("") + "</div>", "omx-acts");
       var K2 = KIND[P.pending.kind], N = PKG(P).stats, n = P.pending.n;
-      return px('<div class="head">受到 ' + n + " 點" + KIND_N[P.pending.kind] + '傷害</div><div class="desc">選擇要降低哪一項屬性。任何一項降到 0，角色就會倒下。</div><div class="omx-opts">' + L.map(function (a) {
+      return px('<div class="head">受到 ' + n + " 點" + KIND_N[P.pending.kind] + '傷害</div><div class="desc">請選擇要扣哪一項屬性。只要有一項降到 0，角色就會倒下。</div><div class="omx-opts">' + L.map(function (a) {
         var x = a.x, y = n - x; return btn("do", [x ? N[K2[0]] + " −" + x + "（剩 " + Math.max(0, p.st[K2[0]] - x) + "）" : "", y ? N[K2[1]] + " −" + y + "（剩 " + Math.max(0, p.st[K2[1]] - y) + "）" : ""].filter(Boolean).join("、"), key(a), p.st[K2[0]] - x <= 0 || p.st[K2[1]] - y <= 0 ? "warn" : "primary");
       }).join("") + "</div>", "omx-acts");
     }
@@ -177,7 +179,7 @@
       if (a.a === "ghost") return main.push(btn("do", (a.mode === "aid" ? "幫助 " : "干擾 ") + whoCh(P, a.t), key(a), a.mode === "aid" ? "" : "warn"));
       if (a.a === "part") return main.push(btn("do", actLabel(P, a), key(a), a.op === "order" || a.op === "vent" || a.op === "trip" || a.op === "block" || a.op === "sab" || a.op === "snuff" || a.op === "bury" || a.op === "snatch" ? "warn" : "primary"));
     });
-    if (gives.length) more.push(btn("give", st.give ? "收起" : "把物品交給同一塊板塊上的人", null, ""));
+    if (gives.length) more.push(btn("give", st.give ? "收起" : "交給同一塊板塊上的人", null, ""));
     if (acc.length) more.push(btn("sheet", "指認背叛者", "accuse"));
     h = main.join("") + more.join("");
     if (st.give && gives.length) h += '<div class="omx-give">' + gives.map(function (a) { return btn("do", "「" + esc(card(P, a.card).n) + "」→ " + whoCh(P, a.to), key(a), "sm"); }).join("") + "</div>";
@@ -186,11 +188,11 @@
     if (P.actor === me() && P.scn) P.scn.parts.forEach(function (q) {
       if (q.part !== "heave" || !q.on || q.here == null) return;
       var of = P.scn.parts.filter(function (x) { return x.id === q.of; })[0];
-      note += '<p class="omx-evd">「' + esc(of ? of.name : "") + "」要 " + q.need + " 個人在同一塊板塊上才做得了，現在這裡只有 " + q.here + " 個人。</p>";
+      note += '<p class="omx-evd">「' + esc(of ? of.name : "") + "」要 " + q.need + " 個人站在同一塊板塊上才能行動，目前只有 " + q.here + " 個人。</p>";
     });
     if (!h && !note) return "";
-    if (note) return px('<div class="head">' + "你可以做的事" + "</div>" + note + (h ? '<div class="omx-opts">' + h + "</div>" : ""), "omx-acts");
-    return px('<div class="head">' + (P.actor === me() ? "你可以做的事" : "不是你的回合也可以做的事") + '</div><div class="omx-opts">' + h + "</div>", "omx-acts");
+    if (note) return px('<div class="head">' + "可執行的行動" + "</div>" + note + (h ? '<div class="omx-opts">' + h + "</div>" : ""), "omx-acts");
+    return px('<div class="head">' + (P.actor === me() ? "可執行的行動" : "其他人的回合也能做") + '</div><div class="omx-opts">' + h + "</div>", "omx-acts");
   }
 
   // 結束回合：固定在畫面最下面
@@ -244,17 +246,17 @@
     out = out.slice(-6);
     var logs = (P.log || []).slice(-6);
     if (!out.length && !logs.length) return "";
-    return px('<div class="head">剛剛發生的事</div>' + (out.length ? '<div class="omx-feed">' + out.map(function (x) { return '<div class="' + x.c + '">' + (x.h ? "<b>" + x.h + "</b>" : "") + (x.d ? "<p>" + esc(x.d) + "</p>" : "") + "</div>"; }).join("") + "</div>" : "") +
+    return px('<div class="head">剛剛發生的事</div>' + (out.length ? '<div class="omx-feed">' + out.map(function (x) { return '<div class="' + x.c + '">' + (x.h ? "<b>" + x.h + "</b>" : "") + (x.d ? "<p>" + ln(x.d) + "</p>" : "") + "</div>"; }).join("") + "</div>" : "") +
       (logs.length ? '<ul class="omx-log">' + logs.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" : ""), "omx-fd");
   }
 
   // ── 劇本：目標、特殊規則、進度 ──
   function scnHtml(P, full) {
     var s = P.scn, K = PKG(P), p = mine(P); if (!s) return "";
-    var kind = { coop: "全員合作", traitor: "有一位公開的背叛者", hidden: "有一位暗藏的背叛者", ffa: "各自爭勝" }[s.kind];
-    var h = '<div class="omx-scn-t"><small>' + esc(K.threads[s.th]) + "・" + kind + "</small><b>" + esc(tx(P, "scn." + s.id + ".title")) + "</b></div><p>" + esc(tx(P, "scn." + s.id + ".premise")) + "</p>";
+    var kind = { coop: "全員合作", traitor: "背叛者一人（公開）", hidden: "背叛者一人（隱藏）", ffa: "各自爭勝" }[s.kind];
+    var h = '<div class="omx-scn-t"><small>' + esc(K.threads[s.th]) + "・" + kind + "</small><b>" + ln(tx(P, "scn." + s.id + ".title")) + "</b></div><p>" + ln(tx(P, "scn." + s.id + ".premise")) + "</p>";
     if (s.traitor) h += '<p class="omx-tr">' + (s.traitor === me() ? "你是" + esc(sideN(P, "T")) + "。" + (s.open ? "" : "目前只有你知道。") : esc(sideN(P, "T")) + "是 " + whoCh(P, s.traitor) + "。") + "</p>";
-    else if (s.kind === "hidden") h += '<p class="omx-tr">' + esc(sideN(P, "T")) + "還沒有公開。任何人都可以指認，過半數的人指認同一個人，他的身分就會公開。</p>";
+    else if (s.kind === "hidden") h += '<p class="omx-tr">' + esc(sideN(P, "T")) + "尚未公開。任何人都能指認。每輪結束時，若過半數玩家指認同一人，就會公開他的身分。</p>";
     Object.keys(s.goals).forEach(function (side) {
       h += '<div class="omx-goal' + (p && p.side === side ? " my" : "") + '"><small>' + esc(sideN(P, side)) + "的目標" + (p && p.side === side ? "（你這一方）" : "") + "</small><p>" + esc(s.goals[side]) + "</p>" + (s.buffs[side] ? "<p><i>加成：" + esc(s.buffs[side]) + "</i></p>" : "") + "</div>";
     });
@@ -272,14 +274,14 @@
       if (x.part === "supply") out.push({ n: n, v: x.pool + "／" + x.max + "（每輪 −" + x.use + "）", c: x.pool <= x.use ? "bad" : "" });
       if (x.part === "ratings") out.push({ n: n, v: x.n + "（每輪 −" + x.use + "）", c: x.n <= x.use ? "bad" : "" });
       if (x.part === "alarm") out.push({ n: n, v: x.n + "／" + x.max, c: x.n >= x.max - 1 ? "bad" : "" });
-      if (x.part === "vigil") out.push({ n: n, v: "沒人顧 " + x.n + "／" + x.max + " 次", c: x.n >= x.max - 1 ? "bad" : "" });
+      if (x.part === "vigil") out.push({ n: n, v: "無人看守 " + x.n + "／" + x.max + " 次", c: x.n >= x.max - 1 ? "bad" : "" });
       if (x.part === "hold") out.push({ n: n, v: x.n + "／" + x.rounds + " 輪", c: "" });
-      if (x.part === "curfew") out.push({ n: n, v: x.left === 0 ? "這一輪結束就響" : "再 " + x.left + " 輪後響", c: x.left === 0 ? "bad" : "" });
-      if (x.part === "candle" && x.lit[me()] !== undefined && mine(P) && mine(P).alive) out.push({ n: n, v: x.lit[me()] > 0 ? "你的還能撐 " + x.lit[me()] + " 輪" : "你的已經用完，每輪受 " + x.dmg + " 點傷", c: x.lit[me()] <= 1 ? "bad" : "" });
-      if (x.part === "spot" && x.at && P.P[x.at]) out.push({ n: n, v: "這一輪結束時照在 " + (x.at === me() ? "你" : whoCh(P, x.at)) + " 身上", c: x.at === me() ? "bad" : "" });
-      if (x.part === "drift") out.push({ n: n, v: (x.left === 0 ? "這一輪結束時會封住一處" : "再 " + x.left + " 輪後封住一處") + (x.sites.length ? "，現在封住 " + x.sites.length + " 處" : ""), c: x.sites.length ? "bad" : "" });
-      if (x.part === "swap") out.push({ n: n, v: (x.left === 0 ? "這一輪結束時交換位置" : "再 " + x.left + " 輪後交換位置") + (x.fixed ? "，你已經站穩" : ""), c: x.left === 0 && !x.fixed ? "bad" : "" });
-      if (x.part === "tide") out.push({ n: n, v: "現在在" + esc(PKG(P).zones[x.z]), c: "" });
+      if (x.part === "curfew") out.push({ n: n, v: x.left === 0 ? "本輪結束時響起" : "再 " + x.left + " 輪後響起", c: x.left === 0 ? "bad" : "" });
+      if (x.part === "candle" && x.lit[me()] !== undefined && mine(P) && mine(P).alive) out.push({ n: n, v: x.lit[me()] > 0 ? "你的還能撐 " + x.lit[me()] + " 輪" : "你的已用完，每輪受到 " + x.dmg + " 點傷", c: x.lit[me()] <= 1 ? "bad" : "" });
+      if (x.part === "spot" && x.at && P.P[x.at]) out.push({ n: n, v: "本輪結束時照向 " + (x.at === me() ? "你" : whoCh(P, x.at)) + " 身上", c: x.at === me() ? "bad" : "" });
+      if (x.part === "drift") out.push({ n: n, v: (x.left === 0 ? "本輪結束時封鎖一處" : "再 " + x.left + " 輪後封鎖一處") + (x.sites.length ? "，現在封住 " + x.sites.length + " 處" : ""), c: x.sites.length ? "bad" : "" });
+      if (x.part === "swap") out.push({ n: n, v: (x.left === 0 ? "本輪結束時交換位置" : "再 " + x.left + " 輪後交換位置") + (x.fixed ? "，你已經站穩" : ""), c: x.left === 0 && !x.fixed ? "bad" : "" });
+      if (x.part === "tide") out.push({ n: n, v: "目前位於" + esc(PKG(P).zones[x.z]), c: "" });
       if (x.part === "collect" && x.dst) out.push({ n: n + (many && x.side ? "（" + esc(sideN(P, x.side)) + "）" : ""), v: "已交付 " + x.got + "／" + x.need, c: "" });
       if (x.part === "monster") out.push({ n: n, v: "還有 " + x.left + " 個", c: "" });
     });
@@ -296,7 +298,7 @@
     h += '<div class="omx-box"><div class="head">每個人的結局</div><div class="omx-ends">' + P.order.map(function (id) {
       var e = (r.ends || {})[id] || {}, C = chr(P, id), win = (r.winners || []).indexOf(id) >= 0;
       return '<div class="' + (win ? "win" : "") + '"><i class="omx-av" style="--c:' + seatCol(P, id) + '">' + esc(Array.from(C.n)[0]) + "</i><div><b>" + who(P, id) + "・" + esc(C.n) + (win ? "（獲勝）" : "") + "</b><small>" + (e.out ? "已經離開" : e.alive ? "活到最後" : "中途倒下") + "</small>" +
-        (e.sec ? "<small>私人目標：" + esc(tx(P, "sec." + e.sec)) + "</small><p>" + (e.ok ? "達成。" : "沒有達成。") + esc(tx(P, e.text)) + "</p>" : "") + "</div></div>";
+        (e.sec ? "<small>私人目標：" + ln(tx(P, "sec." + e.sec)) + "</small><p>" + (e.ok ? "達成。" : "沒有達成。") + ln(tx(P, e.text)) + "</p>" : "") + "</div></div>";
     }).join("") + "</div></div>";
     return h;
   }
@@ -310,23 +312,23 @@
     // 開場：這一局第一次進來時跳出來
     if (p && !st.seen["i" + st.gid] && P.step !== "over") {
       var C = chr(P, me());
-      return sheetBox(K.name, '<p class="omx-lead">' + esc(K.tagline) + '</p><div class="omx-meh"><i class="omx-av" style="--c:' + seatCol(P, me()) + '">' + esc(Array.from(C.n)[0]) + "</i><div><b>你扮演 " + esc(C.n) + "</b><small>" + esc(C.job) + "</small></div></div><p>" + esc(tx(P, "ch." + p.ch)) + "</p>" + statBar(P, me()) +
-        '<div class="omx-goal my"><small>你的私人目標（只有你知道）</small><p>' + esc(tx(P, "sec." + P.me.sec)) + '</p></div><p class="nx-tip">一起探索這個地方。取得' + esc(K.cards.o) + "時要進行轉折判定，轉折發生後才會知道這一局的劇本和每個人的目標。" + (U.demo ? "" : "完整規則在右上角選單的「遊戲規則」。") + "</p>", btn("seen", "開始探索", "i", "primary"));
+      return sheetBox(K.name, '<p class="omx-lead">' + ln(K.tagline) + '</p><div class="omx-meh"><i class="omx-av" style="--c:' + seatCol(P, me()) + '">' + esc(Array.from(C.n)[0]) + "</i><div><b>你扮演 " + esc(C.n) + "</b><small>" + esc(C.job) + "</small></div></div><p>" + ln(tx(P, "ch." + p.ch)) + "</p>" + statBar(P, me()) +
+        '<div class="omx-goal my"><small>你的私人目標（只有你知道）</small><p>' + ln(tx(P, "sec." + P.me.sec)) + '</p></div><p class="nx-tip">一起探索這個地方。取得' + esc(K.cards.o) + "時要進行轉折判定。等轉折發生，這一局的劇本和各自的目標才會揭曉。" + (U.demo ? "" : "開啟右上角選單，選「遊戲規則」查看完整說明。") + "</p>", btn("seen", "開始探索", "i", "primary"));
     }
     // 轉折：劇本揭曉
     if (P.scn && p && !st.seen["h" + st.gid] && P.step !== "over") return sheetBox("轉折發生", '<div class="omx-scn">' + scnHtml(P, true) + "</div>", btn("seen", "知道了", "h", "primary"));
     if (!s) return "";
-    if (s === "sec" && p) return sheetBox("你的私人目標", "<p>" + esc(tx(P, "sec." + P.me.sec)) + '</p><p class="nx-tip">只有你看得到。遊戲結束時會依有沒有達成，顯示你的個人結局。</p>');
-    if (s === "accuse") { var L = P.acts.filter(function (a) { return a.a === "part" && a.op === "accuse"; }); return sheetBox("指認背叛者", '<p>你覺得誰是' + esc(sideN(P, "T")) + '？過半數的人指認同一個人，他的身分就會公開。每個人同一時間只能指認一個人，可以改。</p><div class="omx-opts">' + L.map(function (a) { return btn("do", whoCh(P, a.t) + (p.acc === a.t ? "（你現在指認的人）" : ""), JSON.stringify(a), "warn"); }).join("") + "</div>", btn("sheet", "先不指認", "", "")); }
+    if (s === "sec" && p) return sheetBox("你的私人目標", "<p>" + ln(tx(P, "sec." + P.me.sec)) + '</p><p class="nx-tip">這個目標只有你看得到。遊戲結束時，是否完成目標會決定你的個人結局。</p>');
+    if (s === "accuse") { var L = P.acts.filter(function (a) { return a.a === "part" && a.op === "accuse"; }); return sheetBox("指認背叛者", '<p>你覺得誰是' + esc(sideN(P, "T")) + '？每人一次只能指認一人，隨時可以改。每輪結束時，若過半數玩家指認同一人，就會公開他的身分。</p><div class="omx-opts">' + L.map(function (a) { return btn("do", whoCh(P, a.t) + (p.acc === a.t ? "（你現在指認的人）" : ""), JSON.stringify(a), "warn"); }).join("") + "</div>", btn("sheet", "先不指認", "", "")); }
     k = s.split(":")[0]; id = s.slice(k.length + 1);
     if (k === "card") return sheetBox(card(P, id).n, "<p><small>" + esc(isOmen(P, id) ? K.cards.o : K.cards.i) + "</small></p><p>" + esc(cardText(P, id)) + "</p>");
     if (k === "tile" && P.tiles[id]) {
       var T = P.tiles[id], D = K.tiles[T.k], ppl = P.order.filter(function (x) { return P.P[x].pos === id && !P.P[x].out; }), M = marks(P)[id] || [];
-      return sheetBox(D.n, "<p><small>" + esc(K.zones[T.z]) + "</small></p><p>" + esc(tx(P, "tile." + T.k)) + "</p>" + (ppl.length ? "<p>在這裡的人：" + ppl.map(function (x) { return whoCh(P, x); }).join("、") + "</p>" : "") + (M.length ? "<p>" + M.map(function (m) { return m.t; }).join("、") + "</p>" : "") + (T.loot ? "<p>地上有 " + T.loot + " 張卡。</p>" : ""));
+      return sheetBox(D.n, "<p><small>" + esc(K.zones[T.z]) + "</small></p><p>" + ln(tx(P, "tile." + T.k)) + "</p>" + (ppl.length ? "<p>在這裡的人：" + ppl.map(function (x) { return whoCh(P, x); }).join("、") + "</p>" : "") + (M.length ? "<p>" + M.map(function (m) { return m.t; }).join("、") + "</p>" : "") + (T.loot ? "<p>地上有 " + T.loot + " 張卡。</p>" : ""));
     }
     if (k === "who" && P.P[id]) {
       var q = P.P[id], C2 = chr(P, id), cs = q.items.concat(q.omens);
-      return sheetBox(String(P.names[id]).replace(/🤖\s*/g, "") + "・" + C2.n, "<p><small>" + esc(C2.job) + (q.alive ? "" : "・已經倒下") + "</small></p><p>" + esc(tx(P, "ch." + q.ch)) + "</p>" + statBar(P, id) + "<p>在「" + esc(tname(P, q.pos)) + "」" + (P.scn && q.side ? "，" + esc(sideN(P, q.side)) : "") + "。</p><p>手上的東西：" + (cs.length ? cs.map(function (c) { return "「" + esc(card(P, c).n) + "」"; }).join("") : "沒有") + "</p>");
+      return sheetBox(String(P.names[id]).replace(/🤖\s*/g, "") + "・" + C2.n, "<p><small>" + esc(C2.job) + (q.alive ? "" : "・已經倒下") + "</small></p><p>" + ln(tx(P, "ch." + q.ch)) + "</p>" + statBar(P, id) + "<p>在「" + esc(tname(P, q.pos)) + "」" + (P.scn && q.side ? "，" + esc(sideN(P, q.side)) : "") + "。</p><p>手上的東西：" + (cs.length ? cs.map(function (c) { return "「" + esc(card(P, c).n) + "」"; }).join("") : "沒有") + "</p>");
     }
     return "";
   }
@@ -339,23 +341,23 @@
     var nameOf = function (id) { return id === me() ? "你" : esc(String(P.names[id]).replace(/🤖\s*/g, "")); };
     var wait = P.order.filter(function (id) { return !P.P[id].ch && P.auto.indexOf(id) < 0; });
     var open = st.pickOpen == null ? (my && my.ch) || "" : st.pickOpen;
-    var h = px('<div class="head">選角色</div><p class="omx-evd">' + esc(K.name) + "：" + esc(K.tagline) + '</p>' +
-      '<div class="desc">每個人選一個不同的角色，其他人還沒選完之前可以改選。' + (P.auto.length ? "電腦玩家會拿剩下的角色。" : "") + "時間到還沒選的人由系統分配。</div>" +
+    var h = px('<div class="head">選角色</div><p class="omx-evd">' + esc(K.name) + "：" + ln(K.tagline) + '</p>' +
+      '<div class="desc">每人選一名角色，不能重複。只要還有人沒選好，你就能改選。' + (P.auto.length ? "電腦玩家會從剩下的角色中選擇。" : "") + "時間到了還沒選，系統會替你分配角色。</div>" +
       (U.timerBar ? U.timerBar() : "") +
-      '<div class="omx-pickw">' + (wait.length ? "還沒選的人：" + wait.map(nameOf).join("、") : "所有人都選好了，遊戲即將開始") + "</div>", "omx-pickh");
-    var rows = '<div class="omx-prh"><span>點一個角色看介紹</span><span class="omx-prs">' + STATS.map(function (k) { return "<small>" + esc(N[k]) + "</small>"; }).join("") + "</span></div>";
+      '<div class="omx-pickw">' + (wait.length ? "還沒選的人：" + wait.map(nameOf).join("、") : "大家都選好了，遊戲即將開始") + "</div>", "omx-pickh");
+    var rows = '<div class="omx-prh"><span>點選角色查看介紹</span><span class="omx-prs">' + STATS.map(function (k) { return "<small>" + esc(N[k]) + "</small>"; }).join("") + "</span></div>";
     Object.keys(K.chars).forEach(function (c, i) {
       var C = K.chars[c], who = by[c], mineIt = who === me(), isOpen = open === c;
       rows += '<button type="button" class="omx-pr' + (isOpen ? " open" : "") + (mineIt ? " mine" : who ? " taken" : "") + '" data-a="x.pickopen" data-v="' + esc(c) + '">' +
         '<i class="omx-av" style="--c:' + COL[i % COL.length] + '">' + esc(Array.from(C.n)[0]) + '</i><span class="omx-prn"><b>' + esc(C.n) + "</b>" + (mineIt ? "<small>你選的</small>" : who ? "<small>" + nameOf(who) + " 選了</small>" : "") + "</span>" +
         '<span class="omx-prs">' + STATS.map(function (k) { return '<b class="' + (C.st[k] >= 5 ? "hi" : C.st[k] <= 2 ? "lo" : "") + '">' + C.st[k] + "</b>"; }).join("") + "</span></button>";
-      if (isOpen) rows += '<div class="omx-pd' + (mineIt ? " mine" : "") + '"><small>' + esc(C.job) + "</small>" + (tx(P, "ch." + c) ? "<p>" + esc(tx(P, "ch." + c)) + "</p>" : "") +
+      if (isOpen) rows += '<div class="omx-pd' + (mineIt ? " mine" : "") + '"><small>' + esc(C.job) + "</small>" + (tx(P, "ch." + c) ? "<p>" + ln(tx(P, "ch." + c)) + "</p>" : "") +
         (mineIt ? '<div class="omx-pcs on">你選了這個角色</div>' : who ? '<div class="omx-pcs">' + nameOf(who) + " 選了這個角色</div>" : can[c] ? '<div class="omx-opts">' + btn("do", my && my.ch ? "改選這個角色" : "選這個角色", JSON.stringify(can[c]), "primary") + "</div>" : "") + "</div>";
     });
     h += px('<div class="head">角色和屬性</div><div class="omx-prl">' + rows + "</div>", "omx-pick");
     h += px('<div class="head">四項屬性怎麼用</div><div class="omx-leg">' +
-      "<p><b>" + esc(N.m) + "</b>戰鬥時擲幾顆骰子，看這一項。</p><p><b>" + esc(N.s) + "</b>每回合可以移動幾格，看這一項。</p><p><b>" + esc(N.k) + "、" + esc(N.w) + "</b>事件和劇本裡的檢定最常用到這兩項。</p>" +
-      "<p>檢定是擲出和屬性數值相同數量的骰子，數值愈高愈容易通過。身體傷害扣" + esc(N.m) + "或" + esc(N.s) + "，精神傷害扣" + esc(N.k) + "或" + esc(N.w) + "；任何一項降到 0，角色就會倒下。</p></div>");
+      "<p><b>" + esc(N.m) + "</b>決定你在戰鬥時能擲幾顆骰子。</p><p><b>" + esc(N.s) + "</b>決定你每回合最多能走幾格。</p><p><b>" + esc(N.k) + "、" + esc(N.w) + "</b>事件與劇本中的檢定最常用到這兩項。</p>" +
+      "<p>檢定時，屬性有幾點就擲幾顆骰子，點數越高越容易通過。身體傷害扣" + esc(N.m) + "或" + esc(N.s) + "，精神傷害扣" + esc(N.k) + "或" + esc(N.w) + "。任何一項屬性降到 0，角色就會倒下。</p></div>");
     return h;
   }
 
