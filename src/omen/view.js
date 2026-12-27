@@ -146,6 +146,7 @@
       case "pick": return "拿取" + n; case "give": return "交付" + n; case "try": return "進行" + n; case "search": return "搜查這裡"; case "leave": return "從這裡離開";
       case "sab": return "暗中破壞"; case "accuse": return "指認 " + whoCh(P, a.t); case "refill": return "補充" + n; case "vent": return "放掉" + n; case "reset": return "降低" + n; case "trip": return "推高" + n;
       case "trade": return "交出「" + esc(card(P, a.card).n) + "」抵 1 次"; // 抵的是同一個地點那件要做的事，按鈕就排在它上面，不再重複寫名稱（手機上會太長） case "snatch": return "拿走 " + whoCh(P, a.t) + " 的 1 件物品";
+      case "anchor": return "站穩（下一次" + n + "留在原地）";
       case "dig": return "清開" + n; case "bury": return "用" + n + "封住這裡";
       case "light": return "補滿" + n; case "snuff": return "弄熄 " + whoCh(P, a.t) + " 的" + n;
       case "stunt": return "作效果（自己受 1 點傷）"; case "block": return "壓低" + n; case "read": return "查出順序"; case "turn": return "啟動" + n;
@@ -257,7 +258,7 @@
     Object.keys(s.goals).forEach(function (side) {
       h += '<div class="omx-goal' + (p && p.side === side ? " my" : "") + '"><small>' + esc(sideN(P, side)) + "的目標" + (p && p.side === side ? "（你這一方）" : "") + "</small><p>" + esc(s.goals[side]) + "</p>" + (s.buffs[side] ? "<p><i>加成：" + esc(s.buffs[side]) + "</i></p>" : "") + "</div>";
     });
-    var rules = s.parts.filter(function (x) { return ["hazard", "infect", "hidden", "monster", "supply", "curfew", "tide", "candle", "spot", "drift", "barter", "heave"].indexOf(x.part) >= 0 && x.rule; });
+    var rules = s.parts.filter(function (x) { return ["hazard", "infect", "hidden", "monster", "supply", "curfew", "tide", "candle", "spot", "drift", "barter", "heave", "swap"].indexOf(x.part) >= 0 && x.rule; });
     if (rules.length) h += '<div class="omx-goal"><small>特殊規則</small>' + rules.map(function (x) { return "<p>" + esc(x.rule) + "</p>"; }).join("") + "</div>";
     return full ? h : px('<div class="head">這一局的劇本</div><div class="omx-scn">' + h + "</div>", "omx-sc");
   }
@@ -277,6 +278,7 @@
       if (x.part === "candle" && x.lit[me()] !== undefined && mine(P) && mine(P).alive) out.push({ n: n, v: x.lit[me()] > 0 ? "你的還能撐 " + x.lit[me()] + " 輪" : "你的已經用完，每輪受 " + x.dmg + " 點傷", c: x.lit[me()] <= 1 ? "bad" : "" });
       if (x.part === "spot" && x.at && P.P[x.at]) out.push({ n: n, v: "這一輪結束時照在 " + (x.at === me() ? "你" : whoCh(P, x.at)) + " 身上", c: x.at === me() ? "bad" : "" });
       if (x.part === "drift") out.push({ n: n, v: (x.left === 0 ? "這一輪結束時會封住一處" : "再 " + x.left + " 輪後封住一處") + (x.sites.length ? "，現在封住 " + x.sites.length + " 處" : ""), c: x.sites.length ? "bad" : "" });
+      if (x.part === "swap") out.push({ n: n, v: (x.left === 0 ? "這一輪結束時交換位置" : "再 " + x.left + " 輪後交換位置") + (x.fixed ? "，你已經站穩" : ""), c: x.left === 0 && !x.fixed ? "bad" : "" });
       if (x.part === "tide") out.push({ n: n, v: "現在在" + esc(PKG(P).zones[x.z]), c: "" });
       if (x.part === "collect" && x.dst) out.push({ n: n + (many && x.side ? "（" + esc(sideN(P, x.side)) + "）" : ""), v: "已交付 " + x.got + "／" + x.need, c: "" });
       if (x.part === "monster") out.push({ n: n, v: "還有 " + x.left + " 個", c: "" });

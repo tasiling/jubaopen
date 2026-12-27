@@ -667,6 +667,41 @@
     view: function (g, p) { return { of: p.of }; },
   };
 
+  // ── 換場：每 every 輪結束時，還在場上、還能行動的人交換位置——每個人換到座位順序下一位所在的板塊（夢裡場景一跳，人就站在別人剛才的地方）。
+  //    每個人每回合可以進行一次檢定（stat、tn）站穩；站穩的人下一次換場留在原地，不參加交換。of 是電腦玩家用來判斷「現在站的地方要不要留下來」的零件
+  PARTS.swap = {
+    n: "換場",
+    setup: function (g, p) { p.fix = {}; },
+    left: function (g, p) { var e = p.every || 2; return (e - (g.hr % e)) % e; },
+    acts: function (g, p, pid, off) { var P = g.P[pid]; return off || !P.alive || P.did[p.id] || p.fix[pid] ? [] : [{ op: "anchor" }]; },
+    act: function (g, p, pid, d) {
+      var n = skin(g, p).n || this.n; g.P[pid].did[p.id] = 1;
+      if (_.check(g, pid, p.stat, 0, p.id) < p.tn) { _.say(g, _.nm(g, pid) + " 沒能站穩"); return; }
+      p.fix[pid] = 1; _.emit(g, { t: "part", id: p.id, pid: pid, op: "anchor" }); _.say(g, _.nm(g, pid) + " 站穩了，下一次「" + n + "」會留在原地");
+    },
+    round: function (g, p) {
+      if (g.hr % (p.every || 2)) return;
+      var L = g.order.filter(function (id) { return _.inPlay(g, id) && g.P[id].alive && !p.fix[id]; }), n = skin(g, p).n || this.n;
+      p.fix = {};
+      if (L.length < 2) return;
+      var pos = L.map(function (id) { return g.P[id].pos; });
+      L.forEach(function (id, i) { g.P[id].pos = pos[(i + 1) % L.length]; });
+      _.emit(g, { t: "part", id: p.id, op: "swap" }); _.say(g, "「" + n + "」：沒有站穩的人交換了位置");
+    },
+    done: function () { return false; },
+    rule: function (g, p) {
+      var n = skin(g, p).n || this.n;
+      return "「" + n + "」：每 " + (p.every || 2) + " 輪結束時，所有還在場上、還能行動的人交換位置：每個人換到座位順序下一位所在的板塊。每個人每回合可以進行一次" + ck(g, p.stat, p.tn) + "站穩；站穩的人下一次留在原地，不參加交換。";
+    },
+    // 電腦玩家：這一輪結束就要換場、自己又站在要做事的地點時，先站穩
+    hint: function (g, p, pid) {
+      var P = g.P[pid]; if (!p.of || p.fix[pid] || this.left(g, p) !== 0 || !isSide(g, pid, p.guard || "H")) return [];
+      var q = _.part(g, p.of), X = OM.PARTS[q.part]; if (X.fill) X.fill(g, q);
+      return (q.sites || []).some(function (s) { return s.u === P.pos && s.n < q.k; }) ? [{ u: P.pos, w: 6, op: "anchor", stay: true }] : [];
+    },
+    view: function (g, p, pid) { return { every: p.every || 2, left: this.left(g, p), fixed: !!p.fix[pid], fix: Object.keys(p.fix) }; },
+  };
+
   // ── 合力：另一個零件（of，要是 task）的行動，同一塊板塊上至少要有 need 位守方的人才能進行（東西太大，一個人做不來）。
   //    守方還能行動的人數不到 need 時，以剩下的人數為準，不會卡死
   PARTS.heave = {

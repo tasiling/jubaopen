@@ -210,7 +210,7 @@
       "inf.jam": { n: "果醬", th: ["jar"] }, "inf.small": { n: "當小人的自在", th: ["clock"] },
       "sup.crumbs": { n: "帶在身上的餅乾屑", th: ["cat", "sugar", "jar"] }, "sup.water": { n: "頂針裡的水", th: ["recipe", "kettle", "clock"] },
       "vig.floor": { n: "地板中央的毛線球", th: ["cat"] }, "vig.counter": { n: "流理台邊緣的抹布", th: ["recipe", "kettle"] }, "vig.table": { n: "桌巾上的蠟燭", th: ["sugar", "jar"] }, "vig.bridge": { n: "餐巾橋的結", th: ["clock"] },
-      "cur.cat": { n: "貓的巡邏", th: ["cat", "sugar", "jar"] }, "cur.cuckoo": { n: "咕咕鐘的報時", th: ["recipe", "kettle", "clock"] },
+      "cur.cat": { n: "貓脖子上的鈴鐺", th: ["cat", "sugar", "jar"] }, "cur.cuckoo": { n: "咕咕鐘的報時", th: ["recipe", "kettle", "clock"] },
       "heave.heavy": { n: "太重了", th: ["recipe", "kettle", "jar"] }, "heave.tall": { n: "太高了", th: ["cat", "sugar", "clock"] },
     },
   });

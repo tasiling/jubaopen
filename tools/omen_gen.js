@@ -304,6 +304,19 @@ const ARCH = {
       Object.assign({ id: "h1", part: "task", side: "H", stat: c.s1, tn: 4, where: far(c.where) }, V(c, [{ k: { b: 1, n: 0.75, x: 0.5 } }, { sites: 2, k: { b: 1, n: 0.3, x: 0.3 } }])),
       { id: "t1", part: "hunt", side: "T", target: "H" }],
     win: { H: { all: ["h1"] }, T: { any: ["t1"] } }, buff: { T: strong({ b: 1, x: 0.5 }, 1) } }) },
+  // 合作：每隔幾輪所有人交換位置，可以檢定站穩（第二種：檢定比較難、另外有怪物）。難度只靠時間調
+  swap: { kind: "coop", skins: { w0: "swap", h1: "task", e1: "time" }, skinsV: [null, { e2: "mon" }], build: (c) => ({
+    parts: [{ id: "w0", part: "swap", guard: "H", of: "h1", every: 2, stat: "w", tn: 4 },
+      Object.assign({ id: "h1", part: "task", side: "H", stat: c.s1 }, V(c, [{ tn: 4, sites: 2, k: { b: 2, n: 0.9 }, where: far(c.where) }, { tn: 5, sites: 2, k: { b: 2, n: 0.7 }, where: far(c.where) }])),
+      { id: "e1", part: "timer", side: "E", rounds: V(c, [{ b: 13, x: -1, min: 4 }, { b: 14, x: -1, min: 5 }]) }]
+      .concat(V(c, [[], [{ id: "e2", part: "monster", side: "E", count: { b: 0.5, n: 0.25 }, m: 4, s: 3 }]])),
+    win: { H: { all: ["h1"] }, E: { any: ["e1"] } } }) },
+  // 每隔幾輪所有人（包含背叛者）交換位置；探險隊做事，背叛者追殺
+  swaphunt: { kind: "traitor", picks: ["rev", "hi:s", "lo:w"], skins: { w0: "swap", h1: "task" }, build: (c) => ({
+    parts: [{ id: "w0", part: "swap", guard: "H", of: "h1", every: V(c, [2, 3]), stat: "w", tn: 4 },
+      Object.assign({ id: "h1", part: "task", side: "H", stat: c.s1, tn: 4, where: far(c.where) }, V(c, [{ k: { b: 2, n: 1, x: 0.7 } }, { sites: 2, k: { b: 1, n: 0.6, x: 0.45 } }])),
+      { id: "t1", part: "hunt", side: "T", target: "H" }],
+    win: { H: { all: ["h1"] }, T: { any: ["t1"] } }, buff: { T: strong({ b: 1, x: 0.5 }, 1) } }) },
   // 合作：收視率每一輪都在掉，掉到 0 就輸；做事失敗會讓它上升，也可以自願受傷換收視率（第二種：照順序啟動機關，另外有怪物）
   ratings: { kind: "coop", skins: { r0: "rate", h1: "task", e1: "time" }, skinsV: [null, { e2: "mon" }], build: (c) => ({
     parts: [{ id: "r0", part: "ratings", side: "E", guard: "H", where: c.rate, start: V(c, [{ b: 3, n: 0.67, x: -0.2, min: 2 }, { b: 4, n: 0.5, x: -0.3, min: 2 }]), use: { b: 1, n: 0.34 }, amt: 3, kind: c.harm },
@@ -438,7 +451,7 @@ function describe(s, n) {
       let k = 0; while (g.phase === "explore" && k++ < 5000) { const who = g.pending ? g.pending.pid : g.order[g.turn]; OM.apply(g, who, OM.bot(g, who) || { a: "end" }); }
       if (g.phase !== "haunt") continue;
       const who = g.scn.traitor || g.order[0], v = OM.view(g, who);
-      return { goals: v.scn.goals, buffs: v.scn.buffs, rules: v.scn.parts.filter((p) => ["hazard", "infect", "hidden", "monster", "supply", "curfew", "tide", "candle", "spot", "drift", "barter", "heave"].indexOf(p.part) >= 0).map((p) => p.rule) };
+      return { goals: v.scn.goals, buffs: v.scn.buffs, rules: v.scn.parts.filter((p) => ["hazard", "infect", "hidden", "monster", "supply", "curfew", "tide", "candle", "spot", "drift", "barter", "heave", "swap"].indexOf(p.part) >= 0).map((p) => p.rule) };
     }
   } finally { OM.scenarios(theme, saved); }
   return { goals: {}, buffs: {}, rules: [] };
