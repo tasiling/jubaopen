@@ -94,6 +94,7 @@
       if (p.part === "hold") (p.sites || [p.site]).forEach(function (u) { add(u, n, "hold"); });
       if (p.part === "vigil" || p.part === "supply" || p.part === "alarm" || p.part === "ratings") p.sites.forEach(function (u) { add(u, n, "hold"); });
       if (p.part === "curfew") p.sites.forEach(function (u) { add(u, "可以避開「" + n + "」", "safe"); });
+      if (p.part === "heave" && p.need > 1) p.sites.forEach(function (u) { add(u, "要 " + p.need + " 個人一起", "find"); });
       if (p.part === "drift") p.sites.forEach(function (u) { add(u, "被" + n + "封住，要先清開", "find"); });
       if (p.part === "candle") p.sites.forEach(function (u) { add(u, "可以補滿「" + n + "」", "safe"); });
       if (p.part === "seal") { p.sites.forEach(function (x, i) { if (!x.on) add(x.u, n + (p.order ? "：第 " + (p.order.indexOf(x.u) + 1) + " 個" : ""), "task"); }); if (p.rune && !p.order) add(p.rune, "可以查出順序", "find"); }
@@ -179,7 +180,15 @@
     if (acc.length) more.push(btn("sheet", "指認背叛者", "accuse"));
     h = main.join("") + more.join("");
     if (st.give && gives.length) h += '<div class="omx-give">' + gives.map(function (a) { return btn("do", "「" + esc(card(P, a.card).n) + "」→ " + whoCh(P, a.to), key(a), "sm"); }).join("") + "</div>";
-    if (!h) return "";
+    // 合力：站在要做事的地點、人數卻不夠時，說明為什麼沒有那個按鈕
+    var note = "";
+    if (P.actor === me() && P.scn) P.scn.parts.forEach(function (q) {
+      if (q.part !== "heave" || !q.on || q.here == null) return;
+      var of = P.scn.parts.filter(function (x) { return x.id === q.of; })[0];
+      note += '<p class="omx-evd">「' + esc(of ? of.name : "") + "」要 " + q.need + " 個人在同一塊板塊上才做得了，現在這裡只有 " + q.here + " 個人。</p>";
+    });
+    if (!h && !note) return "";
+    if (note) return px('<div class="head">' + "你可以做的事" + "</div>" + note + (h ? '<div class="omx-opts">' + h + "</div>" : ""), "omx-acts");
     return px('<div class="head">' + (P.actor === me() ? "你可以做的事" : "不是你的回合也可以做的事") + '</div><div class="omx-opts">' + h + "</div>", "omx-acts");
   }
 
@@ -248,7 +257,7 @@
     Object.keys(s.goals).forEach(function (side) {
       h += '<div class="omx-goal' + (p && p.side === side ? " my" : "") + '"><small>' + esc(sideN(P, side)) + "的目標" + (p && p.side === side ? "（你這一方）" : "") + "</small><p>" + esc(s.goals[side]) + "</p>" + (s.buffs[side] ? "<p><i>加成：" + esc(s.buffs[side]) + "</i></p>" : "") + "</div>";
     });
-    var rules = s.parts.filter(function (x) { return ["hazard", "infect", "hidden", "monster", "supply", "curfew", "tide", "candle", "spot", "drift", "barter"].indexOf(x.part) >= 0 && x.rule; });
+    var rules = s.parts.filter(function (x) { return ["hazard", "infect", "hidden", "monster", "supply", "curfew", "tide", "candle", "spot", "drift", "barter", "heave"].indexOf(x.part) >= 0 && x.rule; });
     if (rules.length) h += '<div class="omx-goal"><small>特殊規則</small>' + rules.map(function (x) { return "<p>" + esc(x.rule) + "</p>"; }).join("") + "</div>";
     return full ? h : px('<div class="head">這一局的劇本</div><div class="omx-scn">' + h + "</div>", "omx-sc");
   }

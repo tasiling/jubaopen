@@ -1,0 +1,2152 @@
+{
+ "giant-01": {
+  "ok": true,
+  "th": "cat",
+  "arch": "slay",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 2,
+    "rate": 0.605,
+    "hr": 3.4,
+    "dead": 1.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.485,
+    "hr": 4.9,
+    "dead": 2.5,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 2,
+    "rate": 0.59,
+    "hr": 4.6,
+    "dead": 2.9,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.465,
+    "hr": 5.6,
+    "dead": 4.1,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-02": {
+  "ok": true,
+  "th": "cat",
+  "arch": "hold",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.51,
+    "hr": 3.6,
+    "dead": 1.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 2,
+    "rate": 0.515,
+    "hr": 3.4,
+    "dead": 1.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.565,
+    "hr": 4.4,
+    "dead": 2.2,
+    "limit": 0.005,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.55,
+    "hr": 4.2,
+    "dead": 3,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-03": {
+  "ok": true,
+  "th": "cat",
+  "arch": "lastlight",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.52,
+    "hr": 6.4,
+    "dead": 1.8,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.49,
+    "hr": 6.1,
+    "dead": 2.8,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.525,
+    "hr": 7.3,
+    "dead": 3.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.655,
+    "hr": 7.6,
+    "dead": 3.6,
+    "limit": 0.005,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-04": {
+  "ok": true,
+  "th": "cat",
+  "arch": "rollhunt",
+  "out": {
+   "3": {
+    "ok": false,
+    "x": 3,
+    "rate": 0.735,
+    "hr": 5.7,
+    "dead": 0.8,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.645,
+    "hr": 4.9,
+    "dead": 1.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.505,
+    "hr": 6.1,
+    "dead": 2.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.59,
+    "hr": 6.3,
+    "dead": 2.4,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-05": {
+  "ok": true,
+  "th": "cat",
+  "arch": "rollcall",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.415,
+    "hr": 7.2,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.6,
+    "hr": 6.7,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.42,
+    "hr": 6.4,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.565,
+    "hr": 7.1,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-06": {
+  "ok": true,
+  "th": "cat",
+  "arch": "toll",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.525,
+    "hr": 9.6,
+    "dead": 0.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.36,
+    "hr": 8.4,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.68,
+    "hr": 8.3,
+    "dead": 0.4,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.515,
+    "hr": 8.2,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-07": {
+  "ok": true,
+  "th": "cat",
+  "arch": "tollhunt",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.45,
+    "hr": 5.2,
+    "dead": 1.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.54,
+    "hr": 4.3,
+    "dead": 1.5,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.54,
+    "hr": 4.4,
+    "dead": 2.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.575,
+    "hr": 4.5,
+    "dead": 2.6,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-08": {
+  "ok": true,
+  "th": "cat",
+  "arch": "mole",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.455,
+    "hr": 5.6,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.56,
+    "hr": 5.5,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.675,
+    "hr": 5.2,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.41,
+    "hr": 4.7,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-09": {
+  "ok": true,
+  "th": "recipe",
+  "arch": "cipher",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.595,
+    "hr": 4.9,
+    "dead": 0.8,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.575,
+    "hr": 4.5,
+    "dead": 1.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.475,
+    "hr": 3.9,
+    "dead": 1.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.45,
+    "hr": 4.2,
+    "dead": 1.8,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-10": {
+  "ok": true,
+  "th": "recipe",
+  "arch": "ciphercoop",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.405,
+    "hr": 4.4,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.39,
+    "hr": 3.5,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.65,
+    "hr": 3.9,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.495,
+    "hr": 3.3,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-11": {
+  "ok": true,
+  "th": "recipe",
+  "arch": "searchrite",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.535,
+    "hr": 4.5,
+    "dead": 0.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.45,
+    "hr": 3.5,
+    "dead": 1.4,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.515,
+    "hr": 3.8,
+    "dead": 1.4,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.655,
+    "hr": 3.7,
+    "dead": 1.6,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-12": {
+  "ok": true,
+  "th": "recipe",
+  "arch": "moleseal",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.47,
+    "hr": 4.5,
+    "dead": 0.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.655,
+    "hr": 4.3,
+    "dead": 0.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.355,
+    "hr": 3.3,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.42,
+    "hr": 3.5,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-13": {
+  "ok": true,
+  "th": "recipe",
+  "arch": "duel",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 2,
+    "rate": 0.535,
+    "hr": 4.9,
+    "dead": 1.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 2,
+    "rate": 0.535,
+    "hr": 4.5,
+    "dead": 1.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.4,
+    "hr": 4.8,
+    "dead": 2.4,
+    "limit": 0.005,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.44,
+    "hr": 5,
+    "dead": 2.6,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-14": {
+  "ok": true,
+  "th": "recipe",
+  "arch": "rite",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.505,
+    "hr": 5.8,
+    "dead": 1.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.43,
+    "hr": 4.7,
+    "dead": 1.9,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.56,
+    "hr": 4.9,
+    "dead": 2.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.48,
+    "hr": 5.8,
+    "dead": 2.9,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-15": {
+  "ok": true,
+  "th": "recipe",
+  "arch": "heave",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.55,
+    "hr": 6.7,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.53,
+    "hr": 6.1,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.63,
+    "hr": 5.9,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.645,
+    "hr": 5.9,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-16": {
+  "ok": true,
+  "th": "recipe",
+  "arch": "searchmole",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.57,
+    "hr": 4.1,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.385,
+    "hr": 3.4,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.315,
+    "hr": 3.3,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.385,
+    "hr": 3.3,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-17": {
+  "ok": true,
+  "th": "sugar",
+  "arch": "ritemon",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 2,
+    "rate": 0.56,
+    "hr": 4.5,
+    "dead": 1.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 2,
+    "rate": 0.45,
+    "hr": 4.1,
+    "dead": 2.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.515,
+    "hr": 4.7,
+    "dead": 2.8,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.5,
+    "hr": 4.5,
+    "dead": 3.7,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-18": {
+  "ok": true,
+  "th": "sugar",
+  "arch": "smash",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.34,
+    "hr": 4.4,
+    "dead": 1.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.48,
+    "hr": 4.3,
+    "dead": 2.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.615,
+    "hr": 3.8,
+    "dead": 2.4,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.34,
+    "hr": 4.5,
+    "dead": 4.4,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-19": {
+  "ok": true,
+  "th": "sugar",
+  "arch": "purge",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 2,
+    "rate": 0.485,
+    "hr": 6.6,
+    "dead": 2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.3,
+    "hr": 4.7,
+    "dead": 3.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.57,
+    "hr": 4.9,
+    "dead": 3.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.58,
+    "hr": 4.5,
+    "dead": 3.9,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-20": {
+  "ok": true,
+  "th": "sugar",
+  "arch": "race",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 3.8,
+    "dead": 0.5,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 3.7,
+    "dead": 0.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 3.2,
+    "dead": 0.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 3,
+    "dead": 0.8,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-21": {
+  "ok": true,
+  "th": "sugar",
+  "arch": "race3",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 3.6,
+    "dead": 1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 3.5,
+    "dead": 1.4,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 0,
+    "rate": 0.99,
+    "hr": 3.4,
+    "dead": 1.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 3.2,
+    "dead": 1.8,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-22": {
+  "ok": true,
+  "th": "sugar",
+  "arch": "plague",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.47,
+    "hr": 8.3,
+    "dead": 0.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.495,
+    "hr": 7.6,
+    "dead": 1.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.545,
+    "hr": 7.2,
+    "dead": 1.5,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.495,
+    "hr": 7.1,
+    "dead": 2.1,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-23": {
+  "ok": true,
+  "th": "sugar",
+  "arch": "heavehunt",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.53,
+    "hr": 6,
+    "dead": 1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.435,
+    "hr": 4.5,
+    "dead": 1.8,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.565,
+    "hr": 4.7,
+    "dead": 2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.585,
+    "hr": 4.8,
+    "dead": 2.4,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-24": {
+  "ok": true,
+  "th": "sugar",
+  "arch": "fetch",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.525,
+    "hr": 4.9,
+    "dead": 0.8,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.445,
+    "hr": 4.9,
+    "dead": 1.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.515,
+    "hr": 4.8,
+    "dead": 1.8,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.44,
+    "hr": 4.1,
+    "dead": 1.6,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-25": {
+  "ok": true,
+  "th": "sugar",
+  "arch": "slay",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 2,
+    "rate": 0.385,
+    "hr": 4.5,
+    "dead": 1.8,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 2,
+    "rate": 0.375,
+    "hr": 5.3,
+    "dead": 2.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 2,
+    "rate": 0.45,
+    "hr": 6.3,
+    "dead": 3.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.55,
+    "hr": 7.9,
+    "dead": 4.5,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-26": {
+  "ok": true,
+  "th": "kettle",
+  "arch": "oxy",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.515,
+    "hr": 7.5,
+    "dead": 0.8,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.545,
+    "hr": 7.2,
+    "dead": 0.8,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.515,
+    "hr": 7.4,
+    "dead": 1.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": false,
+    "x": 3,
+    "rate": 0.91,
+    "hr": 5.6,
+    "dead": 0.7,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-27": {
+  "ok": true,
+  "th": "kettle",
+  "arch": "oxyhunt",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.445,
+    "hr": 5.5,
+    "dead": 1.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.535,
+    "hr": 4.3,
+    "dead": 1.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.5,
+    "hr": 4.6,
+    "dead": 2.4,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.48,
+    "hr": 4.5,
+    "dead": 3,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-28": {
+  "ok": true,
+  "th": "kettle",
+  "arch": "sync",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.57,
+    "hr": 5.7,
+    "dead": 1.9,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.415,
+    "hr": 5.3,
+    "dead": 3.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.57,
+    "hr": 6,
+    "dead": 3.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.57,
+    "hr": 6.6,
+    "dead": 4,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-29": {
+  "ok": true,
+  "th": "kettle",
+  "arch": "synchunt",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.545,
+    "hr": 5,
+    "dead": 0.8,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.455,
+    "hr": 4.6,
+    "dead": 1.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.57,
+    "hr": 4.5,
+    "dead": 2.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.555,
+    "hr": 5.2,
+    "dead": 2.6,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-30": {
+  "ok": true,
+  "th": "kettle",
+  "arch": "watch",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.345,
+    "hr": 7,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.435,
+    "hr": 5.2,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.58,
+    "hr": 5.7,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.56,
+    "hr": 4.9,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-31": {
+  "ok": true,
+  "th": "kettle",
+  "arch": "watchhunt",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 2,
+    "rate": 0.505,
+    "hr": 4.7,
+    "dead": 0.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.43,
+    "hr": 3.9,
+    "dead": 1.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.57,
+    "hr": 4,
+    "dead": 1.5,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.545,
+    "hr": 4.2,
+    "dead": 1.8,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-32": {
+  "ok": true,
+  "th": "kettle",
+  "arch": "heave",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.51,
+    "hr": 5.7,
+    "dead": 0.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.54,
+    "hr": 5.5,
+    "dead": 0.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.485,
+    "hr": 5.8,
+    "dead": 0.8,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.63,
+    "hr": 5.4,
+    "dead": 0.7,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-33": {
+  "ok": true,
+  "th": "kettle",
+  "arch": "plague",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.565,
+    "hr": 7,
+    "dead": 0.5,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.53,
+    "hr": 5.9,
+    "dead": 1.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.575,
+    "hr": 6,
+    "dead": 1.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.485,
+    "hr": 6.1,
+    "dead": 2.1,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-34": {
+  "ok": true,
+  "th": "jar",
+  "arch": "relic",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.56,
+    "hr": 2.7,
+    "dead": 0.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.505,
+    "hr": 2.5,
+    "dead": 1.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.58,
+    "hr": 2.8,
+    "dead": 1.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.49,
+    "hr": 3.1,
+    "dead": 1.5,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-35": {
+  "ok": true,
+  "th": "jar",
+  "arch": "haul",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.525,
+    "hr": 3.5,
+    "dead": 1.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.69,
+    "hr": 3.8,
+    "dead": 1.9,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.6,
+    "hr": 4.2,
+    "dead": 2.9,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.675,
+    "hr": 4.3,
+    "dead": 3,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-36": {
+  "ok": true,
+  "th": "jar",
+  "arch": "ffarelic",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 3.1,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 3.2,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 3.1,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 3.1,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-37": {
+  "ok": true,
+  "th": "jar",
+  "arch": "thief",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.505,
+    "hr": 7.5,
+    "dead": 1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.54,
+    "hr": 6.8,
+    "dead": 1.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.54,
+    "hr": 6.7,
+    "dead": 1.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.63,
+    "hr": 5.7,
+    "dead": 1.5,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-38": {
+  "ok": true,
+  "th": "jar",
+  "arch": "mole2",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.455,
+    "hr": 5.4,
+    "dead": 0.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.565,
+    "hr": 5.1,
+    "dead": 0.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.645,
+    "hr": 4.9,
+    "dead": 0.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.345,
+    "hr": 4.1,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-39": {
+  "ok": true,
+  "th": "jar",
+  "arch": "heave",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.585,
+    "hr": 6.8,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.475,
+    "hr": 6.3,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.54,
+    "hr": 6.2,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.58,
+    "hr": 6.1,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-40": {
+  "ok": true,
+  "th": "jar",
+  "arch": "heavehunt",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.47,
+    "hr": 7.2,
+    "dead": 1.1,
+    "limit": 0.035,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.5,
+    "hr": 4.8,
+    "dead": 1.7,
+    "limit": 0.005,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.55,
+    "hr": 5.2,
+    "dead": 2.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.59,
+    "hr": 5.7,
+    "dead": 2.8,
+    "limit": 0.005,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-41": {
+  "ok": true,
+  "th": "jar",
+  "arch": "fetch",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.45,
+    "hr": 5.3,
+    "dead": 0.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.535,
+    "hr": 5,
+    "dead": 1.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.4,
+    "hr": 5.3,
+    "dead": 1.8,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.49,
+    "hr": 5.3,
+    "dead": 2.1,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-42": {
+  "ok": true,
+  "th": "jar",
+  "arch": "duel",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.49,
+    "hr": 5.3,
+    "dead": 1.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.515,
+    "hr": 4.9,
+    "dead": 1.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.415,
+    "hr": 4.9,
+    "dead": 2.5,
+    "limit": 0.005,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.515,
+    "hr": 5.3,
+    "dead": 2.8,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-43": {
+  "ok": true,
+  "th": "clock",
+  "arch": "relic",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.555,
+    "hr": 4.4,
+    "dead": 0.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.52,
+    "hr": 4.1,
+    "dead": 1.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.5,
+    "hr": 5,
+    "dead": 1.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.57,
+    "hr": 4,
+    "dead": 1.7,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-44": {
+  "ok": true,
+  "th": "clock",
+  "arch": "thief",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.525,
+    "hr": 5.7,
+    "dead": 0.9,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.525,
+    "hr": 5.7,
+    "dead": 1.4,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.575,
+    "hr": 6.1,
+    "dead": 1.5,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.58,
+    "hr": 4.8,
+    "dead": 1.8,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-45": {
+  "ok": true,
+  "th": "clock",
+  "arch": "race",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 0,
+    "rate": 0.975,
+    "hr": 5.6,
+    "dead": 0.4,
+    "limit": 0.025,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 5.2,
+    "dead": 0.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 0,
+    "rate": 0.975,
+    "hr": 4.5,
+    "dead": 0.7,
+    "limit": 0.025,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 0,
+    "rate": 0.99,
+    "hr": 4.1,
+    "dead": 0.9,
+    "limit": 0.01,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-46": {
+  "ok": true,
+  "th": "clock",
+  "arch": "mole2",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.395,
+    "hr": 3.7,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.425,
+    "hr": 3.8,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.665,
+    "hr": 4.7,
+    "dead": 0.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.385,
+    "hr": 4.2,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-47": {
+  "ok": true,
+  "th": "clock",
+  "arch": "mole",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.545,
+    "hr": 5.9,
+    "dead": 0.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.42,
+    "hr": 4.9,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.465,
+    "hr": 4.8,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.58,
+    "hr": 4.6,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-48": {
+  "ok": true,
+  "th": "clock",
+  "arch": "heavehunt",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.52,
+    "hr": 5.8,
+    "dead": 1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.49,
+    "hr": 4.6,
+    "dead": 1.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.565,
+    "hr": 4.7,
+    "dead": 2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.655,
+    "hr": 4.8,
+    "dead": 2.3,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-49": {
+  "ok": true,
+  "th": "clock",
+  "arch": "searchflee",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.56,
+    "hr": 3.9,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.62,
+    "hr": 3.9,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.41,
+    "hr": 3.5,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.44,
+    "hr": 3.5,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "giant-50": {
+  "ok": true,
+  "th": "clock",
+  "arch": "rite",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.49,
+    "hr": 5.4,
+    "dead": 1.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.505,
+    "hr": 3.8,
+    "dead": 1.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.565,
+    "hr": 4.5,
+    "dead": 2.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.535,
+    "hr": 5.4,
+    "dead": 2.9,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ }
+}

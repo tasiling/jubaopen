@@ -122,9 +122,9 @@
       P.did[p.id] = 1;
       if (_.check(g, pid, p.stat, 0, p.id) >= p.tn) {
         s.n++; if (p.tok) P.toks[p.tok]--;
-        _.emit(g, { t: "part", id: p.id, pid: pid, op: "try", ok: true }); _.say(g, _.nm(g, pid) + " 在「" + _.tname(g, s.u) + "」完成一次" + n + "（" + s.n + "／" + p.k + "）");
+        _.emit(g, { t: "part", id: p.id, pid: pid, op: "try", ok: true }); _.say(g, _.nm(g, pid) + " 在「" + _.tname(g, s.u) + "」完成一次「" + n + "」（" + s.n + "／" + p.k + "）");
       } else {
-        _.emit(g, { t: "part", id: p.id, pid: pid, op: "try", ok: false }); _.say(g, _.nm(g, pid) + " 的" + n + "失敗");
+        _.emit(g, { t: "part", id: p.id, pid: pid, op: "try", ok: false }); _.say(g, _.nm(g, pid) + " 進行「" + n + "」失敗");
         if (p.miss) _.push(g, pid, [{ dmg: p.miss, n: 1 }]);
         if (p.alarm) PARTS.alarm.bump(g, _.part(g, p.alarm), 1); // 失敗會讓警報上升
         if (p.rate) PARTS.ratings.bump(g, _.part(g, p.rate), 1); // 失敗會讓收視率上升（觀眾愛看出糗）
@@ -665,6 +665,33 @@
       return _.living(g).filter(function (o) { return o !== pid && g.P[o].alive && isSide(g, o, p.guard || "H") && g.P[o].items.length; }).map(function (o) { return { u: g.P[o].pos, w: 5, op: "snatch" }; });
     },
     view: function (g, p) { return { of: p.of }; },
+  };
+
+  // ── 合力：另一個零件（of，要是 task）的行動，同一塊板塊上至少要有 need 位守方的人才能進行（東西太大，一個人做不來）。
+  //    守方還能行動的人數不到 need 時，以剩下的人數為準，不會卡死
+  PARTS.heave = {
+    n: "合力",
+    mates: function (g, p) { return _.living(g).filter(function (id) { return g.P[id].alive && isSide(g, id, p.guard || "H"); }); },
+    need: function (g, p) { return Math.max(1, Math.min(p.need || 2, this.mates(g, p).length)); },
+    count: function (g, p, u) { return this.mates(g, p).filter(function (id) { return g.P[id].pos === u; }).length; },
+    targets: function (g, p) { var q = _.part(g, p.of), X = OM.PARTS[q.part]; if (X.fill) X.fill(g, q); return (q.sites || []).filter(function (s) { return s.n < q.k; }).map(function (s) { return s.u; }); },
+    block: function (g, p, pt, pid, o) { return pt.id === p.of && o.op === "try" && this.count(g, p, g.P[pid].pos) < this.need(g, p); },
+    acts: function () { return []; },
+    done: function () { return false; },
+    rule: function (g, p) {
+      var n = skin(g, p).n || this.n, q = _.part(g, p.of), qn = skin(g, q).n || OM.PARTS[q.part].n, k = p.need || 2;
+      return "「" + n + "」：進行「" + qn + "」的時候，同一塊板塊上至少要有 " + k + " 位" + _.sideN(g, p.guard || "H") + "（包含自己）。" + _.sideN(g, p.guard || "H") + "還能行動的人不到 " + k + " 位時，有幾位算幾位。";
+    },
+    // 電腦玩家：大家往同一個地點集合（還沒做完的第一個地點），人到齊了才做得了
+    hint: function (g, p, pid) {
+      if (!isSide(g, pid, p.guard || "H")) return [];
+      var T = this.targets(g, p); return T.length ? [{ u: T[0], w: 13, stay: true }] : [];
+    },
+    // here：看的人自己站在還沒做完的地點、人數卻不夠時，現在那裡有幾位（畫面用來說明為什麼做不了）
+    view: function (g, p, pid) {
+      var T = this.targets(g, p), me = g.P[pid], k = this.need(g, p), c = me && me.alive && isSide(g, pid, p.guard || "H") && T.indexOf(me.pos) >= 0 ? this.count(g, p, me.pos) : null;
+      return { of: p.of, need: k, sites: T, here: c !== null && c < k ? c : null };
+    },
   };
 
   // ── 收視率：每一輪都會掉，掉到 0 這個零件所屬的那一方條件達成；做事失敗會讓它上升，也可以到指定地點自願受傷換收視率；公開的背叛者可以去把它壓低 ──
