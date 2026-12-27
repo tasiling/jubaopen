@@ -31,7 +31,7 @@ html.nx-on .nx .omx .px > .head { padding: 0; font-size: 17px; font-weight: 800;
 .omx-zones button.on { border-color: var(--o-am); background: rgba(217,154,66,.2); color: #fff3dc; font-weight: 800; }
 .omx-zones button.me::after { content: "你在這裡"; font-size: 12px; color: #ffd98a; }
 .omx-zones button.tide { border-style: dashed; border-color: var(--o-bad); }
-.omx-mapw { overflow-x: auto; overscroll-behavior-x: contain; padding: 6px 2px 10px; scrollbar-width: thin; }
+.omx-mapw { position: relative; overflow-x: auto; overscroll-behavior-x: contain; padding: 6px 2px 10px; scrollbar-width: thin; }
 .omx-map { --cell: clamp(92px, 27vw, 128px); display: grid; grid-template-columns: repeat(var(--w), var(--cell)); grid-auto-rows: minmax(var(--cell), auto); gap: 10px; width: max-content; margin: 0 auto; }
 .omx-map.empty { display: block; width: auto; padding: 26px 16px; border: 1px dashed var(--o-line); border-radius: 12px; color: var(--o-dim); text-align: center; font-size: 15px; }
 .omx-t { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 7px; padding: 12px 6px 10px; border: 2px solid rgba(214,190,146,.3); border-radius: 12px; background: #0b3438; color: #f6ead2; font: inherit; text-align: center; cursor: pointer; }

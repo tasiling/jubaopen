@@ -68,7 +68,7 @@
       t = p.alive ? "輪到你行動" : "輪到你（亡靈）";
       sub = p.alive ? "還可以移動 " + P.P[a].left + " 格" + (P.step === "haunt" && P.me.attacks > 1 ? "，這回合可以攻擊 " + P.me.attacks + " 次" : "") : "亡靈每回合移動最多 2 格，並可以幫助或干擾同一塊板塊上的一個人";
     } else t = "等 " + whoCh(P, a) + " 行動" + (A && !A.alive ? "（亡靈）" : "");
-    return '<div class="omx-now' + (my ? " my" : "") + '" role="status"><b>' + t + "</b>" + (sub ? "<span>" + sub + "</span>" : "") + "</div>";
+    return '<div class="omx-now' + (my ? " my" : "") + '" role="status"><b>' + t + "</b>" + (sub ? "<span>" + sub + "</span>" : "") + U.timerBar() + "</div>";
   }
   function strip(P) {
     var K = PKG(P), bits = [];
@@ -192,7 +192,7 @@
     var p = mine(P); if (!p) return "";
     var C = chr(P, me()), K = PKG(P), cards = p.items.concat(p.omens), toks = Object.keys(p.toks || {}).filter(function (k) { return p.toks[k] > 0; });
     var side = P.scn ? '<span class="omx-side s' + (p.side || "") + '">' + esc(sideN(P, p.side)) + "</span>" : "";
-    return px('<div class="omx-meh"><i class="omx-av" style="--c:' + seatCol(P, me()) + '">' + esc(Array.from(C.n)[0]) + "</i><div><b>" + esc(C.n) + "</b><small>" + esc(C.job) + (p.alive ? "" : "・已經倒下（亡靈）") + "</small></div>" + '<div class="omx-meh-x">' + (side || "<span></span>") + btn("sheet", "私人目標", "sec", "sm") + "</div></div>" + statBar(P, me()) +
+    return px('<div class="omx-meh"><i class="omx-av" style="--c:' + seatCol(P, me()) + '">' + esc(Array.from(C.n)[0]) + "</i><div><b>" + esc(C.n) + "</b><small>" + esc(C.job) + (p.alive ? "" : "・已經倒下（亡靈）") + "</small></div>" + (side ? '<div class="omx-meh-x">' + side + btn("sheet", "私人目標", "sec", "sm") + "</div>" : btn("sheet", "私人目標", "sec", "sm")) + "</div>" + statBar(P, me()) +
       '<div class="omx-cards">' + (cards.length ? cards.map(function (id) { return '<button type="button" class="omx-c' + (isOmen(P, id) ? " om" : "") + '" data-a="x.sheet" data-v="card:' + id + '">' + esc(card(P, id).n) + "</button>"; }).join("") : '<span class="omx-none">手上還沒有' + esc(K.cards.i) + "</span>") +
       toks.map(function (k) { return '<span class="omx-c tk">' + esc(tokName(P, k)) + " ×" + p.toks[k] + "</span>"; }).join("") + "</div>" +
       (P.me && P.me.mods && P.me.mods.length ? '<p class="omx-tip">下一次檢定：' + P.me.mods.map(function (m) { return (m.dice > 0 ? "多擲 " : "少擲 ") + Math.abs(m.dice) + " 顆骰子"; }).join("、") + "</p>" : ""), "omx-me");
@@ -248,7 +248,7 @@
   // 進度條：一眼看得到的數字（倒數、存量、警報、收視率、守夜、佔領）
   function meters(P) {
     if (!P.scn || P.step === "over") return "";
-    var out = [];
+    var out = [], many = P.scn.parts.filter(function (x) { return x.part === "collect" && x.dst; }).length > 1;
     P.scn.parts.forEach(function (x) {
       var n = esc(x.name);
       if (x.part === "timer") out.push({ n: n, v: "還有 " + x.left + " 輪", c: x.left <= 2 ? "bad" : "" });
@@ -259,7 +259,7 @@
       if (x.part === "hold") out.push({ n: n, v: x.n + "／" + x.rounds + " 輪", c: "" });
       if (x.part === "curfew") out.push({ n: n, v: x.left === 0 ? "這一輪結束就響" : "再 " + x.left + " 輪後響", c: x.left === 0 ? "bad" : "" });
       if (x.part === "tide") out.push({ n: n, v: "現在在" + esc(PKG(P).zones[x.z]), c: "" });
-      if (x.part === "collect" && x.dst) out.push({ n: n, v: "已交付 " + x.got + "／" + x.need, c: "" });
+      if (x.part === "collect" && x.dst) out.push({ n: n + (many && x.side ? "（" + esc(sideN(P, x.side)) + "）" : ""), v: "已交付 " + x.got + "／" + x.need, c: "" });
       if (x.part === "monster") out.push({ n: n, v: "還有 " + x.left + " 個", c: "" });
     });
     if (!out.length) return "";
@@ -324,6 +324,15 @@
       else if (P.pending && P.pending.pid === me()) h += now(P) + actsHtml(P) + feedHtml(P) + meters(P) + mapHtml(P) + meHtml(P) + (P.scn ? scnHtml(P) : "") + othersHtml(P); // 等自己決定：選項放最上面，下面接剛剛發生的事
       else h += now(P) + meters(P) + mapHtml(P) + actsHtml(P) + feedHtml(P) + meHtml(P) + (P.scn ? scnHtml(P) : "") + othersHtml(P) + endBar(P);
       return '<div class="omx">' + h + sheetHtml(P) + "</div>";
+    },
+    // 畫完之後：地圖比螢幕寬時，換了位置或換了區域就把自己所在的板塊（沒有就第一塊）捲到中間；之後玩家自己左右捲不會被拉回來
+    after: function () {
+      var w = document.querySelector(".omx-mapw"); if (!w) return;
+      var P = U && S().party, key = P ? (P.P[me()] ? P.P[me()].pos : "") + "|" + zoneOf(P) + "|" + st.gid : "";
+      if (key === st.mapKey) return;
+      st.mapKey = key;
+      var t = w.querySelector(".omx-t.here") || w.querySelector(".omx-t");
+      if (t) w.scrollLeft = Math.max(0, t.offsetLeft - (w.clientWidth - t.offsetWidth) / 2); // .omx-mapw 是 position: relative，offsetLeft 就是在地圖裡的位置
     },
     // 結算畫面裡、在「再玩一局」上面多放的內容
     end: function (P) {

@@ -23,11 +23,13 @@
 | `src/omen/realm.js`、`realm.scn.js`、`realm.text.js` | 主題包「仙俠秘境」：六條故事線；專屬玩法是每一輪換一個區域、有風險也有好處的「靈潮」 |
 | `src/omen/museum.js`、`museum.scn.js`、`museum.text.js` | 主題包「閉館後的博物館」：六條故事線；專屬玩法是做事失敗會上升、升滿就輸的「警報」 |
 | `src/omen/studio.js`、`studio.scn.js`、`studio.text.js` | 主題包「實境節目的攝影棚」（荒誕路線）：六條故事線；專屬玩法是每一輪都在掉、可以自願受傷去換的「收視率」 |
+| `src/omen/view.js`、`src/omen/omen.css` | 遊戲畫面（畫在共用外框裡，還沒有自己的美術圖）。見下面「畫面和上架」 |
 | `tools/omen_gen.js` | 劇本產生器：組骨架、調難度、模擬驗證、寫出劇本檔和總表 |
 | `tools/omen_sim.js` | 模擬對局、印出一整局的紀錄 |
 | `tools/omen_text.js` | 文字匯出、匯入、檢查 |
 | `tools/omen_lib.js` | 上面三個工具和測試共用的程式 |
-| `test/omen.test.js` | 規則、保密、每個劇本每種人數整局跑完、房間流程 |
+| `test/omen.test.js` | 規則、保密、每個劇本每種人數整局跑完、房間流程（動作照畫面實際送出的樣子送）、`view.js` 的語法 |
+| `test/e2e_omen.py` | 瀏覽器測試：等待室設定、用畫面上的按鈕打完一整局、每種零件轉折後的畫面、手機版面量測、電腦版、保密、截圖 |
 | `dev/omen-tomb-scenarios.md` | 劇本總表（產生器寫出來的） |
 | `dev/omen-tomb-report.json` | 每個劇本、每種人數的模擬數據 |
 
@@ -145,12 +147,24 @@ node tools/omen_text.js check tomb                   # 檢查有沒有缺文字
 3. 寫 `新主題.text.js`，`node tools/omen_text.js check 新主題` 確認沒有缺。
 4. `test/omen.test.js` 會自動測所有主題包，不用另外加。
 
+## 畫面和上架
+
+- 遊戲櫃：`app.js` 的 `MODES.omen`（3～6 個位子，真人不足時在設定裡加電腦玩家），放在「策略桌遊」那一櫃。名稱「異變探險」是暫名，改名要改 `MODES.omen.name`。
+- 等待室設定（`app.js` 的 `lobbyView()`）：主題（`settings.omenTheme`）、劇本隨機或指定（`omenScn`，換主題會清掉）。這間房最近玩過的 20 個劇本記在 `omenRecent`，隨機時先避開。`host.js` 檢查設定值，`engine.js` 把兩個設定下發給每個人。每回合秒數（`omenTurn`，預設 120 秒）引擎會讀，畫面還沒有選項。
+- 打包（`build.py`）：`omen.js`、`omen/parts.js`、`omen/bot.js` 在主程式裡（裁判要用）；每個主題的三個檔和 `omen/view.js`、`omen/omen.css` 在遊戲包 `g/omen.js`（選到這款才下載，約 800 KB）。主題清單 `OMEN_PACK` 是從 `src/omen.js` 的 `OM.THEMES` 讀出來的，**加主題時 `OM.THEMES` 要加一行**，等待室和打包才會有它。主題資料還沒下載完就按開始，會提示稍後再開始。
+- 畫面（`src/omen/view.js`）：`MK_VIEWS.omen` 的 `view(P)` 畫在共用外框裡；`after()` 把地圖捲到自己所在的板塊；`end(P)` 是結算畫面裡多放的一塊（劇本、每個人的個人結局），`app.js` 的 `endView()` 會呼叫。按鈕就是引擎列出來的合法動作（`P.acts`），按了原樣送回去。
+- 送動作時的欄位：主程式送的是整包訊息，`t` 是訊息種類，所以畫面把動作的對象 `t` 改叫 `tg` 再送，`Room.modes.omen.act` 只挑動作會用到的欄位再換回來。新增動作欄位時兩邊都要加。
+- 畫面內容：開場（主題、角色、私人目標）→ 探索（各區域的地圖、翻板塊、事件和選項、骰子、四項屬性、手上的卡、關鍵物數量）→ 轉折（劇本標題、前提、各方目標、特殊規則；身分和私人目標只有自己看得到）→ 對抗（零件的進度數字、可以做的事、攻擊、分配傷害、怪物、倒數）→ 亡靈的行動 → 結算（哪一方獲勝、劇本、每個人的個人結局）。
+- 還沒有美術圖：外框、按鈕沿用共用的霓虹外框，板塊和角色是文字和色塊。之後要做主題美術時照 `/workflows`（視覺升級流程）另外做。
+- 上線步驟（還沒做）：`main` 合併這個分支之後，`server-referee` 的 `build.py` 有一份給伺服器裁判用的 `RULES` 清單，要把 `omen.js`、`omen/parts.js`、`omen/bot.js` 和每個主題的 `<主題>.js`、`<主題>.scn.js`、`<主題>.text.js` 加進去（`view.js` 不用），再照 README 的發布流程做，並在那個分支上跑一次整合測試。
+
 ## 還沒做的
 
-- 畫面：`src/omen/view.js`、樣式、圖片；`build.py` 的檔案清單和 `PACK_OF`、`PACK_MODES`；`app.js` 的 `MODES`、`SHELVES`；`flow.js` 的 `TURN`、`SETS`；規則說明頁。
-- 等待室的設定：選主題（`settings.omenTheme`）、每回合秒數（`omenTurn`）、指定劇本（`omenScn`）、最近玩過的劇本（`omenRecent`）。引擎已經會讀，畫面還沒有。
+- 其餘六個主題：中世紀修道院、巡迴馬戲團的冬季營地、沙漠裡的商隊驛站、妖怪夜市、巨人的廚房、夢境。
+- 主題美術（板塊、角色、卡片、背景），現在全部是文字和色塊。
+- 等待室的每回合秒數選項（`omenTurn`）。
 - 每個劇本的開場說明、雙方的秘密說明、結局文字（現在只有標題和一句話前提；目標和特殊規則的文字由零件自動產生）。
-- 工具和陪葬品的說明文字。
+- 工具和陪葬品的說明文字（現在畫面上照卡片的效果資料自動寫成一句話）。
 - 前一局影響下一局（傳承）：引擎還沒有這一塊。
-- 伺服器裁判分支（`server-referee`）上的整合測試。
+- 伺服器裁判分支（`server-referee`）的 `RULES` 清單和整合測試（見「畫面和上架」）。
 - 真人試玩後的平衡調整。

@@ -1,6 +1,6 @@
 """異變探險（暫名）的瀏覽器測試：等待室設定、用畫面上的按鈕打完一整局、各種劇本零件在轉折後的畫面、手機版面量測、保密、截圖。
 先執行：python3 build.py …（同其他 e2e）→ bun test/fakefb.js 8800 /tmp/mk2dist，再 python3 test/e2e_omen.py 截圖資料夾 [分組名稱]
-分組：lobby 等待室設定、full 用按鈕打完一局（電腦玩家的等待時間縮短）、parts 每種劇本零件轉折後的畫面和版面量測、secret 保密。都不寫就全部跑
+分組：lobby 等待室設定、full 用按鈕打完一局（電腦玩家的等待時間縮短）、parts 每種劇本零件轉折後的畫面和版面量測、desk 電腦版、secret 保密。都不寫就全部跑
 版面量測（手機 390×844）：左右不能捲、字至少 13px、按鈕至少 44px 高"""
 import os, sys, pathlib
 from playwright.sync_api import sync_playwright
@@ -49,6 +49,13 @@ with sync_playwright() as pw:
             a.wait_for_timeout(100); t += 100
         print("狀態：", a.evaluate("() => ({ mode: MK_UI.S() && MK_UI.S().mode, st: MK_UI.S() && MK_UI.S().status, packs: Object.keys((window.MK_OMEN || {}).packs || {}), views: Object.keys(window.MK_VIEWS || {}).join(' '), scripts: [...document.querySelectorAll('script[src]')].map(e => e.src.split('/').pop()) })"), errs[-3:])
         raise Exception("等不到：" + expr)
+    def tap(a, loc):  # 按一下。按的那一刻別人剛好讓這一局結束（跳出「本局結束」的過場）就算了；其他按不到的情況印出那個位置最上面是什麼、存一張截圖
+        try: loc.click(timeout=6000)
+        except Exception:
+            if a.evaluate("MK_UI.S().status !== 'playing' || (MK_UI.S().party || {}).step === 'over'"): return
+            a.screenshot(path=str(OUT / "卡住.png"))
+            print("卡住：", a.evaluate("() => { const e = document.elementFromPoint(innerWidth / 2, innerHeight / 2); return { hit: e && e.tagName + '.' + e.className, scroll: [scrollX, scrollY, innerWidth, innerHeight], html: document.documentElement.className }; }"), flush=True)
+            raise
     def start(a):
         a.click("[data-a=start]"); wait(a, "MK_UI.S().party && MK_UI.S().party.kind === 'omen'"); a.wait_for_selector(".omx", timeout=8000)
     def P(a): return a.evaluate("MK_UI.S().party")
@@ -93,20 +100,18 @@ with sync_playwright() as pw:
                 if last_actor != me: turn_clicks = 0; last_actor = me
                 if p.get("pending"):
                     if "pending" not in got: got.add("pending"); shot(a, f"full-{theme}-3要做決定"); measure(a, theme + " 要做決定")
-                    try: a.locator(".omx-acts [data-a='x.do']").first.click(timeout=6000)
-                    except Exception as e:
-                        a.screenshot(path=str(OUT / "卡住.png")); print("卡住時在最上面的元素：", a.evaluate("() => { const b = document.querySelector(\".omx-acts [data-a='x.do']\"), r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height), e && e.tagName + '.' + e.className, scrollY, innerHeight]; }")); raise
+                    tap(a, a.locator(".omx-acts [data-a='x.do']").first)
                     a.wait_for_timeout(120); continue
                 turn_clicks += 1
                 new = a.locator(".omx-t.new"); go = a.locator(".omx-t.go"); do = a.locator(".omx-acts .omx-opts > [data-a='x.do']")
-                if turn_clicks > 10: a.locator(".acts [data-a='x.do']").last.click()
+                if turn_clicks > 10: tap(a, a.locator(".acts [data-a='x.do']").last)
                 elif do.count() and turn_clicks <= 3:
                     if p.get("scn") and "haunt-act" not in got: got.add("haunt-act"); shot(a, f"full-{theme}-5對抗"); measure(a, theme + " 對抗")
-                    do.first.click()
-                elif new.count(): new.first.click()
-                elif go.count(): go.nth(steps % go.count()).click()
+                    tap(a, do.first)
+                elif new.count(): tap(a, new.first)
+                elif go.count(): tap(a, go.nth(steps % go.count()))
                 elif a.locator("[data-a='x.via']").count() and turn_clicks < 3: a.locator("[data-a='x.via']").first.click()
-                else: a.locator(".acts [data-a='x.do']").last.click()
+                else: tap(a, a.locator(".acts [data-a='x.do']").last)
                 a.wait_for_timeout(120)
             a.wait_for_timeout(600)
             fin = a.evaluate("({ st: MK_UI.S().status, P: MK_UI.S().party })")
@@ -119,7 +124,7 @@ with sync_playwright() as pw:
 
     if sec("parts"):
         # 每種劇本零件挑一個劇本：指定劇本開局，電腦替所有人走到轉折後輪到房主，檢查畫面
-        WANT = [("tomb", "task"), ("tomb", "hidden"), ("school", "search"), ("onsen", "monster"), ("park", "hold"), ("park", "seal"), ("deep", "supply"), ("inn", "vigil"), ("temple", "curfew"), ("realm", "tide"), ("museum", "alarm"), ("studio", "ratings"), ("tomb", "escape"), ("school", "infect")]
+        WANT = [("tomb", "task"), ("tomb", "hidden"), ("onsen", "search"), ("onsen", "monster"), ("park", "hold"), ("park", "seal"), ("deep", "supply"), ("inn", "vigil"), ("temple", "curfew"), ("realm", "tide"), ("museum", "alarm"), ("studio", "ratings"), ("tomb", "escape"), ("school", "infect")]
         for theme, part in WANT:
             a = room(theme, 3)
             wait(a, f"MK_OMEN.packs['{theme}'] && (MK_OMEN.scn['{theme}'] || []).length === 50")
@@ -138,6 +143,15 @@ with sync_playwright() as pw:
             check(a.locator(".omx-sc").count() == 1 and len(a.inner_text(".omx-sc")) > 30, f"{theme} {part}：顯示劇本的目標")
             shot(a, f"parts-{theme}-{part}-2對抗"); measure(a, f"{theme} {part} 對抗")
             a.context.close()
+
+    if sec("desk"):
+        # 電腦版（1280×800）：探索和轉折後各看一張
+        a = room("inn", 4, size=(1280, 800), dpr=1); start(a); a.click("[data-a='x.seen']"); a.wait_for_timeout(300)
+        shot(a, "desk-1探索", full=False); measure(a, "電腦版 探索")
+        a.evaluate(TO_HAUNT); a.wait_for_timeout(500)
+        if a.locator(".omx-sheet [data-a='x.seen']").count(): shot(a, "desk-2轉折", full=False); a.click(".omx-sheet [data-a='x.seen']")
+        if P(a)["step"] != "over": shot(a, "desk-3對抗", full=False); measure(a, "電腦版 對抗")
+        a.context.close()
 
     if sec("secret"):
         a = room("tomb", 3)

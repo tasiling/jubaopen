@@ -770,6 +770,7 @@
     if (ph !== lastPh) { lastPh = ph; window.scrollTo(0, 0); if (hallOn) MK_HALL.reset(); }
     turnTipSoon();
     if (own && own.after) own.after();
+    else if (!own && session && S && S.status === "playing" && S.party && window.MK_VIEWS && MK_VIEWS[S.party.kind] && MK_VIEWS[S.party.kind].after) MK_VIEWS[S.party.kind].after(); // 畫在共用外框裡的遊戲也可以在畫完之後調整畫面（異變探險：把地圖捲到自己所在的板塊）
     if (window.MK_FLOW) MK_FLOW.rendered();
     if (window.MK_MJX) MK_MJX.after(S);
     if (window.MK_BGX) MK_BGX.after(S); // 音樂賓果：連線的光束和收尾

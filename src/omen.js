@@ -679,7 +679,7 @@
       finish: function (room) {
         var g = room.ms.g, r = g.result, P = OM.packs[g.pack];
         room.players.forEach(function (p) { room.scores[p.id] = r.winners.indexOf(p.id) >= 0 ? 1 : 0; });
-        room.ms.final = { winners: r.winners.map(function (id) { return (isBot(id) ? "🤖 " : "") + g.P[id].name; }), unit: "", rank: [], big: r.side === "S" ? "" : r.side ? P.sides[r.side] + "獲勝" : "沒有人獲勝", small: r.why || "" };
+        room.ms.final = { winners: r.winners.map(function (id) { return (isBot(id) ? "🤖 " : "") + g.P[id].name; }), unit: "", rank: [], big: r.side === "S" ? "" : r.side ? P.sides[r.side] + "獲勝" : "沒有人獲勝", small: r.why || (g.scn ? "劇本：" + ((P.text || {})["scn." + g.scn.id + ".title"] || g.scn.id) : "") };
         // 這間房最近玩過的劇本：下一局隨機時先避開
         if (g.scn) { var rec = (room.settings.omenRecent || []).filter(function (x) { return x !== g.scn.id; }); rec.push(g.scn.id); room.settings.omenRecent = rec.slice(-20); }
         room.clearTimer(); room.status = "ended";
