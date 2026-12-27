@@ -80,7 +80,7 @@
     return '<article class="hx-pn' + (big ? " big" : "") + '">' + h + "</article>";
   }
   function scene(P) {
-    var now = P.page[P.page.length - 1], asking = !!P.ask, big = !!now && !(asking && phone()), old = (big ? P.page.slice(0, -1) : P.page).slice().reverse(); // 手機在需要選擇時把大畫格收起來，選項才會留在第一個畫面；前面的畫格由新到舊排
+    var now = P.page[P.page.length - 1], asking = !!P.ask, big = !!now && !asking, old = (big ? P.page.slice(0, -1) : P.page).slice().reverse(); // 需要選擇時把大畫格收起來，選項才會留在第一個畫面；前面的畫格由新到舊排
     var wait = P.asking && !P.ask ? "等待 " + nm(P, by(P, P.asking.by)) + " 選擇" : P.step === "event" ? "本回合的行動牌都執行完了" : "已執行 " + P.stack.done + " 張牌，共 " + P.stack.total + " 張";
     return '<section class="hx-block hx-scenebox' + (big ? "" : " asking") + '">' + sec("劫案現場", wait) + '<div class="hx-stage">' + (big ? panel(P, now, true) : "") +
       '<div class="hx-thumbs">' + old.map(function (e) { return panel(P, e, false); }).join("") + "</div></div>" + (!now && !asking ? '<p class="hx-note">行動牌即將開始執行。</p>' : "") + "</section>";
@@ -109,9 +109,9 @@
   }
   function ticket(P) {
     var rc = P.roundCard;
-    return '<section class="hx-block"><div class="hx-ticket">' + img("u-ticket", "hx-tbg") + '<div class="hx-stub"><small>回合</small><b>' + P.round + "</b><small>共 " + P.rounds + '</small></div><div class="hx-tbody"><h2 class="hx-th">本回合路線<small>' + esc(rc.name) + '</small></h2><div class="hx-turns">' +
+    return '<section class="hx-block hx-tkt"><div class="hx-ticket">' + img("u-ticket", "hx-tbg") + '<div class="hx-stub"><small>回合</small><b>' + P.round + "</b><small>共 " + P.rounds + '</small></div><div class="hx-tbody"><h2 class="hx-th">本回合路線<small>' + esc(rc.name) + '</small></h2><div class="hx-turns">' +
       rc.turns.map(function (t, i) { return '<span class="hx-turn' + (i === rc.at ? " now" : "") + '" title="' + TURN_D[t] + '">' + img("u-t-" + t) + "<em>" + TURN[t] + "</em></span>"; }).join("") + "</div>" +
-      (rc.at >= 0 ? '<p class="hx-ev">這一次：' + TURN[rc.turns[rc.at]] + "，" + TURN_D[rc.turns[rc.at]] + "。</p>" : "") + '<p class="hx-ev"><b>回合結束時</b>' + (rc.event ? esc(rc.event) : "沒有事件。") + "</p></div></div></section>";
+      (rc.at >= 0 ? '<p class="hx-ev now">這一次：' + TURN[rc.turns[rc.at]] + "，" + TURN_D[rc.turns[rc.at]] + "。</p>" : "") + '<p class="hx-ev"><b>回合結束時</b>' + (rc.event ? esc(rc.event) : "沒有事件。") + "</p></div></div></section>";
   }
 
   // ── 謀劃階段：桌上的牌、我的手牌 ──
@@ -126,15 +126,19 @@
     var cur = by(P, P.turn), mine = P.myTurn, t = P.roundCard.turns[P.roundCard.at], me = by(P, P.me), hand = P.hand || [], pick = null;
     hand.forEach(function (c) { if (c.id === sel && c.a !== "bullet") pick = c; });
     var pile = '<div class="hx-pile"><span class="hx-deck">' + img("back") + "<b>" + P.stack.total + "</b></span>" + (P.stack.top.length ? P.stack.top.map(function (c) { return card(P, c.a, { by: c.by }); }).join("") : '<p class="hx-note">桌上還沒有牌。</p>') + "</div>";
-    var h = '<section class="hx-block">' + sec("謀劃階段", mine ? "輪到你出牌（" + TURN[t] + "：" + TURN_D[t] + "）" : "等待 " + nm(P, cur) + " 出牌") + pile + "</section>";
-    if (me) {
-      h += '<section class="hx-block hx-mine' + (mine ? " go" : "") + '">' + sec("我的手牌", "牌庫還有 " + me.deck + " 張") + (mine ? U.timerBar() : "") + '<div class="hx-hand" style="--n:' + Math.max(2, hand.length) + '">' + hand.map(function (c) { return card(P, c.a, { id: c.id, on: c.id === sel }); }).join("") + "</div>" +
-        '<p class="hx-pickd">' + (pick ? "<b>" + P.acts[pick.a] + "</b>" + ACT_D[pick.a] : mine ? "點一張行動牌，再按「打出這張牌」。子彈卡不能打出。" : "還沒輪到你，可以先看手牌。") + "</p>" +
-        (mine && P.canDown ? '<button type="button" class="hx-chk' + (down ? " on" : "") + '" data-a="x.down" aria-pressed="' + down + '"><i></i><span>蓋著出這張牌<small>夜鴞每回合第一次出牌可以蓋著</small></span></button>' : "") +
-        '<div class="hx-acts">' + btn("play", "", "打出這張牌", "red", !mine || !pick || busy(P)) + btn("draw", "", "改抽三張牌", "", !mine || !P.canDraw || busy(P)) + "</div>" +
-        '<p class="hx-note">我的贓物：' + (P.myLoot || []).reduce(function (s, x) { return s + x.v; }, 0) + " 元（" + (P.myLoot || []).map(function (x) { return ({ purse: "錢袋", gem: "寶石", "case": "手提箱" })[x.k] + " " + x.v; }).join("、") + "）</p></section>";
+    var out = { main: '<section class="hx-block hx-pilebox">' + sec("謀劃階段", mine ? "輪到你出牌（" + TURN[t] + "：" + TURN_D[t] + "）" : "等待 " + nm(P, cur) + " 出牌") + pile + "</section>", ctrl: "" };
+    if (!me) return out;
+    var ph = phone(), loot = "我的贓物：" + (P.myLoot || []).reduce(function (s, x) { return s + x.v; }, 0) + " 元" + ((P.myLoot || []).length ? "（" + P.myLoot.map(function (x) { return ({ purse: "錢袋", gem: "寶石", "case": "手提箱" })[x.k] + " " + x.v; }).join("、") + "）" : "");
+    var cards = '<div class="hx-hand" style="--n:' + Math.max(2, hand.length) + '">' + hand.map(function (c) { return card(P, c.a, { id: c.id, on: c.id === sel }); }).join("") + "</div>" +
+      '<p class="hx-pickd">' + (pick ? "<b>" + P.acts[pick.a] + "</b>" + ACT_D[pick.a] : mine ? "點一張行動牌，再按「打出這張牌」。子彈卡不能打出。" : "還沒輪到你，可以先看手牌。") + "</p>";
+    var chk = mine && P.canDown ? '<button type="button" class="hx-chk' + (down ? " on" : "") + '" data-a="x.down" aria-pressed="' + down + '"><i></i><span>蓋著出這張牌<small>夜鴞每回合第一次出牌可以蓋著</small></span></button>' : "";
+    var acts = '<div class="hx-acts">' + btn("play", "", "打出這張牌", "red", !mine || !pick || busy(P)) + btn("draw", "", "改抽三張牌", "", !mine || !P.canDraw || busy(P)) + "</div>";
+    if (ph) out.main += '<section class="hx-block hx-mine' + (mine ? " go" : "") + '">' + sec("我的手牌", "牌庫還有 " + me.deck + " 張") + (mine ? U.timerBar() : "") + cards + chk + acts + '<p class="hx-note">' + loot + "</p></section>";
+    else { // 電腦：手牌在左下，出牌按鈕在右下（照設計稿），整頁不用捲動
+      out.main += '<section class="hx-block hx-mine' + (mine ? " go" : "") + '">' + (mine ? U.timerBar() : "") + cards + "</section>";
+      out.ctrl = '<section class="hx-block hx-ctrl">' + chk + acts + '<p class="hx-note">牌庫還有 ' + me.deck + " 張・" + loot + "</p></section>";
     }
-    return h;
+    return out;
   }
 
   // ── 選擇盜匪 ──
@@ -172,7 +176,8 @@
 
   function playView(P) {
     var planning = P.step === "plan", phase = planning ? "謀劃階段" : P.step === "event" ? "回合結束" : "行動階段";
-    var main = planning ? plan(P) : (P.ask ? ask(P) : "") + scene(P), side = planning ? ticket(P) + wanted(P) : wanted(P) + queue(P) + ticket(P);
+    var pl = planning ? plan(P) : null, main = pl ? pl.main : (P.ask ? ask(P) : "") + scene(P);
+    var side = !pl ? wanted(P) + queue(P) + ticket(P) : phone() ? ticket(P) + wanted(P) : wanted(P) + ticket(P) + pl.ctrl;
     return '<div class="hsx hx-app ' + (phone() ? "ph" : "dk") + (planning ? " planning" : "") + '">' + top(P, phase) + train(P) + '<div class="hx-cols"><div class="hx-main">' + main + '</div><aside class="hx-side">' + side + "</aside></div></div>";
   }
 

@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 
 BASE = os.environ.get("BASE", "http://localhost:8800"); OUT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/hxui"); OUT.mkdir(parents=True, exist_ok=True)
-SIZES = {"手機": (390, 844), "小手機": (360, 640), "電腦": (1280, 800)}; DPR = float(os.environ.get("DPR", "2"))
+SIZES = {"手機": (390, 844), "小手機": (360, 640), "電腦": (1280, 800), "筆電": (1440, 760), "大螢幕": (1920, 950)}; PHONES = ("手機", "小手機"); DPR = float(os.environ.get("DPR", "2"))
 fails, errs = [], []
 EDGE = {"x": 12, "y": 70}  # 手牌是疊開的，要點每張牌露出來的左邊
 def check(c, label):
@@ -16,6 +16,12 @@ MEASURE = """() => { const r = [], d = document.documentElement; if (d.scrollWid
   document.querySelectorAll('.hsx img').forEach(i => { if (i.complete && !i.naturalWidth) r.push('圖片載不到 ' + i.src.split('/').pop().split('?')[0]); });
   document.querySelectorAll('.hsx button').forEach(x => { const b = x.getBoundingClientRect(); if (b.width && b.height < 43.5) r.push('按鈕太矮 ' + x.className + ' ' + Math.round(b.height)); });
   document.querySelectorAll('.hsx *').forEach(x => { if (!x.children.length && x.textContent.trim() && x.getBoundingClientRect().width) { const f = parseFloat(getComputedStyle(x).fontSize); if (f < 12.9) r.push('字太小 ' + x.className + ' ' + f); } });
+  if (document.querySelector('.hx-app.dk')) { // 電腦版：一個畫面看完，沒有東西被切掉
+    if (d.scrollHeight > innerHeight + 1) r.push('整頁會上下捲 ' + d.scrollHeight + '>' + innerHeight);
+    document.querySelectorAll('.hx-app > *, .hx-main > *, .hx-side > *, .hx-stage > *, .hx-acts .hx-btn, .hx-char, .hx-rank li').forEach(x => { const b = x.getBoundingClientRect(); if (b.height && b.bottom > innerHeight + 1) r.push('超出畫面下緣 ' + x.className + ' ' + Math.round(b.bottom)); });
+    document.querySelectorAll('.hx-side, .hx-main').forEach(x => { if (x.scrollHeight > x.clientHeight + 2) r.push('欄位放不下 ' + x.className + ' ' + x.scrollHeight + '>' + x.clientHeight); });
+    const big = document.querySelector('.hx-pn.big .hx-art'); if (big && big.getBoundingClientRect().height < 200) r.push('大畫格太小 ' + Math.round(big.getBoundingClientRect().height));
+  }
   return r; }"""
 # 擺局面：四個座位（我、弟弟、兩個電腦），固定盜匪和位置
 SET = """(x) => MK_TEST_ROOM((r, M) => { const ms = r.ms, H = M.heist, ids = r.players.map(p => p.id), bots = ms.order.filter(i => !ids.includes(i)); r.clearTimer(); r.status = 'playing'; ms.final = null;
@@ -101,10 +107,10 @@ with sync_playwright() as pw:
             a.set_viewport_size({"width": w, "height": h}); a.evaluate(SET, st); a.wait_for_timeout(450)
             if do: do(a); a.wait_for_timeout(250)
             bad = a.evaluate(MEASURE); check(not bad, name + "（" + sn + "）版面" + ("：" + "；".join(bad[:4]) if bad else ""))
-            if sn != "電腦":
+            if sn in PHONES:
                 for sel in first:
                     box = a.locator(sel).first.bounding_box(); check(bool(box) and box["y"] < h, name + "（" + sn + "）第一個畫面看得到 " + sel)
-            if sn != "小手機": a.screenshot(path=str(OUT / (name + "-" + sn + ".png")), full_page=not (sn == "手機" and name.startswith("謀劃") and st.get("other") is None))  # 手機輪到自己時出牌按鈕固定在畫面下方，整頁截圖會把它畫在中間，所以只截第一個畫面
+            if sn in ("手機", "電腦", "大螢幕"): a.screenshot(path=str(OUT / (name + "-" + sn + ".png")), full_page=not (sn == "手機" and name.startswith("謀劃") and st.get("other") is None))  # 手機輪到自己時出牌按鈕固定在畫面下方，整頁截圖會把它畫在中間，所以只截第一個畫面
     # 用電腦代打把整局玩完
     a.set_viewport_size({"width": 390, "height": 844}); a.evaluate(SET, {"done": 2}); a.wait_for_timeout(400)
     a.evaluate("() => MK_TEST_ROOM((r, M) => { const ms = r.ms; let g = 0; while (ms.step !== 'over' && g++ < 4000) { r.clearTimer(); const H = M.heist; if (ms.step === 'plan') H.botPlan(r, ms.seq[ms.si].p); else if (ms.step === 'ask') H.botAnswer(r); else if (ms.step === 'steal') H.next(r); else if (ms.step === 'event') H.timer(r, 'p_round'); } r.clearTimer(); })")
