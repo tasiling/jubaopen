@@ -67,6 +67,7 @@
     azul: { name: "花磚物語", group: "cards", min: 1, max: 4, seats: [2, 4], songs: false, desc: "玩家輪流從工坊取得同一種顏色的磁磚，排滿準備區的一行後貼到自己的牆上，與周圍相連的磚越多，分數越高；取得過多而掉到地板會扣分。人數不足時可以加入電腦玩家。" },
     modernart: { name: "現代藝術", group: "cards", min: 1, max: 5, seats: [3, 5], songs: false, desc: "扮演藝術品商人：輪流拍賣五位畫家的作品（公開喊價、輪流出價、暗標、定價、雙拍），回合結束時越熱門的畫家每幅價值越高，買到的畫賣給銀行。四個回合後金錢最多的玩家獲勝。人數不足時可以加入電腦玩家。" },
     boss: { name: "我是大老闆", group: "cards", min: 1, max: 6, seats: [3, 6], songs: false, desc: "談判遊戲：錢幣停在哪一筆生意，你就能擔任老闆湊齊需要的投資家族，與提供家族的玩家談妥股份分配。所有玩家可用影響卡攪局：派家族去旅行、打出家族卡頂替、搶奪投資人，或大喊「我是大老闆」搶走生意。金錢最多的玩家獲勝。人數不足時可以加入電腦玩家。" },
+    heist: { name: "柯爾特快車", group: "cards", min: 1, max: 6, seats: [2, 6], songs: false, desc: "扮演盜匪在行駛的火車上搶奪贓物：先輪流把行動牌蓋成一疊，再照順序一張一張執行，計畫常常被別人打亂。5 回合後贓物總額最高者獲勝，開槍最多的人另得 1000 元。人數不足時可以加入電腦玩家。" },
     island: { name: "禁制之島", group: "cards", min: 1, max: 4, songs: false, coop: true, desc: "合作遊戲：島嶼正在下沉。所有玩家扮演不同專長的探險家，補強淹水的地、交換寶物卡，取得四件寶物後全員回到降落場搭直升機離開。一位玩家也可以操作多個角色。" },
     pandemic: { name: "瘟疫危機", group: "cards", min: 1, max: 4, songs: false, coop: true, desc: "合作遊戲：四種疾病在世界各地擴散。所有玩家扮演醫生、科學家、調度員等專家，搭飛機前往各地治療、建造研究站、收集同色城市卡研發解藥；爆發次數過多或方塊用完即失敗。一位玩家也可以操作多個角色。" },
     justone: { name: "一字提示", group: "talk", min: 3, songs: false, coop: true, counts: [7, 10, 13], label: "卡片張數", unit: " 張", desc: "所有玩家同一隊，各寫一個詞作為提示讓猜題者猜詞；與他人重複的提示會被抵消。" }
@@ -75,7 +76,7 @@
   Object.keys(MODES).forEach(function (k) { MODE_NAME[k] = MODES[k].name; MODE_DESC[k] = MODES[k].desc; });
   // 遊戲櫃的分類（只管遊戲櫃怎麼排，和 MODES 的 group 無關；group 決定遊戲中的外觀與設定）。順序就是畫面上的順序。新遊戲沒寫進來時，會依 group 放到最接近的一類
   var SHELVES = [["sing", "開口唱", "kill relay keyword hum"], ["listen", "聽歌猜歌", "guess timeline cards emoji quiz fill bingo"], ["draw", "畫圖猜詞", "draw telephone justone phantom"], ["talk", "吹牛臥底", "dice liarbar roach masq undercover fengsheng"],
-    ["solve", "推理解謎", "clues13 mystery abraca"], ["quick", "輕鬆快玩", "uno halli nimmt muffin letter"], ["board", "策略桌遊", "splendor azul evolution modernart boss quacks brew cheaty island pandemic"], ["poker", "麻將撲克", "mjtw mjjp big2 sevens fishing chinese holdem blackjack tenhalf"]].map(function (x) { return [x[0], x[1], x[2].split(" ")]; });
+    ["solve", "推理解謎", "clues13 mystery abraca"], ["quick", "輕鬆快玩", "uno halli nimmt muffin letter"], ["board", "策略桌遊", "splendor azul evolution modernart boss quacks brew cheaty heist island pandemic"], ["poker", "麻將撲克", "mjtw mjjp big2 sevens fishing chinese holdem blackjack tenhalf"]].map(function (x) { return [x[0], x[1], x[2].split(" ")]; });
   Object.keys(MODES).forEach(function (m) {
     if (MODES[m].hidden || SHELVES.some(function (x) { return x[2].indexOf(m) >= 0; })) return;
     var k = { cards: "board", mahjong: "poker" }[MODES[m].group] || MODES[m].group; (SHELVES.filter(function (x) { return x[0] === k; })[0] || SHELVES[6])[2].push(m);

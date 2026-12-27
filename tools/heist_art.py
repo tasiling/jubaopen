@@ -1,9 +1,9 @@
 """柯爾特快車的插圖：從 28 張美術圖切圖、去背、壓縮到 src/heist/img/。
 用法：python3 tools/heist_art.py 美術包資料夾 [--only 02,03] [--sheet 總覽.jpg]
   美術包的檔名開頭是兩位數編號（01～28），順序見下面的表；--only 只重做指定編號的圖。
-輸出：<盜匪>-<姿勢> 去背的動作圖（盜匪 owl、dandy、swallow、iron、mane、prof；姿勢 run、climb、rob、shoot、punch、call、hit、punched、miss）；
+輸出：full-<盜匪> 全身站姿（選盜匪、結果畫面用）；<盜匪>-<姿勢> 去背的動作圖（盜匪 owl、dandy、swallow、iron、mane、prof；姿勢 run、climb、rob、shoot、punch、call、hit、punched、miss）；
       law-walk、law-kick、law-shoot 警長；p-<盜匪>、p-law、p-anon 半身肖像；bg-coach、bg-roof、bg-cab、bg-engroof 場景；
-      i- 物件；a- 行動卡插圖；fx- 漫畫效果框；back 卡背；cover 封面；av-0～av-7 玩家頭像。
+      i- 物件；a- 行動卡插圖；fx- 漫畫效果框；back 卡背；封面另外存到 src/hall/covers/heist(.webp|-s.webp)；av-0～av-7 玩家頭像。
 去背：白底的圖把接近純白（三色都 ≥ 244）、面積 120 以上的區塊全部變透明（含梯子、手臂圍起來的空隙）；人物身上的白是米色，不受影響。
       一張圖上有幾個人物是照外形自動分開的：大塊是人物，旁邊飛起來的帽子、動作線歸給最近的人物。
 需要 opencv-python、numpy、Pillow。"""
@@ -132,6 +132,15 @@ for i, who in enumerate(WHO):
         for pose, fig in zip(ACT, figures(alpha(load(a)), 6, rows=2)): save(who + "-" + pose, fig, h=SPRITE_H, q=76)
     if want(r):
         for pose, fig in zip(REACT, figures(alpha(load(r)), 3)): save(who + "-" + pose, fig, h=SPRITE_H, q=76)
+if want("01"):  # 定裝圖：六位站姿互相碰在一起，從每兩位之間人物最少的那一直行切開
+    L = alpha(load("01")); lw = L.shape[1]; col = (L[:, :, 3] > 16).sum(axis=0); cuts = [0]
+    for k in range(1, 6): c = round(lw * k / 6); cuts.append(c - 45 + int(np.argmin(col[c - 45:c + 45])))
+    cuts.append(lw)
+    for who, x0, x1 in zip(WHO, cuts, cuts[1:]):
+        one = L[:, x0:x1].copy(); k, lab, st, _ = cv2.connectedComponentsWithStats((one[:, :, 3] > 16).astype(np.uint8), connectivity=8); big = max(range(1, k), key=lambda i: st[i, 4])
+        for i in range(1, k):  # 切線上被切進來的隔壁人物的一小塊（衣角、槍管）拿掉
+            if i != big and (st[i, 0] <= 8 or st[i, 0] + st[i, 2] >= one.shape[1] - 8) and st[i, 4] < st[big, 4] * 0.25: one[:, :, 3][lab == i] = 0
+        save("full-" + who, trim(one), h=520, q=80)
 if want("14"):
     for pose, fig in zip(["walk", "kick", "shoot"], figures(alpha(load("14")), 3)): save("law-" + pose, fig, h=SPRITE_H, q=76)
 if want("15"):
@@ -146,7 +155,10 @@ if want("24"):
 if want("25"): save("back", load("25"), w=360)
 if want("26"):
     for name, fig in zip(["fx-burst", "fx-puff", "fx-talk", "fx-speed", "fx-dust", "fx-stars"], cells(alpha(load("26")), 3, 2)): save(name, fig, w=420)
-if want("27"): save("cover", load("27"), w=960, q=74)
+if want("27"):  # 主介面的封面（和其他遊戲一樣不放字）：大圖給「現在要玩」，小圖給遊戲櫃的卡片
+    from PIL import Image
+    cv = load("27"); H, W = cv.shape[:2]; cw = int(W * .953); ch = cw * 2 // 3; x0 = (W - cw) // 2; pic = Image.fromarray(cv2.cvtColor(cv[H - ch:H, x0:x0 + cw], cv2.COLOR_BGR2RGB))
+    for name, size in (("heist", (750, 500)), ("heist-s", (456, 304))): pic.resize(size, Image.LANCZOS).save(ROOT / "src" / "hall" / "covers" / (name + ".webp"), quality=80, method=4); print("  封面", name, size)
 if want("28"):
     for j, cell in enumerate(grid(load("28"), 4, 2, inset=7)): save("av-%d" % j, cell, w=240)
 

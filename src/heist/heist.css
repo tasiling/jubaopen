@@ -3,13 +3,15 @@
    材質都用美術包的圖（img/u-*.webp）：整頁是木板底紋，分隔用麻繩，按鈕和選項是木牌，說明用舊紙和黃色旁白框；不要用純色塊代替
    木牌、舊紙、旁白框用 border-image 拉長拉寬（四個角的鉚釘和破邊不會變形）
    間隔：區塊之間 --g3、同一區裡 --g2；手機不能擠，空間不夠時先收掉次要資訊，不縮小文字（最小 13px） */
-.hsx { --ink: #1c1410; --cream: #f6e4b6; --red: #d5281f; --yel: #f8c81e; --g2: 10px; --g3: 18px; --img: url("img/u-tex-wood.webp");
+@font-face { font-family: "HX Sans"; font-weight: 900; font-display: swap; src: url(heist/fonts/sans-900.woff2?v=@@HEIST_V@@) format("woff2"); }
+@font-face { font-family: "HX Sans"; font-weight: 700; font-display: swap; src: url(heist/fonts/sans-700.woff2?v=@@HEIST_V@@) format("woff2"); }
+.hsx { --ink: #1c1410; --cream: #f6e4b6; --red: #d5281f; --yel: #f8c81e; --g2: 10px; --g3: 18px; 
   font-family: "HX Sans", "Noto Sans CJK TC", "PingFang TC", "Microsoft JhengHei", sans-serif; color: var(--ink); font-size: 15px; line-height: 1.7; }
 .hsx *, .hsx *::before, .hsx *::after { box-sizing: border-box; }
 .hsx img { display: block; user-select: none; -webkit-user-drag: none; }
 .hsx button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .hsx i, .hsx em { font-style: normal; }
-.hx-app { min-height: 100vh; min-height: 100dvh; padding: 0 0 32px; display: flex; flex-direction: column; gap: var(--g3); background: #3a2114 url("img/u-tex-wood.webp") 0 0 / 420px 420px; }
+.hx-app { min-height: 100vh; min-height: 100dvh; padding: 0 0 32px; display: flex; flex-direction: column; gap: var(--g3); background: #3a2114 url("heist/img/u-tex-wood.webp?v=@@HEIST_V@@") 0 0 / 420px 420px; }
 
 /* ── 標題列 ── */
 .hx-top { display: flex; align-items: center; gap: 8px; padding: 10px 12px 0; }
@@ -18,12 +20,12 @@
 .hx-rnd { flex: none; display: grid; grid-template-columns: auto auto; align-items: baseline; justify-content: center; column-gap: 4px; padding: 3px 10px 4px; border: 3px solid var(--ink); border-radius: 12px; background: var(--cream); box-shadow: inset 0 0 0 2px #c9953f, 0 2px 0 rgba(0, 0, 0, .5); font-weight: 900; font-size: 15px; line-height: 1.2; white-space: nowrap; }
 .hx-rnd small { grid-column: 1 / -1; font-size: 13px; font-weight: 900; line-height: 1.3; letter-spacing: .08em; text-align: center; }
 .hx-rnd b { font-size: 24px; color: var(--red); -webkit-text-stroke: 1px var(--ink); paint-order: stroke fill; line-height: 1; }
-.hx-menu { flex: none; width: 96px; height: 46px; padding: 0 0 2px; border: 0; background: url("img/u-btn-wood.webp") 50% 50% / 100% 100% no-repeat; font-weight: 900; font-size: 18px; letter-spacing: .12em; line-height: 1; color: var(--ink); text-shadow: 0 0 2px var(--cream), 0 0 3px var(--cream), 1.5px 1.5px 0 var(--cream), -1.5px -1.5px 0 var(--cream), 1.5px -1.5px 0 var(--cream), -1.5px 1.5px 0 var(--cream), 0 2px 0 var(--cream), 0 -2px 0 var(--cream), 2px 0 0 var(--cream), -2px 0 0 var(--cream); filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .5)); }
-.hx-menu:active { background-image: url("img/u-btn-wood-on.webp"); }
+.hx-menu { flex: none; margin-left: auto; width: 96px; height: 46px; padding: 0 0 2px; border: 0; background: url("heist/img/u-btn-wood.webp?v=@@HEIST_V@@") 50% 50% / 100% 100% no-repeat; font-weight: 900; font-size: 18px; letter-spacing: .12em; line-height: 1; color: var(--ink); text-shadow: 0 0 2px var(--cream), 0 0 3px var(--cream), 1.5px 1.5px 0 var(--cream), -1.5px -1.5px 0 var(--cream), 1.5px -1.5px 0 var(--cream), -1.5px 1.5px 0 var(--cream), 0 2px 0 var(--cream), 0 -2px 0 var(--cream), 2px 0 0 var(--cream), -2px 0 0 var(--cream); filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .5)); }
+.hx-menu:active { background-image: url("heist/img/u-btn-wood-on.webp?v=@@HEIST_V@@"); }
 
 /* ── 分隔的麻繩和中間的標題牌 ── */
 .hx-sec { position: relative; display: flex; flex-direction: column; align-items: center; margin-bottom: 12px; }
-.hx-sec::before { content: ""; position: absolute; left: 0; right: 0; top: 11px; height: 16px; background: url("img/u-rope.webp") 0 50% / auto 16px repeat-x; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .45)); }
+.hx-sec::before { content: ""; position: absolute; left: 0; right: 0; top: 11px; height: 16px; background: url("heist/img/u-rope.webp?v=@@HEIST_V@@") 0 50% / auto 16px repeat-x; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .45)); }
 .hx-plq { position: relative; display: inline-flex; align-items: center; gap: 8px; padding: 2px 8px 3px; border: 3px solid var(--ink); border-radius: 10px; background: var(--cream); box-shadow: inset 0 0 0 2px #c9953f, 0 3px 0 rgba(0, 0, 0, .5); }
 .hx-plq b { font-weight: 900; font-size: 20px; letter-spacing: .14em; margin-right: -.14em; line-height: 1.5; }
 .hx-star { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--yel); font-size: 15px; line-height: 1; box-shadow: 0 0 0 1.5px #c9953f; }
@@ -31,9 +33,9 @@
 
 /* ── 火車現場：荒野全景當背景，鐵軌在圖上固定的位置，車輪要剛好壓在鐵軌上 ── */
 .hx-train { position: relative; padding: 9px 0; }
-.hx-train::before, .hx-train::after { content: ""; position: absolute; left: 0; right: 0; height: 16px; background: url("img/u-rope.webp") 0 50% / auto 16px repeat-x; z-index: 2; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .45)); }
+.hx-train::before, .hx-train::after { content: ""; position: absolute; left: 0; right: 0; height: 16px; background: url("heist/img/u-rope.webp?v=@@HEIST_V@@") 0 50% / auto 16px repeat-x; z-index: 2; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .45)); }
 .hx-train::before { top: 0; } .hx-train::after { bottom: 0; }
-.hx-scene { container-type: inline-size; position: relative; background: #e9c46a url("img/u-desert.webp") 50% 100% / 100% auto no-repeat; border-top: 3px solid var(--ink); border-bottom: 3px solid var(--ink); --ch: clamp(50px, calc((100cqw - 16px) / var(--u)), 70px); }
+.hx-scene { container-type: inline-size; position: relative; background: #e9c46a url("heist/img/u-desert.webp?v=@@HEIST_V@@") 50% 100% / 100% auto no-repeat; border-top: 3px solid var(--ink); border-bottom: 3px solid var(--ink); --ch: clamp(50px, calc((100cqw - 16px) / var(--u)), 70px); }
 .hx-scroll { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .hx-scroll::-webkit-scrollbar { display: none; }
 .hx-line { display: flex; align-items: flex-end; width: max-content; min-width: 100%; justify-content: center; padding: 22px 8px 0; padding-bottom: 8.6cqw; } /* 全景圖的鐵軌上緣離圖的底邊是圖寬的 8.6% */
@@ -105,7 +107,7 @@
 .hx-tag em { font-weight: 900; font-size: min(4.8cqw, 28px); line-height: 1; -webkit-text-stroke: .5px var(--ink); }
 .hx-tag.long { width: 38cqw; max-width: 220px; }
 .hx-tag.long em { font-size: min(4cqw, 22px); }
-.hx-cap { position: relative; z-index: 1; margin: -22px 10px 0; min-height: 54px; padding: 0 6px; border: solid transparent; border-width: 10px 12px; border-image: url("img/u-yellow.webp") 24 26 fill / 10px 12px stretch; font-weight: 700; font-size: 15px; line-height: 1.7; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .45)); }
+.hx-cap { position: relative; z-index: 1; margin: -22px 10px 0; min-height: 54px; padding: 0 6px; border: solid transparent; border-width: 10px 12px; border-image: url("heist/img/u-yellow.webp?v=@@HEIST_V@@") 24 26 fill / 10px 12px stretch; font-weight: 700; font-size: 15px; line-height: 1.7; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .45)); }
 .hx-thumbs { display: flex; gap: 6px; padding: 0 12px 2px; margin-top: 4px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
 .hx-thumbs::-webkit-scrollbar { display: none; }
 .hx-thumbs:empty { display: none; }
@@ -117,13 +119,13 @@
 .hx-scenebox.asking .hx-thumbs { margin-top: 0; }
 
 /* ── 需要選擇：一張舊紙，選項是木牌 ── */
-.hx-ask { margin: 0 8px; padding: 0; border: solid transparent; border-width: 26px 28px 30px; border-image: url("img/u-paper.webp") 70 84 fill / 34px 40px stretch; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .45)); }
+.hx-ask { margin: 0 8px; padding: 0; border: solid transparent; border-width: 26px 28px 30px; border-image: url("heist/img/u-paper.webp?v=@@HEIST_V@@") 70 84 fill / 34px 40px stretch; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .45)); }
 .hx-askh { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-weight: 900; font-size: 20px; line-height: 1.4; letter-spacing: .04em; }
 .hx-askh img { width: 38px; height: auto; }
 .hx-hint { margin: 0 0 12px; font-weight: 700; }
 .hx-opts { display: flex; flex-direction: column; gap: 8px; }
-.hx-opt { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 2px; text-align: left; border: solid transparent; border-width: 12px 26px; border-image: url("img/u-btn-wood.webp") 46 62 fill / 14px 22px stretch; background: none; }
-.hx-opt:active { border-image-source: url("img/u-btn-wood-on.webp"); }
+.hx-opt { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 2px; text-align: left; border: solid transparent; border-width: 12px 26px; border-image: url("heist/img/u-btn-wood.webp?v=@@HEIST_V@@") 46 62 fill / 14px 22px stretch; background: none; }
+.hx-opt:active { border-image-source: url("heist/img/u-btn-wood-on.webp?v=@@HEIST_V@@"); }
 .hx-opt .hx-tk { --s: 32px; }
 .hx-opt span { text-shadow: 0 0 2px var(--cream), 0 0 3px var(--cream), 1.5px 1.5px 0 var(--cream), -1.5px -1.5px 0 var(--cream), 1.5px -1.5px 0 var(--cream), -1.5px 1.5px 0 var(--cream), 0 2px 0 var(--cream), 0 -2px 0 var(--cream), 2px 0 0 var(--cream), -2px 0 0 var(--cream); }
 .hx-opt span b { display: block; font-weight: 900; font-size: 16px; line-height: 1.35; }
@@ -160,12 +162,13 @@
 .hx-stub small { font-size: 13px; font-weight: 900; }
 .hx-stub b { font-weight: 900; font-size: 34px; color: var(--red); -webkit-text-stroke: 1px var(--ink); paint-order: stroke fill; line-height: 1.1; }
 .hx-tbody { position: relative; flex: 1; min-width: 0; padding: 20px 26px 22px 14px; }
+.hx-th small { margin-left: 10px; font-size: 13px; font-weight: 700; letter-spacing: 0; }
 .hx-th { margin: 0 0 6px; font-weight: 900; font-size: 17px; letter-spacing: .1em; line-height: 1.3; }
 .hx-turns { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
 .hx-turn { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 2px; border: 2.5px solid transparent; border-radius: 8px; }
 .hx-turn img { width: 34px; height: 34px; object-fit: contain; }
 .hx-turn em { font-size: 13px; font-weight: 900; line-height: 1.2; }
-.hx-turn.sp { border-color: var(--red); background: rgba(255, 255, 255, .45); }
+.hx-turn.now { border-color: var(--red); background: rgba(255, 255, 255, .55); }
 .hx-turn + .hx-turn::before { content: "→"; position: absolute; left: -17px; top: 9px; font-weight: 900; font-size: 15px; line-height: 1; }
 .hx-ev { margin: 8px 0 0; font-size: 14px; font-weight: 700; line-height: 1.6; }
 .hx-ev b { display: inline-block; margin-right: 6px; padding: 0 6px; background: var(--red); color: #fff; font-size: 13px; }
@@ -205,3 +208,108 @@
 .hx-app.dk .hx-opts { flex-direction: row; flex-wrap: wrap; }
 .hx-app.dk .hx-opt { flex: 1 1 140px; }
 .hx-app.dk .hx-qc .hx-tk { --s: 46px; margin-left: -23px; }
+
+/* ── 整頁：蓋掉共用外框（和其他整頁遊戲一樣的做法） ── */
+.hsx-on .toast { pointer-events: none; } body.hsx-on { background: #3a2114; padding: 0; overscroll-behavior: none; } body.hsx-on::before, body.hsx-on::after { display: none; } .hsx-on #banner, .hsx-on #turnTip { display: none !important; } .hsx-on #mkLoad:not(.on) { visibility: hidden; } .hsx-on #app { max-width: none; padding: 0; margin: 0; }
+.hsx .timer { height: 8px; margin: 8px 12px 0; border-radius: 4px; background: rgba(0, 0, 0, .5); overflow: hidden; } .hsx .timer i { display: block; height: 100%; background: var(--yel); }
+.hsx .timer-t { margin: 2px 0 0; color: var(--cream); font-size: 13px; font-weight: 700; text-align: center; text-shadow: 0 1px 0 #000; }
+
+/* ── 木牌按鈕：紅色是主要動作，原木色是次要，藍色是離開這一局 ── */
+.hx-btn { min-height: 52px; padding: 0 4px; border: solid transparent; border-width: 12px 24px; border-image: url("heist/img/u-btn-wood.webp?v=@@HEIST_V@@") 46 62 fill / 14px 22px stretch; background: none; font-weight: 900; font-size: 17px; letter-spacing: .08em; line-height: 1.25; color: var(--ink); text-shadow: 0 0 2px var(--cream), 0 0 3px var(--cream), 1.5px 1.5px 0 var(--cream), -1.5px -1.5px 0 var(--cream), 1.5px -1.5px 0 var(--cream), -1.5px 1.5px 0 var(--cream), 0 2px 0 var(--cream), 0 -2px 0 var(--cream), 2px 0 0 var(--cream), -2px 0 0 var(--cream); filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .45)); }
+.hx-btn:active:not(:disabled) { border-image-source: url("heist/img/u-btn-wood-on.webp?v=@@HEIST_V@@"); }
+.hx-btn.red, .hx-btn.blue { border-image-source: url("heist/img/u-btn-red.webp?v=@@HEIST_V@@"); color: #fff3c4; text-shadow: 0 0 2px var(--ink), 1.5px 1.5px 0 var(--ink), -1.5px -1.5px 0 var(--ink), 1.5px -1.5px 0 var(--ink), -1.5px 1.5px 0 var(--ink), 0 2px 0 var(--ink), 0 -2px 0 var(--ink), 2px 0 0 var(--ink), -2px 0 0 var(--ink); }
+.hx-btn.red:active:not(:disabled), .hx-btn.blue:active:not(:disabled) { border-image-source: url("heist/img/u-btn-red-on.webp?v=@@HEIST_V@@"); }
+.hx-btn.blue { filter: hue-rotate(215deg) drop-shadow(0 3px 0 rgba(0, 0, 0, .45)); }
+.hx-btn.big { min-height: 66px; font-size: 26px; letter-spacing: .3em; }
+.hx-btn:disabled { filter: grayscale(.85) brightness(.75); opacity: .7; cursor: not-allowed; }
+.hx-acts { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; margin-top: 12px; padding: 0 12px; }
+.hx-acts .hx-btn { flex: 1 1 140px; max-width: 300px; }
+.hx-acts.col { flex-direction: column; align-items: stretch; padding: 0; } .hx-acts.col .hx-btn { flex: none; max-width: none; }
+.hx-block .hx-acts { padding: 0; }
+
+/* ── 大標題的紅布條（選擇盜匪、遊戲結束） ── */
+.hx-ribbon { margin: 0; text-align: center; }
+.hx-ribbon span { display: inline-block; min-width: 290px; padding: 12px 54px 22px; background: url("heist/img/u-ribbon.webp?v=@@HEIST_V@@") 50% 50% / 100% 100% no-repeat; font-weight: 900; font-size: 24px; letter-spacing: .12em; line-height: 1.3; color: #fff3c4; text-shadow: 0 0 2px var(--ink), 1.5px 1.5px 0 var(--ink), -1.5px -1.5px 0 var(--ink), 1.5px -1.5px 0 var(--ink), -1.5px 1.5px 0 var(--ink), 0 2px 0 var(--ink), 0 -2px 0 var(--ink), 2px 0 0 var(--ink), -2px 0 0 var(--ink); filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .45)); }
+
+/* ── 選擇盜匪 ── */
+.hx-chars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 0 12px; }
+.hx-char { position: relative; display: flex; align-items: flex-end; gap: 6px; min-height: 176px; padding: 8px 8px 0 6px; border: 3px solid var(--ink); border-radius: 8px; background: #e9c46a url("heist/img/u-desert.webp?v=@@HEIST_V@@") 50% 72% / 260% auto; box-shadow: inset 0 0 0 2px var(--cream), 0 3px 0 rgba(0, 0, 0, .45); text-align: left; overflow: hidden; }
+.hx-full { height: 156px; width: auto; flex: none; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .4)); }
+.hx-chn { flex: 1; min-width: 0; align-self: center; display: flex; flex-direction: column; gap: 5px; padding-bottom: 8px; }
+.hx-chn b, .hx-chn small { padding: 2px 6px; border: 2px solid var(--ink); border-radius: 4px; background: var(--cream); }
+.hx-chn b { align-self: flex-start; font-weight: 900; font-size: 17px; line-height: 1.4; letter-spacing: .1em; }
+.hx-chn small { font-size: 13px; font-weight: 700; line-height: 1.5; }
+.hx-char.on { outline: 4px solid var(--yel); outline-offset: 1px; box-shadow: inset 0 0 0 2px var(--cream), 0 0 0 7px var(--ink), 0 0 18px 6px rgba(248, 200, 30, .8); }
+.hx-char.taken > img, .hx-char.taken .hx-chn { filter: saturate(.3) brightness(.62); }
+.hx-char:disabled { cursor: default; }
+.hx-stamp { position: absolute; right: 8px; top: 8px; padding: 1px 10px 2px; border: 3px solid var(--red); border-radius: 4px; background: rgba(255, 240, 200, .9); color: var(--red); font-weight: 900; font-size: 18px; line-height: 1.3; letter-spacing: .1em; transform: rotate(-10deg); }
+.hx-by { position: absolute; left: 6px; top: 6px; max-width: 60%; padding: 0 6px; background: rgba(28, 20, 16, .85); color: var(--cream); font-size: 13px; font-weight: 700; line-height: 1.6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hx-acts.one .hx-btn { flex: 0 1 300px; }
+
+/* ── 謀劃階段：桌上的牌、我的手牌 ── */
+.hx-pile { display: flex; align-items: flex-start; justify-content: center; gap: 8px; min-height: 130px; padding-bottom: 34px; }
+.hx-deck { position: relative; flex: none; width: 58px; margin-right: 6px; }
+.hx-deck img { width: 100%; height: auto; border-radius: 6px; box-shadow: 0 0 0 2px var(--ink), 3px 3px 0 0 #7a2a1c, 3px 3px 0 2px var(--ink), 6px 6px 0 0 #7a2a1c, 6px 6px 0 2px var(--ink); }
+.hx-deck b { position: absolute; right: -10px; top: -10px; min-width: 28px; padding: 0 6px; border: 2.5px solid var(--ink); border-radius: 14px; background: var(--yel); font-weight: 900; font-size: 15px; line-height: 23px; text-align: center; }
+.hx-card { position: relative; display: block; flex: none; width: 58px; aspect-ratio: 351 / 560; padding: 0; border: 0; background: none; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .45)); }
+.hx-cb { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 7%; }
+.hx-ca { position: absolute; left: 12%; top: 17%; width: 76%; height: 51%; object-fit: cover; border-radius: 3px; }
+.hx-cn2 { position: absolute; left: 6%; right: 6%; top: 71%; height: 23%; display: grid; place-items: center; font-weight: 900; font-size: 13px; line-height: 1; letter-spacing: .05em; white-space: nowrap; }
+.hx-card.down .hx-cb { box-shadow: 0 0 0 2px var(--ink); border-radius: 6px; }
+.hx-pile .hx-tk { --s: 26px; position: absolute; left: 50%; top: 100%; margin: 5px 0 0 -13px; }
+.hx-pile .hx-note { align-self: center; margin: 0; }
+.hx-hand { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px 7px; max-width: 420px; margin: 0 auto; padding: 14px 0 6px; }
+.hx-hand .hx-card { width: 100%; transition: transform .12s; }
+.hx-hand .hx-cn2 { font-size: 14px; }
+.hx-hand .hx-card.on { transform: translateY(-8px); z-index: 2; filter: drop-shadow(0 0 0 var(--yel)) drop-shadow(0 0 8px var(--yel)) drop-shadow(0 4px 0 rgba(0, 0, 0, .5)); }
+.hx-hand .hx-card.dead { filter: grayscale(.5) brightness(.85) drop-shadow(0 3px 0 rgba(0, 0, 0, .45)); }
+.hx-pickd { margin: 8px 0 0; min-height: 52px; color: var(--cream); font-weight: 700; text-align: center; text-shadow: 0 1px 0 #000, 0 0 4px #000; }
+.hx-pickd b { display: inline-block; margin-right: 8px; padding: 0 8px; background: var(--yel); color: var(--ink); font-weight: 900; text-shadow: none; }
+.hsx .hx-chk { display: flex; align-items: center; gap: 8px; min-height: 46px; margin: 8px auto 0; padding: 0 14px; border: 2px solid var(--cream); border-radius: 8px; background: rgba(0, 0, 0, .55); color: var(--cream); font-weight: 900; font-size: 16px; text-align: left; line-height: 1.4; }
+.hx-chk small { display: block; font-size: 13px; font-weight: 700; opacity: .9; }
+.hx-chk.on { border-color: var(--yel); }
+.hx-chk i { flex: none; width: 22px; height: 22px; border: 2.5px solid var(--cream); border-radius: 4px; }
+.hx-chk.on i { background: var(--yel); border-color: var(--yel); box-shadow: inset 0 0 0 3px var(--ink); }
+.hx-first { position: absolute; left: -7px; top: -11px; width: 36px; transform: rotate(-16deg); z-index: 1; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .5)); } .hx-first img { width: 100%; height: auto; }
+.hx-wp.turn::before { content: ""; position: absolute; inset: -4px; border: 3px dashed var(--red); border-radius: 4px; background: rgba(248, 200, 30, .25); pointer-events: none; }
+
+/* ── 遊戲結束 ── */
+.hx-endcols { display: flex; flex-direction: column; gap: 14px; padding: 0 12px; }
+.hx-hero { position: relative; display: flex; justify-content: center; align-items: flex-end; min-height: 270px; padding: 14px 12px 0; border: 3px solid var(--ink); border-radius: 8px; background: #e9c46a url("heist/img/u-desert.webp?v=@@HEIST_V@@") 50% 60% / cover; box-shadow: inset 0 0 0 2px var(--cream), 0 3px 0 rgba(0, 0, 0, .45); overflow: hidden; }
+.hx-hero .hx-full { height: 236px; margin-bottom: 36px; }
+.hx-medal { position: absolute; right: 12px; top: 12px; width: 96px; text-align: center; } .hx-medal img { width: 100%; height: auto; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .45)); }
+.hx-medal b { display: block; margin-top: -8px; position: relative; border: 2.5px solid var(--ink); background: var(--red); color: #fff3c4; font-weight: 900; font-size: 15px; line-height: 1.5; letter-spacing: .1em; }
+.hx-win { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 6px 10px 7px; background: rgba(28, 20, 16, .85); color: var(--cream); font-weight: 700; text-align: center; }
+.hx-win b { margin-right: 8px; color: var(--yel); font-weight: 900; font-size: 18px; }
+.hx-rank { list-style: none; margin: 0; padding: 2px 10px; border: 3px solid var(--ink); border-radius: 6px; background: #f6d896 url("heist/img/u-tex-paper.webp?v=@@HEIST_V@@") 0 0 / 300px 300px; box-shadow: 0 3px 0 rgba(0, 0, 0, .45); }
+.hx-rank li { display: flex; align-items: center; gap: 8px; min-height: 60px; padding: 6px 0; border-bottom: 2px dashed rgba(28, 20, 16, .55); }
+.hx-rank li:last-child { border-bottom: 0; }
+.hx-rank li.me { margin: 0 -10px; padding: 6px 10px; background: rgba(255, 255, 255, .45); }
+.hx-rk { flex: none; width: 26px; font-weight: 900; font-size: 22px; text-align: center; color: var(--red); }
+.hx-rank .hx-tk { --s: 36px; }
+.hx-rn { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.4; } .hx-rn b { font-weight: 900; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .hx-rn small { font-size: 13px; font-weight: 700; }
+.hx-rl { display: flex; flex-direction: column; gap: 2px; }
+.hx-rs { flex: none; min-width: 64px; font-weight: 900; font-size: 20px; text-align: right; } .hx-rs small { font-size: 13px; margin-left: 2px; }
+
+/* ── 選單、規則、紀錄的面板：一張舊紙 ── */
+.hx-dim { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, .62); }
+.hx-dlg { position: fixed; left: 50%; top: 50%; z-index: 61; transform: translate(-50%, -50%); width: min(94vw, 540px); max-height: 88vh; max-height: 88dvh; display: flex; flex-direction: column; border: solid transparent; border-width: 26px 28px 30px; border-image: url("heist/img/u-paper.webp?v=@@HEIST_V@@") 70 84 fill / 34px 40px stretch; }
+.hx-dlg header { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; } .hx-dlg h2 { flex: 1; margin: 0; font-weight: 900; font-size: 21px; line-height: 1.4; letter-spacing: .08em; }
+.hx-x { flex: none; width: 44px; height: 44px; border: 2.5px solid var(--ink); border-radius: 50%; background: var(--cream); font-weight: 900; font-size: 18px; line-height: 1; }
+.hx-db { overflow-y: auto; padding: 0 2px 4px; } .hx-db p { margin: 0 0 10px; font-weight: 700; } .hx-db h4 { margin: 14px 0 4px; font-weight: 900; font-size: 16px; } .hx-db ol, .hx-db ul { margin: 0; padding-left: 22px; } .hx-db li { margin-bottom: 6px; }
+.hx-rm b { font-size: 22px; letter-spacing: .12em; margin-left: 6px; } .hx-vl { margin: 0 0 12px; }
+.hx-wl { list-style: none; padding: 0 !important; } .hx-wl li { display: flex; gap: 8px; align-items: flex-start; } .hx-wl .hx-tk { --s: 36px; } .hx-wl p { margin: 0; font-weight: 400; }
+.hx-lg { font-size: 14px; }
+
+/* ── 電腦版的其餘畫面 ── */
+.hx-app.dk .hx-ribbon span { font-size: 30px; padding: 16px 80px 28px; }
+.hx-app.dk .hx-chars { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; max-width: 1080px; width: 100%; margin: 0 auto; padding: 0 32px; }
+.hx-app.dk .hx-char { min-height: 250px; background-size: 200% auto; } .hx-app.dk .hx-full { height: 226px; } .hx-app.dk .hx-chn small { font-size: 15px; }
+.hx-app.dk .hx-pile .hx-card, .hx-app.dk .hx-deck { width: 84px; } .hx-app.dk .hx-pile { min-height: 160px; gap: 10px; } .hx-app.dk .hx-pile .hx-cn2 { font-size: 15px; }
+.hx-app.dk .hx-hand { --w: 124px; display: flex; justify-content: center; gap: 0; max-width: none; padding: 22px 0 6px; } .hx-app.dk .hx-hand .hx-card { flex: none; width: var(--w); margin-left: min(8px, calc((100% - var(--w)) / (var(--n) - 1) - var(--w))); } .hx-app.dk .hx-hand .hx-card:first-child { margin-left: 0; } .hx-app.dk .hx-hand .hx-card.on { transform: translateY(-18px); } .hx-app.dk .hx-hand .hx-cn2 { font-size: 20px; }
+.hx-app.ph .hx-mine.go .hx-acts { position: sticky; bottom: 0; z-index: 5; margin: 12px -12px 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: #3a2114 url("heist/img/u-tex-wood.webp?v=@@HEIST_V@@") 50% 0 / 420px auto; border-top: 3px solid #1b0e07; box-shadow: 0 -2px 0 #c9953f, 0 -10px 14px rgba(0, 0, 0, .5); }
+.hx-app.dk .hx-endcols { flex-direction: row; align-items: stretch; gap: 24px; max-width: 1100px; width: 100%; margin: 0 auto; padding: 0 32px; } .hx-app.dk .hx-hero { flex: 0 0 420px; min-height: 380px; } .hx-app.dk .hx-hero .hx-full { height: 330px; } .hx-app.dk .hx-rank { flex: 1; align-self: flex-start; }
+
+.hx-ask .timer-t { color: var(--ink); text-shadow: none; }
+.hx-ask .timer { margin: 8px 0 0; }
+.hx-app.dk .hx-phase ~ .hx-menu { margin-left: 0; }

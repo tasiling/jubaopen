@@ -299,7 +299,7 @@
       v.bandits = ms.order.map(function (p) { var b = ms.B[p]; return { id: p, who: b.who, name: self.nm(ms, p), bot: isBot(p), car: b.car, roof: b.roof, loot: b.loot.length, bullets: b.bullets, hits: b.hits, hand: b.hand.length, deck: b.deck.length, total: p === pid || open ? self.total(b) : null }; });
       // 已經打出的牌：謀劃時只看得到最上面幾張的牌面（蓋著出的看不到）；行動時只看得到接下來是誰的牌
       var left = ms.stack.slice(ms.step === "plan" ? 0 : ms.done);
-      v.stack = { total: ms.stack.length, done: ms.step === "plan" ? 0 : ms.done, plays: ms.seq.length,
+      v.stack = { total: ms.stack.length, done: ms.step === "plan" ? 0 : Math.min(ms.done, ms.stack.length), plays: ms.seq.length,
         top: ms.step === "plan" ? ms.stack.slice(-5).map(function (x) { return { by: x.by, a: x.down ? null : x.a }; }) : [], next: ms.step === "plan" ? [] : left.slice(0, 5).map(function (x) { return { by: x.by }; }) };
       v.page = ms.page;
       v.asking = ms.ask ? { by: ms.ask.by, act: ms.ask.act } : null;
