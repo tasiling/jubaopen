@@ -88,6 +88,7 @@
 .hx-sp.a.solo { left: 50%; transform: translateX(-50%); max-width: 72%; }
 .hx-sp.b { right: 5%; height: 70%; }
 .hx-sp.flip { transform: scaleX(-1); }
+.hx-sp.law, .hx-sp.b.law { height: 86%; max-width: 60%; } /* 警長的圖是寫實比例（頭小、身體細長），和盜匪一樣高時看起來小一號，所以放大到頭的大小接近盜匪 */
 .hx-shd { position: absolute; bottom: calc(var(--foot) - 3.5%); height: 8%; width: 34%; border-radius: 50%; background: radial-gradient(closest-side, rgba(28, 20, 16, .6), rgba(28, 20, 16, 0)); }
 .hx-shd.a { left: 6%; } .hx-shd.a.solo { left: 33%; } .hx-shd.b { right: 6%; }
 .hx-fx { position: absolute; }
