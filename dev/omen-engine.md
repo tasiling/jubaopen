@@ -29,6 +29,7 @@
 | `tools/omen_text.js` | 文字匯出、匯入、檢查 |
 | `tools/omen_lib.js` | 上面三個工具和測試共用的程式 |
 | `test/omen.test.js` | 規則、保密、每個劇本每種人數整局跑完、房間流程（動作照畫面實際送出的樣子送）、`view.js` 的語法 |
+| `tools/omen_demo.py` | 單機試玩檔：把規則、全部主題和畫面包成一個 HTML（1 位真人加電腦玩家，不用連線；外框是簡化版）。`python3 tools/omen_demo.py 檔名.html` |
 | `test/e2e_omen.py` | 瀏覽器測試：等待室設定、用畫面上的按鈕打完一整局、每種零件轉折後的畫面、手機版面量測、電腦版、保密、截圖 |
 | `dev/omen-tomb-scenarios.md` | 劇本總表（產生器寫出來的） |
 | `dev/omen-tomb-report.json` | 每個劇本、每種人數的模擬數據 |

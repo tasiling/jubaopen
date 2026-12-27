@@ -292,7 +292,7 @@
     if (p && !st.seen["i" + st.gid] && P.step !== "over") {
       var C = chr(P, me());
       return sheetBox(K.name, '<p class="omx-lead">' + esc(K.tagline) + '</p><div class="omx-meh"><i class="omx-av" style="--c:' + seatCol(P, me()) + '">' + esc(Array.from(C.n)[0]) + "</i><div><b>你扮演 " + esc(C.n) + "</b><small>" + esc(C.job) + "</small></div></div><p>" + esc(tx(P, "ch." + p.ch)) + "</p>" + statBar(P, me()) +
-        '<div class="omx-goal my"><small>你的私人目標（只有你知道）</small><p>' + esc(tx(P, "sec." + P.me.sec)) + '</p></div><p class="nx-tip">一起探索這個地方。取得' + esc(K.cards.o) + "時要進行轉折判定，轉折發生後才會知道這一局的劇本和每個人的目標。完整規則在右上角選單的「遊戲規則」。</p>", btn("seen", "開始探索", "i", "primary"));
+        '<div class="omx-goal my"><small>你的私人目標（只有你知道）</small><p>' + esc(tx(P, "sec." + P.me.sec)) + '</p></div><p class="nx-tip">一起探索這個地方。取得' + esc(K.cards.o) + "時要進行轉折判定，轉折發生後才會知道這一局的劇本和每個人的目標。" + (U.demo ? "" : "完整規則在右上角選單的「遊戲規則」。") + "</p>", btn("seen", "開始探索", "i", "primary"));
     }
     // 轉折：劇本揭曉
     if (P.scn && p && !st.seen["h" + st.gid] && P.step !== "over") return sheetBox("轉折發生", '<div class="omx-scn">' + scnHtml(P, true) + "</div>", btn("seen", "知道了", "h", "primary"));
