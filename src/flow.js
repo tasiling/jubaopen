@@ -131,7 +131,7 @@
     brew: function (P, me) { return !!(P.mustFollow || P.myAsk || (P.step === "lead" && P.round && P.round.leader === me)); },
     island: function (P, me) { return !(window.MK_VIEWS && MK_VIEWS.island && MK_VIEWS.island.playing()) && coop(P, me); }, // 還在一張一張翻淹水卡時先不提醒
     pandemic: function (P, me) { return !(window.MK_VIEWS && MK_VIEWS.pandemic && MK_VIEWS.pandemic.playing()) && coop(P, me); }, // 抽牌、感染的過程播完才提醒
-    omen: function (P, me) { return P.step !== "over" && P.actor === me; }, // 異變奇談：輪到自己，或有事情等自己決定
+    omen: function (P, me) { return P.step === "pick" ? !!P.P[me] && !P.P[me].ch : P.step !== "over" && P.actor === me; }, // 異變奇談：輪到自己，或有事情等自己決定
     mjtw: mj, mjjp: mj, blackjack: bank, tenhalf: bank,
     dice: function (P, me) { return P.step === "bid" && P.turn === me; },
     muffin: function (P, me) { return P.step === "turn" && P.turn === me; },

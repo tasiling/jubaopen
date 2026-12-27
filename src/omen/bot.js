@@ -98,6 +98,7 @@
 
   OM.bot = function (g, pid) {
     var acts = OM.actions(g, pid); if (!acts.length) return null;
+    if (g.phase === "pick") return g.pick[pid] ? null : acts[Math.floor(Math.random() * acts.length)]; // 選角色：還沒選就隨機挑一個
     var p = g.P[pid];
     if (g.pending) return pendingAct(g, pid);
     if (!p.alive) return ghostAct(g, pid, acts);

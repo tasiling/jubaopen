@@ -201,7 +201,28 @@ function withScn(s, n, fn) { const saved = OM.scn.tomb.slice(); OM.scenarios("to
   r.addPlayer("真人"); r.start(r.players[0].id, []);
   const me = r.players[0].id, M = Room.modes.omen;
   ok(r.status === "playing" && r.ms.g.order.length === 4 && Object.keys(r.ms.botNames).length === 3, "1 個真人加 3 個電腦可以開局");
+  // 開局先選角色：真人挑，電腦玩家等真人挑好再拿剩下的
   let v = M.view(r, me);
+  ok(r.ms.g.phase === "pick" && v.step === "pick" && v.acts.length === Object.keys(OM.packs.tomb.chars).length && v.acts.every((a) => a.a === "choose"), "開局先進選角色，每個角色都可以選");
+  const chA = v.acts[0].ch, chB = v.acts[1].ch;
+  expectErr(() => r.act(me, "move", { t: "act", a: "move", dir: "N" }), "選角色的時候不能做別的動作");
+  // 兩個真人的房間：先挑的人占住角色，另一個人不能挑同一個；沒挑的人時間到由系統分配
+  {
+    let tm = []; const o2 = { mode: "omen", now: () => T0, schedule: (ms, fn) => { const h = { ms, fn, done: false }; tm.push(h); return h; }, cancel: (h) => { h.done = true; } };
+    const r2 = new Room("222222", o2); r2.settings.bots = 2; r2.settings.omenTheme = "tomb"; r2.addPlayer("甲"); r2.addPlayer("乙"); r2.start(r2.players[0].id, []);
+    const [a, b] = r2.players.map((p) => p.id);
+    r2.act(a, "choose", { t: "act", a: "choose", ch: chA });
+    ok(r2.ms.g.phase === "pick" && M.view(r2, b).P[a].ch === chA && !M.view(r2, b).acts.some((x) => x.ch === chA), "別人挑走的角色，其他人不能再挑");
+    expectErr(() => r2.act(b, "choose", { t: "act", a: "choose", ch: chA }), "挑別人已經選的角色會被擋下");
+    r2.act(a, "choose", { t: "act", a: "choose", ch: chB });
+    ok(M.view(r2, b).P[a].ch === chB && M.view(r2, b).acts.some((x) => x.ch === chA), "其他人還沒挑完之前可以改選，原本的角色會放出來");
+    const live = tm.filter((t) => !t.done); ok(live.length === 1 && live[0].ms === M.PICK_SEC * 1000, "選角色只計時一次"); live[0].done = true; live[0].fn();
+    const g2 = r2.ms.g, chs = g2.order.map((id) => g2.P[id].ch);
+    ok(g2.phase === "explore" && g2.P[a].ch === chB && new Set(chs).size === 4, "時間到：沒挑的人由系統分配，角色不重複，遊戲開始");
+  }
+  r.act(me, "choose", { t: "act", a: "choose", ch: chA, cid: "c1", n: 0 });
+  v = M.view(r, me);
+  ok(r.ms.g.phase === "explore" && r.ms.g.P[me].ch === chA && new Set(r.ms.g.order.map((id) => r.ms.g.P[id].ch)).size === 4, "真人挑好之後電腦拿剩下的角色，遊戲開始");
   ok(v.me.id === me && v.me.sec && v.bots.bot1, "畫面資料有自己的私人目標和電腦名單");
   let n = 0, snapped = false;
   while (r.status === "playing" && n++ < 20000) {
@@ -214,6 +235,8 @@ function withScn(s, n, fn) { const saved = OM.scn.tomb.slice(); OM.scenarios("to
   // 各自爭勝的劇本沒有「某一方獲勝」的大字（big 是空的），結算畫面改列獲勝的人
   ok(r.status === "ended" && r.ms.final && (r.ms.final.big || Array.isArray(r.ms.final.winners)), "房間裡整局跑完，有結算資料");
   expectErr(() => { const r2 = new Room("1", opts); r2.addPlayer("甲"); r2.start(r2.players[0].id, []); r2.act(r2.players[0].id, "move", { dir: "S" }); }, "不合法的動作會回報錯誤，不會弄壞房間");
+  // 直接用核心：不帶 pick 的 OM.create 照舊直接開局（模擬和產生器用這條路）
+  ok(OM.create("tomb", seatsOf(3), {}).phase === "explore", "不帶 pick 時直接開局");
 }
 // 畫面檔在 node 裡不能執行，至少確認語法沒有錯（遊戲包裡一個語法錯誤，整包主題資料都載不進來）
 {

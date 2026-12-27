@@ -9,7 +9,7 @@
   var COL = ["#ff5c8a", "#4db8ff", "#5be0a0", "#ffc94d", "#b98cff", "#ff9a4d"];
   // 畫面狀態，只留在自己的裝置上：zone 正在看哪個區域（null＝跟著自己）、sheet 打開的說明、seen 看過哪些開場和轉折說明
   var st = { gid: "", zone: null, sheet: "", seen: {}, give: false, zoneAt: "" };
-  function reset() { st = { gid: "", zone: null, sheet: "", seen: {}, give: false, zoneAt: "" }; }
+  function reset() { st = { gid: "", zone: null, sheet: "", seen: {}, give: false, zoneAt: "", pickOpen: null }; }
 
   function S() { return U.S(); }
   function esc(x) { return U.esc(x == null ? "" : x); }
@@ -331,6 +331,34 @@
     return "";
   }
 
+  // ── 選角色（遊戲開始前）：上面一張比較表，一個角色一列、四項屬性並排，方便比較；點一列展開介紹和「選這個角色」 ──
+  function pickHtml(P) {
+    var K = PKG(P), N = K.stats, my = P.P[me()], can = {}, by = {};
+    (P.acts || []).forEach(function (a) { if (a.a === "choose") can[a.ch] = a; });
+    P.order.forEach(function (id) { if (P.P[id].ch) by[P.P[id].ch] = id; });
+    var nameOf = function (id) { return id === me() ? "你" : esc(String(P.names[id]).replace(/🤖\s*/g, "")); };
+    var wait = P.order.filter(function (id) { return !P.P[id].ch && P.auto.indexOf(id) < 0; });
+    var open = st.pickOpen == null ? (my && my.ch) || "" : st.pickOpen;
+    var h = px('<div class="head">選角色</div><p class="omx-evd">' + esc(K.name) + "：" + esc(K.tagline) + '</p>' +
+      '<div class="desc">每個人選一個不同的角色，其他人還沒選完之前可以改選。' + (P.auto.length ? "電腦玩家會拿剩下的角色。" : "") + "時間到還沒選的人由系統分配。</div>" +
+      (U.timerBar ? U.timerBar() : "") +
+      '<div class="omx-pickw">' + (wait.length ? "還沒選的人：" + wait.map(nameOf).join("、") : "所有人都選好了，遊戲即將開始") + "</div>", "omx-pickh");
+    var rows = '<div class="omx-prh"><span>點一個角色看介紹</span><span class="omx-prs">' + STATS.map(function (k) { return "<small>" + esc(N[k]) + "</small>"; }).join("") + "</span></div>";
+    Object.keys(K.chars).forEach(function (c, i) {
+      var C = K.chars[c], who = by[c], mineIt = who === me(), isOpen = open === c;
+      rows += '<button type="button" class="omx-pr' + (isOpen ? " open" : "") + (mineIt ? " mine" : who ? " taken" : "") + '" data-a="x.pickopen" data-v="' + esc(c) + '">' +
+        '<i class="omx-av" style="--c:' + COL[i % COL.length] + '">' + esc(Array.from(C.n)[0]) + '</i><span class="omx-prn"><b>' + esc(C.n) + "</b>" + (mineIt ? "<small>你選的</small>" : who ? "<small>" + nameOf(who) + " 選了</small>" : "") + "</span>" +
+        '<span class="omx-prs">' + STATS.map(function (k) { return '<b class="' + (C.st[k] >= 5 ? "hi" : C.st[k] <= 2 ? "lo" : "") + '">' + C.st[k] + "</b>"; }).join("") + "</span></button>";
+      if (isOpen) rows += '<div class="omx-pd' + (mineIt ? " mine" : "") + '"><small>' + esc(C.job) + "</small>" + (tx(P, "ch." + c) ? "<p>" + esc(tx(P, "ch." + c)) + "</p>" : "") +
+        (mineIt ? '<div class="omx-pcs on">你選了這個角色</div>' : who ? '<div class="omx-pcs">' + nameOf(who) + " 選了這個角色</div>" : can[c] ? '<div class="omx-opts">' + btn("do", my && my.ch ? "改選這個角色" : "選這個角色", JSON.stringify(can[c]), "primary") + "</div>" : "") + "</div>";
+    });
+    h += px('<div class="head">角色和屬性</div><div class="omx-prl">' + rows + "</div>", "omx-pick");
+    h += px('<div class="head">四項屬性怎麼用</div><div class="omx-leg">' +
+      "<p><b>" + esc(N.m) + "</b>戰鬥時擲幾顆骰子，看這一項。</p><p><b>" + esc(N.s) + "</b>每回合可以移動幾格，看這一項。</p><p><b>" + esc(N.k) + "、" + esc(N.w) + "</b>事件和劇本裡的檢定最常用到這兩項。</p>" +
+      "<p>檢定是擲出和屬性數值相同數量的骰子，數值愈高愈容易通過。身體傷害扣" + esc(N.m) + "或" + esc(N.s) + "，精神傷害扣" + esc(N.k) + "或" + esc(N.w) + "；任何一項降到 0，角色就會倒下。</p></div>");
+    return h;
+  }
+
   V.omen = {
     reset: reset,
     view: function (P) {
@@ -338,6 +366,7 @@
       if (!OM || !OM.packs[P.pack]) return px('<div class="head">正在載入主題資料…</div>');
       var gid = S().gid || "";
       if (gid !== st.gid) { reset(); st.gid = gid; }
+      if (P.step === "pick" || P.phase === "pick") return '<div class="omx">' + pickHtml(P) + "</div>";
       var p = mine(P);
       if (p && st.zoneAt !== p.pos) { st.zoneAt = p.pos; st.zone = null; } // 自己換了位置：地圖回到自己所在的區域
       var h = strip(P);
@@ -348,6 +377,10 @@
     },
     // 畫完之後：地圖比框大時，換了位置或換了區域就把自己所在的板塊（沒有就第一塊）捲到中間；之後玩家自己拖著看不會被拉回來
     after: function () {
+      // 選完角色、遊戲開始的那一刻，畫面回到最上面
+      var P0 = U && S().party;
+      if (P0 && P0.step === "pick") st.pickSeen = true;
+      else if (P0 && st.pickSeen) { st.pickSeen = false; window.scrollTo(0, 0); }
       var w = document.querySelector(".omx-mapw"); if (!w) return;
       var P = U && S().party, key = P ? (P.P[me()] ? P.P[me()].pos : "") + "|" + zoneOf(P) + "|" + st.gid : "";
       if (key === st.mapKey) return;
@@ -367,6 +400,7 @@
       if (a === "sheet") { st.sheet = v || ""; return U.render(); }
       if (a === "seen") { st.seen[v + st.gid] = 1; return U.render(); }
       if (a === "give") { st.give = !st.give; return U.render(); }
+      if (a === "pickopen") { var cur0 = st.pickOpen == null ? ((P.P[me()] || {}).ch || "") : st.pickOpen; st.pickOpen = cur0 === v ? "" : v; return U.render(); }
       if (a === "tile") { st.sheet = "tile:" + v; return U.render(); }
       if (a === "move") return U.send("move", { dir: v });
       if (a === "via") return U.send("move", { via: v });

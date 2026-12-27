@@ -238,6 +238,7 @@
     var P = OM.packs[packId]; if (!P) fail("沒有這個主題");
     opts = opts || {};
     if (players.length < P.seats[0] || players.length > P.seats[1]) fail(P.name + "需要 " + P.seats[0] + "～" + P.seats[1] + " 個位子");
+    if (opts.pick) return draft(packId, players, opts);
     var g = {
       v: 1, pack: packId, rng: opts.seed == null ? (Math.random() * 4294967296) >>> 0 : opts.seed >>> 0, phase: "explore",
       order: [], P: {}, tiles: {}, grid: {}, tn: 0, stacks: {}, omens: 0, threads: {}, round: 1, hr: 0, turn: 0, tleft: 0,
@@ -265,6 +266,35 @@
     startTurn(g);
     return g;
   };
+
+  // ── 選角色 ──
+  // OM.create 帶 opts.pick 時，先回傳「選角色」階段的局（phase 是 "pick"）：每個人各自挑一個角色，不能和別人重複，別人還沒挑完之前可以改。
+  // opts.auto 列的人（電腦玩家）不用挑；其他人都挑好之後，他們從剩下的角色隨機拿，然後這個物件原地換成正式的局（同一個物件，拿著它的地方不用換）。
+  function draft(packId, players, opts) {
+    var make = {}; for (var k in opts) if (k !== "pick" && k !== "auto") make[k] = opts[k];
+    var d = { v: 1, pack: packId, phase: "pick", order: players.map(function (q) { return q.id; }), names: {}, pick: {}, auto: (opts.auto || []).slice(), make: make,
+      log: [], pending: null, turn: 0, round: 0, hr: 0, result: null };
+    players.forEach(function (q) { d.names[q.id] = q.name; if (q.ch && OM.packs[packId].chars[q.ch]) d.pick[q.id] = q.ch; });
+    return d;
+  }
+  function pickFree(g, pid) { // 還沒被別人挑走的角色
+    var taken = {}; g.order.forEach(function (id) { if (id !== pid && g.pick[id]) taken[g.pick[id]] = 1; });
+    return Object.keys(OM.packs[g.pack].chars).filter(function (c) { return !taken[c]; });
+  }
+  function pickActs(g, pid) {
+    if (g.order.indexOf(pid) < 0) return [];
+    return pickFree(g, pid).filter(function (c) { return g.pick[pid] !== c; }).map(function (c) { return { a: "choose", ch: c }; });
+  }
+  function pickApply(g, pid, act) {
+    var legal = pickActs(g, pid);
+    if (!legal.some(function (x) { return x.a === act.a && x.ch === act.ch; })) fail(act.a === "choose" ? "這個角色已經有人選了" : "要先選角色");
+    g.pick[pid] = act.ch;
+    if (!g.order.every(function (id) { return g.pick[id] || g.auto.indexOf(id) >= 0; })) return;
+    g.order.forEach(function (id) { if (!g.pick[id]) { var L = pickFree(g, id); g.pick[id] = L[Math.floor(Math.random() * L.length)]; } });
+    var ng = OM.create(g.pack, g.order.map(function (id) { return { id: id, name: g.names[id], ch: g.pick[id] }; }), g.make);
+    Object.keys(g).forEach(function (k) { delete g[k]; });
+    for (var k in ng) g[k] = ng[k];
+  }
 
   // ── 回合 ──
   function cur(g) { return g.order[g.turn]; }
@@ -303,6 +333,7 @@
 
   // ── 這個人現在可以做的事 ──
   OM.actions = function (g, pid) {
+    if (g.phase === "pick") return pickActs(g, pid);
     var out = [], p = g.P[pid];
     if (g.phase === "over" || !p) return out;
     if (g.pending) {
@@ -357,6 +388,7 @@
 
   // ── 執行動作 ──
   OM.apply = function (g, pid, act) {
+    if (g.phase === "pick") return pickApply(g, pid, act);
     var legal = OM.actions(g, pid), ok = false;
     for (var i = 0; i < legal.length; i++) if (same(legal[i], act)) { ok = true; break; }
     if (!ok) fail(g.pending && g.pending.pid !== pid ? "要先等 " + nm(g, g.pending.pid) + " 決定" : cur(g) !== pid && act.a !== "part" ? "還沒輪到你" : "現在不能這樣做");
@@ -573,6 +605,12 @@
 
   // ── 每個人看得到的資料（別人的私人目標、未公開的身分、只有某一方知道的零件都不會出現） ──
   OM.view = function (g, pid) {
+    if (g.phase === "pick") {
+      var pv = { pack: g.pack, phase: "pick", round: 0, hr: 0, turn: null, order: g.order.slice(), P: {}, pick: clone(g.pick), auto: g.auto.slice(), acts: pickActs(g, pid),
+        tiles: {}, mons: {}, pending: null, feed: [], log: [], scn: null, me: null, result: null };
+      g.order.forEach(function (id) { pv.P[id] = { id: id, name: g.names[id], ch: g.pick[id] || null }; });
+      return pv;
+    }
     var P = PK(g), s = g.scn, me = g.P[pid], over = g.phase === "over";
     var v = { pack: g.pack, phase: g.phase, round: g.round, hr: g.hr, turn: cur(g), order: g.order.slice(), omens: g.omens, limit: g.opts.limit,
       stacks: { tile: g.stacks.tile.length, event: g.stacks.event.length, item: g.stacks.item.length, omen: g.stacks.omen.length },
@@ -646,14 +684,21 @@
         ms.botNames = {};
         for (var i = 1; i <= bots; i++) { ms.botNames["bot" + i] = BOT_NAMES[i - 1]; humans.push({ id: "bot" + i, name: BOT_NAMES[i - 1] }); }
         var force = room.settings.omenScn && String(room.settings.omenScn).indexOf(theme + "-") === 0 ? room.settings.omenScn : null; // 指定的劇本要是這個主題的
-        ms.g = guard(function () { return OM.create(theme, humans, { force: force, recent: room.settings.omenRecent || [] }); });
+        // 先進「選角色」：真人各自挑，電腦玩家等真人都挑好之後拿剩下的
+        ms.pickArmed = false;
+        ms.g = guard(function () { return OM.create(theme, humans, { force: force, recent: room.settings.omenRecent || [], pick: true, auto: Object.keys(ms.botNames) }); });
         ms.turnSec = Number(room.settings.omenTurn) || 120;
         this.arm(room);
       },
-      actor: function (g) { return g.pending ? g.pending.pid : g.order[g.turn]; },
+      actor: function (g) { return g.phase === "pick" ? null : g.pending ? g.pending.pid : g.order[g.turn]; },
+      PICK_SEC: 90,
       arm: function (room) {
         var ms = room.ms, g = ms.g;
         if (g.phase === "over") return this.finish(room);
+        if (g.phase === "pick") { // 選角色：整個階段只計時一次，時間到還沒選的人由系統分配
+          if (!ms.pickArmed) { ms.pickArmed = true; room.setTimer(this.PICK_SEC * 1000, "p_pick"); }
+          return;
+        }
         var who = this.actor(g), p = room.player(who), away = !isBot(who) && (!p || !!p.left);
         if (isBot(who) || away) room.setTimer(room.think(g.pending ? "small" : "board"), "p_bot");
         else room.setTimer((g.pending ? 45 : ms.turnSec) * 1000, "p_turn");
@@ -662,18 +707,24 @@
         // 收到的 d 是整包訊息（t 是訊息種類 "act"），所以畫面把動作的對象 t 改叫 tg 送來，這裡換回去
         // 而且訊息裡還有傳送用的其他欄位，所以只挑動作會用到的欄位
         var g = room.ms.g, act = { a: a };
-        ["dir", "via", "card", "to", "i", "x", "mode", "id", "op", "mon"].forEach(function (k) { if (d[k] != null) act[k] = d[k]; });
+        ["dir", "via", "card", "to", "i", "x", "mode", "id", "op", "mon", "ch"].forEach(function (k) { if (d[k] != null) act[k] = d[k]; });
         if (d.tg != null) act.t = d.tg;
         else if (d.t != null && d.t !== "act") act.t = d.t;
-        var before = g.log.length;
+        var before = g.log.length, wasPick = g.phase === "pick";
         guard(function () { OM.apply(g, pid, act); });
-        this.flush(room, before);
+        this.flush(room, wasPick ? 0 : before); // 選完角色之後這個物件換成正式的局，紀錄從頭開始
         this.arm(room);
       },
       flush: function (room, from) { var g = room.ms.g; for (var i = Math.max(0, from); i < g.log.length; i++) if (!g.log[i].to) room.addLog(g.log[i].x); },
       // 時間到（或輪到電腦）：電腦替他走一步。真人逾時只處理等著他決定的事，然後結束回合
       timer: function (room, kind) {
-        var g = room.ms.g, who = this.actor(g), before = g.log.length;
+        var g = room.ms.g;
+        if (g.phase === "pick") { // 選角色的時間到：還沒選的人隨機分配，遊戲開始
+          g.order.slice().forEach(function (id) { if (g.phase === "pick" && !g.pick[id] && g.auto.indexOf(id) < 0) OM.apply(g, id, OM.bot(g, id)); });
+          this.flush(room, 0);
+          return this.arm(room);
+        }
+        var who = this.actor(g), before = g.log.length;
         if (kind === "p_bot") { var a = OM.bot(g, who); OM.apply(g, who, a || { a: "end" }); }
         else if (g.pending) OM.apply(g, who, OM.bot(g, who));
         else OM.apply(g, who, { a: "end" });
@@ -692,7 +743,8 @@
       view: function (room, pid) {
         var g = room.ms.g, v = OM.view(g, pid);
         v.kind = "omen"; v.step = g.phase; v.final = room.ms.final || null; v.bots = room.ms.botNames; v.turnSec = room.ms.turnSec;
-        v.names = {}; g.order.forEach(function (id) { v.names[id] = (isBot(id) ? "🤖 " : "") + g.P[id].name; }); // 主程式的玩家列用
+        v.names = {}; g.order.forEach(function (id) { v.names[id] = (isBot(id) ? "🤖 " : "") + (g.phase === "pick" ? g.names[id] : g.P[id].name); });
+        if (g.phase === "pick") v.pickSec = this.PICK_SEC; // 主程式的玩家列用
         v.actor = this.actor(g); // 現在等誰（輪到的人，或要做決定、分配傷害的人）
         return v;
       },

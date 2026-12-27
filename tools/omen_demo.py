@@ -41,18 +41,18 @@ SHELL_JS = r"""
   var OM = window.MK_OMEN, app = document.getElementById("app"), me = "me", g = null, theme = OM.THEMES[0][0], seats = 4, gid = 0, toastT = null, botT = null;
   var BOTS = ["阿北", "小石", "朵朵", "老周", "米米"];
   // 和正式站規則頁（src/rules.js 的 omen）同樣的內容，挑重點
-  var RULES = ["輪到你時，可以移動的格數等於你的速度。走進還沒翻開的出口會翻開一塊新的板塊，並依板塊抽取事件、物品或關鍵物；翻開新板塊後，這個回合不能再移動。",
+  var RULES = ["開始之後先選角色：每個角色的四項屬性數值不同，選好之後電腦玩家拿剩下的角色。", "輪到你時，可以移動的格數等於你的速度。走進還沒翻開的出口會翻開一塊新的板塊，並依板塊抽取事件、物品或關鍵物；翻開新板塊後，這個回合不能再移動。",
     "檢定：擲出和屬性數值相同數量的骰子，每顆是 0、1 或 2，總和達到門檻即為通過。任何一項屬性降到 0，角色就會倒下，之後以亡靈的身分繼續行動。",
     "每次取得關鍵物都要進行轉折判定：擲出和場上關鍵物數量相同的骰子，總和 5 以上就發生轉折；第 9 件一定發生。",
     "轉折發生後，畫面會顯示這一局的劇本、各方的目標和特殊規則。劇本可能是全員合作、公開的背叛者、暗藏的背叛者或各自爭勝。",
     "轉折之後可以攻擊同一塊板塊上的對手：雙方各擲力量的骰子，總和較低的一方受到相差點數的傷害。",
     "達成自己這一方的目標即獲勝；轉折後第 25 輪結束仍未分出勝負，由對手一方獲勝。"];
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  function actor() { return g.pending ? g.pending.pid : g.order[g.turn]; }
+  function actor() { return g.phase === "pick" ? (g.pick[me] ? null : me) : g.pending ? g.pending.pid : g.order[g.turn]; }
   function party() {
     if (!g) return null;
     var v = OM.view(g, me); v.kind = "omen"; v.step = g.phase; v.actor = actor(); v.names = {};
-    g.order.forEach(function (id) { v.names[id] = g.P[id].name; });
+    g.order.forEach(function (id) { v.names[id] = g.phase === "pick" ? g.names[id] : g.P[id].name; });
     return v;
   }
   var cur = null;
@@ -61,7 +61,7 @@ SHELL_JS = r"""
     render: function () { render(); }, timerBar: function () { return ""; },
     NX: { px: function (h, c) { return '<div class="px' + (c ? " " + c : "") + '">' + h + "</div>"; }, acts: function (h, c) { return h ? '<div class="acts' + (c ? " " + c : "") + '">' + h + "</div>" : ""; } },
     // 動作的對象在畫面那邊叫 tg（正式站的訊息裡 t 是訊息種類），這裡換回 t
-    send: function (a, d) { var act = { a: a }; for (var k in d || {}) act[k === "tg" ? "t" : k] = d[k]; try { OM.apply(g, me, act); } catch (e) { toast(e.message); } render(); bots(); },
+    send: function (a, d) { var act = { a: a }, wasPick = g.phase === "pick"; for (var k in d || {}) act[k === "tg" ? "t" : k] = d[k]; try { OM.apply(g, me, act); } catch (e) { toast(e.message); } if (wasPick && g.phase !== "pick") window.scrollTo(0, 0); render(); bots(); },
   };
   function toast(t) { var e = document.createElement("div"); e.className = "dm-toast"; e.textContent = t; document.body.appendChild(e); clearTimeout(toastT); toastT = setTimeout(function () { e.remove(); }, 2200); }
   // 電腦玩家：輪到他（或等他做決定）就隔一下替他走一步
@@ -73,7 +73,7 @@ SHELL_JS = r"""
   function start() {
     var P = OM.packs[theme], L = [{ id: me, name: "你" }];
     for (var i = 0; i < seats - 1; i++) L.push({ id: "bot" + (i + 1), name: BOTS[i] });
-    g = OM.create(theme, L, {}); gid++; if (window.MK_VIEWS.omen.reset) MK_VIEWS.omen.reset();
+    g = OM.create(theme, L, { pick: true, auto: L.slice(1).map(function (q) { return q.id; }) }); gid++; // 先選角色，電腦玩家拿剩下的 if (window.MK_VIEWS.omen.reset) MK_VIEWS.omen.reset();
     window.scrollTo(0, 0); render(); bots();
   }
   function pickView() {
@@ -86,6 +86,7 @@ SHELL_JS = r"""
   }
   function seatsView(P) {
     var K = OM.packs[P.pack];
+    if (P.step === "pick") return '<div class="dm-seats">' + P.order.map(function (id) { var p = P.P[id]; return '<span class="' + (id === me && !p.ch ? "turn" : "") + '"><b>' + esc(P.names[id]) + "</b>" + (p.ch ? esc(K.chars[p.ch].n) : id === me ? "選角色中" : "等你選完") + "</span>"; }).join("") + "</div>";
     return '<div class="dm-seats">' + P.order.map(function (id) { var p = P.P[id]; return '<span class="' + (P.step !== "over" && P.actor === id ? "turn" : "") + (!p.alive || p.out ? " out" : "") + '"><b>' + esc(P.names[id]) + "</b>" + esc(K.chars[p.ch].n) + (p.out ? "（已離開）" : !p.alive ? "（倒下）" : "") + "</span>"; }).join("") + "</div>";
   }
   function render() {

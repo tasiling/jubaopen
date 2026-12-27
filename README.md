@@ -108,7 +108,7 @@ python3 test/e2e_fs4.py                      # 風聲的膽量和絕招（從畫
 python3 test/e2e_fs6.py                      # 風聲的雙色牌、新功能牌、收下那一刻的絕招、跟著角色走的任務
 python3 test/e2e_handy.py                    # 手機操作（捲動、提示、固定按鈕列）
 node test/omen.test.js                       # 異變奇談的規則、保密、每個劇本每種人數整局跑完
-python3 test/e2e_omen.py                     # 異變奇談：等待室設定、用按鈕打完一局、每種零件的畫面、手機版面量測
+python3 test/e2e_omen.py                     # 異變奇談：等待室設定、選角色、用按鈕打完一局、每種零件的畫面、手機版面量測
 python3 test/playthrough.py 8800 a uno,dice  # 三支手機亂玩，找卡住和按不到的地方（SHOT=1 每個階段各截一張圖）
 ```
 

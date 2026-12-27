@@ -1,6 +1,6 @@
-"""異變奇談的瀏覽器測試：等待室設定、用畫面上的按鈕打完一整局、各種劇本零件在轉折後的畫面、手機版面量測、保密、截圖。
+"""異變奇談的瀏覽器測試：等待室設定、選角色、用畫面上的按鈕打完一整局、各種劇本零件在轉折後的畫面、手機版面量測、保密、截圖。
 先執行：python3 build.py …（同其他 e2e）→ bun test/fakefb.js 8800 /tmp/mk2dist，再 python3 test/e2e_omen.py 截圖資料夾 [分組名稱]
-分組：lobby 等待室設定、full 用按鈕打完一局（電腦玩家的等待時間縮短）、parts 每種劇本零件轉折後的畫面和版面量測、desk 電腦版、secret 保密。都不寫就全部跑
+分組：lobby 等待室設定、full 用按鈕打完一局（電腦玩家的等待時間縮短）、parts 每種劇本零件轉折後的畫面和版面量測、desk 電腦版、pick 選角色（一個真人加電腦、兩個真人）、secret 保密。都不寫就全部跑
 版面量測（手機 390×844）：左右不能捲、字至少 13px、按鈕至少 44px 高"""
 import os, sys, pathlib
 from playwright.sync_api import sync_playwright
@@ -58,8 +58,11 @@ with sync_playwright() as pw:
             a.screenshot(path=str(OUT / "卡住.png"))
             print("卡住：", a.evaluate("() => { const e = document.elementFromPoint(innerWidth / 2, innerHeight / 2); return { hit: e && e.tagName + '.' + e.className, scroll: [scrollX, scrollY, innerWidth, innerHeight], html: document.documentElement.className }; }"), flush=True)
             raise
-    def start(a):
+    # 開始之後先是選角色。pick=False 時停在選角色的畫面；預設幫房主選第一個還能選的角色，進到遊戲
+    def start(a, pick=True):
         a.click("[data-a=start]"); wait(a, "MK_UI.S().party && MK_UI.S().party.kind === 'omen'"); a.wait_for_selector(".omx", timeout=8000)
+        if pick:
+            a.locator(".omx-pr:not(.taken)").first.click(); a.locator(".omx-pd [data-a='x.do']").click(); wait(a, "MK_UI.S().party.step !== 'pick'"); a.wait_for_selector(".omx-sheet [data-a='x.seen']", timeout=8000)
     def P(a): return a.evaluate("MK_UI.S().party")
     def shot(a, name, full=True): a.wait_for_timeout(250); a.screenshot(path=str(OUT / (name + ".png")), full_page=full)
     def measure(a, label):
@@ -155,6 +158,43 @@ with sync_playwright() as pw:
         if a.locator(".omx-sheet [data-a='x.seen']").count(): shot(a, "desk-2轉折", full=False); a.click(".omx-sheet [data-a='x.seen']")
         if P(a)["step"] != "over": shot(a, "desk-3對抗", full=False); measure(a, "電腦版 對抗")
         a.context.close()
+
+    if sec("pick"):
+        # 一個真人加電腦：選角色的比較表、屬性、選了之後用那個角色開局
+        a = room("giant", 3); start(a, pick=False)
+        n = a.evaluate("Object.keys(MK_OMEN.packs.giant.chars).length")
+        check(P(a)["step"] == "pick" and a.locator(".omx-pr").count() == n, "開始之後先選角色，每個角色一列")
+        check(a.locator(".omx-pr .omx-prs b").count() == n * 4 and a.locator(".omx-prh .omx-prs small").count() == 4, "比較表列出每個角色的四項屬性")
+        st0 = a.evaluate("(() => { const C = MK_OMEN.packs.giant.chars; const k = Object.keys(C)[2]; return [k, C[k].n, C[k].st.m, C[k].st.s, C[k].st.k, C[k].st.w]; })()")
+        nums = a.locator(".omx-pr").nth(2).locator(".omx-prs b").all_inner_texts()
+        check([int(x) for x in nums] == st0[2:], "表上的屬性和角色資料一致")
+        check(a.locator(".omx-pd").count() == 0, "還沒點角色時不展開介紹")
+        measure(a, "選角色"); shot(a, "pick-1選角色")
+        a.locator(".omx-pr").nth(2).click(); a.wait_for_selector(".omx-pd [data-a='x.do']")
+        check(a.locator(".omx-pd").count() == 1 and len(a.locator(".omx-pd > p").inner_text()) > 10, "點一個角色：展開介紹和「選這個角色」")
+        measure(a, "選角色（展開）"); shot(a, "pick-2展開介紹")
+        a.locator(".omx-pd [data-a='x.do']").click(); wait(a, "MK_UI.S().party.step !== 'pick'")
+        p = P(a); me = a.evaluate("MK_UI.S().me")
+        check(p["P"][me]["ch"] == st0[0] and len(set(x["ch"] for x in p["P"].values())) == 4, "選了之後用那個角色開局，電腦玩家拿剩下的、不重複")
+        a.wait_for_timeout(300); check(a.evaluate("window.scrollY") < 5, "遊戲開始時畫面回到最上面")
+        a.context.close()
+        # 兩個真人：別人選走的角色不能再選，可以改選，都選好才開始
+        a = room("giant", 1); code = a.inner_text(".lobby-code").strip()
+        b = page(); b.goto(BASE + "/"); b.wait_for_selector("#name", timeout=10000); b.fill("#name", "弟弟"); b.fill("#room", code); b.click("[data-a=join]"); b.wait_for_selector(".lobby-code", timeout=8000)
+        wait(a, "MK_UI.S().players.length === 2"); start(a, pick=False); b.wait_for_selector(".omx-pr", timeout=15000)
+        def choose(pg, i): pg.locator(".omx-pr").nth(i).click(); pg.locator(".omx-pd [data-a='x.do']").click()
+        choose(a, 0); wait(b, "document.querySelectorAll('.omx-pr.taken').length === 1")
+        b.locator(".omx-pr").nth(0).click(); b.wait_for_selector(".omx-pd")
+        check(b.locator(".omx-pd [data-a='x.do']").count() == 0 and "全零" in b.locator(".omx-pr").nth(0).inner_text() and "全零" in b.locator(".omx-pd").inner_text(), "別人選走的角色：寫出是誰選的，沒有選的按鈕")
+        check(a.locator(".omx-pr.mine").count() == 1 and P(a)["step"] == "pick", "自己選的那一列有標示，還有人沒選時不會開始")
+        shot(b, "pick-3別人選走了"); shot(a, "pick-4自己選好了")
+        choose(a, 1); wait(b, "document.querySelectorAll('.omx-pr.taken').length === 1 && document.querySelectorAll('.omx-pr')[1].classList.contains('taken')")
+        check(b.locator(".omx-pd [data-a='x.do']").count() == 1, "改選之後，原本的角色放出來給別人選")
+        b.locator(".omx-pd [data-a='x.do']").click(); wait(a, "MK_UI.S().party.step !== 'pick'"); wait(b, "MK_UI.S().party.step !== 'pick'")
+        p = P(a); ks = a.evaluate("Object.keys(MK_OMEN.packs.giant.chars)")
+        ida, idb = a.evaluate("MK_UI.S().me"), b.evaluate("MK_UI.S().me")
+        check(p["P"][ida]["ch"] == ks[1] and p["P"][idb]["ch"] == ks[0] and len(set(x["ch"] for x in p["P"].values())) == 3, "兩個人都選好之後開局，各自拿到自己選的角色")
+        a.context.close(); b.context.close()
 
     if sec("secret"):
         a = room("tomb", 3)

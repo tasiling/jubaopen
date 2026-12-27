@@ -1222,7 +1222,7 @@
       case "fishing": o.v = Q.pts[id] + " 分"; o.s = "累計 " + (Q.score[id] >= 0 ? "+" : "") + Q.score[id]; o.turn = T; break;
       case "chinese": o.v = Q.step === "reveal" ? Q.score[id] + " 分" : Q.ready[id] ? "已完成" : "排牌中"; o.ok = Q.step !== "reveal" && !!Q.ready[id]; if (Q.step !== "reveal") o.s = Q.score[id] + " 分"; break;
       case "boss": var bx = Q.players[id] || { money: 0, n: 0 }; o.v = bx.money + " 萬"; o.s = "手牌 " + bx.n; o.turn = Q.ng ? Q.ng.boss === id : T; o.hot = !!Q.ng && Q.ng.boss === id; if (Q.ng && Q.ng.offer && Q.ng.yes[id] === true) o.ok = true; break;
-      case "omen": var ox = Q.P[id], opack = window.MK_OMEN && MK_OMEN.packs[Q.pack]; if (ox) { o.v = opack ? opack.chars[ox.ch].n : "探索中"; o.out = !ox.alive || ox.out; o.s = ox.out ? "已經離開" : !ox.alive ? "倒下" : ""; o.turn = Q.step !== "over" && Q.actor === id; } break;
+      case "omen": var ox = Q.P[id], opack = window.MK_OMEN && MK_OMEN.packs[Q.pack]; if (ox && Q.step === "pick") { o.v = ox.ch && opack ? opack.chars[ox.ch].n : Q.auto.indexOf(id) >= 0 ? "等待中" : "選角色中"; o.ok = !!ox.ch; o.turn = !ox.ch && Q.auto.indexOf(id) < 0; } else if (ox) { o.v = opack ? opack.chars[ox.ch].n : "探索中"; o.out = !ox.alive || ox.out; o.s = ox.out ? "已經離開" : !ox.alive ? "倒下" : ""; o.turn = Q.step !== "over" && Q.actor === id; } break;
       case "island": case "pandemic": var rs = Q.roles.filter(function (X) { return X.owner === id; }); o.v = rs.map(function (X) { return Q.roleInfo[X.r].n; }).join("、") || "旁觀"; o.turn = (Q.step === "act" && Q.roles[Q.turn] && Q.roles[Q.turn].owner === id) || (Q.need != null && Q.roles[Q.need] && Q.roles[Q.need].owner === id); break;
     }
     return o;
