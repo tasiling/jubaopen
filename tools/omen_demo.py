@@ -1,4 +1,4 @@
-"""異變探險（暫名）單機試玩檔：把規則、十個主題和遊戲畫面包成一個 HTML 檔，不用連線、不用伺服器，用手機瀏覽器打開就能玩（1 位真人 + 電腦玩家）。
+"""異變奇談單機試玩檔：把規則、十個主題和遊戲畫面包成一個 HTML 檔，不用連線、不用伺服器，用手機瀏覽器打開就能玩（1 位真人 + 電腦玩家）。
 用法：python3 tools/omen_demo.py 輸出的檔名.html
 這個檔只給人試玩規則和畫面內容：外框是這裡自己畫的簡化版（沒有正式站的金屬外框、頭像和音效），沒有倒數計時，也不能多人連線。正式的畫面以站上的為準。
 規則和畫面用的是同一份原始檔（src/omen.js、src/omen/…、src/omen/view.js、src/omen/omen.css），這裡只多了一層假的 MK_UI 和電腦玩家的輪流行動。"""
@@ -78,7 +78,7 @@ SHELL_JS = r"""
   }
   function pickView() {
     var P = OM.packs[theme];
-    return '<div class="dm-pick"><h2>異變探險（暫名）單機試玩</h2><p class="dm-note">這個檔案只有你和電腦玩家，不用連線。外框是簡化版，正式站會用聚寶盆的金屬外框、頭像和倒數計時。規則、地圖、事件、劇本和文字都和正式版用同一份資料。</p>' +
+    return '<div class="dm-pick"><h2>異變奇談單機試玩</h2><p class="dm-note">這個檔案只有你和電腦玩家，不用連線。外框是簡化版，正式站會用聚寶盆的金屬外框、頭像和倒數計時。規則、地圖、事件、劇本和文字都和正式版用同一份資料。</p>' +
       '<div class="lab">主題</div><div class="seg">' + OM.THEMES.map(function (t) { return '<button data-a="theme" data-v="' + t[0] + '" class="' + (theme === t[0] ? "on" : "") + '">' + esc(t[1]) + "</button>"; }).join("") + "</div><p>" + esc(P.tagline) + "</p>" +
       '<div class="lab">人數（你加上電腦玩家）</div><div class="seg">' + [3, 4, 5, 6].map(function (n) { return '<button data-a="seats" data-v="' + n + '" class="' + (seats === n ? "on" : "") + '">' + n + " 人</button>"; }).join("") + "</div>" +
       '<div class="lab">規則摘要</div><div class="dm-note">' + RULES.map(function (t) { return "<p>" + esc(t) + "</p>"; }).join("") + "</div>" +
@@ -91,7 +91,7 @@ SHELL_JS = r"""
   function render() {
     var h = "";
     cur = party();
-    if (!g) h = '<div class="dm-top"><b>異變探險</b></div><div class="dm-main">' + pickView() + "</div>";
+    if (!g) h = '<div class="dm-top"><b>異變奇談</b></div><div class="dm-main">' + pickView() + "</div>";
     else {
       var K = OM.packs[cur.pack], r = cur.result;
       h = '<div class="dm-top"><b>' + esc(K.name) + '</b><button class="btn" data-a="quit">換主題重來</button></div><div class="dm-main">' + seatsView(cur);
@@ -118,7 +118,7 @@ SHELL_JS = r"""
 })();
 """
 
-html = ('<!doctype html>\n<html lang="zh-Hant" class="nx-on">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<title>異變探險（暫名）單機試玩</title>\n<style>'
+html = ('<!doctype html>\n<html lang="zh-Hant" class="nx-on">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<title>異變奇談單機試玩</title>\n<style>'
         + SHELL_CSS + css + '</style>\n</head>\n<body>\n<div class="nx"><div id="app"></div></div>\n<script>\n' + js + "\n" + SHELL_JS.replace("</script", "<\\/script") + "\n</script>\n</body>\n</html>\n")
 out.write_text(html, encoding="utf-8")
 print("寫出 %s：%d 個主題，%.0f KB" % (out, len(themes), len(html.encode("utf-8")) / 1024))

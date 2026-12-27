@@ -1,4 +1,4 @@
-/* 異變探險（暫名）：先沿用共用外框（深綠底、米色字、琥珀色強調），還沒有自己的美術圖
+/* 異變奇談：先沿用共用外框（深綠底、米色字、琥珀色強調），還沒有自己的美術圖
    所有樣式都限制在 .omx 裡，不影響其他遊戲；class 一律用 omx- 開頭
    手機：區塊之間 14px、區塊裡每一行之間至少 8px、按鈕至少 46px、字至少 14px；地圖比框大時在框裡拖著看，不縮小字 */
 .omx { display: flex; flex-direction: column; gap: 14px; text-align: left; --o-line: rgba(214,190,146,.34); --o-am: #ffb84a; --o-bad: #ff8a76; --o-good: #8fe0b0; --o-dim: #b9c6bd; }

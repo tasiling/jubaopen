@@ -1,4 +1,4 @@
-// 異變探險・古墓的劇本。由 tools/omen_gen.js 產生並用電腦對打驗證過，數字不要手動改；
+// 異變奇談・古墓的劇本。由 tools/omen_gen.js 產生並用電腦對打驗證過，數字不要手動改；
 // 要調整就改產生器裡的原型再重跑。劇情文字在 tomb.text.js。
 (function (OM) {
   OM.scenarios("tomb", [

@@ -1,4 +1,4 @@
-// 娛樂聚寶盆：異變探險（暫名，代號 omen）——劇本引擎的核心
+// 娛樂聚寶盆：異變奇談（代號 omen）——劇本引擎的核心
 // 玩法骨架是「一起探索 → 途中出現轉折 → 依劇本對抗或合作」這一類桌遊的公開玩法；
 // 場所、角色、卡片、劇本和所有文字都是這裡自己寫的。
 //
@@ -637,7 +637,7 @@
     var isBot = function (id) { return String(id).indexOf("bot") === 0; };
     var guard = function (fn) { try { return fn(); } catch (e) { if (e.name === "GameError" && E.fail) E.fail(e.message); throw e; } };
     E.Room.modes.omen = {
-      name: "異變探險", minPlayers: 1, needsSongs: false,
+      name: "異變奇談", minPlayers: 1, needsSongs: false,
       start: function (room) {
         var ms = room.ms, want = room.settings.omenTheme || OM.THEMES[0][0];
         if (!OM.packs[want] || !(OM.scn[want] || []).length) E.fail("這個主題的資料還在下載，請稍後再開始");

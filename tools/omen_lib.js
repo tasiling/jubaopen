@@ -1,4 +1,4 @@
-// 異變探險：模擬對局的共用程式（tools/omen_sim.js、tools/omen_gen.js、test/omen.test.js 都用它）
+// 異變奇談：模擬對局的共用程式（tools/omen_sim.js、tools/omen_gen.js、test/omen.test.js 都用它）
 const path = require("path"), fs = require("fs");
 const SRC = path.join(__dirname, "../src");
 const OM = require(path.join(SRC, "omen.js"));

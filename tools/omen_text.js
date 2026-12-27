@@ -1,4 +1,4 @@
-// 異變探險：劇情文字的匯出與匯入（方便整批交給別的 AI 或自己修改）
+// 異變奇談：劇情文字的匯出與匯入（方便整批交給別的 AI 或自己修改）
 // 用法：
 //   node tools/omen_text.js export tomb [輸出檔]        匯出成純文字，預設 dev/omen-tomb-text.txt
 //   node tools/omen_text.js export tomb 輸出檔 scn.     只匯出代號開頭是 scn. 的（劇本文字）

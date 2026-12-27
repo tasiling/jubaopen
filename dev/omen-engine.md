@@ -1,4 +1,4 @@
-# 異變探險（暫名，代號 omen）：劇本引擎說明
+# 異變奇談（代號 omen）：劇本引擎說明
 
 「一起探索 → 途中發生轉折 → 依劇本對抗或合作」的劇情桌遊。遊戲本體和規則零件所有主題共用，每個主題是一個主題包，劇本是資料檔，新增劇本或主題不用改遊戲本體。
 
@@ -160,7 +160,7 @@ node tools/omen_text.js check tomb                   # 檢查有沒有缺文字
 
 ## 畫面和上架
 
-- 遊戲櫃：`app.js` 的 `MODES.omen`（3～6 個位子，真人不足時在設定裡加電腦玩家），放在「策略桌遊」那一櫃。名稱「異變探險」是暫名，改名要改 `MODES.omen.name`。
+- 遊戲櫃：`app.js` 的 `MODES.omen`（3～6 個位子，真人不足時在設定裡加電腦玩家），放在「策略桌遊」那一櫃。名稱「異變奇談」是全零定的正式名稱（2026-12-27）；顯示名稱在 `MODES.omen.name` 和 `src/omen.js` 的 `name`。
 - 等待室設定（`app.js` 的 `lobbyView()`）：主題（`settings.omenTheme`）、劇本隨機或指定（`omenScn`，換主題會清掉）。這間房最近玩過的 20 個劇本記在 `omenRecent`，隨機時先避開。`host.js` 檢查設定值，`engine.js` 把兩個設定下發給每個人。每回合秒數（`omenTurn`，預設 120 秒）引擎會讀，畫面還沒有選項。
 - 打包（`build.py`）：`omen.js`、`omen/parts.js`、`omen/bot.js` 在主程式裡（裁判要用）；每個主題的三個檔和 `omen/view.js`、`omen/omen.css` 在遊戲包 `g/omen.js`（選到這款才下載，約 800 KB）。主題清單 `OMEN_PACK` 是從 `src/omen.js` 的 `OM.THEMES` 讀出來的，**加主題時 `OM.THEMES` 要加一行**，等待室和打包才會有它。主題資料還沒下載完就按開始，會提示稍後再開始。
 - 畫面（`src/omen/view.js`）：`MK_VIEWS.omen` 的 `view(P)` 畫在共用外框裡；`after()` 把地圖捲到自己所在的板塊；`end(P)` 是結算畫面裡多放的一塊（劇本、每個人的個人結局），`app.js` 的 `endView()` 會呼叫。按鈕就是引擎列出來的合法動作（`P.acts`），按了原樣送回去。

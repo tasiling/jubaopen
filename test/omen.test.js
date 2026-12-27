@@ -1,4 +1,4 @@
-// 異變探險：規則、保密、每個劇本整局跑完、房間流程
+// 異變奇談：規則、保密、每個劇本整局跑完、房間流程
 // 用法：node test/omen.test.js（或 bun test/omen.test.js）
 const { OM, play, seatsOf } = require("../tools/omen_lib.js");
 const { Room, GameError } = require("../src/engine.js");

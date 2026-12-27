@@ -1,4 +1,4 @@
-// 異變探險：劇本產生器
+// 異變奇談：劇本產生器
 // 把規則零件照「劇本原型」組成劇本骨架，替每種人數找出難度旋鈕的位置，再用電腦對打驗證，通過的才寫進劇本檔。
 // 用法：
 //   node tools/omen_gen.js tomb                 產生這個主題的全部劇本（每條故事線 10 個）
@@ -476,7 +476,7 @@ function finishUp(list, report, failed) {
   const file = path.join(SRC, "omen", theme + ".scn.js"), reportFile = path.join(__dirname, "../dev/omen-" + theme + "-report.json");
   list.sort((a, b) => (a.id < b.id ? -1 : 1));
   const sig = {}; list.forEach((s) => { const k = JSON.stringify([s.kind, s.parts, s.win, s.buff]); if (sig[k]) console.log("注意：" + s.id + " 和 " + sig[k] + " 的規則完全相同"); sig[k] = s.id; });
-  fs.writeFileSync(file, "// 異變探險・" + P.name + "的劇本。由 tools/omen_gen.js 產生並用電腦對打驗證過，數字不要手動改；\n// 要調整就改產生器裡的原型再重跑。劇情文字在 " + theme + ".text.js。\n(function (OM) {\n  OM.scenarios(" + JSON.stringify(theme) + ", [\n" +
+  fs.writeFileSync(file, "// 異變奇談・" + P.name + "的劇本。由 tools/omen_gen.js 產生並用電腦對打驗證過，數字不要手動改；\n// 要調整就改產生器裡的原型再重跑。劇情文字在 " + theme + ".text.js。\n(function (OM) {\n  OM.scenarios(" + JSON.stringify(theme) + ", [\n" +
     list.map((s) => "    " + JSON.stringify(s)).join(",\n") + ",\n  ]);\n  if (typeof module !== \"undefined\") module.exports = OM;\n})(typeof MK_OMEN !== \"undefined\" ? MK_OMEN : require(\"../omen.js\"));\n");
   fs.writeFileSync(reportFile, JSON.stringify(report, null, 1));
   OM.scenarios(theme, list);
@@ -484,7 +484,7 @@ function finishUp(list, report, failed) {
   console.log("寫入 " + list.length + " 個劇本" + (failed.length ? "；未通過：" + failed.join("、") : ""));
 }
 function writeTable(list, report) {
-  const L = ["# 異變探險・" + P.name + "：劇本總表", "", "由 `tools/omen_gen.js` 產生。勝率是電腦對打的結果（探險隊一方；各自為政的劇本是「有人獲勝」的比例），真人玩起來會有出入。", ""];
+  const L = ["# 異變奇談・" + P.name + "：劇本總表", "", "由 `tools/omen_gen.js` 產生。勝率是電腦對打的結果（探險隊一方；各自為政的劇本是「有人獲勝」的比例），真人玩起來會有出入。", ""];
   Object.keys(P.threads).forEach((th) => {
     L.push("## 故事線：" + P.threads[th], "");
     list.filter((s) => s.th === th).forEach((s) => {

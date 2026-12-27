@@ -69,7 +69,7 @@
     boss: { name: "我是大老闆", group: "cards", min: 1, max: 6, seats: [3, 6], songs: false, desc: "談判遊戲：錢幣停在哪一筆生意，你就能擔任老闆湊齊需要的投資家族，與提供家族的玩家談妥股份分配。所有玩家可用影響卡攪局：派家族去旅行、打出家族卡頂替、搶奪投資人，或大喊「我是大老闆」搶走生意。金錢最多的玩家獲勝。人數不足時可以加入電腦玩家。" },
     island: { name: "禁制之島", group: "cards", min: 1, max: 4, songs: false, coop: true, desc: "合作遊戲：島嶼正在下沉。所有玩家扮演不同專長的探險家，補強淹水的地、交換寶物卡，取得四件寶物後全員回到降落場搭直升機離開。一位玩家也可以操作多個角色。" },
     pandemic: { name: "瘟疫危機", group: "cards", min: 1, max: 4, songs: false, coop: true, desc: "合作遊戲：四種疾病在世界各地擴散。所有玩家扮演醫生、科學家、調度員等專家，搭飛機前往各地治療、建造研究站、收集同色城市卡研發解藥；爆發次數過多或方塊用完即失敗。一位玩家也可以操作多個角色。" },
-    omen: { name: "異變探險", group: "cards", min: 1, max: 6, seats: [3, 6], songs: false, desc: "劇情探索遊戲：所有玩家一起探索一個場所，翻開板塊、遇到事件、取得物品。途中發生轉折之後，依這一局抽到的劇本決定目標：可能全員合作，可能有人成為背叛者，也可能各自爭勝。多個主題，每個主題 50 個劇本；3～6 個位子，人數不足時可以加入電腦玩家。" },
+    omen: { name: "異變奇談", group: "cards", min: 1, max: 6, seats: [3, 6], songs: false, desc: "劇情探索遊戲：所有玩家一起探索一個場所，翻開板塊、遇到事件、取得物品。途中發生轉折之後，依這一局抽到的劇本決定目標：可能全員合作，可能有人成為背叛者，也可能各自爭勝。多個主題，每個主題 50 個劇本；3～6 個位子，人數不足時可以加入電腦玩家。" },
     justone: { name: "一字提示", group: "talk", min: 3, songs: false, coop: true, counts: [7, 10, 13], label: "卡片張數", unit: " 張", desc: "所有玩家同一隊，各寫一個詞作為提示讓猜題者猜詞；與他人重複的提示會被抵消。" }
   };
   var MODE_NAME = {}, MODE_DESC = {};
@@ -770,7 +770,7 @@
     if (ph !== lastPh) { lastPh = ph; window.scrollTo(0, 0); if (hallOn) MK_HALL.reset(); }
     turnTipSoon();
     if (own && own.after) own.after();
-    else if (!own && session && S && S.status === "playing" && S.party && window.MK_VIEWS && MK_VIEWS[S.party.kind] && MK_VIEWS[S.party.kind].after) MK_VIEWS[S.party.kind].after(); // 畫在共用外框裡的遊戲也可以在畫完之後調整畫面（異變探險：把地圖捲到自己所在的板塊）
+    else if (!own && session && S && S.status === "playing" && S.party && window.MK_VIEWS && MK_VIEWS[S.party.kind] && MK_VIEWS[S.party.kind].after) MK_VIEWS[S.party.kind].after(); // 畫在共用外框裡的遊戲也可以在畫完之後調整畫面（異變奇談：把地圖捲到自己所在的板塊）
     if (window.MK_FLOW) MK_FLOW.rendered();
     if (window.MK_MJX) MK_MJX.after(S);
     if (window.MK_BGX) MK_BGX.after(S); // 音樂賓果：連線的光束和收尾
@@ -943,7 +943,7 @@
     else if (M.songs === true) t.push("🎵 用曲庫");
     return t;
   }
-  var omenPick = false; // 異變探險：房主按了「指定劇本」，還沒選是哪一個
+  var omenPick = false; // 異變奇談：房主按了「指定劇本」，還沒選是哪一個
   function lobbyView() {
     var isHost = S.hostId === S.me, MD = MODES[S.mode], wishes = S.wishes || {};
     var shown = S.mode === "kwchain" ? "keyword" : S.mode === "mytrade" ? "mystery" : S.mode;
@@ -1312,7 +1312,7 @@
       var lose = wins.length ? S.players.filter(function (p) { return wins.indexOf(p.id) < 0; }) : S.players, one = function (id, n, c) { return "<span" + (c ? ' class="' + c + '"' : "") + ">" + fc(id, n) + "<b>" + esc(n) + "</b></span>"; };
       h += '<div class="ov-mid">' + (wins.length ? '<div class="ov-team hero">' + wins.map(function (id) { return '<span class="win">' + fc(id, "") + "</span>"; }).join("") + "</div>" : "") + '<div class="ov-team n' + lose.length + (wins.length ? " sub" : "") + '">' + lose.map(function (p) { return one(p.id, p.name); }).join("") + "</div></div>";
     }
-    var xe = Q && window.MK_VIEWS && MK_VIEWS[Q.kind]; if (xe && xe.end) h += xe.end(Q); // 遊戲自己要多放在結算畫面的內容（異變探險：劇本和每個人的個人結局）
+    var xe = Q && window.MK_VIEWS && MK_VIEWS[Q.kind]; if (xe && xe.end) h += xe.end(Q); // 遊戲自己要多放在結算畫面的內容（異變奇談：劇本和每個人的個人結局）
     return h + endButtons() + "</div></div>";
   }
   function idByName(n) {

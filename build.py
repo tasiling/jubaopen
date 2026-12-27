@@ -40,7 +40,7 @@ def part(path):
     """讀一個原始檔；屬於某個遊戲包的話前後加記號，最後再切出去（中間的 @@…_V@@ 照常替換）"""
     text = (SRC / path).read_text(encoding="utf-8")
     pk = PACK_OF.get(path) or PACK_OF.get(path.split("/")[0]) if "/" in path else None
-    if not pk or path.endswith(("mystery/engine.js", "mystery/mode.js", "omen/parts.js", "omen/bot.js")):  # 異變探險：規則零件和電腦玩家留在主程式，主題資料和畫面才放進遊戲包
+    if not pk or path.endswith(("mystery/engine.js", "mystery/mode.js", "omen/parts.js", "omen/bot.js")):  # 異變奇談：規則零件和電腦玩家留在主程式，主題資料和畫面才放進遊戲包
         return text
     kind = "css" if path.endswith(".css") else "js"
     return "/*@@PK:%s:%s*/%s/*@@PKEND*/" % (pk, kind, text)
@@ -77,7 +77,7 @@ def bundle(page, scripts):
     return html.replace("/*@@SCRIPTS*/", "\n" + js + "\n").replace("@@ICON_V@@", icons)
 
 
-# 異變探險：每個主題三個檔（資料、劇本、文字）和畫面一起放在遊戲包 g/omen.js，選到這款才下載。加主題時 src/omen.js 的 OM.THEMES 也要加
+# 異變奇談：每個主題三個檔（資料、劇本、文字）和畫面一起放在遊戲包 g/omen.js，選到這款才下載。加主題時 src/omen.js 的 OM.THEMES 也要加
 OMEN_PACK = [f"omen/{t}{x}.js" for t in re.findall(r'\["(\w+)", "', re.search(r"OM\.THEMES = (.*?);", (SRC / "omen.js").read_text(encoding="utf-8"), re.S).group(1)) for x in ("", ".scn", ".text")] + ["omen/view.js"]
 
 if out.exists():
@@ -152,7 +152,7 @@ _isv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "fonts") for f in s
 _index = _index.replace("</style>\n</head>", part("island/island.css") + "</style>\n</head>", 1).replace("@@ISLAND_V@@", _isv)
 _pdv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "fonts") for f in sorted((SRC / "pandemic" / d).iterdir()))).hexdigest()[:8]  # 瘟疫危機：獨立樣式，限制在 .pdx 裡；圖片和字體同樣帶內容雜湊
 _index = _index.replace("</style>\n</head>", part("pandemic/pandemic.css") + "</style>\n</head>", 1).replace("@@PANDEMIC_V@@", _pdv)
-_index = _index.replace("</style>\n</head>", part("omen/omen.css") + "</style>\n</head>", 1)  # 異變探險：先沿用共用外框，自己的樣式限制在 .omx 裡（還沒有圖片）
+_index = _index.replace("</style>\n</head>", part("omen/omen.css") + "</style>\n</head>", 1)  # 異變奇談：先沿用共用外框，自己的樣式限制在 .omx 裡（還沒有圖片）
 # 開場先載好的圖片和字體（src/flow.js）：網址要和畫面用的一字不差（含 ?v=），瀏覽器才會直接用載好的
 _assets = {}
 for _k, _subs, _v in (("clues", ("art", "fonts"), _clv), ("quacks", ("img", "fonts"), _qkv), ("splendor", ("img", "fonts"), _spv), ("letter", ("img", "fonts"), _ltv), ("fs", ("img", "fonts"), _fsv), ("mystery", ("img", "fonts"), _myv), ("cheaty", ("img", "fonts"), _cxv), ("masq", ("img",), _mqv), ("azulx", ("img", "fonts"), _azv), ("modernart", ("img", "fonts"), _mdv), ("evolution", ("img", "fonts"), _evv), ("island", ("img", "fonts"), _isv), ("pandemic", ("img", "fonts"), _pdv)):

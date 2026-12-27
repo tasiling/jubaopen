@@ -1,4 +1,4 @@
-// 異變探險・古墓：劇情文字（草稿）
+// 異變奇談・古墓：劇情文字（草稿）
 // 每一段文字有一個代號，遊戲用代號取文字，所以改文字不會動到規則。
 // 要整批修改：node tools/omen_text.js export tomb 匯出成純文字檔，改完再 node tools/omen_text.js import tomb 檔案 寫回來。
 // 代號：ev.事件、ev.事件.a/b（選項）、tile.板塊、ch.角色、sec.私人目標、sec.私人目標.yes/no（達成／沒達成的個人結局）、
