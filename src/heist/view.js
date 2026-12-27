@@ -63,13 +63,14 @@
   // ── 畫格 ──
   function where(P, e) { var loco = e.car === P.train.length - 1; return e.roof ? (loco ? "engroof" : "roof") : (loco ? "cab" : "coach"); }
   function panel(P, e, big) {
-    var ev = e.act === "event", s = ev ? {} : SHOW[e.miss ? "miss" : e.act], a = ev ? null : by(P, e.by), t = e.target && by(P, e.target), w = where(P, e), h = "";
+    var ev = e.act === "event", s = ev ? {} : SHOW[e.miss ? "miss" : e.act], a = ev ? null : by(P, e.by), t = e.target && by(P, e.target), w = where(P, e), h = "", lawShot = !ev && (e.act === "move" || e.act === "floor") && e.shot && !e.miss, duo = !ev && (s.b || lawShot);
     h += '<div class="hx-art at-' + w + '" style="background-image:url(' + A("bg-" + w) + ')">';
     if (s.fx === "fx-speed" || s.fx === "fx-dust") h += img(s.fx, "hx-fx back");
     if (ev) h += '<i class="hx-shd a solo"></i>' + img("law-walk", "hx-sp a solo");
-    else h += '<i class="hx-shd a' + (s.b ? "" : " solo") + '"></i>' + img(a.who + "-" + s.a, "hx-sp a" + (s.b ? "" : " solo"));
+    else h += '<i class="hx-shd a' + (duo ? "" : " solo") + '"></i>' + img(a.who + "-" + s.a, "hx-sp a" + (duo ? "" : " solo"));
     if (s.b === "law") h += '<i class="hx-shd b"></i>' + img(e.shot ? "law-shoot" : "law-kick", "hx-sp b flip");
     else if (s.b && t) h += '<i class="hx-shd b"></i>' + img(t.who + "-" + s.b, "hx-sp b flip");
+    else if (lawShot) h += '<i class="hx-shd b"></i>' + img("law-shoot", "hx-sp b flip") + '<span class="hx-fx burst law">' + img("fx-burst") + '</span><span class="hx-word w-shoot law">砰！</span>'; // 走進警長那一節：警長開槍
     if (s.fx === "fx-burst") h += '<span class="hx-fx burst">' + img("fx-burst") + "</span>";
     if (s.word && !e.miss) h += '<span class="hx-word w-' + e.act + '">' + s.word + "</span>";
     if (e.got) h += '<span class="hx-got">' + img("fx-talk") + img("i-" + e.got, "it") + "</span>";
