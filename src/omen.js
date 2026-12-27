@@ -28,7 +28,29 @@
   // ── 主題包、劇本、文字的登記 ──
   OM.pack = function (id, pack) { pack.id = id; pack.text = pack.text || {}; OM.packs[id] = pack; OM.scn[id] = OM.scn[id] || []; return pack; };
   OM.scenarios = function (id, list) { OM.scn[id] = list; };
-  OM.text = function (id, table) { var P = OM.packs[id]; for (var k in table) P.text[k] = table[k]; };
+  // 文字表裡「n.」開頭的代號是名稱：會蓋掉主題包裡原本的名稱（地點、角色、職業、物品、關鍵物、事件、劇本零件的名稱、區域、陣營、故事線、牌種、屬性、主題的一句話介紹）。
+  // 這樣名稱和敘述可以放在同一份文字檔裡一起匯出、一起改、一起匯入（tools/omen_text.js）
+  var NAME_MAP = { tile: "tiles", ch: "chars", item: "items", omen: "omens", ev: "events", skin: "skins" }, NAME_FLAT = { zone: "zones", side: "sides", thread: "threads", card: "cards", stat: "stats" };
+  OM.rename = function (P, key, v) { // key 不含開頭的「n.」；回傳有沒有這個名稱
+    var i = key.indexOf("."), kind = key.slice(0, i), id = key.slice(i + 1);
+    if (kind === "pack") { if (id !== "tagline") return false; if (v != null) P.tagline = v; return true; }
+    if (kind === "job") { if (!P.chars[id]) return false; if (v != null) P.chars[id].job = v; return true; }
+    if (NAME_MAP[kind]) { var o = P[NAME_MAP[kind]][id]; if (!o) return false; if (v != null) o.n = v; return true; }
+    if (NAME_FLAT[kind]) { var T = P[NAME_FLAT[kind]]; if (!T || T[id] == null) return false; if (v != null) T[id] = v; return true; }
+    return false;
+  };
+  OM.names = function (P) { // 現在所有的名稱，代號 → 名稱（匯出用）
+    var out = { "n.pack.tagline": P.tagline }, k, id;
+    for (k in NAME_FLAT) for (id in P[NAME_FLAT[k]]) out["n." + k + "." + id] = P[NAME_FLAT[k]][id];
+    for (id in P.tiles) out["n.tile." + id] = P.tiles[id].n;
+    for (id in P.chars) { out["n.ch." + id] = P.chars[id].n; out["n.job." + id] = P.chars[id].job; }
+    for (id in P.items) out["n.item." + id] = P.items[id].n;
+    for (id in P.omens) out["n.omen." + id] = P.omens[id].n;
+    for (id in P.events) out["n.ev." + id] = P.events[id].n;
+    for (id in P.skins) out["n.skin." + id] = P.skins[id].n;
+    return out;
+  };
+  OM.text = function (id, table) { var P = OM.packs[id]; for (var k in table) { if (k.indexOf("n.") === 0) OM.rename(P, k.slice(2), table[k]); else P.text[k] = table[k]; } };
   function PK(g) { return OM.packs[g.pack]; }
   function tx(g, id) { var t = PK(g).text[id]; return t == null ? "" : t; }
 

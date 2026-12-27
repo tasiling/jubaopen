@@ -171,6 +171,14 @@ node tools/omen_text.js check tomb                   # 檢查有沒有缺文字
 - 還沒有美術圖：外框、按鈕沿用共用的霓虹外框，板塊和角色是文字和色塊。之後要做主題美術時照 `/workflows`（視覺升級流程）另外做。
 - 上線步驟（還沒做）：`main` 合併這個分支之後，`server-referee` 的 `build.py` 有一份給伺服器裁判用的 `RULES` 清單，要把 `omen.js`、`omen/parts.js`、`omen/bot.js` 和每個主題的 `<主題>.js`、`<主題>.scn.js`、`<主題>.text.js` 加進去（`view.js` 不用），再照 README 的發布流程做，並在那個分支上跑一次整合測試。
 
+## 文字交給別的 AI 修稿（2026-12-27）
+
+- 全零的做法：我給架構和草稿，她請 GPT 一次修完再交回來匯入。
+- `node tools/omen_text.js exportall 輸出檔`：16 個主題的名稱和敘述匯出成一個檔（主題之間用「======== 主題：名稱（代號） ========」隔開）；`importall 改好的檔案` 一次匯回去，檔案裡只留幾個主題也可以。單一主題用 `export`／`import`。
+- 匯出的內容分兩種代號：`n.` 開頭是名稱（`n.tile.`、`n.ch.`、`n.job.`、`n.item.`、`n.omen.`、`n.ev.`、`n.skin.`、`n.zone.`、`n.side.`、`n.thread.`、`n.card.`、`n.stat.`、`n.pack.tagline`），其餘是敘述。名稱原本寫在主題包裡；匯入時改過的名稱寫進 `*.text.js` 最後面的「名稱」那一段，載入時 `OM.text` 用它蓋掉主題包裡原本的名稱（`OM.rename`）。主題顯示名稱（`OM.THEMES`）不在匯出範圍。
+- 匯入之後要做：`node tools/omen_text.js check 主題`、每個主題 `node tools/omen_gen.js 主題 --table` 重做總表、跑測試，並抽看畫面上規則句子接上新名稱之後通不通順。
+- 規則頁、劇本目標和特殊規則的句型、畫面上的文字是所有主題共用的，整理在 `dev/omen-ui-text.txt`（`python3 tools/omen_uitext.py` 產生）。這份不能直接匯入，她交回來之後要對照代號手動改回 `src/rules.js`、`src/omen/parts.js`、`src/omen/view.js`。
+
 ## 選角色
 
 - 全零指定（2026-12-27）：玩家可以自己選角色，依角色的屬性數值來選。
