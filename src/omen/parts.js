@@ -588,6 +588,48 @@
     view: function (g, p) { return { at: p.at, stat: p.stat, tn: p.tn, dmg: p.dmg || 1 }; },
   };
 
+  // ── 積沙：每隔 every 輪，另一個零件（of，要是 task 或 seal）還沒做完的地點之中有一處會被埋住；被埋住的地方不能進行那個零件的行動，守方要先通過檢定把它挖開。
+  //    加上 open 之後，公開的背叛者站在那些地點、通過檢定，可以直接把它埋住。stat、tn 是挖開和埋住用的檢定
+  PARTS.drift = {
+    n: "積沙",
+    setup: function (g, p) { p.bur = {}; },
+    targets: function (g, p) {
+      var q = _.part(g, p.of), X = OM.PARTS[q.part]; if (X.fill) X.fill(g, q);
+      return (q.sites || []).filter(function (s) { return q.part === "seal" ? !s.on : s.n < q.k; }).map(function (s) { return s.u; });
+    },
+    block: function (g, p, pt, pid, o) { return pt.id === p.of && !!p.bur[g.P[pid].pos] && (o.op === "try" || o.op === "turn"); },
+    acts: function (g, p, pid, off) {
+      var P = g.P[pid]; if (off || !P.alive || P.did[p.id]) return [];
+      if (isSide(g, pid, p.guard || "H")) return p.bur[P.pos] ? [{ op: "dig" }] : [];
+      return p.open && g.scn.open && P.side === "T" && !p.bur[P.pos] && this.targets(g, p).indexOf(P.pos) >= 0 ? [{ op: "bury" }] : [];
+    },
+    act: function (g, p, pid, d) {
+      var P = g.P[pid], n = skin(g, p).n || this.n; P.did[p.id] = 1;
+      if (_.check(g, pid, p.stat, 0, p.id) < p.tn) { _.say(g, _.nm(g, pid) + (d.op === "dig" ? " 沒能清開「" : " 沒能弄出「") + n + "」"); return; }
+      if (d.op === "dig") { delete p.bur[P.pos]; _.say(g, _.nm(g, pid) + " 清開了「" + _.tname(g, P.pos) + "」的" + n); }
+      else { p.bur[P.pos] = 1; _.say(g, _.nm(g, pid) + " 用" + n + "封住了「" + _.tname(g, P.pos) + "」"); }
+      _.emit(g, { t: "part", id: p.id, pid: pid, op: d.op, u: P.pos });
+    },
+    round: function (g, p) {
+      if (g.hr % (p.every || 2)) return;
+      var L = this.targets(g, p).filter(function (u) { return !p.bur[u]; }); if (!L.length) return;
+      var u = L[_.ri(g, L.length)]; p.bur[u] = 1;
+      _.emit(g, { t: "part", id: p.id, op: "drift", u: u }); _.say(g, "「" + _.tname(g, u) + "」被" + (skin(g, p).n || this.n) + "封住了");
+    },
+    done: function () { return false; },
+    rule: function (g, p) {
+      var n = skin(g, p).n || this.n, q = _.part(g, p.of), qn = _.PK(g).skins[(g.scn.skin || {})[q.id]];
+      return "「" + n + "」：每 " + (p.every || 2) + " 輪結束時，" + (qn ? "「" + qn.n + "」" : "目標") + "還沒完成的地點之中有一處會被封住。被封住的地方不能進行那裡的行動，" + _.sideN(g, p.guard || "H") + "要先在那裡通過" + ck(g, p.stat, p.tn) + "把它清開（每人每回合限 1 次）。" + (p.open ? "公開的背叛者站在那些地點、通過同樣的檢定，可以直接把它封住。" : "");
+    },
+    hint: function (g, p, pid) {
+      var P = g.P[pid];
+      if (isSide(g, pid, p.guard || "H")) return Object.keys(p.bur).map(function (u) { return { u: u, w: 10, op: "dig" }; });
+      if (!(p.open && g.scn.open && P.side === "T")) return [];
+      return this.targets(g, p).filter(function (u) { return !p.bur[u]; }).map(function (u) { return { u: u, w: 5, op: "bury" }; });
+    },
+    view: function (g, p) { return { sites: Object.keys(p.bur), every: p.every || 2, left: ((p.every || 2) - (g.hr % (p.every || 2))) % (p.every || 2) }; },
+  };
+
   // ── 收視率：每一輪都會掉，掉到 0 這個零件所屬的那一方條件達成；做事失敗會讓它上升，也可以到指定地點自願受傷換收視率；公開的背叛者可以去把它壓低 ──
   PARTS.ratings = {
     n: "收視率",

@@ -1,0 +1,2152 @@
+{
+ "caravan-01": {
+  "ok": true,
+  "th": "bell",
+  "arch": "toll",
+  "out": {
+   "3": {
+    "ok": false,
+    "x": 6,
+    "rate": 0.77,
+    "hr": 8.2,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.44,
+    "hr": 7.4,
+    "dead": 0.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.615,
+    "hr": 8.1,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.585,
+    "hr": 7.2,
+    "dead": 0.3,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-02": {
+  "ok": true,
+  "th": "bell",
+  "arch": "tollhunt",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.55,
+    "hr": 6.1,
+    "dead": 1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.545,
+    "hr": 4.7,
+    "dead": 1.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.675,
+    "hr": 4.5,
+    "dead": 1.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": false,
+    "x": 8,
+    "rate": 0.725,
+    "hr": 4.4,
+    "dead": 2.1,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-03": {
+  "ok": true,
+  "th": "bell",
+  "arch": "rollhunt",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.675,
+    "hr": 5.8,
+    "dead": 0.9,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.675,
+    "hr": 5.4,
+    "dead": 1.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.475,
+    "hr": 6.3,
+    "dead": 2.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.52,
+    "hr": 6.5,
+    "dead": 2.5,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-04": {
+  "ok": true,
+  "th": "bell",
+  "arch": "plague",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.55,
+    "hr": 7.6,
+    "dead": 0.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.515,
+    "hr": 6.4,
+    "dead": 1.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.44,
+    "hr": 6.9,
+    "dead": 1.9,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.505,
+    "hr": 6.4,
+    "dead": 2.1,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-05": {
+  "ok": true,
+  "th": "bell",
+  "arch": "hold",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.475,
+    "hr": 3.8,
+    "dead": 1.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.435,
+    "hr": 4.6,
+    "dead": 2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.525,
+    "hr": 4.2,
+    "dead": 2.5,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.425,
+    "hr": 5.1,
+    "dead": 3.6,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-06": {
+  "ok": true,
+  "th": "bell",
+  "arch": "sync",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.435,
+    "hr": 7,
+    "dead": 1.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.395,
+    "hr": 6.6,
+    "dead": 2.8,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.455,
+    "hr": 7,
+    "dead": 3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.555,
+    "hr": 7.1,
+    "dead": 3.3,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-07": {
+  "ok": true,
+  "th": "bell",
+  "arch": "slay",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.425,
+    "hr": 4.1,
+    "dead": 1.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.475,
+    "hr": 4.8,
+    "dead": 2.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.455,
+    "hr": 5.2,
+    "dead": 3.4,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.46,
+    "hr": 5.8,
+    "dead": 4.1,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-08": {
+  "ok": true,
+  "th": "bell",
+  "arch": "drift",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.35,
+    "hr": 8.6,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.48,
+    "hr": 7.2,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.405,
+    "hr": 7.4,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": false,
+    "x": 8,
+    "rate": 0.8,
+    "hr": 6.6,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-09": {
+  "ok": true,
+  "th": "well",
+  "arch": "oxy",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.565,
+    "hr": 9.1,
+    "dead": 0.4,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.67,
+    "hr": 7.1,
+    "dead": 0.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.335,
+    "hr": 8.1,
+    "dead": 0.8,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": false,
+    "x": 3,
+    "rate": 0.795,
+    "hr": 6.7,
+    "dead": 1.2,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-10": {
+  "ok": true,
+  "th": "well",
+  "arch": "oxyhunt",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.545,
+    "hr": 5.4,
+    "dead": 1.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.53,
+    "hr": 4.6,
+    "dead": 1.8,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.525,
+    "hr": 5,
+    "dead": 2.4,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.52,
+    "hr": 4.8,
+    "dead": 3,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-11": {
+  "ok": true,
+  "th": "well",
+  "arch": "drift",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 2,
+    "rate": 0.455,
+    "hr": 7.4,
+    "dead": 2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.58,
+    "hr": 7.6,
+    "dead": 2.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.53,
+    "hr": 7,
+    "dead": 3.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.48,
+    "hr": 6.1,
+    "dead": 4.1,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-12": {
+  "ok": true,
+  "th": "well",
+  "arch": "smash",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.545,
+    "hr": 4.3,
+    "dead": 1.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.63,
+    "hr": 3.3,
+    "dead": 1.8,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.46,
+    "hr": 3.8,
+    "dead": 3.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.655,
+    "hr": 3.5,
+    "dead": 3,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-13": {
+  "ok": true,
+  "th": "well",
+  "arch": "lastlight",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.54,
+    "hr": 6.9,
+    "dead": 1.8,
+    "limit": 0.005,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.56,
+    "hr": 6.1,
+    "dead": 2.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.505,
+    "hr": 7,
+    "dead": 3.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.555,
+    "hr": 7.8,
+    "dead": 4,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-14": {
+  "ok": true,
+  "th": "well",
+  "arch": "mole",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.54,
+    "hr": 6.7,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.485,
+    "hr": 6,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.505,
+    "hr": 5.8,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.41,
+    "hr": 5.3,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-15": {
+  "ok": true,
+  "th": "well",
+  "arch": "race3",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 3.6,
+    "dead": 0.8,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 3.5,
+    "dead": 1.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 3.5,
+    "dead": 1.5,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 3.3,
+    "dead": 1.7,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-16": {
+  "ok": true,
+  "th": "well",
+  "arch": "fetch",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.535,
+    "hr": 4.8,
+    "dead": 0.8,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.52,
+    "hr": 4.4,
+    "dead": 1.5,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.575,
+    "hr": 4.7,
+    "dead": 1.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.535,
+    "hr": 3.9,
+    "dead": 1.6,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-17": {
+  "ok": true,
+  "th": "well",
+  "arch": "drifthunt",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.49,
+    "hr": 6.3,
+    "dead": 1.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.45,
+    "hr": 4.8,
+    "dead": 1.8,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.5,
+    "hr": 5.2,
+    "dead": 2.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.565,
+    "hr": 5.1,
+    "dead": 2.7,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-18": {
+  "ok": true,
+  "th": "cargo",
+  "arch": "relic",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.505,
+    "hr": 3.1,
+    "dead": 0.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.54,
+    "hr": 2.8,
+    "dead": 1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.415,
+    "hr": 3.2,
+    "dead": 1.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.585,
+    "hr": 2.9,
+    "dead": 1.4,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-19": {
+  "ok": true,
+  "th": "cargo",
+  "arch": "thief",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.475,
+    "hr": 6.2,
+    "dead": 0.9,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.5,
+    "hr": 5.9,
+    "dead": 1.4,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.51,
+    "hr": 6.1,
+    "dead": 1.8,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.57,
+    "hr": 6.2,
+    "dead": 1.7,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-20": {
+  "ok": true,
+  "th": "cargo",
+  "arch": "haul",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.52,
+    "hr": 4,
+    "dead": 1.8,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": false,
+    "x": 8,
+    "rate": 0.72,
+    "hr": 3.9,
+    "dead": 1.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.63,
+    "hr": 4.1,
+    "dead": 2.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": false,
+    "x": 8,
+    "rate": 0.78,
+    "hr": 4,
+    "dead": 2.7,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-21": {
+  "ok": true,
+  "th": "cargo",
+  "arch": "ffarelic",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 3.5,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 3.4,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 3.5,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 3.2,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-22": {
+  "ok": true,
+  "th": "cargo",
+  "arch": "mole2",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.5,
+    "hr": 5.1,
+    "dead": 0.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.575,
+    "hr": 5,
+    "dead": 0.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.645,
+    "hr": 4.9,
+    "dead": 0.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.39,
+    "hr": 4.1,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-23": {
+  "ok": true,
+  "th": "cargo",
+  "arch": "ritemon",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.365,
+    "hr": 4.5,
+    "dead": 1.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.45,
+    "hr": 4.5,
+    "dead": 2.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.665,
+    "hr": 4.8,
+    "dead": 2.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.42,
+    "hr": 4.3,
+    "dead": 4.2,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-24": {
+  "ok": true,
+  "th": "cargo",
+  "arch": "duel",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 2,
+    "rate": 0.565,
+    "hr": 5.2,
+    "dead": 1.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.39,
+    "hr": 4.5,
+    "dead": 2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.48,
+    "hr": 4.8,
+    "dead": 2.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.56,
+    "hr": 5,
+    "dead": 2.7,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-25": {
+  "ok": true,
+  "th": "cargo",
+  "arch": "searchflee",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.595,
+    "hr": 3.8,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.59,
+    "hr": 3.9,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.44,
+    "hr": 3.4,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.405,
+    "hr": 3.4,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-26": {
+  "ok": true,
+  "th": "guide",
+  "arch": "searchrite",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.59,
+    "hr": 4.9,
+    "dead": 0.8,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.48,
+    "hr": 4.2,
+    "dead": 1.4,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.445,
+    "hr": 4,
+    "dead": 1.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.535,
+    "hr": 4,
+    "dead": 1.8,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-27": {
+  "ok": true,
+  "th": "guide",
+  "arch": "searchmole",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.585,
+    "hr": 4.1,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.38,
+    "hr": 3.6,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.66,
+    "hr": 3.9,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.455,
+    "hr": 3.4,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-28": {
+  "ok": true,
+  "th": "guide",
+  "arch": "cipher",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.59,
+    "hr": 5.1,
+    "dead": 0.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.37,
+    "hr": 4,
+    "dead": 1.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.605,
+    "hr": 3.8,
+    "dead": 1.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.435,
+    "hr": 3.4,
+    "dead": 1.1,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-29": {
+  "ok": true,
+  "th": "guide",
+  "arch": "ciphercoop",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.3,
+    "hr": 4.6,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.615,
+    "hr": 3.9,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.62,
+    "hr": 3.9,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.475,
+    "hr": 3.3,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-30": {
+  "ok": true,
+  "th": "guide",
+  "arch": "rollcall",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.47,
+    "hr": 8,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.46,
+    "hr": 7.1,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.64,
+    "hr": 6.6,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.435,
+    "hr": 7.3,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-31": {
+  "ok": true,
+  "th": "guide",
+  "arch": "rite",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.53,
+    "hr": 6,
+    "dead": 1.1,
+    "limit": 0.005,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.4,
+    "hr": 4.4,
+    "dead": 2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.495,
+    "hr": 4.5,
+    "dead": 2.4,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.47,
+    "hr": 5.4,
+    "dead": 3,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-32": {
+  "ok": true,
+  "th": "guide",
+  "arch": "race",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 4,
+    "dead": 0.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 3.6,
+    "dead": 0.9,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 3.3,
+    "dead": 1.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 3.2,
+    "dead": 1.2,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-33": {
+  "ok": true,
+  "th": "guide",
+  "arch": "drifthunt",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.49,
+    "hr": 5.5,
+    "dead": 1.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 1,
+    "rate": 0.55,
+    "hr": 4.4,
+    "dead": 1.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.455,
+    "hr": 5.3,
+    "dead": 2.6,
+    "limit": 0.01,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.505,
+    "hr": 5.9,
+    "dead": 3,
+    "limit": 0.015,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-34": {
+  "ok": true,
+  "th": "mirage",
+  "arch": "plague",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.55,
+    "hr": 6.7,
+    "dead": 0.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.445,
+    "hr": 5.4,
+    "dead": 1.4,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.58,
+    "hr": 5.5,
+    "dead": 1.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.64,
+    "hr": 5.7,
+    "dead": 2.1,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-35": {
+  "ok": true,
+  "th": "mirage",
+  "arch": "watch",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.37,
+    "hr": 6,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.455,
+    "hr": 4.1,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.435,
+    "hr": 4.2,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.455,
+    "hr": 3.7,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-36": {
+  "ok": true,
+  "th": "mirage",
+  "arch": "watchhunt",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.41,
+    "hr": 4.7,
+    "dead": 0.8,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.485,
+    "hr": 3.9,
+    "dead": 1.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.42,
+    "hr": 4,
+    "dead": 1.8,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.465,
+    "hr": 3.4,
+    "dead": 1.6,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-37": {
+  "ok": true,
+  "th": "mirage",
+  "arch": "synchunt",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.5,
+    "hr": 5.3,
+    "dead": 1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.475,
+    "hr": 4.9,
+    "dead": 1.8,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.495,
+    "hr": 5,
+    "dead": 2.4,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.475,
+    "hr": 5.7,
+    "dead": 2.9,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-38": {
+  "ok": true,
+  "th": "mirage",
+  "arch": "purge",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.34,
+    "hr": 4.7,
+    "dead": 2.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.51,
+    "hr": 4.7,
+    "dead": 2.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.445,
+    "hr": 4.4,
+    "dead": 3.4,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.375,
+    "hr": 5,
+    "dead": 4.2,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-39": {
+  "ok": true,
+  "th": "mirage",
+  "arch": "rite",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.44,
+    "hr": 7.2,
+    "dead": 1.3,
+    "limit": 0.005,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.43,
+    "hr": 4.9,
+    "dead": 2,
+    "limit": 0.005,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.585,
+    "hr": 5.4,
+    "dead": 2.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.52,
+    "hr": 6.5,
+    "dead": 3.2,
+    "limit": 0.005,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-40": {
+  "ok": true,
+  "th": "mirage",
+  "arch": "moleseal",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.64,
+    "hr": 4.4,
+    "dead": 0.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.39,
+    "hr": 3.5,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.59,
+    "hr": 3.2,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.66,
+    "hr": 3.2,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-41": {
+  "ok": true,
+  "th": "mirage",
+  "arch": "drift",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.7,
+    "hr": 8.4,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.45,
+    "hr": 7.4,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.62,
+    "hr": 8,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.66,
+    "hr": 7,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-42": {
+  "ok": true,
+  "th": "debt",
+  "arch": "duel",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.55,
+    "hr": 4.3,
+    "dead": 1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.515,
+    "hr": 3.8,
+    "dead": 1.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.415,
+    "hr": 3.8,
+    "dead": 2.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.7,
+    "hr": 3.7,
+    "dead": 1.8,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-43": {
+  "ok": true,
+  "th": "debt",
+  "arch": "mole",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.555,
+    "hr": 5.7,
+    "dead": 0.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.49,
+    "hr": 4.8,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.59,
+    "hr": 4.6,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.42,
+    "hr": 3.8,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-44": {
+  "ok": true,
+  "th": "debt",
+  "arch": "thief",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 2,
+    "rate": 0.475,
+    "hr": 5.1,
+    "dead": 1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.485,
+    "hr": 4.7,
+    "dead": 1.4,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.405,
+    "hr": 5,
+    "dead": 1.9,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.445,
+    "hr": 5.1,
+    "dead": 2.2,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-45": {
+  "ok": true,
+  "th": "debt",
+  "arch": "relic",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.495,
+    "hr": 4.3,
+    "dead": 0.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.535,
+    "hr": 3.8,
+    "dead": 1.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.505,
+    "hr": 4.1,
+    "dead": 1.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.53,
+    "hr": 4.1,
+    "dead": 1.8,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-46": {
+  "ok": true,
+  "th": "debt",
+  "arch": "fetch",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.61,
+    "hr": 5,
+    "dead": 0.5,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.405,
+    "hr": 4.1,
+    "dead": 1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.47,
+    "hr": 4.1,
+    "dead": 1.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.5,
+    "hr": 4,
+    "dead": 1.5,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-47": {
+  "ok": true,
+  "th": "debt",
+  "arch": "race",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 0,
+    "rate": 0.975,
+    "hr": 6,
+    "dead": 0.5,
+    "limit": 0.025,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 0,
+    "rate": 0.98,
+    "hr": 4.8,
+    "dead": 0.7,
+    "limit": 0.02,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 0,
+    "rate": 0.985,
+    "hr": 4.3,
+    "dead": 0.9,
+    "limit": 0.015,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 0,
+    "rate": 0.975,
+    "hr": 4,
+    "dead": 1.1,
+    "limit": 0.025,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-48": {
+  "ok": true,
+  "th": "debt",
+  "arch": "drifthunt",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.595,
+    "hr": 6.6,
+    "dead": 0.9,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.415,
+    "hr": 4.8,
+    "dead": 1.9,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.46,
+    "hr": 5.2,
+    "dead": 2.5,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.52,
+    "hr": 5.3,
+    "dead": 2.8,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-49": {
+  "ok": true,
+  "th": "debt",
+  "arch": "mole2",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.545,
+    "hr": 4.5,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.66,
+    "hr": 4.6,
+    "dead": 0.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.64,
+    "hr": 4.7,
+    "dead": 0.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.34,
+    "hr": 4.1,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "caravan-50": {
+  "ok": true,
+  "th": "debt",
+  "arch": "ritemon",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.505,
+    "hr": 4.1,
+    "dead": 1.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.46,
+    "hr": 4.1,
+    "dead": 2.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.575,
+    "hr": 3.5,
+    "dead": 2.5,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.65,
+    "hr": 3.6,
+    "dead": 3.1,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ }
+}

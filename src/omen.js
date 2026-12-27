@@ -23,7 +23,7 @@
 
   // 有哪些主題：等待室要在主題包下載完之前就列得出來，所以另外寫一份（加主題時這裡也要加）
   OM.THEMES = [["tomb", "古墓"], ["school", "深夜校園"], ["onsen", "山區溫泉旅館"], ["park", "歇業的遊樂園"], ["deep", "深海研究站"], ["inn", "風雪夜的山中客棧"],
-    ["temple", "深山古寺"], ["realm", "仙俠秘境"], ["museum", "閉館後的博物館"], ["studio", "實境節目的攝影棚"], ["abbey", "中世紀修道院"], ["circus", "巡迴馬戲團的冬季營地"]];
+    ["temple", "深山古寺"], ["realm", "仙俠秘境"], ["museum", "閉館後的博物館"], ["studio", "實境節目的攝影棚"], ["abbey", "中世紀修道院"], ["circus", "巡迴馬戲團的冬季營地"], ["caravan", "沙漠裡的商隊驛站"]];
 
   // ── 主題包、劇本、文字的登記 ──
   OM.pack = function (id, pack) { pack.id = id; pack.text = pack.text || {}; OM.packs[id] = pack; OM.scn[id] = OM.scn[id] || []; return pack; };
@@ -340,7 +340,11 @@
   function partActs(g, pid, out, off) {
     g.scn.parts.forEach(function (pt) {
       var X = OM.PARTS[pt.part]; if (!X.acts || !partOn(g, pt)) return;
-      X.acts(g, pt, pid, off).forEach(function (o) { o.a = "part"; o.id = pt.id; out.push(o); });
+      X.acts(g, pt, pid, off).forEach(function (o) {
+        // 別的零件可以擋住這個行動（例如積沙埋住的地點要先挖開）
+        if (g.scn.parts.some(function (q) { var Y = OM.PARTS[q.part]; return q !== pt && Y.block && partOn(g, q) && Y.block(g, q, pt, pid, o); })) return;
+        o.a = "part"; o.id = pt.id; out.push(o);
+      });
     });
   }
   // 公開對抗時只能打敵對陣營；身分還沒翻開或各自為政時，誰都可以打

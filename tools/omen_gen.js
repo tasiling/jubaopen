@@ -262,6 +262,20 @@ const ARCH = {
       Object.assign({ id: "h1", part: "task", side: "H", stat: c.s1, tn: 4, where: far(c.where) }, V(c, [{ k: { b: 1, n: 1, x: 0.6 } }, { sites: 2, k: { b: 1, n: 0.4, x: 0.35 } }])),
       { id: "t1", part: "hunt", side: "T", target: "H" }],
     win: { H: { all: ["h1"] }, T: { any: ["t1"] } }, buff: { T: strong({ b: 1, x: 0.5 }, 1) } }) },
+  // 合作：每隔幾輪，要做事的地點之中有一處會被沙封住，要先挖開才能繼續（第二種：照順序啟動機關，另外有怪物）
+  drift: { kind: "coop", skins: { d0: "drift", h1: "task", e1: "time" }, skinsV: [null, { h1: "seal", e2: "mon" }], build: (c) => ({
+    parts: [{ id: "d0", part: "drift", guard: "H", of: "h1", every: 2, stat: "m", tn: { b: 3, x: 0.25 } },
+      V(c, [{ id: "h1", part: "task", side: "H", sites: { b: 2, n: 0.34 }, k: { b: 2, x: 0.5 }, stat: c.s1, tn: 4, where: Object.assign({ fill: true }, far(c.where)) },
+        { id: "h1", part: "seal", side: "H", count: { b: 3, n: 0.5, x: 0.2 }, stat: c.s1, tn: 4, dtn: 4, pen: 1, kind: c.harm, where: { far: true } }]),
+      { id: "e1", part: "timer", side: "E", rounds: V(c, [{ b: 13, x: -0.7, min: 5 }, { b: 14, x: -1, min: 4 }]) }]
+      .concat(V(c, [[], [{ id: "e2", part: "monster", side: "E", count: { b: 0.5, n: 0.25, x: 0.2 }, m: { b: 4, x: 0.25 }, s: 3 }]])),
+    win: { H: { all: ["h1"] }, E: { any: ["e1"] } } }) },
+  // 背叛者公開後可以自己動手把要做事的地點封住
+  drifthunt: { kind: "traitor", picks: ["rev", "hi:m", "lo:w"], skins: { d0: "drift", h1: "task" }, build: (c) => ({
+    parts: [{ id: "d0", part: "drift", guard: "H", open: true, of: "h1", every: 3, stat: "m", tn: 4 },
+      Object.assign({ id: "h1", part: "task", side: "H", stat: c.s1, tn: 4, where: far(c.where) }, V(c, [{ k: { b: 1, n: 1, x: 0.6 } }, { sites: 2, k: { b: 1, n: 0.4, x: 0.35 } }])),
+      { id: "t1", part: "hunt", side: "T", target: "H" }],
+    win: { H: { all: ["h1"] }, T: { any: ["t1"] } }, buff: { T: strong({ b: 1, x: 0.5 }, 1) } }) },
   // 合作：收視率每一輪都在掉，掉到 0 就輸；做事失敗會讓它上升，也可以自願受傷換收視率（第二種：照順序啟動機關，另外有怪物）
   ratings: { kind: "coop", skins: { r0: "rate", h1: "task", e1: "time" }, skinsV: [null, { e2: "mon" }], build: (c) => ({
     parts: [{ id: "r0", part: "ratings", side: "E", guard: "H", where: c.rate, start: V(c, [{ b: 3, n: 0.67, x: -0.2, min: 2 }, { b: 4, n: 0.5, x: -0.3, min: 2 }]), use: { b: 1, n: 0.34 }, amt: 3, kind: c.harm },
@@ -396,7 +410,7 @@ function describe(s, n) {
       let k = 0; while (g.phase === "explore" && k++ < 5000) { const who = g.pending ? g.pending.pid : g.order[g.turn]; OM.apply(g, who, OM.bot(g, who) || { a: "end" }); }
       if (g.phase !== "haunt") continue;
       const who = g.scn.traitor || g.order[0], v = OM.view(g, who);
-      return { goals: v.scn.goals, buffs: v.scn.buffs, rules: v.scn.parts.filter((p) => ["hazard", "infect", "hidden", "monster", "supply", "curfew", "tide", "candle", "spot"].indexOf(p.part) >= 0).map((p) => p.rule) };
+      return { goals: v.scn.goals, buffs: v.scn.buffs, rules: v.scn.parts.filter((p) => ["hazard", "infect", "hidden", "monster", "supply", "curfew", "tide", "candle", "spot", "drift"].indexOf(p.part) >= 0).map((p) => p.rule) };
     }
   } finally { OM.scenarios(theme, saved); }
   return { goals: {}, buffs: {}, rules: [] };

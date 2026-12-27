@@ -20,8 +20,8 @@ MEASURE = """() => { const bad = [], vis = e => { const r = e.getBoundingClientR
     if (e.matches('button') && e.getBoundingClientRect().height < 44) bad.push('按鈕太矮 ' + Math.round(e.getBoundingClientRect().height) + '：' + e.textContent.trim().slice(0, 12));
     if (e.matches('button, .omx-goal, .omx-feed > div') && e.scrollWidth > e.clientWidth + 2) bad.push('文字超出：' + e.textContent.trim().slice(0, 12)); });
   return bad; }"""
-# 這一局是不是結束了：結算前會先跳「本局結束」的過場（#mkFin），那幾秒畫面上還是舊的局面，但已經不能按
-ENDING = "!!document.querySelector('#mkFin.on') || MK_UI.S().status !== 'playing' || (MK_UI.S().party || {}).step === 'over'"
+# 這一局是不是結束了：結算前會先跳「本局結束」的過場（#egBanner，之後是 #mkFin），那幾秒畫面上還是舊的局面，但已經不能按
+ENDING = "!!document.querySelector('#egBanner, #mkFin.on') || MK_UI.S().status !== 'playing' || (MK_UI.S().party || {}).step === 'over'"
 # 電腦玩家的等待時間縮短
 FAST = "window.MK_TEST_ROOM(r => { if (r.timerKind === 'p_bot') { r.clearTimer(); r.setTimer(20, 'p_bot'); } return true; })"
 # 讓電腦替所有人走到轉折發生、而且輪到房主（沒有等著決定的事）
@@ -67,7 +67,7 @@ with sync_playwright() as pw:
 
     if sec("lobby"):
         a = room("tomb", 2)
-        check(a.locator("[data-a=setOmenTheme]").count() == 12, "等待室列出十二個主題")
+        check(a.locator("[data-a=setOmenTheme]").count() == 13, "等待室列出十三個主題")
         shot(a, "lobby-1設定")
         a.click("[data-a=setOmenPick]"); a.wait_for_timeout(300)
         check(a.locator("[data-a=setOmenScn]").count() == 51, "指定劇本：列出 50 個劇本和「隨機」")
@@ -127,7 +127,7 @@ with sync_playwright() as pw:
 
     if sec("parts"):
         # 每種劇本零件挑一個劇本：指定劇本開局，電腦替所有人走到轉折後輪到房主，檢查畫面
-        WANT = [("tomb", "task"), ("tomb", "hidden"), ("onsen", "search"), ("onsen", "monster"), ("park", "hold"), ("park", "seal"), ("deep", "supply"), ("inn", "vigil"), ("temple", "curfew"), ("realm", "tide"), ("museum", "alarm"), ("studio", "ratings"), ("abbey", "candle"), ("circus", "spot"), ("tomb", "escape"), ("school", "infect")]
+        WANT = [("tomb", "task"), ("tomb", "hidden"), ("onsen", "search"), ("onsen", "monster"), ("park", "hold"), ("park", "seal"), ("deep", "supply"), ("inn", "vigil"), ("temple", "curfew"), ("realm", "tide"), ("museum", "alarm"), ("studio", "ratings"), ("abbey", "candle"), ("circus", "spot"), ("caravan", "drift"), ("tomb", "escape"), ("school", "infect")]
         for theme, part in WANT:
             a = room(theme, 3)
             wait(a, f"MK_OMEN.packs['{theme}'] && (MK_OMEN.scn['{theme}'] || []).length === 50")
