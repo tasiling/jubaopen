@@ -35,6 +35,7 @@ var MK_PACE = (function (settle) {
   register("roach", (p, ids) => race(4, values(ids, id => Math.max(...p.front[id])), "張", "有玩家已收到 3 張同類牌"));
   register("muffin", (p, ids) => ({ ...race(10, values(ids, id => p.counts[id] === 10 ? 10 : 0)),
     final: false, text: "有玩家正好持有 10 張牌" }));
+  register("heist", (p, ids) => ({ ...rounds(p.round || 0, p.rounds, "回合"), track: true, pending: p.turn ? [p.turn] : [] }));
   register("quacks", (p, ids) => ({ ...rounds(p.roundNo, p.rounds), track: true,
     pending: ids.filter(id => !p.players[id].done) }));
   register("cheaty", (p, ids) => ({ ...rounds(p.roundNo, p.rounds), track: true,

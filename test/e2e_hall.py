@@ -28,8 +28,8 @@ with sync_playwright() as pw:
     # 首頁和選頭像
     a = page()
     check(a.evaluate("MK_AV.ok(localStorage.mk_av)"), "第一次來就有一個隨機頭像，而且記住了")
-    a.click(".hl-chg"); check(a.locator(".hl-avs button").count() == 97, "選頭像：97 個玩家頭像")
-    check(a.locator(".hl-chips button").count() == 13, "選頭像：全部加上十二款遊戲的分類")
+    a.click(".hl-chg"); check(a.locator(".hl-avs button").count() == 105, "選頭像：105 個玩家頭像")
+    check(a.locator(".hl-chips button").count() == 14, "選頭像：全部加上十三款遊戲的分類")
     # 分類列最後面三款：手機上左右滑得到；點下去各只有八位人物
     check(a.evaluate("() => { const c = document.querySelector('.hl-chips'); return [...c.children].slice(-3).map(b => b.dataset.v).join() === 'brew,clues13,mystery' && c.scrollWidth > c.clientWidth; }"), "分類：魔女的佳釀、13道線索、眾說紛雲在分類列最後面，分類列可以左右滑")
     for g, nm, pre in FACES8:
@@ -60,7 +60,7 @@ with sync_playwright() as pw:
     # 遊戲櫃：搜尋、許願
     b.click('.hl-nav [data-v=shelf]'); b.fill("#gq", "情"); check(until(lambda: b.locator(".gcard").count() == 2) and "情書" in b.inner_text(".games") and "傳情畫意" in b.inner_text(".games"), "搜尋「情」：跨分類找到情書、傳情畫意")
     b.fill("#gq", "沒有這款"); check(until(lambda: "沒有名稱包含" in b.inner_text(".games")), "搜尋不到時有說明")
-    b.click("[data-a=lobbyTab][data-v=board]"); check(b.input_value("#gq") == "" and b.locator(".gcard").count() == 11, "按分類就清掉搜尋"); b.click("[data-a=pickGame][data-v=splendor]")
+    b.click("[data-a=lobbyTab][data-v=board]"); check(b.input_value("#gq") == "" and b.locator(".gcard").count() == 12, "按分類就清掉搜尋"); b.click("[data-a=pickGame][data-v=splendor]")
     check(until(lambda: "想玩璀璨寶石" in a.inner_text(".hl-slots")), "弟弟許願，房主在他的頭像下面看得到")
     a.click('.list-pl:has(.nm:text-is("弟弟"))'); a.wait_for_selector(".hl-menu"); check("想玩「璀璨寶石」" in a.inner_text(".hl-menu") and a.locator(".hl-menu [data-a=kick]").count() == 1, "點玩家：小選單有他想玩的遊戲和移除")
     a.click(".hl-menu .hl-red"); check(until(lambda: "璀璨寶石" in c.inner_text(".now-name")) and a.locator(".hl-menu").count() == 0, "換成這款：大家一起換成璀璨寶石")

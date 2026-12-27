@@ -15,6 +15,7 @@
     ["azul", "花磚物語", seq("az", 8)],
     ["evolution", "演化論", seq("ev", 8)],
     ["island", "禁制之島", seq("is", 8)],
+    ["heist", "柯爾特快車", seq("hx", 8)],
     ["brew", "魔女的佳釀", seq("br", 8)],
     ["clues13", "13道線索", seq("cl", 8)],
     ["mystery", "眾說紛雲", seq("my", 8)],
