@@ -151,7 +151,9 @@
     var p = mine(P); if (!p || P.step === "over") return "";
     var L = P.acts, key = function (a) { return JSON.stringify(a); }, h = "", main = [], more = [], gives = [], acc = [];
     if (P.pending && P.pending.pid === me()) {
-      if (P.pending.t === "choice") return px('<div class="head">請選擇</div><div class="omx-opts">' + P.pending.opts.map(function (id, i) { return btn("do", esc(tx(P, id) || id), key({ a: "pick", i: i }), "primary"); }).join("") + "</div>", "omx-acts");
+      // 選項是哪個事件問的：這個回合裡自己最後遇到的事件，名稱和敘述放在選項上面
+      var ev = null; (P.feed || []).forEach(function (f) { if (f.t === "turn") ev = null; else if (f.t === "event" && f.pid === me()) ev = f; });
+      if (P.pending.t === "choice") return px('<div class="head">' + (ev ? "事件：" + esc(PKG(P).events[ev.id].n) : "請選擇") + "</div>" + (ev && tx(P, "ev." + ev.id) ? '<p class="omx-evd">' + esc(tx(P, "ev." + ev.id)) + "</p>" : "") + '<div class="omx-opts">' + P.pending.opts.map(function (id, i) { return btn("do", esc(tx(P, id) || id), key({ a: "pick", i: i }), "primary"); }).join("") + "</div>", "omx-acts");
       var K2 = KIND[P.pending.kind], N = PKG(P).stats, n = P.pending.n;
       return px('<div class="head">受到 ' + n + " 點" + KIND_N[P.pending.kind] + '傷害</div><div class="desc">選擇要降低哪一項屬性。任何一項降到 0，角色就會倒下。</div><div class="omx-opts">' + L.map(function (a) {
         var x = a.x, y = n - x; return btn("do", [x ? N[K2[0]] + " −" + x + "（剩 " + Math.max(0, p.st[K2[0]] - x) + "）" : "", y ? N[K2[1]] + " −" + y + "（剩 " + Math.max(0, p.st[K2[1]] - y) + "）" : ""].filter(Boolean).join("、"), key(a), p.st[K2[0]] - x <= 0 || p.st[K2[1]] - y <= 0 ? "warn" : "primary");
@@ -325,14 +327,14 @@
       else h += now(P) + meters(P) + mapHtml(P) + actsHtml(P) + feedHtml(P) + meHtml(P) + (P.scn ? scnHtml(P) : "") + othersHtml(P) + endBar(P);
       return '<div class="omx">' + h + sheetHtml(P) + "</div>";
     },
-    // 畫完之後：地圖比螢幕寬時，換了位置或換了區域就把自己所在的板塊（沒有就第一塊）捲到中間；之後玩家自己左右捲不會被拉回來
+    // 畫完之後：地圖比框大時，換了位置或換了區域就把自己所在的板塊（沒有就第一塊）捲到中間；之後玩家自己拖著看不會被拉回來
     after: function () {
       var w = document.querySelector(".omx-mapw"); if (!w) return;
       var P = U && S().party, key = P ? (P.P[me()] ? P.P[me()].pos : "") + "|" + zoneOf(P) + "|" + st.gid : "";
       if (key === st.mapKey) return;
       st.mapKey = key;
       var t = w.querySelector(".omx-t.here") || w.querySelector(".omx-t");
-      if (t) w.scrollLeft = Math.max(0, t.offsetLeft - (w.clientWidth - t.offsetWidth) / 2); // .omx-mapw 是 position: relative，offsetLeft 就是在地圖裡的位置
+      if (t) { w.scrollLeft = Math.max(0, t.offsetLeft - (w.clientWidth - t.offsetWidth) / 2); w.scrollTop = Math.max(0, t.offsetTop - (w.clientHeight - t.offsetHeight) / 2); } // .omx-mapw 是 position: relative，offsetLeft、offsetTop 就是在地圖裡的位置
     },
     // 結算畫面裡、在「再玩一局」上面多放的內容
     end: function (P) {

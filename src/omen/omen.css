@@ -1,6 +1,6 @@
 /* 異變探險（暫名）：先沿用共用外框（深綠底、米色字、琥珀色強調），還沒有自己的美術圖
    所有樣式都限制在 .omx 裡，不影響其他遊戲；class 一律用 omx- 開頭
-   手機：區塊之間 14px、區塊裡每一行之間至少 8px、按鈕至少 46px、字至少 14px；地圖太寬時左右捲動，不縮小字 */
+   手機：區塊之間 14px、區塊裡每一行之間至少 8px、按鈕至少 46px、字至少 14px；地圖比框大時在框裡拖著看，不縮小字 */
 .omx { display: flex; flex-direction: column; gap: 14px; text-align: left; --o-line: rgba(214,190,146,.34); --o-am: #ffb84a; --o-bad: #ff8a76; --o-good: #8fe0b0; --o-dim: #b9c6bd; }
 .omx p { line-height: 1.75; }
 html.nx-on .nx .omx .px { text-align: left; gap: 12px; padding: 24px 24px 26px; }
@@ -31,7 +31,8 @@ html.nx-on .nx .omx .px > .head { padding: 0; font-size: 17px; font-weight: 800;
 .omx-zones button.on { border-color: var(--o-am); background: rgba(217,154,66,.2); color: #fff3dc; font-weight: 800; }
 .omx-zones button.me::after { content: "你在這裡"; font-size: 12px; color: #ffd98a; }
 .omx-zones button.tide { border-style: dashed; border-color: var(--o-bad); }
-.omx-mapw { position: relative; overflow-x: auto; overscroll-behavior-x: contain; padding: 6px 2px 10px; scrollbar-width: thin; }
+/* 地圖比框大時在框裡上下左右拖著看（框最高約半個螢幕），不縮小字；換位置時 view.js 會把自己所在的板塊捲到中間 */
+.omx-mapw { position: relative; max-height: min(44dvh, 420px); overflow: auto; overscroll-behavior: contain; padding: 8px 4px 12px; border: 1px solid var(--o-line); border-radius: 14px; background: rgba(3,24,26,.5); scrollbar-width: thin; }
 .omx-map { --cell: clamp(92px, 27vw, 128px); display: grid; grid-template-columns: repeat(var(--w), var(--cell)); grid-auto-rows: minmax(var(--cell), auto); gap: 10px; width: max-content; margin: 0 auto; }
 .omx-map.empty { display: block; width: auto; padding: 26px 16px; border: 1px dashed var(--o-line); border-radius: 12px; color: var(--o-dim); text-align: center; font-size: 15px; }
 .omx-t { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 7px; padding: 12px 6px 10px; border: 2px solid rgba(214,190,146,.3); border-radius: 12px; background: #0b3438; color: #f6ead2; font: inherit; text-align: center; cursor: pointer; }
@@ -67,6 +68,7 @@ html.nx-on .nx .omx .px > .head { padding: 0; font-size: 17px; font-weight: 800;
 .omx .acts.omx-via .btn { min-height: 48px; font-size: 15px; }
 
 /* 可以做的事 */
+.omx-evd { font-size: 15px; color: #e9dfc8; }
 .omx-opts { display: flex; flex-direction: column; gap: 10px; }
 .omx-opts .btn { width: 100%; min-height: 50px; padding: 8px 14px; font-size: 16px; line-height: 1.45; white-space: normal; }
 .omx-give { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px dashed var(--o-line); border-radius: 12px; }
