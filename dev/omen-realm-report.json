@@ -1,0 +1,2152 @@
+{
+ "realm-01": {
+  "ok": true,
+  "th": "heir",
+  "arch": "plague",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.53,
+    "hr": 6.5,
+    "dead": 0.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.395,
+    "hr": 6,
+    "dead": 1.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.445,
+    "hr": 6.5,
+    "dead": 1.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.42,
+    "hr": 6.6,
+    "dead": 2.3,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-02": {
+  "ok": true,
+  "th": "heir",
+  "arch": "cipher",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.61,
+    "hr": 4.8,
+    "dead": 0.8,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.35,
+    "hr": 4.1,
+    "dead": 1.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.555,
+    "hr": 3.9,
+    "dead": 1.4,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.585,
+    "hr": 3.8,
+    "dead": 1.5,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-03": {
+  "ok": true,
+  "th": "heir",
+  "arch": "duel",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 1,
+    "rate": 0.54,
+    "hr": 4.5,
+    "dead": 1.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 2,
+    "rate": 0.445,
+    "hr": 4.1,
+    "dead": 1.9,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.46,
+    "hr": 4.6,
+    "dead": 2.4,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.44,
+    "hr": 4.9,
+    "dead": 2.8,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-04": {
+  "ok": true,
+  "th": "heir",
+  "arch": "moleseal",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.53,
+    "hr": 4.7,
+    "dead": 0.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.58,
+    "hr": 4.6,
+    "dead": 0.4,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": false,
+    "x": 6,
+    "rate": 0.735,
+    "hr": 4.2,
+    "dead": 0.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.39,
+    "hr": 3.5,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-05": {
+  "ok": true,
+  "th": "heir",
+  "arch": "searchrite",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.495,
+    "hr": 4.4,
+    "dead": 0.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.425,
+    "hr": 3.8,
+    "dead": 1.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.55,
+    "hr": 3.8,
+    "dead": 1.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.665,
+    "hr": 3.8,
+    "dead": 1.8,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-06": {
+  "ok": true,
+  "th": "heir",
+  "arch": "relic",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 2,
+    "rate": 0.59,
+    "hr": 3,
+    "dead": 0.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.465,
+    "hr": 2.8,
+    "dead": 1.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.505,
+    "hr": 2.9,
+    "dead": 1.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.52,
+    "hr": 2.9,
+    "dead": 1.6,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-07": {
+  "ok": true,
+  "th": "heir",
+  "arch": "tide",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.505,
+    "hr": 9,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.635,
+    "hr": 7.7,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.65,
+    "hr": 7.8,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": false,
+    "x": 7,
+    "rate": 0.225,
+    "hr": 7.7,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-08": {
+  "ok": true,
+  "th": "heir",
+  "arch": "race",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 3.8,
+    "dead": 0.8,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 3.6,
+    "dead": 1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 3.3,
+    "dead": 1.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 3.2,
+    "dead": 1.6,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-09": {
+  "ok": true,
+  "th": "heir",
+  "arch": "rite",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.475,
+    "hr": 5.5,
+    "dead": 1.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.4,
+    "hr": 4.4,
+    "dead": 1.9,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.465,
+    "hr": 4.4,
+    "dead": 2.4,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.59,
+    "hr": 4.8,
+    "dead": 2.8,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-10": {
+  "ok": true,
+  "th": "beast",
+  "arch": "purge",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.3,
+    "hr": 4.3,
+    "dead": 2.5,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.515,
+    "hr": 4.3,
+    "dead": 2.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.415,
+    "hr": 4.4,
+    "dead": 3.9,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.465,
+    "hr": 4.4,
+    "dead": 4.1,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-11": {
+  "ok": true,
+  "th": "beast",
+  "arch": "slay",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 2,
+    "rate": 0.565,
+    "hr": 3.6,
+    "dead": 1.4,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.445,
+    "hr": 4.5,
+    "dead": 2.4,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 2,
+    "rate": 0.605,
+    "hr": 4.4,
+    "dead": 2.9,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.37,
+    "hr": 5.5,
+    "dead": 4.6,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-12": {
+  "ok": true,
+  "th": "beast",
+  "arch": "hold",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.415,
+    "hr": 3.7,
+    "dead": 1.4,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.55,
+    "hr": 4.3,
+    "dead": 1.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.46,
+    "hr": 4.2,
+    "dead": 2.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.485,
+    "hr": 4.2,
+    "dead": 3.4,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-13": {
+  "ok": true,
+  "th": "beast",
+  "arch": "lastlight",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 2,
+    "rate": 0.53,
+    "hr": 6,
+    "dead": 1.8,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.435,
+    "hr": 5.9,
+    "dead": 3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.655,
+    "hr": 8,
+    "dead": 2.7,
+    "limit": 0.025,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.445,
+    "hr": 8.3,
+    "dead": 4.4,
+    "limit": 0.01,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-14": {
+  "ok": true,
+  "th": "beast",
+  "arch": "sync",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.48,
+    "hr": 6.4,
+    "dead": 1.9,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.345,
+    "hr": 6.4,
+    "dead": 2.9,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.465,
+    "hr": 6.7,
+    "dead": 3.4,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.415,
+    "hr": 6.6,
+    "dead": 4.6,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-15": {
+  "ok": true,
+  "th": "beast",
+  "arch": "smash",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.44,
+    "hr": 3.9,
+    "dead": 1.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.55,
+    "hr": 3.4,
+    "dead": 2.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.5,
+    "hr": 4.1,
+    "dead": 3.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.535,
+    "hr": 3.6,
+    "dead": 3.7,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-16": {
+  "ok": true,
+  "th": "beast",
+  "arch": "mole",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 2,
+    "rate": 0.555,
+    "hr": 7.5,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.405,
+    "hr": 6,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.595,
+    "hr": 6.4,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.44,
+    "hr": 5.6,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-17": {
+  "ok": true,
+  "th": "beast",
+  "arch": "tidehunt",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.495,
+    "hr": 6.1,
+    "dead": 1.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.495,
+    "hr": 5,
+    "dead": 1.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.535,
+    "hr": 4.8,
+    "dead": 2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.49,
+    "hr": 4.6,
+    "dead": 3,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-18": {
+  "ok": true,
+  "th": "pill",
+  "arch": "thief",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 1,
+    "rate": 0.485,
+    "hr": 5.7,
+    "dead": 1.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 2,
+    "rate": 0.53,
+    "hr": 5.6,
+    "dead": 1.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.42,
+    "hr": 5.3,
+    "dead": 2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.465,
+    "hr": 4.7,
+    "dead": 1.9,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-19": {
+  "ok": true,
+  "th": "pill",
+  "arch": "fetch",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.56,
+    "hr": 4.7,
+    "dead": 0.8,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.54,
+    "hr": 4.5,
+    "dead": 1.4,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.435,
+    "hr": 3.9,
+    "dead": 1.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.5,
+    "hr": 3.8,
+    "dead": 1.8,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-20": {
+  "ok": true,
+  "th": "pill",
+  "arch": "ciphercoop",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.63,
+    "hr": 5.3,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.555,
+    "hr": 4.1,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.505,
+    "hr": 4.2,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.4,
+    "hr": 3.4,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-21": {
+  "ok": true,
+  "th": "pill",
+  "arch": "oxy",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.565,
+    "hr": 8.9,
+    "dead": 0.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.595,
+    "hr": 6.8,
+    "dead": 1.5,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.655,
+    "hr": 7,
+    "dead": 1.4,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": false,
+    "x": 2,
+    "rate": 0.86,
+    "hr": 6.4,
+    "dead": 0.9,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-22": {
+  "ok": true,
+  "th": "pill",
+  "arch": "mole2",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.575,
+    "hr": 5.6,
+    "dead": 0.4,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.45,
+    "hr": 4.6,
+    "dead": 0.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.41,
+    "hr": 4.2,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.465,
+    "hr": 4.4,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-23": {
+  "ok": true,
+  "th": "pill",
+  "arch": "race3",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 3.6,
+    "dead": 1.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 3.4,
+    "dead": 1.5,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 3.2,
+    "dead": 1.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 3.2,
+    "dead": 2.1,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-24": {
+  "ok": true,
+  "th": "pill",
+  "arch": "duel",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.625,
+    "hr": 4.6,
+    "dead": 1.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.49,
+    "hr": 4.3,
+    "dead": 1.9,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.49,
+    "hr": 4.3,
+    "dead": 2.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.62,
+    "hr": 4.5,
+    "dead": 2.3,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-25": {
+  "ok": true,
+  "th": "pill",
+  "arch": "ritemon",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 2,
+    "rate": 0.65,
+    "hr": 5,
+    "dead": 1.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 2,
+    "rate": 0.54,
+    "hr": 4.2,
+    "dead": 2.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.655,
+    "hr": 5.1,
+    "dead": 2.9,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.58,
+    "hr": 4.7,
+    "dead": 3.8,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-26": {
+  "ok": true,
+  "th": "sword",
+  "arch": "slay",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 1,
+    "rate": 0.63,
+    "hr": 3.9,
+    "dead": 1.5,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 2,
+    "rate": 0.45,
+    "hr": 5.2,
+    "dead": 2.8,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 2,
+    "rate": 0.56,
+    "hr": 6,
+    "dead": 3.5,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.535,
+    "hr": 7.4,
+    "dead": 4.7,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-27": {
+  "ok": true,
+  "th": "sword",
+  "arch": "ffarelic",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 3.4,
+    "dead": 0.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 3.2,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 3.1,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 3.1,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-28": {
+  "ok": true,
+  "th": "sword",
+  "arch": "relic",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.56,
+    "hr": 4.9,
+    "dead": 0.8,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.42,
+    "hr": 4.6,
+    "dead": 1.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.59,
+    "hr": 4.5,
+    "dead": 1.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.49,
+    "hr": 4.7,
+    "dead": 2.2,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-29": {
+  "ok": true,
+  "th": "sword",
+  "arch": "rollcall",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.305,
+    "hr": 8.3,
+    "dead": 0.4,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.635,
+    "hr": 7.4,
+    "dead": 0.4,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.54,
+    "hr": 6.9,
+    "dead": 0.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.47,
+    "hr": 8,
+    "dead": 1,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-30": {
+  "ok": true,
+  "th": "sword",
+  "arch": "synchunt",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.555,
+    "hr": 4.9,
+    "dead": 0.9,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.545,
+    "hr": 4.1,
+    "dead": 1.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.52,
+    "hr": 4.9,
+    "dead": 2.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.595,
+    "hr": 5,
+    "dead": 2.3,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-31": {
+  "ok": true,
+  "th": "sword",
+  "arch": "haul",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.505,
+    "hr": 3.9,
+    "dead": 1.9,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.595,
+    "hr": 3.9,
+    "dead": 2.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.545,
+    "hr": 4.2,
+    "dead": 3.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": false,
+    "x": 8,
+    "rate": 0.715,
+    "hr": 4.2,
+    "dead": 3.3,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-32": {
+  "ok": true,
+  "th": "sword",
+  "arch": "watchhunt",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 1,
+    "rate": 0.46,
+    "hr": 5.4,
+    "dead": 0.9,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 2,
+    "rate": 0.51,
+    "hr": 4,
+    "dead": 1.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.42,
+    "hr": 3.9,
+    "dead": 1.4,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.555,
+    "hr": 4,
+    "dead": 1.6,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-33": {
+  "ok": true,
+  "th": "sword",
+  "arch": "ritemon",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.375,
+    "hr": 3.5,
+    "dead": 1.4,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.385,
+    "hr": 3.6,
+    "dead": 2.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.485,
+    "hr": 3.3,
+    "dead": 2.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.49,
+    "hr": 3.5,
+    "dead": 3.4,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-34": {
+  "ok": true,
+  "th": "demon",
+  "arch": "plague",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.555,
+    "hr": 5.9,
+    "dead": 0.8,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 2,
+    "rate": 0.535,
+    "hr": 5.1,
+    "dead": 1.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.515,
+    "hr": 5.9,
+    "dead": 2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 2,
+    "rate": 0.545,
+    "hr": 5.2,
+    "dead": 2,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-35": {
+  "ok": true,
+  "th": "demon",
+  "arch": "mole",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.405,
+    "hr": 5.7,
+    "dead": 0.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.49,
+    "hr": 5.7,
+    "dead": 0.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.595,
+    "hr": 5.4,
+    "dead": 0.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.47,
+    "hr": 4.7,
+    "dead": 0.2,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-36": {
+  "ok": true,
+  "th": "demon",
+  "arch": "searchmole",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.49,
+    "hr": 3.4,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.53,
+    "hr": 3.2,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.615,
+    "hr": 3.1,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": false,
+    "x": 8,
+    "rate": 0.71,
+    "hr": 3.1,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-37": {
+  "ok": true,
+  "th": "demon",
+  "arch": "tidehunt",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.495,
+    "hr": 6.6,
+    "dead": 1.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.505,
+    "hr": 6.1,
+    "dead": 1.8,
+    "limit": 0.005,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.555,
+    "hr": 5.4,
+    "dead": 2.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.665,
+    "hr": 5.4,
+    "dead": 2.5,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-38": {
+  "ok": true,
+  "th": "demon",
+  "arch": "watch",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.395,
+    "hr": 7.1,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.55,
+    "hr": 5.4,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.45,
+    "hr": 5.3,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.535,
+    "hr": 4.9,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-39": {
+  "ok": true,
+  "th": "demon",
+  "arch": "rollhunt",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.61,
+    "hr": 5.6,
+    "dead": 1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.585,
+    "hr": 5.2,
+    "dead": 1.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.395,
+    "hr": 6.3,
+    "dead": 2.4,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.555,
+    "hr": 6.1,
+    "dead": 2.6,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-40": {
+  "ok": true,
+  "th": "demon",
+  "arch": "cipher",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.45,
+    "hr": 5.6,
+    "dead": 1.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.555,
+    "hr": 4.6,
+    "dead": 1.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.57,
+    "hr": 4.5,
+    "dead": 2.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.44,
+    "hr": 4.2,
+    "dead": 2.3,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-41": {
+  "ok": true,
+  "th": "demon",
+  "arch": "lastlight",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.455,
+    "hr": 7,
+    "dead": 2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.5,
+    "hr": 6.4,
+    "dead": 2.7,
+    "limit": 0.01,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.41,
+    "hr": 8.2,
+    "dead": 3.6,
+    "limit": 0.015,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.57,
+    "hr": 8.1,
+    "dead": 3.9,
+    "limit": 0.005,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-42": {
+  "ok": true,
+  "th": "demon",
+  "arch": "rite",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.465,
+    "hr": 5.6,
+    "dead": 1.1,
+    "limit": 0.005,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.5,
+    "hr": 4.5,
+    "dead": 1.6,
+    "limit": 0.005,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.6,
+    "hr": 4.1,
+    "dead": 2.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.42,
+    "hr": 5.6,
+    "dead": 3.4,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-43": {
+  "ok": true,
+  "th": "former",
+  "arch": "searchflee",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.425,
+    "hr": 3.4,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.46,
+    "hr": 3.3,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.485,
+    "hr": 3.3,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.54,
+    "hr": 3.3,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-44": {
+  "ok": true,
+  "th": "former",
+  "arch": "rollcall",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 2,
+    "rate": 0.565,
+    "hr": 8.2,
+    "dead": 1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.58,
+    "hr": 7.1,
+    "dead": 2.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.43,
+    "hr": 8.3,
+    "dead": 2.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.555,
+    "hr": 8.4,
+    "dead": 2.8,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-45": {
+  "ok": true,
+  "th": "former",
+  "arch": "tide",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.58,
+    "hr": 6.3,
+    "dead": 1.8,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.475,
+    "hr": 6.1,
+    "dead": 2.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.42,
+    "hr": 5.6,
+    "dead": 3.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.625,
+    "hr": 5.1,
+    "dead": 3.2,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-46": {
+  "ok": true,
+  "th": "former",
+  "arch": "mole2",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.53,
+    "hr": 4.5,
+    "dead": 0.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.575,
+    "hr": 4.5,
+    "dead": 0.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.48,
+    "hr": 4.6,
+    "dead": 0.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.58,
+    "hr": 4.7,
+    "dead": 0.4,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-47": {
+  "ok": true,
+  "th": "former",
+  "arch": "thief",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 0,
+    "rate": 0.495,
+    "hr": 4.8,
+    "dead": 1.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 0,
+    "rate": 0.575,
+    "hr": 4.2,
+    "dead": 1.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 1,
+    "rate": 0.48,
+    "hr": 4.3,
+    "dead": 1.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 2,
+    "rate": 0.545,
+    "hr": 4.4,
+    "dead": 1.8,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-48": {
+  "ok": true,
+  "th": "former",
+  "arch": "race",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 4.3,
+    "dead": 0.5,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 0,
+    "rate": 0.995,
+    "hr": 3.9,
+    "dead": 0.5,
+    "limit": 0.005,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 0,
+    "rate": 0.995,
+    "hr": 3.2,
+    "dead": 0.5,
+    "limit": 0.005,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 2.9,
+    "dead": 0.7,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-49": {
+  "ok": true,
+  "th": "former",
+  "arch": "fetch",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.45,
+    "hr": 5.2,
+    "dead": 0.9,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.465,
+    "hr": 4.5,
+    "dead": 1.5,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.455,
+    "hr": 5.1,
+    "dead": 1.9,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.545,
+    "hr": 4.8,
+    "dead": 2.2,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "realm-50": {
+  "ok": true,
+  "th": "former",
+  "arch": "hold",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.465,
+    "hr": 5.6,
+    "dead": 1.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.475,
+    "hr": 4.7,
+    "dead": 1.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 2,
+    "rate": 0.59,
+    "hr": 4.5,
+    "dead": 2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.43,
+    "hr": 4.2,
+    "dead": 3.1,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ }
+}
