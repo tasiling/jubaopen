@@ -7,6 +7,14 @@ import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 BASE = os.environ.get("BASE", "http://localhost:8800")
 SHOTS = sys.argv[1] if len(sys.argv) > 1 else ""
 fails, errs = [], []
+# 線索的文字：伺服器版的玩家頁沒有案件引擎（MK_PME 只在伺服器上），改用 bun 直接讀 src/mystery/engine.js 算；MK_SRC 可以指定 src 的位置
+def clue_texts(page, cl):
+    if page.evaluate("() => !!window.MK_PME"):
+        return page.evaluate("(d) => Object.fromEntries(d.c.map(c => [c.id, MK_PME.renderClue(c, MK_PME.findPack(d.p, d.v))]))", cl)
+    import subprocess, pathlib
+    src = pathlib.Path(os.environ.get("MK_SRC") or pathlib.Path(__file__).resolve().parent.parent / "src") / "mystery" / "engine.js"
+    r = subprocess.run(["bun", "-e", "const P = require(process.env.PME_JS), d = JSON.parse(require('fs').readFileSync(0, 'utf8')); console.log(JSON.stringify(Object.fromEntries(d.c.map((c) => [c.id, P.renderClue(c, P.findPack(d.p, d.v))]))));"], input=json.dumps(cl), capture_output=True, text=True, env=dict(os.environ, PME_JS=str(src)))
+    return json.loads(r.stdout) if r.returncode == 0 and r.stdout.strip() else {}
 def check(c, label):
     print(("✔ " if c else "✘ ") + label, flush=True)
     if not c: fails.append(label)
@@ -107,7 +115,7 @@ with sync_playwright() as pw:
     # ── 三個人：房主電腦、一支一般手機、一支小手機 ──
     ps, code = setup([DESK, PHONE, SMALL], "hard", train=True); a, b, c = ps; ids = [p[0] for p in R(a, "r.players.map(p => [p.id, p.name])")]; P = dict(zip(ids, ps))
     def leak(label):
-        raw = json.loads(urllib.request.urlopen(BASE + "/rooms/%s/view.json" % code).read().decode()); s = st(a); cl = R(a, "({ c: r.ms.clues, p: r.ms.file.packId, v: r.ms.file.packVersion })"); texts = a.evaluate("(d) => Object.fromEntries(d.c.map(c => [c.id, window.MK_PME ? MK_PME.renderClue(c, MK_PME.findPack(d.p, d.v)) : '']))", cl); bad = []
+        raw = json.loads(urllib.request.urlopen(BASE + "/rooms/%s/view.json" % code).read().decode()); s = st(a); cl = R(a, "({ c: r.ms.clues, p: r.ms.file.packId, v: r.ms.file.packVersion })"); texts = clue_texts(a, cl); bad = []
         for k, v in raw.items():
             v = v if isinstance(v, str) else json.dumps(v, ensure_ascii=False)
             if "culpritId" in v or "predicate" in v or "crimeRoomId" in v: bad.append(k + " 含答案欄位")
