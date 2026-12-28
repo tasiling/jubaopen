@@ -188,14 +188,16 @@
       function miss(why) { e.miss = true; e.car = b.car; e.roof = b.roof; e.text = N + why; return self.shown(room, e); }
       function ask(kind, hint, o, spots) { if (o.length === 1) return o[0].v; if (ctx[kind] != null) return ctx[kind]; ms.ask = { by: pid, act: a, kind: kind, hint: hint, opts: o, spots: spots || null, ctx: ctx }; ms.step = "ask"; self.askTimer(room); return null; }
       if (a === "floor") {
-        b.roof = !b.roof; e.text = N + (b.roof ? "爬上" + this.carName(ms, b.car) + "的車頂。" : "從車頂爬進" + this.carName(ms, b.car) + "。") + this.lawCheck(ms, pid);
+        b.roof = !b.roof; e.text = N + (b.roof ? "爬上" + this.carName(ms, b.car) + "的車頂。" : "從車頂爬進" + this.carName(ms, b.car) + "。"); extra = this.lawCheck(ms, pid); e.text += extra; e.shot = !!extra;
+        e.car = b.car; e.roof = false; // 梯子在車廂裡，畫格固定用車廂內
       } else if (a === "move") {
         opts = []; for (var d = 1; d <= (b.roof ? 3 : 1); d++) [-d, d].forEach(function (x) { var c = b.car + x; if (c >= 0 && c < n) opts.push({ v: String(c), car: c, t: self.spotName(ms, c, b.roof), sub: (x > 0 ? "往前 " : "往後 ") + Math.abs(x) + " 節" }); });
         opts.sort(function (x, y) { return x.car - y.car; });
         var to = ask("to", "你在" + this.spotName(ms, b.car, b.roof) + "。選擇要移動到哪裡。", opts, opts.map(function (o) { return { car: o.car, roof: b.roof }; }));
         if (to == null) return;
         var step = Number(to) - b.car; b.car = Number(to);
-        e.text = N + (b.roof ? "在車頂" + (step > 0 ? "往前" : "往後") + "跑了 " + Math.abs(step) + " 節，到" + this.spotName(ms, b.car, true) + "。" : "走到" + this.carName(ms, b.car) + "。") + this.lawCheck(ms, pid);
+        e.text = N + (b.roof ? "在車頂" + (step > 0 ? "往前" : "往後") + "跑了 " + Math.abs(step) + " 節，到" + this.spotName(ms, b.car, true) + "。" : "走到" + this.carName(ms, b.car) + "。"); e.car = b.car; e.roof = b.roof; // 先記下是在哪一層移動的：撞見警長會被趕上車頂，畫格還是車廂內
+        extra = this.lawCheck(ms, pid); e.text += extra; e.shot = !!extra;
       } else if (a === "rob") {
         var here = this.spot(ms, b.car, b.roof), ks = this.kinds(here);
         if (!ks.length) return miss("想搶奪，但這裡沒有贓物，行動落空。");
@@ -208,6 +210,7 @@
         if (mc == null) return;
         ms.marshal = Number(mc); var hit = this.at(ms, ms.marshal, false);
         hit.forEach(function (p) { ms.B[p].roof = true; self.wound(ms, p, null); });
+        e.car = ms.marshal; e.roof = false; // 警長只在車廂內走動，畫格用他到的那一節
         e.shot = hit.length > 0; e.text = N + "把警長引到" + this.carName(ms, ms.marshal) + "。" + (hit.length ? "車廂內的" + hit.map(function (p) { return self.full(ms, p); }).join("、") + "中了一槍，逃到車頂。" : "");
       } else if (a === "shoot") {
         if (b.bullets <= 0) return miss("的子彈已經用完，行動落空。");
@@ -232,7 +235,7 @@
         if (drop) { var item = this.takeLoot(vb.loot, drop); if (b.who === "swallow" && drop === "purse") { b.loot.push(item); e.text += "拿走了對方的" + HX_LOOT[drop] + "，"; } else { this.spot(ms, vb.car, vb.roof).push(item); e.text += this.full(ms, t) + "掉了" + HX_LOOT[drop] + "，"; } }
         vb.car = Number(pc); e.text += "並把對方打到" + this.spotName(ms, vb.car, vb.roof) + "。" + this.lawCheck(ms, t);
       }
-      e.car = b.car; e.roof = b.roof;
+      if (e.car == null) { e.car = b.car; e.roof = b.roof; }
       this.shown(room, e);
     },
     shown: function (room, e) { var ms = room.ms; ms.ask = null; ms.step = "steal"; this.panel(ms, e); this.say(room, e.text); room.setTimer(HX.show, "p_next"); },
