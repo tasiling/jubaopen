@@ -11,6 +11,7 @@ files = ["rules.js", "omen.js", "omen/parts.js", "omen/bot.js"] + [f"omen/{t}{x}
 js = "\n".join("/* %s */\n%s" % (f, (SRC / f).read_text(encoding="utf-8")) for f in files).replace("</script", "<\\/script").replace("@@OMEN_ART@@", " ".join(t + ":demo" for t in arts))
 font = "data:font/woff2;base64," + base64.b64encode((SRC / "omen/fonts/serif-700.woff2").read_bytes()).decode()
 css = (SRC / "omen/omen.css").read_text(encoding="utf-8").replace("omen/fonts/serif-700.woff2?v=@@OMEN_V@@", font)
+css = re.sub(r"omen/(ui/\w+/[\w-]+\.webp)\?v=@@OMEN_U@@", lambda m: "data:image/webp;base64," + base64.b64encode((SRC / "omen" / m.group(1)).read_bytes()).decode(), css)  # 按鈕、圖塊框、通道、骰子
 # 重畫時只改有變的地方（圖才不會每次都重新淡入）：直接用主程式的那幾個函式
 app = (SRC / "app.js").read_text(encoding="utf-8"); morph = app[app.index("  function mkKey(n)"):app.index("  // ── 把畫面上的 emoji 換成自製圖示 ──")]
 

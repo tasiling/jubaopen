@@ -69,7 +69,7 @@
       var P = g.P[pid], id = tokId(p), t = g.tiles[P.pos], n = skin(g, p).n || "標記";
       if (d.op === "give") { p.got += P.toks[id]; P.toks[id] = 0; _.say(g, _.nm(g, pid) + " 繳交「" + n + "」（" + p.got + "／" + p.need + "）"); return; }
       P.did[p.id + ":pick"] = 1;
-      if (p.stat && _.check(g, pid, p.stat, 0, p.id) < p.tn) { _.say(g, _.nm(g, pid) + " 沒能取得「" + n + "」"); return; }
+      if (p.stat && _.check(g, pid, p.stat, 0, p.id, null, [p.tn]) < p.tn) { _.say(g, _.nm(g, pid) + " 沒能取得「" + n + "」"); return; }
       t.tok[id]--; P.toks[id] = (P.toks[id] || 0) + 1;
       _.emit(g, { t: "part", id: p.id, pid: pid, op: "pick" }); _.say(g, _.nm(g, pid) + " 取得「" + n + "」");
     },
@@ -120,7 +120,7 @@
     act: function (g, p, pid) {
       var P = g.P[pid], s = this.site(p, P.pos), n = skin(g, p).n || this.n;
       P.did[p.id] = 1;
-      if (_.check(g, pid, p.stat, 0, p.id) >= p.tn) {
+      if (_.check(g, pid, p.stat, 0, p.id, null, [p.tn]) >= p.tn) {
         s.n++; if (p.tok) P.toks[p.tok]--;
         _.emit(g, { t: "part", id: p.id, pid: pid, op: "try", ok: true }); _.say(g, _.nm(g, pid) + " 在「" + _.tname(g, s.u) + "」完成一次「" + n + "」（" + s.n + "／" + p.k + "）");
       } else {
@@ -160,7 +160,7 @@
     act: function (g, p, pid) {
       var P = g.P[pid], n = skin(g, p).n || "目標", to = p.priv ? [pid] : null, u = P.pos;
       P.did[p.id] = 1;
-      if (_.check(g, pid, p.stat, 0, p.id, to) < p.tn) { _.say(g, _.nm(g, pid) + " 搜查了「" + _.tname(g, u) + "」，沒有結果"); return; }
+      if (_.check(g, pid, p.stat, 0, p.id, to, [p.tn]) < p.tn) { _.say(g, _.nm(g, pid) + " 搜查了「" + _.tname(g, u) + "」，沒有結果"); return; }
       if (u !== p.at) {
         if (p.priv) { p.known[pid] = p.known[pid] || {}; p.known[pid][u] = 1; _.say(g, "你確認「" + n + "」不在「" + _.tname(g, u) + "」", [pid]); _.say(g, _.nm(g, pid) + " 搜查了「" + _.tname(g, u) + "」"); }
         else { p.pub[u] = 1; _.say(g, _.nm(g, pid) + " 搜查了「" + _.tname(g, u) + "」：「" + n + "」不在這裡"); }
@@ -205,7 +205,7 @@
     },
     act: function (g, p, pid) {
       var P = g.P[pid]; P.did[p.id] = 1;
-      if (p.stat && _.check(g, pid, p.stat, 0, p.id) < p.tn) { _.say(g, _.nm(g, pid) + " 沒能離開"); return; }
+      if (p.stat && _.check(g, pid, p.stat, 0, p.id, null, [p.tn]) < p.tn) { _.say(g, _.nm(g, pid) + " 沒能離開"); return; }
       P.out = true; p.outs.push(pid);
       _.emit(g, { t: "part", id: p.id, pid: pid, op: "leave" }); _.say(g, _.nm(g, pid) + " 從「" + _.tname(g, p.exit) + "」離開了");
       if (_.cur(g) === pid) g.due.end = pid;
@@ -294,7 +294,7 @@
       if (d.op === "accuse") { P.acc = d.t; _.say(g, _.nm(g, pid) + " 指認 " + _.nm(g, d.t)); return; }
       P.did[p.id] = 1;
       var open = g.scn.open, z = g.tiles[P.pos].z;
-      if (_.check(g, pid, p.stat, 0, p.id, open ? null : [pid]) < p.tn) { _.say(g, "破壞失敗，沒有人察覺", [pid]); return; }
+      if (_.check(g, pid, p.stat, 0, p.id, open ? null : [pid], [p.tn]) < p.tn) { _.say(g, "破壞失敗，沒有人察覺", [pid]); return; }
       p.n++;
       _.emit(g, { t: "noise", z: z, n: p.n, need: p.k }); _.say(g, "「" + _.PK(g).zones[z] + "」傳來異響（破壞進度 " + p.n + "／" + p.k + "）");
       // 電腦玩家的推理：異響發生時，獨自待在那一層的人比較可疑
@@ -340,7 +340,7 @@
       combat: function (g, p, W, L, info) {
         if (!L.pid || g.P[L.pid].side !== "H") return;
         var ws = W.pid ? g.P[W.pid].side : g.mons[W.mon].side; if (ws !== "T") return;
-        if (_.check(g, L.pid, "w", 0, p.id) >= p.tn) return;
+        if (_.check(g, L.pid, "w", 0, p.id, null, [p.tn]) >= p.tn) return;
         g.P[L.pid].side = "T"; info.stop.v = true;
         _.emit(g, { t: "turned", pid: L.pid }); _.say(g, _.nm(g, L.pid) + " 沒有撐住，加入了" + _.sideN(g, "T"));
       },
@@ -361,7 +361,7 @@
       _.living(g).forEach(function (id) {
         if (p.hits !== "all" && g.P[id].side !== (p.hits || "H")) return;
         if (p.z && g.tiles[g.P[id].pos].z !== p.z) return;
-        if (_.check(g, id, p.stat, 0, p.id) >= p.tn) return;
+        if (_.check(g, id, p.stat, 0, p.id, null, [p.tn]) >= p.tn) return;
         _.say(g, _.nm(g, id) + " 受到「" + n + "」影響，" + _.KIND_N[p.kind || "phys"] + "傷害 " + (p.dmg || 1) + " 點");
         _.autoDmg(g, id, p.kind || "phys", p.dmg || 1);
       });
@@ -394,7 +394,7 @@
         }
         if (!p.stat) return;
         _.here(g, u).forEach(function (id) {
-          if (!isSide(g, id, p.guard) || _.check(g, id, p.stat, 0, p.id) >= p.tn) return;
+          if (!isSide(g, id, p.guard) || _.check(g, id, p.stat, 0, p.id, null, [p.tn]) >= p.tn) return;
           _.say(g, _.nm(g, id) + " 看守「" + n + "」，受到 " + (p.dmg || 1) + " 點" + _.KIND_N[p.kind || "ment"] + "傷害");
           _.autoDmg(g, id, p.kind || "ment", p.dmg || 1);
         });
@@ -461,7 +461,7 @@
       var z = p.zs[p.at], n = skin(g, p).n || this.n, Z = _.PK(g).zones;
       _.living(g).forEach(function (id) {
         var P = g.P[id]; if (g.tiles[P.pos].z !== z) return;
-        if ((p.hits === "all" || P.side === (p.hits || "H")) && _.check(g, id, p.stat, 0, p.id) < p.tn) {
+        if ((p.hits === "all" || P.side === (p.hits || "H")) && _.check(g, id, p.stat, 0, p.id, null, [p.tn]) < p.tn) {
           _.say(g, _.nm(g, id) + " 被「" + n + "」沖到，受到 " + (p.dmg || 1) + " 點" + _.KIND_N[p.kind || "phys"] + "傷害");
           _.autoDmg(g, id, p.kind || "phys", p.dmg || 1);
         }
@@ -494,7 +494,7 @@
     },
     act: function (g, p, pid, d) {
       var P = g.P[pid], n = skin(g, p).n || this.n; P.did[p.id] = 1;
-      if (_.check(g, pid, p.stat, 0, p.id) < p.tn) { _.say(g, _.nm(g, pid) + (d.op === "reset" ? " 沒能解除" : " 沒能觸動") + "「" + n + "」"); return; }
+      if (_.check(g, pid, p.stat, 0, p.id, null, [p.tn]) < p.tn) { _.say(g, _.nm(g, pid) + (d.op === "reset" ? " 沒能解除" : " 沒能觸動") + "「" + n + "」"); return; }
       this.bump(g, p, d.op === "reset" ? -(p.amt || 1) : 1);
     },
     done: function (g, p) { return p.n >= p.max; },
@@ -524,7 +524,7 @@
     act: function (g, p, pid, d) {
       var P = g.P[pid], n = skin(g, p).n || this.n; P.did[p.id] = 1;
       if (d.op === "light") { p.lit[pid] = p.start; _.emit(g, { t: "part", id: p.id, pid: pid, op: "light" }); _.say(g, _.nm(g, pid) + " 重新點亮「" + n + "」（可以燒 " + p.start + " 輪）"); return; }
-      if (_.check(g, pid, p.stat, 0, p.id) < p.tn) { _.say(g, _.nm(g, pid) + " 沒能吹熄 " + _.nm(g, d.t) + " 的「" + n + "」"); return; }
+      if (_.check(g, pid, p.stat, 0, p.id, null, [p.tn]) < p.tn) { _.say(g, _.nm(g, pid) + " 沒能吹熄 " + _.nm(g, d.t) + " 的「" + n + "」"); return; }
       p.lit[d.t] = 0; _.emit(g, { t: "part", id: p.id, pid: pid, op: "snuff", to: d.t }); _.say(g, _.nm(g, pid) + " 吹熄了 " + _.nm(g, d.t) + " 的「" + n + "」");
     },
     round: function (g, p) {
@@ -575,7 +575,7 @@
       var foe = p.open && g.scn.open && _.here(g, P.pos, id).some(function (o) { return g.P[o].alive && g.P[o].side === "T"; });
       _.emit(g, { t: "part", id: p.id, pid: id, op: "spot" });
       _.say(g, "「" + n + "」照在 " + _.nm(g, id) + " 身上" + (mates ? "，身邊有 " + mates + " 位同伴" : "") + (foe ? "，背叛者也在旁邊" : ""));
-      if (_.check(g, id, p.stat, Math.min(2, mates) - (foe ? 1 : 0), p.id) < p.tn) {
+      if (_.check(g, id, p.stat, Math.min(2, mates) - (foe ? 1 : 0), p.id, null, [p.tn]) < p.tn) {
         _.say(g, _.nm(g, id) + " 沒有撐住，受到 " + (p.dmg || 1) + " 點" + _.KIND_N[p.kind || "ment"] + "傷害"); _.autoDmg(g, id, p.kind || "ment", p.dmg || 1);
       } else if (P.alive) { P.mods.push({ stat: "any", dice: 1, uses: 1 }); _.say(g, _.nm(g, id) + " 撐住了，下一次檢定多擲 1 顆骰子"); }
       this.next(g, p);
@@ -605,7 +605,7 @@
     },
     act: function (g, p, pid, d) {
       var P = g.P[pid], n = skin(g, p).n || this.n; P.did[p.id] = 1;
-      if (_.check(g, pid, p.stat, 0, p.id) < p.tn) { _.say(g, _.nm(g, pid) + (d.op === "dig" ? " 沒能清開「" : " 沒能弄出「") + n + "」"); return; }
+      if (_.check(g, pid, p.stat, 0, p.id, null, [p.tn]) < p.tn) { _.say(g, _.nm(g, pid) + (d.op === "dig" ? " 沒能清開「" : " 沒能弄出「") + n + "」"); return; }
       if (d.op === "dig") { delete p.bur[P.pos]; _.say(g, _.nm(g, pid) + " 清開了「" + _.tname(g, P.pos) + "」的" + n); }
       else { p.bur[P.pos] = 1; _.say(g, _.nm(g, pid) + " 用" + n + "封住了「" + _.tname(g, P.pos) + "」"); }
       _.emit(g, { t: "part", id: p.id, pid: pid, op: d.op, u: P.pos });
@@ -649,7 +649,7 @@
         _.emit(g, { t: "part", id: p.id, pid: pid, op: "trade" }); _.say(g, _.nm(g, pid) + " 交出「" + K.items[d.card].n + "」，在「" + _.tname(g, s.u) + "」換到一次" + qn + "（" + s.n + "／" + q.k + "）"); return;
       }
       var T = g.P[d.t];
-      if (_.check(g, pid, p.stat, 0, p.id) < p.tn) { _.say(g, _.nm(g, pid) + " 沒能拿走 " + _.nm(g, d.t) + " 的物品"); return; }
+      if (_.check(g, pid, p.stat, 0, p.id, null, [p.tn]) < p.tn) { _.say(g, _.nm(g, pid) + " 沒能拿走 " + _.nm(g, d.t) + " 的物品"); return; }
       var c = T.items[_.ri(g, T.items.length)]; T.items.splice(T.items.indexOf(c), 1); P.items.push(c);
       _.emit(g, { t: "part", id: p.id, pid: pid, op: "snatch", to: d.t }); _.say(g, _.nm(g, pid) + " 拿走了 " + _.nm(g, d.t) + " 的「" + K.items[c].n + "」");
     },
@@ -676,7 +676,7 @@
     acts: function (g, p, pid, off) { var P = g.P[pid]; return off || !P.alive || P.did[p.id] || p.fix[pid] ? [] : [{ op: "anchor" }]; },
     act: function (g, p, pid, d) {
       var n = skin(g, p).n || this.n; g.P[pid].did[p.id] = 1;
-      if (_.check(g, pid, p.stat, 0, p.id) < p.tn) { _.say(g, _.nm(g, pid) + " 沒能站穩"); return; }
+      if (_.check(g, pid, p.stat, 0, p.id, null, [p.tn]) < p.tn) { _.say(g, _.nm(g, pid) + " 沒能站穩"); return; }
       p.fix[pid] = 1; _.emit(g, { t: "part", id: p.id, pid: pid, op: "anchor" }); _.say(g, _.nm(g, pid) + " 站穩了，下一次「" + n + "」會留在原地");
     },
     round: function (g, p) {
@@ -749,7 +749,7 @@
         _.say(g, _.nm(g, pid) + " 在鏡頭前作效果，受到 1 點" + _.KIND_N[p.kind || "phys"] + "傷害");
         _.autoDmg(g, pid, p.kind || "phys", 1); this.bump(g, p, p.amt); return;
       }
-      if (_.check(g, pid, p.stat, 0, p.id) < p.tn) { _.say(g, _.nm(g, pid) + " 沒能壓低「" + n + "」"); return; }
+      if (_.check(g, pid, p.stat, 0, p.id, null, [p.tn]) < p.tn) { _.say(g, _.nm(g, pid) + " 沒能壓低「" + n + "」"); return; }
       this.bump(g, p, -p.amt);
     },
     round: function (g, p) { if (p.n > 0) this.bump(g, p, -(p.use || 1)); },
@@ -780,7 +780,7 @@
     },
     act: function (g, p, pid, d) {
       var P = g.P[pid], n = skin(g, p).n || this.n; P.did[p.id] = 1;
-      if (_.check(g, pid, p.stat, 0, p.id) < p.tn) { _.say(g, _.nm(g, pid) + (d.op === "refill" ? " 沒能補充" : " 沒能放掉") + "「" + n + "」"); return; }
+      if (_.check(g, pid, p.stat, 0, p.id, null, [p.tn]) < p.tn) { _.say(g, _.nm(g, pid) + (d.op === "refill" ? " 沒能補充" : " 沒能放掉") + "「" + n + "」"); return; }
       p.pool = d.op === "refill" ? Math.min(p.max, p.pool + p.amt) : Math.max(0, p.pool - p.amt);
       _.emit(g, { t: "part", id: p.id, pid: pid, op: d.op, pool: p.pool });
       _.say(g, _.nm(g, pid) + (d.op === "refill" ? " 補充了" : " 放掉了") + "「" + n + "」（剩 " + p.pool + "）");
@@ -864,7 +864,7 @@
       var P = g.P[pid], n = skin(g, p).n || this.n;
       if (d.op === "read") {
         P.did[p.id + ":read"] = 1;
-        if (_.check(g, pid, "k", 0, p.id) < p.dtn) { _.say(g, _.nm(g, pid) + " 沒能解讀出順序"); return; }
+        if (_.check(g, pid, "k", 0, p.id, null, [p.dtn]) < p.dtn) { _.say(g, _.nm(g, pid) + " 沒能解讀出順序"); return; }
         p.knows[pid] = 1;
         _.emit(g, { t: "secret", id: p.id }, [pid]);
         _.say(g, "你解讀出順序：" + p.order.map(function (i) { return "「" + _.tname(g, p.sites[i].u) + "」"; }).join(" → "), [pid]);
@@ -879,7 +879,7 @@
         _.push(g, pid, [{ dmg: p.kind || "ment", n: p.pen || 1 }]);
         return;
       }
-      if (_.check(g, pid, p.stat, 0, p.id) < p.tn) { _.say(g, _.nm(g, pid) + " 沒能啟動" + n); return; }
+      if (_.check(g, pid, p.stat, 0, p.id, null, [p.tn]) < p.tn) { _.say(g, _.nm(g, pid) + " 沒能啟動" + n); return; }
       p.sites[i].on = true; p.next++;
       _.emit(g, { t: "part", id: p.id, pid: pid, op: "turn", ok: true }); _.say(g, _.nm(g, pid) + " 啟動了「" + _.tname(g, p.sites[i].u) + "」的" + n + "（" + p.next + "／" + p.sites.length + "）");
     },

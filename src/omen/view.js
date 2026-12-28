@@ -72,7 +72,18 @@
     if (c.use) out.push((c.once ? "使用後棄置：" : "每回合限用 1 次：") + c.use.map(function (e) { return fxLine(P, e); }).filter(Boolean).join("、"));
     return out.join("；") || "無特殊效果";
   }
-  function dice(d) { return '<span class="omx-dice">' + d.map(function (n) { return '<i class="d' + n + '">' + n + "</i>"; }).join("") + "</span>"; }
+  // 擲骰：骰子滾進盤子裡停下來，再顯示合計和落在哪一段門檻。id 用事件的流水號，重畫時不會重播
+  // 骰子的圖是 tools/omen_ui 做的連續圖：0 是一個圈、1 和 2 是點
+  function needHtml(need, sum) {
+    if (!need || !need.length) return "";
+    var L = need.slice().sort(function (a, b) { return b - a; }), top = null, out = L.map(function (n) { var t = top == null ? n + " 以上" : n === top - 1 ? "" + n : n + "～" + (top - 1), hit = sum >= n && (top == null || sum < top); top = n; return '<i class="' + (hit ? "hit" : "") + '">' + t + "</i>"; });
+    out.push('<i class="low' + (sum < top ? " hit" : "") + '">' + (top - 1 > 0 ? top - 1 + " 以下" : "0") + "</i>");
+    return '<span class="om-need">' + out.join("") + "</span>";
+  }
+  function tray(key, label, d, sum, need, by) {
+    return '<div class="om-tray" id="omr-' + key + '"><div class="om-trh">' + (by || "") + "<span>" + label + "</span>" + needHtml(need, sum) + '</div><div class="om-trb"><div class="om-dice' + (d.length > 4 ? " many" : "") + '">' +
+      (d.length ? d.map(function (n, i) { return '<i class="om-die v' + n + " " + ((i * 7 + key) % 3 ? "a" : "b") + '" style="--i:' + i + '" role="img" aria-label="' + n + ' 點"></i>'; }).join("") : '<span class="om-nod">沒有骰子可擲</span>') + '</div><p class="om-sum"><small>合計</small><b>' + sum + "</b></p></div></div>";
+  }
 
   // ── 標題列、玩家列 ──
   function top(P) {
@@ -99,20 +110,24 @@
     var L = F.slice(i + 1), m = -1;
     L.forEach(function (f, k) {
       if (f.t === "moved" && !(m >= 0 && L[m].t === "event")) { m = -1; return; } // 自己走到別的地方：回到「所在的地方」。事件把人帶走的不算
+      if (f.t === "roll" && f.why && partBy(P, f.why)) { m = k; return; } // 劇本裡做事的檢定（進行某件事、搜查、離開…）
       if (!MAIN[f.t] || ((f.t === "item" || f.t === "omen") && m >= 0 && L[m].t === "event")) return;
       m = k;
     });
-    return { f: m >= 0 ? L[m] : null, x: m >= 0 ? L.slice(m + 1) : [], pid: m >= 0 && L[m].pid && P.P[L[m].pid] ? L[m].pid : P.actor };
+    // 戰鬥：雙方的擲骰在「誰對上誰」前面，一起拿來畫
+    var pre = m >= 0 && L[m].t === "fight" ? L.slice(0, m).filter(function (f) { return f.t === "roll" && (f.mon || f.why === "atk" || f.why === "def"); }).slice(-2) : [];
+    return { f: m >= 0 ? L[m] : null, pre: pre, x: m >= 0 ? L.slice(m + 1) : [], pid: m >= 0 && L[m].pid && P.P[L[m].pid] ? L[m].pid : P.actor };
   }
   function side2(P, id) { return P.P[id] ? whoCh(P, id) : esc(monName(P, P.mons[id])); }
+  function side1(P, id) { return P.P[id] ? who(P, id) : esc(monName(P, P.mons[id])); }
   // 主要的事後面接著發生的：擲骰、屬性變化、結果文字、得到的東西
   function extras(P, b) {
     var N = PKG(P).stats, h = "", chips = "";
     var of = function (f) { return f.pid && f.pid !== b.pid && P.P[f.pid] ? who(P, f.pid) + " " : ""; };
     var flush = function () { if (chips) h += '<div class="om-chips">' + chips + "</div>"; chips = ""; };
     b.x.forEach(function (f) {
-      if (f.t === "roll") { flush(); h += '<p class="om-roll"><span>' + (f.mon ? esc(monName(P, P.mons[f.mon])) : of(f)) + "擲" + esc(N[f.stat]) + "</span>" + dice(f.dice) + "<b>合計 " + f.sum + "</b></p>"; }
-      else if (f.t === "omenRoll") { flush(); h += '<p class="om-roll"><span>轉折判定</span>' + dice(f.dice) + "<b>合計 " + f.sum + "</b></p><p class=\"om-res" + (f.go ? " bad" : "") + '">' + (f.go ? "達到 " + f.tn + "，轉折發生了。" : "還沒到 " + f.tn + "，暫時沒事。") + "</p>"; }
+      if (f.t === "roll") { flush(); h += tray(f.seq, (f.mon ? esc(monName(P, P.mons[f.mon])) + " " : of(f)) + "擲" + esc(N[f.stat]), f.dice, f.sum, f.need); }
+      else if (f.t === "omenRoll") { flush(); h += tray(f.seq, "轉折判定", f.dice, f.sum, [f.tn]) + '<p class="om-res' + (f.go ? " bad" : "") + '">' + (f.go ? "達到 " + f.tn + "，轉折發生了。" : "還沒到 " + f.tn + "，暫時沒事。") + "</p>"; }
       else if (f.t === "story" && tx(P, f.id)) { flush(); h += "<p>" + ln(tx(P, f.id)) + "</p>"; }
       else if (f.t === "stat" && f.d) chips += '<span class="' + (f.d > 0 ? "up" : "dn") + '">' + of(f) + esc(N[f.stat]) + " " + (f.d > 0 ? "+" : "−") + Math.abs(f.d) + "</span>";
       else if (f.t === "item" || f.t === "omen") chips += '<span class="got">' + cardPic(P, f.id) + of(f) + "取得「" + esc(card(P, f.id).n) + "」</span>";
@@ -130,12 +145,17 @@
     var K = PKG(P), b = beat(P), f = b.f, id = b.pid, p = P.P[id], u = f && f.t === "tile" ? f.u : p.pos, T = P.tiles[u], kind = f ? f.t : "place", tag, title, text = "", inset = "", img = "t-" + T.k;
     if (kind === "event") { img = "e-" + f.id; tag = K.cards.e; title = esc(K.events[f.id].n); text = tx(P, "ev." + f.id); }
     else if (kind === "item" || kind === "omen") { tag = "取得" + (kind === "omen" ? K.cards.o : K.cards.i); title = esc(card(P, f.id).n); inset = cardPic(P, f.id); }
-    else if (kind === "fight") { tag = "戰鬥"; title = side2(P, f.a) + " 對上 " + side2(P, f.b); }
+    else if (kind === "fight") { tag = "戰鬥"; title = side1(P, f.a) + " 對上 " + side1(P, f.b); }
+    else if (kind === "roll") { tag = "檢定"; title = esc(partBy(P, f.why).name); }
     else { tag = (kind === "tile" ? "翻開新的板塊・" : "") + K.zones[T.z]; title = esc(tname(P, u)); text = tx(P, "tile." + T.k); }
     // 只是站在某個地方時，文字先收起來（點圖看介紹），地圖才不會被擠到下面；剛翻開的板塊和事件直接把文字列出來
     var place = kind === "place" && ART[P.pack] && phone(), key = (f ? f.seq : "p" + u + id), body = text && !place ? "<p>" + ln(text) + "</p>" : "";
     if (kind === "item" || kind === "omen") body += '<p class="om-eff">' + esc(cardText(P, f.id)) + "</p>";
-    if (kind === "fight") body += '<p class="om-roll"><span>' + side2(P, f.a) + "</span><b>" + f.am + "</b><span>" + side2(P, f.b) + "</span><b>" + f.bm + "</b></p>";
+    if (kind === "roll") body += tray(f.seq, "擲" + esc(K.stats[f.stat]), f.dice, f.sum, f.need) + (f.need && f.need.length ? '<p class="om-res' + (f.sum >= f.need[0] ? " ok" : "") + '">' + (f.sum >= f.need[0] ? "通過了。" : "沒有通過。") + "</p>" : "");
+    if (kind === "fight") {
+      body += b.pre.length === 2 ? b.pre.map(function (r, i) { return tray(r.seq, side2(P, i ? f.b : f.a) + " 擲" + esc(K.stats.m), r.dice, r.sum, null); }).join("") : '<p class="om-roll"><span>' + side2(P, f.a) + "</span><b>" + f.am + "</b><span>" + side2(P, f.b) + "</span><b>" + f.bm + "</b></p>";
+      body += '<p class="om-res">' + (f.am === f.bm ? "不分勝負。" : side2(P, f.am > f.bm ? f.b : f.a) + " 落敗。") + "</p>";
+    }
     if (f) body += extras(P, b);
     body += decide(P);
     return '<section class="om-stage k-' + kind + '"><' + (place ? 'button type="button" data-a="x.sheet" data-v="tile:' + u + '"' : "div") + ' class="om-pic">' + pic(P.pack, img, inset ? "om-dimg" : "", "omp-" + key) + (inset ? '<span class="om-inset" id="omi-' + key + '">' + inset + "</span>" : "") +
@@ -212,11 +232,20 @@
       var T = c.t, D = K.tiles[T.k], ppl = P.order.filter(function (id) { return P.P[id].pos === T.u && !P.P[id].out; }), mon = Object.keys(P.mons).filter(function (m) { return P.mons[m].pos === T.u; });
       var cls = "omx-t" + (p && p.pos === T.u ? " here" : "") + (c.dir ? " go" : "") + (M[T.u] ? " mk" : "");
       g += '<button type="button" class="' + cls + '" ' + pos + ' data-a="x.' + (c.dir ? "move" : "tile") + '" data-v="' + (c.dir || T.u) + '" data-u="' + T.u + '">' + pic(P.pack, "s-" + T.k, "om-ti") +
-        "NESW".split("").map(function (d) { return T.d.indexOf(d) >= 0 ? '<i class="om-d ' + d + '"></i>' : ""; }).join("") +
-        ((M[T.u] || []).length || T.loot || T.via.length ? '<span class="omx-mk">' + (M[T.u] || []).map(function (m) { return '<em class="' + m.c + '">' + m.t + "</em>"; }).join("") + (T.loot ? '<em class="loot">地上有 ' + T.loot + " 張卡</em>" : "") + (T.via.length ? '<em class="via">通往' + T.via.map(function (v) { return esc(K.zones[P.tiles[v].z]); }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join("、") + "</em>" : "") + "</span>" : "") +
+        ((M[T.u] || []).length || T.loot || T.via.length ? '<span class="omx-mk">' + (M[T.u] || []).map(function (m) { return '<em class="' + m.c + '">' + String(m.t).replace(/\d+／\d+/g, '<span class="om-nb">$&</span>') + "</em>"; }).join("") + (T.loot ? '<em class="loot">地上有 ' + T.loot + " 張卡</em>" : "") + (T.via.length ? '<em class="via">通往' + T.via.map(function (v) { return esc(K.zones[P.tiles[v].z]); }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join("、") + "</em>" : "") + "</span>" : "") +
         '<span class="omx-pp">' + ppl.map(function (id) { return av(P, id, (P.P[id].alive ? "" : "gh") + (id === me() ? " me" : "")); }).join("") +
         mon.map(function (m) { return '<i class="mo' + (P.mons[m].stun ? " st" : "") + '" title="' + esc(monName(P, P.mons[m])) + '">怪</i>'; }).join("") + "</span><b>" + esc(D.n) + "</b></button>";
     }
+    // 通道：兩塊相鄰而且兩邊都有出口，中間接一段地板；還沒翻開的出口畫半段，往外沒入暗處
+    Object.keys(cells).forEach(function (k) {
+      var c = cells[k], x = +k.split(",")[0], y = +k.split(",")[1]; if (!c.t) return;
+      "NESW".split("").forEach(function (d) {
+        if (c.t.d.indexOf(d) < 0) return;
+        var q = cells[(x + DIR[d][0]) + "," + (y + DIR[d][1])], back = { N: "S", S: "N", E: "W", W: "E" }[d], full = q && (!q.t || q.t.d.indexOf(back) >= 0);
+        if ((q && !full) || (q && q.t && (d === "N" || d === "W"))) return; // 對面沒有出口就不通；兩塊都翻開的只畫一次
+        g += '<i class="om-ps ' + d + (full ? "" : " stub") + '" style="grid-column:' + (x - minX + 1) + ";grid-row:" + (y - minY + 1) + '"></i>';
+      });
+    });
     var viaBtns = vias.map(function (v) { return btn("via", "走到「" + esc(tname(P, v)) + "」（" + esc(K.zones[P.tiles[v].z]) + "）", v, ""); }).join("");
     return '<section class="om-map">' + tabs + open + '<div class="omx-map" style="--w:' + w + ";--h:" + hgt + '">' + g + "</div></div></div>" +
       (my && p && here.z === z ? '<p class="omx-tip">' + (Object.keys(moves).length ? "亮起的板塊都能走。寫著「探索」的是還沒翻開的出口。" : P.P[me()].left > 0 ? "這裡沒有可通行的出口。" : "這回合不能再移動了。") + "</p>" : "") + (viaBtns ? '<div class="omx-opts omx-via">' + viaBtns + "</div>" : "") + "</section>";
@@ -449,6 +478,8 @@
     if (!all) { o.push(A(t, "cover"), A(t, "back")); add("z-", Object.keys(K.zones)); add("f-", Object.keys(K.chars)); add("c-", Object.keys(K.chars)); add("s-", Object.keys(K.tiles)); return o; }
     o.push(A(t, "haunt")); add("t-", Object.keys(K.tiles)); add("e-", Object.keys(K.events)); add("i-", Object.keys(K.items)); add("o-", Object.keys(K.omens)); return o;
   }
+  // 按鈕、圖塊框、通道、骰子：一組畫風一套，網址要和 omen.css 裡的一模一樣才不會載兩次
+  function uiPics(t) { var g = GROUP[t] || "modern"; return "btn-pri btn-sec btn-warn frame frame-on frame-go pass-h pass-v tray d0a d0b d1a d1b d2a d2b".split(" ").map(function (n) { return "omen/ui/" + g + "/" + n + ".webp?v=@@OMEN_U@@"; }); }
   var warmed = {}, held = [];
   function warm(t) {
     if (warmed[t] || window.OM_PIC || !ART[t]) return; warmed[t] = 1;
@@ -460,7 +491,7 @@
     cls: "om-on", theme: "#07111f", reset: reset,
     full: function (P) { return !!P && P.kind === "omen"; },
     assetKey: function () { return (window.MK_UI && MK_UI.S() && MK_UI.S().omenTheme) || ""; },
-    assets: function () { OM = window.MK_OMEN; var t = this.assetKey(); return OM && t ? pics(t) : []; },
+    assets: function () { OM = window.MK_OMEN; var t = this.assetKey(); return OM && t ? pics(t).concat(uiPics(t)) : []; },
     intro: function () {
       U = window.MK_UI; OM = window.MK_OMEN;
       var s = S(), I = s.intro || { ready: [] }, LD = I.load || {}, host = s.hostId === s.me, ready = I.ready.indexOf(s.me) >= 0, R = (window.MK_RULES || {}).omen || {}, t = s.omenTheme, K = OM.packs[t] || { name: "", tagline: "" };

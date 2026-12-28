@@ -1,8 +1,8 @@
 """異變奇談的瀏覽器測試：等待室設定、選角色、用畫面上的按鈕打完一整局、各種劇本零件在轉折後的畫面、手機版面量測、保密、截圖。
 先執行：python3 build.py …（同其他 e2e）→ bun test/fakefb.js 8800 /tmp/mk2dist，再 python3 test/e2e_omen.py 截圖資料夾 [分組名稱]
-分組：art 有圖的主題每一張圖都載得到、lobby 等待室設定、full 用按鈕打完一局（電腦玩家的等待時間縮短）、parts 每種劇本零件轉折後的畫面和版面量測、desk 電腦版、pick 選角色（一個真人加電腦、兩個真人）、secret 保密。都不寫就全部跑
+分組：roll 擲骰和通道、art 有圖的主題每一張圖都載得到、lobby 等待室設定、full 用按鈕打完一局（電腦玩家的等待時間縮短）、parts 每種劇本零件轉折後的畫面和版面量測、desk 電腦版、pick 選角色（一個真人加電腦、兩個真人）、secret 保密。都不寫就全部跑
 版面量測（手機 390×844）：左右不能捲、字至少 13px、按鈕至少 44px 高"""
-import os, sys, pathlib
+import re, os, sys, pathlib
 from playwright.sync_api import sync_playwright
 import hall  # 主介面分頁：按設定、遊戲櫃的按鈕前先切過去
 BASE = os.environ.get("BASE", "http://localhost:8800"); OUT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/omen-e2e"); OUT.mkdir(parents=True, exist_ok=True); only = sys.argv[2:]
@@ -78,6 +78,11 @@ with sync_playwright() as pw:
             bad = a.evaluate("([t, L]) => Promise.all(L.map(n => new Promise(ok => { const i = new Image(); i.onload = () => ok(i.naturalWidth > 100 ? null : n); i.onerror = () => ok(n); i.src = 'omen/img/' + t + '/' + n + '.webp'; }))).then(r => r.filter(Boolean))", [d.name, want])
             check(not bad and len(want) > 150, f"{d.name}：{len(want)} 張圖都載得到" + ("" if not bad else " → 缺 " + "、".join(bad[:8])))
             a.context.close()
+        # 按鈕、圖塊框、通道、擲骰盤、骰子：四組畫風各一套，omen.css 用到的每一個檔案都要在
+        css = (pathlib.Path(__file__).resolve().parent.parent / "src/omen/omen.css").read_text(encoding="utf-8"); U = sorted(set(re.findall(r"omen/ui/\w+/[\w-]+\.webp", css)))
+        a = page(); a.goto(BASE + "/"); a.wait_for_selector("#name", timeout=10000)
+        bad = a.evaluate("L => Promise.all(L.map(u => new Promise(ok => { const i = new Image(); i.onload = () => ok(null); i.onerror = () => ok(u); i.src = u; }))).then(r => r.filter(Boolean))", U)
+        check(not bad and len(U) == 60, f"介面素材：四組共 {len(U)} 張都載得到" + ("" if not bad else " → 缺 " + "、".join(bad[:6]))); a.context.close()
 
     if sec("lobby"):
         a = room("tomb", 2)
@@ -208,6 +213,25 @@ with sync_playwright() as pw:
         ida, idb = a.evaluate("MK_UI.S().me"), b.evaluate("MK_UI.S().me")
         check(p["P"][ida]["ch"] == ks[1] and p["P"][idb]["ch"] == ks[0] and len(set(x["ch"] for x in p["P"].values())) == 3, "兩個人都選好之後開局，各自拿到自己選的角色")
         a.context.close(); b.context.close()
+
+    if sec("roll"):
+        # 擲骰、選項、戰鬥、通道：直接在裁判那邊放進事件，看畫面有沒有照著畫
+        for size, tag in (((390, 844), "手機"), ((1440, 900), "電腦")):
+            a = room("school", 3, size=size, dpr=1); start(a); a.click("[data-a='x.seen']")
+            put = lambda js: a.evaluate("""() => window.MK_TEST_ROOM((r, M) => { const g = r.ms.g, me = r.players[0].id, oth = g.order.find(x => x !== me), em = o => { o.seq = ++g.fseq; g.feed.push(o); }; r.clearTimer(); g.turn = g.order.indexOf(me); g.pending = null; em({ t: 'turn', pid: me }); """ + js + """; r.setTimer(600000, 'p_turn'); return 1; })""")
+            put("em({ t: 'event', pid: me, id: 'melody' }); em({ t: 'roll', pid: me, stat: 'k', dice: [2, 0, 1, 2, 1], sum: 6, why: '', need: [5, 2] }); em({ t: 'stat', pid: me, stat: 'k', d: 1 })"); a.wait_for_selector(".om-tray"); a.wait_for_timeout(2200)
+            check(a.evaluate("[...document.querySelectorAll('.om-die')].map(e => e.className.match(/v(\\d)/)[1]).join('')") == "20121" and a.inner_text(".om-sum b") == "6", f"{tag}：骰子的點數和合計照裁判給的畫")
+            check(a.locator(".om-need .hit").inner_text() == "5 以上", f"{tag}：標出這次落在哪一段門檻")
+            check(a.evaluate("[...document.querySelectorAll('.om-die')].every(e => { const s = getComputedStyle(e); return s.backgroundImage.includes('omen/ui/') && s.backgroundPosition.startsWith('100%') && e.getBoundingClientRect().right <= document.querySelector('.om-tray').getBoundingClientRect().right; })"), f"{tag}：骰子停在最後一格、沒有超出盤子")
+            measure(a, tag + " 擲骰"); shot(a, f"roll-{tag}", False)
+            put("em({ t: 'roll', pid: me, stat: 'm', dice: [2, 1], sum: 3, why: 'atk', need: [] }); em({ t: 'roll', pid: oth, stat: 'm', dice: [0], sum: 0, why: 'def', need: [] }); em({ t: 'fight', a: me, b: oth, am: 3, bm: 0 })"); a.wait_for_function("document.querySelectorAll('.om-tray').length === 2"); a.wait_for_timeout(1700)
+            check("落敗" in a.inner_text(".om-stage"), f"{tag}：戰鬥畫出雙方的骰子和誰落敗"); shot(a, f"fight-{tag}", False)
+            # 通道：兩邊都有出口的相鄰板塊中間剛好一條，沒有出口的地方不會有
+            want = a.evaluate("""() => { const P = MK_UI.S().party, D = { E: [1, 0, 'W'], S: [0, 1, 'N'] }, z = P.tiles[P.P[MK_UI.S().me].pos].z, T = Object.values(P.tiles).filter(t => t.z === z); let n = 0;
+                T.forEach(t => Object.keys(D).forEach(d => { const q = T.find(x => x.x === t.x + D[d][0] && x.y === t.y + D[d][1]); if (q && t.d.includes(d) && q.d.includes(D[d][2])) n++; })); return n; }""")
+            got = a.evaluate("[...document.querySelectorAll('.om-ps:not(.stub)')].length - [...document.querySelectorAll('.omx-t.new')].length")
+            check(want > 0 and got == want, f"{tag}：相通的板塊之間都有通道（{want} 條）" + ("" if got == want else f"，畫了 {got} 條"))
+            a.context.close()
 
     if sec("secret"):
         a = room("tomb", 3)

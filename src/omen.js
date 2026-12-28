@@ -154,13 +154,13 @@
     if (g.scn) g.scn.parts.forEach(function (p) { var X = OM.PARTS[p.part]; if (X.speed) n += X.speed(g, p, pid); });
     return Math.max(1, n);
   }
-  // 檢定：擲「屬性 + 加成」顆骰子，回傳總和
-  function check(g, pid, stat, extra, why, to) {
+  // 檢定：擲「屬性 + 加成」顆骰子，回傳總和。need 是各個門檻由高到低（畫面用來標出這次落在哪一段）
+  function check(g, pid, stat, extra, why, to, need) {
     var p = g.P[pid], n = p.st[stat] + (extra || 0) + passive(g, pid, "check", stat);
     p.mods = p.mods.filter(function (m) { if (m.stat === stat || m.stat === "any") { n += m.dice; m.uses--; } return m.uses > 0; });
     n = Math.max(0, Math.min(10, n));
     var d = dice(g, n), total = sum(d);
-    emit(g, { t: "roll", pid: pid, stat: stat, dice: d, sum: total, why: why || "" }, to);
+    emit(g, { t: "roll", pid: pid, stat: stat, dice: d, sum: total, why: why || "", need: need || [] }, to);
     return total;
   }
   function setStat(g, pid, stat, d) {
@@ -221,7 +221,7 @@
     if (e.move) { var dst = tileByKey(g, e.move); if (dst) { p.pos = dst.u; p.seen[dst.k] = 1; emit(g, { t: "moved", pid: pid, u: dst.u }); } }
     if (e.loseItem && p.items.length) { var it = p.items.splice(ri(g, p.items.length), 1)[0]; g.stacks.itemDis.push(it); emit(g, { t: "lost", pid: pid, id: it }); say(g, nm(g, pid) + " 失去了「" + cardDef(g, it).n + "」"); }
     if (e.check) {
-      var r = check(g, pid, e.check.stat, 0, e.check.why), vs = e.check.vs;
+      var vs = e.check.vs, r = check(g, pid, e.check.stat, 0, e.check.why, null, vs.map(function (x) { return x[0]; }).filter(function (x) { return x > 0; }));
       for (var i = 0; i < vs.length; i++) if (r >= vs[i][0]) { push(g, pid, vs[i][1]); break; }
     }
     if (e.choice) g.pending = { t: "choice", pid: pid, opts: e.choice.map(function (c) { return c.t; }), lists: e.choice.map(function (c) { return c.do || []; }) };
