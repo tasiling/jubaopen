@@ -14,6 +14,7 @@ const KEEP = new Set((FLAGS.find((x) => x.startsWith("--keep=")) || "--keep=").s
 const DROP = new Map((FLAGS.find((x) => x.startsWith("--drop=")) || "--drop=").slice(7).split(";").filter(Boolean).map((x) => { const i = x.indexOf("="); return [x.slice(0, i), x.slice(i + 1)]; }));
 // --only=X:a+b：X 的成員（X.prototype.y、X.y）只留網頁真的會呼叫的 a、b，和它們一路用到的；不看其他畫面程式裡剛好同名的屬性
 const ONLY = new Map((FLAGS.find((x) => x.startsWith("--only=")) || "--only=").slice(7).split(";").filter(Boolean).map((x) => { const [o, l] = x.split(":"); return [o, new Set(l.split("+"))]; }));
+const EXACT = new Set(); ONLY.forEach((v, o) => v.forEach((x) => { if (x[0] === "=") { EXACT.add(o); v.delete(x); v.add(x.slice(1)); } })); // --only=X:=a+b：真的只留 a、b。create、apply、view 這種到處都有的名字，會被誤認成有用到，要用這種寫法
 const parse = (s, f) => { try { return acorn.parse(s, { ecmaVersion: 2022, sourceType: "script" }); } catch (e) { throw new Error(f + "：" + e.message); } };
 
 // 一段程式裡「用到的名字」和「用到的屬性名」
@@ -109,7 +110,7 @@ while (changed) {
   for (const u of units) {
     if (u.keep) continue;
     const has = (name) => ((u.local && defL[u.f] && defL[u.f][name]) || defG[name] || []).some((d) => d.keep);
-    if (u.kind === "member" && has(u.owner) && (ONLY.has(u.owner) ? ONLY.get(u.owner).has(u.prop) || tprops.has(u.prop) : props.has(u.prop))) mark(u, "." + u.prop);
+    if (u.kind === "member" && has(u.owner) && (ONLY.has(u.owner) ? ONLY.get(u.owner).has(u.prop) || (!EXACT.has(u.owner) && tprops.has(u.prop)) : props.has(u.prop))) mark(u, "." + u.prop);
     // 其他句子（例如幫某張表補資料的迴圈）：它碰到的東西有留下來，它就留
     else if (u.kind === "stmt" && [...u.use.ids].some(has)) mark(u, "init");
   }

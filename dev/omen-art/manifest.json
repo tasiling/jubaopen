@@ -1,0 +1,3985 @@
+{
+ "school": {
+  "group": "modern",
+  "sheets": [
+   {
+    "file": "school-cover",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "cover"
+    ]
+   },
+   {
+    "file": "school-zone-1",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.u"
+    ]
+   },
+   {
+    "file": "school-zone-2",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.g"
+    ]
+   },
+   {
+    "file": "school-zone-3",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.b"
+    ]
+   },
+   {
+    "file": "school-char-1",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ch.zhou",
+     "ch.gao",
+     "ch.song",
+     "ch.jian"
+    ]
+   },
+   {
+    "file": "school-char-2",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ch.mo",
+     "ch.shen",
+     "ch.kai",
+     "ch.luo"
+    ]
+   },
+   {
+    "file": "school-tile-1",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.gate",
+     "tile.lobby",
+     "tile.stair",
+     "tile.floor2",
+     "tile.under",
+     "tile.guard",
+     "tile.office",
+     "tile.head",
+     "tile.nurse"
+    ]
+   },
+   {
+    "file": "school-tile-2",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.shop",
+     "tile.gym",
+     "tile.pool",
+     "tile.court",
+     "tile.shoes",
+     "tile.bikes",
+     "tile.audit",
+     "tile.cafe",
+     "tile.pond"
+    ]
+   },
+   {
+    "file": "school-tile-3",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.music",
+     "tile.art",
+     "tile.lab",
+     "tile.library",
+     "tile.pcroom",
+     "tile.radio",
+     "tile.toilet",
+     "tile.classa",
+     "tile.landing"
+    ]
+   },
+   {
+    "file": "school-tile-4",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.roof",
+     "tile.avroom",
+     "tile.council",
+     "tile.dead",
+     "tile.staff",
+     "tile.boiler",
+     "tile.storage",
+     "tile.archive",
+     "tile.shelter"
+    ]
+   },
+   {
+    "file": "school-tile-5",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.oldwing",
+     "tile.specimen",
+     "tile.equip",
+     "tile.power",
+     "tile.oldhall",
+     "tile.pump",
+     "tile.sealed",
+     "tile.passage"
+    ]
+   },
+   {
+    "file": "school-event-1",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.melody",
+     "ev.keys",
+     "ev.hum",
+     "ev.thirteen",
+     "ev.loop",
+     "ev.footsteps"
+    ]
+   },
+   {
+    "file": "school-event-2",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.late",
+     "ev.fog",
+     "ev.knock",
+     "ev.moved",
+     "ev.jar",
+     "ev.chart"
+    ]
+   },
+   {
+    "file": "school-event-3",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.onair",
+     "ev.request",
+     "ev.static",
+     "ev.pose",
+     "ev.pedestal",
+     "ev.wish"
+    ]
+   },
+   {
+    "file": "school-event-4",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.roster",
+     "ev.desk",
+     "ev.letter",
+     "ev.blackout",
+     "ev.vending",
+     "ev.lost"
+    ]
+   },
+   {
+    "file": "school-event-5",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ev.window",
+     "ev.phone",
+     "back",
+     "haunt"
+    ]
+   },
+   {
+    "file": "school-item-1",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "item.dumbbell",
+     "item.bat",
+     "item.sneakers",
+     "item.bike",
+     "item.dict",
+     "item.charm",
+     "item.pads",
+     "item.broom",
+     "item.flash"
+    ]
+   },
+   {
+    "file": "school-item-2",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "item.cocoa",
+     "item.firstaid",
+     "item.drink",
+     "item.notebook",
+     "item.coffee",
+     "omen.string",
+     "omen.score",
+     "omen.plate",
+     "omen.chalk"
+    ]
+   },
+   {
+    "file": "school-item-3",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "omen.shard",
+     "omen.photo",
+     "omen.arm",
+     "omen.tape",
+     "omen.mic",
+     "omen.book",
+     "omen.watch",
+     "omen.page",
+     "cardback"
+    ]
+   }
+  ]
+ },
+ "onsen": {
+  "group": "modern",
+  "sheets": [
+   {
+    "file": "onsen-cover",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "cover"
+    ]
+   },
+   {
+    "file": "onsen-zone-1",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.u"
+    ]
+   },
+   {
+    "file": "onsen-zone-2",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.g"
+    ]
+   },
+   {
+    "file": "onsen-zone-3",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.o"
+    ]
+   },
+   {
+    "file": "onsen-char-1",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ch.cheng",
+     "ch.jian",
+     "ch.li",
+     "ch.qiu"
+    ]
+   },
+   {
+    "file": "onsen-char-2",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ch.bai",
+     "ch.mo",
+     "ch.an",
+     "ch.wen"
+    ]
+   },
+   {
+    "file": "onsen-tile-1",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.entry",
+     "tile.lobby",
+     "tile.stairs",
+     "tile.hall2",
+     "tile.walk",
+     "tile.desk",
+     "tile.office",
+     "tile.banquet",
+     "tile.kitchen"
+    ]
+   },
+   {
+    "file": "onsen-tile-2",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.dining",
+     "tile.staff",
+     "tile.store",
+     "tile.boiler",
+     "tile.laundry",
+     "tile.game",
+     "tile.gift",
+     "tile.breaker",
+     "tile.owner"
+    ]
+   },
+   {
+    "file": "onsen-tile-3",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.pine",
+     "tile.bamboo",
+     "tile.plum",
+     "tile.crane",
+     "tile.corner",
+     "tile.mist",
+     "tile.terrace",
+     "tile.linen",
+     "tile.study"
+    ]
+   },
+   {
+    "file": "onsen-tile-4",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.tea",
+     "tile.vacant",
+     "tile.escape",
+     "tile.noname",
+     "tile.openair",
+     "tile.bath",
+     "tile.source",
+     "tile.foot",
+     "tile.garden"
+    ]
+   },
+   {
+    "file": "onsen-tile-5",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.grove",
+     "tile.shrine",
+     "tile.steps",
+     "tile.bridge",
+     "tile.parking",
+     "tile.shed",
+     "tile.pond",
+     "tile.torii",
+     "tile.service"
+    ]
+   },
+   {
+    "file": "onsen-event-1",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.slippers",
+     "ev.tray",
+     "ev.cough",
+     "ev.checkin",
+     "ev.color",
+     "ev.hot"
+    ]
+   },
+   {
+    "file": "onsen-event-2",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.steam",
+     "ev.soak",
+     "ev.apron",
+     "ev.memo",
+     "ev.bellcall",
+     "ev.photo"
+    ]
+   },
+   {
+    "file": "onsen-event-3",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.gust",
+     "ev.leak",
+     "ev.outage",
+     "ev.slide",
+     "ev.offering",
+     "ev.rope"
+    ]
+   },
+   {
+    "file": "onsen-event-4",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.fox",
+     "ev.lanterns",
+     "ev.count",
+     "ev.samehall",
+     "ev.doorplate",
+     "ev.knocking"
+    ]
+   },
+   {
+    "file": "onsen-event-5",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ev.massage",
+     "ev.lostkey",
+     "back",
+     "haunt"
+    ]
+   },
+   {
+    "file": "onsen-item-1",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "item.pole",
+     "item.hatchet",
+     "item.boots",
+     "item.map",
+     "item.guide",
+     "item.omamori",
+     "item.coat",
+     "item.broom",
+     "item.lamp"
+    ]
+   },
+   {
+    "file": "onsen-item-2",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "item.milk",
+     "item.egg",
+     "item.patch",
+     "item.novel",
+     "item.sake",
+     "omen.key",
+     "omen.yukata",
+     "omen.register",
+     "omen.flower"
+    ]
+   },
+   {
+    "file": "onsen-item-3",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "omen.stone",
+     "omen.hairpin",
+     "omen.ledger",
+     "omen.radio",
+     "omen.ofuda",
+     "omen.bell",
+     "omen.plate",
+     "omen.plan",
+     "cardback"
+    ]
+   }
+  ]
+ },
+ "park": {
+  "group": "modern",
+  "sheets": [
+   {
+    "file": "park-cover",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "cover"
+    ]
+   },
+   {
+    "file": "park-zone-1",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.r"
+    ]
+   },
+   {
+    "file": "park-zone-2",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.g"
+    ]
+   },
+   {
+    "file": "park-zone-3",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.b"
+    ]
+   },
+   {
+    "file": "park-char-1",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ch.yue",
+     "ch.ke",
+     "ch.han",
+     "ch.lei"
+    ]
+   },
+   {
+    "file": "park-char-2",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ch.pei",
+     "ch.che",
+     "ch.jin",
+     "ch.lu"
+    ]
+   },
+   {
+    "file": "park-tile-1",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.gate",
+     "tile.plaza",
+     "tile.fountain",
+     "tile.rides",
+     "tile.tunnel",
+     "tile.ticket",
+     "tile.shop",
+     "tile.food",
+     "tile.stage"
+    ]
+   },
+   {
+    "file": "park-tile-2",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.booths",
+     "tile.photo",
+     "tile.info",
+     "tile.lost",
+     "tile.clock",
+     "tile.rest",
+     "tile.float",
+     "tile.lockers",
+     "tile.clinic"
+    ]
+   },
+   {
+    "file": "park-tile-3",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.wheel",
+     "tile.carousel",
+     "tile.coaster",
+     "tile.haunted",
+     "tile.mirror",
+     "tile.cups",
+     "tile.pirate",
+     "tile.train",
+     "tile.bumper"
+    ]
+   },
+   {
+    "file": "park-tile-4",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.tower",
+     "tile.queue",
+     "tile.control",
+     "tile.tent",
+     "tile.swan",
+     "tile.costume",
+     "tile.workshop",
+     "tile.generator",
+     "tile.office"
+    ]
+   },
+   {
+    "file": "park-tile-5",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.vault",
+     "tile.cctv",
+     "tile.props",
+     "tile.canteen",
+     "tile.under",
+     "tile.files",
+     "tile.drain",
+     "tile.back"
+    ]
+   },
+   {
+    "file": "park-event-1",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.turning",
+     "ev.lever",
+     "ev.lights",
+     "ev.rail",
+     "ev.wave",
+     "ev.suit"
+    ]
+   },
+   {
+    "file": "park-event-2",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.balloon",
+     "ev.parade",
+     "ev.welcome",
+     "ev.actor",
+     "ev.exitsign",
+     "ev.hand"
+    ]
+   },
+   {
+    "file": "park-event-3",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.tune",
+     "ev.horse",
+     "ev.ride",
+     "ev.lullaby",
+     "ev.notice",
+     "ev.turnstile"
+    ]
+   },
+   {
+    "file": "park-event-4",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.shoe",
+     "ev.recording",
+     "ev.survey",
+     "ev.contract",
+     "ev.cash",
+     "ev.fuel"
+    ]
+   },
+   {
+    "file": "park-event-5",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ev.bench",
+     "ev.dropped",
+     "back",
+     "haunt"
+    ]
+   },
+   {
+    "file": "park-item-1",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "item.wrench",
+     "item.pipe",
+     "item.skates",
+     "item.guide",
+     "item.manual",
+     "item.coin",
+     "item.helmet",
+     "item.pole",
+     "item.light"
+    ]
+   },
+   {
+    "file": "park-item-2",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "item.candy",
+     "item.hotdog",
+     "item.energy",
+     "item.puzzle",
+     "item.soda",
+     "omen.plate",
+     "omen.ctrlkey",
+     "omen.head",
+     "omen.glove"
+    ]
+   },
+   {
+    "file": "park-item-3",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "omen.badge",
+     "omen.mask",
+     "omen.musicbox",
+     "omen.rein",
+     "omen.paper",
+     "omen.stub",
+     "omen.deed",
+     "omen.seal",
+     "cardback"
+    ]
+   }
+  ]
+ },
+ "deep": {
+  "group": "modern",
+  "sheets": [
+   {
+    "file": "deep-cover",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "cover"
+    ]
+   },
+   {
+    "file": "deep-zone-1",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.u"
+    ]
+   },
+   {
+    "file": "deep-zone-2",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.m"
+    ]
+   },
+   {
+    "file": "deep-zone-3",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.d"
+    ]
+   },
+   {
+    "file": "deep-char-1",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ch.gu",
+     "ch.tuo",
+     "ch.xue",
+     "ch.pang"
+    ]
+   },
+   {
+    "file": "deep-char-2",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ch.ye",
+     "ch.su",
+     "ch.he",
+     "ch.ling"
+    ]
+   },
+   {
+    "file": "deep-tile-1",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.dock",
+     "tile.hub",
+     "tile.shaft",
+     "tile.upper",
+     "tile.lower",
+     "tile.airlock",
+     "tile.suits",
+     "tile.mess",
+     "tile.med"
+    ]
+   },
+   {
+    "file": "deep-tile-2",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.comms",
+     "tile.passage",
+     "tile.hydro",
+     "tile.cargo",
+     "tile.window",
+     "tile.water",
+     "tile.charge",
+     "tile.bulkhead",
+     "tile.subbay"
+    ]
+   },
+   {
+    "file": "deep-tile-3",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.command",
+     "tile.server",
+     "tile.captain",
+     "tile.bunks",
+     "tile.lounge",
+     "tile.records",
+     "tile.dome",
+     "tile.life",
+     "tile.duct"
+    ]
+   },
+   {
+    "file": "deep-tile-4",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.gym",
+     "tile.pods",
+     "tile.meeting",
+     "tile.wetlab",
+     "tile.tank",
+     "tile.drill",
+     "tile.reactor",
+     "tile.pump",
+     "tile.freezer"
+    ]
+   },
+   {
+    "file": "deep-tile-5",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.shop",
+     "tile.ballast",
+     "tile.sonar",
+     "tile.analysis",
+     "tile.moonpool",
+     "tile.pipes",
+     "tile.crawl"
+    ]
+   },
+   {
+    "file": "deep-event-1",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.pulse",
+     "ev.voice",
+     "ev.reply",
+     "ev.lightsout",
+     "ev.drip",
+     "ev.alarm"
+    ]
+   },
+   {
+    "file": "deep-event-2",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.hatch",
+     "ev.thinair",
+     "ev.glow",
+     "ev.empty",
+     "ev.touch",
+     "ev.slime"
+    ]
+   },
+   {
+    "file": "deep-event-3",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.greeting",
+     "ev.lockout",
+     "ev.camera",
+     "ev.offer",
+     "ev.meal",
+     "ev.log"
+    ]
+   },
+   {
+    "file": "deep-event-4",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.bunk",
+     "ev.video",
+     "ev.memo",
+     "ev.crate",
+     "ev.clause",
+     "ev.bonus"
+    ]
+   },
+   {
+    "file": "deep-event-5",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ev.coffee",
+     "ev.snag",
+     "back",
+     "haunt"
+    ]
+   },
+   {
+    "file": "deep-item-1",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "item.cutter",
+     "item.spanner",
+     "item.magboots",
+     "item.tablet",
+     "item.handbook",
+     "item.charm",
+     "item.hardsuit",
+     "item.extinguisher",
+     "item.headlamp"
+    ]
+   },
+   {
+    "file": "deep-item-2",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "item.chocolate",
+     "item.ration",
+     "item.caffeine",
+     "item.datapad",
+     "item.oxygen",
+     "omen.rec",
+     "omen.crystal",
+     "omen.gauge",
+     "omen.sealgun"
+    ]
+   },
+   {
+    "file": "deep-item-3",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "omen.vial",
+     "omen.dart",
+     "omen.card",
+     "omen.chip",
+     "omen.roster",
+     "omen.letter",
+     "omen.order",
+     "omen.lock",
+     "cardback"
+    ]
+   }
+  ]
+ },
+ "museum": {
+  "group": "modern",
+  "sheets": [
+   {
+    "file": "museum-cover",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "cover"
+    ]
+   },
+   {
+    "file": "museum-zone-1",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.g"
+    ]
+   },
+   {
+    "file": "museum-zone-2",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.e"
+    ]
+   },
+   {
+    "file": "museum-zone-3",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.b"
+    ]
+   },
+   {
+    "file": "museum-char-1",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ch.zhou",
+     "ch.cheng",
+     "ch.he",
+     "ch.ding"
+    ]
+   },
+   {
+    "file": "museum-char-2",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ch.ruan",
+     "ch.qiao",
+     "ch.lan",
+     "ch.shao"
+    ]
+   },
+   {
+    "file": "museum-tile-1",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.entrance",
+     "tile.lobby",
+     "tile.stairs",
+     "tile.hall2",
+     "tile.basement",
+     "tile.ticket",
+     "tile.store",
+     "tile.cafe",
+     "tile.cloak"
+    ]
+   },
+   {
+    "file": "museum-tile-2",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.info",
+     "tile.atrium",
+     "tile.auditorium",
+     "tile.kids",
+     "tile.special",
+     "tile.sculpture",
+     "tile.staffway",
+     "tile.guardpost",
+     "tile.staffroom"
+    ]
+   },
+   {
+    "file": "museum-tile-3",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.portraits",
+     "tile.landscape",
+     "tile.armory",
+     "tile.ceramics",
+     "tile.clocks",
+     "tile.textile",
+     "tile.ancient",
+     "tile.jewels",
+     "tile.modern"
+    ]
+   },
+   {
+    "file": "museum-tile-4",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.miniature",
+     "tile.balcony",
+     "tile.rotunda",
+     "tile.storage",
+     "tile.dock",
+     "tile.lab",
+     "tile.security",
+     "tile.archive",
+     "tile.mech"
+    ]
+   },
+   {
+    "file": "museum-tile-5",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.frames",
+     "tile.armorcare",
+     "tile.vault",
+     "tile.lift",
+     "tile.photo",
+     "tile.woodshop",
+     "tile.pipes"
+    ]
+   },
+   {
+    "file": "museum-event-1",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.vacant",
+     "ev.eyes",
+     "ev.swapped",
+     "ev.chair",
+     "ev.footsteps",
+     "ev.rack"
+    ]
+   },
+   {
+    "file": "museum-event-2",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.visor",
+     "ev.emptystand",
+     "ev.chime",
+     "ev.nine",
+     "ev.rewind",
+     "ev.dejavu"
+    ]
+   },
+   {
+    "file": "museum-event-3",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.knocking",
+     "ev.sliding",
+     "ev.label",
+     "ev.lid",
+     "ev.narrate",
+     "ev.turnleft"
+    ]
+   },
+   {
+    "file": "museum-event-4",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.track13",
+     "ev.breathing",
+     "ev.laser",
+     "ev.blindspot",
+     "ev.shutter",
+     "ev.slipnote"
+    ]
+   },
+   {
+    "file": "museum-event-5",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ev.vending",
+     "ev.zipper",
+     "back",
+     "haunt"
+    ]
+   },
+   {
+    "file": "museum-item-1",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "item.gloves",
+     "item.baton",
+     "item.shoecovers",
+     "item.floorplan",
+     "item.catalogue",
+     "item.earplugs",
+     "item.padding",
+     "item.tripod",
+     "item.phonelight"
+    ]
+   },
+   {
+    "file": "museum-item-2",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "item.cocoa",
+     "item.bar",
+     "item.energy",
+     "item.audioguide",
+     "item.espresso",
+     "omen.frame",
+     "omen.ring",
+     "omen.gauntlet",
+     "omen.sword"
+    ]
+   },
+   {
+    "file": "museum-item-3",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "omen.watch",
+     "omen.windkey",
+     "omen.mask",
+     "omen.list",
+     "omen.device",
+     "omen.tape",
+     "omen.cutter",
+     "omen.spray",
+     "cardback"
+    ]
+   }
+  ]
+ },
+ "studio": {
+  "group": "modern",
+  "sheets": [
+   {
+    "file": "studio-cover",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "cover"
+    ]
+   },
+   {
+    "file": "studio-zone-1",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.s"
+    ]
+   },
+   {
+    "file": "studio-zone-2",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.b"
+    ]
+   },
+   {
+    "file": "studio-zone-3",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.o"
+    ]
+   },
+   {
+    "file": "studio-char-1",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ch.gao",
+     "ch.tian",
+     "ch.wei",
+     "ch.bao"
+    ]
+   },
+   {
+    "file": "studio-char-2",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ch.ke",
+     "ch.ma",
+     "ch.tang",
+     "ch.qi"
+    ]
+   },
+   {
+    "file": "studio-tile-1",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.gate",
+     "tile.stage",
+     "tile.aisle",
+     "tile.backhall",
+     "tile.outgate",
+     "tile.hostdesk",
+     "tile.audience",
+     "tile.votewall",
+     "tile.confess"
+    ]
+   },
+   {
+    "file": "studio-tile-2",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.quizset",
+     "tile.kitchenset",
+     "tile.prizestage",
+     "tile.wheel",
+     "tile.greenscreen",
+     "tile.dormset",
+     "tile.sponsorbooth",
+     "tile.lightrig",
+     "tile.elimdoor"
+    ]
+   },
+   {
+    "file": "studio-tile-3",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.control",
+     "tile.writers",
+     "tile.makeup",
+     "tile.props",
+     "tile.wardrobe",
+     "tile.catering",
+     "tile.editing",
+     "tile.producer",
+     "tile.cables"
+    ]
+   },
+   {
+    "file": "studio-tile-4",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.lounge",
+     "tile.voteserver",
+     "tile.legal",
+     "tile.mud",
+     "tile.obstacle",
+     "tile.jungle",
+     "tile.wavepool",
+     "tile.tower",
+     "tile.campfire"
+    ]
+   },
+   {
+    "file": "studio-tile-5",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.tent",
+     "tile.sandpit",
+     "tile.dronepad",
+     "tile.icebucket",
+     "tile.strawmaze",
+     "tile.van",
+     "tile.podium"
+    ]
+   },
+   {
+    "file": "studio-event-1",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.rewrite",
+     "ev.newline",
+     "ev.undercover",
+     "ev.retake",
+     "ev.sip",
+     "ev.billboard"
+    ]
+   },
+   {
+    "file": "studio-event-2",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.collab",
+     "ev.tasting",
+     "ev.smile",
+     "ev.nocut",
+     "ev.ambush",
+     "ev.threetwoone"
+    ]
+   },
+   {
+    "file": "studio-event-3",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.poll",
+     "ev.trending",
+     "ev.boo",
+     "ev.fangift",
+     "ev.foamgun",
+     "ev.trapdoor"
+    ]
+   },
+   {
+    "file": "studio-event-4",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.giantball",
+     "ev.confetti",
+     "ev.opencase",
+     "ev.fineprint",
+     "ev.rumor",
+     "ev.envelope"
+    ]
+   },
+   {
+    "file": "studio-event-5",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ev.breather",
+     "ev.micpack",
+     "back",
+     "haunt"
+    ]
+   },
+   {
+    "file": "studio-item-1",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "item.dumbbell",
+     "item.mallet",
+     "item.sneakers",
+     "item.rundown",
+     "item.cuecard",
+     "item.earpiece",
+     "item.foam",
+     "item.selfie",
+     "item.ringlight"
+    ]
+   },
+   {
+    "file": "studio-item-2",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "item.drink",
+     "item.lunchbox",
+     "item.mint",
+     "item.cheatsheet",
+     "item.triple",
+     "omen.draft",
+     "omen.redpen",
+     "omen.cheque",
+     "omen.jacket"
+    ]
+   },
+   {
+    "file": "studio-item-3",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "omen.handcard",
+     "omen.sparemic",
+     "omen.clicker",
+     "omen.fansign",
+     "omen.remote",
+     "omen.keyring",
+     "omen.prizekey",
+     "omen.trophy",
+     "cardback"
+    ]
+   }
+  ]
+ },
+ "tomb": {
+  "group": "east",
+  "sheets": [
+   {
+    "file": "tomb-cover",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "cover"
+    ]
+   },
+   {
+    "file": "tomb-zone-1",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.up"
+    ]
+   },
+   {
+    "file": "tomb-zone-2",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.mid"
+    ]
+   },
+   {
+    "file": "tomb-zone-3",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.down"
+    ]
+   },
+   {
+    "file": "tomb-char-1",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ch.shen",
+     "ch.man",
+     "ch.lu",
+     "ch.qian"
+    ]
+   },
+   {
+    "file": "tomb-char-2",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ch.nie",
+     "ch.tang",
+     "ch.lin",
+     "ch.han"
+    ]
+   },
+   {
+    "file": "tomb-tile-1",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.entry",
+     "tile.ante",
+     "tile.fork",
+     "tile.upland",
+     "tile.downland",
+     "tile.mural",
+     "tile.eear",
+     "tile.wear",
+     "tile.pit"
+    ]
+   },
+   {
+    "file": "tomb-tile-2",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.army",
+     "tile.cart",
+     "tile.trap",
+     "tile.gate",
+     "tile.sand",
+     "tile.lamp",
+     "tile.drain",
+     "tile.stele",
+     "tile.store"
+    ]
+   },
+   {
+    "file": "tomb-tile-3",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.well",
+     "tile.sink",
+     "tile.hall",
+     "tile.path",
+     "tile.tower",
+     "tile.altar",
+     "tile.pav",
+     "tile.grove",
+     "tile.gap"
+    ]
+   },
+   {
+    "file": "tomb-tile-4",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.wing",
+     "tile.main",
+     "tile.coffin",
+     "tile.mercury",
+     "tile.slips",
+     "tile.dome",
+     "tile.mirror",
+     "tile.vessel",
+     "tile.jade"
+    ]
+   },
+   {
+    "file": "tomb-tile-5",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.river",
+     "tile.timber",
+     "tile.block",
+     "tile.tunnel",
+     "tile.rear",
+     "tile.vault"
+    ]
+   },
+   {
+    "file": "tomb-event-1",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.whisper",
+     "ev.shadow",
+     "ev.cold",
+     "ev.dream",
+     "ev.chime",
+     "ev.arrows"
+    ]
+   },
+   {
+    "file": "tomb-event-2",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.floor",
+     "ev.statue",
+     "ev.lock",
+     "ev.eyes",
+     "ev.gold",
+     "ev.note"
+    ]
+   },
+   {
+    "file": "tomb-event-3",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.missing",
+     "ev.stash",
+     "ev.epitaph",
+     "ev.camp",
+     "ev.route",
+     "ev.erased"
+    ]
+   },
+   {
+    "file": "tomb-event-4",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.diary",
+     "ev.dust",
+     "ev.crack",
+     "ev.seep",
+     "ev.thin",
+     "ev.blocked"
+    ]
+   },
+   {
+    "file": "tomb-event-5",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ev.rest",
+     "ev.echo",
+     "back",
+     "haunt"
+    ]
+   },
+   {
+    "file": "tomb-item-1",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "item.spade",
+     "item.crowbar",
+     "item.rope",
+     "item.compass",
+     "item.rubbing",
+     "item.mask",
+     "item.vest",
+     "item.dagger",
+     "item.torch"
+    ]
+   },
+   {
+    "file": "tomb-item-2",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "item.incense",
+     "item.salve",
+     "item.splint",
+     "item.notes",
+     "item.liquor",
+     "omen.beast",
+     "omen.tally",
+     "omen.cicada",
+     "omen.glass"
+    ]
+   },
+   {
+    "file": "tomb-item-3",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "omen.bell",
+     "omen.slip",
+     "omen.signet",
+     "omen.shell",
+     "omen.everlamp",
+     "omen.waterox",
+     "omen.disk",
+     "omen.goldknife",
+     "cardback"
+    ]
+   }
+  ]
+ },
+ "inn": {
+  "group": "east",
+  "sheets": [
+   {
+    "file": "inn-cover",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "cover"
+    ]
+   },
+   {
+    "file": "inn-zone-1",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.f"
+    ]
+   },
+   {
+    "file": "inn-zone-2",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.u"
+    ]
+   },
+   {
+    "file": "inn-zone-3",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.b"
+    ]
+   },
+   {
+    "file": "inn-char-1",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ch.shen",
+     "ch.lu",
+     "ch.bai",
+     "ch.gu"
+    ]
+   },
+   {
+    "file": "inn-char-2",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ch.luo",
+     "ch.liu",
+     "ch.han",
+     "ch.jia"
+    ]
+   },
+   {
+    "file": "inn-tile-1",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.gate",
+     "tile.hall",
+     "tile.stairs",
+     "tile.gallery",
+     "tile.yard",
+     "tile.counter",
+     "tile.kitchen",
+     "tile.teahouse",
+     "tile.stable"
+    ]
+   },
+   {
+    "file": "inn-tile-2",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.woodshed",
+     "tile.sidehall",
+     "tile.shrine",
+     "tile.porch",
+     "tile.storeroom",
+     "tile.account",
+     "tile.sidegate",
+     "tile.hearth",
+     "tile.apothecary"
+    ]
+   },
+   {
+    "file": "inn-tile-3",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.tian1",
+     "tile.tian2",
+     "tile.di1",
+     "tile.dorm",
+     "tile.keeperroom",
+     "tile.balcony",
+     "tile.attic",
+     "tile.study",
+     "tile.watch"
+    ]
+   },
+   {
+    "file": "inn-tile-4",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.servants",
+     "tile.linen",
+     "tile.lampstore",
+     "tile.well",
+     "tile.cellar",
+     "tile.icehouse",
+     "tile.cart",
+     "tile.backdoor",
+     "tile.tack"
+    ]
+   },
+   {
+    "file": "inn-tile-5",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.bathhouse",
+     "tile.garden",
+     "tile.oldshrine",
+     "tile.toolshed",
+     "tile.wall",
+     "tile.guesthouse",
+     "tile.tunnel"
+    ]
+   },
+   {
+    "file": "inn-event-1",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.drift",
+     "ev.gust",
+     "ev.ice",
+     "ev.brazier",
+     "ev.abacus",
+     "ev.deal"
+    ]
+   },
+   {
+    "file": "inn-event-2",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.register",
+     "ev.stare",
+     "ev.boxsound",
+     "ev.chain",
+     "ev.missing",
+     "ev.peel"
+    ]
+   },
+   {
+    "file": "inn-event-3",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.knock",
+     "ev.tray",
+     "ev.shadow",
+     "ev.note",
+     "ev.hoof",
+     "ev.shot"
+    ]
+   },
+   {
+    "file": "inn-event-4",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.climber",
+     "ev.torches",
+     "ev.green",
+     "ev.blackout",
+     "ev.extra",
+     "ev.dying"
+    ]
+   },
+   {
+    "file": "inn-event-5",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ev.stew",
+     "ev.trip",
+     "back",
+     "haunt"
+    ]
+   },
+   {
+    "file": "inn-item-1",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "item.crowbar",
+     "item.axe",
+     "item.boots",
+     "item.sketch",
+     "item.gazette",
+     "item.amulet",
+     "item.coat",
+     "item.staff",
+     "item.handlamp"
+    ]
+   },
+   {
+    "file": "inn-item-2",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "item.liquor",
+     "item.bun",
+     "item.tea",
+     "item.storybook",
+     "item.pill",
+     "omen.bell",
+     "omen.tally",
+     "omen.ledger",
+     "omen.keys"
+    ]
+   },
+   {
+    "file": "inn-item-3",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "omen.strip",
+     "omen.flag",
+     "omen.plate",
+     "omen.comb",
+     "omen.arrow",
+     "omen.whistle",
+     "omen.wick",
+     "omen.oiljar",
+     "cardback"
+    ]
+   }
+  ]
+ },
+ "temple": {
+  "group": "east",
+  "sheets": [
+   {
+    "file": "temple-cover",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "cover"
+    ]
+   },
+   {
+    "file": "temple-zone-1",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.c"
+    ]
+   },
+   {
+    "file": "temple-zone-2",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.r"
+    ]
+   },
+   {
+    "file": "temple-zone-3",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.m"
+    ]
+   },
+   {
+    "file": "temple-char-1",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ch.wen",
+     "ch.qin",
+     "ch.heng",
+     "ch.du"
+    ]
+   },
+   {
+    "file": "temple-char-2",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ch.song",
+     "ch.ye",
+     "ch.meng",
+     "ch.huo"
+    ]
+   },
+   {
+    "file": "temple-tile-1",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.gate",
+     "tile.heaven",
+     "tile.main",
+     "tile.cloister",
+     "tile.steps",
+     "tile.belltower",
+     "tile.drumtower",
+     "tile.guanyin",
+     "tile.arhat"
+    ]
+   },
+   {
+    "file": "temple-tile-2",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.muralhall",
+     "tile.censer",
+     "tile.sidehall",
+     "tile.pond",
+     "tile.merit",
+     "tile.guestroom",
+     "tile.medicine",
+     "tile.screen",
+     "tile.flagpole"
+    ]
+   },
+   {
+    "file": "temple-tile-3",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.library",
+     "tile.copyroom",
+     "tile.abbot",
+     "tile.cells",
+     "tile.zen",
+     "tile.refectory",
+     "tile.galley",
+     "tile.discipline",
+     "tile.relicstore"
+    ]
+   },
+   {
+    "file": "temple-tile-4",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.paintroom",
+     "tile.blockstore",
+     "tile.mezz",
+     "tile.pagoda",
+     "tile.vault",
+     "tile.stupas",
+     "tile.well",
+     "tile.grotto",
+     "tile.cliffpaint"
+    ]
+   },
+   {
+    "file": "temple-tile-5",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.bamboo",
+     "tile.spring",
+     "tile.hut",
+     "tile.bridge",
+     "tile.garden",
+     "tile.pavilion",
+     "tile.plank"
+    ]
+   },
+   {
+    "file": "temple-event-1",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.midnight",
+     "ev.swing",
+     "ev.onemore",
+     "ev.drum",
+     "ev.turned",
+     "ev.altar"
+    ]
+   },
+   {
+    "file": "temple-event-2",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.recount",
+     "ev.offering",
+     "ev.pages",
+     "ev.ink",
+     "ev.chant",
+     "ev.casket"
+    ]
+   },
+   {
+    "file": "temple-event-3",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.silent",
+     "ev.palm",
+     "ev.porridge",
+     "ev.sitting",
+     "ev.tremor",
+     "ev.rattle"
+    ]
+   },
+   {
+    "file": "temple-event-4",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.crack",
+     "ev.updraft",
+     "ev.gaze",
+     "ev.gone",
+     "ev.reach",
+     "ev.wet"
+    ]
+   },
+   {
+    "file": "temple-event-5",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ev.tea",
+     "ev.sleeve",
+     "back",
+     "haunt"
+    ]
+   },
+   {
+    "file": "temple-item-1",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "item.chisel",
+     "item.blade",
+     "item.sandals",
+     "item.guide",
+     "item.notes",
+     "item.beads",
+     "item.robe",
+     "item.rod",
+     "item.tinder"
+    ]
+   },
+   {
+    "file": "temple-item-2",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "item.ginger",
+     "item.mantou",
+     "item.water",
+     "item.verse",
+     "item.wakeful",
+     "omen.striker",
+     "omen.hourstick",
+     "omen.lotus",
+     "omen.eye"
+    ]
+   },
+   {
+    "file": "temple-item-3",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "omen.page",
+     "omen.key",
+     "omen.bowl",
+     "omen.plaque",
+     "omen.nail",
+     "omen.chain",
+     "omen.pigment",
+     "omen.hairpin",
+     "cardback"
+    ]
+   }
+  ]
+ },
+ "realm": {
+  "group": "east",
+  "sheets": [
+   {
+    "file": "realm-cover",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "cover"
+    ]
+   },
+   {
+    "file": "realm-zone-1",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.v"
+    ]
+   },
+   {
+    "file": "realm-zone-2",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.c"
+    ]
+   },
+   {
+    "file": "realm-zone-3",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.s"
+    ]
+   },
+   {
+    "file": "realm-char-1",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ch.lu",
+     "ch.su",
+     "ch.shi",
+     "ch.yan"
+    ]
+   },
+   {
+    "file": "realm-char-2",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ch.bai",
+     "ch.yin",
+     "ch.mu",
+     "ch.wei"
+    ]
+   },
+   {
+    "file": "realm-tile-1",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.portal",
+     "tile.arrive",
+     "tile.path",
+     "tile.court",
+     "tile.ladder",
+     "tile.herbfield",
+     "tile.spring",
+     "tile.stonegrove",
+     "tile.camp"
+    ]
+   },
+   {
+    "file": "realm-tile-2",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.namewall",
+     "tile.den",
+     "tile.lake",
+     "tile.logbridge",
+     "tile.tradeground",
+     "tile.swordcliff",
+     "tile.mistwood",
+     "tile.beastaltar",
+     "tile.wardenhut"
+    ]
+   },
+   {
+    "file": "realm-tile-3",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.alchemy",
+     "tile.firepit",
+     "tile.transmit",
+     "tile.study",
+     "tile.quiet",
+     "tile.armory",
+     "tile.beastlock",
+     "tile.herbroom",
+     "tile.dorms"
+    ]
+   },
+   {
+    "file": "realm-tile-4",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.arrayroom",
+     "tile.treasury",
+     "tile.mirrorroom",
+     "tile.swordmound",
+     "tile.swordpool",
+     "tile.tribulation",
+     "tile.ascend",
+     "tile.isle",
+     "tile.cranecliff"
+    ]
+   },
+   {
+    "file": "realm-tile-5",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.starstage",
+     "tile.chainbridge",
+     "tile.seat",
+     "tile.cloudferry",
+     "tile.pillterrace",
+     "tile.beaststele",
+     "tile.teleport"
+    ]
+   },
+   {
+    "file": "realm-event-1",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.voice",
+     "ev.exam",
+     "ev.portrait",
+     "ev.terms",
+     "ev.roar",
+     "ev.sealstone"
+    ]
+   },
+   {
+    "file": "realm-event-2",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.stalked",
+     "ev.loosechain",
+     "ev.fume",
+     "ev.stray",
+     "ev.overheat",
+     "ev.aroma"
+    ]
+   },
+   {
+    "file": "realm-event-3",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.hum",
+     "ev.flying",
+     "ev.marks",
+     "ev.stuck",
+     "ev.reflection",
+     "ev.bargain"
+    ]
+   },
+   {
+    "file": "realm-event-4",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.regret",
+     "ev.double",
+     "ev.names",
+     "ev.embers",
+     "ev.figure",
+     "ev.bundle"
+    ]
+   },
+   {
+    "file": "realm-event-5",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ev.vein",
+     "ev.pouch",
+     "back",
+     "haunt"
+    ]
+   },
+   {
+    "file": "realm-item-1",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "item.hammer",
+     "item.shortsword",
+     "item.cloudboots",
+     "item.chart",
+     "item.jottings",
+     "item.pendant",
+     "item.vest",
+     "item.bindrope",
+     "item.lightcharm"
+    ]
+   },
+   {
+    "file": "realm-item-2",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "item.calmpill",
+     "item.bonepill",
+     "item.swiftcharm",
+     "item.insighttea",
+     "item.bloodpill",
+     "omen.slip",
+     "omen.token",
+     "omen.scale",
+     "omen.link"
+    ]
+   },
+   {
+    "file": "realm-item-3",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "omen.vial",
+     "omen.recipe",
+     "omen.broken",
+     "omen.tassel",
+     "omen.heartmirror",
+     "omen.wisp",
+     "omen.badge",
+     "omen.bracer",
+     "cardback"
+    ]
+   }
+  ]
+ },
+ "abbey": {
+  "group": "west",
+  "sheets": [
+   {
+    "file": "abbey-cover",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "cover"
+    ]
+   },
+   {
+    "file": "abbey-zone-1",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.g"
+    ]
+   },
+   {
+    "file": "abbey-zone-2",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.u"
+    ]
+   },
+   {
+    "file": "abbey-zone-3",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.d"
+    ]
+   },
+   {
+    "file": "abbey-char-1",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ch.wen",
+     "ch.ge",
+     "ch.lu",
+     "ch.su"
+    ]
+   },
+   {
+    "file": "abbey-char-2",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ch.yan",
+     "ch.bai",
+     "ch.qi",
+     "ch.luo"
+    ]
+   },
+   {
+    "file": "abbey-tile-1",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.gate",
+     "tile.cloister",
+     "tile.nightstair",
+     "tile.dormhall",
+     "tile.undercroft",
+     "tile.nave",
+     "tile.choirstalls",
+     "tile.sacristy",
+     "tile.sidechapel"
+    ]
+   },
+   {
+    "file": "abbey-tile-2",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.chapter",
+     "tile.refectory",
+     "tile.garth",
+     "tile.wellyard",
+     "tile.herb",
+     "tile.guesthouse",
+     "tile.porter",
+     "tile.parlour",
+     "tile.scriptorium"
+    ]
+   },
+   {
+    "file": "abbey-tile-3",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.library",
+     "tile.bindery",
+     "tile.abbotroom",
+     "tile.abbotstudy",
+     "tile.dorm",
+     "tile.novices",
+     "tile.belfry",
+     "tile.gallery",
+     "tile.infirmary"
+    ]
+   },
+   {
+    "file": "abbey-tile-4",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.treasury",
+     "tile.cellroom",
+     "tile.crypt",
+     "tile.winecellar",
+     "tile.cistern",
+     "tile.sealedwell",
+     "tile.drain",
+     "tile.archive",
+     "tile.trialroom"
+    ]
+   },
+   {
+    "file": "abbey-tile-5",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.reliquary",
+     "tile.palimpsest",
+     "tile.storeroom",
+     "tile.abbotpassage",
+     "tile.vigilcell",
+     "tile.hoist",
+     "tile.chantvault"
+    ]
+   },
+   {
+    "file": "abbey-event-1",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.scraped",
+     "ev.wetink",
+     "ev.marginalia",
+     "ev.openbook",
+     "ev.emptycase",
+     "ev.heavylid"
+    ]
+   },
+   {
+    "file": "abbey-event-2",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.candlesout",
+     "ev.offering",
+     "ev.knockback",
+     "ev.tray",
+     "ev.summons",
+     "ev.windowshape"
+    ]
+   },
+   {
+    "file": "abbey-event-3",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.nightchant",
+     "ev.bellrope",
+     "ev.extravoice",
+     "ev.procession",
+     "ev.wetsteps",
+     "ev.rope"
+    ]
+   },
+   {
+    "file": "abbey-event-4",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.risingwater",
+     "ev.bucket",
+     "ev.yourname",
+     "ev.questioning",
+     "ev.lockeddoor",
+     "ev.sealedletter"
+    ]
+   },
+   {
+    "file": "abbey-event-5",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ev.hearth",
+     "ev.tornbag",
+     "back",
+     "haunt"
+    ]
+   },
+   {
+    "file": "abbey-item-1",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "item.prybar",
+     "item.cudgel",
+     "item.softshoes",
+     "item.plan",
+     "item.lexicon",
+     "item.beads",
+     "item.cloak",
+     "item.candlestick",
+     "item.lantern"
+    ]
+   },
+   {
+    "file": "abbey-item-2",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "item.mead",
+     "item.bread",
+     "item.minttea",
+     "item.leaflet",
+     "item.tonic",
+     "omen.vellum",
+     "omen.clasp",
+     "omen.casket",
+     "omen.signet"
+    ]
+   },
+   {
+    "file": "abbey-item-3",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "omen.abbotseal",
+     "omen.abbotkey",
+     "omen.hymnal",
+     "omen.clapper",
+     "omen.wellbell",
+     "omen.caplock",
+     "omen.roster",
+     "omen.tongs",
+     "cardback"
+    ]
+   }
+  ]
+ },
+ "circus": {
+  "group": "west",
+  "sheets": [
+   {
+    "file": "circus-cover",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "cover"
+    ]
+   },
+   {
+    "file": "circus-zone-1",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.g"
+    ]
+   },
+   {
+    "file": "circus-zone-2",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.b"
+    ]
+   },
+   {
+    "file": "circus-zone-3",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.s"
+    ]
+   },
+   {
+    "file": "circus-char-1",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ch.lin",
+     "ch.he",
+     "ch.tao",
+     "ch.shi"
+    ]
+   },
+   {
+    "file": "circus-char-2",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ch.jiang",
+     "ch.mo",
+     "ch.cheng",
+     "ch.yu"
+    ]
+   },
+   {
+    "file": "circus-tile-1",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.entrance",
+     "tile.yard",
+     "tile.boardwalk",
+     "tile.ring",
+     "tile.barnhall",
+     "tile.ticketbooth",
+     "tile.posterwall",
+     "tile.bosswagon",
+     "tile.office"
+    ]
+   },
+   {
+    "file": "circus-tile-2",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.cookhouse",
+     "tile.bunkwagon",
+     "tile.puppetwagon",
+     "tile.mirrormaze",
+     "tile.funhouse",
+     "tile.fortune",
+     "tile.campfire",
+     "tile.wardrobe",
+     "tile.backstage"
+    ]
+   },
+   {
+    "file": "circus-tile-3",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.bandstand",
+     "tile.stands",
+     "tile.highwire",
+     "tile.trapeze",
+     "tile.boxseat",
+     "tile.dressing",
+     "tile.proproom",
+     "tile.cannon",
+     "tile.tunnel"
+    ]
+   },
+   {
+    "file": "circus-tile-4",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.sideshow",
+     "tile.cages",
+     "tile.emptycage",
+     "tile.feedroom",
+     "tile.trainring",
+     "tile.puppetstore",
+     "tile.workshop",
+     "tile.paintshop",
+     "tile.mirrorstore"
+    ]
+   },
+   {
+    "file": "circus-tile-5",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.safe",
+     "tile.ledgerroom",
+     "tile.oldposters",
+     "tile.stable",
+     "tile.hayloft",
+     "tile.icepath",
+     "tile.ramp"
+    ]
+   },
+   {
+    "file": "circus-event-1",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.extraact",
+     "ev.applause",
+     "ev.wire",
+     "ev.litup",
+     "ev.whistled",
+     "ev.contract"
+    ]
+   },
+   {
+    "file": "circus-event-2",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.maskontable",
+     "ev.headcount",
+     "ev.latemirror",
+     "ev.wrongexit",
+     "ev.onemore",
+     "ev.handprint"
+    ]
+   },
+   {
+    "file": "circus-event-3",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.opencage",
+     "ev.growl",
+     "ev.tautchain",
+     "ev.warmfeed",
+     "ev.strings",
+     "ev.turnhead"
+    ]
+   },
+   {
+    "file": "circus-event-4",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.likeness",
+     "ev.trunk",
+     "ev.lastticket",
+     "ev.queue",
+     "ev.usher",
+     "ev.change"
+    ]
+   },
+   {
+    "file": "circus-event-5",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ev.stew",
+     "ev.pocket",
+     "back",
+     "haunt"
+    ]
+   },
+   {
+    "file": "circus-item-1",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "item.wrench",
+     "item.stake",
+     "item.chalk",
+     "item.campmap",
+     "item.programme",
+     "item.luckycoin",
+     "item.coat",
+     "item.whip",
+     "item.oillamp"
+    ]
+   },
+   {
+    "file": "circus-item-2",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "item.cocoa",
+     "item.corn",
+     "item.liniment",
+     "item.clipping",
+     "item.spirits",
+     "omen.cable",
+     "omen.costume",
+     "omen.whistle",
+     "omen.bossmask"
+    ]
+   },
+   {
+    "file": "circus-item-3",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "omen.lens",
+     "omen.handmirror",
+     "omen.collar",
+     "omen.tamerchair",
+     "omen.marionette",
+     "omen.crossbar",
+     "omen.blankticket",
+     "omen.punch",
+     "cardback"
+    ]
+   }
+  ]
+ },
+ "caravan": {
+  "group": "west",
+  "sheets": [
+   {
+    "file": "caravan-cover",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "cover"
+    ]
+   },
+   {
+    "file": "caravan-zone-1",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.g"
+    ]
+   },
+   {
+    "file": "caravan-zone-2",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.u"
+    ]
+   },
+   {
+    "file": "caravan-zone-3",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.d"
+    ]
+   },
+   {
+    "file": "caravan-char-1",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ch.sa",
+     "ch.na",
+     "ch.ha",
+     "ch.li"
+    ]
+   },
+   {
+    "file": "caravan-char-2",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ch.zu",
+     "ch.ya",
+     "ch.ka",
+     "ch.fa"
+    ]
+   },
+   {
+    "file": "caravan-tile-1",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.gate",
+     "tile.court",
+     "tile.stairwell",
+     "tile.corridor",
+     "tile.cellarhall",
+     "tile.camelyard",
+     "tile.gatehouse",
+     "tile.wellhead",
+     "tile.trough"
+    ]
+   },
+   {
+    "file": "caravan-tile-2",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.loading",
+     "tile.warehouse",
+     "tile.teahouse",
+     "tile.kitchen",
+     "tile.bazaar",
+     "tile.scales",
+     "tile.smithy",
+     "tile.sandgate",
+     "tile.rooftop"
+    ]
+   },
+   {
+    "file": "caravan-tile-3",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.lookout",
+     "tile.signal",
+     "tile.dovecote",
+     "tile.parapet",
+     "tile.guideroom",
+     "tile.maproom",
+     "tile.starroof",
+     "tile.merchantroom",
+     "tile.dorm"
+    ]
+   },
+   {
+    "file": "caravan-tile-4",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.prayer",
+     "tile.strongroom",
+     "tile.cistern",
+     "tile.qanat",
+     "tile.drywell",
+     "tile.coldstore",
+     "tile.vault",
+     "tile.unclaimed",
+     "tile.spice"
+    ]
+   },
+   {
+    "file": "caravan-tile-5",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.oldroute",
+     "tile.guidecache",
+     "tile.pawn",
+     "tile.bellroom",
+     "tile.lamps",
+     "tile.hay",
+     "tile.hoist"
+    ]
+   },
+   {
+    "file": "caravan-event-1",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.farbell",
+     "ev.extracamel",
+     "ev.knocking",
+     "ev.sandwall",
+     "ev.lowwater",
+     "ev.notwater"
+    ]
+   },
+   {
+    "file": "caravan-event-2",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.wetmud",
+     "ev.ration",
+     "ev.shifted",
+     "ev.nolabel",
+     "ev.boxsound",
+     "ev.brokenseal"
+    ]
+   },
+   {
+    "file": "caravan-event-3",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.wallmarks",
+     "ev.oneway",
+     "ev.spinning",
+     "ev.guidenote",
+     "ev.farcity",
+     "ev.citylights"
+    ]
+   },
+   {
+    "file": "caravan-event-4",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.heat",
+     "ev.waving",
+     "ev.cooked",
+     "ev.quarrel",
+     "ev.collector",
+     "ev.pledge"
+    ]
+   },
+   {
+    "file": "caravan-event-5",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ev.hottea",
+     "ev.saddlebag",
+     "back",
+     "haunt"
+    ]
+   },
+   {
+    "file": "caravan-item-1",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "item.shovel",
+     "item.scimitar",
+     "item.softboots",
+     "item.routemap",
+     "item.ledger",
+     "item.amulet",
+     "item.headcloth",
+     "item.goad",
+     "item.oillamp"
+    ]
+   },
+   {
+    "file": "caravan-item-2",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "item.minttea",
+     "item.dates",
+     "item.camelmilk",
+     "item.starchart",
+     "item.datewine",
+     "omen.mutebell",
+     "omen.reins",
+     "omen.dryskin",
+     "omen.wellrope"
+    ]
+   },
+   {
+    "file": "caravan-item-3",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "omen.manifest",
+     "omen.hook",
+     "omen.compass",
+     "omen.halfmap",
+     "omen.spyglass",
+     "omen.potsherd",
+     "omen.iou",
+     "omen.clipped",
+     "cardback"
+    ]
+   }
+  ]
+ },
+ "yokai": {
+  "group": "fancy",
+  "sheets": [
+   {
+    "file": "yokai-cover",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "cover"
+    ]
+   },
+   {
+    "file": "yokai-zone-1",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.a"
+    ]
+   },
+   {
+    "file": "yokai-zone-2",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.b"
+    ]
+   },
+   {
+    "file": "yokai-zone-3",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.c"
+    ]
+   },
+   {
+    "file": "yokai-char-1",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ch.xu",
+     "ch.ke",
+     "ch.an",
+     "ch.ji"
+    ]
+   },
+   {
+    "file": "yokai-char-2",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ch.du",
+     "ch.bo",
+     "ch.rong",
+     "ch.hao"
+    ]
+   },
+   {
+    "file": "yokai-tile-1",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.arch",
+     "tile.mainst",
+     "tile.crossing",
+     "tile.plaza",
+     "tile.riverside",
+     "tile.lanternstall",
+     "tile.lanternrow",
+     "tile.maskstall",
+     "tile.mirrorstall"
+    ]
+   },
+   {
+    "file": "yokai-tile-2",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.ringtoss",
+     "tile.goldfish",
+     "tile.shooting",
+     "tile.candy",
+     "tile.noodle",
+     "tile.tollbooth",
+     "tile.changer",
+     "tile.crowd",
+     "tile.banquet"
+    ]
+   },
+   {
+    "file": "yokai-tile-3",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.kitchen",
+     "tile.wine",
+     "tile.stage",
+     "tile.sedan",
+     "tile.bridalroom",
+     "tile.drums",
+     "tile.shrine",
+     "tile.incense",
+     "tile.tallpole"
+    ]
+   },
+   {
+    "file": "yokai-tile-4",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.backstage",
+     "tile.guesttable",
+     "tile.lanternmaker",
+     "tile.floating",
+     "tile.maskmaker",
+     "tile.maskstore",
+     "tile.prizes",
+     "tile.rigged",
+     "tile.pantry"
+    ]
+   },
+   {
+    "file": "yokai-tile-5",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.invites",
+     "tile.foxden",
+     "tile.ferry",
+     "tile.moneyhouse",
+     "tile.teahut",
+     "tile.carts",
+     "tile.shortcut"
+    ]
+   },
+   {
+    "file": "yokai-event-1",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.followlamp",
+     "ev.lampname",
+     "ev.blowout",
+     "ev.lampkid",
+     "ev.tryon",
+     "ev.mimic"
+    ]
+   },
+   {
+    "file": "yokai-event-2",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.truemirror",
+     "ev.stuckmask",
+     "ev.sample",
+     "ev.toast",
+     "ev.menu",
+     "ev.hotpot"
+    ]
+   },
+   {
+    "file": "yokai-event-3",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.missring",
+     "ev.liveprize",
+     "ev.marbles",
+     "ev.wager",
+     "ev.sunshower",
+     "ev.procession"
+    ]
+   },
+   {
+    "file": "yokai-event-4",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.veil",
+     "ev.sweets",
+     "ev.bill",
+     "ev.leafchange",
+     "ev.collector",
+     "ev.haggle"
+    ]
+   },
+   {
+    "file": "yokai-event-5",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ev.corn",
+     "ev.zipper",
+     "back",
+     "haunt"
+    ]
+   },
+   {
+    "file": "yokai-item-1",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "item.gloves",
+     "item.mallet",
+     "item.sneakers",
+     "item.stallmap",
+     "item.glyphs",
+     "item.charm",
+     "item.jacket",
+     "item.tongs",
+     "item.torch"
+    ]
+   },
+   {
+    "file": "yokai-item-2",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "item.bubbletea",
+     "item.sausage",
+     "item.soda",
+     "item.cheatsheet",
+     "item.tonic",
+     "omen.everlamp",
+     "omen.namepaper",
+     "omen.foxmask",
+     "omen.maskcord"
+    ]
+   },
+   {
+    "file": "yokai-item-3",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "omen.invitation",
+     "omen.chopsticks",
+     "omen.hoop",
+     "omen.voucher",
+     "omen.suona",
+     "omen.silkball",
+     "omen.coin",
+     "omen.receipt",
+     "cardback"
+    ]
+   }
+  ]
+ },
+ "giant": {
+  "group": "fancy",
+  "sheets": [
+   {
+    "file": "giant-cover",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "cover"
+    ]
+   },
+   {
+    "file": "giant-zone-1",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.a"
+    ]
+   },
+   {
+    "file": "giant-zone-2",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.b"
+    ]
+   },
+   {
+    "file": "giant-zone-3",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.c"
+    ]
+   },
+   {
+    "file": "giant-char-1",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ch.mi",
+     "ch.tang",
+     "ch.da",
+     "ch.fei"
+    ]
+   },
+   {
+    "file": "giant-char-2",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ch.nuan",
+     "ch.shu",
+     "ch.lei",
+     "ch.qiu"
+    ]
+   },
+   {
+    "file": "giant-tile-1",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.hole",
+     "tile.tablecloth",
+     "tile.napkinbridge",
+     "tile.counter",
+     "tile.floor",
+     "tile.sugarbowl",
+     "tile.candydish",
+     "tile.teapot",
+     "tile.jamjar"
+    ]
+   },
+   {
+    "file": "giant-tile-2",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.honeypot",
+     "tile.cuckoo",
+     "tile.calendar",
+     "tile.sunspot",
+     "tile.cushion",
+     "tile.breadbasket",
+     "tile.butterdish",
+     "tile.vase",
+     "tile.stove"
+    ]
+   },
+   {
+    "file": "giant-tile-3",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.kettle",
+     "tile.matchbox",
+     "tile.cookbook",
+     "tile.recipebox",
+     "tile.spicerack",
+     "tile.measuring",
+     "tile.cookiejar",
+     "tile.bakingsheet",
+     "tile.lids"
+    ]
+   },
+   {
+    "file": "giant-tile-4",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.eggtimer",
+     "tile.sink",
+     "tile.catbowl",
+     "tile.scratch",
+     "tile.catdoor",
+     "tile.fridgelist",
+     "tile.sweetshelf",
+     "tile.ovendoor",
+     "tile.pickles"
+    ]
+   },
+   {
+    "file": "giant-tile-5",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.fridgeshelf",
+     "tile.keyhook",
+     "tile.doormat",
+     "tile.slipper",
+     "tile.dustpan",
+     "tile.sponge",
+     "tile.broom"
+    ]
+   },
+   {
+    "file": "giant-event-1",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.paw",
+     "ev.purr",
+     "ev.tail",
+     "ev.catnap",
+     "ev.pageturn",
+     "ev.handwriting"
+    ]
+   },
+   {
+    "file": "giant-event-2",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.missingline",
+     "ev.tasting",
+     "ev.march",
+     "ev.powder",
+     "ev.syrup",
+     "ev.gingerbread"
+    ]
+   },
+   {
+    "file": "giant-event-3",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.whistling",
+     "ev.steam",
+     "ev.lidjump",
+     "ev.knob",
+     "ev.rolling",
+     "ev.tightlid"
+    ]
+   },
+   {
+    "file": "giant-event-4",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.drip",
+     "ev.label",
+     "ev.cuckoocall",
+     "ev.footsteps",
+     "ev.ticking",
+     "ev.fridgenote"
+    ]
+   },
+   {
+    "file": "giant-event-5",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ev.bigcrumb",
+     "ev.pocket",
+     "back",
+     "haunt"
+    ]
+   },
+   {
+    "file": "giant-item-1",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "item.clip",
+     "item.toothpick",
+     "item.rubberband",
+     "item.stickynote",
+     "item.pencil",
+     "item.thimble",
+     "item.button",
+     "item.needle",
+     "item.match"
+    ]
+   },
+   {
+    "file": "giant-item-2",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "item.honeydrop",
+     "item.crumb",
+     "item.sugarcube",
+     "item.corner",
+     "item.coffee",
+     "omen.whisker",
+     "omen.bell",
+     "omen.flourcard",
+     "omen.spoon"
+    ]
+   },
+   {
+    "file": "giant-item-3",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "omen.frosted",
+     "omen.crown",
+     "omen.spout",
+     "omen.longmatch",
+     "omen.jarlid",
+     "omen.dipper",
+     "omen.bird",
+     "omen.giantkey",
+     "cardback"
+    ]
+   }
+  ]
+ },
+ "dream": {
+  "group": "fancy",
+  "sheets": [
+   {
+    "file": "dream-cover",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "cover"
+    ]
+   },
+   {
+    "file": "dream-zone-1",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.a"
+    ]
+   },
+   {
+    "file": "dream-zone-2",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.b"
+    ]
+   },
+   {
+    "file": "dream-zone-3",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "zone.c"
+    ]
+   },
+   {
+    "file": "dream-char-1",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ch.yu",
+     "ch.che",
+     "ch.jun",
+     "ch.yuu"
+    ]
+   },
+   {
+    "file": "dream-char-2",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ch.xin",
+     "ch.sen",
+     "ch.rui",
+     "ch.le"
+    ]
+   },
+   {
+    "file": "dream-tile-1",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.bed",
+     "tile.lamp",
+     "tile.stairs",
+     "tile.corridor",
+     "tile.shore",
+     "tile.balcony",
+     "tile.kite",
+     "tile.bedside",
+     "tile.extraroom"
+    ]
+   },
+   {
+    "file": "dream-tile-2",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.wardrobe",
+     "tile.mirror",
+     "tile.album",
+     "tile.sofa",
+     "tile.window",
+     "tile.kitchen",
+     "tile.floatroom",
+     "tile.garden",
+     "tile.belltower"
+    ]
+   },
+   {
+    "file": "dream-tile-3",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.broadcast",
+     "tile.clockshop",
+     "tile.examhall",
+     "tile.classroom",
+     "tile.library",
+     "tile.blackboard",
+     "tile.rooftop",
+     "tile.playground",
+     "tile.lockers"
+    ]
+   },
+   {
+    "file": "dream-tile-4",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.stage",
+     "tile.stairwell",
+     "tile.moonlake",
+     "tile.shadowroad",
+     "tile.moonladder",
+     "tile.desk",
+     "tile.cloud",
+     "tile.station",
+     "tile.doorsfield"
+    ]
+   },
+   {
+    "file": "dream-tile-5",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "tile.elevator",
+     "tile.bedroom",
+     "tile.theatre",
+     "tile.beach",
+     "tile.lostfound",
+     "tile.campfire",
+     "tile.rope"
+    ]
+   },
+   {
+    "file": "dream-event-1",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.follow",
+     "ev.moonlight",
+     "ev.shadowslip",
+     "ev.moonnap",
+     "ev.nopen",
+     "ev.question"
+    ]
+   },
+   {
+    "file": "dream-event-2",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.seat",
+     "ev.peek",
+     "ev.heavy",
+     "ev.takeoff",
+     "ev.falling",
+     "ev.birds"
+    ]
+   },
+   {
+    "file": "dream-event-3",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.ringing",
+     "ev.snooze",
+     "ev.runclock",
+     "ev.settime",
+     "ev.slam",
+     "ev.locked"
+    ]
+   },
+   {
+    "file": "dream-event-4",
+    "cols": 3,
+    "rows": 2,
+    "cells": [
+     "ev.wrongroom",
+     "ev.knock",
+     "ev.calledname",
+     "ev.memory",
+     "ev.face",
+     "ev.letter"
+    ]
+   },
+   {
+    "file": "dream-event-5",
+    "cols": 2,
+    "rows": 2,
+    "cells": [
+     "ev.nap",
+     "ev.forgot",
+     "back",
+     "haunt"
+    ]
+   },
+   {
+    "file": "dream-item-1",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "item.pillow",
+     "item.umbrella",
+     "item.sneakers",
+     "item.map",
+     "item.notebook",
+     "item.nightlight",
+     "item.blanket",
+     "item.flashlight",
+     "item.coin"
+    ]
+   },
+   {
+    "file": "dream-item-2",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "item.cocoa",
+     "item.breakfast",
+     "item.soda",
+     "item.cheatsheet",
+     "item.coffee",
+     "omen.moonpiece",
+     "omen.longshadow",
+     "omen.paper",
+     "omen.pencilcase"
+    ]
+   },
+   {
+    "file": "dream-item-3",
+    "cols": 3,
+    "rows": 3,
+    "cells": [
+     "omen.feather",
+     "omen.kitestring",
+     "omen.ringer",
+     "omen.hourhand",
+     "omen.oldkey",
+     "omen.doorknob",
+     "omen.photo",
+     "omen.diary",
+     "cardback"
+    ]
+   }
+  ]
+ },
+ "_hall": {
+  "sheets": [
+   {
+    "file": "omen-hall-cover",
+    "cols": 1,
+    "rows": 1,
+    "cells": [
+     "hall"
+    ]
+   }
+  ]
+ }
+}

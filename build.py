@@ -33,16 +33,16 @@ out = pathlib.Path(args.out)
 # 有自己整頁畫面的遊戲：畫面程式和樣式各打包成 g/<名稱>.js，等待室選到那款才下載（app.js 的 packLoad）；首頁和其他遊戲不用等這些
 # 鍵是 src 底下的檔案或資料夾；規則引擎（mystery/engine.js 等）留在主程式，房主和測試都要用
 PACK_OF = {"brew": "brew", "clues": "clues", "quacks": "quacks", "letter": "letter", "masq": "masq", "cheaty": "cheaty", "abraca": "abraca", "table": "fs", "fs": "fs",
-           "pk": "pk", "bar": "bar", "mystery/view.js": "mystery", "mystery/mystery.css": "mystery", "modernart": "modernart", "evolution": "evolution", "island": "island", "heist/view.js": "heist", "heist/heist.css": "heist", "pandemic": "pandemic", "splendor": "splendor", "azulx": "azulx"}
+           "pk": "pk", "bar": "bar", "mystery/view.js": "mystery", "mystery/mystery.css": "mystery", "modernart": "modernart", "evolution": "evolution", "island": "island", "heist/view.js": "heist", "heist/heist.css": "heist", "pandemic": "pandemic", "splendor": "splendor", "azulx": "azulx", "omen": "omen"}
 PACK_MODES = {**{m: ["pk"] for m in ("big2", "sevens", "fishing", "chinese", "holdem", "blackjack", "tenhalf")}, "dice": ["pk", "bar"], "liarbar": ["pk", "bar"], "brew": ["brew"], "clues13": ["clues"], "quacks": ["quacks"], "letter": ["splendor", "letter"], "masq": ["masq"], "cheaty": ["cheaty"], "abraca": ["abraca"], "fengsheng": ["fs"],
-              "mystery": ["mystery"], "mytrade": ["mystery"], "modernart": ["modernart"], "evolution": ["evolution"], "island": ["island"], "heist": ["heist"], "pandemic": ["pandemic"], "splendor": ["splendor"], "azul": ["azulx"]}  # 情書的玩家頭像用璀璨寶石的 MK_FACES
+              "mystery": ["mystery"], "mytrade": ["mystery"], "modernart": ["modernart"], "evolution": ["evolution"], "island": ["island"], "heist": ["heist"], "pandemic": ["pandemic"], "splendor": ["splendor"], "azul": ["azulx"], "omen": ["omen"]}  # 情書的玩家頭像用璀璨寶石的 MK_FACES
 
 
 def part(path):
     """讀一個原始檔；屬於某個遊戲包的話前後加記號，最後再切出去（中間的 @@…_V@@ 照常替換）"""
     text = (SRC / path).read_text(encoding="utf-8")
     pk = PACK_OF.get(path) or PACK_OF.get(path.split("/")[0]) if "/" in path else None
-    if not pk or path.endswith(("mystery/engine.js", "mystery/mode.js")):
+    if not pk or path.endswith(("mystery/engine.js", "mystery/mode.js", "omen/parts.js", "omen/bot.js", "omen/mode.js")):  # 異變奇談：規則零件和電腦玩家留在主程式，主題資料和畫面才放進遊戲包
         return text
     kind = "css" if path.endswith(".css") else "js"
     return "/*@@PK:%s:%s*/%s/*@@PKEND*/" % (pk, kind, text)
@@ -82,6 +82,9 @@ def bundle(page, scripts):
     return html.replace("/*@@SCRIPTS*/", "\n" + js + "\n").replace("@@ICON_V@@", icons)
 
 
+# 異變奇談：每個主題三個檔（資料、劇本、文字）和畫面一起放在遊戲包 g/omen.js，選到這款才下載。加主題時 src/omen.js 的 OM.THEMES 也要加
+OMEN_PACK = [f"omen/{t}{x}.js" for t in re.findall(r'\["(\w+)", "', re.search(r"OM\.THEMES = (.*?);", (SRC / "omen.js").read_text(encoding="utf-8"), re.S).group(1)) for x in ("", ".scn", ".text")] + ["omen/view.js"]
+
 if out.exists():
     shutil.rmtree(out)
 out.mkdir(parents=True)
@@ -115,12 +118,12 @@ def secure(html):
 
 
 # 遊戲規則（不碰畫面的部分）＋房主程式：玩家頁和伺服器用同一份
-RULES = ["net.js", "engine.js", "kwbuild.js", "endgame.js", "endgame-modes.js", "party.js", "cardgames.js", "mahjong.js", "tabletop.js", "island.js", "heist.js", "pandemic.js", "evolution.js", "fengsheng.js", "splendor.js", "azul.js", "modernart.js", "boss.js", "mystery/engine.js", "mystery/mode.js", "hall/avatars.js", "host.js"]
+RULES = ["net.js", "engine.js", "kwbuild.js", "endgame.js", "endgame-modes.js", "party.js", "cardgames.js", "mahjong.js", "tabletop.js", "island.js", "heist.js", "pandemic.js", "evolution.js", "fengsheng.js", "splendor.js", "azul.js", "modernart.js", "boss.js", "omen.js", "omen/parts.js", "omen/bot.js", "omen/mode.js"] + OMEN_PACK[:-1] + ["mystery/engine.js", "mystery/mode.js", "hall/avatars.js", "host.js"]
 
 
 def server_rules():
     """伺服器用的規則：每間房各建立一份，變數不會互相影響。window、document 這些瀏覽器才有的東西由 server/room.js 給替代品"""
-    js = "\n;\n".join(re.sub(r"/\*@@PK(END)?[^*]*\*/", "", part(s)) + {"hall/avatars.js": "\n;var MK_AV = window.MK_AV;", "kwbuild.js": "\n;var MKKwBuild = window.MKKwBuild;"}.get(s, "") for s in RULES)
+    js = "\n;\n".join(re.sub(r"/\*@@PK(END)?[^*]*\*/", "", part(s)) + {"hall/avatars.js": "\n;var MK_AV = window.MK_AV;", "kwbuild.js": "\n;var MKKwBuild = window.MKKwBuild;", "omen.js": "\n;var MK_OMEN = window.MK_OMEN;"}.get(s, "") for s in RULES)
     return ("// 由 build.py --server 產生，不要直接改；原始碼在 src/\n"
             "export default function makeRules(window, shim) {\n"
             "var require = undefined, fetch = shim.fetch, localStorage = shim.localStorage, document = undefined, navigator = undefined, module = undefined;\n"
@@ -131,7 +134,7 @@ if args.server:
     (ROOT / "server" / "gen").mkdir(parents=True, exist_ok=True)
     (ROOT / "server" / "gen" / "rules.js").write_text(server_rules(), encoding="utf-8")
 
-_scripts = common + (["wsnet.js"] if args.server else []) + ["endgame.js", "endgame-modes.js", "endgame-ui.js", "party.js", "cardgames.js", "mahjong.js", "tabletop.js", "island.js", "heist.js", "pandemic.js", "evolution.js", "fengsheng.js", "splendor.js", "azul.js", "modernart.js", "boss.js", "mystery/engine.js", "mystery/mode.js", "host.js", "icons.js", "brew/assets.js", "brew/kit.js", "brew/view.js", "clues/data.js", "clues/kit.js", "clues/view.js", "quacks/data.js", "quacks/view.js", "letter/view.js", "masq/art.js", "masq/view.js", "cheaty/view.js", "mystery/view.js", "logo.js", "mjtiles.js", "mjx.js", "bingofx.js", "rules.js", "hall/avatars.js", "hall/photo.js", "hall/view.js", "abraca/assets.js", "abraca/parts.js", "abraca/show.js", "abraca/fx.js", "abraca/view.js", "app.js", "pk/view.js", "pk/fx.js", "bar/view.js", "bar/fx.js", "bidui.js", "modernart/view.js", "heist/view.js", "table/kit.js", "fs/icons.js", "fs/art.js", "fs/board.js", "fs/view.js", "evolution/view.js", "island/view.js", "pandemic/view.js", "splendor/view.js", "azulx/view.js", "flow.js"]
+_scripts = common + (["wsnet.js"] if args.server else []) + ["endgame.js", "endgame-modes.js", "endgame-ui.js", "party.js", "cardgames.js", "mahjong.js", "tabletop.js", "island.js", "heist.js", "pandemic.js", "evolution.js", "fengsheng.js", "splendor.js", "azul.js", "modernart.js", "boss.js", "omen.js", "omen/parts.js", "omen/bot.js", "omen/mode.js", "mystery/engine.js", "mystery/mode.js", "host.js", "icons.js", "brew/assets.js", "brew/kit.js", "brew/view.js", "clues/data.js", "clues/kit.js", "clues/view.js", "quacks/data.js", "quacks/view.js", "letter/view.js", "masq/art.js", "masq/view.js", "cheaty/view.js", "mystery/view.js", "logo.js", "mjtiles.js", "mjx.js", "bingofx.js", "rules.js", "hall/avatars.js", "hall/photo.js", "hall/view.js", "abraca/assets.js", "abraca/parts.js", "abraca/show.js", "abraca/fx.js", "abraca/view.js", "app.js", "pk/view.js", "pk/fx.js", "bar/view.js", "bar/fx.js", "bidui.js", "modernart/view.js", "heist/view.js", "table/kit.js", "fs/icons.js", "fs/art.js", "fs/board.js", "fs/view.js", "evolution/view.js", "island/view.js", "pandemic/view.js", "splendor/view.js", "azulx/view.js"] + OMEN_PACK + ["flow.js"]
 _admin = common + ["logo.js", "dbrules.js", "admin.js"]
 
 
@@ -140,12 +143,12 @@ def slim():
     （牌型判斷、麻將聽牌提示、卡片名稱表、在手機上比對歌聲和幫忙查歌的部分）。別人把網頁存下來，拿不到能運作的遊戲。
     做法在 tools/shake.mjs：自動看畫面程式用到什麼，新增遊戲不用另外設定。網頁需要的東西如果被拿掉，瀏覽器測試會出錯。"""
     import subprocess, tempfile
-    whole = {"net.js", "kwbuild.js", "endgame.js", "endgame-modes.js", "hall/avatars.js"}  # 這幾個不是規則，整份留著
+    whole = {"net.js", "kwbuild.js", "endgame.js", "endgame-modes.js", "hall/avatars.js"} | set(OMEN_PACK)  # 這幾個不是規則，整份留著（異變奇談的主題包是名稱、卡片和文字；劇本另外處理，看下面）
     targets = [f for f in RULES if f not in whole]
     users = [f for f in dict.fromkeys(_scripts + _admin + ["index.html", "admin.html"]) if f not in targets]
     tmp = tempfile.mkdtemp(prefix="mkslim")
     try:
-        r = subprocess.run(["node", str(ROOT / "tools" / "shake.mjs"), str(SRC), tmp, ",".join(targets), ",".join(users), "--drop=Room={ modes: {} }", "--only=MKHost:loadBank+searchArtistsAM"], capture_output=True, text=True)
+        r = subprocess.run(["node", str(ROOT / "tools" / "shake.mjs"), str(SRC), tmp, ",".join(targets), ",".join(users), "--drop=Room={ modes: {} }", "--only=MKHost:loadBank+searchArtistsAM;OM:=THEMES+pack+scenarios+rename+text"], capture_output=True, text=True)
     except FileNotFoundError:
         raise SystemExit("build.py --server 需要 node（用來把規則從玩家頁拿掉）")
     if r.returncode:
@@ -154,11 +157,16 @@ def slim():
     for f in targets:
         SLIM[f] = (pathlib.Path(tmp) / f).read_text(encoding="utf-8")
     shutil.rmtree(tmp)
+    import json
+    for f in OMEN_PACK:  # 異變奇談的劇本：等待室只需要代號、故事線和人數；勝利條件、怪物、背叛者的能力留在伺服器，開局後由伺服器告訴該知道的人
+        if f.endswith(".scn.js"):
+            t, body = re.search(r'OM\.scenarios\("(\w+)", (\[.*\])\);', part(f), re.S).groups()
+            SLIM[f] = '/*@@PK:omen:js*/MK_OMEN.scenarios("%s", %s);\n/*@@PKEND*/' % (t, json.dumps([{k: x[k] for k in ("id", "th", "seats")} for x in json.loads(re.sub(r",\s*\]$", "]", body))], ensure_ascii=False, separators=(",", ":")))
 
 
 def slim_check(texts):
     """發布前再檢查一次：玩家頁裡不能出現任何一款遊戲的規則或裁判的主程式。出現就停止建置，正式網站會留在上一版"""
-    bad = [k for k, pat in (("遊戲規則（Room.modes.xxx 裡有函式）", r"Room\.modes\.\w+ = [^;]{0,400}?function"), ("遊戲引擎（class Room）", r"\bclass Room\b"), ("裁判程式（MKHost 的主要部分）", r"MKHost\.prototype\.(handle|onActions|flush|makeRoom|init)\b"), ("案件引擎（MK_PME）", r"MK_PME\s*="))
+    bad = [k for k, pat in (("遊戲規則（Room.modes.xxx 裡有函式）", r"Room\.modes\.\w+ = [^;]{0,400}?function"), ("遊戲引擎（class Room）", r"\bclass Room\b"), ("裁判程式（MKHost 的主要部分）", r"MKHost\.prototype\.(handle|onActions|flush|makeRoom|init)\b"), ("案件引擎（MK_PME）", r"MK_PME\s*="), ("異變奇談的劇本設定", r'"arch":"\w+"'), ("異變奇談的規則", r"\bOM\.(create|apply|actions|view|haunt|bot|_)\s*=|\bPARTS\.\w+\s*="))
            if any(re.search(pat, t) for t in texts)]
     if bad:
         raise SystemExit("玩家頁裡還有不該出現的程式：" + "、".join(bad) + "（看 tools/shake.mjs 和 build.py 的 slim()）")
@@ -210,6 +218,11 @@ _hxv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "fonts") for f in s
 _index = _index.replace("</style>\n</head>", part("heist/heist.css") + "</style>\n</head>", 1).replace("@@HEIST_V@@", _hxv)
 _pdv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "fonts") for f in sorted((SRC / "pandemic" / d).iterdir()))).hexdigest()[:8]  # 瘟疫危機：獨立樣式，限制在 .pdx 裡；圖片和字體同樣帶內容雜湊
 _index = _index.replace("</style>\n</head>", part("pandemic/pandemic.css") + "</style>\n</head>", 1).replace("@@PANDEMIC_V@@", _pdv)
+# 異變奇談：獨立樣式，限制在 .omx 裡。圖片一個主題一個資料夾（tools/omen_cut.py 切的），每個主題各帶自己的內容雜湊；還沒有圖的主題不在清單裡，畫面會改用底色
+_omv = hashlib.sha1((SRC / "omen" / "fonts" / "serif-700.woff2").read_bytes()).hexdigest()[:8]
+_omu = hashlib.sha1(b"".join(f.read_bytes() for f in sorted((SRC / "omen" / "ui").rglob("*.webp")))).hexdigest()[:8]  # 按鈕、圖塊框、通道、骰子（tools/omen_ui/）
+_oma = " ".join(d.name + ":" + hashlib.sha1(b"".join(f.read_bytes() for f in sorted(d.iterdir()))).hexdigest()[:8] for d in sorted((SRC / "omen" / "img").iterdir()) if d.is_dir() and (d / "cover.webp").exists())
+_index = _index.replace("</style>\n</head>", part("omen/omen.css") + "</style>\n</head>", 1).replace("@@OMEN_V@@", _omv).replace("@@OMEN_U@@", _omu).replace("@@OMEN_ART@@", _oma)
 # 開場先載好的圖片和字體（src/flow.js）：網址要和畫面用的一字不差（含 ?v=），瀏覽器才會直接用載好的
 _assets = {}
 for _k, _subs, _v in (("clues", ("art", "fonts"), _clv), ("quacks", ("img", "fonts"), _qkv), ("splendor", ("img", "fonts"), _spv), ("letter", ("img", "fonts"), _ltv), ("fs", ("img", "fonts"), _fsv), ("mystery", ("img", "fonts"), _myv), ("cheaty", ("img", "fonts"), _cxv), ("masq", ("img",), _mqv), ("azulx", ("img", "fonts"), _azv), ("modernart", ("img", "fonts"), _mdv), ("evolution", ("img", "fonts"), _evv), ("island", ("img", "fonts"), _isv), ("heist", ("img", "fonts"), _hxv), ("pandemic", ("img", "fonts"), _pdv)):
@@ -279,6 +292,8 @@ for d in ("img", "fonts"):  # 魔女的佳釀的圖片與字體
     shutil.copytree(SRC / "island" / d, out / "island" / d)  # 禁制之島
     shutil.copytree(SRC / "heist" / d, out / "heist" / d)  # 柯爾特快車
     shutil.copytree(SRC / "pandemic" / d, out / "pandemic" / d)  # 瘟疫危機
+    shutil.copytree(SRC / "omen" / d, out / "omen" / d)  # 異變奇談（每個主題一個資料夾）
+shutil.copytree(SRC / "omen" / "ui", out / "omen" / "ui")  # 異變奇談的按鈕、圖塊框、通道、骰子（每組畫風一個資料夾）
 for d in ("img", "av", "covers", "fonts"):  # 主介面、玩家頭像、遊戲封面
     if (SRC / "hall" / d).exists():
         shutil.copytree(SRC / "hall" / d, out / "hall" / d)

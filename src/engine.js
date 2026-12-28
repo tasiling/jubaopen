@@ -1707,6 +1707,7 @@ class Room {
       evPlay: this.settings.evPlay === "turns" ? "turns" : "together", evBot: this.settings.evBot === "easy" ? "easy" : "hard",
       fsBotLv: this.settings.fsBotLv === "hard" ? "hard" : "easy", fsPace: this.settings.fsPace === "fast" ? "fast" : "slow",
       islandLevel: this.settings.islandLevel || 2, pandemicLevel: this.settings.pandemicLevel || 4, coopRoles: this.settings.coopRoles || 0,
+      omenTheme: this.settings.omenTheme || "school", omenScn: this.settings.omenScn || "",
       bots: Number(this.settings.bots) || 0, botPace: this.paceView(),
       banker: this.settings.banker || "cpu",
       guessLevel: this.settings.guessLevel || "auto",
