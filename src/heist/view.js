@@ -8,7 +8,11 @@
   var U = null, V = (window.MK_VIEWS = window.MK_VIEWS || {});
   var TONE = { owl: "#2f4fa8", dandy: "#f4ead0", swallow: "#3f9a3c", iron: "#9a5a2c", mane: "#d8362b", prof: "#8a3fa0" };
   var TURN = { std: "一般", tunnel: "隧道", speed: "加速", back: "逆向" }, TURN_D = { std: "正面出牌", tunnel: "蓋著出牌", speed: "連出兩次", back: "反方向輪流" };
-  var ACT_D = { move: "車廂內走 1 節，車頂上跑 1 到 3 節。", floor: "在車廂內和車頂之間上下。", rob: "拿走所在位置的一個贓物。", shoot: "射擊射程內的一位盜匪，對方收到子彈卡。", punch: "打同一處的盜匪：對方掉一個贓物並被打到隔壁。", law: "把警長移動 1 節，車廂內的盜匪中槍逃上車頂。" };
+  // 行動牌的功能說明：選了牌就顯示在出牌按鈕上方，「牌的功能」那一頁也用這份
+  var ACT_D = { move: "走到隔壁那一節。在車頂上可以一次跑 1 到 3 節。", floor: "從車廂爬上車頂，或從車頂爬回車廂。", rob: "撿走你腳邊的一件贓物：錢袋、寶石或手提箱。", shoot: "開槍打別的盜匪，他的牌庫會多一張沒用的子彈卡。車廂內打隔壁那一節，車頂上可以打遠。", punch: "揍跟你站在一起的盜匪：他會掉一件贓物，還會被打到隔壁那一節。", law: "把警長往前或往後移一節。他走進哪一節，裡面的盜匪就會中槍、逃上車頂。", bullet: "中槍時拿到的牌，不能打出，只會佔住手牌。" };
+  var ACT_ORDER = ["move", "floor", "rob", "shoot", "punch", "law"];
+  function seen() { try { return localStorage.getItem("hx_cards") === "1"; } catch (e) { return true; } }
+  function markSeen() { try { localStorage.setItem("hx_cards", "1"); } catch (e) {} }
   // 每種行動在畫格裡怎麼演：出手的人用哪個姿勢、對方用哪個姿勢、效果框和狀聲字
   var SHOW = {
     move: { a: "run", fx: "fx-speed", word: "咻！" }, floor: { a: "climb" }, rob: { a: "rob" },
@@ -125,18 +129,20 @@
   }
   function plan(P) {
     var cur = by(P, P.turn), mine = P.myTurn, t = P.roundCard.turns[P.roundCard.at], me = by(P, P.me), hand = P.hand || [], pick = null;
-    hand.forEach(function (c) { if (c.id === sel && c.a !== "bullet") pick = c; });
+    hand.forEach(function (c) { if (c.id === sel) pick = c; });
+    var bullet = pick && pick.a === "bullet", plays = P.myPlays || [];
+    var mineLine = me ? '<p class="hx-myline"><span>你在<b>' + esc(P.myAt || "") + "</b></span><span>這回合已出：" + (plays.length ? plays.map(function (x) { return "<b>" + P.acts[x.a] + (x.down ? "（蓋）" : "") + "</b>"; }).join(" → ") : "還沒出牌") + "</span></p>" : "";
     var pile = '<div class="hx-pile"><span class="hx-deck">' + img("back") + "<b>" + P.stack.total + "</b></span>" + (P.stack.top.length ? P.stack.top.map(function (c) { return card(P, c.a, { by: c.by }); }).join("") : '<p class="hx-note">桌上還沒有牌。</p>') + "</div>";
-    var out = { main: '<section class="hx-block hx-pilebox">' + sec("謀劃階段", mine ? "輪到你出牌（" + TURN[t] + "：" + TURN_D[t] + "）" : "等待 " + nm(P, cur) + " 出牌") + pile + "</section>", ctrl: "" };
+    var out = { main: '<section class="hx-block hx-pilebox">' + sec("謀劃階段", mine ? "輪到你出牌（" + TURN[t] + "：" + TURN_D[t] + "）" : "等待 " + nm(P, cur) + " 出牌") + mineLine + pile + "</section>", ctrl: "" };
     if (!me) return out;
     var ph = phone(), loot = "我的贓物：" + (P.myLoot || []).reduce(function (s, x) { return s + x.v; }, 0) + " 元" + ((P.myLoot || []).length ? "（" + P.myLoot.map(function (x) { return ({ purse: "錢袋", gem: "寶石", "case": "手提箱" })[x.k] + " " + x.v; }).join("、") + "）" : "");
-    var cards = '<div class="hx-hand" style="--n:' + Math.max(2, hand.length) + '">' + hand.map(function (c) { return card(P, c.a, { id: c.id, on: c.id === sel }); }).join("") + "</div>" +
-      '<p class="hx-pickd">' + (pick ? "<b>" + P.acts[pick.a] + "</b>" + ACT_D[pick.a] : mine ? "點一張行動牌，再按「打出這張牌」。子彈卡不能打出。" : "還沒輪到你，可以先看手牌。") + "</p>";
+    var cards = '<div class="hx-hand" style="--n:' + Math.max(2, hand.length) + '">' + hand.map(function (c) { return card(P, c.a, { id: c.id, on: c.id === sel }); }).join("") + "</div>";
+    var desc = '<div class="hx-desc"><p class="hx-pickd">' + (pick ? "<b>" + (bullet ? "子彈卡" : P.acts[pick.a]) + "</b>" + ACT_D[pick.a] : mine ? "點一張牌，看看它能做什麼；決定了再按「打出這張牌」。" : "還沒輪到你，可以先點手牌看功能。") + '</p><button type="button" class="hx-help" data-a="x.sheet" data-v="cards">牌的功能</button></div>';
     var chk = mine && P.canDown ? '<button type="button" class="hx-chk' + (down ? " on" : "") + '" data-a="x.down" aria-pressed="' + down + '"><i></i><span>蓋著出這張牌<small>夜鴞每回合第一次出牌可以蓋著</small></span></button>' : "";
-    var acts = '<div class="hx-acts">' + btn("play", "", "打出這張牌", "red", !mine || !pick || busy(P)) + btn("draw", "", "改抽三張牌", "", !mine || !P.canDraw || busy(P)) + "</div>";
-    if (ph) out.main += '<section class="hx-block hx-mine' + (mine ? " go" : "") + '">' + sec("我的手牌", "牌庫還有 " + me.deck + " 張") + (mine ? U.timerBar() : "") + cards + chk + acts + '<p class="hx-note">' + loot + "</p></section>";
+    var acts = '<div class="hx-acts">' + btn("play", "", "打出這張牌", "red", !mine || !pick || bullet || busy(P)) + btn("draw", "", "改抽三張牌", "", !mine || !P.canDraw || busy(P)) + "</div>";
+    if (ph) out.main += '<section class="hx-block hx-mine' + (mine ? " go" : "") + '">' + (mine ? U.timerBar() : "") + cards + chk + '<div class="hx-bar">' + desc + acts + '</div><p class="hx-note">牌庫還有 ' + me.deck + " 張・" + loot + "</p></section>"; // 手機：選到的牌的說明和出牌按鈕一起固定在畫面下方
     else { // 電腦：手牌在左下，出牌按鈕在右下（照設計稿），整頁不用捲動
-      out.main += '<section class="hx-block hx-mine' + (mine ? " go" : "") + '">' + (mine ? U.timerBar() : "") + cards + "</section>";
+      out.main += '<section class="hx-block hx-mine' + (mine ? " go" : "") + '">' + (mine ? U.timerBar() : "") + cards + desc + "</section>";
       out.ctrl = '<section class="hx-block hx-ctrl">' + chk + acts + '<p class="hx-note">牌庫還有 ' + me.deck + " 張・" + loot + "</p></section>";
     }
     return out;
@@ -168,10 +174,13 @@
     var s = S(), R = (window.MK_RULES || {}).heist || {}, li = function (x) { return "<li>" + esc(x) + "</li>"; }, t, b, host = s.hostId === s.me && s.status === "playing", close = btn("sheet", "", "取消", "");
     if (sheet === "rules") { t = "遊戲規則"; b = "<p>" + esc(R.intro || "") + "</p><h4>遊戲流程</h4><ol>" + (R.how || []).map(li).join("") + "</ol><h4>勝利條件</h4><ul>" + (R.win || []).map(li).join("") + "</ul>" + (R.tips ? "<h4>補充說明</h4><ul>" + R.tips.map(li).join("") + "</ul>" : "") +
       '<h4>盜匪的能力</h4><ul class="hx-wl">' + Object.keys(P.who).map(function (w) { return '<li><span class="hx-tk"' + tone(w) + ">" + img("p-" + w) + "</span><div><b>" + P.who[w].n + "</b><p>" + P.who[w].d + "</p></div></li>"; }).join("") + "</ul>"; }
+    else if (sheet === "cards") { t = "牌的功能"; b = "<p>謀劃階段大家輪流出牌，先不執行。牌都出完以後，才照出牌的順序一張一張執行，所以輪到你的牌時，火車上的情況可能已經變了。</p>" +
+      '<ul class="hx-cl">' + ACT_ORDER.map(function (a) { return "<li>" + img("a-" + a) + "<div><b>" + P.acts[a] + "</b><p>" + ACT_D[a] + "</p></div></li>"; }).join("") + "<li>" + img("i-bullet") + "<div><b>子彈卡</b><p>" + ACT_D.bullet + "</p></div></li></ul>" +
+      "<h4>本回合路線上的記號</h4><ul><li>一般：正面出牌，大家看得到。</li><li>隧道：蓋著出牌，別人看不到。</li><li>加速：每個人連出兩張。</li><li>逆向：反方向輪流出牌。</li></ul><p>不想出牌時，可以改抽三張牌。</p>" + '<div class="hx-acts">' + btn("sheet", "", "知道了", "red") + "</div>"; }
     else if (sheet === "log") { t = "對局紀錄"; b = '<ol class="hx-lg">' + s.log.slice().reverse().map(function (l) { return "<li>" + esc(l.text) + "</li>"; }).join("") + "</ol>"; }
     else if (sheet === "abort") { t = "結束本局？"; b = '<p>所有玩家將返回房間，本局不計分。</p><div class="hx-acts">' + close + raw("abortYes", "結束", "red") + "</div>"; }
     else if (sheet === "leave") { t = "離開房間？"; b = "<p>" + (s.status === "ended" ? "本局已結束。" : "使用同一台裝置輸入房號 " + esc(s.code) + "，即可返回本局。") + '</p><div class="hx-acts">' + close + raw("leaveYes", "離開", "red") + "</div>"; }
-    else { t = "選單"; b = '<p class="hx-rm">房號 <b>' + esc(s.code) + '</b></p><div class="hx-vl">' + U.vol() + '</div><div class="hx-acts col">' + btn("sheet", "rules", "遊戲規則", "") + btn("sheet", "log", "對局紀錄", "") + (host ? btn("sheet", "abort", "結束本局", "") : "") + btn("sheet", "leave", "離開房間", "") + "</div>"; }
+    else { t = "選單"; b = '<p class="hx-rm">房號 <b>' + esc(s.code) + '</b></p><div class="hx-vl">' + U.vol() + '</div><div class="hx-acts col">' + btn("sheet", "rules", "遊戲規則", "") + btn("sheet", "cards", "牌的功能", "") + btn("sheet", "log", "對局紀錄", "") + (host ? btn("sheet", "abort", "結束本局", "") : "") + btn("sheet", "leave", "離開房間", "") + "</div>"; }
     return '<div class="hx-dim" data-a="x.sheet" data-v=""></div><div class="hsx hx-dlg" role="dialog" aria-modal="true" aria-label="' + t + '"><header><h2>' + t + '</h2><button type="button" class="hx-x" data-a="x.sheet" data-v="" aria-label="關閉">✕</button></header><div class="hx-db">' + b + "</div></div>";
   }
 
@@ -189,6 +198,7 @@
       U = window.MK_UI;
       if (sent && sent !== key(P)) sent = "";
       if (P.step !== "plan") { sel = null; down = false; }
+      else if (!sheet && P.hand && !seen()) { sheet = "cards"; markSeen(); } // 第一次進到謀劃階段，先把「牌的功能」打開一次（每台裝置一次）
       return (P.step === "pick" ? pickView(P) : P.step === "over" || S().status === "ended" && P.final ? endView(P) : playView(P)) + sheetHtml(P);
     },
     click: function (a, v) {
@@ -197,9 +207,9 @@
       if (!P || busy(P)) return;
       if (a === "who") { pickWho = v; return U.render(); }
       if (a === "pick") return pickWho && go(P, "pick", { who: pickWho });
-      if (a === "card") { var c = (P.hand || []).filter(function (x) { return x.id === v; })[0]; if (!c) return; if (c.a === "bullet") return U.toast("子彈卡不能打出，只會佔住手牌。"); sel = sel === v ? null : v; return U.render(); }
+      if (a === "card") { var c = (P.hand || []).filter(function (x) { return x.id === v; })[0]; if (!c) return; sel = sel === v ? null : v; return U.render(); } // 子彈卡也可以點來看說明，只是不能打出
       if (a === "down") { down = !down; return U.render(); }
-      if (a === "play") { if (!sel) return; var id = sel, d = down; sel = null; down = false; return go(P, "play", { id: id, down: d ? 1 : 0 }); }
+      if (a === "play") { if (!sel || (P.hand || []).some(function (x) { return x.id === sel && x.a === "bullet"; })) return; var id = sel, d = down; sel = null; down = false; return go(P, "play", { id: id, down: d ? 1 : 0 }); }
       if (a === "draw") return go(P, "draw");
       if (a === "choose") return go(P, "choose", { v: v });
     },

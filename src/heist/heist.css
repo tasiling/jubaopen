@@ -229,8 +229,17 @@
 .hx-hand .hx-cn2 { font-size: 14px; }
 .hx-hand .hx-card.on { transform: translateY(-8px); z-index: 2; filter: drop-shadow(0 0 0 var(--yel)) drop-shadow(0 0 8px var(--yel)) drop-shadow(0 4px 0 rgba(0, 0, 0, .5)); }
 .hx-hand .hx-card.dead { filter: grayscale(.5) brightness(.85) drop-shadow(0 3px 0 rgba(0, 0, 0, .45)); }
-.hx-pickd { margin: 8px 0 0; min-height: 52px; color: var(--cream); font-weight: 700; text-align: center; text-shadow: 0 1px 0 #000, 0 0 4px #000; }
-.hx-pickd b { display: inline-block; margin-right: 8px; padding: 0 8px; background: var(--yel); color: var(--ink); font-weight: 900; text-shadow: none; }
+/* 選到的牌能做什麼：紙條，右邊是「牌的功能」 */
+.hx-desc { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; padding: 6px 6px 6px 12px; background: var(--cream); border: 2px solid var(--ink); border-radius: 5px; box-shadow: 0 3px 0 rgba(0, 0, 0, .4); }
+.hx-pickd { flex: 1; min-width: 0; margin: 0; color: var(--ink); font-weight: 700; font-size: 14px; line-height: 1.6; text-align: left; }
+.hx-pickd b { display: inline-block; margin-right: 8px; padding: 0 8px; background: var(--yel); color: var(--ink); font-weight: 900; box-shadow: 0 0 0 1.5px var(--ink); }
+.hsx .hx-help { flex: none; min-height: 44px; padding: 0 10px; border: 2px solid #c9953f; border-radius: 5px; background: var(--ink); color: var(--yel); font-weight: 900; font-size: 13px; letter-spacing: .04em; }
+.hx-myline { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; margin: 0 0 12px; color: var(--cream); font-weight: 700; font-size: 14px; line-height: 1.7; text-shadow: 0 1px 0 #000, 0 0 4px #000; }
+.hx-myline b { margin: 0 2px; color: var(--yel); font-weight: 900; }
+.hx-cl { list-style: none; margin: 10px 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.hx-cl li { display: flex; align-items: center; gap: 12px; }
+.hx-cl img { flex: none; width: 48px; height: 48px; object-fit: contain; }
+.hx-cl b { font-weight: 900; } .hx-cl p { margin: 2px 0 0; line-height: 1.6; }
 .hsx .hx-chk { display: flex; align-items: center; gap: 8px; min-height: 46px; margin: 8px auto 0; padding: 0 14px; border: 2px solid var(--cream); border-radius: 8px; background: rgba(0, 0, 0, .55); color: var(--cream); font-weight: 900; font-size: 16px; text-align: left; line-height: 1.4; }
 .hx-chk small { display: block; font-size: 13px; font-weight: 700; opacity: .9; }
 .hx-chk.on { border-color: var(--yel); }
@@ -267,7 +276,8 @@
 .hx-wl { list-style: none; padding: 0 !important; } .hx-wl li { display: flex; gap: 8px; align-items: flex-start; } .hx-wl .hx-tk { --s: 36px; } .hx-wl p { margin: 0; font-weight: 400; }
 .hx-lg { font-size: 14px; }
 
-.hx-app.ph .hx-mine.go .hx-acts { position: sticky; bottom: 0; z-index: 5; margin: 12px -12px 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: #3a2114 url("heist/img/u-tex-wood.webp?v=@@HEIST_V@@") 50% 0 / 420px auto; border-top: 3px solid #1b0e07; box-shadow: 0 -2px 0 #c9953f, 0 -10px 14px rgba(0, 0, 0, .5); }
+.hx-app.ph .hx-mine.go .hx-bar { position: sticky; bottom: 0; z-index: 5; margin: 12px -12px 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: #3a2114 url("heist/img/u-tex-wood.webp?v=@@HEIST_V@@") 50% 0 / 420px auto; border-top: 3px solid #1b0e07; box-shadow: 0 -2px 0 #c9953f, 0 -10px 14px rgba(0, 0, 0, .5); }
+.hx-app.ph .hx-bar .hx-desc { margin-top: 0; } .hx-app.ph .hx-bar .hx-acts { margin-top: 8px; }
 
 .hx-ask .timer-t { color: var(--ink); text-shadow: none; }
 .hx-ask .timer { margin: 8px 0 0; }
@@ -337,12 +347,12 @@
 .hx-app.dk .hx-ev { flex: 1 1 100%; margin: 2px 0 0; font-size: 13px; line-height: 1.55; } .hx-app.dk .hx-ev.now { display: none; }
 /* 謀劃階段 */
 .hx-app.dk .hx-pilebox { flex: 1 1 0; min-height: 0; }
-.hx-app.dk .hx-pile { min-height: 0; gap: 10px; padding-bottom: 32px; } .hx-app.dk .hx-pile .hx-card, .hx-app.dk .hx-deck { width: clamp(56px, 9vh, 100px); } .hx-app.dk .hx-pile .hx-cn2 { font-size: 13px; }
+.hx-app.dk .hx-pile { min-height: 0; gap: 14px; padding: 8px 0 6px; } .hx-app.dk .hx-pile .hx-tk { top: -9px; left: auto; right: -11px; margin: 0; } /* 電腦版高度有限：出牌的人的頭像改放在牌的右上角，不佔牌下面的位置 */ .hx-app.dk .hx-pile .hx-card, .hx-app.dk .hx-deck { width: clamp(56px, 9vh, 100px); } .hx-app.dk .hx-pile .hx-cn2 { font-size: 13px; }
 .hx-app.dk .hx-mine { flex: none; }
 .hx-app.dk .hx-mine .timer { margin: 0 0 0; }
 .hx-app.dk .hx-hand { --w: clamp(76px, 11vh, 140px); display: flex; justify-content: center; gap: 0; max-width: none; padding: 16px 0 4px; }
 .hx-app.dk .hx-hand .hx-card { flex: none; width: var(--w); margin-left: min(8px, calc((100% - var(--w)) / (var(--n) - 1) - var(--w))); } .hx-app.dk .hx-hand .hx-card:first-child { margin-left: 0; } .hx-app.dk .hx-hand .hx-card.on { transform: translateY(-12px); } .hx-app.dk .hx-hand .hx-cn2 { font-size: clamp(13px, 2vh, 20px); }
-.hx-app.dk .hx-pickd { min-height: 0; margin: 4px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hx-app.dk .hx-desc { margin-top: 6px; } .hx-app.dk .hx-myline { margin-bottom: 6px; font-size: 13px; }
 .hx-app.dk .hx-ctrl .hx-chk { width: 100%; margin: 0 0 8px; }
 .hx-app.dk .hx-ctrl .hx-acts { margin: 0; flex-wrap: nowrap; } .hx-app.dk .hx-ctrl .hx-acts .hx-btn { flex: 1 1 0; max-width: none; }
 .hx-app.dk .hx-ctrl .hx-note { margin: 6px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
