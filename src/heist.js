@@ -308,7 +308,8 @@
       v.asking = ms.ask ? { by: ms.ask.by, act: ms.ask.act } : null;
       if (ms.ask && ms.ask.by === pid) v.ask = { act: ms.ask.act, hint: ms.ask.hint, opts: ms.ask.opts, spots: ms.ask.spots };
       var me = ms.B[pid];
-      if (me) { v.hand = me.hand; v.myLoot = me.loot; v.canDraw = me.deck.length > 0; v.canDown = me.who === "owl" && !me.played && s && card.t[s.t] !== "tunnel"; v.myTurn = cur === pid; }
+      if (me) { v.myPlays = ms.stack.filter(function (x) { return x.by === pid; }).map(function (x) { return { a: x.a, down: !!x.down }; }); v.myAt = this.spotName(ms, me.car, me.roof); // 自己這回合出過的牌（蓋著出的自己也看得到）和現在的位置
+        v.hand = me.hand; v.myLoot = me.loot; v.canDraw = me.deck.length > 0; v.canDown = me.who === "owl" && !me.played && s && card.t[s.t] !== "tunnel"; v.myTurn = cur === pid; }
       v.progress = "第 " + ms.round + "／" + HX.rounds + " 回合・" + ({ plan: "謀劃階段", steal: "行動階段", ask: "行動階段", event: "回合結束", over: "遊戲結束" })[ms.step];
       return v;
     },
