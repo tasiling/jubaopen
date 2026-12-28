@@ -104,7 +104,10 @@ body.om-on { background: #07111f; padding: 0; overscroll-behavior: none; } body.
 .omx-opts { display: flex; flex-direction: column; gap: 10px; } .omx-opts .om-btn { width: 100%; }
 .omx-give { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px dashed var(--ln); border-radius: 10px; }
 .om-end { display: flex; gap: 10px; } .om-end .om-btn { flex: 1; }
-.om-app.ph > .om-end { position: sticky; bottom: 10px; z-index: 12; } .om-app.ph > .om-end .om-btn::before { filter: drop-shadow(0 8px 14px rgba(0,0,0,.7)); }
+.om-app.ph > .om-end { position: sticky; bottom: 10px; z-index: 12; }
+/* 結局畫面、不是房主的人：左邊一句話、右邊離開房間，底下墊底色，不和後面的內容疊在一起 */
+.om-end.wait { align-items: center; gap: 14px; } .om-end.wait .omx-tip { flex: 1; min-width: 0; margin: 0; } .om-end.wait .om-btn { flex: 0 1 190px; }
+.om-app.ph > .om-end.wait { bottom: 0; margin: 0 0 -30px; padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); background: rgba(var(--sc),.96); border-top: 1px solid var(--ln, rgba(255,255,255,.12)); } .om-app.ph > .om-end .om-btn::before { filter: drop-shadow(0 8px 14px rgba(0,0,0,.7)); }
 
 /* ── 一般區塊 ── */
 .om-pn { display: flex; flex-direction: column; gap: 14px; padding: 18px; border: 1px solid var(--ln); border-radius: 14px; background: var(--pn); }

@@ -339,7 +339,7 @@
     var s = P.scn, K = PKG(P), p = mine(P); if (!s) return "";
     var kind = { coop: "全員合作", traitor: "背叛者一人（公開）", hidden: "背叛者一人（隱藏）", ffa: "各自爭勝" }[s.kind];
     var h = '<div class="omx-scn-t"><small>' + esc(K.threads[s.th]) + "・" + kind + "</small><b>" + ln(tx(P, "scn." + s.id + ".title")) + "</b></div><p>" + ln(tx(P, "scn." + s.id + ".premise")) + "</p>";
-    if (s.traitor) h += '<p class="omx-tr">' + (s.traitor === me() ? "你是" + esc(sideN(P, "T")) + "。" + (s.open ? "" : "目前只有你知道。") : esc(sideN(P, "T")) + "是 " + whoCh(P, s.traitor) + "。") + "</p>";
+    if (s.traitor) h += '<p class="omx-tr">' + (s.traitor === me() ? "你是" + esc(sideN(P, "T")) + "。" + (s.open || P.step === "over" ? "" : "目前只有你知道。") : esc(sideN(P, "T")) + "是 " + whoCh(P, s.traitor) + "。") + "</p>";
     else if (s.kind === "hidden") h += '<p class="omx-tr">' + esc(sideN(P, "T")) + "尚未公開。任何人都能指認。每輪結束時，若過半數玩家指認同一人，就會公開他的身分。</p>";
     Object.keys(s.goals).forEach(function (side) {
       h += '<div class="omx-goal' + (p && p.side === side ? " my" : "") + '"><small>' + esc(sideN(P, side)) + "的目標" + (p && p.side === side ? "（你這一方）" : "") + "</small><p>" + esc(s.goals[side]) + "</p>" + (s.buffs[side] ? "<p><i>加成：" + esc(s.buffs[side]) + "</i></p>" : "") + "</div>";
@@ -386,7 +386,7 @@
   function endView(P) {
     var s = S(), f = P.final || {}, r = P.result || {}, host = s.hostId === s.me, win = (r.winners || []).indexOf(me()) >= 0;
     return top(P) + '<div class="om-over"><section class="om-stage k-end"><div class="om-pic">' + pic(P.pack, "haunt") + '<div class="om-cap"><small>' + (win ? "你獲勝了" : "遊戲結束") + "</small><h2>" + esc(f.big || (r.side && r.side !== "S" ? sideN(P, r.side) + "獲勝" : "遊戲結束")) + "</h2></div></div>" +
-      '<div class="om-txt">' + (r.winners && r.winners.length ? "<p>獲勝的人：" + r.winners.map(function (id) { return whoCh(P, id); }).join("、") + "</p>" : "<p>沒有人獲勝。</p>") + (r.why ? "<p>" + esc(r.why) + "</p>" : "") + "</div></section>" + endHtml(P) + '</div><div class="om-end">' +
+      '<div class="om-txt">' + (r.winners && r.winners.length ? "<p>獲勝的人：" + r.winners.map(function (id) { return whoCh(P, id); }).join("、") + "</p>" : "<p>沒有人獲勝。</p>") + (r.why ? "<p>" + esc(r.why) + "</p>" : "") + "</div></section>" + endHtml(P) + '</div><div class="om-end' + (host || U.demo ? "" : " wait") + '">' +
       (U.demo ? raw("dm.again", "再玩一局", "pri big") : host ? raw("again", "再玩一局", "pri big") + raw("restart", "返回房間", "big") : '<p class="omx-tip">等待房主開始下一局。</p>' + btn("sheet", "離開房間", "leave", "big")) + "</div>";
   }
 
