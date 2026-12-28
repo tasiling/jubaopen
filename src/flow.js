@@ -20,6 +20,7 @@
     letter: { lists: ["letter", "faces"], css: "letter/" }, fengsheng: { lists: ["fs"], css: "fs/" }, abraca: { css: "abraca/" }, brew: { css: "brew/" }, mystery: { lists: ["mystery"], css: "mystery/" }, cheaty: { lists: ["cheaty"], css: "cheaty/" },
     modernart: { lists: ["modernart"], css: "modernart/" }, // 現代藝術：肖像、頭像、圖示、框和背景；70 幅畫不在清單裡，出現在畫面上才載
     masq: { lists: ["masq"], css: "masq/" }, azul: { lists: ["azulx"], css: "azulx/" }, evolution: { lists: ["evolution"], css: "evolution/" }, island: { lists: ["island"], css: "island/" }, heist: { lists: ["heist"], css: "heist/" }, pandemic: { lists: ["pandemic"], css: "pandemic/" }, // 化妝舞會：十二張面具人物照雜湊後的檔名一起載；字體和情書共用（畫面模組的 assets()）
+    omen: { css: "omen/" }, // 異變奇談：一個主題一套圖，要載哪些由畫面模組的 assets() 依選到的主題列
     mjtw: { pics: MJPIC }, mjjp: { pics: MJPIC }, // 牌面和大字
     big2: {}, sevens: {}, fishing: {}, chinese: {}, holdem: {}, blackjack: {}, tenhalf: {}, dice: {}, liarbar: {}, // 撲克牌、吹牛骰、騙子酒吧：清單由 src/pk/view.js、src/bar/view.js 的 assets() 列
     bingo: {}, // 音樂賓果的大字：清單在 src/bingofx.js 的 assets()
@@ -75,15 +76,18 @@
     return hit;
   }
   function packed(mode) { var u = U(); return !u || !u.packOk || u.packOk(mode); } // 這款的畫面程式下載好了沒（app.js 的 packLoad）
+  // 同一款遊戲可能有好幾套圖（異變奇談的主題）：畫面模組有 assetKey() 時，每一套各記各的進度
+  function lkey(mode) { var v = window.MK_VIEWS && MK_VIEWS[mode]; return mode + (v && v.assetKey ? "|" + v.assetKey() : ""); }
   function loadMode(mode) {
     if (!mode || !packed(mode)) return null;
-    if (LD[mode]) return LD[mode];
-    var list = urlsFor(mode), st = LD[mode] = { total: list.length, done: 0, bad: 0, fin: !list.length }, q = list.slice(), run = 0;
+    var lk = lkey(mode);
+    if (LD[lk]) return LD[lk];
+    var list = urlsFor(mode), st = LD[lk] = { total: list.length, done: 0, bad: 0, fin: !list.length }, q = list.slice(), run = 0;
     var next = function () { while (run < 6 && q.length) { run++; loadOne(q.shift(), function (ok) { run--; st.done++; if (!ok) st.bad++; if (st.done >= st.total) st.fin = true; loadChanged(); next(); }); } };
     next();
     return st;
   }
-  function stOf(mode) { return LD[mode] || (packed(mode) ? null : { total: 1, done: 0, bad: 0, fin: false }); }
+  function stOf(mode) { return LD[lkey(mode)] || (packed(mode) ? null : { total: 1, done: 0, bad: 0, fin: false }); }
   function pctOf(st) { return !st || st.fin ? 100 : Math.min(99, Math.floor((st.done * 100) / Math.max(1, st.total))); }
   var sentPct = {}, lobbyT = 0, lobbyMode = "";
   function loadSync() {

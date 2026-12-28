@@ -154,7 +154,10 @@ _hxv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "fonts") for f in s
 _index = _index.replace("</style>\n</head>", part("heist/heist.css") + "</style>\n</head>", 1).replace("@@HEIST_V@@", _hxv)
 _pdv = hashlib.sha1(b"".join(f.read_bytes() for d in ("img", "fonts") for f in sorted((SRC / "pandemic" / d).iterdir()))).hexdigest()[:8]  # 瘟疫危機：獨立樣式，限制在 .pdx 裡；圖片和字體同樣帶內容雜湊
 _index = _index.replace("</style>\n</head>", part("pandemic/pandemic.css") + "</style>\n</head>", 1).replace("@@PANDEMIC_V@@", _pdv)
-_index = _index.replace("</style>\n</head>", part("omen/omen.css") + "</style>\n</head>", 1)  # 異變奇談：先沿用共用外框，自己的樣式限制在 .omx 裡（還沒有圖片）
+# 異變奇談：獨立樣式，限制在 .omx 裡。圖片一個主題一個資料夾（tools/omen_cut.py 切的），每個主題各帶自己的內容雜湊；還沒有圖的主題不在清單裡，畫面會改用底色
+_omv = hashlib.sha1((SRC / "omen" / "fonts" / "serif-700.woff2").read_bytes()).hexdigest()[:8]
+_oma = " ".join(d.name + ":" + hashlib.sha1(b"".join(f.read_bytes() for f in sorted(d.iterdir()))).hexdigest()[:8] for d in sorted((SRC / "omen" / "img").iterdir()) if d.is_dir() and (d / "cover.webp").exists())
+_index = _index.replace("</style>\n</head>", part("omen/omen.css") + "</style>\n</head>", 1).replace("@@OMEN_V@@", _omv).replace("@@OMEN_ART@@", _oma)
 # 開場先載好的圖片和字體（src/flow.js）：網址要和畫面用的一字不差（含 ?v=），瀏覽器才會直接用載好的
 _assets = {}
 for _k, _subs, _v in (("clues", ("art", "fonts"), _clv), ("quacks", ("img", "fonts"), _qkv), ("splendor", ("img", "fonts"), _spv), ("letter", ("img", "fonts"), _ltv), ("fs", ("img", "fonts"), _fsv), ("mystery", ("img", "fonts"), _myv), ("cheaty", ("img", "fonts"), _cxv), ("masq", ("img",), _mqv), ("azulx", ("img", "fonts"), _azv), ("modernart", ("img", "fonts"), _mdv), ("evolution", ("img", "fonts"), _evv), ("island", ("img", "fonts"), _isv), ("heist", ("img", "fonts"), _hxv), ("pandemic", ("img", "fonts"), _pdv)):
@@ -220,6 +223,7 @@ for d in ("img", "fonts"):  # 魔女的佳釀的圖片與字體
     shutil.copytree(SRC / "island" / d, out / "island" / d)  # 禁制之島
     shutil.copytree(SRC / "heist" / d, out / "heist" / d)  # 柯爾特快車
     shutil.copytree(SRC / "pandemic" / d, out / "pandemic" / d)  # 瘟疫危機
+    shutil.copytree(SRC / "omen" / d, out / "omen" / d)  # 異變奇談（每個主題一個資料夾）
 for d in ("img", "av", "covers", "fonts"):  # 主介面、玩家頭像、遊戲封面
     if (SRC / "hall" / d).exists():
         shutil.copytree(SRC / "hall" / d, out / "hall" / d)

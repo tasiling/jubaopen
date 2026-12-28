@@ -1,6 +1,6 @@
 """異變奇談的瀏覽器測試：等待室設定、選角色、用畫面上的按鈕打完一整局、各種劇本零件在轉折後的畫面、手機版面量測、保密、截圖。
 先執行：python3 build.py …（同其他 e2e）→ bun test/fakefb.js 8800 /tmp/mk2dist，再 python3 test/e2e_omen.py 截圖資料夾 [分組名稱]
-分組：lobby 等待室設定、full 用按鈕打完一局（電腦玩家的等待時間縮短）、parts 每種劇本零件轉折後的畫面和版面量測、desk 電腦版、pick 選角色（一個真人加電腦、兩個真人）、secret 保密。都不寫就全部跑
+分組：art 有圖的主題每一張圖都載得到、lobby 等待室設定、full 用按鈕打完一局（電腦玩家的等待時間縮短）、parts 每種劇本零件轉折後的畫面和版面量測、desk 電腦版、pick 選角色（一個真人加電腦、兩個真人）、secret 保密。都不寫就全部跑
 版面量測（手機 390×844）：左右不能捲、字至少 13px、按鈕至少 44px 高"""
 import os, sys, pathlib
 from playwright.sync_api import sync_playwright
@@ -12,13 +12,13 @@ def check(c, label):
     if not c: fails.append(label)
 def sec(k): return not only or k in only
 
-# 版面量測：回傳有問題的地方
+# 版面量測：回傳有問題的地方（板塊按鈕旁邊接出去的門不算文字，所以板塊量的是裡面的地名和記號）
 MEASURE = """() => { const bad = [], vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
   if (document.documentElement.scrollWidth > innerWidth + 1) bad.push('左右可以捲：' + document.documentElement.scrollWidth + ' > ' + innerWidth);
   document.querySelectorAll('.omx *').forEach(e => { if (!vis(e)) return;
     const own = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()); if (own && parseFloat(getComputedStyle(e).fontSize) < 13 && !e.closest('.omx-zones button.me') ) bad.push('字太小 ' + getComputedStyle(e).fontSize + '：' + e.textContent.trim().slice(0, 12));
     if (e.matches('button') && e.getBoundingClientRect().height < 44) bad.push('按鈕太矮 ' + Math.round(e.getBoundingClientRect().height) + '：' + e.textContent.trim().slice(0, 12));
-    if (e.matches('button, .omx-goal, .omx-feed > div') && e.scrollWidth > e.clientWidth + 2) bad.push('文字超出：' + e.textContent.trim().slice(0, 12)); });
+    if (e.matches('button:not(.omx-t), .omx-t > b, .omx-mk em, .omx-goal, .omx-feed > div, .om-pn, .om-txt') && e.scrollWidth > e.clientWidth + 2) bad.push('文字超出：' + e.textContent.trim().slice(0, 12)); });
   return bad; }"""
 # 這一局是不是結束了：結算前會先跳「本局結束」的過場（#egBanner，之後是 #mkFin），那幾秒畫面上還是舊的局面，但已經不能按
 ENDING = "!!document.querySelector('#egBanner, #mkFin.on') || MK_UI.S().status !== 'playing' || (MK_UI.S().party || {}).step === 'over'"
@@ -68,6 +68,17 @@ with sync_playwright() as pw:
     def measure(a, label):
         bad = a.evaluate(MEASURE); check(not bad, label + "：版面量測" + ("" if not bad else " → " + "；".join(bad[:6])))
 
+    if sec("art"):
+        # 有圖的主題（src/omen/img/主題）：包裡的每一個地點、角色、事件、物品都要有圖，而且載得到
+        import json
+        man = json.loads((pathlib.Path(__file__).resolve().parent.parent / "dev/omen-art/manifest.json").read_text(encoding="utf-8")); pre = {"tile": ["t-", "s-"], "ev": ["e-"], "ch": ["c-", "f-"], "item": ["i-"], "omen": ["o-"], "zone": ["z-"]}
+        for d in sorted((pathlib.Path(__file__).resolve().parent.parent / "src/omen/img").iterdir()):
+            want = [q + c.split(".")[1] if "." in c else c for sh in man[d.name]["sheets"] for c in sh["cells"] for q in pre.get(c.split(".")[0], [""])]
+            a = page(); a.goto(BASE + "/"); a.wait_for_selector("#name", timeout=10000)
+            bad = a.evaluate("([t, L]) => Promise.all(L.map(n => new Promise(ok => { const i = new Image(); i.onload = () => ok(i.naturalWidth > 100 ? null : n); i.onerror = () => ok(n); i.src = 'omen/img/' + t + '/' + n + '.webp'; }))).then(r => r.filter(Boolean))", [d.name, want])
+            check(not bad and len(want) > 150, f"{d.name}：{len(want)} 張圖都載得到" + ("" if not bad else " → 缺 " + "、".join(bad[:8])))
+            a.context.close()
+
     if sec("lobby"):
         a = room("tomb", 2)
         check(a.locator("[data-a=setOmenTheme]").count() == 16, "等待室列出十六個主題")
@@ -91,6 +102,8 @@ with sync_playwright() as pw:
             shot(a, f"full-{theme}-1開場", full=False); measure(a, theme + " 開場")
             a.click("[data-a='x.seen']"); a.wait_for_timeout(200)
             shot(a, f"full-{theme}-2探索"); measure(a, theme + " 探索")
+            pics = a.evaluate("[...document.querySelectorAll('.omx img')].map(i => i.complete && i.naturalWidth > 0)")
+            check((len(pics) > 8 and all(pics)) if theme == "school" else len(pics) == 0, f"{theme}：" + (f"畫面上 {len(pics)} 張圖都載到了" if theme == "school" else "還沒有圖的主題不留破圖"))
             me = a.evaluate("MK_UI.S().me"); steps = 0; turn_clicks = 0; seen_haunt = False; got = set(); last_actor = None
             while steps < 2500:
                 steps += 1
@@ -110,14 +123,14 @@ with sync_playwright() as pw:
                     a.wait_for_timeout(120); continue
                 turn_clicks += 1
                 new = a.locator(".omx-t.new"); go = a.locator(".omx-t.go"); do = a.locator(".omx-acts .omx-opts > [data-a='x.do']")
-                if turn_clicks > 10: tap(a, a.locator(".acts [data-a='x.do']").last)
+                if turn_clicks > 10: tap(a, a.locator(".om-end [data-a='x.do']").last)
                 elif do.count() and turn_clicks <= 3:
                     if p.get("scn") and "haunt-act" not in got: got.add("haunt-act"); shot(a, f"full-{theme}-5對抗"); measure(a, theme + " 對抗")
                     tap(a, do.first)
                 elif new.count(): tap(a, new.first)
                 elif go.count(): tap(a, go.nth(steps % go.count()))
                 elif a.locator("[data-a='x.via']").count() and turn_clicks < 3: a.locator("[data-a='x.via']").first.click()
-                else: tap(a, a.locator(".acts [data-a='x.do']").last)
+                else: tap(a, a.locator(".om-end [data-a='x.do']").last)
                 a.wait_for_timeout(120)
             a.wait_for_timeout(600)
             fin = a.evaluate("({ st: MK_UI.S().status, P: MK_UI.S().party })")

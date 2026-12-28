@@ -217,9 +217,9 @@
     if (e.thread) g.threads[e.thread] = (g.threads[e.thread] || 0) + (e.n || 1);
     if (e.stop) p.left = 0;
     if (e.xatk) p.xatk = (p.xatk || 0) + e.n;
-    if (e.mod) p.mods.push({ stat: e.mod.stat || "any", dice: e.mod.dice, uses: e.mod.uses || 1 });
+    if (e.mod) { p.mods.push({ stat: e.mod.stat || "any", dice: e.mod.dice, uses: e.mod.uses || 1 }); emit(g, { t: "mod", pid: pid, dice: e.mod.dice, uses: e.mod.uses || 1 }, [pid]); } // 下次檢定的加減只給本人看
     if (e.move) { var dst = tileByKey(g, e.move); if (dst) { p.pos = dst.u; p.seen[dst.k] = 1; emit(g, { t: "moved", pid: pid, u: dst.u }); } }
-    if (e.loseItem && p.items.length) { var it = p.items.splice(ri(g, p.items.length), 1)[0]; g.stacks.itemDis.push(it); say(g, nm(g, pid) + " 失去了「" + cardDef(g, it).n + "」"); }
+    if (e.loseItem && p.items.length) { var it = p.items.splice(ri(g, p.items.length), 1)[0]; g.stacks.itemDis.push(it); emit(g, { t: "lost", pid: pid, id: it }); say(g, nm(g, pid) + " 失去了「" + cardDef(g, it).n + "」"); }
     if (e.check) {
       var r = check(g, pid, e.check.stat, 0, e.check.why), vs = e.check.vs;
       for (var i = 0; i < vs.length; i++) if (r >= vs[i][0]) { push(g, pid, vs[i][1]); break; }
