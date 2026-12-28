@@ -1,0 +1,2152 @@
+{
+ "dream-01": {
+  "ok": true,
+  "th": "moon",
+  "arch": "slay",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 2,
+    "rate": 0.605,
+    "hr": 3.4,
+    "dead": 1.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.49,
+    "hr": 5,
+    "dead": 2.5,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 2,
+    "rate": 0.58,
+    "hr": 4.7,
+    "dead": 2.9,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.49,
+    "hr": 5.5,
+    "dead": 4.2,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-02": {
+  "ok": true,
+  "th": "moon",
+  "arch": "hold",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.51,
+    "hr": 3.7,
+    "dead": 1.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 2,
+    "rate": 0.555,
+    "hr": 3.4,
+    "dead": 1.5,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.53,
+    "hr": 4.3,
+    "dead": 2.5,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.525,
+    "hr": 5,
+    "dead": 3.3,
+    "limit": 0.005,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-03": {
+  "ok": true,
+  "th": "moon",
+  "arch": "lastlight",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.595,
+    "hr": 6.7,
+    "dead": 1.6,
+    "limit": 0.005,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.52,
+    "hr": 6.4,
+    "dead": 2.7,
+    "limit": 0.005,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.55,
+    "hr": 7.6,
+    "dead": 3.1,
+    "limit": 0.01,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.67,
+    "hr": 7.9,
+    "dead": 3.5,
+    "limit": 0.005,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-04": {
+  "ok": true,
+  "th": "moon",
+  "arch": "rollhunt",
+  "out": {
+   "3": {
+    "ok": false,
+    "x": 2,
+    "rate": 0.795,
+    "hr": 5.6,
+    "dead": 0.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.63,
+    "hr": 5,
+    "dead": 1.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.535,
+    "hr": 6.1,
+    "dead": 2.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.575,
+    "hr": 6.3,
+    "dead": 2.5,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-05": {
+  "ok": true,
+  "th": "moon",
+  "arch": "rollcall",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.58,
+    "hr": 6.8,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.415,
+    "hr": 6.3,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.5,
+    "hr": 6.2,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.335,
+    "hr": 6.7,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-06": {
+  "ok": true,
+  "th": "moon",
+  "arch": "toll",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.6,
+    "hr": 8.8,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.545,
+    "hr": 8.1,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.4,
+    "hr": 8.4,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.395,
+    "hr": 7.5,
+    "dead": 0.4,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-07": {
+  "ok": true,
+  "th": "moon",
+  "arch": "tollhunt",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.5,
+    "hr": 5.5,
+    "dead": 1.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.58,
+    "hr": 4,
+    "dead": 1.5,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.545,
+    "hr": 4.7,
+    "dead": 2.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.63,
+    "hr": 4.7,
+    "dead": 2.4,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-08": {
+  "ok": true,
+  "th": "moon",
+  "arch": "mole",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.47,
+    "hr": 5.7,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.62,
+    "hr": 5.5,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.345,
+    "hr": 4.7,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.435,
+    "hr": 4.7,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-09": {
+  "ok": true,
+  "th": "exam",
+  "arch": "cipher",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.56,
+    "hr": 4.9,
+    "dead": 0.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.595,
+    "hr": 4.5,
+    "dead": 1.4,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.43,
+    "hr": 3.9,
+    "dead": 1.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.47,
+    "hr": 4.1,
+    "dead": 1.8,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-10": {
+  "ok": true,
+  "th": "exam",
+  "arch": "ciphercoop",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.44,
+    "hr": 4.3,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.425,
+    "hr": 3.4,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.355,
+    "hr": 3.5,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.46,
+    "hr": 3.4,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-11": {
+  "ok": true,
+  "th": "exam",
+  "arch": "searchrite",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.535,
+    "hr": 4.5,
+    "dead": 0.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.475,
+    "hr": 3.6,
+    "dead": 1.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.555,
+    "hr": 3.7,
+    "dead": 1.4,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.67,
+    "hr": 3.7,
+    "dead": 1.7,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-12": {
+  "ok": true,
+  "th": "exam",
+  "arch": "moleseal",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.55,
+    "hr": 4.7,
+    "dead": 0.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.635,
+    "hr": 4.3,
+    "dead": 0.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.38,
+    "hr": 3.4,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.405,
+    "hr": 3.4,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-13": {
+  "ok": true,
+  "th": "exam",
+  "arch": "duel",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 2,
+    "rate": 0.505,
+    "hr": 4.9,
+    "dead": 1.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 1,
+    "rate": 0.58,
+    "hr": 4.4,
+    "dead": 1.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.41,
+    "hr": 5,
+    "dead": 2.6,
+    "limit": 0.005,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.43,
+    "hr": 4.9,
+    "dead": 2.9,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-14": {
+  "ok": true,
+  "th": "exam",
+  "arch": "rite",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.435,
+    "hr": 6.2,
+    "dead": 1.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.455,
+    "hr": 4.6,
+    "dead": 1.8,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.56,
+    "hr": 4.8,
+    "dead": 2.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.49,
+    "hr": 5.7,
+    "dead": 2.9,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-15": {
+  "ok": true,
+  "th": "exam",
+  "arch": "swap",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.55,
+    "hr": 5.7,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.38,
+    "hr": 5.4,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.415,
+    "hr": 5.1,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.61,
+    "hr": 4.8,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-16": {
+  "ok": true,
+  "th": "exam",
+  "arch": "searchmole",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.585,
+    "hr": 4.1,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.405,
+    "hr": 3.5,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.33,
+    "hr": 3.2,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.43,
+    "hr": 3.4,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-17": {
+  "ok": true,
+  "th": "fly",
+  "arch": "ritemon",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.395,
+    "hr": 4,
+    "dead": 1.5,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.525,
+    "hr": 4,
+    "dead": 2.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.4,
+    "hr": 3.8,
+    "dead": 3.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.485,
+    "hr": 3.9,
+    "dead": 3.8,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-18": {
+  "ok": true,
+  "th": "fly",
+  "arch": "smash",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 2,
+    "rate": 0.34,
+    "hr": 4.4,
+    "dead": 1.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.52,
+    "hr": 4.2,
+    "dead": 2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.585,
+    "hr": 3.9,
+    "dead": 2.5,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.33,
+    "hr": 4.5,
+    "dead": 4.4,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-19": {
+  "ok": true,
+  "th": "fly",
+  "arch": "purge",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 2,
+    "rate": 0.685,
+    "hr": 6.1,
+    "dead": 1.5,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.455,
+    "hr": 4.5,
+    "dead": 2.8,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.63,
+    "hr": 4,
+    "dead": 2.9,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.585,
+    "hr": 4.7,
+    "dead": 3.7,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-20": {
+  "ok": true,
+  "th": "fly",
+  "arch": "race",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 3.6,
+    "dead": 0.5,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 3.4,
+    "dead": 0.8,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 3.1,
+    "dead": 0.8,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 3,
+    "dead": 1,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-21": {
+  "ok": true,
+  "th": "fly",
+  "arch": "race3",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 0,
+    "rate": 0.995,
+    "hr": 3.7,
+    "dead": 1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 3.4,
+    "dead": 1.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 3.3,
+    "dead": 1.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 3.3,
+    "dead": 1.8,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-22": {
+  "ok": true,
+  "th": "fly",
+  "arch": "plague",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.44,
+    "hr": 8.1,
+    "dead": 0.5,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.525,
+    "hr": 7.6,
+    "dead": 1.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.535,
+    "hr": 7.2,
+    "dead": 1.4,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.47,
+    "hr": 7.1,
+    "dead": 2,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-23": {
+  "ok": true,
+  "th": "fly",
+  "arch": "swaphunt",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.48,
+    "hr": 5.2,
+    "dead": 1.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.44,
+    "hr": 4,
+    "dead": 2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.39,
+    "hr": 4.7,
+    "dead": 2.9,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.465,
+    "hr": 5.1,
+    "dead": 3.5,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-24": {
+  "ok": true,
+  "th": "fly",
+  "arch": "fetch",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.48,
+    "hr": 4.1,
+    "dead": 0.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.43,
+    "hr": 3.8,
+    "dead": 1.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.5,
+    "hr": 3.9,
+    "dead": 1.4,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.51,
+    "hr": 3.9,
+    "dead": 1.7,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-25": {
+  "ok": true,
+  "th": "fly",
+  "arch": "slay",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 2,
+    "rate": 0.37,
+    "hr": 4.3,
+    "dead": 1.8,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 2,
+    "rate": 0.385,
+    "hr": 5.5,
+    "dead": 2.8,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 2,
+    "rate": 0.46,
+    "hr": 6.7,
+    "dead": 3.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.52,
+    "hr": 8,
+    "dead": 4.5,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-26": {
+  "ok": true,
+  "th": "alarm",
+  "arch": "oxy",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.64,
+    "hr": 6.9,
+    "dead": 0.9,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.48,
+    "hr": 6.9,
+    "dead": 0.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.485,
+    "hr": 7,
+    "dead": 1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": false,
+    "x": 4,
+    "rate": 0.085,
+    "hr": 4.4,
+    "dead": 5.7,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-27": {
+  "ok": true,
+  "th": "alarm",
+  "arch": "oxyhunt",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.46,
+    "hr": 5.6,
+    "dead": 1.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.52,
+    "hr": 4.4,
+    "dead": 1.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.58,
+    "hr": 4.3,
+    "dead": 2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.595,
+    "hr": 5.4,
+    "dead": 2.7,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-28": {
+  "ok": true,
+  "th": "alarm",
+  "arch": "sync",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.585,
+    "hr": 5.7,
+    "dead": 1.9,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.47,
+    "hr": 5.3,
+    "dead": 3.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.435,
+    "hr": 6.4,
+    "dead": 3.8,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.59,
+    "hr": 6.6,
+    "dead": 3.8,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-29": {
+  "ok": true,
+  "th": "alarm",
+  "arch": "synchunt",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.52,
+    "hr": 5,
+    "dead": 0.9,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.435,
+    "hr": 4.6,
+    "dead": 1.8,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.475,
+    "hr": 5,
+    "dead": 2.4,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.475,
+    "hr": 5.1,
+    "dead": 2.6,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-30": {
+  "ok": true,
+  "th": "alarm",
+  "arch": "watch",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.66,
+    "hr": 5.8,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.48,
+    "hr": 4.6,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.56,
+    "hr": 5.1,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.6,
+    "hr": 4.6,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-31": {
+  "ok": true,
+  "th": "alarm",
+  "arch": "watchhunt",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 2,
+    "rate": 0.46,
+    "hr": 4.6,
+    "dead": 0.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.455,
+    "hr": 3.9,
+    "dead": 1.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.575,
+    "hr": 3.9,
+    "dead": 1.5,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.545,
+    "hr": 4.1,
+    "dead": 1.8,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-32": {
+  "ok": true,
+  "th": "alarm",
+  "arch": "swap",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.64,
+    "hr": 5.4,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.63,
+    "hr": 5.3,
+    "dead": 0.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.56,
+    "hr": 5.7,
+    "dead": 0.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.66,
+    "hr": 5.2,
+    "dead": 0.6,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-33": {
+  "ok": true,
+  "th": "alarm",
+  "arch": "plague",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.58,
+    "hr": 6.8,
+    "dead": 0.4,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.45,
+    "hr": 5.9,
+    "dead": 1.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.59,
+    "hr": 6.1,
+    "dead": 1.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.48,
+    "hr": 6.2,
+    "dead": 2,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-34": {
+  "ok": true,
+  "th": "door",
+  "arch": "relic",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.565,
+    "hr": 2.8,
+    "dead": 0.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.55,
+    "hr": 2.5,
+    "dead": 1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.485,
+    "hr": 3,
+    "dead": 1.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.47,
+    "hr": 3.3,
+    "dead": 1.5,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-35": {
+  "ok": true,
+  "th": "door",
+  "arch": "haul",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.475,
+    "hr": 3.6,
+    "dead": 1.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.67,
+    "hr": 3.7,
+    "dead": 2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.63,
+    "hr": 4.1,
+    "dead": 2.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": false,
+    "x": 8,
+    "rate": 0.745,
+    "hr": 4.2,
+    "dead": 2.8,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-36": {
+  "ok": true,
+  "th": "door",
+  "arch": "ffarelic",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 3,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 2.9,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 3.4,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 0,
+    "rate": 1,
+    "hr": 3.3,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-37": {
+  "ok": true,
+  "th": "door",
+  "arch": "thief",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.52,
+    "hr": 7.1,
+    "dead": 0.9,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.465,
+    "hr": 6.4,
+    "dead": 1.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.565,
+    "hr": 6.7,
+    "dead": 1.5,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.57,
+    "hr": 6.4,
+    "dead": 1.6,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-38": {
+  "ok": true,
+  "th": "door",
+  "arch": "mole2",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.505,
+    "hr": 5.3,
+    "dead": 0.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.59,
+    "hr": 5.2,
+    "dead": 0.4,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.635,
+    "hr": 4.8,
+    "dead": 0.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.41,
+    "hr": 4.2,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-39": {
+  "ok": true,
+  "th": "door",
+  "arch": "swap",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.54,
+    "hr": 5.9,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.475,
+    "hr": 6,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.42,
+    "hr": 5.2,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.55,
+    "hr": 5.1,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-40": {
+  "ok": true,
+  "th": "door",
+  "arch": "swaphunt",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.565,
+    "hr": 6.3,
+    "dead": 1.2,
+    "limit": 0.01,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.485,
+    "hr": 5.6,
+    "dead": 2.1,
+    "limit": 0.01,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.58,
+    "hr": 5.6,
+    "dead": 2.5,
+    "limit": 0.005,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.445,
+    "hr": 6.4,
+    "dead": 3.7,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-41": {
+  "ok": true,
+  "th": "door",
+  "arch": "fetch",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.48,
+    "hr": 5.3,
+    "dead": 0.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.515,
+    "hr": 5.3,
+    "dead": 1.5,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.57,
+    "hr": 5.2,
+    "dead": 1.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.475,
+    "hr": 5.5,
+    "dead": 2,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-42": {
+  "ok": true,
+  "th": "door",
+  "arch": "duel",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.49,
+    "hr": 5.5,
+    "dead": 1.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.405,
+    "hr": 4.7,
+    "dead": 1.9,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.54,
+    "hr": 4.7,
+    "dead": 2.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.55,
+    "hr": 5.3,
+    "dead": 2.7,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-43": {
+  "ok": true,
+  "th": "dreamer",
+  "arch": "relic",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.55,
+    "hr": 4.2,
+    "dead": 0.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.46,
+    "hr": 3.8,
+    "dead": 1.3,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.565,
+    "hr": 4.7,
+    "dead": 1.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.55,
+    "hr": 4.3,
+    "dead": 1.9,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-44": {
+  "ok": true,
+  "th": "dreamer",
+  "arch": "thief",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 2,
+    "rate": 0.535,
+    "hr": 5.4,
+    "dead": 1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.48,
+    "hr": 5.2,
+    "dead": 1.4,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.565,
+    "hr": 6,
+    "dead": 1.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.5,
+    "hr": 5.8,
+    "dead": 2.1,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-45": {
+  "ok": true,
+  "th": "dreamer",
+  "arch": "race",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 0,
+    "rate": 0.95,
+    "hr": 6.3,
+    "dead": 0.5,
+    "limit": 0.05,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 0,
+    "rate": 0.97,
+    "hr": 5.7,
+    "dead": 0.6,
+    "limit": 0.03,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 0,
+    "rate": 0.98,
+    "hr": 4.6,
+    "dead": 0.8,
+    "limit": 0.02,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 0,
+    "rate": 0.995,
+    "hr": 4.1,
+    "dead": 1.2,
+    "limit": 0.005,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-46": {
+  "ok": true,
+  "th": "dreamer",
+  "arch": "mole2",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.41,
+    "hr": 3.6,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.37,
+    "hr": 3.9,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.665,
+    "hr": 4.6,
+    "dead": 0.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.39,
+    "hr": 4.1,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-47": {
+  "ok": true,
+  "th": "dreamer",
+  "arch": "mole",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.465,
+    "hr": 5.1,
+    "dead": 0.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.525,
+    "hr": 4.8,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.58,
+    "hr": 4.6,
+    "dead": 0.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.395,
+    "hr": 3.9,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-48": {
+  "ok": true,
+  "th": "dreamer",
+  "arch": "swaphunt",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 3,
+    "rate": 0.48,
+    "hr": 5.2,
+    "dead": 1.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 1,
+    "rate": 0.61,
+    "hr": 4,
+    "dead": 1.7,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.555,
+    "hr": 4.7,
+    "dead": 2.5,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.46,
+    "hr": 5.2,
+    "dead": 3.6,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-49": {
+  "ok": true,
+  "th": "dreamer",
+  "arch": "searchflee",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.57,
+    "hr": 3.9,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.625,
+    "hr": 3.9,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.6,
+    "hr": 3.9,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 8,
+    "rate": 0.415,
+    "hr": 3.5,
+    "dead": 0,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ },
+ "dream-50": {
+  "ok": true,
+  "th": "dreamer",
+  "arch": "rite",
+  "out": {
+   "3": {
+    "ok": true,
+    "x": 5,
+    "rate": 0.465,
+    "hr": 5.6,
+    "dead": 1.1,
+    "limit": 0,
+    "stuck": 0
+   },
+   "4": {
+    "ok": true,
+    "x": 4,
+    "rate": 0.545,
+    "hr": 4,
+    "dead": 1.6,
+    "limit": 0,
+    "stuck": 0
+   },
+   "5": {
+    "ok": true,
+    "x": 6,
+    "rate": 0.56,
+    "hr": 4.9,
+    "dead": 2.2,
+    "limit": 0,
+    "stuck": 0
+   },
+   "6": {
+    "ok": true,
+    "x": 7,
+    "rate": 0.65,
+    "hr": 5.2,
+    "dead": 2.6,
+    "limit": 0,
+    "stuck": 0
+   }
+  }
+ }
+}

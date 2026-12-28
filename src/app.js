@@ -67,15 +67,17 @@
     azul: { name: "花磚物語", group: "cards", min: 1, max: 4, seats: [2, 4], songs: false, desc: "玩家輪流從工坊取得同一種顏色的磁磚，排滿準備區的一行後貼到自己的牆上，與周圍相連的磚越多，分數越高；取得過多而掉到地板會扣分。人數不足時可以加入電腦玩家。" },
     modernart: { name: "現代藝術", group: "cards", min: 1, max: 5, seats: [3, 5], songs: false, desc: "扮演藝術品商人：輪流拍賣五位畫家的作品（公開喊價、輪流出價、暗標、定價、雙拍），回合結束時越熱門的畫家每幅價值越高，買到的畫賣給銀行。四個回合後金錢最多的玩家獲勝。人數不足時可以加入電腦玩家。" },
     boss: { name: "我是大老闆", group: "cards", min: 1, max: 6, seats: [3, 6], songs: false, desc: "談判遊戲：錢幣停在哪一筆生意，你就能擔任老闆湊齊需要的投資家族，與提供家族的玩家談妥股份分配。所有玩家可用影響卡攪局：派家族去旅行、打出家族卡頂替、搶奪投資人，或大喊「我是大老闆」搶走生意。金錢最多的玩家獲勝。人數不足時可以加入電腦玩家。" },
+    heist: { name: "柯爾特快車", group: "cards", min: 1, max: 6, seats: [2, 6], songs: false, desc: "扮演盜匪在行駛的火車上搶奪贓物：先輪流把行動牌蓋成一疊，再照順序一張一張執行，計畫常常被別人打亂。5 回合後贓物總額最高者獲勝，開槍最多的人另得 1000 元。人數不足時可以加入電腦玩家。" },
     island: { name: "禁制之島", group: "cards", min: 1, max: 4, songs: false, coop: true, desc: "合作遊戲：島嶼正在下沉。所有玩家扮演不同專長的探險家，補強淹水的地、交換寶物卡，取得四件寶物後全員回到降落場搭直升機離開。一位玩家也可以操作多個角色。" },
     pandemic: { name: "瘟疫危機", group: "cards", min: 1, max: 4, songs: false, coop: true, desc: "合作遊戲：四種疾病在世界各地擴散。所有玩家扮演醫生、科學家、調度員等專家，搭飛機前往各地治療、建造研究站、收集同色城市卡研發解藥；爆發次數過多或方塊用完即失敗。一位玩家也可以操作多個角色。" },
+    omen: { name: "異變奇談", group: "cards", min: 1, max: 6, seats: [3, 6], songs: false, desc: "劇情探索遊戲：所有玩家一起探索一個場所，翻開板塊、遇到事件、取得物品。途中發生轉折之後，依這一局抽到的劇本決定目標：可能全員合作，可能有人成為背叛者，也可能各自爭勝。多個主題，每個主題 50 個劇本；3～6 個位子，人數不足時可以加入電腦玩家。" },
     justone: { name: "一字提示", group: "talk", min: 3, songs: false, coop: true, counts: [7, 10, 13], label: "卡片張數", unit: " 張", desc: "所有玩家同一隊，各寫一個詞作為提示讓猜題者猜詞；與他人重複的提示會被抵消。" }
   };
   var MODE_NAME = {}, MODE_DESC = {};
   Object.keys(MODES).forEach(function (k) { MODE_NAME[k] = MODES[k].name; MODE_DESC[k] = MODES[k].desc; });
   // 遊戲櫃的分類（只管遊戲櫃怎麼排，和 MODES 的 group 無關；group 決定遊戲中的外觀與設定）。順序就是畫面上的順序。新遊戲沒寫進來時，會依 group 放到最接近的一類
   var SHELVES = [["sing", "開口唱", "kill relay keyword hum"], ["listen", "聽歌猜歌", "guess timeline cards emoji quiz fill bingo"], ["draw", "畫圖猜詞", "draw telephone justone phantom"], ["talk", "吹牛臥底", "dice liarbar roach masq undercover fengsheng"],
-    ["solve", "推理解謎", "clues13 mystery abraca"], ["quick", "輕鬆快玩", "uno halli nimmt muffin letter"], ["board", "策略桌遊", "splendor azul evolution modernart boss quacks brew cheaty island pandemic"], ["poker", "麻將撲克", "mjtw mjjp big2 sevens fishing chinese holdem blackjack tenhalf"]].map(function (x) { return [x[0], x[1], x[2].split(" ")]; });
+    ["solve", "推理解謎", "clues13 mystery abraca"], ["quick", "輕鬆快玩", "uno halli nimmt muffin letter"], ["board", "策略桌遊", "splendor azul evolution modernart boss quacks brew cheaty heist island pandemic omen"], ["poker", "麻將撲克", "mjtw mjjp big2 sevens fishing chinese holdem blackjack tenhalf"]].map(function (x) { return [x[0], x[1], x[2].split(" ")]; });
   Object.keys(MODES).forEach(function (m) {
     if (MODES[m].hidden || SHELVES.some(function (x) { return x[2].indexOf(m) >= 0; })) return;
     var k = { cards: "board", mahjong: "poker" }[MODES[m].group] || MODES[m].group; (SHELVES.filter(function (x) { return x[0] === k; })[0] || SHELVES[6])[2].push(m);
@@ -769,6 +771,7 @@
     if (ph !== lastPh) { lastPh = ph; window.scrollTo(0, 0); if (hallOn) MK_HALL.reset(); }
     turnTipSoon();
     if (own && own.after) own.after();
+    else if (!own && session && S && S.status === "playing" && S.party && window.MK_VIEWS && MK_VIEWS[S.party.kind] && MK_VIEWS[S.party.kind].after) MK_VIEWS[S.party.kind].after(); // 畫在共用外框裡的遊戲也可以在畫完之後調整畫面（異變奇談：把地圖捲到自己所在的板塊）
     if (window.MK_FLOW) MK_FLOW.rendered();
     if (window.MK_MJX) MK_MJX.after(S);
     if (window.MK_BGX) MK_BGX.after(S); // 音樂賓果：連線的光束和收尾
@@ -941,6 +944,7 @@
     else if (M.songs === true) t.push("🎵 用曲庫");
     return t;
   }
+  var omenPick = false; // 異變奇談：房主按了「指定劇本」，還沒選是哪一個
   function lobbyView() {
     var isHost = S.hostId === S.me, MD = MODES[S.mode], wishes = S.wishes || {};
     var shown = S.mode === "kwchain" ? "keyword" : S.mode === "mytrade" ? "mystery" : S.mode;
@@ -983,6 +987,15 @@
         h += '<div class="muted small-t">角色數</div><div class="seg">' + [2, 3, 4].map(function (n) { return '<button data-a="setRoles" data-v="' + n + '" class="' + (nr === n ? "on" : "") + '"' + (n < S.players.length ? " disabled" : "") + ">" + n + " 個角色</button>"; }).join("") + '</div><div class="muted small-t">' + (nr > S.players.length ? "人比角色少：有人會同時操作 " + Math.ceil(nr / Math.max(1, S.players.length)) + " 個角色，輪到哪個角色就由他行動。" : "每人操作 1 個角色。") + "</div>";
       }
       if (S.mode === "island") h += '<div class="muted small-t">難度（開局水位）</div><div class="seg">' + [[1, "新手"], [2, "普通"], [3, "菁英"], [4, "傳奇"]].map(function (o) { return '<button data-a="setIslandLv" data-v="' + o[0] + '" class="' + ((Number(S.islandLevel) || 2) === o[0] ? "on" : "") + '">' + o[1] + "</button>"; }).join("") + "</div>";
+      if (S.mode === "omen") {
+        var OMX = window.MK_OMEN, oth = S.omenTheme || OMX.THEMES[0][0], opk = OMX.packs[oth], oscn = opk ? OMX.scn[oth] || [] : [];
+        h += '<div class="muted small-t">主題</div><div class="seg wrap">' + OMX.THEMES.map(function (o) { return '<button data-a="setOmenTheme" data-v="' + o[0] + '" class="' + (oth === o[0] ? "on" : "") + '">' + o[1] + "</button>"; }).join("") + '</div><div class="muted small-t">' + (opk ? esc(opk.tagline) : "正在下載這個主題的資料…") + "</div>";
+        h += '<div class="muted small-t">劇本</div><div class="seg"><button data-a="setOmenScn" data-v="" class="' + (S.omenScn || omenPick ? "" : "on") + '">隨機</button><button data-a="setOmenPick" class="' + (S.omenScn || omenPick ? "on" : "") + '">指定</button></div><div class="muted small-t">' + (S.omenScn || omenPick ? "一開始就決定用哪一個劇本，房間裡的人都看得到是哪一個。" : "轉折發生時，依這一局探索到的故事線抽一個劇本；這間房最近玩過的會先避開。") + "</div>";
+        if ((S.omenScn || omenPick) && opk) Object.keys(opk.threads).forEach(function (th) {
+          var L = oscn.filter(function (x) { return x.th === th; }); if (!L.length) return;
+          h += '<div class="muted small-t">故事線：' + esc(opk.threads[th]) + '</div><div class="seg wrap">' + L.map(function (x) { return '<button data-a="setOmenScn" data-v="' + x.id + '" class="' + (S.omenScn === x.id ? "on" : "") + '">' + esc(opk.text["scn." + x.id + ".title"] || x.id) + (x.seats[0] !== opk.seats[0] || x.seats[1] !== opk.seats[1] ? "（" + x.seats[0] + "～" + x.seats[1] + " 人）" : "") + "</button>"; }).join("") + "</div>";
+        });
+      }
       if (S.mode === "pandemic") h += '<div class="muted small-t">難度（疫情擴散卡）</div><div class="seg">' + [[4, "入門・4 張"], [5, "標準・5 張"], [6, "英雄・6 張"]].map(function (o) { return '<button data-a="setPdLv" data-v="' + o[0] + '" class="' + ((Number(S.pandemicLevel) || 4) === o[0] ? "on" : "") + '">' + o[1] + "</button>"; }).join("") + "</div>";
       if (S.mode === "bingo") h += '<div class="muted small-t">道具牌：換歌卡</div><div class="seg">' + [[0, "不用"], [1, "每人 1 張"], [2, "每人 2 張"], [3, "每人 3 張"]].map(function (o) { return '<button data-a="setBgSwaps" data-v="' + o[0] + '" class="' + ((S.bingoSwaps === undefined ? 2 : S.bingoSwaps) === o[0] ? "on" : "") + '">' + o[1] + "</button>"; }).join("") + '</div><div class="muted small-t">' + ((S.bingoSwaps === undefined ? 2 : S.bingoSwaps) ? "卡上的歌已經放過、你又沒圈到時，可以用一張換歌卡把那一格換成一首後面才會放的新歌。" : "這局不用道具牌。") + "</div>";
       if (S.mode === "clues13") h += '<div class="muted small-t">每回合的行動</div><div class="seg wrap"><button data-a="setC13Acts" data-v="turn" class="' + (S.c13Acts === "glass" ? "" : "on") + '">輪流制：每人每回合 1 次</button><button data-a="setC13Acts" data-v="glass" class="' + (S.c13Acts === "glass" ? "on" : "") + '">原版：放大鏡</button></div><div class="muted small-t">' + (S.c13Acts === "glass" ? "原版規則：問誰就把放大鏡給誰，放大鏡越多、下回合行動越多（被問很多次的人會連問好幾題）" : "大家輪流，一回合做一件事（問一題、看線人牌或指控），不會有人一直問") + "</div>";
@@ -1210,6 +1223,7 @@
       case "fishing": o.v = Q.pts[id] + " 分"; o.s = "累計 " + (Q.score[id] >= 0 ? "+" : "") + Q.score[id]; o.turn = T; break;
       case "chinese": o.v = Q.step === "reveal" ? Q.score[id] + " 分" : Q.ready[id] ? "已完成" : "排牌中"; o.ok = Q.step !== "reveal" && !!Q.ready[id]; if (Q.step !== "reveal") o.s = Q.score[id] + " 分"; break;
       case "boss": var bx = Q.players[id] || { money: 0, n: 0 }; o.v = bx.money + " 萬"; o.s = "手牌 " + bx.n; o.turn = Q.ng ? Q.ng.boss === id : T; o.hot = !!Q.ng && Q.ng.boss === id; if (Q.ng && Q.ng.offer && Q.ng.yes[id] === true) o.ok = true; break;
+      case "omen": var ox = Q.P[id], opack = window.MK_OMEN && MK_OMEN.packs[Q.pack]; if (ox && Q.step === "pick") { o.v = ox.ch && opack ? opack.chars[ox.ch].n : Q.auto.indexOf(id) >= 0 ? "等待中" : "選角色中"; o.ok = !!ox.ch; o.turn = !ox.ch && Q.auto.indexOf(id) < 0; } else if (ox) { o.v = opack ? opack.chars[ox.ch].n : "探索中"; o.out = !ox.alive || ox.out; o.s = ox.out ? "已經離開" : !ox.alive ? "倒下" : ""; o.turn = Q.step !== "over" && Q.actor === id; } break;
       case "island": case "pandemic": var rs = Q.roles.filter(function (X) { return X.owner === id; }); o.v = rs.map(function (X) { return Q.roleInfo[X.r].n; }).join("、") || "旁觀"; o.turn = (Q.step === "act" && Q.roles[Q.turn] && Q.roles[Q.turn].owner === id) || (Q.need != null && Q.roles[Q.need] && Q.roles[Q.need].owner === id); break;
     }
     return o;
@@ -1299,6 +1313,7 @@
       var lose = wins.length ? S.players.filter(function (p) { return wins.indexOf(p.id) < 0; }) : S.players, one = function (id, n, c) { return "<span" + (c ? ' class="' + c + '"' : "") + ">" + fc(id, n) + "<b>" + esc(n) + "</b></span>"; };
       h += '<div class="ov-mid">' + (wins.length ? '<div class="ov-team hero">' + wins.map(function (id) { return '<span class="win">' + fc(id, "") + "</span>"; }).join("") + "</div>" : "") + '<div class="ov-team n' + lose.length + (wins.length ? " sub" : "") + '">' + lose.map(function (p) { return one(p.id, p.name); }).join("") + "</div></div>";
     }
+    var xe = Q && window.MK_VIEWS && MK_VIEWS[Q.kind]; if (xe && xe.end) h += xe.end(Q); // 遊戲自己要多放在結算畫面的內容（異變奇談：劇本和每個人的個人結局）
     return h + endButtons() + "</div></div>";
   }
   function idByName(n) {
@@ -2827,6 +2842,9 @@
     if (a === "setBgSwaps") return send({ t: "settings", bingoSwaps: Number(v) });
     if (a === "setIslandLv") return send({ t: "settings", islandLevel: Number(v) });
     if (a === "setPdLv") return send({ t: "settings", pandemicLevel: Number(v) });
+    if (a === "setOmenTheme") { omenPick = false; return send({ t: "settings", omenTheme: v, omenScn: "" }); }
+    if (a === "setOmenScn") { if (!v) omenPick = false; return send({ t: "settings", omenScn: v }); }
+    if (a === "setOmenPick") { omenPick = true; return render(); }
     if (a === "setRoles") return send({ t: "settings", coopRoles: Number(v) });
     if (a === "bgSwapMode") { bgSwapMode = v === "1"; return render(); }
     if (a === "bgSwap") { bgSwapMode = false; return send({ t: "act", a: "swap", i: Number(v) }); }

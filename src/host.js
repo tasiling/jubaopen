@@ -864,6 +864,8 @@ MKHost.prototype.handle = function (a) {
         if (a.fsPace === "slow" || a.fsPace === "fast") room.settings.fsPace = a.fsPace;
         if ([1, 2, 3, 4].indexOf(Number(a.islandLevel)) >= 0) room.settings.islandLevel = Number(a.islandLevel);
         if ([4, 5, 6].indexOf(Number(a.pandemicLevel)) >= 0) room.settings.pandemicLevel = Number(a.pandemicLevel);
+        if (typeof a.omenTheme === "string" && typeof MK_OMEN !== "undefined" && MK_OMEN.THEMES.some(function (t) { return t[0] === a.omenTheme; })) room.settings.omenTheme = a.omenTheme;
+        if (typeof a.omenScn === "string" && /^([a-z]+-\d{2})?$/.test(a.omenScn)) room.settings.omenScn = a.omenScn;
         if ([2, 3, 4].indexOf(Number(a.coopRoles)) >= 0) room.settings.coopRoles = Number(a.coopRoles);
         if (a.bots !== undefined && Number(a.bots) >= 0 && Number(a.bots) <= 7) room.settings.bots = Math.floor(Number(a.bots));
         if (a.banker === "cpu" || a.banker === "rotate") room.settings.banker = a.banker;

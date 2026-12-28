@@ -286,6 +286,19 @@
   }
   function lname(P, k, L) { if (L.length !== LN[k][1]) return ""; return P.cats[(k === "head" ? MC.eval3(L) : MC.eval5(L))[0]]; }
   function laneSort(L) { return L.slice().sort(function (a, b) { return pr(a) - pr(b) || val("chinese", a) - val("chinese", b); }); }
+  function ud(n) { return n > 0 ? "up" : n < 0 ? "dn" : ""; }
+  function pile(n) { var h = "", k = Math.min(7, Math.ceil(n / 3)); for (var i = 0; i < k; i++) h += '<s style="--c:' + [3, 0, 1, 4, 2][i % 5] + ";--i:" + i + '"></s>'; return '<i class="cp-st" style="--h:' + k + '">' + h + "</i>"; }
+  // 十三支亮牌的節奏：每一道第 j 張在開始後幾毫秒翻（五張的最後一張停一下才開）、全部翻完是幾毫秒
+  K.CATW = ["high", "pair", "twopair", "trips", "straight", "flush", "house", "quads", "sflush"];
+  K.cpCard = function (n, j) { return 420 + j * 150 + (n === 5 && j === 4 ? 420 : 0); };
+  K.cpOpen = function (n) { return K.cpCard(n, n - 1) + (n === 5 ? 420 : 330); };
+  K.cpT = function (P) { return P.result.times || { lane: [600, 2800, 5800], back: 9000, gun: 9600, homer: 12450, end: 12650, all: 15000 }; };
+  // 每一道最大的是誰（平手可以不只一家）、每家那一道淨贏幾分；特殊牌型不比三道
+  K.cpBest = function (P, best, sum) {
+    var R = P.result; P.seats.forEach(function (id) { sum[id] = [0, 0, 0]; }); for (var i = 0; i < 3; i++) best[i] = P.seats.filter(function (id) { return !R.info[id].special; });
+    Object.keys(R.pair).forEach(function (k) { var p = R.pair[k]; p.lanes.forEach(function (v, i) { sum[p.a][i] += v; sum[p.b][i] -= v; if (v) best[i] = best[i].filter(function (id) { return id !== (v > 0 ? p.b : p.a); }); }); });
+  };
+  K.cpPh = function (P, t) { var T = K.cpT(P); return t >= T.back ? "e" : t >= T.lane[2] ? "2" : t >= T.lane[1] ? "1" : t >= T.lane[0] ? "0" : "s"; };
   V.chinese = {
     multi: true,
     view: function (P) {
@@ -308,17 +321,31 @@
       else { var o = cpOpts(free), have = CK.filter(function (k) { return o[k[0]].length; }); A = have.length ? kinds(have, o, C.pick, "x.kind") : say("排牌", sp ? "特殊牌型：" + sp.n : "尾道 ≥ 中道 ≥ 頭道"); R = btn("x.auto", "", "自動排牌", "", false, "am"); }
       return h + bar(A, R) + tray(free.length ? hand("chinese", free, function (c) { return { a: "x.card", cls: C.sel.indexOf(c) >= 0 ? "sel" : "" }; }, true) : '<div class="pk-empty">' + (sent ? "等所有人排好就一起亮牌" : "13 張都排好了") + "</div>");
     },
-    // 亮牌：每家三道依序翻開、比分，再打槍、全壘打，最後總分（時間軸在 pk/fx.js 的 cpShow，這裡用 --t 帶入開始的時間）
+    // 亮牌：一次比一道，四家的牌放大、一張張翻開，最大的戴皇冠收籌碼；三道比完收成總覽，再打槍、全壘打、結算
+    // 分成幾段（.rv 的 data-ph）：s 開始、0 頭道、1 中道、2 尾道、e 總覽。時間軸是裁判給的 result.times，由 pk/fx.js 的 cpShow 換段
     show: function (P) {
-      var R = P.result, T = K.cpTime(P);
-      return table(seats(P.seats, function (id) {
-        var I = R.info[id], pts = [0, 0, 0];
-        Object.keys(R.pair).forEach(function (k) { var p = R.pair[k]; if (p.a === id || p.b === id) p.lanes.forEach(function (v, i) { pts[i] += p.a === id ? v : -v; }); });
-        return { sub: P.score[id] - R.delta[id] + " 分", cls: R.delta[id] > 0 ? "won" : "", x: '<div class="cp-b">' + LK.map(function (k, i) {
-          var cat = I.cats[i], t = T.lane(i);
-          return '<div class="ln l' + i + '" style="--t:' + t + 'ms">' + laneSort(I.arr[k]).map(function (c, j) { return '<span class="fl" style="--j:' + j + '">' + pc("back") + pc(c, "m") + "</span>"; }).join("") + '<span class="rt"><em class="ct c' + cat + '">' + P.cats[cat] + "</em>" + (I.special ? "" : '<b class="lp ' + (pts[i] > 0 ? "up" : pts[i] < 0 ? "dn" : "") + '">' + (pts[i] ? sgn(pts[i]) : "0") + "</b>") + "</span></div>";
-        }).join("") + (I.special ? '<i class="sp" style="--t:' + T.lane(0) + 'ms">' + P.specials[I.special].n + "</i>" : "") + "</div>" + '<strong class="dl ' + (R.delta[id] > 0 ? "up" : R.delta[id] < 0 ? "dn" : "") + '" style="--t:' + T.end + 'ms">' + sgn(R.delta[id]) + "</strong>" };
-      }), "kc rv n" + P.seats.length, "--te:" + T.end + "ms");
+      var R = P.result, T = K.cpT(P), sum = {}, best = [], guns = {}, hits = {}, top = 0;
+      if (C.rv !== S.gid + "|" + P.round) { C.rv = S.gid + "|" + P.round; C.t0 = Date.now(); }
+      var now = Date.now() - C.t0, ph = K.cpPh(P, now), done = now >= T.end + 700;
+      K.cpBest(P, best, sum); P.seats.forEach(function (id) { top = Math.max(top, R.delta[id]); });
+      Object.keys(R.pair).forEach(function (k) {
+        var p = R.pair[k]; if (p.gun) { guns[p.gun] = (guns[p.gun] || 0) + 1; var h = p.gun === p.a ? p.b : p.a; hits[h] = (hits[h] || 0) + 1; }
+      });
+      var h = seats(P.seats, function (id) {
+        var I = R.info[id], pts = sum[id], d = R.delta[id], win = d > 0 && d === top, sp = I.special;
+        var ln = LK.map(function (k, i) {
+          var L = laneSort(I.arr[k]), n = L.length, b = best[i].indexOf(id) >= 0;
+          return '<div class="ln l' + i + (b ? " best" : "") + '">' + L.map(function (c, j) { return '<span class="fl' + (n === 5 && j === 4 ? " z" : "") + '" style="--d:' + (T.lane[i] + K.cpCard(n, j)) + 'ms">' + pc("back") + pc(c, "m") + "</span>"; }).join("") + '<span class="rt">' + (sp ? "" : '<em class="ct">' + P.cats[I.cats[i]] + '</em><b class="lp ' + ud(pts[i]) + '">' + (pts[i] ? sgn(pts[i]) : "0") + "</b>") + "</span></div>";
+        }).join("");
+        var dt = sp ? "" : LK.map(function (k, i) { return '<div class="dt k' + i + (best[i].indexOf(id) >= 0 ? " best" : "") + '" style="--e:' + K.cpOpen(LN[k][1]) + 'ms"><img src="' + K.IMG + "pw-" + K.CATW[I.cats[i]] + ".webp" + K.VER + '" alt="' + P.cats[I.cats[i]] + '"><b class="' + ud(pts[i]) + '">' + (pts[i] ? sgn(pts[i]) : "0") + "</b></div>"; }).join("");
+        var cr = LK.map(function (k, i) { return best[i].indexOf(id) >= 0 ? '<i class="cr k' + i + '" style="--e:' + K.cpOpen(LN[k][1]) + 'ms"></i>' : ""; }).join("") + (win ? '<i class="cr ke"></i>' : "");
+        var tg = (guns[id] ? '<i class="gt up">打槍×' + guns[id] + "</i>" : "") + (hits[id] ? '<i class="gt dn">中槍×' + hits[id] + "</i>" : "");
+        return { sub: (done ? P.score[id] : P.score[id] - d) + " 分", mk: cr, cls: [0, 1, 2].filter(function (i) { return best[i].indexOf(id) >= 0; }).map(function (i) { return "b" + i; }).join(" ") + (win ? " top" : "") + (sp ? " spc" : ""),
+          x: '<div class="cp-b">' + ln + dt + (sp ? '<img class="sp" src="' + K.IMG + "pw-" + sp + ".webp" + K.VER + '" alt="' + P.specials[sp].n + '">' : "") + (tg ? '<span class="gts">' + tg + "</span>" : "") + '</div><strong class="dl ' + ud(d) + (Math.abs(d) > 99 ? " long" : "") + '">' + (d > 0 ? pile(d) : "") + "<span>" + sgn(d) + "</span></strong>" };
+      });
+      // 贏家背後的光芒畫在所有座位後面，才不會染到別家的牌
+      var ry = (h.match(/class="pt-seat [^"]*\btop\b[^"]*"/g) || []).map(function (c) { return '<span class="ry ' + (/p-l|p-r|p-t/.exec(c) || ["me"])[0] + '"></span>'; }).join("");
+      return table(ry + '<div class="cp-st3" aria-hidden="true"><b>頭道</b><b>中道</b><b>尾道</b></div>' + h, "kc rv n" + P.seats.length, "--tg:" + T.homer + "ms;--te:" + T.end + 'ms" data-ph="' + ph);
     },
     sel: function () { return C.sel; },
     click: function (a, v) {
@@ -426,9 +453,9 @@
   V.blackjack = { view: bankView, click: bankClick }; V.tenhalf = { view: bankView, click: bankClick };
 
   // 每款要先載好的圖：牌面、牌背共用，大字只載這款會用到的
-  var WORDS = { big2: ["straight", "house", "quads", "sflush", "win", "last"], sevens: ["cover", "win"], fishing: ["win"], chinese: ["gun", "homer", "dragon", "flush3", "straight3", "pairs6", "win"], holdem: ["allin", "win", "pair", "twopair", "trips", "straight", "flush", "house", "quads", "sflush"], blackjack: ["bj", "bust", "win"], tenhalf: ["half", "five", "face5", "bust", "win"] };
+  var WORDS = { big2: ["straight", "house", "quads", "sflush", "win", "last"], sevens: ["cover", "win"], fishing: ["win"], chinese: ["head", "mid", "tail"].concat(K.CATW, ["gun", "homer", "dragon", "flush3", "straight3", "pairs6", "win"]), holdem: ["allin", "win", "pair", "twopair", "trips", "straight", "flush", "house", "quads", "sflush"], blackjack: ["bj", "bust", "win"], tenhalf: ["half", "five", "face5", "bust", "win"] };
   Object.keys(WORDS).forEach(function (m) {
-    V[m].assets = function () { return ["pc-f", "pc-m", "pc-b"].concat(m === "holdem" || m === "blackjack" || m === "tenhalf" ? ["pk-chip"] : [], WORDS[m].map(function (w) { return "pw-" + w; })).map(function (f) { return K.IMG + f + ".webp" + K.VER; }).concat(["neon/img/b-rect.webp?v=@@NEON_V@@"], m === "big2" ? ["neon/img/mj-bt.webp?v=@@NEON_V@@"] : []); };
+    V[m].assets = function () { return ["pc-f", "pc-m", "pc-b"].concat(m === "holdem" || m === "blackjack" || m === "tenhalf" || m === "chinese" ? ["pk-chip"] : [], WORDS[m].map(function (w) { return "pw-" + w; })).map(function (f) { return K.IMG + f + ".webp" + K.VER; }).concat(["neon/img/b-rect.webp?v=@@NEON_V@@"], m === "big2" ? ["neon/img/mj-bt.webp?v=@@NEON_V@@"] : m === "chinese" ? ["hall/img/crown.webp?v=@@HALL_V@@"] : []); };
     V[m].painted = function (st) { if (K.painted) K.painted(st); };
   });
   // 其他用同一張牌桌的遊戲（吹牛骰、騙子酒吧 src/bar/）從這裡拿零件
