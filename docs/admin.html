@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-QCBFhewJGdIEHrBwh8Xx4/jKLY3C6ebo0nJllZuHf98=' 'sha256-tJIdiIQgm6AbfRXiwULQai/IKfVCqrFsGBIgqipE6GQ=' https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/ https://itunes.apple.com https://api.deezer.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: https://lrclib.net https://itunes.apple.com https://*.itunes.apple.com https://*.mzstatic.com https://*.dzcdn.net https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://music-kill-default-rtdb.asia-southeast1.firebasedatabase.app; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-QCBFhewJGdIEHrBwh8Xx4/jKLY3C6ebo0nJllZuHf98=' 'sha256-tyOMdTK3gtyDJ85carqU7xdvvlMBMfsR7y94NKFXX8I=' https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/ https://itunes.apple.com https://api.deezer.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: https://lrclib.net https://itunes.apple.com https://*.itunes.apple.com https://*.mzstatic.com https://*.dzcdn.net https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://music-kill-default-rtdb.asia-southeast1.firebasedatabase.app; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>娛樂聚寶盆｜曲庫管理</title>
@@ -2270,6 +2270,7 @@ class Room {
       evPlay: this.settings.evPlay === "turns" ? "turns" : "together", evBot: this.settings.evBot === "easy" ? "easy" : "hard",
       fsBotLv: this.settings.fsBotLv === "hard" ? "hard" : "easy", fsPace: this.settings.fsPace === "fast" ? "fast" : "slow",
       islandLevel: this.settings.islandLevel || 2, pandemicLevel: this.settings.pandemicLevel || 4, coopRoles: this.settings.coopRoles || 0,
+      omenTheme: this.settings.omenTheme || "school", omenScn: this.settings.omenScn || "",
       bots: Number(this.settings.bots) || 0, botPace: this.paceView(),
       banker: this.settings.banker || "cpu",
       guessLevel: this.settings.guessLevel || "auto",
