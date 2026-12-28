@@ -40,7 +40,7 @@ with sync_playwright() as pw:
         a = page(size, dpr); a.goto(BASE + "/"); a.wait_for_selector("#name", timeout=10000)
         a.evaluate("localStorage.setItem('mk_lastMode','omen')"); a.fill("#name", "全零"); a.click("[data-a=create]"); a.wait_for_selector(".lobby-code", timeout=8000)
         wait(a, "!!(window.MK_OMEN && MK_OMEN.packs.tomb && window.MK_VIEWS && MK_VIEWS.omen)")
-        if theme != "tomb": a.click(f"[data-a=setOmenTheme][data-v={theme}]"); wait(a, f"MK_UI.S().omenTheme === '{theme}'")
+        if a.evaluate("MK_UI.S().omenTheme") != theme: a.click(f"[data-a=setOmenTheme][data-v={theme}]"); wait(a, f"MK_UI.S().omenTheme === '{theme}'")
         if scn: a.click("[data-a=setOmenPick]"); a.click(f"[data-a=setOmenScn][data-v={scn}]"); wait(a, f"MK_UI.S().omenScn === '{scn}'")
         a.click(f"[data-a=setBots][data-v='{bots}']"); wait(a, f"MK_UI.S().bots === {bots}")
         return a

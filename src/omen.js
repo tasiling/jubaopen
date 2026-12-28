@@ -21,8 +21,8 @@
   function fail(msg) { var e = new Error(msg); e.name = "GameError"; throw e; }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
 
-  // 有哪些主題：等待室要在主題包下載完之前就列得出來，所以另外寫一份（加主題時這裡也要加）
-  OM.THEMES = [["tomb", "古墓"], ["school", "深夜校園"], ["onsen", "山區溫泉旅館"], ["park", "歇業的遊樂園"], ["deep", "深海研究站"], ["inn", "風雪夜的山中客棧"],
+  // 有哪些主題：等待室要在主題包下載完之前就列得出來，所以另外寫一份（加主題時這裡也要加）。第一個是預設：深夜校園的圖最先做好
+  OM.THEMES = [["school", "深夜校園"], ["tomb", "古墓"], ["onsen", "山區溫泉旅館"], ["park", "歇業的遊樂園"], ["deep", "深海研究站"], ["inn", "風雪夜的山中客棧"],
     ["temple", "深山古寺"], ["realm", "仙俠秘境"], ["museum", "閉館後的博物館"], ["studio", "實境節目的攝影棚"], ["abbey", "中世紀修道院"], ["circus", "巡迴馬戲團的冬季營地"], ["caravan", "沙漠裡的商隊驛站"], ["yokai", "妖怪夜市"], ["giant", "巨人的廚房"], ["dream", "夢境"]];
 
   // ── 主題包、劇本、文字的登記 ──
@@ -699,7 +699,7 @@
     E.Room.modes.omen = {
       name: "異變奇談", minPlayers: 1, needsSongs: false,
       start: function (room) {
-        var ms = room.ms, want = room.settings.omenTheme || OM.THEMES[0][0];
+        var ms = room.ms, want = room.settings.omenTheme || "school";
         if (!OM.packs[want] || !(OM.scn[want] || []).length) E.fail("這個主題的資料還在下載，請稍後再開始");
         var theme = want, P = OM.packs[theme], humans = room.players.map(function (p) { return { id: p.id, name: p.name }; });
         var bots = Math.min(Math.max(0, Number(room.settings.bots) || 0, P.seats[0] - humans.length), P.seats[1] - humans.length);
