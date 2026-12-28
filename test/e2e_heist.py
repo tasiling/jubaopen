@@ -76,6 +76,7 @@ with sync_playwright() as pw:
     for nm in ["全零", "弟弟"]:
         p = br.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=DPR).new_page(); p.on("pageerror", lambda e: errs.append(str(e))); p.on("console", lambda m: errs.append(m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
         p.goto(BASE); p.evaluate("localStorage.setItem('mk_lastMode','heist')"); p.fill("#name", nm)
+        if nm == "全零": p.evaluate("localStorage.setItem('hx_cards','1')")  # 全零這台看過「牌的功能」了；弟弟那台是第一次，進謀劃階段要自動打開
         if not ps: p.click("[data-a=create]"); p.wait_for_selector(".lobby-code", timeout=8000); code = p.inner_text(".lobby-code").strip()
         else: p.fill("#room", code); p.click("[data-a=join]"); p.wait_for_selector(".lobby-code", timeout=8000)
         ps.append(p)
@@ -87,6 +88,9 @@ with sync_playwright() as pw:
     # 實際玩一段：選盜匪、出一張牌、改抽三張
     a.click(".hx-char[data-v=owl]"); a.click("[data-a='x.pick']"); b.click(".hx-char[data-v=iron]"); b.click("[data-a='x.pick']")
     check(until(lambda: a.locator(".hx-hand .hx-card").count() >= 6 and b.locator(".hx-hand .hx-card").count() >= 6), "兩人選好後進入謀劃階段，各有手牌")
+    check(b.locator(".hx-dlg").count() == 1 and "牌的功能" in b.inner_text(".hx-dlg h2") and b.locator(".hx-cl li").count() == 7 and a.locator(".hx-dlg").count() == 0, "第一次進謀劃階段會打開「牌的功能」（六種行動牌加子彈卡），看過的那台不會再開")
+    b.screenshot(path=str(OUT / "03-牌的功能.png")); b.click(".hx-dlg .hx-btn.red"); check(b.locator(".hx-dlg").count() == 0 and b.evaluate("localStorage.getItem('hx_cards')") == "1", "按「知道了」關掉，之後不再自動打開")
+    a.click(".hx-hand .hx-card >> nth=0", position=EDGE); check(a.locator(".hx-pickd b").count() == 1 and len(a.inner_text(".hx-pickd")) > 10 and "你在" in a.inner_text(".hx-myline"), "點一張牌會顯示它的功能；畫面上有自己的位置和這回合出過的牌"); a.click(".hx-hand .hx-card >> nth=0", position=EDGE)
     def turn(): return a.evaluate("() => MK_UI.S().party.turn"), a.evaluate("() => MK_UI.S().me"), b.evaluate("() => MK_UI.S().me")
     def mine(p): return p.evaluate("() => MK_UI.S().party.myTurn")
     ok = until(lambda: mine(a) or mine(b), 20000); me = a if mine(a) else b
