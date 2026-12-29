@@ -23,7 +23,7 @@ with sync_playwright() as pw:
             if s and f(s): return s
             time.sleep(.1)
         p.screenshot(path=str(OUT / "卡住.png")); raise Exception("等不到，目前：" + str(st(p)))
-    for theme, humans, bots in [t for t in (("school", 2, 1), ("onsen", 2, 1), ("park", 3, 0)) if not os.environ.get("ONLY") or t[0] in os.environ["ONLY"]]:
+    for theme, humans, bots in [t for t in (("school", 2, 1), ("onsen", 2, 1), ("park", 3, 0), ("deep", 2, 1)) if not os.environ.get("ONLY") or t[0] in os.environ["ONLY"]]:
         names = ["全零", "弟弟", "妹妹"][:humans]; ps = [page() for _ in names]; a = ps[0]
         a.evaluate("localStorage.setItem('mk_lastMode','omen')"); a.fill("#name", names[0]); a.click("[data-a=create]"); a.wait_for_selector(".lobby-code"); code = a.inner_text(".lobby-code").strip()
         for p, n in zip(ps[1:], names[1:]): p.fill("#name", n); p.fill("#room", code); p.click("[data-a=join]"); p.wait_for_selector(".lobby-code")
