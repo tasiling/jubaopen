@@ -4,7 +4,7 @@
   cover 封面、z-區域 背景、t-地點（大）、s-地點（地圖上的小圖）、e-事件、c-角色、f-角色小頭像、i-物品、o-關鍵物、back 還沒探索的地方、haunt 轉折、cardback 卡片背面
 分格的圖一格只有四百多像素，手機上會糊，所以先放大兩倍再存。放大用 Real-ESRGAN 官方釋出的動畫模型（realesr-animevideov3-x2，pip install ncnn，
 模型檔在 https://github.com/xinntao/Real-ESRGAN/releases/tag/v0.2.5.0 的 realesrgan-ncnn-vulkan 壓縮檔裡的 models/）；只會把線條變清楚，不會改內容。沒有模型就用一般放大。
-地點圖最上面如果有一條空白的色帶（最早版的指令要求留的），會自動裁掉。角色小頭像的位置在 dev/omen-art/faces.json，換圖後要重新量。"""
+地點圖最上面如果有一條空白的色帶（最早版的指令要求留的），會自動裁掉（只有深夜校園是這樣畫的）。角色小頭像的位置在 dev/omen-art/faces.json，換圖後要重新量。"""
 import argparse, json, pathlib, sys
 import numpy as np
 from PIL import Image
@@ -42,6 +42,7 @@ def lines(g, axis, n):  # 格子之間的深色間隔線：在等分的位置附
         if r - l > L * 0.02: sys.exit("找不到乾淨的間隔線，請檢查這張圖的分格")
         cuts.append((l, r + 1))
     cuts.append((L - 3, L)); return [(cuts[i][1] + 2, cuts[i + 1][0] - 2) for i in range(n)]
+BANDED = {"school"}  # 只有深夜校園是用要求留色帶的舊指令畫的；其他主題照整格切，不然天空、天花板會被當成色帶裁掉（遊樂園的摩天輪頂端就被切過）
 def band(im):  # 上方的空白色帶有多高：沒有就回傳 0
     g = np.asarray(im.convert("L")).astype(float); H = g.shape[0]; edge = np.abs(np.diff(g, axis=0)).mean(axis=1); flat = np.abs(np.diff(g, axis=1)).mean(axis=1)
     y = 0
@@ -69,7 +70,7 @@ for sh in MAN:
     for i, c in enumerate(sh["cells"]):
         x, y = X[i % sh["cols"]], Y[i // sh["cols"]]; cell = im.crop((x[0], y[0], x[1], y[1])); k, _, id = c.partition(".")
         if k == "tile":
-            b = band(cell); bands.append((id, b)); cell = cell.crop((0, b, cell.width, cell.height)); big = up2(cell); save(big, "t-" + id, 800, 74); save(big, "s-" + id, 300, 76)
+            b = band(cell) if a.theme in BANDED else 0; bands.append((id, b)); cell = cell.crop((0, b, cell.width, cell.height)); big = up2(cell); save(big, "t-" + id, 800, 74); save(big, "s-" + id, 300, 76)
         elif k == "ev": save(up2(cell), "e-" + id, 840, 74)
         elif k in ("back", "haunt"): save(up2(cell), k, 900, 74)
         elif k == "ch": big = up2(cell); save(big, "c-" + id, 860, 78); save(square(big, *FACE.get(id, [0.5, 0.28, 0.54])), "f-" + id, 176, 84)
