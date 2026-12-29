@@ -11,7 +11,9 @@ K = {
     "east": dict(corner="notch", r=.4, rim=("#c8953f", .34, 1., "#8f6220"), pri=("#d99a3c", "#b87726"), sec=("#432917", "#371f11"), warn=("#8c2a1c", "#7a2217"), rim2=("#7a5a2c", .42, 1., "#5a401d"), wall=("#5a2f1e", .4, .0, "#40200f"), floor=("#a87c4c", "#7d5830"), tray=("#4a1f18", "#35140f"), rough=.42, coat=.4),
     "west": dict(corner="cut", r=.42, rim=("#b49a5a", .45, .9, "#7d6a38"), pri=("#d8bd7c", "#b99a58"), sec=("#474029", "#3b3522"), warn=("#743027", "#652820"), rim2=("#7f7148", .5, .9, "#5e5333"), wall=("#6b5a3c", .6, .0, "#4a3d27"), floor=("#a8946a", "#7f6d49"), tray=("#3d4a38", "#2b3628"), rough=.6, coat=.05),
     "fancy": dict(corner="round", r=.85, rim=("#fff0d2", .7, .0, "#f4d9b0"), pri=("#f6c667", "#eeb048"), sec=("#6a4a8a", "#5f427d"), warn=("#c4584f", "#b84e46"), rim2=("#fff0d2", .7, .0, "#f4d9b0"), wall=("#8a68a8", .7, .0, "#755593"), floor=("#f0cf98", "#e0b778"), tray=("#5b4078", "#4b3366"), rough=.7, coat=.0),
-}[STY]
+}
+K["deep"] = dict(K["modern"], floor=("#7f96a8", "#617a8c"), grate="#b4c6d3")  # 深海研究站：通道改成鋼板加防滑條，其他沿用現代懸疑組（只算 pass-h,pass-v）
+K = K[STY]; STYLE.setdefault("deep", STYLE["modern"])
 CLAY = STY == "fancy"; WARM, COOL = STYLE[STY]["warm"], STYLE[STY]["cool"]
 
 def outline(w, h, r, kind, n=10):  # 逆時針的外框點
@@ -82,7 +84,11 @@ for nm, (L, B) in {"pass-h": (2.0, 2.3), "pass-v": (2.3, 2.0)}.items():  # 通�
     hz = nm == "pass-h"; ln, wd = (L, B) if hz else (B, L); P = lambda w, h, x=0, y=0: rect(w, h, x, y) if hz else rect(h, w, y, x)
     fm = mat("floor", K["floor"][0], .5, coat=.15, noise=.5, col2=K["floor"][1], scale=3.5, bump=.2, stretch=(.5, 5, 1) if hz else (5, .5, 1))
     n = 4; pw = (wd - .5) / n
-    for i in range(n): slab(P(ln + .2, pw - .03, 0, -(wd - .5) / 2 + pw * (i + .5)), -.3, -.16, fm, .02, 2)
+    if K.get("grate"):  # 金屬通道：一整塊鋼板，上面一排橫向的防滑條，兩側各一條接縫
+        slab(P(ln + .2, wd - .5), -.3, -.2, mat("plate", K["floor"][0], .42, .85, noise=.35, col2=K["floor"][1], scale=3, bump=.05), .02, 2); gm = mat("bar", K["grate"], .34, 1., noise=.2, col2=K["floor"][0], scale=4, bump=.03); q = 8
+        for i in range(q): slab(P(.1, wd - .95, -ln / 2 + (i + .5) * ln / q), -.24, -.13, gm, .035, 3)
+    else:
+      for i in range(n): slab(P(ln + .2, pw - .03, 0, -(wd - .5) / 2 + pw * (i + .5)), -.3, -.16, fm, .02, 2)
     c, rough, metal, d = K["wall"]; wm = mat("wall", c, rough, metal, noise=.4, col2=d, scale=2.5, bump=.4 if CLAY else .12); rm = rimmat() if not CLAY else wm
     for s in (-1, 1):
         slab(P(ln + .2, .26, 0, s * (wd / 2 - .14)), -.3, .22, wm, .06)
