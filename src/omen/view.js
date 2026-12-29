@@ -464,7 +464,7 @@
   function page(P, body, cls) {
     var g = P ? GROUP[P.pack] || "modern" : "modern", t = P ? P.pack : S().omenTheme, z = P && P.step !== "pick" && P.step !== "over" ? "z-" + zoneOf(P) : "cover", bg = A(t, z);
     if (!P) g = GROUP[t] || "modern";
-    return '<div class="omx om-app g-' + g + " " + (phone() ? "ph" : "dk") + (cls || "") + '"' + (bg ? ' style="--bg:url(&quot;' + bg + '&quot;)"' : "") + ">" + body + "</div>";
+    return '<div class="omx om-app g-' + g + " t-" + t + " " + (phone() ? "ph" : "dk") + (cls || "") + '"' + (bg ? ' style="--bg:url(&quot;' + bg + '&quot;)"' : "") + ">" + body + "</div>";
   }
   function play(P) {
     var scn = P.scn ? scnHtml(P) : "";
@@ -479,7 +479,7 @@
     o.push(A(t, "haunt")); add("t-", Object.keys(K.tiles)); add("e-", Object.keys(K.events)); add("i-", Object.keys(K.items)); add("o-", Object.keys(K.omens)); return o;
   }
   // 按鈕、圖塊框、通道、骰子：一組畫風一套，網址要和 omen.css 裡的一模一樣才不會載兩次
-  function uiPics(t) { var g = GROUP[t] || "modern"; return "btn-pri btn-sec btn-warn frame frame-on frame-go pass-h pass-v tray d0a d0b d1a d1b d2a d2b".split(" ").map(function (n) { return "omen/ui/" + g + "/" + n + ".webp?v=@@OMEN_U@@"; }); }
+  function uiPics(t) { var g = GROUP[t] || "modern"; return "btn-pri btn-sec btn-warn frame frame-on frame-go pass-h pass-v tray d0a d0b d1a d1b d2a d2b".split(" ").map(function (n) { return "omen/ui/" + (t === "deep" && n.slice(0, 5) === "pass-" ? t : g) + "/" + n + ".webp?v=@@OMEN_U@@"; }); }  // 深海研究站的通道是金屬的，另外一份
   var warmed = {}, held = [];
   function warm(t) {
     if (warmed[t] || window.OM_PIC || !ART[t]) return; warmed[t] = 1;

@@ -82,7 +82,7 @@ with sync_playwright() as pw:
         css = (pathlib.Path(__file__).resolve().parent.parent / "src/omen/omen.css").read_text(encoding="utf-8"); U = sorted(set(re.findall(r"omen/ui/\w+/[\w-]+\.webp", css)))
         a = page(); a.goto(BASE + "/"); a.wait_for_selector("#name", timeout=10000)
         bad = a.evaluate("L => Promise.all(L.map(u => new Promise(ok => { const i = new Image(); i.onload = () => ok(null); i.onerror = () => ok(u); i.src = u; }))).then(r => r.filter(Boolean))", U)
-        check(not bad and len(U) == 60, f"介面素材：四組共 {len(U)} 張都載得到" + ("" if not bad else " → 缺 " + "、".join(bad[:6]))); a.context.close()
+        check(not bad and len(U) == 62, f"介面素材（四組，加深海研究站的金屬通道）共 {len(U)} 張都載得到" + ("" if not bad else " → 缺 " + "、".join(bad[:6]))); a.context.close()
 
     if sec("lobby"):
         a = room("tomb", 2)
