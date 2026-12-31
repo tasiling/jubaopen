@@ -106,6 +106,35 @@ export class Library extends DurableObject {
     await this.write(path, v);
     return true;
   }
+
+  // ── 玩家的問題回報和遊戲回饋（server/feedback.js）：放在另一個實例（"feedback"），不和歌曲資料混在一起 ──
+  // fb：一筆回報一列（v 是 JSON）；fbimg：附的截圖，另外放，列出清單時不用讀
+  fbInit() {
+    if (this.fbReady) return;
+    this.sql = this.ctx.storage.sql;
+    this.sql.exec("CREATE TABLE IF NOT EXISTS fb (id TEXT PRIMARY KEY, at INTEGER NOT NULL, state TEXT NOT NULL, v TEXT NOT NULL) WITHOUT ROWID");
+    this.sql.exec("CREATE TABLE IF NOT EXISTS fbimg (id TEXT PRIMARY KEY, type TEXT NOT NULL, b BLOB NOT NULL)");
+    this.fbReady = true;
+  }
+  fbAdd(rec, img) {
+    this.fbInit();
+    const at = Date.now(), id = "f" + at.toString(36) + Math.random().toString(36).slice(2, 7);
+    this.sql.exec("INSERT INTO fb VALUES (?, ?, 'open', ?)", id, at, JSON.stringify(rec));
+    if (img) this.sql.exec("INSERT INTO fbimg VALUES (?, ?, ?)", id, img.type, img.b);
+    // 最多留 600 筆：超過就從最舊的刪起（先刪處理過的）
+    const n = this.sql.exec("SELECT COUNT(*) n FROM fb").one().n;
+    if (n > 600) for (const r of this.sql.exec("SELECT id FROM fb ORDER BY (state = 'open'), at LIMIT ?", n - 600).toArray()) this.fbDel(r.id);
+    return id;
+  }
+  fbList() {
+    this.fbInit();
+    const pics = new Set(this.sql.exec("SELECT id FROM fbimg").toArray().map((r) => r.id));
+    return this.sql.exec("SELECT id, at, state, v FROM fb ORDER BY at DESC").toArray().map((r) => Object.assign(JSON.parse(r.v), { id: r.id, at: r.at, state: r.state, img: pics.has(r.id) }));
+  }
+  fbOpen() { this.fbInit(); return this.sql.exec("SELECT COUNT(*) n FROM fb WHERE state = 'open'").one().n; }
+  fbSet(id, state) { this.fbInit(); this.sql.exec("UPDATE fb SET state = ? WHERE id = ?", state === "done" ? "done" : "open", id); return true; }
+  fbDel(id) { this.fbInit(); this.sql.exec("DELETE FROM fb WHERE id = ?", id); this.sql.exec("DELETE FROM fbimg WHERE id = ?", id); return true; }
+  fbPic(id) { this.fbInit(); const r = this.sql.exec("SELECT type, b FROM fbimg WHERE id = ?", id).toArray()[0]; return r ? { type: r.type, b: r.b } : null; }
 }
 
 export const lib = (env) => env.LIB.get(env.LIB.idFromName("songs"));

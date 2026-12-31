@@ -4,10 +4,12 @@
 //   /ws?room=    進房間（WebSocket），裁判在 room.js
 //   /hall/av/u/<房號>/<代號>  玩家自己上傳的頭像（photo.js、room.js 的 takePic）
 //   /db/…        歌曲資料（library.js）：玩家只能讀歌名歌手；曲庫管理頁登入後才能改
+//   /api/feedback  玩家的問題回報和遊戲回饋（feedback.js）：誰都能送，管理員登入後才能看
 import { GameRoom } from "./room.js";
 import { Library, dbRequest } from "./library.js";
 import { pidOf, goodKey, say } from "./util.js";
 import { CODE } from "./photo.js";
+import { feedbackRequest } from "./feedback.js";
 export { GameRoom, Library };
 
 // 同一個網址來源的次數限制：Durable Object 只有一個，全世界共用同一份計數
@@ -50,6 +52,7 @@ export default {
         }
         return say({ error: "目前房間太多，請稍後再試" }, 503);
       }
+      if (u.pathname === "/api/feedback" || u.pathname.startsWith("/api/feedback/")) return feedbackRequest(req, env, u, gate, sameSite);
       const ph = CODE.exec(u.pathname);
       if (ph) {
         if (req.method !== "GET") return say({ error: "不支援" }, 405);
