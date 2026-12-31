@@ -5,7 +5,8 @@
 ## 目前進度
 
 - 有圖、已上線：深夜校園 `school`、山區溫泉旅館 `onsen`、歇業的遊樂園 `park`、深海研究站 `deep`。
-- 等圖：博物館 `museum`、攝影棚 `studio`（現代懸疑，試畫板 A1）；古墓 `tomb`、客棧 `inn`、古寺 `temple`、仙俠秘境 `realm`（東方古風，B3）；修道院 `abbey`、馬戲團 `circus`、驛站 `caravan`（異國舊時代，C1）；妖怪夜市 `yokai`、巨人的廚房 `giant`、夢境 `dream`（奇幻童趣，D2）。
+- 有圖、在 `omen-engine`、等全零說「上線」：仙俠秘境 `realm`（2026-12-31 放好；東方古風組第一個有圖的主題，`.g-east` 的配色已經照它調過）。
+- 等圖：博物館 `museum`、攝影棚 `studio`（現代懸疑，試畫板 A1）；古墓 `tomb`、客棧 `inn`、古寺 `temple`（東方古風，B3）；修道院 `abbey`、馬戲團 `circus`、驛站 `caravan`（異國舊時代，C1）；妖怪夜市 `yokai`、巨人的廚房 `giant`、夢境 `dream`（奇幻童趣，D2）。
 - 做完一個主題就把它移到上面那一行。
 
 ## 準備
@@ -32,6 +33,7 @@ mkdir -p /tmp/up/m && curl -sL -o /tmp/up/r.zip https://github.com/xinntao/Real-
 5. 有問題時：
    - 圖和文字只差一點：提出文字怎麼改，由全零決定（遊戲文字要像一般遊戲會寫的話，不要用含蓄或有寓意的句子收尾）。改了文字要跑 `node tools/omen_text.js check 主題` 和 `node test/omen.test.js`；改的是名稱（標題會用到的字）時，重做標題字體 `python3 tools/omen_fonts.py`（要先裝 fonttools、brotli 和思源宋體）。
    - 某一格畫錯：寫好「只重畫這一張」的指令，連同要附的圖一起傳檔案給她。不要自己畫替代品，也不要用 Canva。其他格照樣先放進去。
+   - 她只重畫一格、交回一張單格的圖時：把那張圖縮成和原圖一格一樣大，貼回原圖那一格的位置（只是換掉那一格，不要改畫面），再切一次那張圖。
 
 ## 放進遊戲
 

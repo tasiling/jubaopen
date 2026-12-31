@@ -1,12 +1,12 @@
 /* 異變奇談：整頁的劇情遊戲介面，以每個主題的圖為主角。所有樣式都限制在 .omx 裡，class 用 om- 或 omx- 開頭
    電腦和手機的分界（寬 1100、高 600）要和 view.js 的 phone() 一致：.dk 三欄各自捲、.ph 一欄往下
-   四組畫風各有一套配色（.g-modern 深藍配暖黃、.g-east 土褐配赭黃、.g-west 舊紙褐配橄欖金、.g-fancy 暖紫配奶油黃）；目前只有現代懸疑組照真的圖調過，其他三組等圖到了再調
+   四組畫風各有一套配色（.g-modern 深藍配暖黃、.g-east 墨綠配赭黃、.g-west 舊紙褐配橄欖金、.g-fancy 暖紫配奶油黃）；現代懸疑組和東方古風組照真的圖調過（東方古風用仙俠秘境的圖：壁面的深石綠當底、燈火的赭黃當重點色），另外兩組等圖到了再調
    手機：區塊之間 16px、區塊裡每一行之間至少 8px、按鈕至少 46px、字至少 13px；地圖比框大時在框裡拖著看，不縮小字
    字要好讀：文字一律壓在深色底上，不直接放在圖的亮處；重點色只用在輪到自己、可以走的地方和主要按鈕，其他地方保持安靜 */
 @font-face { font-family: "OM Serif"; font-weight: 700; font-display: swap; src: url(omen/fonts/serif-700.woff2?v=@@OMEN_V@@) format("woff2"); }
 .omx { --sc: 4,9,18; --tl: #16283c; --bg0: #07111f; --pn: rgba(10,22,38,.88); --pn2: rgba(24,42,64,.72); --ln: rgba(160,190,220,.2); --tx: #edf2f7; --dim: #abbccd; --am: #f0b35c; --amk: #1f1404; --good: #8fe0b0; --bad: #ff9a88; --vio: #c3b1ff; --serif: "OM Serif", "Noto Serif CJK TC", "Songti TC", "Noto Serif TC", serif;
   color: var(--tx); font-family: "PingFang TC", "Noto Sans CJK TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; font-size: 16px; line-height: 1.75; text-align: left; }
-.omx.g-east { --sc: 16,10,5; --tl: #3b2b1a; --bg0: #17100a; --pn: rgba(33,23,14,.9); --pn2: rgba(62,45,28,.72); --ln: rgba(222,190,140,.24); --tx: #f6ecd9; --dim: #cbb898; --am: #e2a54a; }
+.omx.g-east { --sc: 9,14,11; --tl: #2f3d33; --bg0: #0d130f; --pn: rgba(17,25,20,.9); --pn2: rgba(43,57,47,.72); --ln: rgba(224,204,156,.24); --tx: #f6ecd9; --dim: #c9bfa2; --am: #e8b458; }
 .omx.g-west { --sc: 14,12,8; --tl: #38321f; --bg0: #14120d; --pn: rgba(30,27,20,.9); --pn2: rgba(56,51,38,.72); --ln: rgba(214,200,160,.24); --tx: #f4ecd8; --dim: #c4b999; --am: #d9b25a; }
 .omx.g-fancy { --sc: 20,12,28; --tl: #41305a; --bg0: #1b1424; --pn: rgba(38,28,50,.9); --pn2: rgba(66,50,84,.72); --ln: rgba(230,200,240,.22); --tx: #faf1f4; --dim: #cfbdd4; --am: #f5c26b; }
 /* 立體的介面素材：按鈕、圖塊的框、通道、擲骰盤、骰子。用 Blender 做的（tools/omen_ui/），一組畫風一套材質 */
