@@ -12,7 +12,7 @@ window.MK_HALL = (function () {
     book: "M12 6.5C9.5 4.6 6.5 4.4 3.5 5v13c3-.6 6-.4 8.5 1.5 2.500-1.900 5.500-2.100 8.500-1.500V5c-3-.6-6-.4-8.500 1.500zM12 6.500v13", home: "M4 11.500L12 4.500l8 7M6.500 9.800v9.700h4V14h3v5.500h4V9.800", box: "M4.500 9l2-4h11l2 4v10h-15zM4.500 9h15M9.500 12.500h5",
     plus: "M12 5.500v13M5.500 12h13", lock: "M6.500 11h11v8.500h-11zM8.800 11V8a3.200 3.200 0 0 1 6.400 0v3", mix: "M3 7h3.500c5 0 6 10 11 10H21M18 14l3 3-3 3M3 17h3.500c1.700 0 2.900-1.200 3.900-2.800M13.500 9.500C14.500 8 15.700 7 17.500 7H21M18 4l3 3-3 3", glass: "M7 3.500h10M7 20.500h10M8 3.500c0 5 8 6 8 8.500s-8 3.500-8 8.500M16 3.500c0 5-8 6-8 8.500s8 3.500 8 8.500", people: "M12 5a3.300 3.300 0 1 0 0 6.600A3.300 3.300 0 1 0 12 5M5.500 19.500c.5-4 3-6 6.500-6s6 2 6.500 6z", chat: "M4 5h16v10.500h-9L7 19v-3.500H4z",
     cam: "M4 8.500h3.500L9 6h6l1.500 2.500H20v10.500H4zM12 10.200a3.300 3.300 0 1 0 0 6.600a3.300 3.300 0 1 0 0-6.600", bin: "M5 7h14M9.500 7V4.500h5V7M7 7l.8 12.500h8.400L17 7M10.300 10.500v5.500M13.700 10.500v5.500",
-    trophy: "M8 4.500h8v5a4 4 0 0 1-8 0zM8 6H4.500c0 3 1 4.500 3.600 4.800M16 6h3.500c0 3-1 4.500-3.600 4.800M12 13.500V17M8.500 19.500h7M9.500 17h5", door: "M13 4.500H5.500v15H13M10 12h10M16.500 8.500L20 12l-3.500 3.500",
+    trophy: "M8 4.500h8v5a4 4 0 0 1-8 0zM8 6H4.500c0 3 1 4.500 3.600 4.800M16 6h3.500c0 3-1 4.500-3.600 4.800M12 13.500V17M8.500 19.500h7M9.500 17h5", down: "M12 4.5v11M7 11l5 5 5-5M5 19.5h14", door: "M13 4.500H5.500v15H13M10 12h10M16.500 8.500L20 12l-3.500 3.500",
   };
   function I(n, cls) { return '<svg class="hl-ic ' + (cls || "") + '" viewBox="0 0 24 24" aria-hidden="true"><path d="' + P[n] + '"/></svg>'; }
   function face(a, cls) { return '<span class="hl-av ' + (cls || "") + '"><img src="' + MK_AV.url(a) + '" alt="" draggable="false"></span>'; }
@@ -39,8 +39,31 @@ window.MK_HALL = (function () {
     h += '<label class="hl-lab" for="name">暱稱</label><div class="hl-in"><input id="name" class="field" maxlength="12" placeholder="例如：全零" autocomplete="off" value="' + esc(o.name) + '"><label for="name" aria-hidden="true">' + I("pen") + "</label></div>";
     if (st.invite) h += '<button class="hl-red" data-a="join"' + dis + ">加入房間 " + esc(st.invite) + '</button><input id="room" type="hidden" value="' + esc(st.invite) + '"><div class="hl-or"><span>或是</span></div><div class="hl-row"><button class="hl-btn" data-a="create"' + dis + '>自己開新房間</button><button class="hl-btn" data-a="hl.noInvite">改填其他房號</button></div>';
     else h += '<button class="hl-red" data-a="create"' + dis + '>開新房間</button><div class="hl-or"><span>加入房間</span></div><div class="hl-row"><div class="hl-in dk grow"><input id="room" class="field code-field" inputmode="numeric" autocomplete="off" maxlength="6" aria-label="六位數房號" placeholder="六位數房號"></div><button class="hl-btn hl-join" data-a="join"' + dis + ">加入</button></div>";
-    h += '<a class="hl-link" href="admin.html">' + I("note") + "<span>曲庫管理</span></a></main>";
-    return h + (st.sheet === "av" ? picker(o.name, null) : "") + "</div>";
+    h += '<div class="hl-links">' + dlLink() + '<a class="hl-link" href="admin.html">' + I("note") + "<span>曲庫管理</span></a></div></main>";
+    return h + (st.sheet === "av" ? picker(o.name, null) : st.sheet === "dl" ? dlDialog() : "") + "</div>";
+  }
+
+  // ── 先下載遊戲：在網路順的地方把一整類遊戲的畫面存進裝置（src/flow.js 的 stash、src/sw.js）──
+  function stash() { var F = window.MK_FLOW && MK_FLOW.stash; return F && F.can ? F : null; }
+  function dlLink(cls) { return stash() ? '<button class="hl-link ' + (cls || "") + '" data-a="hl.dl">' + I("down") + "<span>先下載遊戲</span></button>" : ""; }
+  function dlCats() { return C.SHELVES.slice().reverse(); } // 牌類和桌遊排前面；要邊玩邊抓歌的兩類排最後
+  function mb(n) { return n < 1 ? "不到 1 MB" : "約 " + n + " MB"; }
+  function dlDialog() {
+    var F = stash(), cats = dlCats(), left = [];
+    if (!F) return "";
+    var rows = cats.map(function (g) {
+      var x = F.state(g[0]), r;
+      if (x.s !== "ok" && x.s !== "run" && x.s !== "wait") left.push(g[0]);
+      if (x.s === "run") r = '<span class="hl-dlp" role="status"><i style="width:' + x.pct + '%"></i><b>' + (x.pack ? "準備中" : "下載中 " + x.pct + "%") + "</b></span>";
+      else if (x.s === "wait") r = '<span class="hl-dls">等待中</span>';
+      else if (x.s === "ok") r = '<span class="hl-dls ok">' + I("ok") + "已存好</span>";
+      else r = '<button class="hl-btn" data-a="hl.dlGet" data-v="' + g[0] + '">' + (x.s === "old" ? "更新" : x.s === "bad" ? "再試一次" : "下載") + "</button>";
+      return '<li><span class="hl-dln"><b>' + g[1] + "</b><small>" + g[2].length + " 款・" + mb(F.size([g[0]])) + (x.s === "old" ? "<em>網站更新過，有些畫面換了</em>" : x.s === "bad" ? "<em>有 " + x.bad + " 個檔案沒存到</em>" : "") + "</small></span>" + r + "</li>";
+    }).join("");
+    var body = '<p class="hl-dlt">在網路順的地方，先把遊戲畫面存進這台裝置。之後到網路不好的地方，打開遊戲就不用再等圖片下載。</p><ul class="hl-dll">' + rows + "</ul>" +
+      '<p class="muted">第一次下載會一起存主畫面和遊戲封面（' + mb(F.size([], true)) + "）。玩的時候還是要連線，只是不用再下載畫面。聽歌和唱歌的遊戲要一邊玩一邊抓歌曲，網路不好時比較不適合。</p>";
+    var foot = '<div class="hl-row">' + (left.length ? '<button class="hl-btn" data-a="hl.dlGet" data-v="all">' + (left.length < cats.length ? "其餘的都下載" : "全部下載") + "<small>" + mb(F.size(left)) + "</small></button>" : "") + '<button class="hl-red" data-a="hl.close">完成</button></div>';
+    return dialog("hl-dl", "先下載遊戲", body, foot);
   }
 
   // ── 選頭像 ──
@@ -93,7 +116,7 @@ window.MK_HALL = (function () {
       return '<button data-a="lobbyTab" data-v="' + g[0] + '" class="hl-btn tab g-' + g[0] + (on ? " on" : "") + (c ? "" : " no") + '" aria-pressed="' + on + '"><i style="--k:' + Math.max(0, CAT_ICONS.indexOf(g[0])) + '"></i><span>' + g[1] + "<small>" + c + "</small></span></button>"; }).join("") + "</div>";
     h += '<div class="hl-flt" role="group" aria-label="篩選">' + [["fit", "現在的人數能玩", n + " 人"], ["coop", "合作遊戲", ""]].map(function (f) {
       return '<button data-a="hl.flt" data-v="' + f[0] + '" class="' + (st[f[0]] ? "on" : "") + '" aria-pressed="' + st[f[0]] + '"><i>' + I("ok") + "</i>" + f[1] + (f[2] ? "<small>" + f[2] + "</small>" : "") + "</button>"; }).join("") + "</div>";
-    h += '<p class="hl-hint">' + (o.isHost ? "點一款遊戲就換成那一款。" : "點一款遊戲，房主會看到你想玩。") + "</p>";
+    h += '<p class="hl-hint"><span>' + (o.isHost ? "點一款遊戲就換成那一款。" : "點一款遊戲，房主會看到你想玩。") + "</span>" + dlLink() + "</p>"; // 在房間裡也能先下載遊戲（首頁也有）
     h += '<div class="games" id="hlGames">' + (list.length ? list.map(function (m) {
       var who = S.players.filter(function (p) { return w[p.id] === m; }), on = m === o.shown;
       return '<button class="gcard g-' + C.MODES[m].group + (on ? " on" : "") + (w[S.me] === m ? " wished" : "") + (who.length ? " has-wish" : "") + '" data-a="pickGame" data-v="' + m + '">' + cover(m, true) + "<b>" + C.MODES[m].name + "</b><small>" + C.tags(m).map(function (x) { return x.replace(/^(?:🎤|🎵) /, ""); }).join("・") + "</small>" + (on ? '<i class="now-badge">現在</i>' : "") + (who.length ? '<i class="wish-badge">' + who.map(function (p) { return p.id === S.me ? "你" : esc(p.name); }).join("、") + "想玩</i>" : "") + "</button>";
@@ -121,6 +144,7 @@ window.MK_HALL = (function () {
       return '<button class="hl-btn' + (st.tab === t[0] ? " on" : "") + '" data-a="hl.tab" data-v="' + t[0] + '" aria-current="' + (st.tab === t[0] ? "page" : "false") + '">' + I(t[1]) + "<span>" + t[2] + "</span></button>"; }).join("") + "</nav></div>";
     if (hasSet) h += dialog("hl-set" + (st.sheet === "set" ? "" : " shut"), esc(M.name) + "<small>遊戲設定</small>", layout(o.set), '<button class="hl-red" data-a="hl.close">完成</button>');
     if (st.sheet === "av") h += picker(S.players.filter(function (p) { return p.id === S.me; }).map(function (p) { return p.name; })[0], S);
+    else if (st.sheet === "dl") h += dlDialog();
     else if (st.sheet.indexOf("p:") === 0) h += playerMenu(S, o);
     return h + volDialog(o.vol) + "</div>";
   }
@@ -144,6 +168,8 @@ window.MK_HALL = (function () {
     else if (a === "close") { st.sheet = ""; st.sel = ""; }
     else if (a === "av") { st.sheet = "av"; st.sel = ""; st.avTab = "all"; }
     else if (a === "pl") st.sheet = "p:" + id;
+    else if (a === "dl") st.sheet = "dl";
+    else if (a === "dlGet") { var F = stash(); if (F) F.start(v === "all" ? dlCats().map(function (g) { return g[0]; }).filter(function (c) { var x = F.state(c).s; return x !== "ok" && x !== "run" && x !== "wait"; }) : [v]); }
     else if (a === "avTab") { st.avTab = v; C.render(); var g = document.getElementById("hlAvs"); if (g) g.scrollTop = 0; return; }
     else if (a === "avSel") st.sel = v;
     else if (a === "avUp") return MK_PHOTO.choose(function (x) { st.sel = x; st.sheet = "av"; click("avUse"); });

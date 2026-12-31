@@ -23,7 +23,7 @@ try:
         p.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
         check(p.wait_for_selector(".update-bar", timeout=5000) is not None, "網站更新後，房間裡出現「有新版本」提示")
         open(DIST + "/version.txt", "w").write(orig)
-        p.click("[data-a=reloadApp]")
+        with p.expect_navigation(timeout=30000): p.click("[data-a=reloadApp]")  # 伺服器版會先把新的首頁存進裝置才重新整理（src/flow.js 的 freshPage）
         p.wait_for_selector(".lobby-code", timeout=10000)
         check(p.inner_text(".lobby-code").strip() == code and p.locator(".update-bar").count() == 0, "按更新後重新整理，還在同一個房間")
         br.close()

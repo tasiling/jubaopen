@@ -7,6 +7,7 @@
 - `src/engine.js`：遊戲規則（音樂殺、接歌、判定），在房主的瀏覽器裡執行
 - `src/host.js`：房主端，處理大家的動作、把畫面寫回資料庫；房主斷線時由其他人接手
 - `src/net.js`：Firebase REST 與即時串流
+- `src/sw.js`：把畫面存在裝置上（只有伺服器版啟用，說明在下面「伺服器版」的「網路不好的地方也能玩」）
 - `src/audio.js`：錄音、音高偵測、語音辨識
 - `src/app.js`、`src/index.html`：遊戲畫面
 - `src/hall/`：主介面（首頁、選頭像、房間、遊戲櫃、遊戲設定、規則）。`view.js` 畫面和操作，資料由 `app.js` 的 `homeView`、`lobbyView` 準備好傳進來；`hall.css` 全部限制在 `html.hall-on` 和 `.hall` 裡；`img/` 由 `tools/hall_art.py` 從美術包切出來；`fonts/` 是遊戲名稱用的字體，新增遊戲或改名後要重跑 `python3 tools/hall_fonts.py`；`covers/<遊戲代號>.webp` 放遊戲封面，還沒有封面的遊戲先用圖示
@@ -96,6 +97,7 @@ RULES=/tmp/rules/node_modules/targaryen bun test/fakefb.js 8800 /tmp/mk2dist &  
 ```
 bun test/engine.test.js                      # 規則測試
 bun test/room.test.js                        # 房間穩定度（離線、換房主、再玩一次）
+bun test/wsnet.test.js                       # 伺服器版的連線在慢速網路下：不誤判斷線、斷線時按的動作
 bun test/fengsheng.test.js                   # 風聲的規則、18 個絕招、隨機亂按
 bun test/fs_balance.js 5000                  # 風聲的平衡模擬：角色和任務的勝率
 python3 build.py --url http://localhost:8800 --key test-key \

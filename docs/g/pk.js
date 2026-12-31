@@ -490,6 +490,18 @@ MK_CSS("pk","html.nx-on .pk-c { position: relative; flex: none; display: inline-
   function swish(A, at, g) { noise(A, at, 0.045, 2500 + R() * 900, 0.9, 0.26 * g); }
   function boom(A, at, g) { noise(A, at, 0.95, 95, 0.6, 1.5 * g); ping(A, at, 0.9, 92, 0.9 * g, "sine", 27); noise(A, at, 0.24, 850, 0.5, 0.75 * g); }
   function run(A, at, L, gap, len, g, ty) { L.forEach(function (f, i) { ping(A, at + i * gap, len, f, g, ty || "triangle"); }); }
+  // 全場歡呼：三段頻帶的雜訊慢慢湧上來再退掉（共用的 noise 只會由大變小，做不出這種起伏）
+  var crowd = null;
+  function roar(A, at, len, g) {
+    var c = A.c, t0 = A.t + at;
+    if (!crowd) { crowd = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); var d = crowd.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = R() * 2 - 1; }
+    [[720, 0.7, 1], [1650, 0.9, 0.62], [3100, 1.2, 0.3]].forEach(function (b) {
+      var s = c.createBufferSource(), f = c.createBiquadFilter(), a = c.createGain(), top = Math.max(0.0002, g * b[2] * A.v);
+      s.buffer = crowd; s.loop = true; f.type = "bandpass"; f.Q.value = b[1]; f.frequency.setValueAtTime(b[0] * 0.8, t0); f.frequency.linearRampToValueAtTime(b[0] * 1.18, t0 + len * 0.45);
+      a.gain.setValueAtTime(0.0001, t0); a.gain.exponentialRampToValueAtTime(top, t0 + len * 0.16); a.gain.setValueAtTime(top, t0 + len * 0.55); a.gain.exponentialRampToValueAtTime(0.0001, t0 + len);
+      s.connect(f); f.connect(a); a.connect(c.destination); s.start(t0, R()); s.stop(t0 + len + 0.05);
+    });
+  }
   var SND = {
     pick: function (A) { noise(A, 0, 0.016, 3800, 1.2, 0.26); ping(A, 0, 0.025, 1900, 0.04); },
     slap: function (A) { slap(A, 0, 0.9); },
@@ -516,6 +528,15 @@ MK_CSS("pk","html.nx-on .pk-c { position: relative; flex: none; display: inline-
     down: function (A) { run(A, 0, [330, 262], 0.1, 0.3, 0.16); },
     win: function (A) { run(A, 0, [523, 659, 784, 1047, 1319, 1568], 0.09, 0.55, 0.2); ping(A, 0, 0.7, 131, 0.35, "sine", 98); for (var i = 0; i < 14; i++) clink(A, 0.55 + i * 0.06, 0.8); },
     lose: function (A) { run(A, 0, [392, 330, 262], 0.17, 0.5, 0.2); },
+    // 十三支全壘打：球棒打中球的脆響、球飛出去的哨音、全場歡呼和掌聲，再接一段往上衝的號角
+    homer: function (A) {
+      noise(A, 0, 0.03, 2700, 0.8, 1.15); ping(A, 0, 0.07, 1180, 0.42, "triangle", 610); ping(A, 0, 0.17, 215, 0.6, "sine", 88);
+      ping(A, 0.04, 0.42, 560, 0.17, "sine", 2400);
+      roar(A, 0.05, 1.8, 0.85);
+      for (var i = 0; i < 14; i++) noise(A, 0.35 + R() * 1.1, 0.03, 2000 + R() * 1700, 1.6, 0.14);
+      [[523, 0.22, 0.15], [659, 0.33, 0.15], [784, 0.44, 0.17]].forEach(function (n) { ping(A, n[1], n[2], n[0], 0.14, "sawtooth"); ping(A, n[1], n[2], n[0], 0.13, "triangle"); });
+      [[1047, 0.14], [1319, 0.085], [784, 0.075]].forEach(function (n) { ping(A, 0.57, 1, n[0], n[1], "sawtooth"); }); ping(A, 0.57, 1, 1047, 0.13, "triangle"); ping(A, 0.57, 0.95, 131, 0.3, "sine", 98);
+    },
     bust: function (A) { ping(A, 0, 0.5, 300, 0.32, "sawtooth", 70); noise(A, 0, 0.3, 300, 0.6, 0.6); },
   };
   function snd(k) { if (window.MK_MJLOG) MK_MJLOG.push([Date.now(), k]); var A = X.au(); if (A && SND[k]) try { SND[k](A); } catch (e) { K.err = String(e); } }
@@ -546,7 +567,7 @@ MK_CSS("pk","html.nx-on .pk-c { position: relative; flex: none; display: inline-
   function size(k) { var t = tableMid(); return Math.min(170, Math.max(74, Math.min(t.w, t.h) * k)); }
   // 全畫面的贏牌：光芒、大字、頭像
   function celebrate(k, id, txt) {
-    $$(".mjx-w.pkw, .pkx-hole").forEach(function (e) { e.remove(); }); snd("win"); var w = WIDE[LEN[k] || 2], e = add("mjx-hu pkhu" + (calm ? " calm" : ""), '<div class="ry"></div><div class="fl"></div><img class="wd" style="--w:' + w + '" src="' + IMG + "pw-" + k + ".webp" + VER + '" alt=""><div class="wn">' + K.face(id) + "<b>" + K.N(id) + (txt ? "<small>" + txt + "</small>" : "") + "</b></div>", 2300);
+    $$(".mjx-w.pkw, .pkx-hole").forEach(function (e) { e.remove(); }); snd(k === "homer" ? "homer" : "win"); var w = WIDE[LEN[k] || 2], e = add("mjx-hu pkhu" + (calm ? " calm" : ""), '<div class="ry"></div><div class="fl"></div><img class="wd" style="--w:' + w + '" src="' + IMG + "pw-" + k + ".webp" + VER + '" alt=""><div class="wn">' + K.face(id) + "<b>" + K.N(id) + (txt ? "<small>" + txt + "</small>" : "") + "</b></div>", 2300);
     e.addEventListener("pointerdown", function () { e.remove(); }); if (!calm) setTimeout(function () { X.spark({ x: innerWidth / 2, y: innerHeight * 0.38 }, 44, Math.min(innerWidth, 620) * 0.6); }, 260);
   }
   function float(txt, p, cls) { var e = add("pkx-n " + (cls || ""), txt, 1500); e.style.cssText = "left:" + p.x + "px;top:" + p.y + "px"; anim(e, [{ transform: "translate(-50%,-20%) scale(.5)", opacity: 0 }, { offset: 0.18, transform: "translate(-50%,-60%) scale(1.2)", opacity: 1 }, { offset: 0.7, transform: "translate(-50%,-110%) scale(1)", opacity: 1 }, { transform: "translate(-50%,-170%) scale(1)", opacity: 0 }], { duration: 1450, fill: "both" }); }
