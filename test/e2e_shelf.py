@@ -3,7 +3,7 @@ import json, sys, time, urllib.request
 from playwright.sync_api import sync_playwright
 BASE = "http://localhost:8800"; bad = []
 WANT = {"sing": "音樂殺 接歌 關鍵字接唱 哼唱猜歌", "listen": "猜歌 年代排排站 歌卡比大小 Emoji猜歌 音樂快問快答 歌詞填空 音樂賓果", "draw": "你畫我猜 傳情畫意 一字提示 幽靈筆跡", "talk": "吹牛骰 騙子酒吧 蟑螂撲克 化妝舞會 誰是臥底 風聲",
-        "solve": "13道線索 眾說紛雲 出包魔法師", "quick": "UNO 德國心臟病 誰是牛頭王 吸爆鬆餅 情書", "board": "璀璨寶石 花磚物語 演化論 現代藝術 我是大老闆 古堡庸醫 魔女的佳釀 詐賭巫師 柯爾特快車 禁制之島 瘟疫危機", "poker": "台灣麻將 日本麻將 大老二 牌七 撿紅點 十三支 德州撲克 21點 10點半"}
+        "solve": "13道線索 眾說紛雲 出包魔法師", "quick": "UNO 德國心臟病 誰是牛頭王 吸爆鬆餅 情書", "board": "璀璨寶石 花磚物語 演化論 現代藝術 我是大老闆 古堡庸醫 魔女的佳釀 詐賭巫師 柯爾特快車 禁制之島 瘟疫危機 異變奇談", "poker": "台灣麻將 日本麻將 大老二 牌七 撿紅點 十三支 德州撲克 21點 10點半"}
 NAMES = ["全部", "開口唱", "聽歌猜歌", "畫圖猜詞", "吹牛臥底", "推理解謎", "輕鬆快玩", "策略桌遊", "麻將撲克"]
 def check(ok, t): print(("  ✔ " if ok else "  ✘ ") + t); bad.append(t) if not ok else None
 def until(f, s=6):
