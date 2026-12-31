@@ -124,6 +124,13 @@ WS_FROM=/tmp/mf/x.js node test/server.test.mjs http://localhost:8820 http://loca
   - 換新版本（`reloadApp`、首頁自動更新）之前，先把新的首頁存進裝置再重新整理（`freshPage`）：不然網路慢時 `sw.js` 會一直拿到舊的那一份。
   - 連線（`src/wsnet.js`）：等報到回應的時間跟著量到的來回時間調整（`patience`：平常兩秒半，最多九秒；例行報到至少等六秒），慢的網路不會被當成斷線而一直重連；連不上時每次多等五秒（最多 25 秒）。斷線時按的動作八秒內連回來會補送，超過就不補送並提醒玩家再按一次。
   - 測試：`ASSET_LOG=/tmp/assets.log python3 test/e2e_offline.py`（測試站也要帶同一個 `ASSET_LOG`）、`bun test/wsnet.test.js`
+- **問題回報與遊戲回饋**（只有伺服器版）：
+  - 玩家那一頭在 `src/report.js`（樣式 `src/report.css`）：首頁、等待室的連結和遊戲中的選單都是 `data-a="report"`，`src/app.js` 轉給 `MK_REPORT.open()`。對話框自己掛在 `<body>` 底下、自己畫，不經過 `render()`，遊戲畫面更新時打到一半的字不會被洗掉。可以附一張截圖，在手機上先縮成長邊 1280、190 KB 以內的 JPEG。送出時一起帶：名字、哪一款、進度、房號、幾位玩家幾個電腦、裝置和瀏覽器、畫面大小、網站版本、連線延遲、最近五筆程式錯誤。
+  - **遊戲中的選單不用一款一款加**：`render()` 最後呼叫 `MK_REPORT.attach()`，在畫面上找字是「離開房間」的按鈕（同一塊裡看得到「房號」才算選單），照旁邊按鈕的樣子複製一顆「問題回報」放在前面，外觀跟著那款遊戲。新遊戲的選單只要有「離開房間」和房號就自動有。各遊戲裁過的字體要包含「問題回報」這四個字：`tools/*_fonts.py` 的固定字串都加了，新做字體時記得帶上。
+  - 伺服器在 `server/feedback.js`，資料放在 `server/library.js` 的另一個實例（`"feedback"`，`fb` 和 `fbimg` 兩張表，最多留 600 筆）。誰都能送（同一個來源十分鐘 5 則、一天 40 則；內容 2000 字、截圖 220 KB 以內，看檔案內容確認是 JPEG 或 WebP）；看、改狀態、刪除都要管理員登入（沿用曲庫管理的登入，憑證放 `Authorization` 標頭）。
+  - 全零在曲庫管理頁最上面的「玩家回報」看（`src/admin-report.js`）：還沒處理／處理過／全部、看截圖、展開當時的狀況、「複製還沒處理的全部內容」（貼給 Claude 處理用）。在這台裝置登入過曲庫管理的話，首頁「曲庫管理」旁邊會標出還沒處理的則數。
+  - 測試：`python3 test/e2e_report.py`（伺服器版的測試站）
+- 手機畫圖（你畫我猜、傳情畫意，`src/app.js` 的 `createPad`）：畫圖模式下畫板和邊框（`.pad.draw`）設了 `touch-action: none`，另外掛一個不是 passive 的 `touchmove` 取消預設動作，iPhone 上頁面才不會跟著手指滑。只能看的時候不擋，手指放在圖上可以捲頁面。
 - 搶快的遊戲（德國心臟病）：鈴和「翻開」標了 `data-fast`，手指一碰到（pointerdown）就處理，不等放開（`src/app.js`）。第一聲鈴馬上放進每個人的畫面資料（`party.bell`），結果等一下才公布；等多久看 `Room.modes.halli.wait`：伺服器版用每台裝置回報的連線來回時間（`src/wsnet.js` 的 `gotLag` → `server/room.js` 的 `lag()` → `room.lag`），最慢那位＋0.2 秒，最少 0.3、最多 0.7 秒；Firebase 版不知道延遲，固定 0.7 秒。選單會顯示自己的連線延遲。測試：`python3 test/e2e_halli_fast.py`、`node test/server.test.mjs`、`bun test/party.test.js`
 - `test/serve.mjs` 送出的快取設定和 Cloudflare 一樣（沒有另外設定就是每次回來問）；`ASSET_LAG=毫秒` 模擬慢網路、`ASSET_LOG=檔案` 記下每一次要求
 

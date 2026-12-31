@@ -25,7 +25,7 @@
     clearTimeout(refreshTimer);
     refreshTimer = setTimeout(function () { fb.refresh(auth.refresh, CFG.tokenBase).then(saveAuth).catch(function () {}); }, Math.max(60000, a.expires - Date.now() - 5 * 60000));
   }
-  function showMain() { $("login").style.display = "none"; $("main").style.display = "block"; load(); kwShowStatus(); }
+  function showMain() { $("login").style.display = "none"; $("main").style.display = "block"; load(); kwShowStatus(); if (window.MK_ADMIN_REPORT) MK_ADMIN_REPORT.start(function () { return fb.idToken; }); } // 玩家回報在 src/admin-report.js
   $("loginBtn").onclick = function () {
     msg("loginMsg", "");
     fb.signIn($("email").value.trim(), $("pw").value, CFG.authBase).then(function (a) { saveAuth(a); showMain(); }).catch(function (e) { msg("loginMsg", e.message); });

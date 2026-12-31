@@ -6,7 +6,7 @@ from fontTools.ttLib import TTFont
 R = pathlib.Path(__file__).resolve().parent.parent / "src"; strip = lambda s: re.sub(r"(?m)(^|\s)//.*$", "", s)
 rl = (R / "rules.js").read_text("utf-8"); i = rl.index("    island: {"); j = rl.index("    },", i)
 T = strip((R / "island.js").read_text("utf-8")) + rl[i:j] + strip((R / "island" / "view.js").read_text("utf-8"))
-T += "音量測試聲音響聽不到檢查方法手機側邊的鍵瀏覽器不讓網頁調整請用靜音喇叭房主把你移出了這個人已經離開中途換接手斷線重新連線有新版本更新時間到輪到你了" + "全零弟弟妹妹表哥表姊小張阿輝美玲玩家一二三四五六七八九十"
+T += "問題回報音量測試聲音響聽不到檢查方法手機側邊的鍵瀏覽器不讓網頁調整請用靜音喇叭房主把你移出了這個人已經離開中途換接手斷線重新連線有新版本更新時間到輪到你了" + "全零弟弟妹妹表哥表姊小張阿輝美玲玩家一二三四五六七八九十"
 ch = {x for x in T if ord(x) > 0x2E7F} | set(map(chr, range(0x20, 0x7F))) | set("「」『』，。！？：；、・…—（）／％×→↓↑–＋－～")
 F = R / "island" / "fonts"; F.mkdir(exist_ok=True)
 f = TTFont(sys.argv[1]); miss = sorted(x for x in ch if ord(x) not in f.getBestCmap())

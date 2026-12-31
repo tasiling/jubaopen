@@ -5,7 +5,7 @@ from fontTools.ttLib import TTCollection
 R = pathlib.Path(__file__).resolve().parent.parent / "src"; strip = lambda s: re.sub(r"(?m)(^|\s)//.*$", "", s)
 rl = (R / "rules.js").read_text("utf-8"); i = rl.index("    evolution: {"); j = rl.index("    },", i)
 T = strip((R / "evolution.js").read_text("utf-8")) + rl[i:j] + strip((R / "evolution" / "view.js").read_text("utf-8"))
-T += "快普通慢很慢音量測試聲音響聽不到檢查方法手機側邊的鍵瀏覽器不讓網頁調整請用靜音喇叭房主把你移出了這個人已經離開中途換接手斷線重新連線有新版本更新時間到輪到你了" + "全零弟弟妹妹小張阿輝美玲"
+T += "問題回報快普通慢很慢音量測試聲音響聽不到檢查方法手機側邊的鍵瀏覽器不讓網頁調整請用靜音喇叭房主把你移出了這個人已經離開中途換接手斷線重新連線有新版本更新時間到輪到你了" + "全零弟弟妹妹小張阿輝美玲"
 ch = {x for x in T if ord(x) > 0x2E7F} | set(map(chr, range(0x20, 0x7F))) | set("「」『』，。！？：；、・…—（）／％×→↓↑–＋－")
 F = R / "evolution" / "fonts"; F.mkdir(exist_ok=True)
 for w, n in (("Medium", 500), ("Black", 900)):

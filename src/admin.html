@@ -67,6 +67,12 @@
   .timeline .clip { position: absolute; top: 0; bottom: 0; background: rgba(255,93,143,.25); }
   .big-t { font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
   pre { background: var(--panel2); padding: 10px; border-radius: 10px; overflow: auto; font-size: 12px; }
+  /* 玩家回報 */
+  #fbCount { color: var(--warn); font-weight: 700; } #fbList { margin-top: 6px; }
+  .fb-item { padding: 16px 0; border-bottom: 1px solid var(--line); } .fb-item:last-child { border-bottom: 0; padding-bottom: 4px; } .fb-item.done .fb-text { color: var(--mute); }
+  .fb-text { margin: 10px 0; font-size: 16px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .fb-pic { margin: 10px 0; } .fb-pic img { display: block; max-width: min(100%, 360px); max-height: 420px; border-radius: 10px; border: 1px solid var(--line); }
+  .fb-more { margin: 10px 0 0; font-size: 13px; color: var(--mute); } .fb-more summary { cursor: pointer; padding: 6px 0; } .fb-more ul { margin: 6px 0 0; padding-left: 20px; line-height: 1.8; overflow-wrap: anywhere; }
   /* 行距與上下間距：和遊戲頁同一套標準（內文 1.7，文字和框至少隔 8px）*/
   body { line-height: 1.7; } h1, h2 { line-height: 1.5; } button, .badge { line-height: 1.5; }
   p { margin: 10px 0 12px; } label { margin: 12px 0 8px; } .row { margin-top: 14px; } .msg { margin-top: 14px; line-height: 1.7; } .muted { line-height: 1.7; }
@@ -89,6 +95,13 @@
   </div>
 
   <div id="main" style="display:none">
+    <div class="card" id="fbCard" style="display:none">
+      <h2>玩家回報<span id="fbCount"></span></h2>
+      <p class="muted">玩家在首頁、等待室或遊戲中的選單按「問題回報」送來的內容。處理完按「處理好了」，它就會移到「處理過」。</p>
+      <div class="row" id="fbTabs"></div>
+      <div id="fbMsg"></div>
+      <div id="fbList"></div>
+    </div>
     <div class="card">
       <h2>曲庫概況</h2>
       <div class="stats" id="stats"></div>
