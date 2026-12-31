@@ -6,7 +6,7 @@ from fontTools.ttLib import TTCollection
 R = pathlib.Path(__file__).resolve().parent.parent / "src"; strip = lambda s: re.sub(r"(?m)^\s*//.*$", "", s)
 rl = (R / "rules.js").read_text("utf-8"); i = rl.index("    azul: {"); j = rl.index("    },", i)
 T = strip((R / "azul.js").read_text("utf-8")) + rl[i:j] + strip((R / "azulx" / "view.js").read_text("utf-8"))
-T += "房主把你移出了這個人已經離開中途換接手斷線重新連線音量測試聲音響聽不到檢查方法靜音喇叭有新版本更新獲勝開始進入房間阿財小福旺旺招財快普通慢很聽牌中最後一輪待行動已完賽本局結束即將公布結果全員請完成剩餘有玩家快排滿一橫列格"
+T += "問題回報房主把你移出了這個人已經離開中途換接手斷線重新連線音量測試聲音響聽不到檢查方法靜音喇叭有新版本更新獲勝開始進入房間阿財小福旺旺招財快普通慢很聽牌中最後一輪待行動已完賽本局結束即將公布結果全員請完成剩餘有玩家快排滿一橫列格"
 ch = {x for x in T if ord(x) > 0x2E7F} | set(map(chr, range(0x20, 0x7F))) | set("「」『』，。！？：；、・…—（）／％×→↓↑–◆−")
 (R / "azulx" / "fonts").mkdir(parents=True, exist_ok=True)
 for w, n in (("Bold", 700), ("Black", 900)):

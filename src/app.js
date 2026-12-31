@@ -767,6 +767,7 @@
       if (active) { var a = document.getElementById(active); if (a && a !== document.activeElement) a.focus(); }
     }
     mountPad();
+    if (window.MK_REPORT) MK_REPORT.attach(); // 遊戲中的選單補上「問題回報」（src/report.js）
     tick();
     // 換畫面（等待室 → 片頭 → 遊戲）時回到最上面，不然會停在剛剛按「開始」的位置，一進遊戲就看到一半
     var ph = !session || !S ? "home" : S.status === "ended" ? lastPh : (S.status === "lobby" ? "lobby" : S.status + "|" + (S.gid || ""));
@@ -1177,6 +1178,7 @@
     h += "<h3>音量</h3>" + volControl() + (soundHelp ? soundHelpBox() : "");
     if (S.party && (S.party.kind === "mahjong" || (MODES[S.mode].look || MODES[S.mode].group) === "poker")) { var vo = MK_MJX.voice(); h += '<h3>報牌聲</h3><div class="seg">' + [["1", "開"], ["0", "關"]].map(function (o) { return '<button data-a="mjVoice" data-v="' + o[0] + '" class="' + (vo === (o[0] === "1") ? "on" : "") + '">' + o[1] + "</button>"; }).join("") + "</div>" + (MK_MJX.voiceNote() ? '<p class="vo-note">' + MK_MJX.voiceNote() + "</p>" : ""); }
     if (iHost && S.botPace && S.botPace.on) h += '<h3>電腦思考時間</h3><div class="pace-in">' + paceSeg() + "</div>";
+    if (window.MK_REPORT && MK_REPORT.can) h += '<h3>遇到問題，或有話想說</h3><button class="btn nx-rp" data-a="report">問題回報・遊戲回饋</button>';
     h += '<div class="nx-two end">' + (iHost ? '<button class="btn warn" data-a="abort">結束本局</button>' : "") + '<button class="btn warn" data-a="leave">離開房間</button></div>';
     return sheet("選單", h, "menu");
   }
@@ -2323,10 +2325,16 @@
     }
     cv.addEventListener("pointerup", end);
     cv.addEventListener("pointercancel", end);
+    // iPhone 畫圖時整頁會跟著手指上下滑：Safari 只靠 CSS 的 touch-action 不一定擋得住，手指從畫板的邊框起筆時也會捲動，
+    // 一捲動這一筆就被中斷。畫圖模式下，手指在畫板和邊框上移動時取消預設動作（頁面就不會跟著捲）；
+    // 只是看圖的時候不擋，手指放在圖上照樣能捲頁面。筆畫本身走 pointer 事件，不受影響。
+    // 要在手指碰到之前就掛好、而且不能是 passive，Safari 才會理會；只擋 touchmove，不動 touchstart
+    el.addEventListener("touchmove", function (e) { if (P.mode === "draw" && e.cancelable) e.preventDefault(); }, { passive: false });
     cv.addEventListener("pointerleave", function (e) { if (P.drawing && e.pointerType === "mouse") end(); });
     P.load = function (key, mode) {
       if (P.listener) { P.listener.close(); P.listener = null; }
       P.key = key; P.mode = mode; P.recs = {};
+      el.classList.toggle("draw", mode === "draw");
       P.render();
       if (mode === "draw") {
         fb.get(padPath(key)).then(function (d) { if (P.key === key) { for (var k in d || {}) P.recs[k] = d[k]; P.render(); } }).catch(function () {});
@@ -2805,6 +2813,7 @@
     if (a === "kcStop") return kcStop();
     if (a === "kcGiveup") { if (kcRec && kcRec.ctrl && !kcRec.sending) kcRec.ctrl.stop(); kcRec = null; return send({ t: "act", a: "giveup" }); }
     if (a === "kcVote") return send({ t: "act", a: "vote", ok: v === "1" });
+    if (a === "report") { nxSheet = ""; rulesOpen = false; volOpen = false; render(); if (window.MK_REPORT) MK_REPORT.open(); return; } // 問題回報與遊戲回饋（src/report.js）
     if (a === "nxMenu") { nxSheet = nxSheet === "menu" ? "" : "menu"; rulesOpen = false; return render(); }
     if (a === "nxLog") { nxSheet = "log"; volOpen = false; return render(); }
     if (a === "nxClose") { nxSheet = ""; rulesOpen = false; volOpen = false; return render(); }
@@ -2967,6 +2976,7 @@
     // 整頁版面共用的零件：遊戲廳標誌、音量面板、目前打開了哪些面板
     NX: { px: px, acts: acts, face: face, img: NXI }, // 共用外框的零件（bidui.js 用）
     packLoad: packLoad, shelves: SHELVES, dlOpen: function () { return MK_HALL.st.sheet === "dl"; }, // 這三個是「先下載遊戲」用的（src/flow.js）
+    modeName: function (m) { return MODE_NAME[m] || m; }, lag: function () { return fb.lag; }, // 問題回報用（src/report.js）
     packOk: packOk, paceSeg: paceSeg, now: function () { return fb.now(); }, volPct: function () { return Math.round(vol * 100); }, logoMini: logoMini, volControl: volControl, soundHelpBox: soundHelpBox,
     state: function () { return { vol: vol, volOpen: volOpen, soundHelp: soundHelp, rulesOpen: rulesOpen, leaveAsk: leaveAsk }; },
   };

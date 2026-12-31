@@ -6,7 +6,7 @@ from fontTools.ttLib import TTCollection
 R = pathlib.Path(__file__).resolve().parent.parent / "src"; strip = lambda s: re.sub(r"(?m)^\s*//.*$", "", s)
 rl = (R / "rules.js").read_text("utf-8"); i = rl.index("    mystery: {"); j = rl.index("    },", rl.index("    mytrade: {"))
 T = strip((R / "mystery" / "view.js").read_text("utf-8")) + strip((R / "mystery" / "mode.js").read_text("utf-8")) + (R / "mystery" / "engine.js").read_text("utf-8") + rl[i:j]
-T += "房主把你移出了這個人已經離開中途換接手斷線重新連線音量測試聲音響聽不到檢查方法靜音喇叭有新版本更新獲勝開始進入房間準備好了等大家再玩一次回房間換遊戲最後排名第名並列知道了秒後"
+T += "問題回報房主把你移出了這個人已經離開中途換接手斷線重新連線音量測試聲音響聽不到檢查方法靜音喇叭有新版本更新獲勝開始進入房間準備好了等大家再玩一次回房間換遊戲最後排名第名並列知道了秒後"
 ch = {x for x in T if ord(x) > 0x2E7F} | set(map(chr, range(0x20, 0x7F))) | set("「」『』，。！？：；、・…—（）／％×→↓↑–○✗✓")
 (R / "mystery" / "fonts").mkdir(exist_ok=True)
 for w, n in (("Black", 900), ("Bold", 700)):
