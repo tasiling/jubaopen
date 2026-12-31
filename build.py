@@ -227,11 +227,21 @@ _index = _index.replace("</style>\n</head>", part("omen/omen.css") + "</style>\n
 _assets = {}
 for _k, _subs, _v in (("clues", ("art", "fonts"), _clv), ("quacks", ("img", "fonts"), _qkv), ("splendor", ("img", "fonts"), _spv), ("letter", ("img", "fonts"), _ltv), ("fs", ("img", "fonts"), _fsv), ("mystery", ("img", "fonts"), _myv), ("cheaty", ("img", "fonts"), _cxv), ("masq", ("img",), _mqv), ("azulx", ("img", "fonts"), _azv), ("modernart", ("img", "fonts"), _mdv), ("evolution", ("img", "fonts"), _evv), ("island", ("img", "fonts"), _isv), ("heist", ("img", "fonts"), _hxv), ("pandemic", ("img", "fonts"), _pdv)):
     _assets[_k] = [_k + "/" + _d + "/" + f.relative_to(SRC / _k / _d).as_posix() + "?v=" + _v for _d in _subs for f in sorted((SRC / _k / _d).rglob("*")) if f.is_file()]  # 含子資料夾（古堡庸醫有）
+_whole = {k: list(v) for k, v in _assets.items()}
 _assets["modernart"] = [x for x in _assets["modernart"] if not re.search(r"/w\d-", x)]  # 現代藝術的 70 幅畫（w 開頭）不在開場載，出現在畫面上才載
 _assets["island"] = [x for x in _assets["island"] if not re.search(r"/([lu]-|h\d)", x)]  # 禁制之島的大圖（地塊詳情 l-、結果畫面的半身像 u-、h）不在開場載，用到才載
 _assets["pandemic"] = [x for x in _assets["pandemic"] if not re.search(r"/h\d", x)]  # 瘟疫危機八位人物的大圖（h）只有沒選頭像的人在結果畫面才用到
 _assets["faces"] = [x for x in _assets["splendor"] if re.search(r"/(player|merchant)-\d+\.webp", x)]  # 玩家頭像：情書和璀璨寶石共用
+# 「先下載遊戲」（src/flow.js 的 stash）另外需要：開場不載、用到才載的圖（鍵的結尾加 +），和共用畫面的整個資料夾（主介面、玩家頭像、遊戲封面、遊戲中的外框、撲克牌、骰子）
+for _k in ("modernart", "island", "pandemic"):
+    _assets[_k + "+"] = [x for x in _whole[_k] if x not in set(_assets[_k])]
+_assets["hall"] = ["hall/" + d + "/" + f.name + "?v=" + _hlv for d in ("img", "av", "covers", "fonts") if (SRC / "hall" / d).exists() for f in sorted((SRC / "hall" / d).iterdir()) if f.is_file()]
+for _k, _v in (("neon", _nxv), ("pk", _pkv), ("bar", _brv)):
+    _assets[_k] = [_k + "/img/" + f.name + "?v=" + _v for f in sorted((SRC / _k / "img").iterdir()) if f.is_file()]
 _index = _index.replace("</head>", "<script>window.MK_ASSETS=" + json.dumps(_assets) + ";</script>\n</head>", 1)
+# 每個資料夾的圖片和字體有多大（KB）：「先下載遊戲」用來告訴玩家大概要下載多少
+_kb = {d.name: round(sum(f.stat().st_size for f in d.rglob("*") if f.is_file() and f.suffix not in (".js", ".css", ".md", ".txt", ".json")) / 1024) for d in sorted(SRC.iterdir()) if d.is_dir()}
+_index = _index.replace("</head>", "<script>window.MK_KB=" + json.dumps({k: v for k, v in _kb.items() if v}) + ";</script>\n</head>", 1)
 # 把遊戲包切出去
 _packs = {}
 for _p, _k, _t in re.findall(r"/\*@@PK:(\w+):(\w+)\*/(.*?)/\*@@PKEND\*/", _index, re.S):
@@ -310,6 +320,7 @@ if kwidx.exists():
     shutil.copytree(kwidx, out / "kwidx")
 if (ROOT / "data" / "own").exists():  # 專屬歌單的音檔（data/own.txt 列歌名）
     shutil.copytree(ROOT / "data" / "own", out / "own", ignore=shutil.ignore_patterns("*.txt", "*.json", "_*"))
+shutil.copy(SRC / "sw.js", out / "sw.js")  # 把畫面存在裝置上的程式（只有伺服器版會啟用，src/flow.js）
 (out / "moved.txt").write_text("jubaopen")  # 新網址的記號：舊網址查得到它就自動轉過去
 
 # 內建歌單

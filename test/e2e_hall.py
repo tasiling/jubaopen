@@ -28,8 +28,8 @@ with sync_playwright() as pw:
     # 首頁和選頭像
     a = page()
     check(a.evaluate("MK_AV.ok(localStorage.mk_av)"), "第一次來就有一個隨機頭像，而且記住了")
-    a.click(".hl-chg"); check(a.locator(".hl-avs button").count() == 105, "選頭像：105 個玩家頭像")
-    check(a.locator(".hl-chips button").count() == 14, "選頭像：全部加上十三款遊戲的分類")
+    a.click(".hl-chg"); check(a.locator(".hl-avs button[data-a='hl.avSel']").count() == 105, "選頭像：105 個玩家頭像")  # 伺服器版另外多一個「上傳照片」的按鈕和「我的照片」分類
+    check(a.locator(".hl-chips button:not([data-v=mine])").count() == 14, "選頭像：全部加上十三款遊戲的分類")
     # 分類列最後面三款：手機上左右滑得到；點下去各只有八位人物
     check(a.evaluate("() => { const c = document.querySelector('.hl-chips'); return [...c.children].slice(-3).map(b => b.dataset.v).join() === 'brew,clues13,mystery' && c.scrollWidth > c.clientWidth; }"), "分類：魔女的佳釀、13道線索、眾說紛雲在分類列最後面，分類列可以左右滑")
     for g, nm, pre in FACES8:
