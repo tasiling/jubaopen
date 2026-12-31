@@ -713,10 +713,12 @@
       v = String(v || "").trim();
       if (!v || v === window.MK_VERSION || !/^[0-9a-f]{6,}$/.test(v)) return;
       newVer = true;
-      if (!session) return location.reload();
+      // 在首頁就直接換新版：先把新的網頁存進裝置再重新整理（網路慢時 sw.js 會拿存好的那一份）；這次沒拿到就下次檢查再試
+      if (!session) return freshPage().then(function (ok) { if (ok) location.reload(); else newVer = false; });
       render();
     }).catch(function () {});
   }
+  function freshPage() { return window.MK_FLOW && MK_FLOW.freshPage ? MK_FLOW.freshPage() : Promise.resolve(true); }
   setTimeout(checkVersion, 4000);
   setInterval(checkVersion, 90000);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) checkVersion(); });
@@ -2848,7 +2850,7 @@
     if (a === "setRoles") return send({ t: "settings", coopRoles: Number(v) });
     if (a === "bgSwapMode") { bgSwapMode = v === "1"; return render(); }
     if (a === "bgSwap") { bgSwapMode = false; return send({ t: "act", a: "swap", i: Number(v) }); }
-    if (a === "reloadApp") { location.reload(); return; }
+    if (a === "reloadApp") { b.disabled = true; freshPage().then(function (ok) { if (ok) location.reload(); else { b.disabled = false; toast("網路太慢，新版本還沒下載完成，請稍後再試一次"); } }); return; } // 先把新的網頁存進裝置再重新整理（src/flow.js）
     if (a === "setMasqSet") return send({ t: "settings", masqSet: v });
     if (a === "setLlSet") return send({ t: "settings", llSet: v });
     if (a === "setFsSplit") return send({ t: "settings", fsSplit: v });
@@ -2964,6 +2966,7 @@
     S: function () { return S; }, post: function (o) { send(o); }, inRoom: function () { return !!(session && S); }, send: function (a, d) { var o = { t: "act", a: a }; for (var k in d || {}) o[k] = d[k]; send(o); },
     // 整頁版面共用的零件：遊戲廳標誌、音量面板、目前打開了哪些面板
     NX: { px: px, acts: acts, face: face, img: NXI }, // 共用外框的零件（bidui.js 用）
+    packLoad: packLoad, shelves: SHELVES, dlOpen: function () { return MK_HALL.st.sheet === "dl"; }, // 這三個是「先下載遊戲」用的（src/flow.js）
     packOk: packOk, paceSeg: paceSeg, now: function () { return fb.now(); }, volPct: function () { return Math.round(vol * 100); }, logoMini: logoMini, volControl: volControl, soundHelpBox: soundHelpBox,
     state: function () { return { vol: vol, volOpen: volOpen, soundHelp: soundHelp, rulesOpen: rulesOpen, leaveAsk: leaveAsk }; },
   };
