@@ -114,6 +114,20 @@ with sync_playwright() as pw:
     check(wait_for(lambda: a.evaluate("() => { const P = MK_UI.S().party, R = P.result, e = document.querySelector('.rv[data-ph=\"2\"]'); if (!e) return false; const n = [...e.querySelectorAll('.dt.k2 img')].filter((x) => x.offsetWidth).length, c = [...e.querySelectorAll('.cr.k2')].filter((x) => x.offsetWidth).length; return n + e.querySelectorAll('.sp').length === P.seats.length && c >= 1; }"), 4000), "十三支：每家牌下方寫出牌型，最大的戴皇冠")
     check(wait_for(lambda: a.evaluate(PH) == "e", 9000) and wait_for(lambda: a.evaluate("() => { const P = MK_UI.S().party; return P.step === 'reveal' && P.seats.every((id) => document.querySelector('.pt-seat[data-id=\"' + id + '\"] .pt-who small').textContent.trim() === P.score[id] + ' 分'); }"), 12000) and a.evaluate(FIT), "十三支：三道收回總覽，總分更新"); close(ps)
 
+    # ── 十三支：全壘打（自己三條 A、葫蘆、鐵支，三家電腦都是散牌和順子）──
+    ps = setup("chinese", 1, 3); a = ps[0]
+    a.evaluate("""() => MK_TEST_ROOM((r, M) => {
+      const ms = r.ms, me = r.players[0].id, others = ms.seats.filter((x) => x !== me), junk = others.map((id, k) => { const h = []; for (let rk = 2; rk <= 9; rk++) h.push(['S', 'H', 'D'][(rk + k) % 3] + rk); return h; });
+      junk[0].push('C2', 'C5', 'C8', 'H10', 'C13'); junk[1].push('C3', 'C6', 'C9', 'D10', 'C12'); junk[2].push('C4', 'C7', 'C10', 'D12', 'C1');
+      ms.hands[me] = ['S1', 'H1', 'D1', 'S13', 'H13', 'D13', 'S12', 'H12', 'S11', 'H11', 'D11', 'C11', 'S10']; others.forEach((id, k) => { ms.hands[id] = junk[k]; });
+      ms.arr = {}; ms.suggest = {}; others.forEach((id) => M.chinese.later(r, 'cp_bot', { id: id, n: ms.round }));
+    })""")
+    wait_for(lambda: a.locator(".pk-hand [data-v=S1], .pk-hand [data-c=S1]").count() or a.evaluate("() => (MK_UI.S().party.hand || []).indexOf('S1') >= 0"))
+    a.click("[data-a='x.auto']"); wait_for(lambda: a.locator(".cp .pk-c[data-c]").count() == 13); a.click("[data-a='x.ok']")
+    check(wait_for(lambda: a.evaluate("() => { const R = MK_UI.S().party.result; return !!R && R.homerun === MK_UI.S().me; }"), 9000), "十三支：三家都被打槍，算全壘打")
+    check(wait_for(lambda: "homer" in log(a), 18000) and wait_for(lambda: a.locator(".pkhu img.wd[src*='pw-homer']").count() == 1, 1500), "十三支：全壘打的大字出現時播全壘打專屬的音效")
+    a.wait_for_timeout(2800); check("win" not in log(a) and not a.evaluate("() => MK_PK.err || ''"), "十三支：全壘打不會再疊一般的贏牌音效，音效沒有出錯"); close(ps)
+
     # ── 德州撲克 ──
     ps = setup("holdem", 2, 2); a, b = ps
     check(all(p.locator(".pk-two .pk-c").count() == 2 for p in ps) and a.locator(".pt-seat .hk").count() >= 1, "德州撲克：自己兩張底牌，別人蓋著")

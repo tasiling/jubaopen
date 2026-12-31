@@ -7,6 +7,7 @@
 - `src/engine.js`：遊戲規則（音樂殺、接歌、判定），在房主的瀏覽器裡執行
 - `src/host.js`：房主端，處理大家的動作、把畫面寫回資料庫；房主斷線時由其他人接手
 - `src/net.js`：Firebase REST 與即時串流
+- `src/sw.js`：把畫面存在裝置上（只有伺服器版啟用，說明在下面「伺服器版」的「網路不好的地方也能玩」）
 - `src/audio.js`：錄音、音高偵測、語音辨識
 - `src/app.js`、`src/index.html`：遊戲畫面
 - `src/hall/`：主介面（首頁、選頭像、房間、遊戲櫃、遊戲設定、規則）。`view.js` 畫面和操作，資料由 `app.js` 的 `homeView`、`lobbyView` 準備好傳進來；`hall.css` 全部限制在 `html.hall-on` 和 `.hall` 裡；`img/` 由 `tools/hall_art.py` 從美術包切出來；`fonts/` 是遊戲名稱用的字體，新增遊戲或改名後要重跑 `python3 tools/hall_fonts.py`；`covers/<遊戲代號>.webp` 放遊戲封面，還沒有封面的遊戲先用圖示
@@ -116,6 +117,13 @@ cp test/serve.mjs /tmp/mf/ && SERVER=$PWD/server node /tmp/mf/serve.mjs 8820 /tm
 WS_FROM=/tmp/mf/x.js node test/server.test.mjs http://localhost:8820 http://localhost:8821   # 安全與連線
 ```
 
+- **網路不好的地方也能玩**（只有伺服器版）：
+  - `src/sw.js`（service worker，`src/flow.js` 註冊）把看過的檔案留在裝置上。圖片、字體、遊戲畫面程式的網址都帶內容雜湊（`?v=` 八碼），存過就直接用，不再連線問有沒有更新；首頁和 `config.js` 先連線拿最新的，三秒半沒回應或連不上才用存好的那一份。連線、開房間、歌曲資料、`version.txt`、曲庫管理頁、玩家上傳的頭像、專屬歌單的音檔都不經過它。**新增的圖片網址一定要帶 `?v=` 雜湊**（照現有資料夾的做法），沒帶的不會被存。要停用時把 `src/sw.js` 換成只做 `self.registration.unregister()` 的版本發布即可。
+  - 「先下載遊戲」（首頁和遊戲櫃的連結，`src/hall/view.js` 的 `dlDialog`、`src/flow.js` 的 `stash`）：照遊戲櫃的八類，一次把那一類每款遊戲的畫面程式、圖片、字體，加上主介面、頭像、封面和共用外框存進裝置。要存哪些檔案是把那幾款的遊戲包載進來後，用開場預載同一份清單（`urlsFor`）列出來的，另外加上開場不載的圖：`build.py` 的 `MK_ASSETS` 裡結尾是 `+` 的清單，和畫面模組的 `assetsAll()`（異變奇談每個主題的全部圖）。新遊戲只要照原本的方式接上開場預載，就會自動被包含。大小的估計用 `build.py` 算的 `MK_KB`（每個資料夾的 KB）。
+  - 存過哪幾類記在 `localStorage` 的 `mk_stash`。網站更新後再打開，會在首頁或等待室自己把換過的檔案補齊（`topUp`，遊戲進行中會暫停；瀏覽器回報 2G 或開了省流量就不做）。
+  - 換新版本（`reloadApp`、首頁自動更新）之前，先把新的首頁存進裝置再重新整理（`freshPage`）：不然網路慢時 `sw.js` 會一直拿到舊的那一份。
+  - 連線（`src/wsnet.js`）：等報到回應的時間跟著量到的來回時間調整（`patience`：平常兩秒半，最多九秒；例行報到至少等六秒），慢的網路不會被當成斷線而一直重連；連不上時每次多等五秒（最多 25 秒）。斷線時按的動作八秒內連回來會補送，超過就不補送並提醒玩家再按一次。
+  - 測試：`ASSET_LOG=/tmp/assets.log python3 test/e2e_offline.py`（測試站也要帶同一個 `ASSET_LOG`）、`bun test/wsnet.test.js`
 - 搶快的遊戲（德國心臟病）：鈴和「翻開」標了 `data-fast`，手指一碰到（pointerdown）就處理，不等放開（`src/app.js`）。第一聲鈴馬上放進每個人的畫面資料（`party.bell`），結果等一下才公布；等多久看 `Room.modes.halli.wait`：伺服器版用每台裝置回報的連線來回時間（`src/wsnet.js` 的 `gotLag` → `server/room.js` 的 `lag()` → `room.lag`），最慢那位＋0.2 秒，最少 0.3、最多 0.7 秒；Firebase 版不知道延遲，固定 0.7 秒。選單會顯示自己的連線延遲。測試：`python3 test/e2e_halli_fast.py`、`node test/server.test.mjs`、`bun test/party.test.js`
 - `test/serve.mjs` 送出的快取設定和 Cloudflare 一樣（沒有另外設定就是每次回來問）；`ASSET_LAG=毫秒` 模擬慢網路、`ASSET_LOG=檔案` 記下每一次要求
 
@@ -126,6 +134,7 @@ WS_FROM=/tmp/mf/x.js node test/server.test.mjs http://localhost:8820 http://loca
 ```
 bun test/engine.test.js                      # 規則測試
 bun test/room.test.js                        # 房間穩定度（離線、換房主、再玩一次）
+bun test/wsnet.test.js                       # 伺服器版的連線在慢速網路下：不誤判斷線、斷線時按的動作
 bun test/fengsheng.test.js                   # 風聲的規則、18 個絕招、隨機亂按
 bun test/fs_balance.js 5000                  # 風聲的平衡模擬：角色和任務的勝率
 python3 build.py --url http://localhost:8800 --key test-key \

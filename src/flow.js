@@ -43,12 +43,14 @@
     }
     return prefix ? cssList.filter(function (u) { return u.indexOf(prefix) === 0; }) : [];
   }
-  function urlsFor(mode) {
+  // all：「先下載遊戲」用，連開場不載、用到才載的圖也列進來（MK_ASSETS 裡結尾是 + 的清單、畫面模組的 assetsAll()）
+  function urlsFor(mode, all) {
     var c = SETS[mode], out = [], seen = {};
     if (!c) return out;
     var add = function (u) { if (u && !seen[u] && !/^(data|blob):/.test(u)) { seen[u] = 1; out.push(u); } };
-    (c.lists || []).forEach(function (k) { ((window.MK_ASSETS || {})[k] || []).forEach(add); });
+    (c.lists || []).forEach(function (k) { ((window.MK_ASSETS || {})[k] || []).forEach(add); if (all) ((window.MK_ASSETS || {})[k + "+"] || []).forEach(add); });
     var mv = window.MK_VIEWS && MK_VIEWS[mode];
+    if (mv && all && mv.assetsAll) try { mv.assetsAll().forEach(add); } catch (e) {}
     if (mv && mv.assets) try { mv.assets().forEach(add); } catch (e) {}
     (c.pics || []).forEach(function (k) { add("neon/img/" + (k.indexOf("mj") ? "c-" : "") + k + ".webp?v=@@NEON_V@@"); });
     if (c.css) cssUrls(c.css).forEach(add);
@@ -360,7 +362,137 @@
     "@media (max-height:600px){#mkFin .f-sign{width:300px}#mkFin .f-sign b{font-size:32px}#mkFin .f-last,#mkFin .f-fs{margin-top:16px}}";
   document.head.appendChild(css);
 
+  // ───────── 四、把畫面存在裝置上，和「先下載遊戲」 ─────────
+  // sw.js 會把看過的圖片、字體和遊戲畫面程式留在裝置上，下次不用再下載（只有伺服器版啟用）。
+  // 「先下載遊戲」：在網路順的地方，把一整類遊戲要用的檔案一次存好（和 sw.js 同一個存放處 jb-art-1），之後到網路不好的地方，打開遊戲不用等畫面。
+  // 存過哪幾類記在 localStorage 的 mk_stash（類別 → 當時的網站版本、沒存到的數量）；網站更新後再打開，會自己把換過的檔案補齊（topUp）
+  var ART = "jb-art-1", PAGE = "jb-page-1", STASH = "mk_stash", DL = { cat: "", queue: [], total: 0, done: 0, bad: 0, quiet: false, step: "" };
+  var canStash = !!(CFG.server && window.caches && navigator.serviceWorker && window.Promise);
+  function rootUrl() { return location.href.replace(/[?#].*$/, "").replace(/[^\/]*$/, ""); }
+  // 第一次打開網站時 sw.js 還沒接手，這一頁不會被它存到：補存一次首頁和 config.js，下次沒網路也打得開
+  function keepPage() {
+    var root = rootUrl();
+    caches.open(PAGE).then(function (c) {
+      [[root, root + "?fresh=1"], [root + "config.js", root + "config.js?fresh=1"]].forEach(function (x) {
+        c.match(x[0]).then(function (hit) { if (!hit) return fetch(x[1]).then(function (res) { if (res.ok && !res.redirected) return c.put(x[0], res); }); }).catch(function () {});
+      });
+    }).catch(function () {});
+  }
+  if (canStash) window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").then(function () { return navigator.serviceWorker.ready; }).then(keepPage).catch(function () {}); });
+  function stashed() { try { return JSON.parse(localStorage.getItem(STASH) || "{}") || {}; } catch (e) { return {}; } }
+  function shelves() { return (U() && U().shelves) || []; }
+  function catModes(cat) { var g = shelves().filter(function (x) { return x[0] === cat; })[0]; return g ? g[2] : []; }
+  function playing() { var s = S(); return !!s && (s.status === "intro" || s.status === "playing"); }
+  function pause(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
+  // 一個檔案：裝置上已經有就跳過；沒有才下載。sw.js 在運作時由它存，還沒接手（第一次打開網站）就自己存
+  function saveOne(c, u) {
+    var tries = 0;
+    return (function go() {
+      tries++;
+      return c.match(u).then(function (hit) {
+        if (hit) return true;
+        return fetch(u).then(function (res) {
+          if (!res.ok) throw new Error(res.status);
+          if (navigator.serviceWorker.controller) return res.arrayBuffer().then(function () { return true; });
+          return c.put(u, res).then(function () { return true; });
+        });
+      }).catch(function () { return tries >= 3 ? false : pause(800 * tries).then(go); });
+    })();
+  }
+  // 這一類每款遊戲的畫面程式先載進來（要靠它們列出各自的圖），最多等 45 秒
+  function packsReady(modes) {
+    var u = U(), t0 = Date.now();
+    return (function poll() {
+      modes.forEach(function (m) { u.packLoad(m); });
+      if (modes.every(function (m) { return u.packOk(m); }) || Date.now() - t0 > 45000) return Promise.resolve();
+      return pause(250).then(poll);
+    })();
+  }
+  function stashCat(cat) {
+    var modes = catModes(cat), u = U(), A = window.MK_ASSETS || {};
+    DL.cat = cat; DL.total = 0; DL.done = 0; DL.bad = 0; DL.step = "pack"; dlChanged();
+    return packsReady(modes).then(function () {
+      cssList = null;
+      var seen = {}, list = [], add = function (x) { if (x && !seen[x] && !/^(data|blob):/.test(x)) { seen[x] = 1; list.push(x); } }, miss = 0;
+      ["hall", "neon"].forEach(function (k) { (A[k] || []).forEach(add); });
+      modes.forEach(function (m) {
+        ((window.MK_PACKS || {})[m] || []).forEach(add);
+        if (u.packOk(m)) urlsFor(m, true).forEach(add); else miss++;
+      });
+      DL.total = list.length + miss; DL.bad = miss; DL.done = miss; DL.step = "save"; dlChanged();
+      return caches.open(ART).then(function (c) {
+        return new Promise(function (ok) {
+          var q = list.slice(), run = 0, n = DL.quiet ? 3 : 6;
+          var next = function () {
+            if (!q.length && !run) return ok();
+            if (DL.quiet && playing()) return void setTimeout(next, 3000); // 自動補齊不跟正在玩的遊戲搶網路
+            while (run < n && q.length) { run++; saveOne(c, q.shift()).then(function (good) { run--; DL.done++; if (!good) DL.bad++; dlChanged(); next(); }); }
+          };
+          next();
+        });
+      });
+    }).catch(function () { DL.bad = Math.max(1, DL.bad); }).then(function () {
+      // 全部存好才記成這個版本；有缺的話版本留空，下次打開網站會再補
+      var r = stashed(); r[cat] = { v: DL.bad ? "" : window.MK_VERSION || "", bad: DL.bad }; try { localStorage.setItem(STASH, JSON.stringify(r)); } catch (e) {}
+      DL.last = { cat: cat, bad: DL.bad, total: DL.total };
+    });
+  }
+  function stashRun() {
+    if (DL.cat || !DL.queue.length) return;
+    stashCat(DL.queue.shift()).then(function () {
+      var quiet = DL.quiet, u = U(), L = DL.last, g = shelves().filter(function (x) { return x[0] === L.cat; })[0];
+      DL.cat = ""; DL.step = ""; if (!DL.queue.length) DL.quiet = false;
+      if (!quiet && u && !(u.dlOpen && u.dlOpen())) u.toast(L.bad ? "「" + g[1] + "」有 " + L.bad + " 個檔案沒存到，網路順的時候再試一次" : "「" + g[1] + "」的畫面已經存進這台裝置");
+      dlChanged(); stashRun();
+    });
+  }
+  function stashStart(cats, quiet) {
+    if (!canStash) return;
+    if (!quiet) { DL.quiet = false; try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {}); } catch (e) {} } // 請瀏覽器不要自己清掉存好的畫面
+    else if (!DL.cat && !DL.queue.length) DL.quiet = true;
+    cats.forEach(function (c) { if (c !== DL.cat && DL.queue.indexOf(c) < 0 && catModes(c).length) DL.queue.push(c); });
+    dlChanged(); stashRun();
+  }
+  var dlT = 0;
+  function dlChanged() { if (DL.quiet || dlT) return; dlT = setTimeout(function () { dlT = 0; var u = U(); if (u && u.dlOpen && u.dlOpen()) u.render(); }, 250); }
+  // 每一類現在的狀態：none 還沒存、run 下載中（pct）、wait 排隊中、ok 存好了、old 網站更新過、bad 上次有檔案沒存到
+  function stashState(cat) {
+    if (DL.cat === cat && !DL.quiet) return { s: "run", pct: DL.step === "pack" ? 0 : Math.min(99, Math.floor((DL.done * 100) / Math.max(1, DL.total))), pack: DL.step === "pack" };
+    if (DL.queue.indexOf(cat) >= 0 && !DL.quiet) return { s: "wait" };
+    var r = stashed()[cat];
+    if (!r) return { s: "none" };
+    if (r.bad) return { s: "bad", bad: r.bad };
+    return { s: r.v === (window.MK_VERSION || "") ? "ok" : "old" };
+  }
+  // 大概要下載多少（MB）：這幾類每款遊戲自己的圖片資料夾（build.py 的 MK_KB）；shared 再加上主介面和共用外框
+  function stashSize(cats, shared) {
+    var kb = window.MK_KB || {}, seen = { hall: 1, neon: 1 }, sum = shared ? (kb.hall || 0) + (kb.neon || 0) : 0;
+    cats.forEach(function (c) { catModes(c).forEach(function (m) {
+      ((window.MK_PACKS || {})[m] || []).forEach(function (x) { var d = (/g\/(\w+)\.js/.exec(x) || [])[1]; if (d && !seen[d]) { seen[d] = 1; sum += kb[d] || 0; } });
+    }); });
+    return Math.round(sum / 1024);
+  }
+  // 網站更新後：之前存過的類別，把換過的檔案補齊。等待室或首頁才做，網路很慢或開了省流量就不做
+  function topUp() {
+    if (!canStash || !navigator.onLine || playing() || DL.cat) return;
+    var n = navigator.connection;
+    if (n && (n.saveData || /2g/.test(n.effectiveType || ""))) return;
+    var r = stashed(), cats = Object.keys(r).filter(function (c) { return r[c].v !== (window.MK_VERSION || ""); });
+    if (cats.length) stashStart(cats, true);
+  }
+  if (canStash) setTimeout(topUp, 9000);
+  // 換新版本之前，先把新的網頁存進裝置：網路慢的時候 sw.js 會先拿存好的那一份，沒先存就會一直打開舊版
+  function freshPage() {
+    if (!canStash || !navigator.serviceWorker.controller) return Promise.resolve(true);
+    var root = rootUrl(), stop = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (stop) stop.abort(); }, 20000);
+    return fetch(root + "?fresh=" + Date.now(), { cache: "no-store", signal: stop ? stop.signal : undefined }).then(function (res) {
+      if (!res.ok) throw new Error(res.status);
+      return caches.open(PAGE).then(function (c) { return c.put(root, res); });
+    }).then(function () { clearTimeout(t); return true; }, function () { clearTimeout(t); return false; });
+  }
+
   window.MK_FLOW = {
+    stash: { can: canStash, start: stashStart, state: stashState, size: stashSize, busy: function () { return !!DL.cat && !DL.quiet; }, last: function () { return DL.last || null; } }, freshPage: freshPage,
     packed: function () { cssList = null; var s = S(); if (s && s.status !== "lobby") loadSync(); else loadPill(); }, // 遊戲畫面剛下載好：樣式表變了，重新找圖片網址；已經開場的話馬上接著載圖
     // 收到新狀態：prev 是上一個狀態
     state: function (prev) {
@@ -379,4 +511,5 @@
     info: function () { var s = S(); return { mine: isMine(s), load: s ? LD[s.mode] || null : null, fin: finOn, urls: s ? urlsFor(s.mode) : [] }; },
     finale: function () { var s = S(); if (s) { finSeen[s.gid] = false; finStart(s); } },
   };
+  if (canStash && U()) U().render(); // 首頁在這個檔案載入之前就畫好了：重畫一次，「先下載遊戲」才會出現
 })();
