@@ -66,7 +66,8 @@ var MKNet = (function () {
     var ws, base = location.href.replace(/[?#].*$/, "").replace(/[^\/]*$/, "").replace(/^http/, "ws");
     try { ws = new WebSocket(base + "ws?room=" + this.room); } catch (e) { return this.again(); }
     this.ws = ws; this.heard = Date.now();
-    var slow = setTimeout(function () { if (ws === self.ws && !self.ready1) { try { ws.close(); } catch (e) {} self.lost(ws); } }, 10000);
+    // 連上並確認身分的期限：第一次 10 秒；網路很慢時握手就要好幾秒，連不上就一次比一次多等一點（最多 25 秒），不然永遠在重來
+    var slow = setTimeout(function () { if (ws === self.ws && !self.ready1) { try { ws.close(); } catch (e) {} self.lost(ws); } }, Math.min(25000, 10000 + this.tries * 5000));
     ws.onopen = function () { ws.send(JSON.stringify({ t: "hello", k: key(), name: self.me.name, av: self.me.av, pic: (self.first && window.MK_PHOTO && MK_PHOTO.data(self.me.av)) || undefined, fresh: !!self.first, ly: 2 })); };
     ws.onmessage = function (e) {
       if (ws !== self.ws) return;
@@ -88,8 +89,9 @@ var MKNet = (function () {
       this.lagSent = null; this.lags = [];
       this.sync();
       Object.keys(this.pads).forEach(function (k) { self.raw({ t: "sub", key: k }); });
-      var q = this.queue; this.queue = [];
-      q.forEach(function (x) { if (Date.now() - x.at < 8000) self.raw(x.m); });
+      var q = this.queue, late = 0; this.queue = [];
+      q.forEach(function (x) { if (Date.now() - x.at < 8000) self.raw(x.m); else if (x.m.t === "act") late++; });
+      if (late) this.say("剛才斷線時按的動作沒有送出，請再按一次"); // 超過八秒的不補送：畫面可能已經換了，補送反而會按錯
       if (this.first) { var f = this.first; this.first = null; f.ok(m); }
     } else if (m.t === "no") {
       // 房間不在了，或被拒絕：不用再重連
@@ -122,18 +124,28 @@ var MKNet = (function () {
     if (this.tries >= 3) this.link(false, "連線中斷，重新連線中");
     this.retry = setTimeout(function () { self.retry = null; self.open(); }, ms + Math.random() * 300);
   };
-  // 手機鎖屏回來時，連線常常已經斷了但瀏覽器還不知道：送一個訊號，兩秒半沒回應就重連
-  MKNet.prototype.check = function () {
+  // 手機鎖屏回來時，連線常常已經斷了但瀏覽器還不知道：送一個訊號，等不到回應就重連。
+  // 等多久看網路：平常兩秒半；量到的來回時間比較長就等久一點（三倍，最多八秒）。網路慢的地方回應本來就晚，
+  // 等太短會把還活著的連線當成斷線，重連又要重新握手，結果一直連不穩。因為等不到而重連過，下一次也多等一些（slack）
+  MKNet.prototype.patience = function (routine) {
+    var ms = Math.max(2500, Math.min(8000, (this.lag || 0) * 3)) + (this.slack || 0);
+    return Math.min(9000, routine ? Math.max(6000, ms) : ms); // 每十秒的例行報到不急，至少等六秒
+  };
+  MKNet.prototype.check = function (routine) {
     var self = this, ws = this.ws, t = Date.now();
     if (this.dead || this.paused) return;
     if (!ws || ws.readyState > 1) { clearTimeout(this.retry); this.retry = null; return this.open(); }
     if (ws.readyState === 0) return;
     try { ws.send("p"); this.pingAt = t; } catch (e) {}
-    setTimeout(function () { if (ws === self.ws && self.heard < t) self.open(); }, 2500);
+    setTimeout(function () {
+      if (ws !== self.ws) return;
+      if (self.heard < t) { self.slack = Math.min(5000, (self.slack || 0) + 2000); self.open(); }
+      else if (self.slack) self.slack = Math.max(0, self.slack - 500);
+    }, this.patience(routine));
   };
   MKNet.prototype.tick = function () {
     // 每十秒報到一次：伺服器靠這個知道手機還醒著（鎖屏時連線不一定會斷）
-    if (!this.dead && this.ws && this.ws.readyState === 1) this.check();
+    if (!this.dead && this.ws && this.ws.readyState === 1) this.check(true);
   };
   MKNet.prototype.raw = function (m) {
     if (this.ws && this.ready1 && this.ws.readyState === 1) { this.ws.send(JSON.stringify(m)); return true; }
