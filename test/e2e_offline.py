@@ -1,4 +1,4 @@
-"""伺服器版：把畫面存在裝置上（src/sw.js）和「先下載遊戲」（src/flow.js 的 stash、src/hall/view.js 的對話框）。
+"""伺服器版：把畫面存在裝置上（src/sw.js）和「網路不好怎麼辦」（src/flow.js 的 stash、src/hall/view.js 的對話框）。
 先啟動伺服器版的測試站（README 的「伺服器版」）。要檢查「存好之後不再向伺服器要圖」，啟動測試站時加 ASSET_LOG=/tmp/assets.log，這裡也帶同一個環境變數：
   ASSET_LOG=/tmp/assets.log BASE=http://localhost:8820 python3 test/e2e_offline.py [測試站的資料夾，預設 /tmp/sv] [截圖資料夾]"""
 import os, sys, time
@@ -31,7 +31,8 @@ try:
         p.goto(B); p.wait_for_selector("[data-a=create]")
         check(until(lambda: p.evaluate("() => !!navigator.serviceWorker.controller")), "第一次打開網站，存畫面的程式就接手")
         check(until(lambda: len(p.evaluate("() => caches.open('jb-page-1').then(c => c.keys()).then(k => k.map(x => x.url))")) == 2), "第一次打開就把首頁和設定存起來")
-        check(p.locator(".hl-links [data-a='hl.dl']").count() == 1 and p.locator(".hl-links a[href='admin.html']").count() == 1, "首頁有「先下載遊戲」，曲庫管理還在")
+        check(p.locator(".hl-links [data-a='hl.dl']").count() == 1 and p.locator(".hl-links a[href='admin.html']").count() == 1, "首頁有「網路不好怎麼辦」，曲庫管理還在")
+        check("下載" not in p.inner_text("#app"), "首頁沒有「下載」字樣，不會讓人以為要先下載才能玩")
         p.click("[data-a='hl.dl']"); p.wait_for_selector(".hl-dl")
         rows = p.evaluate("() => [...document.querySelectorAll('.hl-dll li')].map(li => [li.querySelector('b').textContent, li.querySelector('small').textContent, !!li.querySelector('[data-a=\"hl.dlGet\"]')])")
         check(len(rows) == 8 and rows[0][0] == "麻將撲克" and rows[-1][0] == "開口唱" and all(r[2] for r in rows) and all("款" in r[1] and "MB" in r[1] for r in rows), "對話框列出八類，麻將撲克排最前面，每一類寫出幾款和大小")
@@ -60,7 +61,7 @@ try:
         p.click("[data-a=start]"); p.wait_for_selector(".ptb", timeout=20000); time.sleep(3.2)
         if LOG:
             got = [u for u in asked() if u.endswith((".webp", ".woff2", ".js")) and u != "/sw.js" and u != "/config.js"]
-            check(not got, "先下載過的遊戲，從開房到發牌沒有再向伺服器要圖片、字體或畫面程式 %s" % got[:5])
+            check(not got, "先存好的遊戲，從開房到發牌沒有再向伺服器要圖片、字體或畫面程式 %s" % got[:5])
         else: print("（沒有設定 ASSET_LOG，跳過「不再向伺服器要圖」的檢查）")
         check(p.evaluate("() => [...document.querySelectorAll('.pk-hand .pk-c')].length") == 13, "十三支照常發牌")
         # 網站更新：先把新的首頁存好再重新整理，回來還在同一間房

@@ -60,7 +60,7 @@ with sync_playwright() as pw:
         p.goto(B); p.wait_for_selector("[data-a=create]"); return p
     # ── 首頁送一則問題回報（附截圖）──
     p = page()
-    check(p.locator(".hl-links [data-a=report]").count() == 1 and p.locator(".hl-links [data-a='hl.dl']").count() == 1 and p.locator(".hl-links a[href='admin.html']").count() == 1, "首頁有「問題回報」，先下載遊戲和曲庫管理都還在")
+    check(p.locator(".hl-links [data-a=report]").count() == 1 and p.locator(".hl-links [data-a='hl.dl']").count() == 1 and p.locator(".hl-links a[href='admin.html']").count() == 1, "首頁有「問題回報」，網路不好怎麼辦和曲庫管理都還在")
     p.click("[data-a=report]"); p.wait_for_selector(".rp .hl-dlg")
     fit = p.evaluate("() => { const d = document.querySelector('.rp .hl-dlg').getBoundingClientRect(); return d.left >= 0 && d.right <= innerWidth + 1 && d.bottom <= innerHeight + 1 && document.documentElement.scrollWidth <= innerWidth + 1; }")
     gaps = p.evaluate("() => { const q = s => document.querySelector(s).getBoundingClientRect(); return [q('.rp-lab').top - q('.rp-seg').bottom, q('.rp-ta').top - q('.rp-sel').bottom, q('.rp-pic').top - q('.rp-ta').bottom, q('.rp-note').top - q('.rp-pic').bottom].map(Math.round); }")
