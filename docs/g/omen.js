@@ -8944,7 +8944,7 @@ MK_CSS("omen","/* 異變奇談：整頁的劇情遊戲介面，以每個主題�
     full: function (P) { return !!P && P.kind === "omen"; },
     assetKey: function () { return (window.MK_UI && MK_UI.S() && MK_UI.S().omenTheme) || ""; },
     assets: function () { OM = window.MK_OMEN; var t = this.assetKey(); return OM && t ? pics(t).concat(uiPics(t)) : []; },
-    assetsAll: function () { OM = window.MK_OMEN; var o = []; if (OM) Object.keys(ART).forEach(function (t) { o = o.concat(pics(t), pics(t, true), uiPics(t)); }); return o; }, // 「先下載遊戲」：每個有圖的主題全部的圖（src/flow.js）
+    assetsAll: function () { OM = window.MK_OMEN; var o = []; if (OM) Object.keys(ART).forEach(function (t) { o = o.concat(pics(t), pics(t, true), uiPics(t)); }); return o; }, // 「網路不好怎麼辦」：每個有圖的主題全部的圖（src/flow.js）
     intro: function () {
       U = window.MK_UI; OM = window.MK_OMEN;
       var s = S(), I = s.intro || { ready: [] }, LD = I.load || {}, host = s.hostId === s.me, ready = I.ready.indexOf(s.me) >= 0, R = (window.MK_RULES || {}).omen || {}, t = s.omenTheme, K = OM.packs[t] || { name: "", tagline: "" };
