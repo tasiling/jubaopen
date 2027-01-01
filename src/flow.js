@@ -43,7 +43,7 @@
     }
     return prefix ? cssList.filter(function (u) { return u.indexOf(prefix) === 0; }) : [];
   }
-  // all：「先下載遊戲」用，連開場不載、用到才載的圖也列進來（MK_ASSETS 裡結尾是 + 的清單、畫面模組的 assetsAll()）
+  // all：「網路不好怎麼辦」用，連開場不載、用到才載的圖也列進來（MK_ASSETS 裡結尾是 + 的清單、畫面模組的 assetsAll()）
   function urlsFor(mode, all) {
     var c = SETS[mode], out = [], seen = {};
     if (!c) return out;
@@ -362,9 +362,9 @@
     "@media (max-height:600px){#mkFin .f-sign{width:300px}#mkFin .f-sign b{font-size:32px}#mkFin .f-last,#mkFin .f-fs{margin-top:16px}}";
   document.head.appendChild(css);
 
-  // ───────── 四、把畫面存在裝置上，和「先下載遊戲」 ─────────
+  // ───────── 四、把畫面存在裝置上，和「網路不好怎麼辦」 ─────────
   // sw.js 會把看過的圖片、字體和遊戲畫面程式留在裝置上，下次不用再下載（只有伺服器版啟用）。
-  // 「先下載遊戲」：在網路順的地方，把一整類遊戲要用的檔案一次存好（和 sw.js 同一個存放處 jb-art-1），之後到網路不好的地方，打開遊戲不用等畫面。
+  // 「網路不好怎麼辦」：在網路順的地方，把一整類遊戲要用的檔案一次存好（和 sw.js 同一個存放處 jb-art-1），之後到網路不好的地方，打開遊戲不用等畫面。
   // 存過哪幾類記在 localStorage 的 mk_stash（類別 → 當時的網站版本、沒存到的數量）；網站更新後再打開，會自己把換過的檔案補齊（topUp）
   var ART = "jb-art-1", PAGE = "jb-page-1", STASH = "mk_stash", DL = { cat: "", queue: [], total: 0, done: 0, bad: 0, quiet: false, step: "" };
   var canStash = !!(CFG.server && window.caches && navigator.serviceWorker && window.Promise);
@@ -511,5 +511,5 @@
     info: function () { var s = S(); return { mine: isMine(s), load: s ? LD[s.mode] || null : null, fin: finOn, urls: s ? urlsFor(s.mode) : [] }; },
     finale: function () { var s = S(); if (s) { finSeen[s.gid] = false; finStart(s); } },
   };
-  if (canStash && U()) U().render(); // 首頁在這個檔案載入之前就畫好了：重畫一次，「先下載遊戲」才會出現
+  if (canStash && U()) U().render(); // 首頁在這個檔案載入之前就畫好了：重畫一次，「網路不好怎麼辦」才會出現
 })();
